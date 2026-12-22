@@ -77,6 +77,7 @@ namespace ForestOverlay.Core
         private int _shownSlots;         // the slots the page was last scrolled to show (BlockFrame.Show)
         private Rect _rowScreen;         // the open row in screen points, for TakeKeys's click-out
         private Rect _listScreen;        // the open list in screen points, for BeginFrame's wheel
+        private Rect _besideScreen;      // Beside in screen points, for TakeKeys
         private Vector2 _lastScreenMouse;
         private static float _wheel;     // the wheel BeginFrame took over the open list
         private GUIContent[] _group = new GUIContent[0];   // a choice's group, grey at its right while letters are typed
@@ -110,6 +111,11 @@ namespace ForestOverlay.Core
         /// True while any list is open: what is not the list must not react to the pointer
         /// (hover colours, tooltips) nor the keys; the pages check this.
         public static bool AnyOpen { get { return _open != null; } }
+
+        /// Controls beside the open list (the page's units, empty: none) that take their own press: a
+        /// press there neither closes the list nor is used, so they act on the first click and do not
+        /// move under it (Edit HUD's profile actions). Not for a page that calls BeginFrame.
+        public Rect Beside;
 
         /// The widest the value may be, 0 = no cap: a longer one is cut at its left.
         public float MaxWidth;
@@ -285,7 +291,8 @@ namespace ForestOverlay.Core
                 // a press anywhere that is neither the row nor its list closes it - the window's margin
                 // left of the page included, which no page's own press check reaches (T-1013)
                 Vector2 p = GUIUtility.GUIToScreenPoint(e.mousePosition);
-                if (!_open._listScreen.Contains(p) && !_open._rowScreen.Contains(p)) { CloseAll(); e.Use(); }
+                if (DropdownMath.PressCloses(_open._listScreen.Contains(p), _open._rowScreen.Contains(p), _open._besideScreen.Contains(p)))
+                { CloseAll(); e.Use(); }
                 return;
             }
             if (e.type != EventType.KeyDown) return;
@@ -387,7 +394,8 @@ namespace ForestOverlay.Core
             bool hot = offers && GUI.enabled && !AnyOpen && row.Contains(WinPx.Mouse);
             bool dim = DimEmpty && _selected < 0;
             Color tint = !GUI.enabled || dim ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White;
-            Tinted(new Rect(vx, row.y, right - side - ChevronGap - vx, row.height), _value, _inValue, tint);
+            float room = right - side - ChevronGap - vx;
+            Tinted(new Rect(vx, row.y, room, row.height), Fitted(_value, room), _inValue, tint);
             if (offers) Chevron.Draw(right - side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
         }
 
@@ -411,6 +419,8 @@ namespace ForestOverlay.Core
             _listScreen = new Rect(s0.x, s0.y, list.width * px, list.height * px);
             Vector2 r0 = GUIUtility.GUIToScreenPoint(new Vector2(row.x * px, row.y * px));
             _rowScreen = new Rect(r0.x, r0.y, row.width * px, row.height * px);
+            Vector2 b0 = GUIUtility.GUIToScreenPoint(new Vector2(Beside.x * px, Beside.y * px));
+            _besideScreen = new Rect(b0.x, b0.y, Beside.width * px, Beside.height * px);
             // opened, or grown as letters are typed: a block-scrolled page shows the row and the whole list (I-0194)
             if (slots > _shownSlots && e != null && e.type == EventType.Repaint)
             {
@@ -422,7 +432,7 @@ namespace ForestOverlay.Core
             bool pressed = false;
             Vector2 click = Vector2.zero;
             if (_clickSeen) { _clickSeen = false; pressed = true; click = ClickHere(); }
-            else if (e != null && e.type == EventType.MouseDown) { pressed = true; click = WinPx.Mouse; }
+            else if (e != null && e.type == EventType.MouseDown && !Beside.Contains(WinPx.Mouse)) { pressed = true; click = WinPx.Mouse; }
             else if (e != null && e.rawType == EventType.MouseDown && e.type == EventType.Used) { CloseAll(); return -1; }   // taken by a control above: outside
             if (pressed)
             {
@@ -497,8 +507,12 @@ namespace ForestOverlay.Core
                     if (!ReferenceEquals(_rich[it].text, s)) _rich[it].text = s;
                     WinPx.Label(tr, _rich[it], on ? _inRichOn : _inRichOff);
                 }
-                else WinPx.Label(tr, _text[it], on ? _inRowOn : _inRow);
                 GUIContent mk = _mark[it].text.Length > 0 ? _mark[it] : typed ? _group[it] : null;
+                if (!(typed && !_pick.Plain(it)))
+                {
+                    float markW = mk != null && mk.text.Length > 0 ? WinPx.CalcSize(_inMark, mk).x + MarkGap : 0f;
+                    WinPx.Label(tr, RowFitted(it, tr.width - markW, on ? _inRowOn : _inRow), on ? _inRowOn : _inRow);   // a long choice ends in "..." (T-1144)
+                }
                 if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _inMark);
             }
             if (scrolls)
@@ -524,7 +538,7 @@ namespace ForestOverlay.Core
             float ch = _size + 4f;
             // Ctrl+A selected the typed letters (T-0998): they sit on the selection tint until Backspace or a letter
             if (typed && _pick.AllSelected) MenuRows.Fill(new Rect(vr - vw - 1f, row.y + (row.height - ch) * 0.5f, vw + 2f, ch), MenuRows.SelectionTint);
-            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), c, _inValue, typed ? MenuRows.White : MenuRows.Grey);
+            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), typed ? c : Fitted(c, vr - vx), _inValue, typed ? MenuRows.White : MenuRows.Grey);
             if (MenuRows.CaretOn && !_pick.NoFilter) MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
         }
 
@@ -532,6 +546,62 @@ namespace ForestOverlay.Core
         private const float BandPad = 6f, CaretW = 6f, MarkGap = 12f;
 
         private float ValueWidth(GUIContent c) { return WinPx.CalcSize(_inValue, c).x; }
+
+        // The value as it fits `room`: itself, or cut with "..." (a capped row, MaxWidth: Edit HUD's
+        // profile name; PC tester 2026-12-22, T-1144). The cut is kept until the text or room changes.
+        private GUIContent Fitted(GUIContent c, float room)
+        {
+            if (c == null || string.IsNullOrEmpty(c.text) || ValueWidth(c) <= room + 0.5f) return c;
+            if (!ReferenceEquals(c.text, _cutFor) || Mathf.Abs(room - _cutRoom) > 0.5f || _cutSize != _size || _cutK != WinPx.K)
+            {
+                _cutFor = c.text;
+                _cutRoom = room;
+                _cutSize = _size;
+                _cutK = WinPx.K;
+                if (_textWidth == null) _textWidth = TextWidth;
+                _cut.text = TextCut.Ellipsis(c.text, room, _textWidth);
+            }
+            return _cut;
+        }
+
+        private float TextWidth(string t) { _measure.text = t; return ValueWidth(_measure); }
+
+        // A list row's text as it fits `room` in `style`: itself, or cut with "..." once per text / room
+        // (PC tester 2026-12-22: a long profile name in the open list was clipped, T-1144).
+        private GUIContent RowFitted(int it, float room, GUIStyle style)
+        {
+            GUIContent c = _text[it];
+            if (string.IsNullOrEmpty(c.text) || WinPx.CalcSize(style, c).x <= room + 0.5f) return c;
+            if (_rowCut.Length != _text.Length) { _rowCut = new GUIContent[_text.Length]; _rowCutRoom = new float[_text.Length]; _rowCutFor = new string[_text.Length]; }
+            if (_rowCut[it] == null) _rowCut[it] = new GUIContent("");
+            if (!ReferenceEquals(_rowCutFor[it], c.text) || Mathf.Abs(_rowCutRoom[it] - room) > 0.5f || _rowCutK != WinPx.K || _rowCutSize != _size)
+            {
+                if (_rowCutK != WinPx.K || _rowCutSize != _size) { for (int k = 0; k < _rowCutFor.Length; k++) _rowCutFor[k] = null; _rowCutK = WinPx.K; _rowCutSize = _size; }
+                _rowCutFor[it] = c.text;
+                _rowCutRoom[it] = room;
+                _rowStyle = style;
+                if (_rowWidth == null) _rowWidth = RowTextWidth;
+                _rowCut[it].text = TextCut.Ellipsis(c.text, room, _rowWidth);
+            }
+            return _rowCut[it];
+        }
+
+        private float RowTextWidth(string t) { _measure.text = t; return WinPx.CalcSize(_rowStyle, _measure).x; }
+
+        private GUIContent[] _rowCut = new GUIContent[0];
+        private float[] _rowCutRoom = new float[0];
+        private string[] _rowCutFor = new string[0];
+        private float _rowCutK;
+        private int _rowCutSize = -1;
+        private GUIStyle _rowStyle;
+        private System.Func<string, float> _rowWidth;
+
+        private readonly GUIContent _cut = new GUIContent(""), _measure = new GUIContent("");
+        private string _cutFor;
+        private float _cutRoom;
+        private int _cutSize = -1;
+        private float _cutK;
+        private System.Func<string, float> _textWidth;
 
         /// The thin chevron's side for a row `rowH` high (a row that draws its own closed value: the game's
         /// option rows, T-0780).

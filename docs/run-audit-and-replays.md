@@ -239,6 +239,29 @@ motion follow of a boost, a zipline aim helper - *Order* 4); blueprints
 destroyed / cancelled after placing (the box stays until the end); the
 walls' chain placement checked live.
 
+**Built (2026-12-22, T-1074; on by default, T-1176, decisions.md):
+everyone but the player in the recording.** With `[Runs] RecordActors`
+on, a timed run also keeps the cannibals and babies within 60 m of the
+runner (the 16 nearest; out at 75 m) and the endgame boss as tracks of
+changes - position with velocity (12 cm), yaw, every animator layer and
+float, as the player's arms but at looser tolerances (T-1171) - plus health, the animator's speed, the
+look (each shown renderer by name with its material and tint, read
+again 5 times a second and each change kept), `dead` and `gone`, and one `w|` line per
+cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
+`Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
+in the run file so official runs carry it). At most 120,000 keys a run,
+15,000 of them the boss's alone (about 10 minutes of six fighting cannibals). Older readers and the site skip the `x*`
+and `w` lines. WATCH plays them back (T-1075, built 2026-12-22, not yet
+seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
+the live enemies hidden and frozen for a replay that has recorded enemies
+and switched back on after it (`Game/ReplayEnemies`, T-1152), panel
+breaks made with the game's own call and put back
+(`Modules/PracticeRunModule.Actors`, `Game/PanelKeeper`). Animals near the runner are recorded and shown too (T-1151: the nine
+`<kind>Go` animals, 8 slots, 40 m, their own share of the keys); worms,
+fish and birds are not. The flag is on by default (T-1176), after the PC measured the frame cost and
+the file's growth. The plan, the limits and the PC's steps: decisions.md
+*Replays: enemies, animals, the boss and breakables*.
+
 **Decided (author, 2026-10-03):**
 1. The audit log is for verifiers and runners alike; its point is a
    **rundown** - a short summary of a run's interactions a verifier can

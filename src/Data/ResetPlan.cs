@@ -40,6 +40,18 @@ namespace ForestOverlay.Data
             return sameHands && !restOn && nowOn;
         }
 
+        /// The hands while the book or the inventory has put them away: the
+        /// hand items of `before` ("slot:id", the inventory's memory of them)
+        /// that `held` lacks are put at its front. Says how many.
+        public static int AddPutAway(List<int> held, List<string> before)
+        {
+            List<int> hands = HandIds(before);
+            int added = 0;
+            for (int k = 0; k < hands.Count; k++)
+                if (!held.Contains(hands[k])) held.Insert(added++, hands[k]);
+            return added;
+        }
+
         /// The item ids of the hand slots (0 and 1) in "slot:id" entries
         /// (SavestateFile.HeldBefore); other slots (clothes) are skipped.
         public static List<int> HandIds(List<string> entries)

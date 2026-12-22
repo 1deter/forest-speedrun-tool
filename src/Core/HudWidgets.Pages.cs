@@ -472,12 +472,7 @@ namespace ForestOverlay.Core
                     ConfirmRename();
                     if (!_renaming) _renameEdit.Commit();
                 }
-                if (_renaming) switch (MenuRows.TypeKeys(_renameEdit))
-                {
-                    case CaretEdit.Result.Commit: ConfirmRename(); if (!_renaming) _renameEdit.Commit(); break;
-                    case CaretEdit.Result.Cancel: _renaming = false; _renameEdit.Cancel(); break;
-                    case CaretEdit.Result.Typed: _renameText = _renameEdit.Text; break;
-                }
+                RenameKeys();
             }
             if (_renaming)
             {
@@ -493,6 +488,7 @@ namespace ForestOverlay.Core
             _profileDd.Configure(false);
             _profileDd.SetItems(_profileItems);
             _profileDd.MaxWidth = w * 0.55f;
+            _profileDd.Beside = _actsAt;   // the actions act with the list open (it opens with the footer's click)
             int p = _profileDd.Draw(new Rect(0f, y, w, h), active, _activeCfg.Value);
             // opened from the footer: the list opens with it (after a draw, so it knows the pick)
             if (_openProfileList && MenuRows.Repaint) { _openProfileList = false; _profileDd.Open(); }
@@ -502,18 +498,39 @@ namespace ForestOverlay.Core
             // the actions, bare capitals in a row (wrapping on a narrow list)
             bool delArmed = Time.unscaledTime <= _deleteArmedUntil;
             bool resetArmed = Time.unscaledTime <= _resetArmedUntil;
-            float x = 0f;
-            if (Act(ref x, ref y, w, NewText, NewTip, true)) NewProfile();
-            if (Act(ref x, ref y, w, DuplicateText, DuplicateTip, true)) DuplicateProfile();
-            if (Act(ref x, ref y, w, RenameText, null, true)) OpenRename();
-            if (Act(ref x, ref y, w, resetArmed ? ResetSureText : ResetWord, ResetTip, true)) ResetProfile();
-            if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1)) DeleteProfile();
-            y += ActH + 4f;
+            float x = 0f, actsTop = y;
+            bool own = _profileDd.IsOpen;
+            if (Act(ref x, ref y, w, NewText, NewTip, true, own)) { _profileDd.Close(); NewProfile(); }
+            if (Act(ref x, ref y, w, DuplicateText, DuplicateTip, true, own)) { _profileDd.Close(); DuplicateProfile(); }
+            if (Act(ref x, ref y, w, RenameText, null, true, own)) { _profileDd.Close(); OpenRename(); }
+            // the list stays for SURE?: closing it would move the word from under the mouse
+            if (Act(ref x, ref y, w, resetArmed ? ResetSureText : ResetWord, ResetTip, true, own)) ResetProfile();
+            if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1, own)) DeleteProfile();
+            y += ActH;
+            _actsAt = new Rect(0f, actsTop, w, y - actsTop);
+            y += 4f;
             if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText) + 4f;
             return y;
         }
 
+        /// The rename's typing keys from this event. Read outside the window too (MainWindowModule,
+        /// before GUI.Window): IMGUI hands a key to a window's function only while it has the focus,
+        /// and RENAME / NEW pressed with the profile list open leave it without (PC tester, T-1138).
+        /// Only while the rename's row is on screen: the list page with the profile open (a rename
+        /// left typing behind another page takes no keys). A key used here is not seen again inside.
+        public void RenameKeys()
+        {
+            if (!_renaming || _page != Page.List || !_profileOpen || !PracticePack.Loaded) return;
+            switch (MenuRows.TypeKeys(_renameEdit))
+            {
+                case CaretEdit.Result.Commit: ConfirmRename(); if (!_renaming) _renameEdit.Commit(); break;
+                case CaretEdit.Result.Cancel: _renaming = false; _renameEdit.Cancel(); break;
+                case CaretEdit.Result.Typed: _renameText = _renameEdit.Text; break;
+            }
+        }
+
         private bool _profileOpen, _openProfileList;
+        private Rect _actsAt;   // where the profile's actions were last drawn (Dropdown.Beside)
         private static readonly GUIContent ProfileSmall = new GUIContent("PROFILE");
 
         // The footer line: ESC and its word at the left, the profile's name at the right (the
@@ -545,18 +562,19 @@ namespace ForestOverlay.Core
         private const int ActSize = 11;
         private static readonly GUIContent ResetWord = new GUIContent("RESET");
 
-        // One bare capital: white, the hover colour under the mouse, grey when it cannot act.
-        private static bool Act(ref float x, ref float y, float w, GUIContent text, GUIContent tip, bool enabled)
+        // One bare capital: white, the hover colour under the mouse, grey when it cannot act. `beside`:
+        // it acts while a list is open above it (the profile's own).
+        private static bool Act(ref float x, ref float y, float w, GUIContent text, GUIContent tip, bool enabled, bool beside)
         {
             float tw = MenuRows.Width(text, ActSize, true);
             if (x > 0f && x + tw > w) { x = 0f; y += ActH; }
             Rect r = new Rect(x, y, tw, ActH);
             x += tw + ActGap;
-            bool hot = enabled && MenuRows.Hot(r);
+            bool hot = enabled && (beside ? GUI.enabled && r.Contains(WinPx.Mouse) : MenuRows.Hot(r));
             MenuRows.Text(r, text, ActSize, TextAnchor.MiddleLeft, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, true);
             if (tip != null && !Dropdown.AnyOpen) UiKit.Hint(r, tip);
             bool was = GUI.enabled;
-            GUI.enabled = was && enabled && !Dropdown.AnyOpen;
+            GUI.enabled = was && enabled && (beside || !Dropdown.AnyOpen);
             bool hit = MenuRows.Click(r);
             GUI.enabled = was;
             return hit;

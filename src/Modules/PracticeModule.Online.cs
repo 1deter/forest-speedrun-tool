@@ -421,8 +421,12 @@ namespace ForestOverlay.Modules
         // --- the actions --------------------------------------------------------------------------
         private OnlineAction OnlineActionFor(CommunityModule.WebEntry e)
         {
-            return OnlineSpots.ActionFor(e.Added, e.Mine, SiteSpots.IsOwner(e.Spot, _onOwnId));
+            return OnlineSpots.ActionFor(e.Added, OnlineMine(e), SiteSpots.IsOwner(e.Spot, _onOwnId));
         }
+
+        /// Whether the spot is in the runner's own list now: `e.Mine` is as the website's list was read,
+        /// and a local copy deleted since said UPDATE where there is nothing to update.
+        private bool OnlineMine(CommunityModule.WebEntry e) { return OwnById(e.Spot.Id) != null; }
 
         /// ENTER on the picked shared spot: the existing download (on an own spot that differs
         /// from the website's the fetch ends in the confirm box, AskReplaceOwn).
@@ -442,7 +446,7 @@ namespace ForestOverlay.Modules
                 e.Message.text = "Still asking the website.";
                 return;
             }
-            if (OnlineSpots.UpdatesItself(OnlineActionFor(e), e.Mine))
+            if (OnlineSpots.UpdatesItself(OnlineActionFor(e), OnlineMine(e)))
             {
                 e.Message.text = "Updates by itself.";
                 return;
@@ -515,7 +519,7 @@ namespace ForestOverlay.Modules
                 if (e == null) return;
                 OnlineAction a = OnlineActionFor(e);
                 // a downloaded copy updates by itself (T-0983): its UPDATE is not a button
-                bool own = a != OnlineAction.None && !OnlineSpots.UpdatesItself(a, e.Mine);
+                bool own = a != OnlineAction.None && !OnlineSpots.UpdatesItself(a, OnlineMine(e));
                 bool can = Live && !_community.WebBusy && own;
                 GUIContent word = a == OnlineAction.Update || a == OnlineAction.None ? WordUpdate : WordDownload;
                 if (_onPickRun > 0 && _runs != null)

@@ -372,7 +372,7 @@ namespace ForestOverlay.Modules
         /// numbers kept), measured only when the name, the room or the size moved.
         private GUIContent RowName(int r, float room)
         {
-            while (_rowShown.Count <= r) { _rowShown.Add(new GUIContent("")); _rowCuts.Add(new CutMemo()); }
+            while (_rowShown.Count <= r) { _rowShown.Add(new GUIContent("")); _rowCuts.Add(new CutMemo(true)); }
             if (_nameWidth == null) _nameWidth = NameWidth;
             if (_rowCuts[r].Update(_rowNames[r].text, Mathf.Floor(room), _tName.fontSize, _nameWidth))
                 _rowShown[r].text = _rowCuts[r].Text;

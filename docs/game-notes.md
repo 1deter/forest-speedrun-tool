@@ -1401,6 +1401,17 @@ their own try blocks: nothing is added. Measured on v0.24.486: hands that
 differ from the capture were empty for 1.2-1.3 s after the restart
 returned.
 
+**What is worn (IL + bridge, 2026-12-22, T-1081).** `HideAllEquiped`
+empties slots 1 and 0 only, never chest or feet. `UnequipItemAtSlot(slot,
+drop, stash, equipPrevious)` with stash puts any slot's item in the bag,
+its model and effect off in the same frame. The rebreather (143) goes on in
+`playerAnimatorControl.Update` while diving, owned, not in the chest slot
+**and `LocalPlayer.IsInCaves`**: never by itself in the open sea. Nothing
+found takes it off on reaching land. Its effect is `PlayerStats
+.UseRebreather(bool)`: it sets `UseRebreather` and `RebreatherIsEquipped`;
+on lifts the rebreather's air to the lungs' if lower, off lifts the
+lungs' to the rebreather's, up to their cap.
+
 **The fallback's message after restores (IL + bridge, v0.24.129).** The
 step runs 1.5 s (scaled) + one frame after the load: `HideAllEquiped`,
 then per saved slot `_equipmentSlots[i] = null`, `UnlockEquipmentSlot`,
@@ -1675,6 +1686,19 @@ copies each held item into `_equipmentSlotsPrevious` and unequips - and
 `EquipPreviousUtility` from that memory. The memory is not in the save; a
 savestate records it (`heldbefore`, "slot:itemId") and writes it back
 during the replayed cutscene (confirmed: the spear comes back).
+
+## The hands while the inventory is open (bridge + IL, 2026-12-22, T-1140)
+
+Opening the inventory (`PlayerInventory.Open`, the game's `ToggleInventory`)
+calls no `MemorizeItem` / `HideAllEquiped`: what the hands held stays in
+`_equipmentSlots` the whole time it is open and is back in the hands after
+it closes, and `_equipmentSlotsPrevious` keeps naming an older item (live:
+`_equipmentSlots` [spear, lighter], `_equipmentSlotsPrevious` [axe, none]
+before, open 1.5 s, closed and 2 s after; `_equipmentSlotsPreviousOverride`
+empty). The book does memorize (`Create.OpenBookSequence` ->
+`HideAllEquiped`), and so does a click on an item in the bag
+(`InventoryItemView.Update`). Notes: `tasks/notes/pc-2026-12-22za-tester2/run.md`
+(tester notes branch `claude/project-thread-6nehcn`).
 
 ## The player's animator (bridge `anim watch`, 2026-09-24)
 
@@ -1982,6 +2006,172 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
   `PlayerClimbRopeAction.restorePlayerCollisions` (co-op players
   overlapping after a rope); the 5.5 m/s `doClampVelocity` has no caller in
   code (`ilscan strings` finds none).
+
+## A cannibal as a replay sees it (probe DLL + bridge, 2026-12-22, T-1074 / T-1075)
+
+The PC's reads for the replay plan (decisions.md *Replays: enemies,
+animals, the boss and breakables*); the full notes with the numbers are
+`tasks/notes/pc-2026-12-22k-tester2/run.md` on the tester's branch
+`claude/project-thread-tx728f` (8ae06012; on main once the tester notes
+branches are merged). Seen on skinny and regular
+cannibals only; pale, painted, leader and a moving female are not checked.
+
+- **Where things sit.** The Animator is on the child `mutant_male_BASE` /
+  `mutant_female_BASE` (local (0, 0, 0), never off the root). The **root
+  carries the position, the animator's object the yaw** (the root's yaw
+  stayed 0, up to 131 degrees apart).
+- **The animator.** One controller for all 14 seen, male and female
+  (`maleMutantController`): 2 layers (Base Layer, ClientPredictionLayer),
+  19 floats, 68 bools, 16 ints, 8 triggers, 445 clips with **no
+  AnimationEvent**: events come from the `MecanimEventEmitter` script.
+  **`Animator.speed` was 1.2** on the male read. Reading layers and floats
+  costs about 0.002 ms a cannibal a frame (rough).
+- **A copy with no AI.** `mutant_male` / `mutant_female` from the pool,
+  under an inactive holder, stripped in `ArmsReplica.Strip`'s order: 186 of
+  481 (male) and 144 of 305 components removed, 0 left, 7-18 ms. No error,
+  no sound heard for. Outside a crossfade hips and legs match the live one
+  to 0.0-0.2 cm; spine, head and arms differ by about 5 cm in idle and
+  scream states (likely the scripted head-look).
+- **A crossfade on a copy needs the animator's speed.** With
+  `ArmsReplica.PoseLayers`' method the copy was up to 43 cm off: the
+  recorded clip length has the live speed (1.2) in it and the copy runs at
+  1. Proved in the same frame as the live one: `speed = 1` before the
+  `Update(0)`, read the copy's own state `length`, then `CrossFade(next,
+  Step / p / length, layer, NextTime - Step * NextRate)`: 0.0-0.5 cm mean,
+  1 cm worst over 15 states. With speed 0 the length reads as infinite and
+  the fade snaps. The player's copy has the same code and so the same
+  fault whenever the player's animator speed is not 1 (read, not seen).
+  Posing costs 0.32-0.36 ms a copy a frame (rough).
+- **What tells kinds apart.** Skinny and regular are the same prefab and
+  mesh: the material differs (`EnemySkin_MaleSkinny`,
+  `EnemySkin_FemaleSkinny`), a property block, 28 blend shapes (values per
+  cannibal), a held weapon, hair on females; scale 1.03 male, 1.05 female.
+  **`mutantTypeSetup.storeSkinnyBool` was True on all 14, the regular ones
+  too**: it does not tell the kind. A far cannibal has no renderer on at
+  all (off at 421 m, on at 8 m).
+- **Eight kinds compared with a copy of their prefab, renderer by
+  renderer (PC 2026-12-22, on 19888d21: painted leader, leader, fireman,
+  pale, skinny pale, skinny male, skinny female, painted female; also
+  armsy, virginia, cowman, a baby).** All cannibals are `mutant_male` /
+  `mutant_female` with `maleMutantController`, 2 layers; scale 1.03 to
+  1.24. **A live body has one renderer fewer than its prefab** (52 / 53
+  male, 19 / 20 female): `mutant_*_BASE/mutantWorldPosition (1)/Sphere` is
+  not under a live one. The pale kinds are a tint in the property block,
+  `_Color` (0.61, 0.73, 0.81), white on the others; the four `_Damage`
+  values were 0, and go to 1 / 0.5 / 0.5 / 1 with the skin
+  `EnemySkin_Male_Burnt` / `EnemySkin_FemaleBurnt` on one set on fire. A
+  skinny female's hair is `FemaleHair` (prefab `Female_Mutant_Hair`). One
+  first seen far off has its far model on (`char_male_mutant_LOW`); armsy
+  and cowman wear an LOD mesh live. **`Animator.layerCount` reads 0 while
+  the object is under an inactive parent.**
+- **Deaths, one per kind watched every frame (PC 2026-12-22).** Cannibal
+  (a hit; fire): the same object plays `deathFallBack2` / `burnToDeath`,
+  leaves `activeCannibals` 0.5 s after health 0, its limbs become loose
+  physics bodies with the Animator still on, 4 s later
+  `mutant_male_Dummy(Clone)` / `mutant_female_Dummy(Clone)` appears in its
+  place and 0.08 s after that the old body is switched off. Armsy, cowman:
+  out of the list at once, `deathBool`, `toDeath` / `deathStanding` for
+  1.6-1.9 s, then off with `MaleCreepy_RAGDOLL(Clone)` /
+  `fat_creepy_RAGDOLL(Clone)`. Virginia, a baby: off in the frame of the
+  hit, `female_creepy_RAGDOLL(Clone)` / `mutant_baby_RAGDOLL(Clone)`.
+  Blown up (`dieExplode`): off at once, `maleExploded2(Clone)`. A pooled
+  despawn resets health in the frame the body is switched off. Not seen: a
+  stealth kill, a trap death, a regular cannibal's death.
+- **Instant-spawned cannibals** are in `activeCannibals` as well as in
+  `activeInstantSpawnedCannibals`.
+- **A hit while asleep.** `EnemyHealth.Hit(1)` on three sleeping cannibals
+  left them at -57 / -57 / -62 health and out of `activeCannibals`.
+- **A panel broken from outside.** `BreakWoodSimple.CutDown` by reflection
+  with `PanelKeeper` holding a snapshot: three pieces fly,
+  `event:/physics/wood/wood_small_break` plays, and the keeper's restore
+  puts the panel back (5 of 5). **36 panels are not in
+  `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
+  (-1297, -181, 1225)): the keeper only walked that list, so one of those
+  stayed broken. Since T-1090 the keeper finds them by one scan of the
+  loaded scene (at each capture, and at the first restore after a scene
+  loaded or unloaded, the greebles and story spots scenes a quick load
+  itself reloads aside) and keeps them like the others; not yet seen in
+  game. Whether `CIE_Props` streams with its cave is inferred from its
+  name. Other breakables loaded at that spot:
+  `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
+
+- **The boss and her babies (step 7, relayed by the coordinator
+  2026-12-22; the tester's own notes are on its branch).** She is one
+  object, `girlMutant(Clone)`, from the seat to her death, and
+  `girlController` stays one plain controller. A stripped copy of
+  `setupGirlMutant.realPrefab` made while she sat played the 65 s
+  transformation and the fight: 0.0 cm outside crossfades (18 states, 314
+  bones), 0.0-0.8 cm mean in them with the corrected fade (up to 46 cm
+  with the old one); 6-7 ms to build, 0 components left. Her animator
+  speed is 1 until the cutscene ends, then 1.2. Her look changes: scale
+  1.00 seated and 1.25 in the fight, the toy plane hidden 24 s into the
+  cutscene, a blend shape. At death the animator goes off and 0.04 s later
+  she is replaced by `girlMutant_RAGDOLL(Clone)` + `girl_Pickup(Clone)`;
+  no death state plays. Babies are in `MutantControler.activeBabies` (not
+  `activeCannibals`), prefab `mutant_baby`, speed 0.88 on the one read; a
+  copy matched to 0.0 cm. Not checked: one fade around `idle1` 103 cm off
+  for at least a frame, when the scale changes, sound.
+
+### Switching a live enemy off and on (PC 2026-12-22, T-1152)
+
+- `PlayMakerFSM.Fsm` is a property; `HutongGames.PlayMaker.Fsm.RestartOnEnable`
+  is a public **field** (PlayMaker 1.6.0.0), true on all 28 of the
+  game's enemy FSMs.
+- `SetActive(false)` then true restarts an enemy's Animator and FSMs
+  (crouched cannibals stand up and stay up); the controller's lists keep
+  it meanwhile.
+- Parts off instead (RestartOnEnable false, Rigidbodies kinematic,
+  Renderers, Animators, FSMs, Colliders and every other MonoBehaviour
+  off, reverse to undo): Animator and FSMs carry on from the same state
+  and time. With only the movers off, `mutantMeshSwitcher` shows the
+  body again and coroutines still carry it. The game switches a far
+  sleeper's brain FSM back on after 0.1 to 4.4 s. Used by
+  `Game/ReplayEnemies`; its freeze has not yet run in game from that
+  code.
+
+### Animals as a replay sees them (PC, read live 2026-12-22 on 19888d21, T-1151)
+
+- **One list has them all:** `PoolManager.Pools["creatures"]._spawned`
+  (Transforms). 9 kinds spawned = 9 entries, 0 after all were dead. The
+  `sceneTracker` lists do not cover them: only `allDeer`, `allRabbits`,
+  `allRaccoons`, `allBoar`, `allSquirrel`; `allAnimals` stays 0 always;
+  lizard, turtle, tortoise and crocodile are in no list; `allBoar` and
+  `allSquirrel` keep the despawned object. Fish (`Fish_medium` / `large` /
+  `small`) and `shark_base` are in the same pool; birds (`lb_Bird`) are
+  not.
+- **The root does not turn and lags behind**: position and yaw are on the
+  Animator's transform (deer: yaw 301 against the root's 0, 0.8 m off; boar
+  0.65 m). `GetComponentInChildren<Animator>` is right for all nine;
+  `animalAI.animatorTr` is the root for squirrel, lizard and turtle.
+- prefab, the Animator's object, controller and layers, scale, health:
+  `deerGo` `deer_ANIM_base` `deerController` 1, 1.20, 40;
+  `boarGo` `boar_ANIM_base` `boarController` 1, 0.80, 18;
+  `rabbitGo` (health 4; path and controller in the tester's notes);
+  `raccoonGo` `raccoon_ANIM_base` `raccoonController` 1, 1.00, 8;
+  `squirrelGo` `squirrel_BASE` `squirrelController` 1, 1.20, 3;
+  `lizardGo` `lizard_ANIM_BASE` `lizardNewController` 1, 1.00, 4;
+  `tortoiseGo` `tortoise_ANIM_base` `tortoiseController` 1, 1.00, 15;
+  `turtleGo` the root itself, `turtleNewController` 2, 1.00, 5;
+  `crocodileGo` `crocodile_ANIM_base` `crocodileController` 1, 2.50, 60.
+- `Animator.speed` is not always 1 (raccoon 1.248, boar 1.15). One
+  SkinnedMeshRenderer each, plus grass-displacement Trail / MeshRenderers.
+  The game switches the Animator off on some (deer, lizard, rabbit; read
+  as far or out of view, not proved).
+- **Death by `Hit(500)`:** in that frame the animal is off, out of the
+  pool list, its Animator off, and `<kind>_RAGDOLL(Clone)` (turtle
+  `turtleRAGDOLL 1(Clone)`, lizard `lizard_ragdoll_BASE(Clone)`) is a new
+  root. Health reads full again (only the turtle stayed at -495).
+- **Worms:** `mutantControler.activeWorms` holds every single worm
+  (`wormGo(Clone)`) and nothing else; they are not in `activeCannibals`.
+  `wormHiveController` has `activeWormSingle` / `Trees` / `Walkers` /
+  `Angels`. `wormGo`: Animator on the root, `wormController`, 1 layer,
+  bools wiggle, attached, birth, jump; 1 body renderer + 2 connectors
+  hidden while it is alone. The big forms are not bodies of their own:
+  `wormTreeGo` and `wormWalkerGo` have their own mesh hidden, what shows is
+  13+ `wormGo` parented to their joints. One hive had 15 to 34 worms.
+- Not checked: fish and sharks alive, birds, the worm angel, a worm's
+  death, animals the game spawned itself, a stripped animal copy, death by
+  arrow, fire or trap.
 
 ## Megan's boss AI (FSM export + code + bridge, 2026-10-03, 2026-10-08)
 
@@ -2297,6 +2487,43 @@ within that second keeps the setup waiting until every one is gone.
 and ends when `allWorldSpawns` reaches the wanted count: it is no permanent
 loop, so destroyed families still listed prove nothing about it. Cost (profiler,
 18 cannibals): the spawns 16-19 ms in one frame.
+
+**A setup in the frame the lock ends can take the next family with it
+(PC probe, 2026-12-22, tester-1o; T-1175).** `setupBreak` ends and the
+cannibals of that setup despawn in the same second-old moment, in no
+fixed order. A second setup run right as the lock clears still found
+the old cannibals in `activeCannibals` and started a second `despawnGo`
+for each; the first one put them in the pool a moment later, the new
+families took those same pool objects, and a second after the second
+setup the pending despawns took them: active 36 to 1, the pool's spawned
+44 to 9, in the frame `setupBreak` went false (a good case: 36 to 18,
+52 to 34). Seen with a RESTART 0.8 to 0.95 s after a restore, 3 of 3 on
+66e82cc4 and never on main in 6: the order is the launch's luck, not
+the replay's doing (lost with `ReplayActors` off too). `EnemyKeeper.
+Rebuild` now waits, after the lock, until the cannibals its last setup
+sent away are out of the list (`StillLeaving`), and logs when it had
+to. The same race in part (tester-2, c8de7b84, before the fix): a quick
+load 0.07 to 0.36 s after a restore kept 13 of 18 and 7 of 8, with and
+without a replay (a restart, then a quick load 0.3 s on: 17 of 18, 7 of
+8); only the new members the pool made from the old cannibals' objects
+go. Two restarts 0.1 s apart kept 18: the first rebuild had not run its
+setup yet. The fix is not seen in game yet.
+
+**A rebuilt family's babies (PC, 2026-12-22, tester-1p; T-1177).** A
+family built by `EnemyKeeper.Rebuild` spawns its babies too
+(`activeBabies`, in the spawner's `allMembers`). A capture lists
+`activeCannibals` only, so the placing step despawns them as members the
+capture did not have, and the game's setup never despawns babies. A
+rebuild cut short by the next restore (a RESTART 0.6 s into a replay)
+would therefore leave its babies alive at their family's place. That is
+the reading of what the PC counted (inferred from the code and the IL,
+the babies' spawner was not read on the PC): 4 more near (1050, 60,
+430), 1.5 km from the spot, each time: `activeBabies` 20 after five such restarts, while plain
+restarts added none. The next rebuild now despawns the live members of
+the rebuild before it that are not in `activeCannibals`, before its own
+setup. The T-1175 wait itself PASSED on the PC at 6124d84a (18 of 18 in
+every early restart and quick load, waits of 15 to 91 ms, no wait on a
+plain restart). The babies' fix is not seen in game yet.
 
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
@@ -3090,14 +3317,16 @@ A panel is `BreakWoodSimple`: `int Health`; `Hit(damage)` subtracts and at
 panel's index instead). `CutDown` plays `breakEvent` once, activates the
 three pieces `Cut1..3`, unparents them, pushes each with a random force of
 30-100 per axis, and **Destroys the panel**. `Explosion()` is
-`Hit(Health)`. Every panel is in the scene-authored array
+`Hit(Health)`. Every panel but 36 (T-1090, *A cannibal as a replay sees
+it*) is in the scene-authored array
 `CoopWoodPlanks.Instance.Planks` (`Awake` only sets `Instance`; multiplayer
 syncs broken ones through `CoopWeatherProxy.BreakableWallsChanged`, a
 `CutDown` per index). An in-place restore leaves `Health` alone (runner
 maks: axe clips wore a panel down over restores until it broke), and a
 destroyed scene object cannot come back through the serializer.
 `Game/PanelKeeper`: the capture writes every live panel's health by
-position (`panels` header); while armed a prefix on `CutDown` copies the
+position (`panels` header; the 36 panels the list leaves out too, T-1090,
+*A cannibal as a replay sees it*); while armed a prefix on `CutDown` copies the
 intact panel under an inactive holder (so the copy does not wake) before
 the game breaks it; an in-place restore sets the health back and moves a
 kept copy into place (and into `Planks`), deleting the flying pieces. A
@@ -7940,6 +8169,20 @@ Pools=[]` and `GameObjects can not be made active when they are being
 destroyed` (objects of the old world running during the swap); cave
 streaming logs an `ArgumentOutOfRangeException` from a `List<GameObject>`
 index. The problem reporter files them.
+
+## The game's UI sounds (IL + bridge, 2026-12-22, T-1055)
+
+`FMOD_StudioSystem.instance.PlayOneShot(string path, Vector3 position,
+<parameters> null)` plays an event once through the game's own mix (what
+`PlayBuildingComplete` calls, IL). `PlayerSfx.PlayEvent` (via
+`LocalPlayer.Sfx`) also sends it to a multiplayer session and plays
+nothing while the view is 0 or below. Measured live (length | loudest
+rms): `event:/ui/ingame/ui_upgrade_success` 0.80 s | 0.074;
+`event:/ui/ingame/ui_complete` 3.33 s | 0.361 (most of it in the first
+0.7 s); `ui_find_body` 3.19 s; `ui_remove` 2.54 s; `pencil_tick` 1.14 s;
+`event:/ui/menu/menu_select` does not exist. Notes:
+`tasks/notes/pc-2026-12-22zb-tester2/run.md` and `pc-2026-12-22n-tester2/`
+(tester notes branch `claude/project-thread-9kykfb`).
 
 ## How to extend this file
 

@@ -8,9 +8,16 @@ namespace ForestOverlay.Data
     /// and the finish panel; the numbers keep their columns).
     public sealed class CutMemo
     {
+        private readonly bool _keepNumber;
         private string _for;
         private float _room = float.NaN;
         private int _key = int.MinValue;
+
+        public CutMemo() { }
+
+        /// `keepNumber`: a split name's number stays after the dots
+        /// (TextCut.NumberedEllipsis), so "Checkpoint 1" and "2" still differ.
+        public CutMemo(bool keepNumber) { _keepNumber = keepNumber; }
 
         /// The text to draw: the full text, or its cut.
         public string Text { get; private set; }
@@ -34,7 +41,8 @@ namespace ForestOverlay.Data
             _for = text;
             _room = room;
             _key = key;
-            string cut = fallback != null ? TextCut.EllipsisOr(text ?? "", room, width, fallback) : TextCut.Ellipsis(text ?? "", room, width);
+            string cut = _keepNumber ? TextCut.NumberedEllipsis(text, room, width)
+                       : fallback != null ? TextCut.EllipsisOr(text ?? "", room, width, fallback) : TextCut.Ellipsis(text ?? "", room, width);
             bool changed = !string.Equals(cut, Text, StringComparison.Ordinal);
             Text = cut;
             return changed;

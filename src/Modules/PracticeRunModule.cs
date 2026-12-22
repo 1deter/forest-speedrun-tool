@@ -106,6 +106,7 @@ namespace ForestOverlay.Modules
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
                 _practice.OnRestartStarting += OnRestartDuringReplay;
+                ReplayEnemies.Restoring = OnRestoreDuringReplay;
                 _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
             }
@@ -273,6 +274,8 @@ namespace ForestOverlay.Modules
             TickRestartHold();
             TickReplayRecording();
             TickTake();
+
+            TickWatchPending();   // the WATCH click until the camera is on: Esc cancels (T-1143)
 
             // The replay camera plays the comparison back: no triggers are
             // read meanwhile (the player is held; no run arms or starts).

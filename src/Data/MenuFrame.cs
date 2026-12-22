@@ -265,6 +265,12 @@ namespace ForestOverlay.Data
                     string cut = head.Substring(0, len).TrimEnd() + "..." + tail;
                     if (width(cut) <= room) return cut;
                 }
+                // Too narrow for a letter: the number still wins the last pixels, so two
+                // checkpoints never read the same ("... 2", then "2"; PC check 2026-12-22, T-1136).
+                string dots = "..." + tail;
+                if (width(dots) <= room) return dots;
+                string bare = tail.Trim();
+                if (width(bare) <= room) return bare;
             }
             return EllipsisOr(text, room, width, "");
         }

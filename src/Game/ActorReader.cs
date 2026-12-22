@@ -1,0 +1,725 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using System.Text;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // Reads the cannibals near the player, the endgame boss and the
+    // animals near the player (T-1151, the section *animals* below) for the run
+    // recorder (T-1074; Data/ActorTrack, docs/decisions.md *Replays:
+    // enemies, animals, the boss and breakables*). Read-only: nothing on a
+    // cannibal is set, sent or called - a live run's enemies behave as
+    // they would without it.
+    //
+    // WHO (all confirmed earlier; Game/EnemyKeeper, Game/BossHold):
+    //   Scene.MutantControler.activeCannibals and .activeBabies (the
+    //   boss's babies, prefab mutant_baby: PC 2026-12-22) - the live roots;
+    //   mutantTypeSetup (on the root) .health -> EnemyHealth.Health;
+    //   Scene.SceneTracker.EndgameBoss - the boss, set a few seconds after
+    //   the endgame loads. It is her child `girl_base` (game-notes *Megan
+    //   needs ~7 s after a load*), so her mutantTypeSetup is looked for on
+    //   it, then up, then down. She is one object from the seat to her
+    //   death, and her look changes on the way (scale 1 seated, 1.25 in
+    //   the fight, the toy hidden).
+    // Everything else is Unity's own API on what those give: the first
+    // Animator under the root (its layers, its float parameters, its
+    // speed), the root for the place and the animator's object for the
+    // yaw (PC 2026-12-22, game-notes *A cannibal as a replay sees it*: the
+    // root's yaw stays 0; an animal's facing is on its animator object
+    // too), the renderers for the look. Every followed actor's look is
+    // read again at each 5 Hz pass (T-1150): a far cannibal has no
+    // renderer on, then its far model, then the full one, and a burning
+    // one changes skin. The time of that pass with a camp near is not
+    // measured yet (limit 0.3 ms a frame; if over, spread it over passes).
+    //
+    // WHEN: who is followed is decided 5 times a second - in at InRange
+    // from the player, out at OutRange, the MaxLive nearest, the boss
+    // within BossIn / BossOut (her object exists while the runner is on
+    // the surface, far from her: PC 2026-12-22, a surface run followed
+    // her); one that is destroyed or switched off (a pooled
+    // despawn) is let go after its last health went over once more. A
+    // followed actor's layers and health are read every frame, the rest
+    // on the recorder's 30 Hz tick.
+    // No allocation on a frame where nobody appears and no look changes (a
+    // new actor costs its sample's buffers; a look its string, a material
+    // its name, once each).
+    // ------------------------------------------------------------------
+    public sealed class ActorReader
+    {
+        public const int MaxLive = 16;
+        public const float InRange = 60f;
+        public const float OutRange = 75f;
+        /// The boss: wider than her room, far less than the way down to it.
+        public const float BossIn = 150f;
+        public const float BossOut = 200f;
+        /// Animals have their own slots, after the boss's, and a shorter reach.
+        public const int MaxAnimals = 8;
+        public const float AnimalIn = 40f;
+        public const float AnimalOut = 50f;
+        private const int FirstAnimal = MaxLive + 1;
+        private const int MembershipEvery = 6;   // full (30 Hz) ticks: 5 Hz
+        private const int MaxRenderers = 400;
+
+        private sealed class Slot
+        {
+            public bool Used;
+            public bool Boss;
+            public bool Animal;
+            public GameObject Go;
+            public Animator An;
+            public Transform Root;      // carries the place
+            public Transform At;        // the animator's transform (carries the yaw), else the root
+            public Renderer[] Renderers;
+            public string[] Keys;       // its renderers' names as the look writes them (made once)
+            public int[] Floats;        // the float parameters' hashes
+            public object Health;       // the EnemyHealth, or null
+            public bool Last;           // switched off: its last reading was handed over
+            public readonly ActorSample S = new ActorSample();
+        }
+
+        private sealed class Shape
+        {
+            public string[] Names;
+            public int[] Hashes;
+        }
+
+        private readonly ManualLogSource _log;
+        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals];   // cannibals, the boss's, the animals'
+        private readonly ActorSample[] _out = new ActorSample[MaxLive + 1 + MaxAnimals];
+        private readonly GameObject[] _cand = new GameObject[64];
+        private readonly float[] _candD = new float[64];
+        // An animator's float parameters, by its controller: read once.
+        private readonly Dictionary<int, Shape> _shapes = new Dictionary<int, Shape>();
+        private readonly StringBuilder _sb = new StringBuilder(128);
+        private int _fullTicks;
+
+        private bool _bound;
+        private Func<object> _controller;          // static Scene.MutantControler
+        private Func<object, object> _active;      // mutantController.activeCannibals
+        private Func<object, object> _babies;      // mutantController.activeBabies
+        // Actors that threw while read (instance ids): not taken again, so
+        // one broken body cannot be opened as a new actor 5 times a second.
+        private readonly HashSet<int> _bad = new HashSet<int>();
+        private bool _saidBad;
+        private Func<object> _tracker;             // static Scene.SceneTracker
+        private Func<object, object> _boss;        // sceneTracker.EndgameBoss
+        private Type _typeSetup;                   // mutantTypeSetup
+        private Func<object, object> _health;      // mutantTypeSetup.health
+        private Func<object, int> _healthValue;    // EnemyHealth.Health
+
+        public string Status { get; private set; }
+
+        /// Actors followed now.
+        public int Following
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < _slots.Length; i++) if (_slots[i].Used) n++;
+                return n;
+            }
+        }
+
+        public ActorReader(ManualLogSource log)
+        {
+            _log = log;
+            Status = "not bound";
+            for (int i = 0; i < _slots.Length; i++) _slots[i] = new Slot();
+        }
+
+        private void Bind()
+        {
+            _bound = true;
+            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            try
+            {
+                Type scene = GameBridge.FindGameType("TheForest.Utils.Scene");
+                Type ctrl = GameBridge.FindGameType("mutantController");
+                Type tracker = GameBridge.FindGameType("sceneTracker");
+                Type health = GameBridge.FindGameType("EnemyHealth");
+                _typeSetup = GameBridge.FindGameType("mutantTypeSetup");
+                if (scene != null)
+                {
+                    _controller = FastField.Static<object>(scene.GetField("MutantControler", stat));
+                    _tracker = FastField.Static<object>(scene.GetField("SceneTracker", stat));
+                }
+                if (ctrl != null)
+                {
+                    _active = FastField.Instance<object>(ctrl.GetField("activeCannibals", inst));
+                    _babies = FastField.Instance<object>(ctrl.GetField("activeBabies", inst));
+                }
+                if (tracker != null) _boss = FastField.Instance<object>(tracker.GetField("EndgameBoss", inst));
+                if (_typeSetup != null) _health = FastField.Instance<object>(_typeSetup.GetField("health", inst));
+                if (health != null)
+                {
+                    FieldInfo hv = health.GetField("Health", inst);
+                    if (hv != null && hv.FieldType == typeof(int)) _healthValue = FastField.Instance<int>(hv);
+                }
+            }
+            catch (Exception e)
+            {
+                Status = "error: " + e.Message;
+                if (_log != null) _log.LogWarning("Replay actors: " + Status + ".");
+                return;
+            }
+            Status = "cannibals:" + (_controller != null && _active != null) + " babies:" + (_controller != null && _babies != null) + " boss:" + (_tracker != null && _boss != null) +
+                     " health:" + (_typeSetup != null && _health != null && _healthValue != null);
+            if (_log != null) _log.LogInfo("Replay actors: reading " + Status + ".");
+        }
+
+        /// Nobody is followed any more (a run ended, a level unloaded).
+        public void Reset()
+        {
+            for (int i = 0; i < _slots.Length; i++) Release(_slots[i]);
+            _bad.Clear();
+            _fullTicks = 0;
+        }
+
+        /// The recorder's ActorSource. Never throws into the run.
+        public int Read(Vector3 player, bool full, out ActorSample[] samples)
+        {
+            samples = _out;
+            try
+            {
+                if (!_bound) Bind();
+                if (full && _fullTicks++ % MembershipEvery == 0) Membership(player);
+
+                int n = 0;
+                float pace = Time.timeScale;
+                for (int i = 0; i < _slots.Length; i++)
+                {
+                    Slot s = _slots[i];
+                    if (!s.Used) continue;
+                    try
+                    {
+                        // Destroyed (the boss, 0.04 s after her animator goes
+                        // off) or switched off (a kill despawns a cannibal):
+                        // its health - read every frame, so the last one
+                        // before it went is in hand - goes over once more
+                        // on a position tick, so a death is kept as one.
+                        if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy)
+                        {
+                            if (s.Last) { Release(s); continue; }
+                            if (!full) continue;
+                            s.Last = true;
+                            ReadHealth(s);
+                            Still(s.S.Anim);
+                            _out[n++] = s.S;
+                            continue;
+                        }
+                        s.Last = false;
+                        ReadHealth(s);
+                        ReadLayers(s, pace);
+                        if (full)
+                        {
+                            // An animator that is off keeps its last floats (as its layers).
+                            if (s.An != null && s.Floats != null && s.An.isActiveAndEnabled && s.An.isInitialized)
+                                for (int f = 0; f < s.Floats.Length; f++) s.S.Anim.Floats[f] = s.An.GetFloat(s.Floats[f]);
+                            s.S.Anim.Yaw = s.At.eulerAngles.y;
+                            s.S.P = s.Root.position;
+                            if (s.An != null) s.S.Speed = s.An.speed;
+                        }
+                        _out[n++] = s.S;
+                    }
+                    catch (Exception e) { Bad(s, e); }   // this one only: the others are still read
+                }
+                return n;
+            }
+            catch (Exception e)
+            {
+                if (!_saidBad && _log != null) _log.LogWarning("Replay actors: a reading failed, nobody recorded this frame: " + e.Message);
+                _saidBad = true;
+                return 0;
+            }
+        }
+
+        // An actor that threw is let go and never taken again this run;
+        // said once a session.
+        private void Bad(Slot s, Exception e)
+        {
+            try { _bad.Add(s.S.Key); } catch (Exception) { }
+            Release(s);
+            if (_saidBad || _log == null) return;
+            _saidBad = true;
+            _log.LogWarning("Replay actors: an actor could not be read and is left out: " + e.Message);
+        }
+
+        // As Game/AnimReader reads the player's (that file is the practice
+        // file's; this one ships in the run file): the state, its
+        // normalized time and its rate per second of run time, the weight,
+        // and in a crossfade the next state and the progress.
+        private static void ReadLayers(Slot s, float timeScale)
+        {
+            AnimSnapshot a = s.S.Anim;
+            Animator an = s.An;
+            if (a.Layers <= 0) return;
+            // An animator that is off (a ragdoll, a body lying dead) must
+            // not be asked - Unity logs a warning per call. It holds its
+            // last state, at rate 0.
+            if (an == null || !an.isActiveAndEnabled || !an.isInitialized) { Still(a); return; }
+            float pace = an.speed * timeScale;
+            for (int i = 0; i < a.Layers; i++)
+            {
+                AnimatorStateInfo st = an.GetCurrentAnimatorStateInfo(i);
+                a.Hash[i] = st.fullPathHash;
+                a.Time[i] = st.normalizedTime;
+                a.Rate[i] = st.length > 0.0001f ? pace / st.length : 0f;
+                a.Weight[i] = i == 0 ? 1f : an.GetLayerWeight(i);
+                if (an.IsInTransition(i))
+                {
+                    AnimatorStateInfo nx = an.GetNextAnimatorStateInfo(i);
+                    a.Next[i] = nx.fullPathHash;
+                    a.NextTime[i] = nx.normalizedTime;
+                    a.NextRate[i] = nx.length > 0.0001f ? pace / nx.length : 0f;
+                    a.P[i] = an.GetAnimatorTransitionInfo(i).normalizedTime;
+                }
+                else a.Next[i] = 0;
+            }
+        }
+
+        private static void Still(AnimSnapshot a)
+        {
+            for (int i = 0; i < a.Layers; i++) { a.Rate[i] = 0f; a.NextRate[i] = 0f; }
+        }
+
+        // Who is followed: 5 times a second.
+        private void Membership(Vector3 player)
+        {
+            float outSq = OutRange * OutRange, inSq = InRange * InRange;
+            for (int i = 0; i < MaxLive; i++)
+            {
+                Slot s = _slots[i];
+                if (!s.Used) continue;
+                // Destroyed or switched off: Read hands over its last reading, then lets it go.
+                if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy) continue;
+                if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); continue; }
+                // Every pass, not once: the far model gives way to the full one as it
+                // comes near, and a burning one's skin changes (PC 2026-12-22).
+                Look(s);
+            }
+            Slot bossSlot = _slots[MaxLive];
+            if (bossSlot.Used && bossSlot.Go != null && bossSlot.At != null && bossSlot.Root != null &&
+                (bossSlot.Root.position - player).sqrMagnitude > BossOut * BossOut) Release(bossSlot);
+            if (bossSlot.Used && bossSlot.Go != null && bossSlot.At != null) Look(bossSlot);   // hers changes over the fight
+
+            GameObject boss = Boss();
+            // Another boss object than the one followed: the old one's last
+            // reading first (Read), then this one at a later pass.
+            if (bossSlot.Used && bossSlot.Go != null && boss != null && !ReferenceEquals(bossSlot.Go, boss)) Release(bossSlot);
+            if (!bossSlot.Used && boss != null && boss.activeInHierarchy && !_bad.Contains(boss.GetInstanceID()) && Ready(boss) &&
+                (boss.transform.position - player).sqrMagnitude <= BossIn * BossIn)
+                TryTake(bossSlot, boss, true, false);
+
+            Animals(player);
+
+            int free = 0;
+            for (int i = 0; i < MaxLive; i++) if (!_slots[i].Used) free++;
+            if (free == 0) return;
+
+            object ctrl = _controller != null ? _controller() : null;
+            if ((ctrl as UnityEngine.Object) == null) return;
+            int cands = 0;
+            cands = Candidates(_active != null ? _active(ctrl) as IList : null, player, inSq, cands);
+            cands = Candidates(_babies != null ? _babies(ctrl) as IList : null, player, inSq, cands);
+            // The nearest first, into the free slots.
+            for (int slot = 0; slot < MaxLive && cands > 0; slot++)
+            {
+                if (_slots[slot].Used) continue;
+                int best = 0;
+                for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
+                TryTake(_slots[slot], _cand[best], false, false);
+                cands--;
+                _cand[best] = _cand[cands];
+                _candD[best] = _candD[cands];
+            }
+            for (int c = 0; c < _cand.Length; c++) _cand[c] = null;
+        }
+
+        // --- animals ---------------------------------------------------------
+        // PC 2026-12-22 (game-notes *Animals as a replay sees them*): every
+        // live animal is in PoolManager.Pools["creatures"]._spawned, a list
+        // of Transforms (the sceneTracker lists miss lizard, turtle, tortoise
+        // and crocodile). Fish and sharks are in that pool too, and other
+        // "...Go" prefabs exist (a goose, a worm): only the nine kinds read
+        // on the PC are taken (AnimalKinds). Health is not read
+        // (animalHealth.Health exists): a kill switches the animal off in
+        // that frame with a ragdoll in its place and health reads full
+        // again, so a track ends with `gone` and health would add nothing.
+
+        private static readonly string[] AnimalKinds =
+            { "deerGo", "boarGo", "rabbitGo", "raccoonGo", "squirrelGo", "lizardGo", "tortoiseGo", "turtleGo", "crocodileGo" };
+
+        private static bool IsAnimalKind(string prefab)
+        {
+            for (int i = 0; i < AnimalKinds.Length; i++) if (AnimalKinds[i] == prefab) return true;
+            return false;
+        }
+
+        private FieldInfo _poolsField, _poolsDict, _spawnedField;
+        private PropertyInfo _poolsProp;
+        private bool _poolsBound;
+        private object _creatures;
+        private readonly HashSet<int> _notAnimal = new HashSet<int>();
+
+        private IList Creatures()
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            if (!_poolsBound)
+            {
+                _poolsBound = true;
+                Type pm = GameBridge.FindGameType("PathologicalGames.PoolManager");
+                // A field or a property, whichever the type has.
+                _poolsField = pm != null ? pm.GetField("Pools", any) : null;
+                _poolsProp = pm != null && _poolsField == null ? pm.GetProperty("Pools", any) : null;
+                Type dict = _poolsField != null ? _poolsField.FieldType : _poolsProp != null ? _poolsProp.PropertyType : null;
+                if (dict != null) _poolsDict = dict.GetField("_pools", any);
+                if (_log != null) _log.LogInfo("Replay actors: reading animals:" + (_poolsDict != null) + ".");
+            }
+            if (_poolsDict == null) return null;
+            if ((_creatures as UnityEngine.Object) == null)
+            {
+                _creatures = null;
+                _notAnimal.Clear();
+                object all = _poolsField != null ? _poolsField.GetValue(null) : _poolsProp.GetValue(null, null);
+                IDictionary pools = all != null ? _poolsDict.GetValue(all) as IDictionary : null;
+                if (pools == null || !pools.Contains("creatures")) return null;
+                _creatures = pools["creatures"];
+                if ((_creatures as UnityEngine.Object) == null) { _creatures = null; return null; }
+                _spawnedField = _creatures.GetType().GetField("_spawned", any);
+            }
+            return _spawnedField != null ? _spawnedField.GetValue(_creatures) as IList : null;
+        }
+
+        private void Animals(Vector3 player)
+        {
+            float outSq = AnimalOut * AnimalOut, inSq = AnimalIn * AnimalIn;
+            int free = 0;
+            for (int i = FirstAnimal; i < _slots.Length; i++)
+            {
+                Slot s = _slots[i];
+                if (!s.Used) { free++; continue; }
+                if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy) continue;   // Read lets it go
+                if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); free++; continue; }
+                Look(s);
+            }
+            if (free == 0) return;
+            IList spawned;
+            try { spawned = Creatures(); }
+            catch (Exception e)
+            {
+                _poolsDict = null;   // not asked again this session
+                if (_log != null) _log.LogWarning("Replay actors: the animals' list could not be read, none is recorded: " + e.Message);
+                return;
+            }
+            if (spawned == null) return;
+
+            int cands = 0;
+            for (int i = 0; i < spawned.Count && cands < _cand.Length; i++)
+            {
+                Transform t = spawned[i] as Transform;
+                if (t == null) continue;
+                GameObject go = t.gameObject;
+                int id = go.GetInstanceID();
+                if (!go.activeInHierarchy || _notAnimal.Contains(id) || _bad.Contains(id) || Followed(go)) continue;
+                float d = (t.position - player).sqrMagnitude;
+                if (d > inSq) continue;
+                // A name read allocates: once per creature near the runner.
+                if (!IsAnimalKind(PrefabName(go.name)))
+                {
+                    if (_notAnimal.Count > 4000) _notAnimal.Clear();
+                    _notAnimal.Add(id);
+                    continue;
+                }
+                if (!Ready(go)) continue;
+                _cand[cands] = go;
+                _candD[cands++] = d;
+            }
+            for (int slot = FirstAnimal; slot < _slots.Length && cands > 0; slot++)
+            {
+                if (_slots[slot].Used) continue;
+                int best = 0;
+                for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
+                TryTake(_slots[slot], _cand[best], false, true);
+                cands--;
+                _cand[best] = _cand[cands];
+                _candD[best] = _candD[cands];
+            }
+            for (int c = 0; c < _cand.Length; c++) _cand[c] = null;
+        }
+
+        private int Candidates(IList list, Vector3 player, float inSq, int cands)
+        {
+            if (list == null) return cands;
+            for (int i = 0; i < list.Count && cands < _cand.Length; i++)
+            {
+                GameObject go = list[i] as GameObject;
+                if (go == null || !go.activeInHierarchy || Followed(go) || _bad.Contains(go.GetInstanceID()) || !Ready(go)) continue;
+                float d = (go.transform.position - player).sqrMagnitude;
+                if (d > inSq) continue;
+                _cand[cands] = go;
+                _candD[cands++] = d;
+            }
+            return cands;
+        }
+
+        private GameObject Boss()
+        {
+            object t = _tracker != null ? _tracker() : null;
+            if ((t as UnityEngine.Object) == null || _boss == null) return null;
+            return _boss(t) as GameObject;
+        }
+
+        private bool Followed(GameObject go)
+        {
+            for (int i = 0; i < _slots.Length; i++)
+                if (_slots[i].Used && ReferenceEquals(_slots[i].Go, go)) return true;
+            return false;
+        }
+
+        /// False while its animator has not started (the frame it spawned):
+        /// it has no layers or parameters to read yet, and is asked again
+        /// at the next pass, 0.2 s on.
+        private static bool Ready(GameObject go)
+        {
+            Animator an = go.GetComponentInChildren<Animator>();
+            return an == null || an.isInitialized;
+        }
+
+        // A body that cannot be set up is left out; the others go on.
+        private void TryTake(Slot s, GameObject go, bool boss, bool animal)
+        {
+            try { Take(s, go, boss, animal); }
+            catch (Exception e) { Bad(s, e); }
+        }
+
+        private void Take(Slot s, GameObject go, bool boss, bool animal)
+        {
+            s.S.Key = go.GetInstanceID();
+            s.Used = true;
+            s.Last = false;
+            s.Boss = boss;
+            s.Animal = animal;
+            s.Go = go;
+            s.An = go.GetComponentInChildren<Animator>();
+            s.At = s.An != null ? s.An.transform : go.transform;
+            // An animal's root does not turn and lags behind (deer 0.8 m): its place is the animator's object too.
+            s.Root = animal ? s.At : go.transform;
+            s.Renderers = go.GetComponentsInChildren<Renderer>(true);
+            s.Keys = null;
+            s.Health = null;
+            if (_typeSetup != null && _health != null)
+            {
+                Component setup = go.GetComponent(_typeSetup);
+                if (setup == null && boss) setup = go.GetComponentInParent(_typeSetup);
+                if (setup == null && boss) setup = go.GetComponentInChildren(_typeSetup);
+                if (setup != null) s.Health = _health(setup);
+                if (boss && _log != null) _log.LogInfo("Replay actors: the boss is followed (" + go.name + ", health " + (s.Health != null ? "read" : "not found") + ").");
+            }
+
+            Shape shape = s.An != null ? ShapeOf(s.An) : null;
+            s.Floats = shape != null ? shape.Hashes : null;
+            int layers = s.An != null ? s.An.layerCount : 0;
+            s.S.Anim.Size(shape != null ? layers : 0, shape != null ? shape.Names : NoNames);
+            for (int i = 0; i < s.S.Anim.Layers; i++) { s.S.Anim.Hash[i] = 0; s.S.Anim.Next[i] = 0; s.S.Anim.Rate[i] = 0f; s.S.Anim.Weight[i] = 0f; }
+            s.S.Key = go.GetInstanceID();
+            s.S.Kind = (boss ? ActorTrack.BossPrefix : animal ? ActorTrack.AnimalPrefix : "") + PrefabName(go.name);
+            s.S.Look = "";
+            Look(s);
+            s.S.Health = ActorSample.NoHealth;
+            s.S.Speed = s.An != null ? s.An.speed : 1f;
+            s.S.P = s.Root.position;
+            s.S.Anim.Yaw = s.At.eulerAngles.y;
+            ReadHealth(s);
+        }
+
+        private static readonly string[] NoNames = new string[0];
+
+        private static void Release(Slot s)
+        {
+            s.Used = false;
+            s.Last = false;
+            s.Go = null;
+            s.An = null;
+            s.Root = null;
+            s.Renderers = null;
+            s.Keys = null;
+            s.At = null;
+            s.Health = null;
+            s.Floats = null;
+        }
+
+        private void ReadHealth(Slot s)
+        {
+            if (!s.Used || _healthValue == null) return;
+            if ((s.Health as UnityEngine.Object) == null) return;
+            try { s.S.Health = _healthValue(s.Health); }
+            catch (Exception) { s.Health = null; }
+        }
+
+        private Shape ShapeOf(Animator an)
+        {
+            RuntimeAnimatorController rc = an.runtimeAnimatorController;
+            if (rc == null || !an.isInitialized) return null;
+            Shape shape;
+            int id = rc.GetInstanceID();
+            if (_shapes.TryGetValue(id, out shape)) return shape;
+            List<string> names = new List<string>();
+            List<int> hashes = new List<int>();
+            AnimatorControllerParameter[] ps = an.parameters;
+            for (int i = 0; i < ps.Length; i++)
+            {
+                if (ps[i].type != AnimatorControllerParameterType.Float) continue;
+                names.Add(ps[i].name);
+                hashes.Add(ps[i].nameHash);
+            }
+            shape = new Shape();
+            shape.Names = names.ToArray();
+            shape.Hashes = hashes.ToArray();
+            _shapes[id] = shape;
+            return shape;
+        }
+
+        // "mutant_male(Clone)003" -> "mutant_male".
+        private static string PrefabName(string name)
+        {
+            if (name == null) return "";
+            int clone = name.IndexOf("(Clone)", StringComparison.Ordinal);
+            return (clone > 0 ? name.Substring(0, clone) : name).Trim();
+        }
+
+        // "2;<scale>;<renderer>=<material>[@rrggbb],..;<n>:<weight>,..": the
+        // animator object's scale; each SHOWN renderer by name
+        // (Data/ActorSet.RendererKeys: the name, "#k" for the k-th more of
+        // the same name) with its material and, when its property block
+        // tints it, the colour; then the blend shape weights of the n-th of
+        // those entries, the first skinned mesh that has any.
+        // WHY by name, per renderer (PC 2026-12-22, eight kinds compared
+        // renderer by renderer): a live body has a renderer fewer than its
+        // prefab (mutantWorldPosition (1)/Sphere is gone), so numbers were
+        // off by one from there - a female lost her hair and showed her hit
+        // box; a skinny female's skin is a material another of her meshes
+        // wears too, so a list of names could not place it; and the pale
+        // kinds are a tint in the block (_Color 0.61, 0.73, 0.81).
+        // Kept only once a renderer is shown: far away none is.
+        private void Look(Slot s)
+        {
+            try
+            {
+                Renderer[] rs = s.Renderers;
+                if (rs == null) return;
+                int n = Math.Min(rs.Length, MaxRenderers);
+                if (s.Keys == null)
+                {
+                    string[] names = new string[n];
+                    for (int i = 0; i < n; i++) names[i] = rs[i] != null ? rs[i].name : "";
+                    s.Keys = ActorSet.RendererKeys(names);
+                }
+                _sb.Length = 0;
+                _sb.Append("2;");
+                // Digits by hand: the boss's look is read again every pass,
+                // and a number's ToString would allocate each time.
+                int hundredths = (int)Math.Round(Mathf.Clamp(s.At.lossyScale.y, 0f, 1000f) * 100f);
+                Digits(_sb, hundredths / 100);
+                _sb.Append('.').Append((char)('0' + hundredths / 10 % 10)).Append((char)('0' + hundredths % 10)).Append(';');
+
+                int shown = 0, shapedAt = -1;
+                SkinnedMeshRenderer shaped = null;
+                for (int i = 0; i < n && shown < MaxShown; i++)
+                {
+                    Renderer r = rs[i];
+                    if (!Shown(r) || r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                    // The quad that bends the grass under a body is no part of its look (a cannibal's
+                    // "AFS Grass Displacement", an animal's: PC 2026-12-22, never visible on a live one).
+                    if (s.Keys[i].IndexOf("isplacement", StringComparison.Ordinal) >= 0) continue;
+                    if (shown > 0) _sb.Append(',');
+                    _sb.Append(s.Keys[i]).Append('=');
+                    Material m = r.sharedMaterial;
+                    if (m != null)
+                    {
+                        string name;
+                        int id = m.GetInstanceID();
+                        if (!_matNames.TryGetValue(id, out name))
+                        {
+                            // A name read allocates: once a material.
+                            if (_matNames.Count > 2000) _matNames.Clear();
+                            name = ActorSet.CleanName(m.name);
+                            _matNames[id] = name;
+                        }
+                        _sb.Append(name);
+                    }
+                    r.GetPropertyBlock(_block);
+                    if (!_block.isEmpty)
+                    {
+                        Vector4 c = _block.GetVector(ColorId);
+                        // Whenever the block sets one, white too: the prefab's own may not be white.
+                        if (c.x > 0f || c.y > 0f || c.z > 0f)
+                        {
+                            _sb.Append('@');
+                            Hex2(_sb, c.x);
+                            Hex2(_sb, c.y);
+                            Hex2(_sb, c.z);
+                        }
+                    }
+                    SkinnedMeshRenderer sk = r as SkinnedMeshRenderer;
+                    if (shaped == null && sk != null && sk.sharedMesh != null && sk.sharedMesh.blendShapeCount > 0) { shaped = sk; shapedAt = shown; }
+                    shown++;
+                }
+                if (shown == 0) return;   // asked again at the next pass
+
+                _sb.Append(';');
+                if (shaped != null)
+                {
+                    Digits(_sb, shapedAt);
+                    _sb.Append(':');
+                    int shapes = Math.Min(shaped.sharedMesh.blendShapeCount, MaxBlendShapes);
+                    for (int i = 0; i < shapes; i++)
+                    {
+                        if (i > 0) _sb.Append(',');
+                        Digits(_sb, (int)Math.Round(Mathf.Clamp(shaped.GetBlendShapeWeight(i), 0f, 1000f)));
+                    }
+                }
+                if (!Same(_sb, s.S.Look)) s.S.Look = _sb.ToString();
+            }
+            catch (Exception) { }
+        }
+
+        private static void Hex2(StringBuilder sb, float v)
+        {
+            int b = (int)Math.Round(Mathf.Clamp01(v) * 255f);
+            sb.Append("0123456789abcdef"[b >> 4]).Append("0123456789abcdef"[b & 15]);
+        }
+
+        private static void Digits(StringBuilder sb, int v)
+        {
+            if (v < 0) v = 0;
+            if (v >= 10) Digits(sb, v / 10);
+            sb.Append((char)('0' + v % 10));
+        }
+
+        private static bool Same(StringBuilder sb, string text)
+        {
+            if (text == null || text.Length != sb.Length) return false;
+            for (int i = 0; i < text.Length; i++) if (sb[i] != text[i]) return false;
+            return true;
+        }
+
+        private static bool Shown(Renderer r)
+        {
+            return r != null && r.enabled && r.gameObject.activeInHierarchy;
+        }
+
+        private const int MaxShown = 48;
+        private const int MaxBlendShapes = 64;
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private readonly Dictionary<int, string> _matNames = new Dictionary<int, string>();
+        private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+    }
+}

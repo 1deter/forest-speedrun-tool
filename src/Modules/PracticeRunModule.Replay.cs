@@ -104,11 +104,13 @@ namespace ForestOverlay.Modules
                 "Replays: a marker at each thing the comparison run did (crafted, ate, kills, rides, pause ...), labelled when near.");
             _replay = _lineHost.AddComponent<ReplayBehaviour>();
             BuildWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            InitReplayActors(ctx);
         }
 
         private void ShutdownReplay()
         {
             BuildWatch.Uninstall();
+            EndReplayActors();
             _buildings.Clear();
         }
 
@@ -138,6 +140,7 @@ namespace ForestOverlay.Modules
             if (kind == null) return;
             if ((kind == WorldEvents.CaveEnter || kind == WorldEvents.CaveExit) && !string.IsNullOrEmpty(detail))
                 text = WorldEvents.CaveLabel(detail) ?? detail;
+            if (kind == RunAudit.Built) text = BuildWatch.FinishedName(text);   // a dock is Stairs to the game (T-1170)
             rec.RecordEvent(kind, text, pos);
         }
 

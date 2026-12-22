@@ -42,6 +42,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/AnimReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ActorCast.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureModel.cs" />
@@ -109,6 +111,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/LoadStep.cs" />
 
     <!-- Pure logic only the practice tools use. -->
+    <PracticeSources Include="$(RepoRoot)src/Data/ActorPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />

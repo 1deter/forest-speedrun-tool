@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-305 prefixes from 1490 log calls.
+308 prefixes from 1531 log calls.
 
 ## `ActionRecorder`
 
@@ -637,10 +637,14 @@ Written by PlayerTeleport.cs; warning.
 ## `EnemyKeeper`
 
 Meaning: Cannibal families after an in-place restore: a family not rebuilt, or the orphan clean-up failed.
-Written by EnemyKeeper.cs; warning.
+Written by EnemyKeeper.cs; info / warning.
 
+- warning `EnemyKeeper: <leaving> cannibal(s) of the setup before are still there after <waited> ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.`
+- info `EnemyKeeper: <leftOver> member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.`
 - warning `EnemyKeeper: family <f.Index> not built: <..>`
 - warning `EnemyKeeper: orphan cleanup failed: <..>`
+- warning `EnemyKeeper: the last rebuild's babies were not despawned: <..>`
+- info `EnemyKeeper: waited <waited> ms for <leavingAtFirst> cannibal(s) of the setup before to despawn - this setup runs after them.`
 
 ## `EnemyKeeper bound`
 
@@ -1621,7 +1625,10 @@ Written by PanelKeeper.cs; info / warning.
 
 - warning `PanelKeeper: <Status>` (x2)
 - info `PanelKeeper: <Status>.`
+- info `PanelKeeper: <UnlistedPanels.Count> panel(s) outside the game's own list are kept too.`
+- warning `PanelKeeper: a replay's break failed: <..>`
 - warning `PanelKeeper: keeping a panel failed: <ex.Message>`
+- warning `PanelKeeper: looking for unlisted panels failed: <ex.Message>`
 - info `PanelKeeper: panel <k.Key> broke; kept for a restore (<KeptList.Count> kept).`
 
 ## `PassengerManifest bound`
@@ -2077,6 +2084,39 @@ Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info 
 - warning `Replay: the building meshes could not be read (<..> <ex.Message>); walls keep their boxes.`
 - info `Replay: buildings stay boxes for now (<why>).`
 
+## `Replay actors`
+
+Meaning: Recording the cannibals and animals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out or left in (and why), and that they are allowed again when it ends.
+Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
+- warning `Replay actors: <Status>.`
+- warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
+- warning `Replay actors: an actor could not be read and is left out: <e.Message>`
+- info `Replay actors: reading <Status>.`
+- info `Replay actors: reading animals:<..>.`
+- warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
+- info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
+- info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
+- warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
+- warning `Replay actors: stopped, a frame failed: <..>: <e.Message>`
+- info `Replay actors: the replay ended - <hidden> live enemies switched back on as they were.`
+- warning `Replay actors: a frame's reading failed: <..>: <e.Message>`
+- info `Replay actors: recording is off ([Runs] RecordActors = false in the config file).`
+- info `Replay actors: recording is on ([Runs] RecordActors).`
+- info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
+
+## `Replay breaks`
+
+Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time. In WATCH (T-1075): the panels a replay broke at their recorded time (and the ones it could not find), and that they were put back after a seek back or at the end.
+Written by BreakWatch.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info.
+
+- info `Replay breaks: <Status>.`
+- info `Replay breaks: at <..> s <broke> panel(s) broken<..>.`
+- info `Replay breaks: panels put back (<why>)<..>.`
+- info `Replay breaks: a panel broke at <..> (index <b.Index>) <..> into the run.`
+
 ## `Replay buildings`
 
 Meaning: Building capture for replays: installed or why not.
@@ -2087,7 +2127,7 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: off - <why>, at <..> s.`
@@ -2103,12 +2143,17 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
 - info `Replay camera: inputs not shown (none recorded).`
+- info `Replay camera: <book>.`
+- info `Replay camera: <menu>.`
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
+- info `Replay camera: cancelled by Esc while the start loads.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
 - warning `Replay camera: did not start after the restore.`
 - info `Replay camera: endgame at <..> s - <..>.`
+- warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - cancelled by Esc.`
 - warning `Replay camera: not started - still at the title screen (<..>).`
 - info `Replay camera: not started at the title screen - <why>; load a game first.`
 - info `Replay camera: playing in the world as it is - <why>.`
@@ -2116,6 +2161,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
+- info `Replay camera: hands put back - <note>.`
 
 ## `ReplayButtons`
 
@@ -2140,6 +2186,7 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 - info `Restart '<s.Id>': kept loaded - no restore, <note>.`
 - info `Restart '<s.Id>': kept loaded - the next restarts skip the start state while no scene loads.`
 - info `Restart '<s.Id>': no start state - teleport only.`
+- info `Restart '<s.Id>': refused, the game's loading screen is still up.`
 - info `Restart '<s.Id>': restoring its start state <..>`
 - info `Restart '<s.Id>': the overlay closed to the game.`
 - info `Restart '<s.Id>' (kept): <held>.`
@@ -2436,8 +2483,11 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`
 - warning `Savestate: stashing held items failed: <..>` (x3)
+- warning `Savestate: taking off what is worn failed: <..>`
+- warning `Savestate: the effect of what is worn failed: <..>`
 - warning `Savestate: the game's equip step is found, but not all of its extras<failed>.`
 - warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>)<failed> - held items come back as the game brings them.`
+- warning `Savestate: the game's take-off step (UnequipItemAtSlot) is not found - what is worn stays on through a Quick load.`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`
 - warning `Savestate <_loadWhat>: <why>.`
@@ -2766,6 +2816,14 @@ Meaning: The bridge's FrameSnapshot (dev): the frame-time report for the window 
 Written by FrameTimer.cs; info.
 
 - info `<..>` *(declared)*
+
+## `Sounds`
+
+Meaning: the timed spot sounds (T-1055, [Runs] SegmentSounds): the game's FMOD was not found, or one sound failed to play. Silent otherwise.
+Written by UiSound.cs; warning.
+
+- warning `Sounds: <path> not played: <..>`
+- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.`
 
 ## `Spikes`
 
@@ -3179,6 +3237,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: the kept runner could not be read: <ex.Message>`
 - warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
 - info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
+- info `Upload: <..> is larger than <..> MB with its enemies' lines (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`

@@ -139,6 +139,18 @@ namespace ForestOverlay.Data
 
         public const float Fov = 50f;
 
+        /// REPLAY's first person (T-0982): wider, near the game's own view, so the hand is in it, and
+        /// drawn from much closer than the rest of the sample.
+        public const float FirstPersonFov = 75f, Near = 0.3f, FirstPersonNear = 0.03f;
+        /// It stands further back on the path than the sample's ghost and looks along it to this
+        /// point, a little down: the line runs ahead from the feet, the markers and house stand clear.
+        public const int FirstPersonAt = 7, FirstPersonLooksAt = 14;
+        public const float FirstPersonPitch = 12f;
+        /// The hand turned this far (degrees, right) around the eye: the picture is narrower than a
+        /// screen and its left edge cut through the lighter (live 2026-12-22, the hand's middle 34
+        /// degrees left, the edge at 35.6).
+        public const float HandTurn = 11f;
+
         /// The sample's houses and path are for a body ReplayCamera.DefaultHeight tall; the
         /// game's is GhostBody.Height: the figure, and the chase behind it, are scaled by this.
         public const float FigureScale = ReplayCamera.DefaultHeight / GhostBody.Height;
@@ -169,7 +181,16 @@ namespace ForestOverlay.Data
             g.Eye = ReplayCamera.DefaultEye;
             g.HasLook = false;
             CamPose c;
-            if (view == 1) c = ReplayCamera.FirstPerson(g);
+            if (view == 1)
+            {
+                float tx, ty, tz;
+                PathPoint(FirstPersonAt, out gx, out gy, out gz);
+                PathPoint(FirstPersonLooksAt, out tx, out ty, out tz);
+                g.P = new UnityEngine.Vector3(gx, 0f, gz);
+                g.Yaw = (float)(Math.Atan2(tx - gx, tz - gz) * 180.0 / Math.PI);
+                g.Pitch = FirstPersonPitch;
+                c = ReplayCamera.FirstPerson(g);
+            }
             else if (view == 2)
             {
                 c.Position = new UnityEngine.Vector3(gx - 14f, 11f, gz - 4f);

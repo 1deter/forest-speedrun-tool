@@ -7,6 +7,15 @@ namespace ForestOverlay.Tests
     public class DropdownTextShiftTests
     {
         [Fact]
+        public void APressBesideAnOpenListIsLeftToTheControlThere()
+        {
+            Assert.True(DropdownMath.PressCloses(false, false, false));
+            Assert.False(DropdownMath.PressCloses(false, false, true));   // Edit HUD's NEW under the profile list
+            Assert.False(DropdownMath.PressCloses(true, false, false));
+            Assert.False(DropdownMath.PressCloses(false, true, false));
+        }
+
+        [Fact]
         public void RowAtTheEdgeMovesTheTextInByTheHang()
         {
             Assert.Equal(6f, DropdownMath.TextShift(0f, 6f));

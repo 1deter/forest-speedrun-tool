@@ -242,6 +242,7 @@ namespace ForestOverlay.Modules
                 // (T-0877). One level out, the list itself last (ESC DONE: back to the menu).
                 EscLeavesBox();
                 if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
+                hudw.RenameKeys();   // the profile's new name, whatever window has the focus (T-1138)
             }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)

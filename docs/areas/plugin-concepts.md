@@ -34,7 +34,9 @@ concept before changing its feature. Where the code lives:
   the restart is refused, which is said under the button; the editor's
   Start state Restart keeps the window), as WATCH does for a replay
   (T-0976) and the zone editor for itself (T-0809): the runner sees the
-  load or the replay, and Esc then belongs to the mode.
+  load or the replay, and Esc then belongs to the mode. While the game's
+  own loading screen is up (a slot loading, from the title too) a restart is
+  refused, "Still busy." (T-1139).
 - **Noclip** (Views > WORLD, `Keypad -`, T-0451; author, 2026-12-21): the
   real player flies through everything with the FLY keys, the mouse turns
   him, SCROLL sets the speed (freecam's too, kept for the session). The body
@@ -470,16 +472,19 @@ concept before changing its feature. Where the code lives:
   **A replay restores the world it ran in** (T-0975; decisions.md *Replay
   world restore*): WATCH and the replay key are refused while a timed run is
   going. WATCH of a spot with a start state restores it first, as RESTART
-  does, then the camera comes on. While it plays, the world follows the ghost
+  does, then the camera comes on; Esc before it is on cancels the WATCH (no
+  pause menu; the runner is put back once the restore lands, T-1143; the
+  HUD column hides from the click, as in the replay). While it plays, the world follows the ghost
   by switching the cave state from the run's recorded `cave-enter` /
   `cave-exit` events (not by the hidden player riding along, which does not
   trigger the cave doors), and an endgame entry loads the lab; the timer
   reads no events meanwhile. A replay switches at the event's time (the Take
   press; the game's own switch is ~2.5 s later). When it ends the runner is
   put back where they stood at WATCH, and a spot that was armed is armed
-  again (not after a load, a restart, a Go, practice off or run mode). Only
-  the place goes back: the inventory, stats and time of day of the restored
-  start stay. For the whole replay the game's bottom-left lines go off screen
+  again (not after a load, a restart, a Go, practice off or run mode). The
+  place goes back, and what the hands held and what was worn at WATCH (the
+  rebreather, the warm suit; T-1135, T-1141), equipped from the restored
+  bag; the inventory, stats and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
   runner is held in god mode, as in noclip (T-1100). A recording with no
   spot, a spot with no start state and a run

@@ -160,33 +160,40 @@ namespace ForestOverlay.Game
         public void PoseLayers(ForestOverlay.Data.AnimLayerState[] layers, int[] floatHashes, float[] floats)
         {
             if (Anim == null) return;
-            int n = Math.Min(layers.Length, Anim.layerCount);
+            Pose(Anim, layers, floatHashes, floats);
+            LeftHand(layers);
+        }
+
+        /// The same for any copy's animator: an enemy's or an animal's too (Game/ActorReplica).
+        public static void Pose(Animator anim, ForestOverlay.Data.AnimLayerState[] layers, int[] floatHashes, float[] floats)
+        {
+            if (anim == null) return;
+            int n = Math.Min(layers.Length, anim.layerCount);
             bool fade = false;
             for (int l = 0; l < n; l++)
             {
                 ForestOverlay.Data.AnimLayerState s = layers[l];
                 // Hash 0 = the layer was off in the recording.
-                if (s.Hash == 0) { if (l > 0) Anim.SetLayerWeight(l, 0f); continue; }
-                if (l > 0) Anim.SetLayerWeight(l, s.Weight);
-                Anim.Play(s.Hash, l, s.Time - Step * s.Rate);
+                if (s.Hash == 0) { if (l > 0) anim.SetLayerWeight(l, 0f); continue; }
+                if (l > 0) anim.SetLayerWeight(l, s.Weight);
+                anim.Play(s.Hash, l, s.Time - Step * s.Rate);
                 if (s.Next != 0) fade = true;
             }
             int nf = Math.Min(floatHashes.Length, floats.Length);
-            for (int k = 0; k < nf; k++) Anim.SetFloat(floatHashes[k], floats[k]);
-            Anim.speed = 1f;
-            Anim.Update(0f);
+            for (int k = 0; k < nf; k++) anim.SetFloat(floatHashes[k], floats[k]);
+            anim.speed = 1f;
+            anim.Update(0f);
             if (fade)
                 for (int l = 0; l < n; l++)
                 {
                     ForestOverlay.Data.AnimLayerState s = layers[l];
                     if (s.Hash == 0 || s.Next == 0) continue;
                     float p = Mathf.Clamp(s.P, 0.01f, 0.999f);
-                    float len = Mathf.Max(0.01f, Anim.GetCurrentAnimatorStateInfo(l).length);
-                    Anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
+                    float len = Mathf.Max(0.01f, anim.GetCurrentAnimatorStateInfo(l).length);
+                    anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
                 }
-            Anim.Update(Step);
-            Anim.speed = 0f;
-            LeftHand(layers);
+            anim.Update(Step);
+            anim.speed = 0f;
         }
 
         // What the left hand holds hangs under one object (leftHandHeld) the
@@ -238,6 +245,24 @@ namespace ForestOverlay.Game
                 if (_leftHeld != null) _leftHeld.gameObject.SetActive(true);
             }
             catch (Exception ex) { if (log != null) log.LogWarning("Arms replica: the left hand's holder could not be read (" + ex.GetType().Name + " " + ex.Message + ")."); }
+        }
+
+        // The lighter: every runner has one from the start. Its state's name and
+        // id are read off run 527 (live 2026-12-22, 11634c05: hash -1622478641).
+        private const int LighterItem = 48;
+        private static readonly int LighterIdle = Animator.StringToHash("leftArm.lighterIdle");
+
+        /// Standing still with the lighter up in the left hand, a pose that
+        /// shows in first person (the Views preview, T-0982).
+        public void HoldLighter()
+        {
+            if (Anim == null || Anim.layerCount <= LeftArmLayer) return;
+            Walk(0f, 0f, 0f, 0.1f);
+            ForestOverlay.Data.AnimLayerState[] layers = new ForestOverlay.Data.AnimLayerState[LeftArmLayer + 1];
+            layers[LeftArmLayer].Hash = LighterIdle;
+            layers[LeftArmLayer].Weight = 1f;
+            SetHeld(new[] { LighterItem });
+            PoseLayers(layers, new int[0], new float[0]);
         }
 
         private static readonly int OverallSpeedId = Animator.StringToHash("overallSpeed");

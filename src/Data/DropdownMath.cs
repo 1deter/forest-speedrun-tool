@@ -25,6 +25,13 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class DropdownMath
     {
+        /// Whether a press closes an open list and is used up doing it (T-1013): anywhere but its
+        /// rows, its own row and the controls beside it that take their press with the list open.
+        public static bool PressCloses(bool onList, bool onRow, bool beside)
+        {
+            return !onList && !onRow && !beside;
+        }
+
         public const float RowH = 24f;       // an option row (the box is as high)
         public const float HeaderH = 22f;    // a group header row
         public const float PadX = 12f;       // inside the box and the rows

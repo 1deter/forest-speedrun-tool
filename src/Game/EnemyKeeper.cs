@@ -419,6 +419,41 @@ namespace ForestOverlay.Game
                 if (stale != null && stale()) yield break;
             }
             float locked = Time.realtimeSinceStartup - lockFrom;
+            // The cannibals the setup before this one sent away go 1 s after it (despawnGo),
+            // which is when its lock ends too: run in that same frame, this setup listed them
+            // once more, the pool handed the same objects to the families built below, and
+            // the second despawn took those a second later (PC 2026-12-22: a RESTART 0.9 s
+            // after a restore, 18 placed, 1 left). So until they are gone.
+            ForgetOldLeaving();   // once, before the wait: the wait itself must not age them out
+            int leaving = StillLeaving(ctrl);
+            int leavingAtFirst = leaving;
+            while (leaving > 0 && Time.realtimeSinceStartup - lockFrom < LeavingWait)
+            {
+                yield return null;
+                if (stale != null && stale()) yield break;
+                leaving = StillLeaving(ctrl);
+            }
+            if (leavingAtFirst > 0)
+            {
+                string waited = ((Time.realtimeSinceStartup - lockFrom - locked) * 1000f).ToString("0", CultureInfo.InvariantCulture);
+                if (leaving == 0)
+                    _log.LogInfo("EnemyKeeper: waited " + waited + " ms for " + leavingAtFirst + " cannibal(s) of the setup before to despawn - this setup runs after them.");
+                else
+                    _log.LogWarning("EnemyKeeper: " + leaving + " cannibal(s) of the setup before are still there after " + waited +
+                                    " ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.");
+            }
+            // What the rebuild before this one spawned and the setup below will not send away:
+            // its families' babies. A rebuild that ran to its end despawned them itself (the
+            // capture lists cannibals only, so they are "members the capture did not have");
+            // one cut short by this restore left them, 4 more live babies each time (PC
+            // 2026-12-22: a RESTART 0.6 s into a replay, activeBabies 20 after five).
+            int leftOver = DespawnLastRebuildsOthers(ctrl);
+            if (leftOver > 0)
+                _log.LogInfo("EnemyKeeper: " + leftOver + " member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.");
+            // Still locked after the wait (game time slowed or paused): this setup will do
+            // nothing, and the list of the one before stays as it is.
+            bool noted = !SetupLocked(ctrl);
+            if (noted) NoteLeaving(ctrl);
             try
             {
                 // Despawns every cannibal, destroys the world families, zeroes
@@ -426,6 +461,9 @@ namespace ForestOverlay.Game
                 // Full load the game's own call is held (SetupHold); this
                 // one passes.
                 SetupHold.RunOwn(delegate { _startSetup.Invoke(ctrl, null); });
+                // A setup that did nothing (its start delay, no enemies, the plane crash)
+                // sends nobody away: it sets no lock either.
+                if (noted && !SetupLocked(ctrl)) _leaving.Clear();
                 setupNote = "setup run" + (locked > 0.05f ? " (after its " + locked.ToString("0.0", CultureInfo.InvariantCulture) + " s lock)" : "");
             }
             catch (Exception ex) { done("positions: the game's setup failed (" + (ex.InnerException ?? ex).Message + ")"); yield break; }
@@ -464,6 +502,12 @@ namespace ForestOverlay.Game
                 else failed++;
             }
 
+            // For a replay that hides the live enemies: the members of these come before
+            // the game lists them anywhere else it reads (RebuiltMembers).
+            _rebuilt.Clear();
+            foreach (KeyValuePair<int, MonoBehaviour> kv in built) if (kv.Value != null) _rebuilt.Add(kv.Value);
+            _rebuiltMembers = _members;
+
             string familyNote = "families: " + setupNote + ", " + made + " rebuilt" + (cave > 0 ? ", " + cave + " cave" : "") +
                               (failed > 0 ? ", " + failed + " not found / failed" : "");
             string positions = null;
@@ -474,6 +518,142 @@ namespace ForestOverlay.Game
                 if (stale != null && stale()) yield break;
             }
             done(familyNote + " | " + positions);
+        }
+
+        // What the last setup run here sent away: active then, each despawned 1 s later.
+        private static readonly List<GameObject> _leaving = new List<GameObject>();
+        private const float LeavingWait = 2.5f;   // from the rebuild's start: the lock's 1.5 s and a second
+
+        private static float _leavingAt = -1000f;
+        // Game time, as the despawn's own second is (a pause stops both). After this long
+        // they went long ago; one listed again is the pool's object in a new family.
+        private const float LeavingFor = 2f;
+
+        private static void ForgetOldLeaving()
+        {
+            if (Time.time - _leavingAt > LeavingFor || Time.time < _leavingAt) _leaving.Clear();
+        }
+
+        private void NoteLeaving(MonoBehaviour ctrl)
+        {
+            _leaving.Clear();
+            _leavingAt = Time.time;
+            try
+            {
+                IList active = ctrl != null && _active != null ? _active.GetValue(ctrl) as IList : null;
+                for (int i = 0; active != null && i < active.Count; i++)
+                {
+                    GameObject go = active[i] as GameObject;
+                    if (go != null && go.activeInHierarchy) _leaving.Add(go);
+                }
+            }
+            catch (Exception) { _leaving.Clear(); }
+        }
+
+        /// How many of them the game still lists. One that is gone, or back as another
+        /// family's member, is dropped: the list empties itself.
+        private int StillLeaving(MonoBehaviour ctrl)
+        {
+            if (_leaving.Count == 0) return 0;
+            try
+            {
+                IList active = ctrl != null && _active != null ? _active.GetValue(ctrl) as IList : null;
+                for (int i = _leaving.Count - 1; i >= 0; i--)
+                {
+                    GameObject go = _leaving[i];
+                    if (go == null || !go.activeInHierarchy || active == null || !active.Contains(go)) _leaving.RemoveAt(i);
+                }
+            }
+            catch (Exception) { _leaving.Clear(); }
+            return _leaving.Count;
+        }
+
+        private static readonly List<MonoBehaviour> _rebuilt = new List<MonoBehaviour>();   // the last Rebuild's spawners
+        private static FieldInfo _rebuiltMembers;                                           // spawnMutants.allMembers
+
+        private static readonly List<GameObject> _others = new List<GameObject>();
+
+        /// Despawns the last Rebuild's live members that are not in activeCannibals (the
+        /// setup despawns those itself). Returns how many.
+        private int DespawnLastRebuildsOthers(MonoBehaviour ctrl)
+        {
+            int n = 0;
+            try
+            {
+                _others.Clear();
+                RebuiltMembers(_others);
+                if (_others.Count == 0 || _despawnGo == null) return 0;
+                IList active = ctrl != null && _active != null ? _active.GetValue(ctrl) as IList : null;
+                for (int i = 0; i < _others.Count; i++)
+                {
+                    GameObject go = _others[i];
+                    if (go == null || !go.activeInHierarchy) continue;
+                    if (active != null && active.Contains(go)) continue;
+                    ctrl.StartCoroutine((IEnumerator)_despawnGo.Invoke(ctrl, new object[] { go }));
+                    n++;
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("EnemyKeeper: the last rebuild's babies were not despawned: " + (ex.InnerException ?? ex).Message); }
+            _others.Clear();
+            return n;
+        }
+
+        /// The live members of the families the last Rebuild made (spawnMutants.allMembers),
+        /// added to `into`. They exist from the spawn routine's first frame.
+        public static void RebuiltMembers(List<GameObject> into)
+        {
+            if (_rebuiltMembers == null) return;
+            for (int i = _rebuilt.Count - 1; i >= 0; i--)
+            {
+                if (_rebuilt[i] == null) { _rebuilt.RemoveAt(i); continue; }   // its family is gone
+                IList list;
+                try { list = _rebuiltMembers.GetValue(_rebuilt[i]) as IList; }
+                catch (Exception) { continue; }
+                if (list == null) continue;
+                for (int k = 0; k < list.Count; k++)
+                {
+                    GameObject go = list[k] as GameObject;
+                    if (go != null) into.Add(go);
+                }
+            }
+        }
+
+        // A savestate restore is still placing enemies (Modules/SavestateModule wraps its
+        // enemy steps after a restore or a load in Placing): they are moved to their captured
+        // places, rebuilt, or sent to sleep seconds after the restore itself returned. A
+        // replay that hides the live enemies (Game/ReplayEnemies) freezes them only after it.
+        private static readonly List<int> _placingIds = new List<int>();
+        private static readonly List<float> _placingSince = new List<float>();
+        private static int _placingSeq;
+
+        /// Returns the step's token for PlacingEnd.
+        public static int PlacingBegin()
+        {
+            _placingIds.Add(++_placingSeq);
+            _placingSince.Add(Time.realtimeSinceStartup);
+            return _placingSeq;
+        }
+
+        public static void PlacingEnd(int token)
+        {
+            int at = _placingIds.IndexOf(token);
+            if (at < 0) return;
+            _placingIds.RemoveAt(at);
+            _placingSince.RemoveAt(at);
+        }
+
+        /// A step counts for 45 s at most: one that never ends (abandoned with its host, a
+        /// nested step that threw) would otherwise hold it for good, and a later restore
+        /// does not renew it. The longest step waits 30 s.
+        public static bool Restoring
+        {
+            get
+            {
+                float now = Time.realtimeSinceStartup;
+                for (int i = _placingIds.Count - 1; i >= 0; i--)
+                    if (now - _placingSince[i] >= 45f) { _placingIds.RemoveAt(i); _placingSince.RemoveAt(i); }
+                return _placingIds.Count > 0;
+            }
         }
 
         /// After a restore in a cave: the cave families' spawners are scene

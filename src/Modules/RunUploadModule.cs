@@ -574,6 +574,18 @@ namespace ForestOverlay.Modules
                 if (!ok) { _busy = false; yield break; }
             }
 
+            if (text.Length > MaxBundleBytes)
+            {
+                // A long run with much fighting: it goes without its enemies' lines rather than
+                // not at all (T-1176). The file on disk keeps them.
+                string bare = ActorSet.StripActors(text);
+                if (bare.Length < text.Length && bare.Length <= MaxBundleBytes)
+                {
+                    Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies' lines (" +
+                                    (text.Length >> 10) + " KB) - sent without them (" + (bare.Length >> 10) + " KB); the saved run keeps them.");
+                    text = bare;
+                }
+            }
             if (text.Length > MaxBundleBytes) { Refuse(path, "larger than " + (MaxBundleBytes >> 20) + " MB"); _busy = false; yield break; }
             // The site moves the runner to the random id first; runs queued
             // under the old Steam-id hash go under it (T-0478) - a .run text

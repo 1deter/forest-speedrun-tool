@@ -46,6 +46,39 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void WornThingsTheCaptureLacksComeOff()
+        {
+            const int Rebreather = 143;
+            Assert.Equal(L(2), HandPlan.TakeOff(L(Bow, 0, Rebreather, 0), L(Axe)));      // T-1081
+            Assert.Empty(HandPlan.TakeOff(L(Bow, 0, Rebreather, 0), L(Rebreather)));      // worn at the capture: stays, the hands are not its business
+            Assert.Equal(L(2, 3), HandPlan.TakeOff(L(0, 0, Rebreather, Boots), null));   // not known: all, the save's slots go on after the load
+            Assert.Empty(HandPlan.TakeOff(L(Axe, Lighter, 0, 0), L()));
+            Assert.Empty(HandPlan.TakeOff(null, L()));
+        }
+
+        [Fact]
+        public void AfterAReplayWhatWasWornAtWatchGoesBackOnAndTheStartsComesOff()
+        {
+            const int Rebreather = 143;
+            // the start's slots after the replay: axe in hand, rebreather worn; at WATCH: bow, boots worn (T-1141)
+            Assert.Equal(L(2), HandPlan.TakeOff(L(Axe, 0, Rebreather, 0), L(Bow, Boots)));
+            List<HandPlan.Step> on = HandPlan.Build(null, L(Bow, Boots), L(Axe));
+            Assert.Equal(2, on.Count);
+            Assert.Equal(Bow, on[0].Id);
+            Assert.Equal(Boots, on[1].Id);   // equipped from the bag like the hands
+            Assert.Empty(HandPlan.TakeOff(L(Axe, 0, Rebreather, 0), L(Bow, Rebreather)));   // worn in both: stays on
+        }
+
+        [Fact]
+        public void ThePutBackWaitsForTheRestoresOwnEquipButNotForever()
+        {
+            Assert.True(HandPlan.EquipWait(1, 0.5f));    // a replay left at once: the start's equip still runs (T-1142)
+            Assert.True(HandPlan.EquipWait(2, 2.6f));    // a cutscene start's ReEquip
+            Assert.False(HandPlan.EquipWait(0, 0.5f));   // done
+            Assert.False(HandPlan.EquipWait(1, HandPlan.EquipWaitMax));   // dropped unfinished: no longer
+        }
+
+        [Fact]
         public void SameHandsNeedNothing()
         {
             Assert.Empty(HandPlan.Build(new[] { Axe, Lighter, -1 }, L(Axe, Lighter), L(Axe, Lighter)));

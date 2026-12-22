@@ -89,7 +89,7 @@ namespace ForestOverlay.Core
                     _cam.allowHDR = false;
                     _cam.allowMSAA = false;
                     _cam.useOcclusionCulling = false;
-                    _cam.nearClipPlane = 0.3f;
+                    _cam.nearClipPlane = PreviewRigMath.Near;
                     _cam.farClipPlane = 200f;
                     _cam.fieldOfView = PreviewRigMath.Fov;
                     _cam.depth = -100f;
