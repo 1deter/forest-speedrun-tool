@@ -411,3 +411,5 @@ h1 a.hl{text-decoration:underline;text-decoration-thickness:2px;text-underline-o
 .rules.pg .mid{align-self:stretch;display:flex;align-items:center} .rules.pg dd.mid .find.code{width:280px} .rules.pg dd.mid .find input{padding:4px 0 6px}
 .rules.pg dd .act{font-size:14px}
 .lead.l2{margin-top:6px;color:var(--grey)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.narrow.top>*:first-child{margin-top:0}

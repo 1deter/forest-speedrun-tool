@@ -350,7 +350,7 @@ def path(*parts):
 def install(state):
     ul=lambda items: '<ul class="feat">'+"".join(f'<li>{x}</li>' for x in items)+'</ul>'
     chk=lambda m,w,t: f'<dt class="ck {m}"><i></i>{w}</dt><dd>{t}</dd>'
-    body=('<div class="headrow"><h1>Install</h1><div class="acts"><a class="act" href="#">GitHub ↗</a></div></div><div class="narrow">'
+    body=('<h1 class="vh">Install</h1><div class="narrow top">'
       +band("INSTALL",[("1","Close the game"),("2",'Open PowerShell and paste<span class="cmd"><code>irm https://forest.deter.cloud/install.ps1 | iex</code><a class="act" href="#" data-copy>Copy</a></span>'),("3","Start the game and press <kbd>F2</kbd>")])
       +'<p class="quiet">Finds the game in the Steam library, adds the BepInEx mod loader if missing, asks about the practice tool. <a class="lnk" href="#">View the script ↗</a></p>'
       +'<div class="two"><div class="rules open pg"><div class="bhead">RUN TOOL</div>'+ul(["Timer and splits","Boards and official runs","Ghost deltas","Performance patches"])+'</div>'
