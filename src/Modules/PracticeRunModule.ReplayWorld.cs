@@ -44,6 +44,7 @@ namespace ForestOverlay.Modules
         private int _clockRunsFrom;         // the first frame the replay's clock runs in
         private int _camRestores;         // ReplayEnemies.Restores when the camera went on
         private bool _watchPending;
+        private bool _watchCancelled;     // Esc while the start loads: no camera when it lands (T-1143)
         private float _watchPendingUntil;
         private int _watchSeq;
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
@@ -101,6 +102,7 @@ namespace ForestOverlay.Modules
             Attempt compared = take ? null : _timer.ReferenceAttempt;
             int seq = ++_watchSeq;
             _watchPending = true;
+            _watchCancelled = false;
             _watchPendingUntil = Time.realtimeSinceStartup + WatchLoadTimeout;
             SetCamStatus("Loading the spot's start...");
             Ctx.Log.LogInfo("Replay camera: restoring the start state of '" + spot.Id + "' before playing, from " +
@@ -153,6 +155,25 @@ namespace ForestOverlay.Modules
             if (book.Length > 0) Ctx.Log.LogInfo("Replay camera: " + book + ".");
         }
 
+        /// From the WATCH click until the camera is on, in a game (T-1143; PC tester: Esc in the first
+        /// 0.08 s opened the pause menu, and the replay began when it closed): the mode counts as on
+        /// (ModeOn), so the game's Esc opens no pause menu (Game/PauseMenuEntry, ModeEsc.Hides) - a
+        /// cancelled one too, until its restore lands. The HUD column hides as in the replay.
+        private bool WatchOnItsWay { get { return WatchLoading && !PlayerRef.AtTitleScreen; } }
+
+        /// Esc then cancels the WATCH: the start's restore still lands, then the runner goes back
+        /// where they stood, with no replay. The key read itself, not ModeEscDown: that one skips the
+        /// frame after a window was open, which is the WATCH click's (checker); read in Update,
+        /// before the window's own Esc, so an Esc that closes the overlay is not taken here.
+        private void TickWatchPending()
+        {
+            if (!WatchOnItsWay || _watchCancelled || Host == null || Host.AnyPanelOpen() || MenuClose.PauseMenuOpen()) return;
+            if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            _watchCancelled = true;
+            SetCamStatus("Replay cancelled.");
+            Ctx.Log.LogInfo("Replay camera: cancelled by Esc while the start loads.");
+        }
+
         private void StartAfterRestore(int seq, bool take, Attempt compared, Segment spot, string logName, string error)
         {
             if (seq != _watchSeq || !_watchPending) return;   // a restart or a Go since
@@ -182,6 +203,14 @@ namespace ForestOverlay.Modules
                 _labAsked = false;
                 _startCave = _appliedCave = _practice.CaveNow();
                 Ctx.Log.LogInfo("Replay camera: start restored, " + _startCave.Describe() + ".");
+            }
+            if (_watchCancelled)
+            {
+                _watchCancelled = false;
+                _worldFollows = false;
+                Ctx.Log.LogInfo("Replay camera: not started - cancelled by Esc.");
+                PutRunnerBack();
+                return;
             }
             // A Full load leaves the level, and the timer lets its spot go: the compared run plays on its own.
             if (!take && _timer.Segment == null) { take = true; _watchRun = compared; }
@@ -282,6 +311,7 @@ namespace ForestOverlay.Modules
             if (_ownRestore) return;
             _watchSeq++;
             _watchPending = false;
+            _watchCancelled = false;
             EndReplayCamera(why, ReplayEnd.Stay);
             _placeKept = false;
         }

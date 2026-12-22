@@ -59,6 +59,36 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// The game's scene load (LevelLoadingOperation) is under way: unlike Now, false at the
+        /// idle title, true while a load from the title still shows the title scene (T-1139).
+        public static bool OperationRunning
+        {
+            get
+            {
+                if (!_resolved) Resolve();
+                try
+                {
+                    AsyncOperation op = _operation != null ? _operation() as AsyncOperation : null;
+                    return op != null && !op.isDone;
+                }
+                catch (Exception) { return false; }
+            }
+        }
+
+        /// The title's loading screen is shown: its `LoadingHolder` (TitleScreen/LoadingHolder) is
+        /// active from the slot's pick, 0.18-0.37 s before LevelLoadingOperation is set, and not at
+        /// the idle title (PC read 2026-12-22, tasks/notes/pc-2026-12-22zb-tester2/ld-pr133.txt on
+        /// claude/project-thread-9kykfb; T-1139). A name search (active objects only): for a
+        /// RESTART press, never per frame.
+        public static bool TitleLoadingShown
+        {
+            get
+            {
+                try { return GameObject.Find("LoadingHolder") != null; }
+                catch (Exception) { return false; }
+            }
+        }
+
         private static bool Read()
         {
             if (!_resolved) Resolve();

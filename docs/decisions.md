@@ -3105,6 +3105,14 @@ questions; the author answered them on cards on 2026-12-21:
 QA note 4: one Settings row, off by default, plays a short sound on a
 checkpoint and on a finish, and a different one on a new best.
 
+Defaults, the author's to change once heard (T-1055, 2026-12-22, from the
+PC tester's measured picks, relayed by the coordinator): checkpoint and
+finish `ui_upgrade_success` (0.80 s), a new best `ui_complete` (3.33 s); at
+the game's own volume (its FMOD mix); the row "Sounds at checkpoints and
+the finish" sits in Edit HUD > Timer > LAYOUT beside the timer's settings,
+stored in `[Runs] SegmentSounds`, not in a HUD profile. A run's first
+finish counts as a new best.
+
 ## Answers 2026-12-22 (project thread: the timer's backdrop, T-1073)
 
 - **Only the Backdrop slider darkens the timer** (author): the small
