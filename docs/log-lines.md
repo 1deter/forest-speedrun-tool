@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1524 log calls.
+308 prefixes from 1525 log calls.
 
 ## `ActionRecorder`
 
@@ -2290,6 +2290,7 @@ Written by ItemCounter.cs; info / warning.
 Meaning: The runner changed a run lines setting: drawn on / off (RUN LINES band), how they meet plants, rocks and ground (Hidden, Faint, Through), the live and finished lines.
 Written by PracticeRunModule.Lines.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs; info.
 
+- info `Run lines: Behind scenery moved from the old default Hidden to <behindNext>.`
 - info `Run lines: behind things set to <..>.`
 - info `Run lines: checkpoint labels moved from the old default to <next>.`
 - info `Run lines: checkpoint markers set to <text>.`
