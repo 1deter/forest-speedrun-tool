@@ -97,6 +97,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Every_word_the_bar_measured_is_laid_out()
+        {
+            // The bar copied four views after there were three, and WATCH broke on its first draw (2026-12-22).
+            float[] show = new float[ReplayBar.ShowWords.Length], caps = new float[ReplayBar.ShowWords.Length], views = new float[ReplayBar.ViewWords.Length];
+            for (int i = 0; i < show.Length; i++) { show[i] = 10f + i; caps[i] = 20f + i; }
+            for (int i = 0; i < views.Length; i++) views[i] = 30f + i;
+            ReplayBarLayout b = new ReplayBarLayout();
+            b.TakeWords(show, caps, views);
+            Assert.Equal(show, b.ShowW);
+            Assert.Equal(caps, b.ShowCapW);
+            Assert.Equal(views, b.ViewW);
+        }
+
+        [Fact]
         public void The_views_are_first_person_third_person_and_the_free_cam()
         {
             Assert.Equal(new[] { "FIRST PERSON", "THIRD PERSON", "FREE" }, ReplayBar.ViewWords);

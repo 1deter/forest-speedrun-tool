@@ -34,7 +34,7 @@ namespace ForestOverlay.Data
         /// The action line's width; 0 when it does not show.
         public float ActionW;
         public float SpeedWordW, SpeedW;
-        public readonly float[] ShowW = new float[3], ShowCapW = new float[3], ViewW = new float[ReplayBar.ViewWords.Length];
+        public readonly float[] ShowW = new float[ReplayBar.ShowWords.Length], ShowCapW = new float[ReplayBar.ShowWords.Length], ViewW = new float[ReplayBar.ViewWords.Length];
         public float ViewCapW;
         /// KEY HINTS > Replay: the caps may show.
         public bool Hints = true;
@@ -44,11 +44,18 @@ namespace ForestOverlay.Data
         public bool Caps, TwoRows, Action;
         public float ActionX, SpeedX, RightX, RightW;
 
+        /// The words' measured widths, however many there are.
+        public void TakeWords(float[] show, float[] showCaps, float[] views)
+        {
+            for (int i = 0; i < ShowW.Length; i++) { ShowW[i] = show[i]; ShowCapW[i] = showCaps[i]; }
+            for (int i = 0; i < ViewW.Length; i++) ViewW[i] = views[i];
+        }
+
         /// The right group's width, with or without its caps.
         public float RightWidth(bool caps)
         {
             float s = S, w = 0f;
-            for (int i = 0; i < 3; i++) w += (i > 0 ? WordGap * s : 0f) + (caps ? ShowCapW[i] + CapGap * s : 0f) + ShowW[i];
+            for (int i = 0; i < ShowW.Length; i++) w += (i > 0 ? WordGap * s : 0f) + (caps ? ShowCapW[i] + CapGap * s : 0f) + ShowW[i];
             w += GroupGap * s + (caps ? ViewCapW + CapGap * s : 0f);
             for (int i = 0; i < ViewW.Length; i++) w += (i > 0 ? WordGap * s : 0f) + ViewW[i];
             return w;
