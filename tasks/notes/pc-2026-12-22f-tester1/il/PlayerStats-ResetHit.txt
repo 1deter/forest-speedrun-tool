@@ -1,0 +1,9 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerStats::ResetHit
+
+=== PlayerStats::ResetHit ===
+    IL_0000: ret
+
+
+# 1 match(es)

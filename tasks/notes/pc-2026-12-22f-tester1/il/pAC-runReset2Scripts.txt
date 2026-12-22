@@ -1,0 +1,20 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl::runReset2Scripts
+
+=== playerAnimatorControl::runReset2Scripts ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean playerAnimatorControl::endGameCutScene
+    IL_0006: brtrue IL_002b
+    IL_000b: ldarg.0
+    IL_000c: call System.Void playerAnimatorControl::exitClimbMode()
+    IL_0011: ldarg.0
+    IL_0012: call System.Void playerAnimatorControl::resetCombo()
+    IL_0017: ldsfld playerHitReactions TheForest.Utils.LocalPlayer::HitReactions
+    IL_001c: callvirt System.Void playerHitReactions::disableControllerFreeze()
+    IL_0021: ldsfld playerHitReactions TheForest.Utils.LocalPlayer::HitReactions
+    IL_0026: callvirt System.Void playerHitReactions::disableBlockState()
+    IL_002b: ret
+
+
+# 1 match(es)

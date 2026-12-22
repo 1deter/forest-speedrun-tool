@@ -336,6 +336,7 @@ namespace ForestOverlay.Modules
             if (!_stateHashesChecked) { _stateHashesChecked = true; RehashStartStates(); }
             // What the hands rest in, so a reset can cut an action back to it.
             AnimReset.Track();
+            StaggerReset.Tick();
             UpdatePreview();
             TickEdit();
             TickOnline();
@@ -843,6 +844,8 @@ namespace ForestOverlay.Modules
             // speed live in the game's controller, and a Go in mid-air kept
             // them for the landing.
             string fall = Ctx.Bridge.EndFall();
+            string stagger = StaggerReset.End(Ctx.Bridge.Fpc);
+            if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
             // A game menu, the book (runner sxczurass), then a swing /
             // action in progress is cut (runner maks).
             string menu = MenuClose.IfOpen();

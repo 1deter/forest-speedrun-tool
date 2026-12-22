@@ -1,0 +1,8 @@
+== LeafShelter, spot s-bd95040a49e4
+  before the capture: ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=True RotateIcon=True
+== LeafShelter, spot s-bd95040a49e4
+  before the capture: (as before)
+  restart 1: 0.2 s ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
+             1 s   ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
+  restart 2: 0.2 s ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
+             1 s   ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
