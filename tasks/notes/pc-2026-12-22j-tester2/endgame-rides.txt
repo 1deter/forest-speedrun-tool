@@ -1,0 +1,60 @@
+0.00 s (54.0, -386.5, 1319.0) start caves True endgame True scenes CaveProps <caves> 
+8.76 s (153.8, -397.7, 1288.4) caves True endgame False scenes CaveProps <caves> 
+8.84 s (154.8, -397.7, 1288.1) frame 83 ms
+8.86 s (154.9, -397.7, 1288.1) caves True endgame False scenes CaveProps <caves> 
+8.89 s (155.3, -397.8, 1288.0) caves True endgame False scenes CaveProps <caves> 
+8.92 s (155.5, -397.8, 1287.9) caves True endgame False scenes CaveProps <caves> 
+8.93 s (155.7, -397.8, 1287.8) caves True endgame False scenes CaveProps <caves> 
+8.94 s (155.7, -397.8, 1287.8) caves True endgame False scenes CaveProps <caves> 
+8.96 s (156.1, -397.8, 1287.7) caves True endgame False scenes CaveProps <caves> 
+8.99 s (156.3, -397.8, 1287.7) caves True endgame False scenes CaveProps <caves> 
+9.04 s (156.9, -397.8, 1287.5) caves True endgame False scenes CaveProps <caves> 
+9.10 s (157.6, -397.9, 1287.3) caves True endgame False scenes CaveProps <caves> 
+9.14 s (158.2, -397.9, 1287.1) caves True endgame False scenes CaveProps <caves> 
+9.20 s (158.8, -397.9, 1287.0) frame 61 ms
+12.77 s (199.8, -400.0, 1275.0) arrived
+15.80 s (200.0, -400.0, 1275.0) done caves True endgame False scenes CaveProps <caves> health 100.0 -> 100.0
+0.00 s (200.0, -400.0, 1275.0) start caves True endgame False scenes CaveProps <caves> 
+5.19 s (140.3, -397.0, 1292.3) caves True endgame True scenes CaveProps <caves> 
+5.20 s (140.1, -397.0, 1292.4) caves True endgame True scenes CaveProps <caves> 
+5.24 s (139.8, -397.0, 1292.5) caves True endgame True scenes CaveProps <caves> 
+5.26 s (139.4, -397.0, 1292.6) caves True endgame True scenes CaveProps <caves> 
+5.28 s (139.2, -397.0, 1292.6) caves True endgame True scenes CaveProps <caves> 
+5.29 s (139.0, -396.9, 1292.7) caves True endgame True scenes CaveProps <caves> 
+5.30 s (139.0, -396.9, 1292.7) caves True endgame True scenes CaveProps <caves> 
+5.31 s (138.8, -396.9, 1292.8) caves True endgame True scenes CaveProps <caves> 
+5.32 s (138.8, -396.9, 1292.8) caves True endgame True scenes CaveProps <caves> 
+5.57 s (135.9, -396.8, 1293.6) frame 77 ms
+10.29 s (82.1, -391.7, 1309.9) frame 220 ms
+12.78 s (54.2, -386.5, 1319.0) arrived
+15.81 s (54.0, -386.5, 1319.0) done caves True endgame True scenes CaveProps <caves> health 100.0 -> 100.0
+0.00 s (54.0, -386.5, 1319.0) start caves True endgame True scenes CaveProps <caves> 
+3.52 s (154.1, -397.7, 1288.3) caves True endgame False scenes CaveProps <caves> 
+3.55 s (155.0, -397.8, 1288.0) caves True endgame False scenes CaveProps <caves> 
+3.58 s (155.5, -397.8, 1287.9) caves True endgame False scenes CaveProps <caves> 
+3.61 s (156.5, -397.8, 1287.6) caves True endgame False scenes CaveProps <caves> 
+3.62 s (157.0, -397.8, 1287.5) caves True endgame False scenes CaveProps <caves> 
+3.63 s (157.0, -397.8, 1287.5) caves True endgame False scenes CaveProps <caves> 
+3.65 s (157.9, -397.9, 1287.2) caves True endgame False scenes CaveProps <caves> 
+3.68 s (158.4, -397.9, 1287.1) caves True endgame False scenes CaveProps <caves> 
+3.72 s (159.8, -398.0, 1286.6) caves True endgame False scenes CaveProps <caves> 
+3.75 s (160.3, -398.0, 1286.5) caves True endgame False scenes CaveProps <caves> 
+3.76 s (160.8, -398.0, 1286.4) caves True endgame False scenes CaveProps <caves> 
+5.12 s (199.6, -400.0, 1275.1) arrived
+8.15 s (200.0, -400.0, 1275.0) done caves True endgame False scenes CaveProps <caves> health 100.0 -> 100.0
+0.00 s (200.0, -400.0, 1275.0) start caves True endgame False scenes CaveProps <caves> 
+2.09 s (140.0, -397.0, 1292.4) caves True endgame True scenes CaveProps <caves> 
+2.10 s (139.6, -397.0, 1292.5) caves True endgame True scenes CaveProps <caves> 
+2.11 s (139.1, -397.0, 1292.7) caves True endgame True scenes CaveProps <caves> 
+2.13 s (138.6, -396.9, 1292.8) caves True endgame True scenes CaveProps <caves> 
+2.14 s (138.6, -396.9, 1292.8) caves True endgame True scenes CaveProps <caves> 
+2.15 s (138.1, -396.9, 1292.9) caves True endgame True scenes CaveProps <caves> 
+2.16 s (137.6, -396.9, 1293.1) caves True endgame True scenes CaveProps <caves> 
+2.17 s (137.6, -396.9, 1293.1) caves True endgame True scenes CaveProps <caves> 
+2.59 s (125.7, -396.3, 1296.6) caves True endgame True scenes CaveProps <caves> endgame_streaming
+5.11 s (54.3, -386.6, 1318.9) arrived
+7.21 s (54.0, -386.5, 1319.0) frame 4625 ms
+7.46 s (54.0, -386.5, 1319.0) caves True endgame True scenes CaveProps <caves> endgame_streaming endgame_animPrefabs(loading)
+7.46 s (54.0, -386.5, 1319.0) frame 249 ms
+7.49 s (54.0, -386.5, 1319.0) caves True endgame True scenes CaveProps <caves> endgame_streaming endgame_animPrefabs
+8.14 s (54.0, -386.5, 1319.0) done caves True endgame True scenes CaveProps <caves> endgame_streaming endgame_animPrefabs health 100.0 -> 100.0
