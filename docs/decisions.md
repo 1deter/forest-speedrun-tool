@@ -3049,8 +3049,9 @@ the checkpoint dots and the ghost's marker are drawn 0.12 m over the feet
 crouched capsule keeps its feet there too). Only the drawing moves: what is
 recorded, and the timing, zones and comparisons computed from it, are as
 before, so old recordings draw at the feet as well. The website's 3D view
-draws its lines the same way (`map3d.js` `LINE_DROP`); its ghost ball stays
-at the recorded place.
+draws its lines the same way (`map3d.js` `LINE_DROP`), and its ghost ball
+sits on the line, Follow framing it there (the coordinator's call: a ball
+2.23 m over its own line read as wrong).
 
 With the lines at the feet, **Behind scenery** defaults to **Faint** (the
 coordinator's call, 2026-12-22, the author's to overturn): the PC tester

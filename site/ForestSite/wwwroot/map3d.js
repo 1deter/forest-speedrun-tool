@@ -37,6 +37,8 @@ const P = (x, y, z) => new THREE.Vector3(x, y, -z);
 // A run's line is drawn just over the runner's feet, as in the game (the
 // author, 2026-12-22): a path point is the centre of the player's capsule,
 // the feet 2.35 m under it, the line 0.12 m over them (Data/GhostBody.LineDrop).
+// The ghost ball sits on the line too, Follow frames it there, and a hover
+// finds the line where it is drawn.
 const LINE_DROP = 2.23;
 
 // --- fat lines -----------------------------------------------------------------
@@ -848,7 +850,7 @@ class Map3D {
       const s = RunMap.at(g.userData.run.path, this.time);
       g.visible = !!s;
       if (!s) continue;
-      g.position.set(s[1], s[2], -s[3]);
+      g.position.set(s[1], s[2] - LINE_DROP, -s[3]);   // on its line, as the game's ghost post
       const ground = RunMap.groundAt(s[1], s[3]);
       under.push({ run: g.userData.run, under: ground !== null && s[2] < ground - UNDER });
     }
@@ -916,7 +918,7 @@ class Map3D {
     const f = this.follow, t = this.time;
     const s = RunMap.at(run.path, t), b = RunMap.at(run.path, t - 0.4);
     if (!s) return false;
-    const target = new THREE.Vector3(s[1], s[2] + FOLLOW_HEAD, -s[3]);
+    const target = new THREE.Vector3(s[1], s[2] - LINE_DROP + FOLLOW_HEAD, -s[3]);   // over the ghost on its line
     const dx = s[1] - b[1], dz = -(s[3] - b[3]);
     let moving = false;
     if (Math.hypot(dx, dz) > 0.05) {
@@ -1077,7 +1079,7 @@ class Map3D {
     this.camera.updateMatrixWorld();
     let best = null, bestD = maxPx;
     for (const run of this.runs) for (const s of run.path) {
-      v.set(s[1], s[2], -s[3]).project(this.camera);
+      v.set(s[1], s[2] - LINE_DROP, -s[3]).project(this.camera);   // where the line is drawn
       if (v.z > 1 || v.z < -1) continue;
       const d = Math.hypot((v.x + 1) / 2 * w - px, (1 - v.y) / 2 * h - py);
       if (d < bestD) { bestD = d; best = { run, t: s[0] }; }
