@@ -70,8 +70,10 @@ namespace ForestOverlay.Game
             object anim = DeathSequence.Static(local, "AnimControl");
             if (anim == null || !DeathSequence.IsTrue(DeathSequence.Get(anim, "knockedDown"))) return false;
 
-            // The rest of its coroutines are the hard landing's (ended
-            // above) and one-frame ones.
+            // By all, not by name: the FSM starts it, and which overload it
+            // uses is not in the IL read. Its others are the hard landing's
+            // (ended above), the slow speeds and pushes of a hit, short
+            // waits with nothing to put back, and a co-op renderer refresh.
             reactions.StopAllCoroutines();
 
             // enableExplodeCamera's last block, in its order.
@@ -122,7 +124,13 @@ namespace ForestOverlay.Game
             if (body != null)
             {
                 body.collisionDetectionMode = CollisionDetectionMode.Discrete;
-                body.velocity = Vector3.zero;   // the pushes already given
+                // The pushes: those already given are velocity, those since
+                // the last physics step wait in the body (hundreds of m/s
+                // after the pause menu, game-notes *Bomb boost*), and
+                // zeroing the velocity leaves them. PhysX's putToSleep
+                // clears applied forces and velocity.
+                body.velocity = Vector3.zero;
+                if (!body.isKinematic) { body.Sleep(); body.WakeUp(); }
             }
             return true;
         }

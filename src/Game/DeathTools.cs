@@ -214,6 +214,9 @@ namespace ForestOverlay.Game
                 float look = rotator != null && _rotationSpeed != null ? (float)_rotationSpeed.GetValue(rotator) : StaggerPlan.Look;
                 if (!StaggerPlan.Landing(jumpLand, pending, look)) return "";
                 UndoLanding(fpc);
+                // A glider crash's landing drags for 0.65 s; its Invoke then
+                // only switches off what is off.
+                DeathSequence.Set(fpc, "enforceHighDrag", false);
                 Animator a = _animator != null ? _animator.GetValue(null) as Animator : null;
                 if (a != null && a.HasState(0, BodyIdle)) a.CrossFadeInFixedTime(BodyIdle, 0f, 0, 0f);
                 return "hard landing ended";
