@@ -197,6 +197,7 @@ namespace ForestOverlay.Modules
 
             Attempt src = Watched;
             _camOn = true;
+            _camRestores = ReplayEnemies.Restores;
             _camSource = src;
             _clock.Start(ReplayCamera.EndOf(src), 0f);
             _ghostYaw = ReplayCamera.HeadingAt(src, 0f, 0f);
@@ -290,6 +291,10 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn) return;
             if (!_replayCam.Active) { EndReplayCamera("the camera changed (a load)", ReplayEnd.Stay); return; }
+            // A restore under the replay ends it as it begins (OnRestoreDuringReplay); this is the
+            // same end for one that got past that: no cave switch after it, no way back to the
+            // WATCH place, the spot and the hands as the load left them (I-0375, I-0352).
+            if (ReplayEnemies.Restores != _camRestores) { LeaveReplayToTheRunner("a state was restored"); return; }
             if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off", ReplayEnd.Stay); return; }
             if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode", ReplayEnd.Stay); return; }
             if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started", ReplayEnd.Stay); return; }

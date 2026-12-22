@@ -2749,8 +2749,22 @@ his to overturn.
   recorded.
 - *No fade.* The ghost's opacity setting does not apply to enemies (the
   game's own opaque materials).
-- *Live enemies.* **Left in by default** (fifth check, 2026-12-22): they
-  share the replay, as they did before this task. Taking them out is
+- *Live enemies.* **Hidden and frozen where they stand while a replay
+  shows a run's recorded enemies, and switched back on as they were at
+  its end (T-1152; always, no setting).** A run that recorded no enemy
+  leaves them alone. **A state restored during a replay ends the replay
+  (2026-12-22, I-0375 / I-0352):** a quick load, a checkpoint or a
+  savestate loaded under it ends it as the restore begins, the way a
+  restart does (`ReplayEnemies.Restoring`), and the runner stays where
+  the load puts them: no cave switch after it, no way back to the WATCH
+  place, the spot and the hands as the load left them. Before, only the
+  enemies and breaks stopped and the camera went on. A panel that came
+  with a cave loaded during the replay is added to the replay's list
+  before it is broken, so the end puts it back too (I-0376; whether
+  those panels stream with their cave is not confirmed). How it got
+  here, oldest first:
+  *First* **left in by default** (fifth check, 2026-12-22): they
+  share the replay, as they did before this task. Taking them out was
   built but behind `[Runs] ReplayClearsEnemies` (config file only, off),
   because the code shows they would not always come back: a cave start
   state keeps the live enemies instead of rebuilding them

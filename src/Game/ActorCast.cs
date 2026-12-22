@@ -330,9 +330,18 @@ namespace ForestOverlay.Game
         /// Counts the savestate restores, for a replay to notice one.
         public static int Restores;
 
+        /// Called as a restore begins, before it touches the world: the replay
+        /// ends itself here (the practice run module), as it does for a restart.
+        public static Action Restoring;
+
         public static void StateRestored()
         {
             Restores++;
+            if (Restoring != null)
+            {
+                try { Restoring(); }
+                catch (Exception) { }   // the replay's own tick notices Restores and ends it
+            }
             Back();
         }
 

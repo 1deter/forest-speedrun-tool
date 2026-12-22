@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
         private bool _ownRestore;         // the restart starting now is this module's own
+        private int _camRestores;         // ReplayEnemies.Restores when the camera went on
         private bool _watchPending;
         private float _watchPendingUntil;
         private int _watchSeq;
@@ -285,5 +286,13 @@ namespace ForestOverlay.Modules
         }
 
         private void OnRestartDuringReplay() { LeaveReplayToTheRunner("a restart"); }
+
+        /// A quick load, a checkpoint or a savestate loaded under a replay that is on (its own start
+        /// is restored before the camera is): the replay ends before the restore touches the world,
+        /// and the runner stays where the load puts them (I-0375, I-0352).
+        private void OnRestoreDuringReplay()
+        {
+            if (_camOn) LeaveReplayToTheRunner("a state is restored");
+        }
     }
 }

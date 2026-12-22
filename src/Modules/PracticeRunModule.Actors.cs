@@ -141,6 +141,13 @@ namespace ForestOverlay.Modules
                 WorldBreak b = breaks[_breaksDone];
                 if (b.Kind != WorldBreak.Panel) continue;
                 Component panel = PanelKeeper.CanPutBack ? PanelKeeper.Current.Nearest(b.P, BreakReach) : null;
+                if (panel != null)
+                {
+                    // A panel that came with a cave loaded since the replay's start is not in
+                    // the list taken then, and what is not listed is not put back (I-0376).
+                    string was = PanelKeeper.Current.Entry(panel);
+                    if (was != null && !_panelsBefore.Contains(was)) _panelsBefore.Add(was);
+                }
                 if (panel != null && PanelKeeper.Current.Break(panel)) { broke++; _breaksMade = true; }
                 else missing++;
             }
