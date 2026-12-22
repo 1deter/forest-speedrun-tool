@@ -19,9 +19,10 @@ namespace ForestOverlay.Game
     // not in the list (LogStore). The held items come back from the start
     // state file (SavestateBridge.ReEquip), not from here.
     //
-    // A replay takes the stats alone before WATCH restores the spot's start
-    // and puts them back with the runner (author, 2026-12-22: "noclip + replay
-    // shouldn't refill your health").
+    // A replay takes the stats and the items before WATCH restores the spot's
+    // start and puts them back with the runner (author, 2026-12-22: "noclip +
+    // replay shouldn't refill your health"; "of course you'd get your own
+    // inventory back"). Logs are not among them (LogStore).
     // ------------------------------------------------------------------
     public sealed class PlayerKeep
     {

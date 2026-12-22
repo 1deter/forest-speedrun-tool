@@ -503,9 +503,11 @@ concept before changing its feature. Where the code lives:
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
-  rebreather, the warm suit; T-1135, T-1141), equipped from the restored
-  bag; health, stamina, energy, food and water
-  are the runner's from WATCH again (T-1181); the inventory of the restored start stays. The time of day,
+  rebreather, the warm suit; T-1135, T-1141), equipped from their own bag:
+  the inventory is the runner's from WATCH again, item counts set back
+  before the hands are filled (author, 2026-12-22, T-1343; logs are not an
+  inventory item and stay the start's); health, stamina, energy, food and
+  water are the runner's from WATCH again (T-1181). The time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
   move as recorded, in the picture alone; at the end

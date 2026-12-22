@@ -46,7 +46,7 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
-        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats they had
+        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats and inventory they had
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -140,7 +140,9 @@ namespace ForestOverlay.Modules
             {
                 _before = _practice.HerePlace("a replay");
                 _before.Hands = hands;
-                string lost = _statsBefore.TakeStats();
+                // The inventory too: the restored start's is not theirs (author, 2026-12-22: "of course
+                // you'd get your own inventory back"); the held items come back by Place.Hands.
+                string lost = _statsBefore.Take();
                 if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
             }
             else _statsBefore.Forget();
