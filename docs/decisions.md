@@ -3174,8 +3174,9 @@ checkpoint and on a finish, and a different one on a new best.
 - It starts only when the restore is through, because the restore's own
   work needs game time to pass: never in the hold's first two frames; not
   while a savestate action runs; not until the enemies are on their spots and the ones the
-  placement sent away are gone (`EnemyKeeper.PlacedAndCleared`: 1.2 s
-  after the placement, the game's despawn takes 1 s of game time); not while
+  placement sent away are gone (`EnemyKeeper.Clearing`: 1.2 s of game
+  time after any placement, whether its step still runs or not; the
+  game's despawn takes 1 s of game time); not while
   `SavestateModule.Settling` is on, which counts every late job of a
   restore while it runs (`Late`): held items put back (the lighter's
   put-away), the rope grab, a ride, a door, a cutscene's fast-forward,
