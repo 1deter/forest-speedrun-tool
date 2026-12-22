@@ -613,7 +613,7 @@ frame or the two after it:
 | Frame | What |
 |---|---|
 | 0 | every keeper; the held items equipped (T-1047); the new plane wreck made (`MakePlaneNow`: the game's 0.3 s + 0.15 s waits cancelled) |
-| +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s) |
+| +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s); they spawn the frame after, ~20 ms for 18, the old ones go 1 s on |
 | +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
 | 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
 | 3.5 s | only when saplings were cut again from another world: their sticks, once they lie (one search) |
@@ -624,9 +624,14 @@ nearest cave panel, each a world search for a log line. To study a restore:
 `set static:ForestOverlay.Modules.SavestateModule ListLeftovers true`.
 `SceneCache` keeps its lookups through `MainSceneGreebles` and
 `MainSceneWorldStorySpots`, which every restore reloads itself. A newer
-restore stops what an older one still had to do (`_inPlaceSeq`). If the
-game's spawn loop died with the restore, the enemies line says "the game's
-spawn loop is NOT running"; `FamiliesAfter` (seconds) delays the setup.
+restore stops what an older one still had to do (`_inPlaceSeq`);
+`FamiliesAfter` (seconds) delays the setup.
+**The two ~180 ms frames in the second after a restart** were garbage
+collections, set off by the held map redrawing itself
+(`CaveMapDrawer.RevealMapRoutine`, 12.3 KB a visited cell a frame for 1 s;
+players with the map only). `Game/CaveMapRedraw` (`[Performance]
+RestoreMapAtOnce`) writes the finished colours once for a redraw within 5 s
+of a restore; the log says "the held map drawn at once (n cells)".
 The ~30 ms hitch every second for 10 s after a restart was `RemoveLatePickups`:
 ten walks of the world for pickups that switch on late (a cave's coins),
 after every restore of a state captured in another session. Now the

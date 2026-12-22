@@ -319,6 +319,11 @@ namespace ForestOverlay.Game
                 "After a savestate restore the tool went on for seconds: it searched the whole world again and again and set the " +
                 "cannibals up twice, each a small stutter while you already play. Do it once, as part of the restore itself.",
                 delegate { RestoreLessLateWork = true; return ""; }, delegate { RestoreLessLateWork = false; });
+            Add(config, "RestoreMapAtOnce", "Savestates: draw the held map at once",
+                "After a savestate restore the game faded the map you carry back in cell by cell, making megabytes of garbage a " +
+                "frame for a second; clearing it up froze the game twice for ~0.18 s just as you set off. Draw the finished map " +
+                "in one go.",
+                delegate { return CaveMapRedraw.Apply(_harmony, _log); }, delegate { CaveMapRedraw.Remove(_harmony); });
             Add(config, "CheckpointCaptureLean", "Checkpoint states: capture without the save's memory clean-up",
                 "Capture at checkpoints took each state through the game's save text, which first walks every loaded asset to " +
                 "free unused ones (a ~0.35 s frame) and runs two or three full garbage collections (~0.08 s each), and its " +

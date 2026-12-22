@@ -935,6 +935,7 @@ namespace ForestOverlay.Modules
             Ctx.Practice.Mark("savestate restore (in place)");
             PickupKeeper.Armed = true;
             BossHold.Arm();
+            CaveMapRedraw.Arm();
             // In a swim: its exit, when the restore takes the player out of
             // the water, ends without its re-equips (SwimTools, T-0572).
             SwimTools.Arm();
@@ -1003,6 +1004,8 @@ namespace ForestOverlay.Modules
                 // The steps below share one frame (T-0148: theirs was the
                 // first hitch after a restart) - the line says what it took.
                 System.Diagnostics.Stopwatch steps = System.Diagnostics.Stopwatch.StartNew();
+                string slowBefore = RestoreGarbage.SlowSteps();
+                RestoreGarbage.StepFrom();
                 int searchesBefore = SceneCache.Searches, keptBefore = SceneCache.Hits;
                 _busy = false;
                 FullCapacityWatch.RestoreEnded();
@@ -1196,6 +1199,7 @@ namespace ForestOverlay.Modules
                 string stanceNote = r.Ok && file != null ? Stance.Apply(file.Stance) : "";
                 if (r.Ok && file != null) LogStore.Apply(file.Logs, "Savestate restore " + what);
 
+                RestoreGarbage.Mark("the player's place");
                 // The hands were emptied for the restore; put back what they
                 // held at capture (runner maks: the lighter came back away,
                 // and unlit). Its own log line, a moment later.
@@ -1227,10 +1231,14 @@ namespace ForestOverlay.Modules
                 else if (r.Ok && captured != null && captured.Count > 0)
                     Ctx.Runner.StartCoroutine(_bridge.ReEquip(captured, NameOfItem, OlderThanNewest(), handsBack));
                 else handsBack("");
+                RestoreGarbage.Mark("the held items");
                 // The new plane wreck in this frame, not half a second on.
                 string planeNote = PerfPatches.RestoreLessLateWork && r.Ok ? _bridge.MakePlaneNow() : "";
+                RestoreGarbage.Mark("the plane wreck");
                 if (r.Ok && file != null) HoldRopeHeight(file, "Savestate restore " + what);
 
+                RestoreGarbage.Mark("the rope");
+                string slowAfter = RestoreGarbage.SlowSteps();
                 string line = "restore " + what + " in place: " + r.Message +
                               ", pickups put back " + pickups +
                               (presentPickups == null ? " (all kept)" : "") +
@@ -1255,8 +1263,10 @@ namespace ForestOverlay.Modules
                               (greebleNote.Length == 0 ? "" : " | " + greebleNote) +
                               (enemyNote.Length == 0 ? "" : " | " + enemyNote) +
                               (planeNote.Length == 0 ? "" : " | " + planeNote) +
-                              " | after the load: " + steps.ElapsedMilliseconds + " ms, " +
-                              (SceneCache.Searches - searchesBefore) + " scene search(es), " + (SceneCache.Hits - keptBefore) + " kept";
+                              " | after the load: " + steps.ElapsedMilliseconds + " ms" +
+                              (slowAfter.Length == 0 ? "" : " (" + slowAfter + ")") + ", " +
+                              (SceneCache.Searches - searchesBefore) + " scene search(es), " + (SceneCache.Hits - keptBefore) + " kept" +
+                              (slowBefore.Length == 0 ? "" : " | the load's steps, ms: " + slowBefore);
                 RestoreGarbage.Mark("the rest");
                 string garbage = RestoreGarbage.Describe();
                 if (garbage.Length > 0) line += " | " + garbage;
@@ -1546,13 +1556,11 @@ namespace ForestOverlay.Modules
                     // The hold until here: a setup of the game's in between
                     // would throw the rebuilt families away.
                     SetupHold.Release();
-                    while (rebuilt == null || Time.realtimeSinceStartup - _enemies.SetupAt < 5f)
+                    while (rebuilt == null)
                     {
                         yield return null;
                         if (stale()) yield break;
                     }
-                    string loop = _enemies.SpawnLoopNote();
-                    if (loop.Length > 0) rebuilt += " | " + loop;
                 }
                 else
                 {

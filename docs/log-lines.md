@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1432 log calls.
+300 prefixes from 1434 log calls.
 
 ## `ActionRecorder`
 
@@ -2344,8 +2344,10 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 ## `Savestate`
 
 Meaning: A savestate's general lines: a failure, a forced unload, ids adopted from another save.
-Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
+Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 
+- warning `Savestate: the held map could not be drawn at once: <ex.Message>`
+- info `Savestate: the held map drawn at once (<_cells> cells).`
 - info `<..>` *(declared)*
 - warning `Savestate: <..> failed: <..>`
 - warning `Savestate: ForcedUnload(<unload>) failed: <..>`

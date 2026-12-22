@@ -115,31 +115,10 @@ namespace ForestOverlay.Game
         /// (before its sleep check, which runs ~4.5 s longer).
         public float PlacedAt { get; private set; }
 
-        /// realtimeSinceStartup when the last Rebuild ran the game's setup.
-        public float SetupAt { get; private set; }
-
         private bool SetupLocked(MonoBehaviour ctrl)
         {
             try { return _setupBreak != null && _setupBreak.FieldType == typeof(bool) && (bool)_setupBreak.GetValue(ctrl); }
             catch (Exception) { return false; }
-        }
-
-        /// Whether the game's spawn loop (updateSpawns) started after a
-        /// Rebuild: its first step, 3 s after the setup, takes the destroyed
-        /// families off allWorldSpawns, so ones still listed 5 s on mean it
-        /// died with the restore (game-notes *Enemies across an in-place
-        /// restore*). "" when it runs or cannot be told.
-        public string SpawnLoopNote()
-        {
-            try
-            {
-                MonoBehaviour ctrl = Controller();
-                IList list = ctrl != null && _worldSpawns != null ? _worldSpawns.GetValue(ctrl) as IList : null;
-                int dead = 0;
-                for (int i = 0; list != null && i < list.Count; i++) if ((list[i] as UnityEngine.Object) == null) dead++;
-                return dead == 0 ? "" : "the game's spawn loop is NOT running (" + dead + " removed famil" + (dead == 1 ? "y" : "ies") + " still listed)";
-            }
-            catch (Exception) { return ""; }
         }
 
         public EnemyKeeper(ManualLogSource log)
@@ -440,7 +419,6 @@ namespace ForestOverlay.Game
                 if (stale != null && stale()) yield break;
             }
             float locked = Time.realtimeSinceStartup - lockFrom;
-            int aliveBefore = AliveCount(ctrl);
             try
             {
                 // Despawns every cannibal, destroys the world families, zeroes
@@ -449,13 +427,12 @@ namespace ForestOverlay.Game
                 // one passes.
                 SetupHold.RunOwn(delegate { _startSetup.Invoke(ctrl, null); });
                 setupNote = "setup run" + (locked > 0.05f ? " (after its " + locked.ToString("0.0", CultureInfo.InvariantCulture) + " s lock)" : "");
-                SetupAt = Time.realtimeSinceStartup;
             }
             catch (Exception ex) { done("positions: the game's setup failed (" + (ex.InnerException ?? ex).Message + ")"); yield break; }
-            // The despawns are coroutines; with nothing alive (a Full load
-            // with the game's setup held) there is nothing to wait for.
-            if (aliveBefore != 0) yield return new WaitForSecondsRealtime(0.5f);
-            else yield return null;
+            // The old cannibals go 1 s on whatever happens here (despawnGo),
+            // and the setup lists them before it first yields (IL, T-1046):
+            // the new ones can come now, in the restore's own hitch.
+            yield return null;
             if (stale != null && stale()) yield break;
 
             // Build every captured world family; cave families are scene

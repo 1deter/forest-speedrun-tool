@@ -2170,6 +2170,18 @@ Full load runs it 6 s after in game (the game's setup ~5 s in despawns
 everything first). Confirmed in cave 6: 3 of 3 placed after both, the
 babies stay at 7.
 
+**The setup waits for an empty list (IL, 2026-12-22, T-1046).**
+`setupFamilies` starts `despawnGo` for each active cannibal and then yields
+every frame while `activeCannibals.Count > 0`; only after that does it
+destroy `allWorldSpawns`, zero the counters and start `updateSpawns`.
+`despawnGo` waits 1 s first, then despawns at once (its `test` flag is always
+true, so the 70 m and off-camera branches never run). A cannibal spawned
+within that second keeps the setup waiting until every one is gone.
+`updateSpawns` removes destroyed entries from the lists once, at its start,
+and ends when `allWorldSpawns` reaches the wanted count: it is no permanent
+loop, so destroyed families still listed prove nothing about it. Cost (profiler,
+18 cannibals): the spawns 16-19 ms in one frame.
+
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
 spawn lists and calls `startSetupFamilies` (day > 0, or day 0 with
@@ -5388,7 +5400,9 @@ the check cancelled (`CancelInvoke CheckMaterialToggle`): 0 collections
 in 3 of 3 exits. The component is disabled until the player owns the map
 (item 196, `CheckMapOwnerchip`), so a player without it marks no cell
 (IL only). The collector here runs after roughly 80-110 MB allocated
-since the last one (heap 300-420 MB).
+since the last one (heap 300-420 MB). A savestate restore's reload of the
+player does the same redraw: two collections of 176-182 ms, ~50 frames apart
+(profiler, 2026-12-22); `Game/CaveMapRedraw` draws it at once there (T-1046).
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene
