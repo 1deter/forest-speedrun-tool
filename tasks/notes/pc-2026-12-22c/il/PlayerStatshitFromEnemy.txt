@@ -1,0 +1,217 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerStats::hitFromEnemy
+
+=== PlayerStats::hitFromEnemy ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_0006: ldc.i4.0
+    IL_0007: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_000c: stloc.0
+    IL_000d: ldloca.s V_0
+    IL_000f: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0014: ldarg.0
+    IL_0015: ldfld System.Int32 PlayerStats::enterCaveHash
+    IL_001a: bne.un IL_0020
+    IL_001f: ret
+    IL_0020: ldarg.0
+    IL_0021: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_0026: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_002b: brfalse IL_0054
+    IL_0030: ldsfld TheForest.Tools.EventRegistry TheForest.Tools.EventRegistry::Enemy
+    IL_0035: ldsfld System.Object TheForest.Tools.TfEvent::EnemyContact
+    IL_003a: ldarg.0
+    IL_003b: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_0040: callvirt !!0 UnityEngine.Component::GetComponentInParent<enemyType>()
+    IL_0045: callvirt EnemyType enemyType::get_Type()
+    IL_004a: box EnemyType
+    IL_004f: callvirt System.Void TheForest.Tools.EventRegistry::Publish(System.Object,System.Object)
+    IL_0054: ldarg.0
+    IL_0055: call System.Boolean PlayerStats::get_IsHealthInGreyZone()
+    IL_005a: stloc.1
+    IL_005b: ldloc.1
+    IL_005c: brtrue IL_0084
+    IL_0061: ldarg.1
+    IL_0062: conv.r4
+    IL_0063: ldarg.0
+    IL_0064: ldfld System.Single PlayerStats::Health
+    IL_0069: ble.un IL_0084
+    IL_006e: ldarg.1
+    IL_006f: ldc.i4.1
+    IL_0070: ldarg.0
+    IL_0071: ldfld System.Single PlayerStats::Health
+    IL_0076: call System.Int32 UnityEngine.Mathf::FloorToInt(System.Single)
+    IL_007b: ldc.i4.1
+    IL_007c: sub
+    IL_007d: call System.Int32 UnityEngine.Mathf::Clamp(System.Int32,System.Int32,System.Int32)
+    IL_0082: starg.s getDamage
+    IL_0084: ldc.r4 0
+    IL_0089: stloc.2
+    IL_008a: ldarg.0
+    IL_008b: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_0090: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0095: brfalse IL_00d5
+    IL_009a: ldarg.0
+    IL_009b: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00a0: ldarg.0
+    IL_00a1: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_00a6: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00ab: callvirt UnityEngine.Transform UnityEngine.Transform::get_root()
+    IL_00b0: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00b5: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformPoint(UnityEngine.Vector3)
+    IL_00ba: stloc.3
+    IL_00bb: ldloca.s V_3
+    IL_00bd: ldfld System.Single UnityEngine.Vector3::x
+    IL_00c2: ldloca.s V_3
+    IL_00c4: ldfld System.Single UnityEngine.Vector3::z
+    IL_00c9: call System.Single UnityEngine.Mathf::Atan2(System.Single,System.Single)
+    IL_00ce: ldc.r4 57.29578
+    IL_00d3: mul
+    IL_00d4: stloc.2
+    IL_00d5: ldarg.0
+    IL_00d6: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_00db: ldstr "stickBlock"
+    IL_00e0: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_00e5: brfalse IL_00ff
+    IL_00ea: ldloc.2
+    IL_00eb: ldc.r4 60
+    IL_00f0: bge.un IL_00ff
+    IL_00f5: ldloc.2
+    IL_00f6: ldc.r4 -60
+    IL_00fb: cgt
+    IL_00fd: br.s IL_0100
+    IL_00ff: ldc.i4.0
+    IL_0100: stloc.s V_4
+    IL_0102: ldloc.s V_4
+    IL_0104: brfalse IL_016b
+    IL_0109: ldarg.0
+    IL_010a: ldfld System.Single PlayerStats::blockDamagePercent
+    IL_010f: ldc.r4 0
+    IL_0114: ble.un IL_0156
+    IL_0119: ldarg.0
+    IL_011a: ldfld PlayerStats/ArmorTypes[] PlayerStats::CurrentArmorTypes
+    IL_011f: ldarg.0
+    IL_0120: ldfld System.Int32 PlayerStats::ArmorVis
+    IL_0125: ldelem.i4
+    IL_0126: brtrue IL_014b
+    IL_012b: ldarg.1
+    IL_012c: conv.r4
+    IL_012d: ldarg.0
+    IL_012e: ldfld System.Single PlayerStats::blockDamagePercent
+    IL_0133: ldc.r4 6
+    IL_0138: div
+    IL_0139: mul
+    IL_013a: call System.Int32 UnityEngine.Mathf::FloorToInt(System.Single)
+    IL_013f: stloc.s V_5
+    IL_0141: ldarg.0
+    IL_0142: ldloc.s V_5
+    IL_0144: ldc.i4.1
+    IL_0145: ldc.i4.0
+    IL_0146: call System.Void PlayerStats::Hit(System.Int32,System.Boolean,PlayerStats/DamageType)
+    IL_014b: leave IL_0156
+    IL_0150: pop
+    IL_0151: leave IL_0156
+    IL_0156: ldarg.0
+    IL_0157: ldfld PlayMakerFSM PlayerStats::pm
+    IL_015c: ldstr "blockReaction"
+    IL_0161: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_0166: br IL_01a4
+    IL_016b: ldarg.0
+    IL_016c: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_0171: ldstr "stickBlock"
+    IL_0176: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_017b: brfalse IL_0185
+    IL_0180: ldarg.1
+    IL_0181: ldc.i4.2
+    IL_0182: div
+    IL_0183: starg.s getDamage
+    IL_0185: ldarg.0
+    IL_0186: ldarg.1
+    IL_0187: ldc.i4.0
+    IL_0188: ldc.i4.0
+    IL_0189: call System.Void PlayerStats::Hit(System.Int32,System.Boolean,PlayerStats/DamageType)
+    IL_018e: ldarg.0
+    IL_018f: call System.Void PlayerStats::setSkinDamage()
+    IL_0194: ldarg.0
+    IL_0195: ldfld PlayMakerFSM PlayerStats::pm
+    IL_019a: ldstr "blockReaction"
+    IL_019f: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_01a4: ldarg.0
+    IL_01a5: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_01aa: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01af: brfalse IL_0229
+    IL_01b4: ldloc.s V_4
+    IL_01b6: brfalse IL_020a
+    IL_01bb: ldarg.0
+    IL_01bc: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_01c1: ldstr "shellHeld"
+    IL_01c6: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_01cb: brfalse IL_01ed
+    IL_01d0: ldarg.0
+    IL_01d1: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_01d6: ldfld System.String enemyWeaponMelee::shellBlockEvent
+    IL_01db: ldarg.0
+    IL_01dc: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_01e1: ldc.i4.2
+    IL_01e2: call FMOD.Studio.EventInstance FMODCommon::PlayOneshotNetworked(System.String,UnityEngine.Transform,FMODCommon/NetworkRole)
+    IL_01e7: pop
+    IL_01e8: br IL_0205
+    IL_01ed: ldarg.0
+    IL_01ee: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_01f3: ldfld System.String enemyWeaponMelee::blockEvent
+    IL_01f8: ldarg.0
+    IL_01f9: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_01fe: ldc.i4.2
+    IL_01ff: call FMOD.Studio.EventInstance FMODCommon::PlayOneshotNetworked(System.String,UnityEngine.Transform,FMODCommon/NetworkRole)
+    IL_0204: pop
+    IL_0205: br IL_0222
+    IL_020a: ldarg.0
+    IL_020b: ldfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_0210: ldfld System.String enemyWeaponMelee::weaponHitEvent
+    IL_0215: ldarg.0
+    IL_0216: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_021b: ldc.i4.2
+    IL_021c: call FMOD.Studio.EventInstance FMODCommon::PlayOneshotNetworked(System.String,UnityEngine.Transform,FMODCommon/NetworkRole)
+    IL_0221: pop
+    IL_0222: ldarg.0
+    IL_0223: ldnull
+    IL_0224: stfld enemyWeaponMelee PlayerStats::currentAttacker
+    IL_0229: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_022e: ldfld RaftPush playerAnimatorControl::currRaft
+    IL_0233: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0238: brfalse IL_0280
+    IL_023d: ldc.i4.6
+    IL_023e: call RaftGrab RaftGrab::Create(Bolt.GlobalTargets)
+    IL_0243: stloc.s V_6
+    IL_0245: ldloc.s V_6
+    IL_0247: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_024c: ldfld RaftPush playerAnimatorControl::currRaft
+    IL_0251: ldfld System.Int32 RaftPush::_oarId
+    IL_0256: callvirt System.Void RaftGrab::set_OarId(System.Int32)
+    IL_025b: ldloc.s V_6
+    IL_025d: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0262: ldfld RaftPush playerAnimatorControl::currRaft
+    IL_0267: callvirt !!0 UnityEngine.Component::GetComponentInParent<BoltEntity>()
+    IL_026c: callvirt System.Void RaftGrab::set_Raft(BoltEntity)
+    IL_0271: ldloc.s V_6
+    IL_0273: ldnull
+    IL_0274: callvirt System.Void RaftGrab::set_Player(BoltEntity)
+    IL_0279: ldloc.s V_6
+    IL_027b: callvirt System.Void Bolt.Event::Send()
+    IL_0280: ldloc.1
+    IL_0281: brtrue IL_02a9
+    IL_0286: ldarg.0
+    IL_0287: call System.Boolean PlayerStats::get_IsHealthInGreyZone()
+    IL_028c: brfalse IL_02a9
+    IL_0291: ldarg.0
+    IL_0292: ldfld System.Boolean PlayerStats::Dead
+    IL_0297: brtrue IL_02a9
+    IL_029c: ldarg.0
+    IL_029d: ldarg.0
+    IL_029e: call System.Collections.IEnumerator PlayerStats::AdrenalineRush()
+    IL_02a3: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_02a8: pop
+    IL_02a9: ret
+
+
+# 1 match(es)

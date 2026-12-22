@@ -1,0 +1,6 @@
+
+HKEY_CURRENT_USER\Software\SKS\TheForest
+    Screenmanager Resolution Width_h182942802    REG_DWORD    0xa00
+    Screenmanager Resolution Height_h2627697771    REG_DWORD    0x680
+
+End of search: 2 match(es) found.
