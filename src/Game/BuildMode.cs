@@ -33,6 +33,12 @@ namespace ForestOverlay.Game
     // closed first and ShowPlace came a frame later and stayed. LockPlace
     // only swallows the click that picked the page; a restore has none,
     // so it is cleared and ShowPlace runs before the architect's close.
+    //
+    // The missing place / rotate icons (T-1067). CancelPlace hides them
+    // (ClearReferences: Grabber.ClosePlace) but leaves ShownPlace true; only
+    // placing a building and opening the book write it false (IL). In the
+    // game a blueprint always comes from the book; a restore's does not, so
+    // it is written here - as for LockPlace, before the next Create.Update.
     // ------------------------------------------------------------------
     public static class BuildMode
     {
@@ -42,6 +48,7 @@ namespace ForestOverlay.Game
         private static FieldInfo _blueprint;     // Create._currentBlueprint
         private static FieldInfo _type;          // BuildingBlueprint._type
         private static FieldInfo _lockPlace;     // Create.LockPlace
+        private static FieldInfo _shownPlace;    // Create.ShownPlace
         private static MethodInfo _cancel;       // Create.CancelPlace()
         private static MethodInfo _build;        // Create.CreateBuilding(BuildingTypes)
         private static Type _types;              // BuildingTypes
@@ -96,6 +103,7 @@ namespace ForestOverlay.Game
                 catch (Exception) { return "blueprint " + type + " not pulled out: unknown to this game version"; }
                 _build.Invoke(create, new object[] { value });
                 if (_lockPlace != null) _lockPlace.SetValue(create, false);
+                if (_shownPlace != null) _shownPlace.SetValue(create, false);
                 return Current(create) == type ? "blueprint " + type + " pulled out"
                                                : "blueprint " + type + " not pulled out (the game refused it)";
             }
@@ -148,6 +156,7 @@ namespace ForestOverlay.Game
             _type = blueprint.GetField("_type", inst);
             _ghost = create.GetField("_currentGhost", inst);   // null: PutAway falls back to the mode flag
             _lockPlace = create.GetField("LockPlace", inst);
+            _shownPlace = create.GetField("ShownPlace", inst);
             _cancel = create.GetMethod("CancelPlace", inst, null, Type.EmptyTypes, null);
             MethodInfo build = create.GetMethod("CreateBuilding", inst, null, new[] { _types }, null);
 

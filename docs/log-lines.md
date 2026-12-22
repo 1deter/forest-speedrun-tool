@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1455 log calls.
+301 prefixes from 1458 log calls.
 
 ## `ActionRecorder`
 
@@ -111,6 +111,15 @@ Meaning: The plugin failed to start: the overlay stays inert for the session.
 Written by Plugin.cs; error.
 
 - error `Awake() threw - overlay will be inert: <ex>`
+
+## `Black boxes`
+
+Meaning: The cave black boxes view (T-1072, `[DebugViews] HideBlackBoxes`): how many light-blocking meshes were switched to shadows only, once at the switch (0 with no cave or lab loaded) and again when a cave or the lab streams in, and how many got their own mode back when it was switched off.
+Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
+
+- warning `Black boxes: could not hide them (<..>: <ex.Message>).`
+- info `Black boxes: hidden <took> (<CaveBlockers.Hidden> in all).`
+- info `Black boxes: shown again (<..>).`
 
 ## `Book after a reset`
 
@@ -2038,7 +2047,7 @@ Written by BuildWatch.cs; info.
 
 ## `Replay camera`
 
-Meaning: The replay camera: on (which run, how many samples), off and why, or a view change. The world around it (T-0975): the spot's start restored before playing (or why it plays in the world as it is), each cave switch and the lab's load at the replay's time, and where the runner was put back.
+Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
 Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
 
 - info `Replay camera: <menu>.`
