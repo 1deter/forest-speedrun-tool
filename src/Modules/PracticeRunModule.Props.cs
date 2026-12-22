@@ -12,6 +12,9 @@ namespace ForestOverlay.Modules
     // that can hurt nobody (Game/PropStage), only for a run that recorded
     // them (Data/PropTrack) and only while the replay is on.
     //
+    // Arrows, spears, molotovs, flares, dropped items and logs with them
+    // (T-1195).
+    //
     // The dead bodies too (T-1191; Game/BodyStage), under `ReplayActors`.
     // And WATCH plays the run's sounds again (T-1196; Game/SoundStage).
     //
@@ -44,7 +47,7 @@ namespace ForestOverlay.Modules
         private void InitReplayProps(ModuleContext ctx)
         {
             _replayPropsCfg = ctx.Config.Bind("Runs", "ReplayProps", true,
-                "Replays: WATCH shows the bombs a run threw and its explosions, as copies that do no damage.");
+                "Replays: WATCH shows what a run threw, shot and dropped and its explosions, as copies that do no damage.");
             _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
                 "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
             _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
@@ -138,6 +141,7 @@ namespace ForestOverlay.Modules
             EndReplayBodies();
             EndReplayPrompts();
             EndReplayBook();
+            LoosePrefabs.Forget();
             if (_propsFor == null) return;
             _propsFor = null;
             _props.Clear();

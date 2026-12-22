@@ -3069,6 +3069,11 @@ only near the runner. **Build choices of the thread, open to change:**
   about 8 keys a second in the air, none while it lies still. Every bomb
   and blast of the run is kept, near or far: there are few, and a far blast
   is heard.
+- **Everything thrown, shot, dropped or put down goes the same way** (T-1195,
+  `Game/ThrowWatch`), a cannibal's molotov too, from ten seconds before the
+  start on. Which of its parts are seen is kept as well, so a molotov breaks
+  and a flare burns out. Its sounds come from the sound recording alone.
+  Pieces of bodies are bodies.
 - **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.

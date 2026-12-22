@@ -264,7 +264,7 @@ the file's growth. The plan, the limits and the PC's steps: decisions.md
 
 **Bombs and explosions** (T-1190, built 2026-12-22, not yet seen in game):
 each lit bomb's way as few keys and each blast, in `o*` lines
-(`Data/PropTrack`, `Game/PropWatch`, run file); WATCH shows copies that can
+(`Data/PropTrack`, `Game/PropWatch` and `ThrowWatch`, run file); WATCH shows copies that can
 hurt nobody, on the replay's clock (`Game/PropReplica`, `Game/PropStage`).
 **Sounds** (T-1196, built 2026-12-22, not yet heard in game): every sound the
 game starts near the runner, in `y*` lines (`Data/SoundTrack`,

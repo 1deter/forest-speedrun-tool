@@ -29,7 +29,7 @@ namespace ForestOverlay.Modules
         private void InitActors(Core.ModuleContext ctx)
         {
             _recordActors = ctx.Config.Bind("Runs", "RecordActors", true,
-                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, the bombs, the explosions, the sounds, the key prompts, the book and the inventory, " +
+                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, what is thrown, shot and dropped, the explosions, the sounds, the key prompts, the book and the inventory, " +
                 "so a replay can show them. Only reads the game. Off: runs record none of them, and their replays show none.");
             if (!_recordActors.Value)
             {
@@ -50,6 +50,7 @@ namespace ForestOverlay.Modules
             Run.Recorder.PropSource += SoundWatch.Read;
             BodyWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, _actors, ctx.Player);
             Run.Recorder.PropSource += BodyWatch.Read;
+            ThrowWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PromptWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             Run.Recorder.PropSource += PromptWatch.Read;
             MenuWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
@@ -86,6 +87,7 @@ namespace ForestOverlay.Modules
                 BreakWatch.Uninstall();
                 PropWatch.Uninstall();
                 SoundWatch.Uninstall();
+                ThrowWatch.Uninstall();
                 BodyWatch.Uninstall();
                 PromptWatch.Uninstall();
                 MenuWatch.Uninstall();

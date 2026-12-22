@@ -47,6 +47,9 @@ namespace ForestOverlay.Game
         private readonly List<GameObject> _sounds = new List<GameObject>();
         private readonly List<string> _paths = new List<string>();
         private bool _sounding;
+        private Component[] _parts;
+        private bool _seeing;
+        private ulong _seen;
 
         public string Report = "";
 
@@ -59,11 +62,13 @@ namespace ForestOverlay.Game
         /// Between replays: prefabs can unload with a scene.
         public static void Forget() { _prefabs = null; }
 
-        private static GameObject Prefab(string kind)
+        private static GameObject Prefab(string kind, bool blast)
         {
             if (_prefabs == null) ReadPrefabs();
             GameObject p;
-            return _prefabs.TryGetValue(kind, out p) && p != null ? p : null;
+            if (_prefabs.TryGetValue(kind, out p) && p != null) return p;
+            p = LoosePrefabs.Thing(kind);
+            return p != null || !blast ? p : LoosePrefabs.Blast(kind);
         }
 
         private static void ReadPrefabs()
@@ -84,7 +89,11 @@ namespace ForestOverlay.Game
                 }
             object db = GameBridge.ReadStaticField("TheForest.Items.ItemDatabase", "_instance");
             IEnumerable items = db != null ? ActorReplica.Member(db, "_items") as IEnumerable : null;
-            if (items != null) foreach (object item in items) AddPrefab(ActorReplica.Member(item, "_throwerProjectilePrefab"));
+            if (items != null) foreach (object item in items) 
+            {
+                AddPrefab(ActorReplica.Member(item, "_throwerProjectilePrefab"));
+                AddPrefab(ActorReplica.Member(item, "_pickupPrefab"));
+            }
         }
 
         private static void AddPrefab(object prefab)
@@ -103,7 +112,7 @@ namespace ForestOverlay.Game
         public static PropReplica Build(string kind, bool blast, out string why)
         {
             why = null;
-            GameObject prefab = Prefab(kind);
+            GameObject prefab = Prefab(kind, blast);
             if (prefab == null) { why = "the game has no '" + kind + "' here"; return null; }
             PropReplica r = new PropReplica();
             r.Kind = kind;
@@ -114,16 +123,18 @@ namespace ForestOverlay.Game
                 GameObject whole = UnityEngine.Object.Instantiate(prefab, r._holder.transform) as GameObject;
                 if (whole == null) { why = "the prefab did not copy"; r.Destroy(); return null; }
 
+                Component[] parts = PartsOf(whole);
                 Type bombType = GameBridge.FindGameType("Bomb");
                 Component bomb = bombType != null ? whole.GetComponentInChildren(bombType, true) : null;
-                if (bomb == null)
+                bool alone = blast && bomb == null && prefab == LoosePrefabs.Blast(kind);   // the worm's: the explosion is all there is
+                if (bomb == null && !alone)
                 {
                     // GetComponentInChildren(type, true) reads an inactive parent too, but not a missing type.
                     if (blast) { why = "'" + kind + "' has no explosion"; r.Destroy(); return null; }
                 }
                 GameObject explosion = bomb != null ? ActorReplica.Member(bomb, "Explosion") as GameObject : null;
                 GameObject react = bomb != null ? ActorReplica.Member(bomb, "reactTrigger") as GameObject : null;
-                if (blast)
+                if (blast && !alone)
                 {
                     if (explosion == null || !explosion.transform.IsChildOf(whole.transform))
                     {
@@ -135,17 +146,19 @@ namespace ForestOverlay.Game
                     UnityEngine.Object.DestroyImmediate(whole);
                     whole = explosion;
                 }
-                else
+                else if (!blast)
                 {
                     if (explosion != null && explosion.transform.IsChildOf(whole.transform) && explosion != whole) UnityEngine.Object.DestroyImmediate(explosion);
                     if (react != null && react.transform.IsChildOf(whole.transform) && react != whole) UnityEngine.Object.DestroyImmediate(react);
                 }
                 r._body = whole.transform;
+                if (!blast) r._parts = parts;
 
                 List<Transform> at = new List<Transform>();
                 List<string> paths = new List<string>();
                 Type emitter = GameBridge.FindGameType("FMOD_StudioEventEmitter");
-                if (emitter != null)
+                // Only a bomb's and a blast's: an arrow's emitters wait for a hit, and the recorded sounds have it.
+                if (emitter != null && (blast || bomb != null))
                 {
                     Component[] all = whole.GetComponentsInChildren(emitter, true);
                     for (int i = 0; i < all.Length; i++)
@@ -182,6 +195,40 @@ namespace ForestOverlay.Game
                 why = e.GetType().Name + ": " + e.Message;
                 r.Destroy();
                 return null;
+            }
+        }
+
+        /// The renderers, then the lights: the order a recording counts them in (PropWatch.PartsOf).
+        private static Component[] PartsOf(GameObject whole)
+        {
+            Renderer[] seen = whole.GetComponentsInChildren<Renderer>(true);
+            Light[] lights = whole.GetComponentsInChildren<Light>(true);
+            Component[] parts = new Component[seen.Length + lights.Length];
+            seen.CopyTo(parts, 0);
+            lights.CopyTo(parts, seen.Length);
+            return parts;
+        }
+
+        /// How many parts a recording must speak of to fit this copy.
+        public int Parts { get { return _parts != null ? _parts.Length : 0; } }
+
+        /// Shows these parts and no other.
+        public void See(ulong seen)
+        {
+            if (_seeing && _seen == seen) return;
+            _seeing = true;
+            _seen = seen;
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                if (_parts[i] == null) continue;   // the bomb's explosion was taken out
+                bool on = (seen & (1UL << i)) != 0;
+                Renderer r = _parts[i] as Renderer;
+                Light l = _parts[i] as Light;
+                if (r != null) r.enabled = on;
+                if (l != null) l.enabled = on;
+                if (!on) continue;
+                // Off in the prefab until it is lit or broken: its other parts are set by their own bits.
+                for (Transform t = _parts[i].transform; t != null && t != _body; t = t.parent) if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
             }
         }
 

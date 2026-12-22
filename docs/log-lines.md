@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-314 prefixes from 1568 log calls.
+315 prefixes from 1575 log calls.
 
 ## `ActionRecorder`
 
@@ -2114,6 +2114,7 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 
 - info `Replay bodies: <set.Bodies.Count> recorded, <_copies.Count> copy(ies) of <_kinds.Count> kind(s), <..> ms<..>.`
 - warning `Replay bodies: '<b.Kind>' could not be read on: <..>: <e.Message>`
+- warning `Replay bodies: <MaxBodies> lay here before the run, <_missed> more are not in the replay.`
 - warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
 - info `Replay bodies: watching - <Status>.`
 - warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
@@ -2216,11 +2217,15 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
 Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
+- warning `Replay props: '<r.Kind>' had <o.Parts> part(s) in the run and its copy has <r.Parts>: shown as the prefab is, not as it changed.`
 - warning `Replay props: <..><kind>' is not shown, <why>.`
+- info `Replay props: <most> of '<kind>' are there at once, <MaxCopies> are shown.`
 - info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
 - info `Replay props: copy made, <r.Report>.`
+- warning `Replay props: <MaxThings> things lie here already, a new one ('<root.name>') is not in the replay.`
 - info `Replay props: <Status>.`
-- warning `Replay props: reading failed, <Bombs.Count> bomb(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: reading failed, <Things.Count> thing(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: the run holds no more things or keys, the rest is not in the replay.`
 - warning `Replay props: not shown, <what>: <..>: <e.Message>`
 - info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
 
@@ -2235,6 +2240,14 @@ Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerMod
 - warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
+
+## `Replay things`
+
+Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
+Written by ThrowWatch.cs; info / warning.
+
+- info `Replay things: <Status>.`
+- warning `Replay things: one could not be followed (the first): <..>: <e.Message>`
 
 ## `ReplayButtons`
 

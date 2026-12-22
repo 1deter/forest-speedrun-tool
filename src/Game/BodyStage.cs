@@ -103,6 +103,16 @@ namespace ForestOverlay.Game
         {
             string[] makers = { "clsragdollify", "vargamragdoll", "getAnimatorParams", "dummyMutant", "gooseRagdollify", "vargamragdoll", "mutantTypeSetup", "dummyMutant" };
             for (int i = 0; i < makers.Length && Missing(set); i += 2) Read(makers[i], makers[i + 1]);
+            if (!Missing(set)) return;
+            // A cut-off or blown-off piece, a burnt body: no field of a script leads to them all.
+            for (int i = 0; i < set.Bodies.Count; i++)
+            {
+                string kind = set.Bodies[i].Kind;
+                GameObject g;
+                if (_prefabs.TryGetValue(kind, out g) && g != null) continue;
+                g = LoosePrefabs.Thing(kind);
+                if (g != null) _prefabs[kind] = g;
+            }
         }
 
         private static bool Missing(BodySet set)

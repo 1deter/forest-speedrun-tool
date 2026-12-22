@@ -49,7 +49,7 @@ namespace ForestOverlay.Game
         private const float Near = 60f;    // a body gets into the run
         private const float Far = 80f;     // and is read this far
         private const float LookNear = 12f;
-        private const int MaxBodies = 48;
+        private const int MaxBodies = 96;
 
         /// Set while a timed run records.
         public static bool Recording;
@@ -65,6 +65,7 @@ namespace ForestOverlay.Game
         private static ActorReader _looks;
         private static PlayerRef _player;
         private static bool _failed, _fullSaid;
+        private static int _missed;        // not taken in before the run, the list was full
         private static BodySet _set;       // the run the tracks are in
 
         public static void Install(ManualLogSource log, string harmonyId, ActorReader looks, PlayerRef player)
@@ -136,6 +137,8 @@ namespace ForestOverlay.Game
                 b.NextPose = b.NextLook = b.MovedAt = 0f;
             }
             _failed = _fullSaid = false;
+            if (_missed > 0 && _log != null) _log.LogWarning("Replay bodies: " + MaxBodies + " lay here before the run, " + _missed + " more are not in the replay.");
+            _missed = 0;
         }
 
         // --- the patches: read-only, never throw into the game ---------------------
@@ -156,18 +159,20 @@ namespace ForestOverlay.Game
             catch (Exception) { }
         }
 
-        private static void Met(Transform root)
+        /// A body, or a piece of one (Game/ThrowWatch).
+        internal static void Met(Transform root)
         {
             if (root == null) return;
             for (int i = Bodies.Count - 1; i >= 0; i--)
             {
                 if (Bodies[i].Root == root) return;
-                if (!Recording && Bodies[i].Root == null) Bodies.RemoveAt(i);
+                if (!Recording && (Bodies[i].Root == null || !Bodies[i].Root.gameObject.activeInHierarchy)) Bodies.RemoveAt(i);
             }
             if (Bodies.Count >= MaxBodies)
             {
                 if (Recording && !_fullSaid && _log != null) _log.LogWarning("Replay bodies: " + MaxBodies + " lie here already, a new one ('" + PropSet.KindOf(root.name) + "') is not in the replay.");
                 if (Recording) _fullSaid = true;
+                else _missed++;
                 return;
             }
             Body b = new Body();

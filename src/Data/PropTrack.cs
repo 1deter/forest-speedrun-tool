@@ -143,7 +143,16 @@ namespace ForestOverlay.Data
         }
     }
 
-    /// Something that flew or lay near the runner in a run: a lit bomb.
+    /// From T on, which parts of a thing were seen: bit n for its nth
+    /// renderer, then its lights (Game/PropWatch.PartsOf).
+    public struct PropState
+    {
+        public float T;
+        public ulong Seen;
+    }
+
+    /// Something the runner or another threw, shot or dropped in a run: a
+    /// lit bomb, an arrow, a spear, a molotov, a log.
     public sealed class PropTrack
     {
         /// How it left: it blew up, or it was just gone.
@@ -158,6 +167,20 @@ namespace ForestOverlay.Data
         public float Until = float.MaxValue;
         public string How = "";
         public readonly MovePath Path = new MovePath();
+        /// How many parts its states speak of; 0 = no state kept.
+        public int Parts;
+        public readonly List<PropState> States = new List<PropState>();
+
+        /// The parts seen at t. False when none was kept.
+        public bool SeenAt(float t, out ulong seen)
+        {
+            seen = 0;
+            if (States.Count == 0) return false;
+            int at = 0;
+            for (int i = 1; i < States.Count && States[i].T <= t; i++) at = i;
+            seen = States[at].Seen;
+            return true;
+        }
 
         public bool ShownAt(float t) { return t >= From && t < Until; }
     }
@@ -179,6 +202,7 @@ namespace ForestOverlay.Data
     //
     //   o|<id>|<t>|<kind>                              a prop from t on
     //   op|<id>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>    its way, key to key
+    //   os|<id>|<t>|<parts>|<hex>                      which of its parts are seen from t on (T-1195)
     //   oe|<id>|<t>|<blew / gone>                      it left
     //   ob|<t>|<kind>|<x>|<y>|<z>|<by>                 an explosion
     // ------------------------------------------------------------------
@@ -188,6 +212,9 @@ namespace ForestOverlay.Data
         public const int MaxProps = 5000;
         public const int MaxKeys = 400000;
         public const int MaxBlasts = 5000;
+        public const int MaxStates = 200000;
+        /// The parts a state can speak of.
+        public const int MaxParts = 64;
 
         public readonly List<PropTrack> Props = new List<PropTrack>();
         public readonly List<RunBlast> Blasts = new List<RunBlast>();
@@ -195,6 +222,7 @@ namespace ForestOverlay.Data
         // Recording: the props being followed, by their live key.
         private readonly Dictionary<int, PropTrack> _live = new Dictionary<int, PropTrack>();
         private int _closedKeys;
+        private int _states;
 
         public bool Empty { get { return Props.Count == 0 && Blasts.Count == 0; } }
 
@@ -225,6 +253,26 @@ namespace ForestOverlay.Data
             else if (KeysNow() >= MaxKeys) return false;
             o.Path.Add(t, p, r);
             return true;
+        }
+
+        /// The parts of the followed prop `key` that are seen now; kept when it changed.
+        public void State(float t, int key, int parts, ulong seen)
+        {
+            PropTrack o;
+            if (parts <= 0 || parts > MaxParts || !_live.TryGetValue(key, out o)) return;
+            if (o.States.Count > 0 && (o.Parts != parts || o.States[o.States.Count - 1].Seen == seen)) return;
+            AddState(o, ActorSet.KeyTime(t), parts, seen);
+        }
+
+        private void AddState(PropTrack o, float t, int parts, ulong seen)
+        {
+            if (_states >= MaxStates) return;
+            PropState s;
+            s.T = t;
+            s.Seen = seen;
+            o.Parts = parts;
+            o.States.Add(s);
+            _states++;
         }
 
         /// Path keys in the run.
@@ -285,7 +333,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first)
         {
-            return first == "o" || first == "op" || first == "oe" || first == "ob";
+            return first == "o" || first == "op" || first == "os" || first == "oe" || first == "ob";
         }
 
         public void Write(StringBuilder sb, char nl)
@@ -303,6 +351,9 @@ namespace ForestOverlay.Data
                     V(sb, p.P);
                     sb.Append('|').Append(F(p.R.X)).Append('|').Append(F(p.R.Y)).Append('|').Append(F(p.R.Z)).Append('|').Append(F(p.R.W)).Append(nl);
                 }
+                for (int k = 0; k < o.States.Count; k++)
+                    sb.Append("os|").Append(id).Append('|').Append(F(o.States[k].T)).Append('|').Append(o.Parts.ToString(inv)).Append('|')
+                      .Append(o.States[k].Seen.ToString("x", inv)).Append(nl);
                 if (o.Until < float.MaxValue)
                     sb.Append("oe|").Append(id).Append('|').Append(F(o.Until)).Append('|').Append(AttemptFormat.Clean(o.How)).Append(nl);
             }
@@ -343,6 +394,16 @@ namespace ForestOverlay.Data
             if (id < 0 || id >= Props.Count) return;
             PropTrack o = Props[id];
             if (p[0] == "oe") { o.Until = t; o.How = p[3]; return; }
+            if (p[0] == "os")
+            {
+                int parts;
+                ulong seen;
+                if (p.Length < 5 || !int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out parts) || parts <= 0 || parts > MaxParts) return;
+                if (!ulong.TryParse(p[4], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out seen)) return;
+                if (o.States.Count > 0 && (o.Parts != parts || t < o.States[o.States.Count - 1].T)) return;
+                AddState(o, t, parts, seen);
+                return;
+            }
             PathKey k;
             float x, y, z, w;
             if (p[0] != "op" || p.Length < 10 || _closedKeys >= MaxKeys || !V(p, 3, out k.P)) return;

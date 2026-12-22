@@ -46,6 +46,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PropReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PropStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LoosePrefabs.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BodyStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PromptStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BookStage.cs" />

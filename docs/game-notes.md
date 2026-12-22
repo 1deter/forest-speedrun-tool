@@ -4800,6 +4800,14 @@ v0.22.0). A load restore is the reference for what should.
 - The blast's shake: `playerHitReactions.enableExplodeShake(distance)`, full
   under 20 m, `20 / distance` to 100 m, `explodeShake` on the camera's
   animation for 1.2 s.
+- **Loose things as a replay sees them** (T-1195). The methods that make one:
+  `PlayerInventory.ThrowProjectile`, `FireRangedWeapon`, `FakeDrop`,
+  `LogControler.PutDown`; `InventoryItemView.OnItemDropped(GameObject)` gets
+  the dropped one; a felled tree's log gets `logChecker.enableSpawnedfromTree`
+  (IL). None but the last two hand the object out, so the recorder makes an
+  empty object before the call and takes the scene roots with a lower instance
+  id after it (the ids and the roots are live, *Dropped copies and instance
+  ids*; the way to find them is not proved live yet).
 - Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
   body is one native call, yet a patch on it sees them all (live, PC
   2026-12-22: footsteps, landings, voices, swings, hits, bag, book, pickups,
