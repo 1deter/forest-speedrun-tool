@@ -20,7 +20,12 @@ Seen on the way:
 - v0.24.490 lists a run made on a88d7165 as "No times yet". One try; the reason was not looked into (it may be how I copied the file).
 
 ## Handover, in this order
-1. PR 150 at 02ef90de: built in worktree `tester1-107` (Dev, 0 errors), NOT installed, NOT tested. The coordinator's six points a to f.
+1. PR 150 at **f73c8886** (claude/replay-actions-timer-1797952205), in place of 02ef90de, by the coordinator's message of 19:08 UTC. NOT built, NOT tested; `tester1-107` still holds a build of 02ef90de. The coordinator's six points a to f, then the cave fix:
+   1. From the surface, WATCH a cave run whose spot has no start state: walls there, log "held at its start" and "the cave's walls are in after N s"; after Esc back where the watcher stood (`cav.py`; before the fix: `ca_all.jpg`, `cb_all.jpg`).
+   2. `restart` a cave spot from the surface, WATCH 0.8 s later: walls.
+   3. WATCH from inside a loaded cave: read the wait in the log. A full 10 s means the signal is wrong.
+   4. Esc during "Loading the cave...": back where the watcher stood, no replay.
+   5. A surface run watched from the surface plays at once.
 2. PR 151 at 3c81162d: built in worktree `tester1-108` (Dev, 0 errors), NOT installed, NOT tested. Steps in the PR's text; real mouse presses inside the game window.
 
 ## How
