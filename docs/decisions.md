@@ -3292,7 +3292,8 @@ finish counts as a new best.
   **Now a held runner keeps his health and cannot die:** each frame of
   the hold, once the restore has given him his own health, what a hit
   took is put back (`RestartHold.KeptHealth`: the highest seen since),
-  and `CheckDeath` / `Fell` do nothing (`DeathHooks.HeldFrame`). The
+  and `CheckDeath` / `Fell` / a shark's bite do nothing
+  (`DeathHooks.HeldFrame`). The
   first version held the game's god mode as a replay does; the checker
   stopped it: god mode sets health to 100 every `Update`, so a spot
   captured at 40 would have started at 100. The hit's own reaction
