@@ -14,9 +14,9 @@ namespace ForestOverlay.Modules
     // (glitchless: a cannibal breaks the panel) are official runs, made
     // with the run file alone. It only reads.
     //
-    // Off unless [Runs] RecordActors is true, and no menu has a row for
-    // it: its frame cost and the file's growth are measured on the PC
-    // first. Off, nothing is bound, patched or read.
+    // On by default ([Runs] RecordActors; no menu has a row for it yet):
+    // its frame cost and the file's growth were measured on the PC
+    // (decisions.md). Off, nothing is bound, patched or read.
     // ------------------------------------------------------------------
     public sealed partial class RunTimerModule
     {
@@ -27,10 +27,14 @@ namespace ForestOverlay.Modules
 
         private void InitActors(Core.ModuleContext ctx)
         {
-            _recordActors = ctx.Config.Bind("Runs", "RecordActors", false,
-                "Experimental, off by default: a run also records the cannibals and animals near you, the boss and each cave panel that broke, " +
-                "so a replay can show them. Only reads the game. Leave off unless asked to test it.");
-            if (!_recordActors.Value) return;
+            _recordActors = ctx.Config.Bind("Runs", "RecordActors", true,
+                "A run also records the cannibals and animals near you, the boss and each cave panel that broke, " +
+                "so a replay can show them. Only reads the game. Off: runs record none of them, and their replays show none.");
+            if (!_recordActors.Value)
+            {
+                ctx.Log.LogInfo("Replay actors: recording is off ([Runs] RecordActors = false in the config file).");
+                return;
+            }
             _actors = new ActorReader(ctx.Log);
             Run.Recorder.ActorSource = ReadActors;
             // Read at the end of each frame, when the game has moved everyone (RunRecorder.

@@ -239,7 +239,7 @@ motion follow of a boost, a zipline aim helper - *Order* 4); blueprints
 destroyed / cancelled after placing (the box stays until the end); the
 walls' chain placement checked live.
 
-**Built (2026-12-22, T-1074, off by default, not yet run in game):
+**Built (2026-12-22, T-1074; on by default since the PC's passes, decisions.md):
 everyone but the player in the recording.** With `[Runs] RecordActors`
 on, a timed run also keeps the cannibals and babies within 60 m of the
 runner (the 16 nearest; out at 75 m) and the endgame boss as tracks of

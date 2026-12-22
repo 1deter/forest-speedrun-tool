@@ -2635,6 +2635,23 @@ parser knows.
   any menu (the author's "groundwork behind flags", 2026-12-16). On for
   everyone only after the measurement meets the two limits; a row to turn
   it off, if one is wanted, is a mock first.
+  **On by default (the coordinator's call, 2026-12-22, for the author to
+  overturn; he asked for replays that show enemies and was asleep).**
+  For: old runs can never get enemies, so every run recorded with it
+  off is one whose replay stays empty; the read costs 0.005 to 0.009 ms
+  a frame (budget 0.05). Against, accepted: in a fight the stored keys
+  are 11 to 16 KB a second of memory (measured through the recorder's
+  own code on the three fights; the PC saw 12 to 25 on top of the
+  timer's 19; I-0377), and 0.6 MB a minute of fight in the file and the
+  upload (16 MB limit, uncompressed: I-0373). The cap ends the enemy
+  lines after about 10 minutes of non-stop fighting; the run itself
+  goes on. An install whose config file already says `RecordActors =
+  false` stays off: BepInEx writes the default into the file when the
+  key is first bound, so a written `false` cannot be told from a
+  runner's choice, and it is honoured. No release has shipped the key
+  (PR 119 is its first), so only test installs have it; they set it by
+  hand. Off, the log says so at start ("Replay actors: recording is
+  off"). Still no menu row: one needs a mock.
 
 **Copies without AI, damage or sound** (T-1075; each step is proved on the
 PC before the build, rule 7):
