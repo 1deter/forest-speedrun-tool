@@ -14,7 +14,12 @@ namespace ForestOverlay.Data
         Manual    // fired by hotkey
     }
 
-    public enum Comparison { AtLeast, AtMost, Exactly }
+    /// Changed (T-1285, author 2026-12-22: "keep it simple and just look for any
+    /// change in relation to that item") is what the editor writes since then: the
+    /// count is another than at the item's mark (ItemMarks). The three older ones
+    /// stay for the spots that have them. Appended last so the old values keep
+    /// their numbers.
+    public enum Comparison { AtLeast, AtMost, Exactly, Changed }
 
     /// A zone is a sphere by default. Boxes exist because doorways,
     /// ledges and corridors are not round, and forcing a sphere onto
@@ -84,6 +89,7 @@ namespace ForestOverlay.Data
                            Position.y.ToString("F0") + ", " +
                            Position.z.ToString("F0") + ")";
                 case TriggerKind.Item:
+                    if (Compare == Comparison.Changed) return "item " + ItemId + " " + TriggerParser.ItemChange;
                     return "item " + ItemId + " " + OpText(Compare) +
                            (Relative ? " +" : " ") + Amount;
                 case TriggerKind.Event:
@@ -93,6 +99,15 @@ namespace ForestOverlay.Data
                 default:
                     return "none";
             }
+        }
+
+        /// An item trigger that fires on any change of its item's count.
+        public bool IsItemChange { get { return Kind == TriggerKind.Item && Compare == Comparison.Changed; } }
+
+        /// The clock starts on the first input and nothing else (the default start).
+        public bool IsFirstInput
+        {
+            get { return Kind == TriggerKind.Event && string.Equals(EventName, TriggerParser.FirstInput, StringComparison.OrdinalIgnoreCase); }
         }
 
         public static string OpText(Comparison c)
@@ -109,6 +124,18 @@ namespace ForestOverlay.Data
     public interface IItemCounts
     {
         int AmountOf(int itemId);
+    }
+
+    /// The count each item-change trigger measures from (T-1285): what the player
+    /// held when the clock started, moved to the count of the moment each time a
+    /// split counts a change of that item. So two checkpoints on the same item
+    /// take two changes, and an item taken before its checkpoint came up splits
+    /// the moment the checkpoint does (as an item already in the bag always did,
+    /// SplitSequence). The run's baseline snapshot carries them (ItemSnapshot).
+    public interface IItemMarks
+    {
+        int MarkOf(int itemId);
+        void Mark(int itemId, int count);
     }
 
     /// Per-trigger edge state. Kept beside the trigger rather than inside
@@ -166,6 +193,7 @@ namespace ForestOverlay.Data
                         if (items == null) return false;
 
                         int have = items.AmountOf(t.ItemId);
+                        if (t.Compare == Comparison.Changed) return have != MarkOf(baseline, t.ItemId);
                         int target = t.Amount;
 
                         if (t.Relative)
@@ -185,6 +213,25 @@ namespace ForestOverlay.Data
                 default:
                     return false;
             }
+        }
+
+        /// The count an item-change trigger measures from: the item's mark, the
+        /// run's start count when the baseline keeps no marks, 0 with no baseline.
+        public static int MarkOf(IItemCounts baseline, int itemId)
+        {
+            IItemMarks marks = baseline as IItemMarks;
+            if (marks != null) return marks.MarkOf(itemId);
+            return baseline != null ? baseline.AmountOf(itemId) : 0;
+        }
+
+        /// A split (or the start, or the end) counted `t`: an item-change trigger's
+        /// item is measured from the count held now, so the next trigger on the same
+        /// item waits for another change. Anything else: nothing.
+        public static void Counted(Trigger t, IItemCounts items, IItemCounts baseline)
+        {
+            if (!t.IsItemChange || items == null) return;
+            IItemMarks marks = baseline as IItemMarks;
+            if (marks != null) marks.Mark(t.ItemId, items.AmountOf(t.ItemId));
         }
 
         /// True on the rising edge only.
@@ -679,10 +726,18 @@ namespace ForestOverlay.Data
 
             if (kind == "item")
             {
-                if (p.Length < 4) return false;
-
                 int id, amount;
-                if (!I(p[1], out id)) return false;
+                if (p.Length < 3 || !I(p[1], out id)) return false;
+
+                // item <id> change: any change of the item's count (T-1285).
+                if (p.Length == 3 && string.Equals(p[2], ItemChange, StringComparison.OrdinalIgnoreCase))
+                {
+                    t.Kind = TriggerKind.Item;
+                    t.ItemId = id;
+                    t.Compare = Comparison.Changed;
+                    return true;
+                }
+                if (p.Length < 4) return false;
 
                 // A leading + marks a relative amount: "3 more than at
                 // the start" rather than "a total of 3".
@@ -715,6 +770,8 @@ namespace ForestOverlay.Data
         /// the route fingerprint does and old times retire - the start moved
         /// (author's call).
         public const string LegacyMoving = "moving";
+        /// The word after the id in an item-change trigger: `item 37 change`.
+        public const string ItemChange = "change";
         public const string FirstInput = "first-input";
 
         public static string MigrateEventName(string name)
@@ -771,6 +828,7 @@ namespace ForestOverlay.Data
                     return "zone " + Num(t.Position.x) + " " + Num(t.Position.y) + " " +
                            Num(t.Position.z) + " " + Num(t.Radius);
                 case TriggerKind.Item:
+                    if (t.Compare == Comparison.Changed) return "item " + t.ItemId + " " + ItemChange;
                     return "item " + t.ItemId + " " + Trigger.OpText(t.Compare) + " " +
                            (t.Relative ? "+" : "") + t.Amount;
                 case TriggerKind.Event:

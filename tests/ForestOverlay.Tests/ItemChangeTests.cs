@@ -1,0 +1,467 @@
+using System.Collections.Generic;
+using System.Text;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-1285 (author, 2026-12-22): an item split is "any change of that
+    // item", a new spot's clock starts on the first input, and the Kind
+    // lists have no ZONE and no KEY start. Old spots keep reading, writing
+    // and firing as they did.
+    public class ItemChangeTests
+    {
+        private static readonly Vector3 Origin = Vector3.zero;
+        private static readonly Vector3 Far = new Vector3(1000f, 0f, 0f);
+
+        private static Trigger Change(int id)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse("item " + id + " change", out t));
+            return t;
+        }
+
+        private static Trigger Zone(float x, float r)
+        {
+            Trigger t = new Trigger();
+            t.Kind = TriggerKind.Zone;
+            t.Position = new Vector3(x, 0f, 0f);
+            t.Radius = r;
+            return t;
+        }
+
+        private sealed class Feed : ITimerEvents
+        {
+            public int Count { get { return 0; } }
+            public string NameAt(int index) { return null; }
+            public bool CompanionAt(int index) { return false; }
+        }
+
+        private sealed class Sink : ITimerSink
+        {
+            public readonly List<int> Rows = new List<int>();
+            public int Starts, Finishes;
+            public readonly List<int> Blocked = new List<int>();
+            public void RefreshInventory() { }
+            public void EventSeen(int index, Vector3 position) { }
+            public void Started() { Starts++; }
+            public void Split(int row, float t) { Rows.Add(row); }
+            public void EndBlocked(int next, Trigger outstanding) { Blocked.Add(next); }
+            public void Finished() { Finishes++; }
+            public void AutoSplit(string why) { }
+            public float ClockDt(float dt) { return dt; }
+        }
+
+        private sealed class Rig
+        {
+            public readonly RunTimer Timer = new RunTimer();
+            public readonly Feed Feed = new Feed();
+            public readonly Sink Sink = new Sink();
+            public readonly FakeItems Items = new FakeItems();
+            public readonly Segment Seg = new Segment();
+            public int Frame;
+
+            public Rig(Trigger start, Trigger end, params Trigger[] checkpoints)
+            {
+                Seg.Id = "t";
+                Seg.Start = start;
+                Seg.End = end;
+                for (int i = 0; i < checkpoints.Length; i++) Seg.Checkpoints.Add(checkpoints[i]);
+            }
+
+            public void Start()
+            {
+                Timer.Arm(Seg, "route", Origin, Items, 0, Sink);
+                Timer.StartNow(Origin, Items);
+            }
+
+            public void Step(Vector3 pos) { Timer.Frame(pos, 0f, 0.1f, false, Items, Feed, ++Frame, Sink); }
+        }
+
+        // --- the text ---------------------------------------------------------
+
+        [Fact]
+        public void ParsesAndWritesItemChange()
+        {
+            Trigger t = Change(37);
+            Assert.Equal(TriggerKind.Item, t.Kind);
+            Assert.Equal(37, t.ItemId);
+            Assert.Equal(Comparison.Changed, t.Compare);
+            Assert.True(t.IsItemChange);
+            Assert.Equal("item 37 change", TriggerParser.Write(t));
+            Assert.Equal("item 37 change", t.Describe());
+
+            Trigger back;
+            Assert.True(TriggerParser.Parse(TriggerParser.Write(t), out back));
+            Assert.True(back.IsItemChange);
+            Assert.Equal(37, back.ItemId);
+        }
+
+        [Theory]
+        [InlineData("item 37")]
+        [InlineData("item x change")]
+        [InlineData("item 37 changes")]
+        [InlineData("item 37 change 2")]
+        public void RefusesWhatIsNotAnItemTrigger(string text)
+        {
+            Trigger t;
+            Assert.False(TriggerParser.Parse(text, out t));
+        }
+
+        [Theory]
+        [InlineData("item 210 >= 1")]
+        [InlineData("item 210 >= +3")]
+        [InlineData("item 48 <= 0")]
+        [InlineData("item 91 == 5")]
+        [InlineData("manual")]
+        [InlineData("zone 1 2 3 4")]
+        [InlineData("box 1 2 3 4 5 6")]
+        [InlineData("box 1 2 3 4 5 6 45")]
+        [InlineData("poly 2 3 0 0 4 0 4 4")]
+        [InlineData("event first-input")]
+        [InlineData("event hold-interact|first-input")]
+        public void OldTriggersWriteBackAsTheyWere(string text)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse(text, out t));
+            Assert.False(t.IsItemChange);
+            // numbers are written with two decimals: the written form is the stable one
+            string written = TriggerParser.Write(t);
+            if (t.Kind != TriggerKind.Zone) Assert.Equal(text, written);
+            Trigger back;
+            Assert.True(TriggerParser.Parse(written, out back));
+            Assert.Equal(written, TriggerParser.Write(back));
+        }
+
+        [Fact]
+        public void AnOldSpotKeepsItsTextAndItsRoute()
+        {
+            string[] lines =
+            {
+                "[segment]", "id = old", "name = Old", "category = Caves", "spawn = 1 2 3 4 5",
+                "start = manual", "check = item 210 >= +1", "split = Keycard", "check = zone 5 6 7 3",
+                "check = poly 2 3 0 0 4 0 4 4", "end = box 9 9 9 3 3 3 90",
+            };
+            List<Segment> a = SegmentFormat.ParseAll(lines, null);
+            Assert.Single(a);
+            StringBuilder sb = new StringBuilder();
+            SegmentFormat.WriteSegment(sb, a[0], "\n");
+            string written = sb.ToString();
+            Assert.Contains("start    = manual\n", written);
+            Assert.Contains("check    = item 210 >= +1\n", written);
+            Assert.Contains("check    = zone ", written);
+            Assert.Contains("check    = poly ", written);
+            Assert.Contains("end      = box ", written);
+
+            List<Segment> b = SegmentFormat.ParseAll(written.Split('\n'), null);
+            Assert.Equal(a[0].RouteFingerprint(), b[0].RouteFingerprint());
+            StringBuilder again = new StringBuilder();
+            SegmentFormat.WriteSegment(again, b[0], "\n");
+            Assert.Equal(written, again.ToString());
+        }
+
+        [Fact]
+        public void ASpotWithAnItemChangeRoundTrips()
+        {
+            Segment s = new Segment();
+            s.Id = "n";
+            s.Name = "New";
+            s.Start = TriggerKinds.FirstInput();
+            s.Checkpoints.Add(Change(37));
+            s.End = Zone(50f, 3f);
+            StringBuilder sb = new StringBuilder();
+            SegmentFormat.WriteSegment(sb, s, "\n");
+            Assert.Contains("start    = event first-input\n", sb.ToString());
+            Assert.Contains("check    = item 37 change\n", sb.ToString());
+
+            List<string> warnings = new List<string>();
+            List<Segment> back = SegmentFormat.ParseAll(sb.ToString().Split('\n'), delegate(int line, string why) { warnings.Add(why); });
+            Assert.Empty(warnings);
+            Assert.True(back[0].Start.IsFirstInput);
+            Assert.True(back[0].Checkpoints[0].IsItemChange);
+            Assert.Equal(s.RouteFingerprint(), back[0].RouteFingerprint());
+        }
+
+        // --- firing -------------------------------------------------------------
+
+        [Fact]
+        public void FiresOnAGainAndOnALoss()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(37), Change(37));
+            r.Items.Set(37, 2);
+            r.Start();
+
+            r.Step(Far);
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);            // nothing changed: holding 2 is no split
+
+            r.Items.Set(37, 3);                   // gained
+            r.Step(Far);
+            Assert.Equal(new[] { 0 }, r.Sink.Rows.ToArray());
+
+            r.Step(Far);
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);           // the second checkpoint waits for another change
+
+            r.Items.Set(37, 2);                   // lost
+            r.Step(Far);
+            Assert.Equal(new[] { 0, 1 }, r.Sink.Rows.ToArray());
+        }
+
+        [Fact]
+        public void TheFirstOneEverIsAChange()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(210));
+            r.Start();
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+            r.Items.Set(210, 1);                  // acquired
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void AnEquipIsNoChange()
+        {
+            // the live counts include the held item (Game/ItemCounts): the count stays
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(80));
+            r.Items.Set(80, 1);
+            r.Start();
+            for (int i = 0; i < 5; i++) r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void AnItemTakenEarlySplitsWhenItsCheckpointComesUp()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f), Change(210));
+            r.Start();
+            r.Step(Far);
+            r.Items.Set(210, 1);                  // before the zone checkpoint
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+
+            r.Step(new Vector3(50f, 0f, 0f));     // the zone
+            Assert.Equal(new[] { 0 }, r.Sink.Rows.ToArray());
+            r.Step(new Vector3(50f, 0f, 0f));     // the keycard already changed: at once
+            Assert.Equal(new[] { 0, 1 }, r.Sink.Rows.ToArray());
+        }
+
+        [Fact]
+        public void TwoItemsChangedInOneFrameSplitAFrameApart()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(1), Change(2));
+            r.Start();
+            r.Step(Far);
+            r.Items.Set(1, 1).Set(2, 1);
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+            r.Step(Far);
+            Assert.Equal(2, r.Sink.Rows.Count);
+        }
+
+        [Fact]
+        public void TheEndWatchedEarlyMovesNoMark()
+        {
+            // the end is an item change, a zone checkpoint is outstanding
+            Rig r = new Rig(Zone(0f, 1f), Change(37), Zone(50f, 2f));
+            r.Start();
+            r.Step(Far);
+            r.Items.Set(37, 1);
+            r.Step(Far);
+            Assert.Single(r.Sink.Blocked);           // said once: the end fired early
+            Assert.Equal(0, r.Sink.Finishes);
+
+            r.Step(new Vector3(50f, 0f, 0f));        // the checkpoint
+            r.Step(new Vector3(50f, 0f, 0f));        // the end: its change still counts
+            Assert.Equal(1, r.Sink.Finishes);
+        }
+
+        [Fact]
+        public void TheClockStartsOnAnItemChangeAndCountsFromThere()
+        {
+            Rig r = new Rig(Change(37), Zone(100f, 2f), Change(37));
+            r.Items.Set(37, 1);
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            r.Step(Origin);
+            r.Step(Origin);
+            Assert.Equal(0, r.Sink.Starts);
+
+            r.Items.Set(37, 2);
+            r.Step(Origin);
+            Assert.Equal(1, r.Sink.Starts);
+            r.Step(Origin);
+            r.Step(Origin);
+            Assert.Empty(r.Sink.Rows);             // the start's own change is not the checkpoint's
+
+            r.Items.Set(37, 3);
+            r.Step(Origin);
+            Assert.Single(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void OldRelativeAndTotalTriggersFireAsBefore()
+        {
+            Trigger rel, abs;
+            Assert.True(TriggerParser.Parse("item 5 >= +2", out rel));
+            Assert.True(TriggerParser.Parse("item 6 >= 1", out abs));
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), rel, abs, Change(5));
+            r.Items.Set(5, 3);
+            r.Start();
+            r.Step(Far);
+            r.Items.Set(5, 4);
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);             // +1 of +2
+            r.Items.Set(5, 5);
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+            r.Items.Set(6, 1);
+            r.Step(Far);
+            Assert.Equal(2, r.Sink.Rows.Count);
+            r.Step(Far);                           // item 5 changed since the start: the change one fires as it comes up
+            Assert.Equal(3, r.Sink.Rows.Count);
+        }
+
+        // --- a checkpoint state ---------------------------------------------------
+
+        [Fact]
+        public void MarksRoundTripAndAreLeftOutWhenThereAreNone()
+        {
+            CheckpointState s = new CheckpointState();
+            s.Index = 0;
+            s.Route = "r";
+            s.CapturedUtc = new System.DateTime(2026, 12, 22, 12, 0, 0, System.DateTimeKind.Utc);
+            s.ResumeAt = 5f;
+            s.Splits = new[] { 5f };
+            s.Baseline.Add(new KeyValuePair<int, int>(37, 1));
+            Assert.DoesNotContain("marks", s.Write());   // an older build reads the same file
+
+            s.Marks.Add(new KeyValuePair<int, int>(37, 2));
+            Assert.Contains("marks = 37:2\n", s.Write());
+            string error;
+            CheckpointState back = CheckpointState.Parse(s.Write(), out error);
+            Assert.Null(error);
+            Assert.Single(back.Baseline);
+            Assert.Equal(1, back.Baseline[0].Value);
+            Assert.Single(back.Marks);
+            Assert.Equal(37, back.Marks[0].Key);
+            Assert.Equal(2, back.Marks[0].Value);
+        }
+
+        [Fact]
+        public void AResumedRunSplitsAsTheRunThatCapturedIt()
+        {
+            // checkpoint 1 (item 37) fired at 2 held; the state was captured then
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(37), Change(37), Change(210));
+            r.Items.Set(37, 2).Set(210, 1);   // as restored; the keycard was taken before the capture
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            List<KeyValuePair<int, int>> baseline = new List<KeyValuePair<int, int>>
+            {
+                new KeyValuePair<int, int>(37, 1), new KeyValuePair<int, int>(210, 0),
+            };
+            List<KeyValuePair<int, int>> marks = new List<KeyValuePair<int, int>>
+            {
+                new KeyValuePair<int, int>(37, 2), new KeyValuePair<int, int>(210, 0),
+            };
+            r.Timer.Resume(0, 5f, new[] { 5f }, baseline, marks, Origin, r.Items);
+
+            r.Step(Far);
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);             // 37 is at its mark: checkpoint 2 waits
+
+            r.Items.Set(37, 3);
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+            r.Step(Far);                           // the keycard, changed before the capture: at once
+            Assert.Equal(2, r.Sink.Rows.Count);
+        }
+
+        [Fact]
+        public void ASnapshotMeasuresFromTheStartUntilMarked()
+        {
+            ItemSnapshot s = new ItemSnapshot();
+            FakeItems live = new FakeItems().Set(7, 4);
+            s.Capture(live, new List<int> { 7 });
+            Assert.Equal(4, s.MarkOf(7));
+            s.Mark(7, 6);
+            Assert.Equal(6, s.MarkOf(7));
+            Assert.Equal(4, s.AmountOf(7));        // the start count is a relative trigger's, untouched
+            s.Capture(live, new List<int> { 7 });
+            Assert.Equal(4, s.MarkOf(7));          // a new run: no marks
+        }
+
+        // --- the Kind lists ---------------------------------------------------------
+
+        [Fact]
+        public void TheClocksKindsAreFirstInputItemEvent()
+        {
+            Assert.Equal(TriggerKinds.ClockFirstInput, TriggerKinds.Index(TriggerKinds.FirstInput(), true));
+            Assert.Equal(TriggerKinds.ClockItem, TriggerKinds.Index(Change(1), true));
+            Trigger ev;
+            TriggerParser.Parse("event hold-interact", out ev);
+            Assert.Equal(TriggerKinds.ClockEvent, TriggerKinds.Index(ev, true));
+
+            Trigger manual, zone;
+            TriggerParser.Parse("manual", out manual);
+            TriggerParser.Parse("zone 1 2 3 4", out zone);
+            Assert.Equal(-1, TriggerKinds.Index(manual, true));   // an old key start: none lit
+            Assert.Equal(-1, TriggerKinds.Index(zone, true));
+            Assert.Equal(-1, TriggerKinds.Index(new Trigger(), true));
+
+            Assert.True(TriggerKinds.Picked(zone, true, TriggerKinds.ClockFirstInput).IsFirstInput);
+            Assert.True(TriggerKinds.Picked(zone, true, TriggerKinds.ClockItem).IsItemChange);
+            Trigger picked = TriggerKinds.Picked(TriggerKinds.FirstInput(), true, TriggerKinds.ClockEvent);
+            Assert.Equal(TriggerKind.Event, picked.Kind);
+            Assert.False(picked.IsFirstInput);                    // EVENT lights, not FIRST INPUT
+            Assert.Equal(TriggerKinds.ClockEvent, TriggerKinds.Index(picked, true));
+            Assert.Equal(TriggerKind.Zone, TriggerKinds.Picked(zone, true, 3).Kind);   // no fourth word
+        }
+
+        [Fact]
+        public void ASplitsKindsAreItemEventKey()
+        {
+            Trigger manual, zone;
+            TriggerParser.Parse("manual", out manual);
+            TriggerParser.Parse("box 1 2 3 4 5 6", out zone);
+            Assert.Equal(TriggerKinds.SplitKey, TriggerKinds.Index(manual, false));
+            Assert.Equal(-1, TriggerKinds.Index(zone, false));
+            Assert.Equal(TriggerKinds.SplitEvent, TriggerKinds.Index(TriggerKinds.FirstInput(), false));
+
+            Assert.True(TriggerKinds.Picked(zone, false, TriggerKinds.SplitItem).IsItemChange);
+            Assert.Equal(TriggerKind.Event, TriggerKinds.Picked(zone, false, TriggerKinds.SplitEvent).Kind);
+            Assert.Equal(TriggerKind.Manual, TriggerKinds.Picked(zone, false, TriggerKinds.SplitKey).Kind);
+        }
+
+        [Fact]
+        public void PickingAnItemReplacesAnOldRule()
+        {
+            Trigger t;
+            TriggerParser.Parse("item 210 >= +3", out t);
+            Assert.Equal("3 more than at the start", TriggerKinds.OldItemRule(t));
+            TriggerKinds.PickItem(ref t, 210);
+            Assert.Equal("item 210 change", TriggerParser.Write(t));
+            Assert.Equal("", TriggerKinds.OldItemRule(t));
+
+            TriggerParser.Parse("item 48 <= 0", out t);
+            Assert.Equal("0 or fewer", TriggerKinds.OldItemRule(t));
+            TriggerParser.Parse("item 48 == 2", out t);
+            Assert.Equal("exactly 2", TriggerKinds.OldItemRule(t));
+            TriggerParser.Parse("item 48 >= 1", out t);
+            Assert.Equal("1 or more", TriggerKinds.OldItemRule(t));
+        }
+
+        [Fact]
+        public void RemovingAStartZonePutsTheClockOnTheFirstInput()
+        {
+            Segment s = new Segment();
+            s.Start = Zone(0f, 3f);
+            Assert.True(TriggerKinds.RemoveStartZone(s));
+            Assert.True(s.Start.IsFirstInput);
+            Assert.False(TriggerKinds.RemoveStartZone(s));   // nothing to remove
+            TriggerParser.Parse("manual", out s.Start);
+            Assert.False(TriggerKinds.RemoveStartZone(s));
+            Assert.Equal(TriggerKind.Manual, s.Start.Kind);
+        }
+    }
+}

@@ -35,6 +35,11 @@ namespace ForestOverlay.Data
     //     trigger that becomes current by an earlier one firing now fires
     //     at once if it already holds.
     //
+    // An item-change trigger (T-1285) holds while its item's count differs
+    // from the item's mark; the split that counts it moves the mark, so the
+    // next checkpoint on the same item waits for another change, and the end
+    // watched while a checkpoint is outstanding moves nothing.
+    //
     // The one prime kept: a ZONE that is current when the run starts. A
     // loop route's end zone is its start zone, and you are standing at its
     // edge when the clock starts - firing there would finish in 0 s. Item
@@ -143,6 +148,7 @@ namespace ForestOverlay.Data
             {
                 if (TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], position, items, firedEvent, baseline))
                 {
+                    TriggerEvaluator.Counted(_checkpoints[Next], items, baseline);
                     Next++;
                     if (OnlyEndLeft) MakeCurrent(_end, ref _endState, false);
                     else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
@@ -155,9 +161,9 @@ namespace ForestOverlay.Data
                 return SplitEvent.None;
             }
 
-            return TriggerEvaluator.Fired(_end, ref _endState, position, items, firedEvent, baseline)
-                ? SplitEvent.Finished
-                : SplitEvent.None;
+            if (!TriggerEvaluator.Fired(_end, ref _endState, position, items, firedEvent, baseline)) return SplitEvent.None;
+            TriggerEvaluator.Counted(_end, items, baseline);
+            return SplitEvent.Finished;
         }
 
         /// A manual split (F12): skip the current checkpoint.

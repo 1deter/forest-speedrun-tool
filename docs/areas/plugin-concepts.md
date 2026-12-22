@@ -154,14 +154,25 @@ concept before changing its feature. Where the code lives:
   jump clips an edge (T-0088).
 - **Triggers** (`zone`, `box`, `item`, `event`, `manual`) are the spine —
   splits, segment bounds and eventually autosplits are all "a trigger fired".
-  Item triggers can be **relative** (`+3` = three more than at the start).
-  A new start / end / checkpoint is a 3 m **box** facing the player's look;
+  An item trigger is **any change** of that item's count (`item 37 change`,
+  T-1285; decisions.md *Spot editing: first input, item change*): gained,
+  lost, the first one. It counts from what was held when the clock started,
+  then from each split that counted the item; an item taken before its
+  checkpoint came up splits as the checkpoint does. Counts are the game's
+  `AmountOf(id, false)` plus an item on its way to a hand, asked every frame
+  (`Game/ItemCounts`): an equip is no change and a pickup counts at the E
+  press. Older spots' amount rules (`>= 3`, relative `+3` = three more than
+  at the start) still load and fire; the editor shows the rule until the
+  item is picked again. A timed spot's clock starts on the **first input**
+  unless a start zone is drawn in the world editor (its remove key puts the
+  first input back); Practice > EDIT's Kind lists are FIRST INPUT / ITEM /
+  EVENT for the clock and ITEM / EVENT / KEY for a split - no ZONE, no key
+  start (`Data/TriggerKinds`); a zone row has EDIT IN THE WORLD, no fields.
+  A new end / checkpoint is a 3 m **box** facing the player's look;
   the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
-  are read only: an existing one keeps working, drawing and its own button
-  and fields, nothing makes a new one (author, 2026-12-16, T-0782); a shape
-  button changes only the shape of a zone (place and facing stay, **Here**
-  moves it) - a trigger that was item / event / manual takes the player's
-  place (author, 2026-11-28, T-0486). Which zones are drawn (ALL / NEXT
+  are read only: an existing one keeps working and drawing, nothing makes
+  a new one (author, 2026-12-16, T-0782) and, since T-1285, nothing types
+  one's fields either: redrawn in the world editor it becomes a box. Which zones are drawn (ALL / NEXT
   ONLY - during a run the trigger that fires next - / OFF) is a row on
   Views > WORLD (T-0782).
   **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in

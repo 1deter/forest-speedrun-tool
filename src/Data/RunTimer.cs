@@ -356,6 +356,7 @@ namespace ForestOverlay.Data
         /// is held now is the autosplitter's baseline.
         public void StartNow(Vector3 pos, IItemCounts live)
         {
+            Baseline.MarkAll(live, ReferencedItemIds);   // item-change splits count from here (T-1285)
             Auto.Begin(live);
             Recorder.ForceStart(pos);
             Sequence.Begin(Segment.Checkpoints, Segment.End);
@@ -406,12 +407,14 @@ namespace ForestOverlay.Data
 
         /// A run from a checkpoint state (Data/CheckpointStates): the clock
         /// at `resumeAt`, the splits and item baseline of the run that
-        /// captured it, the first `index + 1` checkpoints done. Call after
+        /// captured it (`marks`: its item-change marks at that checkpoint, T-1285),
+        /// the first `index + 1` checkpoints done. Call after
         /// Arm. The first frame after adds no time (the restore holds it).
         public void Resume(int index, float resumeAt, float[] splits, IList<KeyValuePair<int, int>> baseline,
-                           Vector3 pos, IItemCounts live)
+                           IList<KeyValuePair<int, int>> marks, Vector3 pos, IItemCounts live)
         {
             Baseline.Load(baseline);
+            Baseline.LoadMarks(marks);
             Splits.Clear();
             if (splits != null) Splits.AddRange(splits);
             Auto.Begin(live);

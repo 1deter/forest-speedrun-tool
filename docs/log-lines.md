@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-316 prefixes from 1582 log calls.
+316 prefixes from 1584 log calls.
 
 ## `ActionRecorder`
 
@@ -1099,10 +1099,11 @@ Written by TypeExplorer.cs; info.
 ## `Inventory`
 
 Meaning: The live equipment slots could not be read (a game update renamed them): replays record no held items.
-Written by InventoryReader.cs; warning.
+Written by InventoryReader.cs; info / warning.
 
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
+- info `Inventory: items on their way to a hand <..>`
 
 ## `Inventory camera`
 
@@ -1859,7 +1860,7 @@ Written by GameDumper.cs; warning.
 Meaning: The player inventory's members found by reflection (startup).
 Written by InventoryReader.cs; info.
 
-- info `PlayerInventory bound. items:<..> count:<..> db:<..>`
+- info `PlayerInventory bound. items:<..> count:<..> db:<..> amountOf:<..>`
 
 ## `PlayerStats bound`
 
@@ -3481,3 +3482,4 @@ Written by ZoneEditorModule.cs; info.
 - info `Zone editor: picked <name> (not a drawn zone, the view stays).`
 - info `Zone editor: picked <name>, the view faces it from <..> m.`
 - info `Zone editor: removed checkpoint <..> of '<_segment.Name>'.`
+- info `Zone editor: removed the start zone of '<_segment.Name>', the clock starts on the first input.`

@@ -83,6 +83,14 @@ namespace ForestOverlay.Modules
             List<KeyValuePair<int, int>> baseline = new List<KeyValuePair<int, int>>(_timer.Run.ReferencedItemIds.Count);
             for (int i = 0; i < _timer.Run.ReferencedItemIds.Count; i++)
                 baseline.Add(new KeyValuePair<int, int>(_timer.Run.ReferencedItemIds[i], _timer.Run.Baseline.AmountOf(_timer.Run.ReferencedItemIds[i])));
+            // what each item-change split counts from now, this checkpoint's own change counted (T-1285)
+            List<KeyValuePair<int, int>> marks = null;
+            if (HasItemChange(seg))
+            {
+                marks = new List<KeyValuePair<int, int>>(_timer.Run.ReferencedItemIds.Count);
+                for (int i = 0; i < _timer.Run.ReferencedItemIds.Count; i++)
+                    marks.Add(new KeyValuePair<int, int>(_timer.Run.ReferencedItemIds[i], _timer.Run.Baseline.MarkOf(_timer.Run.ReferencedItemIds[i])));
+            }
 
             _savestates.CaptureCheckpointState(seg, index, delegate(SavestateBridge.Result r)
             {
@@ -96,6 +104,7 @@ namespace ForestOverlay.Modules
                 st.ResumeAt = askedElapsed + Mathf.Max(0f, late);
                 st.Splits = splits;
                 st.Baseline.AddRange(baseline);
+                if (marks != null) st.Marks.AddRange(marks);
                 return st.Write();
             }, delegate(string error)
             {
@@ -217,13 +226,20 @@ namespace ForestOverlay.Modules
             });
         }
 
+        private static bool HasItemChange(Segment s)
+        {
+            if (s.End.IsItemChange) return true;
+            for (int i = 0; i < s.Checkpoints.Count; i++) if (s.Checkpoints[i].IsItemChange) return true;
+            return false;
+        }
+
         private void ResumeFrom(CheckpointState st)
         {
             _timer.ArmRun("checkpoint restore");   // a fresh attempt on this segment and route
 
             // The timer takes the captured clock, splits, baseline and sequence
             // (Data/RunTimer.Resume).
-            _timer.Run.Resume(st.Index, st.ResumeAt, st.Splits, st.Baseline, PlayerPosition(), _timer.Live);
+            _timer.Run.Resume(st.Index, st.ResumeAt, st.Splits, st.Baseline, st.Marks.Count > 0 ? st.Marks : null, PlayerPosition(), _timer.Live);
             ReplayRunStarted();
             _timer.ResetSplits();
             for (int i = 0; i < st.Splits.Length && i < _timer.Times.Length; i++) { _timer.Times[i] = st.Splits[i]; _timer.LoadsAt[i] = 0f; }
