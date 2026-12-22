@@ -62,16 +62,16 @@ CLI_DLL = MCP_DIR / "bin" / "cli" / "forest-bridge-mcp.dll"
 SITE = "https://forest.deter.cloud"
 PLUGIN = "BepInEx_Manager"
 HOST = "OverlayPlugin._host"
-SLOT = 1  # the known save every journey loads (docs/bridge.md *Loading a save*)
+SLOT = G.slot()  # the known save every journey loads (docs/bridge.md *Loading a save*); a second game has its own
 PREFIX = "e2e-"  # every file, spot and savestate a journey makes starts with this
 
 
 GAME_ROOT = Path(G.game_root())
 CONFIG = GAME_ROOT / "BepInEx" / "config" / "ForestOverlay"
-BRIDGE = Path((None if G.read_file() else G.user_env("FOREST_BRIDGE")) or CONFIG / "bridge")
+BRIDGE = Path((None if G.read_file()[0] else G.user_env("FOREST_BRIDGE")) or CONFIG / "bridge")
 LOG = GAME_ROOT / "BepInEx" / "LogOutput.log"
 CFG = GAME_ROOT / "BepInEx" / "config" / "com.deter.forestoverlay.cfg"
-SAVES = Path(G.saves_dir(str(GAME_ROOT)))  # a test copy has its own (T-1064)
+SAVES = Path(os.environ.get("USERPROFILE", "")) / "AppData" / "LocalLow" / "SKS" / "TheForest"
 
 
 # A release is a Release build: no test bridge to drive (T-0472).
@@ -449,29 +449,6 @@ def changed_files(before, after):
     return sorted(k for k in set(a) | set(b) if k not in a or k not in b or a[k].read_bytes() != b[k].read_bytes())
 
 
-def put_back(backup, folder):
-    """Makes `folder` equal `backup` file by file. Never by deleting the folder: the Claude app lays a private
-    copy over some slots, and removing that one uncovers the real folder under it (T-0641)."""
-    for name in changed_files(backup, folder):
-        saved, now = backup / name, folder / name
-        if saved.exists():
-            now.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(saved, now)
-        else:
-            now.unlink()
-
-
-def check_own_saves(game):
-    """A test copy must read and write saves of its own, never the author's (T-1064)."""
-    if not G.copy_number(str(GAME_ROOT)):
-        return
-    if not G.own_product(str(GAME_ROOT)):
-        raise Abort("this test copy still uses the author's saves: close it and run `game-copy.py use %s`" % GAME_ROOT)
-    path = game.get("static:UnityEngine.Application", "persistentDataPath")
-    if Path(path.replace("\\", "/")).name != SAVES.name:
-        raise Abort("the copy's game keeps its saves in %s, not in %s" % (path, SAVES))
-
-
 def slot_dir():
     for profile in sorted(SAVES.glob("*")):
         d = profile / "SinglePlayer" / ("Slot%d" % SLOT)
@@ -600,7 +577,8 @@ class Hygiene:
                 self.lines.append("slot %s unchanged (%d bytes); backup removed" % (self.slot.name, now[1]))
             else:
                 changed = changed_files(self.backup, self.slot)
-                put_back(self.backup, self.slot)
+                remove([self.slot])
+                shutil.copytree(self.backup, self.slot)
                 ok = tree_digest(self.slot) == self.slot_digest
                 if ok:
                     remove([self.backup])
@@ -749,7 +727,6 @@ def suite(a, journeys):
             print("e2e: launching the game", flush=True)
             print("  " + game.call("game", {"action": "launch"}).replace("\n", "\n  "), flush=True)
             fresh_launch = True
-        check_own_saves(game)
         hygiene = Hygiene(game)
         hygiene.before()
         for line in hygiene.lines:

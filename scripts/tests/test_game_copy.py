@@ -32,7 +32,7 @@ def tree(root):
     for folder, _, files in os.walk(root):
         for name in files:
             full = os.path.join(folder, name)
-            with open(full, encoding="latin-1") as f:
+            with open(full, encoding="utf-8") as f:
                 out[os.path.relpath(full, root).replace(os.sep, "/")] = f.read()
     return out
 
@@ -51,20 +51,10 @@ class Base(unittest.TestCase):
                      "BepInEx/config/BepInEx.cfg", "BepInEx/config/ForestOverlay/segments/mine.txt",
                      "BepInEx/config/ForestOverlay/uploads/attempts/sent.txt"):
             put(self.game, path)
-        with open(os.path.join(self.game, "TheForest_Data", "globalgamemanagers"), "wb") as f:
-            f.write(b"\1\2" * 9 + C.product_bytes("TheForest") + b"TheForest tail")
-        self.home = os.path.join(self.tmp, "home")
-        self.saves = os.path.join(self.home, "AppData", "LocalLow", "SKS", "TheForest")
-        put(self.saves, "7656/SinglePlayer/Slot1/__RESUME__", "one")
-        put(self.saves, "7656/SinglePlayer/Slot3/info", "three")
-        put(self.saves, "7656/SinglePlayer/Slot1.deter-backup/__RESUME__", "old")
-        patch = mock.patch.dict(os.environ, {"HOME": self.home, "USERPROFILE": self.home})
-        patch.start()
-        self.addCleanup(patch.stop)
         put(self.game, "BepInEx/config/com.deter.forestoverlay.cfg", "[Site]\nToken = SECRET\n")
 
     def make(self, **kw):
-        return C.make(self.game, kw.pop("dest", self.dest), kw.pop("number", 2), checkout=self.checkout,
+        return C.make(self.game, kw.pop("dest", self.dest), kw.pop("number", 2), 4, checkout=self.checkout,
                       checkouts=kw.pop("checkouts", []), **kw)
 
 
@@ -74,11 +64,13 @@ class Which(Base):
             self.assertEqual(G.game_root(self.checkout), "X")
         with mock.patch.object(G, "user_env", return_value=None):
             self.assertEqual(G.game_root(self.checkout), G.DEFAULT)
+        self.assertEqual(G.slot(self.checkout), 1)
 
     def test_the_file_beats_the_environment(self):
-        put(self.checkout, G.FILE, "\ufeffC:\\Forest Copies\\2\r\n")
+        put(self.checkout, G.FILE, "\ufeffC:\\Forest Copies\\2\r\nslot = 4\r\n")
         with mock.patch.dict(os.environ, {"FOREST_ROOT": "X"}):
             self.assertEqual(G.game_root(self.checkout), "C:\\Forest Copies\\2")
+        self.assertEqual(G.slot(self.checkout), 4)
 
     def test_lock_per_game(self):
         self.assertEqual(G.lock_name(self.game), "game")
@@ -109,7 +101,7 @@ class Make(Base):
 
     def test_aims_this_checkout_at_the_copy(self):
         self.make()
-        self.assertEqual(G.read_file(self.checkout), os.path.abspath(self.dest))
+        self.assertEqual(G.read_file(self.checkout), (os.path.abspath(self.dest), 4))
         self.assertIn("test copy 2", C.status(self.checkout))
 
     def refused(self, why, **kw):
@@ -133,26 +125,29 @@ class Make(Base):
         self.refused("GB free", free=1)
         self.refused("starts at 2", number=1)
 
-    def test_refuses_another_copys_number(self):
+    def test_refuses_the_installs_slot_and_another_copys_number_or_slot(self):
+        with self.assertRaisesRegex(C.CopyError, "slot 1"):
+            C.make(self.game, self.dest, 2, 1, checkout=self.checkout, checkouts=[])
         other, copy = os.path.join(self.tmp, "other"), os.path.join(self.tmp, "copy-a")
         put(copy, G.COPY_MARKER, "2")
-        put(other, G.FILE, copy + "\n")
+        put(other, G.FILE, copy + "\nslot=5\n")
         self.refused("already drives", checkouts=[other])
-        self.assertIsNone(C.taken_by([other], 3))
+        self.assertIsNone(C.taken_by([other], 3, 4))
+        self.assertEqual(C.taken_by([other], 3, 5), other)
 
     def test_use_aims_another_checkout_at_a_copy_nobody_drives(self):
         self.make()
         second = os.path.join(self.tmp, "second")
         put(second, ".git", "gitdir: elsewhere")
-        both = [self.checkout, second]
         with self.assertRaisesRegex(C.CopyError, "already drives"):
-            C.use(self.dest, checkout=second, checkouts=both)
+            C.use(self.dest, 5, checkout=second, checkouts=[self.checkout, second])
         os.remove(os.path.join(self.checkout, G.FILE))
-        C.use(self.dest, checkout=second, checkouts=both)
-        C.use(self.dest, checkout=second, checkouts=both)  # its own file never blocks it
-        self.assertEqual(G.read_file(second), os.path.abspath(self.dest))
+        C.use(self.dest, 5, checkout=second, checkouts=[self.checkout, second])
+        self.assertEqual(G.read_file(second), (os.path.abspath(self.dest), 5))
+        C.use(self.dest, 4, checkout=second, checkouts=[self.checkout, second])  # its own file never blocks it
+        self.assertEqual(G.slot(second), 4)
         with self.assertRaisesRegex(C.CopyError, "no test copy"):
-            C.use(self.game, checkout=second, checkouts=[])
+            C.use(self.game, 4, checkout=second, checkouts=[])
 
     def test_worktrees_come_from_git_and_a_failing_git_is_said(self):
         repo = os.path.join(self.tmp, "repo")
@@ -165,50 +160,7 @@ class Make(Base):
     def test_a_copy_is_not_copied(self):
         self.make()
         with self.assertRaisesRegex(C.CopyError, "test copy itself"):
-            C.make(self.dest, os.path.join(self.tmp, "3"), 3, checkout=self.checkout, checkouts=[])
-
-
-class OwnSaves(Base):
-    def managers(self, game):
-        with open(os.path.join(game, "TheForest_Data", "globalgamemanagers"), "rb") as f:
-            return f.read()
-
-    def test_a_copy_gets_its_own_name_and_the_slots(self):
-        before, install = tree(self.saves), self.managers(self.game)
-        self.make()
-        self.assertEqual(tree(self.saves), before)
-        self.assertEqual(self.managers(self.game), install)
-        mine = self.managers(self.dest)
-        self.assertEqual(len(mine), len(install))
-        self.assertIn(b"\x09\0\0\0TheFores2\0\0\0", mine)
-        self.assertTrue(mine.endswith(b"TheForest tail"))  # only PlayerSettings' own field
-        self.assertEqual(os.path.basename(G.saves_dir(self.dest)), "TheFores2")
-        self.assertEqual(tree(G.saves_dir(self.dest)), {"7656/SinglePlayer/Slot1/__RESUME__": "one",
-                                                       "7656/SinglePlayer/Slot3/info": "three"})
-        self.assertEqual(G.saves_dir(self.game), self.saves)
-        self.assertEqual(G.copy_number(self.dest), 2)
-
-    def test_use_separates_a_copy_made_before_and_keeps_its_saves_after(self):
-        self.make()
-        shutil.rmtree(G.saves_dir(self.dest))
-        shutil.copy(os.path.join(self.game, "TheForest_Data", "globalgamemanagers"), os.path.join(self.dest, "TheForest_Data"))
-        put(self.dest, G.COPY_MARKER, "2\nmade by an older game-copy.py\n")
-        self.assertIn("THE AUTHOR'S", C.status(self.checkout))
-        C.use(self.dest, checkout=self.checkout, checkouts=[])
-        self.assertNotIn("THE AUTHOR'S", C.status(self.checkout))
-        slot = "7656/SinglePlayer/Slot1/__RESUME__"
-        put(G.saves_dir(self.dest), slot, "played")
-        C.use(self.dest, checkout=self.checkout, checkouts=[])
-        self.assertEqual(tree(G.saves_dir(self.dest))[slot], "played")
-
-    def test_an_unexpected_file_is_not_changed(self):
-        path = os.path.join(self.game, "TheForest_Data", "globalgamemanagers")
-        for data in (b"nothing here", C.product_bytes("TheForest") * 2):
-            with open(path, "wb") as f:
-                f.write(data)
-            with self.assertRaisesRegex(C.CopyError, "not once"):
-                C.rename_product(self.game, "TheFores2")
-            self.assertEqual(self.managers(self.game), data)
+            C.make(self.dest, os.path.join(self.tmp, "3"), 3, 5, checkout=self.checkout, checkouts=[])
 
 
 if __name__ == "__main__":

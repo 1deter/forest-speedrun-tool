@@ -373,15 +373,15 @@ a second worktree drives a **test copy** of the game folder:
 
 ```bash
 git worktree add ../forest-game-2 <branch>          # then, in it:
-python scripts/game-copy.py make C:\ForestCopies\2 --number 2
-python scripts/game-copy.py use C:\ForestCopies\2             # or: a copy made before
+python scripts/game-copy.py make C:\ForestCopies\2 --number 2 --slot 4
+python scripts/game-copy.py use C:\ForestCopies\2 --slot 4    # or: a copy made before
 python scripts/game-copy.py status                  # what this checkout drives
 ```
 
 `make` copies the game, BepInEx and the spots, never the author's plugin
 config (their site token): the copy's own has the bridge on, every send off
 and a dead website address. It writes `.forest-root` (git-ignored: the copy's
-folder) in the worktree, and that file beats `FOREST_ROOT` for
+folder, the save slot) in the worktree, and that file beats `FOREST_ROOT` for
 the MCP server, `bridge.sh`, `e2e.py`, `sendinput.py`, `launch-with-args.py`
 and `deploy.ps1` of that checkout. Then:
 
@@ -389,14 +389,8 @@ and `deploy.ps1` of that checkout. Then:
   screenshots; the lock (`game` / `game-2`, docs/areas/workflow.md *Shared
   locks*); the process (`game close` closes the game started from its own
   folder, never the other one).
-- **Own to a copy since T-1064: its saves and game options.** Unity names both
-  after the product name, so `make` / `use` change it in the copy's
-  `TheForest_Data/globalgamemanagers` to `TheFores2`: saves in
-  `LocalLow\SKS\TheFores2`, options in `HKCU\Software\SKS\TheFores2`, both
-  started as a copy of the author's. `e2e.py` asks the running copy for
-  `Application.persistentDataPath` and stops if it is the author's. **Not yet
-  seen in game** (the trial steps: `tasks/notes/T-0641.md`).
-- **Shared:** `%APPDATA%` and `%LOCALAPPDATA%\ForestOverlay`, the mouse and
+- **Shared:** the save folder (so each game keeps to its own slot), the
+  game's options in the registry, `%APPDATA%` and `%LOCALAPPDATA%\ForestOverlay`, the mouse and
   keyboard focus, the CPU and GPU.
 - The copy starts from its exe: Steam only starts its own install.
 - In the copy's worktree run `deploy.ps1` with no `-GameRoot` (one given,
@@ -435,31 +429,13 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   copy's folder; else, after `python scripts/build-mcp.py`, `dotnet tools/BridgeMcp/bin/Release/net8.0/
   forest-bridge-mcp.dll --call <tool> <json>` from its checkout, and `e2e.py`.
 - **Never:** the other's game, folder, checkout, slot or lock; `taskkill /IM
-  TheForest.exe`; the author's saves folder and game options;
+  TheForest.exe`; the game's options or key bindings (shared registry);
   `%APPDATA%\ForestOverlay\runner.txt` or a fresh-install check (tester 1's);
   tags, releases and the live site (tester 1's).
-- **Saves:** tester 2's copy has all five slots of its own. `game-copy.py
-  status` says `THE AUTHOR'S` for a copy that still shares them: run `use`
-  before anything else.
-
-### The author's save slots: overwrite files, never move a folder
-
-Programs the Claude app starts see a private layer over the real `LocalLow`
-(measured 2026-12-22): a slot written from here before may have a private copy
-that hides the real one (then: Slots 3 and 4; not 1, 2 and 5, whose writes
-reach the author's files). Moving or deleting a slot folder removes the private
-copy and the next write lands in the real save: that put Slot 1's save in the
-author's real Slot 5 for some minutes. So, in the main install:
-
-- Back up by **copying** the slot; put it back by writing the files over it
-  (`e2e.py` does). Never move, rename or delete a slot folder.
-- `*.deter-backup` folders made from here exist in the private layer only: the
-  author does not see them. Keep a backup outside `AppData` too.
-- After a check that changed a slot, compare the real folder from **outside**
-  the app (a process it did not start, tasks/notes/pc-2026-12-22c/run.md):
-  equal from here does not mean equal for the author.
-- Options: the install's game wrote the private registry although Steam
-  started it. Which layer a game reads its saves from is not measured.
+- **Saves:** tester 1 uses Slot 1, tester 2 Slot 4 (`game-copy.py use ...
+  --slot 4`). One backup of the saves folder at the start is enough: the
+  author does not mind what happens to the slots (2026-12-22, decisions.md
+  *Saves*).
 
 ## The e2e suite (`scripts/e2e.py`, T-0010)
 

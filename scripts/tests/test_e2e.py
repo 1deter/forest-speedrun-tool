@@ -7,7 +7,6 @@ import importlib.util
 import os
 import tempfile
 import unittest
-from unittest import mock
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -166,43 +165,6 @@ class CrashFolders(unittest.TestCase):
             self.assertIsNone(E.new_crash())
         finally:
             E.GAME_ROOT, E.CRASH_BASELINE = old_root, old_base
-
-
-class PutBack(unittest.TestCase):
-    def test_a_slot_is_put_back_without_removing_its_folder(self):
-        with tempfile.TemporaryDirectory() as d:
-            backup, slot = Path(d) / "b", Path(d) / "s"
-            for folder, files in ((backup, {"info": "1", "same": "x", "sub/gone": "2"}),
-                                  (slot, {"info": "changed", "same": "x", "new": "3"})):
-                for name, text in files.items():
-                    (folder / name).parent.mkdir(parents=True, exist_ok=True)
-                    (folder / name).write_text(text)
-            inode = slot.stat().st_ino
-            E.put_back(backup, slot)
-            self.assertEqual(E.changed_files(backup, slot), [])
-            self.assertEqual(slot.stat().st_ino, inode)
-
-
-class OwnSaves(unittest.TestCase):
-    class Game:
-        def __init__(self, path):
-            self.path = path
-
-        def get(self, *_):
-            return self.path
-
-    def test_a_copy_that_would_use_the_author_s_saves_aborts(self):
-        with tempfile.TemporaryDirectory() as d:
-            marker = Path(d) / E.G.COPY_MARKER
-            with mock.patch.object(E, "GAME_ROOT", Path(d)), mock.patch.object(E, "SAVES", Path("x/SKS/TheFores2")):
-                E.check_own_saves(None)  # the install: nothing to ask
-                marker.write_text("2\n")
-                with self.assertRaisesRegex(E.Abort, "author's saves"):
-                    E.check_own_saves(self.Game("unused"))
-                marker.write_text("2\nproduct=TheFores2\n")
-                E.check_own_saves(self.Game("C:/Users/u/AppData/LocalLow/SKS/TheFores2"))
-                with self.assertRaisesRegex(E.Abort, "keeps its saves in"):
-                    E.check_own_saves(self.Game("C:/Users/u/AppData/LocalLow/SKS/TheForest"))
 
 
 if __name__ == "__main__":
