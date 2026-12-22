@@ -42,6 +42,7 @@ namespace ForestOverlay.Game
         private GameObject _holder;
         private Transform _body;
         private readonly List<ParticleSystem> _particles = new List<ParticleSystem>();   // the topmost ones: Simulate takes the rest along
+        private readonly List<float> _since = new List<float>();   // each one's start on the run's clock, as it was last simulated
         private Light[] _lights;
         private float[] _intensity;
         private readonly List<GameObject> _sounds = new List<GameObject>();
@@ -209,6 +210,12 @@ namespace ForestOverlay.Game
             return parts;
         }
 
+        private int PartOf(ParticleSystem particles)
+        {
+            for (int i = 0; i < _parts.Length; i++) if (_parts[i] is ParticleSystemRenderer && _parts[i].transform == particles.transform) return i;
+            return -1;
+        }
+
         /// How many parts a recording must speak of to fit this copy.
         public int Parts { get { return _parts != null ? _parts.Length : 0; } }
 
@@ -248,7 +255,9 @@ namespace ForestOverlay.Game
                     if (up.GetComponent<ParticleSystem>() != null) top = false;
                     up = up.parent;
                 }
-                if (top) _particles.Add(all[i]);
+                if (!top) continue;
+                _particles.Add(all[i]);
+                _since.Add(float.NaN);
             }
         }
 
@@ -277,8 +286,9 @@ namespace ForestOverlay.Game
             if (turn) _body.rotation = rotation;
         }
 
-        /// Off, or on at this moment of its life. `flash`: its light dies away (a blast).
-        public void Show(EffectMove move, float by, float age, bool flash)
+        /// Off, or on at this moment of its life. `flash`: its light dies away
+        /// (a blast). `o`: the recorded thing it shows at `t`, null for a blast.
+        public void Show(EffectMove move, float by, float age, bool flash, PropTrack o, float t)
         {
             On = move != EffectMove.Off;
             if (!On)
@@ -288,13 +298,23 @@ namespace ForestOverlay.Game
                 return;
             }
             if (!_holder.activeSelf) _holder.SetActive(true);
-            if (move != EffectMove.Hold)
-                for (int i = 0; i < _particles.Count; i++) 
+            bool states = o != null && _seeing && o.States.Count > 0 && o.Parts == Parts;
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                // A splash or a flame has the age of its own start, not of the throw.
+                float since = t - age;
+                int part = states ? PartOf(_particles[i]) : -1;
+                if (part >= 0)
                 {
-                    // Not in Unity's fixed steps when it plays on: a slow replay's frame is shorter than one.
-                    bool afresh = move == EffectMove.Jump;
-                    _particles[i].Simulate(by, true, afresh, afresh);
+                    if ((_seen & (1UL << part)) == 0) { _since[i] = float.NaN; continue; }
+                    since = o.SeenSince(t, part);
                 }
+                bool afresh = move == EffectMove.Jump || _since[i] != since;
+                if (!afresh && move == EffectMove.Hold) continue;
+                _since[i] = since;
+                // Not in Unity's fixed steps when it plays on: a slow replay's frame is shorter than one.
+                _particles[i].Simulate(afresh ? Mathf.Max(0f, t - since) : by, true, afresh, afresh);
+            }
             if (!flash) return;
             float left = Mathf.Clamp01(1f - age / LightSeconds);
             for (int i = 0; i < _lights.Length; i++) _lights[i].intensity = _intensity[i] * left;

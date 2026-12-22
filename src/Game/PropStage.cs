@@ -69,7 +69,7 @@ namespace ForestOverlay.Game
         private int Make(List<PropReplica> pool, string kind, bool blast, int most)
         {
             string key = (blast ? "b" : "o") + kind;
-            if (most > MaxCopies) _log.LogInfo("Replay props: " + most + " of '" + kind + "' are there at once, " + MaxCopies + " are shown.");
+            if (most > MaxCopies) _log.LogInfo("Replay props: " + most + " of '" + kind + "' are there at once, the newest " + MaxCopies + " are shown.");
             if (_failed.Contains(key)) return 0;
             int made = 0;
             for (int i = 0; i < most && i < MaxCopies; i++)
@@ -108,7 +108,7 @@ namespace ForestOverlay.Game
             if (_set == null) return;
             float prev = _prev;
             _prev = t;
-            for (int i = 0; i < _set.Props.Count; i++)
+            for (int i = _set.Props.Count - 1; i >= 0; i--)   // the newest first: see Of
             {
                 PropTrack o = _set.Props[i];
                 PropReplica r = Of(_things, _thingOf, o.Kind, i, o.ShownAt(t));
@@ -119,13 +119,13 @@ namespace ForestOverlay.Game
                 EffectMove move = o.Path.At(t, out p, out q) ? PropPlay.Effect(o.From, o.Until - o.From, r.On, prev, t, played, out by) : Off(out by);
                 if (move != EffectMove.Off) r.Place(p, new Quaternion(q.X, q.Y, q.Z, q.W), true);
                 ulong seen;
-                if (move != EffectMove.Off && r.Parts == o.Parts && o.SeenAt(t, out seen)) r.See(seen);
-                r.Show(move, by, t - o.From, false);
+                if (move != EffectMove.Off && r.Parts == o.Parts && o.SeenAt(t, out seen)) r.See(seen);   // before Show: it sets each part's age
+                r.Show(move, by, t - o.From, false, o, t);
                 // A fuse is silent while the replay stands still or jumps.
                 r.Sound(move == EffectMove.Advance);
                 if (move == EffectMove.Off) Free(_thingOf, i);
             }
-            for (int i = 0; i < _set.Blasts.Count; i++)
+            for (int i = _set.Blasts.Count - 1; i >= 0; i--)
             {
                 RunBlast b = _set.Blasts[i];
                 float by;
@@ -133,7 +133,7 @@ namespace ForestOverlay.Game
                 if (r == null) continue;
                 EffectMove move = PropPlay.Effect(b.T, BlastLife, r.On, prev, t, played, out by);
                 if (move != EffectMove.Off) r.Place(b.P, Quaternion.identity, false);
-                r.Show(move, by, t - b.T, true);
+                r.Show(move, by, t - b.T, true, null, t);
                 // Heard only when the replay plays over its start; then to its end, through a pause.
                 if (PropPlay.Crossed(b.T, prev, t, played)) r.Sound(true);
                 else if (move == EffectMove.Jump) r.Sound(false);
@@ -156,6 +156,7 @@ namespace ForestOverlay.Game
         }
 
         /// The copy that shows entry `user`; a free one when it is due and has none.
+        /// When all are taken it gets the oldest entry's: what flies now is seen, the first of many arrows is not.
         private static PropReplica Of(List<PropReplica> pool, PropReplica[] of, string kind, int user, bool due)
         {
             PropReplica r = of[user];
@@ -165,15 +166,19 @@ namespace ForestOverlay.Game
                 Free(of, user);
             }
             if (!due) return null;
+            PropReplica take = null;
             for (int i = 0; i < pool.Count; i++)
             {
                 r = pool[i];
-                if (r.User >= 0 || r.Kind != kind || !r.Alive) continue;
-                r.User = user;
-                of[user] = r;
-                return r;
+                if (r.Kind != kind || !r.Alive || r.User > user) continue;
+                if (take == null || r.User < take.User) take = r;   // a free one has -1
             }
-            return null;
+            if (take == null) return null;
+            if (take.User >= 0) Free(of, take.User);
+            take.User = user;
+            take.On = false;   // set afresh
+            of[user] = take;
+            return take;
         }
 
         private static void Free(PropReplica[] of, int user)

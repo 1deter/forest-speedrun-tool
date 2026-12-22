@@ -2214,12 +2214,12 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 
 ## `Replay props`
 
-Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
+Meaning: What a run threw, shot, dropped or put down, and its explosions (T-1190, T-1195): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
 Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay props: '<r.Kind>' had <o.Parts> part(s) in the run and its copy has <r.Parts>: shown as the prefab is, not as it changed.`
 - warning `Replay props: <..><kind>' is not shown, <why>.`
-- info `Replay props: <most> of '<kind>' are there at once, <MaxCopies> are shown.`
+- info `Replay props: <most> of '<kind>' are there at once, the newest <MaxCopies> are shown.`
 - info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
 - info `Replay props: copy made, <r.Report>.`
 - warning `Replay props: <MaxThings> things lie here already, a new one ('<root.name>') is not in the replay.`

@@ -4808,6 +4808,9 @@ v0.22.0). A load restore is the reference for what should.
   empty object before the call and takes the scene roots with a lower instance
   id after it (the ids and the roots are live, *Dropped copies and instance
   ids*; the way to find them is not proved live yet).
+- A multi-thrower's shot is `MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed`
+  (dynamite `MTP_Dynamite(Clone)/Dynamite`): the shell has the Rigidbody, the
+  `MTP_*` prefab is what is seen (live, PC 2026-12-22).
 - Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
   body is one native call, yet a patch on it sees them all (live, PC
   2026-12-22: footsteps, landings, voices, swings, hits, bag, book, pickups,

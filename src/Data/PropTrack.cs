@@ -182,6 +182,21 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Since when the part has been seen, for one that is seen at t:
+        /// its flame or its splash began then, not with the throw.
+        public float SeenSince(float t, int part)
+        {
+            float since = From;
+            for (int i = 0; i < States.Count; i++)
+            {
+                if (i > 0 && States[i].T > t) break;
+                bool on = (States[i].Seen & (1UL << part)) != 0;
+                bool before = i > 0 && (States[i - 1].Seen & (1UL << part)) != 0;
+                if (on && !before) since = i == 0 ? From : States[i].T;
+            }
+            return since;
+        }
+
         public bool ShownAt(float t) { return t >= From && t < Until; }
     }
 
@@ -221,7 +236,7 @@ namespace ForestOverlay.Data
 
         // Recording: the props being followed, by their live key.
         private readonly Dictionary<int, PropTrack> _live = new Dictionary<int, PropTrack>();
-        private int _closedKeys;
+        private int _keys;
         private int _states;
 
         public bool Empty { get { return Props.Count == 0 && Blasts.Count == 0; } }
@@ -242,7 +257,7 @@ namespace ForestOverlay.Data
             PropTrack o;
             if (!_live.TryGetValue(key, out o))
             {
-                if (Props.Count >= MaxProps || KeysNow() >= MaxKeys) return false;
+                if (Props.Count >= MaxProps || _keys >= MaxKeys) return false;
                 o = new PropTrack();
                 o.Id = Props.Count;
                 o.Kind = kind ?? "";
@@ -250,8 +265,10 @@ namespace ForestOverlay.Data
                 Props.Add(o);
                 _live[key] = o;
             }
-            else if (KeysNow() >= MaxKeys) return false;
+            else if (_keys >= MaxKeys) return false;
+            int had = o.Path.Keys.Count;
             o.Path.Add(t, p, r);
+            _keys += o.Path.Keys.Count - had;
             return true;
         }
 
@@ -276,14 +293,7 @@ namespace ForestOverlay.Data
         }
 
         /// Path keys in the run.
-        public int Keys { get { return KeysNow(); } }
-
-        private int KeysNow()
-        {
-            int n = _closedKeys;
-            foreach (KeyValuePair<int, PropTrack> kv in _live) n += kv.Value.Path.Keys.Count;
-            return n;
-        }
+        public int Keys { get { return _keys; } }
 
         /// The prop left at t. Nothing for one that is not followed.
         public void Leave(float t, int key, string how)
@@ -293,8 +303,17 @@ namespace ForestOverlay.Data
             _live.Remove(key);
             o.Until = ActorSet.KeyTime(t);
             o.How = how;
+            int had = o.Path.Keys.Count;
             o.Path.End();
-            _closedKeys += o.Path.Keys.Count;
+            _keys += o.Path.Keys.Count - had;
+        }
+
+        /// The recording of them all is given up at t: none stays behind.
+        public void LeaveAll(float t)
+        {
+            int[] keys = new int[_live.Count];
+            _live.Keys.CopyTo(keys, 0);
+            for (int i = 0; i < keys.Length; i++) Leave(t, keys[i], PropTrack.Gone);
         }
 
         /// Something blew up at t; `key` is the followed prop that did, 0 =
@@ -323,8 +342,9 @@ namespace ForestOverlay.Data
         {
             foreach (KeyValuePair<int, PropTrack> kv in _live)
             {
+                int had = kv.Value.Path.Keys.Count;
                 kv.Value.Path.End();
-                _closedKeys += kv.Value.Path.Keys.Count;
+                _keys += kv.Value.Path.Keys.Count - had;
             }
             _live.Clear();
         }
@@ -406,13 +426,13 @@ namespace ForestOverlay.Data
             }
             PathKey k;
             float x, y, z, w;
-            if (p[0] != "op" || p.Length < 10 || _closedKeys >= MaxKeys || !V(p, 3, out k.P)) return;
+            if (p[0] != "op" || p.Length < 10 || _keys >= MaxKeys || !V(p, 3, out k.P)) return;
             if (!N(p[6], out x) || !N(p[7], out y) || !N(p[8], out z) || !N(p[9], out w)) return;
             if (o.Path.Keys.Count > 0 && t < o.Path.Keys[o.Path.Keys.Count - 1].T) return;
             k.T = t;
             k.R = new Turn(x, y, z, w);
             o.Path.Keys.Add(k);
-            _closedKeys++;
+            _keys++;
         }
 
         private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }

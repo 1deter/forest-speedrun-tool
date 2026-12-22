@@ -76,6 +76,34 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APartsAgeCountsFromWhenItCameOn()
+        {
+            PropSet set = new PropSet();
+            set.Read(1f, 5, "Molotov", Vector3.zero, Turn.None);
+            set.State(1f, 5, 2, 1);
+            set.State(2.6f, 5, 2, 2);
+            set.State(4f, 5, 2, 3);
+            PropTrack o = set.Props[0];
+            Assert.Equal(1f, o.SeenSince(2f, 0));
+            Assert.Equal(2.6f, o.SeenSince(2.7f, 1), 3);
+            Assert.Equal(2.6f, o.SeenSince(5f, 1), 3);
+            Assert.Equal(4f, o.SeenSince(5f, 0));
+        }
+
+        [Fact]
+        public void TheStatesStopAtTheirCapAndTheKeysAreCounted()
+        {
+            PropSet set = new PropSet();
+            set.Read(0f, 5, "Flare", Vector3.zero, Turn.None);
+            for (int i = 0; i < PropSet.MaxStates + 10; i++) set.State(i, 5, 1, (ulong)(i & 1));
+            Assert.Equal(PropSet.MaxStates, set.Props[0].States.Count);
+            for (int i = 1; i < 60; i++) set.Read(i / 10f, 6, "Arrow", new Vector3(i, (i % 7) * 0.5f, 0f), Turn.None);
+            set.LeaveAll(6f);
+            Assert.Equal(6f, set.Props[1].Until);
+            Assert.Equal(set.Props[0].Path.Keys.Count + set.Props[1].Path.Keys.Count, set.Keys);
+        }
+
+        [Fact]
         public void ABrokenStateLineIsSkippedAndARunWithoutStatesSaysSo()
         {
             PropSet set = new PropSet();
@@ -186,7 +214,7 @@ namespace ForestOverlay.Tests
             foreach (string line in text.Split('\n'))
                 if (line.Length > 0 && !PropSet.IsLine(line.Split('|')[0])) kept.Append(line).Append('\n');
             Assert.Equal(old, kept.ToString());
-            foreach (string n in new[] { "o", "op", "oe", "ob" })
+            foreach (string n in new[] { "o", "op", "os", "oe", "ob" })
             {
                 Assert.False(ActorSet.IsLine(n));
                 Assert.False(PerfSummary.IsPerfLine(n + "|1|2"));

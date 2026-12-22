@@ -54,9 +54,10 @@ namespace ForestOverlay.Game
                 Marked("DamageCorpse", "CutDown", "PiecesPostfix", yes, no);
                 Told("TheForest.Items.Inventory.InventoryItemView", new[] { "OnItemDropped" }, "DroppedPrefix", new[] { typeof(GameObject) }, yes, no);
                 // Also the ones a cannibal throws.
-                Told("Molotov", new[] { "Start", "OnEnable", "Awake" }, "ScriptPrefix", Type.EmptyTypes, yes, no);
-                Told("FlareWeapon", new[] { "Start", "OnEnable", "Awake" }, "ScriptPrefix", Type.EmptyTypes, yes, no);
-                Told("logChecker", new[] { "enableSpawnedfromTree" }, "LogPrefix", Type.EmptyTypes, yes, no);
+                Told("Molotov", new[] { "Start", "OnEnable", "Awake" }, "BodyPrefix", Type.EmptyTypes, yes, no);
+                Told("FlareWeapon", new[] { "Start", "OnEnable", "Awake" }, "BodyPrefix", Type.EmptyTypes, yes, no);
+                Told("logChecker", new[] { "enableSpawnedfromTree" }, "BodyPrefix", Type.EmptyTypes, yes, no);
+                After("MultiThrowerProjectile", "InitProjectile", "ShotPostfix", yes, no);
                 Status = "watching " + string.Join(", ", yes.ToArray()) + (no.Count > 0 ? "; not found: " + string.Join(", ", no.ToArray()) : "");
             }
             catch (Exception e) { Status = "error: " + e.Message; }
@@ -105,6 +106,20 @@ namespace ForestOverlay.Game
                     return;
                 }
             no.Add(type.Substring(type.LastIndexOf('.') + 1));
+        }
+
+        private static void After(string type, string method, string after, List<string> yes, List<string> no)
+        {
+            Type t = GameBridge.FindGameType(type);
+            int n = 0;
+            if (t != null)
+                foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    if (m.Name != method) continue;
+                    _harmony.Patch(m, null, Own(after));
+                    n++;
+                }
+            (n > 0 ? yes : no).Add(type + "." + method);
         }
 
         // --- the patches: read-only, never throw into the game ---------------------
@@ -158,28 +173,35 @@ namespace ForestOverlay.Game
             catch (Exception e) { Fail(e); }
         }
 
-        /// A thrown one is a root of its own; one in a hand hangs on whoever holds it.
-        private static void ScriptPrefix(object __instance)
-        {
-            try
-            {
-                Component c = __instance as Component;
-                if (c == null) return;
-                Transform root = c.transform.root;
-                if (root.GetComponentInChildren<Rigidbody>(true) == null || root.GetComponentInChildren<Animator>(true) != null) return;
-                PropWatch.Follow(root);
-            }
-            catch (Exception e) { Fail(e); }
-        }
-
-        /// A felled tree's log comes from a pool and hangs on the pool's object.
-        private static void LogPrefix(object __instance)
+        /// The object the physics moves is the thing: a felled tree's log hangs
+        /// on its pool, a trap's molotov in its trap. Not one in somebody's hand.
+        private static void BodyPrefix(object __instance)
         {
             try
             {
                 Component c = __instance as Component;
                 Rigidbody body = c != null ? c.GetComponentInParent<Rigidbody>() : null;
-                if (body != null) PropWatch.Follow(body.transform);
+                if (body == null || body.GetComponentInParent<Animator>() != null || body.GetComponentInChildren<Animator>() != null) return;
+                PropWatch.Follow(body.transform);
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        /// The multi-thrower's rock or skull rides in a shell; the ammo itself
+        /// is what is seen. Its bombs come by their fuse.
+        private static void ShotPostfix(object __instance)
+        {
+            try
+            {
+                Component c = __instance as Component;
+                if (c == null) return;
+                Transform[] all = c.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i] == c.transform || all[i].name.IndexOf("(Clone)", StringComparison.Ordinal) <= 0) continue;
+                    PropWatch.Follow(all[i]);
+                    return;
+                }
             }
             catch (Exception e) { Fail(e); }
         }

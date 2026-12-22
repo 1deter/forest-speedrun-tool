@@ -26,7 +26,7 @@ namespace ForestOverlay.Game
     // A thing is known from its first moment on whether a run is going or
     // not (one thrown just before the start still flies in it): that is one
     // list entry a throw. Places are read only while a run records: each
-    // frame while it moves, once a second when it has long lain still.
+    // frame while it moves, four times a second once it lies still.
     //
     // PARTS: a molotov's bottle goes and its flame comes, a flare burns out.
     // So which of its renderers and lights are seen is kept too, in the
@@ -54,6 +54,7 @@ namespace ForestOverlay.Game
             public float Born;          // Time.realtimeSinceStartup
             public Part[] Parts;
             // This run's:
+            public bool Again;          // the same object, thrown another time
             public Vector3 P;           // where it was last seen to move, and when
             public Quaternion Q;
             public float MovedAt, Next, NextParts;
@@ -145,6 +146,8 @@ namespace ForestOverlay.Game
                 if (_log != null) _log.LogWarning("Replay props: reading failed, " + Things.Count + " thing(s) dropped from the recording: " + e.GetType().Name + ": " + e.Message);
                 Pending.Clear();
                 Things.Clear();
+                PropSet set = run.Props();
+                if (set != null) set.LeaveAll(t);
             }
         }
 
@@ -158,6 +161,12 @@ namespace ForestOverlay.Game
             for (int i = Things.Count - 1; i >= 0; i--)
             {
                 Thing b = Things[i];
+                if (t < b.Next) continue;
+                if (b.Again)
+                {
+                    set.Leave(t, b.Key, PropTrack.Gone);
+                    b.Again = false;
+                }
                 if (!b.IsBomb && b.Moves == null && b.Root != null)
                 {
                     // Its loose part is gone, the rest (a flame, a glow) goes on where it is.
@@ -165,14 +174,18 @@ namespace ForestOverlay.Game
                     b.Off = Vector3.zero;
                     b.Turned = Quaternion.identity;
                 }
-                bool gone = b.IsBomb ? b.Bomb == null || b.Moves == null : b.Moves == null || !b.Root.gameObject.activeInHierarchy;
+                bool gone = b.IsBomb ? b.Bomb == null || b.Moves == null : b.Moves == null || b.Root == null;
+                if (!gone && !b.IsBomb && !b.Root.gameObject.activeInHierarchy)
+                {
+                    if (Time.realtimeSinceStartup - b.Born < 0.5f) continue;   // made switched off, not shown yet
+                    gone = true;
+                }
                 if (gone)
                 {
                     Things.RemoveAt(i);
                     if (!IsPending(b.Key)) set.Leave(t, b.Key, PropTrack.Gone);
                     continue;
                 }
-                if (t < b.Next) continue;
                 Vector3 p = b.Moves.position;
                 Quaternion q = b.Moves.rotation;
                 if ((p - b.P).sqrMagnitude > 0.005f * 0.005f || Math.Abs(Quaternion.Dot(q, b.Q)) < 0.99999f)
@@ -182,7 +195,7 @@ namespace ForestOverlay.Game
                     b.MovedAt = t;
                 }
                 float still = t - b.MovedAt;
-                b.Next = still > 10f ? t + 1f : still > 1f ? t + 0.2f : 0f;
+                b.Next = still > 1f ? t + 0.25f : 0f;
                 Quaternion at = q * b.Turned;
                 if (!set.Read(t, b.Key, b.Kind, p + q * b.Off, new Turn(at.x, at.y, at.z, at.w)))
                 {
@@ -241,7 +254,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < parts.Length; i++)
             {
                 Part p = parts[i];
-                bool on = p.R != null ? p.R.enabled && p.R.gameObject.activeInHierarchy && (p.Particles == null || p.Particles.isPlaying)
+                bool on = p.R != null ? p.R.enabled && p.R.gameObject.activeInHierarchy && (p.Particles == null || p.Particles.isPlaying || p.Particles.particleCount > 0)
                     : p.L != null && p.L.enabled && p.L.gameObject.activeInHierarchy;
                 if (on) seen |= 1UL << i;
             }
@@ -274,7 +287,15 @@ namespace ForestOverlay.Game
             for (int i = Things.Count - 1; i >= 0; i--)
             {
                 Thing had = Things[i];
-                if (had.Key == key) return;
+                if (had.Key == key)
+                {
+                    // Told of twice in the same throw; later it is one of a pool that was used again.
+                    if (had.IsBomb || now - had.Born < 0.5f) return;
+                    had.Born = now;
+                    had.Again = true;
+                    had.Next = 0f;
+                    return;
+                }
                 if (!Recording && (had.Moves == null || (!had.IsBomb && now - had.Born > FreshSeconds))) Things.RemoveAt(i);
             }
             if (Things.Count >= MaxThings)
@@ -306,8 +327,14 @@ namespace ForestOverlay.Game
             {
                 Component bomb = __instance as Component;
                 if (bomb == null) return;
+                // The multi-thrower's bomb rides in a shell that has the Rigidbody
+                // (MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed, live
+                // 2026-12-22): what is shown is the nearest object made from a prefab.
+                Transform moves = null;
+                for (Transform up = bomb.transform; up != null && moves == null; up = up.parent)
+                    if (up.name.IndexOf("(Clone)", StringComparison.Ordinal) > 0) moves = up;
                 Rigidbody body = bomb.GetComponentInParent<Rigidbody>();
-                Transform moves = body != null ? body.transform : bomb.transform;
+                if (moves == null) moves = body != null ? body.transform : bomb.transform;
                 Add(bomb, moves, moves, bomb.GetInstanceID());
             }
             catch (Exception) { }
