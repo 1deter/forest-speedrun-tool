@@ -10,10 +10,12 @@
         ./scripts/deploy.ps1 -GameRoot "G:\SteamLibrary\steamapps\common\The Forest"
 
     Set FOREST_ROOT as an environment variable to avoid passing -GameRoot.
+    A checkout aimed at a test copy (.forest-root, scripts/game-copy.py)
+    deploys into that copy.
     Bridge tests, e2e and the forest MCP tools need the Dev build.
 #>
 param(
-    [string]$GameRoot = $env:FOREST_ROOT,
+    [string]$GameRoot,
     [ValidateSet("Dev", "Release", "Debug")]
     [string]$Configuration = "Dev",
     [switch]$Release,
@@ -24,6 +26,11 @@ if ($Release) { $Configuration = "Release" }
 
 $ErrorActionPreference = "Stop"
 
+if (-not $GameRoot) {
+    $rootFile = Join-Path (Split-Path $PSScriptRoot -Parent) ".forest-root"
+    if (Test-Path $rootFile) { $GameRoot = (Get-Content $rootFile -Encoding UTF8 -TotalCount 1).Trim() }
+    else { $GameRoot = $env:FOREST_ROOT }
+}
 if (-not $GameRoot) {
     throw "No game root. Pass -GameRoot or set the FOREST_ROOT environment variable."
 }

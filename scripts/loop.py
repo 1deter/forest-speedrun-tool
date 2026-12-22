@@ -36,7 +36,7 @@ tasks and every task linked to them (blocked_by, either way) or naming one of th
 gives back a task whose scope clashes once its contract writes it. Releases and the game are taken in
 turn through shared locks in the git common dir (bump.py takes `release`, e2e.py `game`):
 
-    python scripts/loop.py lock take release|game --by NAME [--wait SECONDS]   # tells a waiter who holds it
+    python scripts/loop.py lock take release|game|game-2|alone --by NAME [--wait SECONDS]   # tells a waiter who holds it
     python scripts/loop.py lock release release|game --by NAME [--force]
     python scripts/loop.py lock status
 
@@ -537,8 +537,13 @@ def same_path(a, b):
 # takes it for its run; forest-tester / bridge-test with `loop.py lock take game`). A lock file holds
 # {holder, since, pid}; its mtime is the heartbeat (a holder's take again refreshes it). It is stale - a
 # dead holder's - when its pid is gone, or when nobody refreshed it for LOCK_MAX seconds.
-LOCK_NAMES = ("release", "game")
-LOCK_MAX = {"release": 3 * 3600, "game": 2 * 3600}
+# A test copy of the game (scripts/game-copy.py, T-0641) has a lock of its own, game-<its number>: one
+# driver per game. A check that measures time needs every other game closed.
+# `alone` is that check's: taking it asks the other games' drivers to stop (their next take is refused,
+# their refresh says so) and waits until their locks are free.
+GAME_LOCKS = ("game", "game-2", "game-3")
+LOCK_NAMES = ("release", "alone") + GAME_LOCKS
+LOCK_MAX = {"release": 3 * 3600, "alone": 2 * 3600, "game": 2 * 3600, "game-2": 2 * 3600, "game-3": 2 * 3600}
 LOCK_POLL = 2.0
 
 
@@ -674,7 +679,8 @@ def take_lock(name, holder, wait=0.0, pid=None, say=print, sleep=None):
         info = lock_info(name)
         if info is None:
             continue  # freed between the two calls
-        if info["holder"] == holder:
+        gone = info.get("pid") and not pid_alive(info["pid"])  # this holder's own killed process: take it anew
+        if info["holder"] == holder and not gone:
             try:
                 os.utime(path, None)  # the heartbeat
             except OSError:
@@ -696,6 +702,83 @@ def take_lock(name, holder, wait=0.0, pid=None, say=print, sleep=None):
             say("waiting: %s" % holder_text(name, info))
             told = True
         sleep(min(LOCK_POLL, max(0.05, deadline - time_now())))
+
+
+def wants_alone(holder):
+    """The live `alone` lock of somebody else, or None."""
+    info = lock_info("alone")
+    return info if info and info["holder"] != holder and not lock_stale("alone", info) else None
+
+
+def take_game(name, holder, wait=0.0, pid=None, say=print, sleep=None):
+    """take_lock for a game: refused (after `wait`) while somebody else's timed check runs alone."""
+    sleep = sleep or time.sleep
+    deadline = time_now() + max(0.0, wait)
+    mine = lock_info(name)
+    if mine and mine["holder"] == holder and not lock_stale(name, mine):
+        info = wants_alone(holder)
+        if info:
+            say("STOP SOON: %s waits to run a timed check alone. Finish this step, close your game, then "
+                "`loop.py lock release %s --by %s`" % (info["holder"], name, holder))
+        return take_lock(name, holder, pid=pid, say=say, sleep=sleep)
+    while True:
+        told = False
+        while wants_alone(holder):
+            info = wants_alone(holder)
+            if not info:
+                break
+            if time_now() >= deadline:
+                raise LoopError(holder_text("alone", info), "a timed check runs with every other game closed",
+                                "keep your game closed and wait (`loop.py lock take %s --by %s --wait 1800`)"
+                                % (name, holder))
+            if not told:
+                say("waiting: %s" % holder_text("alone", info))
+                told = True
+            sleep(min(LOCK_POLL, max(0.05, deadline - time_now())))
+        took = take_lock(name, holder, wait=deadline - time_now(), pid=pid, say=say, sleep=sleep)
+        if not wants_alone(holder):
+            return took
+        release_lock(name, holder)  # asked for between the look and the take: it goes first
+
+
+def take_alone(holder, wait=0.0, say=print, sleep=None):
+    """Takes `alone`, then waits until no other holder has a game's lock. Runs out: `alone` is freed."""
+    sleep = sleep or time.sleep
+    deadline = time_now() + max(0.0, wait)
+    # While it waits the lock names this process, so a killed wait frees it; granted, it is the holder's
+    # by name, and its age counts from there.
+    took = take_lock("alone", holder, wait=wait, pid=os.getpid(), say=say, sleep=sleep)
+    told = False
+    while True:
+        busy = [(n, i) for n in GAME_LOCKS for i in [lock_info(n)]
+                if i and i["holder"] != holder and not lock_stale(n, i)]
+        if not busy:
+            if took:
+                path = lock_path("alone")
+                tmp = "%s.%d" % (path, os.getpid())
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump({"holder": holder, "since": now(), "pid": None}, f)
+                os.replace(tmp, path)
+            return took
+        text = "; ".join(holder_text(n, i) for n, i in busy)
+        if time_now() >= deadline:
+            if took:
+                release_lock("alone", holder)
+            raise LoopError(text, "a timed check needs every other game closed",
+                            "`loop.py lock take alone --by %s --wait 3600`: its driver is asked to stop" % holder)
+        if not told:
+            say("waiting: " + text)
+            told = True
+        os.utime(lock_path("alone"), None)
+        sleep(min(LOCK_POLL, max(0.05, deadline - time_now())))
+
+
+def take(name, holder, wait=0.0, pid=None, say=print, sleep=None):
+    if name == "alone":
+        return take_alone(holder, wait, say, sleep)
+    if name in GAME_LOCKS:
+        return take_game(name, holder, wait, pid, say, sleep)
+    return take_lock(name, holder, wait, pid, say, sleep)
 
 
 def release_lock(name, holder, force=False):
@@ -1567,12 +1650,22 @@ def main(argv=None, loop_path=None, tasks_path=None):
         return 1
 
 
+def lock_here(name):
+    """`game` in a checkout that drives a test copy means that copy's lock (scripts/game_root.py)."""
+    if name != "game":
+        return name
+    import game_root
+    return game_root.lock_name(game_root.game_root(T.ROOT))
+
+
 def lock_cmd(a):
+    if a.lock_cmd != "status":
+        a.name = lock_here(a.name)
     if a.lock_cmd == "status":
         print(lock_status())
         return 0
     if a.lock_cmd == "take":
-        took = take_lock(a.name, a.by, wait=a.wait)
+        took = take(a.name, a.by, wait=a.wait)
         print("the %s lock is %s by %s - free it with `loop.py lock release %s --by %s`"
               % (a.name, "taken" if took else "still held", a.by, a.name, a.by))
         return 0

@@ -475,7 +475,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 108. **A stopwatch around a call misses the frames it sets off** - `UnloadUnusedAssets` and a queued `Invoke` land frames later; time an action by its frames (`FrameTimer.Spikes`), then split the long ones (T-0072). [judgement]
 111. **D3D11 flips textures under you** - `Graphics.DrawTexture` target to screen drew mirrored (use `Blit`); `Blit` ignores the material's texture scale / offset (draw a GL quad); a GL quad over a depth texture needs v flipped when `graphicsUVStartsAtTop` (T-0296). [judgement]
 133. **A load measured on one game mode says nothing about another** - the Standard game's save load takes `WaitPointFiveSeconds` at `timeScale` 0.1 (5 s real); a Creative save skips it, and the notes had said "not hit". Measure on a Standard save, read `timeScale` during a timed wait (T-0534). [judgement]
-136. **`GetMethod(name)` throws once a game method has two overloads** - and a one-time bind that threw stays half bound without a word: pick by parameter types (`Data/MethodPick`), catch and log the throw. [check: MethodPickTests]
+137. **`GetMethod(name)` throws once a game method has two overloads** - and a one-time bind that threw stays half bound without a word: pick by parameter types (`Data/MethodPick`), catch and log the throw. [check: MethodPickTests]
 113. **Per-point maths every frame is slow on the game's Mono** - Vector3 operators, lists and per-frame index lists cost 3x floats into arrays with a fixed index pattern (1.02 vs 0.30 ms, 1,491 points); time each phase live (T-0368). [judgement]
 
 ### UI
@@ -493,6 +493,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 130. **Overlay text never looks like the game's menu text** - NGUI text through the perspective UI camera is soft and heavy, an IMGUI label in the same font, size and colour crisp and thin (bold does not fix it): text that must match is a copy of the game's own label with its text and anchors changed (`Game/TitleBuildLabel`, T-0604). [judgement]
 134. **An OnGUI without its layout pass draws under the game's IMGUI** - with `useGUILayout` off (PerfPatches fix 1) the opening's PlayMaker black fade covered the start's cover; `GUI.depth` changed nothing (Unity 5.6). Keep the pass on while something of ours must cover the game (`HudGate.NeedsLayout`, T-0949). [check: in game]
 135. **Measure pixels on a 1:1 game capture** - a display-scaled screenshot made centred key-cap text look 1 px low; a lift built on it put the text 1-2 px high in game. A frame at a group's edge is cut by the group: let the group run past it (T-0969). [check: in game]
+136. **What proves who a runner is must not live only in the game folder** - a reinstall lost the token and registered a second runner of the same name; id and token are also kept in `%APPDATA%\ForestOverlay\runner.txt` (T-1059). [check: KeptRunnerTests]
 
 ### Run mode and detectors
 

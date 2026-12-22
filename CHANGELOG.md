@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.487 - 2026-12-22
+
+- New: A run started as a new game gives you the plane axe at spawn, as loading a category save does. The axe in the plane stays where it is.
+- New: Runner entries linked to the same speedrun.com account count as one runner on the site's boards.
+- Fixed: Reinstalling the plugin or losing its config no longer makes you a second runner on the site: your runner is also kept outside the game folder.
+
 ## v0.24.486 - 2026-12-20
 
 - Changed: The ghost building tint list shows both of a choice's cubes, as the closed row does.

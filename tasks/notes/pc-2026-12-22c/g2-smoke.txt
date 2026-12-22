@@ -1,0 +1,24 @@
+e2e: building tools/BridgeMcp into bin/cli ...
+hygiene: slot Slot5 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode True, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  note  bridge answering after 15 s, ForestOverlay v0.24.486
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.486 (the csproj's)
+  ok    slot 5 loaded in 34 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (34 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (9 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot Slot5 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20261222-004408.smoke.md

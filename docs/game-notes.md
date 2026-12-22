@@ -2525,7 +2525,9 @@ T-0468 for the second point):
 - **The plane axe.** A new game at control has no axe (the runner takes
   it in the plane); a save without one is given it by the load
   (`PlayerInventory.OnDeserialized`, bridge 2026-12-11; *Editing a
-  running game and saving it*).
+  running game and saving it*). The plugin's new-game start makes that
+  call itself at control since T-1061 (decisions.md *Answers
+  2026-12-21*; in game: owed, the task's `qa` line).
 
 **The site is a function of the wall clock** (IL + bridge, 2026-12-11,
 T-0616). `setPlanePosition`'s seed is `DateEx.ToUnixTimestamp(UtcNow)` =
