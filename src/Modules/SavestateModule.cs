@@ -121,7 +121,8 @@ namespace ForestOverlay.Modules
         }
 
         /// Puts `hands` (HandsNow) back in the hands, what else they hold away.
-        public void PutHandsBack(List<int> hands)
+        /// `beforeEquip`: see SavestateBridge.HandsBack.
+        public void PutHandsBack(List<int> hands, Func<string> beforeEquip = null)
         {
             if (hands == null) return;
             Func<bool> older = OlderThanNewest();
@@ -130,7 +131,7 @@ namespace ForestOverlay.Modules
             Ctx.Runner.StartCoroutine(Late(_bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
             {
                 Ctx.Log.LogInfo("Replay camera: hands put back - " + note + ".");
-            })));
+            }, beforeEquip)));
         }
 
         /// List what an in-place restore leaves beside the capture: world

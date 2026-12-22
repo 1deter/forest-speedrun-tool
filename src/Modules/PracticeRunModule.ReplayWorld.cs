@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -423,8 +424,12 @@ namespace ForestOverlay.Modules
             // off: the timer drops events a little longer.
             _quietUntil = Time.frameCount + 2;
             if (_fromTitle) { StayAtStart(); return; }
-            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before) + ".");
-            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.Restore() + ".");
+            // The watcher's item counts go back between the start's hands put away and theirs filled
+            // (an item in the hand reads 0 in the bag's list; T-1343).
+            PlayerKeep items = _statsBefore.ItemsOnly();
+            Func<string> bag = items == null ? null : (Func<string>)delegate { return items.RestoreItems(); };
+            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag) + ".");
+            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
             ArmAgain();
             ShowSpotAgain();
