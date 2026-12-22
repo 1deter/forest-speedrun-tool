@@ -40,6 +40,9 @@ namespace ForestOverlay.Modules
         private readonly float[] _markDist = new float[CheckpointMarks.Max];
         private readonly float[] _markFade = new float[CheckpointMarks.Max];
         private readonly float[] _markX = new float[CheckpointMarks.Max];
+        // How many checkpoint labels this repaint placed (_markX / _markTop / ... by slot): the
+        // extra lines' name tags move up past them (T-1149: "Last run" printed over a label).
+        private int _markPlaced;
         private readonly float[] _markTop = new float[CheckpointMarks.Max];
         private readonly float[] _markW = new float[CheckpointMarks.Max];
         private readonly float[] _markH = new float[CheckpointMarks.Max];
@@ -76,7 +79,7 @@ namespace ForestOverlay.Modules
                             _markT[i] = float.NaN;
                             hint = 0;
                         }
-                        p.y -= GhostBody.LineDrop;   // on the line, drawn at the feet
+                        p.y = GhostBody.OverGround(p.y, TerrainGround.At(p)) - GhostBody.LineDrop;   // on the line: at the feet, over sunk sand
                         _lines.MarkerPos[i] = p;
                         _markDelta[i] = float.NaN;
                         _markSeg[i] = float.NaN;
@@ -152,6 +155,8 @@ namespace ForestOverlay.Modules
         /// text is cached in UpdateLineMarks.
         private void DrawLineMarkLabels()
         {
+            Event ev = Event.current;
+            if (ev != null && ev.type == EventType.Repaint) _markPlaced = 0;
             if (_markCount == 0 || _lines == null || !_lines.Show) return;
             if (!MarkDrawn.Labels) return;
             if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) return;
@@ -225,6 +230,7 @@ namespace ForestOverlay.Modules
             // are obstacles too: a checkpoint label moves up past them.
             ReplayLabels.Stack(_markX, _markTop, _markW, _markH, _markShown, n, ReplayLabels.Gap,
                                _boxX, _boxTop, _labelW, _labelH, _boxShown, _labelCount);
+            _markPlaced = n;
             for (int s = 0; s < n; s++)
             {
                 int m = _markOrder[s];

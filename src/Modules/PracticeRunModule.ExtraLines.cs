@@ -193,7 +193,7 @@ namespace ForestOverlay.Modules
             if (_xName[i] != name) { _xName[i] = name; _xTag[i].text = name; _xTagW[i] = -1f; }
             if (ReferenceEquals(_xRun[i], run)) return;
             _xRun[i] = run;
-            if (_xBuf[i] == null) _xBuf[i] = new LineBuffer();
+            if (_xBuf[i] == null) _xBuf[i] = new LineBuffer { Ground = LineGround };
             _xBuf[i].Clear();
             if (run != null) _xBuf[i].Sync(run.Samples);
             _xPickKey = -1;
@@ -344,7 +344,9 @@ namespace ForestOverlay.Modules
             }
             if (n > 0)
             {
-                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap);
+                // the checkpoint labels (placed just before, this repaint) stay put: a tag moves up past them
+                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap,
+                                   _markX, _markTop, _markW, _markH, _markShown, _markPlaced);
                 for (int s = 0; s < n; s++)
                 {
                     int i = _xSlot[s];
