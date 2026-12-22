@@ -161,7 +161,7 @@
         /// whether or not Views is on (T-1251).
         public static readonly int Replays = Bit(Feature.Timing) | Bit(Feature.Online);
 
-        /// Whether a config entry no declared setting owns does anything with the ticks as they are: the
+        /// Whether a config entry does anything with the ticks as they are: the
         /// search menu's plain rows (T-1250). True for an entry that is nobody's. A run line needs both
         /// the run (Timing) and the drawing (Views).
         public bool ConfigShows(string section, string key, bool loaded)

@@ -509,7 +509,8 @@ namespace ForestOverlay.Modules
                     Setting claimed = Ctx.Settings != null ? Ctx.Settings.ClaimOf(e) : null;
                     if (claimed != null && settingsTab != null && settingsTab.OnSettingsPage(claimed)) continue;
                     // a switch of a feature that is off is not offered: it would change nothing on screen (T-1250)
-                    if (claimed != null ? !Host.FeatureShown(claimed.Gate) : !OverlayFeatures.ConfigShows(Ctx.Features, d.Section, d.Key)) continue;
+                    // (the timer's rows on Edit HUD declare no feature of their own, their entries' section says it)
+                    if ((claimed != null && !Host.FeatureShown(claimed.Gate)) || !OverlayFeatures.ConfigShows(Ctx.Features, d.Section, d.Key)) continue;
                     if (d.Section == "HUD" && ItemValues.IsSlotKey(d.Key)) continue;   // a tracked item's slot: Edit HUD's rows (T-0752)
                     if (d.Section == "HUD")
                     {
