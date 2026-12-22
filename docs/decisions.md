@@ -2618,8 +2618,11 @@ parser knows.
   moves from Update to the frame's end, unchanged. The player's own
   track is still read in Update (not this task). Not seen in game yet.
   The read is now outside the module's timed Tick, so the module's
-  perf figure no longer holds the recorder's cost (the PC's own probe
-  measured it). A moving actor's key now comes 0.15 s before the last
+  perf figure no longer holds the recorder's cost. The PC's probe
+  around the read itself gave a mean of 0.0093 ms with 8 enemies at
+  269c99c1 and 0.0047 ms with 2 to 5 at 1a02f6b7 (tester-1, notes
+  e6fabddfa on claude/project-thread-jf379b), against the 0.05 ms
+  budget; to be read once more at the frame's end. A moving actor's key now comes 0.15 s before the last
   one's advance runs out, not 0.05: a slow frame near the second put
   the key after the stop, and a steady runner's copy ran up to 0.4 m
   ahead and stood (the checker's simulation with random 48 ms frames;
