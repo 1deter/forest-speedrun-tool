@@ -189,7 +189,7 @@ player's animation has the moment too.
 - **Armour mannequin** (`BuildingTypes.ArmorMannequin`): a built rack.
   `RackTypes` has a value for armour; the general racks are `MultiItemRack`
   and `WeaponRackSlot`, which of them the mannequin's prefab has is data. What
-  they show: `world-5-fires-traps-buildings.md`, Q5.
+  they show: `world-4-fires-traps.md`, Q5.
 - **Ropes in a sinkhole or cave:** `activateClimb` (bottom) and
   `activateClimbTop`. Climbing changes nothing on the rope that stays; only
   the prompt objects `Sheen` / `MyPickUp` switch.
