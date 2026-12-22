@@ -24,3 +24,35 @@ No real input. Driven over the bridge with `--call` / its in.txt.
 - The keys came from `DebugDrawBehaviour.ShapeKeyOf` on the drawn list, so key and filter agree.
 - e2e without runmode: PASS, 6 of 6 (launch, restart, timed, restores, tabs, inventory).
 - Nothing outside the PR's own steps failed. The number T-1068 is used twice: here and by PR 106 (fl7u0t). One of them needs a new number before both merge.
+
+## PRs 103 + 108: NOT STARTED in game
+Read only. Local merge of mdd9px (34949a80, holds 103's kur7wd) with main 7dd035f8 conflicts in docs/log-lines.md, docs/tasks.md, tasks/tasks.jsonl
+only. Taking the branch's side makes the commit hook refuse (log-lines stale): run `python scripts/log-catalogue.py`, add it, then commit.
+Undone here, nothing left behind.
+- Copy can check: T-1052 (PLAY box, dotless spot in PAINT, Red / Blue key), T-1053 (`[General] FreshSlate` = 0, then launch), T-1050's tinted row by
+  screenshot, T-1023 / T-1044 smoke (splits panel, Edit HUD Timer page, Settings GENERAL / DEATHS, Practice), T-0874 (`e2e.py --by tester-2 timed` 5 times).
+- tester-1: 1024x768 and the resolution change (T-1049), Enter / scroll in KEY REMAPS (T-1050), the run file alone with a real new-game run (T-0721).
+- T-0721's half with the practice file (both ways in refused) is made for a practice deploy, but `runmode` is left out on the copy by the coordinator's rule.
+
+## Replay research: read, nothing tried live
+The author's answers: decisions.md *Replay world restore* and *Timed spot sounds* on claude/project-thread-dcydgl.
+| Task | Known from code / IL / game-notes | Try live |
+|---|---|---|
+| T-0979 figure | `Game/ArmsReplica` already copies `player_BASE` and poses it from the recording; game-notes *A copy of the player's body*: the first-person body is the full body, **headless**; 13-17 ms once, 0.19 ms a frame | the copy seen from outside in freecam; where a head can come from; a recording without the animation track |
+| T-0980 buildings | `Prefabs.Instance.Constructions._blueprints` (List of `BuildingBlueprint`: `_type`, `_ghostPrefab`, `_builtPrefab`); the replay's `b|` line holds the kind, place and rotation | copy `_builtPrefab` under an **inactive** holder, strip all but transforms / renderers / mesh filters (as ArmsReplica does), then show it; walls, floors and roofs drawn by architects have no fixed mesh |
+| T-1055 sounds | `LocalPlayer.Sfx` (`PlayerSfx`): `PlayTaskCompleted()`, `PlayTaskAvailable()` (pencil tick), `PlayTwinkle()`, `PlayUpgradeSuccess(GameObject)`; all go through `PlayEvent(path, GameObject)` | that each plays (EventInstance state; a tester cannot hear it), also at timeScale 0 |
+| T-0974 / T-0975 world | not looked into beyond the decision (reload the spot's start, hidden player rides along) | all of it |
+
+## Left, in order
+1. PRs 103 + 108 (above) + e2e. 2. The replay research table. STOP SOON was not met.
+
+## Tools
+`tools/`: copy to the scratchpad; the checkout's folder name is inside `f.sh`. New: `cb.py <pfx> <pose|->` (PR 114's switch: 4 shots, every mesh's
+mode, picture change), `shp.py off|box|rock <shot>` (filter by shape keys, counts). `m.py` reads bridge lines from stdin. Slot 4 loads in the lab's red
+corridor with `endgame_streaming` coming in after `EndgameLoader.EnsureLoaded`; `go s-82bcc808d1c3` then stands at the Labskip spot.
+God mode: `set static:Cheats GodMode true`. Draw distance / size: set the module's `_radius`, `_limitSize`, then `ApplyFilters` (`_draw`'s own are overwritten).
+
+## State left
+- Stopped at the 250k context cap. Game 2 closed, lock `game-2` free, `game-copy.py off` run in nervous-bhaskara-0c87ca. The copy holds PR 114's Dev build.
+- All 43 save files equal their hashes from the start. Config put back; my Labskip runs folder and test shots removed.
+- Backups made here: C:\ForestCopies\saves-backup-t6-start, C:\ForestCopies\t2\config-before-t6.
