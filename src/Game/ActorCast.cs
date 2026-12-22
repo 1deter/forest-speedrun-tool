@@ -269,7 +269,8 @@ namespace ForestOverlay.Game
     // their renderers are read again every frame, in Update and once
     // more before the first camera culls (Camera.onPreCull), together
     // with the lists and the members of the families the restore has
-    // just rebuilt (EnemyKeeper.RebuiltMembers): on the surface the new
+    // just rebuilt (EnemyKeeper.RebuiltMembers) and, while the restore
+    // runs, whatever the "enemies" pool has out: on the surface the new
     // enemies showed in 719 of 1799 frames of the restore's 5 s (PC
     // 2026-12-22, c1dbc961; the tester's frames - listed, hidden in one
     // frame and shown in the next - point to a script switching them on
@@ -447,9 +448,50 @@ namespace ForestOverlay.Game
                 _fresh.Clear();
                 EnemyKeeper.RebuiltMembers(_fresh);
                 if (_fresh.Count > 0) failed += SweepList(_fresh);
+                // And while a restore places enemies, whatever the "enemies" pool has out: in
+                // the frame a family spawns, its members are in no list yet and were drawn
+                // once (PC 2026-12-22, 765a07b4: one frame 0.2 s into the replay).
+                if (EnemyKeeper.Restoring) failed += SweepList(PoolSpawned());
             }
             catch (Exception) { failed++; }
             return failed;
+        }
+
+        private static bool _poolBound;
+        private static FieldInfo _poolsField, _poolsDict, _spawnedField;
+        private static PropertyInfo _poolsProp;
+        private static object _pool;
+
+        // PathologicalGames.PoolManager.Pools["enemies"]._spawned: the Transforms the pool has
+        // out, added in the spawn call itself (as Game/ActorReader reads "creatures").
+        private static IList PoolSpawned()
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            try
+            {
+                if (!_poolBound)
+                {
+                    _poolBound = true;
+                    Type pm = GameBridge.FindGameType("PathologicalGames.PoolManager");
+                    _poolsField = pm != null ? pm.GetField("Pools", any) : null;
+                    _poolsProp = pm != null && _poolsField == null ? pm.GetProperty("Pools", any) : null;
+                    Type dict = _poolsField != null ? _poolsField.FieldType : _poolsProp != null ? _poolsProp.PropertyType : null;
+                    if (dict != null) _poolsDict = dict.GetField("_pools", any);
+                }
+                if (_poolsDict == null) return null;
+                if ((_pool as UnityEngine.Object) == null)
+                {
+                    _pool = null;
+                    object all = _poolsField != null ? _poolsField.GetValue(null) : _poolsProp.GetValue(null, null);
+                    IDictionary pools = all != null ? _poolsDict.GetValue(all) as IDictionary : null;
+                    if (pools == null || !pools.Contains("enemies")) return null;
+                    _pool = pools["enemies"];
+                    if ((_pool as UnityEngine.Object) == null) { _pool = null; return null; }
+                    _spawnedField = _pool.GetType().GetField("_spawned", any);
+                }
+                return _spawnedField != null ? _spawnedField.GetValue(_pool) as IList : null;
+            }
+            catch (Exception) { return null; }
         }
 
         // A new entry loses its renderers at once. The freeze waits while a savestate restore is
@@ -464,6 +506,11 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
+                if (go == null)
+                {
+                    Transform tr = list[i] as Transform;   // a pool's list holds Transforms
+                    if (tr != null) go = tr.gameObject;
+                }
                 if (go == null || !go.activeInHierarchy || _failed.Contains(go)) continue;
                 Hidden h = Find(go);
                 if (h == null)
