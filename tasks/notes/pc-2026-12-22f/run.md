@@ -41,3 +41,21 @@ endgame_streaming"`, wait 6 s, `go`. The lab's areas are then not "entered" (its
   quality level (Ultra Low, shadows 60 m); other caves and higher shadow settings not checked. ShadowsOnly keeps the shadow in any case.
 - After the change put each mesh's own mode back: they are not all TwoSided.
 - Not proved: that these are the exact boxes the author saw. They are the only large black meshes found at both places.
+
+## B. PR 106 (fl7u0t): SKIPPED, not tested
+Merging main conflicts in `src/Modules/PracticeRunModule.Site.cs` (besides docs / tasks). Needs main merged in by its author.
+
+## Left, in order (stopped at the 250k context cap)
+1. PR 101 (dcydgl): main merges with docs / tasks conflicts only. Steps in the PR body. Then e2e without runmode.
+2. PR 108 (mdd9px, holds 103's commits): docs / tasks conflicts only. Steps in the PR body; 1024x768 is tester-1's; its runmode journey too.
+3. T-0974, T-0975, T-0979, T-0980: nothing read yet. T-1055 is not in main's task file: look on the open branches.
+4. The console question. IL read again, not tried live: `Awake` destroys the component when `Cheats.DebugConsole` is off; `_checkDay` reads only the
+   static `Clock.Day`; `_caveLight` ("on" / "off") uses only `LocalPlayer.Transform` and its own `_caveLightGo`. Over the bridge: a new GameObject,
+   `SetActive false`, `AddComponent` DebugConsole, call both, look at the log and the picture, destroy both objects.
+
+## How to drive it
+- `tools/` (copy to the scratchpad): as in ../pc-2026-12-22e/run.md; new `blk.py`, `proof.py` (arguments in their first lines).
+- The session's `forest` MCP tools drive tester-1's game: never use them. `f.py` (8qobng's tools) uses `--call`.
+- `powershell -File scripts/deploy.ps1` is refused (script policy) from the Bash tool; the PowerShell tool was not tried.
+- Handles age out after a listing of thousands: address by path, or use `RenderProbe.MainCamDraws root=<root> 200` (logs paths).
+- STOP SOON was not met.
