@@ -142,12 +142,35 @@ namespace ForestOverlay.Tests
             Assert.True(py > 1.6f);
             Assert.True(System.Math.Abs(px - gx) + System.Math.Abs(pz - gz) > 2f);   // the real 7 m at the sample's scale
             PreviewRigMath.ReplayView(1, out px, out py, out pz, out pitch, out yaw);
+            PreviewRigMath.PathPoint(PreviewRigMath.FirstPersonAt, out gx, out gy, out gz);
             Assert.Equal(gx, px, 3);
+            Assert.Equal(gz, pz, 3);
             Assert.Equal(ReplayCamera.DefaultEye, py, 3);
             for (int v = 0; v < 4; v++)
             {
                 PreviewRigMath.ReplayView(v, out px, out py, out pz, out pitch, out yaw);
                 Assert.InRange(pitch, -90f, 90f);
+            }
+        }
+
+        // T-0982: the line runs on ahead in the middle of the view, no marker close to the eye.
+        [Fact]
+        public void FirstPerson_SeesTheLineAheadAndNoMarkerUpClose()
+        {
+            float px, py, pz, pitch, yaw, x, y, z;
+            PreviewRigMath.ReplayView(1, out px, out py, out pz, out pitch, out yaw);
+            Assert.InRange(pitch, 1f, 25f);
+            float half = PreviewRigMath.FirstPersonFov * 0.5f;
+            for (int i = PreviewRigMath.FirstPersonAt + 4; i < ViewsPreviewMath.PathPoints; i++)
+            {
+                PreviewRigMath.PathPoint(i, out x, out y, out z);
+                Assert.InRange(System.Math.Atan2(x - px, z - pz) * 180.0 / System.Math.PI - yaw, -half + 5f, half - 5f);
+            }
+            foreach (int i in PreviewRigMath.ReplayEventAt)
+            {
+                PreviewRigMath.PathPoint(i, out x, out y, out z);
+                double off = System.Math.Atan2(x - px, z - pz) * 180.0 / System.Math.PI - yaw;
+                if (System.Math.Abs(off) < half) Assert.True(System.Math.Sqrt((x - px) * (x - px) + (z - pz) * (z - pz)) > 5.0, "marker at " + i);
             }
         }
 

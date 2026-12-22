@@ -56,7 +56,7 @@ namespace ForestOverlay.Game
         private static Material _groundMat, _blockMat;
         private static DebugDrawBehaviour _draw;
         private static RunLineBehaviour _lines;
-        private static readonly FigureModel _figure = new FigureModel(PreviewRig.Layer);
+        private static readonly FigureModel _figure = new FigureModel(PreviewRig.Layer, false), _hands = new FigureModel(PreviewRig.Layer, true);
         private static readonly SampleHouses _houses = new SampleHouses(PreviewRig.Layer);
         private static ReplayBehaviour _replay;
         private static Transform _sun, _side;
@@ -128,6 +128,7 @@ namespace ForestOverlay.Game
         public static void Shutdown()
         {
             _figure.Clear();
+            _hands.Clear();
             _houses.Clear();
             Rig.Destroy();
             _driver = null;
@@ -375,6 +376,10 @@ namespace ForestOverlay.Game
             _draw.enabled = world;
             _lines.enabled = run || rep;
             if (_figure.Root != null) _figure.Root.SetActive(false);   // PutGhost shows it
+            if (_hands.Root != null) _hands.Root.SetActive(false);     // the first-person view shows them
+            bool eye = rep && _replayLook != null && _replayLook.View == 1;
+            Rig.Camera.fieldOfView = eye ? PreviewRigMath.FirstPersonFov : PreviewRigMath.Fov;
+            Rig.Camera.nearClipPlane = eye ? PreviewRigMath.FirstPersonNear : PreviewRigMath.Near;
             _replay.enabled = rep;
             _houses.Hide();                          // ApplyReplay shows them
 
@@ -417,6 +422,7 @@ namespace ForestOverlay.Game
                 Transform t = Rig.Camera.transform;
                 t.position = V(px, py, pz);
                 t.rotation = Quaternion.Euler(pitch, yaw, 0f);
+                if (eye) PutHands(t.position, yaw);
             }
             Quaternion view = Rig.Camera.transform.rotation;
             _sun.rotation = view * Quaternion.Euler(15f, 20f, 0f);
@@ -456,6 +462,16 @@ namespace ForestOverlay.Game
             ReplayBehaviour b = _replay;
             if (l.Buildings) _houses.Show(_scene.transform, op, b.Modelled);
             b.ShowBuildings = l.Buildings; b.ShowMarkers = l.Events; b.Opacity = op;
+        }
+
+        // Solid whatever the opacity, as in the replay itself.
+        private static void PutHands(Vector3 at, float yaw)
+        {
+            _hands.Ensure(_scene.transform);
+            _hands.Root.transform.position = at;
+            _hands.Root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            _hands.Root.transform.localScale = Vector3.one * PreviewRigMath.FigureScale;
+            _hands.Root.SetActive(true);
         }
 
         private static void PutGhost(RunLineBehaviour r, bool on, bool figure)
