@@ -308,8 +308,7 @@ def check_compare(base, headed):
             page.goto(base + "/compare?a=plays-fine0~60~10000&b=stalls-once~60~20000", timeout=WAIT_PAGE * 1000)
 
             def videos():
-                return [next(f for f in page.frames if f.url.split("?")[0].endswith(v))
-                        .evaluate("() => ({ ...place, seen })") for v in ("/plays-fine0", "/stalls-once")]
+                return [f.evaluate("() => ({ ...place, seen })") for f in page.frames if "youtube-nocookie" in f.url]
 
             def until(what, ok, seconds=10):
                 end = time.time() + seconds
@@ -349,6 +348,16 @@ def check_compare(base, headed):
             frames = page.eval_on_selector_all(".cfacts dd:nth-of-type(1) b", "bs => bs.map(b => b.firstChild.data)")
             if frames != ["20", "10"]:
                 problems.append("20 steps of both, 60 and 30 fps, went to frames %s, not 20 and 10" % " and ".join(frames))
+            # Played to its end, one press of PLAY starts it over.
+            page.goto(base + "/compare?a=ends-early0~60", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe")
+            page.wait_for_timeout(500)
+            until("the short video did not show", lambda v: v and v[0]["state"] == 2 and any(c["func"] == "unMute" for c in v[0]["seen"]))
+            page.keyboard.press("Space")
+            until("the short video did not end", lambda v: v[0]["state"] == 0)
+            page.wait_for_timeout(300)
+            page.keyboard.press("Space")
+            until("an ended video did not play again on one press", lambda v: v[0]["state"] == 1 and v[0]["time"] > 0.5, 5)
         except Exception as e:
             problems.append("did not play: " + str(e).splitlines()[0])
         browser.close()

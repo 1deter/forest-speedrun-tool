@@ -49,14 +49,13 @@ function linkSeconds(s) {
   return s && m ? (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) : 0;
 }
 
-const YT_REFUSED = "Not allowed on other sites, private or removed";
 const YT_ERRORS = {
-  2: "Not a valid video",
-  5: "This browser could not play the video",
-  100: "Video not found: private or removed",
-  101: YT_REFUSED,
-  150: YT_REFUSED,
-  153: "YouTube refused the player: a browser setting or an extension may block it",
+  2: "YouTube says that is not a valid video.",
+  5: "The browser's player could not play this video.",
+  100: "The video was not found - removed or private.",
+  101: "YouTube will not play this video here: the uploader does not allow it on other sites, or it is unavailable (removed / private).",
+  150: "YouTube will not play this video here: the uploader does not allow it on other sites, or it is unavailable (removed / private).",
+  153: "YouTube refused the player (no referrer reached it - a browser setting or an extension).",
 };
 
 /// One embedded player, driven by postMessage. `time` is the last time the
@@ -117,7 +116,7 @@ class YtPlayer {
       this.cueing = "play"; this.cueUntil = performance.now() + 5000;
       this.cmd("mute"); this.seek(this.first); this.cmd("playVideo");
     }
-    if (m.event === "onError") this.error = YT_ERRORS[info] || "YouTube could not play this video (error " + info + ")";
+    if (m.event === "onError") this.error = YT_ERRORS[info] || "YouTube could not play this video (error " + info + ").";
     else if (m.event === "onStateChange" && typeof info === "number") this.setState(info);
     else if ((m.event === "infoDelivery" || m.event === "initialDelivery") && info && typeof info === "object") {
       if (typeof info.playerState === "number") this.setState(info.playerState);
@@ -133,11 +132,13 @@ class YtPlayer {
   }
   setState(s) {
     if (s === this.state) return;
+    const before = this.state;
     this.time = this.now(); this.at = performance.now(); this.state = s;
     if (!this.cueing) return;
     // Cueing: paused once it played, then back to the exact frame.
-    // (Not when it was blocked and the viewer pressed play much later.)
-    if (performance.now() > this.cueUntil) this.uncue();
+    // (Not when it was blocked and the viewer pressed play much later. A slow
+    // one that began to load in time is still cueing.)
+    if (before !== 3 && performance.now() > this.cueUntil) this.uncue();
     else if (s === 1 && this.cueing === "play") { this.cueing = "pause"; this.cmd("pauseVideo"); }
     else if (s === 2 && this.cueing === "pause") { this.uncue(); this.seek(this.first); }
   }
@@ -205,7 +206,7 @@ class PairSync {
     if (this.mode === "paused") return;
     const P = this.P, dt = (now - this.lastTick) / 1000;
     this.lastTick = now;
-    if (P.some(p => !p.ready || p.state === 0)) return this.pause();   // one broke, or ended
+    if (P.some((p, i) => !p.ready || (p.state === 0 && this.sides[i].ran))) return this.pause();   // one broke, or ended since it was started
 
     if (this.mode === "lining") {
       // All have settled after the seek (not buffering for 0.3 s): go together.
@@ -312,9 +313,11 @@ function comparePage() {
   const S = c.sides, sync = new PairSync();
   c.from = -1;     // lined up at: -1 the starts, else a split's index
   c.last = 0;      // the side moved last: the bar's time is read from it
-  c.kept = null;   // refs() of two videos not lined up yet, as last moved together
+  c.kept = null;     // refs() of two videos not lined up yet, as last moved together
+  c.places = null;   // where that left each video: one moved in its own controls since is read again
   c.speed = 1;
   let urlTimer = 0;
+  let settling = 0;   // until then the videos are coming to rest after playing together
 
   const nameOf = i => S[i].label || "Run " + "AB"[i];
   const at = (s, k) => k < 0 ? s.end : s.marks[k];           // a table row's point; -1 = End
@@ -493,13 +496,11 @@ function comparePage() {
   function refs() {
     const r = lined(c.from) || (c.from >= 0 && lined(-1));
     if (r) return r;
-    // Read once and kept while the two still stand that way: read again at every
-    // step, two frame rates' rounding would eat the offset.
+    // Read once and kept while the two stay where that left them: read again at
+    // every step, two frame rates' rounding would eat the offset.
     const on = live(), k = c.kept;
-    if (k && on.every(i => k[i] !== null)) {
-      const run = on.map(i => S[i].player.now() - k[i]);
-      if (Math.max(...run) - Math.min(...run) < 0.2) return k;
-    }
+    const stays = i => k[i] !== null && (sync.mode !== "paused" || Math.abs(S[i].player.now() - c.places[i]) < 0.4 / S[i].fps);
+    if (k && on.every(stays)) return k;
     const m = lead(), R = m < 0 ? 0 : here(m) - base(S[m]);
     return S.map((s, i) => on.includes(i) ? here(i) - R : null);
   }
@@ -531,6 +532,8 @@ function comparePage() {
     if (play) { sync.rate = c.speed; sync.start(list, performance.now()); return; }
     pauseAll();
     for (const x of list) if (x.to !== null) x.player.place(x.to);
+    settling = 0;
+    c.places = S.map(s => s.player.now());
   }
   function skip(seconds) { if (ready()) put(runNow() + seconds, refs(), sync.mode !== "paused"); }
   function stepBoth(n) { if (ready()) put(runNow() + n / S[lead()].fps, refs(), false); }
@@ -719,6 +722,8 @@ function comparePage() {
   const syncTimer = setInterval(() => {
     const t = performance.now();
     sync.tick(t);
+    if (sync.mode !== "paused") settling = t + 700;
+    if (t < settling) c.places = S.map(s => s.player.now());
     // The end of the later run: the videos go no further by themselves.
     const { L, ends } = runLength(), R = runNow();
     if (sync.mode === "playing" && ends && L && before < L && R >= L) sync.pause();
