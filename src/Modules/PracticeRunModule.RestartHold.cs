@@ -22,8 +22,10 @@ namespace ForestOverlay.Modules
     //
     // T-1179 (author, 2026-12-22: "it should also freeze the other
     // instances too - not just the player"): the world waits with him.
-    // Once the restore has placed its enemies (EnemyKeeper.Restoring off,
-    // no savestate action running: their waits run in game time) the
+    // Once the restore has placed its enemies and its late jobs are through
+    // (EnemyKeeper.Restoring off, no savestate action running, SavestateModule
+    // .Settling off: held items, the rope grab, a ride, a door, a cutscene
+    // need game time to pass) the
     // game's time scale is 0 until the hold ends, as under the pause
     // menu: cannibals and animals stand visible in their pose, and every
     // timer of theirs (attacks, despawns, respawns, fire, the day) waits
@@ -42,6 +44,7 @@ namespace ForestOverlay.Modules
         private string _holdId = "";
         private bool _bodyHeld, _bodyLogged;
         private bool _worldStill, _worldLogged;
+        private int _holdFrom;
         private BepInEx.Configuration.ConfigEntry<bool> _holdWorldCfg;
         private const string HoldLine = "Waiting for the first move";
 
@@ -74,7 +77,7 @@ namespace ForestOverlay.Modules
             // from before lets go first: this one holds where he is now.
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             HoldBodyStill();
-            HoldWorldStill();
+            _holdFrom = Time.frameCount;
         }
 
         private bool HoldFreezesWorld
@@ -92,7 +95,8 @@ namespace ForestOverlay.Modules
         /// (the decision: RestartHold.WorldStep, tested).
         private void HoldWorldStill()
         {
-            bool restoring = EnemyKeeper.Restoring || (_savestates != null && (_savestates.Busy || _savestates.Settling));
+            // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
+            bool restoring = Time.frameCount - _holdFrom < 2 || EnemyKeeper.Restoring || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;

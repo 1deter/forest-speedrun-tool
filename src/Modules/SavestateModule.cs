@@ -126,10 +126,10 @@ namespace ForestOverlay.Modules
             Func<bool> older = OlderThanNewest();
             int seq = ++_handsSeq;
             Func<bool> stale = delegate { return older() || seq != _handsSeq || _busy || Ctx.Run.Active; };
-            Ctx.Runner.StartCoroutine(_bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
+            Ctx.Runner.StartCoroutine(Late(_bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
             {
                 Ctx.Log.LogInfo("Replay camera: hands put back - " + note + ".");
-            }));
+            })));
         }
 
         /// List what an in-place restore leaves beside the capture: world
@@ -276,6 +276,7 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         public override void Tick()
         {
+            if (Time.timeScale > 0f) _ran += Time.unscaledDeltaTime;
             // A waiting greeble record never acts in another game.
             if (PlayerRef.AtTitleScreen && _greebles != null) _greebles.Clear();
             if (PlayerRef.AtTitleScreen && _breakables != null) _breakables.Clear();
@@ -1252,9 +1253,9 @@ namespace ForestOverlay.Modules
                 // held at capture (runner maks: the lighter came back away,
                 // and unlit). Its own log line, a moment later.
                 if (r.Ok && file != null && rides.Count > 0)
-                    Ctx.Runner.StartCoroutine(ReplayRides(file, rides, what));
+                    Ctx.Runner.StartCoroutine(Late(ReplayRides(file, rides, what)));
                 else if (r.Ok && DoorCutscene(file))
-                    Ctx.Runner.StartCoroutine(ReplayDoor(file, what));
+                    Ctx.Runner.StartCoroutine(Late(ReplayDoor(file, what)));
                 else if (r.Ok && file != null && file.CutsceneAt >= 0f)
                     Ctx.Runner.StartCoroutine(FastForwardCutscene(file, cutsceneStarts, what));
 
@@ -1275,9 +1276,9 @@ namespace ForestOverlay.Modules
                 // brings the items, 1.5 s on, as before.
                 bool cutscene = file != null && file.CutsceneAt >= 0f;
                 if (r.Ok && !cutscene)
-                    Ctx.Runner.StartCoroutine(_bridge.EquipCaptured(captured, NameOfItem, OlderThanNewest(), handsBack));
+                    Ctx.Runner.StartCoroutine(Late(_bridge.EquipCaptured(captured, NameOfItem, OlderThanNewest(), handsBack)));
                 else if (r.Ok && captured != null && captured.Count > 0)
-                    Ctx.Runner.StartCoroutine(_bridge.ReEquip(captured, NameOfItem, OlderThanNewest(), handsBack));
+                    Ctx.Runner.StartCoroutine(Late(_bridge.ReEquip(captured, NameOfItem, OlderThanNewest(), handsBack)));
                 else handsBack("");
                 RestoreGarbage.Mark("the held items");
                 // The new plane wreck in this frame, not half a second on.
@@ -1479,8 +1480,17 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FastForwardCutscene(SavestateFile f, int startsBefore, string what)
         {
+            return Late(FastForwardCutsceneBody(f, startsBefore, what));
+        }
+
+        /// A job of a restore that goes on after Busy and needs game time to
+        /// pass (held items, the rope grab, a ride, a door, a cutscene's
+        /// fast-forward): counted while it runs, so who stops time (the
+        /// first-move hold, T-1179) waits for it. Counted from the
+        /// StartCoroutine call itself, and down again if it throws.
+        private IEnumerator Late(IEnumerator body)
+        {
             _settling++;
-            IEnumerator body = FastForwardCutsceneBody(f, startsBefore, what);
             while (true)
             {
                 bool more;
@@ -1490,6 +1500,18 @@ namespace ForestOverlay.Modules
                 yield return body.Current;
             }
             _settling--;
+        }
+
+        /// Seconds of real time that passed while time ran (scale above 0).
+        /// The pickup watchers' windows: real time, as they were (a load
+        /// runs at scale 0.1), but not running out while time stands
+        /// (T-1179; the pause menu too).
+        private float _ran;
+
+        private IEnumerator WaitRan(float seconds)
+        {
+            float until = _ran + seconds;
+            while (_ran < until) yield return null;
         }
 
         private IEnumerator FastForwardCutsceneBody(SavestateFile f, int startsBefore, string what)
@@ -1728,7 +1750,7 @@ namespace ForestOverlay.Modules
             bool early = PerfPatches.RestoreLessLateWork;
             int cleared = _planeClears;
             if (early) { yield return null; yield return null; }
-            else yield return new WaitForSecondsRealtime(0.5f);
+            else yield return Ctx.Runner.StartCoroutine(WaitRan(0.5f));
             if (stale()) yield break;
 
             if (early || otherWorld != null) SearchPickups(otherWorld != null);
@@ -1783,8 +1805,8 @@ namespace ForestOverlay.Modules
             // - the plane axe taken before the capture read as "Axe Plane x2"
             // not at capture (bridge, 2026-09-25), and was gone a second later.
             if (!early) cleared = _planeClears;
-            float waitFrom = Time.realtimeSinceStartup;
-            while (_planeClears == cleared && Time.realtimeSinceStartup - waitFrom < 10f)
+            float waitFrom = _ran;
+            while (_planeClears == cleared && _ran - waitFrom < 10f)
             {
                 yield return null;
                 if (stale()) yield break;
@@ -1874,18 +1896,18 @@ namespace ForestOverlay.Modules
             if (!ScenesIn(areas).Contains(StorySpots)) yield break;
             // isLoaded is also true before the unload lands: wait for the
             // scene to go away, then to come back (each with a timeout).
-            float from = Time.realtimeSinceStartup;
+            float from = _ran;
             bool sawUnload = false;
-            while (Time.realtimeSinceStartup - from < 3f)
+            while (_ran - from < 3f)
             {
                 if (!StoryLoaded()) { sawUnload = true; break; }
                 yield return null;
             }
             if (!sawUnload)
                 Ctx.Log.LogInfo("Savestate " + prefix + ": story-spot scene never showed as unloaded in 3 s - it may have reloaded already, checking anyway.");
-            from = Time.realtimeSinceStartup;
+            from = _ran;
             bool back = false;
-            while (Time.realtimeSinceStartup - from < 10f)
+            while (_ran - from < 10f)
             {
                 if (StoryLoaded()) { back = true; break; }
                 yield return null;
@@ -1895,7 +1917,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Savestate " + prefix + ": story-spot scene not loaded again within 10 s - its pickups were not checked.");
                 yield break;
             }
-            yield return new WaitForSecondsRealtime(1f);   // its pickups switch on after the load
+            yield return Ctx.Runner.StartCoroutine(WaitRan(1f));   // its pickups switch on after the load
             if (stale()) yield break;
             try
             {
@@ -1927,7 +1949,7 @@ namespace ForestOverlay.Modules
         // "restore <what>" or "after the load" (log: Savestate restore, Savestate after the load).
         private IEnumerator StickPassLater(HashSet<string> present, string prefix, Func<bool> stale)
         {
-            yield return new WaitForSecondsRealtime(3.5f);
+            yield return Ctx.Runner.StartCoroutine(WaitRan(3.5f));
             if (stale()) yield break;
             int sticks = 0;
             try { sticks = _keeper.RemoveExtra(present, IsStickItem, NatureKeeper.UnderACut, false); }
@@ -2242,12 +2264,12 @@ namespace ForestOverlay.Modules
             // A cutscene capture's hands are the fast-forward's business.
             string pullOut = f.CutsceneAt < 0f ? f.Blueprint : "";
             if (f.Held != null && f.Held.Count > 0 && f.CutsceneAt < 0f)
-                Ctx.Runner.StartCoroutine(_bridge.RefreshHeld(f.Held, NameOfItem, OlderThanNewest(),
+                Ctx.Runner.StartCoroutine(Late(_bridge.RefreshHeld(f.Held, NameOfItem, OlderThanNewest(),
                     delegate(string note)
                     {
                         Ctx.Log.LogInfo("Savestate after the load: " + note + ".");
                         PullOutBlueprint(pullOut, "Savestate after the load", f.HeldBefore);
-                    }));
+                    })));
             else PullOutBlueprint(pullOut, "Savestate after the load", f.HeldBefore);
 
             // The red elevator's ride under way at capture (ElevatorKeeper):
@@ -2260,8 +2282,8 @@ namespace ForestOverlay.Modules
                 if (note.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + note + ".");
             }
             if (after != null) after(null);
-            if (rides.Count > 0) Ctx.Runner.StartCoroutine(ReplayRides(f, rides, "'" + f.Name + "'"));
-            else if (DoorCutscene(f)) Ctx.Runner.StartCoroutine(ReplayDoor(f, "'" + f.Name + "'"));
+            if (rides.Count > 0) Ctx.Runner.StartCoroutine(Late(ReplayRides(f, rides, "'" + f.Name + "'")));
+            else if (DoorCutscene(f)) Ctx.Runner.StartCoroutine(Late(ReplayDoor(f, "'" + f.Name + "'")));
         }
 
         /// The captured blueprint back in the hands (Game/BuildMode), with
@@ -2308,7 +2330,7 @@ namespace ForestOverlay.Modules
         private void PullOutBlueprint(string type, string prefix, List<string> heldBefore)
         {
             if (string.IsNullOrEmpty(type)) return;
-            Ctx.Runner.StartCoroutine(PullOutLater(type, prefix, heldBefore));
+            Ctx.Runner.StartCoroutine(Late(PullOutLater(type, prefix, heldBefore)));
         }
 
         /// The capture's zipline / sled / glider / cliff climb, put back
@@ -2316,10 +2338,10 @@ namespace ForestOverlay.Modules
         private void PutRideBack(SavestateFile f, string ride, string prefix)
         {
             if (string.IsNullOrEmpty(ride)) return;
-            Ctx.Runner.StartCoroutine(RideTools.PutBack(ride, new Vector3(f.X, f.Y, f.Z), delegate(string note)
+            Ctx.Runner.StartCoroutine(Late(RideTools.PutBack(ride, new Vector3(f.X, f.Y, f.Z), delegate(string note)
             {
                 if (note.Length > 0) Ctx.Log.LogInfo(prefix + ": " + note + ".");   // log: Savestate restore, Savestate after the load
-            }));
+            })));
         }
 
         /// The captured rope climb's height, set again once the grab is
@@ -2327,12 +2349,10 @@ namespace ForestOverlay.Modules
         private void HoldRopeHeight(SavestateFile f, string prefix)
         {
             if (string.IsNullOrEmpty(f.Rope) || (f.X == 0f && f.Y == 0f && f.Z == 0f)) return;
-            _settling++;
-            Ctx.Runner.StartCoroutine(RopeTools.HoldHeight(f.Rope, new Vector3(f.X, f.Y, f.Z), delegate(string note)
+            Ctx.Runner.StartCoroutine(Late(RopeTools.HoldHeight(f.Rope, new Vector3(f.X, f.Y, f.Z), delegate(string note)
             {
-                _settling--;
                 if (note.Length > 0) Ctx.Log.LogInfo(prefix + ": " + note + ".");   // log: Savestate restore, Savestate after the load
-            }));
+            })));
         }
 
         private IEnumerator PullOutLater(string type, string prefix, List<string> heldBefore)
@@ -2988,10 +3008,10 @@ namespace ForestOverlay.Modules
             string player = _player.Restore();
             LogStore.Apply(f.Logs, "Restart '" + s.Id + "' (kept)");
             if (f.Held != null && f.Held.Count > 0)
-                Ctx.Runner.StartCoroutine(_bridge.ReEquip(f.Held, NameOfItem, OlderThanNewest(), delegate(string held)
+                Ctx.Runner.StartCoroutine(Late(_bridge.ReEquip(f.Held, NameOfItem, OlderThanNewest(), delegate(string held)
                 {
                     Ctx.Log.LogInfo("Restart '" + s.Id + "' (kept): " + held + ".");
-                }));
+                })));
 
             note = player +
                    (elevators.Length > 0 ? " | " + elevators : "") +

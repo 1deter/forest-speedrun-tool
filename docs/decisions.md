@@ -2649,7 +2649,9 @@ parser knows.
   whole gap put the copy up to 1.3 to 3.3 m off (13 to 21.9 m/s) at the
   last reading before the freeze. So when the key before a 168 ms
   freeze is 0.05 to 0.3 s old the copy is still about 0.5 to 1.2 m off
-  for a moment (simulated), without a snap. The
+  for a moment when the actor stopped (simulated; 1.7 m at a 90 degree
+  turn, 2.35 m at a turn right back, the copy behind then), without a
+  jump in one frame. The coordinator confirmed the narrowing (11:49 UTC). The
   price: it can still run on up to that quarter second and slide back
   (no snap). Not covered: a steady runner whose last key is over 0.5 s
   old when the freeze comes still snaps; closing that needs the
@@ -3170,14 +3172,27 @@ checkpoint and on a finish, and a different one on a new best.
   only 0 and 1 during play (game-notes *timeScale*), and the hold is the
   practice file's, never run mode.
 - It starts only when the restore is through (`EnemyKeeper.Restoring` off,
-  no savestate action running), because the restore's own waits are game
-  time; so on a surface quick load the enemies move for about a second
+  no savestate action running, `SavestateModule.Settling` off, and never
+  in the hold's first two frames), because the restore's own work needs
+  game time to pass. `Settling` counts every late job of a restore while
+  it runs (`Late`): held items put back (the lighter's put-away), the
+  rope grab, a ride, a door, a cutscene's fast-forward, the blueprint
+  pulled out. The pickup watchers' windows (story spots, sticks, late
+  cave pickups) count real time only while time runs, so they do not run
+  out during the wait (nor under the pause menu, where they did before); so on a surface quick load the enemies move for about a second
   before they are placed and stand. A new restore during the wait lets
   time run until it is through.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.
 - `[Runs] HoldFreezesWorld`, config only, on. No row (a row needs a mock).
+- The coordinator (2026-12-22 11:49 UTC) agreed to time scale 0 if the PC
+  shows: looking around and whatever the hold allows today still work,
+  the lighter and held item look as before, the first press is never
+  lost or late (first second of movement against the option off, at 60
+  and 240 fps), the timer starts on that frame, the menu or a load during
+  the wait leaves the scale right, an official run never sees it. If
+  looking around does not work at scale 0: back to the per-enemy way.
 - **Nothing of it was seen in game.** To prove on the PC: the first-input
   reader works at time scale 0; enemies and animals stand in their pose and
   go on in the clock's first frame; a RESTART pressed during the wait
