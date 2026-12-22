@@ -388,7 +388,7 @@ namespace ForestOverlay.Modules
                 }
                 _capturing = false;
                 Host.Hotkeys.ReleaseCapture();
-                if (k == KeyCode.Escape) { SetStatus(""); return; }
+                if (k == KeyCode.Escape) { MenuRows.NoteEscUsed(); SetStatus(""); return; }
                 Host.Hotkeys.Swallow(k);   // the key only adds itself; its own hotkey waits for the release
                 AddKey(name);
                 return;

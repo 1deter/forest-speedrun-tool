@@ -433,6 +433,9 @@ namespace ForestOverlay.Core
         /// This Esc has ended a typed value already: nothing else may act on it.
         public static bool EscEndedTyping { get { return OptionRows.Fresh(_escEndedAt, Time.frameCount, 2); } }
 
+        /// Esc has left a level of the window some other way (a typed value, a page): the same press ends there.
+        public static void NoteEscUsed() { _escEndedAt = Time.frameCount; }
+
         /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used;
         /// Ctrl+A selects the whole text (T-1005, author QA 2026-12-19 #17).
         public static CaretEdit.Result TypeKeys(CaretEdit edit)

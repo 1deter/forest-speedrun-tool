@@ -364,6 +364,7 @@ namespace ForestOverlay.Modules
             }
             if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
             {
+                MenuRows.NoteEscUsed();   // the game reads this press a frame later (T-0451)
                 HudWidgets hudw = Host.Hud.Widgets;
                 EditEsc step = hudw == null ? EditEsc.None : EditHudLayout.Esc(hudw.Editing, _search, hudw.LevelOpen);
                 if (step == EditEsc.LeaveLevel) hudw.LeaveLevel();   // Edit HUD's level (T-0773)

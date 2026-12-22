@@ -197,7 +197,7 @@ namespace ForestOverlay.Game
                 // The mode's ESC DONE, not the pause menu (T-0817). Dev build: while the aerial
                 // capture flies the freecam it ignores Esc, so Esc does nothing until it ends.
                 bool up = e != null && (e._back.OverlayOpen || e._shown());
-                if (ModeEsc.Hides(up, on, _modeOnFrame, Time.frameCount)) { __result = false; return; }
+                if (ModeEsc.Hides(up, MenuClose.PauseMenuOpen(), on, _modeOnFrame, Time.frameCount)) { __result = false; return; }
             }
             if (!__result || e == null || (button != "Esc" && button != "Back")) return;
             int f = Time.frameCount;

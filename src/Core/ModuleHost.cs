@@ -492,7 +492,7 @@ namespace ForestOverlay.Core
             // keyboardControl counts only with the window open: a stale id with it closed is no box (T-0576);
             // a box outside the window says it is typing itself (HotkeyMap.HoldTyping).
             bool windowOpen = AnyPanelOpen();
-            if (windowOpen) _panelFrame = Time.frameCount;
+            if (windowOpen || PauseOverMode()) _panelFrame = Time.frameCount;
             _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen || MenuRows.TypingNow));   // a boxless value typing (T-0773)
 
             double tickTotal = 0.0;
@@ -554,7 +554,7 @@ namespace ForestOverlay.Core
             // Only while a player exists: at the title screen there is no
             // one to hold, and the menu owns the input states itself.
             bool panel = AnyPanelOpen();
-            if (panel) _panelFrame = Time.frameCount;
+            if (panel || PauseOverMode()) _panelFrame = Time.frameCount;
             bool panelHold = panel && AnyPanelWantsPlayerLock();
             bool moduleHold = AnyModuleHoldsPlayer();
             bool keepHold = AnyModuleHoldsPlayerKeepInput();
@@ -842,8 +842,10 @@ namespace ForestOverlay.Core
         }
 
         // ------------------------------------------------------------------
-        // The last frame a panel was open (Update's start and end).
+        // The last frame a panel, or the game's pause menu over a mode, was open (Update's start and end).
         private int _panelFrame = -10;
+
+        private bool PauseOverMode() { return AnyModeOn() && MenuClose.PauseMenuOpen(); }
 
         /// Esc for the in-world mode that is on (ESC DONE): never the press that closed the overlay
         /// over it. The window closes in the same frame the key goes down, so a mode that asked only
