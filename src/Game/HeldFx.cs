@@ -106,18 +106,19 @@ namespace ForestOverlay.Game
 
         /// The parts of `root` that can be seen or lit, or hold one that can,
         /// the root first. Two with the same path: the first (Transform.Find
-        /// finds no other).
+        /// finds no other). Not what is stuck on a weapon (Game/HeldUpgrades).
         internal static List<Part> PartsOf(GameObject root, int id, bool rootOnly)
         {
             List<Part> parts = new List<Part>();
             string head = id.ToString(CultureInfo.InvariantCulture) + "/";
             if (rootOnly) { parts.Add(Make(root.transform, head)); return parts; }
+            List<Transform> holders = HeldUpgrades.HoldersOf(root);
             HashSet<Transform> wanted = new HashSet<Transform>();
             Component[] all = root.GetComponentsInChildren<Component>(true);
             for (int i = 0; i < all.Length; i++)
             {
                 Component c = all[i];
-                if (c == null || !(c is Renderer || c is Light || c is ParticleSystem || IsBurner(c))) continue;
+                if (c == null || !(c is Renderer || c is Light || c is ParticleSystem || IsBurner(c)) || HeldUpgrades.IsUpgrade(c.transform, holders)) continue;
                 for (Transform t = c.transform; t != null && wanted.Add(t) && t != root.transform; t = t.parent) { }
             }
             Dictionary<string, bool> seen = new Dictionary<string, bool>();
@@ -161,7 +162,7 @@ namespace ForestOverlay.Game
 
         // --- what is on the player, not in a slot --------------------------------
 
-        private static object Local(string name)
+        internal static object Local(string name)
         {
             Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
             if (local == null) return null;

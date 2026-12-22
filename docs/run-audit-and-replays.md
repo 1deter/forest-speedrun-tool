@@ -114,7 +114,9 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   flame, the flashlight, fire on a weapon, a lit molotov or flare, logs on the
   shoulder, as switches when they change; and how the runner looked (`la|` to `ls|`,
   T-1184, `Data/BodyLookTrack`): the body's visible meshes and materials by
-  name, wounds and skin colour, when they change; and the effects on their screen
+  name, wounds and skin colour, when they change; what is stuck on the held weapons
+  (`hc|` / `hu|`, T-1189, `Data/HeldUpgradeTrack`): each piece's kind and place as it
+  comes on; and the effects on their screen
   (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, the camera's
   lean and shake, when they change. About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).

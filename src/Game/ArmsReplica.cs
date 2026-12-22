@@ -39,6 +39,7 @@ namespace ForestOverlay.Game
         public float BuildMs;
         public Vector3 CamOffset;   // the view camera from Head, in the camera's frame
         public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
+        public HeldUpgradesCopy Upgrades;   // the runner's feathers and teeth on the weapons (T-1189)
         public BodyLookCopy Dress;  // the runner's clothes, armour and blood instead of the watcher's (T-1184)
         public HeldFxCopy Fx;       // the held things' flames and lights as the run had them (T-1183)
 
@@ -106,6 +107,7 @@ namespace ForestOverlay.Game
             r.Fx = new HeldFxCopy(r.Look, log);
             r.Fx.Rest(src, body);
             r.Dress = new BodyLookCopy(r.Look, log);
+            r.Upgrades = new HeldUpgradesCopy(r.Look, log);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -299,6 +301,7 @@ namespace ForestOverlay.Game
         {
             if (Fx != null) Fx.Destroy();
             if (Dress != null) Dress.Destroy();
+            if (Upgrades != null) Upgrades.Destroy();
             Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
@@ -345,6 +348,12 @@ namespace ForestOverlay.Game
         public void UseLook(ForestOverlay.Data.BodyLookTrack track)
         {
             if (Dress != null && Body != null && _srcRoot != null) Dress.Use(track, _srcRoot, Body.transform, _held);
+        }
+
+        /// The run whose weapon upgrades show (null = the watcher's own). After Prepare.
+        public void UseUpgrades(ForestOverlay.Data.HeldUpgradeTrack track)
+        {
+            if (Upgrades != null && Body != null) Upgrades.Use(track, _held);
         }
 
         public int HeldCount { get { return _held.Count; } }

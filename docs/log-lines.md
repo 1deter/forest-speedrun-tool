@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-327 prefixes from 1646 log calls.
+328 prefixes from 1650 log calls.
 
 ## `ActionRecorder`
 
@@ -3500,6 +3500,16 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: website sign-in not made: <..>.`
 - warning `Upload: website sign-in not opened - <ex.Message>`
 - info `Upload: website sign-in opened in the browser.`
+
+## `Weapon upgrades`
+
+Meaning: The feathers, teeth and so on stuck on the weapon of a replay's copy (T-1189): how many the run put on it and what was not found; a warning says why the watcher's own stay.
+Written by HeldUpgrades.cs, HeldUpgradesCopy.cs; info / warning.
+
+- warning `Weapon upgrades: not found, so they may not be recorded:<missing>.`
+- warning `Weapon upgrades: not recorded until the next load (<..> <ex.Message>).`
+- info `Weapon upgrades: <made> pieces on <places.Count> weapon parts<..>.`
+- warning `Weapon upgrades: the copy keeps the watcher's (<..> <ex.Message>).`
 
 ## `WeatherKeeper`
 

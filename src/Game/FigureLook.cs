@@ -82,6 +82,13 @@ namespace ForestOverlay.Game
             _dirty = true;
         }
 
+        /// Lets go of what was destroyed since.
+        public void Prune()
+        {
+            for (int i = _parts.Count - 1; i >= 0; i--) if (_parts[i].R == null) _parts.RemoveAt(i);
+            for (int i = _lights.Count - 1; i >= 0; i--) if (_lights[i] == null) { _lights.RemoveAt(i); _lightOn.RemoveAt(i); }
+        }
+
         /// The renderer got another material or wounds (T-1184): `block` is its own
         /// property block now (null = none); the tint goes back over it.
         public void Restyle(Renderer r, MaterialPropertyBlock block)
