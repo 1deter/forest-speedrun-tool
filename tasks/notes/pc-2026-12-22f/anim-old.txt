@@ -1,9 +1,0 @@
-== none
-avestate restore start state of 'st-base' in place: done in 193 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up sk
-avestate restore start state of 'st-base' in place: done in 207 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up sk
-== fall0.3
-avestate restore start state of 'st-base' in place: done in 281 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up sk
-avestate restore start state of 'st-base' in place: done in 203 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up sk
-== fall0.3
-avestate restore start state of 'st-base' in place: done in 180 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up sk
-avestate restore start state of 'st-base' in place: done in 179 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up sk
