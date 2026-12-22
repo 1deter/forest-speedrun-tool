@@ -96,7 +96,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), the cut pieces fly (T-1220), neither seen in game yet; leaf bursts and splinters missing (I-0423) |
-| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
 | Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
