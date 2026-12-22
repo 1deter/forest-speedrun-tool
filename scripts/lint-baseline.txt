@@ -60,6 +60,7 @@ registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, F
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn, !NoclipOn && (_practice == null || !_practice.CanGoTo), false)) ToggleNoclip();
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, w, MenuRows.DenseRow, _perfLabels[i], _perf.IsOn(i))) _perf.Toggle(i);
+registry	src/Modules/DebugViewModule.cs	if (_blockers != null && MenuRows.TickRow(0f, ref y, cw, k, BlackBoxesText, _blockers.HiddenOn)) _blockers.SetHidden(!_blockers.HiddenOn);
 registry	src/Modules/DebugViewModule.cs	int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
 registry	src/Modules/PracticeModule.Edit.cs	if (MenuRows.TickRow(0f, ref y, cw, k, OnSiteText, on))
 registry	src/Modules/PracticeModule.Edit.cs	if (MenuRows.TickRow(Ind, ref y, cw - Ind, k, HiddenText, hidden))

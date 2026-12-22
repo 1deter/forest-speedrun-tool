@@ -14,6 +14,8 @@ namespace ForestOverlay.Game
     // with nothing on them but texts and pictures, each before a camera of
     // its own far below the world, filled piece by piece as the run says.
     // The game's cards, which hold the watcher's numbers, are not touched.
+    // The keys on them are copies of the game's key icons, put where the run
+    // says one stood (UiWatch.WalkIcon).
     // ------------------------------------------------------------------
     public sealed class UiStage
     {
@@ -40,7 +42,7 @@ namespace ForestOverlay.Game
 
         private static bool _bound;
         private static Type _label, _sprite, _texture, _panel;
-        private static PropertyInfo _width, _height, _color, _text, _spriteName, _fill, _picture;
+        private static PropertyInfo _width, _height, _color, _text, _spriteName, _fill, _picture, _depth;
         private static MethodInfo _anchor;
 
         private readonly List<Card> _cards = new List<Card>();
@@ -68,7 +70,7 @@ namespace ForestOverlay.Game
             {
                 if (i == UiTrack.Cursor || !set.Has(i)) continue;
                 GameObject root = UiWatch.RootOf(hud, i);
-                Camera eye = root != null ? UiWatch.EyeOf(hud, root) : null;
+                Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
                 int missing;
                 Card c = Make(set, i, root, eye, out missing);
@@ -91,15 +93,7 @@ namespace ForestOverlay.Game
             // Under the switched-off root nothing of it runs before it is bare.
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
             go.name = "ForestOverlay_CardCopy";
-            Type widget = UiWatch.WidgetType;
-            MonoBehaviour[] scripts = go.GetComponentsInChildren<MonoBehaviour>(true);
-            for (int pass = 0; pass < 3; pass++)
-                for (int i = 0; i < scripts.Length; i++)
-                    if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) UnityEngine.Object.DestroyImmediate(scripts[i]);
-            for (int i = 0; i < scripts.Length; i++)
-                if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) throw new InvalidOperationException("the copy keeps the script " + scripts[i].GetType().Name);
-            Collider[] solid = go.GetComponentsInChildren<Collider>(true);
-            for (int i = 0; i < solid.Length; i++) UnityEngine.Object.DestroyImmediate(solid[i]);
+            Bare(go);
             c.Root.AddComponent(_panel);
             c.Body = go.transform;
             c.Body.localRotation = Quaternion.identity;
@@ -110,7 +104,70 @@ namespace ForestOverlay.Game
             UiWatch.Walk(c.Body, found, paths);
             Dictionary<uint, int> widgets = new Dictionary<uint, int>();
             for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
+            Take(c, found, paths, widgets);
+            if (widgets.Count > 0) Keys(c, widgets);
             missing = widgets.Count;
+
+            GameObject look = new GameObject("ForestOverlay_CardCamera");
+            look.transform.SetParent(c.Root.transform, false);
+            c.Cam = look.AddComponent<Camera>();
+            c.Cam.CopyFrom(eye);
+            c.Cam.transform.localPosition = Vector3.zero;
+            c.Cam.transform.localRotation = Quaternion.identity;
+            if (of != UiTrack.Item && of != UiTrack.Clothes) c.Cam.depth -= 0.5f;   // the cursor's copy has the same camera and lies over it
+            c.Cam.enabled = true;   // with its object
+            return c;
+        }
+
+        private static void Bare(GameObject go)
+        {
+            Type widget = UiWatch.WidgetType;
+            MonoBehaviour[] scripts = go.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int pass = 0; pass < 3; pass++)
+                for (int i = 0; i < scripts.Length; i++)
+                    if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) UnityEngine.Object.DestroyImmediate(scripts[i]);
+            for (int i = 0; i < scripts.Length; i++)
+                if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) throw new InvalidOperationException("the copy keeps the script " + scripts[i].GetType().Name);
+            Collider[] solid = go.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < solid.Length; i++) UnityEngine.Object.DestroyImmediate(solid[i]);
+        }
+
+        // The key icons the run says stood on a place of the card: of every place and every kind
+        // of icon, the ones whose pieces the run has.
+        private static void Keys(Card c, Dictionary<uint, int> widgets)
+        {
+            List<Component> models = PromptStage.IconModels();
+            Transform[] places = c.Body.GetComponentsInChildren<Transform>(true);
+            string[] names = new string[places.Length];
+            for (int i = 0; i < places.Length; i++) names[i] = UiWatch.PathTo(c.Body, places[i]);
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            for (int i = 0; i < names.Length && widgets.Count > 0; i++)
+                for (int m = 0; m < models.Count; m++)
+                {
+                    found.Clear();
+                    paths.Clear();
+                    UiWatch.WalkIcon(models[m], names[i], found, paths);
+                    bool any = false;
+                    for (int k = 0; k < paths.Count; k++) any |= widgets.ContainsKey(paths[k]);
+                    if (!any) continue;
+                    GameObject go = (GameObject)UnityEngine.Object.Instantiate(models[m].gameObject, c.Body);
+                    go.name = "ForestOverlay_Key";
+                    Bare(go);
+                    found.Clear();
+                    UiWatch.Walk(go.transform, found, new List<uint>());   // in the same order
+                    for (int k = 0; k < found.Count; k++)
+                    {
+                        found[k].gameObject.layer = c.Root.layer;
+                        if (_depth != null) _depth.SetValue(found[k], (int)_depth.GetValue(found[k], null) + 1000, null);   // over the card's own
+                    }
+                    Take(c, found, paths, widgets);
+                }
+        }
+
+        // The pieces the run drew become the card's; the others stay off.
+        private static void Take(Card c, List<Component> found, List<uint> paths, Dictionary<uint, int> widgets)
+        {
             for (int i = 0; i < found.Count; i++)
             {
                 Behaviour on = (Behaviour)found[i];
@@ -126,17 +183,8 @@ namespace ForestOverlay.Game
                 p.C = found[i];
                 p.On = on;
                 c.Pieces.Add(p);
-                missing--;
+                widgets.Remove(paths[i]);
             }
-
-            GameObject look = new GameObject("ForestOverlay_CardCamera");
-            look.transform.SetParent(c.Root.transform, false);
-            c.Cam = look.AddComponent<Camera>();
-            c.Cam.CopyFrom(eye);
-            c.Cam.transform.localPosition = Vector3.zero;
-            c.Cam.transform.localRotation = Quaternion.identity;
-            c.Cam.enabled = true;   // with its object
-            return c;
         }
 
         /// The cards at t; `shown` false = none.
@@ -259,6 +307,8 @@ namespace ForestOverlay.Game
             _spriteName = Settable(_sprite, "spriteName");
             _fill = Settable(_sprite, "fillAmount");
             _picture = Settable(_texture, "mainTexture");
+            _depth = Settable(widget, "depth");
+            if (_depth != null && _depth.PropertyType != typeof(int)) _depth = null;
             _anchor = widget != null ? widget.GetMethod("SetAnchor", Inst, null, new[] { typeof(Transform) }, null) : null;
         }
 

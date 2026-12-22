@@ -366,7 +366,8 @@ api.MapGet("/spots", () => Results.Json(runs.Spots())).RequireRateLimiting("read
 // The plugin's "Website spots" (src/Data/SiteSpots): the list as text, one
 // spot's segment as a .foseg, with the route's start state when the site has
 // one (T-0194). Read-only.
-api.MapGet("/spots.txt", () => Results.Text(runs.SpotsText(), "text/plain; charset=utf-8")).RequireRateLimiting("read");
+// `runner` = the game's own id, so its spots carry it (T-1321).
+api.MapGet("/spots.txt", (string runner) => Results.Text(runs.SpotsText(RunnerIds.Valid(runner) ? runner : null), "text/plain; charset=utf-8")).RequireRateLimiting("read");
 
 api.MapGet("/spots/{id}/foseg", (string id, string state) =>
     runs.SpotFoseg(id, state) is { } t ? Results.Text(t, "text/plain; charset=utf-8") : Problem(404, "no such spot")).RequireRateLimiting("read");
@@ -447,13 +448,13 @@ api.MapPost("/runs", async (HttpRequest req) =>
     }
     finally { if (big) runs.Big.Release(); }
     if (res.Error != null) return Problem(400, res.Error);
-    if (res.Added.Count == 0 && res.Existing.Count == 0) return Problem(422, string.Join("; ", res.Skipped));
+    if (res.Added.Count == 0 && res.Existing.Count == 0 && !res.SpotSent) return Problem(422, string.Join("; ", res.Skipped));
     // Only queued: the webhook never fails or slows an upload. Only for a
     // runner who switched posts on in the game (T-0479: ?discord=1, off by default).
     if (res.Pb is { } pb && req.Query["discord"] == "1")
         try { pbPosts.Post(pb, runner); }
         catch (Exception ex) { app.Logger.LogWarning("Discord webhook: {m}", ex.Message); }
-    return Results.Json(new { added = res.Added, existing = res.Existing, skipped = res.Skipped, startstate = res.StartState });
+    return Results.Json(new { added = res.Added, existing = res.Existing, skipped = res.Skipped, startstate = res.StartState, spot = res.SpotSent ? "taken" : null });
 }).RequireRateLimiting("upload");
 
 // A runner deleting their own spot (the game's Practice -> Share ->

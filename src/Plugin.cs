@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.490";
+        public const string PluginVersion = "0.24.491";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -233,7 +233,7 @@ namespace ForestOverlay
 #endif
             host.RegisterPack(pack, PackSlot.AfterCollectibles);            // debug views, practice, savestates
             host.Register(ModuleKind.Core, () => new RunTimerModule());     // the timer of record: attempts, splits panel, HUD run values (before PracticeRunModule, its listener)
-            host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
+            host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its RESTART and WATCH keys are practice's)
             host.RegisterPack(pack, PackSlot.AfterRunResults);              // practice runs
             host.Register(ModuleKind.Core, () => new DeathReloadModule());  // Settings > DEATHS: Reload save on death (Race: Automatically restart attempt on death)
 #if DEV

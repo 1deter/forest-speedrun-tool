@@ -42,7 +42,7 @@ namespace ForestOverlay.Data
         {
             if (names > 0) return "";
             if (!colliders && !triggers) return "Colliders and triggers off: nothing to hide.";
-            return "No names hidden.";
+            return "Nothing hidden.";
         }
     }
 }

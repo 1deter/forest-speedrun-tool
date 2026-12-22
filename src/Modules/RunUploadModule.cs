@@ -467,8 +467,37 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Upload: the website deleted " + runs + " runs and " + attempts + " attempts of this runner.");
         }
 
-        /// Runs uploaded this session (Practice re-reads the website list when it changes).
-        public int UploadedCount { get { return _uploaded; } }
+        /// Runs and edited spots the website took this session: moves with each, so what shows its list reads it again.
+        public int SentCount { get { return _uploaded + _spotsSent; } }
+        private int _spotsSent;
+
+        /// Queues the runner's edited spot itself, with no run (T-1321): the website changes the spot it
+        /// has and never makes one from it. An older edit of it still waiting is replaced. False = not written.
+        public bool EnqueueSpot(Segment segment)
+        {
+            try
+            {
+                SegmentBundle b = new SegmentBundle();
+                b.Segment = segment;
+                b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+                b.PluginVersion = OverlayPlugin.PluginVersion;
+                Directory.CreateDirectory(_pendingDir);
+                string tail = SpotMark + Safe(segment.Id) + SegmentBundle.Extension;
+                foreach (string old in Directory.GetFiles(_pendingDir, "*" + tail)) TryDelete(old);
+                File.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
+                                  b.Write(), new UTF8Encoding(false));
+                _nextTry = 0f;
+                Ctx.Log.LogInfo("Upload: the changes to '" + segment.Id + "' queued for the website.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Ctx.Log.LogWarning("Upload: could not queue the changes to '" + segment.Id + "': " + ex.Message);
+                return false;
+            }
+        }
+        private const string SpotMark = "_spot_";
+        private static bool IsSpotOnly(string bundleText) { return bundleText.IndexOf("\n[attempt]", StringComparison.Ordinal) < 0; }
 
         /// Queued upload files of one spot.
         public int PendingFor(string segmentId)
@@ -562,7 +591,7 @@ namespace ForestOverlay.Modules
             TickMove();
             TickLink();
             TickKept();
-            if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
+            if (_busy || _deleting || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
             // An empty queue is listed again in a minute, not every 5 s (a
@@ -669,6 +698,7 @@ namespace ForestOverlay.Modules
 
             long code = 0; string body = null, error = null;
             string name = Path.GetFileName(path);
+            bool spotOnly = parts == null && IsSpotOnly(text);   // a run in parts has no text here
             byte[] small = null;
             if (!_plainSite)
             {
@@ -708,9 +738,21 @@ namespace ForestOverlay.Modules
             switch (SiteProtocol.Classify(code))
             {
                 case UploadOutcome.Done:
-                    int added = SiteProtocol.Ids(body, "added").Count, existing = SiteProtocol.Ids(body, "existing").Count;
                     TryDelete(path);
                     _failures = 0;
+                    if (spotOnly)
+                    {
+                        _spotsSent++;
+                        _nextTry = 0f;
+                        Ctx.Log.LogInfo("Upload: " + name + " -> the website has the spot's changes" + Skipped(body) + ".");
+                        if (SiteProtocol.Field(body, "startstate") == "wanted")
+                        {
+                            string spotId, withState = WithStartState(text, out spotId);
+                            if (withState != null) QueueStartState(spotId, withState, null);
+                        }
+                        break;
+                    }
+                    int added = SiteProtocol.Ids(body, "added").Count, existing = SiteProtocol.Ids(body, "existing").Count;
                     _uploaded += added;
                     _nextTry = 0f;
                     if (HoldBackOn) _holdAskDue = true;   // the held count changed (T-0292)
@@ -734,6 +776,14 @@ namespace ForestOverlay.Modules
                     }
                     break;
                 case UploadOutcome.Refused:
+                    if (spotOnly)   // no run to keep: the next edit sends the spot again
+                    {
+                        TryDelete(path);
+                        _nextTry = 0f;
+                        Ctx.Log.LogWarning("Upload: " + name + " - the website did not take the spot's changes: HTTP " + code + ", " +
+                                           (SiteProtocol.Field(body, "error") ?? body) + ".");
+                        break;
+                    }
                     Refuse(path, "HTTP " + code + ": " + (SiteProtocol.Field(body, "error") ?? body));
                     _nextTry = 0f;
                     break;
@@ -976,36 +1026,42 @@ namespace ForestOverlay.Modules
             return sb.ToString();
         }
 
-        // --- deleting the runner's own spot from the site (Practice's Share row) ------
+        // --- deleting the runner's own spot from the site (Practice: ON SITE, ONLINE's DELETE) ------
 
         private bool _deleting;
         public bool Deleting { get { return _deleting; } }
 
-        /// Asks the site to remove `segment` - only its owner's token can
-        /// (the runner who first uploaded on it). Its queued uploads are
-        /// dropped first, or the next send would bring it straight back.
-        public void DeleteFromSite(Segment segment, Action<string> report)
+        /// Asks the site to remove a spot - only its owner's token can
+        /// (the runner who first uploaded on it). Its queued uploads go with
+        /// it; a refusal keeps them.
+        public void DeleteFromSite(string segmentId, Action<string> report)
         {
             if (_deleting) { report("Still deleting."); return; }
             if (string.IsNullOrEmpty(_token.Value)) { report("Not on the website."); return; }
-            int dropped = DropPending(segment.Id);
             _deleting = true;
             report("Deleting...");
-            Ctx.Runner.StartCoroutine(SendDelete(segment, dropped, report));
+            Ctx.Runner.StartCoroutine(SendDelete(segmentId, report));
         }
 
-        private IEnumerator SendDelete(Segment segment, int dropped, Action<string> report)
+        /// A spot is off the website (its id): what shows it lets go.
+        public Action<string> SpotGone;
+
+        private IEnumerator SendDelete(string segmentId, Action<string> report)
         {
+            while (_busy) yield return null;   // a send on its way could bring it back; the others wait (Tick)
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
             long code = 0; string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("DELETE", SiteProtocol.DeleteSpotUrl(baseUrl, segment.Id), null,
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("DELETE", SiteProtocol.DeleteSpotUrl(baseUrl, segmentId), null,
                 null, _token.Value, RequestTimeout, delegate(long c, string b, string e) { code = c; body = b; error = e; }));
             _deleting = false;
             if (code == 401) _tokenBad = true;
+            bool gone = code == 200 || code == 404;
+            int dropped = gone ? DropPending(segmentId) : 0;   // or the next send would bring it straight back
             string text = SiteProtocol.DeleteSpotMessage(code, body, error);
             report(text);   // the dropped queue files are the log's (T-1068)
-            Ctx.Log.LogInfo("Delete: '" + segment.Id + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
+            Ctx.Log.LogInfo("Delete: '" + segmentId + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
                             (dropped > 0 ? ", " + dropped + " queued file(s) dropped" : "") + ": " + text);
+            if (gone && SpotGone != null) SpotGone(segmentId);
         }
 
         /// Deletes the queued upload files of one segment; how many.

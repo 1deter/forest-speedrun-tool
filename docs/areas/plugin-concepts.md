@@ -23,7 +23,8 @@ concept before changing its feature. Where the code lives:
   next load). There is no Save or Reload button. A failed write says
   "Autosave failed (n unsaved). Retrying." and tries again; an
   entry that is not valid (no spawn, or no start and end) stays unsaved and
-  is reported once (`Data/HeldReport`). Nothing is uploaded by an edit.
+  is reported once (`Data/HeldReport`). Only a spot already on the website
+  and the runner's own is sent there, later (T-1321, *website spots* below).
 - **One button, one job** (author, v0.22.0: "buttons shouldn't have
   double-purposes"). **Go only teleports**, start state or not. Restoring
   is **Restart**: F7, the bottom line's RESTART, a death revive, the
@@ -353,15 +354,16 @@ concept before changing its feature. Where the code lives:
   runner id; T-0265) goes into their own list instead - editable, same
   id, its uploads change the site's copy - with the website's start
   state (`Website spots: own '<id>' added back, ...`). One already in
-  their list: the same says so; a different one asks *Replace your spot?* in the shared
-  confirm box (T-0827), keeping the runner's start state and attempts
-  (T-0218). Each row's answer shows under it. Practice's **Delete** is
+  their list has nothing to take: its edits go the other way by themselves
+  (T-1321, `CommunityModule.OwnSend`: Practice's `Touch` marks the id, kept
+  in `uploads/changed-spots.txt`; `Data/SpotEdits.Step` sends it, asks the
+  list or drops the mark; `RunUploadModule.EnqueueSpot` queues a `.foseg`
+  with no attempts, `Upload: ... -> the website has the spot's changes`).
+  A click's answer shows at the pane's foot. Practice's **Delete** is
   local only (the site copy stays until *Delete from the website*); the
   old retry queue `uploads/deletes.txt` (v0.24.248-267) is removed once at
   startup, never sent (`Delete: removed the old retry queue ...`). Pending
-  uploads of a locally deleted spot are still sent. A take-back / Replace?
-  / Import's Replace? tells the armed run to let go of the old spot object
-  (`OnSpotDeleted`), so a run finished after it uploads the new route.
+  uploads of a locally deleted spot are still sent.
   A spot whose creator has not uploaded since keeps restarting as a
   teleport (`Restart '<id>': no start state - teleport only.`); before
   T-0194 that was every website spot ('Elevator Boost', s-9cdb6a6808ad,
@@ -483,8 +485,13 @@ concept before changing its feature. Where the code lives:
   leaves it. Paint is no mode: the crosshair is a dot in the paint colour
   while its key is held; PAINT FULL is a notice whose key opens Settings.
   **A replay restores the world it ran in** (T-0975; decisions.md *Replay
-  world restore*): WATCH and the replay key are refused while a timed run is
-  going. WATCH of a spot with a start state restores it first, as RESTART
+  world restore*): the WATCH click ends a timed practice run that is going
+  (aborted as the abort key does, re-armed after; T-1285) once nothing else
+  refuses, and if the start then fails to restore or Esc cancels it, that run
+  stays aborted; the replay key still refuses while a run is going. While a
+  WATCHed attempt of another spot plays, the timer panel shows that spot from
+  your own attempts of it, your spot and run untouched (T-1284); after a Full
+  load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
   pause menu; the runner is put back once the restore lands, T-1143; the
   HUD column hides from the click, as in the replay). While it plays, the world follows the ghost
@@ -507,7 +514,12 @@ concept before changing its feature. Where the code lives:
   (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
   no healing: damage is skipped, as in noclip (T-1100, T-1181). A recording with no
   spot, a spot with no start state and a run
-  spot (its start loads the game's save; T-1099) play in the world as it is.
+  spot (its start loads the game's save; T-1099) play in the world as it is,
+  but in the cave state the run began in: when that is not the runner's, the
+  held runner goes to the run's first place in it, the caves follow the run
+  and the runner is put back after (T-1302). In a cave the camera waits up to
+  10 s for the cave's walls around the held runner (`AreaReport.CavePiecesNear`,
+  the count steady for 0.5 s), after a restore too (T-1302).
   At the title screen there is no world (T-0974): WATCH of a spot with a start
   state loads the game through it, as a restart from the title does, and the
   camera comes on once in game; any of those three is refused there ("load a

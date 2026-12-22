@@ -104,7 +104,7 @@ namespace ForestOverlay.Modules
         // The help names the bound keys (T-0776): built with the bar's key line (SyncBarHint), on a change.
         private readonly GUIContent _cameraHelp = new GUIContent("");
 
-        public override bool HoldsPlayer { get { return _camOn; } }
+        public override bool HoldsPlayer { get { return _camOn || _wallsWait; } }   // and while its cave comes in (T-1302)
         public override bool ModeOn { get { return _camOn || WatchOnItsWay; } }   // WATCH's load too: its Esc is the mode's (T-1143)
         public override bool ModeHidesHud { get { return false; } }   // SPLITS / INPUTS are the replay's own (T-0810)
 
@@ -175,7 +175,10 @@ namespace ForestOverlay.Modules
         public void ToggleReplayCamera()
         {
             if (_camOn) { EndReplayCamera("turned off"); return; }
-            RequestReplay(false, _timer.Segment, null);
+            // The key never ends a run (T-1285: only the WATCH click does; a key hit by accident would cost one).
+            _keyWatch = true;
+            try { RequestReplay(false, _timer.Segment, null); }
+            finally { _keyWatch = false; }
         }
 
         /// `take`: the recorder's last recording, else the comparison run.
@@ -183,7 +186,6 @@ namespace ForestOverlay.Modules
         {
             _camAskedTake = take;   // where its messages show
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
             if (take)
             {
                 if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return; }
@@ -210,6 +212,15 @@ namespace ForestOverlay.Modules
                 _watchTake = false;
                 DestroyArms();
                 SetCamStatus("Replay camera: " + _replayCam.LastReport + " - switch it off first.");
+                return;
+            }
+            // Nothing else refused: a run going is ended now (T-1285), never before a refusal.
+            if (!EndRunForWatch())
+            {
+                _replayCam.End();
+                _watchTake = false;
+                DestroyArms();
+                CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first");
                 return;
             }
             _replayCam.InputEnabled = false;
@@ -245,6 +256,9 @@ namespace ForestOverlay.Modules
                 Host.CloseAllToGame();
                 Ctx.Log.LogInfo("Replay camera: the overlay closed to the game.");
             }
+            // The pause menu alone (the finish screen's WATCH pressed in it): a start state's restore
+            // closed it already, a replay in the world as it is did not (T-1295).
+            if (MenuClose.PauseMenuOpen()) Ctx.Log.LogInfo("Replay camera: " + MenuClose.IfOpen() + ".");
             TickReplayCamera();
         }
 
@@ -269,6 +283,7 @@ namespace ForestOverlay.Modules
             _runnerHidLogged = false;
             GameHudLines.Show();
             PromptStage.ShowGame();
+            HeldSounds.Release();
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             HideFigure();   // kept for the next run while it is wanted (WarmFigure)
             EndReplayActors();
@@ -383,6 +398,7 @@ namespace ForestOverlay.Modules
             FollowWorld(src);
             HideRunner();
             if (GameHudLines.Hide()) Ctx.Log.LogInfo("Replay camera: the game's bottom-left lines off screen.");
+            HeldSounds.Hold(Ctx.Player.Transform, Ctx.Log);
             if (PromptStage.HideGame()) Ctx.Log.LogInfo("Replay camera: the game's own key prompts hidden.");
 
             GhostPose g;
