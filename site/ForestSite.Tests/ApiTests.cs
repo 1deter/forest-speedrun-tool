@@ -124,6 +124,24 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(text, Encoding.UTF8.GetString(RunPack.Unpack(packed, RunPack.MaxText)));
     }
 
+    // Every replay kind's lines, sent packed and fetched both ways, are what the plugin wrote (T-1230).
+    [Fact]
+    public async Task PackedRuns_KeepEveryKindOfLine()
+    {
+        string token = await Register(A);
+        var seg = TestSegment();
+        string run = RunText(seg, A, 12f, 5f, 0) + ForestOverlay.Tests.EveryKind.Lines(12, 3);
+        Assert.Equal("", ForestOverlay.Tests.EveryKind.Missing(run));
+        var sent = await UploadPacked(token, RunPack.Packed(Encoding.UTF8.GetBytes(Bundle(seg, run))));
+        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+        long id = (await sent.Content.ReadFromJsonAsync<JsonObject>())["added"].AsArray()[0].GetValue<long>();
+        string text = await _http.GetStringAsync("/api/runs/" + id + "/file");
+        Assert.Equal(run.TrimEnd().Split('\n'), text.TrimEnd().Split('\n').Select(l => l.TrimEnd('\r')));
+        byte[] packed = await _http.GetByteArrayAsync("/api/runs/" + id + "/file?packed=1");
+        Assert.Equal(text, Encoding.UTF8.GetString(RunPack.Unpack(packed, RunPack.MaxText)));
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/runs/" + id)).StatusCode);
+    }
+
     [Fact]
     public async Task PackedRuns_DamagedOrTooLongAreRefused()
     {
