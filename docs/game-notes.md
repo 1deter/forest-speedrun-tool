@@ -1999,6 +1999,23 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   copy matched to 0.0 cm. Not checked: one fade around `idle1` 103 cm off
   for at least a frame, when the scale changes, sound.
 
+### Switching a live enemy off and on (PC 2026-12-22, T-1152)
+
+- `PlayMakerFSM.Fsm` is a property; `HutongGames.PlayMaker.Fsm.RestartOnEnable`
+  is a public **field** (PlayMaker 1.6.0.0), true on all 28 of the
+  game's enemy FSMs.
+- `SetActive(false)` then true restarts an enemy's Animator and FSMs
+  (crouched cannibals stand up and stay up); the controller's lists keep
+  it meanwhile.
+- Parts off instead (RestartOnEnable false, Rigidbodies kinematic,
+  Renderers, Animators, FSMs, Colliders and every other MonoBehaviour
+  off, reverse to undo): Animator and FSMs carry on from the same state
+  and time. With only the movers off, `mutantMeshSwitcher` shows the
+  body again and coroutines still carry it. The game switches a far
+  sleeper's brain FSM back on after 0.1 to 4.4 s. Used by
+  `Game/ReplayEnemies`; its freeze has not yet run in game from that
+  code.
+
 ### Animals as a replay sees them (PC, read live 2026-12-22 on 19888d21, T-1151)
 
 - **One list has them all:** `PoolManager.Pools["creatures"]._spawned`
