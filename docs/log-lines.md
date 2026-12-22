@@ -2742,12 +2742,12 @@ Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToo
 
 ## `SetupHold`
 
-Meaning: Holding the game's cannibal family setup after a Full load: installed or why not.
+Meaning: Holding the game's cannibal family setup after a Full load: installed or why not. And each family setup that goes through outside the hold (the game's own or a restore's direct call): enemies placed before it are built anew (I-0382).
 Written by SetupHold.cs; info / warning.
 
 - warning `SetupHold: <Status>`
 - info `SetupHold: <Status>.`
-- info `SetupHold: the game ran its own family setup<..>.`
+- info `SetupHold: a family setup went through (the game's, or a restore's own call)<..>.`
 
 ## `Shipped data`
 

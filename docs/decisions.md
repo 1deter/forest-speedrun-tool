@@ -2703,8 +2703,10 @@ parser knows.
   the travel over the freeze, an average the old way. The recorder now
   writes the first key after no reading for 0.15 s (`ActorTrack.LongGap`)
   with speed 0 and takes the next speed from readings after the freeze
-  alone: the copy waits one tick and then goes the new way (at most a
-  tick's travel off). Chosen over a marker in the file (I-0384, a format
+  alone: the copy waits one tick and then goes the new way (a tick's
+  travel off). A second late reading right after (two long frames in a
+  row, a game under 7 fps) is keyed with the travel since the last
+  reading, so only the first key of such a stretch stands. Chosen over a marker in the file (I-0384, a format
   change) because it needs none; new recordings only.
 
 **Copies without AI, damage or sound** (T-1075; each step is proved on the
