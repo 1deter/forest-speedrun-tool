@@ -192,7 +192,6 @@ namespace ForestOverlay.Modules
             KeepFailed();
             _timer.RecordUnfinished("restart from checkpoint");
             _timer.Run.Recorder.Abort();
-            _timer.AskedEnds();
             _timer.HasDelta = false;
             ClearRunPreview();
             _timer.MarkSplitsDirty();

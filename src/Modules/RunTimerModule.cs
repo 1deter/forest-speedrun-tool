@@ -527,7 +527,6 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Run '" + Segment.Id + "': aborted - restarting the spot.");
             RecordUnfinished("restart");
             Run.Abort();
-            AskedEnds();
             HasDelta = false;
             _l.Dropped(DropKind.Restart);
             _splitsDirty = true;
@@ -549,7 +548,6 @@ namespace ForestOverlay.Modules
             _l.Dropping(DropKind.LeftLevel);
             RecordUnfinished("left the level");
             Run.Abort();
-            AskedEnds();
             HasDelta = false;
             Segment = null;
             // A run mode run's timing went with it; the next run start arms again.
@@ -912,7 +910,7 @@ namespace ForestOverlay.Modules
 
         // The run was left: what follows (a restore) is not its own.
         [System.Diagnostics.Conditional("DEV")]
-        public void AskedEnds()
+        private void AskedEnds()
         {
 #if DEV
             RunMemory.End(Ctx.Log);
