@@ -265,6 +265,11 @@ namespace ForestOverlay.Modules
         // Not while the replay camera plays: the panel shows the watched run then.
         public bool Showing { get { return Finished && !_resHidden; } }
 
+        /// Showing, and not waiting under the game's own Options page (title or pause menu): the card would sit
+        /// over its rows, so it waits there, as the free widgets do, and its arrow keys (the page's own) leave
+        /// its scroll alone (T-1270, T-0711).
+        private bool OnScreen { get { return Showing && !ForestOverlay.Game.OptionMenus.MenuOpen; } }
+
         private void ToggleKey()
         {
             if (!Finished) return;
@@ -272,9 +277,9 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Results panel: " + (_resHidden ? "hidden" : "shown again") + " (key).");
         }
 
-        private void ScrollUpKey() { if (Showing) ScrollBy(-1); }
+        private void ScrollUpKey() { if (OnScreen) ScrollBy(-1); }
 
-        private void ScrollDownKey() { if (Showing) ScrollBy(1); }
+        private void ScrollDownKey() { if (OnScreen) ScrollBy(1); }
 
         private void ScrollBy(int d)
         {
@@ -448,7 +453,7 @@ namespace ForestOverlay.Modules
             // Held arrows keep scrolling (the press itself is the hotkey's).
             // Not while the window is open: its own keys only (HotkeyGate).
             MainWindowModule main = Host != null ? Host.Find<MainWindowModule>() : null;
-            bool keysFree = Showing && !(main != null && main.PanelOpen);
+            bool keysFree = OnScreen && !(main != null && main.PanelOpen);
             float dt = Time.unscaledDeltaTime;
             int up = _upRepeat.Step(keysFree && Held(_upBinding), dt);
             int down = _downRepeat.Step(keysFree && Held(_downBinding), dt);
@@ -858,7 +863,7 @@ namespace ForestOverlay.Modules
         /// run has finished; it moves by its body and sizes by its right edge.
         private void DrawResults(bool editing)
         {
-            bool real = Showing;
+            bool real = OnScreen;
             bool picked = editing && _resultsCfg.Value && Host.Hud.Widgets.IsPicked(this);
             if (!editing && _resResizing != 0) EndResultsResize();
             if (!real && !picked)
