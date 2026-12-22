@@ -114,6 +114,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   climb (`PlayerClimbWallAction`) has no trigger in the game. Rafts and
   sleds nobody holds are put back where they stood (`Game/DriftKeeper`,
   `rafts` header = `Data/DriftState`; T-1214, not yet seen in game); a
+  *Keep loaded* restart leaves them (author: "Player + endgame movers"). A
   player who was rowing at capture stands on the raft, not at the oar.
   **Blueprints and menus** (v0.24.203, `Game/BlueprintKeeper`,
   `blueprints` header = `Data/BlueprintState`): the capture lists every

@@ -341,7 +341,7 @@ namespace ForestOverlay.Game
             if (one)
             {
                 Vector3 p = a.Track.Way != null && a.Track.Way.Keys.Count > 0 ? a.Track.Way.Keys[0].P : a.Track.P;
-                a.Target = m.PieceAt(Quaternion.Inverse(Quaternion.Euler(b.Euler)) * (p - b.P), 0.06f);
+                a.Target = m.PieceAt(Quaternion.Inverse(Quaternion.Euler(b.Euler)) * (p - b.P), a.Track.Sort == PartTrack.Piece ? 0.4f : 0.06f);   // one blown away has moved by its first reading
             }
             else if (a.Track.Sort == PartTrack.Move || a.Track.Sort == PartTrack.Switch && a.Member == ".") a.Target = m.Holder;
             a.Model = a.Target != null ? m : null;
@@ -654,7 +654,7 @@ namespace ForestOverlay.Game
                 if (s.Live == null) continue;
                 // What the run built is not there before either; its own model is, when it has one to see.
                 int built = s.Holder == null ? s.For[0].Logs : s.Building;
-                if (built >= 0) up = _models.ModelOf(_run, built) != null;
+                if (built >= 0) up = _models.ModelOf(_run, built) != null || s.Holder != null && up;
                 if (!up && !s.Gone) Draw(s.Off, s.Dark);
                 else if (s.Off.Count == 0) Hide(s.Live, s.Off, s.Dark);
                 else for (int k = 0; k < s.Off.Count; k++) if (s.Off[k] != null && s.Off[k].enabled) s.Off[k].enabled = false;
