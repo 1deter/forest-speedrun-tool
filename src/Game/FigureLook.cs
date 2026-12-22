@@ -82,6 +82,26 @@ namespace ForestOverlay.Game
             _dirty = true;
         }
 
+        /// One of its lights on or off by the run (T-1183); it shines while `lit` too.
+        public void SetLight(Light light, bool on)
+        {
+            for (int i = 0; i < _lights.Count; i++)
+            {
+                if (!ReferenceEquals(_lights[i], light)) continue;
+                _lightOn[i] = on;
+                light.enabled = on && _lit;
+                return;
+            }
+            light.enabled = on;
+        }
+
+        /// Whether the light is meant to shine (Set may hold all of them off).
+        public bool LightOn(Light light)
+        {
+            for (int i = 0; i < _lights.Count; i++) if (ReferenceEquals(_lights[i], light)) return _lightOn[i];
+            return light.enabled;
+        }
+
         /// Other parts are on now (a held item changed).
         public void Changed() { _dirty = true; }
 

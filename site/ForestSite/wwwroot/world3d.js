@@ -354,22 +354,23 @@ export class World {
   /// CUT_MARGIN) is cut away: the orbit / follow camera over a cave sits in
   /// the rock around it, and the cave's pieces are closed rocks (boulders
   /// placed as walls, not one-sided shells), so it would see only their
-  /// outsides. eye / target: three.js space. The renderer needs
-  /// localClippingEnabled.
-  setCut(on, eye, target) {
+  /// outsides. eye / target: three.js space. wall (Follow): what is further
+  /// than this from the target towards the camera is cut above ground too
+  /// (firstHit()). The renderer needs localClippingEnabled.
+  setCut(on, eye, target, wall = Infinity) {
     const p = this.cutPlanes[0], n = this.cutNormal.subVectors(target, eye);
     const d = n.length();
-    if (!on || d < 0.01) { p.normal.set(0, 1, 0); p.constant = 1e9; return; }
+    if ((!on && wall >= d) || d < 0.01) { p.normal.set(0, 1, 0); p.constant = 1e9; return; }
     n.divideScalar(d);
     p.normal.copy(n);
-    p.constant = Math.min(CUT_MARGIN, d * 0.5) - n.dot(target);   // kept: beyond target - n * margin
+    p.constant = Math.min(wall, on ? Math.min(CUT_MARGIN, d * 0.5) : Infinity) - n.dot(target);   // kept: beyond target - n * margin
   }
 
   /// The first solid thing on the line from `from` towards `to` (three.js
   /// space): its distance from `from`, or Infinity. Solid = a drawn rock or
   /// prop with no cut-out material, hit on a face that looks at `from` (the
-  /// side the game draws). Follow's camera is pulled in front of it, so a
-  /// cave wall between the ghost and the camera never covers the view. Tests
+  /// side the game draws). Follow cuts the world there, so a cave wall
+  /// between the ghost and the camera never covers the view. Tests
   /// each model's instances by bounding sphere, then the full mesh's
   /// triangles of the few the line passes through, by groups (hitGroups()):
   /// a cave piece is ~20k triangles, and testing them all cost ~13 ms.

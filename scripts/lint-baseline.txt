@@ -6,6 +6,7 @@ cfgwrite	src/Modules/PracticeModule.cs	f.Value = p3;
 findall	src/Core/UiFont.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
 findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Material));
 findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = setup != null ? Resources.FindObjectsOfTypeAll(setup) : new UnityEngine.Object[0];
+findall	src/Game/BodyStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/DrawingsReader.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
 findall	src/Game/InventoryReader.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/LoadingLook.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
@@ -64,5 +65,5 @@ registry	src/Modules/PracticeRunModule.ViewsPages.cs	bool hit = MenuRows.TickRow
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	bool hit = MenuRows.TickRow(x, ref y, w, k, label, on, off, false);
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	int by = MenuRows.Choice(x, ref y, w, k, TextColour, ColourWords, _lineBySpeedCfg.Value ? 1 : 0, off);
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	int mode = MenuRows.Choice(x, ref y, w, k, TextCheckpointMode, MarkWords, (int)sp.Mode, off);
-registry	src/Modules/RunTimerModule.EditPage.cs	bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
 registry	src/Modules/RunTimerModule.Body.cs	bool v = EditRows.Tick(ref y, w, on, label);
+registry	src/Modules/RunTimerModule.EditPage.cs	bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);

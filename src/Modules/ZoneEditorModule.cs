@@ -125,8 +125,15 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
+            map.Registering = Feature.Timing;   // EDIT offers it for a timed spot only
             _keys.Register(map);
             _fly.Register(map);
+        }
+
+        /// Timing ticked off: the spot is plain, there are no zones to edit (T-1252).
+        public override void FeatureTurnedOff(Feature f)
+        {
+            if (f == Feature.Timing) Leave("Timing turned off");
         }
 
         // --- entering and leaving -------------------------------------------

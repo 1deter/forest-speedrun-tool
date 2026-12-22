@@ -340,14 +340,18 @@ namespace ForestOverlay.Modules
             }
             if (_freeCamOn && _freeCam.InputEnabled && !aerial) ScrollSpeed();
             TickNoclip();
-            // Nothing kills him in flight (PC check 2026-12-22: he died in deep sea, most likely a shark). His own setting is back with the landing.
+            // Nothing hurts the runner in flight (PC check 2026-12-22: died in deep sea, most likely a shark), and nothing heals them.
             if (NoclipOn)
             {
                 if (_deaths == null) _deaths = Host.Find<DeathModule>();
-                if (_deaths != null) _deaths.HoldGodMode();
+                if (_deaths != null) _deaths.HoldUnharmed();
             }
             TickBright();
 
+            // Views off (T-1252): nothing of it is drawn, as nothing is left to switch it off with; the
+            // switches stay as left and draw again with the tick.
+            bool shown = Host.FeatureShown(Feature);
+            if (_draw != null && _draw.enabled != shown) _draw.enabled = shown;
             if (_draw != null)
             {
                 // Gathered around the view, not the player: the freecam and
@@ -361,14 +365,14 @@ namespace ForestOverlay.Modules
 
             // The wireframe hook has to live on whichever camera is
             // actually rendering, and that changes when freecam starts.
-            if (_wireOn) AttachWireframe();
+            if (_wireOn && shown) AttachWireframe();
 
             if (_saveAt >= 0f && Time.unscaledTime >= _saveAt) SaveFilters();
 
             // The trajectory preview: off in run mode (unless the category
             // allows it), whatever the switch says.
             _trajectoryLocked = _trajectoryOn && Ctx.Run.Locks("trajectory");
-            bool show = _trajectoryOn && !_trajectoryLocked;
+            bool show = _trajectoryOn && shown && !_trajectoryLocked;
             if (_trajectory.Show != show) { _trajectory.Show = show; if (!show) _trajectory.Clear(); }
             if (show && Ctx.Run.Active) Ctx.Run.Use("trajectory");   // a category that allows it: recorded, not a flag
             if (show) _trajectory.Tick(Ctx.Player.Transform, Ctx.Player.Rigidbody);
@@ -888,7 +892,10 @@ namespace ForestOverlay.Modules
                     _pageW[i] = MenuRows.Width(_pageTitles[i], (int)PageSize, false) + 2f;
                 }
             }
-            bool rl = Ctx.Settings.HasRows(SettingsPages.ViewsRunLines), rp = Ctx.Settings.HasRows(SettingsPages.ViewsReplay);
+            // run lines and the ghost are a timed run's, a replay Timing's or Online's: with those off the
+            // pages would set up something that never shows (T-1253)
+            bool rl = Ctx.Settings.HasRows(SettingsPages.ViewsRunLines) && Host.FeatureShown(ForestOverlay.Data.Feature.Timing),
+                 rp = Ctx.Settings.HasRows(SettingsPages.ViewsReplay) && Host.FeaturesShown(FeatureSet.Replays);
             _page = ViewsPages.Resolve(_page, rl, rp);
             float x = 0f;
             for (int i = 0; i < _pageTitles.Length; i++)
@@ -1288,6 +1295,7 @@ namespace ForestOverlay.Modules
             if (_freeCamOn) ToggleFreeCam();
             EndNoclip("Views ticked off");
             if (_brightOn) ToggleFullbright();
+            if (_wireframe != null) _wireframe.Enabled = false;   // Tick puts it back with the tick (T-1252)
         }
 
         public override void Shutdown()

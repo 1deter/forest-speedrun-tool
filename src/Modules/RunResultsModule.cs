@@ -60,7 +60,9 @@ namespace ForestOverlay.Modules
         private static readonly string[] ResColNames = { "Split time", "Delta", "Segment time", "Best segment", "Saved / lost" };
         // A heading wider than its column (every column on, a narrow panel)
         // takes the short word instead of running into the next (tester run 30).
-        private static readonly string[] ResColShort = { "SPLIT", "DELTA", "SEG", "BEST", "+/-" };
+        private static readonly string[] ResColShort = { "TIME", "DELTA", "SEG", "BEST", "+/-" };
+        // The heading over the split names (author's round 4, 2026-12-16; mock T-0712-timer.html .hd).
+        private static readonly GUIContent NamesHead = new GUIContent("SPLIT");
         private readonly GUIContent[] _resColShort = new GUIContent[ResCols];
         // Lines: best possible time, attempts, PB chance, total playtime, golds.
         private const int ResLines = 5;
@@ -131,6 +133,7 @@ namespace ForestOverlay.Modules
         private string _hideFor, _upFor, _downFor, _webFor, _restartFor;   // the binds' names the caps show (by reference)
         private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding, _restartBinding;   // restart: the practice file's (looked up late)
 
+        private GUIStyle _resNamesHeading;
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
                          _resLabel, _resLineValue, _resWhen, _resBad, _resCap, _resKeyWords, _rName, _rCell;
         private GUIStyle[] _rColour;
@@ -222,6 +225,14 @@ namespace ForestOverlay.Modules
             DeclareEditRows(Ctx.Settings);
         }
 
+        /// It closes a timed run, so it is Timing's: off, no panel, no keys, no row in Edit HUD (T-1253).
+        public override Feature Feature { get { return Feature.Timing; } }
+
+        public override void FeatureTurnedOff(Feature f)
+        {
+            if (f == Feature.Timing) CloseResults();
+        }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
             // F3 / F4 are free in the game (docs/game-notes.md *The default
@@ -254,6 +265,11 @@ namespace ForestOverlay.Modules
         // Not while the replay camera plays: the panel shows the watched run then.
         public bool Showing { get { return Finished && !_resHidden; } }
 
+        /// Showing, and not waiting under the game's own Options page (title or pause menu): the card would sit
+        /// over its rows, so it waits there, as the free widgets do, and its arrow keys (the page's own) leave
+        /// its scroll alone (T-1270, T-0711).
+        private bool OnScreen { get { return Showing && !ForestOverlay.Game.OptionMenus.MenuOpen; } }
+
         private void ToggleKey()
         {
             if (!Finished) return;
@@ -261,9 +277,9 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Results panel: " + (_resHidden ? "hidden" : "shown again") + " (key).");
         }
 
-        private void ScrollUpKey() { if (Showing) ScrollBy(-1); }
+        private void ScrollUpKey() { if (OnScreen) ScrollBy(-1); }
 
-        private void ScrollDownKey() { if (Showing) ScrollBy(1); }
+        private void ScrollDownKey() { if (OnScreen) ScrollBy(1); }
 
         private void ScrollBy(int d)
         {
@@ -437,7 +453,7 @@ namespace ForestOverlay.Modules
             // Held arrows keep scrolling (the press itself is the hotkey's).
             // Not while the window is open: its own keys only (HotkeyGate).
             MainWindowModule main = Host != null ? Host.Find<MainWindowModule>() : null;
-            bool keysFree = Showing && !(main != null && main.PanelOpen);
+            bool keysFree = OnScreen && !(main != null && main.PanelOpen);
             float dt = Time.unscaledDeltaTime;
             int up = _upRepeat.Step(keysFree && Held(_upBinding), dt);
             int down = _downRepeat.Step(keysFree && Held(_downBinding), dt);
@@ -531,6 +547,8 @@ namespace ForestOverlay.Modules
             _resHeading = UiKit.Style(_resVsStyle);
             _resHeading.fontSize = 12;
             _resHeading.alignment = TextAnchor.MiddleRight;
+            _resNamesHeading = UiKit.Style(_resHeading);
+            _resNamesHeading.alignment = TextAnchor.MiddleLeft;
             _resLabel = UiKit.Style(_resVsStyle);
             _resLabel.fontSize = 14;
             _resLineValue = UiKit.Style(s.Cell);
@@ -635,6 +653,7 @@ namespace ForestOverlay.Modules
             {
                 if (draw)
                 {
+                    CrispText.Label(new Rect(x, y, nameW, 20f), NamesHead, _resNamesHeading);
                     float cx = cellsX;
                     for (int c = 0; c < ResCols; c++)
                     {
@@ -679,7 +698,9 @@ namespace ForestOverlay.Modules
                 TimerLayout.ScrollBar(y - rowsTop, _resRows, ResRowsNow, first, out top, out th);
                 FlatBar.PaintAt(new Rect(x + w - FlatBar.Width, rowsTop, FlatBar.Width, y - rowsTop), top, th);
             }
-            y += 8f;
+            // The rule closing the table, over the summary lines (mock .lns: its top border, 10 px under it).
+            if (draw && visible > 0) Band(new Rect(x, y, w - barW, 1f), Separator);
+            y += visible > 0 ? 10f : 8f;
 
             // The lines ticked, and the load-removed time after a run with loads.
             for (int k = 0; k < ResLines; k++)
@@ -842,7 +863,7 @@ namespace ForestOverlay.Modules
         /// run has finished; it moves by its body and sizes by its right edge.
         private void DrawResults(bool editing)
         {
-            bool real = Showing;
+            bool real = OnScreen;
             bool picked = editing && _resultsCfg.Value && Host.Hud.Widgets.IsPicked(this);
             if (!editing && _resResizing != 0) EndResultsResize();
             if (!real && !picked)

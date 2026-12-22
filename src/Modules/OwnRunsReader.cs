@@ -109,7 +109,7 @@ namespace ForestOverlay.Modules
             string error = "";
             try
             {
-                List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId));
+                List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId), false);
                 List<Attempt> own = new List<Attempt>();
                 for (int i = 0; i < all.Count; i++)
                     if (AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) own.Add(all[i]);

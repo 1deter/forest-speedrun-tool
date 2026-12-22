@@ -59,8 +59,8 @@ namespace ForestOverlay.Game
     //                QuickLoadInGame; the module then has run mode end the
     //                attempt and start the next the way the run started.
     //
-    // The prefixes only skip the original when an action is taken, and
-    // never throw into the game.
+    // The prefixes only skip the original when an action is taken (or while
+    // a practice spot holds the player: HeldFrame), and never throw into the game.
     // ------------------------------------------------------------------
     public sealed class DeathHooks
     {
@@ -89,9 +89,52 @@ namespace ForestOverlay.Game
         public static Action ChainStarted;
         public static Action Forgotten;
 
-        /// Noclip is flying the player (the practice file's DeathModule sets it each frame): the two ways to
-        /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing (noclip, a replay).
+        /// Noclip or a replay has the player (the practice file's DeathModule sets it each frame): nothing
+        /// takes health and nothing kills, a fall trigger's Fell and CheckDeath here, the rest in Game/DeathTools.
         public static bool Unharmed;
+
+        /// A practice spot holds the player until the first move (the practice file's run module
+        /// stamps the frame while it does; it lapses by itself two frames after the last stamp):
+        /// no way to die counts: CheckDeath, Fell and (Game/DeathTools) a shark's bite do nothing. Not the game's god mode, which
+        /// puts health to 100 every Update: a spot captured at 40 health must start at 40.
+        public static int HeldFrame = -1000;
+        public static bool Held() { return Time.frameCount - HeldFrame <= 2; }
+
+        /// The held player's health and its target, or false with no player or member.
+        public static bool ReadHealth(out float health, out float target)
+        {
+            health = 0f; target = 0f;
+            try
+            {
+                object stats = LocalStats();
+                if (stats == null || _health == null) return false;
+                health = (float)_health.GetValue(stats);
+                target = _healthTarget != null ? (float)_healthTarget.GetValue(stats) : health;
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// Health and its target raised to these (never lowered); true when a hit was taken back.
+        public static bool RaiseHealth(float health, float target)
+        {
+            try
+            {
+                object stats = LocalStats();
+                if (stats == null || _health == null) return false;
+                bool raised = false;
+                if ((float)_health.GetValue(stats) < health) { _health.SetValue(stats, health); raised = true; }
+                if (_healthTarget != null && (float)_healthTarget.GetValue(stats) < target) { _healthTarget.SetValue(stats, target); raised = true; }
+                return raised;
+            }
+            catch (Exception) { return false; }
+        }
+
+        private static object LocalStats()
+        {
+            UnityEngine.Object u = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Stats") as UnityEngine.Object;
+            return u != null ? u : null;
+        }
 
         private static ManualLogSource _log;
 
@@ -212,12 +255,14 @@ namespace ForestOverlay.Game
 
         private static bool CheckDeathPrefix(object __instance)
         {
+            if (Held()) return false;
             try
             {
                 float health = (float)_health.GetValue(__instance);
                 if (health > 0f) return true;
                 if (IsDead(__instance)) return true;
                 if (GodMode()) return true;
+                if (Unharmed) return false;
 
                 // Drowning is always a real death (DeathInWater ->
                 // KillMeFast -> GameOver), whatever DeadTimes says.
@@ -228,7 +273,7 @@ namespace ForestOverlay.Game
 
         private static bool FellPrefix(object __instance)
         {
-            if (Unharmed) return false;
+            if (Unharmed || Held()) return false;
             try
             {
                 float health = (float)_health.GetValue(__instance);

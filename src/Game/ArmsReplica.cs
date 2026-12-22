@@ -39,6 +39,7 @@ namespace ForestOverlay.Game
         public float BuildMs;
         public Vector3 CamOffset;   // the view camera from Head, in the camera's frame
         public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
+        public HeldFxCopy Fx;       // the held things' flames and lights as the run had them (T-1183)
 
         /// False once a scene load took the copy (it lives in the active scene).
         public bool Alive { get { return Holder != null && Anim != null; } }
@@ -55,6 +56,7 @@ namespace ForestOverlay.Game
         /// starts over when it comes back.
         public void Show(bool on)
         {
+            if (!on && Fx != null) Fx.Quiet();
             if (Holder != null && Holder.activeSelf != on) Holder.SetActive(on);
         }
 
@@ -94,6 +96,8 @@ namespace ForestOverlay.Game
             PlayerBodyHide.ShowOnCopy(src, body);
             r.MapHeld(src.transform, body.transform);
             r.FindLeftHand(src.transform, body.transform, log);
+            r.Fx = new HeldFxCopy(r.Look, log);
+            r.Fx.Rest(src, body);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -249,7 +253,7 @@ namespace ForestOverlay.Game
 
         // The lighter: every runner has one from the start. Its state's name and
         // id are read off run 527 (live 2026-12-22, 11634c05: hash -1622478641).
-        private const int LighterItem = 48;
+        internal const int LighterItem = 48;
         private static readonly int LighterIdle = Animator.StringToHash("leftArm.lighterIdle");
 
         /// Standing still with the lighter up in the left hand, a pose that
@@ -285,6 +289,7 @@ namespace ForestOverlay.Game
 
         public void Destroy()
         {
+            if (Fx != null) Fx.Destroy();
             Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
@@ -316,6 +321,15 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; i < itemIds.Count; i++)
                 if (itemIds[i] >= 0 && !_held.ContainsKey(itemIds[i])) CopyHeld(itemIds[i]);
+        }
+
+        /// The run whose held things' states are shown (null = none recorded).
+        /// After Prepare: the copies are there.
+        public void UseFx(ForestOverlay.Data.HeldFxTrack track)
+        {
+            if (Fx == null || Body == null) return;
+            Fx.Use(track, delegate(int id) { GameObject g; return _liveHeld.TryGetValue(id, out g) ? g : null; },
+                   delegate(int id) { GameObject g; return _held.TryGetValue(id, out g) ? g : null; }, _srcRoot, Body.transform);
         }
 
         public int HeldCount { get { return _held.Count; } }
@@ -408,6 +422,7 @@ namespace ForestOverlay.Game
                     copy.transform.SetParent(copyTarget, false);
                     copy.transform.localPosition = (Vector3)_fpPos.GetValue(fp, null);
                     copy.transform.localRotation = (Quaternion)_fpRot.GetValue(fp, null);
+                    Fx.Rest(live, copy);
                     _held[id] = copy;
                     Look.Add(copy);
                 }

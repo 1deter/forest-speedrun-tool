@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>T-1274 finish screen on a spot with no checkpoints</title>
+<!-- Mock for the author (T-1274): a spot with no checkpoints shows its time three
+     times on the finish screen (big time, the FINISH row, BEST POSSIBLE TIME).
+     A today, B and C drop the table and the best possible time. Styles copied
+     from T-0712-timer.html (.res). -->
+<style>
+:root{--dim:rgba(255,255,255,.86);--grey:rgba(255,255,255,.45);--line:rgba(255,255,255,.28);--red:rgb(235,80,60);--green:rgb(60,200,90);--gold:rgb(240,200,60)}
+html,body{margin:0;background:#2b3326;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+.page{width:2040px;padding:30px}
+.row{display:flex;gap:30px;margin-bottom:30px;align-items:flex-start}
+.col{width:640px}
+.cap{font-size:15px;color:#fff;margin:0 0 10px;line-height:22px}
+.cap b{color:var(--gold);margin-right:8px}
+.cap span{color:rgba(255,255,255,.6)}
+.res{width:580px;background:rgba(0,0,0,.86);padding:26px 30px 22px;color:var(--dim)}
+.res .k{font-size:13px;letter-spacing:.06em;color:var(--grey);padding-bottom:14px;border-bottom:1px solid #2a2a2a}
+.res .k b{display:block;font-size:24px;color:#fff;font-weight:500;letter-spacing:0;line-height:30px}
+.res .big{margin-top:20px;font-weight:600;font-size:56px;color:#fff;line-height:66px;font-variant-numeric:tabular-nums}
+.res .tag{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--gold);margin-top:2px;display:flex;gap:14px;align-items:baseline}
+.res .tag i{font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.02em;font-size:15px}
+.res .hd,.res .rw{display:grid;grid-template-columns:1fr 130px 110px;font-variant-numeric:tabular-nums}
+.res .hd{font-size:12px;letter-spacing:.08em;color:var(--grey);margin-top:16px;padding-bottom:6px}
+.res .rw{font-size:16px;font-weight:500;height:32px;align-items:center;border-top:1px solid #1f1f1f;color:#fff}
+.res .r{text-align:right}
+.res .lns{border-top:1px solid #1f1f1f;padding-top:10px}
+.res .lns.top{border-top:0;padding-top:0;margin-top:16px}
+.res .ln{display:flex;justify-content:space-between;font-size:14px;color:var(--grey);letter-spacing:.04em;line-height:24px}
+.res .ln span{color:var(--dim);font-variant-numeric:tabular-nums}
+.res .act{display:flex;gap:34px;align-items:center;margin-top:18px;font-size:16px;font-weight:500;color:#fff}
+.key{display:inline-block;border:1px solid var(--line);font-size:11px;padding:2px 6px;margin-right:10px;color:var(--dim);letter-spacing:.06em}
+.ahead,.res .ln span.ahead{color:var(--green)}.behind,.res .ln span.behind{color:var(--red)}.gold,.res .ln span.gold{color:var(--gold)}
+h2{font-size:13px;letter-spacing:.08em;color:var(--grey);margin:0 0 12px;font-weight:600}
+</style></head><body><div class="page">
+<div class="row">
+ <div class="col"><p class="cap"><b>A</b>Today. <span>The time three times: big, the FINISH row and best possible time.</span></p></div>
+ <div class="col"><p class="cap"><b>B</b>No table. <span>The delta is a line under the time, with attempts.</span></p></div>
+ <div class="col"><p class="cap"><b>C</b>No table. <span>The delta sits beside the tag, in its colour.</span></p></div>
+</div>
+<h2>A NEW PERSONAL BEST</h2>
+<div class="row" id="pb"></div>
+<h2>A SLOWER RUN</h2>
+<div class="row" id="slow"></div>
+</div>
+<script>
+function panel(v,s){
+ var pb=s=='pb',time=pb?'36.446':'1:02.310',d=pb?'-1:31.247':'+25.864',dc=pb?'gold':'behind';
+ var h='<div class="res"><div class="k"><b>zz bombs</b>VS AVERAGE</div><div class="big">'+time+'</div>';
+ if(v=='C') h+='<div class="tag">'+(pb?'PERSONAL BEST':'')+'<i class="'+dc+'">'+d+'</i></div>';
+ else if(pb) h+='<div class="tag">PERSONAL BEST</div>';
+ if(v=='A'){
+  h+='<div class="hd"><span>SPLIT</span><span class="r">SPLIT TIME</span><span class="r">DELTA</span></div>';
+  h+='<div class="rw"><span>FINISH</span><span class="r">'+time+'</span><span class="r '+dc+'">'+d+'</span></div>';
+  h+='<div class="lns"><div class="ln">BEST POSSIBLE TIME<span>36.446</span></div><div class="ln">ATTEMPTS<span>'+(pb?2:3)+'</span></div></div>';
+ } else if(v=='B'){
+  h+='<div class="lns top"><div class="ln">DELTA<span class="'+dc+'">'+d+'</span></div><div class="ln">ATTEMPTS<span>'+(pb?2:3)+'</span></div></div>';
+ } else {
+  h+='<div class="lns top"><div class="ln">ATTEMPTS<span>'+(pb?2:3)+'</span></div></div>';
+ }
+ return h+'<div class="act"><span><span class="key">R</span>RESTART</span><span><span class="key">F3</span>HIDE</span></div></div>';
+}
+['pb','slow'].forEach(function(s){var r=document.getElementById(s);['A','B','C'].forEach(function(v){r.innerHTML+='<div class="col">'+panel(v,s)+'</div>'})});
+</script></body></html>
