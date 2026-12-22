@@ -98,7 +98,11 @@ concept before changing its feature. Where the code lives:
   ends, as under the pause menu, so cannibals and animals stand visible
   and every timer of theirs waits; all of it starts in the clock's first
   frame. `[Runs] HoldFreezesWorld` (config only) turns it off. Not in run
-  mode (the hold is the practice file's). Not seen in game yet.
+  mode (the hold is the practice file's). Seen in game 2026-12-22
+  (decisions.md). In the 1.5 s before the world stops the held runner
+  keeps his health and cannot die (T-1271: what a hit took is put back
+  each frame, `CheckDeath` / `Fell` / a shark's bite do nothing; not god
+  mode, the spot's own health stays); the hit's reaction still plays.
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that

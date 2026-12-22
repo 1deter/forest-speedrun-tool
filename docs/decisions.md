@@ -3251,7 +3251,42 @@ finish counts as a new best.
   and 240 fps), the timer starts on that frame, the menu or a load during
   the wait leaves the scale right, an official run never sees it. If
   looking around does not work at scale 0: back to the per-enemy way.
-- **Nothing of it was seen in game.** To prove on the PC: the first-input
+- **First PC look (tester-3 at 15e58245, 2026-12-22, bridge input, 60
+  fps):** places, poses and the count of 5 enemies stand still through
+  the wait at time scale 0; the first forward axis ends the wait on its
+  first frame at time scale 1 (0.106 m a frame later, 6.2 m after 1 s).
+  **The camera does not turn during the wait, with the option on or
+  off** (the same bridge mouse move turned it 69.5 degrees outside the
+  wait): the older hold locks the view (T-0497, `LockView`), so the
+  runner cannot look around while waiting, T-1179 did not cause that and
+  it is no reason to go per enemy; the older hold is not changed for it.
+  A real mouse was not tried. The captured sleepers standing or crouching
+  on that spot are not T-1179's either (the same with the option off):
+  T-1254.
+- **Second PC look (tester-3 at 15e58245, 13:53 UTC; T-1271):** standing
+  still, sounds, first move at 60 and 240 fps, pause menu, RESTARTs and a
+  quick load in the wait all pass. Three faults with the option on:
+  (1) the world stops 1.5 s after the restore and captured attackers 3 to
+  5 m away hit in that time (100 health to 40-58 in 4 of 5 restarts).
+  **Now a held runner keeps his health and cannot die:** each frame of
+  the hold, once the restore has given him his own health, what a hit
+  took is put back (`RestartHold.KeptHealth`: the highest seen since),
+  and `CheckDeath` / `Fell` / a shark's bite do nothing
+  (`DeathHooks.HeldFrame`). The
+  first version held the game's god mode as a replay does; the checker
+  stopped it: god mode sets health to 100 every `Update`, so a spot
+  captured at 40 would have started at 100. The hit's own reaction
+  (stagger, sound, the red blur) still plays in those 1.5 s. The
+  thread's choice: stopping time sooner is not possible (the restore
+  needs it), and a runner who cannot act should not lose health to a
+  wait. Only with the option on, never in an official run. (2) After a surface Full load the lighter and axe
+  were not in the hands through the wait and came back 3 s into the run:
+  `RefreshHeld` ended when Equip was accepted, and taking an item out is
+  animated in game time; it now ends half a second of running time
+  later, once the hands are free. (3) Small, open: the red blur of a hit
+  just before RESTART stays for the wait (it fades in game time):
+  needs the blur's members read first.
+- Still to prove on the PC: the first-input
   reader works at time scale 0; enemies and animals stand in their pose and
   go on in the clock's first frame; a RESTART pressed during the wait
   still places everything; ESC during the wait.

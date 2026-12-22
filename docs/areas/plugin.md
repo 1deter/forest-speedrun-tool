@@ -211,7 +211,7 @@ Prefer read-only Harmony `Postfix` observers — for update resilience and plugi
 interop, not legality. Harmony is HarmonyX 2.7, via `BepInEx.Core`; no extra
 package. The one place that **replaces** game behaviour is `Game/DeathHooks`
 (prefixes on `PlayerStats.CheckDeath` / `Fell` that skip the original only when
-quick-load or revive acts), plus the practice file's restore-window patches
+quick-load or revive acts, or while a practice spot holds the player before the first move, T-1271), plus the practice file's restore-window patches
 that act only while a restore armed them (`Game/BossHold`: Megan's trigger
 held; `Game/SwimTools`: `disableSwimming` with `onRope` held true, T-0572).
 Patches take `__instance`, `__args` and
