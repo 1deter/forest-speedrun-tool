@@ -1,0 +1,767 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // What moved in the world of a run, on stage in its replay (T-1211 on;
+    // Data/PartSet, Game/PartTable): doors open, lifts stand where they
+    // stood, lids lift, splinters fly.
+    //
+    // A PICTURE ONLY. No call of the game that opens, breaks or finishes
+    // anything is ever made: those play sounds, drop items, write the save.
+    // A door, a lift, an animation is posed from outside with its own
+    // script asleep and put back as it was found. What breaks is hidden, and
+    // its pieces are copies without scripts or bodies, moved as recorded.
+    // Something switched on in the run and off here is a copy too, since
+    // switching the real one on would wake its scripts.
+    //
+    // Before a part's first moment the watcher's world is left alone.
+    //
+    // WHAT THE RUN BUILT is not in the watcher's world: a fire lit, a raft
+    // rowed. Its stand-in is the building's prefab stripped to what draws,
+    // put where the run had it, and its parts are posed as the live ones are;
+    // Game/ReplayBuildings leaves its own copy of that building out meanwhile.
+    // ------------------------------------------------------------------
+    internal sealed class PartStage
+    {
+        private const float Reach = 1f;          // from where the owner stood, metres
+        private const float Near = 80f;          // looked for again this near the camera
+        private const float LookEvery = 0.5f;
+        private const int ChecksAFrame = 40;
+
+        private sealed class StandIn
+        {
+            public GameObject Holder;
+            public Vector3 Root;          // where the building stands
+            public readonly List<Actor> For = new List<Actor>();
+        }
+
+        private sealed class Actor
+        {
+            public PartTrack Track;
+            public StandIn By;
+            public Component Reads;       // whose fields name the materials: the owner, or the prefab's
+            public string[] Skins;
+            public Renderer Skin, CopySkin;
+            public Material SkinWas;
+            public PartKind Kind;
+            public string Member, Prefab;
+            public int Index;
+            public bool On, Failed;
+            public Component Owner;
+            public GameObject Target;
+            // As found, for the way back.
+            public Transform Parent;
+            public Vector3 Place;
+            public Quaternion Turned;
+            public Rigidbody Body;
+            public bool Kinematic, Enabled, Locked;
+            public float Share, Speed, At;
+            public object State;
+            public int Hash;
+            public Animator Animator;
+            public Animation Legacy;
+            public Transform[] Bones;
+            public Vector3[] BoneP, BoneS;
+            public Quaternion[] BoneR;
+            public float Shown = float.NaN;
+            // Hidden, or shown by a copy.
+            public bool Hidden;
+            public readonly List<Renderer> Off = new List<Renderer>();
+            public readonly List<Light> Dark = new List<Light>();
+            public GameObject Copy;
+            public PartTrack Reel;        // what a cutscene's prop plays
+            public Animator Plays;
+        }
+
+        private readonly ManualLogSource _log;
+        private readonly List<Actor> _actors = new List<Actor>();
+        private readonly Dictionary<string, List<Component>> _owners = new Dictionary<string, List<Component>>();
+        private readonly List<GameObject> _objects = new List<GameObject>();
+        private readonly List<StandIn> _standIns = new List<StandIn>();
+        private readonly Dictionary<Type, UnityEngine.Object[]> _loaded = new Dictionary<Type, UnityEngine.Object[]>();
+        private readonly List<Transform> _bodies = new List<Transform>();
+        private readonly List<Renderer> _read = new List<Renderer>();
+        private readonly List<Light> _lights = new List<Light>();
+        private readonly Collider[] _hits = new Collider[64];
+        private readonly List<PartTrack> _black = new List<PartTrack>();
+        private float _lookNext;
+        private int _lookAt, _checkAt;
+        private string _said = "";
+
+        private static bool _bound;
+        private static FieldInfo _alpha, _locked, _state;
+        private static MethodInfo _update;
+
+        public PartStage(ManualLogSource log) { _log = log; }
+
+        private static void Bind()
+        {
+            if (_bound) return;
+            _bound = true;
+            PartTable.All();
+            PartKind doors = PartTable.Named(PartTable.Doors);
+            if (doors == null) return;
+            _alpha = doors.Type.GetField("_alpha", PartTable.Any);
+            _locked = doors.Type.GetField("_locked", PartTable.Any);
+            _state = doors.Type.GetField("_state", PartTable.Any);
+            _update = doors.Type.GetMethod("UpdateDoors", PartTable.Any, null, Type.EmptyTypes, null);
+        }
+
+        // --- the start and the end ---------------------------------------------------
+
+        public void Set(PartSet set)
+        {
+            Clear();
+            if (set == null || set.Empty) return;
+            Bind();
+            int here = 0, unknown = 0;
+            for (int i = 0; i < set.Parts.Count; i++)
+            {
+                PartTrack t = set.Parts[i];
+                PartKind kind = PartTable.Named(t.Owner);
+                if (kind == null || !t.Known || t.Keys == 0) { unknown++; continue; }
+                if (t.Owner == PartTable.Cams) { _black.Add(t); continue; }
+                if (t.Sort == PartTrack.Clip && t.Key.StartsWith(PartTable.Scene + "*", StringComparison.Ordinal)) continue;   // its piece plays it
+                Actor a = new Actor();
+                a.Track = t;
+                a.Kind = kind;
+                PartTable.Split(t.Key, out a.Member, out a.Prefab, out a.Index);
+                _actors.Add(a);
+                List<Component> all;
+                if (!_owners.TryGetValue(kind.Owner, out all))
+                {
+                    _owners[kind.Owner] = all = new List<Component>();
+                    UnityEngine.Object[] found = UnityEngine.Object.FindObjectsOfType(kind.Type);
+                    for (int k = 0; k < found.Length; k++) all.Add(found[k] as Component);
+                }
+                if (kind.OnPlayer)
+                {
+                    a.Owner = all.Count > 0 ? all[0] : null;
+                    if (a.Member == PartTable.Scene) a.Reel = ReelOf(set, t);
+                }
+                else a.Owner = OwnerOf(a, all);
+                a.Skins = PartTable.Materials(t.Owner, a.Member);
+            }
+            for (int i = 0; i < _actors.Count; i++)
+                if (_actors[i].Owner == null && _actors[i].Kind.Built && _actors[i].By == null && _actors[i].Track.Sort != PartTrack.Piece) Stand(_actors[i]);
+            for (int i = 0; i < _actors.Count; i++) if (Resolve(_actors[i])) here++;
+            _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in" +
+                         (unknown > 0 ? ", " + unknown + " this version does not show" : "") + ".");
+        }
+
+        private static PartTrack ReelOf(PartSet set, PartTrack of)
+        {
+            string key = of.Key.Substring(0, of.Key.LastIndexOf(':'));
+            for (int i = 0; i < set.Parts.Count; i++)
+            {
+                PartTrack t = set.Parts[i];
+                if (t.Sort == PartTrack.Clip && t.Key == key && t.Owner == of.Owner && Mathf.Abs(t.From - of.From) < 1f) return t;
+            }
+            return null;
+        }
+
+        /// The runner's screen was black at t: asleep, knocked out, dead.
+        public bool Black(float t)
+        {
+            for (int i = 0; i < _black.Count; i++) if (_black[i].Shown(t) && _black[i].StepAt(t) > 0) return true;
+            return false;
+        }
+
+        /// Everything as it was found, every copy gone.
+        public void Clear()
+        {
+            // The newest first: of two that hold one thing, the first one knows how it was.
+            for (int i = _actors.Count - 1; i >= 0; i--)
+            {
+                try { Release(_actors[i]); }
+                catch (Exception e) { Say("putting '" + _actors[i].Track.Key + "' back failed, " + e.Message); }
+                if (_actors[i].Copy != null) UnityEngine.Object.Destroy(_actors[i].Copy);
+            }
+            for (int i = 0; i < _standIns.Count; i++) if (_standIns[i].Holder != null) UnityEngine.Object.Destroy(_standIns[i].Holder);
+            _standIns.Clear();
+            _loaded.Clear();
+            _actors.Clear();
+            _owners.Clear();
+            _black.Clear();
+            _lookAt = _checkAt = 0;
+            _said = "";
+        }
+
+        private void Say(string what)
+        {
+            if (_said.Contains(what)) return;
+            _said += what;
+            _log.LogWarning("Replay parts: " + what + ".");
+        }
+
+        // --- which object it is ---------------------------------------------------------
+
+        private static Component OwnerOf(Actor a, List<Component> all)
+        {
+            Component best = null, named = null;
+            float at = Reach * Reach;
+            int names = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Component c = all[i];
+                if (c == null) continue;
+                float d = (c.transform.position - a.Track.P).sqrMagnitude;
+                if (d < at) { at = d; best = c; }
+                // A lift's own place moves with it: its scene path then.
+                if (best == null && names < 2 && c.name == Last(a.Track.Path) && TransformPath.Of(c.transform) == a.Track.Path) { named = c; names++; }
+            }
+            return best != null ? best : names == 1 ? named : null;
+        }
+
+        private static string Last(string path)
+        {
+            int at = path.LastIndexOf('/');
+            return at >= 0 ? path.Substring(at + 1) : path;
+        }
+
+        // The object the key names, from the owner. A piece only needs what it is copied from.
+        private bool Resolve(Actor a)
+        {
+            if (a.Track.Sort == PartTrack.Piece) return a.Target != null || Source(a);
+            if (a.By != null) return a.Target != null;
+            a.Reads = a.Owner;
+            a.Target = a.Owner != null ? Named(a, a.Owner) : null;
+            // The script on the watcher's player has not met it: by its place in the scene.
+            if (a.Target == null && a.Kind.OnPlayer) a.Target = GameObject.Find(a.Track.Path);
+            return a.Target != null;
+        }
+
+        private GameObject Named(Actor a, Component owner)
+        {
+            if (a.Track.Sort == PartTrack.Share) return owner.gameObject;
+            PartTable.Objects(owner, a.Member, _objects);
+            if (a.Track.Key.IndexOf(':') < 0) return _objects.Count > 0 ? _objects[0] : null;
+            PartTable.Bodies(_objects.Count > 0 ? _objects[0] : null, _bodies);
+            return a.Index < _bodies.Count ? _bodies[a.Index].gameObject : null;
+        }
+
+        // Everything of a type in memory, prefabs too: one search a replay.
+        private UnityEngine.Object[] Loaded(Type t)
+        {
+            UnityEngine.Object[] all;
+            if (!_loaded.TryGetValue(t, out all)) _loaded[t] = all = Resources.FindObjectsOfTypeAll(t);
+            return all;
+        }
+
+        /// The prefab a recorded building came from: the owner's scene path ends
+        /// in the prefab's own.
+        private Component PrefabOf(Actor a)
+        {
+            string path = Plain(a.Track.Path);
+            UnityEngine.Object[] all = Loaded(a.Kind.Type);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Component c = all[i] as Component;
+                if (c == null || c.gameObject.scene.IsValid()) continue;
+                string own = Plain(TransformPath.Of(c.transform));
+                if (path == own || path.EndsWith("/" + own, StringComparison.Ordinal)) return c;
+            }
+            return null;
+        }
+
+        // "Fire(Clone)/Lit" -> "Fire/Lit"
+        private static string Plain(string path)
+        {
+            string[] p = path.Split('/');
+            for (int i = 0; i < p.Length; i++) p[i] = PropSet.KindOf(p[i]);
+            return string.Join("/", p);
+        }
+
+        private void Stand(Actor first)
+        {
+            Component prefab = PrefabOf(first);
+            if (prefab == null) return;
+            StandIn s = new StandIn();
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                if (a.Owner == null && a.By == null && a.Track.Sort != PartTrack.Piece && a.Kind.Type == first.Kind.Type && (a.Track.P - first.Track.P).sqrMagnitude < 0.0025f) s.For.Add(a);
+            }
+            GameObject root = prefab.transform.root.gameObject;
+            s.Holder = new GameObject("ForestOverlay_StandIn");
+            s.Holder.SetActive(false);
+            GameObject g = UnityEngine.Object.Instantiate(root, s.Holder.transform) as GameObject;
+            Component[] mine = root.GetComponentsInChildren(first.Kind.Type, true), theirs = g.GetComponentsInChildren(first.Kind.Type, true);
+            int at = Array.IndexOf(mine, prefab);
+            if (at < 0 || at >= theirs.Length) { UnityEngine.Object.Destroy(s.Holder); return; }
+            Component owner = theirs[at];
+            // Its parts are named by scripts that go next, and so do the clips of a legacy Animation.
+            List<Animation> clips = new List<Animation>();
+            for (int i = 0; i < s.For.Count; i++)
+            {
+                Actor a = s.For[i];
+                a.By = s;
+                a.Reads = prefab;
+                // `%root` of the copy is the copy, not what holds it.
+                a.Target = a.Member == "%root" ? g : Named(a, owner);
+                Animation legacy = a.Target != null && a.Track.Sort == PartTrack.Clip ? a.Target.GetComponent<Animation>() : null;
+                if (legacy != null && !clips.Contains(legacy)) clips.Add(legacy);
+            }
+            List<GameObject> on = new List<GameObject>();
+            List<List<AnimationClip>> kept = new List<List<AnimationClip>>();
+            for (int i = 0; i < clips.Count; i++)
+            {
+                List<AnimationClip> l = new List<AnimationClip>();
+                foreach (AnimationState st in clips[i]) l.Add(st.clip);
+                on.Add(clips[i].gameObject);
+                kept.Add(l);
+            }
+            foreach (Renderer far in BuildingPieceReader.FarLevels(g)) far.enabled = false;
+            Vector3 place = owner.transform.position;
+            Quaternion back = Quaternion.Inverse(owner.transform.rotation);
+            ArmsReplica.Strip(g);
+            int left = ArmsReplica.Remaining(g);
+            if (left > 0)
+            {
+                for (int i = 0; i < s.For.Count; i++) s.For[i].Target = null;
+                UnityEngine.Object.Destroy(s.Holder);
+                Say("'" + root.name + "' has no stand-in, " + left + " component(s) could not be removed");
+                return;
+            }
+            for (int i = 0; i < on.Count; i++)
+            {
+                Animation again = on[i].AddComponent<Animation>();
+                again.playAutomatically = false;
+                for (int k = 0; k < kept[i].Count; k++) if (kept[i][k] != null) again.AddClip(kept[i][k], kept[i][k].name);
+            }
+            // The holder at the origin until here: now so that the owner stands as recorded.
+            Turn r = first.Track.R;
+            Quaternion turn = new Quaternion(r.X, r.Y, r.Z, r.W) * back;
+            s.Holder.transform.rotation = turn;
+            s.Holder.transform.position = first.Track.P - turn * place;
+            s.Root = g.transform.position;
+            _standIns.Add(s);
+        }
+
+        /// A stand-in is up where the run built this: its plain copy is not wanted (Game/ReplayBuildings).
+        public bool StandsAt(Vector3 place)
+        {
+            for (int i = 0; i < _standIns.Count; i++)
+                if (_standIns[i].Holder != null && _standIns[i].Holder.activeSelf && (_standIns[i].Root - place).sqrMagnitude < 0.01f) return true;
+            return false;
+        }
+
+        private bool Source(Actor a)
+        {
+            if (a.Member == PartTable.Scene)
+            {
+                a.Target = Resources.Load(a.Prefab) as GameObject;
+                return a.Target != null;
+            }
+            a.Target = SourceOf(a, a.Owner);
+            if (a.Target != null) return true;
+            // Its owner is not here (its cave is not loaded, or the run made it): another of its kind has the same pieces.
+            UnityEngine.Object[] any = Loaded(a.Kind.Type);
+            string name = PropSet.KindOf(Last(a.Track.Path));
+            for (int i = 0; i < any.Length && a.Target == null; i++)
+            {
+                Component c = any[i] as Component;
+                if (c != null && (a.Prefab != null || PropSet.KindOf(c.name) == name)) a.Target = SourceOf(a, c);
+            }
+            return a.Target != null;
+        }
+
+        private GameObject SourceOf(Actor a, Component owner)
+        {
+            if (owner == null) return null;
+            PartTable.Objects(owner, a.Member, _objects);
+            for (int i = 0; i < _objects.Count; i++)
+            {
+                if (_objects[i] == null || a.Prefab != null && PropSet.KindOf(_objects[i].name) != a.Prefab) continue;
+                if (a.Index < 0) return _objects[i];
+                PartTable.Bodies(_objects[i], _bodies);
+                if (a.Index < _bodies.Count) return _bodies[a.Index].gameObject;
+            }
+            return null;
+        }
+
+        // One part that has begun and is not found, when the camera is near: its
+        // cave or its zone may have come in since.
+        private void LookFor(float t, Vector3 eye)
+        {
+            if (Time.realtimeSinceStartup < _lookNext) return;
+            _lookNext = Time.realtimeSinceStartup + LookEvery;
+            for (int n = _actors.Count; n > 0; n--)
+            {
+                if (_lookAt >= _actors.Count) _lookAt = 0;
+                Actor a = _actors[_lookAt++];
+                if (a.Target != null || a.By != null || t < a.Track.From || a.Failed || a.Member == PartTable.Scene || (a.Track.P - eye).sqrMagnitude > Near * Near) continue;
+                int hits = Physics.OverlapSphereNonAlloc(a.Track.P, 2.5f, _hits, ~0, QueryTriggerInteraction.Collide);
+                for (int i = 0; i < hits && a.Owner == null && !a.Kind.OnPlayer; i++)
+                {
+                    Component c = _hits[i].GetComponentInParent(a.Kind.Type);
+                    if (c != null && (c.transform.position - a.Track.P).sqrMagnitude < Reach * Reach) a.Owner = c;
+                }
+                if (a.Owner == null) { Resolve(a); return; }
+                // Everything of that owner at once.
+                for (int i = 0; i < _actors.Count; i++)
+                {
+                    Actor b = _actors[i];
+                    if (b.Target != null || b.By != null || b.Kind.Type != a.Kind.Type || (b.Track.P - a.Track.P).sqrMagnitude > 0.0025f) continue;
+                    b.Owner = a.Owner;
+                    Resolve(b);
+                }
+                return;
+            }
+        }
+
+        // --- every frame -------------------------------------------------------------------
+
+        public void Show(float t, Vector3 eye)
+        {
+            if (_actors.Count == 0) return;
+            LookFor(t, eye);
+            for (int i = 0; i < _standIns.Count; i++)
+            {
+                StandIn s = _standIns[i];
+                bool up = false;
+                for (int k = 0; k < s.For.Count && !up; k++) up = s.For[k].Track.Shown(t);
+                if (s.Holder != null && s.Holder.activeSelf != up) s.Holder.SetActive(up);
+            }
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                if (a.Failed) continue;
+                try
+                {
+                    if (!a.Track.Shown(t)) { if (a.On) Release(a); continue; }
+                    if (a.Target == null) { if (a.On) Forget(a); continue; }
+                    if (!a.On) { Hold(a); a.On = true; }
+                    Pose(a, t);
+                }
+                catch (Exception e)
+                {
+                    a.Failed = true;
+                    try { Release(a); }
+                    catch (Exception) { }
+                    Say("'" + a.Kind.Owner + " " + a.Track.Key + "' is not shown, " + e.GetType().Name + ": " + (e.InnerException ?? e).Message);
+                }
+            }
+            HideAgain();
+        }
+
+        // The live thing went (its scene did): nothing to put back.
+        private static void Forget(Actor a)
+        {
+            a.On = a.Hidden = false;
+            a.Off.Clear();
+            a.Dark.Clear();
+            a.Shown = float.NaN;
+        }
+
+        // How it is found, before the first change.
+        private static void Hold(Actor a)
+        {
+            a.Shown = float.NaN;
+            Transform at = a.Target.transform;
+            if (a.Track.Sort == PartTrack.Move)
+            {
+                a.Parent = at.parent;
+                a.Place = at.localPosition;
+                a.Turned = at.localRotation;
+                a.Body = a.Target.GetComponent<Rigidbody>();
+                a.Kinematic = a.Body != null && a.Body.isKinematic;
+                if (a.Body != null) a.Body.isKinematic = true;
+            }
+            else if (a.Track.Sort == PartTrack.Share)
+            {
+                if (_alpha == null || _update == null || _locked == null || _state == null) throw new MissingFieldException("the door's members were not found");
+                Behaviour door = (Behaviour)a.Owner;
+                a.Share = (float)_alpha.GetValue(door);
+                a.Locked = (bool)_locked.GetValue(door);
+                a.State = _state.GetValue(door);
+                a.Enabled = door.enabled;
+                // Locked, so the watcher's own body in the doorway starts nothing.
+                _locked.SetValue(door, true);
+                door.enabled = false;
+            }
+            else if (a.Track.Sort == PartTrack.Clip)
+            {
+                a.Animator = PartTable.AnimatorOf(a.Target);
+                a.Legacy = a.Animator == null ? a.Target.GetComponent<Animation>() : null;
+                if (a.Animator == null && a.Legacy == null) throw new MissingComponentException("no animation on it");
+                if (a.Animator != null)
+                {
+                    a.Enabled = a.Animator.enabled;
+                    a.Speed = a.Animator.speed;
+                    a.Animator.fireEvents = false;
+                    a.Animator.enabled = true;
+                    a.Animator.speed = 0f;
+                    AnimatorStateInfo now = a.Animator.GetCurrentAnimatorStateInfo(0);
+                    a.Hash = now.fullPathHash;
+                    a.At = now.normalizedTime;
+                }
+                else a.Enabled = a.Legacy.enabled;
+                a.Bones = (a.Animator != null ? a.Animator.gameObject : a.Target).GetComponentsInChildren<Transform>(true);
+                a.BoneP = new Vector3[a.Bones.Length];
+                a.BoneR = new Quaternion[a.Bones.Length];
+                a.BoneS = new Vector3[a.Bones.Length];
+                for (int i = 0; i < a.Bones.Length; i++)
+                {
+                    a.BoneP[i] = a.Bones[i].localPosition;
+                    a.BoneR[i] = a.Bones[i].localRotation;
+                    a.BoneS[i] = a.Bones[i].localScale;
+                }
+                if (a.Legacy != null) a.Legacy.enabled = false;
+            }
+        }
+
+        private void Release(Actor a)
+        {
+            bool was = a.On;
+            a.On = false;
+            a.Shown = float.NaN;
+            Draw(a);
+            if (a.Copy != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; }
+            if (a.Skin != null) a.Skin.sharedMaterial = a.SkinWas;
+            a.Skin = a.CopySkin = null;
+            if (!was || a.Target == null) return;
+            if (a.Track.Sort == PartTrack.Move)
+            {
+                Transform at = a.Target.transform;
+                if (at.parent == a.Parent)
+                {
+                    at.localPosition = a.Place;
+                    at.localRotation = a.Turned;
+                }
+                if (a.Body != null)
+                {
+                    a.Body.position = at.position;
+                    a.Body.rotation = at.rotation;
+                    a.Body.isKinematic = a.Kinematic;
+                }
+            }
+            else if (a.Track.Sort == PartTrack.Share)
+            {
+                Behaviour door = (Behaviour)a.Owner;
+                _alpha.SetValue(door, a.Share);
+                _state.SetValue(door, a.State);
+                _locked.SetValue(door, a.Locked);
+                _update.Invoke(door, null);
+                door.enabled = a.Enabled;
+            }
+            else if (a.Track.Sort == PartTrack.Clip)
+            {
+                if (a.Animator != null)
+                {
+                    if (a.Hash != 0 && a.Animator.HasState(0, a.Hash))
+                    {
+                        a.Animator.Play(a.Hash, 0, a.At);
+                        a.Animator.Update(0f);
+                    }
+                    a.Animator.speed = a.Speed;
+                    a.Animator.enabled = a.Enabled;
+                    a.Animator.fireEvents = true;
+                }
+                else if (a.Legacy != null) a.Legacy.enabled = a.Enabled;
+                for (int i = 0; i < a.Bones.Length; i++)
+                {
+                    if (a.Bones[i] == null) continue;
+                    a.Bones[i].localPosition = a.BoneP[i];
+                    a.Bones[i].localRotation = a.BoneR[i];
+                    a.Bones[i].localScale = a.BoneS[i];
+                }
+                a.Bones = null;
+            }
+        }
+
+        private void Pose(Actor a, float t)
+        {
+            Vector3 p;
+            Turn q;
+            if (a.Track.Sort == PartTrack.Move)
+            {
+                if (!a.Track.Way.At(t, out p, out q)) return;
+                a.Target.transform.position = p;
+                a.Target.transform.rotation = new Quaternion(q.X, q.Y, q.Z, q.W);
+            }
+            else if (a.Track.Sort == PartTrack.Piece)
+            {
+                if (!a.Track.Way.At(t, out p, out q)) return;
+                if (a.Copy == null)
+                {
+                    a.Copy = CopyOf(a.Target, a.Index >= 0);
+                    a.Plays = a.Reel != null ? a.Copy.GetComponentInChildren<Animator>() : null;
+                    if (a.Plays != null) { a.Plays.fireEvents = false; a.Plays.speed = 0f; }
+                }
+                a.Copy.transform.position = p;
+                a.Copy.transform.rotation = new Quaternion(q.X, q.Y, q.Z, q.W);
+                string plays;
+                float at;
+                int hash;
+                if (a.Plays != null && a.Reel.ClipAt(t, out plays, out at) && int.TryParse(plays, NumberStyles.Integer, CultureInfo.InvariantCulture, out hash) &&
+                    a.Plays.isInitialized && a.Plays.HasState(0, hash)) a.Plays.Play(hash, 0, at);
+            }
+            else if (a.Track.Sort == PartTrack.Share)
+            {
+                float v;
+                if (!a.Track.Line.At(t, out v)) return;
+                v = Mathf.Clamp01(v);
+                // The leaves are placed in the world: again each frame for the ones a lift carries.
+                if (v != a.Shown) _alpha.SetValue(a.Owner, a.Shown = v);
+                _update.Invoke(a.Owner, null);
+            }
+            else if (a.Track.Sort == PartTrack.Clip)
+            {
+                string state;
+                float at;
+                if (a.Track.ClipAt(t, out state, out at)) PoseClip(a, state, at);
+            }
+            else if (a.Track.Sort == PartTrack.Switch)
+            {
+                int step = a.Track.StepAt(t);
+                bool want = step > 0, live = a.Target.activeInHierarchy;
+                bool copy = want && !live;
+                if (!want && live) Hide(a);
+                else if (a.Hidden) Draw(a);
+                if (copy && a.Copy == null) a.Copy = CopyOf(a.Target, false);
+                if (copy)
+                {
+                    // It may be on something that moves.
+                    a.Copy.transform.position = a.Target.transform.position;
+                    a.Copy.transform.rotation = a.Target.transform.rotation;
+                }
+                if (a.Copy != null && a.Copy.activeSelf != copy) a.Copy.SetActive(copy);
+                if (step > 1 && a.Skins != null && step - 2 < a.Skins.Length) Wear(a, a.Skins[step - 2], copy);
+            }
+        }
+
+        private static void Wear(Actor a, string material, bool copy)
+        {
+            Material m = PartTable.Read(a.Reads, material) as Material;
+            if (m == null) return;
+            if (copy)
+            {
+                if (a.CopySkin == null) a.CopySkin = a.Copy.GetComponentInChildren<Renderer>(true);
+                if (a.CopySkin != null && a.CopySkin.sharedMaterial != m) a.CopySkin.sharedMaterial = m;
+                return;
+            }
+            if (a.Skin == null)
+            {
+                a.Skin = a.Target.GetComponentInChildren<Renderer>(true);
+                if (a.Skin != null) a.SkinWas = a.Skin.sharedMaterial;
+            }
+            if (a.Skin != null && a.Skin.sharedMaterial != m) a.Skin.sharedMaterial = m;
+        }
+
+        private void PoseClip(Actor a, string state, float at)
+        {
+            if (a.Animator != null)
+            {
+                int hash;
+                if (!int.TryParse(state, NumberStyles.Integer, CultureInfo.InvariantCulture, out hash) || !a.Animator.isInitialized || !a.Animator.HasState(0, hash)) return;
+                a.Animator.Play(hash, 0, at);
+                return;
+            }
+            AnimationState s = a.Legacy[state];
+            if (s == null || at == a.Shown) return;
+            a.Shown = at;
+            a.Legacy.enabled = true;
+            s.enabled = true;
+            s.weight = 1f;
+            s.normalizedTime = at;
+            a.Legacy.Sample();
+            s.enabled = false;
+            a.Legacy.enabled = false;
+        }
+
+        // --- hidden, and copies ---------------------------------------------------------
+
+        private void Hide(Actor a)
+        {
+            if (a.Hidden) return;
+            a.Hidden = true;
+            a.Target.GetComponentsInChildren<Renderer>(false, _read);
+            for (int i = 0; i < _read.Count; i++)
+                if (_read[i].enabled) { _read[i].enabled = false; a.Off.Add(_read[i]); }
+            a.Target.GetComponentsInChildren<Light>(false, _lights);
+            for (int i = 0; i < _lights.Count; i++)
+                if (_lights[i].enabled) { _lights[i].enabled = false; a.Dark.Add(_lights[i]); }
+            _read.Clear();
+            _lights.Clear();
+        }
+
+        private static void Draw(Actor a)
+        {
+            a.Hidden = false;
+            for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null) a.Off[i].enabled = true;
+            for (int i = 0; i < a.Dark.Count; i++) if (a.Dark[i] != null) a.Dark[i].enabled = true;
+            a.Off.Clear();
+            a.Dark.Clear();
+        }
+
+        // The game switches some renderers by distance (LOD_SimpleToggle) and would draw a hidden one again.
+        private void HideAgain()
+        {
+            for (int n = Mathf.Min(ChecksAFrame, _actors.Count); n > 0; n--)
+            {
+                if (_checkAt >= _actors.Count) _checkAt = 0;
+                Actor a = _actors[_checkAt++];
+                if (!a.Hidden) continue;
+                for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null && a.Off[i].enabled) a.Off[i].enabled = false;
+            }
+        }
+
+        // The copy of something this stage hides, or the game has switched off far
+        // away, would be hidden too.
+        private void Lit(GameObject of, GameObject copy, bool piece)
+        {
+            Renderer[] a = of.GetComponentsInChildren<Renderer>(true), b = copy.GetComponentsInChildren<Renderer>(true);
+            if (a.Length != b.Length) return;
+            bool any = false;
+            for (int i = 0; i < b.Length; i++)
+            {
+                if (!b[i].enabled) b[i].enabled = HiddenHere(a[i]);
+                any |= b[i].enabled;
+            }
+            for (int i = 0; i < b.Length && piece && !any; i++) b[i].enabled = true;
+        }
+
+        private bool HiddenHere(Renderer r)
+        {
+            for (int i = 0; i < _actors.Count; i++) if (_actors[i].Hidden && _actors[i].Off.Contains(r)) return true;
+            return false;
+        }
+
+        // A piece's own children that are bodies too are pieces of their own.
+        private GameObject CopyOf(GameObject of, bool piece)
+        {
+            GameObject holder = new GameObject("ForestOverlay_Part");
+            holder.SetActive(false);
+            GameObject g = UnityEngine.Object.Instantiate(of, holder.transform) as GameObject;
+            if (g == null) { UnityEngine.Object.Destroy(holder); throw new InvalidOperationException("it did not copy"); }
+            Lit(of, g, piece);
+            if (piece)
+            {
+                PartTable.Bodies(g, _bodies);
+                for (int i = 0; i < _bodies.Count; i++)
+                    if (_bodies[i] != null && _bodies[i] != g.transform) UnityEngine.Object.DestroyImmediate(_bodies[i].gameObject);
+            }
+            ArmsReplica.Strip(g);
+            int left = ArmsReplica.Remaining(g);
+            if (left > 0) { UnityEngine.Object.Destroy(holder); throw new InvalidOperationException(left + " component(s) could not be removed"); }
+            // The holder stands for the thing: at its place, the copy in its size.
+            Transform at = of.transform;
+            holder.transform.position = at.position;
+            holder.transform.rotation = at.rotation;
+            g.transform.localPosition = Vector3.zero;
+            g.transform.localRotation = Quaternion.identity;
+            g.transform.localScale = at.lossyScale;
+            g.SetActive(true);
+            holder.SetActive(true);
+            return holder;
+        }
+    }
+}

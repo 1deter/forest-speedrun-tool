@@ -445,6 +445,9 @@ namespace ForestOverlay.Game
         private int[] _now = new int[0], _at = new int[0];
         private bool _shown;
 
+        /// Another copy stands at a building's place, with its parts moving (Game/PartStage).
+        public Func<Vector3, bool> StandIn;
+
         /// Per building of the run: drawn here, so it needs no box.
         public bool[] Modelled { get { return _modelled; } }
 
@@ -615,6 +618,7 @@ namespace ForestOverlay.Game
                 if (i < 0 || opacity < GhostBody.GoneBelow) { _models[m].Show(BuildingLook.None, _mats); continue; }
                 RunBuilding b = _source.Buildings[i];
                 if (_at[m] != i) { _at[m] = i; if (_models[m].Holder != null) _models[m].Place(b.P, Quaternion.Euler(b.Euler)); }
+                if (StandIn != null && watched && b.State == RunBuilding.Built && StandIn(b.P)) { _models[m].Show(BuildingLook.None, _mats); continue; }
                 _models[m].Show(watched && b.State == RunBuilding.Built ? own : BuildingLook.Blueprint, _mats);
             }
         }

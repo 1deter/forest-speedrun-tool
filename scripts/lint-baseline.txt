@@ -17,6 +17,7 @@ findall	src/Game/NatureGuideReader.cs	try { found = Resources.FindObjectsOfTypeA
 findall	src/Game/ObjectProbe.cs	? Resources.FindObjectsOfTypeAll(t)
 findall	src/Game/ObjectProbe.cs	? Resources.FindObjectsOfTypeAll(typeof(GameObject))
 findall	src/Game/ObjectProbe.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(GameObject));
+findall	src/Game/PartStage.cs	if (!_loaded.TryGetValue(t, out all)) _loaded[t] = all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PerfPatches.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PerfPatches.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PickupKeeper.cs	UnityEngine.Object[] all = pickUp != null ? Resources.FindObjectsOfTypeAll(pickUp) : new UnityEngine.Object[0];

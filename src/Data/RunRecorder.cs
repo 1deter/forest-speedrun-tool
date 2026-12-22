@@ -202,6 +202,10 @@ namespace ForestOverlay.Data
         /// for runs recorded before it and for a run that changed nothing.
         public WorldSet World;
 
+        /// What moved and broke in the world (T-1211; see PartSet). Null for
+        /// runs without it.
+        public PartSet Parts;
+
         /// Time of day, weather and wind (T-1212; see SkyTrack). Null for
         /// runs recorded before it or with the recording off.
         public SkyTrack Sky;
@@ -490,6 +494,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return false;
             if (Current.World == null) Current.World = new WorldSet();
             return Current.World.Add(Elapsed - ago, kind, place, name, state);
+        }
+
+        /// The running run's moving parts, made at the first use; null when no run is going. T-1211.
+        public PartSet Parts()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Parts == null) Current.Parts = new PartSet();
+            return Current.Parts;
         }
 
         /// The running run's sky, made at the first use; null when no run is going. T-1212.
@@ -850,6 +862,7 @@ namespace ForestOverlay.Data
             if (Current.Actors != null) Current.Actors.End();
             if (Current.Props != null) Current.Props.End();
             if (Current.Sky != null) Current.Sky.End();
+            if (Current.Parts != null) Current.Parts.End();
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;
 

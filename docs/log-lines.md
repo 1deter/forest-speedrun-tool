@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-313 prefixes from 1569 log calls.
+314 prefixes from 1573 log calls.
 
 ## `ActionRecorder`
 
@@ -2176,6 +2176,16 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
 
+## `Replay parts`
+
+Meaning: Doors, lifts, what breaks, fires, traps, rides and cutscene props in a replay (T-1211 to T-1215): which kinds the recording watches, how many parts of a run are found here, or which one is not shown and why.
+Written by PartStage.cs, PartWatch.cs; info / warning.
+
+- warning `Replay parts: <what>.`
+- info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in<..>.`
+- info `Replay parts: <Status>.`
+- warning `Replay parts: something is missing from the recording, <..>: <e.Message>`
+
 ## `Replay props`
 
 Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
@@ -2228,7 +2238,7 @@ Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs,
 - info `Replay world: <Status>.`
 - warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
-- info `Replay world: the run recorded <done.World.Marks.Count> change(s) of the world.`
+- info `Replay world: the run recorded <changes> change(s) and <parts> moving part(s) of the world.`
 
 ## `ReplayButtons`
 

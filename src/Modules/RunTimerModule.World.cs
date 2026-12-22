@@ -6,8 +6,9 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     // The world around the runner in a run's recording (T-1212, the first of
     // T-1210 to T-1215; decisions.md *Replays: the world's changes*): time
-    // of day, weather and wind, twice a second, and each pickup taken, bush
-    // cut and tree chopped as it happens (Game/WorldWatch). In the run file for the
+    // of day, weather and wind, twice a second, each pickup taken, bush
+    // cut and tree chopped as it happens (Game/WorldWatch), and what moves or
+    // breaks while it does (Game/PartWatch). In the run file for the
     // same reason as the enemies (RunTimerModule.Actors); it only reads.
     // ------------------------------------------------------------------
     public sealed partial class RunTimerModule
@@ -23,7 +24,7 @@ namespace ForestOverlay.Modules
         private void InitWorld(Core.ModuleContext ctx)
         {
             _recordWorld = ctx.Config.Bind("Runs", "RecordWorld", true,
-                "A run also records the time of day, the weather and the wind, and what you take, cut and chop, so a replay shows it. Only reads the game.");
+                "A run also records the time of day, the weather and the wind, what you take, cut and chop, and the doors, lifts, fires, traps and rides that move, so a replay shows it. Only reads the game.");
             if (!_recordWorld.Value)
             {
                 ctx.Log.LogInfo("Replay world: recording is off ([Runs] RecordWorld = false in the config file).");
@@ -33,12 +34,18 @@ namespace ForestOverlay.Modules
             Run.Recorder.PropSource += ReadSky;
             WorldWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             Run.Recorder.PropSource += WorldWatch.Read;
+            PartWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, ctx.Player);
+            Run.Recorder.PropSource += PartWatch.Read;
             _worldWatched = true;
         }
 
         private void ShutdownWorld()
         {
-            if (_worldWatched) WorldWatch.Uninstall();
+            if (_worldWatched)
+            {
+                WorldWatch.Uninstall();
+                PartWatch.Uninstall();
+            }
             _worldWatched = false;
         }
 
@@ -52,8 +59,10 @@ namespace ForestOverlay.Modules
             {
                 _worldWere = running;
                 WorldWatch.Reset();
+                PartWatch.Reset();
             }
             WorldWatch.Recording = running;
+            PartWatch.Recording = running;
             if (!running) return;
             WorldWatch.Tick();
             for (int i = 0; i < WorldWatch.Pending.Count; i++)
@@ -67,8 +76,9 @@ namespace ForestOverlay.Modules
         /// One line for a finished run that changed anything.
         private void LogWorld(Attempt done)
         {
-            if (done == null || done.World == null || done.World.Empty) return;
-            Ctx.Log.LogInfo("Replay world: the run recorded " + done.World.Marks.Count + " change(s) of the world.");
+            if (done == null) return;
+            int changes = done.World != null ? done.World.Marks.Count : 0, parts = done.Parts != null ? done.Parts.Parts.Count : 0;
+            if (changes + parts > 0) Ctx.Log.LogInfo("Replay world: the run recorded " + changes + " change(s) and " + parts + " moving part(s) of the world.");
         }
 
         private void ReadSky(RunRecorder run, float t, bool full)

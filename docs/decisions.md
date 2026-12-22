@@ -3245,6 +3245,22 @@ finish counts as a new best.
   trunk's way is recorded, since the game works it out from physics. Logs and
   sticks lying around belong to the thrown and dropped things (T-1195).
   Left out for now: the leaves and splinters of a cut, berries, mushrooms.
+- **Doors, lifts, what breaks, fires, traps, rides, cutscene props** (T-1211,
+  T-1213, T-1214, T-1215; thread's choices) go through one recorder and one
+  table (`Game/PartTable`), not one per feature: the game's own call that
+  starts a thing moving tells of it, then its share, place, animation or
+  on / off is read 30 times a second until it rests (`wp`, `wk`, `we` lines).
+  Nothing is read before, so a run pays only for what moves. In the replay the
+  live thing is posed with its script asleep, or hidden and shown by a copy
+  without scripts, and put back at the end; no method of the game that opens,
+  lights, springs or breaks anything is called, bar the door's own placing of
+  its leaves (`UpdateDoors`, no sound, event or state in it: IL).
+- **Pieces that fly are recorded, not thrown anew:** the game pushes them by
+  chance, and a second throw would land elsewhere than in the run.
+- **What the run built** (a fire, a raft) is shown by a stripped copy of the
+  building's prefab whose parts move, in place of the still copy.
+- **The black screen** (asleep, knocked out, dead) is shown in first person
+  only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.
 

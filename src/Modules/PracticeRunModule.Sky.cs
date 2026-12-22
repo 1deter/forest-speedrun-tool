@@ -16,7 +16,9 @@ namespace ForestOverlay.Modules
         private SkyStage _skyStage;
         private Attempt _skyFor;
         private WorldStage _worldStage;
+        private PartStage _partStage;
         private Attempt _worldFor;
+        private bool _blackNow;
 
         private void InitReplaySky(Core.ModuleContext ctx)
         {
@@ -24,6 +26,8 @@ namespace ForestOverlay.Modules
                 "Replays: WATCH shows the time of day, the weather and the wind of the run, and what it took, cut and chopped. All is put back when it ends.");
             _skyStage = new SkyStage(ctx.Log);
             _worldStage = new WorldStage(ctx.Log);
+            _partStage = new PartStage(ctx.Log);
+            _buildings.StandIn = _partStage.StandsAt;
             WorldPace.Released = EndReplaySky;
         }
 
@@ -35,7 +39,11 @@ namespace ForestOverlay.Modules
             try { _skyStage.Begin(src.Sky); }
             catch (System.Exception e) { SkyFailed(e); }
             _worldFor = src;
-            try { _worldStage.Set(src.World, src.Props); }
+            try
+            {
+                _worldStage.Set(src.World, src.Props);
+                _partStage.Set(src.Parts);
+            }
             catch (System.Exception e) { WorldFailed(e); }
         }
 
@@ -48,7 +56,13 @@ namespace ForestOverlay.Modules
                 catch (System.Exception e) { SkyFailed(e); }
             }
             if (!ReferenceEquals(_worldFor, src)) return;
-            try { _worldStage.Show(t, _replayCam.Camera != null ? _replayCam.Camera.transform.position : PlayerPosition()); }
+            UnityEngine.Vector3 eye = _replayCam.Camera != null ? _replayCam.Camera.transform.position : PlayerPosition();
+            try
+            {
+                _worldStage.Show(t, eye);
+                _partStage.Show(t, eye);
+                _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
+            }
             catch (System.Exception e) { WorldFailed(e); }
         }
 
@@ -56,7 +70,9 @@ namespace ForestOverlay.Modules
         {
             Ctx.Log.LogWarning("Replay world: the run's changes are not shown, " + e.GetType().Name + ": " + e.Message);
             _worldFor = null;
+            _blackNow = false;
             _worldStage.Clear();
+            _partStage.Clear();
         }
 
         private void SkyFailed(System.Exception e)
@@ -68,11 +84,24 @@ namespace ForestOverlay.Modules
             _skyStage.Release();
         }
 
+        /// The runner saw nothing at this moment (asleep, knocked out, dead), and the
+        /// watcher sees through their eyes. Under the replay's bar.
+        private void DrawBlackScreen()
+        {
+            if (!_blackNow || UnityEngine.Event.current.type != UnityEngine.EventType.Repaint) return;
+            UnityEngine.Color was = UnityEngine.GUI.color;
+            UnityEngine.GUI.color = UnityEngine.Color.black;
+            Core.WinPx.DrawTexture(new UnityEngine.Rect(0f, 0f, UnityEngine.Screen.width, UnityEngine.Screen.height), UnityEngine.Texture2D.whiteTexture);
+            UnityEngine.GUI.color = was;
+        }
+
         private void EndReplaySky()
         {
             _skyFor = _worldFor = null;
+            _blackNow = false;
             if (_skyStage != null) _skyStage.Release();
             if (_worldStage != null) _worldStage.Clear();
+            if (_partStage != null) _partStage.Clear();
         }
     }
 }

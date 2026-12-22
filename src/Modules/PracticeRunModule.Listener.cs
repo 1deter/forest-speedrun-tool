@@ -235,6 +235,7 @@ namespace ForestOverlay.Modules
             DrawLineMarkDots();
             DrawLineMarkLabels();
             DrawExtraLineLabels();
+            DrawBlackScreen();
             DrawReplayBar();   // at identity, in screen pixels (T-0783)
         }
     }
