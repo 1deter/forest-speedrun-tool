@@ -1840,8 +1840,9 @@ namespace ForestOverlay.Modules
                         {
                             // the editor's target: -1 the start, a checkpoint's place, count + 1 the end
                             string why = _zoneEditor.Enter(s, slot == -2 ? -1 : slot == -3 ? s.Checkpoints.Count + 1 : slot);
-                            _zoneEditorNote.text = why ?? "";
+                            _zoneRowNote.text = why ?? "";   // said under this row, where the click was
                         }
+                        if (_zoneRowNote.text.Length > 0) y += UiText.Draw(x0, y + 2f, w - x0 - 6f, _zoneRowNote) + 4f;
                         return y;
                     }
 
@@ -1886,6 +1887,8 @@ namespace ForestOverlay.Modules
             return y + 6f;
         }
 
+        private readonly GUIContent _zoneRowNote = new GUIContent("");
+        private static readonly GUIContent AnyChangeOf = new GUIContent("Any change of"), AnyChangeWord = new GUIContent("USE ANY CHANGE");
         private static readonly GUIContent KeyStartNote = new GUIContent("Starts on the split key."),
                                            KeySplitNote = new GUIContent("Fires on the split key."),
                                            NotSetNote = new GUIContent("Not set: pick a kind."),
@@ -2080,9 +2083,12 @@ namespace ForestOverlay.Modules
             _itemChoices.Refresh(Ctx.Inventory);
             Dropdown dd = ItemDropdown(slot);
             int at = _itemChoices.IndexOf(t.ItemId);
+            // what the pick means, said once at the list (gained, lost, the first one: T-1285)
+            if (t.ItemId <= 0 || t.IsItemChange)
+                MenuRows.Text(new Rect(x0, y - 2f, (w - x0) * 0.4f, 24f), AnyChangeOf, EditSubLook.Label, TextAnchor.MiddleLeft, dd.LabelTint(MenuRows.White), false);
             int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, t.ItemId > 0 ? ItemLabel(slot, t.ItemId).text : "pick an item");
             // A pick is the whole rule: any change of that item (T-1285). An older trigger's
-            // amount rule stays until an item is picked again, the same one too.
+            // amount rule stays until another item is picked or its row's action is clicked.
             if (p >= 0 && p < _itemChoices.Ids.Length && (_itemChoices.Ids[p] != t.ItemId || !t.IsItemChange))
             {
                 TriggerKinds.PickItem(ref t, _itemChoices.Ids[p]);
@@ -2098,16 +2104,24 @@ namespace ForestOverlay.Modules
                 if (!ReferenceEquals(st, _catalogStatusFor)) { _catalogStatusFor = st; _noMatchesLabel.text = "The item list is not read yet (" + st + ")."; }
                 y += UiText.DrawDim(x0, y, w - x0 - 6f, _noMatchesLabel) + 2f;
             }
-            if (t.ItemId > 0 && !t.IsItemChange) y += UiText.Note(x0, y, w - x0 - 6f, OldItemRule(slot, t)) + 2f;
+            // an older spot's amount rule: shown, with the one click that makes it any change
+            // (the list does not offer the picked item again)
+            if (t.ItemId > 0 && !t.IsItemChange && MenuRows.ActionRow(x0, ref y, w - x0, EditSubLook, OldItemRule(slot, t), AnyChangeWord, true))
+            {
+                Ctx.Log.LogInfo("Practice: item " + t.ItemId + " fires on any change now (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ")" +
+                                (_selected != null ? " on '" + _selected.Name + "'" : "") + ".");
+                TriggerKinds.PickItem(ref t, t.ItemId);
+                Touch();
+            }
             return y + 4f;
         }
 
-        // An older spot's item rule, said under the item until it is picked again (built when it changes).
+        // An older spot's item rule, the label of its row under the item (built when it changes).
         private GUIContent OldItemRule(int slot, Trigger t)
         {
             bool changed;
             NumLabel l = Num(slot, 7, new Vector3((int)t.Compare, t.Amount, t.Relative ? 1f : 0f), out changed);
-            if (changed) l.Content.text = "Fires at " + TriggerKinds.OldItemRule(t) + ". Pick the item again to fire on any change.";
+            if (changed) l.Content.text = "Fires at " + TriggerKinds.OldItemRule(t);
             return l.Content;
         }
 

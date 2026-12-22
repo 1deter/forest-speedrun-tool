@@ -302,8 +302,11 @@ namespace ForestOverlay.Data
                     AutoSplit(pos, fired, live, frameCount, sink);
                 if (Recorder.State != stateBefore || Splits.Count != splitsBefore) _occurrence.Moved();
             }
-            if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running && Auto.OnItems(live))
-                AutoSplit(pos, "an item", live, frameCount, sink);
+            if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running)
+            {
+                if (ItemsSettling) Auto.Absorb(live);   // the restore's hands coming back split nothing
+                else if (Auto.OnItems(live)) AutoSplit(pos, "an item", live, frameCount, sink);
+            }
 
             // The first frame after a checkpoint resume holds the restore.
             // Nor does the frame control arrived in count (ArmedAtControl).

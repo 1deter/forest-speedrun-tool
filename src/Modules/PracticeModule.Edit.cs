@@ -140,6 +140,7 @@ namespace ForestOverlay.Modules
             _editFrame.S.First = 0;   // another spot: the frame starts at its top (T-0825)
             _editFrameB.S.First = 0;
             _edOpen = NoRow;
+            _zoneRowNote.text = "";
             _edFullAt = 0f;
             _edFull = false;
             _edNames.Clear();
@@ -535,9 +536,27 @@ namespace ForestOverlay.Modules
             int pick = MenuRows.Choice(Ind, ref y, cw - Ind, k, KindText, words, at, false);
             if (pick >= 0 && pick != at)
             {
-                Ctx.Log.LogInfo("Practice: " + (clock ? "clock" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + " is " + words[pick].text + " on '" + s.Name + "'.");
-                t = TriggerKinds.Picked(t, clock, pick);
-                Touch();
+                string row = clock ? "clock" : slot == -3 ? "end" : "checkpoint " + (slot + 1);
+                if (t.Kind == TriggerKind.Zone)
+                {
+                    // a drawn zone goes with the click and no Kind word brings it back: asked first, as the removals are
+                    Segment ask = s;
+                    int askSlot = slot, askPick = pick;
+                    Trigger zone = t;
+                    string word = words[pick].text;
+                    Ask("Replace this zone?", (clock ? "The start zone" : slot == -3 ? "The end's zone" : "Checkpoint " + (slot + 1) + "'s zone") + " goes.", "Replace", delegate
+                    {
+                        if (!TriggerKinds.Set(ask, askSlot, TriggerKinds.Picked(zone, askSlot == -2, askPick))) return;
+                        Ctx.Log.LogInfo("Practice: " + row + " is " + word + " on '" + ask.Name + "', its zone replaced.");
+                        Touch(ask);
+                    });
+                }
+                else
+                {
+                    Ctx.Log.LogInfo("Practice: " + row + " is " + words[pick].text + " on '" + s.Name + "'.");
+                    t = TriggerKinds.Picked(t, clock, pick);
+                    Touch();
+                }
             }
             y += 4f;
             y = DrawTriggerBody(y, cw, Ind, ref t, slot, s);

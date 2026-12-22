@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-316 prefixes from 1584 log calls.
+316 prefixes from 1586 log calls.
 
 ## `ActionRecorder`
 
@@ -1876,7 +1876,8 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 
 - info `Practice: '<s.Id>' renamed to '<set>'.`
 - info `Practice: '<title>' answered BACK, nothing changed.`
-- info `Practice: <..> is <..> on '<s.Name>'.`
+- info `Practice: <row> is <..> on '<s.Name>'.`
+- info `Practice: <row> is <word> on '<ask.Name>', its zone replaced.`
 - info `Practice: asked '<title>' (<what>).`
 - info `Practice: asked '<title>' while '<_confirm.Title>' is open, ignored.`
 - info `Practice: checkpoint <..> moved to <..> on '<s.Name>'.`
@@ -1899,6 +1900,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
+- info `Practice: item <t.ItemId> fires on any change now (<..>)<..>.`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<ask.Id>' deleted.`

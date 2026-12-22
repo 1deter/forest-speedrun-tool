@@ -167,8 +167,8 @@ concept before changing its feature. Where the code lives:
   `AmountOf(id, false)` plus an item on its way to a hand, asked every frame
   (`Game/ItemCounts`): an equip is no change and a pickup counts at the E
   press. Older spots' amount rules (`>= 3`, relative `+3` = three more than
-  at the start) still load and fire; the editor shows the rule until the
-  item is picked again. A timed spot's clock starts on the **first input**
+  at the start) still load and fire; the editor shows the rule in a row with
+  USE ANY CHANGE. A timed spot's clock starts on the **first input**
   unless a start zone is drawn in the world editor (its remove key puts the
   first input back); Practice > EDIT's Kind lists are FIRST INPUT / ITEM /
   EVENT for the clock and ITEM / EVENT / KEY for a split - no ZONE, no key

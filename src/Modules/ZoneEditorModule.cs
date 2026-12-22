@@ -83,7 +83,7 @@ namespace ForestOverlay.Modules
                 "Zone editor: place a corner, then the height", "Zone editor: take back a click",
                 "Zone editor: turn the grid left (the mouse wheel turns it too)", "Zone editor: turn the grid right (the mouse wheel turns it too)",
                 "Zone editor: next zone", "Zone editor: previous zone",
-                "Zone editor: grid size", "Zone editor: remove the picked checkpoint",
+                "Zone editor: grid size", "Zone editor: remove the picked checkpoint or the start zone",
                 "Zone editor: done (leave)",
             });
         private readonly ModeKeys _fly = FlyKeys.Make();

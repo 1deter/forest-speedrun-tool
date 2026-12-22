@@ -525,7 +525,7 @@ namespace ForestOverlay.Tests
         {
             Trigger t;
             TriggerParser.Parse("item 210 >= +3", out t);
-            Assert.Equal("3 more than at the start", TriggerKinds.OldItemRule(t));
+            Assert.Equal("3 or more over the start", TriggerKinds.OldItemRule(t));
             TriggerKinds.PickItem(ref t, 210);
             Assert.Equal("item 210 change", TriggerParser.Write(t));
             Assert.Equal("", TriggerKinds.OldItemRule(t));
@@ -536,6 +536,43 @@ namespace ForestOverlay.Tests
             Assert.Equal("exactly 2", TriggerKinds.OldItemRule(t));
             TriggerParser.Parse("item 48 >= 1", out t);
             Assert.Equal("1 or more", TriggerKinds.OldItemRule(t));
+        }
+
+        [Fact]
+        public void ARowsTriggerIsSetByItsSlot()
+        {
+            Segment s = new Segment();
+            s.Checkpoints.Add(Zone(1f, 1f));
+            Assert.True(TriggerKinds.Set(s, -2, TriggerKinds.FirstInput()));
+            Assert.True(TriggerKinds.Set(s, -3, Change(5)));
+            Assert.True(TriggerKinds.Set(s, 0, Change(6)));
+            Assert.True(s.Start.IsFirstInput);
+            Assert.Equal(5, s.End.ItemId);
+            Assert.Equal(6, s.Checkpoints[0].ItemId);
+            Assert.False(TriggerKinds.Set(s, 1, Change(7)));   // the row was removed meanwhile
+            Assert.False(TriggerKinds.Set(null, 0, Change(7)));
+        }
+
+        [Fact]
+        public void TheAutosplitListTakesTheHandsComingBackAsTheyAre()
+        {
+            Trigger auto;
+            TriggerParser.Parse("event " + Segment.AutoSplitEvent, out auto);
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), auto, auto);
+            SegmentFormat.SetAutoSplit(r.Seg, LssAutoSplit.ItemFirst + "80 " + LssAutoSplit.ItemChange + "48");
+            r.Start();                            // hands empty for now
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);
+            r.Items.Set(80, 1).Set(48, 1);        // the axe and the lighter come back
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;
+            r.Step(Far);
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+
+            r.Items.Set(48, 0);                   // the runner's own change
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
         }
 
         [Fact]

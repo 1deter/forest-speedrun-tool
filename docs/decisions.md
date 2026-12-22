@@ -3482,7 +3482,8 @@ autosplitter splits late: it sees an item only once it is in the bag.
   list reads the same counts.
 - **Old spots are untouched**: manual and zone starts, sphere / box /
   polygon zones and `item id >= +n` rules load, write, fingerprint and fire
-  as before; an old item rule is said under the item until the item is
-  picked again. A build before this one does not read `item <id> change`
+  as before; an old item rule has a row under the item ("Fires at 3 or
+  more") whose USE ANY CHANGE makes it the new kind. A Kind word clicked on
+  a zone row asks first ("Replace this zone?"): the zone is gone with it. A build before this one does not read `item <id> change`
   (it warns and drops that checkpoint), so a spot made here and fetched by
   an older build loses its item splits until that build updates.

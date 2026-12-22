@@ -77,8 +77,8 @@ namespace ForestOverlay.Data
             t.Relative = false;
         }
 
-        /// What an older item trigger waits for, for the editor's note under
-        /// the item ("3 or more", "2 more than at the start"); "" for a change one.
+        /// What an older item trigger waits for, for the editor's row under the
+        /// item ("3 or more", "2 or more over the start"); "" for a change one.
         public static string OldItemRule(Trigger t)
         {
             if (t.Kind != TriggerKind.Item || t.Compare == Comparison.Changed) return "";
@@ -86,10 +86,19 @@ namespace ForestOverlay.Data
             string what = t.Compare == Comparison.AtLeast ? n + " or more"
                         : t.Compare == Comparison.AtMost ? n + " or fewer"
                         : "exactly " + n;
-            if (!t.Relative) return what;
-            return t.Compare == Comparison.AtLeast ? n + " more than at the start"
-                 : t.Compare == Comparison.AtMost ? "at most " + n + " more than at the start"
-                 : "exactly " + n + " more than at the start";
+            return t.Relative ? what + " over the start" : what;
+        }
+
+        /// The trigger of an editor row (-2 the clock, -3 the end, else a
+        /// checkpoint's place) set to `t`; false when the row is gone.
+        public static bool Set(Segment s, int slot, Trigger t)
+        {
+            if (s == null) return false;
+            if (slot == -2) { s.Start = t; return true; }
+            if (slot == -3) { s.End = t; return true; }
+            if (slot < 0 || slot >= s.Checkpoints.Count) return false;
+            s.Checkpoints[slot] = t;
+            return true;
         }
 
         /// The zone editor's remove on the start: a start zone goes back to the
