@@ -479,9 +479,10 @@ concept before changing its feature. Where the code lives:
   reads no events meanwhile. A replay switches at the event's time (the Take
   press; the game's own switch is ~2.5 s later). When it ends the runner is
   put back where they stood at WATCH, and a spot that was armed is armed
-  again (not after a load, a restart, a Go, practice off or run mode). Only
-  the place goes back: the inventory, stats and time of day of the restored
-  start stay. For the whole replay the game's bottom-left lines go off screen
+  again (not after a load, a restart, a Go, practice off or run mode). The
+  place goes back, and what the hands held and what was worn at WATCH (the
+  rebreather, the warm suit; T-1135, T-1141), equipped from the restored
+  bag; the inventory, stats and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
   runner is held in god mode, as in noclip (T-1100). A recording with no
   spot, a spot with no start state and a run
