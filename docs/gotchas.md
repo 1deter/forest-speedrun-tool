@@ -1432,3 +1432,12 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     still took it, and only the title had been tried with a real mouse).
     Make one sprite clear (alpha 0) instead of switching it off, and try a
     replaced control with a real mouse in both menus.
+
+140. **A camera's `ViewportToWorldPoint` is some pixels off far from the
+    origin.** (2026-12-22, T-1281.) The replay's copies of the item card,
+    prompts and cursor stood 2000 to 2400 m below the world, out of every
+    other camera's sight. The place that Unity 5.6 gave there was 4 to 8 px of
+    1080 too low, and 0 off at y 0 (live, the same camera settings). A copy
+    stands near the origin now, turned away from the game's interface
+    (`GameHud.StandCopy`), and its place comes from the field of view in the
+    camera's own frame (`GameHud.Before`).

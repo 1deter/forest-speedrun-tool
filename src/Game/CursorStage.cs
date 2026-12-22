@@ -9,13 +9,12 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // The runner's cursor in a replay's book and bag (T-1194; Data/MenuTrack): a copy
     // of the picture the game itself uses in the bag and the book
-    // (HudGui.MouseSprite), drawn by a camera of its own far below the
+    // (HudGui.MouseSprite), drawn by a camera of its own out of the
     // world. The watcher's cursor and the game's camera are not touched.
     // ------------------------------------------------------------------
     public sealed class CursorStage
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly Vector3 Place = new Vector3(0f, -2200f, 0f);   // the prompts' copies are at -2000
 
         private GameObject _root;
         private Transform _sprite;
@@ -42,7 +41,7 @@ namespace ForestOverlay.Game
 
             _root = new GameObject("ForestOverlay_Cursor");
             _root.SetActive(false);
-            _root.transform.position = Place;
+            GameHud.StandCopy(_root.transform, 1);
             _root.layer = model.gameObject.layer;
             // Under the switched-off root nothing of it runs before it is bare.
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(model.gameObject, _root.transform);
@@ -95,7 +94,7 @@ namespace ForestOverlay.Game
                 if (_pictures[i].enabled != drawn) _pictures[i].enabled = drawn;
             }
             // From the middle in screen heights: the same spot of the page at any width.
-            if (on) _sprite.position = _cam.ViewportToWorldPoint(new Vector3(0.5f + x * Screen.height / Screen.width, 0.5f + y, _depth));
+            if (on) _sprite.localPosition = GameHud.Before(_cam, x, y, _depth);
         }
 
         public void Clear()

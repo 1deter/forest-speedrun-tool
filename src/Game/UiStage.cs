@@ -12,7 +12,7 @@ namespace ForestOverlay.Game
     // The cards the runner saw over the inventory, in FIRST PERSON of their
     // replay (T-1281; Data/UiTrack, Game/UiWatch): copies of the game's own
     // with nothing on them but texts and pictures, each before a camera of
-    // its own far below the world, filled piece by piece as the run says.
+    // its own out of the world, filled piece by piece as the run says.
     // The game's cards, which hold the watcher's numbers, are not touched.
     // The keys on them are copies of the game's key icons, put where the run
     // says one stood (UiWatch.WalkIcon).
@@ -21,7 +21,6 @@ namespace ForestOverlay.Game
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Any = Inst | BindingFlags.Static;
-        private const float Below = -2400f, Apart = 200f;   // the prompts' copies are at -2000, the cursor at -2200
 
         private sealed class Piece
         {
@@ -89,14 +88,14 @@ namespace ForestOverlay.Game
             _cards.Add(c);   // so that Clear takes it when the rest fails
             c.Root.SetActive(false);
             c.Root.layer = model.layer;
-            c.Root.transform.position = new Vector3(0f, Below - Apart * of, 0f);
+            GameHud.StandCopy(c.Root.transform, 2 + of);   // 0 and 1 are the prompts and the cursor
             // Under the switched-off root nothing of it runs before it is bare.
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
             go.name = "ForestOverlay_CardCopy";
             Bare(go);
             c.Root.AddComponent(_panel);
             c.Body = go.transform;
-            c.Body.localRotation = Quaternion.identity;
+            c.Body.localRotation = Quaternion.Inverse(eye.transform.rotation) * model.transform.rotation;   // the mat's cog stands turned
             c.Body.localScale = model.transform.lossyScale;
 
             List<Component> found = new List<Component>();
@@ -153,6 +152,7 @@ namespace ForestOverlay.Game
                     if (!any) continue;
                     GameObject go = (GameObject)UnityEngine.Object.Instantiate(models[m].gameObject, c.Body);
                     go.name = "ForestOverlay_Key";
+                    go.transform.localRotation = Quaternion.Inverse(c.Body.localRotation);   // upright on a turned card
                     Bare(go);
                     found.Clear();
                     UiWatch.Walk(go.transform, found, new List<uint>());   // in the same order
@@ -213,7 +213,7 @@ namespace ForestOverlay.Game
             any = any && _set.PlaceAt(c.Of, t, out v);
             if (any)
             {
-                c.Body.position = c.Cam.ViewportToWorldPoint(new Vector3(0.5f + v.x * Screen.height / Screen.width, 0.5f + v.y, v.z));
+                c.Body.localPosition = GameHud.Before(c.Cam, v.x, v.y, v.z);
                 // All of them again: one that moves takes those below it along.
                 if (changed) for (int i = 0; i < c.Pieces.Count; i++) if (c.Pieces[i].State >= 0) Put(c, c.Pieces[i], _set.States[c.Pieces[i].State]);
             }

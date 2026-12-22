@@ -453,7 +453,8 @@ namespace ForestOverlay.Modules
         private float ViewNow(Attempt src, ScreenFxState screen)
         {
             // Eased only while this view plays on: not after another view, a jump or a new WATCH.
-            bool cut = _viewFrame != Time.frameCount - 1 || Mathf.Abs(_clock.T - _viewT) > 0.25f;
+            float went = Mathf.Abs(_clock.T - _viewT);
+            bool cut = _viewFrame != Time.frameCount - 1 || went > 0.25f;
             _viewFrame = Time.frameCount;
             _viewT = _clock.T;
             bool first = !ReferenceEquals(_viewOf, src);
@@ -464,7 +465,7 @@ namespace ForestOverlay.Modules
             }
             if (screen.View <= 0f || _runView <= 0f) { _viewFrame = 0; return 0f; }
             float book = src.Menus != null && src.Menus.ValueAt(MenuTrack.View, _clock.T) == "Book" ? 1f : 0f;
-            _bookShare = first || cut ? book : Mathf.MoveTowards(_bookShare, book, Time.unscaledDeltaTime * 4f);
+            _bookShare = first || cut ? book : Mathf.MoveTowards(_bookShare, book, went * 4f);
             return ScreenFxTrack.ViewFor(_screenFx.OwnView(_replayCam.Camera), _runView, screen.View, _bookShare);
         }
 

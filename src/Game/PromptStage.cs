@@ -12,7 +12,7 @@ namespace ForestOverlay.Game
     // Data/PromptTrack).
     //
     // OURS, NOT THE GAME'S: a copy of the game's own icon with nothing on
-    // it but its pictures and its text, in a panel of its own far below the
+    // it but its pictures and its text, in a panel of its own out of the
     // world, drawn by a camera of its own. So it looks as the game's does,
     // with the key the watcher has bound, and the game's own prompts, their
     // pool and their holds are never touched.
@@ -38,7 +38,6 @@ namespace ForestOverlay.Game
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const int MaxShown = 8;
-        private static readonly Vector3 Place = new Vector3(0f, -2000f, 0f);   // far from the game's icons, which one camera draws
 
         private static bool _bound;
         private static string _missing = "";
@@ -100,7 +99,7 @@ namespace ForestOverlay.Game
             _set = set;
             _root = new GameObject("ForestOverlay_Prompts");
             UnityEngine.Object.DontDestroyOnLoad(_root);
-            _root.transform.position = Place;
+            GameHud.StandCopy(_root.transform, 0);
             _root.layer = Models[0].gameObject.layer;
             _root.AddComponent(_panel);
             GameObject eye = new GameObject("ForestOverlay_PromptCamera");
@@ -156,7 +155,7 @@ namespace ForestOverlay.Game
             if (c.Go.activeSelf != ahead) c.Go.SetActive(ahead);
             if (!ahead) return;
             p.z = Mathf.Clamp(p.z, q.Near, Mathf.Max(q.Near, q.Far));
-            c.Go.transform.position = _cam.ViewportToWorldPoint(p);
+            c.Go.transform.localPosition = GameHud.Before(_cam, (p.x - 0.5f) * view.aspect, p.y - 0.5f, p.z);
             if (c.Fill != null && c.Fill.gameObject.activeSelf) SetFill(c, q.FillAt(t));
         }
 

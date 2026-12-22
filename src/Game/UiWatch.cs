@@ -23,7 +23,8 @@ namespace ForestOverlay.Game
     // that stand on a piece of a card are read as pieces of it.
     //
     // COST: nothing outside the menus. In them a card that is up is read as
-    // it comes or moves, and ten times a second.
+    // it comes or moves, and ten times a second; every frame for half a second
+    // after a piece or a key of it came or went (a craft changes several).
     // ------------------------------------------------------------------
     public static class UiWatch
     {
@@ -56,7 +57,7 @@ namespace ForestOverlay.Game
             public Piece[] Pieces = new Piece[0];
             public bool Up;
             public Vector3 At;
-            public float Next;
+            public float Next, Lively;
             public readonly List<Key> Keys = new List<Key>();
         }
 
@@ -72,6 +73,7 @@ namespace ForestOverlay.Game
         private static readonly List<Component> Icons = new List<Component>();
         private static readonly List<Transform> IconsOn = new List<Transform>();
         private const int MaxKeys = 64;   // of a card
+        private const float LivelyFor = 0.5f;
 
         private static ManualLogSource _log;
         private static bool _bound, _off;
@@ -237,7 +239,7 @@ namespace ForestOverlay.Game
                 {
                     if (All[i] == null) continue;
                     All[i].Up = false;
-                    All[i].Next = 0f;
+                    All[i].Next = All[i].Lively = 0f;
                     Forget(All[i].Pieces);
                     for (int k = 0; k < All[i].Keys.Count; k++) { All[i].Keys[k].Up = false; Forget(All[i].Keys[k].Pieces); }
                 }
@@ -261,8 +263,10 @@ namespace ForestOverlay.Game
                     }
                 }
                 c.Up = true;
-                bool due = moved || t >= c.Next;
-                if (i != UiTrack.Cursor) ReadKeys(set, c, i, t, due);
+                bool due = moved || t >= c.Next || t < c.Lively;
+                for (int k = 0; k < c.Pieces.Length && !due; k++) due = Drawn(c.Pieces[k]) != c.Pieces[k].Drawn;
+                if (i != UiTrack.Cursor && ReadKeys(set, c, i, t, due)) due = true;
+                else if (due && !moved && t < c.Next && t >= c.Lively) c.Lively = t + LivelyFor;
                 if (!due) continue;
                 c.Next = t + ReadEvery;
                 for (int k = 0; k < c.Pieces.Length; k++) ReadPiece(set, c, i, c.Pieces[k], t);
@@ -274,8 +278,10 @@ namespace ForestOverlay.Game
             for (int k = 0; k < pieces.Length; k++) { pieces[k].Track = -1; pieces[k].Drawn = false; }
         }
 
-        private static void ReadKeys(UiTrack set, Card c, int card, float t, bool due)
+        // True when one came or went.
+        private static bool ReadKeys(UiTrack set, Card c, int card, float t, bool due)
         {
+            bool changed = false;
             Icons.Clear();
             IconsOn.Clear();
             PromptWatch.On(c.Root.transform, Icons, IconsOn);
@@ -285,7 +291,7 @@ namespace ForestOverlay.Game
                 key.Seen = false;
                 for (int n = 0; n < Icons.Count && !key.Seen; n++) key.Seen = ReferenceEquals(key.Icon, Icons[n]) && ReferenceEquals(key.On, IconsOn[n]);
                 // Before the new ones are read: another icon of its kind in its place has the same pieces in the run.
-                if (key.Up && !key.Seen) Gone(key, t);
+                if (key.Up && !key.Seen) { Gone(key, t); changed = true; }
             }
             for (int n = 0; n < Icons.Count; n++)
             {
@@ -293,7 +299,13 @@ namespace ForestOverlay.Game
                 for (int k = 0; k < c.Keys.Count && key == null; k++) if (ReferenceEquals(c.Keys[k].Icon, Icons[n]) && ReferenceEquals(c.Keys[k].On, IconsOn[n])) key = c.Keys[k];
                 if (key == null)
                 {
-                    if (c.Keys.Count >= MaxKeys) continue;
+                    if (c.Keys.Count >= MaxKeys)
+                    {
+                        int free = 0;
+                        while (free < c.Keys.Count && c.Keys[free].Up) free++;
+                        if (free == c.Keys.Count) continue;
+                        c.Keys.RemoveAt(free);
+                    }
                     key = new Key();
                     key.Icon = Icons[n];
                     key.On = IconsOn[n];
@@ -304,9 +316,12 @@ namespace ForestOverlay.Game
                     c.Keys.Add(key);
                 }
                 if (key.Up && !due) continue;
+                changed |= !key.Up;
                 key.Up = true;
                 for (int k = 0; k < key.Pieces.Length; k++) ReadPiece(set, c, card, key.Pieces[k], t);
             }
+            if (changed) c.Lively = t + LivelyFor;
+            return changed;
         }
 
         private static void Gone(Key key, float t)
@@ -359,6 +374,8 @@ namespace ForestOverlay.Game
             if (_log != null) _log.LogInfo("Replay cards: " + (_off ? "off" : "watching " + pieces + " piece(s)") + (none.Length > 0 ? ", not found: " + none : "") + ".");
         }
 
+        private static bool Drawn(Piece p) { return p.C != null && p.On.enabled && p.C.gameObject.activeInHierarchy; }
+
         private static Piece[] Pieces(List<Component> found, List<uint> paths)
         {
             Piece[] all = new Piece[found.Count];
@@ -378,8 +395,7 @@ namespace ForestOverlay.Game
 
         private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t)
         {
-            bool on = p.C != null && p.On.enabled && p.C.gameObject.activeInHierarchy;
-            if (!on)
+            if (!Drawn(p))
             {
                 if (p.Drawn) set.Hide(t, p.Track);
                 p.Drawn = false;
