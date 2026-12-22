@@ -698,6 +698,7 @@ namespace ForestOverlay.Modules
 
             long code = 0; string body = null, error = null;
             string name = Path.GetFileName(path);
+            bool spotOnly = parts == null && IsSpotOnly(text);   // a run in parts has no text here
             byte[] small = null;
             if (!_plainSite)
             {
@@ -739,12 +740,16 @@ namespace ForestOverlay.Modules
                 case UploadOutcome.Done:
                     TryDelete(path);
                     _failures = 0;
-                    if (IsSpotOnly(text))
+                    if (spotOnly)
                     {
                         _spotsSent++;
                         _nextTry = 0f;
                         Ctx.Log.LogInfo("Upload: " + name + " -> the website has the spot's changes" + Skipped(body) + ".");
-                        if (SiteProtocol.Field(body, "startstate") == "wanted") QueueStartState(text);
+                        if (SiteProtocol.Field(body, "startstate") == "wanted")
+                        {
+                            string spotId, withState = WithStartState(text, out spotId);
+                            if (withState != null) QueueStartState(spotId, withState, null);
+                        }
                         break;
                     }
                     int added = SiteProtocol.Ids(body, "added").Count, existing = SiteProtocol.Ids(body, "existing").Count;
@@ -771,7 +776,7 @@ namespace ForestOverlay.Modules
                     }
                     break;
                 case UploadOutcome.Refused:
-                    if (IsSpotOnly(text))   // no run to keep: the next edit sends the spot again
+                    if (spotOnly)   // no run to keep: the next edit sends the spot again
                     {
                         TryDelete(path);
                         _nextTry = 0f;
