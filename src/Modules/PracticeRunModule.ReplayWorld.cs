@@ -136,13 +136,16 @@ namespace ForestOverlay.Modules
         }
 
         /// Every WATCH path, before the camera is asked for: the inventory (or a
-        /// storage's view) closed the game's own way, as a restart closes it.
+        /// storage's view) and the book closed the game's own way, as a restart
+        /// closes them (I-0349, I-0350).
         private void CloseGameViews()
         {
             if (!MenuClose.InventoryOrBookOpen() && !(MenuClose.AnyOpen() && !MenuClose.PauseMenuOpen())) return;
             if (Host != null && Host.AnyPanelOpen()) Host.CloseAllToGame();
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
+            string book = BookClose.IfOpen();
+            if (book.Length > 0) Ctx.Log.LogInfo("Replay camera: " + book + ".");
         }
 
         private void StartAfterRestore(int seq, bool take, Attempt compared, Segment spot, string logName, string error)
