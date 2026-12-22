@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-299 prefixes from 1422 log calls.
+301 prefixes from 1447 log calls.
 
 ## `ActionRecorder`
 
@@ -111,6 +111,15 @@ Meaning: The plugin failed to start: the overlay stays inert for the session.
 Written by Plugin.cs; error.
 
 - error `Awake() threw - overlay will be inert: <ex>`
+
+## `Black boxes`
+
+Meaning: The cave black boxes view (T-1072, `[DebugViews] HideBlackBoxes`): how many light-blocking meshes were switched to shadows only, once at the switch (0 with no cave or lab loaded) and again when a cave or the lab streams in, and how many got their own mode back when it was switched off.
+Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
+
+- warning `Black boxes: could not hide them (<..>: <ex.Message>).`
+- info `Black boxes: hidden <took> (<CaveBlockers.Hidden> in all).`
+- info `Black boxes: shown again (<..>).`
 
 ## `Book after a reset`
 
@@ -1261,6 +1270,15 @@ Written by LoadingLook.cs; info / warning.
 - info `Loading look: logo <..>, font <..>.`
 - warning `Loading look: lookup failed: <ex.Message>`
 
+## `LoadStep`
+
+Meaning: Ending an older load's inventory step when a Quick load starts (T-1047): only written when it could not be hooked.
+Written by LoadStep.cs; warning.
+
+- warning `LoadStep: <ex.Message>`
+- warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
+- warning `LoadStep: reading the loaded bag failed: <ex.Message>`
+
 ## `Log copies`
 
 Meaning: Keeping the last sessions' LogOutput.log: where this one goes, old copies deleted; at startup a Unity crash folder beside TheForest.exe gets its session's copy + logs/unity.log (ForestOverlay-LogOutput.log / ForestOverlay-unity.log, T-0276).
@@ -1466,18 +1484,23 @@ Written by NetworkSwitches.cs; info.
 
 ## `New game start`
 
-Meaning: A new-game run spot's start (Game/NewGameStart, T-0595): the first line names the spot, difficulty, plane spawn and hash and how it gets there (the pause menu's exit to the title from in game, then the title's New Game); `the plane after N s` gives the site pick (`index n of 12, crashSite n, the skipped draw made` = pinned by the game's own override, the vanilla Random draw put back) and the skip; the `<difficulty>, site <marker> ... control after N s` line is the control frame with the fast-forward's real time and frames, the game's clocks (`clock` = seconds since the level load, `time of day` in degrees; a 1x start: 16.05-16.16 s, 303.38-303.39, T-0623), Health / Energy / position (vanilla: 28 / 10 at the wreck) and the sounds moved; `failed` says why (then no attempt). `the plane pick and the skip input patched` is the one-time Harmony install.
+Meaning: A new-game run spot's start (Game/NewGameStart, T-0595): the first line names the spot, difficulty, plane spawn and hash and how it gets there (the pause menu's exit to the title from in game, then the title's New Game); `the plane after N s` gives the site pick (`index n of 12, crashSite n, the skipped draw made` = pinned by the game's own override, the vanilla Random draw put back) and the skip; the `<difficulty>, site <marker> ... control after N s` line is the control frame with the fast-forward's real time and frames, the game's clocks (`clock` = seconds since the level load, `time of day` in degrees; a 1x start: 16.05-16.16 s, 303.38-303.39, T-0623), Health / Energy / position (vanilla: 28 / 10 at the wreck) and the sounds moved; `failed` says why (then no attempt). `the plane pick and the skip input patched` is the one-time Harmony install. `plane axe given (item 80, ...)` on that line (T-1061): the game's own AddItem at control, what a category save's load gives; `the game's collected line hidden` = the game's pickup line was skipped for that call (`not raised in the call` / `NOT hidden` = it may have shown); `plane axe already owned` = nothing done; `plane axe NOT given (<why>)` with its warning = the start went on without it and the runner takes the axe in the plane.
 Written by NewGameStart.cs; info / warning.
 
 - warning `New game start: '<name>' failed - <error>.`
 - info `New game start: '<p.Name>' (<..>) - <..>the title's New Game at <p.NewGameDifficulty>, fast-forward x<..>.`
 - warning `New game start: <_bindError>`
 - warning `New game start: <_bindError> - new-game run spots cannot start.`
-- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote><..>.`
+- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote>; <axe><..>.`
 - warning `New game start: FMOD_StudioSystem.instance / LowLevelSystem not found - the start is not muted.`
 - warning `New game start: continuation failed: <ex.Message>`
 - warning `New game start: could not patch: <ex>`
+- warning `New game start: the game refused the plane axe (item <id>) - take it in the plane.`
+- warning `New game start: the game's collected line could not be patched: <ex.Message>`
 - info `New game start: the plane after <..> s - <..>; the skip pressed.`
+- warning `New game start: the plane axe was not given - <..> (take it in the plane).`
+- warning `New game start: the plane axe was not given - the game's inventory calls were not found (take it in the plane).`
+- warning `New game start: the plane axe was not given: <..>`
 - info `New game start: the plane pick and the skip input patched<..>`
 
 ## `No coroutine runner`
@@ -2335,16 +2358,21 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 ## `Savestate`
 
 Meaning: A savestate's general lines: a failure, a forced unload, ids adopted from another save.
-Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
+Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 
+- warning `Savestate: the held map could not be drawn at once: <ex.Message>`
+- info `Savestate: the held map drawn at once (<_cells> cells).`
 - info `<..>` *(declared)*
 - warning `Savestate: <..> failed: <..>`
 - warning `Savestate: ForcedUnload(<unload>) failed: <..>`
 - warning `Savestate: could not clear the build mission for <go.name>: <..>`
+- warning `Savestate: enabling the held special items failed: <..>`
 - warning `Savestate: reading held items failed: <ex.Message>`
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`
-- warning `Savestate: stashing held items failed: <..>`
+- warning `Savestate: stashing held items failed: <..>` (x3)
+- warning `Savestate: the game's equip step is found, but not all of its extras<failed>.`
+- warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>)<failed> - held items come back as the game brings them.`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`
 - warning `Savestate <_loadWhat>: <why>.`
@@ -2375,10 +2403,12 @@ Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
 - warning `Savestate: removing story-spot pickups failed: <ex.Message>`
 - warning `Savestate: removing thrown spears failed: <ex.Message>`
 - warning `Savestate: removing wreck pickups failed: <ex.Message>`
+- warning `Savestate: searching the world's pickups failed: <ex.Message>`
 - info `Savestate: start state of '<s.Id>' deleted.`
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
+- warning `Savestate: watching for late pickups failed: <ex.Message>`
 
 ## `Savestate after restoring`
 
@@ -3063,7 +3093,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
 - warning `Upload: performance summary not made: <ex.Message>`
@@ -3077,6 +3107,11 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: hold back off - nothing was ever uploaded, so nothing to show.`
 - warning `Upload: sent.txt not updated after the release: <ex.Message>`
 - warning `Upload: the held count was not read: <..>.`
+- info `Upload: runner <id> kept outside the game folder, so a reinstall stays the same runner.`
+- info `Upload: the kept copy of the refused token is removed.`
+- warning `Upload: the kept runner could not be read: <ex.Message>`
+- warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
+- info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`

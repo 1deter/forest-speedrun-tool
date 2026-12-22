@@ -196,6 +196,7 @@ namespace ForestOverlay.Modules
                 _upload.RunnerIdNow = RunnerIdNow;
                 _upload.PreviousRunnerIdNow = PreviousRunnerIdNow;
                 _upload.NewRunnerId = LocalRunnerId;
+                _upload.SetRunnerId = delegate(string id) { _localRunnerId.Value = id; };
                 _upload.NewRunnerIdTaken = delegate { _localRunnerId.Value = RunnerIdentity.RandomRunnerId(); };
                 _upload.RunnerNameNow = RunnerNameNow;
             }

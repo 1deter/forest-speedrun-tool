@@ -1,0 +1,30 @@
+far from the door: AutomatedDoorSystem._alpha = 0  (Single) | AutomatedDoorSystem._state = Closed  (State) | AutomatedDoorSystem._locked = False  (Boolean) | AutomatedDoorSystem.enabled = False  (Boolean) | < #34 error: no field or property '_target' on TheForest.World.AutomatedDoorSystem+Door (0 | Transform.position = (-249, -360.93, 1078.4)  (Vector3)
+at the door: AutomatedDoorSystem._alpha = 1  (Single) | AutomatedDoorSystem._state = Opened  (State) | AutomatedDoorSystem._locked = False  (Boolean) | AutomatedDoorSystem.enabled = False  (Boolean) | < #47 error: no field or property '_target' on TheForest.World.AutomatedDoorSystem+Door (0 | Transform.position = (-243.3, -360.93, 1078.4)  (Vector3)
+far from the door: AutomatedDoorSystem._alpha = 0  (Single) | AutomatedDoorSystem._state = Closed  (State) | AutomatedDoorSystem._locked = False  (Boolean) | AutomatedDoorSystem.enabled = False  (Boolean) | < #67 error: no field or property '_target' on TheForest.World.AutomatedDoorSystem+Door (0 | Transform.position = (-249, -360.93, 1078.4)  (Vector3)
+at the door: AutomatedDoorSystem._alpha = 1  (Single) | AutomatedDoorSystem._state = Opened  (State) | AutomatedDoorSystem._locked = False  (Boolean) | AutomatedDoorSystem.enabled = False  (Boolean) | < #80 error: no field or property '_target' on TheForest.World.AutomatedDoorSystem+Door (0 | Transform.position = (-243.3, -360.93, 1078.4)  (Vector3)
+captured shut: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+opened: alpha 1, Opened, moving False, leaf (-65.21, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+shut restart 1, right after: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+shut restart 1, 2 s on: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+   log: sliding doors: 5 put back (USABLE shut), 34 as at capture 
+opened: alpha 1, Opened, moving False, leaf (-65.21, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+shut restart 2, right after: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+shut restart 2, 2 s on: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+   log: sliding doors: 3 put back (USABLE shut), 36 as at capture 
+shut restart 3 at once, right after: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+shut restart 3 at once, 2 s on: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+   log: sliding doors: 2 put back, 37 as at capture 
+captured open: alpha 1, Opened, moving False, leaf (-65.21, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+closed: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+open restart 1, right after: alpha 1, Opened, moving False, leaf (-65.21, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+open restart 1, 2 s on: alpha 1, Opened, moving False, leaf (-65.21, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+   log: sliding doors: 3 put back (USABLE open), 36 as at capture 
+closed: alpha 0, Closed, moving False, leaf (-61.95, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+open restart 2, right after: alpha 1, Opened, moving False, leaf (-65.21, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+open restart 2, 2 s on: alpha 1, Opened, moving False, leaf (-65.21, -9.32, -41.94) (shut (-61.95, -9.32, -41.94), open (-65.21, -9.32, -41.94))
+   log: sliding doors: 3 put back (USABLE open), 36 as at capture 
+hands #1: +0.00 80,48 | bag [1, 1] | ['held at capture: Axe Plane (kept), Lighter (kept), 0 ms after the load.\r']
+hands #2: +0.00 80,48 | bag [1, 1] | ['held at capture: Axe Plane (kept), Lighter (kept), 0 ms after the load.\r']
+hands #3: +0.00 80,48 | bag [1, 1] | ['held at capture: Axe Plane (kept), Lighter (kept), 0 ms after the load.\r']
+hands #4: +0.00 80,48 | bag [1, 1] | ['held at capture: Axe Plane (kept), Lighter (kept), 0 ms after the load.\r']
+hands #5: +0.00 80,48 | bag [1, 1] | ['held at capture: Axe Plane (kept), Lighter (kept), 0 ms after the load.\r']

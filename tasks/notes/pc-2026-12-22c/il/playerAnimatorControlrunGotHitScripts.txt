@@ -1,0 +1,71 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl::runGotHitScripts
+
+=== playerAnimatorControl::runGotHitScripts ===
+    IL_0000: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0005: ldstr "bookHeld"
+    IL_000a: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_000f: brfalse IL_002a
+    IL_0014: ldarg.0
+    IL_0015: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_001a: ldfld UnityEngine.GameObject animEventsManager::bookHeld
+    IL_001f: ldstr "FinalCloseBook"
+    IL_0024: ldc.i4.1
+    IL_0025: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_002a: ldarg.0
+    IL_002b: call System.Void playerAnimatorControl::disconnectFromObject()
+    IL_0030: ldarg.0
+    IL_0031: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_0036: callvirt System.Void animEventsManager::disableWeapon()
+    IL_003b: ldarg.0
+    IL_003c: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_0041: callvirt System.Void animEventsManager::disableSmashWeapon()
+    IL_0046: ldarg.0
+    IL_0047: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_004c: callvirt System.Void animEventsManager::disableWeapon2()
+    IL_0051: ldsfld playerHitReactions TheForest.Utils.LocalPlayer::HitReactions
+    IL_0056: callvirt System.Void playerHitReactions::enableHitState()
+    IL_005b: ldarg.0
+    IL_005c: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0061: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0066: ldarg.0
+    IL_0067: ldfld System.Int32 playerAnimatorControl::reloadFlintlockHash
+    IL_006c: beq IL_0091
+    IL_0071: ldarg.0
+    IL_0072: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0077: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_007c: ldarg.0
+    IL_007d: ldfld System.Int32 playerAnimatorControl::reloadFlareGunlockHash
+    IL_0082: beq IL_0091
+    IL_0087: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_008c: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::CancelReloadDelay()
+    IL_0091: ldarg.0
+    IL_0092: call System.Void playerAnimatorControl::disableBirdOnHand()
+    IL_0097: ldarg.0
+    IL_0098: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_009d: callvirt System.Void animEventsManager::resetDrinkParams()
+    IL_00a2: ldarg.0
+    IL_00a3: ldfld System.Boolean playerAnimatorControl::skinningAnimal
+    IL_00a8: brfalse IL_00bc
+    IL_00ad: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_00b2: ldstr "forceSkinningReset"
+    IL_00b7: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_00bc: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_00c1: ldstr "forceGirlReset"
+    IL_00c6: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_00cb: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_00d0: ldstr "ForceCraneReset"
+    IL_00d5: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_00da: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_00df: ldstr "resetBook"
+    IL_00e4: ldc.i4.1
+    IL_00e5: callvirt System.Void UnityEngine.Animator::SetBool(System.String,System.Boolean)
+    IL_00ea: ldarg.0
+    IL_00eb: ldstr "disableResetBook"
+    IL_00f0: ldc.r4 1
+    IL_00f5: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_00fa: ret
+
+
+# 1 match(es)

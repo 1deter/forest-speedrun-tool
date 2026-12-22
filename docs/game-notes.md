@@ -1011,6 +1011,12 @@ the console's `_selectBlueprint`): ghost instantiated under the placer,
 `ClearReferences(true)` (placer off, construction HUD icons shut,
 `RestoreEquipement`, `CanJump`), `CreateMode` off. `Game/BuildMode` puts
 it away on a Quick load and pulls the captured one out after the hands.
+The generic place / rotate icons (IL, T-1067): `Create.Update` runs
+`Grabber.ShowPlace` once while `CreateMode`, `!LockPlace` and
+`!Create.ShownPlace`, then sets `ShownPlace`; `ClearReferences` hides them
+without touching the flag, and only `PlaceGhostRoutine` and
+`OpenBookSequence` clear it - so a blueprint pulled out without the book
+has to clear it too.
 
 **The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
 
@@ -1233,6 +1239,26 @@ about a second. The plugin's postfix on `HandleLanded`, when a revive
 happened inside that call, stops the trigger and the routine,
 `CancelInvoke("resetAnimSpine")`, and applies `smoothEnableSpine`'s end
 state at once (v0.22.5 did only the first part; v0.22.6 the rest).
+A restore in place or a teleport keeps the live player, so a stagger that
+had begun played on at the spot (T-1063); `Game/StaggerReset` ends it and
+`DeathTools.BloodAsLoad` gives the screen blood the values
+`PlayerStats.Awake` writes on a load.
+
+**The other staggers (IL, 2026-12-22).** `PlayerStats.Explosion(dist < 15)`
+sets `isExplode` (2.2 s), then the damage FSM's `gotHitFall` (`Wait` 3.45 s,
+speeds 1.2, `resetHit` puts them back), `knockBackTrigger` and
+`playerHitReactions.enableExplodeCamera`: `MainRotator`, `CamRotator` and
+`FirstPersonCharacter` disabled, `useRootMotion`, `knockedDown`, `lockYCam`,
+continuous collision - all put back only by the coroutine's last block, once
+the full-body layer has left its `explode` state. While that state is current,
+`playerAnimatorControl.Update` writes the layer's weight 1 every frame (other
+actions fade out with their transition to idle); only the coroutine's
+`smoothDisableLayerNew(2)` lowers it, so a cut knockback must, or the body's
+idle arms hide the held item until the next attack (live, 5 of 5). An enemy's blow is the
+control FSM's (`blockReaction`), with `camShake1` on
+`playerHitReactions.camAnimation` (`enableHitState`); an explosion's shake is
+`explodeShake`. `FirstPersonCharacter.smoothEnableSpine` is started by name,
+so `StopCoroutine` by name stops it.
 
 **What a landing hurts from (IL, v0.23.9).** `FixedUpdate` calls
 `HandleLanded` on `Grounded && !prevGrounded` and `HandleStartJumping` on
@@ -1322,6 +1348,17 @@ step equips them. **That fails for the axe and the lighter (bridge,
 True). `AddItem` is then refused as well, and the hands end empty about
 1.5 s after the restore. The log shows `Inventory full message hidden:
 item 80` / `item 48`.
+
+**The step in full (IL, 2026-12-21, T-1047).** Per saved slot, before
+`UnlockEquipmentSlot`: `ItemUtils.ApplyEffectsToStats(item
+._equipedStatEffect, false, 1)` - the loaded stats already hold the
+equipped item's effect, and `Equip` adds it again. `Equip(int, bool)`
+checks the cap (`GetMaxAmountOf`; the caps of loaded entries are only set
+earlier in this same step), `Equip(InventoryItemView, bool)` does not.
+With `_equipmentSlotsIds` null the failsafes' `Contains` throws inside
+their own try blocks: nothing is added. Measured on v0.24.486: hands that
+differ from the capture were empty for 1.2-1.3 s after the restart
+returned.
 
 **The fallback's message after restores (IL + bridge, v0.24.129).** The
 step runs 1.5 s (scaled) + one frame after the load: `HideAllEquiped`,
@@ -2159,6 +2196,18 @@ Full load runs it 6 s after in game (the game's setup ~5 s in despawns
 everything first). Confirmed in cave 6: 3 of 3 placed after both, the
 babies stay at 7.
 
+**The setup waits for an empty list (IL, 2026-12-22, T-1046).**
+`setupFamilies` starts `despawnGo` for each active cannibal and then yields
+every frame while `activeCannibals.Count > 0`; only after that does it
+destroy `allWorldSpawns`, zero the counters and start `updateSpawns`.
+`despawnGo` waits 1 s first, then despawns at once (its `test` flag is always
+true, so the 70 m and off-camera branches never run). A cannibal spawned
+within that second keeps the setup waiting until every one is gone.
+`updateSpawns` removes destroyed entries from the lists once, at its start,
+and ends when `allWorldSpawns` reaches the wanted count: it is no permanent
+loop, so destroyed families still listed prove nothing about it. Cost (profiler,
+18 cannibals): the spawns 16-19 ms in one frame.
+
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
 spawn lists and calls `startSetupFamilies` (day > 0, or day 0 with
@@ -2480,7 +2529,9 @@ T-0468 for the second point):
 - **The plane axe.** A new game at control has no axe (the runner takes
   it in the plane); a save without one is given it by the load
   (`PlayerInventory.OnDeserialized`, bridge 2026-12-11; *Editing a
-  running game and saving it*).
+  running game and saving it*). The plugin's new-game start makes that
+  call itself at control since T-1061 (decisions.md *Answers
+  2026-12-21*; in game: owed, the task's `qa` line).
 
 **The site is a function of the wall clock** (IL + bridge, 2026-12-11,
 T-0616). `setPlanePosition`'s seed is `DateEx.ToUnixTimestamp(UtcNow)` =
@@ -3582,6 +3633,40 @@ wall up (bridge: `BlockCaveInsideView` active after `tp` into the Cave 6
 mouth), and one out left the caves see-through. `LoadSave.Activation` and
 `WakeInCave` call `disableCaveBlack`. `PlayerTeleport.CaveBlack` does the
 walk's switch from `SyncCaveState` / `ForceCaveState`.
+
+**The black boxes around the caves (bridge + IL, 2026-12-22, T-1072;
+`tasks/notes/pc-2026-12-22f`).** Not the cave-mouth walls above: large
+light-blocking meshes with no collider, `MeshFilter` + `MeshRenderer` under a
+bare `Transform`, in two groups. `Cave_Blockers/*` (root of scene
+`CaveProps_Streaming`, comes with `StreamCaveIn`): 12, one per cave
+(`Cave1..7_Blocking`, `Cave_HC_`, `CaveSnow_`, `CaveJunk_Blocking`,
+`CaveWest_`, `CaveEast_Blocker`), layer 17, material `black` (Legacy
+Shaders/Diffuse, colour 0,0,0), shadows `TwoSided`, always on, 67-1520 m. A
+second, inactive `Caves/Cave_Blockers` sits in `ForestMain_v08`.
+`Sections/EndGame_Blocking/*` (scene `endgame_streaming`): 6 around the lab
+(`EndGameCave Entrance / Artifact / BabyRoom / Office / Boss Cosy_01`,
+`EndGameCaveCrawlspaceCosy`), layer 17, not all black (Office:
+`CaveGroundAltWet`, shadows `On`). Only `Cave5_Blocking` carries a class:
+`CaveBlockingMask.Update` sets its renderer's `enabled` to
+`LocalPlayer.IsInCaves` every frame, so `enabled = false` does not hold
+there; `shadowCastingMode = ShadowsOnly` hides all of them and keeps the
+shadow (each mesh's own mode differs and is put back). From outside, at the
+lab and at Cave 6, the black slabs go; the light inside Cave 6 from the
+player's view did not change (one place, Ultra Low, daylight; other caves
+and higher shadow quality not checked). Not proved to be the exact boxes the
+author saw: they are the only large black meshes at both places.
+
+**Collision objects share one name (bridge, 2026-12-22, T-1072).** Within
+60 m of the Labskip spot 63 colliders are drawn, 21 over 20 m: the cave rock
+is 35 `MeshCollider`s on `Sections/EndgameCaves/Cave_Final_Collision/Collision`
+(layers 13 and 17, mesh `default`, not convex), the lab's invisible part 13
+`BoxCollider`s on `Sections/HellCorridor/Collision/Collision` (also
+`Collision (1)`, `(2)`; layer 25 Blocker), the ground
+`.../Cave_Final_Streaming/CaveFinal_Ground/CF_Ground` (481 m), all in
+`endgame_streaming`. `EndCollision` (main scene; 12 room children) has
+nothing within 60 m there. A filter by the name "Collision" takes rock and
+lab together (63 -> 13); the path fragment `Cave_Final_Collision/` the rock
+alone (63 -> 28).
 
 State: static `LocalPlayer.IsInCaves` (→ `ActiveAreaInfo.IsInCaves`).
 
@@ -5377,7 +5462,9 @@ the check cancelled (`CancelInvoke CheckMaterialToggle`): 0 collections
 in 3 of 3 exits. The component is disabled until the player owns the map
 (item 196, `CheckMapOwnerchip`), so a player without it marks no cell
 (IL only). The collector here runs after roughly 80-110 MB allocated
-since the last one (heap 300-420 MB).
+since the last one (heap 300-420 MB). A savestate restore's reload of the
+player does the same redraw: two collections of 176-182 ms, ~50 frames apart
+(profiler, 2026-12-22); `Game/CaveMapRedraw` draws it at once there (T-1046).
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene

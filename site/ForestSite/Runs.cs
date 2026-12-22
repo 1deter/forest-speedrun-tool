@@ -191,14 +191,22 @@ public sealed class Runs
                             WHERE segment_id = $s AND route = $r AND hidden = 0 AND held = 0 AND flagged = 0 GROUP BY runner_id";
         cmd.Parameters.AddWithValue("$s", segmentId);
         cmd.Parameters.AddWithValue("$r", route);
-        using var r = cmd.ExecuteReader();
+        // One runner across installs counts once (T-1059).
+        var persons = _store.Persons();
+        string me = Store.PersonOf(persons, runnerId);
+        var bests = new Dictionary<string, float>();
+        using (var r = cmd.ExecuteReader())
+            while (r.Read())
+            {
+                string who = Store.PersonOf(persons, r.GetString(0));
+                float d = (float)r.GetDouble(1);
+                if (who != me && (!bests.TryGetValue(who, out float had) || d < had)) bests[who] = d;
+            }
         int ahead = 0, runners = 1;
         float other = float.NaN;
-        while (r.Read())
+        foreach (float d in bests.Values)
         {
-            if (r.GetString(0) == runnerId) continue;
             runners++;
-            float d = (float)r.GetDouble(1);
             if (d < time) ahead++;
             if (float.IsNaN(other) || d < other) other = d;
         }
@@ -206,12 +214,16 @@ public sealed class Runs
     }
 
     /// A runner's best on a route so far (runs under review included, hidden
-    /// and held back ones not); NaN when they have none.
+    /// and held back ones not), on any of their linked installs (T-1059); NaN
+    /// when they have none.
     private float RunnerBest(string segmentId, string route, string runnerId)
     {
-        object best = _store.Scalar("SELECT MIN(duration) FROM runs WHERE segment_id = $s AND route = $r AND runner_id = $rid AND hidden = 0 AND held = 0",
-                                    ("$s", segmentId), ("$r", route), ("$rid", runnerId));
-        return best is double d ? (float)d : float.NaN;
+        var persons = _store.Persons();
+        string me = Store.PersonOf(persons, runnerId);
+        float best = float.NaN;
+        foreach (RunRow r in RunsOn(segmentId, route))   // fastest first
+            if (Store.PersonOf(persons, r.Runner) == me) { best = r.Duration; break; }
+        return best;
     }
 
     // --- hold back (T-0292) ---------------------------------------------------------
@@ -381,6 +393,7 @@ public sealed class Runs
         List<RouteRow> routes = Routes(segmentId);
         if (routes.Count == 0) return null;
         routes.Sort((a, b) => Newer(a, b) ? -1 : Newer(b, a) ? 1 : 0);
+        var persons = _store.Persons();
 
         var outRoutes = new JsonArray();
         for (int i = 0; i < routes.Count; i++)
@@ -394,9 +407,9 @@ public sealed class Runs
             foreach (RunRow run in runs) attempts.Add(run.AsAttempt());
             SplitStats stats = SplitStats.Build(attempts, seg.Checkpoints.Count);
 
-            // Per runner: their best run, and how many they uploaded.
+            // Per runner (all their linked installs, T-1059): their best run, and how many they uploaded.
             var board = new JsonArray();
-            foreach (var g in runs.GroupBy(x => x.Runner).Select(g => (best: g.OrderBy(x => x.Duration).First(), n: g.Count(), name: g.OrderByDescending(x => x.Recorded).First().Name))
+            foreach (var g in runs.GroupBy(x => Store.PersonOf(persons, x.Runner)).Select(g => (best: g.OrderBy(x => x.Duration).First(), n: g.Count(), name: g.OrderByDescending(x => x.Recorded).First().Name))
                                   .OrderBy(x => x.best.Duration))
                 board.Add(RunJson(g.best, rows, g.name, g.n));
 
@@ -482,17 +495,22 @@ public sealed class Runs
 
     /// Each runner's best on one route, fastest first, for the plugin's
     /// comparisons (Data/SiteBoard). Runs under review are left out.
-    public string BoardText(string segmentId, string route)
+    /// `asker` (T-1059): the asking game's runner id. A runner linked on two
+    /// installs is one row, under the asker's id when it is theirs, so the
+    /// game knows its own.
+    public string BoardText(string segmentId, string route, string asker = null)
     {
+        var persons = _store.Persons();
+        string me = Store.PersonOf(persons, asker);
         Segment seg = ParseBlock(Routes(segmentId).FirstOrDefault(x => x.Route == route)?.Block ?? "");
         int rows = seg.Checkpoints.Count + 1;
         var entries = new List<BoardEntry>();
-        foreach (var g in RunsOn(segmentId, route).Where(x => !x.Flagged).GroupBy(x => x.Runner))
+        foreach (var g in RunsOn(segmentId, route).Where(x => !x.Flagged).GroupBy(x => Store.PersonOf(persons, x.Runner)))
         {
             RunRow best = g.OrderBy(x => x.Duration).First();
             entries.Add(new BoardEntry
             {
-                RunId = best.Id, RunnerId = best.Runner, Duration = best.Duration,
+                RunId = best.Id, RunnerId = g.Key == me ? asker : g.Key, Duration = best.Duration,
                 Name = g.OrderByDescending(x => x.Recorded).First().Name,
                 Splits = SplitStats.SplitsOf(best.AsAttempt(), rows),
             });
@@ -501,10 +519,12 @@ public sealed class Runs
         return SiteBoard.Write(entries);
     }
 
-    /// One runner's runs on one route, fastest first.
+    /// One runner's runs on one route (all their linked installs), fastest first.
     public JsonArray RunnerRuns(string segmentId, string route, string runnerId)
     {
-        List<RunRow> runs = RunsOn(segmentId, route).Where(x => x.Runner == runnerId).OrderBy(x => x.Duration).ToList();
+        var persons = _store.Persons();
+        string who = Store.PersonOf(persons, runnerId);
+        List<RunRow> runs = RunsOn(segmentId, route).Where(x => Store.PersonOf(persons, x.Runner) == who).OrderBy(x => x.Duration).ToList();
         Segment seg = ParseBlock(Routes(segmentId).FirstOrDefault(x => x.Route == route)?.Block ?? "");
         var list = new JsonArray();
         foreach (RunRow r in runs) list.Add(RunJson(r, seg.Checkpoints.Count + 1, r.Name, 0));
@@ -635,7 +655,9 @@ public sealed class Runs
         using var cmd = c.CreateCommand();
         cmd.CommandText = @"
 SELECT r.segment_id, r.route, r.name, r.category, r.block, r.community, r.first_seen,
-       COUNT(x.id), COUNT(DISTINCT x.runner_id), MIN(x.duration), MAX(x.uploaded),
+       COUNT(x.id),
+       COUNT(DISTINCT COALESCE((SELECT 'src:' || l.src_id FROM src_links l JOIN runners p ON p.id = l.runner_id
+                                WHERE l.runner_id = x.runner_id AND p.banned = 0), x.runner_id)), MIN(x.duration), MAX(x.uploaded),
        COALESCE((SELECT o.runner_name FROM runs o WHERE o.runner_id = r.owner AND o.held = 0 ORDER BY o.id DESC LIMIT 1),
                 (SELECT n.name FROM runners n WHERE n.id = r.owner), ''), r.owner
 FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.route AND x.hidden = 0 AND x.held = 0

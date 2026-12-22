@@ -83,7 +83,7 @@ namespace ForestOverlay.Modules
             _boardFetching = _boardKey;
             _boardFetchedAt = Time.unscaledTime;
             if (_others.Count == 0) _boardState = "Other runners: asking the website...";
-            Ctx.Runner.StartCoroutine(FetchBoardRoutine(_boardKey, SiteBoard.Url(SiteUrl, _timer.Segment.Id, _timer.ArmedRoute), _timer.SplitRows));
+            Ctx.Runner.StartCoroutine(FetchBoardRoutine(_boardKey, SiteBoard.Url(SiteUrl, _timer.Segment.Id, _timer.ArmedRoute, _timer.SiteRunnerIdNow()), _timer.SplitRows));
         }
 
         private IEnumerator FetchBoardRoutine(string key, string url, int rows)

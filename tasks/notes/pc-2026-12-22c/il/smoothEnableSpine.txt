@@ -1,0 +1,239 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : smoothEnableSpine
+
+=== animEventsManager::smoothEnableSpine ===
+    IL_0000: newobj System.Void animEventsManager/<smoothEnableSpine>c__Iterator1::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld animEventsManager animEventsManager/<smoothEnableSpine>c__Iterator1::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== animEventsManager/<smoothEnableSpine>c__Iterator1::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== animEventsManager/<smoothEnableSpine>c__Iterator1::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 animEventsManager/<smoothEnableSpine>c__Iterator1::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 animEventsManager/<smoothEnableSpine>c__Iterator1::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_00ca
+    IL_001c: br IL_00e1
+    IL_0021: ldarg.0
+    IL_0022: ldfld animEventsManager animEventsManager/<smoothEnableSpine>c__Iterator1::$this
+    IL_0027: ldstr "smoothDisableSpine"
+    IL_002c: call System.Void UnityEngine.MonoBehaviour::StopCoroutine(System.String)
+    IL_0031: ldarg.0
+    IL_0032: ldc.r4 0
+    IL_0037: stfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<t>__0
+    IL_003c: ldarg.0
+    IL_003d: ldarg.0
+    IL_003e: ldfld animEventsManager animEventsManager/<smoothEnableSpine>c__Iterator1::$this
+    IL_0043: ldfld UnityEngine.Animator animEventsManager::animator
+    IL_0048: ldc.i4.4
+    IL_0049: callvirt System.Single UnityEngine.Animator::GetLayerWeight(System.Int32)
+    IL_004e: stfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<startVal>__0
+    IL_0053: ldarg.0
+    IL_0054: ldarg.0
+    IL_0055: ldfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<startVal>__0
+    IL_005a: stfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<val>__0
+    IL_005f: br IL_00ca
+    IL_0064: ldarg.0
+    IL_0065: ldarg.0
+    IL_0066: ldfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<t>__0
+    IL_006b: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0070: ldc.r4 2
+    IL_0075: mul
+    IL_0076: add
+    IL_0077: stfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<t>__0
+    IL_007c: ldarg.0
+    IL_007d: ldarg.0
+    IL_007e: ldfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<startVal>__0
+    IL_0083: ldc.r4 1
+    IL_0088: ldarg.0
+    IL_0089: ldfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<t>__0
+    IL_008e: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_0093: stfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<val>__0
+    IL_0098: ldarg.0
+    IL_0099: ldfld animEventsManager animEventsManager/<smoothEnableSpine>c__Iterator1::$this
+    IL_009e: ldfld UnityEngine.Animator animEventsManager::animator
+    IL_00a3: ldc.i4.4
+    IL_00a4: ldarg.0
+    IL_00a5: ldfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<val>__0
+    IL_00aa: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_00af: ldarg.0
+    IL_00b0: ldnull
+    IL_00b1: stfld System.Object animEventsManager/<smoothEnableSpine>c__Iterator1::$current
+    IL_00b6: ldarg.0
+    IL_00b7: ldfld System.Boolean animEventsManager/<smoothEnableSpine>c__Iterator1::$disposing
+    IL_00bc: brtrue.s IL_00c5
+    IL_00be: ldarg.0
+    IL_00bf: ldc.i4.1
+    IL_00c0: stfld System.Int32 animEventsManager/<smoothEnableSpine>c__Iterator1::$PC
+    IL_00c5: br IL_00e3
+    IL_00ca: ldarg.0
+    IL_00cb: ldfld System.Single animEventsManager/<smoothEnableSpine>c__Iterator1::<t>__0
+    IL_00d0: ldc.r4 1
+    IL_00d5: blt IL_0064
+    IL_00da: ldarg.0
+    IL_00db: ldc.i4.m1
+    IL_00dc: stfld System.Int32 animEventsManager/<smoothEnableSpine>c__Iterator1::$PC
+    IL_00e1: ldc.i4.0
+    IL_00e2: ret
+    IL_00e3: ldc.i4.1
+    IL_00e4: ret
+
+=== animEventsManager/<smoothEnableSpine>c__Iterator1::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object animEventsManager/<smoothEnableSpine>c__Iterator1::$current
+    IL_0006: ret
+
+=== animEventsManager/<smoothEnableSpine>c__Iterator1::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object animEventsManager/<smoothEnableSpine>c__Iterator1::$current
+    IL_0006: ret
+
+=== animEventsManager/<smoothEnableSpine>c__Iterator1::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean animEventsManager/<smoothEnableSpine>c__Iterator1::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 animEventsManager/<smoothEnableSpine>c__Iterator1::$PC
+    IL_000e: ret
+
+=== animEventsManager/<smoothEnableSpine>c__Iterator1::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== FirstPersonCharacter::smoothEnableSpine ===
+    IL_0000: newobj System.Void FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld FirstPersonCharacter FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_00cc
+    IL_001c: br IL_0114
+    IL_0021: ldarg.0
+    IL_0022: ldc.r4 0
+    IL_0027: stfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<t>__0
+    IL_002c: ldarg.0
+    IL_002d: ldc.r4 0
+    IL_0032: stfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<val>__0
+    IL_0037: br IL_00cc
+    IL_003c: ldarg.0
+    IL_003d: ldarg.0
+    IL_003e: ldfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<t>__0
+    IL_0043: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0048: ldc.r4 2
+    IL_004d: mul
+    IL_004e: add
+    IL_004f: stfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<t>__0
+    IL_0054: ldarg.0
+    IL_0055: ldc.r4 0
+    IL_005a: ldc.r4 1
+    IL_005f: ldarg.0
+    IL_0060: ldfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<t>__0
+    IL_0065: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_006a: stfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<val>__0
+    IL_006f: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0074: ldstr "drawBowBool"
+    IL_0079: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_007e: brtrue IL_009a
+    IL_0083: ldarg.0
+    IL_0084: ldfld FirstPersonCharacter FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$this
+    IL_0089: ldfld UnityEngine.Animator FirstPersonCharacter::animator
+    IL_008e: ldc.i4.4
+    IL_008f: ldarg.0
+    IL_0090: ldfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<val>__0
+    IL_0095: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_009a: ldarg.0
+    IL_009b: ldfld FirstPersonCharacter FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$this
+    IL_00a0: ldfld UnityEngine.Animator FirstPersonCharacter::animator
+    IL_00a5: ldc.i4.1
+    IL_00a6: ldarg.0
+    IL_00a7: ldfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<val>__0
+    IL_00ac: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_00b1: ldarg.0
+    IL_00b2: ldnull
+    IL_00b3: stfld System.Object FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$current
+    IL_00b8: ldarg.0
+    IL_00b9: ldfld System.Boolean FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$disposing
+    IL_00be: brtrue.s IL_00c7
+    IL_00c0: ldarg.0
+    IL_00c1: ldc.i4.1
+    IL_00c2: stfld System.Int32 FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$PC
+    IL_00c7: br IL_0116
+    IL_00cc: ldarg.0
+    IL_00cd: ldfld System.Single FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::<t>__0
+    IL_00d2: ldc.r4 1
+    IL_00d7: blt IL_003c
+    IL_00dc: ldarg.0
+    IL_00dd: ldfld FirstPersonCharacter FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$this
+    IL_00e2: ldc.i4.0
+    IL_00e3: stfld System.Boolean FirstPersonCharacter::jumpCoolDown
+    IL_00e8: ldarg.0
+    IL_00e9: ldfld FirstPersonCharacter FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$this
+    IL_00ee: ldc.i4.1
+    IL_00ef: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_00f4: ldsfld playerHitReactions TheForest.Utils.LocalPlayer::HitReactions
+    IL_00f9: callvirt System.Void playerHitReactions::disableControllerFreeze()
+    IL_00fe: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_0103: ldc.r4 5
+    IL_0108: stfld System.Single SimpleMouseRotator::rotationSpeed
+    IL_010d: ldarg.0
+    IL_010e: ldc.i4.m1
+    IL_010f: stfld System.Int32 FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$PC
+    IL_0114: ldc.i4.0
+    IL_0115: ret
+    IL_0116: ldc.i4.1
+    IL_0117: ret
+
+=== FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$current
+    IL_0006: ret
+
+=== FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$current
+    IL_0006: ret
+
+=== FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::$PC
+    IL_000e: ret
+
+=== FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+
+# 14 match(es)

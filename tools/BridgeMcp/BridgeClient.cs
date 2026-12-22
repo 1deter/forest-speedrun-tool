@@ -12,7 +12,9 @@ namespace ForestOverlay.BridgeMcp
     // Where the game lives. FOREST_ROOT is a User-scope variable on the
     // author's machine and shells spawned by tooling do not inherit it,
     // so the registry copy is read too (as scripts/bridge.sh does).
-    // FOREST_BRIDGE overrides the bridge folder alone.
+    // FOREST_BRIDGE overrides the bridge folder alone. The checkout's
+    // .forest-root beats both (GameInstall): a second checkout
+    // drives a second copy of the game (T-0641).
     // ------------------------------------------------------------------
     internal sealed class ForestPaths
     {
@@ -30,11 +32,13 @@ namespace ForestOverlay.BridgeMcp
 
         public ForestPaths()
         {
-            Root = Env("FOREST_ROOT") ?? DefaultRoot;
+            string aimed = GameInstall.RootFromFile(Tools.RepoRoot());
+            Root = aimed ?? Env("FOREST_ROOT") ?? DefaultRoot;
+            GameProcess.Root = Root;
             BepInEx = Path.Combine(Root, "BepInEx");
             Plugins = Path.Combine(BepInEx, "plugins");
             OverlayConfig = Path.Combine(BepInEx, "config", "ForestOverlay");
-            Bridge = Env("FOREST_BRIDGE") ?? Path.Combine(OverlayConfig, "bridge");
+            Bridge = (aimed == null ? Env("FOREST_BRIDGE") : null) ?? Path.Combine(OverlayConfig, "bridge");
             LogOutput = Path.Combine(BepInEx, "LogOutput.log");
             KeptLogs = Path.Combine(OverlayConfig, "logs");
             ConfigFile = Path.Combine(BepInEx, "config", "com.deter.forestoverlay.cfg");
@@ -99,11 +103,39 @@ namespace ForestOverlay.BridgeMcp
     {
         public const string Name = "TheForest";
 
+        /// The install whose game this is (ForestPaths sets it).
+        public static string Root;
+
+        /// This install's running game, never another copy's; null when none.
         public static Process Find()
         {
             Process[] all = Process.GetProcessesByName(Name);
-            for (int i = 1; i < all.Length; i++) all[i].Dispose();
-            return all.Length > 0 ? all[0] : null;
+            var running = new List<(int pid, string folder)>();
+            foreach (Process p in all) running.Add((p.Id, Folder(p)));
+            int pid = GameInstall.Pick(running, Root, GameInstall.IsCopy(Root));
+            Process mine = null;
+            foreach (Process p in all)
+            {
+                if (p.Id == pid) mine = p;
+                else p.Dispose();
+            }
+            return mine;
+        }
+
+        /// Another copy's game runs beside this install's.
+        public static bool OtherRunning()
+        {
+            var running = new List<(int pid, string folder)>();
+            foreach (Process p in Process.GetProcessesByName(Name))
+                using (p) running.Add((p.Id, Folder(p)));
+            return GameInstall.OtherRuns(running, Root, GameInstall.IsCopy(Root));
+        }
+
+        private static string Folder(Process p)
+        {
+            try { return Path.GetDirectoryName(p.MainModule.FileName); }
+            catch (System.ComponentModel.Win32Exception) { return null; }   // still starting, or not ours to read
+            catch (InvalidOperationException) { return null; }               // it exited meanwhile
         }
 
         public static bool Running

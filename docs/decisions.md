@@ -247,6 +247,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   Swap only with the game closed or at the title screen: rename the
   author's slot to `SlotN.deter-backup`, copy maks's in, afterwards
   delete it and rename the backup back.
+  The author does not mind what testers do with the slots (author,
+  2026-12-22: "i don't care too much about the saves. use them as you
+  will"): one backup of the saves folder per session is enough.
 - **QA team** (author, 2026-09-25): ~3 runners (maks among them) test
   features and what the author cannot easily do. Lists go to the team,
   kept light (volunteers; never what the author or the bridge
@@ -1724,13 +1727,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   admin's save never goes into a real slot (their saves stay intact -
   the extra patch is not proved yet); the plane axe at a premade load is
   the game's own start behaviour, how runs have always worked - nothing
-  to tell the moderators. On the recommendation (author, same day): the
+  to tell the moderators (2026-12-21: a new-game start gives it too,
+  *Answers 2026-12-21* below). On the recommendation (author, same day): the
   item-cap patch moves into the run file, on only while the running
   category sets caps (it only restricts; a run with the practice file
   loaded is never official, so event runs could not use it otherwise).
   The editor lives in the practice file, not behind an admin mode in
   the run file: the run file never carries the add-item / set-value
-  calls at all, so nothing in it can give items, whoever unlocks what -
+  calls at all, so nothing in it can give items, whoever unlocks what
+  (one exception since 2026-12-21: the plane axe at a new-game start,
+  *Answers 2026-12-21* below) -
   the admin link-code sign-in (T-0598) still decides who may submit a
   start, the site checks that token either way. The run file only
   downloads a start, checks its hash, loads it and shows its sheet.
@@ -1796,6 +1802,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runner id (T-0478) stays the site's key for every runner; the link says
   "this id is speedrun.com user X" and a linked runner shows under that
   name, one row across installs; an unlinked one keeps the in-game name.
+  **A reinstall is the same runner** (author, 2026-12-21, T-1059: a fresh
+  install "forgot who I was"): id and token are also kept outside the game
+  folder; ids already split are joined by an admin, and the author's three
+  `deter` entries become one (his pick on a decision card).
 - **Private attempts and secret runs** (author, 2026-12-12, T-0650 /
   T-0292): a finished attempt is public as before; a reset, closed or
   unfinished one is seen only by its runner (and admins). Secret runs
@@ -2384,3 +2394,57 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **The run page's field labels are bold** (author, 2026-12-20, card on QA #45, T-1013): the small label over an open list (PLANE SPAWN) takes the list's bold weight; the shared list rows keep theirs.
 - **The game's Ghost building tint list** (author, 2026-12-20, card on QA #41, T-0997): its choices show the game's own tint pictures (not our drawn cubes, not names alone), and the list takes no typing; other lists keep their typing. Each choice shows both of the row's cubes, as the closed row does (author, 2026-12-20, card; T-1030).
 - **The game's settings sliders in our style** (author, 2026-12-20, card on QA #40, T-0996): the brightness and contrast rows show the typed number and keep a small mark at the game's default.
+
+## Answers 2026-12-21 (project chat, after the meeting with the speedrun.com admin)
+
+- **A new-game start gives the plane axe at control** (author with the
+  speedrun.com admin, 2026-12-21, T-1061): "we should give the player the
+  plane axe off of spawn rather than them having to pick it up manually
+  (replicate the functionality of the category saves in that regard),
+  since so many runs for years have been doing it this way". Runs have
+  always started from a category save, and the game's load gives a save
+  the plane axe (`PlayerInventory.OnDeserialized`, game-notes *The load's
+  item failsafes*; the "Normal Any%" save loads with it); the tool's
+  new-game start (*A standard run starts as the game's own new game*)
+  left the runner to take it in the plane. Now `NewGameStart` makes the
+  load's own call at control (`AddItem(_defaultWeaponItemId, 1, true,
+  false, null)`, only when not owned), in a run and in a practice spot's
+  new-game start alike. The axe in the plane stays, as after a save load.
+  **This is the one exception to "the run file never carries the
+  add-item calls"** (*Custom starts* above, router rule 12): one fixed
+  call with the game's own item id, nothing a runner or a category can
+  steer. The start's hash changes with it (`RunPreset.NewGameMechanism`
+  7): a start with the axe is not the start without it. The site still
+  accepts mechanism 6 (the coordinator's ask, 2026-12-21: an honest run
+  from a runner who has not updated is judged by the start it had), and
+  says so on the run's page; whether those runs stop counting one day is
+  the author's call. Replaces
+  save-editor.md question 8's "nothing to build".
+
+## Replay world restore (author, 2026-12-21, project thread decision cards)
+
+The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open
+questions; the author answered them on cards on 2026-12-21:
+
+- **WATCH in a game reloads the spot's start** first, like RESTART, always.
+- **When a replay ends** the runner is put back where they stood before it
+  started (not at the spot's start).
+- **Cave light:** the spectator chooses. The replay shows the run as the
+  runner saw it, and the spectator can add a light while watching. The
+  author asked for both; "as recorded" being the default is the
+  coordinator's reading, not the author's words.
+- **An online run whose spot is not on this PC:** WATCH fetches the spot's
+  start state from the site, then loads and plays.
+- **How the world follows the ghost:** the hidden player rides along with
+  the ghost, so the game streams caves and areas and plays the surrounding
+  sounds itself (QA notes 5 and 6, 2026-12-21). This was the coordinator's
+  call as a build choice, since it is the only way proven live. If the
+  triggers it passes cause visible side effects, tell the coordinator.
+- Defaults taken (no card): a replay never starts an official run; at the
+  title, a replay with no spot asks the runner to load a game first; a
+  new-game run's replay loads a fresh game under the cover.
+
+## Timed spot sounds (author, 2026-12-21, project thread decision card)
+
+QA note 4: one Settings row, off by default, plays a short sound on a
+checkpoint and on a finish, and a different one on a new best.
