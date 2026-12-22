@@ -1055,7 +1055,7 @@ board page shows all of it.
   it allows, as in game (`RunsBoard.BoardDifficulty`, T-0738), so none is
   offered and a `difficulty=` is dropped; any other keeps a board for each,
   and `difficulty=default` is the one it opens on: the one most runners are
-  on, none ahead the category's own default, else Normal. Also there:
+  on, none ahead the category's own default, else Normal (`Creative` too: it has none). Also there:
   `category` (`Categories.View`: the rules), `endName`, `srcUrl` (its board
   on speedrun.com: the address the poll was answered with, kept in
   `speedrun_boards`; before a poll its category page), and with
