@@ -2550,8 +2550,8 @@ parser knows.
   playback now takes up a key's step evenly over the last quarter
   second before it instead of jumping, and only a step bigger than
   0.15 s of the faster key's speed, 36 cm at least and 3 m at most,
-  stays a jump: see the PC result below). The cap is 120,000 keys (15,000 the
-  boss's alone, 16,000 the animals' share). The three fights put through
+  stays a jump: see the PC result below). The cap was 120,000 keys (15,000 the
+  boss's alone, 16,000 the animals' share) until T-1233 (*Saved runs are packed*). The three fights put through
   the recorder's own code again at these: 29,769 keys to 12,136 (72 s,
   six cannibals and a rabbit), 29,773 to 11,341, and 17,305 to 6,536
   (31.6 s, about ten); bytes 1,011 KB to 447 KB, 978 to 432, 610 to
@@ -2963,7 +2963,7 @@ his to overturn.
   creatures pool (game-notes *Animals as a replay sees them*), in **8
   slots of their own** (the nearest within 40 m, out at 50 m) so wildlife
   never takes a cannibal's slot, with **their own share of the cap**
-  (16,000 of the 120,000 keys, 150 tracks; T-1171): when it is used up the animals
+  (a third of the keys; T-1171, T-1233): when it is used up the animals
   stop and the enemies go on. Place and yaw from the Animator's object
   (the root lags and does not turn); the copy's animator object is put
   there too. Kind `animal:deerGo`; other `...Go` prefabs (goose, worm) are
@@ -3027,7 +3027,9 @@ savings will be huge").
   4.4 cm, 1 degree, 39 ms at worst) was offered and not taken. All other
   numbers stay as recorded and packing is exact to the byte.
 - **Enemy recording is not to be clipped** (author, 2026-12-22). The caps
-  become a high safety stop: T-1233, not done yet.
+  are only a stop against running out of memory now (T-1233): 3,000,000
+  keys, about five hours of six fighting cannibals, 1,000,000 of them the
+  animals' and 100,000 the boss's alone; a run that hits one says so in the log.
 - **Our own packer, `Data/RunPack`.** Unity 5.6's Mono has no working
   DeflateStream, and knowing the text is lines of numbers does far better.
   Measured on tester 1's recordings: six cannibals for 72 s, 1,531 KB of

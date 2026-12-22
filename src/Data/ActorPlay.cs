@@ -112,22 +112,37 @@ namespace ForestOverlay.Data
         {
             kinds.Clear();
             most.Clear();
-            int n = actors.Count;
-            float[] gone = new float[n];
-            for (int i = 0; i < n; i++) gone[i] = actors[i].GoneAt;
-            for (int i = 0; i < n; i++)
+            // A two hour run has thousands of actors, so not each against each: a kind's comings and
+            // goings in order of time, and at each coming those come so far less those gone by then.
+            List<List<float>> come = new List<List<float>>(), gone = new List<List<float>>();
+            for (int i = 0; i < actors.Count; i++)
             {
                 ActorTrack a = actors[i];
                 int at = kinds.IndexOf(a.Kind);
-                if (at < 0) { at = kinds.Count; kinds.Add(a.Kind); most.Add(0); }
-                if (most[at] >= MaxCopiesPerKind) continue;
-                int on = 0;
-                for (int k = 0; k < n; k++)
+                if (at < 0)
                 {
-                    ActorTrack o = actors[k];
-                    if (o.From <= a.From && a.From < gone[k] && o.Kind == a.Kind) on++;
+                    at = kinds.Count;
+                    kinds.Add(a.Kind);
+                    most.Add(0);
+                    come.Add(new List<float>());
+                    gone.Add(new List<float>());
                 }
-                if (on > most[at]) most[at] = Math.Min(on, MaxCopiesPerKind);
+                float off = a.GoneAt;
+                if (off <= a.From) continue;   // never on stage
+                come[at].Add(a.From);
+                gone[at].Add(off);
+            }
+            for (int k = 0; k < kinds.Count; k++)
+            {
+                List<float> c = come[k], g = gone[k];
+                c.Sort();
+                g.Sort();
+                int left = 0;
+                for (int i = 0; i < c.Count; i++)
+                {
+                    while (left < g.Count && g[left] <= c[i]) left++;
+                    most[k] = Math.Max(most[k], Math.Min(i + 1 - left, MaxCopiesPerKind));
+                }
             }
         }
 
