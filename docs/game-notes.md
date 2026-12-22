@@ -1877,7 +1877,7 @@ the live player wears (a run file holds no clothes or face).
     instantiated from `_weaponFirePrefab` under `_weaponFireSpawn` (else the
     cloth), then `weaponFireParticleController` unparents its particles and
     follows the weapon: a copy of the hand has none. Its light: particle
-    size 1.2 x 3/7 (cloth) or 6/7 (item), x 0.8 while swinging a cloth. It does not
+    size 1.2 (x 0.75 swinging) x 3/7 (cloth, x 0.8 swinging) or 6/7 (item). It does not
     shrink with the fuel.
   - Molotov, flare: `LightableItemController.fire` / `LightableFlareController.fire`
     and `flareHeldAnimSetup._flareLight`, by `activeSelf`; `isLit` and

@@ -44,6 +44,10 @@ namespace ForestOverlay.Game
         private static readonly Func<object, int> ClothState = StateOf(Cloth);
         private static readonly Func<object, int> ItemState = Burnable == null ? null : FastField.Instance<int>(Burnable.GetField("_state", Any));
 
+        // The fire's own light, on either burner; its strength drops while the weapon swings.
+        private static readonly Func<object, object> ClothLight = Cloth == null ? null : FastField.Instance<object>(Cloth.GetField("_firelight", Any));
+        private static readonly Func<object, object> ItemLight = Burnable == null ? null : FastField.Instance<object>(Burnable.GetField("_firelight", Any));
+
         private static Type GameType(string name) { return GameBridge.FindGameType(name) ?? GameBridge.FindGameType(name.Substring(name.LastIndexOf('.') + 1)); }
 
         private static Func<object, int> StateOf(Type t)
@@ -85,8 +89,11 @@ namespace ForestOverlay.Game
                 return s;
             }
 
+            /// Its light's brightness; for a burning weapon, its fire's.
             public float Level()
             {
+                Light fire = Cloth != null && ClothLight != null ? ClothLight(Cloth) as Light : Item != null && ItemLight != null ? ItemLight(Item) as Light : null;
+                if (fire != null) return fire.intensity;
                 return Light == null || Flickers || !Light.enabled ? -1f : Light.intensity;
             }
         }
@@ -172,9 +179,14 @@ namespace ForestOverlay.Game
             return v is float ? (float)v : fallback;
         }
 
-        /// LighterControler, on LocalPlayer.SpecialItems.
+        /// The lighter's LighterControler: LocalPlayer.Inventory.DefaultLight, else on LocalPlayer.SpecialItems.
         internal static Component Lighter()
         {
+            object inv = Local("Inventory");
+            Component light = Field<Component>(inv, "DefaultLight");
+            PropertyInfo dp = light != null || inv == null ? null : inv.GetType().GetProperty("DefaultLight", Any);
+            if (dp != null) light = dp.GetValue(inv, null) as Component;
+            if (light != null && light.GetType().Name == "LighterControler") return light;
             Type t = GameBridge.FindGameType("TheForest.Items.Special.LighterControler");
             object items = Local("SpecialItems");
             GameObject go = items as GameObject;
@@ -256,6 +268,7 @@ namespace ForestOverlay.Game
         private readonly Dictionary<int, GameObject> _models = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, List<HeldFx.Part>> _parts = new Dictionary<int, List<HeldFx.Part>>();
         private static readonly int[] OnThePlayer = { HeldFxTrack.PlayerFlamesId, HeldFxTrack.LighterFlameId, HeldFxTrack.FirstLogId, HeldFxTrack.SecondLogId };
+        private static readonly string[] SpecialNames = { "PlayerStats.PlayerFlames", "LighterControler._lighterFlame", "LogControler._logsHeld[0]", "LogControler._logsHeld[1]" };
         private Component _lighter;
         private Func<object, int> _sparks;
         private Transform _player;
@@ -266,7 +279,7 @@ namespace ForestOverlay.Game
         /// Null when nothing can be read.
         public HeldFxSample Read(Transform player, int[] held, int count)
         {
-            if (_failed) return null;
+            if (_failed && player == _player) return null;   // tried again with the next player (a load)
             try
             {
                 if (player != _player || (_lighter == null && !ReferenceEquals(_lighter, null))) Bind(player);   // a load made another player
@@ -279,7 +292,8 @@ namespace ForestOverlay.Game
             catch (Exception ex)
             {
                 _failed = true;
-                _log.LogWarning("Held lights: not recorded from here on (" + ex.GetType().Name + " " + ex.Message + ").");
+                _player = player;
+                _log.LogWarning("Held lights: not recorded until the next load (" + ex.GetType().Name + " " + ex.Message + ").");
                 return null;
             }
         }
@@ -287,6 +301,7 @@ namespace ForestOverlay.Game
         private void Bind(Transform player)
         {
             _player = player;
+            _failed = false;
             _parts.Clear();
             HeldFx.LiveModels(_models);
             _lighter = HeldFx.Lighter();
@@ -295,6 +310,8 @@ namespace ForestOverlay.Game
             if (_told) return;
             _told = true;
             string missing = HeldFx.Missing() + (_sparks == null ? " LighterControler._sparks" : "");
+            for (int i = 0; i < OnThePlayer.Length; i++)
+                if (HeldFx.Special(OnThePlayer[i]) == null) missing += " " + SpecialNames[i];
             if (missing.Length > 0) _log.LogWarning("Held lights: not found, so not recorded:" + missing + ".");
         }
 

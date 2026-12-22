@@ -17,7 +17,7 @@ namespace ForestOverlay.Game
     {
         private static bool _bound;
         private static Type _emitter;
-        private static FieldInfo _path;
+        private static FieldInfo _path, _onEnable;
         private static MethodInfo _create;
 
         private static void Bind()
@@ -26,6 +26,7 @@ namespace ForestOverlay.Game
             _emitter = GameBridge.FindGameType("FMOD_StudioEventEmitter");
             if (_emitter == null) return;
             _path = _emitter.GetField("path", HeldFx.Any);
+            _onEnable = _emitter.GetField("startEventOnAwake", HeldFx.Any);
             _create = _emitter.GetMethod("CreateStartOnAwakeEmitter", HeldFx.Any, null, new[] { typeof(Transform), typeof(string) }, null);
         }
 
@@ -35,6 +36,8 @@ namespace ForestOverlay.Game
             if (!_bound) Bind();
             if (_emitter == null || _path == null) return null;
             Component c = go.GetComponent(_emitter);
+            // Without the flag it waits to be told to play, and nothing here tells it.
+            if (c != null && _onEnable != null && !(bool)_onEnable.GetValue(c)) return null;
             string path = c == null ? null : _path.GetValue(c) as string;
             return string.IsNullOrEmpty(path) ? null : path;
         }

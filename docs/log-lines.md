@@ -925,7 +925,7 @@ Meaning: A replay's lighter, flashlight, fire and logs in the hand (T-1183): how
 Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
 
 - warning `Held lights: not found, so not recorded:<missing>.`
-- warning `Held lights: not recorded from here on (<..> <ex.Message>).`
+- warning `Held lights: not recorded until the next load (<..> <ex.Message>).`
 - warning `Held lights: <..> not set up (<..> <ex.Message>).`
 - info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
 - warning `Held lights: no fire to show on <live.name>.`

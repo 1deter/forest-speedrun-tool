@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using BepInEx.Logging;
 using ForestOverlay.Data;
 using UnityEngine;
@@ -37,6 +38,9 @@ namespace ForestOverlay.Game
             public Renderer Mesh;
             public Light Light;
             public GameObject Fire;    // the burning flame, made up front
+            public Light[] FireLights;
+            public Renderer Also;      // what looks different while this is on (a flare's body)
+            public Material AlsoOn, AlsoOff;
             public Material Own, Alight;
             public string Loop;        // its running sound, while it is on
             public GameObject Sound;
@@ -82,17 +86,41 @@ namespace ForestOverlay.Game
                 Transform at = r == null ? null : Twin(l, c, r.transform);
                 if (at != null) at.GetComponent<Renderer>().enabled = false;   // no cloth wrapped
                 Switch(l, c, HeldFx.Field<GameObject>(found[i], "_customFireEffect"), false);
+                PutOut(l, c, found[i], "_clothDisolveMat");
             }
+            found = Of(live, HeldFx.Burnable);
+            for (int i = 0; i < found.Length; i++) PutOut(l, c, found[i], "_disolveMat");
             found = Of(live, HeldFx.Lightable);
             for (int i = 0; i < found.Length; i++) Switch(l, c, HeldFx.Field<GameObject>(found[i], "fire"), false);
             found = Of(live, HeldFx.LightableFlare);
             for (int i = 0; i < found.Length; i++) Switch(l, c, HeldFx.Field<GameObject>(found[i], "fire"), false);
             found = Of(live, HeldFx.HeldFlare);
-            for (int i = 0; i < found.Length; i++) Switch(l, c, HeldFx.Field<GameObject>(found[i], "_flareLight"), false);
+            for (int i = 0; i < found.Length; i++)
+            {
+                Switch(l, c, HeldFx.Field<GameObject>(found[i], "_flareLight"), false);
+                Switch(l, c, HeldFx.Field<GameObject>(found[i], "_cap"), true);
+                Switch(l, c, HeldFx.Field<GameObject>(found[i], "_capHeld"), false);
+                Renderer body = HeldFx.Field<Renderer>(found[i], "_flareBody");
+                Transform at = body == null ? null : Twin(l, c, body.transform);
+                Material unlit = HeldFx.Field<Material>(found[i], "_unlitBodyMat");
+                if (at != null && unlit != null) at.GetComponent<Renderer>().sharedMaterial = unlit;
+            }
             Switch(l, c, HeldFx.Special(HeldFxTrack.LighterFlameId), true);
             Switch(l, c, HeldFx.Special(HeldFxTrack.PlayerFlamesId), false);
             Switch(l, c, HeldFx.Special(HeldFxTrack.FirstLogId), false);
             Switch(l, c, HeldFx.Special(HeldFxTrack.SecondLogId), false);
+        }
+
+        /// The watcher's weapon may be burning: no fire on the copy, and its own material back.
+        private static void PutOut(Transform live, Transform copy, Component burner, string dissolve)
+        {
+            Switch(live, copy, HeldFx.Field<GameObject>(burner, "_weaponFire"), false);
+            Renderer r = burner.GetComponent<Renderer>();
+            Material normal = HeldFx.Field<Material>(burner, "_normalMat");
+            Transform at = r == null ? null : Twin(live, copy, r.transform);
+            if (at == null || normal == null) return;
+            if (r.sharedMaterial == HeldFx.Field<Material>(burner, "_burningMat") || r.sharedMaterial == HeldFx.Field<Material>(burner, dissolve))
+                at.GetComponent<Renderer>().sharedMaterial = normal;
         }
 
         private static readonly Component[] None = new Component[0];
@@ -212,9 +240,23 @@ namespace ForestOverlay.Game
             if (live != null)
             {
                 p.Loop = HeldSound.LoopOf(live.gameObject);
+                Flare(p, live, at, id < 0 ? null : liveOf(id), id < 0 ? null : copyOf(id));
                 if (burns) Ignite(p, live, id < 0 ? null : liveOf(id), id < 0 ? null : copyOf(id));
             }
             return p;
+        }
+
+        /// `p` is a held flare's light: the flare's body glows with it.
+        private static void Flare(Part p, Transform live, Transform at, GameObject liveItem, GameObject copyItem)
+        {
+            if (HeldFx.HeldFlare == null || liveItem == null || copyItem == null) return;
+            Component flare = liveItem.GetComponentInChildren(HeldFx.HeldFlare, true);
+            if (flare == null || HeldFx.Field<GameObject>(flare, "_flareLight") != live.gameObject) return;
+            Renderer body = HeldFx.Field<Renderer>(flare, "_flareBody");
+            Transform twin = body == null ? null : Twin(liveItem.transform, copyItem.transform, body.transform);
+            p.AlsoOn = HeldFx.Field<Material>(flare, "_litBodyMat");
+            p.AlsoOff = HeldFx.Field<Material>(flare, "_unlitBodyMat");
+            if (twin != null && p.AlsoOn != null && p.AlsoOff != null) p.Also = twin.GetComponent<Renderer>();
         }
 
         /// The lighter's flame hangs on the lighter, which is not under the
@@ -234,34 +276,57 @@ namespace ForestOverlay.Game
             if (burner == null && HeldFx.Burnable != null) burner = live.GetComponent(HeldFx.Burnable);
             if (burner == null) return;
             p.Alight = HeldFx.Field<Material>(burner, "_burningMat");
-            object prefab = HeldFx.Field<object>(burner, "_weaponFirePrefab");
-            GameObject from = prefab as GameObject;
-            if (from == null && prefab is Component) from = ((Component)prefab).gameObject;
+            GameObject from = HeldFx.Field<GameObject>(burner, "_weaponFirePrefab");
             if (from == null) { if (_log != null) _log.LogWarning("Held lights: no fire to show on " + live.name + "."); return; }
-            Transform spawn = HeldFx.Field<Transform>(burner, "_weaponFireSpawn");
-            Transform on = spawn == null || liveItem == null || copyItem == null ? null : Twin(liveItem.transform, copyItem.transform, spawn);
+            GameObject spawn = HeldFx.Field<GameObject>(burner, "_weaponFireSpawn");
+            Transform on = spawn == null || liveItem == null || copyItem == null ? null : Twin(liveItem.transform, copyItem.transform, spawn.transform);
+            if (on == null) on = p.Go.transform;
             GameObject temp = new GameObject("ForestOverlay_HeldFireTemp");
             temp.SetActive(false);   // its scripts never wake (Game/ArmsReplica)
             GameObject fire = UnityEngine.Object.Instantiate(from, temp.transform) as GameObject;
             if (fire != null)
             {
+                float size = HeldFx.Number(burner, "_fireParticleSize", 1.2f);
+                Scale(fire, size);
                 ArmsReplica.Strip(fire);
                 if (ArmsReplica.Remaining(fire) == 0)
                 {
                     // The game's strength of it (IL): the particle size, 1.2, times 3/7 (a cloth) or 6/7.
-                    float strength = HeldFx.Number(burner, "_fireParticleSize", 1.2f) * (cloth ? 3f : 6f) / 7f * HeldFx.Number(burner, "_firelightIntensityRatio", 1f);
+                    float strength = size * (cloth ? 3f : 6f) / 7f * HeldFx.Number(burner, "_firelightIntensityRatio", 1f);
                     Light[] lights = fire.GetComponentsInChildren<Light>(true);
                     for (int i = 0; i < lights.Length; i++) { lights[i].enabled = true; lights[i].intensity = strength; }
                     fire.SetActive(false);
-                    fire.transform.SetParent(on != null ? on : p.Go.transform, false);
-                    fire.transform.localPosition = Vector3.zero;
-                    fire.transform.localRotation = Quaternion.identity;
+                    // At the spawn's place and turn, its own size kept, as the game parents it.
+                    fire.transform.position = on.position;
+                    fire.transform.rotation = on.rotation;
+                    fire.transform.SetParent(on, true);
                     _look.Add(fire);
                     p.Fire = fire;
+                    p.FireLights = lights;
                     if (p.Loop == null) p.Loop = HeldSound.LoopOf(from);
                 }
             }
             UnityEngine.Object.Destroy(temp);
+        }
+
+        // What ParticleScaler.Update does when its scale is set (IL): each
+        // system's speed, size and gravity by the change, and its own size.
+        private static void Scale(GameObject fire, float to)
+        {
+            Type t = GameBridge.FindGameType("ParticleScaler");
+            Component s = t == null ? null : fire.GetComponentInChildren(t, true);
+            if (s == null) return;
+            float from = HeldFx.Number(s, "particleScale", 1f);
+            if (from <= 0f || from == to) return;
+            ParticleSystem[] systems = s.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < systems.Length; i++)
+            {
+                systems[i].startSpeed *= to / from;
+                systems[i].startSize *= to / from;
+                systems[i].gravityModifier *= to / from;
+            }
+            FieldInfo own = t.GetField("alsoScaleGameobject", HeldFx.Any);
+            if (own == null || !(own.GetValue(s) is bool) || (bool)own.GetValue(s)) s.transform.localScale = new Vector3(to, to, to);
         }
 
         // --- every frame ----------------------------------------------------------------
@@ -282,6 +347,7 @@ namespace ForestOverlay.Game
             if (_cursor.MoveTo(t))
             {
                 bool strike = false;
+                Part caught = null;
                 for (int i = 0; i < _parts.Count; i++)
                 {
                     int s = _cursor.State[i];
@@ -299,12 +365,17 @@ namespace ForestOverlay.Game
                         if (_flame == 0 && (s & HeldFxTrack.Active) != 0) strike = true;   // the one that lit it
                         _flame = s & HeldFxTrack.Active;
                     }
+                    if (p.Now >= 0 && (s & ~p.Now & HeldFxTrack.Burning) != 0) caught = p;
                     Set(p, s, _cursor.Level[i]);
                 }
+                if (caught != null && on && caught.Go != null) UiSound.Play(CatchesFire, caught.Go.transform.position, _log);
                 if (strike && on && !string.IsNullOrEmpty(_strikeSound)) UiSound.Play(_strikeSound, HandAt(), _log);
             }
             Loops(heard);
         }
+
+        /// What the game plays as a weapon lights (BurnableCloth.Light, BurnableItem.Light; IL).
+        private const string CatchesFire = "event:/fire/fire_built_start";
 
         private Vector3 HandAt()
         {
@@ -323,9 +394,12 @@ namespace ForestOverlay.Game
                 if (!p.Root && p.Go.activeSelf != active) p.Go.SetActive(active);
                 if (p.Mesh != null) p.Mesh.enabled = (s & HeldFxTrack.Shown) != 0;
                 if (p.Light != null) _look.SetLight(p.Light, (s & HeldFxTrack.Lit) != 0);
+                if (p.Also != null) p.Also.sharedMaterial = active ? p.AlsoOn : p.AlsoOff;
                 Burn(p, (s & HeldFxTrack.Burning) != 0);
             }
-            if (level >= 0f && p.Light != null) p.Light.intensity = level;
+            if (level < 0f) return;
+            if (p.Light != null) p.Light.intensity = level;
+            if (p.FireLights != null) for (int i = 0; i < p.FireLights.Length; i++) p.FireLights[i].intensity = level;
         }
 
         private static void Burn(Part p, bool on)
@@ -362,6 +436,7 @@ namespace ForestOverlay.Game
                 if (p == null || p.Go == null) continue;
                 Burn(p, false);
                 if (p.Fire != null) UnityEngine.Object.Destroy(p.Fire);
+                if (p.Also != null) p.Also.sharedMaterial = p.AlsoOff;
                 if (!p.Root) p.Go.SetActive(p.WasActive);
                 if (p.Mesh != null) p.Mesh.enabled = p.WasShown;
                 if (p.Light != null) { _look.SetLight(p.Light, p.WasLit); p.Light.intensity = p.WasLevel; }
