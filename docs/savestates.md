@@ -420,6 +420,7 @@ RemoveItem <id> <n> true true` (`InventoryItemView.Update`). The build HUD
 tally: `static:TheForest.Buildings.Creation.BuildMission ActiveMissions`
 (per item, `_amountNeeded`).
 
+The whole list, beside what a replay shows: `docs/replay-coverage.md`.
 Not covered yet (no bridge call, or needs hands): achievements, the
 bestiary (same shape as the nature
 guide, not runner-facing), a built structure damaged or destroyed since
