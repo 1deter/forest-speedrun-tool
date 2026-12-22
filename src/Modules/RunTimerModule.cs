@@ -871,6 +871,7 @@ namespace ForestOverlay.Modules
 
             Status = "finished " + Format(done.Duration) + (isPb ? "   NEW BEST" : "");
             PlaySound(isPb ? UiSound.NewBest : UiSound.Finish);   // T-1055
+            if (isPb) { _pbSinceStats = true; _splitsDirty = true; }   // the timer's line: VS PREVIOUS PB (T-1145)
             SelectReference();
             Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + (isPb ? " (best)" : "") +
                             " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +

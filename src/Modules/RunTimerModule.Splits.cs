@@ -212,6 +212,9 @@ namespace ForestOverlay.Modules
         private string _titleFor, _titleVs, _previousFor;
         private int _titleFrom = -1;
         private bool _titleHasCompare;
+        // A new best finished since Stats was built (at the run's start): the PB the splits compare
+        // against is the one before it, until the next run (T-1145; WATCH of that best said VS PB).
+        private bool _pbSinceStats, _titlePbSince;
         private bool _previousLive;
         private int _attemptsLineStarted = -1, _attemptsLineCount = -1;
         private int _shownRows;
@@ -452,6 +455,7 @@ namespace ForestOverlay.Modules
             _statsKey = Segment == null ? "" : Segment.Id + "|" + ArmedRoute + "|" + SplitRows;
             int rows = SplitRows;
             Stats = rows > 0 ? SplitStats.Build(Attempts, rows - 1) : null;
+            _pbSinceStats = false;   // built from every attempt, the last best included
             _l.StatsBuilt(Stats);   // golds from checkpoint practice
             if (Times.Length != rows) Times = new float[rows];
             for (int i = 0; i < rows; i++) Times[i] = float.NaN;
@@ -817,14 +821,15 @@ namespace ForestOverlay.Modules
             // Nothing to compare against (a first run): no VS words (tester run 30).
             bool hasCompare = false;
             for (int i = 0; i < compare.Length; i++) if (!float.IsNaN(compare[i])) { hasCompare = true; break; }
-            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom || hasCompare != _titleHasCompare)
+            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom || hasCompare != _titleHasCompare || _pbSinceStats != _titlePbSince)
             {
                 _titleFor = Segment.Name;
                 _titleVs = compareName;
                 _titleFrom = from;
                 _titleHasCompare = hasCompare;
+                _titlePbSince = _pbSinceStats;
                 _catTitle.text = Segment.Name;
-                string vs = hasCompare ? TimerLayout.VsLine(compareName, false) : "";
+                string vs = hasCompare ? TimerLayout.VsLine(compareName, _pbSinceStats) : "";
                 string fromText = from >= 0 ? "FROM CHECKPOINT " + (from + 1) : "";
                 _vsText.text = vs.Length > 0 && fromText.Length > 0 ? vs + ", " + fromText : vs + fromText;
             }
