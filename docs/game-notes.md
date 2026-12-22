@@ -4735,6 +4735,50 @@ non-player objects with their parent path and candidate count
 Killed enemies do **not** come back with an in-place restore (author,
 v0.22.0). A load restore is the reference for what should.
 
+### Bodies as a replay sees them (IL from a listing, 2026-12-22, T-1191; not proved live unless said elsewhere)
+
+- `clsragdollify.metgoragdoll(Vector3)` instantiates `vargamragdoll` at the
+  root of the scene, copies the pose bone by bone by name, dresses it and
+  returns it: animals, creepies, babies, the boss. Geese: `gooseRagdollify`.
+- Skinning: `SkinAnimal.SetSkinned()` 1.25 s after the hold swaps
+  `MyBody.material` for `SkinnedMat` (no mesh change); at 3 s the item is
+  given and the `SkinAnimal` object destroyed. The body stays until
+  `destroyAfter` takes it.
+- A cannibal plays its death; about 2.5 s after that `spawnDummy` makes
+  `dummyMutant` (`getAnimatorParams`) with its renderers off and swaps it in
+  after 5 fixed updates. Pose = the root's place and its joints' local turns.
+- Cutting: one `DamageCorpse` per part; `CutDown()` switches the part off and
+  a loose piece on, or instantiates one (`instantiateCutPrefab`).
+- An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
+  `BurntRagdoll`: no pose is copied.
+
+### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
+
+- `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every
+  bomb: thrown, from the multi-thrower, a barrel's, a trip wire's (its
+  `Bomb` component is off until tripped). The time left is stored nowhere.
+- `Bomb.Explode` unparents its `Explosion` object (already in the bomb, not
+  instantiated), switches it on, and destroys `DestroyTarget` or itself.
+- All of a blast's harm is in the `Explode` component's `Start`
+  (`RunExplode` at +0.1 s, `CleanUp` at 7 s). A copy without it is a picture.
+  The worm's blasts have an `Explode` and no `Bomb`.
+- Fuse and blast sounds are `FMOD_StudioEventEmitter` components: the event
+  is their `path` field, they start on enable and stop on disable.
+- The prefab without a bomb in the bag:
+  `PlayerInventory._inventoryItemViewsCache[id][0]._worldPrefab` (or
+  `_altWorldPrefab`); the multi-thrower's `Item._throwerProjectilePrefab`.
+  A sticky bomb is the same prefab with a `StickyBomb` added at the throw.
+- The blast's shake: `playerHitReactions.enableExplodeShake(distance)`, full
+  under 20 m, `20 / distance` to 100 m, `explodeShake` on the camera's
+  animation for 1.2 s.
+- Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
+  body is one native call, yet a patch on it sees them all (live, PC
+  2026-12-22: footsteps, landings, voices, swings, hits, bag, book, pickups,
+  a bomb's emitters, cannibals). 220 starts a minute in play, 1,800 in a
+  fight; reading path and place 0.016 to 0.031 ms. Not one-shots, so
+  something has to stop them: `bombs/tick`, `bombs/explosion`,
+  `mutant_running`, `mutant_sleeping`, `breathe_exert`, wind, water.
+
 ### What the game's own load keeps and what it rolls again (bridge, 2026-12-02, T-0468)
 
 Two preset saves (Slot 3 "Normal Any%", Slot 5 "Cave6 spawn Normal",

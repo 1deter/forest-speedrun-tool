@@ -576,12 +576,12 @@ namespace ForestOverlay.Modules
 
             if (text.Length > MaxBundleBytes)
             {
-                // A long run with much fighting: it goes without its enemies' lines rather than
-                // not at all (T-1176). The file on disk keeps them.
+                // A long run with much fighting: it goes without what only a replay shows (its
+                // enemies, bodies, bombs and sounds) rather than not at all (T-1176). The file on disk keeps them.
                 string bare = ActorSet.StripActors(text);
                 if (bare.Length < text.Length && bare.Length <= MaxBundleBytes)
                 {
-                    Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies' lines (" +
+                    Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies, bodies, bombs and sounds (" +
                                     (text.Length >> 10) + " KB) - sent without them (" + (bare.Length >> 10) + " KB); the saved run keeps them.");
                     text = bare;
                 }

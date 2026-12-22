@@ -54,7 +54,8 @@ namespace ForestOverlay.Data
     {
         public const float PosTol = 0.03f;       // metres
         public const float TurnTolDot = 0.9986f; // cos(half of 6 degrees)
-        private const int MaxOpen = 30;          // readings held between two keys (1 s)
+        private const float MaxOpenSeconds = 1f; // readings held between two keys
+        private const int MaxOpen = 240;         // the same at any frame rate
 
         public readonly List<PathKey> Keys = new List<PathKey>();
         private List<PathKey> _open;             // readings since the last key
@@ -68,11 +69,11 @@ namespace ForestOverlay.Data
             Turn u = r.Unit();
             now.R = new Turn(ActorSet.Q(u.X, 1000f), ActorSet.Q(u.Y, 1000f), ActorSet.Q(u.Z, 1000f), ActorSet.Q(u.W, 1000f));
             if (Keys.Count == 0) { Keys.Add(now); return; }
-            if (_open == null) _open = new List<PathKey>(MaxOpen);
+            if (_open == null) _open = new List<PathKey>(64);
             PathKey last = _open.Count > 0 ? _open[_open.Count - 1] : Keys[Keys.Count - 1];
             if (now.T <= last.T) return;
             if (_open.Count > 0 && !Fits(Keys[Keys.Count - 1], now)) KeyLast();
-            else if (_open.Count >= MaxOpen)
+            else if (_open.Count > 0 && (_open.Count >= MaxOpen || now.T - _open[0].T >= MaxOpenSeconds))
             {
                 if (Still(Keys[Keys.Count - 1])) { _open.Clear(); _open.Add(last); }   // it lies there: the last reading says until when
                 else KeyLast();
@@ -183,9 +184,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class PropSet
     {
-        public const int MaxProps = 400;
-        public const int MaxKeys = 20000;
-        public const int MaxBlasts = 500;
+        // Safety stops, far above what a two-hour run holds.
+        public const int MaxProps = 5000;
+        public const int MaxKeys = 400000;
+        public const int MaxBlasts = 5000;
 
         public readonly List<PropTrack> Props = new List<PropTrack>();
         public readonly List<RunBlast> Blasts = new List<RunBlast>();
@@ -195,6 +197,13 @@ namespace ForestOverlay.Data
         private int _closedKeys;
 
         public bool Empty { get { return Props.Count == 0 && Blasts.Count == 0; } }
+
+        /// A live object's name as its prefab's ("Bomb_Timed(Clone)" -> "Bomb_Timed").
+        public static string KindOf(string name)
+        {
+            int at = name != null ? name.IndexOf("(Clone)", StringComparison.Ordinal) : -1;
+            return ActorSet.CleanName(at > 0 ? name.Substring(0, at) : name);
+        }
 
         // --- recording -------------------------------------------------------
 
@@ -217,6 +226,9 @@ namespace ForestOverlay.Data
             o.Path.Add(t, p, r);
             return true;
         }
+
+        /// Path keys in the run.
+        public int Keys { get { return KeysNow(); } }
 
         private int KeysNow()
         {
@@ -261,7 +273,11 @@ namespace ForestOverlay.Data
         /// The run ended: what is still there stays to its end.
         public void End()
         {
-            foreach (KeyValuePair<int, PropTrack> kv in _live) kv.Value.Path.End();
+            foreach (KeyValuePair<int, PropTrack> kv in _live)
+            {
+                kv.Value.Path.End();
+                _closedKeys += kv.Value.Path.Keys.Count;
+            }
             _live.Clear();
         }
 

@@ -634,6 +634,8 @@ namespace ForestOverlay.Tests
             string text = "v|3\nxs|1|2|speed\nx|1|mutant_male|0\ns|0.5|1|2|3\nxp|1|0.5|1|2|3\nxfull|71.9\nw|1.5|panel|1|2|3\nxk|1|0.5|9\nend|1\n";
             string bare = ActorSet.StripActors(text);
             Assert.Equal("v|3\ns|0.5|1|2|3\nw|1.5|panel|1|2|3\nend|1\n", bare);
+            string more = "v|3\nc|1|2|deer_RAGDOLL\ncn|1|root\nchan|speed\no|1|2|bomb\nyn|0|hit\ny|1|2|0\nce|1|9\nend|1\n";
+            Assert.Equal("v|3\nchan|speed\nend|1\n", ActorSet.StripActors(more));
             Assert.Same(bare, ActorSet.StripActors(bare));                 // nothing to strip: the same text
             Assert.Equal("xray|1\r\nv|3", ActorSet.StripActors("xray|1\r\nx|1|a\r\nv|3"));   // not every x word, and CRLF
         }

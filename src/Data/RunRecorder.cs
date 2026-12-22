@@ -202,6 +202,14 @@ namespace ForestOverlay.Data
         /// runs recorded before it or with the recording off.
         public SkyTrack Sky;
 
+        /// The sounds near the runner (T-1196; see SoundSet). Null for runs
+        /// recorded before it or with the recording off.
+        public SoundSet Sounds;
+
+        /// The bodies near the runner (T-1191; see BodySet). Null for runs
+        /// recorded before it and for a run with none.
+        public BodySet Bodies;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -460,6 +468,7 @@ namespace ForestOverlay.Data
         /// Asked beside the actors (every frame of a running run; `full` =
         /// the 30 Hz tick): the game side puts what flies and what blew up
         /// into Props() at this time. T-1190.
+        /// Each source adds itself (+=).
         public PropSource PropSource;
 
         /// The running run's props, made at the first use; null when no run is going.
@@ -476,6 +485,22 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Sky == null) Current.Sky = new SkyTrack();
             return Current.Sky;
+        }
+
+        /// The running run's sounds, made at the first use; null when no run is going.
+        public SoundSet Sounds()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Sounds == null) Current.Sounds = new SoundSet();
+            return Current.Sounds;
+        }
+
+        /// The running run's bodies, made at the first use; null when no run is going.
+        public BodySet Bodies()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Bodies == null) Current.Bodies = new BodySet();
+            return Current.Bodies;
         }
 
         /// The input ends' names (KeyTrack.Names), asked when a run begins and
