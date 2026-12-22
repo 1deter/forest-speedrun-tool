@@ -382,7 +382,7 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
 }
 
 /* a phone */
-@media (max-width: 800px) {   /* one line still, closer together */
+@media (max-width: 780px) {   /* one line still, closer together */
   .line { gap: 20px; }
   .tabs { gap: 18px; }
 }
@@ -391,7 +391,7 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
   main.page { padding: 22px 16px 56px; }
   footer .page { padding: 16px 16px 22px; }
   header.top { padding-bottom: 10px; }
-  .acct { max-width: calc(100% - 190px); padding: 12px 0; margin-top: -12px; margin-bottom: -12px; }   /* a long name is cut beside the title, never under it */
+  .acct { max-width: calc(100% - 192px); padding: 12px 0; margin-top: -12px; margin-bottom: -12px; }   /* a long name is cut beside the title, never under it */
   .line { flex-wrap: wrap; gap: 10px 20px; }
   .tabs { order: 3; width: 100%; gap: min(20px, 5.34vw); font-size: min(14px, 3.75vw); }   /* four words fit from 320 px */
   h1 { font-size: 30px; }
