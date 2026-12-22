@@ -137,7 +137,21 @@ public sealed class AttemptTests : IDisposable
         var r = AttemptChain.Read(Chain(100, nonceMs: 40_300).Text);
         var (v, why) = Attempts.Judge(r, "n1", Issued, new List<Attempts.Cp>(), LogAt(r));
         Assert.Equal("amber", v);
-        Assert.Contains(why, w => w.Contains("arrived 0:40"));
+        Assert.Contains(why, w => w.Contains("arrived at 0:40"));
+
+        // With a timer that starts 40 s in, a code at 2:00 of the log is 1:20 on the video, in both lines.
+        var timed = new AttemptChain();
+        timed.Header(Id, Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
+        for (long ms = 1000; ms <= 360_000; ms += 1000)
+        {
+            if (ms == 120_000) timed.Nonce(ms, "n1");
+            timed.Step(ms, ms >= 40_000 ? ms - 40_000 : -1, true, 0, 0, 0);
+        }
+        timed.End(360_000, "finished", 320_000);
+        var t = AttemptChain.Read(timed.Text);
+        var lines = Attempts.Judge(t, "n1", Issued, new List<Attempts.Cp>(), LogAt(t)).why;
+        Assert.Contains(lines, w => w.Contains("arrived at 1:20 "));
+        Assert.Contains(lines, w => w.Contains("during 1:20-5:20"));
 
         var open = AttemptChain.Read(Chain(100, end: false).Text);
         Assert.Contains(Attempts.Judge(open, "n1", Issued, new List<Attempts.Cp>(), Issued + 100_000).why, w => w.Contains("no end"));

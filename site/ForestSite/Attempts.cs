@@ -1641,7 +1641,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         {
             anchored = true;
             if (r.NonceMs > NonceWithinMs)
-                amber.Add("The site's start code arrived " + Clock(r.NonceMs) + " into the attempt - the part before it is checked by the video's codes only.");
+                amber.Add("The site's start code arrived at " + At(r, r.NonceMs) + " - the part before it is checked by the video's codes only.");
         }
 
         // The times the server can vouch for, in the log's real time.
