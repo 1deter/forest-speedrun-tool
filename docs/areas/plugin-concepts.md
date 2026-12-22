@@ -445,6 +445,11 @@ concept before changing its feature. Where the code lives:
   the place goes back: the inventory, stats and time of day of the restored
   start stay. A recording with no spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is.
+  At the title screen there is no world (T-0974): WATCH of a spot with a start
+  state loads the game through it, as a restart from the title does, and the
+  camera comes on once in game; any of those three is refused there ("load a
+  game first"). No place exists to put the runner back to, so the replay ends
+  with them in the game at the spot's start, armed as RESTART leaves it.
   A replay (mock rp / ra / rc / rf / rn; `PracticeRunModule.ReplayBar`):
   keyboard first, no bar buttons - the timeline with the checkpoints and
   the actions as marks (repeats merged with a count, `Data/ReplayActions`),

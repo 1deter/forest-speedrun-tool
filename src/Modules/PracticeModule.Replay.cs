@@ -37,6 +37,16 @@ namespace ForestOverlay.Modules
             return null;
         }
 
+        /// The end of a replay that loaded the game from the title screen
+        /// (T-0974): at the spot as a RESTART leaves the runner, after its
+        /// restore. `syncCave`: the restore failed, so the cave state is read
+        /// off the spot, as RESTART does then.
+        public void ArriveAsRestart(Segment s, bool syncCave)
+        {
+            PlaceCause.Set("start-state restore");
+            PlaceAt(s, syncCave);
+        }
+
         public bool ReplayStartBusy { get { return _savestates != null && _savestates.Busy; } }
 
         /// Restores `s`'s start state as RESTART does; no teleport, so nothing
