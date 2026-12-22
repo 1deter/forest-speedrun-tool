@@ -68,7 +68,7 @@ namespace ForestOverlay.Game
             }
             _heldFrame = Time.frameCount;
             bool menu = MenuClose.PauseMenuOpen();
-            bool settling = busy || EnemyKeeper.Restoring || GameLoading.Now || Time.realtimeSinceStartup < _settleUntil;
+            bool settling = busy || (EnemyKeeper.Restoring && !EnemyKeeper.PlacedAndCleared) || GameLoading.Now || Time.realtimeSinceStartup < _settleUntil;
             float want = ReplayPace.Scale(standing, speed, settling, menu, Time.timeScale);
             PauseSound(want == 0f);
             if (want == ReplayPace.Leave && menu) return;
