@@ -299,6 +299,32 @@ namespace ForestOverlay.Tests
             Assert.True(w(cut) <= 100f);
             Assert.Equal("KELVINW...", cut);   // 10 characters at 10 units: the most that fits 100 with the dots
         }
+
+        [Fact]
+        public void ACutNameKeepsTheNumberItEndsIn()
+        {
+            Assert.Equal(" 1", TextCut.NumberTail("Checkpoint 1"));
+            Assert.Equal(" 12", TextCut.NumberTail("Checkpoint 12"));
+            Assert.Equal("", TextCut.NumberTail("End"));
+            Assert.Equal("", TextCut.NumberTail("Cave2"));   // no space before it: part of the word
+            Assert.Equal("", TextCut.NumberTail("42"));
+            Assert.Equal("", TextCut.NumberTail(""));
+            Assert.Equal("", TextCut.NumberTail(null));
+        }
+
+        [Fact]
+        public void ACutNumberedNameNeverPassesItsRoom()
+        {
+            System.Func<string, float> w = delegate(string s) { return s.Length * 10f; };
+            Assert.Equal("Checkpoint 1", TextCut.NumberedEllipsis("Checkpoint 1", 120f, w));
+            Assert.Equal("Chec... 1", TextCut.NumberedEllipsis("Checkpoint 1", 90f, w));
+            Assert.Equal("C... 12", TextCut.NumberedEllipsis("Checkpoint 12", 70f, w));
+            Assert.Equal("Ch...", TextCut.NumberedEllipsis("Checkpoint 12", 50f, w));   // no room for the number: the plain cut
+            Assert.Equal("", TextCut.NumberedEllipsis("Checkpoint 12", 30f, w));       // not even one letter and the dots
+            Assert.Equal("Lak...", TextCut.NumberedEllipsis("Lake skip", 60f, w));
+            for (float room = 0f; room <= 140f; room += 10f)
+                Assert.True(w(TextCut.NumberedEllipsis("Checkpoint 12", room, w)) <= room);
+        }
     }
 
     public class PauseBackF2Tests

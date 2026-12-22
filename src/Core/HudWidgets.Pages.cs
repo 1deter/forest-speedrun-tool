@@ -484,7 +484,7 @@ namespace ForestOverlay.Core
                 _profileDd.Close();
                 if (_renameShown.text != _renameText) _renameShown.text = _renameText;
                 MenuRows.ValueRow(0f, ref y, w, new RowLook(h, 13, 13), ProfileRowText, _renameShown, true, false, false);
-                if (_renameProblem != null) y += UiText.Draw(0f, y, w, _renameProblemText, UiKit.HintStyle) + 4f;
+                if (_renameProblem != null) y += UiText.Draw(0f, y, w, _renameProblemText) + 4f;
                 return y + 4f;
             }
             Color lt = _profileDd.LabelTint(MenuRows.White);
@@ -509,7 +509,7 @@ namespace ForestOverlay.Core
             if (Act(ref x, ref y, w, resetArmed ? ResetSureText : ResetWord, ResetTip, true)) ResetProfile();
             if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1)) DeleteProfile();
             y += ActH + 4f;
-            if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText, UiKit.HintStyle) + 4f;
+            if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText) + 4f;
             return y;
         }
 

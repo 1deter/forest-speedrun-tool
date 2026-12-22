@@ -330,6 +330,7 @@ namespace ForestOverlay.Modules
 
             // what is being said: the answer to the last click, the downloaded mark, the times' state
             if (copy != null && PracticeMock.ShowOnlineExtras) { MenuRows.Text(new Rect(x, y, w, 18f), DownloadedTag, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true); y += 20f; }
+            if (e.Message.text.Length > 0 && CommunityModule.SaysLocal(e.Message.text) && copy == null && OwnById(e.Spot.Id) == null) e.Message.text = "";   // the local spot was deleted since
             if (e.Message.text.Length > 0) y += UiText.Draw(x, y, w, e.Message) + 4f;
             if (d.State == CommunityModule.DetailState.NotAsked)
             {

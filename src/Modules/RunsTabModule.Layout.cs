@@ -1047,7 +1047,11 @@ namespace ForestOverlay.Modules
                 ax += cwid + 26f;
             }
             float ww = WidthOf("WATCH", St(15, TextAnchor.MiddleLeft, CWhite)) + 4f;
-            if (Link(ax, y, ww, 24f, "WATCH", 15, TextAnchor.MiddleLeft, CGrey))
+            bool wasW = GUI.enabled;
+            GUI.enabled = wasW && !cmpLocked;
+            bool watch = Link(ax, y, ww, 24f, "WATCH", 15, TextAnchor.MiddleLeft, CGrey);
+            GUI.enabled = wasW;
+            if (watch)
             {
                 _pickMsg = "Watch is not in this version yet.";
                 Ctx.Log.LogInfo("Runs tab: Watch clicked - not available yet.");
@@ -1056,8 +1060,8 @@ namespace ForestOverlay.Modules
             if (ranked != null) SrcAction(ref ax, y, 15, ShowRankedLabel, ranked, false);
             else if (run.SrcUrl.Length > 0) SrcAction(ref ax, y, 15, SrcLinkLabel, run, true);
             y += 28f;
-            string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
-            if (note.Length == 0 && comparing)
+            string note = _pickMsg;   // the locked note stands once, under Compare to
+            if (note.Length == 0 && comparing && !cmpLocked)
             {
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "The next run races " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;

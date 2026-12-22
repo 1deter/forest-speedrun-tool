@@ -287,7 +287,7 @@ namespace ForestOverlay.Modules
             WebRelabel();
             if (SiteSpots.SameAsOwn(bundle.Segment, mine))
             {
-                Say(entry, "Same as the website's.");
+                Say(entry, SameAsSite);
                 Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' is the same as the website's.");
                 return;
             }
@@ -328,7 +328,7 @@ namespace ForestOverlay.Modules
             WebRelabel();
             // an own spot taken changes nothing on this pane, so the answer is said (check 11): what it is now, or the start's problem
             if (err != null) Say(entry, "Not saved: " + err + ".");
-            else { string sp = StateProblem(state); Say(entry, sp.Length > 0 ? sp : mine != null ? "Same as the website's." : "Now in LOCAL."); }
+            else { string sp = StateProblem(state); Say(entry, sp.Length > 0 ? sp : mine != null ? SameAsSite : NowLocal); }
             Ctx.Log.LogInfo("Website spots: own '" + incoming.Id + "' " + (mine != null ? "replaced by the website's" : "added back") +
                             (state.Length > 0 ? ", " + state : "") + (err != null ? " - not saved: " + err : "") + ".");
         }
@@ -360,6 +360,10 @@ namespace ForestOverlay.Modules
         }
 
         public const string AlreadyLocal = "Already in LOCAL.";
+        public const string SameAsSite = "Same as the website's.", NowLocal = "Now in LOCAL.";
+
+        /// True for a line that says the spot has a local copy: it goes when that copy is deleted.
+        public static bool SaysLocal(string text) { return text == AlreadyLocal || text == SameAsSite || text == NowLocal; }
 
         /// What to say about a taken spot's start state: nothing when it came or was kept, else the reason as a sentence.
         private static string StateProblem(string state)
