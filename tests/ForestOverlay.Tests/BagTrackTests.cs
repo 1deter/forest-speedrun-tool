@@ -5,7 +5,7 @@ using Xunit;
 namespace ForestOverlay.Tests
 {
     // ------------------------------------------------------------------
-    // What the inventory showed in a run (Data/BagTrack, T-1277).
+    // What the inventory showed in a run (Data/BagTrack, T-1291).
     // ------------------------------------------------------------------
     public class BagTrackTests
     {

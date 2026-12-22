@@ -14,6 +14,7 @@ namespace ForestOverlay.Tests
         {
             "anim", "ak", "af", "ay", "ah", "hp", "hs", "xs", "x", "xp", "xk", "xf", "xy", "xe", "xl", "xfull", "w",
             "o", "op", "oe", "ob", "yn", "y", "yp", "ye", "c", "cn", "cb", "cl", "cd", "ce", "wc", "ww",
+            "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "q", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp",
         };
 
         private static string F(double v) { return ((float)v).ToString("F3", CultureInfo.InvariantCulture); }
@@ -86,6 +87,15 @@ namespace ForestOverlay.Tests
             foreach (string name in new[] { "clock", "fog", "dim", "overcast", "opacity", "alpha", "cover", "wind", "sway1", "sway2", "sway3", "time", "level" })
                 for (int i = 0; i < seconds * 2; i++) sb.Append("wc|" + name + "|" + F(i / 2.0) + "|" + F(name == "time" ? 123456 + i / 2.0 : r.NextDouble() * 300 - 20) + "\n");
             sb.Append("ww|Raining|Light|0.000\nww|None|Sunny|" + F(seconds / 2.0) + "\n");
+
+            for (int i = 0; i < seconds * 2; i++) sb.Append("sx|" + T(i / 2.0) + "|" + i % 4 + "|0." + (1 + i % 9) + "|0.25\n");
+            sb.Append("la|0|shirt_mat\nla|1|mud\nlp|0|Tops/shirt\nlk|0|0=1,0,1\nlk|2.5|0=-\nls|1.5|0|0.1|0.2|0.3|0.4|0.5|0.6|0.7\n");
+            sb.Append("os|0|0.500|2|3\n");
+            sb.Append("wm|cut|bush|1|2.000|1.000|2.000|3.000\n");
+            sb.Append("wp|0|move|cave|door|Hinge|0.000|1.000|2.000|3.000|0.000|0.000|0.000|1.000\nwk|0|0.500|1.000|2.000|3.500|0.000|0.000|0.000|1.000\nwe|0|" + F(seconds) + "\n");
+            sb.Append("q|0|1|Take|stick|0|1|2|3|0|2|5|0.01|0.5|0.5|0\nqp|0|1.5|1|2.1|3\nqf|0|1.2|1.4|0.5\nqe|0|2\n");
+            sb.Append("m|1|v|Book\nm|2|v|Pause\n");
+            sb.Append("gm|0|stick_mat\ngm|1|shine\ngn|0|1f|stick\ng|1|0|0,1\ng|2|0|\ngp|1.5|0|1|2|3|0|0|0|1|1|1|1\n");
             return sb.ToString();
         }
 

@@ -101,6 +101,44 @@ namespace ForestOverlay.Tests
                          Text(packed).Split('\n').Where(l => !l.StartsWith("x|") && !l.StartsWith("i|") && !l.EndsWith("|2;1;body")).OrderBy(l => l, StringComparer.Ordinal));
         }
 
+        /// Every kind of line the replays record is in a run packed while it was played, once.
+        [Theory]
+        [InlineData(0.02)]
+        [InlineData(1000.0)]
+        public void KeepsEveryKindOfLine(double ms)
+        {
+            StringBuilder text = new StringBuilder("anchor|x\nrecorded|2026-12-22T11:00:00.0000000Z\nduration|30.000\n");
+            for (int i = 0; i < 900; i++) text.Append("s|" + (i / 30f).ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "|1.000|2.000|3.000|0.000\n");
+            text.Append(EveryKind.Lines(30, 4));
+            Attempt a = AttemptFormat.Parse(text.ToString().Split('\n'));
+            LiveRunPack live = new LiveRunPack(a);
+            for (int i = 0; i < 40; i++) live.Go(ms);
+            Assert.True(live.Begun);
+            byte[] packed = live.Finish().Packed();
+            Assert.Equal("", EveryKind.Missing(Text(packed)));
+            Assert.Equal(AttemptFormat.Write(a), AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));
+            Assert.Equal(AttemptFormat.Write(a).Split('\n').OrderBy(l => l, StringComparer.Ordinal), Text(packed).Split('\n').OrderBy(l => l, StringComparer.Ordinal));
+        }
+
+        /// A second long frame gives the last position key a new speed: the file has the new one alone.
+        [Fact]
+        public void ThePositionKeyThatIsCorrectedIsWrittenOnce()
+        {
+            Attempt a = new Attempt { Actors = new ActorSet() };
+            ActorTrack x = new ActorTrack { Kind = "mutant_male", Look = "a" };
+            a.Actors.Actors.Add(x);
+            x.Pos.Add(new ActorPosKey { T = 1, V = new Vector3(9, 0, 0) });
+            AttemptLines lines = new AttemptLines(a);
+            RunText text = new RunText(64);
+            Assert.True(lines.Some(text, 10000, false));
+            x.Pos[0] = new ActorPosKey { T = 1, V = new Vector3(4, 0, 0) };
+            x.Pos.Add(new ActorPosKey { T = 2 });
+            Assert.True(lines.Some(text, 10000, false));
+            Assert.True(lines.Some(text, 10000, true));
+            Assert.DoesNotContain("9.00", text.ToString());
+            Assert.Equal(2, text.ToString().Split('\n').Count(l => l.StartsWith("xp|")));
+        }
+
         /// At its cap of looks an actor's last one is replaced again and again: the file ends on the last.
         [Fact]
         public void TheLookThatIsReplacedIsWrittenLast()
