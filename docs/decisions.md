@@ -2476,9 +2476,10 @@ or a setting a runner sees.
   - yaw with its rate, keyed at 0.5 degrees off;
   - every animator layer, read every frame, keyed on a state or crossfade
     change or 0.02 drift; the float parameters at 30 Hz, keyed at 0.003;
-  - health when it changes (30 Hz), `dead` at 0, the animator's speed
-    when it is not 1, `gone` when it leaves the distance or is switched
-    off (its health is read once more then, so a kill is a death).
+  - health when it changes (read every frame, kept on the 30 Hz tick),
+    `dead` at 0, the animator's speed when it is not 1, `gone` when it
+    leaves the distance, is switched off or destroyed (its last health
+    goes over once more then, so a kill is a death).
   An attack is not its own record: it is the animator state the cannibal
   is in, and the hit on the player is already an `e|` marker.
 - **How it looks:** the prefab's name, its scale, which of its renderers

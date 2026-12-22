@@ -37,10 +37,10 @@ namespace ForestOverlay.Game
     //
     // WHEN: who is followed is decided 5 times a second - in at InRange
     // from the player, out at OutRange, the MaxLive nearest, the boss at
-    // any distance; one that is destroyed is let go on the frame it is
-    // seen, one switched off (a pooled despawn) after one more reading of
-    // its health. A followed actor's layers are read every frame, the
-    // rest (health too) on the recorder's 30 Hz tick.
+    // any distance; one that is destroyed or switched off (a pooled
+    // despawn) is let go after its last health went over once more. A
+    // followed actor's layers and health are read every frame, the rest
+    // on the recorder's 30 Hz tick.
     // No allocation on a frame where nobody appears (a new actor costs its
     // sample's buffers and its look, once).
     // ------------------------------------------------------------------
@@ -186,12 +186,13 @@ namespace ForestOverlay.Game
                     if (!s.Used) continue;
                     try
                     {
-                        if (s.Go == null || s.At == null || s.Root == null) { Release(s); continue; }
-                        if (!s.Go.activeInHierarchy)
+                        // Destroyed (the boss, 0.04 s after her animator goes
+                        // off) or switched off (a kill despawns a cannibal):
+                        // its health - read every frame, so the last one
+                        // before it went is in hand - goes over once more
+                        // on a position tick, so a death is kept as one.
+                        if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy)
                         {
-                            // Switched off (a kill despawns it, perhaps between
-                            // two health reads): its health once more on a
-                            // position tick, so a death is kept as one, then go.
                             if (s.Last) { Release(s); continue; }
                             if (!full) continue;
                             s.Last = true;
@@ -201,6 +202,7 @@ namespace ForestOverlay.Game
                             continue;
                         }
                         s.Last = false;
+                        ReadHealth(s);
                         ReadLayers(s, pace);
                         if (full)
                         {
@@ -210,7 +212,6 @@ namespace ForestOverlay.Game
                             s.S.Anim.Yaw = s.At.eulerAngles.y;
                             s.S.P = s.Root.position;
                             if (s.An != null) s.S.Speed = s.An.speed;
-                            ReadHealth(s);
                         }
                         _out[n++] = s.S;
                     }
@@ -283,18 +284,20 @@ namespace ForestOverlay.Game
             {
                 Slot s = _slots[i];
                 if (!s.Used) continue;
-                if (s.Go == null || s.At == null || s.Root == null) { Release(s); continue; }
-                if (!s.Go.activeInHierarchy) continue;   // Read hands over its last reading, then lets it go
+                // Destroyed or switched off: Read hands over its last reading, then lets it go.
+                if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy) continue;
                 if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); continue; }
                 if (!s.Looked) Look(s);
             }
-            if (_slots[MaxLive].Used) Look(_slots[MaxLive]);   // hers changes over the fight
-
             Slot bossSlot = _slots[MaxLive];
+            if (bossSlot.Used && bossSlot.Go != null && bossSlot.At != null) Look(bossSlot);   // hers changes over the fight
+
             GameObject boss = Boss();
-            if (bossSlot.Used && (boss == null || !ReferenceEquals(bossSlot.Go, boss))) Release(bossSlot);
+            // Another boss object than the one followed: the old one's last
+            // reading first (Read), then this one at a later pass.
+            if (bossSlot.Used && bossSlot.Go != null && boss != null && !ReferenceEquals(bossSlot.Go, boss)) Release(bossSlot);
             if (!bossSlot.Used && boss != null && boss.activeInHierarchy && !_bad.Contains(boss.GetInstanceID()) && Ready(boss))
-                Take(bossSlot, boss, true);
+                TryTake(bossSlot, boss, true);
 
             int free = 0;
             for (int i = 0; i < MaxLive; i++) if (!_slots[i].Used) free++;
@@ -311,7 +314,7 @@ namespace ForestOverlay.Game
                 if (_slots[slot].Used) continue;
                 int best = 0;
                 for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
-                Take(_slots[slot], _cand[best], false);
+                TryTake(_slots[slot], _cand[best], false);
                 cands--;
                 _cand[best] = _cand[cands];
                 _candD[best] = _candD[cands];
@@ -357,8 +360,16 @@ namespace ForestOverlay.Game
             return an == null || an.isInitialized;
         }
 
+        // A body that cannot be set up is left out; the others go on.
+        private void TryTake(Slot s, GameObject go, bool boss)
+        {
+            try { Take(s, go, boss); }
+            catch (Exception e) { Bad(s, e); }
+        }
+
         private void Take(Slot s, GameObject go, bool boss)
         {
+            s.S.Key = go.GetInstanceID();
             s.Used = true;
             s.Last = false;
             s.Boss = boss;

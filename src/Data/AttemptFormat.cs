@@ -56,7 +56,7 @@ namespace ForestOverlay.Data
     //   keys|<end>|<end>|...                the game's action ends (T-0344, Data/InputTracks):
     //   kc|<t>|<i>=<0|1>|...                the ends that went down (1) / up (0) at t
     //   qs|<t>|<id1>|<id2>|<id3>|<id4>      the backpack's 1-4 hotkey items when they changed
-    //   xs / x / xp / xk / xf / xy / xe / xfull   everyone but the player (T-1074; Data/ActorTrack
+    //   xs / x / xp / xk / xf / xy / xe / xl / xfull   everyone but the player (T-1074; Data/ActorTrack
     //                                       holds the lines): the cannibals near the runner and
     //                                       the boss, as changes. None = none recorded.
     //   w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>   a breakable broke (a cave panel)
