@@ -211,7 +211,7 @@ namespace ForestOverlay.Data
                 // A moving actor gets a new key just before the last one's advance runs out
                 // (AnimTrack.MaxExtrapolate): left to run out, the copy stood still for a tick
                 // and then jumped a tick's travel, 43 cm at a run, once a second (T-1171).
-                bool runsOut = t - last.T > AnimTrack.MaxExtrapolate - 0.05f && last.V.sqrMagnitude > 0.0001f;
+                bool runsOut = t - last.T > AnimTrack.MaxExtrapolate - EarlyKey && last.V.sqrMagnitude > 0.0001f;
                 Vector3 off = At(last, t) - p;
                 if (!runsOut && off.sqrMagnitude <= ActorSet.PosThreshold * ActorSet.PosThreshold) return;
             }
@@ -230,6 +230,10 @@ namespace ForestOverlay.Data
         }
 
         private const float SmoothOver = 0.25f;
+        // A moving actor's next key comes this long before the last one's advance runs out: more
+        // than the longest gap between two readings (a 33 ms tick and a slow frame of 100 ms),
+        // or a slow frame put the key after the stop and the copy ran ahead, then stood.
+        private const float EarlyKey = 0.15f;
         private const float JumpWindow = 0.15f;     // seconds of its own speed a step may be and still be eased
         private const float JumpSpeedCap = 20f;     // m/s: a teleport's "speed" does not make it a slide
 

@@ -2617,6 +2617,13 @@ parser knows.
   `MovesAfter` and the frame-early key are gone. The recorder's cost
   moves from Update to the frame's end, unchanged. The player's own
   track is still read in Update (not this task). Not seen in game yet.
+  The read is now outside the module's timed Tick, so the module's
+  perf figure no longer holds the recorder's cost (the PC's own probe
+  measured it). A moving actor's key now comes 0.15 s before the last
+  one's advance runs out, not 0.05: a slow frame near the second put
+  the key after the stop, and a steady runner's copy ran up to 0.4 m
+  ahead and stood (the checker's simulation with random 48 ms frames;
+  about 9 % more keys on a straight run).
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").

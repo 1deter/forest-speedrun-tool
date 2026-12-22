@@ -597,6 +597,38 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void RandomSlowFramesDoNotMoveASteadyRunnersCopy()
+        {
+            // 18 m/s for 200 s, one frame in 30 a slow one (40 to 90 ms) at a random place.
+            RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
+            ActorSample deer = Sample(4, "deer", Vector3.zero, 0f, 111, 0f, 100);
+            ActorSample[] buf = { deer };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            Random rng = new Random(1171);
+            double now = 0;
+            while (now < 200)
+            {
+                float dt = rng.Next(30) == 0 ? 0.04f + 0.05f * (float)rng.NextDouble() : 0.008f;
+                rec.Tick(Vector3.zero, 0f, dt);
+                now = rec.Elapsed;
+                deer.P = new Vector3(18f * (float)now, 0f, 0f);
+                rec.ActorsNow();
+            }
+            ActorTrack a = rec.Finish().Actors.Actors[0];
+            float worst = 0f;
+            for (float t = 0.2f; t < now - 0.2f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                worst = Math.Max(worst, Math.Abs(p.x - 18f * t));
+            }
+            Assert.True(worst <= 0.06f, "off by " + worst + " m");
+        }
+
+        [Fact]
         public void AtTheFramesEndNothingIsReadInTick()
         {
             // A deer at 18 m/s: read once a frame, at its end, at that frame's time.
