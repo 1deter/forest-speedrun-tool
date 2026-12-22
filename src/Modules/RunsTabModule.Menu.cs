@@ -556,7 +556,11 @@ namespace ForestOverlay.Modules
                 ax += cwid + 26f;
             }
             float ww = WidthOf("WATCH", St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
-            if (Link(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, CWhite))
+            bool wasW = GUI.enabled;
+            GUI.enabled = wasW && !cmpLocked;   // locked with COMPARE during a run: grey like it
+            bool watch = Link(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CWhite);
+            GUI.enabled = wasW;
+            if (watch)
             {
                 _pickMsg = "Watch is not in this version yet.";
                 Ctx.Log.LogInfo("Runs tab: Watch clicked - not available yet.");
@@ -568,7 +572,8 @@ namespace ForestOverlay.Modules
             else if (v.IsOwn) SendAction(ref ax, ay, run, cat, sent);
 
             // the status row: a note, or the own runs' read state
-            string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
+            // "Compare and Watch: after this run." stands once, beside Compare to (check 23b), not here again
+            string note = _pickMsg;
             if (note.Length == 0 && comparing)
             {
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "THE NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }

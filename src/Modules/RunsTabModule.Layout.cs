@@ -1056,7 +1056,7 @@ namespace ForestOverlay.Modules
             if (ranked != null) SrcAction(ref ax, y, 15, ShowRankedLabel, ranked, false);
             else if (run.SrcUrl.Length > 0) SrcAction(ref ax, y, 15, SrcLinkLabel, run, true);
             y += 28f;
-            string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
+            string note = _pickMsg;   // the locked note stands once, under Compare to
             if (note.Length == 0 && comparing)
             {
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "The next run races " + (run.Name ?? "").ToUpperInvariant() + "."; }
