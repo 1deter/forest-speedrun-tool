@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1535 log calls.
+308 prefixes from 1537 log calls.
 
 ## `ActionRecorder`
 
@@ -2092,9 +2092,11 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 
 - info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
 - warning `Replay actors: <Status>.`
+- info `Replay actors: <_gooseCtrls.Length> goose flock(s) found in this level.`
 - warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
-- warning `Replay actors: birds and geese could not be read, none is recorded: <e.Message>`
+- warning `Replay actors: birds could not be read, none is recorded: <e.Message>`
+- warning `Replay actors: geese could not be read, none is recorded: <e.Message>`
 - info `Replay actors: reading <Status>.`
 - info `Replay actors: reading animals:<..>.`
 - info `Replay actors: reading birds:<..> geese:<..>.`

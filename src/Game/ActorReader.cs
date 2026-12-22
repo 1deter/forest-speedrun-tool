@@ -439,7 +439,7 @@ namespace ForestOverlay.Game
         private Func<object, object> _birdCtrl, _myBirds, _geese;
         private Type _gooseCtrlType;
         private UnityEngine.Object[] _gooseCtrls;
-        private float _gooseCtrlsAt = -100f;
+        private float _gooseLevelAge = -1f;   // Time.timeSinceLevelLoad at the search; smaller now = another level
         private bool _airBound;
 
         private void Air(Vector3 player)
@@ -479,22 +479,35 @@ namespace ForestOverlay.Game
                     object ctrl = _birdCtrl(t);
                     if ((ctrl as UnityEngine.Object) != null) cands = Candidates(_myBirds(ctrl) as IList, player, inSq, cands);
                 }
+            }
+            catch (Exception e)
+            {
+                _birdCtrl = null;   // not asked again this session
+                if (_log != null) _log.LogWarning("Replay actors: birds could not be read, none is recorded: " + e.Message);
+            }
+            try
+            {
                 if (_geese != null)
                 {
-                    // The flocks' controllers are scene objects: looked for every 5 s, not every pass.
-                    if (_gooseCtrls == null || Time.realtimeSinceStartup - _gooseCtrlsAt > 5f)
+                    // The flocks' controllers are scene objects with no list of their own. A
+                    // search of the scene costs 15-25 ms in this game even when it finds
+                    // nothing (gotcha 11): ONCE per loaded level, never on a timer. None
+                    // found then = no geese recorded until the next load.
+                    float age = Time.timeSinceLevelLoad;
+                    if (_gooseCtrls == null || age < _gooseLevelAge)
                     {
-                        _gooseCtrlsAt = Time.realtimeSinceStartup;
                         _gooseCtrls = UnityEngine.Object.FindObjectsOfType(_gooseCtrlType);
+                        if (_log != null) _log.LogInfo("Replay actors: " + _gooseCtrls.Length + " goose flock(s) found in this level.");
                     }
+                    _gooseLevelAge = age;
                     for (int i = 0; i < _gooseCtrls.Length; i++)
                         if (_gooseCtrls[i] != null) cands = Candidates(_geese(_gooseCtrls[i]) as IList, player, inSq, cands);
                 }
             }
             catch (Exception e)
             {
-                _birdCtrl = null; _geese = null;   // not asked again this session
-                if (_log != null) _log.LogWarning("Replay actors: birds and geese could not be read, none is recorded: " + e.Message);
+                _geese = null;   // not asked again this session
+                if (_log != null) _log.LogWarning("Replay actors: geese could not be read, none is recorded: " + e.Message);
             }
             for (int slot = FirstAir; slot < _slots.Length && cands > 0; slot++)
             {

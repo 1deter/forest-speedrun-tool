@@ -21,7 +21,9 @@ namespace ForestOverlay.Game
     // "mutant_female", "mutant_baby", an animal's "deerGo":
     // PathologicalGames.PoolManager.Pools
     // -> a pool's prefabPools -> prefab), the boss from
-    // setupGirlMutant.realPrefab. Made under an inactive holder, so
+    // setupGirlMutant.realPrefab; birds and geese, in no pool, from
+    // lb_BirdController.birdPrefabs (else one of its myBirds) and a
+    // gooseController's `goose` (AirPrefab, T-1258). Made under an inactive holder, so
     // nothing on it wakes before it is stripped (ArmsReplica.Strip, then
     // particles and lights: a copy shows a body only).
     //

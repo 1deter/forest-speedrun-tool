@@ -3209,7 +3209,11 @@ finish counts as a new best.
   those prefab fields are known from IL only** (the tester found its
   birds by type): if a name is wrong the log says `reading birds:False`
   or `geese:False` and nothing is recorded, nothing else changes; that
-  log line is the first PC step. Left out: pitch and roll (a flying
+  log line is the first PC step. The goose flocks' controllers have no
+  list, so the scene is searched for them **once per loaded level** (15
+  to 25 ms in this game, gotcha 11; at the recorder's first pass with a
+  free slot, never on a timer; the first draft searched every 5 s, which
+  the check caught as a hitch in official runs). Left out: pitch and roll (a flying
   bird's 31 degrees, a climbing goose), feathers and ragdolls (bodies
   thread).
 - **Already covered, no code:** sea turtles and tortoises are among the
