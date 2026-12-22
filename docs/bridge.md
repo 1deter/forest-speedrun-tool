@@ -462,7 +462,7 @@ compared after, uploads off and back, god mode / infinite energy / the
 window as found, the config's values and `git status` compared (of a changed
 token or key only empty, set or changed is said, T-1239), its own
 files removed (`segments/e2e.txt`, `e2e-*` savestates, `runs/e2e-*`,
-run-mode reports naming an `e2e-` spot), a load refused when the folder the
+run-mode reports naming an `e2e-` spot), the journey failed when the folder the
 game reads the slot from holds no save (Steam not running: it reads
 `TheForest\0\SinglePlayer` and starts a new game), its run mode attempts deleted
 from the site (`FOREST_SITE_ADMIN_TOKEN`) and from the Runs tab's

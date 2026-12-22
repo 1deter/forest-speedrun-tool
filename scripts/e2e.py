@@ -25,7 +25,7 @@ driven through the forest MCP server's own code: `forest-bridge-mcp --call
 server locks). Every wait has a timeout; nothing waits on a person.
 
 Test hygiene is code (10b): before the first journey the save slot is copied
-to SlotN.e2e-backup, uploads are turned off and the config, git status, god
+to SlotN.e2e-backup in every account's folder, uploads are turned off and the config, git status, god
 mode and the main window are noted; after the last one - pass or fail - all
 of it is put back and compared, the journeys' own files (segments/e2e.txt,
 e2e-* savestates, runs/e2e-*) are deleted, and every run mode attempt the

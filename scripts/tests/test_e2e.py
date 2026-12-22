@@ -298,6 +298,9 @@ class SaveRead(unittest.TestCase):
             with self.assertRaises(E.Fail):
                 E.load_slot(t)
         t.ok.assert_not_called()
+        sent = g.run.call_args[0]
+        self.assertEqual(sent[-2:], ("call #-12 TitleScreen.OnSlotSelection %d" % E.SLOT,
+                                     "call static:TheForest.Utils.SaveSlotUtils GetLocalSlotPath"))
 
 
 class CrashFolders(unittest.TestCase):
