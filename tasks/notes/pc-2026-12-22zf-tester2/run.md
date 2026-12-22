@@ -2,6 +2,20 @@
 
 Game copy 2, Slot 4, bridge and probe only, no keyboard or mouse. Follows `pc-2026-12-22ze-tester2`. Uploads off, speedrun.com key empty.
 
+## Handover (stopped at the session's context cap)
+Next, in this order:
+1. PR 137 (T-1146 to T-1148), same build 716892f1: NOT STARTED in game. (a) two finished runs at `t29 tags` (it has a checkpoint; `tags.py rec` walks three), then `RD<n>Rep Watch <older file> s-29a000000001`: the timer counts that run's time and shows its splits. (b) a spot whose last checkpoint sits on the finish: add one to `spots.py` with the check box equal to the end box, `SegmentSounds` on (setting `edit.timer.sounds`); the sound goes through `UiSound.Play`; read the FMOD calls with the probe's `Listen` / `Quiet` (SoundProbe is not in this build). (c) type part of a long profile name: the lit row ends in "...".
+2. Full e2e on this head: not started.
+3. Part B of `tasks/notes/enemies-missing-kinds/questions.md` on claude/project-thread-8ylfrp, B1 to B5, then B8 to B11: not started, the file not read yet.
+4. Skinny test: not started. Fresh launch, `slot.py 4`, FIRST `call player GameObject.SendMessage NotInACave`, then `skinny.py <n> cap,restore,full 543 -240 46`.
+
+State: game closed, lock game-2 free, config, spots and run folders as before this start. The copy holds the Dev build of PR 138 at 716892f1; its config still says Hidden without the moved mark, so the next launch moves it to Faint once more. Saves backup `C:\ForestCopies\saves-backup-t29-start`.
+Tools `C:\ForestCopies\t29\tools`, probe `t29\rprobe\R.cs` (last number 401, `ldr.py <n>`), output `t29\out` (the two flicker walks as `vidF.gif`, `vidS.gif`), my runs `t29\keep\runs29`.
+- Start: `game-copy.py use C:\ForestCopies\2 --slot 4`, `loop.py lock take game --by tester-2`, `scripts/deploy.ps1` through the PowerShell tool, its output NOT piped into `Select-Object -First` (that stops it before the copy), `setup.py on`, launch, `slot.py 4`, `spots.py`, `ldr.py 401`.
+- `select` alone does not change the running spot's line; `restart <spot>` does.
+- A `shot` takes about a third of a second: for close pictures set `timeScale 0.1`, not `captureFramerate`.
+- `RD401 Append <type> <method> <file>` writes a long string answer to a file (the bridge cuts it at about 250 characters).
+
 ## Sound probe (T-1190 step 1, for T-1196) at 070ca35e4: PASS
 One patch on `EventInstance.start()` sees the sounds asked about; whole lists in `sound-report.txt`, tools `snd.py`, `snd2.py`.
 
