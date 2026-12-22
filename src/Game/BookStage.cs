@@ -64,7 +64,10 @@ namespace ForestOverlay.Game
             _bits = _said = -1;
             _wrong = false;
             _set = set;
-            string none = set.Of(MenuTrack.Cursor).Count > 0 ? _cursor.Set() : null;   // a run from before it was kept has none
+            string none = null;
+            if (set.Of(MenuTrack.Cursor).Count > 0)   // a run from before it was kept has none
+                try { none = _cursor.Set(); }
+                catch (Exception e) { _cursor.Clear(); none = e.GetType().Name + ": " + e.Message; }
             if (none != null) log.LogWarning("Replay book: the runner's cursor is not shown, " + none + ".");
             log.LogInfo("Replay book: copy made, " + _parts.Length + " renderer(s), " + _words.Length + " text(s), " + set.Of(MenuTrack.Book).Count + " change(s) recorded.");
         }

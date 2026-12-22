@@ -16,10 +16,13 @@ namespace ForestOverlay.Game
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private static readonly Vector3 Place = new Vector3(0f, -2200f, 0f);   // the prompts' copies are at -2000
 
+        // VirtualCursor.LateUpdate puts it this far before the book's camera (1
+        // before the bag's; IL): as far here, so it is as large.
+        private const float Depth = 3f;
+
         private GameObject _root;
         private Transform _sprite;
         private Camera _cam;
-        private float _depth;
 
         /// Null when it stands ready, else why there is none.
         public string Set()
@@ -27,7 +30,7 @@ namespace ForestOverlay.Game
             Clear();
             object hud = GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui");
             Transform model = Part(hud, "MouseSprite") as Transform;
-            Camera game = Part(hud, "BookCam") as Camera ?? Part(hud, "GuiCamC") as Camera;
+            Camera game = Part(hud, "BookCam") as Camera;
             Type panel = GameBridge.FindGameType("UIPanel"), widget = GameBridge.FindGameType("UIWidget");
             if (model == null || game == null || panel == null || widget == null)
                 return "not found: " + (model == null ? "HudGui.MouseSprite " : "") + (game == null ? "its camera " : "") + (panel == null || widget == null ? "NGUI" : "");
@@ -56,9 +59,6 @@ namespace ForestOverlay.Game
             _cam.transform.localPosition = Vector3.zero;
             _cam.transform.localRotation = Quaternion.identity;
             _cam.enabled = true;   // with its object
-            // As far before it as the game's own, so it is as large.
-            _depth = game.transform.InverseTransformPoint(model.position).z;
-            if (_depth <= _cam.nearClipPlane || _depth >= _cam.farClipPlane) _depth = (_cam.nearClipPlane + _cam.farClipPlane) * 0.5f;
             return null;
         }
 
@@ -69,7 +69,7 @@ namespace ForestOverlay.Game
             bool on = shown && set.CursorAt(t, out x, out y);
             if (_root.activeSelf != on) _root.SetActive(on);
             // From the middle in screen heights: the same spot of the page at any width.
-            if (on) _sprite.position = _cam.ViewportToWorldPoint(new Vector3(0.5f + x * Screen.height / Screen.width, 0.5f + y, _depth));
+            if (on) _sprite.position = _cam.ViewportToWorldPoint(new Vector3(0.5f + x * Screen.height / Screen.width, 0.5f + y, Depth));
         }
 
         public void Clear()
