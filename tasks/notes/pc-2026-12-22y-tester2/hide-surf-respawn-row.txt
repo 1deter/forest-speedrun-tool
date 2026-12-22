@@ -1,0 +1,16 @@
+setting game.enemies RESPAWN | game.enemies STAY DEAD -> RESPAWN
+restart s-16a000000001 | 
+restart s-16a000000001 | 
+Ew Diff plain1 plain2 | "plain1 5 vs plain2 5: same objects 0, worst 0.00 m | mutant_male00400#-71084=NEW mutant_male0050#-72456=NEW mutant_female00110#-77944=NEW mutant_female00210#-78...(195 chars)"
+Ew On surf_RESPAWN_row | "on"
+Hf Snap | "snapped 5 cannibals 5 babies 0"
+Rep Watch C:/ForestCopies/t22/runs/hsurf.run s | "spot found says '' | cam False pending True t 7.072 timer Idle | player (650.00, 95.05, -693.00) caves False | status Loading the spot's start..."
+Hf Cmp mid | "mid: same objects on 0 off 5 gone 0, in lists 0/0 (lists 5/0), moved : 1 of 5, most 3.67 m; anim layers same 0/0, fsm states same 8/18"
+Rep State | "cam True pending False t 10.25653 timer Idle | player (650.00, 95.05, -693.00) caves False | status "
+call BepInEx_Manager OverlayPlugin._host._modu | ToggleReplayCamera(): done
+Hf Cmp end | "end: same objects on 0 off 5 gone 0, in lists 0/0 (lists 5/0), moved : 1 of 5, most 3.67 m; anim layers same 0/0, fsm states same 8/18"
+Ew Diff mid end | "mid 5 vs end 5: same objects 5, worst 0.00 m | mutant_male00600 0.00 mutant_male0070 0.00 mutant_female00310 0.00 mutant_female00400 0.00 male_creepy001000 0.00"
+Ew Diff plain2 end | "plain2 5 vs end 5: same objects 0, worst 0.00 m | mutant_male00600#-73828=NEW mutant_male0070#-75200=NEW mutant_female00310#-79696=NEW mutant_female00400#-80572...(194 chars)"
+Ew Diff end later | "end 5 vs later 5: same objects 5, worst 18.10 m | mutant_male00600 0.01 mutant_male0070 0.11 mutant_female00310 0.00 mutant_female00400 0.35 male_creepy001000 1...(164 chars)"
+Hf Cmp later | "later: same objects on 0 off 4 gone 1, in lists 0/0 (lists 5/0), moved : 0 of 5, most 0.04 m; anim layers same 0/0, fsm states same 8/16"
+Ew Off | "frames while a replay held 1799, of them with a live enemy's renderer on 719, most at once 7"

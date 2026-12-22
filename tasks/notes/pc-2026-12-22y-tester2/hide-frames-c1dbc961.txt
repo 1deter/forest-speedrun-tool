@@ -1,0 +1,35 @@
+
+### cave_RESPAWN_row at t 24.67
+0.050 f6619 hold False cam False restoring False enemies 11 shown 8 on screen 8 hp 100
+0.607 f6675 hold True cam True restoring True enemies 11 shown 0 on screen 0 hp 100
+2.017 f6926 hold True cam True restoring False enemies 11 shown 0 on screen 0 hp 100
+10.713 f8900 hold False cam False restoring False enemies 11 shown 8 on screen 8 hp 100
+11.702 f9119 hold False cam False restoring False enemies 11 shown 0 on screen 0 hp 100
+11.707 f9120 hold False cam False restoring False enemies 11 shown 8 on screen 8 hp 100
+17.346 f10436 hold False cam False restoring False enemies 11 shown 8 on screen 7 hp 100
+17.895 f10555 hold False cam False restoring False enemies 11 shown 8 on screen 8 hp 100
+18.355 f10659 hold False cam False restoring False enemies 11 shown 8 on screen 7 hp 100
+
+### cave_STAY_DEAD_key at t 62.93
+0.004 f15670 hold False cam False restoring False enemies 11 shown 8 on screen 8 hp 100
+0.486 f15736 hold True cam True restoring True enemies 11 shown 0 on screen 0 hp 100
+1.936 f16032 hold True cam True restoring False enemies 11 shown 0 on screen 0 hp 100
+10.562 f18293 hold False cam False restoring False enemies 11 shown 8 on screen 7 hp 100
+11.544 f18536 hold False cam False restoring False enemies 11 shown 0 on screen 0 hp 100
+11.548 f18537 hold False cam False restoring False enemies 11 shown 8 on screen 7 hp 100
+
+### surf_RESPAWN_row at t 127.73
+0.004 f32023 hold False cam False restoring False enemies 5 shown 5 on screen 5 hp 100
+0.530 f32090 hold True cam True restoring True enemies 5 shown 0 on screen 0 hp 100
+0.560 f32091 hold True cam True restoring True enemies 5 shown 4 on screen 4 mutant_male00400#-71084:char_male_mutant_mesh1 d17 mutant_male0050#-72456:char_male_mutant_mesh1 d25 mutant_female00110#-77944:char_female_mutant_mesh d20 hp 100
+0.643 f32093 hold True cam True restoring True enemies 10 shown 7 on screen 7 mutant_male00400#-71084:char_male_mutant_mesh1 d17 mutant_male0050#-72456:char_male_mutant_mesh1 d25 mutant_female00110#-77944:char_female_mutant_mesh d20 hp 100
+1.540 f32222 hold True cam True restoring True enemies 5 shown 3 on screen 3 mutant_male00600#-73828:char_male_mutant_mesh1 d26 mutant_male0070#-75200:char_male_mutant_mesh1 d28 mutant_female00310#-79696:char_female_mutant_mesh d26 hp 100
+1.546 f32223 hold True cam True restoring True enemies 5 shown 3 on screen 3 mutant_male00600#-73828:char_male_mutant_mesh1 d17 mutant_male0070#-75200:char_male_mutant_mesh1 d25 mutant_female00310#-79696:char_female_mutant_mesh d20 hp 100
+1.566 f32226 hold True cam True restoring True enemies 5 shown 4 on screen 4 mutant_male00600#-73828:char_male_mutant_mesh1 d17 mutant_male0070#-75200:char_male_mutant_mesh1 d25 mutant_female00310#-79696:char_female_mutant_mesh d20 hp 100
+1.573 f32227 hold True cam True restoring True enemies 5 shown 5 on screen 5 mutant_male00600#-73828:char_beltHat_PROP d17 mutant_male0070#-75200:char_male_mutant_mesh1 d25 mutant_female00310#-79696:char_female_mutant_mesh d20 hp 100
+1.579 f32228 hold True cam True restoring True enemies 5 shown 4 on screen 4 mutant_male00600#-73828:char_male_mutant_mesh1 d17 mutant_male0070#-75200:char_male_mutant_mesh1 d25 mutant_female00310#-79696:char_female_mutant_mesh d20 hp 100
+5.144 f32809 hold True cam True restoring False enemies 5 shown 4 on screen 4 mutant_male00600#-73828:char_male_mutant_mesh1 d17 mutant_male0070#-75200:char_male_mutant_mesh1 d25 mutant_female00310#-79696:char_female_mutant_mesh d20 hp 100
+5.152 f32810 hold True cam True restoring False enemies 5 shown 0 on screen 0 hp 100
+10.658 f33889 hold False cam False restoring False enemies 5 shown 5 on screen 5 hp 100
+11.628 f34141 hold False cam False restoring False enemies 5 shown 4 on screen 4 hp 100
+11.632 f34142 hold False cam False restoring False enemies 5 shown 5 on screen 5 hp 100

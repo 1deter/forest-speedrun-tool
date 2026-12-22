@@ -1,0 +1,52 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerStats::UseRebreather
+
+=== PlayerStats::UseRebreather ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_0006: ldarg.1
+    IL_0007: stfld System.Boolean PlayerStats/AirBreathingData::UseRebreather
+    IL_000c: ldarg.0
+    IL_000d: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_0012: ldarg.1
+    IL_0013: stfld System.Boolean PlayerStats/AirBreathingData::RebreatherIsEquipped
+    IL_0018: ldarg.0
+    IL_0019: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_001e: ldfld System.Boolean PlayerStats/AirBreathingData::UseRebreather
+    IL_0023: brfalse IL_005e
+    IL_0028: ldarg.0
+    IL_0029: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_002e: ldfld System.Single PlayerStats/AirBreathingData::CurrentRebreatherAir
+    IL_0033: ldarg.0
+    IL_0034: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_0039: ldfld System.Single PlayerStats/AirBreathingData::CurrentLungAir
+    IL_003e: bge.un IL_0059
+    IL_0043: ldarg.0
+    IL_0044: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_0049: ldarg.0
+    IL_004a: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_004f: ldfld System.Single PlayerStats/AirBreathingData::CurrentLungAir
+    IL_0054: stfld System.Single PlayerStats/AirBreathingData::CurrentRebreatherAir
+    IL_0059: br IL_009f
+    IL_005e: ldarg.0
+    IL_005f: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_0064: ldfld System.Single PlayerStats/AirBreathingData::CurrentLungAir
+    IL_0069: ldarg.0
+    IL_006a: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_006f: ldfld System.Single PlayerStats/AirBreathingData::CurrentRebreatherAir
+    IL_0074: bge.un IL_009f
+    IL_0079: ldarg.0
+    IL_007a: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_007f: ldarg.0
+    IL_0080: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_0085: ldfld System.Single PlayerStats/AirBreathingData::CurrentRebreatherAir
+    IL_008a: ldarg.0
+    IL_008b: ldfld PlayerStats/AirBreathingData PlayerStats::AirBreathing
+    IL_0090: callvirt System.Single PlayerStats/AirBreathingData::get_MaxLungAirCapacityFinal()
+    IL_0095: call System.Single UnityEngine.Mathf::Min(System.Single,System.Single)
+    IL_009a: stfld System.Single PlayerStats/AirBreathingData::CurrentLungAir
+    IL_009f: ret
+
+
+# 1 match(es)

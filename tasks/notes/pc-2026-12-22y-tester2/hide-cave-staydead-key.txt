@@ -1,0 +1,16 @@
+setting game.enemies STAY DEAD | game.enemies RESPAWN -> STAY DEAD
+restart s-17a000000002 | 
+restart s-17a000000002 | 
+Ew Diff plain1 plain2 | "plain1 11 vs plain2 11: same objects 11, worst 10.68 m | male_creepy0010 10.68 mutant_male0010 0.00 mutant_male002 0.00 mutant_male003 0.00 mutant_baby0040 0.02...(280 chars)"
+Ew On cave_STAY_DEAD_key | "on"
+Hf Snap | "snapped 11 cannibals 4 babies 7"
+call BepInEx_Manager OverlayPlugin._host._modu | ToggleReplayCamera(): done
+Hf Cmp mid | "mid: same objects on 11 off 0 gone 0, in lists 4/7 (lists 4/7), moved : 6 of 11, most 9.33 m; anim layers same 14/15, fsm states same 27/28"
+Rep State | "cam True pending False t 7.072 timer Idle | player (1281.92, -70.26, 608.03) caves True | status Replay camera off (turned off)."
+call BepInEx_Manager OverlayPlugin._host._modu | ToggleReplayCamera(): done
+Hf Cmp end | "end: same objects on 11 off 0 gone 0, in lists 4/7 (lists 4/7), moved : 6 of 11, most 9.33 m; anim layers same 14/15, fsm states same 27/28"
+Ew Diff mid end | "mid 11 vs end 11: same objects 11, worst 0.00 m | male_creepy0010 0.00 mutant_male0010 0.00 mutant_male002 0.00 mutant_male003 0.00 mutant_baby0040 0.00 mutant_...(272 chars)"
+Ew Diff plain2 end | "plain2 11 vs end 11: same objects 11, worst 9.55 m | male_creepy0010 9.55 mutant_male0010 0.00 mutant_male002 0.00 mutant_male003 0.00 mutant_baby0040 0.07 muta...(275 chars)"
+Ew Diff end later | "end 11 vs later 11: same objects 11, worst 0.05 m | male_creepy0010 0.00 mutant_male0010 0.00 mutant_male002 0.00 mutant_male003 0.00 mutant_baby0040 0.01 mutan...(274 chars)"
+Hf Cmp later | "later: same objects on 11 off 0 gone 0, in lists 4/7 (lists 4/7), moved : 6 of 11, most 9.33 m; anim layers same 14/15, fsm states same 27/28"
+Ew Off | "frames while a replay held 2557, of them with a live enemy's renderer on 0, most at once 0"
