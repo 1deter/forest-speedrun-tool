@@ -361,10 +361,11 @@ def install(state):
       +'<p class="quiet">A moderator rules on a record, from the video.</p></div>')
     return shell(body,state=="out","install")
 def notfound(state):
-    # the site answers the same for a missing and a private run, so one page says both
-    body=('<div class="headrow"><h1>Not found</h1></div><p class="lead">Nothing at this address, or a run that is private to its runner.</p><div class="acts big">'
-          +('<a class="act" href="#" data-go="p=signin">Sign in</a>' if state=="out" else "")+'<a class="act" href="#" data-go="p=list">Runs</a><a class="act" href="#" data-go="p=practice">Practice</a></div>')
-    return shell(body,state=="out","")
+    # the site answers the same for a missing and a private run, so one page says both; signed out, the one next step is to sign in
+    out = state=="out"
+    body=('<div class="headrow"><h1>Not found</h1></div><p class="lead">Nothing at this address.</p>'
+          +('<p class="lead l2">A private run opens for its runner.</p><div class="acts big"><a class="act" href="#" data-go="p=signin">Sign in</a></div>' if out else ""))
+    return shell(body,out,"")
 def compare(state):
     empty = state=="empty"
     def side(k,name,frame,st,en,tot,clk):
