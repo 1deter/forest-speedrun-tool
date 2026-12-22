@@ -3216,6 +3216,8 @@ captures the lighter state ... since we want accurate replays" (author,
   in the game, so a replay makes its own.
 - **An older run** never shows the watcher's own flame: its lighter and
   flashlight are lit while in the hand (they come on by themselves), nothing burns.
+- **The watcher's own lights** (a lit lighter, a bomb in the hand) do not shine in a
+  replay, and are as they were when it ends (tester, 2026-12-22, T-1187).
 - A replay sounds the lighter's strikes and what burns, while it plays; a paused
   one is silent, and so is a run's ghost beside the runner. Left out: the clicks of the
   flashlight, putting the lighter away and quenching a weapon, which are among the
