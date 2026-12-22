@@ -18,7 +18,12 @@ little low; 3 s and 5 s later weight 0 and the spear is where it was. Never gone
 | step 6, no restart | PASS: landing 1.5 s, knockback 3.5 s, as in the game |
 | hard landing 0.3 s; pause-menu knockback + Quick load | PASS, speed 0 on the spot |
 | T-1067 1 (Quick load x2, R turns, E places), 2 (wall), 4, 5 | PASS, icons on at 0.2 s |
-| T-1067 3 Full load | **FAIL in part**: see below |
+| T-1067 3 Full load | PASS (8 of 8, wall and shelter, screenshots); my first FAIL was wrong, see below |
+| e2e launch, restart, restores | PASS 3 of 3 |
 
-Full load of a spot with a blueprint: the wall never came back (log "blueprint WallEx not pulled out: no player", every load), the leaf
-shelter came back on one and was lost on the next ("already out", but no ghost). Whether main does the same: checked on the next build.
+### Correction: the Full load "fault" of T-1067
+I first read the blueprint 1 s after the load had ended. It comes back about 4 s after it (fast-LeafShelter.txt), and my script then started the
+next load: the first load's last step ran during the second and wrote "not pulled out: no player"; the second load pulls it out itself.
+Read 5.5 s after the load: there every time. Started over the bridge (`restart` = BridgeRestart) with the blueprint in the hands, straight after
+another Full load, and with it put away before. `full-load/full-717fc900*`; without PR 107 (main 7dd035f8 + PR 105) the same 3 of 3 (`full-main+105*`):
+nothing for 0.5 s, `Create` not null, CreateMode False, `_currentBlueprint` and `_currentGhost` null until then.
