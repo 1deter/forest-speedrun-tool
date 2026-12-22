@@ -6,6 +6,17 @@ namespace ForestOverlay.Tests
     public class RunLineRulesTests
     {
         [Fact]
+        public void AStoredHiddenMovesToFaintOnceAndAPickLaterStays()   // T-1149
+        {
+            Assert.Equal("Faint", RunLineRules.MoveOldBehind("Hidden", false));
+            Assert.Equal("Faint", RunLineRules.MoveOldBehind("hidden", false));
+            Assert.Equal("Hidden", RunLineRules.MoveOldBehind("Hidden", true));   // picked after the move
+            Assert.Equal("Through", RunLineRules.MoveOldBehind("Through", false));
+            Assert.Equal("Faint", RunLineRules.MoveOldBehind("Faint", false));
+            Assert.Equal("Faint", RunLineRules.BehindDefault);
+        }
+
+        [Fact]
         public void AValidRunPrintsNoRunModeLineAFlaggedOneKeepsIt()   // T-0601
         {
             Assert.Equal("", HudLines.RunMarker(1, "Any%", "1", new System.Collections.Generic.List<string>(), 0, 44));

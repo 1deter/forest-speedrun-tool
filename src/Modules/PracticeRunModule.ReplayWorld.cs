@@ -213,7 +213,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             // A Full load leaves the level, and the timer lets its spot go: the compared run plays on its own.
-            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; }
+            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; _watchSpot = null; }
             StartReplayCamera(take);
             if (_camOn) LogWatching(logName);
             else

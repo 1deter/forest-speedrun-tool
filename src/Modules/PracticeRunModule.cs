@@ -84,6 +84,7 @@ namespace ForestOverlay.Modules
         // see where it went wrong (maks, sxczurass; v0.24.200).
         private readonly LineBuffer _failedLine = new LineBuffer();
         private readonly LineBuffer _doneLine = new LineBuffer();   // the just-finished run's own line (T-0410)
+        private static readonly System.Func<Vector3, float> LineGround = TerrainGround.At;   // one delegate for every line (T-1149)
         private int _ghostHint;
 
         // ------------------------------------------------------------------
@@ -116,6 +117,9 @@ namespace ForestOverlay.Modules
             _lineHost.hideFlags = HideFlags.HideAndDontSave;
             Object.DontDestroyOnLoad(_lineHost);
             _lines = _lineHost.AddComponent<RunLineBehaviour>();
+            _lines.LineDrop = GhostBody.LineDrop;   // at the feet, not by the camera (author, 2026-12-22)
+            // ... and over the terrain where the feet sank into it (beach sand, T-1149)
+            _referenceLine.Ground = _currentLine.Ground = _failedLine.Ground = _doneLine.Ground = LineGround;
 
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();

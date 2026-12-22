@@ -153,6 +153,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ACutLitRowKeepsItsMarkupUpToTheCut()
+        {
+            string lit = DropdownFilter.Lit("PUT ON THE HAT", new[] { 0, 1, 7, 8 }, 4, "#ff0");
+            // the cut lands inside a lit run: the colour is closed before the dots
+            Assert.Equal("<color=#ff0>PU</color>T ON <color=#ff0>T</color>...", DropdownFilter.CutLit(lit, 8));
+            // after a lit run: its close tag is not repeated
+            Assert.Equal("<color=#ff0>PU</color>T...", DropdownFilter.CutLit(lit, 3));
+            // right at the end of a lit run
+            Assert.Equal("<color=#ff0>PU</color>...", DropdownFilter.CutLit(lit, 2));
+            Assert.Equal("ABC...", DropdownFilter.CutLit("ABCDEF", 3));
+            Assert.Equal("", DropdownFilter.CutLit("", 3));
+        }
+
+        [Fact]
         public void TypingTakesPrintableCharactersUpToTheCap()
         {
             Assert.Equal("a", DropdownFilter.Type("", 'a'));

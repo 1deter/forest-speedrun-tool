@@ -3329,3 +3329,30 @@ finish counts as a new best.
   go on in the clock's first frame; a RESTART pressed during the wait
   still places everything; ESC during the wait.
 
+## Run lines at the feet (author, 2026-12-22, project chat)
+
+"Run lines should be drawn at the feet rather than the middle of the
+torso, otherwise they ... get in the way during a run as they're too close
+to the player's camera." Every run line - the comparison's, your own, the
+failed run's, the extra runs', a replay's and its trajectory stretch - and
+the checkpoint dots and the ghost's marker are drawn 0.12 m over the feet
+(`GhostBody.LineDrop`, 2.23 m under the recorded capsule centre; the
+crouched capsule keeps its feet there too). Where the feet sank into the
+terrain (beach sand, ~0.24 m; PC tester 2026-12-22) by at most 0.5 m, a
+line point is kept 0.12 m over the terrain instead, read once when the
+line is built (`GhostBody.OverGround`); more is a cave's roof, and terrain
+under the feet (buildings, water) changes nothing. Only the drawing moves: what is
+recorded, and the timing, zones and comparisons computed from it, are as
+before, so old recordings draw at the feet as well. The website's 3D view
+draws its lines the same way (`map3d.js` `LINE_DROP`), and its ghost ball
+sits on the line, Follow framing it there (the coordinator's call: a ball
+2.23 m over its own line read as wrong).
+
+With the lines at the feet, **Behind scenery** defaults to **Faint** (the
+coordinator's call, 2026-12-22, the author's to overturn): the PC tester
+found them mostly hidden in tall grass with Hidden (no piece beyond ~10 m
+on the meadow, dashed by cave bodies), whole with Faint. A stored Hidden
+moves once (`[Runs] RunLineBehindMoved`, as T-0400 / T-0893), since it
+cannot be told from a pick; the changelog says to pick Hidden again.
+Grass alone not hiding the line is a filed idea (it is drawn in the same
+depth-writing pass as walls).
