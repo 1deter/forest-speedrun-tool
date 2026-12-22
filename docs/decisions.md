@@ -3298,7 +3298,8 @@ captures the lighter state ... since we want accurate replays" (author,
 
 - New runs record it; the flame on or out, the flashlight's brightness, fire
   on a weapon, a lit molotov or flare, the player on fire, logs on the shoulder. A flame's flicker is noise
-  in the game, so a replay makes its own.
+  in the game, so a replay makes its own: by the run's time and with a fixed pattern, so every
+  viewing looks the same and a pause holds it still (tester, 2026-12-22, a timed bomb's glow).
 - **An older run** never shows the watcher's own flame: its lighter and
   flashlight are lit while in the hand (they come on by themselves), nothing burns.
 - **The watcher's own lights** (a lit lighter, a bomb in the hand) do not shine in a
