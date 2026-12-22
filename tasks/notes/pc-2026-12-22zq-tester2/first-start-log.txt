@@ -1,0 +1,15 @@
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] Loaded 2 patcher methods from [ForestOverlay.Updater 1.0.0.0]
+[Info   :   BepInEx] 3 patcher plugins loaded
+[Info   :ForestOverlay.ModApiFix] ModAPI fix: Assembly-CSharp.dll was rebuilt by ModAPI - checking its parameter defaults.
+[Info   :   BepInEx] Patching [Assembly-CSharp] with [ForestOverlay.Updater.ModApiFix]
+[Info   :ForestOverlay.ModApiFix] ModAPI fix: TheForest.Items.Inventory.PlayerInventory::RemoveItem amount: default 1 from __RemoveItem__Original
+[Info   :ForestOverlay.ModApiFix] ModAPI fix: TheForest.Items.Inventory.PlayerInventory::RemoveItem allowAmountOverflow: default False from __RemoveItem__Original
+[Info   :ForestOverlay.ModApiFix] ModAPI fix: TheForest.Items.Inventory.PlayerInventory::RemoveItem shouldEquipPrevious: default True from __RemoveItem__Original
+[Info   :ForestOverlay.ModApiFix] ModAPI fix: 3 parameter default(s) repaired in Assembly-CSharp.dll.
+[Info   :   BepInEx] Loading [ForestOverlay 0.24.441]
+[Warning:ForestOverlay] ModAPI: loaded - this session is flagged (the HUD's ModAPI flag, every run mode attempt).
+[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: A null value was found where an object instance was required. | at UltimateCheatmenu.UCheatmenu.writeIni (System.String path)
+[Warning:ForestOverlay] Mods: other code is running beside the game - this session is flagged (ultimatecheatmenu.dll).
+[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at UltimateCheatmenu.UCheatmenu.Update ()
+[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at UltimateCheatmenu.UCheatmenu.Update () - 3613 more times since the last line
