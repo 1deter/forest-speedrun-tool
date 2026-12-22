@@ -67,7 +67,7 @@ namespace ForestOverlay.Modules
             if (!CanRestoreFor(take)) { PutRunnerBack(); return false; }
             if (!_placeKept)
             {
-                _before = _practice.HerePlace();
+                _before = _practice.HerePlace("a replay");
                 _armedBefore = _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;

@@ -451,6 +451,8 @@ namespace ForestOverlay.Modules
             if (why.Length > 0) { NoNoclip(why); return; }
             _practice.OnMoving -= DropNoclip;
             _practice.OnMoving += DropNoclip;
+            _practice.OnKeepingPlace -= EndNoclip;
+            _practice.OnKeepingPlace += EndNoclip;
             _practice.LeaveSpot("the player took off with noclip");
             Ctx.Practice.Mark("noclip");
             _noclipFlew = false;
@@ -1278,7 +1280,7 @@ namespace ForestOverlay.Modules
             if (_freeCam != null) _freeCam.End();
             _freeCamOn = false;
             EndNoclip("shut down");
-            if (_practice != null) _practice.OnMoving -= DropNoclip;
+            if (_practice != null) { _practice.OnMoving -= DropNoclip; _practice.OnKeepingPlace -= EndNoclip; }
             if (_brightSaveAt >= 0f) SaveBright();
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);

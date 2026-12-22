@@ -124,6 +124,10 @@ namespace ForestOverlay.Modules
         public Action OnLeavingSpot;
         /// Raised before a teleport moves the player: noclip lets him go first (T-0451).
         public Action OnMoving;
+
+        /// Raised before the runner's place is kept to put them back later: noclip lands them first,
+        /// so the place is one they can stand at. The argument says why, for the log.
+        public Action<string> OnKeepingPlace;
         /// A spot was deleted here (Runs clears it if it armed it).
         public Action<Segment> OnSpotDeleted;
 
@@ -835,6 +839,7 @@ namespace ForestOverlay.Modules
         /// and nothing is armed until the next Go or restart.
         public void LeaveSpot(string why)
         {
+            _labHold++;
             if (OnLeavingSpot != null) OnLeavingSpot();
             _keep.Drop(why);
         }
@@ -874,6 +879,7 @@ namespace ForestOverlay.Modules
         private bool MovePlayer(Vector3 to, float yaw, float pitch, string caveId, bool syncCave, out string cave, out string fall, bool onlyMove = false)
         {
             fall = "";
+            _labHold++;
             if (OnMoving != null) OnMoving();
             // The pause menu or the inventory closes first (as Restart does): ending a death below sets
             // the game's view to World, and a pause menu it no longer sees stayed up with time stopped
