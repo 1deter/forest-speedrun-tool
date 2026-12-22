@@ -42,6 +42,16 @@ namespace ForestOverlay.BridgeMcp
             return 0;
         }
 
+        /// A game of another folder runs. Steam counts any of them as The
+        /// Forest and then does not start its own install (PC, 2026-12-22).
+        public static bool OtherRuns(IList<(int pid, string folder)> running, string root, bool isCopy)
+        {
+            int mine = Pick(running, root, isCopy);
+            foreach (var p in running)
+                if (p.pid != mine) return true;
+            return false;
+        }
+
         public static bool SameFolder(string a, string b)
         {
             return string.Equals(Full(a), Full(b), StringComparison.OrdinalIgnoreCase);

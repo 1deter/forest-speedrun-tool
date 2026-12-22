@@ -44,6 +44,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnotherCopysGameIsSeenBesideOurOwn()
+        {
+            string install = Dir("The Forest"), copy = Dir("copy");
+            Assert.True(GameInstall.OtherRuns(Running((20, copy)), install, false));
+            Assert.True(GameInstall.OtherRuns(Running((10, install), (20, copy)), install, false));
+            Assert.False(GameInstall.OtherRuns(Running((10, install)), install, false));
+            Assert.False(GameInstall.OtherRuns(Running(), install, false));
+        }
+
+        [Fact]
         public void ALinkedFolderIsTheSameInstall()
         {
             string install = Dir("The Forest");
