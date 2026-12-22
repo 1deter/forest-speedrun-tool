@@ -442,7 +442,10 @@ namespace ForestOverlay.Game
                     _log.LogWarning("EnemyKeeper: " + leaving + " cannibal(s) of the setup before are still there after " + waited +
                                     " ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.");
             }
-            NoteLeaving(ctrl);
+            // Still locked after the wait (game time slowed or paused): this setup will do
+            // nothing, and the list of the one before stays as it is.
+            bool noted = !SetupLocked(ctrl);
+            if (noted) NoteLeaving(ctrl);
             try
             {
                 // Despawns every cannibal, destroys the world families, zeroes
@@ -452,7 +455,7 @@ namespace ForestOverlay.Game
                 SetupHold.RunOwn(delegate { _startSetup.Invoke(ctrl, null); });
                 // A setup that did nothing (its start delay, no enemies, the plane crash)
                 // sends nobody away: it sets no lock either.
-                if (!SetupLocked(ctrl)) _leaving.Clear();
+                if (noted && !SetupLocked(ctrl)) _leaving.Clear();
                 setupNote = "setup run" + (locked > 0.05f ? " (after its " + locked.ToString("0.0", CultureInfo.InvariantCulture) + " s lock)" : "");
             }
             catch (Exception ex) { done("positions: the game's setup failed (" + (ex.InnerException ?? ex).Message + ")"); yield break; }

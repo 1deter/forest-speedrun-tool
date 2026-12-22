@@ -2489,7 +2489,12 @@ setup the pending despawns took them: active 36 to 1, the pool's spawned
 the replay's doing (lost with `ReplayActors` off too). `EnemyKeeper.
 Rebuild` now waits, after the lock, until the cannibals its last setup
 sent away are out of the list (`StillLeaving`), and logs when it had
-to. The fix is not seen in game yet.
+to. The same race in part (tester-2, c8de7b84, before the fix): a quick
+load 0.07 to 0.36 s after a restore kept 13 of 18 and 7 of 8, with and
+without a replay (a restart, then a quick load 0.3 s on: 17 of 18, 7 of
+8); only the new members the pool made from the old cannibals' objects
+go. Two restarts 0.1 s apart kept 18: the first rebuild had not run its
+setup yet. The fix is not seen in game yet.
 
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
