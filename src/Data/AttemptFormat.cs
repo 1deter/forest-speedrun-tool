@@ -60,6 +60,8 @@ namespace ForestOverlay.Data
     //   hs|<t>|<index>=<state>[:<level>]|... its switches from t on: on, drawn, lit, burning
     //   la / lp / lk / ls                   how the runner looked: clothes, armour, blood
     //                                       (T-1184, Data/BodyLookTrack holds the lines)
+    //   hc / hu                             what was stuck on the held weapons: feathers, teeth
+    //                                       (T-1189, Data/HeldUpgradeTrack holds the lines)
     //   keys|<end>|<end>|...                the game's action ends (T-0344, Data/InputTracks):
     //   kc|<t>|<i>=<0|1>|...                the ends that went down (1) / up (0) at t
     //   qs|<t>|<id1>|<id2>|<id3>|<id4>      the backpack's 1-4 hotkey items when they changed
@@ -267,6 +269,7 @@ namespace ForestOverlay.Data
                 }
                 if (an.Fx != null) an.Fx.Write(sb, NL.ToString());
                 if (an.Look != null) an.Look.Write(sb, NL.ToString());
+                if (an.Upgrades != null) an.Upgrades.Write(sb, NL.ToString());
             }
 
             if (attempt.Keys != null) attempt.Keys.Write(sb, NL);
@@ -546,6 +549,11 @@ namespace ForestOverlay.Data
                     if (a.Anim.Look == null) a.Anim.Look = new BodyLookTrack();
                     a.Anim.Look.Read(p);
                 }
+                else if (HeldUpgradeTrack.IsLine(p[0]) && a.Anim != null)
+                {
+                    if (a.Anim.Upgrades == null) a.Anim.Upgrades = new HeldUpgradeTrack();
+                    a.Anim.Upgrades.Read(p);
+                }
                 else if (p[0] == KeyTrack.HeaderPrefix) a.Keys = KeyTrack.FromHeader(p);
                 else if (p[0] == KeyTrack.ChangePrefix && a.Keys != null) a.Keys.ParseChange(p);
                 else if (p[0] == QuickSlotTrack.Prefix)
@@ -605,6 +613,7 @@ namespace ForestOverlay.Data
                                    StartsAt(runText, s, "hp|") || StartsAt(runText, s, "hs|") ||
                                    StartsAt(runText, s, "la|") || StartsAt(runText, s, "lp|") ||
                                    StartsAt(runText, s, "lk|") || StartsAt(runText, s, "ls|") ||
+                                   StartsAt(runText, s, "hc|") || StartsAt(runText, s, "hu|") ||
                                    StartsAt(runText, s, "keys|") || StartsAt(runText, s, "kc|") ||
                                    StartsAt(runText, s, "qs|")))
                     insert = at;

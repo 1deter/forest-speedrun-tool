@@ -267,6 +267,8 @@ namespace ForestOverlay.Modules
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             HideFigure();   // kept for the next run while it is wanted (WarmFigure)
             EndReplayActors();
+            _orbit.Forget();
+            if (_camView == ReplayView.ThirdPerson) _camView = PlayerView;   // as the next one opens: Views > REPLAY's preview
             _camSource = null;
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");

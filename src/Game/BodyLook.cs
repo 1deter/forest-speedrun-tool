@@ -209,10 +209,11 @@ namespace ForestOverlay.Game
             {
                 parts = new List<Part>();
                 HashSet<string> seen = new HashSet<string>();
+                List<Transform> holders = HeldUpgrades.HoldersOf(root);
                 Renderer[] all = root.GetComponentsInChildren<Renderer>(true);
                 for (int i = 0; i < all.Length; i++)
                 {
-                    if (!(all[i] is SkinnedMeshRenderer || all[i] is MeshRenderer) || BodyLook.Burns(all[i])) continue;
+                    if (!(all[i] is SkinnedMeshRenderer || all[i] is MeshRenderer) || BodyLook.Burns(all[i]) || HeldUpgrades.IsUpgrade(all[i].transform, holders)) continue;
                     string path = BodyLook.Path(root.transform, all[i].transform);
                     if (path != null && seen.Add(path)) parts.Add(Make(all[i], id, path, true));
                 }

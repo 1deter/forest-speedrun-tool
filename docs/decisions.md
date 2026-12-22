@@ -3135,6 +3135,11 @@ a lake's water and the camera's shake and lean, when they change.
 - The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
 - An older run shows a clear screen and a camera that does not lean.
 
+**What is stuck on the runner's weapons** (T-1189, the same words of the author's): a
+new run records each feather, tooth, coin and so on with its place, as it comes on, and the
+ghost's weapon has those instead of the watcher's. An older run keeps the watcher's. Not
+recorded: the pieces poison puts on a weapon at random (I-0483).
+
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
 The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open

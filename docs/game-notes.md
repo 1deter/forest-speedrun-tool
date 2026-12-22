@@ -1902,7 +1902,14 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     `sharedMaterial`. None of these classes uses `.material`.
   - Upgrades on a weapon are every child of `CoopWeaponUpgrades._mirror` on the
     held model (`UpgradeViewReceiver._mirrorHeld`), from
-    `LocalPlayer.Inventory._craftingCog._upgradeCog.SupportedItemsCache[id]._prefab`.
+    `LocalPlayer.Inventory._craftingCog._upgradeCog.SupportedItemsCache[id]._prefab`
+    (filled in `PlayerInventory.Awake`). `SpawnMirrored`: a plain `Instantiate`, `parent`
+    set keeping world size, local position and rotation from `_currentUpgrades`. Crafting
+    adds pieces one by one; only taking the weapon apart removes them, all at once; the
+    held model is never rebuilt. A load adds them 1.5 s later.
+  - Not among them: poison (`ActiveBonus` 28) puts random pieces on by
+    `RandomWeaponUpgradeVisual`, from a pool; arrows pick a renderer by `ActiveBonus`
+    (`BowController.UpdateArrowRenderer`); paint swaps materials (`EquipmentPainting`).
 - **What is on the runner's screen** (IL 2026-12-22, nothing proved live; T-1185):
   - Blood: public static float `BleedBehavior.BloodAmount`, fades by itself; a hit has
     no other flash. Frost: public field `Frost.coverage` (`PlayerStats.FrostScript`).
