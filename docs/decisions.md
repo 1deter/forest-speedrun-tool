@@ -3126,6 +3126,16 @@ savings will be huge").
   a frame at 250 a second, 8 ms at the finish against 750 for writing the
   text alone. Buildings add to the finish: 3 ms with 200 logs, 15 with 1,500,
   about 60 at the cap. A run under 20 s is saved as text first, as before.
+- **Dropping an old run's recording reads no file** (T-1236): after each
+  finish the runs outside the kept ones lose their recording (T-0915), in the
+  finish's frame. That read the old run's file; once files were packed it
+  unpacked it: 40 ms and 5.9 MB of garbage for a 31 s fight, 76 ms and
+  11 MB for 79 s (Mono 6.8), growing with the run. The file is now written
+  from the attempt in memory: under 1 ms, 25 KB. The PC saw a collection
+  at 6 of 9 finishes with the packed files (9b5b2790); that this was the
+  cause is not proved in game yet. At the finish the packed parts are written
+  to disk and into the upload queue one by one, not joined in one more block
+  (sending, later, still joins them).
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
 namespace ForestOverlay.Data
@@ -47,11 +48,22 @@ namespace ForestOverlay.Data
         /// PackedHead's text, unpacked by the caller.
         public void HeadIs(byte[] text) { _head = Encoding.UTF8.GetString(text); }
 
-        public byte[] Packed()
+        public byte[] Packed() { return RunPack.Joined(Pieces().ToArray()); }
+
+        /// The packed texts, not joined yet: a file is written from them without another copy of the recording
+        /// (T-1236: a large block of memory asked for at a finish can cost a garbage collection).
+        public List<byte[]> Pieces()
         {
-            byte[] head = PackedHead ?? RunPack.Packed(Encoding.UTF8.GetBytes(Head));
-            if (Tail.Length == 0) return RunPack.Joined(head, Recording);
-            return RunPack.Joined(head, Recording, RunPack.Packed(Encoding.UTF8.GetBytes(Tail)));
+            List<byte[]> p = new List<byte[]>(3);
+            p.Add(PackedHead ?? RunPack.Packed(Encoding.UTF8.GetBytes(Head)));
+            p.Add(Recording);
+            if (Tail.Length > 0) p.Add(RunPack.Packed(Encoding.UTF8.GetBytes(Tail)));
+            return p;
+        }
+
+        public static void WriteFile(string path, List<byte[]> pieces)
+        {
+            using (FileStream f = new FileStream(path, FileMode.Create, FileAccess.Write)) RunPack.Join(pieces, f);
         }
 
         /// The upload of this run: `bundle` says of which segment (its Attempts are set here).

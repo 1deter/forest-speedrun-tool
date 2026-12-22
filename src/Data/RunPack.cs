@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Text;
 using System.Threading;
 
@@ -67,23 +68,39 @@ namespace ForestOverlay.Data
         /// Texts already packed (whole lines each), as the one text they make together.
         public static byte[] Joined(params byte[][] parts)
         {
-            int n = HeaderBytes;
-            long text = 0;
-            for (int i = 0; i < parts.Length; i++) { n += 4 + parts[i].Length; text += TextLength(parts[i]); }
-            if (text > int.MaxValue) throw new FormatException("a run of " + text + " bytes is too long to pack");
-            byte[] r = new byte[n];
-            Buffer.BlockCopy(Magic, 0, r, 0, Magic.Length);
-            r[7] = InParts;
-            Put(r, 8, (uint)text);
-            Put(r, 12, (uint)parts.Length);
-            int at = HeaderBytes;
-            for (int i = 0; i < parts.Length; i++)
+            using (MemoryStream to = new MemoryStream())
             {
-                Put(r, at, (uint)parts[i].Length);
-                Buffer.BlockCopy(parts[i], 0, r, at + 4, parts[i].Length);
-                at += 4 + parts[i].Length;
+                int n = HeaderBytes;
+                for (int i = 0; i < parts.Length; i++) n += 4 + parts[i].Length;
+                to.Capacity = n;
+                Join(parts, to);
+                return to.GetBuffer();   // filled to its last byte
             }
-            return r;
+        }
+
+        /// The same, written out piece by piece: the whole never stands in one block of memory.
+        public static void Join(IList<byte[]> parts, Stream to)
+        {
+            byte[] head = new byte[HeaderBytes];
+            Buffer.BlockCopy(Magic, 0, head, 0, Magic.Length);
+            head[7] = InParts;
+            Put(head, 8, (uint)TextLength(parts));
+            Put(head, 12, (uint)parts.Count);
+            to.Write(head, 0, HeaderBytes);
+            for (int i = 0; i < parts.Count; i++)
+            {
+                Put(head, 0, (uint)parts[i].Length);
+                to.Write(head, 0, 4);
+                to.Write(parts[i], 0, parts[i].Length);
+            }
+        }
+
+        private static int TextLength(IList<byte[]> parts)
+        {
+            long text = 0;
+            for (int i = 0; i < parts.Count; i++) text += TextLength(parts[i]);
+            if (text > int.MaxValue) throw new FormatException("a run of " + text + " bytes is too long to pack");
+            return (int)text;
         }
 
         /// The packed texts one is joined of (itself alone when it is not); null for a damaged one.
@@ -182,6 +199,15 @@ namespace ForestOverlay.Data
         public static RunPack Reading(byte[] packed, int max, LineOut to)
         {
             RunPack p = Unpacking(packed, max);
+            p._lines = to;
+            return p;
+        }
+
+        /// The same of the texts Join would write, not joined.
+        public static RunPack Reading(List<byte[]> parts, LineOut to)
+        {
+            RunPack p = new RunPack(null, TextLength(parts), parts[0]);
+            p._parts = parts;
             p._lines = to;
             return p;
         }
