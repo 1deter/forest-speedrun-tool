@@ -925,10 +925,13 @@ shown as words from its own name.
 `Prefabs.Instance.TimmyDrawingsMats` holds 11 materials `TimmyPaper_00..10`; main
 texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
 robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
-10 holdingaxe. Only a pickup's `DrawingPickUp._id` 10 (`TimmyDrawing_10_PickUp`) is
-confirmed to render `TimmyPaper_10`; the plane drawings `TimmyDrawing_04/05/06` are not
-pickups and use materials 03 / 04 / 04, so `_id` -> material is not proven uniform.
-The mock's drawing names (BookWords) are not these; they stay off (`DrawingsNamed`).
+10 holdingaxe. Every pickup's `DrawingPickUp._id` N renders `TimmyPaper_N` (proven
+live, PC tester, 2026-12-22, `tasks/notes/pc-2026-12-22o-tester2`: all pickups with
+cave scenes 15, 16, 19, 25 loaded; IL agrees, `TimmyDrawingsMats[_id]`). Ids with a
+pickup in the world: 1 2 3 5 6 8 9 10 (0 is only a prefab, 4 and 7 have none). Seen:
+2 is a wooden door with crosses in a cave, 3 is dad and Timmy with a plane above.
+`Data/BookWords` names them. The plane drawings `TimmyDrawing_04/05/06` are not
+pickups and use materials 03 / 04 / 04.
 
 ### The open page (IL, v0.24.0)
 
