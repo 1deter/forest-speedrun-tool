@@ -574,7 +574,7 @@ namespace ForestOverlay.Modules
             // the status row: a note, or the own runs' read state
             // "Compare and Watch: after this run." stands once, beside Compare to (check 23b), not here again
             string note = _pickMsg;
-            if (note.Length == 0 && comparing)
+            if (note.Length == 0 && comparing && !cmpLocked)   // locked: this run is already racing it
             {
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "THE NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
