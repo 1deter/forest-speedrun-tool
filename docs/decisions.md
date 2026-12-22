@@ -2736,3 +2736,31 @@ answers go to game-notes, then T-1075 is built):
    leaves no trace after the spot's reload.
 9. `CutDown` called on a panel from outside, with `PanelKeeper` armed:
    breaks, sound, put back; and which other breakables runs use.
+
+## Replay world restore (author, 2026-12-21, project thread decision cards)
+
+The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open
+questions; the author answered them on cards on 2026-12-21:
+
+- **WATCH in a game reloads the spot's start** first, like RESTART, always.
+- **When a replay ends** the runner is put back where they stood before it
+  started (not at the spot's start).
+- **Cave light:** the spectator chooses. The replay shows the run as the
+  runner saw it, and the spectator can add a light while watching. The
+  author asked for both; "as recorded" being the default is the
+  coordinator's reading, not the author's words.
+- **An online run whose spot is not on this PC:** WATCH fetches the spot's
+  start state from the site, then loads and plays.
+- **How the world follows the ghost:** the hidden player rides along with
+  the ghost, so the game streams caves and areas and plays the surrounding
+  sounds itself (QA notes 5 and 6, 2026-12-21). This was the coordinator's
+  call as a build choice, since it is the only way proven live. If the
+  triggers it passes cause visible side effects, tell the coordinator.
+- Defaults taken (no card): a replay never starts an official run; at the
+  title, a replay with no spot asks the runner to load a game first; a
+  new-game run's replay loads a fresh game under the cover.
+
+## Timed spot sounds (author, 2026-12-21, project thread decision card)
+
+QA note 4: one Settings row, off by default, plays a short sound on a
+checkpoint and on a finish, and a different one on a new best.

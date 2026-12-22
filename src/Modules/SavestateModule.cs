@@ -952,6 +952,12 @@ namespace ForestOverlay.Modules
             // Before as well as after: a physics step during the restore
             // could land the old fall at the restored spot.
             string fall = Ctx.Bridge.EndFall();
+            // A landing that has already begun is not the next one: its
+            // stagger and the last hit's blood carried over (user, T-1063).
+            string stagger = StaggerReset.End(Ctx.Bridge.Fpc);
+            if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
+            string blood = DeathTools.BloodAsLoad();
+            if (blood.Length > 0) fall += (fall.Length > 0 ? ", " : "") + blood;
             // A game menu (F7 closed it already; the bridge's restore and
             // the rest come here open), the book (runner sxczurass), then a
             // swing / action in progress is cut (runner maks).
@@ -1019,6 +1025,10 @@ namespace ForestOverlay.Modules
                 // mid-air dealt landing damage).
                 string after2 = Ctx.Bridge.EndFall();
                 if (fall.Length == 0) fall = after2;
+                // One captured mid-stagger too: its values come back with
+                // the save, what would end them does not.
+                string stagger2 = StaggerReset.End(Ctx.Bridge.Fpc);
+                if (stagger2.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger2 + " after the load";
 
                 // A capture with the book open saved the hands as stowed;
                 // 1.5 s after the load the game reads those slots and hides
@@ -2878,6 +2888,10 @@ namespace ForestOverlay.Modules
 
             Ctx.Practice.Mark("keep loaded restart");
             string fall = Ctx.Bridge.EndFall();
+            string stagger = StaggerReset.End(Ctx.Bridge.Fpc);
+            if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
+            string blood = DeathTools.BloodAsLoad();
+            if (blood.Length > 0) fall += (fall.Length > 0 ? ", " : "") + blood;
             string menu = BookClose.IfOpen();
             if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
             string anim = AnimReset.Cancel();

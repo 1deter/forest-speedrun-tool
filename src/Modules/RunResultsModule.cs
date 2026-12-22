@@ -116,8 +116,8 @@ namespace ForestOverlay.Modules
         private string _resLink = "";
 
         // The footer: a key cap and its words each (rebuilt when a key is rebound).
-        private readonly GUIContent _hideKey = new GUIContent(""), _upKey = new GUIContent(""), _downKey = new GUIContent(""), _webKey = new GUIContent("");
-        private static readonly GUIContent HideText = new GUIContent("HIDE");
+        private readonly GUIContent _restartKey = new GUIContent(""), _hideKey = new GUIContent(""), _upKey = new GUIContent(""), _downKey = new GUIContent(""), _webKey = new GUIContent("");
+        private static readonly GUIContent HideText = new GUIContent("HIDE"), RestartText = new GUIContent("RESTART");
         private static readonly GUIContent ScrollText = new GUIContent("SCROLL");
         private static readonly GUIContent WebText = new GUIContent("VIEW ON THE WEBSITE");
         // T-1010 (mock T-1010.html rev 2, FINISHED / FINISHED: SENT): the send key at the right, a grey word once sent
@@ -128,8 +128,8 @@ namespace ForestOverlay.Modules
         public SrcSendModule Src;
         private SrcSendModule.RunToSend _srcRun;
         private GUIStyle _resSentStyle;
-        private string _hideFor, _upFor, _downFor, _webFor;   // the binds' names the caps show (by reference)
-        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding;
+        private string _hideFor, _upFor, _downFor, _webFor, _restartFor;   // the binds' names the caps show (by reference)
+        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding, _restartBinding;   // restart: the practice file's (looked up late)
 
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
                          _resLabel, _resLineValue, _resWhen, _resBad, _resCap, _resKeyWords, _rName, _rCell;
@@ -459,6 +459,8 @@ namespace ForestOverlay.Modules
         // The footer's key caps, as runners say the keys (rebuilt on a rebind).
         private void RefreshKeyCaps()
         {
+            if (_restartBinding == null) _restartBinding = Host.Hotkeys.Find("practice.goToSpot");   // registered by the practice file, after us
+            Cap(_restartBinding, _restartKey, ref _restartFor);
             Cap(_hideBinding, _hideKey, ref _hideFor);
             Cap(_upBinding, _upKey, ref _upFor);
             Cap(_downBinding, _downKey, ref _downFor);
@@ -741,10 +743,12 @@ namespace ForestOverlay.Modules
             else
             {
                 // The keys, as the mock has them: HIDE left, SCROLL while it
-                // scrolls, VIEW ON THE WEBSITE right when the run has a page.
+                // scrolls, VIEW ON THE WEBSITE right when the run has a page;
+                // a finished spot's RESTART first (author's note, 2026-12-21).
                 if (draw)
                 {
                     float fx = x;
+                    if (_timer.CanRestartSpot && _restartKey.text.Length > 0) fx = KeyHint(fx, y, _restartKey, null, RestartText) + 22f;
                     if (_hideKey.text.Length > 0) fx = KeyHint(fx, y, _hideKey, null, HideText) + 22f;
                     if (barW > 0f && _upKey.text.Length > 0) fx = KeyHint(fx, y, _upKey, _downKey, ScrollText);
                     // the right-hand keys (mock T-1010 FINISHED: 34 px apart): VIEW ON THE WEBSITE, then the send
@@ -815,11 +819,20 @@ namespace ForestOverlay.Modules
             return w + 8f + CrispText.CalcSize(_resKeyWords, words).x + 4f;
         }
 
+        private static readonly Color CapEdge = new Color(1f, 1f, 1f, 0.28f);   // mock T-1010 .key
+
         private float KeyCapAt(float x, float y, GUIContent key)
         {
             float cw = Mathf.Max(20f, CrispText.CalcSize(_resCap, key).x + 10f);
             Rect cap = new Rect(x, y + 3f, cw, 18f);
-            WinPx.Box(cap, GUIContent.none, UiKit.Outline);
+            // the mock's cap: a 1 px light edge (UiKit.Outline is the gold 2 px focus ring: it read as lit, author 2026-12-21)
+            if (Event.current != null && Event.current.type == EventType.Repaint)
+            {
+                Color old = GUI.color;
+                GUI.color = CapEdge;
+                WinPx.Frame(cap, 1f, Texture2D.whiteTexture);
+                GUI.color = old;
+            }
             CrispText.Label(cap, key, _resCap);
             return x + cw;
         }

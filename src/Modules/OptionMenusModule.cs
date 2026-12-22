@@ -74,20 +74,36 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             _dd.Look(ValueSize, 30f);
             OptionMenus.ListIsOpen = ListIsOpen;
+            OptionMenus.NumberTyping = SliderTyping;
             OptionMenus.Install(ctx.Log, OverlayPlugin.PluginGuid);
         }
 
         public override void Shutdown()
         {
             OptionMenus.ListIsOpen = null;
+            OptionMenus.NumberTyping = null;
             OptionMenus.Uninstall();
         }
 
         private bool ListIsOpen() { return _dd.IsOpen || OptionMenus.PendingOpen; }
 
+        // A slider's number is typed now on a shown row of the open menu (T-1038; a typing left behind
+        // when F2's window covered the menu does not count, so the window's Esc stays its own).
+        private bool SliderTyping()
+        {
+            if (!OptionMenus.MenuOpen || OptionMenus.OverlayWindow) return false;
+            for (int i = 0; i < _sOwner.Length; i++)
+                if (_sOwner[i] != null && OptionMenus.SliderShown(i) && MenuRows.TypingText(_sOwner[i]) != null) return true;
+            return false;
+        }
+
         public override void Tick()
         {
-            if (OptionMenus.TakeEsc() && _dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
+            if (OptionMenus.TakeEsc())
+            {
+                if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
+                else if (SliderTyping()) MenuRows.CancelTyping();   // the pad's Back (Esc's key event cancels it in OnGUI first)
+            }
             // the menu closed (BACK, a scene change) or the row went: the list goes with it
             if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row) || !OptionRows.SameChoices(OptionMenus.Items(_row), _openChoices))) { Dropdown.CloseAll(); _row = -1; }
         }
@@ -114,6 +130,9 @@ namespace ForestOverlay.Modules
                 if (OptionMenus.PendingOpen) OpenRow(OptionMenus.TakePending(), k);
                 bool opening = Time.frameCount == _openFrame;
                 if (opening && (e.type == EventType.MouseDown || e.type == EventType.KeyDown)) { e.Use(); return; }
+                // Esc ends a typed number (TypedValue reverts it below); the game reads the same Esc a frame later
+                // and must not take it as BACK out of Options (T-1038)
+                if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && !_dd.IsOpen && SliderTyping()) OptionMenus.NoteEscClosed();
                 if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && _dd.IsOpen)
                 {
                     Dropdown.CloseAll(); _row = -1; OptionMenus.NoteEscClosed(); e.Use();

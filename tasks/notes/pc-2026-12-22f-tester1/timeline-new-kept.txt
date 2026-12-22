@@ -1,0 +1,5 @@
+== fall0.3
+   0.32 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+  log: place: done in 239 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+== bomb0.5
+   0.52 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=1.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)

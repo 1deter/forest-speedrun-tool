@@ -58,7 +58,7 @@ projects (they are each area's evidence) and the root files.
 
 ### Savestates
 
-Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/*Keeper.cs` `src/Game/{AnimReset,BookClose,LayerRocks,BookPages,BossHold,BuildMode,ColdReset,CutsceneAudio,DeathSequence,ElevatorRides,EndgameLoader,FullCapacityWatch,LoadStep,MenuClose,PathfindingWatch,PlayerHold,PlayerKeep,PrefabList,RideModes,RideTools,RopeClimb,RopeTools,SceneCache,CaveMapRedraw,SetupHold,SlotInfoGuard,Stance,SunSync,SwimTools,TitleLoad,TransformPath,WreckClearing,WreckNav}.cs` `src/Data/{BlueprintState,ColdNote,HandPlan,MethodPick,StreamedScenes,DeathProgress,BookPageState,CapturedAreas,ChoppedTree,CheckpointStates,KeepLoaded,LevelText,LookupCache,StartedSet,WreckSites,WreckCuts,EnemyRecord,VectorText,GreebleRecord,PickupMatch,PositionKey,KeptRead,RideState,SavestateFile,SlotSaveFlags,SpawnMark,DroppedPoses,DespawnTimer,WeatherState,LitFires,KeptBush,AnimalStates,AnimalSpawns,ResetPlan}.cs` `scripts/save-diff.py` `scripts/save-diff-noise.txt` `docs/savestates.md` `src/Data/PutAwayGuard.cs`
+Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/*Keeper.cs` `src/Game/{AnimReset,BookClose,LayerRocks,BookPages,BossHold,BuildMode,ColdReset,CutsceneAudio,DeathSequence,ElevatorRides,EndgameLoader,FullCapacityWatch,LoadStep,MenuClose,PathfindingWatch,PlayerHold,PlayerKeep,PrefabList,RideModes,RideTools,RopeClimb,RopeTools,SceneCache,CaveMapRedraw,SetupHold,SlotInfoGuard,StaggerReset,Stance,SunSync,SwimTools,TitleLoad,TransformPath,WreckClearing,WreckNav}.cs` `src/Data/{BlueprintState,ColdNote,HandPlan,MethodPick,StreamedScenes,DeathProgress,BookPageState,CapturedAreas,ChoppedTree,CheckpointStates,KeepLoaded,LevelText,LookupCache,StartedSet,WreckSites,WreckCuts,EnemyRecord,VectorText,GreebleRecord,PickupMatch,PositionKey,KeptRead,RideState,SavestateFile,SlotSaveFlags,SpawnMark,DroppedPoses,DespawnTimer,WeatherState,LitFires,KeptBush,AnimalStates,AnimalSpawns,ResetPlan,StaggerPlan}.cs` `scripts/save-diff.py` `scripts/save-diff-noise.txt` `docs/savestates.md` `src/Data/PutAwayGuard.cs`
 
 - Verification **A**: SavestateFile (33), CheckpointStates (21) and the
   record tests; the e2e `restores` journey (in place, with a load, the
@@ -273,7 +273,7 @@ Paths: `src/Modules/TasModule.cs` `src/Game/{TasInput,TrajectoryView}.cs` `src/D
 
 ### Dev tools
 
-Paths: `src/Modules/{DebugViewModule,ViewsPreview,DeveloperModule,DumpModule,ExplorerModule}.cs` `src/{GameDumper,TypeExplorer}.cs` `src/Game/{AerialCapture,AnimProbe,DebugDraw,DebugViews,FsmExport,PreviewScene,TerrainDump,WorldDump}.cs` `src/Core/PreviewRig.cs` `src/Data/{VolumeFilter,ViewsPages,ViewsLayout,ViewsPreviewMath,PreviewRigMath,DumpText}.cs` `tools/ILScan/` `tests/ILScan.Tests/`
+Paths: `src/Modules/{CaveBlockersModule,DebugViewModule,ViewsPreview,DeveloperModule,DumpModule,ExplorerModule}.cs` `src/{GameDumper,TypeExplorer}.cs` `src/Game/{AerialCapture,AnimProbe,CaveBlockers,DebugDraw,DebugViews,FsmExport,PreviewScene,TerrainDump,WorldDump}.cs` `src/Core/PreviewRig.cs` `src/Data/{VolumeFilter,ViewsPages,ViewsLayout,ViewsPreviewMath,PreviewRigMath,DumpText}.cs` `tools/ILScan/` `tests/ILScan.Tests/`
 
 Debug views and freecam, the explorer, dumps, the FSM / terrain / world
 exports, the offline IL scanner.

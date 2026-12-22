@@ -231,5 +231,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(300f, OptionRows.ValueRoom(300f, 500f, 50f));   // the box is wider: kept
             Assert.Equal(0f, OptionRows.ValueRoom(-5f, 40f, 50f));
         }
+
+        [Fact]
+        public void EscWhileTypingANumberIsOursNotTheGamesBack()
+        {
+            Assert.True(OptionRows.EscOurs(false, true, false, -100, 50));    // typing (T-1038)
+            Assert.True(OptionRows.EscOurs(false, false, false, 49, 50));     // the Esc key event just ended the typing
+            Assert.True(OptionRows.EscOurs(true, false, false, -100, 50));    // a list open
+            Assert.False(OptionRows.EscOurs(false, false, false, 40, 50));    // nothing of ours: the game's BACK
+            Assert.True(OptionRows.EscOurs(false, false, true, -100, 50));    // this frame's Esc already taken
+            Assert.True(OptionRows.EscOurs(false, false, false, 48, 50));     // 2 frames after: still ours
+            Assert.False(OptionRows.EscOurs(false, false, false, 47, 50));    // 3 frames after: the game's
+        }
     }
 }
