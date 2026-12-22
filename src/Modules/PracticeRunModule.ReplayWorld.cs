@@ -67,13 +67,14 @@ namespace ForestOverlay.Modules
             // No world to play in (the title's own scene has a "player" and a
             // camera). Run spots and new-game runs are refused here too until
             // their replay loads a fresh game under the cover (T-1099).
-            if (why != null && atTitle)
+            WatchStart how = ReplayWorld.StartFor(why == null, atTitle);
+            if (how == WatchStart.LoadAGameFirst)
             {
                 Ctx.Log.LogInfo("Replay camera: not started at the title screen - " + why + "; load a game first.");
                 CamRefused("Load a game first.", "load a game first");
                 return false;
             }
-            if (why != null)
+            if (how == WatchStart.AsItIs)
             {
                 PutRunnerBack();   // another replay's place, when this one followed it
                 if (spot != null) Ctx.Log.LogInfo("Replay camera: playing in the world as it is - " + why + ".");
