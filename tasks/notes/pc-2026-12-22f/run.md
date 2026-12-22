@@ -59,3 +59,9 @@ Merging main conflicts in `src/Modules/PracticeRunModule.Site.cs` (besides docs 
 - `powershell -File scripts/deploy.ps1` is refused (script policy) from the Bash tool; the PowerShell tool was not tried.
 - Handles age out after a listing of thousands: address by path, or use `RenderProbe.MainCamDraws root=<root> 200` (logs paths).
 - STOP SOON was not met.
+
+## State left
+- e2e on main c5e0959d (without runmode): PASS, 6 of 6 journeys.
+- Game 2 closed, lock `game-2` free, `game-copy.py off` run in goofy-ishizaka-abba03. All 43 save files equal their hashes from the start.
+- Config as found; my capture `t2-lab` and the runs folder of the Labskip spot removed. The copy still holds main's Dev build.
+- Backups made here: C:\ForestCopies\saves-backup-t4-start, C:\ForestCopies\t2\config-before-t4.
