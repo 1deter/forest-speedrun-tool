@@ -56,7 +56,7 @@ namespace ForestOverlay.Core
         float WatchClock { get; }
         /// The replay camera plays a comparison (the results panel hides).
         bool ReplayCameraOn { get; }
-        /// The results panel's Restart button exists (the practice file's F7).
+        /// The results panel's RESTART key exists (the practice file's F7).
         bool CanRestartSpot { get; }
         /// The Runs tab is on screen.
         bool TabShowing { get; }
@@ -100,8 +100,6 @@ namespace ForestOverlay.Core
         void Split(int row);
         /// The stats for a run are built (practice's golds join them).
         void StatsBuilt(SplitStats stats);
-        /// The results panel's Restart button was clicked.
-        void RestartSpot();
 
         // --- the end --------------------------------------------------------------------
 
@@ -168,7 +166,6 @@ namespace ForestOverlay.Core
         public void Started() { if (Off("Started")) return; try { _l.Started(); } catch (Exception e) { Fail("Started", e); } }
         public void Split(int row) { if (Off("Split")) return; try { _l.Split(row); } catch (Exception e) { Fail("Split", e); } }
         public void StatsBuilt(SplitStats stats) { if (Off("StatsBuilt")) return; try { _l.StatsBuilt(stats); } catch (Exception e) { Fail("StatsBuilt", e); } }
-        public void RestartSpot() { if (Off("RestartSpot")) return; try { _l.RestartSpot(); } catch (Exception e) { Fail("RestartSpot", e); } }
 
         public void RunFinishing(Attempt done) { if (Off("RunFinishing")) return; try { _l.RunFinishing(done); } catch (Exception e) { Fail("RunFinishing", e); } }
         public void TasFinished(Attempt done) { if (Off("TasFinished")) return; try { _l.TasFinished(done); } catch (Exception e) { Fail("TasFinished", e); } }

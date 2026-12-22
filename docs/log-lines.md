@@ -2096,6 +2096,7 @@ Meaning: The Runs tab's recordings (T-0344): Record (where it started), Done (wh
 Written by PracticeRunModule.Recordings.cs, PracticeRunModule.ReplayWorld.cs; info.
 
 - info `Recording: <_recFiles.Count> recording(s) on file.`
+- info `Recording: WATCH pressed on the finish screen.`
 - info `Recording: done (<why>) - <..> s, <a.Samples.Count> position(s), <a.States.Count> state sample(s), <a.Events.Count> interaction(s), <keys> key change(s), <..> quick-slot change(s), <..>.`
 - info `Recording: removed <..>`
 - info `Recording: replay bar values <what> (<_valuesChosen.Count> shown).`
@@ -2217,6 +2218,7 @@ Meaning: The replay camera: on (which run, how many samples), off and why, or a 
 Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
+- info `Replay camera: <..>.`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
@@ -2434,10 +2436,8 @@ Written by RunResultsModule.cs; info / warning.
 - info `Results panel: <_resRowsCfg.Value> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
 - info `Results panel: backdrop <..>%.`
-- info `Results panel: hidden (button).`
 - info `Results panel: no page to open - <why>`
 - info `Results panel: opened the run's page on the website.`
-- info `Results panel: the attempt's link copied.`
 - warning `Results panel: the run's page not opened - <ex.Message>`
 
 ## `Results panel moved to`

@@ -3618,6 +3618,18 @@ finish counts as a new best.
   go on in the clock's first frame; a RESTART pressed during the wait
   still places everything; ESC during the wait.
 
+## The finish screen's keys (author, 2026-12-22, project chat, T-1295)
+
+- **A key watches the run just completed**, beside the restart and hide keys
+  (author): `run.resultsWatch`, F9 by default, the practice file's, the same
+  WATCH as an attempt's on the Practice tab. The build thread's calls: F9
+  (free in the game's maps and ours); no key after a run from a checkpoint,
+  which is never saved and has no WATCH anywhere; watching cancels an
+  auto-restart that is waiting.
+- **No buttons on the finish screen** (author: "ugly" legacy buttons on ESC):
+  the key caps stay with the pause menu open, where the keys work. Copy link
+  went with them; F4 opens the run's page.
+
 ## Run lines at the feet (author, 2026-12-22, project chat)
 
 "Run lines should be drawn at the feet rather than the middle of the

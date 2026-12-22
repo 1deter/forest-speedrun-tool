@@ -75,7 +75,7 @@ namespace ForestOverlay.Data
         private static readonly string[] RowOrder =
         {
             "practice.goToSpot", "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison",
-            "run.resultsToggle", "run.resultsWebsite",
+            "run.resultsWatch", "run.resultsToggle", "run.resultsWebsite",
             "run.showTimer", "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
             // OVERLAY TABS in the tab row's order (Data/TabOrders, T-0888: they ran in reverse)

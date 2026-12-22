@@ -264,11 +264,11 @@ namespace ForestOverlay.Tests
         [Fact]
         public void KeyRowsFollowTheMocksOrder()
         {
-            string[] ids = { "run.resultsUp", "run.manualSplit", "run.resultsToggle", "run.startNewGame", "run.abort", "panel.search", "panel.main", "run.resultsDown" };
+            string[] ids = { "run.resultsUp", "run.manualSplit", "run.resultsToggle", "run.resultsWatch", "run.startNewGame", "run.abort", "panel.search", "panel.main", "run.resultsDown" };
             int[] order = KeyPage.RowsInOrder(ids);
             string[] got = new string[order.Length];
             for (int i = 0; i < order.Length; i++) got[i] = ids[order[i]];
-            Assert.Equal(new[] { "run.startNewGame", "run.abort", "run.manualSplit", "run.resultsToggle", "panel.main", "panel.search", "run.resultsUp", "run.resultsDown" }, got);
+            Assert.Equal(new[] { "run.startNewGame", "run.abort", "run.manualSplit", "run.resultsWatch", "run.resultsToggle", "panel.main", "panel.search", "run.resultsUp", "run.resultsDown" }, got);
         }
     }
 }
