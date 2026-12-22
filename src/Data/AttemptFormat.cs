@@ -73,6 +73,11 @@ namespace ForestOverlay.Data
     //                                       holds the lines). None = none recorded.
     //   c / cn / cb / cl / cd / ce         the bodies near the runner (T-1191; Data/BodyTrack
     //                                       holds the lines). None = none recorded.
+    //   wp / wk / we                       doors, lifts, what broke: the parts that moved (T-1211; Data/PartSet).
+    //   wc / ww                            the clock, weather and wind (T-1212; Data/SkyTrack).
+    //   wm|<kind>|<name>|<state>|<t>|<x>|<y>|<z>   what the runner changed in the world: a
+    //                                       pickup taken, a bush cut, a tree chopped (T-1210;
+    //                                       Data/WorldSet). None = none recorded.
     //   perf|1|<ms> ...                    the run's performance summary (T-0953; Data/PerfSummary
     //                                       holds the lines: perf, perf.sys, perf.set, perf.area,
     //                                       perf.split, perf.hist, perf.hitch, perf.lost, perf.load,
@@ -280,6 +285,8 @@ namespace ForestOverlay.Data
             if (attempt.Actors != null && !attempt.Actors.Empty) attempt.Actors.Write(sb, NL);
             if (attempt.Props != null && !attempt.Props.Empty) attempt.Props.Write(sb, NL);
             if (attempt.Sky != null && !attempt.Sky.Empty) attempt.Sky.Write(sb, NL);
+            if (attempt.World != null && !attempt.World.Empty) attempt.World.Write(sb, NL);
+            if (attempt.Parts != null && !attempt.Parts.Empty) attempt.Parts.Write(sb, NL);
             if (attempt.Sounds != null && !attempt.Sounds.Empty) attempt.Sounds.Write(sb, NL);
             if (attempt.Bodies != null && !attempt.Bodies.Empty) attempt.Bodies.Write(sb, NL);
             if (attempt.Prompts != null && !attempt.Prompts.Empty) attempt.Prompts.Write(sb, NL);
@@ -612,6 +619,16 @@ namespace ForestOverlay.Data
             {
                 if (a.Menus == null) a.Menus = new MenuTrack();
                 a.Menus.Parse(p);
+            }
+            else if (WorldSet.IsLine(p[0]))
+            {
+                if (a.World == null) a.World = new WorldSet();
+                a.World.Parse(p);
+            }
+            else if (PartSet.IsLine(p[0]))
+            {
+                if (a.Parts == null) a.Parts = new PartSet();
+                a.Parts.Parse(p);
             }
             else if (p[0] == "s" && p.Length >= 6)
             {

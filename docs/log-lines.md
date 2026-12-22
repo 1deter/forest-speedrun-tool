@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-322 prefixes from 1614 log calls.
+324 prefixes from 1625 log calls.
 
 ## `ActionRecorder`
 
@@ -615,6 +615,14 @@ Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
 - info `Display mode: borderless windowed picked in the game's Options (was <..>).`
 - info `Display mode: the game is fullscreen - made windowed for borderless.`
 - info `Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.`
+
+## `DriftKeeper`
+
+Meaning: Where rafts and log sleds stood could not be read at a capture; a Quick load leaves them where they are.
+Written by DriftKeeper.cs; warning.
+
+- warning `DriftKeeper: RaftPush._rb or UniqueIdentifier.Id not found - rafts are not kept.`
+- warning `DriftKeeper: capture failed: <ex.Message>`
 
 ## `Dump failed`
 
@@ -2239,6 +2247,16 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 - warning `Replay menus: off, a reading failed: <..>: <e.Message>`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
 
+## `Replay parts`
+
+Meaning: Doors, lifts, what breaks, fires, traps, rides and cutscene props in a replay (T-1211 to T-1215): which kinds the recording watches, how many parts of a run are found here, or which one is not shown and why.
+Written by PartStage.cs, PartWatch.cs; info / warning.
+
+- warning `Replay parts: <what>.`
+- info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in<..>.`
+- info `Replay parts: <Status>.`
+- warning `Replay parts: something is missing from the recording, <..>: <e.Message>`
+
 ## `Replay prompts`
 
 Meaning: The key prompts of a run (T-1192): what is watched, how many a run recorded, the icons WATCH can copy, or why none is shown.
@@ -2305,15 +2323,20 @@ Written by ThrowWatch.cs; info / warning.
 
 ## `Replay world`
 
-Meaning: The game's own time under a replay (T-1216): it stands and runs with the replay from here, is let go at the end, or why the sounds or the time could not follow.
-Written by WorldPace.cs, RunTimerModule.World.cs; info / warning.
+Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
+Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
+- warning `Replay world: a chopped tree is shown as gone, <why>.`
+- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.`
+- info `Replay world: <Status>.`
+- warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
+- info `Replay world: the run recorded <changes> change(s) and <parts> moving part(s) of the world.`
 
 ## `ReplayButtons`
 

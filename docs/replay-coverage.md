@@ -33,7 +33,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Armour pieces breaking off | no | ? | ? | *Model* |
 | Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (*Model*) |
 | Wet, cold, shivering, burning body | partly | partly | partly | the shiver is in the animation; frost and fire on the body are not. A load sets warm and not burning, whatever was captured (**nobody**) |
-| Health, stamina, energy, food, water | yes, as numbers | yes | yes | the game's own bars show the watcher's (**nobody**) |
+| Health, stamina, energy, food, water | yes, as numbers | yes | yes | the game's dial shows the watcher's (T-1219) |
 | Air under water, rebreather air | as numbers | ? | ? | worn or not is right (T-1081); the air left is not checked (**nobody**) |
 | Poison, infection, sickness | as numbers | ? | ? | **nobody** |
 | Hanging in a cave, waking up, the drag by cannibals | partly | ended | ended | the cannibal and rope of those scenes are not in a replay (**nobody**) |
@@ -86,32 +86,32 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Worms | no | ? | ? | *Enemies* (I-0370) |
 | Burning, poisoned or bloody enemies | partly | partly | partly | a burnt skin's material shows; flames, burnt shading and fresh blood do not (*Enemies*, T-0424, T-0426) |
 | Megan: the girl, the change, the fight | yes | yes | yes | her body after the fight: *Enemies* |
-| Timmy and the other people in cutscenes | no | cutscene replayed | cutscene replayed | *World* |
+| Timmy and the other people in cutscenes | mostly | cutscene replayed | cutscene replayed | Timmy, Megan carried and at the machine, the two who drag the runner (T-1215, not yet seen in game); the red man and the opening's people missing (I-0424) |
 
 ## The world
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Buildings and blueprints, by the runner | yes | yes | yes | logs added one by one, damage, collapse (*World*) |
-| Trees cut or half cut, stumps, logs on the ground | no | yes | yes | a marker only (*World*) |
-| Bushes, saplings, plants cut | no | yes | yes | *World* |
-| Pickups taken (stick, food, story items, axes) | no | yes | yes | in a replay the item stays where it was (*World*) |
-| Suitcases, crates, boxes opened or broken | no | ? | ? | *World* |
+| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
+| Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
+| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210, not yet seen in game); the flying pieces missing (I-0423) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud stay (I-0423) |
+| Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
-| Stalagmites, other breakables | no | yes | yes | *Enemies* has the line format (`w`) |
-| Doors: cave, keypad, sliding, vault | no | yes | yes | keypad and sliding doors stay as the watcher's world has them (*World*) |
-| Elevators | no | yes | yes | *World* |
-| The endgame: artifact, terminals, key cards used, power | no | partly | partly | *World* |
+| Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
+| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211, not yet seen in game |
+| Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
+| The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); the artifact's colour, light switches and slide shows missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
-| Fires: camp fire, bush, tree, effigy | no | yes | ? | *World* |
-| Traps set and sprung | no | ? | ? | *World* |
-| Garden, drying rack, water collector, storage shelves | no | ? | yes | *World* |
-| Log sled, raft, houseboat, glider, zipline | partly | partly | partly | the runner moves, the thing they ride does not; a raft is not put back by a load either (*World*) |
+| Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
+| Traps set and sprung | mostly | ? | ? | sprung as recorded (T-1213, not yet seen in game); a trap set again stands sprung until then, trip wires missing (I-0427) |
+| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; racks, garden, water and sap missing (I-0428) |
+| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the rock thrower and logs on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
 | Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |
-| Sleeping: the black screen, the hours gone | no | n/a | n/a | *World* |
-| Cutscenes: opening, waking, keycard walk, endings | partly | replayed | replayed | the body plays it; props, cuts and black screens do not (*World*) |
+| Sleeping: the black screen, the hours gone | yes | n/a | n/a | black in first person as recorded, knock-outs and deaths too (T-1215, not yet seen in game), the clock as recorded (T-1212) |
+| Cutscenes: opening, waking, keycard walk, endings | mostly | replayed | replayed | the body plays it, props and black screens as recorded (T-1215, not yet seen in game); the opening in the plane missing (I-0424) |
 
 ## On the screen
 

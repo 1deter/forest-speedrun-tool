@@ -211,6 +211,7 @@ namespace ForestOverlay.Modules
         {
             ItemCounter.Uninstall();
             ShutdownActors();
+            ShutdownWorld();
             Store.SwapReady();
         }
 
@@ -564,6 +565,7 @@ namespace ForestOverlay.Modules
             TickFree();
             TickActors();
             TickSounds();
+            TickWorld();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
@@ -865,6 +867,7 @@ namespace ForestOverlay.Modules
             StampAttempt(done);
             AttachPerf(done);
             LogActors(done);
+            LogWorld(done);
             Attempts.Add(done);
             PlayedFinished += done.Duration;
             string text;

@@ -1,0 +1,412 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    /// One of the game's types whose parts a replay shows moving.
+    public sealed class PartKind
+    {
+        /// The game's class; also its name in a run.
+        public string Owner;
+        /// Called when it starts to move or breaks: read from there on. Empty
+        /// for one that tells nothing.
+        public string[] Methods;
+        /// `<sort>:<member>`; see PartTable.
+        public string[] Parts;
+        /// Read until nothing on it changed for this long; below 0 = to the run's end.
+        public float Settle = 3f;
+        /// Read while the runner is beside it: it is used by hand, or pushed.
+        public bool Near;
+        /// A building: it stands where the run put it up, so the watcher's world may not have it.
+        public bool Built;
+        /// Once the game takes it away it stays away (a fire burnt down). Else
+        /// it went with its scene, and the watcher's own is right again.
+        public bool EndsGone;
+        /// The owner is a script on the player: a part is known by its own scene path and place.
+        public bool OnPlayer;
+        /// The runner takes the whole thing along: a replay shows a copy of it, since the
+        /// live one's scripts would carry the watcher. All of its owners (a big raft
+        /// has one for each oar) are met at once.
+        public bool Ridden;
+        /// Each part is known by its own place, not the owner's: the logs of a wall
+        /// are made in the run and have no other name.
+        public bool Each;
+        /// How far a part swings, metres: the watcher's own may stand open.
+        public float Arc;
+        public Type Type;
+    }
+
+    // ------------------------------------------------------------------
+    // Which things of the world move in a replay, and how to find them
+    // (T-1211 on): one table for the recording (Game/PartWatch, run file)
+    // and the playback (Game/PartStage, practice file), so both mean the
+    // same object by the same key. All names from IL (game-notes *What
+    // moves, burns and breaks*), none seen live yet.
+    //
+    // A part is `<sort>:<member of the owner>`. A member may be an object,
+    // one of its components, or a list of either; `a/b` is member b of each
+    // of a. `.` is the owner itself, `%root` the top of its tree, `%r` each
+    // thing drawn below it.
+    //   share   the owner's own number 0 to 1 (a sliding door)
+    //   move    the object goes: its place and turn
+    //   swing   the same for each body in it
+    //   tilt    the same, for a great many of which few move
+    //   clip    the Animator or legacy Animation on it
+    //   on      it is switched on or off; `on:x>m>n` also which of the
+    //           owner's materials m, n it wears; `/m` is member m of what
+    //           holds the thing instead of the owner's
+    //   gone    it is not there from the call on
+    //   broken  a prefab the call puts at the owner's place, in pieces
+    //   cut     an object inside the owner that the call lets go
+    //   held    an object the runner carries, while it is on
+    //   scene   a cutscene's prop or person: `scene:<member>><resource>`, made from
+    //           that resource while it plays, held by the member (or none is known)
+    //   inside  the prefabs one of which appears under `InsidePos`
+    // In a run a key names one object: `<member>`, `<member>#<n>` for the
+    // n-th of a list, `<member>*<prefab>:<n>` for the n-th body of a prefab.
+    // ------------------------------------------------------------------
+    public static class PartTable
+    {
+        public const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        public const string Doors = "AutomatedDoorSystem";
+        /// Its three cameras draw the game's black screen: asleep, dead, waking in a cave.
+        public const string Cams = "CamController";
+        /// Its pieces are switched to the finished look one by one.
+        public const string Blueprint = "Craft_Structure";
+        public const string CamsField = "Cams";
+        /// How a thing made from a resource is named in a key.
+        public const string Scene = "scene";
+
+        private static readonly PartKind[] Kinds =
+        {
+            // --- doors, lifts, what opens and breaks (T-1211)
+            // The leaves' share; a card reader shuts its door without the door's own call, so it is read to the end.
+            Of(Doors, "StartOpening,StartClosing", "share:_alpha", -1f),
+            Of("ElevatorSystem", "GotoRemotePoint", "move:_rb,on:_movingGos,on:_idleGos", 45f),
+            Of("activateKeypadDoor", "DoEnvironmentAnimation,DoLateCompletion,CloseDoor", "clip:doorAnimator", 15f),
+            Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
+            Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:%r", 3f))), 6f),
+            Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "move:_target,move:_targetRb", 3f))),
+            Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
+            Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
+            Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
+            Of("BreakWood", "CutDown", "gone:.,cut:MyCut,cut:MyCut2", 6f),
+            Of("CutStalactite", "CutDown", "gone:.,broken:MyCut", 6f),
+            Of("CutPlant", "CutDown", "gone:.,broken:MyCut", 6f),
+            Of("glassShatterEvents", "enableGlass", "on:originalGlassGo,on:shatteredGlassGo", 3f),
+            ByPath(Of("PlayerPickupTimmyAction", "pickupTimmyRoutine", "clip:timmyGo,clip:cablesAnimator,clip:machineAnimator", 60f)),
+            Of("activateTimmyPickup", "DoLateCompletion", "gone:.,on:placedToyGo", 5f),
+            Of("activateEndCrash", "BeginEndCrashSequence", "on:activateScreen,on:activateGo,on:shutdownActivatedGo,on:RedLight,on:bluePulseGo", 60f),
+            ByPath(Of("PlayerEndCrashAction", "doEndPlaneCrashRoutine,doShutDownRoutine", "clip:planeAnimator", 60f)),
+            Of("artifactBallPlacedController", "setArtifactState", "cut:.", 5f),
+
+            // --- fires, traps, buildings (T-1213)
+            Gone(Built(Of("Fire2", "On,Off", "on:ModelUnlit,on:ModelLit>MaterialAlight>MaterialBurnt,on:FlamesAll", 3f))),
+            Gone(Built(Of("enableEffigy", "receiveLightFire", "on:fires", -1f))),
+            Built(Of("trapTrigger", "TriggerRabbitTrap,TriggerLargeTrap,releaseNooseTrap",
+                     "clip:anim,on:spikeTrapBlockerGo,on:cutRope,on:looseRope,on:straightRope,on:nooseRope1,on:nooseRope2,move:nooseParent,swing:swingingRock", 8f)),
+            Each(Built(Of("BuildingHealth", "LocalizedHitReal", "tilt:%r", 1f))),
+            Each(Built(Of("BuildingHealthChunk", "LocalizedHitReal", "tilt:%r", 1f))),
+            Each(Built(Of("FoundationHealth", "LocalizedTierHit", "tilt:%r", 2f))),
+            Built(Of("BuildingHealth", "Collapse", "gone:.,cut:%r", 6f)),
+            // A blueprint's pieces as they are put in; the finished one's replaces it.
+            Gone(Each(Built(Of(Blueprint, "AddIngrendient_Actual", "on:_requiredIngredients/_subIngredients/_renderers>/_material", 2f)))),
+            Built(Beside(Of("RabbitCage", "AddRabbit,TakeRabbit", "on:RabbitRender", 2f))),
+            Built(Beside(Of("ItemHolder", "", "on:ItemsRender", 2f))),
+            Built(Beside(Of("ItemCupboard", "", "on:ItemsRender", 2f))),
+            Built(Beside(Of("LogHolder", "", "on:LogRender", 2f))),
+            Built(Beside(Of("MultiHolder", "", "on:LogRender,on:RockRender,on:StickRender", 2f))),
+            Built(Beside(Of("MultiItemHolder", "", "on:_acceptedItems/_renderers", 2f))),
+
+            // --- what is ridden (T-1214)
+            Ridden(Of("RaftPush", "onRaft", "move:_rb,on:_oar", -1f)),
+            Ridden(Of("activateSledPush", "enableSled", "move:%root", -1f)),
+            Gone(Built(Of("activateHangGlider", "SendPickupGlider", "gone:destroyTarget", 2f))),
+            ByPath(Of("PlayerHangGliderAction", "pickupGlider", "held:gliderHeld", -1f)),
+            ByPath(Of("PlayerHangGliderAction", "DropGlider", "broken:gliderSpawnPickup", 5f)),
+            Built(Beside(Of("CraneTrigger", "", "move:_platformTr", 2f))),
+
+            // --- cutscenes and the black screen (T-1215)
+            ByPath(Of("PlayerGirlPickupAction", "pickupGirlRoutine", "scene:girlGo>CutScene/girl_Pickup,held:girlHeld", -1f)),
+            ByPath(Of("PlayerGirlPickupAction", "girlToMachineRoutine", "scene:>CutScene/girl_NoPickup", 30f)),
+            ByPath(Of("PlayerStats", "dragAwayCutScene", "scene:mutant1>CutScene/player_ANIM_dragAway_MUTANT1,scene:mutant2>CutScene/player_ANIM_dragAway_MUTANT2", 20f)),
+            ByPath(Of("PlayerStats", "hangingInCaveCutScene", "scene:>CutScene/hangingPlayerRopeGo,scene:>CutScene/axeCutScenePickup", 20f)),
+            ByPath(Of("PlayerGoodbyeTimmyAction", "goodbyeTimmyRoutine", "held:heldTimmyPhotoGo,held:heldLighterGo,held:lighterFlameGo", 30f)),
+            Of(Cams, "", "on:SleepCam,on:DeadCam,on:CaveDeadCam", -1f),
+        };
+
+        private static bool _bound;
+
+        private static PartKind Of(string owner, string methods, string parts, float settle)
+        {
+            PartKind k = new PartKind();
+            k.Owner = owner;
+            k.Methods = methods.Length > 0 ? methods.Split(',') : new string[0];
+            k.Parts = parts.Split(',');
+            k.Settle = settle;
+            return k;
+        }
+
+        private static PartKind Built(PartKind k) { k.Built = true; return k; }
+        private static PartKind Ridden(PartKind k) { k.Built = k.Ridden = true; return k; }
+        private static PartKind Each(PartKind k) { k.Each = true; return k; }
+        private static PartKind Swings(PartKind k, float arc) { k.Arc = arc; return k; }
+        private static PartKind ByPath(PartKind k) { k.OnPlayer = true; return k; }
+        private static PartKind Beside(PartKind k) { k.Near = true; return k; }
+        private static PartKind Gone(PartKind k) { k.EndsGone = true; return k; }
+
+        /// The kinds this game has.
+        public static List<PartKind> All()
+        {
+            List<PartKind> found = new List<PartKind>();
+            for (int i = 0; i < Kinds.Length; i++)
+            {
+                PartKind k = Kinds[i];
+                if (!_bound) k.Type = FindType(k.Owner);
+                if (k.Type != null) found.Add(k);
+            }
+            _bound = true;
+            _byName = null;
+            return found;
+        }
+
+        public static int Count { get { return Kinds.Length; } }
+
+        /// The kind of a live thing by the call that told of it: its own class first, then the one it comes from.
+        public static PartKind KindOf(Type t, string method)
+        {
+            for (Type c = t; c != null; c = c.BaseType)
+                for (int i = 0; i < Kinds.Length; i++)
+                    if (Kinds[i].Type == c && Array.IndexOf(Kinds[i].Methods, method) >= 0) return Kinds[i];
+            return null;
+        }
+
+        /// The materials a part may wear (`on:x>m>n`), null for none.
+        public static string[] Materials(string owner, string member)
+        {
+            int list = member.IndexOf('#');
+            string bare = list >= 0 ? member.Substring(0, list) : member;
+            for (int i = 0; i < Kinds.Length; i++)
+                for (int p = 0; p < Kinds[i].Parts.Length && Kinds[i].Owner == owner; p++)
+                {
+                    string part = Kinds[i].Parts[p];
+                    if (!part.StartsWith("on:" + bare + ">", StringComparison.Ordinal)) continue;
+                    return part.Substring(bare.Length + 4).Split('>');
+                }
+            return null;
+        }
+
+        public static PartKind Named(string owner)
+        {
+            for (int i = 0; i < Kinds.Length; i++) if (Kinds[i].Type != null && Kinds[i].Owner == owner) return Kinds[i];
+            return null;
+        }
+
+        /// The kind a recorded part is of: some owners have a line for each of their calls.
+        public static PartKind Of(PartTrack t)
+        {
+            string member, prefab;
+            int n;
+            Split(t.Key, out member, out prefab, out n);
+            int list = member.IndexOf('#');
+            if (list >= 0) member = member.Substring(0, list);
+            for (int i = 0; i < Kinds.Length; i++)
+            {
+                if (Kinds[i].Type == null || Kinds[i].Owner != t.Owner) continue;
+                for (int p = 0; p < Kinds[i].Parts.Length; p++)
+                {
+                    string part = Kinds[i].Parts[p];
+                    int at = part.IndexOf(':'), wears = part.IndexOf('>');
+                    if (SortOf(part.Substring(0, at)) != t.Sort) continue;
+                    if (part.Substring(at + 1, (wears > 0 ? wears : part.Length) - at - 1) == member) return Kinds[i];
+                }
+            }
+            return Named(t.Owner);
+        }
+
+        // What a line of the table is in a recording.
+        private static string SortOf(string sort)
+        {
+            switch (sort)
+            {
+                case "tilt": case "swing": return PartTrack.Move;
+                case "gone": return PartTrack.Switch;
+                case "cut": case "broken": case "held": case "inside": return PartTrack.Piece;
+                default: return sort;
+            }
+        }
+
+        // Some of these are UnityScript, which GameBridge.FindGameType does not
+        // search, and the namespace of some is not in the notes: by the bare
+        // name then, from one walk over the game's types.
+        private static Dictionary<string, Type> _byName;
+
+        private static Type FindType(string name)
+        {
+            Type t = GameBridge.FindGameType(name);
+            if (t != null) return t;
+            if (_byName == null)
+            {
+                _byName = new Dictionary<string, Type>();
+                Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < all.Length; i++)
+                {
+                    Type[] types;
+                    try
+                    {
+                        string of = all[i].GetName().Name;
+                        if (!of.StartsWith("Assembly-CSharp", StringComparison.Ordinal) && !of.StartsWith("Assembly-UnityScript", StringComparison.Ordinal)) continue;
+                        types = all[i].GetTypes();
+                    }
+                    catch (ReflectionTypeLoadException e) { types = e.Types; }
+                    catch (Exception) { continue; }
+                    for (int k = 0; k < types.Length; k++)
+                        if (types[k] != null && !types[k].IsNested && !_byName.ContainsKey(types[k].Name)) _byName[types[k].Name] = types[k];
+                }
+            }
+            return _byName.TryGetValue(name, out t) ? t : null;
+        }
+
+        // --- a member's objects ---------------------------------------------------
+
+        /// The objects a member holds, in its order (null for an empty place).
+        /// `<member>#<n>` gives the n-th alone.
+        public static void Objects(Component owner, string member, List<GameObject> into)
+        {
+            into.Clear();
+            if ((object)owner == null) return;
+            int at = member.LastIndexOf('#'), n = -1;
+            if (at >= 0)
+            {
+                if (!int.TryParse(member.Substring(at + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) return;
+                member = member.Substring(0, at);
+            }
+            if (member == ".") into.Add(owner.gameObject);
+            else if (member == "%root") into.Add(owner.transform.root.gameObject);
+            else if (member == "%r")
+            {
+                Renderer[] all = owner.GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < all.Length; i++) into.Add(all[i].gameObject);
+            }
+            else
+            {
+                string[] steps = member.Split('/');
+                Gather(owner, steps, 0, into, null);
+            }
+            if (n < 0) return;
+            GameObject one = n < into.Count ? into[n] : null;
+            into.Clear();
+            into.Add(one);
+        }
+
+        private static void Gather(object from, string[] steps, int step, List<GameObject> into, List<object> holders)
+        {
+            object v = Read(from, steps[step]);
+            bool last = step == steps.Length - 1;
+            IEnumerable list = v is UnityEngine.Object ? null : v as IEnumerable;
+            if (list == null)
+            {
+                if (last) Found(v, from, into, holders);
+                else if (v != null) Gather(v, steps, step + 1, into, holders);
+                return;
+            }
+            foreach (object o in list)
+            {
+                if (last) Found(o, from, into, holders);
+                else if (o != null) Gather(o, steps, step + 1, into, holders);
+            }
+        }
+
+        private static void Found(object o, object from, List<GameObject> into, List<object> holders)
+        {
+            into.Add(AsObject(o));
+            if (holders != null) holders.Add(from);
+        }
+
+        private static readonly List<GameObject> Same = new List<GameObject>();
+        private static readonly List<object> Holders = new List<object>();
+
+        /// What holds each of a member's objects, in the same order.
+        public static List<object> HoldersOf(Component owner, string member)
+        {
+            Same.Clear();
+            Holders.Clear();
+            int at = member.LastIndexOf('#');
+            if (at >= 0) member = member.Substring(0, at);
+            if ((object)owner != null) Gather(owner, member.Split('/'), 0, Same, Holders);
+            Same.Clear();
+            return Holders;
+        }
+
+        /// A material a part may wear: the owner's member, or with a `/` the member
+        /// of what holds the part.
+        public static Material MaterialOf(Component owner, string member, string material)
+        {
+            if (material[0] != '/') return Read(owner, material) as Material;
+            int at = member.LastIndexOf('#'), n = 0;
+            if (at >= 0) int.TryParse(member.Substring(at + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out n);
+            List<object> holders = HoldersOf(owner, member);
+            return n < holders.Count && holders[n] != null ? Read(holders[n], material.Substring(1)) as Material : null;
+        }
+
+        public static object Read(object owner, string member)
+        {
+            for (Type c = owner.GetType(); c != null; c = c.BaseType)
+            {
+                FieldInfo f = c.GetField(member, Any);
+                if (f != null) return f.GetValue(f.IsStatic ? null : owner);
+            }
+            return null;
+        }
+
+        private static GameObject AsObject(object o)
+        {
+            GameObject g = o as GameObject;
+            Component c = o as Component;
+            return g != null ? g : c != null ? c.gameObject : null;
+        }
+
+        /// The Animator that plays on a thing: its own, or the one above it (the noose).
+        public static Animator AnimatorOf(GameObject g)
+        {
+            Animator a = g.GetComponent<Animator>();
+            if (a != null || g.GetComponent<Animation>() != null) return a;
+            return g.GetComponentInParent<Animator>();
+        }
+
+        /// The bodies the physics moves on a thing let go, or the thing itself when it has none.
+        public static void Bodies(GameObject of, List<Transform> into)
+        {
+            into.Clear();
+            if (of == null) return;
+            Rigidbody[] all = of.GetComponentsInChildren<Rigidbody>(true);
+            for (int i = 0; i < all.Length; i++) into.Add(all[i].transform);
+            if (into.Count == 0) into.Add(of.transform);
+        }
+
+        // --- keys -------------------------------------------------------------------
+
+        /// Of the bodies in a thing let go.
+        public static string Key(string member, string prefab, int n)
+        {
+            return member + (prefab != null ? "*" + prefab : "") + ":" + n.ToString(CultureInfo.InvariantCulture);
+        }
+
+        public static void Split(string key, out string member, out string prefab, out int n)
+        {
+            n = 0;
+            int at = key.LastIndexOf(':');
+            if (at >= 0) int.TryParse(key.Substring(at + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out n);
+            member = at >= 0 ? key.Substring(0, at) : key;
+            int star = member.IndexOf('*');
+            prefab = star >= 0 ? member.Substring(star + 1) : null;
+            if (star >= 0) member = member.Substring(0, star);
+        }
+    }
+}

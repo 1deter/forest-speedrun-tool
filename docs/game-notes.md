@@ -3427,6 +3427,49 @@ on `Cut1.SetActive` before its `Destroy` - a panel that stayed up and
 panel once per instance and never rebuilds a copy without its pieces.
 A smash does ~50 (one break), a swing ~10.
 
+## What moves, burns and breaks (IL, 2026-12-22, not proved live)
+
+Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full
+notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
+
+- **Sliding door** `AutomatedDoorSystem`: `StartOpening` / `StartClosing` switch
+  the component on, `Update` moves `_alpha` 0 to 1 over `_duration`, private
+  `UpdateDoors()` only places the leaves from it. A card reader shuts its
+  door by writing `_state` and `enabled`, without `StartClosing`. `_locked`
+  keeps the triggers from starting it.
+- **Elevator** `ElevatorSystem.GotoRemotePoint`: the car `_rb` jumps once, the
+  rest is a wait; `_movingGos` / `_idleGos` switched. **Keypad door**
+  `activateKeypadDoor.doorAnimator`. **Built gate** `WallDefensiveGate`: leaves
+  `_target1/2` turned in 1 s by `ToggleDoorStatusAction`; **built door**
+  `WallDoor._targetRb` is pushed open by the body and calls nothing.
+- **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
+  (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
+  `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
+  `glassShatterEvents.enableGlass`. All pushes are random. `SuitCase`,
+  `BreakWood`, `CutStalactite`, `CutPlant` are in `Assembly-UnityScript`,
+  which `GameBridge.FindGameType` does not search.
+- **Fire** `Fire2.On` / `Off`: `ModelUnlit`, `ModelLit` in `MaterialAlight` or
+  `MaterialBurnt`, `FlamesAll`; destroyed after going out twice. **Effigy**
+  `enableEffigy.receiveLightFire`, `fires[]`. **Trap** `trapTrigger`, one type for
+  all: `TriggerRabbitTrap` / `TriggerLargeTrap`, `anim`, the ropes; the swinging
+  rock is physics.
+- **Damage** turns the drawn pieces near a hit at random
+  (`LocalizedHitReal`, `LocalizedTierHit`); **collapse**
+  (`BuildingHealth.Collapse`) lets them go as bodies for 5 s.
+- **A piece put into a blueprint:** `Craft_Structure.AddIngrendient_Actual`;
+  `_requiredIngredients[]._subIngredients[]._renderers[]` get the sub
+  ingredient's `_material` in order. **Rabbit cage** `RabbitCage`: the first
+  n of `RabbitRender[]` are on (`AddRabbit`, `TakeRabbit`).
+- **Rides:** the raft moves by `RaftPush._rb` (`onRaft` as he takes the oar);
+  the sled's root hangs on the player while pushed; the glider in the hands
+  is `PlayerHangGliderAction.gliderHeld`, one put down is
+  `gliderSpawnPickup`; the crane's `_platformTr`.
+- **Cutscene props** follow the runner's own animation time and have no clock;
+  most are made from `Resources` `CutScene/...`. `AnimationSequence` stages and
+  `DoLateCompletion` write story progress: never call them for a picture.
+- **The black screen** is one of `Scene.Cams`' `SleepCam`, `DeadCam`,
+  `CaveDeadCam` being on.
+
 ## Trees, bushes and saplings (IL + bridge, 2026-09-25)
 
 **Trees.** A scene tree is `Nature_Spawned/<Kind>_<n>` with `LOD_Trees`,
@@ -3442,6 +3485,14 @@ fires `TreeHealth.OnTreeCutDown`) -> `DestroyTrunk`, which moves the
 object**. The fallen top breaks into `Pool_PickUps/Log(Clone)` pickups
 (item 78) over the next seconds. Bridge: `call <view> TreeHealth.Hit`
 chops like a player.
+
+**The models** (IL, 2026-12-22, not proved live): the standing view's
+`TreeHealth.Trunk` is the chopped model's prefab, made at the view's place
+with the view's `localScale` (unless `dontScaleTrunk`) by `DoSpawnCutTree`;
+the chopped one's `TrunkUpperSpawn` is the falling piece's prefab until
+`DoFallTree` writes the live piece over it. `TreeCutChunk.damage` 0 to 3
+shows `Fake1` to `Fake4`, 4 takes the chunk out. The fall is physics from a
+push along the player's forward (`nudgeTree`).
 
 **The save** (`MassDestructionSaveManager`, `mass_v016`): `OnSerializing`
 lists every `LOD_Trees` that is disabled with `CurrentView == null` as
@@ -6746,6 +6797,18 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   were the same pictures; since v0.24.178 the bake draws the sea from the
   heights. `ImageEffectOptimizer.Update` switches `Scene.OceanCeto` /
   `OceanFlat` by the Ocean quality option and off in a closed area.
+- **Clock, sway and lightning for a replay** (IL, 2026-12-22, not proved
+  live; used by `Game/SkyStage`, T-1212): `TheForestAtmosphere.Update` alone
+  turns the clock, by `RotationSpeed` x `GameTimeScale` (static; 0 holds it and
+  `DeltaTimeOfDay` too, `Animate = false` leaves that running).
+  `Clock` counts a day while `TimeOfDay` is in 266 to 270 and is dark
+  between 88 and 270, so writing it across those has effects;
+  `OverrideLightingTimeOfDay` + `LightingTimeOfDayOverrideValue` moves the sun
+  alone. The trees' and bushes' sway is three private counters of the foliage
+  script (`afs`: `domainTime_Wind`, `_2ndBending`, `_Grass`) and nothing else,
+  not the clock. Lightning comes once, as rain starts, never in snow or a
+  cave: `Scene.Clock.LightningFlashGroup` on for 0.5 s; `Lightning()` itself
+  also plays the thunder.
 - **Weather** (`TheForest.World.WeatherSystem`, `Scene.WeatherSystem`,
   2026-10-01): rolls rain and clouds on its own; an overcast sky
   (`CloudOvercastCurrentValue` 1, `State` Raining) lit the ground ~1.6x
