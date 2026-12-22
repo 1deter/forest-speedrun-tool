@@ -456,7 +456,7 @@ namespace ForestOverlay.Modules
             Color fill = Colours[colour];
             Color on = TextContrast.DarkOn(fill.r, fill.g, fill.b) ? new Color(TextContrast.Dark, TextContrast.Dark, TextContrast.Dark, 1f) : Color.white;
             _txtLit.normal.textColor = on;
-            _nameLit.normal.textColor = new Color(on.r, on.g, on.b, 0.8f);
+            _nameLit.normal.textColor = on;   // solid: at .8 it was 4.1:1 on Red
             _nameTxt.normal.textColor = new Color(1f, 1f, 1f, 0.57f);   // the key text's .6 at the mock's .95
         }
 

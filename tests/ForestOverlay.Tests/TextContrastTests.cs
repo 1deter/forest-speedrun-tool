@@ -21,6 +21,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheActionNameIsSolidToo()
+        {
+            // T-1106: at 80% over Red the small name fell under 4.5:1
+            float x = 235 / 255f, y = 80 / 255f, z = 60 / 255f, d = TextContrast.Dark;
+            Assert.True(TextContrast.Ratio(x, y, z, d * 0.8f + x * 0.2f, d * 0.8f + y * 0.2f, d * 0.8f + z * 0.2f) < 4.5);
+        }
+
+        [Fact]
         public void TheRatioIsWcags()
         {
             Assert.Equal(21.0, TextContrast.Ratio(0f, 0f, 0f, 1f, 1f, 1f), 3);
