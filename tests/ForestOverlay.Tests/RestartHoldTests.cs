@@ -169,5 +169,20 @@ namespace ForestOverlay.Tests
             Assert.False(h.Holding);
             Assert.False(h.Update(true, false, false, true));
         }
-    }
+
+        [Fact]
+        public void AHeldRunnerKeepsTheHealthTheRestoreGaveHim()
+        {
+            float kept = -1f;
+            kept = RestartHold.KeptHealth(kept, 100f, true);    // the runner's old health, the restore still runs
+            Assert.Equal(-1f, kept);
+            kept = RestartHold.KeptHealth(kept, 40f, false);    // the spot's own
+            Assert.Equal(40f, kept);
+            kept = RestartHold.KeptHealth(kept, 12f, false);    // a hit
+            Assert.Equal(40f, kept);
+            kept = RestartHold.KeptHealth(kept, 41f, false);    // the game's own slow regain stays
+            Assert.Equal(41f, kept);
+            Assert.Equal(-1f, RestartHold.KeptHealth(kept, 41f, true));   // a second restore starts over
+        }
+}
 }

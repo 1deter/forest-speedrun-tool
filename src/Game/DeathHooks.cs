@@ -93,6 +93,49 @@ namespace ForestOverlay.Game
         /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing (noclip, a replay).
         public static bool Unharmed;
 
+        /// A practice spot holds the player until the first move (the practice file's run module
+        /// stamps the frame while it does; it lapses by itself two frames after the last stamp):
+        /// no way to die counts, CheckDeath and Fell do nothing. Not the game's god mode, which
+        /// puts health to 100 every Update: a spot captured at 40 health must start at 40.
+        public static int HeldFrame = -1000;
+        private static bool Held() { return Time.frameCount - HeldFrame <= 2; }
+
+        /// The held player's health and its target, or false with no player or member.
+        public static bool ReadHealth(out float health, out float target)
+        {
+            health = 0f; target = 0f;
+            try
+            {
+                object stats = LocalStats();
+                if (stats == null || _health == null) return false;
+                health = (float)_health.GetValue(stats);
+                target = _healthTarget != null ? (float)_healthTarget.GetValue(stats) : health;
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// Health and its target raised to these (never lowered); true when a hit was taken back.
+        public static bool RaiseHealth(float health, float target)
+        {
+            try
+            {
+                object stats = LocalStats();
+                if (stats == null || _health == null) return false;
+                bool raised = false;
+                if ((float)_health.GetValue(stats) < health) { _health.SetValue(stats, health); raised = true; }
+                if (_healthTarget != null && (float)_healthTarget.GetValue(stats) < target) { _healthTarget.SetValue(stats, target); raised = true; }
+                return raised;
+            }
+            catch (Exception) { return false; }
+        }
+
+        private static object LocalStats()
+        {
+            UnityEngine.Object u = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Stats") as UnityEngine.Object;
+            return u != null ? u : null;
+        }
+
         private static ManualLogSource _log;
 
         // The PlayerStats of the last handled death, for GameOverNow().
@@ -212,6 +255,7 @@ namespace ForestOverlay.Game
 
         private static bool CheckDeathPrefix(object __instance)
         {
+            if (Held()) return false;
             try
             {
                 float health = (float)_health.GetValue(__instance);
@@ -228,7 +272,7 @@ namespace ForestOverlay.Game
 
         private static bool FellPrefix(object __instance)
         {
-            if (Unharmed) return false;
+            if (Unharmed || Held()) return false;
             try
             {
                 float health = (float)_health.GetValue(__instance);
