@@ -25,15 +25,15 @@ namespace ForestOverlay.Modules
     // through a second FreeCamBehaviour, the freecam's tested handling
     // (gotchas 56 / 58: no camera copied, none switched off; the gameplay
     // children parked on a stand-in, the look scripts paused). Views:
-    //   first person  the default: at the recorded eye with the recorded look
+    //   PLAYER, first person: how every replay opens, at the recorded eye with the recorded look
     //                 (a run with no look track: where it moved, level)
-    //   third person  centred on the ghost; the mouse turns it around them and
-    //                 the wheel zooms; never by itself (Data/OrbitView)
-    //   free cam      the runner flies it on FLY's keys (Settings > KEYS;
+    //   PLAYER, third person (scrolled out): centred on the ghost; the mouse turns it around them and
+    //                 the wheel zooms, and past the closest is first person again; never by itself (Data/OrbitView)
+    //   FREE CAM      the runner flies it on FLY's keys (Settings > KEYS;
     //                 by default W A S D, Q / E, Shift / Ctrl; the mouse
     //                 looks while the cursor is locked - RIGHT CLICK frees
     //                 it for the bar; T-0344, T-0776, T-0783)
-    // (Three views since the author, 2026-12-22: "the other modes are redundant".)
+    // (Two views, the author, 2026-12-22.)
     // The restart keys do nothing while it is on (HotkeyMap.HoldRestarts).
     // The player is held while it is on (HoldsPlayer: LockView + the game's
     // input map, gotcha 1). It ends on Esc, its key, the tab's button,
@@ -86,7 +86,7 @@ namespace ForestOverlay.Modules
         private PlayerLightsHide _lightsHide;
         private bool _camOn;
         private ReplayView _camView = ReplayView.FirstPerson;
-        private readonly OrbitView _orbit = new OrbitView();   // third person: its zoom stays from replay to replay
+        private readonly OrbitView _orbit = new OrbitView();   // PLAYER: first or third person, and third person's angle and zoom
         private readonly ReplayClock _clock = new ReplayClock();
         private Attempt _camSource;
         private CamPose _camPose;
@@ -202,6 +202,8 @@ namespace ForestOverlay.Modules
             _watchTake = take;
             _armsFailed = false;
             DestroyArms();   // a fresh copy: what the player wears now
+            _orbit.Forget();
+            if (_camView == ReplayView.ThirdPerson) _camView = PlayerView;   // every replay opens in first person (or the free cam)
             if (_camView == ReplayView.FirstPerson || FigureLook) EnsureArms(Watched);
             if (!_replayCam.Begin(cam))
             {
@@ -222,7 +224,6 @@ namespace ForestOverlay.Modules
             _clockRunsFrom = Time.frameCount + 2;
             _ghostYaw = ReplayCamera.HeadingAt(src, 0f, 0f);
             _camSnap = true;
-            _orbit.Forget();
             _nextCameraText = 0f;
             _timer.MarkSplitsDirty();
             Ctx.Practice.Mark("replay camera");
@@ -289,6 +290,9 @@ namespace ForestOverlay.Modules
             if (text != c.text) c.text = text;
         }
 
+        /// What PLAYER shows now.
+        private ReplayView PlayerView { get { return _orbit.Inside ? ReplayView.FirstPerson : ReplayView.ThirdPerson; } }
+
         private void SetView(ReplayView v)
         {
             if (v == _camView) return;
@@ -344,7 +348,7 @@ namespace ForestOverlay.Modules
                 }
                 ReadCameraKeys();
                 free = _camView == ReplayView.Free;
-                if (_camView == ReplayView.ThirdPerson) ReadOrbit();
+                if (!free) ReadOrbit();
             }
             // The free view flies on the runner's keys - not while the window takes them.
             _replayCam.InputEnabled = free && !panel;
@@ -448,19 +452,20 @@ namespace ForestOverlay.Modules
             }
             if (k.Pressed(ReplayBar.Faster)) _clock.Faster();
             if (k.Pressed(ReplayBar.Slower)) _clock.Slower();
-            if (k.Pressed(ReplayBar.View)) SetView((ReplayView)(((int)_camView + 1) % ReplayBar.ViewWords.Length));
+            if (k.Pressed(ReplayBar.View)) SetCameraWord((CameraNow() + 1) % ReplayBar.ViewWords.Length);
             if (k.Pressed(ReplayBar.Splits)) ToggleShow(0);
             if (k.Pressed(ReplayBar.Inputs)) ToggleShow(1);
             if (k.Pressed(ReplayBar.Actions)) ToggleShow(2);
             if (k.Pressed(ReplayBar.Cursor)) ToggleCursor();
         }
 
-        // Third person: the mouse turns the view while the cursor is locked, as in the free cam; the wheel zooms.
+        // The player view: the wheel moves it in and out; in third person the mouse turns it while
+        // the cursor is locked, as in the free cam.
         private void ReadOrbit()
         {
             const float look = FreeCamBehaviour.LookSensitivity;
-            if (!_cursorFree) _orbit.Turn(Input.GetAxis("Mouse X") * look, Input.GetAxis("Mouse Y") * look);
-            _orbit.Zoom(Input.mouseScrollDelta.y);
+            if (!_cursorFree && !_orbit.Inside) _orbit.Turn(Input.GetAxis("Mouse X") * look, Input.GetAxis("Mouse Y") * look);
+            if (_orbit.Wheel(Input.mouseScrollDelta.y)) SetView(PlayerView);
         }
 
         // Throttled text for the replay bar (never built in OnGUI). No HUD line: the bar shows

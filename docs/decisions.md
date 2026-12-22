@@ -3045,7 +3045,7 @@ the mock does not say was chosen while building, all open to change:
   are those of a comparison swapped in the middle of a run, until it ends:
   copying its held items then is a hitch). The ghost wears
   what the runner wore (T-1184, below); the viewer's face and clothes in an older run.
-- **The camera behind the ghost** (since T-1180 where THIRD PERSON opens) stands 7 m
+- **The camera behind the ghost** (until T-1188 where third person opened) stands 7 m
   behind, not 4.5: the body is 4.7 high and only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
@@ -3073,15 +3073,21 @@ The game's own models instead of wire boxes; all open to change:
 
 ## The replay's views, keys and health (author, 2026-12-22, project chat)
 
-- **Three views** (T-1180): "get rid of the CHASE view as it's kinda useless, and just then
+- **One PLAYER view and FREE CAM** (T-1188, author 2026-12-22, after seeing the three): "by
+  default it's in first person ... if you scroll out, then obviously you'd get the third
+  person view ... if you scroll in too close, it will just put you into the first person
+  mode". The bar, V and Views > REPLAY offer the two ("your names are just fine"). One notch
+  out opens third person at its closest, the way the runner faces; a notch in from the
+  closest is first person. Every replay opens in first person; back from FREE CAM, PLAYER is
+  as it was left.
+- **Three views before that** (T-1180): "get rid of the CHASE view as it's kinda useless, and just then
   have 3 view modes: first person (default), third person (allows you to move your
   camera pivoted and centered on the player, with zooming in/out DOES NOT SHIFT
   CAMERA AUTOMATICALLY LIKE THE WEBSITE ...), free cam (as is) ... i think the other
   modes are redundant". CHASE and TOP are gone from the bar, the V key, Views > REPLAY and its
   preview; this replaces the mocks' four words (T-0712-modes, T-0712-views). Build
-  choices of the thread: it opens behind the runner at each replay and keeps the
-  zoom; the wheel zooms (SCROLL ZOOM in the key row); no wall pulls it in, which
-  would be a zoom nobody asked for; the bar's word stays FREE.
+  choices of the thread: the wheel zooms (SCROLL ZOOM in the key row); no wall pulls
+  it in, which would be a zoom nobody asked for.
 - **The website's Follow** (T-1182) is the same rule: "the follow 3d view keeps
   shifting the camera and makes it hard to see what's going on". It keeps the angle
   the viewer had in 3D. A wall in the way is cut away instead of moving the
