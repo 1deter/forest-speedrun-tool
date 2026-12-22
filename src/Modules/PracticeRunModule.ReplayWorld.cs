@@ -464,8 +464,11 @@ namespace ForestOverlay.Modules
             Func<string> logs = items == null ? null : (Func<string>)delegate
             {
                 string up = items.LogsUp();
-                if (up.Length == 0 || remembered == null || remembered.Count == 0) return up;
-                return up + ", " + _practice.RememberHands(remembered) + " remembered hand(s) set back";
+                // Whenever logs are carried again, lifted now or kept from the start: never with every
+                // Lift refused (the weapon would wait on a drop that cannot come).
+                if (remembered == null || remembered.Count == 0 || !items.CarriesTakenLogs()) return up;
+                string set = _practice.RememberHands(remembered) + " remembered hand(s) set back";
+                return up.Length > 0 ? up + ", " + set : set;
             };
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");

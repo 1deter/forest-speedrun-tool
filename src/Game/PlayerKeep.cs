@@ -199,6 +199,15 @@ namespace ForestOverlay.Game
         /// Logs up to the taken count lifted (once the hands are filled). "" when nothing to do.
         public string LogsUp() { return Logs(true); }
 
+        /// Logs were taken carried and some are carried now (the hands' put-away memory then belongs
+        /// to the taken state, whether or not a Lift ran).
+        public bool CarriesTakenLogs()
+        {
+            if (_logsKept <= 0 || !Resolve()) return false;
+            object inv = Inventory();
+            return inv != null && LogsOf(inv) > 0;
+        }
+
         private string Logs(bool up)
         {
             if (_logsKept < 0) return "";
