@@ -79,7 +79,7 @@ Written by AreaKeeper.cs; warning.
 Meaning: The first-person replay's copy of the player's body (T-0387): built (time, components stripped, renderers, held models mapped, the head joint found), or not built because a component could not be stripped (a script left on would wake as a second player).
 Written by ArmsReplica.cs; info / warning.
 
-- info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models, head <..>.`
+- info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models<..>, head <..>.`
 - warning `Arms replica: not built, <why>.`
 - warning `Arms replica: the left hand's holder could not be read (<..> <ex.Message>).`
 - warning `Arms replica: the left hand's holder was not found; what it holds may not show.`
