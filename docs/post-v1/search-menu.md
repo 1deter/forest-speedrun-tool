@@ -10,7 +10,7 @@ decided.
 **2026-12-22, a proposal waiting for the author's review:** the search menu
 as a typed command line (his reference: Cmdr, the Roblox command bar; "an
 enhanced, more user friendly and powerful version of the game's built-in
-terminal"). Working mock: `docs/mocks/T-0713-command-line.html` rev 1.
+terminal"). Working mock: `docs/mocks/T-0713-command-line.html` rev 2 (author, 2026-12-22: centre; Enter runs and closes; no pause; game commands without a prefix; wheel scrolling).
 Nothing is built or decided.
 
 ## What is built (T-0482, fixes T-0576 / 0577 / 0582 / 0585)

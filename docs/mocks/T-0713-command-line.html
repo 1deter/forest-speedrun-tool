@@ -5,8 +5,9 @@
 <title>ForestOverlay - The command line, mock (T-0713)</title>
 <!-- T-0713, the search menu's redesign as a typed command line (author, 2026-12-22:
      reference Cmdr, the Roblox command bar by evaera; "an enhanced, more user friendly
-     and powerful version of the game's already built-in terminal"). Revision 1, a
-     proposal, not accepted. After 1.0 (decisions.md: the search menu waits).
+     and powerful version of the game's already built-in terminal"). Revision 2, a proposal, not accepted (author, 2026-12-22: centre; Enter runs and
+     closes; the game never pauses; game commands typed without a prefix; the list scrolls
+     by the wheel; a help view). After 1.0 (decisions.md: the search menu waits).
      This mock WORKS: click the picture and type. Item, place, spot and setting names
      are examples; the game's own console commands are the 182 the read on the PC found (2026-12-22; eval and
      loadDebugConsoleMod, which run code, are left out). In the game: the arrow caps and the spaced
@@ -27,7 +28,7 @@
   /* the command line */
   .cl{position:absolute;display:flex;flex-direction:column;width:860px}
   .cl.top{left:0;top:0;width:1920px}
-  .cl.mid{left:530px;top:250px}
+  .cl.mid{left:530px;top:170px}
   .cl.low{left:48px;bottom:350px;flex-direction:column-reverse}
   .cl.low .list{display:flex;flex-direction:column-reverse}
   .cl .blk{background:rgba(0,0,0,.88)}
@@ -59,7 +60,7 @@
   .keys{height:44px;display:flex;align-items:center;gap:26px;white-space:nowrap;font-size:15px;font-weight:500;color:var(--dim);border-top:1px solid var(--line)}
   .cl.low .keys{border-top:0;border-bottom:1px solid var(--line)}
   .keys span span{border:1px solid #666;font-size:15px;padding:3px 7px;margin-right:9px;color:var(--dim)}
-  .notice{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:rgba(0,0,0,.88);border-left:3px solid var(--yellow);
+  .notice{position:absolute;left:50%;top:170px;transform:translateX(-50%);background:rgba(0,0,0,.88);border-left:3px solid var(--yellow);
      padding:12px 22px;font-size:20px;font-weight:500;white-space:pre;line-height:1.5;display:none}
   .notice.bad{border-left-color:var(--red)}
   .closed{position:absolute;left:50%;bottom:260px;transform:translateX(-50%);font-size:17px;color:#fff;font-weight:500;display:none;
@@ -70,22 +71,21 @@
 </style>
 </head>
 <body>
-<div class="bar"><b>PLACE</b>
-  <button data-place="top" class="on">TOP STRIP</button><button data-place="mid">CENTRE</button><button data-place="low">BOTTOM LEFT</button>
-  <b style="margin-left:22px;min-width:0">FILE</b>
+<div class="bar">
+  <b>FILE</b>
   <button data-file="practice" class="on">PRACTICE FILE</button><button data-file="run">RUN FILE</button>
 </div>
 <div class="bar"><b>TRY</b>
   <button class="try">give st</button><button class="try">c6</button><button class="try">goto ~ ~20 ~</button><button class="try">god</button>
   <button class="try">speed 25</button><button class="try">set fov </button><button class="try">give rope 2; give cloth 3; heal</button>
-  <button class="try">bind F6 spot Labskip</button><button class="try">alias kit give rope 2; give "plane axe"</button><button class="try">game god</button><button class="try">game clearsaveslot</button><button class="try" data-line="">(empty line)</button>
+  <button class="try">bind F6 spot Labskip</button><button class="try">alias kit give rope 2; give "plane axe"</button><button class="try">godmode </button><button class="try">clearsaveslot</button><button class="try">help</button><button class="try">help goto</button><button class="try" data-line="">(empty line)</button>
 </div>
-<div class="note" id="note">It works: click the picture and type, or press a TRY button and then Enter. Names of items, places, spots and settings are examples.</div>
+<div class="note" id="note">It works: click the picture and type, or press a TRY button and then Enter. The wheel scrolls the list. Names of items, places, spots and settings are examples.</div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
   <div class="mark" id="mark"></div>
   <div class="notice" id="notice"></div>
   <div class="closed" id="closed"><span>/</span>Command line</div>
-  <div class="cl top" id="cl">
+  <div class="cl mid" id="cl">
     <div class="in blk pad"><div class="pr">&gt;</div><div class="f"><div class="mir" id="mir"></div><input id="inp" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div>
     <div class="use blk pad" id="use"></div>
     <div class="list blk pad" id="list"></div>
@@ -117,7 +117,7 @@ var ENEMIES=["Cannibal","Skinny","Pale","Armsy","Virginia","Cowman","Deer","Rabb
 /* the game's console, read from the game on 2026-12-22 (tasks/notes/console-commands-2026-12-22.tsv): name, then 0 = takes nothing, 1 = free text, 2 = a number, or its words */
 var GAME=[["toggleworkscheduler",["toggle","on","off"]],["togglecullinggrid",["toggle","on","off"]],["wsscaling",["off","on"]],["lodmanagerscaling",["toggle","off","on"]],["devicedebuginformation",["on","off"]],["instancingtestspawn",2],["cavelight",["on","off"]],["allowsunshine",["on","off"]],["allowculling",["on","off"]],["allowdepthbuffer",["on","off"]],["allowpostprocessing",["on","off"]],["forcerenderingpath",["VERTEXLIT","FORWARD","DEFERREDLIGHTING","DEFERREDSHADING","USEPLAYERSETTINGS"]],["setvrrenderscale",2],["help",0],["clear",0],["toggleplayerstats",0],["toggleoverlay",0],["reporterrorsnow",1],["reportwarningsnow",1],["reportlogsnow",1],["spawnitem",2],["spawnanimal",["rabbit","lizard","deer","turtle","tortoise","raccoon","squirrel","boar","crocodile"]],["spawnanimalquiet",["rabbit","lizard","deer","turtle","tortoise","raccoon","squirrel","boar","crocodile"]],["spawnmutant",["male","female","female_skinny","male_skinny","pale","pale_skinny","fireman","vags","armsy","baby","fat","skinnedMale"]],["spawnregularfamily",1],["spawnpaintedfamily",1],["spawnskinnedfamily",1],["spawnskinnyfamily",1],["count",1],["counttag",1],["enablego",1],["disablego",1],["togglego",1],["destroy",1],["save",0],["listitems",0],["additem",2],["removeitem",2],["spawnpickup",2],["spawnallpickups",0],["addallitems",0],["listclothing",0],["removeallitems",0],["addallstoryitems",0],["removeallstoryitems",0],["sheenallitems",0],["infection",["on","off"]],["faststart",["on","off"]],["decaynextmeat",0],["veganmode",["on","off"]],["loghack",["on","off"]],["itemhack",["on","off"]],["energyhack",["on","off"]],["antialiasing",["toggle","on","off"]],["ambientocclusion",["toggle","on","off"]],["motionblur",["toggle","on","off"]],["godmode",["toggle","off","on"]],["cancelallghosts",0],["selectblueprint",["BuildingTypes","enum","name"]],["buildallghosts",0],["placebuiltobjects",2],["placeallghosts",0],["buildhack",["toggle","off","on"]],["survival",["on","off"]],["unlimitedhairspray",["on","off"]],["workscheduler",["try","notry"]],["pmactivestatelabels",["on","off"]],["timescale",2],["gametimescale",2],["hitlocalplayer",2],["killlocalplayer",0],["killmefast",0],["revivelocalplayer",0],["setexitedendgame",["on","off"]],["setskill",["runtime|lungtime|ath"]],["setstat",["full;","sanity|strength|weight","Health|Stamina|Energy|Fullness|BatteryCharge"]],["stewcomboverbose",["on","off"]],["setrainbonus",2],["getgamemode",0],["setgamemode",["standard","mod","creative"]],["setdifficultymode",["peaceful","normal","hard","hardsurvival"]],["setplayervariation",2],["setplayertshirtmat",2],["setvariationextra",["PlayerCloting","enum","name"]],["addclothingbyid",2],["addclothingoutfitrandom",0],["joinsteamlobby",2],["findpassenger",2],["runmacro",1],["follow",1],["followstop",0],["goto",["name>","or"]],["gototag",1],["gotoenemy",0],["sendmessageto",["player","name>"]],["profilersnapshot",0],["profilersample",["on","off"]],["unloadunusedassets",0],["filteraudio",1],["refreshentities",0],["listactiveentities",0],["checkfrozenentities",0],["checkattachedentities",0],["detachfrozenentities",0],["spawnenemy",["worm","male_skinny","female_skinny","skinny_pale","male","female","fireman","dynamiteman","pale","armsy","vags","baby","fat","girl"]],["killclosestenemy",0],["knockdownclosestenemy",0],["killclosestanimal",0],["greebledrockscollision",["on","off"]],["revealcavemap",0],["fakehitplayer",0],["killallenemies",0],["killallworms",0],["killallanimals",0],["killendboss",0],["resetallenemies",0],["speedyrun",["on","off"]],["vrfps",0],["poison",0],["checkexitmenu",0],["enemies",["toggle","off","on"]],["debugvignettecontroller",0],["refreshvignettecontroller",0],["setwindintensity",2],["profile",["a","off"]],["motionblursamples",2],["setshadowlevel",["0-5"]],["setdrawdistance",["0-5"]],["terrainpixelerror",2],["togglevsync",0],["togglefpsdisplay",0],["toggleocclusionculling",0],["terrainrender",["off","on"]],["physics30fps",["on","off"]],["targetframerate",2],["invisible",["off","on"]],["playernetanimator",["off","on"]],["capsulemode",["on","off"]],["animals",["toggle","off","on"]],["spawndebugenemy",0],["netanimator",["on","off"]],["netdebuglod",["on","off"]],["netskinnedbones",["1","2","4"]],["netspawnplayer",0],["netsetdefaultmaterial",0],["birds",["off","on"]],["astar",["off","on"]],["userigidbodyrotation",["on","off"]],["setcurrentday",2],["advanceday",0],["checkday",0],["forcerain",["light","medium","heavy","cloud","sunny","storm"]],["showgamestats",0],["plantallgardens",0],["growalldirtpiles",0],["togglesheenbillboards",["on","off"]],["inspectgo",["name>"]],["getlayerculldistance",1],["setlayerculldistance",2],["showworldposfor",1],["hideworldposfor",1],["clearsaveslot",["all;","sp","mp"]],["cutdowntrees",["count;"]],["coopsweepgrid",0],["cutgrass",2],["debugfulldamage",0],["growgrass",2],["clearallsettings",0],["testeventmask",0],["dumplobbyinfo",0],["gccollect",0],["logtextures",2],["loadlevel",2],["addmemory",["clear;"]],["resetstatsandachievements",["all;","name>"]],["achievementloglevel",["none","log","error","all"]],["diagrenderers",["all"]],["togglelowershadowsatextremelightangles",["on","off"]],["scioneyeadaption",["on","off"]],["allowasync",["on","off"]],["lightingtimeofdayoverride",["off","morning","noon","sunset","night;","HH:MM"]],["buildermode",["on","off"]]];
 GAME.sort(function(a,b){return a[0]<b[0]?-1:1});
-GAME.forEach(function(g){if(g[1]&&g[1].join){g[1]=g[1].filter(function(w){return /^[A-Za-z0-9]+$/.test(w)});if(!g[1].length)g[1]=1}});
+GAME.forEach(function(g){if(g[1]&&g[1].join){g[1]=g[1].filter(function(w){return /^[A-Za-z0-9]+$/.test(w)});if(g[1].length<2)g[1]=1}});
 var WIPES={clearsaveslot:"Empties the save slot",clearallsettings:"Resets every game setting",resetstatsandachievements:"Resets stats and achievements",save:"Overwrites the save"};
 var KEYS=["F5","F6","F7","F8","F9","F10","Mouse4","Mouse5","Num0","Num1","Num2","Num3","Home","End","Insert"];
 
@@ -126,51 +126,53 @@ function flip(k,a,name){S.on[k]=a===undefined?!S.on[k]:a==="on";return name+" "+
 function tog(name,cur){return {n:name,t:"toggle",opt:1,d:"Blank: switch",cur:cur}}
 
 var CMDS=[
- {n:"open",d:"Open a menu tab",kw:"tab menu page",a:[{n:"tab",t:"choice",values:TABS,d:""}],run:function(a){return a[0].toUpperCase()+" OPENED"}},
- {n:"set",d:"Change a setting",kw:"setting option config",a:function(tk){var s=S.set[(tk[1]||"").toLowerCase()];
+ {n:"open",ex:["open practice"],d:"Open a menu tab",kw:"tab menu page",a:[{n:"tab",t:"choice",values:TABS,d:""}],run:function(a){return a[0].toUpperCase()+" OPENED"}},
+ {n:"set",ex:["set fov 90"],d:"Change a setting",kw:"setting option config",a:function(tk){var s=S.set[(tk[1]||"").toLowerCase()];
      var v={n:"value",t:"text",d:"Pick the setting first"};
      if(s){v=s.t==="num"?{n:"value",t:"num",min:s.min,max:s.max,cur:s.v,d:s.d}:s.t==="toggle"?{n:"value",t:"toggle",cur:s.v,d:s.d}:{n:"value",t:"choice",values:s.values,cur:s.v,d:s.d}}
      return [{n:"setting",t:"setting",d:""},v]},
    run:function(a){var s=S.set[a[0].toLowerCase()];var was=s.v;s.v=a[1];return a[0].toUpperCase()+"  "+String(was).toUpperCase()+" > "+String(a[1]).toUpperCase()}},
  {n:"run",d:"Start a run",kw:"category start attempt",a:[{n:"category",t:"cat",d:""}],run:function(a){return a[0].toUpperCase()+" RUN LOADING"}},
- {n:"bind",d:"Put a command on a key",kw:"key hotkey shortcut",a:[{n:"key",t:"key",d:""},{n:"command",t:"line",d:""}],
+ {n:"bind",ex:["bind F6 spot Labskip"],d:"Put a command on a key",kw:"key hotkey shortcut",a:[{n:"key",t:"key",d:""},{n:"command",t:"line",d:""}],
    run:function(a){S.binds[a[0].toUpperCase()]=a[1];return a[0].toUpperCase()+"  "+a[1]+"\nSettings > KEYS > COMMANDS"}},
  {n:"unbind",d:"Take a command off its key",kw:"key remove",a:[{n:"key",t:"bound",d:""}],run:function(a){delete S.binds[a[0].toUpperCase()];return a[0].toUpperCase()+" FREE"}},
- {n:"alias",d:"Name a command",kw:"macro shortcut save",a:[{n:"name",t:"newname",d:""},{n:"command",t:"line",d:""}],
+ {n:"alias",ex:["alias kit give rope 2; give cloth 3"],d:"Name a command",kw:"macro shortcut save",a:[{n:"name",t:"newname",d:""},{n:"command",t:"line",d:""}],
    run:function(a){S.alias[a[0].toLowerCase()]=a[1];return "NEW COMMAND  "+a[0].toLowerCase()}},
  {n:"unalias",d:"Remove a named command",kw:"delete",a:[{n:"name",t:"own",d:""}],run:function(a){delete S.alias[a[0].toLowerCase()];return a[0].toLowerCase()+" REMOVED"}},
  /* practice file */
- {n:"spot",p:1,d:"Load a practice spot",kw:"practice load segment",a:[{n:"spot",t:"spot",d:""}],run:function(a){return a[0].toUpperCase()+" LOADING"}},
+ {n:"spot",ex:["spot Labskip"],p:1,d:"Load a practice spot",kw:"practice load segment",a:[{n:"spot",t:"spot",d:""}],run:function(a){return a[0].toUpperCase()+" LOADING"}},
  {n:"restart",p:1,d:"Restart the spot",kw:"reset again",a:[],run:function(){return "SPOT RESTARTED"}},
- {n:"goto",p:1,d:"Move the player",kw:"teleport tp coordinates position warp",a:function(tk){var f=tk[1]||"";
+ {n:"goto",ex:["goto \"cave 6\"","goto ~ ~20 ~","goto 1204 38 -560"],p:1,d:"Move the player",kw:"teleport tp coordinates position warp",a:function(tk){var f=tk[1]||"";
      if(/^[-~0-9.]/.test(f))return [{n:"x",t:"coord",d:"East. ~ is here, ~5 is 5 m further"},{n:"y",t:"coord",d:"Up. ~ is here, ~5 is 5 m higher"},{n:"z",t:"coord",d:"North. ~ is here, ~5 is 5 m further"}];
-     return [{n:"place | x y z",t:"place",d:""}]},
+     return [{n:"place | x y z",t:"place",d:"Or three numbers, ~ is here"}]},
    run:function(a){return a.length===3?"MOVED TO  "+a.join("  "):"MOVED TO "+a[0].toUpperCase()}},
- {n:"give",p:1,d:"Add an item",kw:"item add spawn inventory",a:[{n:"item",t:"item",d:""},{n:"count",t:"num",opt:1,min:1,max:99,int:1,def:1,d:"Blank: 1"}],
+ {n:"give",ex:["give stick 5","give \"plane axe\""],p:1,d:"Add an item",kw:"item add spawn inventory",a:[{n:"item",t:"item",d:""},{n:"count",t:"num",opt:1,min:1,max:99,int:1,def:1,d:"Blank: 1"}],
    run:function(a){var c=+(a[1]||1);S.inv[a[0]]=(S.inv[a[0]]||0)+c;return c+" "+a[0].toUpperCase()+" ADDED"}},
  {n:"remove",p:1,d:"Take an item away",kw:"item delete inventory",a:[{n:"item",t:"item",d:""},{n:"count",t:"num",opt:1,min:1,max:99,int:1,def:1,d:"Blank: 1"}],
    run:function(a){var c=+(a[1]||1);S.inv[a[0]]=Math.max(0,(S.inv[a[0]]||0)-c);return c+" "+a[0].toUpperCase()+" REMOVED"}},
  {n:"heal",p:1,d:"Fill health, energy, food and water",kw:"stats full health",a:[],run:function(){return "STATS FULL"}},
- {n:"god",p:1,d:"No damage",kw:"godmode invincible",a:function(){return [tog("on | off",onoff("god"))]},run:function(a){return flip("god",a[0],"GOD MODE")}},
+ {n:"god",ex:["god","god off"],p:1,d:"No damage",kw:"godmode invincible",a:function(){return [tog("on | off",onoff("god"))]},run:function(a){return flip("god",a[0],"GOD MODE")}},
  {n:"noclip",p:1,d:"Fly through walls",kw:"fly clip",a:function(){return [tog("on | off",onoff("noclip"))]},run:function(a){return flip("noclip",a[0],"NOCLIP")}},
  {n:"freecam",p:1,d:"Fly the camera, the player stays",kw:"camera fly spectate",a:function(){return [tog("on | off",onoff("freecam"))]},run:function(a){return flip("freecam",a[0],"FREECAM")}},
  {n:"fullbright",p:1,d:"Light dark places",kw:"light cave dark brightness",a:function(){return [tog("on | off",onoff("fullbright"))]},run:function(a){return flip("fullbright",a[0],"FULLBRIGHT")}},
- {n:"show",p:1,d:"Draw colliders, triggers or zones",kw:"views debug hitbox collision",a:function(tk){var w=(tk[1]||"").toLowerCase();
+ {n:"show",ex:["show colliders on"],p:1,d:"Draw colliders, triggers or zones",kw:"views debug hitbox collision",a:function(tk){var w=(tk[1]||"").toLowerCase();
      return [{n:"what",t:"choice",values:["colliders","triggers","zones"],d:""},tog("on | off",S.on[w]===undefined?"":onoff(w))]},
    run:function(a){return flip(a[0].toLowerCase(),a[1],a[0].toUpperCase())}},
- {n:"speed",p:1,d:"Game speed",kw:"timescale slow fast time",a:function(){return [{n:"times",t:"num",min:0.1,max:10,cur:S.speed,d:"1 is normal"}]},run:function(a){S.speed=+a[0];return "GAME SPEED  "+a[0]}},
- {n:"time",p:1,d:"Time of day",kw:"clock day night hour",a:[{n:"when",t:"choice",values:["morning","noon","evening","night"],d:"Or an hour, 0 to 24",alsoNum:[0,24]}],run:function(a){return "TIME  "+a[0].toUpperCase()}},
+ {n:"speed",ex:["speed 0.5"],p:1,d:"Game speed",kw:"timescale slow fast time",a:function(){return [{n:"times",t:"num",min:0.1,max:10,cur:S.speed,d:"1 is normal"}]},run:function(a){S.speed=+a[0];return "GAME SPEED  "+a[0]}},
+ {n:"time",ex:["time night","time 6"],p:1,d:"Time of day",kw:"clock day night hour",a:[{n:"when",t:"choice",values:["morning","noon","evening","night"],d:"Or an hour, 0 to 24",alsoNum:[0,24]}],run:function(a){return "TIME  "+a[0].toUpperCase()}},
  {n:"enemies",p:1,d:"Enemies in the world",kw:"cannibals mutants",a:function(){return [tog("on | off",onoff("enemies"))]},run:function(a){return flip("enemies",a[0],"ENEMIES")}},
- {n:"spawn",p:1,d:"Put an enemy or animal in front of you",kw:"enemy animal mutant cannibal create",a:[{n:"what",t:"choice",values:ENEMIES,d:""},{n:"count",t:"num",opt:1,min:1,max:20,int:1,def:1,d:"Blank: 1"}],
+ {n:"spawn",ex:["spawn deer 3"],p:1,d:"Put an enemy or animal in front of you",kw:"enemy animal mutant cannibal create",a:[{n:"what",t:"choice",values:ENEMIES,d:""},{n:"count",t:"num",opt:1,min:1,max:20,int:1,def:1,d:"Blank: 1"}],
    run:function(a){return (a[1]||1)+" "+a[0].toUpperCase()+" SPAWNED"}},
- {n:"game",p:1,d:"The game's own console, as typed there",kw:"console developer debug raw",a:function(tk){var g=gameCmd(tk[1]),k=g?g[1]:1,c={n:"command",t:"gamecmd",d:GAME.length+" commands"};
-     if(k===0)return [c];if(k===2)return [c,{n:"number",t:"text",opt:1,d:""}];if(k===1)return [c,{n:"text",t:"text",opt:1,d:""}];
-     return [c,{n:k.join(" | "),t:"choice",values:k,opt:1,d:""}]},
-   run:function(a){return "GAME  "+a.join(" ")}}
+{n:"game",p:1,d:"The game's command of the same name",kw:"console",a:function(tk){return [{n:"command",t:"gamecmd",d:""}].concat(gameArgs(gameCmd(tk[1])))},
+   run:function(a){return "GAME  "+a.join(" ")}},
+ {n:"help",ex:["help give"],d:"Every command, or one in full",kw:"? commands list how",a:[{n:"command",t:"cmdname",opt:1,d:""}],run:function(){return ""}}
 ];
-function cmdsNow(){var o=[];CMDS.forEach(function(c){if(!c.p||S.file==="practice")o.push(c)});
+function gameArgs(g){var k=g?g[1]:1;if(k===0)return [];if(k===2)return [{n:"number",t:"text",opt:1,d:""}];if(k===1)return [{n:"text",t:"text",opt:1,d:""}];return [{n:k.join(" | "),t:"choice",values:k,opt:1,d:""}]}
+var OWN={},CLASH=[],GCMDS=[];CMDS.forEach(function(c){OWN[c.n]=1});
+GAME.forEach(function(g){if(OWN[g[0]]){CLASH.push(g);return}GCMDS.push({n:g[0],p:1,game:1,d:WIPES[g[0]]||"",a:gameArgs(g),run:function(a){return "GAME  "+g[0]+(a.length?" "+a.join(" "):"")}})});
+function cmdsNow(){var o=[];CMDS.forEach(function(c){if(c.n==="game"&&!CLASH.length)return;if(!c.p||S.file==="practice")o.push(c)});if(S.file==="practice")o=o.concat(GCMDS);
   Object.keys(S.alias).forEach(function(k){o.push({n:k,d:S.alias[k],own:1,a:[],run:function(){return runLine(S.alias[k]).msg}})});return o}
-function findCmd(w){w=(w||"").toLowerCase();var l=cmdsNow();for(var i=0;i<l.length;i++)if(l[i].n===w)return l[i];return null}
+function findCmd(w){w=(w||"").toLowerCase();if(w==="?")w="help";var l=cmdsNow();for(var i=0;i<l.length;i++)if(l[i].n===w)return l[i];return null}
 
 /* ---------- words ---------- */
 function tokens(s){var out=[],i=0,n=s.length;while(i<n){while(i<n&&s[i]===" ")i++;if(i>=n)break;var st=i,t="";
@@ -203,10 +205,11 @@ var TYPES={
  cat:{rows:function(){return rowsOf(CATS)},ok:function(t){var f=exact(t,CATS.map(function(p){return p[0]}));return f?{v:f}:{m:"No category \u201c"+t+"\u201d"}}},
  setting:{rows:function(){return Object.keys(S.set).map(function(k){return {label:k,info:String(S.set[k].v).toUpperCase(),ins:quote(k)}})},
    ok:function(t){return S.set[t.toLowerCase()]?{v:t.toLowerCase()}:{m:"No setting \u201c"+t+"\u201d"}}},
- gamecmd:{rows:function(){return GAME.map(function(g){return {label:g[0],info:WIPES[g[0]]||(g[1]&&g[1].join?g[1].join(" | "):""),ins:g[0]}})},ok:function(t){return gameCmd(t)?{v:t.toLowerCase()}:{m:"No game command \u201c"+t+"\u201d"}}},
+ gamecmd:{rows:function(){return CLASH.map(function(g){return {label:g[0],info:WIPES[g[0]]||(g[1]&&g[1].join?g[1].join(" | "):""),ins:g[0]}})},ok:function(t){return gameCmd(t)&&OWN[t.toLowerCase()]?{v:t.toLowerCase()}:{m:"No game command \u201c"+t+"\u201d"}}},
  key:{rows:function(){return KEYS.filter(function(k){return !S.binds[k.toUpperCase()]}).map(function(k){return {label:k,info:"",ins:k}})},
    ok:function(t){if(S.binds[t.toUpperCase()])return {m:t.toUpperCase()+" has "+S.binds[t.toUpperCase()]};if(/^(w|a|s|d|e|space|tab|esc)$/i.test(t))return {m:t.toUpperCase()+" is a game key"};
      return /^[a-z0-9]+$/i.test(t)?{v:t}:{m:"A key name, like F6"}}},
+ cmdname:{rows:function(){return cmdsNow().filter(function(c){return !c.game}).map(function(c){return {label:c.n,info:c.d,ins:c.n}})},ok:function(t){return findCmd(t)?{v:t.toLowerCase()}:{m:"No command \u201c"+t+"\u201d"}}},
  own:{rows:function(){return Object.keys(S.alias).map(function(k){return {label:k,info:S.alias[k],ins:k}})},ok:function(t){return S.alias[t.toLowerCase()]?{v:t}:{m:"No named command \u201c"+t+"\u201d"}}},
  bound:{rows:function(){return Object.keys(S.binds).map(function(k){return {label:k,info:S.binds[k],ins:k}})},ok:function(t){return S.binds[t.toUpperCase()]?{v:t}:{m:t.toUpperCase()+" has no command"}}}
 };
@@ -251,9 +254,10 @@ function firstNeeded(cmd,words,have){var defs=typeof cmd.a==="function"?cmd.a(wo
 function sig(c){var defs=typeof c.a==="function"?c.a([c.n]):c.a;return defs.map(function(d){return d.opt?"["+d.n+"]":"<"+d.n+">"}).join(" ")}
 /* the first word: commands, then what the words find (spots, items, settings, tabs) so nobody has to know a command's name */
 function startRows(q){var rows=[];
-  var cs=cmdsNow().map(function(c){return {label:c.n,args:sig(c),info:c.d,ins:c.n,kw:c.kw||"",own:c.own}});
+  var cs=cmdsNow().map(function(c){return {label:c.n,args:sig(c),info:c.d,ins:c.n,kw:c.kw||"",own:c.own,game:c.game}});
   var o=[];cs.forEach(function(r,idx){var sc=score(q,r.label);if(sc<0&&q.length>1){var best=-1,bw="";r.kw.split(" ").forEach(function(w){var k=score(q,w);if(k>best){best=k;bw=w}});if(best>=200||(best>=100&&q.length>2)){sc=best-45;r=Object.assign({},r,{args:"("+bw+")  "+r.args})}}if(sc>=0)o.push({sc:sc-idx*.001,r:r})});
   o.sort(function(a,b){return b.sc-a.sc});rows=o.map(function(x){return x.r});
+  var gr=rows.filter(function(r){return r.game});rows=rows.filter(function(r){return !r.game});
   if(q.length>1){var f=[];
     if(S.file==="practice"){pick(q,rowsOf(SPOTS)).slice(0,3).forEach(function(r){f.push({label:"spot "+r.ins,info:r.info,full:"spot "+r.ins,found:1})});
       pick(q,rowsOf(ITEMS)).slice(0,3).forEach(function(r){f.push({label:"give "+r.ins,info:"",full:"give "+r.ins+" ",found:1})})}
@@ -261,19 +265,26 @@ function startRows(q){var rows=[];
     pick(q,rowsOf(TABS)).slice(0,2).forEach(function(r){f.push({label:"open "+r.ins,info:"",full:"open "+r.ins,found:1})});
     f=f.filter(function(r){return score(q,r.label.replace(/^\w+ /,"").replace(/"/g,""))>=70});
     rows=rows.concat(f)}
+  rows=rows.concat(gr);
   return rows}
 
 /* ---------- the whole line ---------- */
-var moved=false,confirmFor="",resultMsg="",histGhost=null,hist=["spot Labskip","give rope 2","goto \"cave 6\"","speed 0.5","show colliders on"],sel=-1,first=0,lastA=null,recent=false;
+var helpFor="",moved=false,confirmFor="",resultMsg="",histGhost=null,hist=["spot Labskip","give rope 2","goto \"cave 6\"","speed 0.5","show colliders on"],sel=-1,first=0,lastA=null,recent=false;
 function readLine(){var v=inp.value,segs=segments(v),all=[],live=null;
   segs.forEach(function(sg,i){var txt=v.slice(sg.s,sg.e),lead=txt.length-txt.replace(/^ +/,"").length;
     var r=read(txt.slice(lead),sg.s+lead,i===segs.length-1);r.text=txt.trim();all.push(r);if(i===segs.length-1)live=r});
   return {all:all,live:live,chain:segs.length>1}}
+function argSum(d){if(d.t==="toggle")return "on | off"+(d.opt?"  \u00b7  "+d.d:"");if(d.t==="num")return d.min+" to "+d.max+(d.opt&&d.d?"  \u00b7  "+d.d:"");
+  if(d.t==="coord")return d.d;if(d.t==="text")return "Any text";if(d.t==="line")return "A command, or several with ;";if(d.t==="newname")return "One word";
+  var r=TYPES[d.t].rows(d),o=r.slice(0,4).map(function(x){return x.label}).join(", ");return o+(r.length>4?"  \u00b7  "+(r.length-4)+" MORE":"")+(d.d?"  \u00b7  "+d.d:"")}
 function keyOf(line){var k="";Object.keys(S.binds).forEach(function(b){if(S.binds[b]===line)k=b});return k}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function draw(){var v=inp.value,A=readLine(),L=A.live;lastA=A;
   recent=v==="";var rows=recent?hist.slice().reverse().filter(function(h){return !runLine(h,true).bad}).slice(0,5).map(function(h){return {label:h,info:keyOf(h),full:h}}):L.rows;
+  if(recent&&helpFor==="*")rows=[];
   if(recent)rows=rows.concat(startRows("").map(function(r){r.all=1;return r}));
+  var hc=recent&&helpFor&&helpFor!=="*"?findCmd(helpFor):null;
+  if(hc)rows=(hc.ex||[hc.n]).map(function(e){return {label:e,info:keyOf(e),full:e,exm:1}});
   A.rows=rows;if(sel>=rows.length)sel=rows.length-1;
   var cur=L.sub||L, tokenEmpty=L.rep&&L.rep.s===L.rep.e;
   if(sel<0&&rows.length&&!tokenEmpty&&!recent&&!moved){var ty=v.slice(L.rep.s,L.rep.e).replace(/"/g,"").toLowerCase(),r0=rows[0],nm=(r0.found?r0.label.replace(/^\w+ /,""):r0.label).replace(/"/g,"").toLowerCase();if(nm.indexOf(ty)===0)sel=0}
@@ -288,6 +299,7 @@ function draw(){var v=inp.value,A=readLine(),L=A.live;lastA=A;
   var use=$("use"),msg=errs.length?errs[0].m:"";use.className="use blk pad"+(msg?" err":"");
   if(resultMsg&&v==="")use.innerHTML='<span class="sig" style="color:#fff">'+esc(resultMsg.replace(/\n/g,"  \u00b7  "))+"</span>";
   else if(msg)use.innerHTML='<span class="sig">'+esc(msg)+"</span>";
+  else if(hc)use.innerHTML='<span class="sig"><b>'+esc(hc.n)+"</b> "+esc(sig(hc))+'</span><span class="why">'+esc(hc.d)+"</span>";
   else if(recent)use.innerHTML='<span class="sig">Command or name</span>';
   else{var c=cur.cmd,ca=cur.curArg;
     if(!c){use.innerHTML='<span class="sig">'+(rows.length?"":"Nothing found")+"</span>"}
@@ -297,13 +309,16 @@ function draw(){var v=inp.value,A=readLine(),L=A.live;lastA=A;
       if(rows.length===1&&rows[0].label===c.n&&ca<=0)rows.length=0;
       use.innerHTML='<span class="sig">'+s+'</span><span class="why">'+esc(why)+"</span>"}}
   /* the list */
-  var max=7;if(sel<first)first=Math.max(0,sel);if(sel>=first+max)first=sel-max+1;if(first>Math.max(0,rows.length-max))first=Math.max(0,rows.length-max);
-  var lh="";if(recent&&rows.length&&!rows[first].all)lh+="<h3>RECENT</h3>";
-  var foundHead=false,allHead=false;
+  var max=helpFor==="*"&&recent?14:7;if(sel>=0&&sel<first)first=sel;if(sel>=first+max)first=sel-max+1;if(first>Math.max(0,rows.length-max))first=Math.max(0,rows.length-max);
+  var lh="";if(recent&&rows.length&&!rows[first].all&&!hc)lh+="<h3>RECENT</h3>";
+  if(hc){var hd=typeof hc.a==="function"?hc.a([hc.n]):hc.a;hd.forEach(function(d){lh+='<div class="row"><span class="l" style="color:#fff">'+esc(d.opt?"["+d.n+"]":"<"+d.n+">")+'</span><span class="i">'+esc(argSum(d))+"</span></div>"});lh+="<h3>"+(rows.length>1?"EXAMPLES":"EXAMPLE")+"</h3>"}
+  var foundHead=false,allHead=false,gameHead=false;
   rows.slice(first,first+max).forEach(function(r,i){var idx=first+i;
     if(r.found&&!foundHead){foundHead=true;lh+="<h3>FOUND</h3>"}
-    if(r.all&&!allHead){allHead=true;lh+="<h3>COMMANDS</h3>"}
+    if(r.all&&!r.game&&!allHead){allHead=true;lh+="<h3>COMMANDS</h3>"}
+    if(r.game&&!gameHead){gameHead=true;lh+="<h3>GAME CONSOLE</h3>"}
     lh+='<div class="row'+(idx===sel?" sel":"")+'"><span class="l">'+esc(r.label)+(r.args?'<span class="a">'+esc(r.args)+"</span>":"")+'</span><span class="i">'+esc(r.info||"")+"</span></div>"});
+  if(first>0)lh='<div class="more">'+first+" ABOVE</div>"+lh;
   if(rows.length>first+max)lh+='<div class="more">'+(rows.length-first-max)+" MORE</div>";
   $("list").innerHTML=lh;$("list").style.paddingBottom=rows.length?"8px":"0";
   var ok=!errs.length&&!A.all.some(function(r){return r.missing||r.empty})&&v.trim()!=="";
@@ -328,32 +343,32 @@ function enter(stay){var v=inp.value;
   var miss=null;A.all.forEach(function(r){if(!miss&&r.missing)miss=(r.cmd?r.cmd.n+" needs ":"")+"<"+r.missing.n+">"});
   if(errs.length){draw();return}
   if(miss){draw();var u=$("use");u.className="use blk pad err";u.innerHTML='<span class="sig">'+esc(miss)+"</span>";return}
-  var wipe="";segments(v).forEach(function(sg){var tk=tokens(v.slice(sg.s,sg.e));if(tk[0]&&tk[0].t.toLowerCase()==="game"&&tk[1]&&WIPES[tk[1].t.toLowerCase()])wipe=WIPES[tk[1].t.toLowerCase()]});
+  var wipe="";segments(v).forEach(function(sg){var tk=tokens(v.slice(sg.s,sg.e));if(tk[0]&&WIPES[tk[0].t.toLowerCase()]&&S.file==="practice")wipe=WIPES[tk[0].t.toLowerCase()]});
   if(wipe&&confirmFor!==v){confirmFor=v;draw();var u2=$("use");u2.className="use blk pad err";u2.innerHTML='<span class="sig">'+esc(wipe)+'</span><span class="why" style="color:#fff">ENTER again</span>';return}
-  confirmFor="";var res=runLine(v);if(stay&&!res.bad){resultMsg=res.msg;$("notice").style.display="none"}else notice(res.msg,res.bad);if(!res.bad){var t=v.trim();hist=hist.filter(function(h){return h!==t});hist.push(t)}
-  inp.value="";sel=-1;first=0;if(!stay)show(false);draw()}
+  confirmFor="";var one=readLine();if(!one.chain&&one.live.cmd&&one.live.cmd.n==="help"){helpFor=one.live.args[0]||"*";inp.value="";sel=-1;first=0;moved=false;draw();return}
+  var res=runLine(v);if(stay&&!res.bad){resultMsg=res.msg;$("notice").style.display="none"}else notice(res.msg,res.bad);if(!res.bad){var t=v.trim();hist=hist.filter(function(h){return h!==t});hist.push(t)}
+  inp.value="";sel=-1;first=0;helpFor="";if(!stay)show(false);draw()}
 function show(on){cl.style.display=on?"flex":"none";$("closed").style.display=on?"none":"block";if(on){inp.focus();draw()}}
 
-inp.addEventListener("input",function(){sel=-1;first=0;moved=false;confirmFor="";resultMsg="";draw()});
+inp.addEventListener("input",function(){helpFor="";sel=-1;first=0;moved=false;confirmFor="";resultMsg="";draw()});
 inp.addEventListener("keyup",function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Home"||e.key==="End")draw()});
 inp.addEventListener("keydown",function(e){var n=lastA?lastA.rows.length:0,up=cl.classList.contains("low");
   if(e.key==="Tab"){e.preventDefault();accept()}
   else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!n)return;var dn=(e.key==="ArrowDown")!==up;moved=true;sel=sel<0?0:dn?(sel+1)%n:(sel===0?n-1:sel-1);draw()}
   else if(e.key==="Enter"){e.preventDefault();enter(e.shiftKey)}
-  else if(e.key==="Escape"){e.preventDefault();if(inp.value){inp.value="";sel=-1;draw()}else show(false)}
+  else if(e.key==="Escape"){e.preventDefault();if(helpFor){helpFor="";sel=-1;first=0;draw()}else if(inp.value){inp.value="";sel=-1;draw()}else show(false)}
   else if(e.key==="ArrowRight"&&inp.selectionStart===inp.value.length&&$("mir").querySelector(".gh").textContent){e.preventDefault();if(histGhost){inp.value=histGhost;sel=-1;draw()}else accept()}});
 document.addEventListener("keydown",function(e){if(cl.style.display==="none"){if(e.key==="/"){e.preventDefault();show(true)}
     else{var k=e.key.length===1?e.key.toUpperCase():e.key;if(S.binds[k]){e.preventDefault();var r=runLine(S.binds[k]);notice(r.msg,r.bad)}}}});
+wrap.addEventListener("wheel",function(e){if(cl.style.display==="none"||!lastA)return;e.preventDefault();var mx=helpFor==="*"&&inp.value===""?14:7,n=lastA.rows.length;
+  first=Math.max(0,Math.min(Math.max(0,n-mx),first+(e.deltaY>0?3:-3)));if(sel>=0&&(sel<first||sel>=first+mx)){sel=-1}moved=true;draw()},{passive:false});
 wrap.addEventListener("mousedown",function(e){if(e.target!==inp){e.preventDefault();show(true)}});
 
 /* ---------- the review switches ---------- */
-var NOTES={top:"TOP STRIP: Cmdr's place. Full width, the list drops down from it.",mid:"CENTRE: a narrow box over the middle of the view.",low:"BOTTOM LEFT: where the game's chat sits. The list grows upward, the best match nearest the line."};
 document.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
-  if(b.dataset.place){cl.classList.remove("top","mid","low");cl.classList.add(b.dataset.place);$("note").textContent=NOTES[b.dataset.place]}
-  
-  else if(b.dataset.file){S.file=b.dataset.file;$("note").textContent=S.file==="run"?"RUN FILE: open, set, run, bind, unbind, alias. Nothing that changes the game exists here, so nothing can be typed into an official run.":"PRACTICE FILE: everything, and the game's own console behind the word game."}
+  if(b.dataset.file){S.file=b.dataset.file;$("note").textContent=S.file==="run"?"RUN FILE: open, set, run, bind, unbind, alias. Nothing that changes the game exists here, so nothing can be typed into an official run.":"PRACTICE FILE: everything, the game's own console included."}
   else if(b.classList.contains("try")){show(true);inp.value=b.dataset.line!==undefined?b.dataset.line:b.textContent;sel=-1;first=0;draw();inp.focus();return}
-  var key=b.dataset.place?"place":"file";
+  var key="file";
   document.querySelectorAll("button[data-"+key+"]").forEach(function(x){x.classList.toggle("on",x===b)});show(true)})});
 show(true);
 })();
