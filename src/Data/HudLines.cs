@@ -130,7 +130,7 @@ namespace ForestOverlay.Data
               "Logs carried / cap, while logs in the inventory is on."),
             // The tracked items slots follow here (WithItemSlots).
             L("debugview", "Cam", "ShowFreecam", "Freecam",
-              "FREECAM while the free camera is on."),
+              "FREECAM or NOCLIP while one is on."),
             L("debugview", "Flight", "ShowTrajectory", "Trajectory preview",
               "Where you come down (distance, time, speed) while the trajectory preview (Developer tab, Experimental) is on."),
             L("debugview", "Boost", "ShowBoostPreview", "Bomb boost preview",

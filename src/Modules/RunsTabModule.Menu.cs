@@ -325,14 +325,10 @@ namespace ForestOverlay.Modules
                 float lx = lw - total;
                 Rect lr = new Rect(lx, ay, total, 24f);
                 bool lhot = Hover(lr);
-                if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, lw - 260f), ay, 260f, 24f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);
-                else
-                {
-                    T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
-                    if (Repaint) ArrowUpRight(lx + _mLinkW + 5f, ay + 7f, lhot ? Col(CHover) : Col(CWhite));
-                    if (Click(lr)) OpenBoardPage(b, cat, diff);
-                }
+                // the link stays: the browser opening is the answer (T-1068)
+                T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
+                if (Repaint) ArrowUpRight(lx + _mLinkW + 5f, ay + 7f, lhot ? Col(CHover) : Col(CWhite));
+                if (Click(lr)) OpenBoardPage(b, cat, diff);
             }
             DrawBoardStatus(ay + 24f + 4f, lw, b, d, empty);
             WinPx.EndGroup();
@@ -579,7 +575,7 @@ namespace ForestOverlay.Modules
                 note = _raceNote;
             }
             if (note.Length == 0 && state == RejectedWord) note = _sendOffNote ? OffNote(sent.Reason) : sent.Reason;   // the moderator's reason (T-1010)
-            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
+            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not loaded." : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
         }

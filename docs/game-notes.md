@@ -1173,6 +1173,7 @@ All in `PlayerStats` (IL):
 | Method | What it does |
 |---|---|
 | `CheckDeath` | Returns under `Cheats.GodMode`. `Health <= 0` and not `Dead`: swimming → `DeathInWater`, else `Dead = true` → `FallDownDead`. Called from `Hit`, `Explosion` |
+| `HitShark(int)` | Never asks `Cheats.GodMode`: 55 a bite, and at `Health < 1` calls `DeathInWater` itself, past `CheckDeath` (IL, 2026-12-22, T-0451). Sent by `Fish.OnTriggerEnter`. With god mode on `Update` puts health back to 100 every frame, so only two bites in one frame kill |
 | `Fell` | `Health -= 200`; if `<= 0`, `Dead = true` → `KillPlayer`. No IL callers — sent by name, from fall triggers |
 | `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112) |
 | `CheckStats` / `RechargeHealth` | **The last stand re-arms**: `CheckStats` (every 2 s) starts `Invoke("RechargeHealth", 12)` while `Health <= 10` (not while `Run`); it sets `Health = 11` (`HealthTarget` stays). 11 is above the grey zone, so the next would-be-lethal enemy hit is clamped to 1 again. Bridge 2026-10-08 (T-0044, god mode off, `hitFromEnemy 28` calls): 100 -> 72 -> 44 -> 16 -> 1, 12-14 s later 11, another 28 -> 1, alive. Only a hit while `Health <= 10` kills - why "the bar was empty, then I died a few hits later" (author, Megan fight, 2026-09-27): Megan hits for 28 (live) |

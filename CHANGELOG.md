@@ -9,6 +9,22 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.488 - 2026-12-22
+
+- New: Noclip (Views > WORLD, Keypad -): fly your player through everything with the freecam keys. Leaving it puts you down on free ground.
+- New: Fullbright (Views > WORLD): an even light at night, in the caves and in the lab, with a brightness slider.
+- New: Go to (Views > WORLD): type or paste coordinates and teleport there.
+- New: Watching a practice spot's run loads the spot's start first, and the caves and the lab follow the run. Afterwards you are back where you stood.
+- New: The scroll wheel sets the flying speed in freecam and noclip.
+- Changed: The timer has no dark boxes behind its deltas. The Transparent look is now the Backdrop slider at 0.
+- Changed: Shorter confirmations: a line that only repeats what the screen already shows is gone.
+- Changed: Esc closes one thing at a time: the box you type in, then the overlay, then noclip, freecam or a replay.
+- Fixed: A Quick load no longer hitches for seconds after a restart, and held items are in your hands at once.
+- Fixed: A stagger, knockback or hard landing no longer carries over a restart or a teleport.
+- Fixed: The place and rotate prompts show again beside a blueprint after a restart.
+- Fixed: The input overlay shows the replay's keys during a replay, not yours.
+- Fixed: Esc while typing a number in the game's Options no longer closes the page.
+
 ## v0.24.487 - 2026-12-22
 
 - New: A run started as a new game gives you the plane axe at spawn, as loading a category save does. The axe in the plane stays where it is.

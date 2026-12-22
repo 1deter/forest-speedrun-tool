@@ -576,6 +576,13 @@ namespace ForestOverlay.Data
             return null;
         }
 
+        /// Why INPUTS cannot show the watched run's inputs (T-0971), or null: a run saved without
+        /// them (older recordings) has nothing to draw, and the live keys are not shown instead.
+        public static string InputsBlocked(bool runHasInputs)
+        {
+            return runHasInputs ? null : "INPUTS: this run has no recorded inputs.";
+        }
+
         /// The Runs tab's replay camera help, from the bound keys (`replay` by the constants
         /// above; `fly`: forward, left, back, right, down, up, fast).
         public static string Help(string[] replay, string[] fly)

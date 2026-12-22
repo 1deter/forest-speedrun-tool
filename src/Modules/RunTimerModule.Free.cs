@@ -125,7 +125,7 @@ namespace ForestOverlay.Modules
                 DrawClock(box.x + PadX, y + 4f, bw - 2f * PadX, Free.Elapsed, st);
                 return;
             }
-            if (look == TimerLook.Panel) DrawBackdrop(new Rect(x, y, w, h), Opacity);
+            DrawBackdrop(new Rect(x, y, w, h), Opacity);
             bool compact = look == TimerLook.Compact;
             float ix = x + PadX, iw = w - 2f * PadX;
             float cy = y + PadTop;

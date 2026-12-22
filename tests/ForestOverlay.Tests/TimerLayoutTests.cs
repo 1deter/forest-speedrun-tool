@@ -185,6 +185,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(9, TimerLayout.LineDefaults.Length);
             Assert.Equal(8, TimerLayout.DefaultShown);
             Assert.Equal(0.86f, TimerLayout.DefaultOpacity);
+            Assert.Equal(0f, TimerLayout.DefaultCompactOpacity);   // compact stays bare until its slider is moved (T-1073)
             // The finish screen: split time and delta; best possible time and attempts; 10 rows.
             Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultColumnDefaults);
             Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultLineDefaults);
@@ -195,10 +196,30 @@ namespace ForestOverlay.Tests
         public void ALookIsReadByNameAndFallsBackToThePanel()
         {
             Assert.Equal(TimerLook.Compact, TimerLayout.ParseLook("Compact"));
-            Assert.Equal(TimerLook.Transparent, TimerLayout.ParseLook("transparent"));
-            Assert.Equal(TimerLook.ClockOnly, TimerLayout.ParseLook("ClockOnly"));
+            Assert.Equal(TimerLook.ClockOnly, TimerLayout.ParseLook("clockonly"));
             Assert.Equal(TimerLook.Panel, TimerLayout.ParseLook("nonsense"));
             Assert.Equal(TimerLook.Panel, TimerLayout.ParseLook(null));
+        }
+
+        [Fact]
+        public void ATransparentProfileBecomesThePanelWithNoBackdrop()
+        {
+            // T-1073: the slider at 0 is the same look
+            HudProfile p = HudProfile.Parse("@Splits.PanelOpacity = 0.86\n@Splits.Look = transparent\n@Splits.PanelRows = 12\n");
+            Assert.True(TimerLayout.MoveTransparentLook(p));
+            Assert.Equal("Panel", p.Get("Splits.Look"));
+            Assert.Equal("0", p.Get("Splits.PanelOpacity"));
+            Assert.Equal("12", p.Get("Splits.PanelRows"));
+            Assert.False(TimerLayout.MoveTransparentLook(p));   // once
+
+            HudProfile bare = HudProfile.Parse("@Splits.Look = Transparent\n");   // no backdrop stored: not the 86% default
+            Assert.True(TimerLayout.MoveTransparentLook(bare));
+            Assert.Equal("0", bare.Get("Splits.PanelOpacity"));
+
+            HudProfile compact = HudProfile.Parse("@Splits.PanelOpacity = 0.5\n@Splits.Look = Compact\n");
+            Assert.False(TimerLayout.MoveTransparentLook(compact));
+            Assert.Equal("0.5", compact.Get("Splits.PanelOpacity"));
+            Assert.False(TimerLayout.MoveTransparentLook(new HudProfile()));
         }
 
         [Fact]

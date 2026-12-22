@@ -355,18 +355,18 @@ namespace ForestOverlay.Modules
             string text = p.A.LabelFor(p.Negative) + " = " + ExtraBindings.InputLabel(input);
             if (b == null) { _status.text = input + " cannot be bound."; return; }
             for (int i = 0; i < _list.Count; i++)
-                if (_list[i].Same(b)) { _status.text = text + " is there already."; return; }
+                if (_list[i].Same(b)) { _status.text = "Already in the list."; return; }
             ExtraBinding other = ExtraBindings.Clashing(_list, b);
             if (other != null)
             {
-                _status.text = ExtraBindings.InputLabel(input) + " is already the extra key for " + ActionText(other) + ".";
+                _status.text = ExtraBindings.InputLabel(input) + " already does " + ActionText(other) + ".";
                 Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - " + other.Token + " already on it.");
                 return;
             }
             string game = ExtraBindingMaps.GameUses(b, true);
             if (game.Length > 0)
             {
-                _status.text = ExtraBindings.InputLabel(input) + " is already used for " + game + ".";
+                _status.text = ExtraBindings.InputLabel(input) + " already does " + game + " in the game.";
                 Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - the game has it on " + game + ".");
                 return;
             }
@@ -376,8 +376,7 @@ namespace ForestOverlay.Modules
             ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
             string where = ExtraBindingMaps.Where(b) ?? "applied when the game's controls are ready";
             Ctx.Log.LogInfo("Game controls: added " + text + " [" + b.Token + "] (" + where + ").");
-            string clash = ClashNote(b, InputKey(b));
-            _status.text = "Added: " + text + "." + (clash.Length > 0 ? " " + clash + "." : "");
+            _status.text = "";   // the new row says it, and its note carries a clash (T-1068)
             _rowsDirty = true;
         }
 
@@ -391,7 +390,7 @@ namespace ForestOverlay.Modules
             Save();
             ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
             Ctx.Log.LogInfo("Game controls: removed " + text + " [" + b.Token + "].");
-            _status.text = "Removed: " + text + ".";
+            _status.text = "";   // the row is gone (T-1068)
             _rowsDirty = true;
         }
 
@@ -465,9 +464,8 @@ namespace ForestOverlay.Modules
             }
             _failed = ExtraBindingMaps.Failed;
             _waiting.text = _failed
-                ? "Extra bindings are not working: " + ExtraBindingMaps.Status + ". The game's own controls are unchanged. " +
-                  "Please send the report zip (the log has a 'Game controls:' line)."
-                : ExtraBindingMaps.Ready ? "" : "Waiting for the game's controls - the list fills in once they are loaded.";
+                ? "Key remaps are not working: " + ExtraBindingMaps.Status + ". The game's controls are unchanged."
+                : ExtraBindingMaps.Ready ? "" : "Waiting for the game's controls...";
         }
 
         private void BuildPicks()

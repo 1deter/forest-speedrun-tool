@@ -89,8 +89,8 @@ namespace ForestOverlay.Tests
             Assert.True(TimedTick.UntickAsks(false, true, 0));
             Assert.True(TimedTick.UntickAsks(false, false, 2));
             Assert.False(TimedTick.UntickAsks(false, false, 0));
-            Assert.Equal("Its start and end zones go. Its times stay.", TimedTick.Goes(true, true, 0));
-            Assert.Equal("Its start, its end and 1 checkpoint go. Its times stay.", TimedTick.Goes(true, true, 1));
+            Assert.Equal("The start and end zones go.", TimedTick.Goes(true, true, 0));
+            Assert.Equal("The start, the end and 1 checkpoint go.", TimedTick.Goes(true, true, 1));
         }
 
         [Fact]
@@ -482,11 +482,10 @@ namespace ForestOverlay.Tests
             Assert.True(PracticeMock.StatusLive(0f));
             Assert.True(PracticeMock.StatusLive(PracticeMock.StatusSeconds - 0.1f));
             Assert.False(PracticeMock.StatusLive(PracticeMock.StatusSeconds));
-            // T-0933: a waiting prompt and an autosave failure with unsaved spots do not fade; a finished action does.
-            Assert.True(PracticeMock.StatusLasts("Made here.", true, 0));
-            Assert.True(PracticeMock.StatusLasts("Autosave failed - see log (2 unsaved). Retrying.", false, 2));
-            Assert.False(PracticeMock.StatusLasts("Autosave failed - see log (0 unsaved). Retrying.", false, 0));
-            Assert.False(PracticeMock.StatusLasts("Deleted.", false, 3));
+            // T-0933: an autosave failure with unsaved spots does not fade; a finished action does.
+            Assert.True(PracticeMock.StatusLasts("Autosave failed (2 unsaved). Retrying.", 2));
+            Assert.False(PracticeMock.StatusLasts("Autosave failed (0 unsaved). Retrying.", 0));
+            Assert.False(PracticeMock.StatusLasts("Deleted.", 3));
             Assert.False(PracticeMock.ShowMore);
         }
 

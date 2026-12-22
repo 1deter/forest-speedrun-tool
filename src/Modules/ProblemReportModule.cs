@@ -882,9 +882,7 @@ namespace ForestOverlay.Modules
 
         private void ShowAnswer(int n, bool sent)
         {
-            _deleteArm.Disarm();
-            _answerText.text = ProblemRules.HeldAnswerWords(n, sent);
-            _answerUntil = Time.unscaledTime + AnswerSeconds;
+            _deleteArm.Disarm();   // the row going is the answer (T-1068)
         }
 
         private void DeclineOffer()
@@ -1016,9 +1014,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent OfferDelete = new GUIContent("DELETE");
         private static readonly GUIContent OfferSure = new GUIContent("SURE?");
         private readonly SecondClick _deleteArm = new SecondClick();   // DELETE asks twice (ux check 15)
-        private readonly GUIContent _answerText = new GUIContent("");   // "2 reports sent" where the row was
-        private float _answerUntil;
-        private const float AnswerSeconds = 4f;
         private readonly GUIContent _stateText = new GUIContent("");
         private float _nextText;
 
@@ -1094,14 +1089,10 @@ namespace ForestOverlay.Modules
         /// Settings > GENERAL, the count at the left, SEND and DELETE at the right; ignored, they
         /// expire as before (ProblemRules.HeldDays). Returns the new y.
         /// DELETE asks twice: the first click turns it into a yellow SURE? for SecondClick.Seconds.
-        /// After either answer, one grey line says what went, where the row was, for a few seconds.
+        /// After either answer the row goes, and that is the answer: no line says what went (T-1068).
         public float DrawOffer(float x, float y, float w)
         {
-            if (!OfferOpen)
-            {
-                if (_answerText.text.Length == 0 || Time.unscaledTime > _answerUntil) return y;
-                return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _answerText) + 6f;
-            }
+            if (!OfferOpen) return y;
             RowLook k = MenuRows.PageRow;
             float x0 = x + MenuRows.BandPad, rw = w - MenuRows.BandPad * 2f;   // `w` is the page column's band extent; the row sits inside it (T-0882)
             float now = Time.unscaledTime;
