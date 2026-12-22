@@ -473,6 +473,9 @@ segment (the zone preview draws a **timed** entry only, with
 true` (memory only). **A test run that FINISHES uploads to the live site** (on any install that answered yes to the one-time send question, T-0457 - the author's does):
 delete the test spot there after (`DELETE /api/admin/spots/<id>`, header
 `X-Admin-Token` = the User variable) - the 2026-10-01 import test had to be.
+**A fresh config is no longer a fresh runner** (T-1059): with no `Token` the runner comes back from
+`%APPDATA%\ForestOverlay\runner.txt` (one line per `[Site] Url`; back the file up and put it back
+with the config, never print it); for a truly new runner take the site's line out, on a local site only.
 **Every run mode attempt uploads too** (start, checkpoints, log): delete a
 test one with `DELETE /api/admin/attempts/<id>` (`_modules[runmode]._attemptId`;
 the log line `Run mode: attempt n is a-...`). `restart` = F7 (`restart <id>`), `go <id>`; `select <id>` selects

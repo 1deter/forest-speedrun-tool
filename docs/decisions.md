@@ -1799,6 +1799,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runner id (T-0478) stays the site's key for every runner; the link says
   "this id is speedrun.com user X" and a linked runner shows under that
   name, one row across installs; an unlinked one keeps the in-game name.
+  **A reinstall is the same runner** (author, 2026-12-21, T-1059: a fresh
+  install "forgot who I was"): id and token are also kept outside the game
+  folder; ids already split are joined by an admin, and the author's three
+  `deter` entries become one (his pick on a decision card).
 - **Private attempts and secret runs** (author, 2026-12-12, T-0650 /
   T-0292): a finished attempt is public as before; a reset, closed or
   unfinished one is seen only by its runner (and admins). Secret runs
