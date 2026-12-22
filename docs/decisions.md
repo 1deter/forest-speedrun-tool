@@ -2649,7 +2649,7 @@ parser knows.
   refused whole: about 60 minutes without enemies, as little as 43
   with a full cap. So an upload over the limit now goes without its
   enemies' lines (`ActorSet.StripActors`; the panel breaks stay, the
-  file on disk keeps everything, the log says so) and is refused only
+  saved run keeps everything, the log says so) and is refused only
   if it is still too big. The cap ends the enemy
   lines after about 10 minutes of non-stop fighting; the run itself
   goes on. An install whose config file already says `RecordActors =

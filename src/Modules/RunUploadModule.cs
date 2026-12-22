@@ -582,7 +582,7 @@ namespace ForestOverlay.Modules
                 if (bare.Length < text.Length && bare.Length <= MaxBundleBytes)
                 {
                     Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies' lines (" +
-                                    (text.Length >> 10) + " KB) - sent without them (" + (bare.Length >> 10) + " KB); the file here keeps them.");
+                                    (text.Length >> 10) + " KB) - sent without them (" + (bare.Length >> 10) + " KB); the saved run keeps them.");
                     text = bare;
                 }
             }
