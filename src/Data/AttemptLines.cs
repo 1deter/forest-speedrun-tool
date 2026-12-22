@@ -15,8 +15,8 @@ namespace ForestOverlay.Data
     // some frames after it, and a blueprint's go once it is finished;
     // Game/BuildWatch) and the look an actor at its cap of looks keeps
     // replacing (ActorSet), an actor's last position key (a second long frame
-    // gives it a new speed, ActorTrack), and the tracks of Whole below, whose
-    // things end, move on and get a sound's or a bone's name later. A new list or field of a run must stay too, or be
+    // gives it a new speed, ActorTrack), and for now the tracks of Whole below
+    // (T-1292). A new list or field of a run must stay too, or be
     // held back, or be written in Header or Tail, which are made when the
     // run is over. (An actor's first look may come late: it then follows as
     // a change of look at the actor's first moment.)
@@ -34,12 +34,13 @@ namespace ForestOverlay.Data
             public int Keys { get { return Pos + Layers + Floats + Yaws + Marks + Looks; } }
         }
 
-        private const int Sections = 13;
+        private const int Sections = 13 + ReplayLines.Sections;
         /// What looking at an actor with nothing new counts for, in bytes: ten thousand of them are work too.
         private const int IdleCost = 2;
         private const float CoarseFrom = 20f;
 
         private readonly Attempt _a;
+        private readonly ReplayLines _replay;
         private int _section;
         private int _samples, _states, _items, _events, _buildings, _looks;
         private bool _anim, _keysHead, _full;
@@ -47,7 +48,7 @@ namespace ForestOverlay.Data
         private int _shapes, _actor, _breaks, _whole;
         private Written[] _actors = new Written[0];
 
-        public AttemptLines(Attempt attempt) { _a = attempt; }
+        public AttemptLines(Attempt attempt) { _a = attempt; _replay = new ReplayLines(attempt); }
 
         /// The position samples no pass has written yet.
         public int NewSamples { get { return _a.Samples.Count - _samples; } }
@@ -86,7 +87,8 @@ namespace ForestOverlay.Data
                 case 9: return Input(to);
                 case 10: return last && Whole(to, an);
                 case 11: return _a.Actors != null && Actor(to, _a.Actors, last, ref idle);
-                default: return _a.Actors != null && World(to, _a.Actors);
+                case 12: return _a.Actors != null && World(to, _a.Actors);
+                default: return _replay.More(to, _section - 13, last, ref idle);
             }
         }
 
@@ -157,16 +159,10 @@ namespace ForestOverlay.Data
                     case 0: if (an != null && an.Fx != null) an.Fx.Write(sb, "\n"); break;
                     case 1: if (an != null && an.Look != null) an.Look.Write(sb, "\n"); break;
                     case 2: if (_a.Screen != null) _a.Screen.Write(sb, "\n"); break;
-                    case 3: if (_a.Props != null) _a.Props.Write(sb, '\n'); break;
-                    case 4: if (_a.Sky != null) _a.Sky.Write(sb, '\n'); break;
-                    case 5: if (_a.World != null) _a.World.Write(sb, '\n'); break;
-                    case 6: if (_a.Parts != null) _a.Parts.Write(sb, '\n'); break;
-                    case 7: if (_a.Sounds != null) _a.Sounds.Write(sb, '\n'); break;
-                    case 8: if (_a.Bodies != null) _a.Bodies.Write(sb, '\n'); break;
-                    case 9: if (_a.Prompts != null) _a.Prompts.Write(sb, '\n'); break;
-                    case 10: if (_a.Menus != null) _a.Menus.Write(sb, '\n'); break;
-                    case 11: if (_a.Bag != null) _a.Bag.Write(sb, '\n'); break;
-                    case 12: if (an != null && an.Upgrades != null) an.Upgrades.Write(sb, "\n"); break;
+                    case 3: if (_a.Sky != null) _a.Sky.Write(sb, '\n'); break;
+                    case 4: if (_a.World != null) _a.World.Write(sb, '\n'); break;
+                    case 5: if (_a.Parts != null) _a.Parts.Write(sb, '\n'); break;
+                    case 6: if (an != null && an.Upgrades != null) an.Upgrades.Write(sb, "\n"); break;
                     default: _whole--; return false;
                 }
             to.Append(sb.ToString());

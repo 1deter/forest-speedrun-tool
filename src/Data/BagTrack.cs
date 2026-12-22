@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using UnityEngine;
 
 namespace ForestOverlay.Data
@@ -209,29 +208,6 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "g" || first == "gn" || first == "gm" || first == "gp"; }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            for (int i = 0; i < Names.Count; i++) sb.Append("gm|").Append(i.ToString(inv)).Append('|').Append(Names[i]).Append(nl);
-            for (int i = 0; i < Parts.Count; i++)
-            {
-                BagPart p = Parts[i];
-                string id = p.Id.ToString(inv);
-                sb.Append("gn|").Append(id).Append('|').Append(p.Path.ToString("x", inv)).Append('|').Append(p.Mesh).Append(nl);
-                for (int k = 0; k < p.Looks.Count; k++)
-                    sb.Append("g|").Append(F(p.Looks[k].T)).Append('|').Append(id).Append('|').Append(p.Looks[k].Mats).Append(nl);
-                for (int k = 0; k < p.Poses.Count; k++)
-                {
-                    BagPart.Pose q = p.Poses[k];
-                    sb.Append("gp|").Append(F(q.T)).Append('|').Append(id);
-                    V(sb, q.P);
-                    sb.Append('|').Append(F(q.R.X)).Append('|').Append(F(q.R.Y)).Append('|').Append(F(q.R.Z)).Append('|').Append(F(q.R.W));
-                    V(sb, q.S);
-                    sb.Append(nl);
-                }
-            }
-        }
-
         /// One line of a file; a broken one, or one out of its order, is skipped.
         public void Parse(string[] p)
         {
@@ -269,13 +245,6 @@ namespace ForestOverlay.Data
             k.T = t;
             k.R = new Turn(x, y, z, w).Unit();
             AddPose(part, k);
-        }
-
-        private static string F(float v) { return ActorSet.Q(v, 1000f).ToString("0.###", CultureInfo.InvariantCulture); }
-
-        private static void V(StringBuilder sb, Vector3 v)
-        {
-            sb.Append('|').Append(F(v.x)).Append('|').Append(F(v.y)).Append('|').Append(F(v.z));
         }
 
         private static bool N(string s, out float v)

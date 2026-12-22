@@ -57,6 +57,8 @@ namespace ForestOverlay.Modules
             Run.Recorder.PropSource += MenuWatch.Read;
             BagWatch.Install(ctx.Log);
             Run.Recorder.PropSource += BagWatch.Read;   // after MenuWatch: it says whether it is open
+            UiWatch.Install(ctx.Log);
+            Run.Recorder.PropSource += UiWatch.Read;
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
@@ -94,6 +96,7 @@ namespace ForestOverlay.Modules
                 PromptWatch.Uninstall();
                 MenuWatch.Uninstall();
                 BagWatch.Uninstall();
+                UiWatch.Uninstall();
             }
             _breakWatch = false;
         }
@@ -154,6 +157,8 @@ namespace ForestOverlay.Modules
                                 done.Menus.Of(MenuTrack.Book).Count + " in the book.");
             if (done.Bag != null && !done.Bag.Empty)
                 Ctx.Log.LogInfo("Replay inventory: the run recorded " + done.Bag.Parts.Count + " part(s) in " + done.Bag.Names.Count + " material(s), " + done.Bag.Count + " change(s).");
+            if (done.Ui != null && !done.Ui.Empty)
+                Ctx.Log.LogInfo("Replay cards: the run recorded " + done.Ui.States.Count + " state(s) of " + done.Ui.Widgets.Count + " piece(s), " + done.Ui.Count + " change(s).");
             if (done.Bodies != null && !done.Bodies.Empty)
                 Ctx.Log.LogInfo("Replay bodies: the run recorded " + done.Bodies.Bodies.Count + " dead body(ies) in " + done.Bodies.Keys + " bone key(s).");
             if (done.Actors == null || done.Actors.Empty) return;

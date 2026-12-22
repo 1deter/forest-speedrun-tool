@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using ForestOverlay.Data;
 using Xunit;
 
@@ -16,7 +17,10 @@ namespace ForestOverlay.Tests
             return sb + EveryKind.Lines(seconds, 4);
         }
 
-        private static string[] Sorted(string t) { return t.Split('\n').Where(l => l.Length > 0 && EveryKind.Kinds.Contains(l.Split('|')[0])).OrderBy(l => l, StringComparer.Ordinal).ToArray(); }
+        // Some kinds are written without zeros at the end: 0.500 and 0.5 are one number.
+        private static string Plain(string t) { return Regex.Replace(Regex.Replace(t, @"\.0+(?!\d)", ""), @"(\.\d*[1-9])0+(?!\d)", "$1"); }
+
+        private static string[] Sorted(string t) { return Plain(t).Split('\n').Where(l => l.Length > 0 && EveryKind.Kinds.Contains(l.Split('|')[0])).OrderBy(l => l, StringComparer.Ordinal).ToArray(); }
 
         [Fact]
         public void EveryKindIsReadAndWrittenAsItWas()

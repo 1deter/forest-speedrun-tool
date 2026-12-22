@@ -4991,6 +4991,10 @@ v0.22.0). A load restore is the reference for what should.
   while open) seen by `LocalPlayer.InventoryCam`; looks are `sharedMaterial`s, a
   second one of an item on the mat is a `(Clone)` at a random place. Its scripts
   craft and equip from key presses, so a copy must be bare before it wakes.
+- The hovered item's card is `HudGui._inventoryItemInfoView._root` (clothes:
+  `_clothingItemInfoView._root`; on the mat `ClickToRemoveInfo`,
+  `ClickToEquipInfo`): shown 0.2 s after the cursor came, placed once beside the
+  item, never following the cursor. Its amount label reads `AmountOf` each frame.
 - The cursor of any menu: `TheForest.Utils.Input.mousePosition`; in the bag and
   the book what is drawn is the sprite `HudGui.MouseSprite`.
 - `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a

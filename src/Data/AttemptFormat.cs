@@ -526,6 +526,11 @@ namespace ForestOverlay.Data
                 if (a.Anim.Upgrades == null) a.Anim.Upgrades = new HeldUpgradeTrack();
                 a.Anim.Upgrades.Read(p);
             }
+            else if (UiTrack.IsLine(p[0]))
+            {
+                if (a.Ui == null) a.Ui = new UiTrack();
+                a.Ui.Parse(p);
+            }
             else if (p[0] == "s" && p.Length >= 6)
             {
                 RunSample s;

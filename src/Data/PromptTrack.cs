@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using UnityEngine;
 
 namespace ForestOverlay.Data
@@ -78,6 +77,7 @@ namespace ForestOverlay.Data
     //   q|<n>|<t>|<action>|<icon>|<flags>|<x>|<y>|<z>|<drop>|<near>|<far>|<size>|<sx>|<sy>|<sz>
     //   qp|<n>|<t>|<x>|<y>|<z>      it is there at t
     //   qf|<n>|<t0>|<t1>|<v>        its bar filled from 0 to v
+    //   qz|<n>|<size>               its size when it had grown in (Data/ReplayLines)
     //   qe|<n>|<t>                  it went
     // ------------------------------------------------------------------
     public sealed class PromptSet
@@ -206,32 +206,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first)
         {
-            return first == "q" || first == "qp" || first == "qf" || first == "qe";
-        }
-
-        public void Write(StringBuilder sb, char nl)
-        {
-            for (int i = 0; i < Prompts.Count; i++)
-            {
-                PromptTrack q = Prompts[i];
-                string n = i.ToString(CultureInfo.InvariantCulture);
-                sb.Append("q|").Append(n).Append('|').Append(F(q.From)).Append('|').Append(AttemptFormat.Clean(q.Action)).Append('|')
-                  .Append(AttemptFormat.Clean(q.Icon)).Append('|').Append(F(q.Flags));
-                V(sb, q.P);
-                sb.Append('|').Append(F(q.Drop)).Append('|').Append(F(q.Near)).Append('|').Append(F(q.Far)).Append('|')
-                  .Append(q.Size.ToString("0.######", CultureInfo.InvariantCulture));
-                V(sb, q.Screen);
-                sb.Append(nl);
-                for (int k = 0; q.Way != null && k < q.Way.Count; k++)
-                {
-                    sb.Append("qp|").Append(n).Append('|').Append(F(q.Way[k].T));
-                    V(sb, q.Way[k].P);
-                    sb.Append(nl);
-                }
-                for (int k = 0; k < q.Holds.Count; k++)
-                    sb.Append("qf|").Append(n).Append('|').Append(F(q.Holds[k].From)).Append('|').Append(F(q.Holds[k].To)).Append('|').Append(F(q.Holds[k].V)).Append(nl);
-                if (q.Until < float.MaxValue) sb.Append("qe|").Append(n).Append('|').Append(F(q.Until)).Append(nl);
-            }
+            return first == "q" || first == "qp" || first == "qf" || first == "qz" || first == "qe";
         }
 
         /// One line of a file; a broken one, or one past the caps, is skipped
@@ -262,6 +237,7 @@ namespace ForestOverlay.Data
                 Prompts.Add(q);
                 return;
             }
+            if (p[0] == "qz") { if (n < Prompts.Count) Prompts[n].Size = t; return; }
             if (n >= Prompts.Count || t < Prompts[n].From) return;
             PromptTrack to = Prompts[n];
             if (p[0] == "qe") { to.Until = t; return; }
@@ -279,13 +255,6 @@ namespace ForestOverlay.Data
             }
             if (p[0] != "qp" || p.Length < 6 || _way >= MaxWay || !V(p, 3, out v)) return;
             if (to.Way == null || t >= to.Way[to.Way.Count - 1].T) Key(to, t, v);
-        }
-
-        private static string F(float v) { return v.ToString("0.###", CultureInfo.InvariantCulture); }
-
-        private static void V(StringBuilder sb, Vector3 v)
-        {
-            sb.Append('|').Append(F(v.x)).Append('|').Append(F(v.y)).Append('|').Append(F(v.z));
         }
 
         private static bool I(string s, out int v)
