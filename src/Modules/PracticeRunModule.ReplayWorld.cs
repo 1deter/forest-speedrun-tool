@@ -192,6 +192,16 @@ namespace ForestOverlay.Modules
                 PlayNow(take, logName, restored);
                 return;
             }
+            // A click in the overlay is made over the paused game: time stands there and no wall comes
+            // in (PC tester, 2026-12-22: 0 pieces after 10 s; with time running, 83 in 6.1 s). The
+            // window and the pause menu close now, as the camera closes them when it goes on.
+            if (Host != null && Host.AnyPanelOpen())
+            {
+                Host.CloseAllToGame();
+                Ctx.Log.LogInfo("Replay camera: the overlay closed to the game.");
+            }
+            string menu = MenuClose.IfOpen();
+            if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
             _wallsWait = true;
             _wallsRestored = restored;
             _wallsTake = take;
