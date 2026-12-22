@@ -471,6 +471,7 @@ namespace ForestOverlay.Core
                 return;
             }
             _deleteArmedUntil = -1f;
+            _profileDd.Close();   // the list it holds is about to lose a name
             CloseText();
             _renaming = false;
             string name = _activeCfg.Value;

@@ -77,6 +77,7 @@ namespace ForestOverlay.Core
         private int _shownSlots;         // the slots the page was last scrolled to show (BlockFrame.Show)
         private Rect _rowScreen;         // the open row in screen points, for TakeKeys's click-out
         private Rect _listScreen;        // the open list in screen points, for BeginFrame's wheel
+        private Rect _besideScreen;      // Beside in screen points, for TakeKeys
         private Vector2 _lastScreenMouse;
         private static float _wheel;     // the wheel BeginFrame took over the open list
         private GUIContent[] _group = new GUIContent[0];   // a choice's group, grey at its right while letters are typed
@@ -110,6 +111,11 @@ namespace ForestOverlay.Core
         /// True while any list is open: what is not the list must not react to the pointer
         /// (hover colours, tooltips) nor the keys; the pages check this.
         public static bool AnyOpen { get { return _open != null; } }
+
+        /// Controls beside the open list (the page's units, empty: none) that take their own press: a
+        /// press there neither closes the list nor is used, so they act on the first click and do not
+        /// move under it (Edit HUD's profile actions). Not for a page that calls BeginFrame.
+        public Rect Beside;
 
         /// The widest the value may be, 0 = no cap: a longer one is cut at its left.
         public float MaxWidth;
@@ -285,7 +291,8 @@ namespace ForestOverlay.Core
                 // a press anywhere that is neither the row nor its list closes it - the window's margin
                 // left of the page included, which no page's own press check reaches (T-1013)
                 Vector2 p = GUIUtility.GUIToScreenPoint(e.mousePosition);
-                if (!_open._listScreen.Contains(p) && !_open._rowScreen.Contains(p)) { CloseAll(); e.Use(); }
+                if (DropdownMath.PressCloses(_open._listScreen.Contains(p), _open._rowScreen.Contains(p), _open._besideScreen.Contains(p)))
+                { CloseAll(); e.Use(); }
                 return;
             }
             if (e.type != EventType.KeyDown) return;
@@ -411,6 +418,8 @@ namespace ForestOverlay.Core
             _listScreen = new Rect(s0.x, s0.y, list.width * px, list.height * px);
             Vector2 r0 = GUIUtility.GUIToScreenPoint(new Vector2(row.x * px, row.y * px));
             _rowScreen = new Rect(r0.x, r0.y, row.width * px, row.height * px);
+            Vector2 b0 = GUIUtility.GUIToScreenPoint(new Vector2(Beside.x * px, Beside.y * px));
+            _besideScreen = new Rect(b0.x, b0.y, Beside.width * px, Beside.height * px);
             // opened, or grown as letters are typed: a block-scrolled page shows the row and the whole list (I-0194)
             if (slots > _shownSlots && e != null && e.type == EventType.Repaint)
             {
@@ -422,7 +431,7 @@ namespace ForestOverlay.Core
             bool pressed = false;
             Vector2 click = Vector2.zero;
             if (_clickSeen) { _clickSeen = false; pressed = true; click = ClickHere(); }
-            else if (e != null && e.type == EventType.MouseDown) { pressed = true; click = WinPx.Mouse; }
+            else if (e != null && e.type == EventType.MouseDown && !Beside.Contains(WinPx.Mouse)) { pressed = true; click = WinPx.Mouse; }
             else if (e != null && e.rawType == EventType.MouseDown && e.type == EventType.Used) { CloseAll(); return -1; }   // taken by a control above: outside
             if (pressed)
             {
