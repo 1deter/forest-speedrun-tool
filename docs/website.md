@@ -680,8 +680,7 @@ cave, *Follow*'s camera sat inside the rock and a wall covered part of the
 view - **fixed 2026-10-02**: `World3D.firstHit` finds the first solid rock /
 prop face (no cut-outs, front faces only) on the line ghost -> camera, and
 Follow pulls the camera 0.4 m in front of it at once (eases back out;
-closer than 4 m the camera sinks, its angle kept, so the ghost stays on
-screen). Not the collision meshes (never fetched) but the drawn ones, by
+closer than 4 m it aims lower so the ghost stays on screen). Not the collision meshes (never fetched) but the drawn ones, by
 instance sphere, then triangles in groups of 32 with a box each (made once
 per mesh): ~0.2 ms a test (all triangles: ~13 ms). The cut plane alone
 left the 4 m in front of the ghost. Checked headless on 1st logboost's runs
