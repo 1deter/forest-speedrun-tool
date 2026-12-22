@@ -86,6 +86,7 @@ namespace ForestOverlay.Game
         private const float LookFor = 2f;          // seconds after the call that a new thing may appear
         private const float LookReach = 4f;
         private const float SceneFor = 10f, SceneEvery = 1f;   // a cutscene's prop loads first; one with no member is searched by name
+        private const float TakeReach = 5f;
         private const int MaxFollowed = 256;
         private const float NearEvery = 0.5f, NearReach = 3f;
         private const int NewANear = 16;           // colliders asked for the first time, each look
@@ -266,10 +267,14 @@ namespace ForestOverlay.Game
                 if (skins != null)
                 {
                     s.Skin = g.GetComponentInChildren<Renderer>(true);
-                    s.Skins = new Material[skins.Length];
-                    for (int k = 0; k < skins.Length; k++) 
+                    s.Skins = skins[0].EndsWith("[]", StringComparison.Ordinal) ? PartTable.Read(f.Owner, skins[0].Substring(0, skins[0].Length - 2)) as Material[] : null;
+                    bool named = s.Skins == null;
+                    if (named) s.Skins = new Material[skins.Length];
+                    for (int k = 0; k < skins.Length && named; k++) 
                         s.Skins[k] = (holders != null ? PartTable.Read(holders[i], skins[k].Substring(1)) : PartTable.Read(f.Owner, skins[k])) as Material;
                 }
+                if (sort == PartTrack.Size) s.P = g.transform.localScale;
+                if (f.Kind.Taken) s.Skin = g.GetComponent<Renderer>();
                 if (sort == PartTrack.Switch) s.V = Step(s);
                 if (sort != PartTrack.Clip) continue;
                 s.Animator = PartTable.AnimatorOf(g);
@@ -294,6 +299,7 @@ namespace ForestOverlay.Game
         private static float Step(Slot s)
         {
             if (!s.At.gameObject.activeInHierarchy) return 0f;
+            if (s.Skins == null) return s.Skin == null || s.Skin.enabled ? 1f : 0f;
             Material m = s.Skin != null ? s.Skin.sharedMaterial : null;
             for (int i = 0; m != null && i < s.Skins.Length; i++) if (ReferenceEquals(s.Skins[i], m)) return 2f + i;
             return 1f;
@@ -407,10 +413,11 @@ namespace ForestOverlay.Game
                 if (TrackOf(f, s, set) == null) return false;
                 s.Track.Way.Add(t, s.At.position, Of(s.At.rotation));
             }
-            else if (s.Sort == PartTrack.Move)
+            else if (s.Sort == PartTrack.Move || s.Sort == PartTrack.Size)
             {
-                Vector3 p = s.At.position;
-                Quaternion r = s.At.rotation;
+                bool size = s.Sort == PartTrack.Size;
+                Vector3 p = size ? s.At.localScale : s.At.position;
+                Quaternion r = size ? s.R : s.At.rotation;
                 // Against the last one that counted, so a slow drift counts too.
                 changed = (p - s.P).sqrMagnitude > 1e-6f || Mathf.Abs(Quaternion.Dot(r, s.R)) < 0.999995f;
                 if ((changed || s.Moving) && TrackOf(f, s, set) != null)
@@ -435,6 +442,12 @@ namespace ForestOverlay.Game
             {
                 float v = Step(s);
                 changed = v != s.V;
+                if (changed && f.Kind.Taken)
+                {
+                    // Back in its pool it is another one.
+                    Left(f, s, set, t);
+                    return true;
+                }
                 if (changed && TrackOf(f, s, set) != null)
                 {
                     s.Track.AddStep(s.LastT, (int)s.V);
@@ -463,6 +476,8 @@ namespace ForestOverlay.Game
         private static void Left(Follow f, Slot s, PartSet set, float t)
         {
             s.Done = true;
+            // With its place, or behind a loading screen, it is not taken.
+            if (f.Kind.Taken && (_player == null || !_player.Found || (_player.Transform.position - f.P).sqrMagnitude > TakeReach * TakeReach)) return;
             if (s.Sort == PartTrack.Switch && f.Kind.EndsGone)
             {
                 if (TrackOf(f, s, set) != null) s.Track.AddStep(t, 0);
@@ -575,7 +590,8 @@ namespace ForestOverlay.Game
             if (Objects.Count == 0 || Objects[0] == null) return true;
             string kind = PropSet.KindOf(Objects[0].name);
             if (f.Asked == null) f.Asked = new HashSet<int>();
-            Vector3 p = f.Owner != null ? f.Owner.transform.position : f.P;
+            // Only a script on the player moves; a bush's view is back in its pool by now.
+            Vector3 p = f.Kind.OnPlayer && f.Owner != null ? f.Owner.transform.position : f.P;
             int n = Physics.OverlapSphereNonAlloc(p, LookReach, Hits, ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
                 for (Transform at = Hits[i].transform; at != null; at = at.parent)

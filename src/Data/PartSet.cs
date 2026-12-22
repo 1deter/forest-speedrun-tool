@@ -26,6 +26,7 @@ namespace ForestOverlay.Data
         // Sort: what is recorded of it.
         public const string Share = "share";   // one number, 0 shut to 1 open
         public const string Move = "move";     // the thing itself goes: its place and turn
+        public const string Size = "size";     // its own scale changes (water in a barrel, a plant): in the way's place
         public const string Piece = "piece";   // a thing that was not there before: from From to Until
         public const string Clip = "clip";     // an animation's state and time
         public const string Switch = "on";     // 0 = not drawn, 1 = drawn, more = in which of the table's materials
@@ -38,7 +39,7 @@ namespace ForestOverlay.Data
         /// When it was gone; float.MaxValue while it was there to the run's end.
         public float Until = float.MaxValue;
 
-        public MovePath Way;          // Move, Piece
+        public MovePath Way;          // Move, Piece, Size
         public SkyLine Line;          // Share
         public List<ClipKey> Clips;   // Clip
         public List<SkyKey> Steps;    // Switch
@@ -49,7 +50,7 @@ namespace ForestOverlay.Data
         public PartTrack(string sort)
         {
             Sort = sort;
-            if (sort == Move || sort == Piece) Way = new MovePath();
+            if (sort == Move || sort == Piece || sort == Size) Way = new MovePath();
             else if (sort == Share) Line = new SkyLine("", 0.01f);
             else if (sort == Clip) Clips = new List<ClipKey>();
             else if (sort == Switch) Steps = new List<SkyKey>();

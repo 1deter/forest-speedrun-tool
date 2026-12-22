@@ -38,6 +38,9 @@ namespace ForestOverlay.Game
         public bool Each;
         /// How far a part swings, metres: the watcher's own may stand open.
         public float Arc;
+        /// Taken by the runner in its own Update, with no call to hear: gone when it
+        /// goes, or stops being drawn, with the runner beside it.
+        public bool Taken;
         public Type Type;
     }
 
@@ -50,7 +53,7 @@ namespace ForestOverlay.Game
     //
     // A part is `<sort>:<member of the owner>`. A member may be an object,
     // one of its components, or a list of either; `a/b` is member b of each
-    // of a. `.` is the owner itself, `%root` the top of its tree, `%r` each
+    // of a. `.` is the owner itself, `%parent` what it hangs on, `%root` the top of its tree, `%r` each
     // thing drawn below it.
     //   share   the owner's own number 0 to 1 (a sliding door)
     //   move    the object goes: its place and turn
@@ -59,7 +62,8 @@ namespace ForestOverlay.Game
     //   clip    the Animator or legacy Animation on it
     //   on      it is switched on or off; `on:x>m>n` also which of the
     //           owner's materials m, n it wears; `/m` is member m of what
-    //           holds the thing instead of the owner's
+    //           holds the thing instead of the owner's, `m[]` a list of them
+    //   size    its scale
     //   gone    it is not there from the call on
     //   broken  a prefab the call puts at the owner's place, in pieces
     //   cut     an object inside the owner that the call lets go
@@ -97,6 +101,7 @@ namespace ForestOverlay.Game
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
             Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
             Of("BreakWood", "CutDown", "gone:.,cut:MyCut,cut:MyCut2", 6f),
+            Of("BreakWoodSimple", "CutDown", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3", 6f),
             Of("CutStalactite", "CutDown", "gone:.,broken:MyCut", 6f),
             Of("CutPlant", "CutDown", "gone:.,broken:MyCut", 6f),
             Of("glassShatterEvents", "enableGlass", "on:originalGlassGo,on:shatteredGlassGo", 3f),
@@ -104,7 +109,20 @@ namespace ForestOverlay.Game
             Of("activateTimmyPickup", "DoLateCompletion", "gone:.,on:placedToyGo", 5f),
             Of("activateEndCrash", "BeginEndCrashSequence", "on:activateScreen,on:activateGo,on:shutdownActivatedGo,on:RedLight,on:bluePulseGo", 60f),
             ByPath(Of("PlayerEndCrashAction", "doEndPlaneCrashRoutine,doShutDownRoutine", "clip:planeAnimator", 60f)),
+            Beside(Of("KeycardDoorSystem", "EndScanCheck", "on:_lockedGos,on:_unlockedGos,on:_scanAnimGos", 5f)),
+            Beside(Of("ButtonDoorSystem", "ActivateButton", "on:_lockedGos,on:_unlockedGos,on:_scanAnimGos", 5f)),
+            Of("MaterialSlideShow", "CheckNextImage", "on:_targetRenderer>_slidesMaterials[]", 2f),
+            Beside(Of("ActivateWithItem", "", "on:_target", 2f)),
+            Of("secondArtifactController", "setArtifactOn,setArtifactOff", "on:explodeEffectGo", 20f),
+            Of("hangingRopeTrigger", "Hit", "on:rope,on:rope_frayed", 5f),
             Of("artifactBallPlacedController", "setArtifactState", "cut:.", 5f),
+
+            // --- cut and picked (T-1220): a bush itself is Game/WorldWatch's
+            Of("BushDamage", "CutDownReal", "broken:MyCut", 6f),
+            Of("CutBush2", "CutDownReal", "broken:MyCut", 6f),
+            Taken(Of("Mushroom", "", "on:%parent", 2f)),
+            Taken(Of("Berry", "", "on:.", 2f)),
+            Taken(Of("Mud", "", "on:%parent", 2f)),
 
             // --- fires, traps, buildings (T-1213)
             Gone(Built(Of("Fire2", "On,Off", "on:ModelUnlit,on:ModelLit>MaterialAlight>MaterialBurnt,on:FlamesAll", 3f))),
@@ -118,6 +136,14 @@ namespace ForestOverlay.Game
             // A blueprint's pieces as they are put in; the finished one's replaces it.
             Gone(Each(Built(Of(Blueprint, "AddIngrendient_Actual", "on:_requiredIngredients/_subIngredients/_renderers>/_material", 2f)))),
             Built(Beside(Of("RabbitCage", "AddRabbit,TakeRabbit", "on:RabbitRender", 2f))),
+            Built(Of("BuildingHealthChunk", "CollapseReal", "gone:.,cut:%r", 4f)),
+            Built(Of("TripWireTrigger", "OnTripped", "gone:.", 1f)),
+            Built(Beside(Of("RainCollector", "", "on:_waterGO,size:_waterGO", 2f))),
+            Built(Beside(Of("TreesapSource", "", "on:_fillRenderer,move:_fillRenderer,size:_fillRenderer", 2f))),
+            Built(Beside(Of("ItemSource", "", "on:_fillRenderers", 2f))),
+            Beside(Of("GardenDirtPile", "", "on:_plantRenderer,size:_plantRenderer", 2f)),
+            Built(Beside(Of("rockThrowerItemHolder", "", "on:ItemsRender", 2f))),
+            Built(Beside(Of("rockThrowerAnimEvents", "throwRocks", "clip:.,on:rockAmmo", 4f))),
             Built(Beside(Of("ItemHolder", "", "on:ItemsRender", 2f))),
             Built(Beside(Of("ItemCupboard", "", "on:ItemsRender", 2f))),
             Built(Beside(Of("LogHolder", "", "on:LogRender", 2f))),
@@ -130,7 +156,8 @@ namespace ForestOverlay.Game
             Gone(Built(Of("activateHangGlider", "SendPickupGlider", "gone:destroyTarget", 2f))),
             ByPath(Of("PlayerHangGliderAction", "pickupGlider", "held:gliderHeld", -1f)),
             ByPath(Of("PlayerHangGliderAction", "DropGlider", "broken:gliderSpawnPickup", 5f)),
-            Built(Beside(Of("CraneTrigger", "", "move:_platformTr", 2f))),
+            Built(Beside(Of("CraneTrigger", "", "move:_platformTr,size:_ropes", 2f))),
+            ByPath(Of("playerZipLineAction", "EnterZipLine", "held:_planeAxeHeld", 3f)),
 
             // --- cutscenes and the black screen (T-1215)
             ByPath(Of("PlayerGirlPickupAction", "pickupGirlRoutine", "scene:girlGo>CutScene/girl_Pickup,held:girlHeld", -1f)),
@@ -159,6 +186,7 @@ namespace ForestOverlay.Game
         private static PartKind Swings(PartKind k, float arc) { k.Arc = arc; return k; }
         private static PartKind ByPath(PartKind k) { k.OnPlayer = true; return k; }
         private static PartKind Beside(PartKind k) { k.Near = true; return k; }
+        private static PartKind Taken(PartKind k) { k.Near = k.EndsGone = k.Taken = true; return k; }
         private static PartKind Gone(PartKind k) { k.EndsGone = true; return k; }
 
         /// The kinds this game has.
@@ -288,6 +316,7 @@ namespace ForestOverlay.Game
                 member = member.Substring(0, at);
             }
             if (member == ".") into.Add(owner.gameObject);
+            else if (member == "%parent") into.Add((owner.transform.parent != null ? owner.transform.parent : owner.transform).gameObject);
             else if (member == "%root") into.Add(owner.transform.root.gameObject);
             else if (member == "%r")
             {
@@ -346,8 +375,16 @@ namespace ForestOverlay.Game
 
         /// A material a part may wear: the owner's member, or with a `/` the member
         /// of what holds the part.
+        /// A list of them, `m[]`, by its place in it: `m[]2`.
         public static Material MaterialOf(Component owner, string member, string material)
         {
+            int nth = material.IndexOf("[]", StringComparison.Ordinal);
+            if (nth >= 0)
+            {
+                Material[] all = Read(owner, material.Substring(0, nth)) as Material[];
+                int of;
+                return all != null && int.TryParse(material.Substring(nth + 2), NumberStyles.Integer, CultureInfo.InvariantCulture, out of) && of < all.Length ? all[of] : null;
+            }
             if (material[0] != '/') return Read(owner, material) as Material;
             int at = member.LastIndexOf('#'), n = 0;
             if (at >= 0) int.TryParse(member.Substring(at + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out n);

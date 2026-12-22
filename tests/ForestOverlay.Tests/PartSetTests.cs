@@ -55,6 +55,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_scale_that_grows_goes_through_the_file_as_a_way()
+        {
+            PartSet s = new PartSet();
+            PartTrack water = s.Begin(1f, PartTrack.Size, "RainCollector", "_waterGO", "A", Here, Turn.None);
+            for (int i = 0; i <= 60; i++) water.Way.Add(1f + i / 30f, new Vector3(1f, i / 60f, 1f), Turn.None);
+            s.End();
+
+            PartTrack r = ThroughTheFile(s).Parts[0];
+            Assert.True(r.Known);
+            Vector3 p;
+            Turn q;
+            Assert.True(r.Way.At(2f, out p, out q));
+            Assert.InRange(p.y, 0.45f, 0.55f);
+            Assert.Equal(1f, p.x, 2);
+        }
+
+        [Fact]
         public void A_door_that_opens_and_shuts_later_stands_open_between()
         {
             PartTrack door = new PartSet().Begin(1f, PartTrack.Share, "Door", "_alpha", "", Here, Turn.None);

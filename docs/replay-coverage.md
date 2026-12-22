@@ -94,19 +94,19 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 |---|---|---|---|---|
 | Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
-| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210, not yet seen in game); the flying pieces missing (I-0423) |
-| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud stay (I-0423) |
+| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), the cut pieces fly (T-1220), neither seen in game yet; leaf bursts and splinters missing (I-0423) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
 | Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
 | Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211, not yet seen in game |
 | Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
-| The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); the artifact's colour, light switches and slide shows missing (I-0426) |
+| The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); slide shows and card readers' lamps (T-1220, the same); the artifact's colour and light switches missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
 | Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
-| Traps set and sprung | mostly | ? | ? | sprung as recorded (T-1213, not yet seen in game); a trap set again stands sprung until then, trip wires missing (I-0427) |
-| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; racks, garden, water and sap missing (I-0428) |
-| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the rock thrower and logs on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
+| Traps set and sprung | mostly | ? | ? | sprung as recorded (T-1213, not yet seen in game); trip wires (T-1220, the same); a trap set again stands sprung until then (I-0427) |
+| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap, plants growing (T-1220, the same); weapon, armour and food racks and beds planted in the run missing (I-0428) |
+| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
 | Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |
