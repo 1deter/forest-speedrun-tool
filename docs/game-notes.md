@@ -2502,8 +2502,10 @@ family built by `EnemyKeeper.Rebuild` spawns its babies too
 `activeCannibals` only, so the placing step despawns them as members the
 capture did not have, and the game's setup never despawns babies. A
 rebuild cut short by the next restore (a RESTART 0.6 s into a replay)
-therefore left its 4 babies alive at their family's place, 1.5 km from
-the spot: `activeBabies` 20 after five such restarts, while plain
+would therefore leave its babies alive at their family's place. That is
+the reading of what the PC counted (inferred from the code and the IL,
+the babies' spawner was not read on the PC): 4 more near (1050, 60,
+430), 1.5 km from the spot, each time: `activeBabies` 20 after five such restarts, while plain
 restarts added none. The next rebuild now despawns the live members of
 the rebuild before it that are not in `activeCannibals`, before its own
 setup. The T-1175 wait itself PASSED on the PC at 6124d84a (18 of 18 in
