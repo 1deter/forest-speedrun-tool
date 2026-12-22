@@ -200,11 +200,22 @@ namespace ForestOverlay.Tests
             Assert.Equal(1.2f, set.Actors[0].SpeedAt(0.15f), 3);
             Assert.Equal("1.03;f;EnemySkin_MaleSkinny;0,40", set.Actors[0].Look);
 
+            // A later change (the boss grows) is kept beside the first, with its time.
+            c.Look = "1.25;e;EnemySkin_MaleSkinny;0,80";
+            set.Add(0.3f, new[] { c }, 1, true);
+            set.Add(0.4f, new[] { c }, 1, true);
+            Assert.Single(set.Actors[0].Looks);
+            Assert.Equal("1.03;f;EnemySkin_MaleSkinny;0,40", set.Actors[0].LookAt(0.25f));
+            Assert.Equal("1.25;e;EnemySkin_MaleSkinny;0,80", set.Actors[0].LookAt(0.3f));
+
             Attempt a = RunWithActors();
             a.Actors = set;
-            Attempt b = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n'));
+            string text = AttemptFormat.Write(a);
+            Attempt b = AttemptFormat.Parse(text.Split('\n'));
+            Assert.Equal(text, AttemptFormat.Write(b));
             Assert.Equal(1.2f, b.Actors.Actors[0].SpeedAt(1f), 3);
             Assert.Equal("1.03;f;EnemySkin_MaleSkinny;0,40", b.Actors.Actors[0].Look);
+            Assert.Equal("1.25;e;EnemySkin_MaleSkinny;0,80", b.Actors.Actors[0].LookAt(1f));
         }
 
         [Fact]
@@ -358,7 +369,7 @@ namespace ForestOverlay.Tests
             string[] known = { "anchor", "recorded", "duration", "splits", "route", "loads", "runner", "plane", "flags", "channels",
                                "s", "v", "i", "marks", "e", "b", "l", "anim", "ak", "af", "ay", "ah", "keys", "kc", "qs" };
             foreach (string k in known) Assert.False(ActorSet.IsLine(k), k);
-            foreach (string n in new[] { "xs", "x", "xp", "xk", "xf", "xy", "xe", "xfull", "w" })
+            foreach (string n in new[] { "xs", "x", "xp", "xk", "xf", "xy", "xe", "xl", "xfull", "w" })
             {
                 Assert.True(ActorSet.IsLine(n));
                 Assert.False(PerfSummary.IsPerfLine(n + "|1|2"));

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-302 prefixes from 1451 log calls.
+302 prefixes from 1454 log calls.
 
 ## `ActionRecorder`
 
@@ -2035,7 +2035,10 @@ Meaning: Recording the cannibals near the runner and the boss for replays (T-107
 Written by ActorReader.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay actors: <Status>.`
+- warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
+- warning `Replay actors: an actor could not be read and is left out: <e.Message>`
 - info `Replay actors: reading <Status>.`
+- info `Replay actors: the boss is followed (<go.name>, health <..>).`
 - info `Replay actors: recording is on ([Runs] RecordActors).`
 - info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
 

@@ -28,6 +28,13 @@ namespace ForestOverlay.Data
         public int Value;
     }
 
+    /// An actor's look from T on (see ActorTrack.Look).
+    public struct ActorLook
+    {
+        public float T;
+        public string Look;
+    }
+
     /// A breakable that broke during the run (a cave panel). Index is its
     /// place in the game's own list (-1 unknown); By is who stood within
     /// reach: a recorded actor's id, ByPlayer or ByUnknown.
@@ -80,9 +87,12 @@ namespace ForestOverlay.Data
 
         public int Id;
         public string Kind = "";
-        /// How it looked when it appeared (its scale and which of the
-        /// prefab's renderers were shown); the playback dresses a copy from it.
+        /// How it looked when first seen with a renderer on (Game/ActorReader
+        /// writes it: scale; renderers shown; their materials; blend shape
+        /// weights); the playback dresses a copy from it. Looks holds what
+        /// it changed to later (the boss grows and loses her toy).
         public string Look = "";
+        public readonly List<ActorLook> Looks = new List<ActorLook>();
         public float From;
         /// The animator's shape (ActorSet.Shapes); -1 = none recorded.
         public int Shape = -1;
@@ -96,6 +106,7 @@ namespace ForestOverlay.Data
         internal float PrevT = -1f;
         internal int LastHealth = ActorSample.NoHealth;
         internal int LastSpeed = 1000;
+        internal string LastLook;
         internal bool Dead;
         internal int Seen;
         internal int Counted;
@@ -105,7 +116,7 @@ namespace ForestOverlay.Data
 
         public int KeyCount
         {
-            get { return Pos.Count + Marks.Count + Anim.LayerKeys.Count + Anim.FloatKeys.Count + Anim.YawKeys.Count; }
+            get { return Pos.Count + Marks.Count + Looks.Count + Anim.LayerKeys.Count + Anim.FloatKeys.Count + Anim.YawKeys.Count; }
         }
 
         /// When it left (its gone mark); float.MaxValue while it never did.
@@ -134,6 +145,14 @@ namespace ForestOverlay.Data
         public bool ShownAt(float t)
         {
             return t >= From && t < GoneAt;
+        }
+
+        /// How it looked at t: the last change at or before, else Look.
+        public string LookAt(float t)
+        {
+            string look = Look;
+            for (int i = 0; i < Looks.Count && Looks[i].T <= t; i++) look = Looks[i].Look;
+            return look;
         }
 
         /// Its animator's speed at t (1 until a reading said otherwise).
@@ -238,6 +257,7 @@ namespace ForestOverlay.Data
     //   xf|<id>|<t>|<i>=<v>:<r>|...            floats from t on (as af)
     //   xy|<id>|<t>|<yaw>|<rate>               its yaw from t on (as ay)
     //   xe|<id>|<t>|<what>[|<value>]           hp (value) / speed (x 1000) / dead / gone
+    //   xl|<id>|<t>|<look>                     its look changed (after all actors)
     //   xfull|<t>                              the cap was reached at t
     //   w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>  a breakable broke
     //
@@ -257,6 +277,8 @@ namespace ForestOverlay.Data
         public const int MaxShapes = 64;
         public const int MaxLayers = 32;
         public const int MaxFloats = 128;
+        /// Look changes kept per actor.
+        public const int MaxLooks = 32;
         public const int MaxBreaks = 300;
         /// A break is "by" whoever stood within this of it.
         public const float BreakReach = 4f;
@@ -310,7 +332,17 @@ namespace ForestOverlay.Data
                     else a.Anim.AddYaw(t, s.Anim.Yaw);
                     a.AddPosition(t, s.P);
                     // The look can come late (a far cannibal has no renderer on).
-                    if (!ReferenceEquals(s.Look, a.Look) && !string.IsNullOrEmpty(s.Look)) a.Look = s.Look;
+                    if (!ReferenceEquals(s.Look, a.LastLook) && !string.IsNullOrEmpty(s.Look) && s.Look != a.LastLook)
+                    {
+                        a.LastLook = s.Look;
+                        if (a.Look.Length == 0) a.Look = s.Look;
+                        else if (a.Looks.Count < MaxLooks)
+                        {
+                            ActorLook l;
+                            l.T = KeyTime(t); l.Look = s.Look;
+                            a.Looks.Add(l);
+                        }
+                    }
                     int speed = (int)Math.Round(s.Speed * 1000f);
                     if (speed != a.LastSpeed) { a.LastSpeed = speed; Mark(a, t, ActorMark.Speed, speed); }
                     if (s.Health != ActorSample.NoHealth && s.Health != a.LastHealth)
@@ -356,6 +388,7 @@ namespace ForestOverlay.Data
             a.Id = Actors.Count;
             a.Kind = kind;
             a.Look = s.Look ?? "";
+            a.LastLook = a.Look;
             a.From = KeyTime(t);
             a.IsBoss = boss;
             a.Shape = ShapeFor(s.Anim);
@@ -374,6 +407,7 @@ namespace ForestOverlay.Data
             a.Id = Actors.Count;
             a.Kind = kind;
             a.Look = s.Look ?? "";
+            a.LastLook = a.Look;
             a.From = KeyTime(t);
             a.IsBoss = boss;
             Actors.Add(a);
@@ -483,7 +517,7 @@ namespace ForestOverlay.Data
         {
             switch (first)
             {
-                case "xs": case "x": case "xp": case "xk": case "xf": case "xy": case "xe": case "xfull": case "w":
+                case "xs": case "x": case "xp": case "xk": case "xf": case "xy": case "xe": case "xl": case "xfull": case "w":
                     return true;
             }
             return false;
@@ -535,6 +569,10 @@ namespace ForestOverlay.Data
                     sb.Append(nl);
                 }
             }
+            for (int i = 0; i < Actors.Count; i++)
+                for (int k = 0; k < Actors[i].Looks.Count; k++)
+                    sb.Append("xl|").Append(Actors[i].Id.ToString(inv)).Append('|').Append(F(Actors[i].Looks[k].T)).Append('|')
+                      .Append(AttemptFormat.Clean(Actors[i].Looks[k].Look)).Append(nl);
             if (FullAt >= 0f) sb.Append("xfull|").Append(F(FullAt)).Append(nl);
             for (int i = 0; i < Breaks.Count; i++)
             {
@@ -553,7 +591,7 @@ namespace ForestOverlay.Data
             if (p[0] == "xfull") { if (p.Length >= 2) FullAt = P(p[1]); return; }
             if (p[0] == "w")
             {
-                if (p.Length < 8) return;
+                if (p.Length < 8 || Breaks.Count >= MaxBreaks) return;
                 WorldBreak b;
                 b.T = P(p[1]); b.Kind = p[2];
                 b.P = new Vector3(P(p[3]), P(p[4]), P(p[5]));
@@ -617,6 +655,13 @@ namespace ForestOverlay.Data
                 AnimYawKey y;
                 y.T = P(p[2]); y.Yaw = P(p[3]); y.Rate = p.Length > 4 ? P(p[4]) : 0f;
                 t.Anim.AddYawKey(y);
+            }
+            else if (p[0] == "xl" && p.Length >= 4)
+            {
+                if (t.Looks.Count >= MaxLooks) return;
+                ActorLook l;
+                l.T = P(p[2]); l.Look = p[3];
+                t.Looks.Add(l);
             }
             else if (p[0] == "xe" && p.Length >= 4)
             {

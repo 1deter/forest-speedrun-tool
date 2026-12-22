@@ -18,10 +18,15 @@ namespace ForestOverlay.Game
     // they would without it.
     //
     // WHO (all confirmed earlier; Game/EnemyKeeper, Game/BossHold):
-    //   Scene.MutantControler.activeCannibals - the live cannibal roots;
+    //   Scene.MutantControler.activeCannibals and .activeBabies (the
+    //   boss's babies, prefab mutant_baby: PC 2026-12-22) - the live roots;
     //   mutantTypeSetup (on the root) .health -> EnemyHealth.Health;
     //   Scene.SceneTracker.EndgameBoss - the boss, set a few seconds after
-    //   the endgame loads.
+    //   the endgame loads. It is her child `girl_base` (game-notes *Megan
+    //   needs ~7 s after a load*), so her mutantTypeSetup is looked for on
+    //   it, then up, then down. She is one object from the seat to her
+    //   death, and her look changes on the way (scale 1 seated, 1.25 in
+    //   the fight, the toy hidden): hers is read again every pass.
     // Everything else is Unity's own API on what those give: the first
     // Animator under the root (its layers, its float parameters, its
     // speed), the root for the place and the animator's object for the
@@ -57,6 +62,8 @@ namespace ForestOverlay.Game
             public Transform At;        // the animator's transform (carries the yaw), else the root
             public Renderer[] Renderers;
             public bool Looked;         // its look was read with a renderer on
+            public string Mats;         // that reading's materials (a name read allocates: once)
+            public SkinnedMeshRenderer Shaped;   // and its skinned mesh with blend shapes
             public int[] Floats;        // the float parameters' hashes
             public object Health;       // the EnemyHealth, or null
             public bool Last;           // switched off: its last reading was handed over
@@ -82,6 +89,11 @@ namespace ForestOverlay.Game
         private bool _bound;
         private Func<object> _controller;          // static Scene.MutantControler
         private Func<object, object> _active;      // mutantController.activeCannibals
+        private Func<object, object> _babies;      // mutantController.activeBabies
+        // Actors that threw while read (instance ids): not taken again, so
+        // one broken body cannot be opened as a new actor 5 times a second.
+        private readonly HashSet<int> _bad = new HashSet<int>();
+        private bool _saidBad;
         private Func<object> _tracker;             // static Scene.SceneTracker
         private Func<object, object> _boss;        // sceneTracker.EndgameBoss
         private Type _typeSetup;                   // mutantTypeSetup
@@ -125,7 +137,11 @@ namespace ForestOverlay.Game
                     _controller = FastField.Static<object>(scene.GetField("MutantControler", stat));
                     _tracker = FastField.Static<object>(scene.GetField("SceneTracker", stat));
                 }
-                if (ctrl != null) _active = FastField.Instance<object>(ctrl.GetField("activeCannibals", inst));
+                if (ctrl != null)
+                {
+                    _active = FastField.Instance<object>(ctrl.GetField("activeCannibals", inst));
+                    _babies = FastField.Instance<object>(ctrl.GetField("activeBabies", inst));
+                }
                 if (tracker != null) _boss = FastField.Instance<object>(tracker.GetField("EndgameBoss", inst));
                 if (_typeSetup != null) _health = FastField.Instance<object>(_typeSetup.GetField("health", inst));
                 if (health != null)
@@ -140,7 +156,7 @@ namespace ForestOverlay.Game
                 if (_log != null) _log.LogWarning("Replay actors: " + Status + ".");
                 return;
             }
-            Status = "cannibals:" + (_controller != null && _active != null) + " boss:" + (_tracker != null && _boss != null) +
+            Status = "cannibals:" + (_controller != null && _active != null) + " babies:" + (_controller != null && _babies != null) + " boss:" + (_tracker != null && _boss != null) +
                      " health:" + (_typeSetup != null && _health != null && _healthValue != null);
             if (_log != null) _log.LogInfo("Replay actors: reading " + Status + ".");
         }
@@ -149,6 +165,7 @@ namespace ForestOverlay.Game
         public void Reset()
         {
             for (int i = 0; i < _slots.Length; i++) Release(_slots[i]);
+            _bad.Clear();
             _fullTicks = 0;
         }
 
@@ -187,7 +204,8 @@ namespace ForestOverlay.Game
                         ReadLayers(s, pace);
                         if (full)
                         {
-                            if (s.An != null && s.Floats != null)
+                            // An animator that is off keeps its last floats (as its layers).
+                            if (s.An != null && s.Floats != null && s.An.isActiveAndEnabled && s.An.isInitialized)
                                 for (int f = 0; f < s.Floats.Length; f++) s.S.Anim.Floats[f] = s.An.GetFloat(s.Floats[f]);
                             s.S.Anim.Yaw = s.At.eulerAngles.y;
                             s.S.P = s.Root.position;
@@ -196,11 +214,27 @@ namespace ForestOverlay.Game
                         }
                         _out[n++] = s.S;
                     }
-                    catch (Exception) { Release(s); }   // this one only: the others are still read
+                    catch (Exception e) { Bad(s, e); }   // this one only: the others are still read
                 }
                 return n;
             }
-            catch (Exception) { return 0; }
+            catch (Exception e)
+            {
+                if (!_saidBad && _log != null) _log.LogWarning("Replay actors: a reading failed, nobody recorded this frame: " + e.Message);
+                _saidBad = true;
+                return 0;
+            }
+        }
+
+        // An actor that threw is let go and never taken again this run;
+        // said once a session.
+        private void Bad(Slot s, Exception e)
+        {
+            try { _bad.Add(s.S.Key); } catch (Exception) { }
+            Release(s);
+            if (_saidBad || _log == null) return;
+            _saidBad = true;
+            _log.LogWarning("Replay actors: an actor could not be read and is left out: " + e.Message);
         }
 
         // As Game/AnimReader reads the player's (that file is the practice
@@ -254,31 +288,23 @@ namespace ForestOverlay.Game
                 if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); continue; }
                 if (!s.Looked) Look(s);
             }
-            if (_slots[MaxLive].Used && !_slots[MaxLive].Looked) Look(_slots[MaxLive]);
+            if (_slots[MaxLive].Used) Look(_slots[MaxLive]);   // hers changes over the fight
 
             Slot bossSlot = _slots[MaxLive];
             GameObject boss = Boss();
             if (bossSlot.Used && (boss == null || !ReferenceEquals(bossSlot.Go, boss))) Release(bossSlot);
-            if (!bossSlot.Used && boss != null && boss.activeInHierarchy && Ready(boss)) Take(bossSlot, boss, true);
+            if (!bossSlot.Used && boss != null && boss.activeInHierarchy && !_bad.Contains(boss.GetInstanceID()) && Ready(boss))
+                Take(bossSlot, boss, true);
 
             int free = 0;
             for (int i = 0; i < MaxLive; i++) if (!_slots[i].Used) free++;
             if (free == 0) return;
 
             object ctrl = _controller != null ? _controller() : null;
-            IList list = (ctrl as UnityEngine.Object) != null && _active != null ? _active(ctrl) as IList : null;
-            if (list == null) return;
-
+            if ((ctrl as UnityEngine.Object) == null) return;
             int cands = 0;
-            for (int i = 0; i < list.Count && cands < _cand.Length; i++)
-            {
-                GameObject go = list[i] as GameObject;
-                if (go == null || !go.activeInHierarchy || Followed(go) || !Ready(go)) continue;
-                float d = (go.transform.position - player).sqrMagnitude;
-                if (d > inSq) continue;
-                _cand[cands] = go;
-                _candD[cands++] = d;
-            }
+            cands = Candidates(_active != null ? _active(ctrl) as IList : null, player, inSq, cands);
+            cands = Candidates(_babies != null ? _babies(ctrl) as IList : null, player, inSq, cands);
             // The nearest first, into the free slots.
             for (int slot = 0; slot < MaxLive && cands > 0; slot++)
             {
@@ -291,6 +317,21 @@ namespace ForestOverlay.Game
                 _candD[best] = _candD[cands];
             }
             for (int c = 0; c < _cand.Length; c++) _cand[c] = null;
+        }
+
+        private int Candidates(IList list, Vector3 player, float inSq, int cands)
+        {
+            if (list == null) return cands;
+            for (int i = 0; i < list.Count && cands < _cand.Length; i++)
+            {
+                GameObject go = list[i] as GameObject;
+                if (go == null || !go.activeInHierarchy || Followed(go) || _bad.Contains(go.GetInstanceID()) || !Ready(go)) continue;
+                float d = (go.transform.position - player).sqrMagnitude;
+                if (d > inSq) continue;
+                _cand[cands] = go;
+                _candD[cands++] = d;
+            }
+            return cands;
         }
 
         private GameObject Boss()
@@ -327,11 +368,16 @@ namespace ForestOverlay.Game
             s.At = s.An != null ? s.An.transform : go.transform;
             s.Renderers = go.GetComponentsInChildren<Renderer>(true);
             s.Looked = false;
+            s.Mats = null;
+            s.Shaped = null;
             s.Health = null;
             if (_typeSetup != null && _health != null)
             {
                 Component setup = go.GetComponent(_typeSetup);
+                if (setup == null && boss) setup = go.GetComponentInParent(_typeSetup);
+                if (setup == null && boss) setup = go.GetComponentInChildren(_typeSetup);
                 if (setup != null) s.Health = _health(setup);
+                if (boss && _log != null) _log.LogInfo("Replay actors: the boss is followed (" + go.name + ", health " + (s.Health != null ? "read" : "not found") + ").");
             }
 
             Shape shape = s.An != null ? ShapeOf(s.An) : null;
@@ -360,6 +406,8 @@ namespace ForestOverlay.Game
             s.An = null;
             s.Root = null;
             s.Renderers = null;
+            s.Mats = null;
+            s.Shaped = null;
             s.At = null;
             s.Health = null;
             s.Floats = null;
@@ -407,8 +455,8 @@ namespace ForestOverlay.Game
         // "<scale>;<hex>;<material>,..;<weight>,..": the root's scale; one
         // bit per renderer under it in Unity's own order (the same for
         // every copy of a prefab), set = shown; the shown renderers'
-        // materials, each name once; the blend shape weights of the first
-        // shown skinned mesh that has any. What a kind's dressing left on,
+        // materials, each name once (read at the first look and kept); the
+        // blend shape weights of the first shown skinned mesh that has any. What a kind's dressing left on,
         // without knowing the dressing (PC 2026-12-22: a skinny differs
         // from a regular by material and blend shapes, same prefab and
         // mesh). Kept only once a renderer is shown: far away none is.
@@ -421,7 +469,11 @@ namespace ForestOverlay.Game
                 int n = Math.Min(rs.Length, MaxRenderers);
                 bool any = false;
                 _sb.Length = 0;
-                _sb.Append(s.Root.lossyScale.y.ToString("F2", CultureInfo.InvariantCulture)).Append(';');
+                // Digits by hand: the boss's look is read again every pass,
+                // and a number's ToString would allocate each time.
+                int hundredths = (int)Math.Round(Mathf.Clamp(s.At.lossyScale.y, 0f, 1000f) * 100f);
+                Digits(_sb, hundredths / 100);
+                _sb.Append('.').Append((char)('0' + hundredths / 10 % 10)).Append((char)('0' + hundredths % 10)).Append(';');
                 for (int i = 0; i < n; i += 4)
                 {
                     int nibble = 0;
@@ -432,35 +484,54 @@ namespace ForestOverlay.Game
                 if (!any) return;   // asked again at the next pass
 
                 _sb.Append(';');
-                _mats.Clear();
-                SkinnedMeshRenderer shaped = null;
-                for (int i = 0; i < n; i++)
+                if (s.Mats == null)
                 {
-                    if (!Shown(rs[i])) continue;
-                    Material m = rs[i].sharedMaterial;
-                    if (m != null && _mats.Count < MaxMaterials && !_mats.Contains(m.name)) _mats.Add(m.name);
-                    SkinnedMeshRenderer sk = rs[i] as SkinnedMeshRenderer;
-                    if (shaped == null && sk != null && sk.sharedMesh != null && sk.sharedMesh.blendShapeCount > 0) shaped = sk;
+                    _mats.Clear();
+                    _names.Length = 0;
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (!Shown(rs[i])) continue;
+                        Material m = rs[i].sharedMaterial;
+                        string name = m != null ? m.name : null;
+                        if (name != null && _mats.Count < MaxMaterials && !_mats.Contains(name))
+                        {
+                            if (_mats.Count > 0) _names.Append(',');
+                            _mats.Add(name);
+                            _names.Append(name.Replace(',', ' ').Replace(';', ' ').Replace('|', ' '));
+                        }
+                        SkinnedMeshRenderer sk = rs[i] as SkinnedMeshRenderer;
+                        if (s.Shaped == null && sk != null && sk.sharedMesh != null && sk.sharedMesh.blendShapeCount > 0) s.Shaped = sk;
+                    }
+                    s.Mats = _names.ToString();
                 }
-                for (int i = 0; i < _mats.Count; i++)
+                _sb.Append(s.Mats).Append(';');
+                if (s.Shaped != null && s.Shaped.sharedMesh != null)
                 {
-                    if (i > 0) _sb.Append(',');
-                    _sb.Append(_mats[i].Replace(',', ' ').Replace(';', ' ').Replace('|', ' '));
-                }
-                _sb.Append(';');
-                if (shaped != null)
-                {
-                    int shapes = Math.Min(shaped.sharedMesh.blendShapeCount, MaxBlendShapes);
+                    int shapes = Math.Min(s.Shaped.sharedMesh.blendShapeCount, MaxBlendShapes);
                     for (int i = 0; i < shapes; i++)
                     {
                         if (i > 0) _sb.Append(',');
-                        _sb.Append(((int)Math.Round(shaped.GetBlendShapeWeight(i))).ToString(CultureInfo.InvariantCulture));
+                        Digits(_sb, (int)Math.Round(Mathf.Clamp(s.Shaped.GetBlendShapeWeight(i), 0f, 1000f)));
                     }
                 }
-                s.S.Look = _sb.ToString();
+                if (!Same(_sb, s.S.Look)) s.S.Look = _sb.ToString();
                 s.Looked = true;
             }
             catch (Exception) { s.Looked = true; }
+        }
+
+        private static void Digits(StringBuilder sb, int v)
+        {
+            if (v < 0) v = 0;
+            if (v >= 10) Digits(sb, v / 10);
+            sb.Append((char)('0' + v % 10));
+        }
+
+        private static bool Same(StringBuilder sb, string text)
+        {
+            if (text == null || text.Length != sb.Length) return false;
+            for (int i = 0; i < text.Length; i++) if (sb[i] != text[i]) return false;
+            return true;
         }
 
         private static bool Shown(Renderer r)
@@ -471,5 +542,6 @@ namespace ForestOverlay.Game
         private const int MaxMaterials = 12;
         private const int MaxBlendShapes = 64;
         private readonly List<string> _mats = new List<string>();
+        private readonly StringBuilder _names = new StringBuilder(128);
     }
 }

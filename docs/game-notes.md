@@ -1871,7 +1871,9 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
 
 The PC's reads for the replay plan (decisions.md *Replays: enemies,
 animals, the boss and breakables*); the full notes with the numbers are
-`tasks/notes/pc-2026-12-22k-tester2/run.md`. Seen on skinny and regular
+`tasks/notes/pc-2026-12-22k-tester2/run.md` on the tester's branch
+`claude/project-thread-tx728f` (8ae06012; on main once the tester notes
+branches are merged). Seen on skinny and regular
 cannibals only; pale, painted, leader and a moving female are not checked.
 
 - **Where things sit.** The Animator is on the child `mutant_male_BASE` /
@@ -1917,6 +1919,23 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   (-1297, -181, 1225)): the keeper only walks that list, so one of those
   stayed broken (T-1080). Other breakables loaded at that spot:
   `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
+
+- **The boss and her babies (step 7, relayed by the coordinator
+  2026-12-22; the tester's own notes are on its branch).** She is one
+  object, `girlMutant(Clone)`, from the seat to her death, and
+  `girlController` stays one plain controller. A stripped copy of
+  `setupGirlMutant.realPrefab` made while she sat played the 65 s
+  transformation and the fight: 0.0 cm outside crossfades (18 states, 314
+  bones), 0.0-0.8 cm mean in them with the corrected fade (up to 46 cm
+  with the old one); 6-7 ms to build, 0 components left. Her animator
+  speed is 1 until the cutscene ends, then 1.2. Her look changes: scale
+  1.00 seated and 1.25 in the fight, the toy plane hidden 24 s into the
+  cutscene, a blend shape. At death the animator goes off and 0.04 s later
+  she is replaced by `girlMutant_RAGDOLL(Clone)` + `girl_Pickup(Clone)`;
+  no death state plays. Babies are in `MutantControler.activeBabies` (not
+  `activeCannibals`), prefab `mutant_baby`, speed 0.88 on the one read; a
+  copy matched to 0.0 cm. Not checked: one fade around `idle1` 103 cm off
+  for at least a frame, when the scale changes, sound.
 
 ## Megan's boss AI (FSM export + code + bridge, 2026-10-03, 2026-10-08)
 

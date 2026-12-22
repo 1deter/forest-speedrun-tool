@@ -229,10 +229,11 @@ walls' chain placement checked live.
 
 **Built (2026-12-22, T-1074, off by default, not yet run in game):
 everyone but the player in the recording.** With `[Runs] RecordActors`
-on, a timed run also keeps the cannibals within 60 m of the runner (the
-16 nearest; out at 75 m) and the endgame boss as tracks of changes -
-position with velocity (5 cm), yaw, every animator layer and float, as
-the player's arms - plus health, `dead` and `gone`, and one `w|` line per
+on, a timed run also keeps the cannibals and babies within 60 m of the
+runner (the 16 nearest; out at 75 m) and the endgame boss as tracks of
+changes - position with velocity (5 cm), yaw, every animator layer and
+float, as the player's arms - plus health, the animator's speed, the
+look (and the boss's as it changes), `dead` and `gone`, and one `w|` line per
 cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
 `Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
 in the run file so official runs carry it). At most 40,000 keys a run,

@@ -2476,8 +2476,9 @@ or a setting a runner sees.
   - yaw with its rate, keyed at 0.5 degrees off;
   - every animator layer, read every frame, keyed on a state or crossfade
     change or 0.02 drift; the float parameters at 30 Hz, keyed at 0.003;
-  - health when it changes (5 Hz), `dead` at 0, `gone` when it leaves the
-    list or the distance.
+  - health when it changes (30 Hz), `dead` at 0, the animator's speed
+    when it is not 1, `gone` when it leaves the distance or is switched
+    off (its health is read once more then, so a kill is a death).
   An attack is not its own record: it is the animator state the cannibal
   is in, and the hit on the player is already an `e|` marker.
 - **How it looks:** the prefab's name, its scale, which of its renderers
@@ -2500,6 +2501,7 @@ from 0 per run):
     xf|<id>|<t>|<i>=<v>:<r>|...            floats, as af
     xy|<id>|<t>|<yaw>|<rate>               yaw, as ay
     xe|<id>|<t>|<what>[|<value>]           hp / speed (x 1000) / dead / gone
+    xl|<id>|<t>|<look>                     its look changed
     xfull|<t>                              the track's cap was reached
     w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>  a breakable broke (kind: panel)
 
@@ -2595,6 +2597,27 @@ cannibal as a replay sees it*) and what they changed:**
   both parts of the plan stand. 36 panels the game leaves out of its list
   are not put back by the keeper (T-1080, its own fix); their breaks are
   recorded by place with index -1.
+
+**The boss on the PC (2026-12-22, step 7; the coordinator's relay, the
+tester's notes on its own branch): she works.** One object
+(`girlMutant(Clone)`) from the seat to her death, one plain controller, so
+the swapped-clips doubt did not show; a stripped copy of
+`setupGirlMutant.realPrefab` played the 65 s transformation and the fight
+to 0.0 cm outside crossfades and 0.0-0.8 cm in them with the corrected
+fade (6-7 ms to build). What it changed:
+- Her speed is 1 until the cutscene ends, then 1.2: the speed mark covers it.
+- Her look changes (scale 1.00 seated, 1.25 in the fight, the toy plane
+  hidden 24 s into the cutscene, a blend shape): the boss's look is read
+  again 5 times a second and each change kept (`xl|<id>|<t>|<look>`).
+- At her death the animator goes off and 0.04 s later she is replaced by
+  `girlMutant_RAGDOLL(Clone)`; no death state plays. The recording ends
+  her with `dead` and `gone`; the playback hides the copy there and shows
+  no falling body until a ragdoll is worth its own task.
+- Babies are in `MutantControler.activeBabies` (prefab `mutant_baby`,
+  speed 0.88 on the one read): the recorder reads that list too.
+- Not checked: one fade around `idle1` was 103 cm off for at least a
+  frame, when exactly the scale changes, the boss through a real run's
+  door and cutscene.
 
 **What the PC has to read or try** (sent to the coordinator 2026-12-22;
 answers go to game-notes, then T-1075 is built):
