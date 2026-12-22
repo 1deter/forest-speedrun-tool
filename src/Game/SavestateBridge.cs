@@ -1966,6 +1966,8 @@ namespace ForestOverlay.Game
                                 ", view " + (_equipView != null) + ", effects " + (_applyEffects != null && _viewItem != null && _equipedEffect != null) +
                                 ")" + failed + " - held items come back as the game brings them.");
             else if (failed.Length > 0) _log.LogWarning("Savestate: the game's equip step is found, but not all of its extras" + failed + ".");
+            if (_unequipSlot == null)
+                _log.LogWarning("Savestate: the game's take-off step (UnequipItemAtSlot) is not found - what is worn stays on through a Quick load.");
         }
 
         private static void BindEquipMembers(Type inv)
@@ -2259,7 +2261,7 @@ namespace ForestOverlay.Game
             if (wanted != null) ours.AddRange(wanted);
             bool right = _stashWeapon != null && HandPlan.PutAway(IdInSlot(0), ours);
             bool left = _stashLeftHand != null && HandPlan.PutAway(IdInSlot(1), ours);
-            bool worn = TakeOffWorn(ours).Length > 0;   // on again while the load ran (the sea puts it on)
+            bool worn = TakeOffWorn(ours).Length > 0;   // put on while the load ran (diving in a cave does)
             try
             {
                 // The loaded bag may be full already: no "can't carry more".
