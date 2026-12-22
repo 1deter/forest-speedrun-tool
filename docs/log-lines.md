@@ -114,7 +114,7 @@ Written by Plugin.cs; error.
 
 ## `Black boxes`
 
-Meaning: The cave black boxes view (T-1068, `[DebugViews] HideBlackBoxes`): how many light-blocking meshes were switched to shadows only when a cave or the lab streamed in, and how many got their own mode back when it was switched off.
+Meaning: The cave black boxes view (T-1068, `[DebugViews] HideBlackBoxes`): how many light-blocking meshes were switched to shadows only, once at the switch (0 with no cave or lab loaded) and again when a cave or the lab streams in, and how many got their own mode back when it was switched off.
 Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
 
 - warning `Black boxes: could not hide them (<..>: <ex.Message>).`
