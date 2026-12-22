@@ -1918,8 +1918,9 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
   (-1297, -181, 1225)): the keeper only walked that list, so one of those
   stayed broken. Since T-1090 the keeper finds them by one scan of the
-  loaded scene (at each capture, and at the first restore after any scene
-  loaded or unloaded) and keeps them like the others; not yet seen in
+  loaded scene (at each capture, and at the first restore after a scene
+  loaded or unloaded, the greebles and story spots scenes a quick load
+  itself reloads aside) and keeps them like the others; not yet seen in
   game. Whether `CIE_Props` streams with its cave is inferred from its
   name. Other breakables loaded at that spot:
   `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
