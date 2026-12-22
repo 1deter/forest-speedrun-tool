@@ -168,7 +168,114 @@ Weapon: no field names it; it is **which object under
   (`animReduced`); beyond 30 m the low body is shown (`lowRendererGo`,
   `lowSkinnyGo`) in place of the main one.
 
-## A11, A12, the rest of A8: not written yet
+## A12. Effects on a cannibal
+
+`EnemyHealth` (on the `_BASE` child) holds nearly all of it.
+
+| Effect | On when | Shown by |
+|---|---|---|
+| Flames | `Fire[i].activeSelf` (public `GameObject[]`), also `onFire` (public bool) | a **separate, parentless** object per entry, see below |
+| Burnt skin | `alreadyBurnt` (public bool) | material `Burnt` on `MySkin` and both low bodies |
+| Wounds | `_Damage1` to `_Damage4` in `MySkin`'s property block | same values are animator floats `skinDamage1` to `4` |
+| Poisoned | `poisoned` (public bool) | `_Color` in the same property block |
+| Blood spurt | each hit, no flag | two pooled particles |
+| Arrows stuck in it | `arrowStickToTarget.stuckArrows` (public, `Dictionary<Transform,int>`) | real child objects of the joints |
+| Torch | `mutantPropManager.FireStick.activeSelf` (= `setup.fireWeapon`) | child object |
+| Leader's lights | `mutantPropManager.lights[i].activeSelf` | child objects |
+| Fire bomb in hand | `setup.fireBombGo.activeSelf`; lit = its `mutantFireBombSetup.fireGo.activeSelf` | child objects |
+
+### Flames
+
+- `Fire[i]` is only a marker under a bone. Its `spawnParticleController`
+  makes the flame when enabled: `Instantiate(go)`, no parent, then
+  `enemyParticleFireController` copies the marker's **position** each frame.
+  The live flame is its public `spawnedPrefab`.
+- **The flame outlives `onFire` by about 7 s.** `disableBurn` switches the
+  markers off, but on a cannibal that does not remove the flame
+  (`spawnParticleController.animal` false); it ends by its own duration, set
+  to burn time + 7 s. On animals (`animal` true) it goes at once. So record
+  "`spawnedPrefab` exists", not only `onFire`.
+- Burn time: **4 s** when not doused (`singeBurn`). Doused with fuel: 7 to
+  14 s random, 10 s for `creepy_fat`, 5 s for a fireman or the boss. A
+  damage tick each second from the 2nd. The boss does not burn before she has
+  transformed.
+- **On a copy:** `Instantiate` the marker's `spawnParticleController.go` at
+  the copy's bone, `SendMessage("setFollowTarget", bone)`, and destroy it
+  yourself. If the copy keeps that script, switching the marker on makes a
+  flame by itself, but destroying the copy leaves the flame in the world
+  until its `destroyTimer` ends (`setFireDuration(seconds)` on the marker
+  sets both). Nothing in these scripts does damage (other
+  scripts on the flame prefab are data).
+- At death the flames move to the ragdoll
+  (`mutantTransferFire.transferFireToTarget`), same objects, new parent.
+- Burning loop: `StartOnFireEvent` runs **only for a creepy that was doused**.
+  A regular cannibal starts no fire loop in code; an emitter on the flame
+  prefab is possible (data).
+
+### Wounds, burnt skin, poison
+
+- Regular cannibals: each hit adds 0.5 up to 1 to one region and to
+  `_Damage4` (all over). Region by the hit point: above 1.1 m `_Damage1`, one
+  side `_Damage3`, the other `_Damage2`. `_Damage2` never passes 0.5 (the game
+  forgets to read its old value).
+- Creepies: all four = 1 - `Health` / `maxHealth`; a baby: all four 1.
+- They never heal; `OnEnable` sets them to 0. Burning and explosions add them
+  too.
+- **To read:** `MySkin.GetPropertyBlock(block)`, `block.GetFloat`. The
+  animator floats are cheaper if the animator is read anyway, but the
+  prefab's controller must have them (data). **To show:** set the block on
+  the copy's main skin. The low body beyond 30 m never gets wounds.
+- Burnt skin also comes from an explosion, without any flame. It stays until
+  the cannibal is disabled (`defaultMat` back).
+- Poison colour: `Scene.SceneTracker.poisonedColor`; normal
+  `regularMutantColor`, pale and not skinned `paleMutantColor`. 30 s (20 s
+  for `creepy_fat`). Reading `_Color` from the block covers all three.
+
+### Blood, water, arrows
+
+- Blood: `BloodActual()` (public), 0.1 s after a hit: `PoolManager
+  .Pools["Particles"].Spawn` of `Prefabs.Instance.BloodHitPSPrefabs[0]` and
+  `[1]` at `BloodPos.position`, held there 0.2 s. Do not call it on a live
+  one for show: it can drop a tooth pickup. For a copy
+  `Prefabs.Instance.SpawnBloodHitPS(index, place, rotation)` (public) does
+  the same without the tooth.
+- To see it while recording: patch `BloodActual`; the player's weapon hits
+  spawn their own in `weaponInfo` (same two prefabs).
+- Water: `enemyAnimEvents.doWaterSplash`, `doWalkSplash`, `doRunSplash` and
+  `creepyAnimEvents.doWalkSplash` spawn `waterSplash...` from the same pool.
+  `doRunSplash` uses the walk one.
+- Arrows: the dictionary's value is the index into `stickToJoints`, place and
+  turn are local to that joint; the kind is in `stuckArrowsTypeList` (0 plain,
+  1 bone, 2 modern, 3 bolt; models `fakeArrow...Pickup`, `fakeBoltPickup`).
+  Cleared on spawn.
+- `EatenTorso` and `TorsoBlood` are only ever switched off: nothing to record.
+
+### Torch, lights, bombs
+
+- The fireman's torch is on from spawn (`enableFiremanProps`), off while he
+  eats (`setupFeedingProps`), on again in `dropHeldMeat`. No code lights or
+  puts out its flame: the flame and light are part of the object (data).
+- `lights`: a regular leader in the open at night only, checked every 5 s
+  (`mutantDayCycle.setNightMutant` / `setDayMutant`).
+- All of these sit under `mutantVis` hiding: off screen beyond 30 m `props`
+  and `hideGo` go inactive while `activeSelf` of the children stays. **Read
+  `activeSelf` of the item**, as for weapons.
+- Fire bomb, from animation events: `bombEquip` (shown), `bombLight` (lit),
+  `bombThrow` (hidden, and a new `setup.thrownFireBombGo` flies), `bombDisable`.
+  A dynamite man shows no bomb in hand; the belt is
+  `mutantPropManager.dynamiteBelt`. The thrown one breaks on its first
+  collision (`mutantFireBombSetup.doBreak`), unless it touched water.
+
+### Creepies and the boss
+
+- Same fields. `setupCreepyFire` is on their **ragdoll**, not the live one.
+- Armsy, virginia, cowman steps shake the view: `creepyAnimEvents.footStomp`
+  within 26 m, `LocalPlayer.HitReactions.enableFootShake(distance, 0.3)`
+  (`footStompFast` 0.15). No particle in that code.
+- Not found in code: any other effect object for armsy or virginia, so it
+  would be part of the prefab or its animation. The boss's births are in A8.
+
+## A11, the rest of A8: not written yet
 
 Pointers found on the way (not answers):
 
@@ -179,10 +286,6 @@ Pointers found on the way (not answers):
   `MecanimEventEmitter`, `MecanimEventManager` (firstpass) and
   `mutantAI._mecanimEventPrefab`; `mutantVis` turns the emitter off beyond
   75 m (default). Creepies: `creepyAnimEvents`, `creepySfx`.
-- **A12.** Start at `EnemyHealth`, `enemyParticleFireController`,
-  `setupCreepyFire`, `mutantTransferFire`, `mutantPropManager.setSkinDamage1`
-  to `4` and `bloodPropertyBlock`, `FireStick`, `propManager.lights`;
-  bombs in `enemyAnimEvents.bombEquip` / `bombLight` / `bombThrow`.
 - **A8.** `mutantTypeSetup.setBaby`: a baby has `pmCombat` and maybe no
   `pmBrain` (the code tests for it); `sleepOnAwake` and `bossBaby` are
   variables of its `pmCombat`. Next: `mutantBabyAnimatorControl`,

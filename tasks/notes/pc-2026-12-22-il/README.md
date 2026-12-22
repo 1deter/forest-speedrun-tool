@@ -13,5 +13,6 @@ Nothing here was proved live.
 | `lights.md` | lighter, flashlight, burning items | done |
 | | B, C, D, E, G | not started |
 | `animals.md` | missing kinds, A1 to A9 | done, except baby AI / health / removal (A8) |
-| | missing kinds, A10 to A12 (cannibal actions, sounds, effects) | not started |
+| `enemies.md` | missing kinds, A10 and A12 (cannibal actions, effects) | done, except what is data |
+| | missing kinds, A11 (enemy sounds) | not started |
 | | T-1210, all six blocks | not started |
