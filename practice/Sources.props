@@ -145,6 +145,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/StaggerPlan.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DialShow.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RunLineRules.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SlotSaveFlags.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedGraph.cs" />

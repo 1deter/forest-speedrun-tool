@@ -103,6 +103,7 @@ namespace ForestOverlay.Game
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
             Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
+            // BreakWoodSimple, the cave panel, has no row: WATCH breaks it for real (PanelKeeper).
             Of("BreakWood", "CutDown", "gone:.,cut:MyCut,cut:MyCut2", 6f),
             Of("CutStalactite", "CutDown", "gone:.,broken:MyCut", 6f),
             Of("CutPlant", "CutDown", "gone:.,broken:MyCut", 6f),

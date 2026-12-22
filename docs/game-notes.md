@@ -3355,6 +3355,28 @@ on `Cut1.SetActive` before its `Destroy` - a panel that stayed up and
 panel once per instance and never rebuilds a copy without its pieces.
 A smash does ~50 (one break), a swing ~10.
 
+## The dial at the lower right (IL, 2026-12-22, not proved live)
+
+Read for T-1219 (used by `Game/DialReader`, `Game/DialShow`). The full notes:
+tasks/notes/pc-2026-12-22-il/health-dial.md.
+
+- `PlayerStats.Update` writes every piece itself, each frame, also at
+  timeScale 0: public `HudGui` fields, `UISprite.fillAmount`, or `SetActive`
+  on the low marks (`...Outline`) and the timers. Only the armour marks
+  (`ArmorNibbles`) are written on change, by `UpdateArmorNibbles`.
+- Fills: health, stamina, energy and the armour rings are the private
+  `...Result` fields (0.5 empty, 1 full); `Stomach` 0.21 to 0.81 as `Fullness`
+  goes 0.2 to 1, `StomachStarvation` the same for `Starvation`; `Hydration`
+  1 - `Thirst`.
+- Mark `i` of N shows `CurrentArmorTypes[(N - 1 - i + ArmorVis) mod N]`; with
+  the warm suit (16 in slot 0) all are on. Colour: `GetArmorSetColor(kind)`.
+- **Two are read back.** `AirReserve` found on out of water plays the gasp and
+  refills the lungs, each frame; `StomachStarvation` found on or off resets
+  the hunger's timers. So never switch the game's own.
+- `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
+- The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
+  pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
+
 ## What moves, burns and breaks (IL, 2026-12-22, not proved live)
 
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full

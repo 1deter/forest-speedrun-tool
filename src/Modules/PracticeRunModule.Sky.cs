@@ -6,9 +6,10 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     // WATCH's world: what the run took, cut and chopped (T-1210; Game/
     // WorldStage, Data/WorldPlay), and its time of day, weather and wind
-    // (T-1212; Game/SkyStage, Data/SkyTrack). All of it follows the replay's clock, jumps on the bar included,
+    // (T-1212; Game/SkyStage, Data/SkyTrack), and the runner's health dial
+    // (T-1219; Game/DialShow). All of it follows the replay's clock, jumps on the bar included,
     // and is the game's again at its end. Off with `[Runs] ReplayWorld`
-    // in the config file (no row: it would need a mock).
+    // in the config file (no row: it would need a mock), the dial excepted.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -18,6 +19,8 @@ namespace ForestOverlay.Modules
         private WorldStage _worldStage;
         private PartStage _partStage;
         private Attempt _worldFor;
+        private DialShow _dialShow;
+        private Attempt _dialFor;
         private bool _blackNow;
 
         private void InitReplaySky(Core.ModuleContext ctx)
@@ -27,13 +30,17 @@ namespace ForestOverlay.Modules
             _skyStage = new SkyStage(ctx.Log);
             _worldStage = new WorldStage(ctx.Log);
             _partStage = new PartStage(ctx.Log, _buildings);
+            _dialShow = new DialShow(ctx.Log);
             WorldPace.Released = EndReplaySky;
         }
 
         private void StartReplaySky(Attempt src)
         {
             EndReplaySky();
-            if (!_replayWorldCfg.Value || src == null || MenuClose.Multiplayer()) return;
+            if (src == null || MenuClose.Multiplayer()) return;
+            _dialFor = src;
+            _dialShow.Set(src);
+            if (!_replayWorldCfg.Value) return;
             _skyFor = src;
             try { _skyStage.Begin(src.Sky); }
             catch (System.Exception e) { SkyFailed(e); }
@@ -49,6 +56,16 @@ namespace ForestOverlay.Modules
         private void TickReplaySky(Attempt src, float t)
         {
             if (src == null || GameLoading.Now) return;
+            if (ReferenceEquals(_dialFor, src))
+            {
+                try { _dialShow.Show(t); }
+                catch (System.Exception e)
+                {
+                    Ctx.Log.LogWarning("Replay dial: the watcher's own stays, " + e.GetType().Name + ": " + e.Message);
+                    _dialFor = null;
+                    _dialShow.Clear();
+                }
+            }
             if (ReferenceEquals(_skyFor, src))
             {
                 try { _skyStage.Show(src.Sky, t); }
@@ -98,6 +115,8 @@ namespace ForestOverlay.Modules
         {
             _skyFor = _worldFor = null;
             _blackNow = false;
+            _dialFor = null;
+            if (_dialShow != null) _dialShow.Clear();
             if (_skyStage != null) _skyStage.Release();
             if (_worldStage != null) _worldStage.Clear();
             if (_partStage != null) _partStage.Clear();
