@@ -1,0 +1,298 @@
+
+== mutant_female(Clone)0040 kind mutant_female hp 32 look 1.05;20007;EnemySkin_FemaleSkinny,FemaleHair,Displacement Trail (Instance),Displacement Idle (Instance);0,100
+RENDERER COUNT live 19 copy 20
+  MATERIAL mutant_female_BASE/char_female_mutant_mesh live EnemySkin_FemaleSkinny(Mutant_Female_Skinny_Albedo), copy EnemySkin_Female(Mutant_Female_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 15 live mainHitTrigger copy Sphere
+  ORDER 16 live char_Female_Mutant_hair copy mainHitTrigger
+  MATERIAL mutant_female_BASE/char_Female_Mutant_hair live FemaleHair(Hair_AlbedoTransparency), copy Default-Diffuse,
+  ORDER 17 live AFS Grass Displacement Renderer Prefab 5 copy char_Female_Mutant_hair
+  MATERIAL AFS Grass Displacement Renderer Prefab 5 live Displacement Trail (Instance)(Trail Forces), copy Female_Mutant_Hair(Female_Mutant_Hair_Color),
+  missing on copy: AFS Grass Displacement Renderer Prefab 5
+  copy animator NONE
+shown 3 differences 9 left on copy 0 build 8.2 ms
+
+== mutant_male(Clone)0130 kind mutant_male hp 64 look 1.24;000000000040c;EnemySkin_Pale,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Pale(Mutant_Male_Blue_Albedo),
+    block on live: _Color (0.61, 0.73, 0.81, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 2 differences 8 left on copy 0 build 10.0 ms
+
+== mutant_female(Clone)0050 kind mutant_female hp 65 look 1.08;20006;EnemySkin_Female_Painted,Displacement Trail (Instance),Displacement Idle (Instance);50,0
+RENDERER COUNT live 19 copy 20
+  ok mutant_female_BASE/char_female_mutant_mesh EnemySkin_Female_Painted(Mutant_Female_Ink_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 15 live mainHitTrigger copy Sphere
+  ORDER 16 live char_Female_Mutant_hair copy mainHitTrigger
+  ORDER 17 live AFS Grass Displacement Renderer Prefab 5 copy char_Female_Mutant_hair
+  MATERIAL AFS Grass Displacement Renderer Prefab 5 live Displacement Trail (Instance)(Trail Forces), copy Female_Mutant_Hair(Female_Mutant_Hair_Color),
+  missing on copy: AFS Grass Displacement Renderer Prefab 5
+  copy animator NONE
+shown 2 differences 7 left on copy 0 build 7.9 ms
+
+== mutant_male(Clone)0110 kind mutant_male hp 104 look 1.10;0002000600c8c;EnemyClubMat,RegularClub,Torch,EnemySkin_Male4,male_props3_mat,Leader_Props_Holder_diffuse,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,4,67,0,52,14,0,0,22,8,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/char_club_mesh1 EnemyClubMat(Enemy_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/leaderProp_skullLight_Skull RegularClub(Regular_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Render Torch(Flashlight_Diffuse),
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Male4(Mutant_Male_Ink4_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  SHAPES off 1.546144 mutant_male_BASE/char_male_mutant_mesh1 of 29
+  ok mutant_male_BASE/props3 male_props3_mat(MaleWires),
+  ok mutant_male_BASE/char_leaderProp_skullLight_Holding Leader_Props_Holder_diffuse(Leader_Props_Holder_diffuse),
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 7 differences 9 left on copy 0 build 9.8 ms
+
+== mutant_male(Clone)0100 kind mutant_male hp 129 look 1.17;000200060049c;EnemyClubMat,RegularClub,Torch,EnemySkin_Painted_leader,male_props1_mat,Leader_Props_Holder_diffuse,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,5,53,10,18,0,0,18,6,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/char_club_mesh1 EnemyClubMat(Enemy_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/leaderProp_skullLight_Skull RegularClub(Regular_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Render Torch(Flashlight_Diffuse),
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Painted_leader(Mutant_Male_Ink8_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ok mutant_male_BASE/props1 male_props1_mat(CD_EAR_DIFFUSE 2),
+  ok mutant_male_BASE/char_leaderProp_skullLight_Holding Leader_Props_Holder_diffuse(Leader_Props_Holder_diffuse),
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 7 differences 8 left on copy 0 build 9.6 ms
+
+== mutant_male(Clone)0120 kind mutant_male hp 52 look 1.10;204030000042c;TennisBall_PickUp,StickHeld,FlameRoundYellowParticle,EnemySkin__FireMan,male_props2_mat,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,5,0,0,0,58,0,0,28,19,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_Hips/tennisBallBelt/TennisBall_High (2) TennisBall_PickUp(TennisBallColor),
+  ok mutant_male_BASE/char_Hips/tennisBallBelt/TennisBall_High (7) TennisBall_PickUp(TennisBallColor),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/FireStick StickHeld(stick_diff),
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin__FireMan(Mutant_Diffuse_Ink_v5),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  SHAPES off 1.179717 mutant_male_BASE/char_male_mutant_mesh1 of 29
+  ok mutant_male_BASE/props2 male_props2_mat(CD_EAR_DIFFUSE 1),
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 6 differences 9 left on copy 0 build 9.5 ms
+
+== mutant_male(Clone)0150 kind mutant_male hp 43 look 1.03;000000000020c;EnemySkin_MaleSkinny,Displacement Trail (Instance),Displacement Idle (Instance);
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_male_mutant_LOW_skinny EnemySkin_MaleSkinny(Mutant_Male_Skinny_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 2 differences 8 left on copy 0 build 9.6 ms
+
+== mutant_male(Clone)0140 kind mutant_male hp 35 look 1.05;0000000000200;EnemySkin_Pale;
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_male_mutant_LOW_skinny EnemySkin_Pale(Mutant_Male_Blue_Albedo),
+    block on live: _Color (0.61, 0.73, 0.81, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  copy animator NONE
+shown 1 differences 5 left on copy 0 build 9.4 ms
+
+== mutant_female(Clone)0040 kind mutant_female hp 9 look 1.05;20007;EnemySkin_FemaleBurnt,FemaleHair,Displacement Trail (Instance),Displacement Idle (Instance);0,100
+RENDERER COUNT live 19 copy 20
+  ok mutant_female_BASE/char_female_mutant_mesh EnemySkin_FemaleBurnt(Mutant_Female_Burned_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 1 _Damage2 0.5 _Damage3 0.5 _Damage4 1
+  ORDER 15 live mainHitTrigger copy Sphere
+  ORDER 16 live char_Female_Mutant_hair copy mainHitTrigger
+  MATERIAL mutant_female_BASE/char_Female_Mutant_hair live FemaleHair(Hair_AlbedoTransparency), copy Default-Diffuse,
+  ORDER 17 live AFS Grass Displacement Renderer Prefab 5 copy char_Female_Mutant_hair
+  MATERIAL AFS Grass Displacement Renderer Prefab 5 live Displacement Trail (Instance)(Trail Forces), copy Female_Mutant_Hair(Female_Mutant_Hair_Color),
+  missing on copy: AFS Grass Displacement Renderer Prefab 5
+  copy animator NONE
+shown 3 differences 8 left on copy 0 build 9.3 ms
+
+== mutant_male(Clone)0130 kind mutant_male hp 42 look 1.24;000000000040c;EnemySkin_Male_Burnt,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Male_Burnt(Mutant_Male_Burned_Albedo),
+    block on live: _Color (0.61, 0.73, 0.81, 1.00) _Damage1 1 _Damage2 0.5 _Damage3 0.5 _Damage4 1
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 2 differences 8 left on copy 0 build 10.5 ms
+
+== mutant_male(Clone)0100 kind mutant_male hp 124 look 1.17;000200060049c;EnemyClubMat,RegularClub,Torch,EnemySkin_Male_Burnt,male_props1_mat,Leader_Props_Holder_diffuse,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/char_club_mesh1 EnemyClubMat(Enemy_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/leaderProp_skullLight_Skull RegularClub(Regular_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Render Torch(Flashlight_Diffuse),
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Male_Burnt(Mutant_Male_Burned_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ok mutant_male_BASE/props1 male_props1_mat(CD_EAR_DIFFUSE 2),
+  ok mutant_male_BASE/char_leaderProp_skullLight_Holding Leader_Props_Holder_diffuse(Leader_Props_Holder_diffuse),
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 7 differences 8 left on copy 0 build 9.9 ms
+
+== mutant_male(Clone)0140 kind mutant_male hp 35 look 1.05;000000000040c;EnemySkin_Pale,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Pale(Mutant_Male_Blue_Albedo),
+    block on live: _Color (0.61, 0.73, 0.81, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 2 differences 8 left on copy 0 build 170.5 ms
+
+== mutant_male(Clone)0110 kind mutant_male hp 104 look 1.10;0002000600c8c;EnemyClubMat,RegularClub,Torch,EnemySkin_Male4,male_props3_mat,Leader_Props_Holder_diffuse,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/char_club_mesh1 EnemyClubMat(Enemy_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/leaderProp_skullLight_Skull RegularClub(Regular_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Render Torch(Flashlight_Diffuse),
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Male4(Mutant_Male_Ink4_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ok mutant_male_BASE/props3 male_props3_mat(MaleWires),
+  ok mutant_male_BASE/char_leaderProp_skullLight_Holding Leader_Props_Holder_diffuse(Leader_Props_Holder_diffuse),
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 7 differences 8 left on copy 0 build 9.6 ms
+
+== mutant_baby(Clone)0040 kind mutant_baby hp 5 look 1.00;1;Baby_Skin;
+  ok baby_ANIM_base/char_KID_2 Baby_Skin(BABY_DIFFUSE),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  copy animator NONE
+shown 1 differences 1 left on copy 0 build 1.8 ms
+
+== male_creepy(Clone)0010 kind male_creepy hp 200 look 1.10;1;Armsy_Skin;
+RENDERER COUNT live 2 copy 3
+  ok MaleCreepy_BASE3/char_male_creepy_geo Armsy_Skin(Distort_Cannibal_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 1 live BreakWalls copy Sphere
+  copy animator NONE
+shown 1 differences 3 left on copy 0 build 2.1 ms
+
+== mutant_male(Clone)0150 kind mutant_male hp 43 look 1.03;000000000040c;EnemySkin_MaleSkinny,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_MaleSkinny(Mutant_Male_Skinny_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 2 differences 8 left on copy 0 build 9.0 ms
+
+== mutant_male(Clone)0120 kind mutant_male hp 52 look 1.10;204030000042c;TennisBall_PickUp,StickHeld,FlameRoundYellowParticle,EnemySkin__FireMan,male_props2_mat,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,3,23,35,29,14,0,0,17,6,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_Hips/tennisBallBelt/TennisBall_High (2) TennisBall_PickUp(TennisBallColor),
+  ok mutant_male_BASE/char_Hips/tennisBallBelt/TennisBall_High (7) TennisBall_PickUp(TennisBallColor),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/FireStick StickHeld(stick_diff),
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin__FireMan(Mutant_Diffuse_Ink_v5),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ok mutant_male_BASE/props2 male_props2_mat(CD_EAR_DIFFUSE 1),
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 6 differences 8 left on copy 0 build 9.4 ms
+
+== mutant_male(Clone)0160 kind mutant_male hp 104 look 1.10;00020008f0c4c;EnemyClubMat,Arm,Leg,RegularClub,Candle,EnemySkin_Male3,male_props3_mat,Leader_Props_Holder_diffuse,Displacement Trail (Instance),Displacement Idle (Instance);0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/char_club_mesh1 EnemyClubMat(Enemy_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeLitSkulls/leaderProps_limbs/leaderProp_Limbs_Arms Arm(Arm_Albedo),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeLitSkulls/leaderProps_limbs/leaderProp_Limbs_Leg Leg(Leg_Albedo),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeLitSkulls/leaderProps_limbs/leaderProp_Limbs_Skulls RegularClub(Regular_Club_diffuse),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeLitSkulls/leaderProps_limbs/Candle/Flame Candle(Candle),
+  ok mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/leaderCapeLitSkulls/leaderProps_limbs/Candle/Flame Candle(Candle),
+  ok mutant_male_BASE/char_male_mutant_mesh1 EnemySkin_Male3(Mutant_Male_Ink3_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ok mutant_male_BASE/props3 male_props3_mat(MaleWires),
+  ok mutant_male_BASE/char_leaderProp_Limbs_Holder Leader_Props_Holder_diffuse(Leader_Props_Holder_diffuse),
+  ORDER 48 live char_Facemask copy Sphere
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 10 differences 8 left on copy 0 build 9.0 ms
+
+== mutant_male(Clone)0170 kind mutant_male hp 52 look 1.27;000000000010d;EnemySkin_Pale,FaceMask,Displacement Trail (Instance),Displacement Idle (Instance);
+RENDERER COUNT live 52 copy 53
+  ok mutant_male_BASE/char_male_mutant_LOW EnemySkin_Pale(Mutant_Male_Blue_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  ORDER 48 live char_Facemask copy Sphere
+  MATERIAL mutant_male_BASE/char_Facemask live FaceMask(Facemask_AlbedoTransparency), copy Default-Material,
+  ORDER 49 live mainHitTrigger copy char_Facemask
+  ORDER 50 live AFS Grass Displacement Renderer Prefab 4 copy mainHitTrigger
+  MATERIAL AFS Grass Displacement Renderer Prefab 4 live Displacement Trail (Instance)(Trail Forces), copy Default-Diffuse,
+  MESH AFS Grass Displacement Renderer Prefab 4 live Quad (UnityEngine.Mesh) copy Cube (UnityEngine.Mesh)
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator NONE
+shown 3 differences 9 left on copy 0 build 9.0 ms
+
+== mutant_creepy_fat(Clone)0010 kind mutant_creepy_fat hp 200 look 1.30;1;CowManSkin;
+RENDERER COUNT live 1 copy 2
+  ok fat_creepy_ANIM_base/fat_creepy_RIG_REF:fat_creepy_mesh CowManSkin(Fat_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  MESH fat_creepy_ANIM_base/fat_creepy_RIG_REF:fat_creepy_mesh live fat_creepy_RIG_REF_fat_creepy_mesh_LOD3 (UnityEngine.Mesh) copy fat_creepy_RIG_REF:fat_creepy_mesh (UnityEngine.Mesh)
+  copy animator NONE
+shown 1 differences 3 left on copy 0 build 2.8 ms
+
+== female_creepy(Clone)0010 kind female_creepy hp 175 look 1.37;1;FemaleCreepy;
+RENDERER COUNT live 1 copy 2
+  ok female_creepy_BASE/char_female_creepy_GEO FemaleCreepy(Vaginia_Albedo),
+    block on live: _Color (1.00, 1.00, 1.00, 1.00) _Damage1 0 _Damage2 0 _Damage3 0 _Damage4 0
+  MESH female_creepy_BASE/char_female_creepy_GEO live char_female_creepy_GEO_LOD2 (UnityEngine.Mesh) copy char_female_creepy_GEO (UnityEngine.Mesh)
+  copy animator NONE
+shown 1 differences 3 left on copy 0 build 3.3 ms
+
+== mutant_female(Clone)0050 kind mutant_female hp 65 look 
+RENDERER COUNT live 19 copy 20
+  shown live False copy True mutant_female_BASE/char_clothes_mesh1
+  shown live False copy True mutant_female_BASE/char_female_mutant_mesh
+  ORDER 15 live mainHitTrigger copy Sphere
+  ORDER 16 live char_Female_Mutant_hair copy mainHitTrigger
+  ORDER 17 live AFS Grass Displacement Renderer Prefab 5 copy char_Female_Mutant_hair
+  shown live False copy True AFS Grass Displacement Renderer Prefab 5
+  copy animator NONE
+  SCALE live 1.08 copy 1
+shown 0 differences 9 left on copy 0 build 7.6 ms
