@@ -41,8 +41,18 @@ namespace ForestOverlay.Game
 
         private GameObject _holder;
         private Transform _body;
-        private readonly List<ParticleSystem> _particles = new List<ParticleSystem>();   // the topmost ones: Simulate takes the rest along
-        private readonly List<float> _since = new List<float>();   // each one's start on the run's clock, as it was last simulated
+        // One particle system. Simulate takes the ones below it along.
+        private sealed class Layer
+        {
+            public ParticleSystem P;
+            public int Part;     // of the thing's parts, -1 = none
+            public int Top;      // the topmost one it hangs under, or itself
+            public float Since;  // its start on the run's clock, as it was last simulated
+            public bool Seen;    // this frame
+            public float From;   // this frame: when it came on
+        }
+
+        private readonly List<Layer> _layers = new List<Layer>();
         private Light[] _lights;
         private float[] _intensity;
         private readonly List<GameObject> _sounds = new List<GameObject>();
@@ -210,12 +220,6 @@ namespace ForestOverlay.Game
             return parts;
         }
 
-        private int PartOf(ParticleSystem particles)
-        {
-            for (int i = 0; i < _parts.Length; i++) if (_parts[i] is ParticleSystemRenderer && _parts[i].transform == particles.transform) return i;
-            return -1;
-        }
-
         /// How many parts a recording must speak of to fit this copy.
         public int Parts { get { return _parts != null ? _parts.Length : 0; } }
 
@@ -248,16 +252,16 @@ namespace ForestOverlay.Game
                 main.playOnAwake = false;
                 all[i].useAutoRandomSeed = false;   // a jump back shows the same burst
                 all[i].randomSeed = (uint)(i + 1);
-                Transform up = all[i].transform.parent;
-                bool top = true;
-                while (up != null && top)
-                {
-                    if (up.GetComponent<ParticleSystem>() != null) top = false;
-                    up = up.parent;
-                }
-                if (!top) continue;
-                _particles.Add(all[i]);
-                _since.Add(float.NaN);
+                Layer l = new Layer();
+                l.P = all[i];
+                l.Part = -1;
+                for (int k = 0; _parts != null && k < _parts.Length; k++)
+                    if (_parts[k] is ParticleSystemRenderer && _parts[k].transform == all[i].transform) l.Part = k;
+                // Parents come first in the list.
+                l.Top = _layers.Count;
+                for (int k = 0; k < _layers.Count; k++)
+                    if (_layers[k].Top == k && all[i].transform.IsChildOf(_layers[k].P.transform)) l.Top = k;
+                _layers.Add(l);
             }
         }
 
@@ -287,8 +291,8 @@ namespace ForestOverlay.Game
         }
 
         /// Off, or on at this moment of its life. `flash`: its light dies away
-        /// (a blast). `o`: the recorded thing it shows at `t`, null for a blast.
-        public void Show(EffectMove move, float by, float age, bool flash, PropTrack o, float t)
+        /// (a blast). `start`: when it came. `o`: the recorded thing it shows at `t`, null for a blast.
+        public void Show(EffectMove move, float by, float start, bool flash, PropTrack o, float t)
         {
             On = move != EffectMove.Off;
             if (!On)
@@ -299,25 +303,59 @@ namespace ForestOverlay.Game
             }
             if (!_holder.activeSelf) _holder.SetActive(true);
             bool states = o != null && _seeing && o.States.Count > 0 && o.Parts == Parts;
-            for (int i = 0; i < _particles.Count; i++)
+            for (int i = 0; i < _layers.Count; i++)
             {
                 // A splash or a flame has the age of its own start, not of the throw.
-                float since = t - age;
-                int part = states ? PartOf(_particles[i]) : -1;
-                if (part >= 0)
-                {
-                    if ((_seen & (1UL << part)) == 0) { _since[i] = float.NaN; continue; }
-                    since = o.SeenSince(t, part);
-                }
-                bool afresh = move == EffectMove.Jump || _since[i] != since;
-                if (!afresh && move == EffectMove.Hold) continue;
-                _since[i] = since;
-                // Not in Unity's fixed steps when it plays on: a slow replay's frame is shorter than one.
-                _particles[i].Simulate(afresh ? Mathf.Max(0f, t - since) : by, true, afresh, afresh);
+                Layer l = _layers[i];
+                l.Seen = !states || l.Part < 0 || (_seen & (1UL << l.Part)) != 0;
+                l.From = states && l.Part >= 0 && l.Seen ? o.SeenSince(t, l.Part) : start;
             }
+            for (int i = 0; i < _layers.Count; i++) if (_layers[i].Top == i) Step(i, move, by, t);
             if (!flash) return;
-            float left = Mathf.Clamp01(1f - age / LightSeconds);
+            float left = Mathf.Clamp01(1f - (t - start) / LightSeconds);
             for (int i = 0; i < _lights.Length; i++) _lights[i].intensity = _intensity[i] * left;
+        }
+
+        // A topmost system and all below it. In one go when the ones that are
+        // seen came on together (one may feed another), whether the topmost
+        // is seen itself or not; else each by itself at its own age.
+        private void Step(int top, EffectMove move, float by, float t)
+        {
+            Layer first = null;
+            bool together = true, going = true;
+            for (int i = top; i < _layers.Count; i++)
+            {
+                Layer l = _layers[i];
+                if (l.Top != top || !l.Seen) continue;
+                if (first == null) first = l;
+                if (l.From != first.From) together = false;
+                if (l.Since != l.From) going = false;
+            }
+            if (first == null)
+            {
+                for (int i = top; i < _layers.Count; i++) if (_layers[i].Top == top) _layers[i].Since = float.NaN;
+                return;
+            }
+            if (together)
+            {
+                Simulate(_layers[top].P, true, move == EffectMove.Jump || !going, move, by, t - first.From);
+                for (int i = top; i < _layers.Count; i++) if (_layers[i].Top == top) _layers[i].Since = first.From;
+                return;
+            }
+            for (int i = top; i < _layers.Count; i++)
+            {
+                Layer l = _layers[i];
+                if (l.Top != top) continue;
+                if (l.Seen) Simulate(l.P, false, move == EffectMove.Jump || l.Since != l.From, move, by, t - l.From);
+                l.Since = l.Seen ? l.From : float.NaN;
+            }
+        }
+
+        private static void Simulate(ParticleSystem p, bool below, bool afresh, EffectMove move, float by, float age)
+        {
+            if (!afresh && move == EffectMove.Hold) return;
+            // Not in Unity's fixed steps when it plays on: a slow replay's frame is shorter than one.
+            p.Simulate(afresh ? Mathf.Max(0f, age) : by, below, afresh, afresh);
         }
 
         public void Sound(bool on)

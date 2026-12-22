@@ -272,6 +272,18 @@ namespace ForestOverlay.Game
             for (int i = Things.Count - 1; i >= 0; i--) if (Things[i].Key == key) Things.RemoveAt(i);
         }
 
+        /// What a script on a thrown thing belongs to: the nearest object made
+        /// from a prefab, up to the one the physics moves, else that one. Not
+        /// above it: a trap's bomb is not the trap. Null with no Rigidbody.
+        public static Transform Thrown(Component script)
+        {
+            Rigidbody body = script.GetComponentInParent<Rigidbody>();
+            if (body == null) return null;
+            for (Transform up = script.transform; up != body.transform; up = up.parent)
+                if (up.name.IndexOf("(Clone)", StringComparison.Ordinal) > 0) return up;
+            return body.transform;
+        }
+
         /// Something was thrown, shot, dropped or put down (Game/ThrowWatch).
         /// A bomb is left to its own fuse.
         public static void Follow(Transform root)
@@ -330,11 +342,7 @@ namespace ForestOverlay.Game
                 // The multi-thrower's bomb rides in a shell that has the Rigidbody
                 // (MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed, live
                 // 2026-12-22): what is shown is the nearest object made from a prefab.
-                Transform moves = null;
-                for (Transform up = bomb.transform; up != null && moves == null; up = up.parent)
-                    if (up.name.IndexOf("(Clone)", StringComparison.Ordinal) > 0) moves = up;
-                Rigidbody body = bomb.GetComponentInParent<Rigidbody>();
-                if (moves == null) moves = body != null ? body.transform : bomb.transform;
+                Transform moves = Thrown(bomb) ?? bomb.transform;
                 Add(bomb, moves, moves, bomb.GetInstanceID());
             }
             catch (Exception) { }

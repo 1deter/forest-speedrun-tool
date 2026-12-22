@@ -173,7 +173,7 @@ namespace ForestOverlay.Game
             catch (Exception e) { Fail(e); }
         }
 
-        /// The object the physics moves is the thing: a felled tree's log hangs
+        /// What the physics moves is the thing (PropWatch.Thrown): a felled tree's log hangs
         /// on its pool, a trap's molotov in its trap. Not one in somebody's hand.
         private static void BodyPrefix(object __instance)
         {
@@ -182,7 +182,7 @@ namespace ForestOverlay.Game
                 Component c = __instance as Component;
                 Rigidbody body = c != null ? c.GetComponentInParent<Rigidbody>() : null;
                 if (body == null || body.GetComponentInParent<Animator>() != null || body.GetComponentInChildren<Animator>() != null) return;
-                PropWatch.Follow(body.transform);
+                PropWatch.Follow(PropWatch.Thrown(c));
             }
             catch (Exception e) { Fail(e); }
         }
