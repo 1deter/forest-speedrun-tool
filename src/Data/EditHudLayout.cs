@@ -13,7 +13,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
 
     /// The timer page's option groups a layout may not use.
-    public enum TimerOption { SplitsShown, Backdrop, Columns, Headings, UnderTheClock, Colours }
+    public enum TimerOption { SplitsShown, Columns, Headings, UnderTheClock, Colours }
 
     /// What one Esc does in Edit HUD (T-0773, T-0877).
     public enum EditEsc { None, LeaveLevel, Done }
@@ -36,14 +36,12 @@ namespace ForestOverlay.Data
 
         /// Whether layout `look` uses `option`: a layout hides what it does
         /// not draw and never rewrites it (the setting keeps its value). The
-        /// compact layout has no backdrop; the clock alone has no splits,
-        /// columns or lines under it.
+        /// clock alone has no splits, columns or lines under it; the backdrop
+        /// is every layout's (T-1073).
         public static bool Uses(TimerLook look, TimerOption option)
         {
             switch (option)
             {
-                case TimerOption.Backdrop:
-                    return look == TimerLook.Panel || look == TimerLook.ClockOnly;
                 case TimerOption.SplitsShown:
                 case TimerOption.Columns:
                 case TimerOption.Headings:

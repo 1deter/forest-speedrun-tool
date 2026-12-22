@@ -252,7 +252,7 @@ var S={
   +'<h2>LAYOUT</h2>'+opt('',seg(['PANEL','COMPACT','CLOCK'],c?'COMPACT':'PANEL')).replace('<span></span>','')
   +opt('Splits shown','<span class="seg"><span>-</span><span class="val" style="border:none">8</span><span>+</span></span>')
   +opt('Decimals',seg(['0','1','2','3'],c?'1':'2'))
-  +(c?'':opt('Backdrop',sl(62)))
+  +opt('Backdrop',sl(c?0:62))
   +'<h2>COLUMNS</h2>'+tick(1,'Delta')+tick(0,'Live delta')+tick(1,'Split time')+tick(0,'Segment time')+tick(0,'Headings')
   +'<h2>UNDER THE CLOCK</h2>'+ln(0,'Previous segment')+ln(c,'Sum of best')+ln(0,'Best possible time')+ln(0,'Attempts')+(c?ln(1,'Speed'):'')
   +'<h2>COLOURS</h2>'+opt('Ahead','<span class="sw" style="background:var(--green)"></span>')+opt('Behind','<span class="sw" style="background:var(--red)"></span>')+opt('Best segment','<span class="sw" style="background:var(--gold)"></span>')},

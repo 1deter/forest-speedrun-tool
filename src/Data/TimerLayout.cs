@@ -134,6 +134,8 @@ namespace ForestOverlay.Data
         /// 2026-12-16, ui-pass.md; it was 62% until T-0893).
         public const int DefaultShown = 8;
         public const float DefaultOpacity = 0.86f;
+        /// The compact look's own backdrop: none until the runner sets it (T-1073).
+        public const float DefaultCompactOpacity = 0f;
         /// The default before T-0893.
         public const float OldDefaultOpacity = 0.62f;
 

@@ -185,6 +185,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(9, TimerLayout.LineDefaults.Length);
             Assert.Equal(8, TimerLayout.DefaultShown);
             Assert.Equal(0.86f, TimerLayout.DefaultOpacity);
+            Assert.Equal(0f, TimerLayout.DefaultCompactOpacity);   // compact stays bare until its slider is moved (T-1073)
             // The finish screen: split time and delta; best possible time and attempts; 10 rows.
             Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultColumnDefaults);
             Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultLineDefaults);

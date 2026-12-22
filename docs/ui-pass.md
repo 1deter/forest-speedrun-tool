@@ -153,7 +153,8 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
   clock.
 - Two transparent layouts a runner picks: the panel with no backdrop
   (since 2026-12-22 the Backdrop slider at 0, not a layout, T-1073),
-  and the compact right-aligned list (its band ends at the split's
+  and the compact right-aligned list (its own Backdrop slider, 0 until
+  moved, T-1073; its band ends at the split's
   name; "a lot nicer than the transparent LiveSplit" for the outline).
 - The results panel is customised like the timer: every column and line
   is its own setting, and it names what its deltas compare against

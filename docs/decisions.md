@@ -2428,8 +2428,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   respect the transparency of the backdrop ... definitely wasn't in the
   mocks"). A build thread had added it on 2026-12-13 for red over sunlit
   leaves; a contrast fix that draws something new is the author's call.
-  COMPACT has no backdrop or slider and keeps the dark band of its
-  current split, as its mock.
+  Every layout has the slider (author, same day: "backdrop should be
+  customisable for all modes"). As built: COMPACT keeps a value of its
+  own, 0% until moved, so nobody's changes by itself; its current
+  split's band is the yellow tint too, not dark.
 - **No TRANSPARENT timer** (author: "redundant if that functionality is
   also achieved by just dragging the opacity slider to 0"): a saved one
   becomes the panel at 0%. The one difference: the current split's band

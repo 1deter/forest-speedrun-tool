@@ -142,7 +142,7 @@
   .mini .t{font-size:20px;font-weight:500}
   .mini .c{font-size:13px;letter-spacing:.05em;color:#d0d0d0;margin-bottom:6px}
   .mini .m{display:grid;grid-template-columns:auto 66px 84px;column-gap:12px;font-size:17px;font-weight:500;text-transform:uppercase;line-height:30px;font-variant-numeric:tabular-nums;padding:0 10px;margin-right:-10px}
-  .mini .m.cur{background:rgba(0,0,0,.62);box-shadow:inset -3px 0 0 var(--yellow)}
+  .mini .m.cur{background:rgba(227,195,0,.22);box-shadow:inset -3px 0 0 var(--yellow)}
   .mini .m.future{color:#cfcfcf}
   .mini .k{font-size:50px;font-weight:600;line-height:58px;font-variant-numeric:tabular-nums;margin-top:2px}
   .res{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:640px;background:rgba(0,0,0,.86);padding:26px 30px 22px;color:var(--dim)}
@@ -257,7 +257,7 @@ var N={
  sum:"Decided. Each summary line is its own setting in Edit HUD (previous segment, sum of best, best possible time, attempts), all off by default. Here a runner ticked two.",
  only:"One tick in Edit HUD: the clock alone, for a runner who wants only a timer.",
  clear:"The panel with its Backdrop slider at 0. The current split keeps its yellow band; the rest is outlined text.",
- mini:"A layout a runner picks: a compact right-aligned list with no backdrop. The band on the current split now ends at its name.",
+ mini:"A layout a runner picks: a compact right-aligned list, its own Backdrop slider at 0 until moved. The band on the current split now ends at its name.",
  abort:"Decided: nothing dimmed. ABORTED in red and a grey, stopped clock are the only signs. Stays until the next run starts.",
  pb:"The default results panel. New: the comparison is named under the category, as in the timer, so the deltas read by themselves. Lean by default: split time (the clock at the split) and delta; best possible time and attempts. Proposed: one key hides it and shows it again until the next run starts; the keys drawn are placeholders.",
  nvmany:"More than three reasons: the first three, then how many more; F4 at the bottom right already opens the full report. The panel never grows past that.",
