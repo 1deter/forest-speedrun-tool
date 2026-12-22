@@ -3195,7 +3195,8 @@ finish counts as a new best.
   on. Hunger, thirst and days survived stand still meanwhile.
 - **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
   sounds; the rolls for new weather are stopped until the end, when the next
-  one is 60 s away. No lightning flash and no rainbow yet.
+  one is 60 s away. The lightning is its lights alone, by the replay's clock;
+  no rainbow yet.
 - A run from before T-1212 gets the clock alone, at the game's pace.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.

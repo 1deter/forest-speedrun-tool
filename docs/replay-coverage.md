@@ -108,7 +108,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Log sled, raft, houseboat, glider, zipline | partly | partly | partly | the runner moves, the thing they ride does not; a raft is not put back by a load either (**nobody**) |
 | Ropes | ? | yes | yes | **nobody** |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
-| Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no lightning flash, no rainbow |
+| Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |
 | Sleeping: the black screen, the hours gone | no | n/a | n/a | **nobody** |
 | Cutscenes: opening, waking, keycard walk, endings | partly | replayed | replayed | the body plays it; props, cuts and black screens do not (**nobody**) |
 
