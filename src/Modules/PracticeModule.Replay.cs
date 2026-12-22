@@ -68,7 +68,8 @@ namespace ForestOverlay.Modules
         private int _labHold;   // raised when something else moves the runner: HoldForLab lets go
 
         /// Where the runner stands. In noclip they are landed first: a restore drops noclip
-        /// where it is, and the place kept would be in the air or inside a rock.
+        /// where it is, and the place kept would be in the air or inside a rock. High up, the
+        /// place is where noclip began.
         public Place HerePlace(string why)
         {
             if (OnKeepingPlace != null) OnKeepingPlace(why);
@@ -116,7 +117,8 @@ namespace ForestOverlay.Modules
             while (Time.realtimeSinceStartup - start < 30f &&
                    (Time.realtimeSinceStartup - start < 1f || !EndgameLoader.Settled()))
             {
-                if (hold != _labHold || ReplayStartBusy || Ctx.Run.Active) yield break;
+                // A save or a capture only reads him: he is held through it, or he falls.
+                if (hold != _labHold || Ctx.Run.Active || (ReplayStartBusy && !_savestates.Capturing)) yield break;
                 if (Ctx.Player.Found) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
                 yield return null;
             }

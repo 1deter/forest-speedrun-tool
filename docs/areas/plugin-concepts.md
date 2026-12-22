@@ -57,7 +57,8 @@ concept before changing its feature. Where the code lives:
   where he took off; ground within 3 m is stood on, higher he falls from
   rest. One `Noclip: off` line says what was done. WATCH of a spot with a start
   state lands him before it keeps his place (`PracticeModule.HerePlace`), so
-  the replay's end puts him back on the ground, not in the air or a rock.
+  the replay's end puts him back on the ground, not in the air or a rock; with
+  no ground within 3 m below, that place is where he took off.
 - **Fullbright** (Views > WORLD, last under SHOW; its key is unbound,
   T-0451): an even white light in the night, the caves and the lab, 0 to 100
   (`Data/BrightLevel`, kept; the tick is off at every launch). It writes the

@@ -451,8 +451,8 @@ namespace ForestOverlay.Modules
             if (why.Length > 0) { NoNoclip(why); return; }
             _practice.OnMoving -= DropNoclip;
             _practice.OnMoving += DropNoclip;
-            _practice.OnKeepingPlace -= EndNoclip;
-            _practice.OnKeepingPlace += EndNoclip;
+            _practice.OnKeepingPlace -= LandNoclip;
+            _practice.OnKeepingPlace += LandNoclip;
             _practice.LeaveSpot("the player took off with noclip");
             Ctx.Practice.Mark("noclip");
             _noclipFlew = false;
@@ -511,11 +511,14 @@ namespace ForestOverlay.Modules
         }
 
         /// The player lands where he is: out of anything solid, on ground that is near, no fall behind him.
-        private void EndNoclip(string why)
+        private void EndNoclip(string why) { EndNoclip(why, false); }
+        private void LandNoclip(string why) { EndNoclip(why, true); }   // PracticeModule.OnKeepingPlace
+
+        private void EndNoclip(string why, bool standing)
         {
             if (!NoclipOn) return;
             string found, did;
-            Vector3 at = _noclip.Land(out found);
+            Vector3 at = _noclip.Land(standing, out found);
             float yaw = _noclip.Yaw, pitch = _noclip.Pitch;
             _noclip.Release();
             _practice.LandAt(at, yaw, pitch, out did);
@@ -1280,7 +1283,7 @@ namespace ForestOverlay.Modules
             if (_freeCam != null) _freeCam.End();
             _freeCamOn = false;
             EndNoclip("shut down");
-            if (_practice != null) { _practice.OnMoving -= DropNoclip; _practice.OnKeepingPlace -= EndNoclip; }
+            if (_practice != null) { _practice.OnMoving -= DropNoclip; _practice.OnKeepingPlace -= LandNoclip; }
             if (_brightSaveAt >= 0f) SaveBright();
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);

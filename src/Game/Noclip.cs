@@ -346,8 +346,9 @@ namespace ForestOverlay.Game
         private int _mask;
         private bool _cave;
 
-        /// Where to put the player down. Call before Release; `report` says what was done.
-        public Vector3 Land(out string report)
+        /// Where to put the player down. Call before Release; `report` says what was done. `standing` =
+        /// a place to come back to later: with no ground near below, where noclip began.
+        public Vector3 Land(bool standing, out string report)
         {
             Vector3 at = _pos;
             StringBuilder said = new StringBuilder();
@@ -400,6 +401,11 @@ namespace ForestOverlay.Game
                 {
                     at.y -= Mathf.Max(0f, drop - 0.02f);
                     said.Append(", put down ").Append(drop.ToString("F1")).Append(" m");
+                }
+                else if (standing)
+                {
+                    at = _start;
+                    said.Append(", no ground near below: back to where noclip began");
                 }
                 report = said.ToString();
                 return at;

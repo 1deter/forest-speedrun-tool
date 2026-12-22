@@ -702,6 +702,7 @@ namespace ForestOverlay.Modules
         /// A spot's run start can begin (its start is read): through Core/IRunStart.
         private void BeginRun(Segment s, string cause, RestartFrom from, RunPreset preset)
         {
+            _labHold++;
             // With the practice pack loaded no official run starts (author,
             // 2026-12-08, T-0474): the spot's save loads the same way and a
             // timed spot is timed as practice, like any other spot.
