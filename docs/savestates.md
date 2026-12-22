@@ -675,12 +675,14 @@ scenes that loaded, and a removal pass runs only when some came on.
   matching hands are kept, others emptied, the game equips 1.5 s on. Captures inside
   a cutscene keep the game's timing; a Full load is unchanged, but its
   re-equip stops when a Quick load starts.
-- **What is worn comes off too (T-1081).** The skipped game step also hid the
-  worn slots (chest, feet), and only the hands were done in its place: a
-  rebreather put on by the sea stayed on after a Quick load to a spot saved
+- **What is worn comes off too (T-1081).** The game's step
+  empties the two hands only (`HideAllEquiped`, IL), and a Quick load keeps
+  the player: a rebreather put on by diving in a cave stayed on after a Quick load to a spot saved
   without it, and `SetCounts` took the bag's one away. Now `TakeOffWorn`
   puts a worn item neither the save nor the capture has on into the bag,
-  before the load and once more after it.
+  before the load and once more after it. What stays worn gets its equip
+  effect again after the load (`RenewWorn`): the loaded stats have
+  `UseRebreather` false, so a kept rebreather was worn without air.
 
 - **The animation reset must not lower what the hands hold.**
   `Game/AnimReset` learns its rest (arms state and every bool) whenever the

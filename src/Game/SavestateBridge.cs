@@ -1666,9 +1666,9 @@ namespace ForestOverlay.Game
             return hands + (hands.Length > 0 && worn.Length > 0 ? ", " : "") + worn;
         }
 
-        // What is worn, not held (the rebreather, on the chest): the game's step takes it off with the hands
-        // (HideAllEquiped), and that step is skipped here, so it stayed on after a Quick load to a spot
-        // saved without it (T-1081). Put in the bag, no previous item equipped. "" when nothing came off.
+        // What is worn, not held (the rebreather, on the chest). A Quick load keeps the player, and the
+        // game's own step empties the hands alone (HideAllEquiped: slots 0 and 1, IL), so it stayed on at a
+        // spot saved without it (T-1081). Put in the bag, no previous item equipped. "" when nothing came off.
         private string TakeOffWorn(List<int> ours)
         {
             if (_unequipSlot == null) return "";
@@ -2072,6 +2072,7 @@ namespace ForestOverlay.Game
                 }
                 NoteHeld();
             }
+            string wornNote = RenewWorn(inv, saved);
             List<HandPlan.Step> steps = HandPlan.Build(saved, wanted, HeldIds());
             string[] how = new string[steps.Count];
             string error = null;
@@ -2140,6 +2141,7 @@ namespace ForestOverlay.Game
             if (!any) sb.Append(" nothing");
             sb.Append(", ").Append((int)((Time.realtimeSinceStartup - loaded) * 1000f)).Append(" ms after the load");
             if (body.Length > 0) sb.Append(", ").Append(body);
+            if (wornNote.Length > 0) sb.Append(", ").Append(wornNote);
             string counts = SetCounts(inv, saved, wanted, nameOf);
             if (counts.Length > 0) sb.Append(", ").Append(counts);
             if (error != null) sb.Append(" | failed: ").Append(error);
@@ -2284,6 +2286,31 @@ namespace ForestOverlay.Game
                 if (at != null && at.FieldType == typeof(float)) at.SetValue(inv, float.MaxValue);
             }
             catch (Exception) { }
+        }
+
+        // What stays worn through the load gets its equip effect again, as Equip gives it: the loaded stats
+        // say UseRebreather false, and the kept rebreather was worn without air (bridge, 2026-12-22, T-1081).
+        // Taken off first when the save has it in a slot, since those stats hold it already (as ReadySlot).
+        private string RenewWorn(object inv, int[] saved)
+        {
+            string renewed = "";
+            try
+            {
+                Array slots = _equipmentSlots.GetValue(inv) as Array;
+                for (int i = HandPlan.FirstWorn; slots != null && i < slots.Length; i++)
+                {
+                    int id = IdInSlot(i);
+                    object view = id > 0 ? ViewOf(inv, id, 0) : null;
+                    object item = view != null ? _viewItem.GetValue(view, null) : null;
+                    if (item == null) continue;
+                    object effect = _equipedEffect.GetValue(item);
+                    if (saved != null && Array.IndexOf(saved, id) >= 0) _applyEffects.Invoke(null, new object[] { effect, false, 1 });
+                    _applyEffects.Invoke(null, new object[] { effect, true, 1 });
+                    renewed += (renewed.Length > 0 ? ", " : "worn, its effect given again: ") + "item " + id;
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: the effect of what is worn failed: " + (ex.InnerException ?? ex).Message); }
+            return renewed;
         }
 
         // The game's step for a saved slot: the item's equipped effects off
