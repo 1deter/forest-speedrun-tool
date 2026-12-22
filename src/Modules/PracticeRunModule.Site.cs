@@ -221,18 +221,18 @@ namespace ForestOverlay.Modules
         /// WATCH / STOP on an online top time: the run's file is fetched once, then played by the replay
         /// camera like a saved attempt. `say` takes the words to show ("" clears them); `stillPicked` says whether the
         /// run is still the one picked when the fetch lands (else it is only cached).
-        public void WatchOnlineRun(long id, string runner, Say say, System.Func<bool> stillPicked)
+        public void WatchOnlineRun(long id, string runner, Segment spot, Say say, System.Func<bool> stillPicked)
         {
             Attempt a;
-            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchAttempt(a, SiteName(id, runner))); return; }
+            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchAttempt(a, SiteName(id, runner), spot)); return; }
             if (_onlineFetching != 0) return;
             if (string.IsNullOrEmpty(SiteUrl)) { say("No website address."); return; }
             _onlineFetching = id;
             say("Fetching the run...");
-            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, say, stillPicked));
+            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, spot, say, stillPicked));
         }
 
-        private IEnumerator WatchOnlineRoutine(long id, string runner, Say say, System.Func<bool> stillPicked)
+        private IEnumerator WatchOnlineRoutine(long id, string runner, Segment spot, Say say, System.Func<bool> stillPicked)
         {
             long code = 0;
             string body = null, error = null;
@@ -250,7 +250,7 @@ namespace ForestOverlay.Modules
             OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
             Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
             if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
-            say(WatchAttempt(a, SiteName(id, runner)));
+            say(WatchAttempt(a, SiteName(id, runner), spot));
         }
 
         private static string SiteName(long id, string runner) { return "site run " + id + " (" + runner + ")"; }

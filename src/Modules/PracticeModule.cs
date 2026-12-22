@@ -119,6 +119,15 @@ namespace ForestOverlay.Modules
         /// changes: a run in progress is void from here (author, v0.24.11:
         /// the clock ran on through a load restore until it finished).
         public Action OnRestartStarting;
+        /// Raised before a Go to moves the player off to typed coordinates (T-0451): a timed
+        /// attempt ends as unfinished, nothing is armed until the next Go or restart.
+        public Action OnLeavingSpot;
+        /// Raised before a teleport moves the player: noclip lets him go first (T-0451).
+        public Action OnMoving;
+
+        /// Raised before the runner's place is kept to put them back later: noclip lands them first,
+        /// so the place is one they can stand at. The argument says why, for the log.
+        public Action<string> OnKeepingPlace;
         /// A spot was deleted here (Runs clears it if it armed it).
         public Action<Segment> OnSpotDeleted;
 
@@ -693,6 +702,7 @@ namespace ForestOverlay.Modules
         /// A spot's run start can begin (its start is read): through Core/IRunStart.
         private void BeginRun(Segment s, string cause, RestartFrom from, RunPreset preset)
         {
+            _labHold++;
             // With the practice pack loaded no official run starts (author,
             // 2026-12-08, T-0474): the spot's save loads the same way and a
             // timed spot is timed as practice, like any other spot.
@@ -806,57 +816,49 @@ namespace ForestOverlay.Modules
             PlaceAt(s, true);
         }
 
+        /// Go to may act now: in play, with no load or restore under way.
+        public bool CanGoTo { get { return InPlay && !(_savestates != null && _savestates.Busy) && !(Ctx.RunStart != null && Ctx.RunStart.Busy); } }
+
+        /// A capture or a game save is reading the player where he is.
+        public bool Capturing { get { return InPlay && _savestates != null && _savestates.Capturing; } }
+
+        /// Go to (Views > WORLD, T-0451): the overlay closes with the player at `to`, facing as
+        /// before. The current spot stays, so the restart key goes back to it.
+        public void GoTo(Vector3 to)
+        {
+            if (!CanGoTo || Ctx.Run.Refuse("go", "Go to")) return;
+            Host.CloseAllToGame();
+            // Before the move, so no attempt records it and the replay camera has let the player go.
+            LeaveSpot("the player went to typed coordinates");
+            string cave, fall;
+            if (!MovePlayer(to, Ctx.Player.Transform.eulerAngles.y, Ctx.Bridge.GetLookPitch(), "", true, out cave, out fall)) return;
+            Ctx.Practice.Mark("teleport: typed coordinates");
+            Ctx.Log.LogInfo("Teleport to " + CoordsText(to) + " (Go to): " + cave + (cave.Length > 0 && fall.Length > 0 ? ", " : "") + fall + ".");
+        }
+
+        /// The player leaves the spot by a tool (Go to, noclip): a timed attempt ends as unfinished
+        /// and nothing is armed until the next Go or restart.
+        public void LeaveSpot(string why)
+        {
+            _labHold++;
+            if (OnLeavingSpot != null) OnLeavingSpot();
+            _keep.Drop(why);
+        }
+
+        /// Noclip's landing (Game/Noclip.Land found the place): the teleport's own move, so the
+        /// fall, the endgame's area and a ride are settled as after a Go to. False = no player.
+        public bool LandAt(Vector3 to, float yaw, float pitch, out string did)
+        {
+            string cave, fall;
+            bool ok = MovePlayer(to, yaw, pitch, Ctx.Bridge.CurrentCaveId(), true, out cave, out fall, true);
+            did = cave + (cave.Length > 0 && fall.Length > 0 ? ", " : "") + fall;
+            return ok;
+        }
+
         private void PlaceAt(Segment s, bool syncCave)
         {
-            Quaternion rot = Quaternion.Euler(0f, s.SpawnYaw, 0f);
-
-            // Before moving, as the game's own Goto does: a spot inside a
-            // cave needs the cave state (no terrain collision, cave
-            // lighting), or you arrive under the terrain in the dark.
-            string cave = Ctx.Player.Found && syncCave ? Ctx.Bridge.SyncCaveState(s.SpawnPosition) : "";
-            // The endgame's area and overlook flag (the red elevator's ride)
-            // outlive leaving the endgame (AreaKeeper). A restore sets its own.
-            string area = syncCave ? _areas.ForTeleport(s.SpawnPosition) : "";
-            if (area.Length > 0) cave += (cave.Length > 0 ? ", " : "") + area;
-            // The game's own death in progress would carry on at the spot
-            // (the capture, the menu) - T-0248. After a restore it has run.
-            string death = syncCave ? DeathSequence.End() : "";
-            if (death.Length > 0) cave += (cave.Length > 0 ? ", " : "") + death;
-            // A rope climb outlives a move (runner maks, cave 4); after a
-            // start state the restore has put back the captured one.
-            string rope = syncCave ? RopeTools.Leave() : "";
-            if (rope.Length > 0) cave += (cave.Length > 0 ? ", " : "") + rope;
-            // Cliff climb, sled, glider, zipline: the same (Game/RideModes).
-            string ride = syncCave ? RideTools.Leave() : "";
-            if (ride.Length > 0) cave += (cave.Length > 0 ? ", " : "") + ride;
-
-            if (!Ctx.Player.MoveTo(s.SpawnPosition, rot)) { _status = NoGame; return; }
-
-            // Which cave, as a cave mouth would say (WorldEvents' splits and
-            // the game's cave streaming read it). After a restore the save
-            // has set it.
-            if (syncCave)
-            {
-                string which = Ctx.Bridge.SetCurrentCave(Ctx.Bridge.IsInCaves() ? s.Cave : "");
-                if (which.Length > 0) cave += (cave.Length > 0 ? ", " : "") + which;
-            }
-
-            // MoveTo zeroes the speed; the fall's air time and last impact
-            // speed live in the game's controller, and a Go in mid-air kept
-            // them for the landing.
-            string fall = Ctx.Bridge.EndFall();
-            string stagger = StaggerReset.End(Ctx.Bridge.Fpc);
-            if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
-            // A game menu, the book (runner sxczurass), then a swing /
-            // action in progress is cut (runner maks).
-            string menu = MenuClose.IfOpen();
-            if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
-            string book = BookClose.IfOpen();
-            if (book.Length > 0) fall += (fall.Length > 0 ? ", " : "") + book;
-            string anim = AnimReset.Cancel();
-            if (anim.Length > 0) fall += (fall.Length > 0 ? ", " : "") + anim;
-
-            Ctx.Bridge.ApplyLook(Ctx.Player.Transform, s.SpawnYaw, s.SpawnPitch);
+            string cave, fall;
+            if (!MovePlayer(s.SpawnPosition, s.SpawnYaw, s.SpawnPitch, s.Cave, syncCave, out cave, out fall)) { _status = NoGame; return; }
             Ctx.Practice.Mark("teleport: " + s.Name);
 
             _current = s;
@@ -870,6 +872,74 @@ namespace ForestOverlay.Modules
                                 (cave.Length > 0 && fall.Length > 0 ? ", " : "") + fall + ".");
 
             if (OnPlacedAtSpot != null) OnPlacedAtSpot();
+        }
+
+        /// The one move behind Go, a restart and Go to (gotcha 34): the cave, area, rope and ride
+        /// states before it, the fall, menus and action after it. `caveId` = the cave at `to`
+        /// ("" = not known). `cave` and `fall` say what was done; false = no player.
+        private bool MovePlayer(Vector3 to, float yaw, float pitch, string caveId, bool syncCave, out string cave, out string fall, bool onlyMove = false)
+        {
+            fall = "";
+            _labHold++;
+            if (OnMoving != null) OnMoving();
+            // The pause menu or the inventory closes first (as Restart does): ending a death below sets
+            // the game's view to World, and a pause menu it no longer sees stayed up with time stopped
+            // (Go to while captured, PC check 2026-12-22). Noclip's landing leaves a menu alone.
+            string menu = onlyMove ? "" : MenuClose.IfOpen();
+            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+
+            // Before moving, as the game's own Goto does: a spot inside a
+            // cave needs the cave state (no terrain collision, cave
+            // lighting), or you arrive under the terrain in the dark.
+            cave = Ctx.Player.Found && syncCave ? Ctx.Bridge.SyncCaveState(to) : "";
+            // The endgame's area and overlook flag (the red elevator's ride)
+            // outlive leaving the endgame (AreaKeeper). A restore sets its own.
+            string area = syncCave ? _areas.ForTeleport(to) : "";
+            if (area.Length > 0) cave += (cave.Length > 0 ? ", " : "") + area;
+            // The game's own death in progress would carry on at the spot
+            // (the capture, the menu) - T-0248. After a restore it has run.
+            string death = syncCave ? DeathSequence.End() : "";
+            if (death.Length > 0) cave += (cave.Length > 0 ? ", " : "") + death;
+            // A rope climb outlives a move (runner maks, cave 4); after a
+            // start state the restore has put back the captured one.
+            string rope = syncCave ? RopeTools.Leave() : "";
+            if (rope.Length > 0) cave += (cave.Length > 0 ? ", " : "") + rope;
+            // Cliff climb, sled, glider, zipline: the same (Game/RideModes).
+            string ride = syncCave ? RideTools.Leave() : "";
+            if (ride.Length > 0) cave += (cave.Length > 0 ? ", " : "") + ride;
+
+            if (!Ctx.Player.MoveTo(to, rot)) return false;
+
+            // Which cave, as a cave mouth would say (WorldEvents' splits and
+            // the game's cave streaming read it). After a restore the save
+            // has set it.
+            if (syncCave)
+            {
+                string which = Ctx.Bridge.SetCurrentCave(Ctx.Bridge.IsInCaves() ? caveId : "");
+                if (which.Length > 0) cave += (cave.Length > 0 ? ", " : "") + which;
+            }
+
+            // MoveTo zeroes the speed; the fall's air time and last impact
+            // speed live in the game's controller, and a Go in mid-air kept
+            // them for the landing.
+            fall = Ctx.Bridge.EndFall();
+            string stagger = StaggerReset.End(Ctx.Bridge.Fpc);
+            if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
+            if (onlyMove)
+            {
+                Ctx.Bridge.ApplyLook(Ctx.Player.Transform, yaw, pitch);
+                return true;   // noclip's landing: a menu he opened over it stays
+            }
+            // The game menu closed above, the book (runner sxczurass), then a
+            // swing / action in progress is cut (runner maks).
+            if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
+            string book = BookClose.IfOpen();
+            if (book.Length > 0) fall += (fall.Length > 0 ? ", " : "") + book;
+            string anim = AnimReset.Cancel();
+            if (anim.Length > 0) fall += (fall.Length > 0 ? ", " : "") + anim;
+
+            Ctx.Bridge.ApplyLook(Ctx.Player.Transform, yaw, pitch);
+            return true;
         }
 
         public void ReturnToSpot() { ReturnToSpot(null); }

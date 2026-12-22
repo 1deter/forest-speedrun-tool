@@ -49,9 +49,22 @@ namespace ForestOverlay.Game
             {
                 _harmony = new Harmony(harmonyId + ".deathtools");
                 PatchLanding();
+                PatchShark();
             }
             catch (Exception ex) { _log.LogWarning("DeathHooks: landing hook unavailable: " + ex.Message); }
         }
+
+        // PlayerStats.HitShark (IL, 2026-12-22, T-0451) takes 55 a bite and calls DeathInWater itself at no
+        // health: past CheckDeath, so past god mode and the death hooks.
+        private static void PatchShark()
+        {
+            Type stats = GameBridge.FindGameType("PlayerStats");
+            MethodInfo bite = stats != null ? stats.GetMethod("HitShark", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) : null;
+            if (bite == null) { _log.LogWarning("DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip."); return; }
+            _harmony.Patch(bite, new HarmonyMethod(typeof(DeathTools).GetMethod("SharkPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+        }
+
+        private static bool SharkPrefix() { return !DeathHooks.Unharmed; }
 
         // The practice revive: full health and a clean screen; the module
         // then teleports to the practice spot.

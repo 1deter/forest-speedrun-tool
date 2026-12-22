@@ -290,6 +290,11 @@ namespace ForestOverlay.Core
                 if (_log != null) _log.LogWarning("HUD profile '" + name + "' not read (" + ex.Message + ") - the default look.");
                 p = HudProfile.DefaultLook();
             }
+            if (TimerLayout.MoveTransparentLook(p))
+            {
+                _dirty = true;   // written back in the new form by the next Tick
+                if (_log != null) _log.LogInfo("HUD profile: " + name + " - the Transparent timer is now the panel with its backdrop at 0%.");
+            }
             Apply(p, name);
         }
 

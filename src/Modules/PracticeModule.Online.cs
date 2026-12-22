@@ -466,7 +466,7 @@ namespace ForestOverlay.Modules
             long run = _onPickRun;
             string spot = _onId;
             // the fetch plays only if this run is still the picked row of the same spot on the ONLINE page when it lands
-            _runs.WatchOnlineRun(run, _onPickName, delegate(string t) { say.text = t; },
+            _runs.WatchOnlineRun(run, _onPickName, _library.ById(spot), delegate(string t) { say.text = t; },
                 delegate { return _page == SpotPage.Online && _onPickRun == run && _onId == spot; });
         }
 
@@ -607,7 +607,7 @@ namespace ForestOverlay.Modules
         }
 
         /// `onPress`: true on the press inside it (no button control, so no control id to lose).
-        private bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can, bool onPress)
+        public bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can, bool onPress)
         {
             const int Size = 15, CapSize = 12;
             float ww = MenuRows.ActionWidth(word, Size);
