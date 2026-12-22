@@ -1011,6 +1011,12 @@ the console's `_selectBlueprint`): ghost instantiated under the placer,
 `ClearReferences(true)` (placer off, construction HUD icons shut,
 `RestoreEquipement`, `CanJump`), `CreateMode` off. `Game/BuildMode` puts
 it away on a Quick load and pulls the captured one out after the hands.
+The generic place / rotate icons (IL, T-1067): `Create.Update` runs
+`Grabber.ShowPlace` once while `CreateMode`, `!LockPlace` and
+`!Create.ShownPlace`, then sets `ShownPlace`; `ClearReferences` hides them
+without touching the flag, and only `PlaceGhostRoutine` and
+`OpenBookSequence` clear it - so a blueprint pulled out without the book
+has to clear it too.
 
 **The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
 
