@@ -184,5 +184,5 @@ namespace ForestOverlay.Tests
             Assert.Equal(41f, kept);
             Assert.Equal(-1f, RestartHold.KeptHealth(kept, 41f, true));   // a second restore starts over
         }
-}
+    }
 }
