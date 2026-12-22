@@ -330,7 +330,7 @@ def band(title, rows):
 def signin(state):
     if state=="out":
         body=('<div class="headrow"><h1>Sign in</h1></div><div class="narrow">'
-          +band("FROM THE GAME",[("Open","Settings, General: SIGN IN beside speedrun.com"),("Then","This page opens signed in. Nothing to type.")])
+          +band("FROM THE GAME",[("In game",path("!F2","Settings","General","Sign in")),("Then","This page opens signed in")])
           +band("WITH SPEEDRUN.COM",[("1",'Open <a class="lnk" href="#">speedrun.com\'s key page ↗</a>'),("2",'<span class="inrow"><label class="find code"><input type="password" placeholder="Paste the key" aria-label="speedrun.com key"></label><a class="act" href="#">Sign in</a></span>'),("","Checked once, never kept. The key acts as its owner: share it with nobody. For a game already linked to speedrun.com.")])
           +'<p class="quiet">Signed in, reset and unfinished runs open: they are private to their runner.</p></div>')
     else:
@@ -339,14 +339,21 @@ def signin(state):
           +'<div class="cats lst pb3"><div class="bhead"><span>BEST RUNS</span><span class="rec">TIME</span><span class="pl">PLACE</span></div>'
           +"".join(f'<div class="crow"><span class="cn{c}"><a href="#" data-go="p={g}">{n}</a></span><span class="rec">{t}</span><span class="pl">{pl}</span></div>' for n,t,pl,g,c in [("Any%","12:07.551","3","run",""),("100%","1:20:02.440","2","run",""),("Rope skip","0:44.015","3","spot"," sn"),("Exit climb","0:31.402","4","spot"," sn"),("Keycard run","2:11.530","2","spot"," sn")])+'</div></div>')
     return shell(body,state=="out","")
+def path(*parts):
+    # where something is in the game: the steps as they read on screen, a thin mark between them
+    return '<span class="path">'+'<i></i>'.join((f'<kbd>{x[1:]}</kbd>' if x.startswith("!") else f'<span>{x}</span>') for x in parts)+'</span>'
 def install(state):
-    line=lambda m,t: f'<div class="ln {m}"><i></i><span>{t}</span></div>'
+    ul=lambda items: '<ul class="feat">'+"".join(f'<li>{x}</li>' for x in items)+'</ul>'
+    chk=lambda m,w,t: f'<dt class="ck {m}"><i></i>{w}</dt><dd>{t}</dd>'
     body=('<div class="headrow"><h1>Install</h1><div class="acts"><a class="act" href="#">GitHub ↗</a></div></div><div class="narrow">'
-      +band("INSTALL",[("1","Close the game"),("2",'Open PowerShell and paste<span class="cmd"><code>irm https://forest.deter.cloud/install.ps1 | iex</code><a class="act" href="#" data-copy>Copy</a></span>'),("3","Start the game and press <kbd>F2</kbd>. With ModAPI, restart the game once.")])
-      +'<p class="quiet">The script finds the game in the Steam library, adds the BepInEx mod loader if it is missing and asks about the practice tool. <a class="lnk" href="#">What it runs</a></p>'
-      +band("TWO TOOLS",[("Run tool","Timer, splits, boards. Runs count."),("Practice tool","Adds spots, savestates, teleports, map, freecam. No official run while it is loaded."),("Switch","Updates tab. The game restarts.")])
-      +band("RUNS ON THE SITE",[("Upload","By themselves, once the game has asked and the answer was yes"),("Name","The Steam name, or the speedrun.com name once linked")])
-      +'<div class="rules open pg"><div class="bhead">HOW A RUN IS CHECKED</div><div class="modb">'+line("ok","Checked: the log matches what the site received, on time, and nothing else ran")+line("warn","Partly checked: nothing contradicts it, but some of it can only be checked against the codes in the video")+line("warn","Needs a look: the log disagrees with itself")+line("bad","Problems found: something contradicts the run, or something ran that a run does not allow")+line("","In progress: still running, or its log has not arrived")+'<p class="quiet">A moderator rules on a record, from the video.</p>'+'</div></div></div>')
+      +band("INSTALL",[("1","Close the game"),("2",'Open PowerShell and paste<span class="cmd"><code>irm https://forest.deter.cloud/install.ps1 | iex</code><a class="act" href="#" data-copy>Copy</a></span>'),("3","Start the game and press <kbd>F2</kbd>")])
+      +'<p class="quiet">Finds the game in the Steam library, adds the BepInEx mod loader if missing, asks about the practice tool. <a class="lnk" href="#">View the script ↗</a></p>'
+      +'<div class="two"><div class="rules open pg"><div class="bhead">RUN TOOL</div>'+ul(["Timer and splits","Boards and official runs","Ghost deltas","Fix for loads slowing down"])+'</div>'
+      +'<div class="rules open pg"><div class="bhead">PRACTICE TOOL</div>'+ul(["Everything in the run tool","Spots and savestates","Teleports","Map, freecam, collider views","No official runs while loaded"])+'</div></div>'
+      +band("SWITCH TOOLS",[("In game",path("!F2","Updates","Switch to the practice tool"))])
+      +band("RUNS ON THE SITE",[("Upload","Automatic, after a yes to the game's question"),("Name","Steam name, or the speedrun.com name once linked")])
+      +'<div class="rules open pg cks"><div class="bhead">RUN CHECKS</div><dl>'+chk("ok","Checked","The log matches what the site received, and nothing else ran")+chk("warn","Partly checked","Nothing contradicts it; the rest needs the video's codes")+chk("warn","Needs a look","The log disagrees with itself")+chk("bad","Problems found","Something contradicts the run, or ran that a run does not allow")+chk("","In progress","Still running, or the log has not arrived")+'</dl></div>'
+      +'<p class="quiet">A moderator rules on a record, from the video.</p></div>')
     return shell(body,state=="out","install")
 def notfound(state):
     # the site answers the same for a missing and a private run, so one page says both
@@ -492,6 +499,11 @@ page='''<!DOCTYPE html>
      last pages - COMPARE (one bar for both videos in the replay bar's
      form, four frame steps a side, the rest on keys), INSTALL (was
      About), sign in and the account page, not found / private run.
+     Revision 17 (2026-12-22, author on INSTALL): a tool's features are
+     a list, not a sentence; where something is in the game reads as its
+     path (key, tab, row), never as explaining sentences; no ModAPI
+     restart step (the installer is to place the patcher itself); the
+     script link says what it opens.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">

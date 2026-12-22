@@ -395,3 +395,14 @@ h1 a.hl{text-decoration:underline;text-decoration-thickness:2px;text-underline-o
 }
 .cfacts b{white-space:nowrap} .cfacts .steps{flex-wrap:nowrap}
 @media (max-width:700px){ .cfacts b em{display:none} .cfacts .steps{gap:0 14px} }
+/* ---- rev 17: INSTALL - lists and paths ---- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 44px} .two .rules{margin:0 -12px}
+.feat{list-style:none;margin:0;padding:0} .feat li{position:relative;padding:8px 12px 8px 30px;font-size:15px;color:var(--dim);border-top:1px solid var(--rule)} .feat li:first-child{border-top:0}
+.feat li::before{content:"";position:absolute;left:13px;top:17px;width:5px;height:5px;background:var(--grey)}
+.path{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 0;font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--white)}
+.path i{width:6px;height:6px;border-right:1.5px solid var(--grey);border-top:1.5px solid var(--grey);transform:rotate(45deg);margin:0 14px 0 8px}
+.path kbd{margin:0}
+.cks dt.ck{display:flex;align-items:baseline;gap:10px;color:var(--white);white-space:nowrap} .cks dt i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--grey)}
+.cks dt.ok i{background:var(--green)} .cks dt.warn i{background:var(--gold)} .cks dt.bad i{background:var(--red)}
+@media (max-width:700px){ .two{grid-template-columns:1fr;gap:22px 0} .cks dl{grid-template-columns:1fr} .cks dd{border-top:0;padding-top:0} }
+@media (max-width:700px){ .rules.pg.cks dl{grid-template-columns:1fr} .rules.pg.cks dd{border-top:0;padding-top:0} .cmd code{font-size:13px} }
