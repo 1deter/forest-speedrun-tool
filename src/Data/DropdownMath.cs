@@ -32,14 +32,6 @@ namespace ForestOverlay.Data
             return !onList && !onRow && !beside;
         }
 
-        /// A press on a control beside the open list (Beside) closes the list but is left to that
-        /// control: an open list takes the keys (TakeKeys), so a name field the press opens would
-        /// get none of the typing (T-1138, PC check 2026-12-22: RENAME with the list open).
-        public static bool PressBesideCloses(bool onList, bool onRow, bool beside)
-        {
-            return beside && !onList && !onRow;
-        }
-
         public const float RowH = 24f;       // an option row (the box is as high)
         public const float HeaderH = 22f;    // a group header row
         public const float PadX = 12f;       // inside the box and the rows
