@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
             _arms.UseFx(null);
+            _arms.UseLook(null);
             AnimTrack an = src.Anim;
             if (an == null || !an.HasPose) return;
             _armsHashes = new int[an.Floats.Length];
@@ -90,6 +91,7 @@ namespace ForestOverlay.Modules
             an.AllHeldIds(ids);
             _arms.Prepare(ids);   // one hitch now, not mid-replay
             _arms.UseFx(an.Fx);
+            _arms.UseLook(an.Look);
         }
 
         private void DestroyArms()
@@ -193,6 +195,7 @@ namespace ForestOverlay.Modules
                 _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
             }
             _arms.Fx.Recorded = ReferenceEquals(_soundsFor, src) ? src.Sounds : null;
+            _arms.Dress.Show(t);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }
@@ -200,14 +203,15 @@ namespace ForestOverlay.Modules
         /// First person: the copy posed at the clock's time; the camera goes
         /// to its head. False when the run has no recorded arms (then the view
         /// is the plain first person) or there is no copy.
-        private bool TickArms(GhostPose g, ref CamPose target)
+        private bool TickArms(GhostPose g, ScreenFxState screen, ref CamPose target)
         {
             Attempt src = Watched;
             if (src == null || src.Anim == null || !src.Anim.HasPose || !EnsureArms(src)) { HideFigure(); return false; }
             _arms.Show(true);
             if (!PoseArms(src, _clock.T, g.P)) { HideFigure(); return false; }
             _arms.Look.Set(false, 1f, true);
-            target.Position = _arms.EyeAt(Quaternion.Euler(target.Pitch, target.Yaw, 0f));
+            Quaternion look = Quaternion.Euler(target.Pitch, target.Yaw, screen.Roll);
+            target.Position = src.Screen != null ? _arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake) : _arms.EyeAt(look);
             return true;
         }
     }

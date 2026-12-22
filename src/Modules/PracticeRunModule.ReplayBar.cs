@@ -346,14 +346,14 @@ namespace ForestOverlay.Modules
                 BarCap(x, rowY, rowH, _viewCapW, _viewCap, false);
                 x += _viewCapW + capGap;
             }
-            ReplayView picked = _camView;
+            int shown = CameraNow(), picked = shown;
             for (int i = 0; i < _viewWords.Length; i++)
             {
                 if (i > 0) x += wordGap;
-                if (BarWord(new Rect(x, rowY, _viewW[i], rowH), _viewWords[i], (int)_camView == i, false, e)) picked = (ReplayView)i;
+                if (BarWord(new Rect(x, rowY, _viewW[i], rowH), _viewWords[i], shown == i, false, e)) picked = i;
                 x += _viewW[i];
             }
-            if (picked != _camView) SetView(picked);
+            if (picked != shown) SetCameraWord(picked);
 
             // The values and keys lines (T-0344; _barStats / _barKeys, still built each frame) are
             // not drawn: the mock's replay has no status block, in-world modes carry no lines
@@ -456,7 +456,7 @@ namespace ForestOverlay.Modules
             k.Show(1 + ReplayBar.ItemFly, free);
             k.Show(1 + ReplayBar.ItemUpDown, free);
             k.Show(1 + ReplayBar.ItemFast, free);
-            k.Show(1 + ReplayBar.ItemZoom, _camView == ReplayView.ThirdPerson);
+            k.Show(1 + ReplayBar.ItemZoom, !free);
             if (!free) return;
             string f = _replayFly.Name(FlyKeys.Forward), l = _replayFly.Name(FlyKeys.Left), b = _replayFly.Name(FlyKeys.Back), r = _replayFly.Name(FlyKeys.Right);
             if (!ReferenceEquals(f, _rFlyF) || !ReferenceEquals(l, _rFlyL) || !ReferenceEquals(b, _rFlyB) || !ReferenceEquals(r, _rFlyR))

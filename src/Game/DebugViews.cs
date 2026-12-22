@@ -631,6 +631,7 @@ namespace ForestOverlay.Game
         private Vector3 _pos;
         private float _yaw;
         private float _pitch;
+        private float _roll;
 
         /// Set when Begin / End has something to say (logged by the module).
         public string LastReport = "";
@@ -704,6 +705,7 @@ namespace ForestOverlay.Game
             Vector3 e = t.eulerAngles;
             _yaw = e.y;
             _pitch = e.x > 180f ? e.x - 360f : e.x;
+            _roll = 0f;
 
             DrawTarget.FreeCam = _camera;
             LastReport = Owner + ": flying '" + source.name + "', " + _moved.Count
@@ -716,17 +718,23 @@ namespace ForestOverlay.Game
 
         /// Puts the flown camera at a pose (the aerial capture, the bridge);
         /// held there by LateUpdate like a flown one.
-        public void Place(Vector3 position, float pitch, float yaw)
+        public void Place(Vector3 position, float pitch, float yaw) { Place(position, pitch, yaw, 0f); }
+
+        /// `roll`: a lean to the side, kept until the next Place or Upright.
+        public void Place(Vector3 position, float pitch, float yaw, float roll)
         {
+            _roll = roll;
             _pos = position;
             _pitch = pitch;
             _yaw = yaw;
             if (_camera != null)
             {
                 _camera.transform.position = position;
-                _camera.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+                _camera.transform.rotation = Quaternion.Euler(pitch, yaw, roll);
             }
         }
+
+        public void Upright() { _roll = 0f; }
 
         public void End()
         {
@@ -813,7 +821,7 @@ namespace ForestOverlay.Game
                 if (_camera == null) return;
                 Transform t = _camera.transform;
                 t.position = _pos;
-                t.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+                t.rotation = Quaternion.Euler(_pitch, _yaw, _roll);
             }
             catch (Exception ex) { Lifecycle.Fail("FreeCamBehaviour.LateUpdate", ex); }
         }

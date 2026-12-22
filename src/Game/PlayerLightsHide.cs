@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // The watcher's own lights out of a replay (author's QA, 2026-12-22: his
+    // The watcher's own lights out of a replay (tester, 2026-12-22: his
     // lighter lit the runner's dark cave, a bomb in his hand blinked through
     // the whole run). Game/PlayerBodyHide hides what he holds; its lights
     // shone on. The ghost has its own copies, lit as the run was.

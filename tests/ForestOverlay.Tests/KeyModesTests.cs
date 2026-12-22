@@ -91,7 +91,7 @@ namespace ForestOverlay.Tests
             Assert.Contains("P play / pause, J / L 5 s back / on (Shift + J / Shift + L 1 s)", help);
             Assert.Contains("V the next view, 1 / 2 / 3 the splits, inputs and actions, Right mouse frees the cursor", help);
             Assert.Contains("Esc stops. At the end P plays it from the start; the restart key does nothing in a replay.", help);
-            Assert.Contains("Free view: W A S D fly, Q / E down / up, Left Shift faster.", help);
+            Assert.Contains("Free cam: W A S D fly, Q / E down / up, Left Shift faster.", help);
             Assert.DoesNotContain("Space", help);
         }
 
@@ -102,7 +102,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("5 S", ReplayBar.Words[ReplayBar.ItemFive]);
             Assert.Equal("CURSOR", ReplayBar.Words[ReplayBar.ItemCursor]);
             Assert.Equal(3, ReplayBar.ShowWords.Length);
-            Assert.Equal(System.Enum.GetValues(typeof(ReplayView)).Length, ReplayBar.ViewWords.Length);
+            Assert.Equal(2, ReplayBar.ViewWords.Length);
             Assert.Equal("ZOOM", ReplayBar.Words[ReplayBar.ItemZoom]);
         }
 

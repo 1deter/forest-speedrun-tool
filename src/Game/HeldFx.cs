@@ -48,6 +48,8 @@ namespace ForestOverlay.Game
         private static readonly Func<object, object> ClothLight = Cloth == null ? null : FastField.Instance<object>(Cloth.GetField("_firelight", Any));
         private static readonly Func<object, object> ItemLight = Burnable == null ? null : FastField.Instance<object>(Burnable.GetField("_firelight", Any));
 
+        private static readonly string[] ClothFields = { "_burningMat", "_normalMat", "_weaponFire", "_firelight" };
+
         private static Type GameType(string name) { return GameBridge.FindGameType(name) ?? GameBridge.FindGameType(name.Substring(name.LastIndexOf('.') + 1)); }
 
         private static Func<object, int> StateOf(Type t)
@@ -66,6 +68,10 @@ namespace ForestOverlay.Game
             if (Lightable == null) m += " LightableItemController";
             if (HeldFlare == null) m += " flareHeldAnimSetup";
             if (Flicker == null) m += " LightFlicker";
+            if (LightableFlare == null) m += " LightableFlareController";
+            for (int i = 0; Cloth != null && i < ClothFields.Length; i++)
+                if (Cloth.GetField(ClothFields[i], Any) == null) m += " BurnableCloth." + ClothFields[i];
+            if (!HeldSound.CanStart) m += " FMOD_StudioEventEmitter.CreateStartOnAwakeEmitter";
             return m;
         }
 

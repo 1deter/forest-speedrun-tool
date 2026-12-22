@@ -1778,7 +1778,7 @@ mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
 `char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
 head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
 layer 18 and hair / beard cast mode `On` is the whole person; it wears what
-the live player wears (a run file holds no clothes or face).
+the live player wears, unless the run holds the runner's own look (T-1184).
 
 - **Speed floats:** `overallSpeed` = horizontal speed / 5.71 (6.4 m/s =
   1.12, 12.8 = 2.24), `vSpeed` / `hSpeed` = forward / sideways, smoothed,
@@ -1885,6 +1885,46 @@ the live player wears (a run file holds no clothes or face).
     `flareIsLit` turn true at the button, up to 2.35 s early.
   - Player on fire: `PlayerStats.PlayerFlames.activeSelf`. Logs on the
     shoulder: `LogControler._logsHeld[0]` and `[1]`, by `activeSelf`.
+- **How the player looks** (IL 2026-12-22, nothing proved live; T-1184):
+  - Clothes: `PlayerClothing.RefreshVisibleClothing` ends in
+    `CoopPlayerVariations.SetVariation(variation, hair, worn ids)`, on the
+    player's root (the parent of `player_BASE`): `sharedMesh`, `enabled` and
+    `sharedMaterials` of the hat, top and pants, objects on or off for the
+    T-shirt, arms, hands, shoes and hair. A full-body suit goes on the top's
+    renderer. Only the top's `bones` change:
+    `BoneGroups[ClothingItem._boneGroup].Bones`; its mesh is
+    `ClothingItem._meshLods[0]`.
+  - Blood, mud, red paint: materials of arms, hands, head and clothes
+    (`UpdateSkinVariation`: red, then blood, then mud, then clean). Wounds:
+    `_Damage1..4`, cold: `_Color`, both in the renderers' property blocks.
+  - Armour: `PlayerStats.ToggleArmorPiece` switches the piece's object and sets
+    its `sharedMaterial`; a broken piece is switched off, no debris found.
+  - Weapon: `Bloodify` (`Bloody` / `Clean`) and `EquipmentPainting`, by
+    `sharedMaterial`. None of these classes uses `.material`.
+  - Upgrades on a weapon are every child of `CoopWeaponUpgrades._mirror` on the
+    held model (`UpgradeViewReceiver._mirrorHeld`), from
+    `LocalPlayer.Inventory._craftingCog._upgradeCog.SupportedItemsCache[id]._prefab`.
+- **What is on the runner's screen** (IL 2026-12-22, nothing proved live; T-1185):
+  - Blood: public static float `BleedBehavior.BloodAmount`, fades by itself; a hit has
+    no other flash. Frost: public field `Frost.coverage` (`PlayerStats.FrostScript`).
+    `ImageEffectOptimizer.Update` enables each effect while its value is above 0.
+  - Low health: private `PlayerStats.DyingVision` (`Grayscale`), its `enabled` alone.
+  - Under water: `LocalPlayer.WaterViz.InWater` and `WaterLevel` (public fields).
+    `ImageEffectOptimizer.LateUpdate` copies `InWater` to `WaterBlurEffect.enabled`; that
+    effect works from its own camera, writes `WaterViz.ScreenCoverage`, and draws **no
+    picture at all** while enabled with `InWater` false or no `Buoyancy`.
+  - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
+    while the live player is in a closed cave area.
+  - `BleedBehavior.OnRenderImage` throws, and `WaterBlurEffect`'s draws nothing, before
+    their `Start` (it makes the material); `Frost` and `Grayscale` make theirs on
+    demand. All but `BleedBehavior` destroy the material in `OnDisable`, so one
+    switched every frame costs a new material a frame.
+  - Shake: animation clips on the camera's parent, so the camera's own place
+    and turn hold all of it.
+  - These are gameplay too: `InWater` slows the swimmer, `ScreenCoverage` is what
+    drowning reads, `coverage` goes on from its value. Between LateUpdate and the end
+    of the frame only drawing reads them, plus `WaterEngine.OnRenderImage`, which
+    moves the fog's start towards its value by `InWater` (it finds its way back).
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean

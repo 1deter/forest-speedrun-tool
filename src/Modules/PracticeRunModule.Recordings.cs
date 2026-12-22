@@ -83,7 +83,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextRecord = new GUIContent("Record");
         private static readonly GUIContent RecordingsHelp = new GUIContent(
             "Record anything you play - no spot or timed segment needed: Record, play, Done. Watch a recording back with the replay camera " +
-            "(first person, third person or free cam - fly around it). The bar under it shows the keys you pressed and the values " +
+            "(as the runner, scroll out for third person, or fly around in the free cam). The bar under it shows the keys you pressed and the values " +
             "picked in Ghost and replay.");
         private static readonly GUIContent ValuesHeading = new GUIContent(
             "Replay bar values - what the bar under any replay shows at each moment (Basic = the website's list, the speed and the 1-4 hotkey items):");
@@ -115,6 +115,7 @@ namespace ForestOverlay.Modules
         {
             _take.StateSource = ReadState;
             _take.LookSource = ReadLook;
+            _take.ScreenSource = ReadScreen;
             _take.AnimSource = ReadAnim;
             _takeItems = new ItemCounter(ctx.Log, ctx.Inventory);   // its own: Fill keeps what it last saw
             _take.ItemSource = _takeItems.Fill;

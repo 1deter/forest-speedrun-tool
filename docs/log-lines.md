@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-316 prefixes from 1582 log calls.
+318 prefixes from 1589 log calls.
 
 ## `ActionRecorder`
 
@@ -122,6 +122,16 @@ Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
 - warning `Black boxes: could not hide them (<..>: <ex.Message>).`
 - info `Black boxes: hidden <took> (<CaveBlockers.Hidden> in all).`
 - info `Black boxes: shown again (<..>).`
+
+## `Body look`
+
+Meaning: A replay's clothes, armour, blood and wounds (T-1184): how much the run recorded, and what of it the copy or this game does not have; a warning says why the watcher's look stays.
+Written by BodyLook.cs, BodyLookCopy.cs; info / warning.
+
+- warning `Body look: not recorded until the next load (<..> <ex.Message>).`
+- info `Body look: <track.Parts.Count> parts, <track.Keys.Count> changes and <track.Skin.Count> skin changes in the run<..>.`
+- warning `Body look: the clothes' bones were not found; another top may sit wrong.`
+- warning `Body look: the copy keeps the watcher's (<..> <ex.Message>).`
 
 ## `Book after a reset`
 
@@ -2172,7 +2182,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
@@ -2762,6 +2772,15 @@ Written by MemoryCensus.cs; info.
 
 - info `<..>` *(declared)* (x2)
 - info `<summary>` *(declared)*
+
+## `Screen effects`
+
+Meaning: The blood, frost, grey, water and shake on the runner's screen (T-1185): what a game update renamed, so a run no longer records or a replay shows it.
+Written by ScreenFx.cs; warning.
+
+- warning `Screen effects: <name> (<..> <ex.Message>).`
+- warning `Screen effects: not found after a game update, so neither recorded nor shown:<missing>`
+- warning `Screen effects: not recorded this session (<..> <ex.Message>).`
 
 ## `Segment load failed`
 

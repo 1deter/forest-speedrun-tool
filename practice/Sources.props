@@ -50,9 +50,12 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SoundStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BodyLook.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BodyLookCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldFx.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldFxCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSound.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ScreenFx.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerLightsHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureModel.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BlueprintKeeper.cs" />

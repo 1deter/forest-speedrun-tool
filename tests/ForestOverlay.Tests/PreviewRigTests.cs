@@ -146,7 +146,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(gx, px, 3);
             Assert.Equal(gz, pz, 3);
             Assert.Equal(ReplayCamera.DefaultEye, py, 3);
-            for (int v = 0; v < ReplayBar.ViewWords.Length; v++)
+            for (int v = 0; v <= ReplayLook.Free; v++)
             {
                 PreviewRigMath.ReplayView(v, out px, out py, out pz, out pitch, out yaw);
                 Assert.InRange(pitch, -90f, 90f);

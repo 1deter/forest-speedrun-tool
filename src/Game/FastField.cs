@@ -89,6 +89,23 @@ namespace ForestOverlay.Game
             return delegate { return (T)Unbox(f.GetValue(null), typeof(T)); };
         }
 
+        /// `v => Declaring.field = v`; null when `f` is null or not static, T must be the field's type.
+        public static Action<T> StaticSetter<T>(FieldInfo f)
+        {
+            if (f == null || !f.IsStatic || f.FieldType != typeof(T)) return null;
+            try
+            {
+                DynamicMethod dm = new DynamicMethod("Set_" + f.Name, typeof(void), new[] { typeof(T) }, typeof(FastField).Module, true);
+                ILGenerator il = dm.GetILGenerator();
+                il.Emit(OpCodes.Ldarg_0);
+                il.Emit(OpCodes.Stsfld, f);
+                il.Emit(OpCodes.Ret);
+                return (Action<T>)dm.CreateDelegate(typeof(Action<T>));
+            }
+            catch (Exception) { }
+            return delegate(T v) { f.SetValue(null, v); };
+        }
+
         /// `o => ((Declaring)o).Property` as T, with no boxing (a Vector2, a
         /// bool, a Color straight off the getter). Null when `p` is null,
         /// static or has no getter; T must be the property's type (or object

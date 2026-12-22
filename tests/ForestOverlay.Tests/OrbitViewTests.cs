@@ -5,7 +5,7 @@ using Xunit;
 
 namespace ForestOverlay.Tests
 {
-    // The replay's third person (author, 2026-12-22): the ghost moves the camera, only the viewer turns or zooms it.
+    // The replay's player view: the wheel goes from first to third person and back; in third person (author, 2026-12-22): the ghost moves the camera, only the viewer turns or zooms it.
     public class OrbitViewTests
     {
         private static GhostPose Ghost(float x, float y, float z, float yaw)
@@ -66,15 +66,46 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ANewReplayOpensBehindTheRunnerAndKeepsTheZoom()
+        public void TheWheelMovesBetweenFirstAndThirdPerson()
         {
             OrbitView o = new OrbitView();
-            o.Around(Ghost(0f, 0f, 0f, 10f));
-            o.Turn(40f, 5f); o.Zoom(-2f);
-            float zoom = o.Distance;
+            Assert.True(o.Inside);                       // first person first
+            Assert.False(o.Wheel(1f));                   // closer than the eye: nothing
+            Assert.True(o.Inside);
+            Assert.True(o.Wheel(-1f));                   // one notch out: the closest third person, the way he faces
+            Assert.False(o.Inside);
+            Assert.Equal(OrbitView.MinDistance, o.Distance);
+            Assert.Equal(75f, o.Around(Ghost(0f, 0f, 0f, 75f)).Yaw, 3);
+            Assert.False(o.Wheel(-2f));
+            Assert.True(o.Distance > OrbitView.MinDistance);
+            Assert.False(o.Wheel(9f));                   // a flick in stops at the closest
+            Assert.False(o.Inside);
+            Assert.Equal(OrbitView.MinDistance, o.Distance, 3);
+            Assert.True(o.Wheel(1f));                    // the next notch is first person
+            Assert.True(o.Inside);
+        }
+
+        [Fact]
+        public void ASmallScrollAtTheBorderDoesNotFlicker()
+        {
+            OrbitView o = new OrbitView();
+            for (int i = 0; i < 40; i++) Assert.False(o.Wheel(i % 2 == 0 ? -0.3f : 0.3f));
+            Assert.True(o.Inside);
+            int crossed = 0;
+            for (int i = 0; i < 10; i++) if (o.Wheel(-0.1f)) crossed++;   // a touchpad's whole notch
+            Assert.Equal(1, crossed);
+            Assert.False(o.Inside);
+        }
+
+        [Fact]
+        public void ANewReplayIsInFirstPerson()
+        {
+            OrbitView o = new OrbitView();
+            o.Wheel(-1f); o.Around(Ghost(0f, 0f, 0f, 10f)); o.Turn(40f, 5f); o.Wheel(-2f);
             o.Forget();
+            Assert.True(o.Inside);
+            o.Wheel(-1f);
             Assert.Equal(-60f, o.Around(Ghost(0f, 0f, 0f, -60f)).Yaw, 3);
-            Assert.Equal(zoom, o.Distance);
         }
 
         [Fact]

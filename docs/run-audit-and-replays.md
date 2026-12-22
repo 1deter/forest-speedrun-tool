@@ -112,7 +112,11 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   0.5 deg); the held items (`ah|`) from the live equipment slots, and what
   their parts do (`hp|` / `hs|`, T-1183, `Data/HeldFxTrack`): the lighter's
   flame, the flashlight, fire on a weapon, a lit molotov or flare, logs on the
-  shoulder, as switches when they change. About
+  shoulder, as switches when they change; and how the runner looked (`la|` to `ls|`,
+  T-1184, `Data/BodyLookTrack`): the body's visible meshes and materials by
+  name, wounds and skin colour, when they change; and the effects on their screen
+  (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, the camera's
+  lean and shake, when they change. About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
   the live arms: tasks/notes/T-0387.md. Playback in game: a copy of the
@@ -202,10 +206,10 @@ in game): a ghost with a body and the replay camera** (*Order* items 1,
   own camera through a second `FreeCamBehaviour` (gotchas 56 / 58: nothing
   copied or switched off; `FreeCamBehaviour.InUse` refuses a second flyer,
   so freecam and the replay camera exclude each other). Views
-  (T-1180, three since 2026-12-22: decisions.md *The replay's views*;
+  (T-1180, T-1188, two since 2026-12-22, PLAYER and FREE CAM: decisions.md *The replay's views*;
   `Data/ReplayCamera`, `Data/OrbitView`, tested): **first person** (the default: the
   recorded eye and look, not smoothed; no look track = the heading, level),
-  **third person** (centred on the ghost's chest; opens 7 m behind; the mouse
+  **third person** (the wheel out from first person, back in past its closest; centred on the ghost's chest; opens 2 m behind; the mouse
   turns it, the wheel zooms 2 to 60 m, nothing else does; no wall test) and
   **free** (flown on FLY's keys). The player is held (HoldsPlayer) and no
   triggers are read while it is on, so no run arms or starts. Keys with
