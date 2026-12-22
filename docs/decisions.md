@@ -2627,6 +2627,18 @@ parser knows.
   the key after the stop, and a steady runner's copy ran up to 0.4 m
   ahead and stood (the checker's simulation with random 48 ms frames;
   about 9 % more keys on a straight run).
+  **PC at 6124d84a: movement PASSES** (deer and rabbits no jump over
+  0.2 m at 26 and 48 ms frames, 0.14 m at most, was 1.03; males' sudden
+  stops 0.19 m at most; a thrown male matches; the boss moves right).
+  Left for the release after (T-1178, playback only, old recordings
+  profit): over a freeze of 160 ms or more while recording, the copy
+  ran straight on for the whole gap and snapped back (the boss 0.8 to
+  4.6 m, a female 0.81 m at 199 ms), because the step was bigger than
+  0.15 s of its speed and so counted as a jump. An actor that was
+  moving at the first key may now have gone as far as that speed takes
+  it over the gap itself (up to 0.5 s, 30 m/s), and a step bigger than
+  36 cm is then taken straight between the two keys, not in the last
+  quarter second. One that stood and is metres away still jumps.
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").

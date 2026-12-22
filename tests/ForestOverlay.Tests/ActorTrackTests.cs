@@ -708,6 +708,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void OverAFreezeTheCopyGoesBetweenTheKeysNotAhead()
+        {
+            // The boss at 21.9 m/s, then the game froze 168 ms while she turned back (PC
+            // 2026-12-22: the copy ran 3 m past and snapped back).
+            ActorTrack a = new ActorTrack();
+            ActorPosKey k;
+            k.T = 1.794f; k.P = new Vector3(-396.6f, 0f, 0f); k.V = new Vector3(21.9f, 0f, 0f); a.Pos.Add(k);
+            k.T = 1.962f; k.P = new Vector3(-396.45f, 0f, 0f); k.V = new Vector3(0.9f, 0f, 0f); a.Pos.Add(k);
+            for (float t = 1.794f; t <= 1.962f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                Assert.True(p.x >= -396.61f && p.x <= -396.44f, "at " + t + " the copy is at " + p.x);
+            }
+        }
+
+        [Fact]
         public void AnActorPlacedSomewhereElseStillJumps()
         {
             ActorTrack a = new ActorTrack();

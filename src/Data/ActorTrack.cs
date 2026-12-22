@@ -234,6 +234,8 @@ namespace ForestOverlay.Data
         // than the longest gap between two readings (a 33 ms tick and a slow frame of 100 ms),
         // or a slow frame put the key after the stop and the copy ran ahead, then stood.
         private const float EarlyKey = 0.15f;
+        private const float FreezeMost = 0.5f;      // seconds: a longer gap between keys is no freeze
+        private const float FreezeSpeedCap = 30f;   // m/s (the boss ran 21.9)
         private const float JumpWindow = 0.15f;     // seconds of its own speed a step may be and still be eased
         private const float JumpSpeedCap = 20f;     // m/s: a teleport's "speed" does not make it a slide
 
@@ -259,20 +261,29 @@ namespace ForestOverlay.Data
             if (at + 1 < Pos.Count && t > Pos[at].T)
             {
                 float span = Pos[at + 1].T - Pos[at].T;
-                float over = Math.Min(span, SmoothOver);
-                float into = t - (Pos[at + 1].T - over);
-                if (over > 0f && into > 0f)
+                Vector3 step = Pos[at + 1].P - At(Pos[at], Pos[at + 1].T);
+                float small = 3f * ActorSet.PosThreshold;
+                // A step no bigger than its own speed explains is a change of speed
+                // between two readings (a stop, a start, a turn back, a slow frame): taken
+                // up evenly too, or the copy ran on at the old speed and made the whole
+                // difference up in one frame (PC 2026-12-22: 0.3 to 0.95 m). One that was
+                // moving at the first key may also have gone as far as that speed takes it
+                // over the gap between the keys (a freeze of the game while recording: no
+                // reading in between). A bigger one is a real jump (placed somewhere
+                // else; one that stood and is 4 m away): it stays a jump.
+                float fast = Math.Min(JumpSpeedCap, Math.Max(Pos[at].V.magnitude, Pos[at + 1].V.magnitude));
+                float was = Math.Min(FreezeSpeedCap, Pos[at].V.magnitude);
+                float most = Math.Max(small, Math.Max(fast * JumpWindow, was * Math.Min(span, FreezeMost)));
+                if (step.sqrMagnitude <= most * most)
                 {
-                    Vector3 step = Pos[at + 1].P - At(Pos[at], Pos[at + 1].T);
-                    // A step no bigger than its own speed explains is a change of speed
-                    // between two readings (a stop, a start, a turn back, a slow frame): taken
-                    // up evenly too, or the copy ran on at the old speed and made the whole
-                    // difference up in one frame (PC 2026-12-22: 0.3 to 0.95 m). A bigger one
-                    // is a real jump (placed somewhere else): it stays a jump.
-                    float fast = Math.Min(JumpSpeedCap, Math.Max(Pos[at].V.magnitude, Pos[at + 1].V.magnitude));
-                    float most = Math.Max(3f * ActorSet.PosThreshold, fast * JumpWindow);
-                    if (step.sqrMagnitude <= most * most)
-                        p += step * (into / over);
+                    // A step this big says the advance from the first key was wrong for the
+                    // whole gap, not just its end: straight between the two keys then (PC
+                    // 2026-12-22: over a 168 ms freeze the boss's copy ran 3 m ahead and
+                    // came back). A small one is taken up over the last SmoothOver seconds.
+                    bool wholeGap = span <= FreezeMost && step.sqrMagnitude > small * small;
+                    float over = wholeGap ? span : Math.Min(span, SmoothOver);
+                    float into = t - (Pos[at + 1].T - over);
+                    if (over > 0f && into > 0f) p += step * (into / over);
                 }
             }
             return true;
