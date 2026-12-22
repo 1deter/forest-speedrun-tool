@@ -1,0 +1,202 @@
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The copy of the player's body (Game/ArmsReplica) and its two uses:
+    // the first-person replay's arms (T-0387) and the ghost's FIGURE, seen
+    // from outside in a replay or beside the runner in a live run (T-0979).
+    // One copy does both: only one ghost exists at a time.
+    //
+    // Posed from the run's recorded animator state; a run without it (an
+    // older one) idles, walks and runs by the speed and direction of its
+    // path (Data/GhostBody.Gait).
+    //
+    // WHEN IT IS BUILT: 15 ms, the first in a session 118 ms (live
+    // 2026-12-22), so never while a run is going. A replay builds a fresh
+    // one as it starts. For live runs WarmFigureForRun builds it when the
+    // runner is placed at a spot (Go to, a restart, a load - each a hitch
+    // already), WarmFigure when it becomes wanted between runs; it then
+    // outlives restarts and is built again only after a scene load took it.
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeRunModule
+    {
+        private AnimReader _animReader;
+        private ArmsReplica _arms;
+        private Attempt _armsFor;
+        private bool _armsFailed;      // no copy until the next placement or replay
+        private bool _figureShown;     // this frame's ghost is the copy
+        private float _figureT = -1f;  // the run time the walk stands at
+        private int[] _armsHashes = new int[0];
+        private AnimLayerState[] _poseLayers = new AnimLayerState[0];
+        private float[] _poseFloats = new float[0];
+        private int _armsHeldIdx = -2;
+        private static readonly int[] NoHeld = new int[0];
+
+        // --- the copy ----------------------------------------------------------------
+
+        /// The copy is there; false when it could not be made (the log says
+        /// why; not tried again before the next placement or replay).
+        private bool BuildArms()
+        {
+            if (_arms != null && !_arms.Alive) DestroyArms();   // a load took it
+            if (_arms != null) return true;
+            if (_armsFailed) return false;
+            string why;
+            _arms = ArmsReplica.Build(Ctx.Log, out why);
+            if (_arms == null)
+            {
+                _armsFailed = true;
+                Ctx.Log.LogWarning("Replay camera: no copy of the player - " + why + ".");
+                return false;
+            }
+            _arms.Show(false);
+            return true;
+        }
+
+        /// The copy is there and set up for this run.
+        private bool EnsureArms(Attempt src)
+        {
+            if (src == null || !BuildArms()) return false;
+            if (!ReferenceEquals(_armsFor, src)) SetUpArms(src);
+            return true;
+        }
+
+        private void SetUpArms(Attempt src)
+        {
+            _armsFor = src;
+            _armsHeldIdx = -2;
+            _figureT = -1f;
+            _arms.Show(false);          // its animator starts over
+            AnimTrack an = src.Anim;
+            if (an == null || !an.HasPose) return;
+            _armsHashes = new int[an.Floats.Length];
+            for (int i = 0; i < _armsHashes.Length; i++) _armsHashes[i] = Animator.StringToHash(an.Floats[i]);
+            _poseLayers = new AnimLayerState[an.Layers];
+            _poseFloats = new float[an.Floats.Length];
+            System.Collections.Generic.List<int> ids = new System.Collections.Generic.List<int>();
+            an.AllHeldIds(ids);
+            _arms.Prepare(ids);   // one hitch now, not mid-replay
+        }
+
+        private void DestroyArms()
+        {
+            if (_arms != null) { _arms.Show(false); _arms.Destroy(); }
+            _arms = null;
+            _armsFor = null;
+            _armsFailed = false;
+        }
+
+        /// The ghost is not drawn this frame. Not in first person: there the
+        /// copy is the runner's arms (TickArms).
+        private void HideGhostFigure()
+        {
+            if (_camOn && _camView == ReplayView.FirstPerson) return;
+            HideFigure();
+        }
+
+        private void HideFigure()
+        {
+            _figureShown = false;
+            if (_arms == null) return;
+            _arms.Show(false);
+            _figureT = -1f;
+        }
+
+        // --- built ahead of a live run ---------------------------------------------------
+
+        /// A live run would show the figure (once there is a run to compare
+        /// with: the copy is there before the first finish needs it).
+        private bool FigureWanted
+        {
+            get { return Enabled && ViewsOn && _ghostCfg.Value && FigureLook && _timer.Segment != null && Ctx.Player.Found; }
+        }
+
+        /// The runner was placed at a spot: before its clock can start.
+        private void WarmFigureForRun()
+        {
+            if (_camOn) return;
+            if (_arms == null) _armsFailed = false;
+            if (FigureWanted && BuildArms()) EnsureArms(_timer.ReferenceAttempt);
+        }
+
+        /// Between runs, every tick: the ghost or FIGURE switched on, another
+        /// comparison picked, a first run finished. Gone when not wanted.
+        private void WarmFigure()
+        {
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) return;
+            if (GameLoading.Now) return;   // the save is still putting the player's clothes and items on
+            if (!FigureWanted) { if (_arms != null) DestroyArms(); }
+            else if (BuildArms()) EnsureArms(_timer.ReferenceAttempt);
+        }
+
+        // --- shown -------------------------------------------------------------------------
+
+        /// The ghost as the player's model at `t`, seen from outside. False:
+        /// no copy (the caller draws the wire figure).
+        private bool ShowFigure(Attempt src, float t, Vector3 position, float yaw)
+        {
+            if (src == null) return false;
+            // Never built in the middle of a run: that is the hitch.
+            if (!_camOn && (_arms == null || !_arms.Alive)) return false;
+            if (!EnsureArms(src)) return false;
+
+            float opacity = ReplayOpacity;
+            if (!_camOn)
+            {
+                Camera cam = DrawTarget.View();
+                if (cam != null) opacity *= GhostBody.NearFade(cam.transform.position - position);
+            }
+            if (opacity < GhostBody.GoneBelow) { _arms.Show(false); _figureT = -1f; return true; }
+
+            _arms.Show(true);
+            if (!PoseArms(src, t, position))
+            {
+                _arms.Place(position, yaw);
+                // From the last pose on: a seek or the first frame settles in one step.
+                float dt = _figureT < 0f || t < _figureT || t - _figureT > 0.25f ? 0.25f : t - _figureT;
+                float overall, forward, side;
+                GhostBody.Gait(src, t, yaw, out overall, out forward, out side);
+                if (t != _figureT) _arms.Walk(overall, forward, side, dt);
+                _figureT = t;
+            }
+            // Its torch lights a replay as it did the run, never the runner's own world.
+            _arms.Look.Set(true, opacity, _camOn);
+            return true;
+        }
+
+        /// The recorded pose at `t`; false when the run has none.
+        private bool PoseArms(Attempt src, float t, Vector3 position)
+        {
+            AnimTrack an = src.Anim;
+            float yaw;
+            if (an == null || !an.HasPose || !an.PoseAt(t, _poseLayers, _poseFloats, out yaw)) return false;
+            _arms.Place(position, yaw);
+            _arms.PoseLayers(_poseLayers, _armsHashes, _poseFloats);
+            int held = an.HeldIndexAt(t);
+            if (held != _armsHeldIdx)
+            {
+                _armsHeldIdx = held;
+                _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
+            }
+            return true;
+        }
+
+        /// First person: the copy posed at the clock's time; the camera goes
+        /// to its head. False when the run has no recorded arms (then the view
+        /// is the plain first person) or there is no copy.
+        private bool TickArms(GhostPose g, ref CamPose target)
+        {
+            Attempt src = Watched;
+            if (src == null || src.Anim == null || !src.Anim.HasPose || !EnsureArms(src)) { HideFigure(); return false; }
+            _arms.Show(true);
+            if (!PoseArms(src, _clock.T, g.P)) { HideFigure(); return false; }
+            _arms.Look.Set(false, 1f, true);
+            target.Position = _arms.EyeAt(Quaternion.Euler(target.Pitch, target.Yaw, 0f));
+            return true;
+        }
+    }
+}

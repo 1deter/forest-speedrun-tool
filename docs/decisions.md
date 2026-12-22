@@ -2420,3 +2420,27 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   says so on the run's page; whether those runs stop counting one day is
   the author's call. Replaces
   save-editor.md question 8's "nothing to build".
+
+## The ghost's figure (T-0979, author's QA #30; build choices of the thread, 2026-12-22, author asleep)
+
+FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
+the mock does not say was chosen while building, all open to change:
+
+- **Untinted.** At opacity 100 the game's own materials; lower, see-through.
+  A new install's Replay opacity starts at 100 (it took the run lines' 90),
+  so the first look is the real one; a stored value stays.
+- **Dark where the runner is dark.** No glow or light of its own in a cave.
+  A light for the spectator is theirs to choose (*Replay world restore*) and
+  has no place in the mock: filed.
+- **Beside the runner in a live run** it fades out within 6 m and is gone
+  within 2.5 m: every run starts inside its ghost, which is solid now. Its
+  torch lights the world in a replay only.
+- **Behind scenery** is the run lines' setting: a body is hidden by a wall.
+  MARKER still shows through with it.
+- **A run with no recorded animation** idles, walks and runs by its path; it
+  does not jump, crouch or swing. Any runner's ghost wears the viewer's face
+  and clothes: the run file has neither.
+- **The chase camera** stands 7 m behind, not 4.5: the body is 4.7 high and
+  only its upper half fitted.
+- **The copy is built** when the runner is placed at a spot or between runs,
+  never during one. If there is none, the old wire figure is drawn.

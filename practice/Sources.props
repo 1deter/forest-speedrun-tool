@@ -42,6 +42,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FigureModel.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BlueprintKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BookClose.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BookPages.cs" />

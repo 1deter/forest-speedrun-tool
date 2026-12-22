@@ -171,13 +171,16 @@ in game): a ghost with a body and the replay camera** (*Order* items 1,
   (`PracticeRunModule.ReadLook`; skipped while freecam / the replay
   camera flies the view). `Data/AttemptFormat` (F2 numbers); older
   readers and the site skip the lines, old runs parse with no looks.
-- **Ghost look** (Runs tab, `[Runs] GhostLook` = Figure | Marker, Figure
-  by default): `Data/GhostFigure` - a capsule body (rings, sides, rounded
+- **Ghost look** (Views > REPLAY, `[Runs] GhostLook` = Figure | Marker, Figure
+  by default): since T-0979 the player's own model
+  (`PracticeRunModule.Figure`, `Game/ArmsReplica` + `Game/FigureLook`;
+  decisions.md *The ghost's figure*). Before it, and still when no copy of
+  the player can be made: `Data/GhostFigure` - a capsule body (rings, sides, rounded
   ends), a head, an arrow out of the chest along the facing and a gaze
   line along the look; 164 GL line vertices built in Tick into
-  `RunLineBehaviour.FigureVerts`. Height = the recorded eye + 0.13 m
-  (0.9 - 2.2; a crouch is shorter), else 1.8 m; feet at the recorded
-  position, as the marker. Older runs face where they moved
+  `RunLineBehaviour.FigureVerts`. Height = 2.35 + the recorded eye + 0.33
+  (a crouch is shorter), else 4.7; feet 2.35 under the recorded position
+  (the body's middle). Older runs face where they moved
   (`ReplayCamera.HeadingAt`, over +-0.25 s).
 - **Replay camera** (Runs tab *Watch the comparison run*, hotkey
   `run.replayCamera` unbound; Experimental, practice - marks "replay
@@ -187,7 +190,7 @@ in game): a ghost with a body and the replay camera** (*Order* items 1,
   own camera through a second `FreeCamBehaviour` (gotchas 56 / 58: nothing
   copied or switched off; `FreeCamBehaviour.InUse` refuses a second flyer,
   so freecam and the replay camera exclude each other). Views
-  (`Data/ReplayCamera`, tested): **chase** (4.5 m behind, above, looking
+  (`Data/ReplayCamera`, tested): **chase** (7 m behind, 4.5 before T-0979, above, looking
   at the chest, smoothed at rate 6), **first person** (the recorded eye
   and look, not smoothed; no look track = the heading, level), and
   **trajectory** (side-on to the path from 2 s before to 4 s after,

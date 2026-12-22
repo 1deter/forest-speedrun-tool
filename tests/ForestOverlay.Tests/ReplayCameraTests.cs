@@ -194,6 +194,14 @@ namespace ForestOverlay.Tests
             Assert.Equal(g.P.z, c.Position.z, 3);
             Assert.Equal(90f, c.Yaw, 2);
             Assert.True(c.Pitch > 0f && c.Pitch < 45f);   // looking a little down
+
+            // The whole body is in a 60 degree view (T-0979): head and feet within 30 of the middle.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float pitch = 0f, yaw = 0f;
+                ReplayCamera.LookAt(c.Position, g.P + new Vector3(0f, s * GhostBody.FeetBelow, 0f), ref pitch, ref yaw);
+                Assert.InRange(pitch - c.Pitch, -29f, 29f);
+            }
         }
 
         [Fact]
@@ -345,11 +353,11 @@ namespace ForestOverlay.Tests
         public void FigureHeightFollowsTheRecordedEye()
         {
             GhostPose g = default(GhostPose);
-            Assert.Equal(ReplayCamera.DefaultHeight, ReplayCamera.FigureHeight(g), 3);
+            Assert.Equal(GhostBody.Height, ReplayCamera.FigureHeight(g), 3);
             g.HasLook = true; g.Eye = 1.0f;
-            Assert.Equal(1.13f, ReplayCamera.FigureHeight(g), 3);
+            Assert.Equal(3.68f, ReplayCamera.FigureHeight(g), 3);
             g.Eye = 40f;   // a cutscene camera far above: clamped
-            Assert.Equal(2.2f, ReplayCamera.FigureHeight(g), 3);
+            Assert.Equal(5f, ReplayCamera.FigureHeight(g), 3);
         }
 
         [Fact]

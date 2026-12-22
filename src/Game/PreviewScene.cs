@@ -23,8 +23,8 @@ namespace ForestOverlay.Game
     // image is drawn by Modules/ViewsPreview on Repaint. Anything failing switches it off for
     // the session after one log line (Failed) and the page draws its flat 2D sample instead.
     //
-    // The ghost's figure is the game's own wire figure (Data/GhostFigure) at the real size; the
-    // player's model one to one is the seam left in ViewsPreview (rule 7: needs forest-researcher).
+    // The ghost's figure is the player's own model (Game/FigureModel, T-0979), scaled to the sample
+    // (PreviewRigMath.FigureScale); with no player, a plain body stands in.
     // ------------------------------------------------------------------
     public static class PreviewScene
     {
@@ -55,6 +55,7 @@ namespace ForestOverlay.Game
         private static Material _groundMat, _blockMat;
         private static DebugDrawBehaviour _draw;
         private static RunLineBehaviour _lines;
+        private static readonly FigureModel _figure = new FigureModel(PreviewRig.Layer);
         private static ReplayBehaviour _replay;
         private static Collider[] _sample;
         private static Vector3[] _refLine, _ownLine, _failLine;
@@ -72,6 +73,9 @@ namespace ForestOverlay.Game
         {
             return Rig.HasTexture && _renderedPage == page && Rig.Width == _w && Rig.Height == _h ? Rig.Texture : null;
         }
+
+        /// The figure drawn is the player's model (false: the stand-in, or none yet).
+        public static bool FigureReal { get { return _figure.Real; } }
 
         public static void SetLog(Action<string> log) { PreviewRig.Log = log; }
 
@@ -120,6 +124,7 @@ namespace ForestOverlay.Game
 
         public static void Shutdown()
         {
+            _figure.Clear();
             Rig.Destroy();
             _driver = null;
             if (_groundMat != null) UnityEngine.Object.Destroy(_groundMat);
@@ -342,6 +347,7 @@ namespace ForestOverlay.Game
             _colliderRoot.SetActive(world);
             _draw.enabled = world;
             _lines.enabled = run || rep;
+            if (_figure.Root != null) _figure.Root.SetActive(false);   // PutGhost shows it
             _replay.enabled = rep;
 
             // the ground stays out of a wireframe render (it would be a mesh of triangles)
@@ -424,12 +430,17 @@ namespace ForestOverlay.Game
         {
             float x, y, z;
             PreviewRigMath.PathPoint(ViewsPreviewMath.GhostAt, out x, out y, out z);
-            r.HasGhost = on;
+            r.HasGhost = on && !figure;
             r.GhostPosition = V(x, 0f, z);
-            r.DrawFigure = figure;
-            r.FigureCount = figure
-                ? GhostFigure.Build(r.GhostPosition, PreviewRigMath.GhostYaw(), 0f, ReplayCamera.DefaultHeight, r.FigureVerts)
-                : 0;
+            r.DrawFigure = false;
+            r.FigureCount = 0;
+            if (!on || !figure) return;
+            _figure.Ensure(_scene.transform);
+            _figure.Root.transform.position = r.GhostPosition;
+            _figure.Root.transform.rotation = Quaternion.Euler(0f, PreviewRigMath.GhostYaw(), 0f);
+            _figure.Root.transform.localScale = Vector3.one * PreviewRigMath.FigureScale;
+            _figure.Opacity(r.GhostOpacity);
+            _figure.Root.SetActive(true);
         }
     }
 

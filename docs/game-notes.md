@@ -1669,7 +1669,25 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
 `AlwaysAnimate`, no root motion. The camera is in the same hierarchy
 (`player_BASE/LookObject/MainCamNew`); `camFollowHead.LateUpdate` puts
 `LookObject` on `headJnt` (`camFollowGo`), the camera 0.05 m behind it
-(`offsetZ`). The first-person body is the full headless body.
+(`offsetZ`). The recorded position is the capsule's middle (4.7 high), the
+feet 2.35 under it. The view camera draws the full body without its head,
+but the model has one (live, 2026-12-22, T-0979): `player_BASE/
+clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
+mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
+`char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
+head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
+layer 18 and hair / beard cast mode `On` is the whole person; it wears what
+the live player wears (a run file holds no clothes or face).
+
+- **Speed floats:** `overallSpeed` = horizontal speed / 5.71 (6.4 m/s =
+  1.12, 12.8 = 2.24), `vSpeed` / `hSpeed` = forward / sideways, smoothed,
+  negative backwards. A fresh copy with nothing played idles, and walks or
+  runs with those set (live, T-0979): enough for a run with no recorded
+  animation. Jump, crouch and swings are not in them.
+- **Materials on the copy:** the game's own with `_Color` are right
+  everywhere (the skin's colour is in a property block, which wins until it
+  is cleared) and dark in a cave; `Sprites/Default` lost what is above the
+  horizon to the sky and what stands in water (live, 2026-12-22).
 
 - **Copying it.** `Object.Instantiate(player_BASE, <inactive holder>)`:
   none of its scripts wake (no Awake / OnEnable), and destroying every

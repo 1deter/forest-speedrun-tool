@@ -9,7 +9,8 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // A copy of the player's body (player_BASE) with nothing but its
     // animator, renderers and lights, posed from recorded animator state -
-    // the first-person replay's arms (T-0387).
+    // the first-person replay's arms (T-0387) and, seen from outside with its
+    // head and hair (Look, Game/FigureLook), the ghost's figure (T-0979).
     //
     // WHY a copy and not the player: the live player's animator and arms
     // are never touched by a replay. WHY under an inactive holder: the
@@ -37,6 +38,7 @@ namespace ForestOverlay.Game
         public int Left;
         public float BuildMs;
         public Vector3 CamOffset;   // the view camera from Head, in the camera's frame
+        public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
 
         /// False once a scene load took the copy (it lives in the active scene).
         public bool Alive { get { return Holder != null && Anim != null; } }
@@ -49,7 +51,8 @@ namespace ForestOverlay.Game
             return Head != null ? Head.position + look * CamOffset : (Holder != null ? Holder.transform.position : Vector3.zero);
         }
 
-        /// Shown only in the first-person view.
+        /// Off = the whole copy inactive: it costs nothing, and its animator
+        /// starts over when it comes back.
         public void Show(bool on)
         {
             if (Holder != null && Holder.activeSelf != on) Holder.SetActive(on);
@@ -85,6 +88,7 @@ namespace ForestOverlay.Game
             }
             CopyPropertyBlocks(src, body);
             r.MapHeld(src.transform, body.transform);
+            r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
 
@@ -174,8 +178,27 @@ namespace ForestOverlay.Game
             Anim.speed = 0f;
         }
 
+        private static readonly int OverallSpeedId = Animator.StringToHash("overallSpeed");
+        private static readonly int ForwardSpeedId = Animator.StringToHash("vSpeed");
+        private static readonly int SideSpeedId = Animator.StringToHash("hSpeed");
+
+        /// A run with no recorded animation (T-0979): the game's own idle /
+        /// walk / run from the speed floats (Data/GhostBody.Gait), run on by
+        /// `dt` seconds of the replay's time (0 = it stands still, paused).
+        public void Walk(float overall, float forward, float side, float dt)
+        {
+            if (Anim == null || dt <= 0f) return;
+            Anim.SetFloat(OverallSpeedId, overall);
+            Anim.SetFloat(ForwardSpeedId, forward);
+            Anim.SetFloat(SideSpeedId, side);
+            Anim.speed = 1f;
+            Anim.Update(dt);
+            Anim.speed = 0f;
+        }
+
         public void Destroy()
         {
+            Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
             Body = null;
@@ -197,6 +220,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < itemIds.Length; i++) if (itemIds[i] == kv.Key) on = true;
                 if (kv.Value != null && kv.Value.activeSelf != on) kv.Value.SetActive(on);
             }
+            Look.Changed();
         }
 
         /// Copies the held models of these items now (when the replay
@@ -297,6 +321,7 @@ namespace ForestOverlay.Game
                     copy.transform.localPosition = (Vector3)_fpPos.GetValue(fp, null);
                     copy.transform.localRotation = (Quaternion)_fpRot.GetValue(fp, null);
                     _held[id] = copy;
+                    Look.Add(copy);
                 }
                 UnityEngine.Object.Destroy(temp);
             }
