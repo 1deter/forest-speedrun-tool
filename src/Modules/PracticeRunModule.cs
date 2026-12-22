@@ -181,7 +181,11 @@ namespace ForestOverlay.Modules
         public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
         {
             // the comparison run is the timer's: it goes with Timing whatever else is on
-            if (_camOn && (!Host.FeaturesShown(FeatureSet.Replays) || (f == ForestOverlay.Data.Feature.Timing && !_watchTake))) EndReplayCamera(FeatureSet.Name(f) + " turned off");
+            if (!Host.FeaturesShown(FeatureSet.Replays) || (f == ForestOverlay.Data.Feature.Timing && _replayOfComparison))
+            {
+                if (_camOn) EndReplayCamera(FeatureSet.Name(f) + " turned off");
+                else CancelWatch(FeatureSet.Name(f) + " turned off");
+            }
             if (f == ForestOverlay.Data.Feature.Views && Recording) FinishTake("Views turned off");
         }
 

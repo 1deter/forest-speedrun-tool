@@ -161,22 +161,44 @@
         /// whether or not Views is on (T-1251).
         public static readonly int Replays = Bit(Feature.Timing) | Bit(Feature.Online);
 
-        /// The feature a config section belongs to whole, for the search menu's plain rows (T-1250);
-        /// None for a section that is nobody's or several features'.
-        public static Feature OfSection(string section)
+        /// Whether a config entry no declared setting owns does anything with the ticks as they are: the
+        /// search menu's plain rows (T-1250). True for an entry that is nobody's. A run line needs both
+        /// the run (Timing) and the drawing (Views).
+        public bool ConfigShows(string section, string key, bool loaded)
         {
             switch (section)
             {
-                case "Splits": return Feature.Timing;
-                case "DebugViews": return Feature.Views;
-                case "Paint": return Feature.Paint;
-                case "Inventory": return Feature.Game;
-                case "Community": return Feature.Online;
+                case "Splits": return Shows(Feature.Timing, loaded);
+                case "DebugViews": return Shows(Feature.Views, loaded);
+                case "Paint": return Shows(Feature.Paint, loaded);
+                case "Inventory": return Shows(Feature.Game, loaded);
+                case "Community": return Shows(Feature.Online, loaded);
+                case "Practice": return !Has(key, "Zone") || Shows(Feature.Timing, loaded);
+                case "Runs": break;
+                default: return true;
             }
-            return Feature.None;
+            switch (key)
+            {
+                case "RunnerName":
+                case "LocalRunnerId": return true;   // the runner's, on every upload
+                case "ReplaySplits":
+                case "ReplayInputs":
+                case "ReplayActions":
+                case "ReplayValues": return ShowsAny(Replays, loaded);   // the replay's own bar
+                case "ReplayOpacity":
+                case "ReplayMarkers":
+                case "ReplayBuildings":
+                case "ReplayActors":
+                case "GhostLook": return Shows(Feature.Views, loaded) && ShowsAny(Replays, loaded);   // Views > REPLAY
+                case "Ghost": return Shows(Feature.Views, loaded) && Shows(Feature.Timing, loaded);
+            }
+            // the rest is the timed run's; its lines in the world are drawn with Views
+            return Shows(Feature.Timing, loaded) && (!Has(key, "RunLine") || Shows(Feature.Views, loaded));
         }
 
-        /// A tab shown for either of two features (the Runs tab: Timing's, and Views' for the replays).
+        private static bool Has(string key, string part) { return key != null && key.IndexOf(part, System.StringComparison.Ordinal) >= 0; }
+
+        /// A tab shown for either of two features (the Dev build's Developer tab: Timing's, and Views' for its recordings).
         public bool ShowsEither(Feature a, Feature b, bool loaded)
         {
             return Shows(a, loaded) || (b != Feature.None && Shows(b, loaded));

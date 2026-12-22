@@ -46,6 +46,7 @@ namespace ForestOverlay.Modules
         private bool _watchPending;
         private bool _watchCancelled;     // Esc while the start loads: no camera when it lands (T-1143)
         private float _watchPendingUntil;
+        private bool _replayOfComparison; // asked for as the comparison run's; a Full load plays that one as a recording
         private int _watchSeq;
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
@@ -63,6 +64,7 @@ namespace ForestOverlay.Modules
         {
             _camAskedTake = take;
             if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }
+            _replayOfComparison = !take;
             if (_watchPending) { _watchPending = false; _placeKept = false; }   // that load never finished: its place is stale
 
             string why = _practice == null ? "no spot" : _practice.NoReplayStart(spot);
@@ -169,9 +171,16 @@ namespace ForestOverlay.Modules
         {
             if (!WatchOnItsWay || _watchCancelled || Host == null || Host.AnyPanelOpen() || MenuClose.PauseMenuOpen()) return;
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            CancelWatch("Esc");
+        }
+
+        /// A WATCH whose start still loads plays nothing when it lands (Esc, or its feature switched off).
+        private void CancelWatch(string why)
+        {
+            if (!WatchLoading || _watchCancelled) return;
             _watchCancelled = true;
             SetCamStatus("Replay cancelled.");
-            Ctx.Log.LogInfo("Replay camera: cancelled by Esc while the start loads.");
+            Ctx.Log.LogInfo("Replay camera: cancelled while the start loads - " + why + ".");
         }
 
         private void StartAfterRestore(int seq, bool take, Attempt compared, Segment spot, string logName, string error)
@@ -208,7 +217,7 @@ namespace ForestOverlay.Modules
             {
                 _watchCancelled = false;
                 _worldFollows = false;
-                Ctx.Log.LogInfo("Replay camera: not started - cancelled by Esc.");
+                Ctx.Log.LogInfo("Replay camera: not started - cancelled.");
                 PutRunnerBack();
                 return;
             }

@@ -55,10 +55,7 @@ namespace ForestOverlay.Core
             return m == null || ModuleShown == null || ModuleShown(m.Id);
         }
 
-        private bool LineOffered(int i)
-        {
-            return HudLines.Offered(i) && (ModuleShown == null || ModuleShown(HudLines.All[i].Module));
-        }
+        private bool LineShown(int i) { return ModuleShown == null || ModuleShown(HudLines.All[i].Module); }
 
         /// The left edge, in HUD units, of the left-most element drawn now
         /// in the right half of the screen and reaching into its top 60 %
@@ -267,10 +264,10 @@ namespace ForestOverlay.Core
         private readonly List<string> _keptKeys = new List<string>();
 
         // A value the Values tick switches: offered, not locked, not another module's.
-        private bool Toggled(HudSettings settings, int i)
+        private static bool Toggled(HudSettings settings, int i)
         {
             if (HudLines.IsItemSlot(i)) return settings.ItemName(i - HudLines.ItemFirst).Length > 0;
-            return !HudLines.All[i].Locked && LineOffered(i) && HudLines.All[i].ConfigKey != null;
+            return !HudLines.All[i].Locked && HudLines.Offered(i) && HudLines.All[i].ConfigKey != null;
         }
 
         private float DrawValuesRow(float y, float w, HudSettings settings)
@@ -279,7 +276,7 @@ namespace ForestOverlay.Core
             // all, on brings them back (the defaults when none were kept).
             int n = 0;
             for (int i = 0; i < HudLines.All.Length; i++)
-                if (Toggled(settings, i) && settings.Shows(i)) n++;
+                if (Toggled(settings, i) && LineShown(i) && settings.Shows(i)) n++;   // what is on screen; the tick switches the rest along
             if (n != _valuesCountFor)
             {
                 _valuesCountFor = n;
@@ -310,7 +307,7 @@ namespace ForestOverlay.Core
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
-                    if (!Toggled(settings, i)) continue;
+                    if (!Toggled(settings, i) || (ticked && !any && !LineShown(i))) continue;   // the defaults: not over a hidden value's own tick
                     // nothing kept: the lines a new profile starts with (the title is fixed, no row, T-0782)
                     bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].DefaultOn);
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
@@ -346,7 +343,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < HudLines.All.Length; i++)
             {
                 HudLine l = HudLines.All[i];
-                if (l.Locked || !LineOffered(i)) continue;   // Dev-only lines in a Release build (T-0557)
+                if (l.Locked || !HudLines.Offered(i) || !LineShown(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 // plain rows, no group bands (T-0806, mock T-0712-edithud VALUES)
                 bool shown = settings.Shows(i);
                 bool ticked;

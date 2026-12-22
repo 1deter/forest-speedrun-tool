@@ -271,7 +271,7 @@ feature ticks Timing, Views, 100%, Paint, Game, Online (Spots always on; T-0786,
 box (all off, an older install too, author 2026-12-17; A = all / none,
 Enter continues; modal, the page under it drawn dimmed on a repaint only, 563 units wide with a 1 px edge, `FeatureBox.Width` / `DrawPageUnder`, T-0812; `MainWindowModule.Features`). A feature off has
 no tab, page, keys or HUD piece (`OverlayModule.Feature` / `TabFeature` / `TabAlsoFeature`, `ModuleHost`,
-`HotkeyMap.Registering`, in the search menu by `HotkeyMap.Run` / `FeatureSet.OfSection`, in Edit HUD by `HudWidgets.ModuleShown`, T-1250; replays are Timing's and Online's, not Views', T-1251; the Runs tab is Timing's (and Views' in the Dev build, for its speed graph and recordings, T-0763); no Map tab in 1.0, `MapModule.HasTab` false; KEY HINTS list only modes of ticked features); its settings stay as left (`Core/OverlayFeatures`, `Data/OverlayFeatures`, tested).
+`HotkeyMap.Registering`, in the search menu by `HotkeyMap.Run` / `FeatureSet.ConfigShows`, in Edit HUD by `HudWidgets.ModuleShown`, T-1250; replays are Timing's and Online's, not Views', T-1251; the Runs tab is Timing's (and Views' in the Dev build, for its speed graph and recordings, T-0763); no Map tab in 1.0, `MapModule.HasTab` false; KEY HINTS list only modes of ticked features); its settings stay as left (`Core/OverlayFeatures`, `Data/OverlayFeatures`, tested).
 The HUD-wide options sit in Edit HUD; Sizes follow the screen and the trend
 colours are config-only until T-0743 places them
 (T-0018: no info box - a column of values, placed values, orange flags); Views > RUN LINES holds the run lines' options (T-0763; shown

@@ -71,7 +71,7 @@ needs another's state set first is registered after it.
   in `FeatureTurnedOff`. A key of another feature sets `map.Registering` (and
   `RegisteringAlso` when two offer it); run a bind's action by
   `HotkeyMap.Run`, never `b.Action()`. A config section that is one
-  feature's goes in `FeatureSet.OfSection`. Code only borrowed from another
+  feature's goes in `FeatureSet.ConfigShows`. Code only borrowed from another
   feature works with that one off (a replay flies without Views).
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.

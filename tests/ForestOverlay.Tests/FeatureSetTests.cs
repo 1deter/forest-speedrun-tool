@@ -186,17 +186,65 @@ namespace ForestOverlay.Tests
         }
 
         // T-1250: a plain config row of a feature that is off is not offered in the search menu.
+        // `needs`: every one of them must be on.
         [Theory]
-        [InlineData("Splits", Feature.Timing)]
-        [InlineData("DebugViews", Feature.Views)]
-        [InlineData("Paint", Feature.Paint)]
-        [InlineData("Inventory", Feature.Game)]
-        [InlineData("Community", Feature.Online)]
-        [InlineData("Hotkeys", Feature.None)]
-        [InlineData("Runs", Feature.None)]
-        public void AConfigSectionBelongsToItsFeature(string section, Feature f)
+        [InlineData("Splits", "Look", new[] { Feature.Timing })]
+        [InlineData("DebugViews", "MaxVolumeSize", new[] { Feature.Views })]
+        [InlineData("Paint", "Size", new[] { Feature.Paint })]
+        [InlineData("Inventory", "ItemCaps", new[] { Feature.Game })]
+        [InlineData("Community", "UpdateOnStartup", new[] { Feature.Online })]
+        [InlineData("Practice", "ZoneDisplay", new[] { Feature.Timing })]
+        [InlineData("Runs", "CompareTo", new[] { Feature.Timing })]
+        [InlineData("Runs", "AutoRestartAtEnd", new[] { Feature.Timing })]
+        [InlineData("Runs", "SegmentSounds", new[] { Feature.Timing })]
+        [InlineData("Runs", "RunLines", new[] { Feature.Timing, Feature.Views })]
+        [InlineData("Runs", "RunLineWidth", new[] { Feature.Timing, Feature.Views })]
+        [InlineData("Runs", "KeepFailedRunLine", new[] { Feature.Timing, Feature.Views })]
+        [InlineData("Runs", "Ghost", new[] { Feature.Timing, Feature.Views })]
+        public void AConfigEntryNeedsItsFeatures(string section, string key, Feature[] needs)
         {
-            Assert.Equal(f, FeatureSet.OfSection(section));
+            Assert.True(new FeatureSet().ConfigShows(section, key, false));   // the run file hides nothing
+            foreach (Feature off in needs)
+            {
+                FeatureSet s = AllBut(off);
+                Assert.False(s.ConfigShows(section, key, true));
+                s.Set(off, true);
+                Assert.True(s.ConfigShows(section, key, true));
+            }
+            var only = new FeatureSet();
+            foreach (Feature f in needs) only.Set(f, true);
+            Assert.True(only.ConfigShows(section, key, true));                // and no other
+        }
+
+        [Fact]
+        public void AReplaysEntriesNeedAPlaceToWatchFrom()
+        {
+            var s = new FeatureSet();
+            s.Set(Feature.Views, true);
+            Assert.False(s.ConfigShows("Runs", "ReplaySplits", true));
+            Assert.False(s.ConfigShows("Runs", "ReplayOpacity", true));
+            s.Set(Feature.Online, true);
+            Assert.True(s.ConfigShows("Runs", "ReplaySplits", true));
+            Assert.True(s.ConfigShows("Runs", "ReplayOpacity", true));
+            s.Set(Feature.Views, false);
+            Assert.True(s.ConfigShows("Runs", "ReplaySplits", true));     // the bar needs no Views (T-1251)
+            Assert.False(s.ConfigShows("Runs", "ReplayOpacity", true));   // its look page is there
+        }
+
+        [Fact]
+        public void AnEntryOfNobodysIsAlwaysOffered()
+        {
+            var s = new FeatureSet();
+            Assert.True(s.ConfigShows("Runs", "RunnerName", true));
+            Assert.True(s.ConfigShows("Display", "Mode", true));
+            Assert.True(s.ConfigShows("Practice", "Other", true));
+        }
+
+        private static FeatureSet AllBut(Feature off)
+        {
+            var s = new FeatureSet();
+            for (int i = 1; i <= FeatureSet.Count; i++) s.Set((Feature)i, (Feature)i != off);
+            return s;
         }
 
         // T-0812 (mock T-0712-first-open): 760 px wide at 1080 p, the page under it drawn on a repaint only.

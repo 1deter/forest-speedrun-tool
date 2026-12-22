@@ -97,7 +97,13 @@ namespace ForestOverlay.Core
             return f == null || f.Set.ShowsAny(features, PracticePack.Loaded);
         }
 
-        /// The Runs tab: Timing's, or Views' for its replays.
+        /// Null-safe FeatureSet.ConfigShows.
+        public static bool ConfigShows(OverlayFeatures f, string section, string key)
+        {
+            return f == null || f.Set.ConfigShows(section, key, PracticePack.Loaded);
+        }
+
+        /// The Dev build's Developer tab: Timing's, or Views' for its recordings.
         public static bool ShowsEither(OverlayFeatures f, Feature a, Feature b)
         {
             return f == null || f.Set.ShowsEither(a, b, PracticePack.Loaded);
