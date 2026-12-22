@@ -51,6 +51,15 @@ back. Under the pause menu `timeScale` is 0, so nothing falls there; its
 close runs `UnLockView`, which clears `isKinematic` (about 1 cm of fall
 before the next frame re-asserts it).
 
+**A body held kinematic falls in name only** (IL + live, 2026-12-22,
+T-1287). `FixedUpdate` clears `Grounded` at its end and only a collision's
+stay sets it again; a kinematic or sleeping body gets none. If a step runs
+unlocked after that, `HandleStartJumping` starts a fall (`jumping`,
+`jumpTimerStarted`, `jumpBool` 0.2 s later, `allowJump` off 0.25 s later) at
+an unchanged height, and with `Locked` on nothing lands him until release.
+The landing sound is `FirstPersonHeadBob`'s: more than 0.4 s since its
+`airborneStartTime`, which stands still under `Locked`.
+
 Writing `Locked` by hand skips the rigidbody handling (you sag through the
 floor), `CanJump`, and the cursor. Both also drive `Input.IsMouseLocked`, so
 apply the player lock **before** asserting the cursor in a frame.
