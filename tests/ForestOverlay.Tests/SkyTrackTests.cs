@@ -9,7 +9,7 @@ namespace ForestOverlay.Tests
         private static SkyTrack Reread(SkyTrack s)
         {
             StringBuilder sb = new StringBuilder();
-            s.Write(sb, '\n');
+            sb.Append(EveryKind.LinesOf(new Attempt { Sky = s }));
             SkyTrack r = new SkyTrack();
             foreach (string line in sb.ToString().Split('\n'))
             {

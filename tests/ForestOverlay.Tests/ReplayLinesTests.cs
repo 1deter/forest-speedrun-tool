@@ -128,7 +128,7 @@ namespace ForestOverlay.Tests
             q.Size = 2f;
             a.Prompts.Gone(q, 4.1f);
             Assert.True(lines.Some(text, 10000, false));
-            Assert.EndsWith("qf|0|2|4|1\nqz|0|2\nqe|0|4.1\n", text.ToString());
+            Assert.EndsWith("qf|0|2.000|4.000|1.000\nqz|0|2\nqe|0|4.100\n", text.ToString());
             int length = text.Length;
             Assert.True(lines.Some(text, 1, true));   // one byte's worth of work is enough for a pass
             Assert.Equal(length, text.Length);
