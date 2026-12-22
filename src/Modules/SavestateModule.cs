@@ -792,6 +792,7 @@ namespace ForestOverlay.Modules
         private void FullLoad(SavestateFile f, string what, Action<string> done)
         {
             Ctx.Practice.Mark("savestate restore (load)");
+            ReplayEnemies.StateRestored();   // a replay's hold on the enemies ends before the restore rebuilds them
             PickupKeeper.Armed = true;
             CloseMenuBeforeLoad();
             _greebles.Restore(f.Greebles, false);
@@ -933,6 +934,7 @@ namespace ForestOverlay.Modules
             bool transformRunning = Ctx.Events != null && Ctx.Events.CutsceneRunning == MeganKeeper.TransformEvent;
             bool meganSeated = file != null && _megan.LiveSeated();
             Ctx.Practice.Mark("savestate restore (in place)");
+            ReplayEnemies.StateRestored();   // a replay's hold on the enemies ends before the restore rebuilds them
             PickupKeeper.Armed = true;
             BossHold.Arm();
             CaveMapRedraw.Arm();

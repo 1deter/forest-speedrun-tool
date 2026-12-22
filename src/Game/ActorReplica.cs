@@ -51,6 +51,9 @@ namespace ForestOverlay.Game
         private Material[] _own;            // each one's material as the prefab has it
         private string[] _ownNames;
         private bool[] _ownOn;
+        private float[][] _ownWeights;      // a skinned one's blend shapes as the prefab has them
+        private readonly List<GameObject> _switchedOn = new List<GameObject>();   // by the look it wears
+        private int _shaped = -1;           // the renderer whose blend shapes the look set
         private string _dressed;            // the look it wears (by reference: a track's string)
         private bool _plain = true;         // as the prefab is
 
@@ -193,6 +196,7 @@ namespace ForestOverlay.Game
                 r._own = new Material[n];
                 r._ownNames = new string[n];
                 r._ownOn = new bool[n];
+                r._ownWeights = new float[n][];
                 for (int i = 0; i < n; i++)
                 {
                     Renderer x = r._renderers[i];
@@ -200,6 +204,11 @@ namespace ForestOverlay.Game
                     r._own[i] = x.sharedMaterial;
                     r._ownNames[i] = ActorPlay.MaterialName(r._own[i] != null ? r._own[i].name : null);
                     r._ownOn[i] = x.enabled;
+                    SkinnedMeshRenderer sk = x as SkinnedMeshRenderer;
+                    if (sk == null || sk.sharedMesh == null || sk.sharedMesh.blendShapeCount == 0) continue;
+                    int shapes = Math.Min(sk.sharedMesh.blendShapeCount, ActorLookParts.MaxWeights);
+                    r._ownWeights[i] = new float[shapes];
+                    for (int k = 0; k < shapes; k++) r._ownWeights[i][k] = sk.GetBlendShapeWeight(k);
                 }
             }
             catch (Exception e)
@@ -315,6 +324,16 @@ namespace ForestOverlay.Game
             _dressed = key;
             int n = _renderers.Length;
             _animT.localScale = _animScale;
+            // Nothing of the look before: a copy is shared by the actors of its kind.
+            for (int i = 0; i < _switchedOn.Count; i++) if (_switchedOn[i] != null) _switchedOn[i].SetActive(false);
+            _switchedOn.Clear();
+            if (_shaped >= 0)
+            {
+                SkinnedMeshRenderer was = _renderers[_shaped] as SkinnedMeshRenderer;
+                float[] own = _ownWeights[_shaped];
+                for (int k = 0; was != null && own != null && k < own.Length; k++) was.SetBlendShapeWeight(k, own[k]);
+                _shaped = -1;
+            }
             if (look == null || !look.AnyShown)
             {
                 for (int i = 0; i < n; i++)
@@ -332,7 +351,6 @@ namespace ForestOverlay.Game
             float now = _animT.lossyScale.y;
             if (now > 0.001f) _animT.localScale = _animScale * (look.Scale / now);
 
-            bool shaped = false;
             for (int i = 0; i < n; i++)
             {
                 Renderer r = _renderers[i];
@@ -341,7 +359,7 @@ namespace ForestOverlay.Game
                 r.enabled = on;
                 if (!on) continue;
                 for (Transform t = r.transform; t != null && t != _root; t = t.parent)
-                    if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+                    if (!t.gameObject.activeSelf) { t.gameObject.SetActive(true); _switchedOn.Add(t.gameObject); }
 
                 Material want = _own[i];
                 string name = ActorPlay.MaterialFor(_ownNames[i], look.Materials, _ownNames);
@@ -350,9 +368,9 @@ namespace ForestOverlay.Game
                 if (r.sharedMaterial != want) r.sharedMaterial = want;
 
                 SkinnedMeshRenderer sk = r as SkinnedMeshRenderer;
-                if (shaped || sk == null || sk.sharedMesh == null || sk.sharedMesh.blendShapeCount == 0) continue;
-                shaped = true;
-                int shapes = Math.Min(sk.sharedMesh.blendShapeCount, look.Weights.Length);
+                if (_shaped >= 0 || sk == null || _ownWeights[i] == null) continue;
+                _shaped = i;
+                int shapes = Math.Min(_ownWeights[i].Length, look.Weights.Length);
                 for (int k = 0; k < shapes; k++) sk.SetBlendShapeWeight(k, look.Weights[k]);
             }
         }

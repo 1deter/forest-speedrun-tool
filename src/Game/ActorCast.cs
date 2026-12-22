@@ -87,7 +87,6 @@ namespace ForestOverlay.Game
             List<int> most = new List<int>();
             ActorPlay.Kinds(_tracks, kinds, most);
             string missing = "";
-            int left = 0;
             for (int k = 0; k < kinds.Count; k++)
             {
                 int layers = 0;
@@ -98,6 +97,13 @@ namespace ForestOverlay.Game
                 {
                     string why;
                     ActorReplica r = ActorReplica.Build(kinds[k], layers, out why);
+                    // A copy the strip left a script or collider on could act: never shown.
+                    if (r != null && r.Left > 0)
+                    {
+                        why = r.Left + " component(s) could not be stripped";
+                        r.Destroy();
+                        r = null;
+                    }
                     if (r == null)
                     {
                         Missing++;
@@ -105,14 +111,13 @@ namespace ForestOverlay.Game
                         break;
                     }
                     BuildMs += r.BuildMs;
-                    left += r.Left;
                     _copies.Add(r);
                     _free.Add(true);
                 }
             }
             if (log != null)
                 log.LogInfo("Replay actors: " + _copies.Count + " copy(ies) for " + n + " recorded actor(s) of " + kinds.Count + " kind(s), " +
-                            BuildMs.ToString("0") + " ms" + (left > 0 ? ", " + left + " component(s) a strip could not take" : "") +
+                            BuildMs.ToString("0") + " ms" +
                             (missing.Length > 0 ? ". Not shown - " + missing : "") + ".");
         }
 
@@ -223,10 +228,29 @@ namespace ForestOverlay.Game
     // back to what it was when the replay ends; the enemies themselves
     // come back with the next restore of a state (a restart, a quick
     // load), not by themselves. Only ever called from WATCH.
+    //
+    // A restore in the middle of a replay (StateRestored, from
+    // Modules/SavestateModule before it rebuilds anything) lets go first:
+    // with the switch held the restore would bring no enemy back
+    // (EnemyKeeper.CannotRebuild). The replay sees Restores move and
+    // leaves the restored world alone.
+    //
+    // A game that already has the switch on (Peaceful, Creative with
+    // enemies off) can still hold live cave enemies (game-notes): they are
+    // removed with the same call, the switch is not touched.
     // ------------------------------------------------------------------
     public static class ReplayEnemies
     {
         private static bool _held;
+
+        /// Counts the savestate restores, for a replay to notice one.
+        public static int Restores;
+
+        public static void StateRestored()
+        {
+            Restores++;
+            Back();
+        }
 
         /// Returns what happened, for the log.
         public static string Out()
@@ -239,8 +263,7 @@ namespace ForestOverlay.Game
                 Type cheats = GameBridge.FindGameType("Cheats");
                 PropertyInfo no = cheats != null ? cheats.GetProperty("NoEnemies", stat) : null;
                 if (no == null || !no.CanRead || !no.CanWrite) return "left in (Cheats.NoEnemies not found)";
-                // Already no enemies (Peaceful, or the option): nothing to do or undo.
-                if ((bool)no.GetValue(null, null)) return "none in this game";
+                bool already = (bool)no.GetValue(null, null);
 
                 Type scene = GameBridge.FindGameType("TheForest.Utils.Scene");
                 FieldInfo ctrlField = scene != null ? scene.GetField("MutantControler", stat) : null;
@@ -248,11 +271,14 @@ namespace ForestOverlay.Game
                 MethodInfo remove = ctrl != null ? ctrl.GetType().GetMethod("removeAllEnemies", inst, null, Type.EmptyTypes, null) : null;
                 if (remove == null) return "left in (removeAllEnemies not found)";
 
-                no.SetValue(null, true, null);
-                _held = true;
+                if (!already)
+                {
+                    no.SetValue(null, true, null);
+                    _held = true;
+                }
                 System.Collections.IEnumerator run = remove.Invoke(ctrl, null) as System.Collections.IEnumerator;
                 if (run != null) ctrl.StartCoroutine(run);
-                return "taken out for the replay";
+                return already ? "removed (this game has enemies off already: the switch is not touched)" : "taken out for the replay";
             }
             catch (Exception e) { return "left in (" + e.GetType().Name + ": " + e.Message + ")"; }
         }

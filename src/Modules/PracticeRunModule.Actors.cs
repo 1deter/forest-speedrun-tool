@@ -37,6 +37,7 @@ namespace ForestOverlay.Modules
         private List<string> _panelsBefore;
         private int _breaksDone;
         private bool _breaksMade;
+        private int _restoresAtStart;
 
         private void InitReplayActors(ModuleContext ctx)
         {
@@ -51,8 +52,20 @@ namespace ForestOverlay.Modules
             if (_replayActorsCfg == null || !_replayActorsCfg.Value) return;
             if (src == null || src.Actors == null || src.Actors.Empty) return;
             _actorsFor = src;
+            try { SetUpReplayActors(src); }
+            catch (System.Exception e)
+            {
+                // Never leaves the enemies' switch held or a half-built stage behind.
+                Ctx.Log.LogWarning("Replay actors: not shown, setting them up failed: " + e.GetType().Name + ": " + e.Message);
+                EndReplayActors();
+            }
+        }
+
+        private void SetUpReplayActors(Attempt src)
+        {
             _cast.Set(src, Ctx.Log);
             string enemies = src.Actors.Actors.Count > 0 ? ReplayEnemies.Out() : "not touched (the run recorded none)";
+            _restoresAtStart = ReplayEnemies.Restores;
 
             int breaks = src.Actors.Breaks.Count;
             string panels = "none recorded";
@@ -73,6 +86,17 @@ namespace ForestOverlay.Modules
         private void TickReplayActors(Attempt src, float t)
         {
             if (!ReferenceEquals(_actorsFor, src) || src == null) return;
+            if (ReplayEnemies.Restores != _restoresAtStart)
+            {
+                // A state was restored under the replay (a quick load, a restart): that world is the
+                // runner's, with its own enemies and panels. Nothing of the replay's is put over it.
+                _breaksMade = false;
+                _panelsBefore = null;
+                _actorsFor = null;
+                _cast.Clear();
+                Ctx.Log.LogInfo("Replay actors: a state was restored during the replay - its enemies and breaks stop, the restored world is left as it is.");
+                return;
+            }
             if (!GameLoading.Now)
             {
                 Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
@@ -118,6 +142,7 @@ namespace ForestOverlay.Modules
             if (_actorsFor == null) return;
             _actorsFor = null;
             _cast.Clear();
+            if (ReplayEnemies.Restores != _restoresAtStart) _breaksMade = false;   // restored since: its panels stand
             PutPanelsBack("the replay ended");
             _panelsBefore = null;
             _breaksDone = 0;

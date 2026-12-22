@@ -2554,9 +2554,10 @@ PC before the build, rule 7):
   If the game swaps the body for a ragdoll object, the copy lies where
   the animation left it; a ragdoll is not recorded.
 - **The watcher's own live enemies** would walk into the replay and at the
-  held player. The plan is to keep them out for the length of the replay
-  and let the replay's end, which already reloads the spot's start, bring
-  them back; how (the game's own no-enemies switch, or renderers and FSMs
+  held player. The plan is to keep them out for the length of the replay.
+  As built they return with the next restart or quick load, not at the
+  replay's end (*The playback as built* below; the end reloads nothing);
+  how (the game's own no-enemies switch, or renderers and FSMs
   off) is a PC read. A live run is never touched: all of this is inside
   WATCH, a practice feature.
 
@@ -2663,7 +2664,13 @@ his to overturn.
   (T-0975) the spot is reloaded before the replay; after it the runner is
   put back in a world without enemies until they restart. Better than
   enemies walking through the replay; whether to bring them back at once
-  (a second restore at the end) is a question for the author.
+  (a second restore at the end) is a question parked for the author
+  (T-1075's question in docs/tasks.md). A restore made during the replay
+  (a quick load, a restart) lets go of the switch first, so it brings its
+  enemies back, and the replay then stops its own enemies and breaks and
+  leaves the restored world alone. A game with enemies already off can
+  still hold live cave enemies: they are removed, the switch untouched.
+  A copy the strip could not clean fully is not shown.
 - *Panel breaks.* The game's own `CutDown` on the live panel within 0.75 m
   of the recorded place, so pieces fly and the sound plays as in the run.
   A seek back and the end put every panel back from a snapshot taken at
