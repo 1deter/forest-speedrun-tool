@@ -22,7 +22,15 @@ namespace ForestOverlay.Game
     // A replay takes the stats and the items before WATCH restores the spot's
     // start and puts them back with the runner (author, 2026-12-22: "noclip +
     // replay shouldn't refill your health"; "of course you'd get your own
-    // inventory back"). Logs are not among them (LogStore).
+    // inventory back"; the coordinator's reading 2026-12-22: the whole of it,
+    // carried logs and bag upgrades too).
+    //
+    // Bag upgrades are InventoryItem._maxAmountBonus (game-notes *Inventory*),
+    // written on the entry, before the counts so a bigger bag takes them.
+    // Logs are not an inventory item (game-notes *Logs*): LogControler._logs,
+    // set back by its own Lift() / PutDown(false, false, false, false), one
+    // log each, so the model, the weapon put away and the animator follow the
+    // game's own steps (with Logs in the inventory on, Lift stores one).
     // ------------------------------------------------------------------
     public sealed class PlayerKeep
     {
@@ -39,10 +47,17 @@ namespace ForestOverlay.Game
         private float[] _values;
         private float _staminaValue;
         private Dictionary<int, int> _items;
+        private Dictionary<int, int> _bonus;   // item id -> _maxAmountBonus
+        private int _logsKept = -1;            // LogControler._logs; -1 = not taken
+
+        private FieldInfo _maxBonus;           // InventoryItem._maxAmountBonus
+        private PropertyInfo _logsProp;        // PlayerInventory.Logs
+        private FieldInfo _logsCount;          // LogControler._logs
+        private MethodInfo _lift, _putDown;    // LogControler.Lift(), PutDown(fake, drop, equipPrevious, preSpawned)
 
         public bool Has { get { return _values != null; } }
 
-        public void Forget() { _values = null; _items = null; }
+        public void Forget() { _values = null; _items = null; _bonus = null; _logsKept = -1; }
 
         private bool Resolve()
         {
@@ -71,6 +86,18 @@ namespace ForestOverlay.Game
                 else if (m.Name == "RemoveItem" && m.GetParameters().Length == 4) _removeItem = m;
             }
             _amountOf = inv.GetMethod("AmountOf", inst, null, new[] { typeof(int), typeof(bool) }, null);
+            // Optional: without them the bag upgrades or the logs stay as they are, and the note says so.
+            _maxBonus = item.GetField("_maxAmountBonus", inst);
+            if (_maxBonus != null && _maxBonus.FieldType != typeof(int)) _maxBonus = null;
+            _logsProp = inv.GetProperty("Logs", inst);
+            Type logs = GameBridge.FindGameType("TheForest.Items.Special.LogControler");
+            if (logs != null)
+            {
+                _logsCount = logs.GetField("_logs", inst);
+                if (_logsCount != null && _logsCount.FieldType != typeof(int)) _logsCount = null;
+                _lift = logs.GetMethod("Lift", inst, null, Type.EmptyTypes, null);
+                _putDown = logs.GetMethod("PutDown", inst, null, new[] { typeof(bool), typeof(bool), typeof(bool), typeof(bool) }, null);
+            }
             if (_stamina == null || _possessed == null || _itemId == null || _amount == null ||
                 _addItem == null || _removeItem == null) return false;
             _stats = f;
@@ -105,6 +132,11 @@ namespace ForestOverlay.Game
                 _staminaValue = (float)_stamina.GetValue(stats);
                 if (v[0] <= 0f) return "player: no health to keep";   // dying: never put back
                 _items = items ? Items(inv) : null;
+                if (items)
+                {
+                    _bonus = Bonuses(inv);
+                    _logsKept = LogsOf(inv);
+                }
                 _values = v;
                 return "";
             }
@@ -141,17 +173,22 @@ namespace ForestOverlay.Game
             if (_items == null) return null;
             PlayerKeep k = new PlayerKeep();
             k._items = _items;
+            k._bonus = _bonus;
+            k._logsKept = _logsKept;
             _items = null;
+            _bonus = null;
+            _logsKept = -1;
             return k;
         }
 
         /// The stats alone (the items are left as they are).
         public string RestoreStats()
         {
-            Dictionary<int, int> items = _items;
+            Dictionary<int, int> items = _items, bonus = _bonus;
             _items = null;
+            _bonus = null;
             try { return Restore(); }
-            finally { _items = items; }
+            finally { _items = items; _bonus = bonus; }
         }
 
         /// The item counts alone, set back to the taken ones (a replay's put-back: after the hands
@@ -162,11 +199,100 @@ namespace ForestOverlay.Game
             if (!Resolve()) return "items: PlayerInventory members not found";
             object inv = Inventory();
             if (inv == null) return "items: no live player";
-            try { return SetItems(inv); }
-            catch (Exception ex) { return "items: putting back failed (" + (ex.InnerException ?? ex).Message + ")"; }
+            string note;
+            try { note = SetItems(inv); }
+            catch (Exception ex) { note = "items: putting back failed (" + (ex.InnerException ?? ex).Message + ")"; }
+            string logs = SetLogs(inv);
+            return logs.Length > 0 ? note + ", " + logs : note;
         }
 
+        /// The bag upgrades first (a bigger bag takes the counts), the counts, then the upgrades of
+        /// entries the counts made, and the counts again for what those refused.
         private string SetItems(object inv)
+        {
+            int bonuses = SetBonuses(inv);
+            string note = SetCounts(inv);
+            int later = SetBonuses(inv);
+            if (later > 0 && note.IndexOf("refused", StringComparison.Ordinal) >= 0) note = SetCounts(inv);
+            bonuses += later;
+            if (_bonus != null && _maxBonus == null) note += ", bag upgrades not set back (_maxAmountBonus not found)";
+            else if (bonuses > 0) note += ", " + bonuses + " bag upgrade(s) set back";
+            return note;
+        }
+
+        private Dictionary<int, int> Bonuses(object inv)
+        {
+            if (_maxBonus == null) return new Dictionary<int, int>();
+            Dictionary<int, int> d = new Dictionary<int, int>();
+            IList list = _possessed.GetValue(inv) as IList;
+            if (list == null) return d;
+            for (int i = 0; i < list.Count; i++)
+            {
+                object it = list[i];
+                if (it == null) continue;
+                d[(int)_itemId.GetValue(it)] = (int)_maxBonus.GetValue(it);
+            }
+            return d;
+        }
+
+        /// Each entry's _maxAmountBonus to the taken one (0 for an id not taken); the entries changed.
+        private int SetBonuses(object inv)
+        {
+            if (_bonus == null || _maxBonus == null) return 0;
+            IList list = _possessed.GetValue(inv) as IList;
+            if (list == null) return 0;
+            int n = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                object it = list[i];
+                if (it == null) continue;
+                int want;
+                _bonus.TryGetValue((int)_itemId.GetValue(it), out want);
+                if ((int)_maxBonus.GetValue(it) == want) continue;
+                _maxBonus.SetValue(it, want);
+                n++;
+            }
+            return n;
+        }
+
+        private object LogsController(object inv)
+        {
+            if (_logsProp == null || _logsCount == null) return null;
+            return Live(_logsProp.GetValue(inv, null));
+        }
+
+        private int LogsOf(object inv)
+        {
+            object c = LogsController(inv);
+            return c != null ? (int)_logsCount.GetValue(c) : -1;
+        }
+
+        /// The carried logs back to the taken count, one Lift or PutDown at a time (the game's own
+        /// steps: the model, the weapon put away, the animator). "" when there is nothing to do.
+        private string SetLogs(object inv)
+        {
+            if (_logsKept < 0) return "";
+            object c = LogsController(inv);
+            if (c == null || _lift == null || _putDown == null) return "logs not set back (LogControler not found)";
+            try
+            {
+                int was = (int)_logsCount.GetValue(c);
+                for (int guard = 0; guard < 8; guard++)
+                {
+                    int have = (int)_logsCount.GetValue(c);
+                    if (have == _logsKept) break;
+                    if (have < _logsKept) _lift.Invoke(c, null);
+                    else _putDown.Invoke(c, new object[] { false, false, false, false });
+                    if ((int)_logsCount.GetValue(c) == have) break;   // refused (swimming, a sled...): no retries
+                }
+                int now = (int)_logsCount.GetValue(c);
+                if (was == now && now == _logsKept) return "";
+                return "logs " + was + " -> " + now + (now != _logsKept ? " (wanted " + _logsKept + ", the game refused)" : "");
+            }
+            catch (Exception ex) { return "logs not set back (" + (ex.InnerException ?? ex).Message + ")"; }
+        }
+
+        private string SetCounts(object inv)
         {
             Dictionary<int, int> now = Items(inv);
             int changed = 0, failed = 0;
