@@ -386,6 +386,13 @@ namespace ForestOverlay.Modules
             return BridgeSetup.GoldsText(s, st, started, mine.Count);
         }
 
+        /// The spot's unfinished runs on its current route added to `into` (TIMES' ALL list, T-1345).
+        public void OwnUnfinished(Segment s, List<Attempt> into)
+        {
+            if (s == null || !s.IsTimed) return;
+            OwnRuns.AddUnfinished(_timer.Store.LoadUnfinished(s.Id), s.RouteFingerprint(), into);
+        }
+
         /// The spot's own saved runs on its current route, oldest file first (what arming loads);
         /// `into` is cleared first. The Practice tab's TIMES frame and its best times read it.
         public void OwnAttempts(Segment s, List<Attempt> into)
