@@ -412,6 +412,7 @@ namespace ForestOverlay.Modules
                 Camera cam = Camera.main;
                 if (cam == null) { _status = "no main camera"; return; }
 
+                if (NoclipOn && SavingNow()) return;
                 EndNoclip("freecam");
                 if (!_freeCam.Begin(cam)) { _status = "freecam: " + _freeCam.LastReport; return; }
                 _freeCamOn = true;
@@ -432,6 +433,7 @@ namespace ForestOverlay.Modules
         public void ToggleNoclip()
         {
             if (_noclip == null) return;
+            if (SavingNow()) return;
             if (_noclip.On) { EndNoclip("off"); return; }
             if (Ctx.Run.Refuse("noclip", "noclip")) { _status = Ctx.Run.RefusedText("Noclip"); return; }
             if (_practice == null) _practice = Host.Find<PracticeModule>();
@@ -447,6 +449,16 @@ namespace ForestOverlay.Modules
             _noclipFlew = false;
             _status = "";
             Ctx.Log.LogInfo("Noclip: on.");
+        }
+
+        // A spot or the game is being saved: he is read where he is, so noclip neither starts nor lands now.
+        private bool SavingNow()
+        {
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
+            if (_practice == null || !_practice.Capturing) return false;
+            if (NoclipOn) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NoclipStillOn, NoticeRules.SaveRunning);
+            else NoNoclip(NoticeRules.SaveRunning);
+            return true;
         }
 
         private void NoNoclip(string why)
