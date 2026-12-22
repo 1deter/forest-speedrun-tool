@@ -1,8 +1,7 @@
 # T-1210 block 6 (IL): cutscenes, sleep, notes (T-1215)
 
 From the readable listing of `Assembly-CSharp.dll`; nothing proved live.
-**Part done:** Q1 but for the opening in the plane, Q2, Q4 by reference. Q3 is
-not started. See *Still open*.
+**Done (IL)**, but for what is data: see *Left for the game* at the end.
 
 ## Q1. Props and people of each cutscene
 
@@ -71,13 +70,130 @@ Known already, in game-notes *The bottom-left HUD messages*:
 `HudGui.ShowTodoListMessage(string)` takes any text,
 `HudGui.ToggleGotItemHud(itemId, amount)` is the pickup line.
 
-## Still open (IL)
+## Q3. Notes, pictures, tapes, map pieces, toys
 
-- Q1: the opening in the plane (`TriggerCutScene`; game-notes *The skip* and
-  around has much of it), and the cliff red man (`doCliffSpawn`).
-- Q3, all of it. Start at `playerAnimatorControl` (`lookAtItem`, `checkItem`,
-  `lookAtPhoto`, `heldTimmyPhotoGo`), `PlayerStats.cancelCheckItem`,
-  `SurvivalBook`, `survivalBookController`. Tapes: static
-  `CamCorderControler.LoadTape(int)`, `PlayTape()`, `Rewind()`, `CurrentTrack`,
-  with `VideoStreaming` / `RewindVideoStreaming` (`TheForest.Utils`,
-  `TheForest.Items.World`).
+**No screen of its own for any of them.** The thing looked at is the item's
+held model (`InventoryItemView._held`) switched on in the runner's hands, plus
+the bools in the item's `_equipedAnimVars` on the runner's Animator (enum
+`Item.AnimatorVariables`; which item has which is data). The candidates here
+are `lookAtPhoto`, `lookAtItemRight`, `mapHeld`, `camCorderHeld`. A replay that
+shows held items and the runner's pose has all but the points below.
+
+- **Story pickups** (`StoryPickUp`: which objects have it is data). Taking one
+  equips it, plays `event:/music/toy_pickup` once and starts
+  `PlayerStats.CheckItem(RightHand)`. No key closes it: after **6 s** the bools
+  `lookAtItemRight`, `lookAtItem`, `lookAtPhoto` go false, **0.7 s** later it is
+  stashed and the earlier item comes back. A second one taken in that time
+  starts the 6 s again. Building, a keypad door and `cancelAnimatorActions`
+  end the look early.
+- **Timmy's drawings** (`DrawingPickUp`, a story pickup with `_id`): one held
+  model for all; the picture is its Renderer's `sharedMaterial`, from
+  `Prefabs.Instance.TimmyDrawingsMats[last id]`. Record that index
+  (`DrawingsInventoryItemView._ids`, last entry), or every drawing looks alike.
+- **Clues in the book**: `StoryCluesFolder` switches the page's objects on when
+  the item is added, with the page-turn sound (`d-book.md` for the book).
+- **The map** (`MapControler`, key `Map`; right hand): opens by equipping,
+  closes by stashing, both on the key. What shows on it:
+  - Four pieces: `MapInventoryItemView._piecesRendersHeld[0..3]` on or off
+    (`_revealedPieces`, saved). Joining a piece on the mat calls `AddPiece`,
+    which also **moves the held model's `localPosition`** by the pieces owned.
+  - The drawn part: `CaveMapDrawer._targetMeshFilter` (cave or world material),
+    and the pin `_playerPositionPin`, on only while the map is out. The drawer
+    follows `LocalPlayer`, so in a replay the pin would show the watcher:
+    write its `localPosition` from the recorded place, on a copy.
+  - Going in or out of a cave with the map out stashes it by itself, then swaps
+    the material 0.5 s later.
+- **Camcorder and tapes** (`CamCorderControler`, right hand):
+  - Load a tape: on the mat (`LoadTape(itemId)`); the old one goes back to the
+    bag. Private `_loadedTapeIndex` (saved) into public `_tapesInfo`
+    (`_itemId`, `_trackNum`, `_path`, `_sfxEvent`).
+  - Open: equip, left hand stashed, film starts **1.3 s** later. Close:
+    `camCorderHeld` false, 0.9 s later the player's object off, which stops and
+    clears the film. `Rotate` rewinds: `_rewindClipName` plays, then the tape
+    from its start. A tape that ends just stops.
+  - Picture: `VideoStreaming` loads a `MovieTexture` from `Resources` at
+    `_path` and puts it in `_targetMaterial`'s `_EmissionMap`. Sound: a separate
+    FMOD event (`_sfxEvent`), `PlayerSfx.CamcorderLoopInstance`.
+  - **The film cannot be set to a time**: Unity 5.6's `MovieTexture` has only
+    play, pause and stop. A replay can start it at the recorded moment; after
+    a drag of the bar it can only start again or stand on a still. The FMOD
+    event can be moved (`setTimelinePosition`).
+  - `_targetMaterial` is shared: give a copy its own material, or the
+    watcher's camcorder shows the film too.
+  - The flap: `camCorderAnimSetup` on the model copies the time of the
+    runner's layer 1 (`toCamCorderIdle`, `toCamCorderIdle 0`) each frame. It
+    takes `LocalPlayer.Animator` when its public `_playerAnimator` is empty, so
+    on a copy set that field or pose it like the props of Q1.
+- **Cassettes** (`WalkmanControler`): sound only,
+  `PlayerSfx.PlayMusicTrack(_trackNum)` / `StopMusic()`.
+
+## Q1, the rest: the opening in the plane
+
+Site, skip and start values: game-notes *A new game*. Here: what is seen.
+
+**All scene objects**, public fields of `Scene.TriggerCutScene` unless said.
+`CleanUp` **destroys** most of them, and a loaded save has no such scene
+(`setupCrashedPlane` destroys `Scene.PlaneCrashAnimGO`). They are not loaded
+from `Resources` (only `CutScene/PlaneClouds` is), so **a replay watched later
+has nothing to copy**, unless copies are taken during the opening.
+
+| Who or what | Object | Animator |
+|---|---|---|
+| The plane | `planeAnim`; root moved by `planeController` | bool `begin` |
+| The runner in the seat (not the player's body) | `playerSeatGo` | `toBook` for 1 s, `crashBegin`, `hitGround`, `crashStop`; floats `normCamX`, `normCamY` from the camera's turn |
+| Timmy asleep | `timmySleepGo` | `crashBegin`, `hitGround`, `crashStop` |
+| Passengers | children of `Passengers` with `setupPassengers` | `p1` to `p3`; `fallForward` after a **random** 0.1 to 0.4 s, `frontSeats` at 5.2 s, `flyBack` at 11.5 s |
+| Loose things | `debrisInterior1`; `debrisInterior2` switched on | `startCrash` |
+| The runner on the floor | private `crawl` (`setupPlayerCrawl` in `PlaneReal`) | `begin`, 3 s after the scene with Timmy starts |
+| The cannibal who takes Timmy | private `Mutant`, a copy of `MutantOnPlaneReal` made in `ShowEnemies` | its own |
+| Clouds | `clouds` (back at 10 m a second), `_stormClouds` | none |
+| Switched on or off | `LightsFlight`, `LightsCrash`, `GlassAndStuff`, `Smoke`, `GroundElements`, `FrontOfPlane`, `ScreenFlight*`, `ScreenCrash*`; `PlaneInterior`'s material | none |
+
+- **These have clocks of their own**, unlike the other cutscenes: record state
+  and time of each, or the moment of each bool.
+- **Order:** the seat; the book is taken (`getBook`, by the player, so no fixed
+  time); 9 s later the book goes; 9.8 s later the screens change and the shaking
+  starts. The crash, the ground and the stop come from events on the plane's
+  clip (`planeEvents`). Then `startTimmyCutscene`, `CleanUp`,
+  `startPlayerInPlane`.
+- **Camera:** `CamFollowHead.flying` = at the seat (`playerSeatPos`), `aisle` =
+  on the floor (`playerAislePosition`); after that the head as always. Recording
+  the camera's place covers all three.
+- **Standing up** is the runner's own body: `introStandBool`, layer 2, tag
+  `getup`, at the plane's `standUpId`. The hull is the wreck, which every game
+  has at its own place, so this last part can be shown.
+- **Black here is another thing than in Q1:** the FSM `cameraFadeFSM` on
+  `CutSceneController` draws it (`camOff` = to black, `camOn` = back), not
+  `SleepCam`. The code switches `SleepCam` there only in VR. So "is it black"
+  needs that FSM's active state too.
+- A skip sets `planeAnim.speed` 60 and turns the lights, the glass and the
+  front of the plane off; the scene with Timmy still plays.
+
+## Q1, the rest: the red man
+
+- `redmanSpawner.Start` starts **only the yacht and the cliff** routine. No code
+  in the listing starts `doCave1Spawn` or `doCave2Spawn`; a call from scene data
+  can't be ruled out. So `caveWalk1` and `caveWalk2` in the table above may
+  never be seen.
+- **Cliff** (`doCliffSpawn`, `doRedmanOnCliff`): from 20 s after the opening, on
+  the day `canSeeRedDay` only. At one of `cliffSpawn[]` when the player is 110
+  to 160 m away and within 60 degrees of its front. The same prefab,
+  scale **1.15**, bool `caveWalk3`.
+- He goes with bool `toRun` when the player is nearer than 90 m, farther than
+  250 m, more than 70 degrees off, or after 40 s (looked at once a second);
+  destroyed 3 s later (yacht: 10 s). Then `canSeeRedDay` = today + 1 to 3 days
+  and he can come again: `doneCliffSpawn` is cleared and not saved. The yacht
+  scene is once per save (`doneYacht`).
+- **For a copy, remove `redmanSetup`.** It turns his head to
+  `LocalPlayer.Transform` (the watcher, not the runner) and puts him on the
+  ground each `LateUpdate`, so it would fight a recorded place. The head's turn
+  must then be made from the runner's recorded place, or left out.
+- Finding him live: public `redmanSpawner.redMan` is the yacht's; the cliff's is
+  kept only in the routine. Private `animator` is the latest one's in both.
+
+## Left for the game (not in IL)
+
+- Which bools each story item sets, and which objects are `StoryPickUp`.
+- Whether the red man's clips move him (root motion) or he stands in place.
+- Whether `cliffSpawn[]` is filled, and whether anything starts the cave ones.
+- How long each clip of the opening is; `CutSceneController`'s own FSM.
