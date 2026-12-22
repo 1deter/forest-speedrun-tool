@@ -14,4 +14,5 @@ Nothing here was proved live.
 | | B, C, D, E, G | not started |
 | `animals.md` | missing kinds, A1 to A9 | done, except baby AI / health / removal (A8) |
 | | missing kinds, A10 to A12 (cannibal actions, sounds, effects) | not started |
-| | T-1210, all six blocks | not started |
+| `world-3-clock-weather.md` | T-1210 block 3: clock, weather, sway, clouds, birds' time | done (IL) |
+| | T-1210 blocks 1, 2, 5, 4, 6 | not started |
