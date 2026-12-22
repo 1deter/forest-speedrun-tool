@@ -297,7 +297,8 @@ namespace ForestOverlay.Modules
             try { LeaveReplayToTheRunner("a state is restored"); }
             catch (System.Exception e)
             {
-                // Never into the restore that called this. The next tick ends what is left.
+                // Never into the restore that called this. The WATCH place is the load's now.
+                _placeKept = false;
                 Ctx.Log.LogWarning("Replay camera: ending it for a restore failed: " + e.GetType().Name + ": " + e.Message);
             }
         }

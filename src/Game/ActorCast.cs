@@ -288,7 +288,7 @@ namespace ForestOverlay.Game
     // A restore in the middle of a replay (StateRestored, from
     // Modules/SavestateModule before it rebuilds or keeps anything) puts
     // them back first: the restored world gets its enemies as they are.
-    // The replay sees Restores move and leaves that world alone.
+    // The replay ends itself as that restore begins (Restoring).
     // Only ever called from WATCH; nothing here runs outside a replay.
     // ------------------------------------------------------------------
     public static class ReplayEnemies
