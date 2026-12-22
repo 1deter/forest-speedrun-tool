@@ -117,6 +117,9 @@ namespace ForestOverlay.Modules
                 return;
             }
             ReplayEnemies.Hold();
+            string notFrozen = ReplayEnemies.TakeFailure();
+            if (notFrozen != null)
+                Ctx.Log.LogWarning("Replay actors: a live enemy could not be frozen and is left in (the first: " + notFrozen + ").");
             if (!GameLoading.Now)
             {
                 Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;

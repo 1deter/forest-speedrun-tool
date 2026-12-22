@@ -308,7 +308,9 @@ namespace ForestOverlay.Game
         private static float _nextSweep;
         private static bool _resolved;
         private static FieldInfo _ctrlField, _activeField, _babiesField;
-        private static PropertyInfo _fsmOf, _restart;
+        private static PropertyInfo _fsmOf, _restartProp;
+        private static FieldInfo _restartField;   // PlayMaker 1.6 (this game): a public field
+        private static string _failNote;          // the first enemy that could not be frozen, for the log
         private static bool _fsmTried;
         private static string _why;
 
@@ -400,6 +402,7 @@ namespace ForestOverlay.Game
             }
             _hidden.Clear();
             _failed.Clear();
+            _failNote = null;
             return n;
         }
 
@@ -447,12 +450,13 @@ namespace ForestOverlay.Game
                     }
                     else Late(h);
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
                     failed++;
                     try { Show(h); } catch (Exception) { }
                     _hidden.Remove(h);
                     _failed.Add(go);
+                    if (_failed.Count == 1) _failNote = go.name + ": " + e.GetType().Name + ": " + e.Message;
                 }
             }
             return failed;
@@ -462,15 +466,41 @@ namespace ForestOverlay.Game
         // the first FSM met. False when this game's PlayMaker has no such switch.
         private static bool FsmMembers(Type fsmType)
         {
-            if (_fsmTried) return _restart != null;
+            if (_fsmTried) return _restartField != null || _restartProp != null;
             _fsmTried = true;
             const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             PropertyInfo of = fsmType.GetProperty("Fsm", inst);
-            PropertyInfo restart = of != null ? of.PropertyType.GetProperty("RestartOnEnable", inst) : null;
-            if (restart == null || restart.PropertyType != typeof(bool) || !restart.CanRead || !restart.CanWrite) return false;
+            if (of == null) return false;
+            // PC 2026-12-22: HutongGames.PlayMaker.Fsm.RestartOnEnable is a public FIELD in the
+            // game's PlayMaker 1.6.0.0 (PlayMakerFSM.Fsm is a property). Either is taken.
+            FieldInfo field = of.PropertyType.GetField("RestartOnEnable", inst);
+            if (field != null && field.FieldType != typeof(bool)) field = null;
+            PropertyInfo prop = field == null ? of.PropertyType.GetProperty("RestartOnEnable", inst) : null;
+            if (prop != null && (prop.PropertyType != typeof(bool) || !prop.CanRead || !prop.CanWrite)) prop = null;
+            if (field == null && prop == null) return false;
             _fsmOf = of;
-            _restart = restart;
+            _restartField = field;
+            _restartProp = prop;
             return true;
+        }
+
+        private static bool Restart(object fsm)
+        {
+            return _restartField != null ? (bool)_restartField.GetValue(fsm) : (bool)_restartProp.GetValue(fsm, null);
+        }
+
+        private static void SetRestart(object fsm, bool on)
+        {
+            if (_restartField != null) _restartField.SetValue(fsm, on);
+            else if (_restartProp != null) _restartProp.SetValue(fsm, on, null);
+        }
+
+        /// The first enemy this replay could not freeze (it is left live and seen), once.
+        public static string TakeFailure()
+        {
+            string note = _failNote;
+            _failNote = null;
+            return note;
         }
 
         private static Hidden Find(GameObject go)
@@ -524,8 +554,8 @@ namespace ForestOverlay.Game
                 if (ms[i] == null || ms[i].GetType().Name != "PlayMakerFSM") continue;
                 if (!FsmMembers(ms[i].GetType())) throw new MissingMemberException("PlayMakerFSM.Fsm.RestartOnEnable");
                 object fsm = _fsmOf.GetValue(ms[i], null);
-                if (fsm == null || !(bool)_restart.GetValue(fsm, null)) continue;
-                _restart.SetValue(fsm, false, null);
+                if (fsm == null || !Restart(fsm)) continue;
+                SetRestart(fsm, false);
                 h.Fsms.Add(fsm);
             }
             // 2. nothing slides
@@ -580,7 +610,7 @@ namespace ForestOverlay.Game
             for (int i = h.Animators.Count - 1; i >= 0; i--) if (h.Animators[i] != null) h.Animators[i].enabled = true;
             for (int i = h.Renderers.Count - 1; i >= 0; i--) if (h.Renderers[i] != null) h.Renderers[i].enabled = true;
             for (int i = h.Bodies.Count - 1; i >= 0; i--) if (h.Bodies[i] != null) h.Bodies[i].isKinematic = false;
-            if (_restart != null) for (int i = h.Fsms.Count - 1; i >= 0; i--) _restart.SetValue(h.Fsms[i], true, null);
+            for (int i = h.Fsms.Count - 1; i >= 0; i--) SetRestart(h.Fsms[i], true);
         }
     }
 }

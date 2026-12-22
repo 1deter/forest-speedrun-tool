@@ -2773,6 +2773,12 @@ his to overturn.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
     live animals, the enemies' FMOD sounds while hidden (not listened to
     yet), a hit by the player on a hidden one (its colliders are off).
+  First game run (9fe335e2): unseen for the first 1.4 s, then every
+  freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
+  *field* in the game's PlayMaker 1.6.0.0, and the code asked for a
+  property (written from the probe's notes without the member's kind:
+  rule 7 means the kind too). Fixed to take either; a freeze that fails
+  after the start is now logged.
   The question parked for the author on T-1075 (remove by default?)
   falls away with this.
   A copy the strip could not clean fully is not shown.
