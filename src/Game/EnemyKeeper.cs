@@ -487,6 +487,30 @@ namespace ForestOverlay.Game
         public IEnumerator RestoreCave(List<string> familyEntries, List<string> memberEntries, float maxWait, Action<string> done,
                                        Func<bool> stale = null)
         {
+            // Restoring, for a replay that hides the live enemies (Game/ReplayEnemies): it
+            // freezes them only once this has placed them, its sleepers included.
+            int mine = ++_restoreSeq;
+            _restoreStarted = Time.realtimeSinceStartup;
+            _restoreOpen = true;
+            IEnumerator run = RestoreCaveRun(familyEntries, memberEntries, maxWait, done, stale);
+            while (run.MoveNext()) yield return run.Current;
+            if (mine == _restoreSeq) _restoreOpen = false;
+        }
+
+        private static int _restoreSeq;
+        private static bool _restoreOpen;
+        private static float _restoreStarted;
+
+        /// A RestoreCave is still placing enemies. Never true for longer than 20 s after the
+        /// last one began (one abandoned with its host would otherwise hold it for good).
+        public static bool Restoring
+        {
+            get { return _restoreOpen && Time.realtimeSinceStartup - _restoreStarted < 20f; }
+        }
+
+        private IEnumerator RestoreCaveRun(List<string> familyEntries, List<string> memberEntries, float maxWait, Action<string> done,
+                                           Func<bool> stale)
+        {
             string why = CannotRebuild();
             if (why != null) { done(why); yield break; }
             MonoBehaviour ctrl = Controller();

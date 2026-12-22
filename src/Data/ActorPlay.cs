@@ -150,7 +150,6 @@ namespace ForestOverlay.Data
             return count;
         }
 
-        /// How many of the run's breaks have happened by t (they are in
         /// The run recorded a cannibal, a baby or the boss (an animal is not
         /// an enemy): a replay then hides the live ones (T-1152).
         public static bool HasEnemies(List<ActorTrack> actors)
@@ -164,6 +163,7 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// How many of the run's breaks have happened by t (they are in
         /// time order).
         public static int BreaksUpTo(List<WorldBreak> breaks, float t)
         {

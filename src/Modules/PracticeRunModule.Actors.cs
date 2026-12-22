@@ -166,8 +166,8 @@ namespace ForestOverlay.Modules
             PutPanelsBack("the replay ended");
             _panelsBefore = null;
             _breaksDone = 0;
-            int hidden = ReplayEnemies.Count;
-            if (ReplayEnemies.Back())
+            int hidden = ReplayEnemies.Back();
+            if (hidden >= 0)
                 Ctx.Log.LogInfo("Replay actors: the replay ended - " + hidden + " live enemies switched back on as they were.");
         }
     }

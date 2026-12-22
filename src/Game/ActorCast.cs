@@ -251,7 +251,22 @@ namespace ForestOverlay.Game
     // on after a moment, so the parts are held off every frame.
     //
     // The lists are read again twice a second: an enemy the game spawns
-    // during the replay is hidden too. Not covered: the endgame boss (not
+    // during the replay is hidden too, and a part that was off at the
+    // freeze and that the game has switched on since goes off with the
+    // rest (and on again at the end).
+    //
+    // WATCH restores the spot's start first, and that restore goes on
+    // placing enemies after it returns (Game/EnemyKeeper.RestoreCave: the
+    // captured places a moment later, sleepers 4.5 s after). While
+    // EnemyKeeper.Restoring an enemy only loses its renderers; it is
+    // frozen, and its place taken, once the restore is through - so the
+    // runner gets the enemies where RESTART would have put them. (A
+    // rebuilt sleeper's own 5 s timer runs on in a switched-off script;
+    // what it finds when it fires during the freeze is not probed.)
+    //
+    // An enemy the game puts back in its pool during the replay (it goes
+    // inactive: a cave left behind) is let go at once, every flag as it
+    // was and its place untouched; used again, it is a new enemy here. Not covered: the endgame boss (not
     // in those lists, not probed), animals, the enemies' FMOD sounds (not
     // listened to on the PC yet).
     //
@@ -268,6 +283,7 @@ namespace ForestOverlay.Game
         private sealed class Hidden
         {
             public GameObject Root;
+            public bool Frozen;                                                // false: only its renderers are off yet
             public Vector3 P;
             public Quaternion R;
             public readonly List<object> Fsms = new List<object>();            // Fsm objects whose RestartOnEnable was true
@@ -280,6 +296,7 @@ namespace ForestOverlay.Game
         }
 
         private static readonly List<Hidden> _hidden = new List<Hidden>();
+        private static readonly List<GameObject> _failed = new List<GameObject>();   // not tried again this replay
         private static bool _held;
         private static float _nextSweep;
         private static bool _resolved;
@@ -290,9 +307,6 @@ namespace ForestOverlay.Game
 
         /// The live enemies are hidden and this class's to put back.
         public static bool Holding { get { return _held; } }
-
-        /// How many are hidden now.
-        public static int Count { get { return _hidden.Count; } }
 
         /// Counts the savestate restores, for a replay to notice one.
         public static int Restores;
@@ -330,37 +344,53 @@ namespace ForestOverlay.Game
             _held = true;
             int failed = Sweep();
             _nextSweep = Time.unscaledTime + SweepEvery;
-            return _hidden.Count + " hidden and frozen for the replay" + (failed > 0 ? ", " + failed + " left in (could not be frozen)" : "");
+            return _hidden.Count + " hidden" + (EnemyKeeper.Restoring ? ", frozen once the restore has placed them" : " and frozen") + " for the replay" +
+                   (failed > 0 ? ", " + failed + " left in (could not be frozen)" : "");
         }
 
         /// Every frame of the replay: the hidden stay off and in place, and new ones join them.
         public static void Hold()
         {
             if (!_held) return;
+            bool waiting = false;
             for (int i = _hidden.Count - 1; i >= 0; i--)
             {
                 Hidden h = _hidden[i];
                 if (h.Root == null) { _hidden.RemoveAt(i); continue; }   // the game destroyed it
+                if (!h.Root.activeInHierarchy)
+                {
+                    // The game put it back in its pool (a cave left behind): it is the game's
+                    // again, with every flag as it was and no place of ours. Used again later,
+                    // it is a new enemy to this class.
+                    try { Show(h); } catch (Exception) { }
+                    _hidden.RemoveAt(i);
+                    continue;
+                }
+                if (!h.Frozen) waiting = true;
                 try { KeepOff(h); }
                 catch (Exception) { }
             }
-            if (Time.unscaledTime < _nextSweep) return;
+            bool settled = waiting && !EnemyKeeper.Restoring;   // the restore is through: freeze them now
+            if (!settled && Time.unscaledTime < _nextSweep) return;
             _nextSweep = Time.unscaledTime + SweepEvery;
             Sweep();
         }
 
-        /// Everything back as it was. True when any had been hidden by this.
-        public static bool Back()
+        /// Everything back as it was. The number switched back on, -1 when nothing was held.
+        public static int Back()
         {
-            if (!_held) return false;
+            if (!_held) return -1;
             _held = false;
+            int n = 0;
             for (int i = _hidden.Count - 1; i >= 0; i--)
             {
+                if (_hidden[i].Root != null && _hidden[i].Root.activeInHierarchy) n++;
                 try { Show(_hidden[i]); }
                 catch (Exception) { }
             }
             _hidden.Clear();
-            return true;
+            _failed.Clear();
+            return n;
         }
 
         // Hides the list entries not hidden yet. Returns how many failed.
@@ -378,23 +408,41 @@ namespace ForestOverlay.Game
             return failed;
         }
 
+        // A new entry loses its renderers at once. The freeze waits while a savestate restore is
+        // still placing enemies (Game/EnemyKeeper.Restoring: it moves them to their captured
+        // places a moment after the restore, and sleepers again 4.5 s later) - frozen earlier,
+        // they would be pinned to, and left at, places the restore never meant.
         private static int SweepList(IList list)
         {
             if (list == null) return 0;
             int failed = 0;
+            bool restoring = EnemyKeeper.Restoring;
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go == null || !go.activeInHierarchy || Known(go)) continue;
-                Hidden h = new Hidden();
-                h.Root = go;
-                _hidden.Add(h);   // listed before anything is switched, so Back undoes a half-done one
-                try { Freeze(h); }
+                if (go == null || !go.activeInHierarchy || _failed.Contains(go)) continue;
+                Hidden h = Find(go);
+                if (h == null)
+                {
+                    h = new Hidden();
+                    h.Root = go;
+                    _hidden.Add(h);   // listed before anything is switched, so Back undoes a half-done one
+                }
+                try
+                {
+                    if (!h.Frozen)
+                    {
+                        Veil(h);
+                        if (!restoring) Freeze(h);
+                    }
+                    else Late(h);
+                }
                 catch (Exception)
                 {
                     failed++;
                     try { Show(h); } catch (Exception) { }
                     _hidden.Remove(h);
+                    _failed.Add(go);
                 }
             }
             return failed;
@@ -415,10 +463,35 @@ namespace ForestOverlay.Game
             return true;
         }
 
-        private static bool Known(GameObject go)
+        private static Hidden Find(GameObject go)
         {
-            for (int i = 0; i < _hidden.Count; i++) if (ReferenceEquals(_hidden[i].Root, go)) return true;
-            return false;
+            for (int i = 0; i < _hidden.Count; i++) if (ReferenceEquals(_hidden[i].Root, go)) return _hidden[i];
+            return null;
+        }
+
+        private static void Veil(Hidden h)
+        {
+            Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < rs.Length; i++)
+                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; h.Renderers.Add(rs[i]); }
+        }
+
+        // A part that was off at the freeze and that the game has switched on since goes off
+        // like the rest, and on again at the end: the game asked for it.
+        private static void Late(Hidden h)
+        {
+            Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < rs.Length; i++)
+                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; h.Renderers.Add(rs[i]); }
+            Collider[] cs = h.Root.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cs.Length; i++)
+                if (cs[i] != null && cs[i].enabled) { cs[i].enabled = false; h.Colliders.Add(cs[i]); }
+            Animator[] ans = h.Root.GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < ans.Length; i++)
+                if (ans[i] != null && ans[i].enabled) { ans[i].enabled = false; h.Animators.Add(ans[i]); }
+            MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int i = 0; i < ms.Length; i++)
+                if (ms[i] != null && ms[i].enabled) { ms[i].enabled = false; h.Scripts.Add(ms[i]); }
         }
 
         private static void Freeze(Hidden h)
@@ -446,10 +519,8 @@ namespace ForestOverlay.Game
                 bodies[i].isKinematic = true;
                 h.Bodies.Add(bodies[i]);
             }
-            // 3. off, in the proved order; only what was on, so each goes back to what it was
-            Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
-            for (int i = 0; i < rs.Length; i++)
-                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; h.Renderers.Add(rs[i]); }
+            // 3. off, in the proved order (the renderers went first, in Veil); only what was on,
+            //    so each goes back to what it was
             Animator[] ans = h.Root.GetComponentsInChildren<Animator>(true);
             for (int i = 0; i < ans.Length; i++)
                 if (ans[i] != null && ans[i].enabled) { ans[i].enabled = false; h.Animators.Add(ans[i]); }
@@ -460,6 +531,7 @@ namespace ForestOverlay.Game
                 if (cs[i] != null && cs[i].enabled) { cs[i].enabled = false; h.Colliders.Add(cs[i]); }
             for (int i = 0; i < ms.Length; i++)
                 if (ms[i] != null && ms[i].enabled) { ms[i].enabled = false; h.Scripts.Add(ms[i]); }   // the FSMs are off already
+            h.Frozen = true;
         }
 
         // What the game switched back on goes off again, and the root stays where it stood.
@@ -470,6 +542,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < h.FsmParts.Count; i++) if (h.FsmParts[i] != null && h.FsmParts[i].enabled) h.FsmParts[i].enabled = false;
             for (int i = 0; i < h.Colliders.Count; i++) if (h.Colliders[i] != null && h.Colliders[i].enabled) h.Colliders[i].enabled = false;
             for (int i = 0; i < h.Scripts.Count; i++) if (h.Scripts[i] != null && h.Scripts[i].enabled) h.Scripts[i].enabled = false;
+            if (!h.Frozen) return;   // not placed by its restore yet: no place to hold
             Transform t = h.Root.transform;
             if (t.position != h.P) t.position = h.P;
             if (t.rotation != h.R) t.rotation = h.R;
@@ -478,9 +551,12 @@ namespace ForestOverlay.Game
         private static void Show(Hidden h)
         {
             if (h.Root == null) return;
-            Transform t = h.Root.transform;
-            t.position = h.P;
-            t.rotation = h.R;
+            if (h.Frozen && h.Root.activeInHierarchy)
+            {
+                Transform t = h.Root.transform;
+                t.position = h.P;
+                t.rotation = h.R;
+            }
             for (int i = h.Scripts.Count - 1; i >= 0; i--) if (h.Scripts[i] != null) h.Scripts[i].enabled = true;
             for (int i = h.Colliders.Count - 1; i >= 0; i--) if (h.Colliders[i] != null) h.Colliders[i].enabled = true;
             for (int i = h.FsmParts.Count - 1; i >= 0; i--) if (h.FsmParts[i] != null) h.FsmParts[i].enabled = true;

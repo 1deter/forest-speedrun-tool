@@ -2739,7 +2739,14 @@ his to overturn.
   shifted up to 0.27 m), and the parts are held off every frame (the
   game switches a far sleeper's FSM back on). The enemy lists are read
   again twice a second, so one the game spawns during the replay is
-  hidden too. Choices of this thread (the author asleep):
+  hidden too. After the first check: while the spot's restore is still
+  placing enemies (`EnemyKeeper.Restoring`: captured places a moment
+  after the restore, sleepers 4.5 s later) an enemy only loses its
+  renderers and is frozen once the restore is through, so the runner
+  gets them where RESTART would have put them; one the game puts back
+  in its pool during the replay is let go at once, flags as they were;
+  a part the game switches on during the freeze goes off too and on
+  again at the end. Choices of this thread (the author asleep):
   - *When:* every WATCH whose run recorded an enemy (a cannibal, a baby,
     the boss), by the replay key and from a TIMES row alike, with or
     without a saved start. No setting: nothing is lost by it.
