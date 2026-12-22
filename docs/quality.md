@@ -102,7 +102,7 @@ LiveSplit, uploads.
 - Verification **B** (was A, 2026-11-30): RunCompare (29), LssFile (20), SplitTable,
   Trigger, RunHistory and more; the e2e `timed` journey; results panel,
   ghosts, replay camera, load-removed time confirmed (v0.24.241-249).
-- Legibility **B** (C on 2026-12-20, back after T-1023): `RunTimerModule.Splits.cs` cut into `.Panel` / `.Body` / `.EditPage` partials, each under 900 lines; `PracticeRunModule.cs` 1,402 lines, the rest split
+- Legibility **B** (C on 2026-12-20, back after T-1023): `RunTimerModule.Splits.cs` cut into `.Panel` / `.Body` / `.EditPage` partials, each under 1,000 lines; `PracticeRunModule.cs` 1,402 lines, the rest split
   into eight partials under 810; plugin.md and plugin-concepts.md cover it.
 - Stability **A**.
 - Gaps **C** (was B, 2026-11-30: T-0489, T-0502): (another segment's Go clears the red line since v0.24.257,
