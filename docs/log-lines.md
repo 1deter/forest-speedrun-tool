@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-331 prefixes from 1667 log calls.
+331 prefixes from 1670 log calls.
 
 ## `ActionRecorder`
 
@@ -524,10 +524,11 @@ Written by AttemptStore.cs; warning.
 
 ## `Cursor`
 
-Meaning: The game's mouse-lock members found by reflection (startup).
+Meaning: The game's mouse-lock members found by reflection (startup); a mouse we locked for a flown view given back to the title or an open game menu (T-1293).
 Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
+- info `Cursor: the mouse is the game menu's again after a flown view.`
 
 ## `CursorShield`
 
@@ -1641,11 +1642,13 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
 - warning `OptionMenus: could not rename <r.Name>: <ex.Message>`
 - warning `OptionMenus: could not set <..>: <ex.Message>` (x2)
+- warning `OptionMenus: could not widen <s.Spec.Key>'s slider: <ex.Message>`
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
