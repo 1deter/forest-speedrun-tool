@@ -261,14 +261,16 @@ namespace ForestOverlay.Modules
                 if (!repaint && !typingHere && e.type != EventType.MouseDown && e.type != EventType.MouseUp) continue;
                 Rect bar;
                 if (!OptionMenus.SliderBar(i, out bar)) continue;
-                if (repaint) OptionMenus.HideSlider(i);
+                if (repaint) { OptionMenus.HideSlider(i); OptionMenus.WidenGrip(i); }
+                Rect grip;
+                bool onGrip = OptionMenus.SliderGrip(i, out grip) && new Rect(grip.x / k, grip.y / k, grip.width / k, grip.height / k).Contains(m);
                 GameSliders.Spec spec = OptionMenus.SliderSpec(i);
                 Rect b = new Rect(bar.x / k, bar.y / k, bar.width / k, bar.height / k);
                 float v = OptionMenus.SliderValue(i);
                 float cy = b.y + b.height * 0.5f;
                 if (repaint)
                 {
-                    bool hot = !listOpen && b.Contains(m);
+                    bool hot = !listOpen && onGrip;
                     float px = MenuRows.Px;
                     MenuRows.Fill(new Rect(b.x, cy, b.width, Mathf.Max(px, 1f)), BarBack);
                     if (v > 0f) MenuRows.Fill(new Rect(b.x, cy - 0.5f, b.width * v, Mathf.Max(px, 1f) + 1f), MenuRows.Yellow);
@@ -292,6 +294,8 @@ namespace ForestOverlay.Modules
                 if (MenuRows.TypedValue(nr, _sOwner[i], _sText[i], ValueSize, listOpen, false, bad, out kept))
                 {
                     float nv;
+                    // a press on its own bar has just set the slider: that wins over the number half typed (T-1286)
+                    if (MenuRows.Pressed && onGrip) continue;
                     if (GameSliders.Changed(_sText[i], kept) && GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
                 }
             }

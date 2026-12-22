@@ -96,6 +96,21 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// How far left of its bar a slider takes a press, as a share of the bar's length: the bar's end is easy to
+        /// hit for 0. None on the right, where the typed number begins.
+        public const float GripLeft = 0.04f;
+
+        /// The area that takes a press, along one line of axes (`barA`..`barB` the bar, `rowA`..`rowB` the row's
+        /// box, top and bottom in either order): the bar's length plus GripLeft, as high as the row (T-1286).
+        public static void Grip(float left, float right, float barA, float barB, float rowA, float rowB,
+            out float x0, out float x1, out float y0, out float y1)
+        {
+            x0 = left - (right - left) * GripLeft;
+            x1 = right;
+            y0 = Math.Min(Math.Min(barA, barB), Math.Min(rowA, rowB));
+            y1 = Math.Max(Math.Max(barA, barB), Math.Max(rowA, rowB));
+        }
+
         /// Where the default tick sits across a bar, 0..1, from the tick's centre and the bar's two ends
         /// along the bar (any common axis): NaN for a degenerate bar.
         public static float Across(float at, float left, float right)

@@ -6,6 +6,30 @@ namespace ForestOverlay.Tests
     // The game's settings sliders: value <-> number maps and the defaults (T-0996).
     public class GameSlidersTests
     {
+        // The game's own area is 189.66 x 20.62 on a 200 x 40 bar in a row 42 high (T-0996, live).
+        [Fact]
+        public void APressAnywhereOnTheBarIsTheSliders()
+        {
+            float x0, x1, y0, y1;
+            GameSliders.Grip(0f, 200f, -20f, 20f, -21f, 21f, out x0, out x1, out y0, out y1);
+            Assert.Equal(-8f, x0, 3);      // a little left of the bar: 0 is easy to hit
+            Assert.Equal(200f, x1, 3);     // to the bar's very end, not into the number
+            Assert.Equal(-21f, y0, 3);     // the row's whole height
+            Assert.Equal(21f, y1, 3);
+        }
+
+        [Fact]
+        public void TheGripIsTheSameWithTopAndBottomSwapped()
+        {
+            float x0, x1, y0, y1;
+            GameSliders.Grip(100f, 300f, 440f, 400f, 441f, 399f, out x0, out x1, out y0, out y1);
+            Assert.Equal(399f, y0, 3);
+            Assert.Equal(441f, y1, 3);
+            GameSliders.Grip(100f, 300f, 400f, 440f, 410f, 430f, out x0, out x1, out y0, out y1);   // a box lower than the bar
+            Assert.Equal(400f, y0, 3);
+            Assert.Equal(440f, y1, 3);
+        }
+
         [Fact]
         public void RowsAreFoundByTheirObjectName()
         {
