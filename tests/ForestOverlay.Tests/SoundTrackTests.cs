@@ -132,6 +132,22 @@ namespace ForestOverlay.Tests
             public int GetState(out DayOfWeek state) { state = DayOfWeek.Friday; return 7; }
         }
 
+        // What the copy in the hand asks before it plays a strike or a fire itself (T-1216, merge).
+        [Fact]
+        public void ARunKnowsWhichEventsItHas()
+        {
+            SoundSet s = new SoundSet();
+            Assert.False(s.Has(Step));
+            s.Add(1f, Step, false, Vector3.zero);
+            Assert.True(s.Has(Step));
+            Assert.True(s.Has(Step.ToUpperInvariant()));
+            Assert.False(s.Has("event:/fire/fire_built_start"));
+            Assert.False(s.Has(null));
+            SoundSet read = new SoundSet();
+            read.Parse(new[] { "yn", Step, "0" });
+            Assert.True(read.Has(Step));
+        }
+
         [Fact]
         public void OutCallsOfDifferentTypesFollowEachOther()
         {

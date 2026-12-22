@@ -331,6 +331,12 @@ namespace ForestOverlay.Game
 
         // --- every frame ----------------------------------------------------------------
 
+        /// The run's own sounds while its replay plays them (Game/SoundStage), else null:
+        /// a strike or a burning loop that is among them is not played here as well.
+        public SoundSet Recorded;
+
+        private bool Ours(string path) { return Recorded == null || !Recorded.Has(path); }
+
         /// The states at `t`. `heard`: a replay is playing at its time (its
         /// sounds go with it); not a paused one, nor a run's ghost.
         public void Show(float t, bool heard)
@@ -368,8 +374,8 @@ namespace ForestOverlay.Game
                     if (p.Now >= 0 && (s & ~p.Now & HeldFxTrack.Burning) != 0) caught = p;
                     Set(p, s, _cursor.Level[i]);
                 }
-                if (caught != null && on && caught.Go != null) UiSound.Play(CatchesFire, caught.Go.transform.position, _log);
-                if (strike && on && !string.IsNullOrEmpty(_strikeSound)) UiSound.Play(_strikeSound, HandAt(), _log);
+                if (caught != null && on && caught.Go != null && Ours(CatchesFire)) UiSound.Play(CatchesFire, caught.Go.transform.position, _log);
+                if (strike && on && !string.IsNullOrEmpty(_strikeSound) && Ours(_strikeSound)) UiSound.Play(_strikeSound, HandAt(), _log);
             }
             Loops(heard);
         }
@@ -416,7 +422,7 @@ namespace ForestOverlay.Game
             {
                 Part p = _parts[i];
                 if (p == null || p.Loop == null || p.Go == null) continue;
-                bool on = heard && (p.Fire != null ? p.Fire.activeInHierarchy : p.Go.activeInHierarchy);
+                bool on = heard && (p.Fire != null ? p.Fire.activeInHierarchy : p.Go.activeInHierarchy) && Ours(p.Loop);
                 if (on == (p.Sound != null)) continue;
                 if (on) { p.Sound = HeldSound.Start(p.Loop, p.Go.transform, _log); if (p.Sound == null) p.Loop = null; }
                 else { UnityEngine.Object.Destroy(p.Sound); p.Sound = null; }

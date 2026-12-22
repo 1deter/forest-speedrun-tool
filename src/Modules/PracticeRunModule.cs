@@ -216,6 +216,7 @@ namespace ForestOverlay.Modules
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             ReleaseWorld();
             WorldPace.Release();
+            EndReplayProps();   // a sound that runs on would play for good
         }
 
         public override void Shutdown()

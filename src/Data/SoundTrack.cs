@@ -72,7 +72,7 @@ namespace ForestOverlay.Data
         public readonly List<string> Names = new List<string>();
         public readonly List<RunSound> Sounds = new List<RunSound>();
         private readonly List<bool> _runs = new List<bool>();
-        private readonly Dictionary<string, int> _index = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _index = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private int _mutant, _way;
 
         public bool Empty { get { return Sounds.Count == 0; } }
@@ -95,6 +95,10 @@ namespace ForestOverlay.Data
         {
             return path.StartsWith(folder, StringComparison.OrdinalIgnoreCase);
         }
+
+        /// Whether the run has this event at all: its replay then plays each time it
+        /// started, and nothing else shown may play it as well.
+        public bool Has(string path) { return !string.IsNullOrEmpty(path) && _index.ContainsKey(path); }
 
         // --- recording -----------------------------------------------------------
 

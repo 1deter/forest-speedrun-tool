@@ -129,6 +129,9 @@ namespace ForestOverlay.Modules
         private void HoldWorldStill()
         {
             HoldHealth();
+            // A WATCH that restores nothing leaves the wait on: the replay has the game's time (Game/WorldPace).
+            if (_camOn) { ReleaseWorld(); return; }
+            Core.PackPace.SomeoneWaits();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
             bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);

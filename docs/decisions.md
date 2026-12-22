@@ -3218,8 +3218,9 @@ captures the lighter state ... since we want accurate replays" (author,
   flashlight are lit while in the hand (they come on by themselves), nothing burns.
 - A replay sounds the lighter's strikes and what burns, while it plays; a paused
   one is silent, and so is a run's ghost beside the runner. Left out: the clicks of the
-  flashlight, putting the lighter away and quenching a weapon, which belong to the
-  runner's one-off sounds (docs/replay-coverage.md *Sounds*).
+  flashlight, putting the lighter away and quenching a weapon, which are among the
+  run's recorded sounds (T-1196). A run that has those plays its strikes and fires
+  from them too, and the copy in the hand stays silent for each it finds there.
 
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 

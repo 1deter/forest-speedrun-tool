@@ -192,6 +192,7 @@ namespace ForestOverlay.Modules
                 _armsHeldIdx = held;
                 _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
             }
+            _arms.Fx.Recorded = ReferenceEquals(_soundsFor, src) ? src.Sounds : null;
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }

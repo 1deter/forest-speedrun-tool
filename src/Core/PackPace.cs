@@ -18,6 +18,11 @@ namespace ForestOverlay.Core
         private static int _askedFrame = -1, _givenFrame = -1;
         private static bool _free;
 
+        /// The world stands for a player about to move (the first-move wait, every frame of it): that is
+        /// playing, or 3 ms of packing would sit under the first press.
+        public static void SomeoneWaits() { _waitFrame = Time.frameCount; }
+        private static int _waitFrame = -10;
+
         /// Nobody plays this frame: the game is paused or loading.
         public static bool Free
         {
@@ -26,7 +31,7 @@ namespace ForestOverlay.Core
                 if (_askedFrame != Time.frameCount)
                 {
                     _askedFrame = Time.frameCount;
-                    _free = Time.timeScale == 0f || PerfReads.InLoad();
+                    _free = (Time.timeScale == 0f && Time.frameCount - _waitFrame > 2) || PerfReads.InLoad();
                 }
                 return _free;
             }
