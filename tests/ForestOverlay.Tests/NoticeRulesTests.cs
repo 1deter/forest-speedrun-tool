@@ -38,6 +38,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ARestartGivesEachNoticeItsWholeTimeAgain()
+        {
+            NoticeStack s = new NoticeStack();
+            s.Add("new look", 2f, 10f, false);
+            s.Add("other version", 3f, 12f, false);
+            s.Add("hold", 3f, 0f, true);
+            s.Restart(40f);   // the title screen came up 37 s later (T-1053)
+            s.Expire(49.9f);
+            Assert.Equal(3, s.Count);
+            s.Expire(50.1f);
+            Assert.False(s.Has("new look"));
+            s.Expire(52.1f);
+            Assert.False(s.Has("other version"));
+            Assert.True(s.Has("hold"));
+        }
+
+        [Fact]
         public void AlphaFadesInAndOut()
         {
             Assert.Equal(0f, NoticeRules.Alpha(-1f, 6f));

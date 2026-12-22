@@ -426,18 +426,6 @@ namespace ForestOverlay.Data
             return texts;
         }
 
-        /// Writes an imported attempt under its own name. False when a file
-        /// of that name is there already (the same attempt) - never replaced.
-        public bool ImportRun(string anchorLabel, string fileName, string text)
-        {
-            string dir = FolderFor(anchorLabel);
-            if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-            string path = Path.Combine(dir, Sanitise(fileName));
-            if (File.Exists(path)) return false;
-            File.WriteAllText(path, text, Encoding.UTF8);
-            return true;
-        }
-
         private static string RouteOf(string path)
         {
             using (StreamReader r = new StreamReader(path, Encoding.UTF8))

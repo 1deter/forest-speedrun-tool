@@ -1412,9 +1412,6 @@ namespace ForestOverlay.Modules
         private string _stripName;
         private bool _stripSpawn, _stripTimed, _stripHasState, _stripPractice, _stripBusy, _stripLocked;
         private RunRecorder.RunState _stripState;
-        private static readonly GUIContent TextStripRestart = new GUIContent("Restart");
-        private static readonly GUIContent TipStripRestart = new GUIContent(
-            "Restore the selected spot's start state and go there (F7). On a timed segment it arms the run.");
 
         private static readonly GUIContent FindHint = new GUIContent("Find or create");
         private static readonly GUIContent NoSpotsYet = new GUIContent("No spots yet. Type a name above and press ENTER to make one here.");
@@ -1756,37 +1753,6 @@ namespace ForestOverlay.Modules
         private DropdownItem[] _groupItems = new DropdownItem[0];
         private readonly List<string> _groupNames = new List<string>();
         private int _groupsFor = -1;
-
-        private float DrawGroup(float y, float cw, Segment s)
-        {
-            if (_groupsFor != _library.All.Count || _groupDd.IsOpen == false && _groupsDirty) BuildGroups();
-            ListLabel(new Rect(0, y, 74, 20), GroupText, _groupDd);
-            _groupDd.Configure(false);
-            _groupDd.FreeText = true;
-            _groupDd.FreeTextHint = "Enter makes a new group";
-            _groupDd.SetItems(_groupItems);
-            _groupDd.MaxWidth = cw - 90f;
-            int at = -1;
-            for (int i = 0; i < _groupNames.Count; i++) if (SegmentLibrary.SameCategory(_groupNames[i], s.Category)) { at = i; break; }
-            int p = _groupDd.Draw(new Rect(0, y - 2, cw, 24), at, s.Category ?? "");
-            string typed = _groupDd.TakeTyped();
-            string to = p >= 0 && p < _groupNames.Count ? _groupNames[p] : typed;
-            bool made = typed != null && typed.Length > 0;
-            // letters that are an existing group's name (any case) keep that group's own spelling
-            if (made)
-                for (int i = 0; i < _groupNames.Count; i++)
-                    if (SegmentLibrary.SameCategory(_groupNames[i], typed)) { to = _groupNames[i]; made = false; break; }
-            // cleared: the group a spot saved with none loads into, never a blank heading
-            if (to != null && to.Length == 0) to = SegmentFormat.DefaultGroup;
-            if (to != null && !SegmentLibrary.SameCategory(to, s.Category))
-            {
-                s.Category = to;
-                _groupsDirty = true;
-                Ctx.Log.LogInfo("Practice: group picked - '" + to + "'" + (made ? " (new)" : "") + " on '" + s.Name + "'.");
-                Touch();
-            }
-            return y + _groupDd.Height + 2f;
-        }
 
         private bool _groupsDirty;
 
@@ -2943,7 +2909,6 @@ namespace ForestOverlay.Modules
             _siteCountNext = 0f;
         }
 
-        private static readonly GUIContent NotYourSpotText = new GUIContent("A website spot: only its owner can remove it from the website.");
         private const string DeleteSitePrompt = "The spot and all its runs there. The local spot stays.";
 
         /// Takes the runner's own spot off the website (its runs too), after
@@ -3015,7 +2980,6 @@ namespace ForestOverlay.Modules
 
         private readonly Dictionary<int, NumLabel> _numLabels = new Dictionary<int, NumLabel>();
         private readonly Dictionary<int, string> _amountText = new Dictionary<int, string>();
-        private readonly List<string> _checkNames = new List<string>();
         private readonly GUIContent _noMatchesLabel = new GUIContent("");
 
         private NumLabel Num(int slot, int field, Vector3 value, out bool changed)
@@ -3176,12 +3140,6 @@ namespace ForestOverlay.Modules
                 return text;   // what was typed, even half-typed
             _amountText[slot] = text = amount.ToString();
             return text;
-        }
-
-        private string CheckName(int i)
-        {
-            while (_checkNames.Count <= i) _checkNames.Add("Check " + (_checkNames.Count + 1));
-            return _checkNames[i];
         }
 
         private float Field(float y, float w, string label, ref string value)

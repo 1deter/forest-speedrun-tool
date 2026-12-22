@@ -328,20 +328,6 @@ namespace ForestOverlay.Game
             return PermaDeath() ? DeathKind.PermaDeath : DeathKind.Real;
         }
 
-        /// The kind the next death would be, from the live player (the
-        /// death plan's prediction). Real when there is no player.
-        public static DeathKind PredictKind()
-        {
-            try
-            {
-                if (_localStats == null || _deadTimes == null) return ClassifyRealOnly();
-                UnityEngine.Object stats = _localStats.GetValue(null) as UnityEngine.Object;
-                if (stats == null) return ClassifyRealOnly();
-                return IsSwimming() ? ClassifyRealOnly() : Classify(stats);
-            }
-            catch (Exception) { return DeathKind.Real; }
-        }
-
         private static DeathKind ClassifyRealOnly()
         {
             if (Multiplayer()) return DeathKind.Multiplayer;

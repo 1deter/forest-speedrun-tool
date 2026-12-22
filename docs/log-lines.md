@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-303 prefixes from 1474 log calls.
+303 prefixes from 1473 log calls.
 
 ## `ActionRecorder`
 
@@ -1852,7 +1852,6 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
-- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<ask.Id>' deleted.`
@@ -2757,9 +2756,8 @@ Written by RunTimerModule.Splits.cs; info.
 ## `Splits panel`
 
 Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run timer shows (T-0336: inside the panel, or on its own as the HUD's Run timer value), its look and its colours (T-0742).
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.EditPage.cs, RunTimerModule.Splits.cs; info.
 
-- info `Splits panel: <..> by the show / hide key.`
 - info `Splits panel: <..> colour <..>.`
 - info `Splits panel: <_panelRows.Value> splits shown.`
 - info `Splits panel: live delta <..>.`
@@ -2767,18 +2765,19 @@ Written by RunTimerModule.Splits.cs; info.
 - info `Splits panel: order under the clock <_clockOrderCfg.Value>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
+- info `Splits panel: <..> by the show / hide key.`
 
 ## `Splits panel moved to`
 
 Meaning: The runner dragged the splits panel in Edit HUD; its new position.
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.Panel.cs; info.
 
 - info `Splits panel moved to (<..>, <..>).`
 
 ## `Splits panel resized to`
 
 Meaning: The runner dragged the splits panel's edge or corner in Edit HUD mode; its new width and most rows shown.
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.Panel.cs; info.
 
 - info `Splits panel resized to <..> px, <_liveRows> rows.`
 

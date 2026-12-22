@@ -90,22 +90,6 @@ namespace ForestOverlay.Data
             }
         }
 
-        public int SeenIn(string category)
-        {
-            int n = 0;
-            for (int i = 0; i < _entries.Count; i++)
-                if (_entries[i].Category == category && _entries[i].Seen) n++;
-            return n;
-        }
-
-        public int TotalIn(string category)
-        {
-            int n = 0;
-            for (int i = 0; i < _entries.Count; i++)
-                if (_entries[i].Category == category) n++;
-            return n;
-        }
-
         /// Reads the list files again. What was already collected stays
         /// ticked (same category + name): the 100% tab reads the list again
         /// by itself when a file changes (T-0254), and an edit must not

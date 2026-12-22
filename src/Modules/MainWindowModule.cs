@@ -205,7 +205,7 @@ namespace ForestOverlay.Modules
                 PlaceEditList(sw, sh);
             }
             // The question is sized to its text: placed on entry, again when
-            // the screen or its scale changes, keeping where it was dragged.
+            // the screen changes; a row answered resizes it where it was dragged.
             if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
                 float qw = Mathf.Min(AskBoxLayout.Width, sw - 40f);
@@ -213,8 +213,9 @@ namespace ForestOverlay.Modules
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, AskBoxLayout.Top(sh, qh), qw, qh);
-                else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
+                WinRect z = WindowRects.Question(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height),
+                                                 _rects.NeedsPlacing, _askSw != sw || _askSh != sh, sw, AskBoxLayout.Top(sh, qh), qw, qh);
+                _windowRect = new Rect(z.X, z.Y, z.W, z.H);
                 _rects.Placed();
                 _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
             }
@@ -228,6 +229,9 @@ namespace ForestOverlay.Modules
             Rect px;
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
+            // The box's own frame ends on the last pixel its fill lights (Data/BoxLines.Lit); a window
+            // a part of a pixel shorter cut the bottom line off at 1024x768 (T-1049).
+            if (want == WindowMode.Ask) { px.width = Mathf.Ceil(px.width); px.height = Mathf.Ceil(px.height); }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (want == WindowMode.Edit)
             {
@@ -486,7 +490,7 @@ namespace ForestOverlay.Modules
                 DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), true);
                 DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
             }
-            else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+            else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
@@ -599,6 +603,13 @@ namespace ForestOverlay.Modules
         private void AnswerBox(string by)
         {
             Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + Ctx.Settings.AskAnswer(Box) + ".");
+        }
+
+        /// Every tab is drawn through here, whatever the window's look: it starts clean of the last one.
+        private static void DrawTabPage(OverlayModule tab, Rect r)
+        {
+            MenuRows.NewPage();
+            tab.DrawTab(r);
         }
 
         private float DrawTabStrip(List<OverlayModule> tabs)

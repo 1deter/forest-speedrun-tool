@@ -202,14 +202,6 @@ namespace ForestOverlay.Modules
             return WinPx.Button(r, GUIContent.none, _mFlat);
         }
 
-        private static void MFill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            WinPx.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
-
         private static void MFrameRect(Rect r, Color c)
         {
             Color was = GUI.color;
@@ -399,7 +391,7 @@ namespace ForestOverlay.Modules
                 // only (T-0812: no click, wheel or key reaches it), the tabs are dead and BACK is hidden.
                 bool boxOn = FeatureBoxOn, moduleBox = !boxOn && MenuBox != null && MenuBox.BoxOpen;
                 if (boxOn || moduleBox) DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), false);
-                else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
                 WinPx.EndGroup();
                 if (moduleBox) MenuBox.DrawBox(sw, MenuFrame.Height);   // a module's box over the whole frame, its shade its own (T-1010)
                 if (boxOn)

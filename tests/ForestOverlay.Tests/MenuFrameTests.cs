@@ -155,6 +155,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void EnterTakesTheFirstRowOnScreen()
+        {
+            Assert.Equal(-1, RowScroll.EnterRow(0, 0, 8));
+            Assert.Equal(0, RowScroll.EnterRow(0, 3, 8));
+            Assert.Equal(5, RowScroll.EnterRow(5, 20, 8));    // scrolled: not the hidden first match
+            Assert.Equal(12, RowScroll.EnterRow(19, 20, 8));  // past the end: the last page's first
+        }
+
+        [Fact]
         public void TheBarsBlockFollowsTheListAndTheDragGoesBack()
         {
             float off, len;

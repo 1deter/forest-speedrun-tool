@@ -82,7 +82,6 @@ namespace ForestOverlay.Modules
         }
 
         // --- the frame ---------------------------------------------------------------------
-        private static readonly GUIContent EditHead = new GUIContent("EDIT");
         private static readonly GUIContent DuplicateAct = new GUIContent("DUPLICATE"), DeleteAct = new GUIContent("DELETE");
         private static readonly GUIContent NameText = new GUIContent("Name"), StartText = new GUIContent("Start"), SplitNameText = new GUIContent("Split name"),
                                            KindText = new GUIContent("Kind"), HiddenText = new GUIContent("Hidden in runs"), OrderText = new GUIContent("Order"),
@@ -324,7 +323,11 @@ namespace ForestOverlay.Modules
                 if (MenuRows.Action(new Rect(right - aw, y, aw, k.H), SaveHereWord, k.Value, can, TextAnchor.MiddleRight)) CaptureStartState(s);
                 right -= aw + 14f;
             }
-            MenuRows.Text(new Rect(0f, y, right, k.H), word, k.Value, TextAnchor.MiddleRight, full ? MenuRows.Faint : MenuRows.Grey, true);
+            // what is left beside the label: a narrow frame draws the value smaller, then cuts it (T-1049)
+            float from = MenuRows.Width(StartText, k.Label, false) + 14f, room = Mathf.Max(0f, right - from);
+            int size = k.Value;
+            while (size > k.Value - 3 && MenuRows.Width(word, size, true) > room) size--;
+            MenuRows.Text(new Rect(from, y, room, k.H), CutInto(_startCut, _startShown, word.text, room, size, true), size, TextAnchor.MiddleRight, full ? MenuRows.Faint : MenuRows.Grey, true);
             y += k.H;
             if (PracticeMock.ShowRowNotes && _startStateLabel.text.Length > 0) y += UiText.Note(0f, y + 2f, cw, _startStateLabel) + 2f;
             if (_startStatusLabel.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _startStatusLabel) + 2f;
@@ -496,7 +499,8 @@ namespace ForestOverlay.Modules
         }
 
         private readonly List<CutMemo> _subCut = new List<CutMemo>();
-        private readonly CutMemo _edNameCut = new CutMemo(), _titleCut = new CutMemo();
+        private readonly CutMemo _edNameCut = new CutMemo(), _titleCut = new CutMemo(), _startCut = new CutMemo();
+        private readonly GUIContent _startShown = new GUIContent("");
         private readonly List<CutMemo> _rowCut = new List<CutMemo>();
         private readonly List<GUIContent> _rowShown = new List<GUIContent>();
         private readonly GUIContent _titleShown = new GUIContent("");

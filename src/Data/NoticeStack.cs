@@ -89,6 +89,18 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// Every notice's clock starts again at `now` with its whole time (Core/Notice.Release:
+        /// the game was still starting when they came, T-1053). A pinned one stays pinned.
+        public void Restart(float now)
+        {
+            for (int i = 0; i < _count; i++)
+            {
+                Entry e = _shown[i];
+                if (!e.Pinned) e.Until = now + (e.Until - e.Start);
+                e.Start = now;
+            }
+        }
+
         /// Drops what has run out.
         public void Expire(float now)
         {

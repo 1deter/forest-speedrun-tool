@@ -79,10 +79,12 @@ namespace ForestOverlay.Data
             else if (_now == WindowMode.Ask) _askPlaced = true;
         }
 
-        /// The question's rectangle for a new size, where the runner left it.
-        public static WinRect Resized(WinRect r, float w, float h)
+        /// The question's rectangle for its size `w` x `h`: first shown (`fresh`) or on a screen of
+        /// another size, centred at `top`; else where the runner left it (its rows changed). A box
+        /// placed on a wide screen sat off a narrower one (T-1049).
+        public static WinRect Question(WinRect now, bool fresh, bool screenChanged, float screenW, float top, float w, float h)
         {
-            return new WinRect(r.X, r.Y, w, h);
+            return fresh || screenChanged ? new WinRect((screenW - w) * 0.5f, top, w, h) : new WinRect(now.X, now.Y, w, h);
         }
 
         private void Store(WindowMode m, WinRect r)

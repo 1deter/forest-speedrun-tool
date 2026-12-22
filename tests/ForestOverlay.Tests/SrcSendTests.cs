@@ -133,6 +133,16 @@ namespace ForestOverlay.Tests
             Assert.Equal(SrcSend.Outcome.Refused, banned.Kind);   // a good key refused for another reason: kept, the words shown
             Assert.Equal("You are banned from submitting runs to this game", banned.Reason);
             Assert.Equal(SrcSend.KeyNotAccepted, SrcSend.Read(401, "", null).Reason);
+            // a page from a proxy or Cloudflare is not speedrun.com refusing the key (T-1051)
+            Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(403, "<html>Attention Required! | Cloudflare</html>", null).Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(403, "", null).Kind);
+            Assert.Equal(SrcSend.Outcome.KeyBad, SrcSend.Read(403, "{\"message\":\"Missing X-API-Key header\"}", null).Kind);
+            Assert.Equal(SrcSend.Outcome.KeyBad, SrcSend.Read(403, "{\"message\":\"bad api_key\"}", null).Kind);
+            Assert.Equal(SrcSend.Outcome.Refused, SrcSend.Read(403, "{\"message\":\"The keyboard variable is locked.\"}", null).Kind);
+            Assert.True(SrcSend.KeyRefused(401, null));
+            Assert.True(SrcSend.KeyRefused(403, "{\"status\":403}"));
+            Assert.False(SrcSend.KeyRefused(403, "<html>"));
+            Assert.False(SrcSend.KeyRefused(404, "{}"));
             Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(0, null, "timeout").Kind);
             Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(502, "<html>", null).Kind);
             Assert.Equal(SrcSend.Outcome.Refused, SrcSend.Read(201, "{}", null).Kind);   // a 201 with no run is not a send
@@ -191,7 +201,7 @@ namespace ForestOverlay.Tests
             Assert.True(b.CanSend);
 
             Assert.True(b.Begin());
-            b.Answered(SrcSend.Read(403, "", null));
+            b.Answered(SrcSend.Read(401, "", null));
             Assert.Equal(SrcBoxState.KeyBad, b.State);
             Assert.False(b.CanSend);   // ENTER goes to Settings instead
 

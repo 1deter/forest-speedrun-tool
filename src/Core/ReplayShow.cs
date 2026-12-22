@@ -24,6 +24,5 @@ namespace ForestOverlay.Core
         public float ClearBottom;
 
         public bool HidesSplits { get { return On && !Splits; } }
-        public bool HidesInputs { get { return On && !Inputs; } }
     }
 }

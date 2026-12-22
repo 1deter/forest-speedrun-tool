@@ -41,6 +41,9 @@ namespace ForestOverlay.Tests
         {
             TitleLine.Sides s = TitleLine.Beside(-95, 48.15f, 10);
             Assert.Equal(TitleLine.Room, s.Right - s.Left);
+            // the same units a letter, a two-key window bind named in front (T-1053)
+            string longest = TitleLine.Text("0.24.456", "Right Control + Keypad Multiply");
+            Assert.True(TitleLine.Room >= longest.Length * 145f / "FOREST OVERLAY V0.24.456".Length);
             Assert.True(TitleLine.Room >= 2 * 145);            // "FOREST OVERLAY V0.24.456" prints 144.44 units wide (game-notes)
         }
 

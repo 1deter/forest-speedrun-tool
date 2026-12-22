@@ -31,7 +31,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Area | Grade | Verification | Legibility | Stability | Gaps | Tasks | Reviewed |
 |---|---|---|---|---|---|---|---|
 | Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-20 |
-| Timed runs | C | B | C | A | B | T-1023 | 2026-12-20 |
+| Timed runs | B | B | B | A | B | - | 2026-12-20 |
 | Practice | C | A | C | A | B | T-0046, T-0432, T-0728 | 2026-12-20 |
 | Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-20 |
 | Information tabs | B | B | B | A | B | | 2026-12-20 |
@@ -47,7 +47,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-12-20 |
 | Harness | B | A | B | A | B | T-0311 | 2026-12-20 |
 
-Lowest first: Savestates, Timed runs, Practice, Site maps and 3D world, Knowledge (C).
+Lowest first: Savestates, Practice, Site maps and 3D world, Knowledge (C).
 
 ## Areas
 
@@ -102,7 +102,7 @@ LiveSplit, uploads.
 - Verification **B** (was A, 2026-11-30): RunCompare (29), LssFile (20), SplitTable,
   Trigger, RunHistory and more; the e2e `timed` journey; results panel,
   ghosts, replay camera, load-removed time confirmed (v0.24.241-249).
-- Legibility **C** (was B, 2026-12-20): `RunTimerModule.Splits.cs` 2,275 lines (T-1023); `PracticeRunModule.cs` 1,402 lines, the rest split
+- Legibility **B** (C on 2026-12-20, back after T-1023): `RunTimerModule.Splits.cs` cut into `.Panel` / `.Body` / `.EditPage` partials, each under 1,000 lines; `PracticeRunModule.cs` 1,402 lines, the rest split
   into eight partials under 810; plugin.md and plugin-concepts.md cover it.
 - Stability **A**.
 - Gaps **C** (was B, 2026-11-30: T-0489, T-0502): (another segment's Go clears the red line since v0.24.257,
@@ -187,7 +187,7 @@ the Map tab.
 
 ### Plugin core and UI
 
-Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{MenuRows,MenuRows.Kit,BepLog,CrispText,CursorController,HotkeyMap,ModeKeys,ModeHud,ModeTitleDetail,KeyRow,KeyHints,OverlayFeatures,ReplayShow,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Items,HudWidgets.Pages,HudWidgets.Profiles,HudWidgets.Snap,EditRows,IHudElement,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,SettingsRegistry,NetworkSwitches,Notice,NoticeView,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,BlockFrame,KeyList,HoldRing,GameWindow,Chevron,Icons,ItemChoices,HudWidgets.Rows}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{SettingsModule.Pages,MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,MainWindowModule.Features,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule,OptionMenusModule}.cs` `src/Game/{FastField,PauseBlur,TitleMenuHide,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel,DisplayModeOption,OptionMenus,TintPictures}.cs` `src/Data/{OverlayFeatures,SettingCatalog,BoxLines,CaretEdit,CaretBlink,RemapWords,SearchIndex,FreshSlate,PlacedRow,FreeTimer,PauseEndGrace,SettingsPages,IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,EditHudLayout,AskBoxLayout,DropdownMath,InputActions,InputLayout,KeyBlock,HudProfile,HudGate,CutMemo,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,BlockScroll,ListWindow,ListPick,ReleaseSwallow,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,PauseBack,ModeEsc,OptionsBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,KeyNames,KeyChord,KeyModes,KeyListLayout,KeyRowLayout,BindMigration,ModeTitleFit,ModeKeyText,PanelPlace,PanelLayout,HoldGuard,SecondClick,RingPixels,DropdownFilter,HotkeyGate,DisplayModes,OptionRows,GameSliders,ChevronImage,IconImage,TintArtMath,NoticeRules,NoticeStack,RowLight,SettingText,ColumnSplit}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj` `src/Core/LitRow.cs`
+Paths: `src/Plugin.cs` `src/CLAUDE.md` `tests/CLAUDE.md` `src/Core/{MenuRows,MenuRows.Kit,BepLog,CrispText,CursorController,HotkeyMap,ModeKeys,ModeHud,ModeTitleDetail,KeyRow,KeyHints,OverlayFeatures,ReplayShow,HudBuilder,HudLineTips,HudSettings,HudWidgets,HudWidgets.Items,HudWidgets.Pages,HudWidgets.Profiles,HudWidgets.Snap,EditRows,IHudElement,IRunTimer,Lifecycle,ModuleContext,ModuleHost,ModuleProfile,ModuleServices,SettingsRegistry,NetworkSwitches,Notice,NoticeView,TitleLineView,OverlayModule,IModulePack,PracticePack,UiKit,UiText,UiFont,WinPx,Dropdown,FlatBar,BlockFrame,KeyList,HoldRing,GameWindow,Chevron,Icons,ItemChoices,HudWidgets.Rows}.cs` `src/Practice/` `src/Data/PracticePackRules.cs` `practice/` `src/Modules/{SettingsModule.Pages,MainWindowModule,MainWindowModule.Modes,MainWindowModule.Menu,MainWindowModule.Features,SettingsModule,InputOverlayModule,GameControlsModule,DisplayModeModule,OptionMenusModule}.cs` `src/Game/{FastField,PauseBlur,TitleMenuHide,InputReroute,ExtraBindingMaps,GameActions,GameBridge,GameInput,PauseMenuEntry,MenuShield,PlayerRef,TitleBuildLabel,DisplayModeOption,OptionMenus,TintPictures}.cs` `src/Data/{OverlayFeatures,SettingCatalog,BoxLines,CaretEdit,CaretBlink,RemapWords,SearchIndex,FreshSlate,PlacedRow,FreeTimer,PauseEndGrace,SettingsPages,IDataLog,FolderStamp,ExtraBindings,KeyText,KeyGroups,HudTrend,HudLayout,EditHudLayout,AskBoxLayout,DropdownMath,InputActions,InputLayout,KeyBlock,HudProfile,HudGate,CutMemo,TitleLine,ProfileUnits,HudSnap,WindowRects,MenuFrame,BlockScroll,ListWindow,ListPick,ReleaseSwallow,PageGrouping,TextMemo,TextOutline,TrailClip,CometPath,UiPalette,UiScale,PauseBack,ModeEsc,OptionsBack,ClickShield,PauseMenuLayout,FuzzyFind,SearchRank,SearchLabels,UiMode,KeyNames,KeyChord,KeyModes,KeyListLayout,KeyRowLayout,BindMigration,ModeTitleFit,ModeKeyText,PanelPlace,PanelLayout,HoldGuard,SecondClick,RingPixels,DropdownFilter,HotkeyGate,DisplayModes,OptionRows,GameSliders,ChevronImage,IconImage,TintArtMath,NoticeRules,NoticeStack,RowLight,SettingText,ColumnSplit,TextContrast}.cs` `ForestOverlay.csproj` `src/Data/ForestOverlay.Data.csproj` `src/Core/LitRow.cs`
 
 The module host, window and tabs, hotkeys, cursor, input block, HUD
 builder, notice, settings, the reflection helpers.

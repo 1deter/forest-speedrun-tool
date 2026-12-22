@@ -324,13 +324,6 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _categories.Count; i++) { _catLabels[i] = _categories[i].Label; _catItems[i] = DropdownItem.Option(_catLabels[i]); }
         }
 
-        /// An attempt that opens closes the category list (its row is gone). The list draws
-        /// in place under its row (DrawCategories, T-0774).
-        public void DrawCategoryMenu(float top, float bottom)
-        {
-            if (Ctx.Run.AttemptOpen && _catDd.IsOpen) Dropdown.CloseAll();
-        }
-
         /// The Runs tab's category rows; returns the new y.
         private static readonly GUIContent CheckNowText = new GUIContent("Check now");
         private static readonly GUIContent CheckNowTip = new GUIContent(

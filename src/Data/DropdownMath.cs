@@ -108,7 +108,6 @@ namespace ForestOverlay.Data
         public static float TextShift(float rowX, float hang) { return Math.Max(0f, hang - rowX); }
 
         public const float BoxH = 32f;       // the box in the fullscreen menu
-        public const float OverRowH = 30f;   // the panel's rows
 
         /// The panel's top when it must stay inside the view: where it would start, moved up by
         /// what runs past the bottom (never above the view's top).

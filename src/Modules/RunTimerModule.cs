@@ -109,7 +109,6 @@ namespace ForestOverlay.Modules
         public int ArmedScene { get; private set; }
         public string ArmedRoute { get; private set; }
         private int _otherRouteCount;
-        public int OtherRouteCount { get { return _otherRouteCount; } }
         // Set around ArmRun when a Go switched segments: the dropped attempt
         // was another segment's, not this one's failure.
         private bool _failedFromOtherSegment;

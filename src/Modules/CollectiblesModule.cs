@@ -98,7 +98,6 @@ namespace ForestOverlay.Modules
         private HotkeyMap.Binding _peekKey;
         private bool _peeking;
         private HundredView _peekView;
-        private float _peekAt;
         private readonly PickupNotice _notice = new PickupNotice();
         private readonly PickupGate _gate = new PickupGate();
         // Each source its own silent baseline (Data/PickupSource).
