@@ -3198,17 +3198,26 @@ finish counts as a new best.
   kind; everything starts in the frame the clock starts. Vanilla writes
   only 0 and 1 during play (game-notes *timeScale*), and the hold is the
   practice file's, never run mode.
-- It starts only when the restore is through (`EnemyKeeper.Restoring` off,
-  no savestate action running, `SavestateModule.Settling` off, and never
-  in the hold's first two frames), because the restore's own work needs
-  game time to pass. `Settling` counts every late job of a restore while
-  it runs (`Late`): held items put back (the lighter's put-away), the
-  rope grab, a ride, a door, a cutscene's fast-forward, the blueprint
-  pulled out. The pickup watchers' windows (story spots, sticks, late
-  cave pickups) count real time only while time runs, so they do not run
-  out during the wait (nor under the pause menu, where they did before); so on a surface quick load the enemies move for about a second
-  before they are placed and stand. A new restore during the wait lets
+- It starts only when the restore is through, because the restore's own
+  work needs game time to pass: never in the hold's first two frames; not
+  while a savestate action runs; not until the enemies are on their spots and the ones the
+  placement sent away are gone (`EnemyKeeper.PlacedAndCleared`: 1.2 s
+  after the placement, the game's despawn takes 1 s of game time); not while
+  `SavestateModule.Settling` is on, which counts every late job of a
+  restore while it runs (`Late`): held items put back (the lighter's
+  put-away), the rope grab, a ride, a door, a cutscene's fast-forward,
+  the blueprint pulled out. So the enemies move until they are placed:
+  about a second on a surface quick load, longer after a full load (the
+  game rolls its families first). A new restore during the wait lets
   time run until it is through.
+- Windows that wait in real time for something the game does in game
+  time count only while time runs (`Core/RanClock`): the story-spot,
+  stick and new-pickup watchers, the setup hold after a full load, a
+  sleeper's fix-up 4.5 s after placement. The late cave pickups' window
+  is game time. Under the pause menu they ran out before; no longer.
+- Known and accepted: a captured sleeper is set back on its spot 4.5 s
+  of running time after placement, which is now up to 3.3 s into the
+  run, and it may stand awake during the wait.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.

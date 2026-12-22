@@ -274,7 +274,7 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         public override void Tick()
         {
-            if (Time.timeScale > 0f) _ran += Time.unscaledDeltaTime;
+            RanClock.Tick();
             // A waiting greeble record never acts in another game.
             if (PlayerRef.AtTitleScreen && _greebles != null) _greebles.Clear();
             if (PlayerRef.AtTitleScreen && _breakables != null) _breakables.Clear();
@@ -1504,7 +1504,7 @@ namespace ForestOverlay.Modules
         /// The pickup watchers' windows: real time, as they were (a load
         /// runs at scale 0.1), but not running out while time stands
         /// (T-1179; the pause menu too).
-        private float _ran;
+        private static float _ran { get { return RanClock.Now; } }
 
         private IEnumerator WaitRan(float seconds)
         {
@@ -1634,8 +1634,9 @@ namespace ForestOverlay.Modules
                                                                             delegate(string note) { cave = note; }, stale));
                 if (stale()) yield break;
             }
+            // 1.5 s since the start, of which what is left counts only while time runs (T-1179).
             float left = 1.5f - (Time.realtimeSinceStartup - start);
-            if (left > 0f) yield return new WaitForSecondsRealtime(left);
+            if (left > 0f) yield return Ctx.Runner.StartCoroutine(WaitRan(left));
             if (stale()) yield break;
             string plane = _bridge.ClearOldPlaneHulls();
             _planeClears++;
@@ -2131,8 +2132,7 @@ namespace ForestOverlay.Modules
             // the game's would throw the rebuilt families away. Said once
             // the window closes, if any came (the proof it is needed).
             if (!asked) yield break;
-            float left = SetupHold.Left();
-            if (left > 0f) yield return new WaitForSecondsRealtime(left);
+            while (SetupHold.Left() > 0f) yield return null;   // counts while time runs (RanClock)
             if (SetupHold.Skipped > skippedAtRebuild)
                 Ctx.Log.LogInfo("Savestate after the load: enemies - the game's setup was skipped " + SetupHold.Skips() +
                                 " after in game, " + (SetupHold.Skipped - skippedAtRebuild) + " of them after the rebuild.");

@@ -22,10 +22,12 @@ namespace ForestOverlay.Modules
     //
     // T-1179 (author, 2026-12-22: "it should also freeze the other
     // instances too - not just the player"): the world waits with him.
-    // Once the restore has placed its enemies and its late jobs are through
-    // (EnemyKeeper.Restoring off, no savestate action running, SavestateModule
+    // Once the restore has placed its enemies, the ones it sent away are
+    // gone (EnemyKeeper.Restoring off or PlacedAndCleared: 1.2 s after the
+    // placement, the game's despawn takes 1 s of game time) and its late
+    // jobs are through (no savestate action running, SavestateModule
     // .Settling off: held items, the rope grab, a ride, a door, a cutscene
-    // need game time to pass) the
+    // need game time to pass), and never in the hold's first two frames, the
     // game's time scale is 0 until the hold ends, as under the pause
     // menu: cannibals and animals stand visible in their pose, and every
     // timer of theirs (attacks, despawns, respawns, fire, the day) waits
@@ -96,7 +98,7 @@ namespace ForestOverlay.Modules
         private void HoldWorldStill()
         {
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
-            bool restoring = Time.frameCount - _holdFrom < 2 || EnemyKeeper.Restoring || (_savestates != null && (_savestates.Busy || _savestates.Settling));
+            bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.PlacedAndCleared) || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;
