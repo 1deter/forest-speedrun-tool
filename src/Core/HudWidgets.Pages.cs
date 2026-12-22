@@ -472,12 +472,7 @@ namespace ForestOverlay.Core
                     ConfirmRename();
                     if (!_renaming) _renameEdit.Commit();
                 }
-                if (_renaming) switch (MenuRows.TypeKeys(_renameEdit))
-                {
-                    case CaretEdit.Result.Commit: ConfirmRename(); if (!_renaming) _renameEdit.Commit(); break;
-                    case CaretEdit.Result.Cancel: _renaming = false; _renameEdit.Cancel(); break;
-                    case CaretEdit.Result.Typed: _renameText = _renameEdit.Text; break;
-                }
+                RenameKeys();
             }
             if (_renaming)
             {
@@ -516,6 +511,21 @@ namespace ForestOverlay.Core
             y += 4f;
             if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText) + 4f;
             return y;
+        }
+
+        /// The rename's typing keys from this event. Read outside the window too (MainWindowModule,
+        /// before GUI.Window): IMGUI hands a key to a window's function only while it has the focus,
+        /// and RENAME / NEW pressed with the profile list open leave it without (the list's close
+        /// drops it; PC tester, T-1138). A key used here is not seen again inside.
+        public void RenameKeys()
+        {
+            if (!_renaming) return;
+            switch (MenuRows.TypeKeys(_renameEdit))
+            {
+                case CaretEdit.Result.Commit: ConfirmRename(); if (!_renaming) _renameEdit.Commit(); break;
+                case CaretEdit.Result.Cancel: _renaming = false; _renameEdit.Cancel(); break;
+                case CaretEdit.Result.Typed: _renameText = _renameEdit.Text; break;
+            }
         }
 
         private bool _profileOpen, _openProfileList;
