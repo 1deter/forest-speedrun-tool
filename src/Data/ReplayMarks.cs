@@ -118,12 +118,9 @@ namespace ForestOverlay.Data
         /// finished one never (+inf).
         public static float[] Until(IList<RunBuilding> b)
         {
-            float[] until = new float[b == null ? 0 : b.Count];
-            for (int i = 0; i < until.Length; i++)
-            {
-                int j = FinishedBy(b, i);
-                until[i] = j < 0 ? float.PositiveInfinity : b[j].T;
-            }
+            int[] by = FinishedBy(b);
+            float[] until = new float[by.Length];
+            for (int i = 0; i < until.Length; i++) until[i] = by[i] < 0 ? float.PositiveInfinity : b[by[i]].T;
             return until;
         }
 
@@ -146,18 +143,52 @@ namespace ForestOverlay.Data
             return kind != null && kind.StartsWith("Ex_", StringComparison.Ordinal) && kind.EndsWith("Chunk", StringComparison.Ordinal);
         }
 
-        // The finished building blueprint i became, or -1.
-        private static int FinishedBy(IList<RunBuilding> b, int i)
+        /// A blueprint this close (m) to one that was finished is the same one
+        /// placed again (cancelled, then put back): it goes with it.
+        public const float SameAgain = 0.3f;
+
+        // Per building: the finished one a blueprint became, or -1. Each
+        // finished one takes the nearest blueprint of its kind not taken yet:
+        // pieces of one wall can stand closer than SamePlace.
+        private static int[] FinishedBy(IList<RunBuilding> b)
         {
-            if (b[i].State != RunBuilding.Placed || b[i].Kind == null) return -1;
-            for (int j = i + 1; j < b.Count; j++)
+            int n = b == null ? 0 : b.Count;
+            int[] by = new int[n];
+            for (int i = 0; i < n; i++) by[i] = -1;
+            for (int j = 0; j < n; j++)
             {
-                if (b[j].State != RunBuilding.Built || b[j].T < b[i].T) continue;
-                float apart = b[j].Kind == b[i].Kind ? SamePlace : IsWallPieceOf(b[i], b[j]) ? WallReach : -1f;
-                if (apart < 0f || (b[j].P - b[i].P).sqrMagnitude > apart * apart) continue;
-                return j;
+                if (b[j].State != RunBuilding.Built) continue;
+                int near = -1;
+                float best = SamePlace * SamePlace;
+                for (int i = 0; i < j; i++)
+                {
+                    if (by[i] >= 0 || !Before(b[i], b[j]) || b[i].Kind != b[j].Kind) continue;
+                    float d = (b[j].P - b[i].P).sqrMagnitude;
+                    if (d > best || (d == best && near >= 0)) continue;
+                    best = d;
+                    near = i;
+                }
+                if (near >= 0) by[near] = j;
             }
-            return -1;
+            // The ones none took.
+            for (int i = 0; i < n; i++)
+            {
+                if (by[i] >= 0 || b[i].State != RunBuilding.Placed) continue;
+                for (int j = i + 1; j < n; j++)
+                {
+                    if (b[j].State != RunBuilding.Built || !Before(b[i], b[j])) continue;
+                    float apart = b[j].Kind == b[i].Kind ? SameAgain : IsWallPieceOf(b[i], b[j]) ? WallReach : -1f;
+                    if (apart < 0f || (b[j].P - b[i].P).sqrMagnitude > apart * apart) continue;
+                    by[i] = j;
+                    break;
+                }
+            }
+            return by;
+        }
+
+        private static bool Before(RunBuilding placed, RunBuilding built)
+        {
+            return placed.State == RunBuilding.Placed && placed.Kind != null && placed.T <= built.T;
         }
 
         /// Which model each building is drawn with (T-0980), into `modelOf`:
@@ -167,13 +198,14 @@ namespace ForestOverlay.Data
         public static int Models(IList<RunBuilding> b, int[] modelOf)
         {
             int models = 0;
-            int n = b == null ? 0 : b.Count;
+            int[] by = FinishedBy(b);
+            int n = by.Length;
             for (int i = 0; i < n; i++) modelOf[i] = -1;
             for (int i = 0; i < n; i++)
             {
                 if (modelOf[i] >= 0) continue;
                 modelOf[i] = models++;
-                int j = FinishedBy(b, i);
+                int j = by[i];
                 if (j >= 0 && modelOf[j] < 0 && b[j].Kind == b[i].Kind) modelOf[j] = modelOf[i];
             }
             return models;

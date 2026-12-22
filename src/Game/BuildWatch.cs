@@ -84,6 +84,7 @@ namespace ForestOverlay.Game
         private static readonly List<Waiting> _placed = new List<Waiting>(), _built = new List<Waiting>(), _drawn = new List<Waiting>();
         private static readonly List<Type> _single = new List<Type>(), _pieces = new List<Type>();
         private static Type _wall;
+        private static bool _wallsSplit;   // every wall piece's hook is on, so a wall's own blueprint is not needed
         private static int _wallFrame = -1000, _runPieces;
 
         private static Harmony _harmony;
@@ -128,9 +129,11 @@ namespace ForestOverlay.Game
                 else missing.Add("structures finished (Craft_Structure.Build)");
 
                 _wall = GameBridge.FindGameType(BuildingPieceReader.Namespace + "WallArchitect");
-                int logs = PatchPieces(BuildingPieceReader.WallPieces, _pieces) + PatchPieces(BuildingPieceReader.Single, _single);
-                if (logs > 0) watching.Add("the logs of " + logs + " kinds");
-                else missing.Add("the logs of walls and floors (CreateStructure)");
+                int before = missing.Count;
+                int logs = PatchPieces(BuildingPieceReader.WallPieces, _pieces, missing);
+                _wallsSplit = _wall != null && missing.Count == before;
+                logs += PatchPieces(BuildingPieceReader.Single, _single, missing);
+                watching.Add("the logs of " + logs + " kinds");
             }
             catch (Exception e)
             {
@@ -142,19 +145,19 @@ namespace ForestOverlay.Game
         }
 
         // CreateStructure(bool) on each class that declares its own.
-        private static int PatchPieces(string[] names, List<Type> found)
+        private static int PatchPieces(string[] names, List<Type> found, List<string> missing)
         {
             int n = 0;
             for (int i = 0; i < names.Length; i++)
             {
                 Type t = GameBridge.FindGameType(BuildingPieceReader.Namespace + names[i]);
-                if (t == null) continue;
+                if (t == null) { missing.Add(names[i]); continue; }
                 found.Add(t);
                 MethodInfo m = t.GetMethod("CreateStructure", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
                                            null, new[] { typeof(bool) }, null);
-                if (m == null || m.IsAbstract) continue;
+                if (m == null || m.IsAbstract) { missing.Add(names[i] + ".CreateStructure"); continue; }
                 try { _harmony.Patch(m, postfix: Hook("PiecesPostfix")); n++; }
-                catch (Exception) { }
+                catch (Exception ex) { missing.Add(names[i] + " (" + ex.Message + ")"); }
             }
             return n;
         }
@@ -228,7 +231,7 @@ namespace ForestOverlay.Game
                     object t = _blueprintType.GetValue(bp);
                     if (t != null && Convert.ToInt32(t) != 0) kind = t.ToString();
                 }
-                if (_wall != null && ghost.GetComponent(_wall) != null) { _wallFrame = Time.frameCount; return; }
+                if (_wallsSplit && ghost.GetComponent(_wall) != null) { _wallFrame = Time.frameCount; return; }
                 if (Laid(ghost))
                 {
                     Waiting w = new Waiting();
@@ -290,14 +293,20 @@ namespace ForestOverlay.Game
                     _built.RemoveAt(i);
                     if (!ReadPieces(t, w)) return;
                     // One model shows both, and the finished one is right for it.
-                    for (int k = _drawn.Count - 1; k >= 0; k--)
-                        if (_drawn[k].Kind == w.Kind && (_drawn[k].P - w.P).sqrMagnitude <= ReplayMarks.SamePlace * ReplayMarks.SamePlace)
-                        {
-                            _runPieces -= _drawn[k].Pieces.Items.Count;
-                            _drawn[k].Pieces.Clear();
-                            _drawn.RemoveAt(k);
-                            break;
-                        }
+                    // Its own blueprint stood in the very same place; a neighbour's logs stay.
+                    int own = -1;
+                    float best = 0.01f;
+                    for (int k = 0; k < _drawn.Count; k++)
+                    {
+                        float d = (_drawn[k].P - w.P).sqrMagnitude;
+                        if (_drawn[k].Kind != w.Kind || d >= best) continue;
+                        best = d;
+                        own = k;
+                    }
+                    if (own < 0) return;
+                    _runPieces -= _drawn[own].Pieces.Items.Count;
+                    _drawn[own].Pieces.Clear();
+                    _drawn.RemoveAt(own);
                     return;
                 }
                 // A piece of the wall placed just now.

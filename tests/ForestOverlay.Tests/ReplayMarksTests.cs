@@ -256,6 +256,26 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void PiecesOfAWallCloseTogetherEachWaitForTheirOwn()
+        {
+            var b = new List<RunBuilding>
+            {
+                Building(1f, RunBuilding.Placed, "Ex_WallChunk", new Vector3(0f, 0f, 0f)),
+                Building(1f, RunBuilding.Placed, "Ex_WallChunk", new Vector3(1.2f, 0f, 0f)),
+                Building(1f, RunBuilding.Placed, "Ex_WallChunk", new Vector3(2.4f, 0f, 0f)),     // never finished
+                Building(5f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1.2f, 0f, 0f)),
+                Building(60f, RunBuilding.Built, "Ex_WallChunk", new Vector3(0f, 0f, 0f)),
+            };
+            float[] until = ReplayMarks.Until(b);
+            Assert.Equal(60f, until[0]);
+            Assert.Equal(5f, until[1]);
+            Assert.True(float.IsPositiveInfinity(until[2]));
+            int[] of = new int[b.Count];
+            Assert.Equal(3, ReplayMarks.Models(b, of));
+            Assert.Equal(new[] { 0, 1, 2, 1, 0 }, of);   // a blueprint and what it became share one
+        }
+
+        [Fact]
         public void NearestPicksTheClosestWithinTheRadius()
         {
             var ev = new List<RunEvent>();

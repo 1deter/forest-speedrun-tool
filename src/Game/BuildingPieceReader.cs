@@ -47,10 +47,11 @@ namespace ForestOverlay.Game
         {
             into.Clear();
             Matrix4x4 toLocal = Matrix4x4.TRS(p, rotation, Vector3.one).inverse;
+            HashSet<Renderer> far = FarLevels(root.gameObject);
             MeshRenderer[] rs = root.GetComponentsInChildren<MeshRenderer>(false);
             for (int i = 0; i < rs.Length; i++)
             {
-                if (!rs[i].enabled) continue;
+                if (!rs[i].enabled || far.Contains(rs[i])) continue;
                 MeshFilter f = rs[i].GetComponent<MeshFilter>();
                 if (f == null || f.sharedMesh == null || Marker(rs[i].transform, root)) continue;
                 Matrix4x4 m = toLocal * rs[i].transform.localToWorldMatrix;
@@ -62,6 +63,24 @@ namespace ForestOverlay.Game
                 if (into.Items.Count >= BuildingPieces.Max) { into.Clear(); return false; }
             }
             return into.Items.Count > 0;
+        }
+
+        /// What a LODGroup shows from afar only: a copy keeps the full detail.
+        public static HashSet<Renderer> FarLevels(GameObject go)
+        {
+            HashSet<Renderer> far = new HashSet<Renderer>();
+            LODGroup[] groups = go.GetComponentsInChildren<LODGroup>(true);
+            for (int g = 0; g < groups.Length; g++)
+            {
+                LOD[] lods = groups[g].GetLODs();
+                for (int l = 1; l < lods.Length; l++)
+                    for (int r = 0; r < lods[l].renderers.Length; r++)
+                    {
+                        Renderer one = lods[l].renderers[r];
+                        if (one != null && Array.IndexOf(lods[0].renderers, one) < 0) far.Add(one);
+                    }
+            }
+            return far;
         }
 
         // A blueprint's own markers: the ring to build at, "last built here".

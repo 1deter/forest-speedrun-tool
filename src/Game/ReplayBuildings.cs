@@ -281,17 +281,7 @@ namespace ForestOverlay.Game
             copy.transform.localRotation = Quaternion.identity;
 
             // The full-detail level only: its LODGroup goes with the strip.
-            LODGroup[] groups = copy.GetComponentsInChildren<LODGroup>(true);
-            for (int g = 0; g < groups.Length; g++)
-            {
-                LOD[] lods = groups[g].GetLODs();
-                for (int l = 1; l < lods.Length; l++)
-                    for (int r = 0; r < lods[l].renderers.Length; r++)
-                    {
-                        Renderer far = lods[l].renderers[r];
-                        if (far != null && Array.IndexOf(lods[0].renderers, far) < 0) far.enabled = false;
-                    }
-            }
+            foreach (Renderer far in BuildingPieceReader.FarLevels(copy)) far.enabled = false;
             ArmsReplica.Strip(copy);
             ParticleSystem[] ps = copy.GetComponentsInChildren<ParticleSystem>(true);
             for (int i = 0; i < ps.Length; i++) UnityEngine.Object.DestroyImmediate(ps[i]);
