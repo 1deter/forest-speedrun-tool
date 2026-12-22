@@ -7,6 +7,12 @@ overlay). This note says what exists, the seams a redesign can build on,
 and the questions for the author when the work starts. Nothing here is
 decided.
 
+**2026-12-22, a proposal waiting for the author's review:** the search menu
+as a typed command line (his reference: Cmdr, the Roblox command bar; "an
+enhanced, more user friendly and powerful version of the game's built-in
+terminal"). Working mock: `docs/mocks/T-0713-command-line.html` rev 1.
+Nothing is built or decided.
+
 ## What is built (T-0482, fixes T-0576 / 0577 / 0582 / 0585)
 
 - `[UI] Mode = Search` (no picker in 1.0; the cfg still takes it) shows the

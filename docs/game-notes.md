@@ -6327,10 +6327,12 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   alpha is smoothness, not a cut-out. Foliage uses AFS shaders (alpha
   cut-out).
 
-## The game ships a debug console — 256 methods
+## The game ships a debug console — 185 commands
 
 `TheForest.DebugConsole` (static `Instance`, `_availableConsoleMethods`) is a
-full developer console in the retail build. Methods are instance methods named
+full developer console in the retail build (185 commands: the class has 256
+methods, 185 of them start with `_`; IL, 2026-12-22, the table with each
+command's words: `tasks/notes/console-commands-2026-12-22.tsv`). Methods are instance methods named
 `_<command>` taking a `String` or `Object`, invokable by reflection without the
 console UI.
 
