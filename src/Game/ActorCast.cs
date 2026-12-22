@@ -256,19 +256,23 @@ namespace ForestOverlay.Game
     // rest (and on again at the end).
     //
     // WATCH restores the spot's start first, and that restore goes on
-    // placing enemies after it returns (Game/EnemyKeeper.RestoreCave: the
-    // captured places a moment later, sleepers 4.5 s after). While
+    // placing enemies after it returns (Modules/SavestateModule's enemy
+    // steps after a restore or a load: the captured places a moment
+    // later, families rebuilt, sleepers 4.5 s after). While
     // EnemyKeeper.Restoring an enemy only loses its renderers; it is
     // frozen, and its place taken, once the restore is through - so the
-    // runner gets the enemies where RESTART would have put them. (A
-    // rebuilt sleeper's own 5 s timer runs on in a switched-off script;
-    // what it finds when it fires during the freeze is not probed.)
+    // runner gets the enemies where RESTART would have put them. Until
+    // then they are unseen but live, as every enemy was in a replay
+    // before this. (A rebuilt sleeper's own 5 s timer runs on in a
+    // switched-off script; what it finds when it fires during the freeze
+    // is not probed.)
     //
     // An enemy the game puts back in its pool during the replay (it goes
     // inactive: a cave left behind) is let go at once, every flag as it
-    // was and its place untouched; used again, it is a new enemy here. Not covered: the endgame boss (not
-    // in those lists, not probed), animals, the enemies' FMOD sounds (not
-    // listened to on the PC yet).
+    // was and its place untouched; used again, it is a new enemy here.
+    //
+    // Not covered: the endgame boss (not in those lists, not probed),
+    // animals, the enemies' FMOD sounds (not listened to on the PC yet).
     //
     // A restore in the middle of a replay (StateRestored, from
     // Modules/SavestateModule before it rebuilds or keeps anything) puts

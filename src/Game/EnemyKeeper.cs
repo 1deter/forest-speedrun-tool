@@ -476,6 +476,27 @@ namespace ForestOverlay.Game
             done(familyNote + " | " + positions);
         }
 
+        // A savestate restore is still placing enemies (Modules/SavestateModule wraps its
+        // enemy steps after a restore or a load in Placing): they are moved to their captured
+        // places, rebuilt, or sent to sleep seconds after the restore itself returned. A
+        // replay that hides the live enemies (Game/ReplayEnemies) freezes them only after it.
+        private static int _placing;
+        private static float _placingSince;
+
+        public static void PlacingBegin() { _placing++; _placingSince = Time.realtimeSinceStartup; }
+        public static void PlacingEnd() { if (_placing > 0) _placing--; }
+
+        /// Never true for longer than 45 s after the last step began: one abandoned with its
+        /// host (a level left) would otherwise hold it for good. The longest step waits 30 s.
+        public static bool Restoring
+        {
+            get
+            {
+                if (_placing > 0 && Time.realtimeSinceStartup - _placingSince >= 45f) _placing = 0;
+                return _placing > 0;
+            }
+        }
+
         /// After a restore in a cave: the cave families' spawners are scene
         /// objects that stay, and a Quick load leaves the live cannibals
         /// alone, so each captured family is found by position, its live
@@ -486,30 +507,6 @@ namespace ForestOverlay.Game
         /// `done` gets the log note.
         public IEnumerator RestoreCave(List<string> familyEntries, List<string> memberEntries, float maxWait, Action<string> done,
                                        Func<bool> stale = null)
-        {
-            // Restoring, for a replay that hides the live enemies (Game/ReplayEnemies): it
-            // freezes them only once this has placed them, its sleepers included.
-            int mine = ++_restoreSeq;
-            _restoreStarted = Time.realtimeSinceStartup;
-            _restoreOpen = true;
-            IEnumerator run = RestoreCaveRun(familyEntries, memberEntries, maxWait, done, stale);
-            while (run.MoveNext()) yield return run.Current;
-            if (mine == _restoreSeq) _restoreOpen = false;
-        }
-
-        private static int _restoreSeq;
-        private static bool _restoreOpen;
-        private static float _restoreStarted;
-
-        /// A RestoreCave is still placing enemies. Never true for longer than 20 s after the
-        /// last one began (one abandoned with its host would otherwise hold it for good).
-        public static bool Restoring
-        {
-            get { return _restoreOpen && Time.realtimeSinceStartup - _restoreStarted < 20f; }
-        }
-
-        private IEnumerator RestoreCaveRun(List<string> familyEntries, List<string> memberEntries, float maxWait, Action<string> done,
-                                           Func<bool> stale)
         {
             string why = CannotRebuild();
             if (why != null) { done(why); yield break; }
