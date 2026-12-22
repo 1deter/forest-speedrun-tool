@@ -22,7 +22,8 @@ namespace ForestOverlay.Game
     //   alive and active - destroyed or switched off, the search runs
     //   again, so the answer is the one the search would give. Used for
     //   single objects: the tree manager, TreeLodGrid, Megan's
-    //   setupGirlMutant, the player's TickOff / TodoList.
+    //   setupGirlMutant, the player's TickOff / TodoList, the animals'
+    //   AnimalSpawnController.
     // - Trees(type) is FindObjectsOfType, for the scene's trees only
     //   (CoopTreeId). Trees come with their scene and are never made or
     //   switched on later: all 8628 are active, in a cave too (`type ...

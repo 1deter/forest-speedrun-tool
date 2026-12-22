@@ -631,7 +631,13 @@ collections, set off by the held map redrawing itself
 (`CaveMapDrawer.RevealMapRoutine`, 12.3 KB a visited cell a frame for 1 s;
 players with the map only). `Game/CaveMapRedraw` (`[Performance]
 RestoreMapAtOnce`) writes the finished colours once for a redraw within 5 s
-of a restore; the log says "the held map drawn at once (n cells)".
+of a restore; the log says "the held map drawn at once (n cells)". PC, EXPO
+off, 2026-12-22: frames of 10 ms and more after a surface restart went from
+12-14 summing to 871-1010 ms to 7 summing to 466-476 ms (n 3 each).
+**The frame after the load**: every `FindObjectsOfType` is ~15 ms whatever it
+finds. The animals ran five and now run one (`AnimalKeeper._found`,
+`SceneCache` for the spawn controller); the sliding doors keep theirs
+(`SlidingDoorKeeper.Doors`). The restore line names the steps of 5 ms and more.
 The ~30 ms hitch every second for 10 s after a restart was `RemoveLatePickups`:
 ten walks of the world for pickups that switch on late (a cave's coins),
 after every restore of a state captured in another session. Now the
