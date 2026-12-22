@@ -146,6 +146,10 @@ namespace ForestOverlay.Data
         /// point, a little down: the line runs ahead from the feet, the markers and house stand clear.
         public const int FirstPersonAt = 7, FirstPersonLooksAt = 14;
         public const float FirstPersonPitch = 12f;
+        /// The hand turned this far (degrees, right) around the eye: the picture is narrower than a
+        /// screen and its left edge cut through the lighter (live 2026-12-22, the hand's middle 34
+        /// degrees left, the edge at 35.6).
+        public const float HandTurn = 11f;
 
         /// The sample's houses and path are for a body ReplayCamera.DefaultHeight tall; the
         /// game's is GhostBody.Height: the figure, and the chase behind it, are scaled by this.

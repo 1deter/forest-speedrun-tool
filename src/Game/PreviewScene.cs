@@ -464,12 +464,13 @@ namespace ForestOverlay.Game
             b.ShowBuildings = l.Buildings; b.ShowMarkers = l.Events; b.Opacity = op;
         }
 
-        // Solid whatever the opacity, as in the replay itself.
+        // Solid whatever the opacity, as in the replay itself (PracticeRunModule.TickArms: the
+        // runner's own arms are never tinted).
         private static void PutHands(Vector3 at, float yaw)
         {
             _hands.Ensure(_scene.transform);
             _hands.Root.transform.position = at;
-            _hands.Root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            _hands.Root.transform.rotation = Quaternion.Euler(0f, yaw + PreviewRigMath.HandTurn, 0f);
             _hands.Root.transform.localScale = Vector3.one * PreviewRigMath.FigureScale;
             _hands.Root.SetActive(true);
         }
