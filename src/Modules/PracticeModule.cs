@@ -335,6 +335,7 @@ namespace ForestOverlay.Modules
             if (!_stateHashesChecked) { _stateHashesChecked = true; RehashStartStates(); }
             // What the hands rest in, so a reset can cut an action back to it.
             AnimReset.Track();
+            StaggerReset.Tick();
             UpdatePreview();
             TickEdit();
             TickOnline();

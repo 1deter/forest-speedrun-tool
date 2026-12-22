@@ -42,5 +42,16 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(hit, StaggerPlan.HitState(state));
         }
+
+        [Fact]
+        public void TheLayerIsLoweredOnlyOnceTheBlastsStateIsLeft()
+        {
+            int left = StaggerPlan.LowerFrames;
+            for (int i = 0; i < 100; i++) left = StaggerPlan.LowerLeft(left, true);
+            Assert.Equal(StaggerPlan.LowerFrames, left);
+            for (int i = 0; i < StaggerPlan.LowerFrames; i++) left = StaggerPlan.LowerLeft(left, false);
+            Assert.Equal(0, left);
+            Assert.Equal(0, StaggerPlan.LowerLeft(left, false));
+        }
     }
 }

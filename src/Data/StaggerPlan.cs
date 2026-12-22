@@ -28,6 +28,18 @@ namespace ForestOverlay.Data
             return d < 0.001f && d > -0.001f;
         }
 
+        /// Frames the full-body layer's weight is held at 0 after the blast's
+        /// animation: more than one, as the game's Update may still have
+        /// run on the old state in the first. Few, so no attack is cut.
+        public const int LowerFrames = 3;
+
+        /// Frames left after this one; none pass while the blast's state
+        /// plays, where the game writes the weight itself.
+        public static int LowerLeft(int left, bool exploding)
+        {
+            return exploding || left <= 0 ? left : left - 1;
+        }
+
         /// The damage FSM's states while a hit plays - not `death`.
         public static bool HitState(string state)
         {

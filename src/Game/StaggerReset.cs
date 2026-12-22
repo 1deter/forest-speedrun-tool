@@ -27,9 +27,31 @@ namespace ForestOverlay.Game
     //
     // Runs BEFORE AnimReset.Cancel: that one blends the full-body layer
     // back to its rest and ends the control FSM's hit state.
+    //
+    // THE FULL-BODY LAYER (PC tester and user, 2026-12-22: after a blast and
+    // a restart the spear hung below the view until the next attack).
+    // playerAnimatorControl.Update writes that layer's weight to 1 every
+    // frame its state is tagged `explode` (IL) - AnimReset's 0.1 s blend
+    // included - and only the coroutine's end fades it out. So the 0 is
+    // written by Tick, once the state is left.
     // ------------------------------------------------------------------
     public static class StaggerReset
     {
+        private static readonly int ExplodeTag = Animator.StringToHash("explode");
+        private const int FullBody = 2;
+        private static int _lower;   // frames left to write the layer's 0
+
+        /// Every frame (PracticeModule.Tick).
+        public static void Tick()
+        {
+            if (_lower <= 0) return;
+            Animator an = AnimReader.PlayerAnimator();
+            if (an == null || an.layerCount <= FullBody) { _lower = 0; return; }
+            bool exploding = an.GetCurrentAnimatorStateInfo(FullBody).tagHash == ExplodeTag;
+            if (!exploding) an.SetLayerWeight(FullBody, 0f);
+            _lower = Data.StaggerPlan.LowerLeft(_lower, exploding);
+        }
+
         private static readonly string[] Shakes = { "explodeShake", "camShake1", "camShake2" };
 
         /// Says what it ended, "" when no stagger was under way.
@@ -82,7 +104,8 @@ namespace ForestOverlay.Game
             {
                 an.ResetTrigger("knockBackTrigger");
                 an.SetInteger("knockBackInt", 0);
-                if (an.layerCount > 4) { an.SetLayerWeight(4, 1f); an.SetLayerWeight(2, 0f); }
+                if (an.layerCount > 4) an.SetLayerWeight(4, 1f);
+                _lower = Data.StaggerPlan.LowerFrames;
             }
             DeathSequence.Set(anim, "knockedDown", false);
             object head = DeathSequence.Static(local, "CamFollowHead");

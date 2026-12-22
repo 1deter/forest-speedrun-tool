@@ -1250,7 +1250,11 @@ speeds 1.2, `resetHit` puts them back), `knockBackTrigger` and
 `playerHitReactions.enableExplodeCamera`: `MainRotator`, `CamRotator` and
 `FirstPersonCharacter` disabled, `useRootMotion`, `knockedDown`, `lockYCam`,
 continuous collision - all put back only by the coroutine's last block, once
-the full-body layer has left its `explode` state. An enemy's blow is the
+the full-body layer has left its `explode` state. While that state is current,
+`playerAnimatorControl.Update` writes the layer's weight 1 every frame (other
+actions fade out with their transition to idle); only the coroutine's
+`smoothDisableLayerNew(2)` lowers it, so a cut knockback must, or the body's
+idle arms hide the held item until the next attack (live, 5 of 5). An enemy's blow is the
 control FSM's (`blockReaction`), with `camShake1` on
 `playerHitReactions.camAnimation` (`enableHitState`); an explosion's shake is
 `explodeShake`. `FirstPersonCharacter.smoothEnableSpine` is started by name,
