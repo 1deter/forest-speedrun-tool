@@ -27,7 +27,8 @@ namespace ForestOverlay.Game
         internal Func<object, float> Coverage;
         internal Action<object, float> SetCoverage;
         internal Behaviour Grey, FrostEffect, BloodEffect, WaterEffect;
-        internal object Water;
+        internal object Water, Stats;
+        internal Func<object, bool> GreyOwn;       // PlayerStats' own word for its low-health grey
         internal Func<object, bool> InWater;
         internal Action<object, bool> SetInWater;
         internal Func<object, float> WaterLevel, WaterCover;
@@ -86,6 +87,9 @@ namespace ForestOverlay.Game
             if (Coverage != null && SetCoverage != null) Frost = frost;
             FieldInfo g = stats.GetType().GetField("DyingVision", Any);
             Grey = g != null ? g.GetValue(stats) as Behaviour : null;
+            Stats = stats;
+            GreyOwn = FastField.Instance<bool>(stats.GetType().GetField("dyingVisionEnabled", Any));
+            if (GreyOwn == null) Grey = null;
             return Frost != null && Grey != null;
         }
 
@@ -164,10 +168,18 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // Shows a run's screen effects on the watcher's screen. The game keeps
     // them in the player's own state (InWater slows the swimmer, frost and
-    // the water over the camera are read by PlayerStats), so they are the
-    // run's only while a frame is drawn: written in LateUpdate, the player's
-    // own back once it is on screen. Asked for each frame (Show); a frame
-    // nobody asked for shows the player's own.
+    // the water over the camera are read by PlayerStats), so the values are
+    // the run's only while a frame is made: written after every Update and
+    // before any LateUpdate (where a coroutine's `yield return null` comes
+    // back), the player's own back once the frame is on screen.
+    //
+    // The effects' own `enabled` stays as the run wants it from frame to
+    // frame: one switched on and off within a frame never gets its Start,
+    // where BleedBehavior and WaterBlurEffect make their material (IL). So the first frame of a
+    // replay switches them all on after it is drawn: each has started by the
+    // next, though the watcher never dived or bled since the load.
+    //
+    // Asked for each frame (Show); a frame nobody asked for is the player's own.
     // ------------------------------------------------------------------
     internal sealed class ScreenFxShow : MonoBehaviour
     {
@@ -176,13 +188,13 @@ namespace ForestOverlay.Game
         private readonly ScreenFx _fx = new ScreenFx();
         private readonly WaitForEndOfFrame _drawn = new WaitForEndOfFrame();
         private ScreenFxState _want;
-        private Camera _camera;
+        private Camera _camera, _startedOn;
         private int _asked = -1;
-        private bool _on, _failed;
+        private bool _values, _effects, _failed;   // the run's are in place
 
         // The player's own.
         private float _blood, _frost, _level, _cover;
-        private bool _inWater, _bloodOn, _frostOn, _greyOn, _waterOn;
+        private bool _inWater;
 
         /// This frame shows `s`. From Update.
         internal void Show(Camera camera, ScreenFxState s)
@@ -192,76 +204,104 @@ namespace ForestOverlay.Game
             _asked = Time.frameCount;
         }
 
-        private void OnEnable() { try { StartCoroutine(AfterDrawing()); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnEnable", ex); } }
+        private void OnEnable() { try { StartCoroutine(Frames()); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnEnable", ex); } }
 
-        private void OnDisable() { try { PutBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
+        private void OnDisable() { try { ValuesBack(); EffectsBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
 
-        private System.Collections.IEnumerator AfterDrawing()
+        private System.Collections.IEnumerator Frames()
         {
             while (true)
             {
+                yield return null;
+                BeforeDrawing();
                 yield return _drawn;
-                PutBack();
+                AfterDrawing();
             }
         }
 
-        private void LateUpdate()
+        private void BeforeDrawing()
         {
             try
             {
-                PutBack();
-                if (_failed || _asked != Time.frameCount || _camera == null) return;
+                if (_failed || _asked != Time.frameCount || _camera == null) { EffectsBack(); return; }
                 _fx.Bind(_camera, Log);
                 Keep();
-                _on = true;
-                if (_fx.SetBlood != null) _fx.SetBlood(_want.Blood);
-                if (_fx.BloodEffect != null) _fx.BloodEffect.enabled = _want.Blood > 0f;
-                if (_fx.Frost != null) _fx.SetCoverage(_fx.Frost, _want.Frost);
-                if (_fx.FrostEffect != null) _fx.FrostEffect.enabled = _want.Frost > 0f;
-                if (_fx.Grey != null) _fx.Grey.enabled = _want.Grey;
+                _values = _effects = true;
+                bool started = ReferenceEquals(_startedOn, _camera);
+                ScreenFxState s = started ? _want : default(ScreenFxState);
+                if (_fx.SetBlood != null) _fx.SetBlood(s.Blood);
+                if (_fx.Frost != null) _fx.SetCoverage(_fx.Frost, s.Frost);
                 if (_fx.Water != null)
                 {
-                    _fx.SetInWater(_fx.Water, _want.InWater);
-                    if (_want.InWater) _fx.SetWaterLevel(_fx.Water, _want.WaterLevel);
-                    _fx.WaterEffect.enabled = _want.InWater;
+                    _fx.SetInWater(_fx.Water, s.InWater);
+                    if (s.InWater) _fx.SetWaterLevel(_fx.Water, s.WaterLevel);
                 }
+                Switch(s.Blood > 0f, s.Frost > 0f, s.Grey, s.InWater);
             }
-            catch (Exception ex)
-            {
-                _failed = true;
-                Lifecycle.Fail("ScreenFxShow.LateUpdate", ex);
-                PutBack();
-            }
+            catch (Exception ex) { Failed("ScreenFxShow.BeforeDrawing", ex); }
         }
+
+        private void AfterDrawing()
+        {
+            try
+            {
+                if (!_values) return;
+                ValuesBack();
+                if (ReferenceEquals(_startedOn, _camera)) return;
+                _startedOn = _camera;
+                Switch(true, true, true, true);   // their Start comes before the next Update; nothing is drawn until then
+            }
+            catch (Exception ex) { Failed("ScreenFxShow.AfterDrawing", ex); }
+        }
+
+        private void Failed(string where, Exception ex)
+        {
+            _failed = true;
+            Lifecycle.Fail(where, ex);
+            try { ValuesBack(); EffectsBack(); }
+            catch (Exception) { }
+        }
+
+        private void Switch(bool blood, bool frost, bool grey, bool water)
+        {
+            Switch(_fx.BloodEffect, blood);
+            Switch(_fx.FrostEffect, frost);
+            Switch(_fx.Grey, grey);
+            if (_fx.Water != null) Switch(_fx.WaterEffect, water);
+        }
+
+        private static void Switch(Behaviour b, bool on) { if (b != null && b.enabled != on) b.enabled = on; }
 
         private void Keep()
         {
+            if (_values) return;   // still the run's: what was kept stands
             if (_fx.Blood != null) _blood = _fx.Blood();
-            if (_fx.BloodEffect != null) _bloodOn = _fx.BloodEffect.enabled;
             if (_fx.Frost != null) _frost = _fx.Coverage(_fx.Frost);
-            if (_fx.FrostEffect != null) _frostOn = _fx.FrostEffect.enabled;
-            if (_fx.Grey != null) _greyOn = _fx.Grey.enabled;
             if (_fx.Water == null) return;
             _inWater = _fx.InWater(_fx.Water);
             _level = _fx.WaterLevel(_fx.Water);
             _cover = _fx.WaterCover(_fx.Water);
-            _waterOn = _fx.WaterEffect != null && _fx.WaterEffect.enabled;
         }
 
-        private void PutBack()
+        private void ValuesBack()
         {
-            if (!_on) return;
-            _on = false;
+            if (!_values) return;
+            _values = false;
             if (_fx.SetBlood != null) _fx.SetBlood(_blood);
-            if (_fx.BloodEffect != null) _fx.BloodEffect.enabled = _bloodOn;
             if (_fx.Frost != null) _fx.SetCoverage(_fx.Frost, _frost);
-            if (_fx.FrostEffect != null) _fx.FrostEffect.enabled = _frostOn;
-            if (_fx.Grey != null) _fx.Grey.enabled = _greyOn;
             if (_fx.Water == null) return;
             _fx.SetInWater(_fx.Water, _inWater);
             _fx.SetWaterLevel(_fx.Water, _level);
             _fx.SetWaterCover(_fx.Water, _cover);
-            if (_fx.WaterEffect != null) _fx.WaterEffect.enabled = _waterOn;
+        }
+
+        /// Each effect as the player's own state has it, which is how the game sets them (IL).
+        private void EffectsBack()
+        {
+            if (!_effects) return;
+            _effects = false;
+            Switch(_fx.Blood != null && _fx.Blood() > 0f, _fx.Frost != null && _fx.Coverage(_fx.Frost) > 0f,
+                   _fx.Grey != null && _fx.GreyOwn(_fx.Stats), _fx.Water != null && _fx.InWater(_fx.Water));
         }
     }
 }

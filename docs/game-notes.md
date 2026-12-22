@@ -1914,6 +1914,10 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     picture at all** while enabled with `InWater` false or no `Buoyancy`.
   - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
     while the live player is in a closed cave area.
+  - `BleedBehavior.OnRenderImage` throws, and `WaterBlurEffect`'s draws nothing, before
+    their `Start` (it makes the material); `Frost` and `Grayscale` make theirs on
+    demand. All but `BleedBehavior` destroy the material in `OnDisable`, so one
+    switched every frame costs a new material a frame.
   - Shake: animation clips on the camera's parent, so the camera's own place
     and turn hold all of it.
   - These are gameplay too: `InWater` slows the swimmer, `ScreenCoverage` is what
