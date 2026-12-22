@@ -106,7 +106,7 @@ namespace ForestOverlay.Game
         private static readonly IntPtr[] LargeKlass = new IntPtr[MostLarge];
         private static readonly long[] LargeSize = new long[MostLarge];
         /// How many so far.
-        public static int LargeSeen { get; private set; }
+        public static int LargeSeen;   // a field: the callback must not have an accessor compiled in it
 
         public static bool Installed { get; private set; }
         /// Installed at startup: plain objects are counted too.

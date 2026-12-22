@@ -645,7 +645,8 @@ the level data kept between restores still equals a fresh decompress.
 `Finish memory: heap N of M MB, ...; <step> N ms [GC xN] ...` and, two seconds
 later, `Finish memory, the 2 s after: ...`: in which step a collection ran.
 With the tracker counting also each step's KB and every block of 32 KB or
-more by type. `the rest` is the practice file's part (old recordings dropped).
+more by type, and the MB the main thread asked for since the last collection
+(only once one ran while it counted). `the rest` is the practice file's part (old recordings dropped).
 **Garbage by scenario** (T-0033): `ToggleAllocations` is a toggle that
 logs a report when it goes off and every 30 s while on - read
 `get static:ForestOverlay.Game.AllocationTracker Counting` first (two
