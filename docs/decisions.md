@@ -2639,11 +2639,17 @@ parser knows.
   could have got to at the first key's speed (up to 30 m/s) in that
   time, whichever way it turned; eased over the last quarter second as
   every other step, which is the whole gap (straight between the two
-  keys) when they are up to 0.25 s apart, as at both reported freezes.
-  With keys 0.25 to 0.5 s apart the copy keeps its recorded place until
-  a quarter second before the second key: where in the gap the freeze
-  was is not recorded, and a straight line over the whole gap put the
-  copy 1.3 to 3.3 m off before the freeze, for every such stop. The
+  keys) when they are up to 0.25 s apart, as at the one freeze whose key
+  times were sent (the boss, 1.794 and 1.962 s; the female's key times
+  are not known). With keys 0.25 to 0.5 s apart the copy keeps its
+  recorded place until a quarter second before the second key (the
+  thread's choice, 2026-12-22, narrower than the task first said; the
+  coordinator was told): where in the gap the freeze was is not
+  recorded, and in the checker's simulation a straight line over the
+  whole gap put the copy up to 1.3 to 3.3 m off (13 to 21.9 m/s) at the
+  last reading before the freeze. So when the key before a 168 ms
+  freeze is 0.05 to 0.3 s old the copy is still about 0.5 to 1.2 m off
+  for a moment (simulated), without a snap. The
   price: it can still run on up to that quarter second and slide back
   (no snap). Not covered: a steady runner whose last key is over 0.5 s
   old when the freeze comes still snaps; closing that needs the

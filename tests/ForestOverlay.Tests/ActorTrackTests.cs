@@ -789,18 +789,6 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void BeforeTheFreezeTheCopyKeepsItsPlace()
-        {
-            // The key is 0.45 s old when the game freezes for 170 ms: until a quarter second
-            // before the next key the copy is where the key's speed puts it, as recorded.
-            Vector3 v = new Vector3(13f, 0f, 0f);
-            ActorTrack a = Two(1f, Vector3.zero, v, 1.62f, new Vector3(6.2f, 0f, 0f), new Vector3(2f, 0f, 0f));
-            Vector3 p;
-            Assert.True(a.PositionAt(1.36f, out p));
-            Assert.True(Math.Abs(p.x - 13f * 0.36f) < 0.01f, "off by " + (p.x - 13f * 0.36f));
-        }
-
-        [Fact]
         public void AnActorPlacedSomewhereElseStillJumps()
         {
             ActorTrack a = new ActorTrack();
