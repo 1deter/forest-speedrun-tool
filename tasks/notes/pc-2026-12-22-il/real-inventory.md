@@ -34,7 +34,7 @@ Read, `InventoryItemView.SpawnAnyMultiview(source, parent, randomRotation, prope
 | Copied from (`source`) | the mat view itself | the bag's own view, `InventoryItemViewsCache[id][0]` |
 | Parent | the mat view's parent, so copies are its **siblings** | the `LambdaMultiview` object |
 | Place | the owner's world place + a random offset | the same, offset 3 times as wide |
-| Turn | the source's, then a random -50 to 49 degrees about y; for tall narrow items also -45 to 44 about z or x | the source's world turn |
+| Turn | the source's, then a random -50 to 49 degrees about y; for items thin one way and tall also -45 to 44 about z or x | the source's world turn |
 | Scale | the source's `localScale`, set after parenting | the same |
 
 - The offset is flat (world y is 0) and shaped by the source's collider size.
@@ -130,7 +130,7 @@ copies in the quick select slots.
 **Why a copy must not run its scripts** (read): `InventoryItemView.Update` crafts,
 eats and equips from real key presses; `OnMouseEnterCollider` drives
 `VirtualCursor.Instance` and `Scene.HudGui`; `OnDisable` of `UpgradeCleaner`
-can set `Time.timeScale` to 0 two ways; `ActiveBonusListener` hooks item
+sets `Time.timeScale` to 0 if the watcher's bag is open; `ActiveBonusListener` hooks item
 properties. `CraftingCog.OnEnable` empties trays and re-adds the held item to
 the bag. Make the copy under a switched-off object, remove the scripts and
 colliders, then switch it on.
