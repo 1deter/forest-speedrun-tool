@@ -52,3 +52,66 @@ go, in the first `UIPanel.LateUpdate` of the frame. Inferred: values written in 
 plugin's own `LateUpdate` may come after that and never show, because the game's
 next `Update` puts the watcher's back first. A Harmony postfix on
 `PlayerStats.Update` is always in time.
+
+## Q2. What it reads, and the scaling
+
+**Read**, all from `PlayerStats.Update` and instance fields of `PlayerStats`
+unless said. "Recorded" = `src/Game/PlayerStateReader.cs` keeps it: every float,
+int and bool field of `PlayerStats`, private ones too, but no arrays, no nested
+objects and no property backing fields.
+
+| Piece | Value | Recorded |
+|---|---|---|
+| `HealthBar` | `HealthResult` = 0.5 + `Health` / 200 (so 0.5 is empty, 1 is full) | yes, both |
+| `HealthBarTarget` | `HealthTargetResult`: the same sum on `HealthTarget`; goes up by at most `fixedDeltaTime` a frame, down at once | yes, both |
+| `StaminaBar` | `StaminaResult` = 0.5 + `Stamina` / 200 | yes, both |
+| `EnergyBar` | `EnergyResult` = 0.5 + `Energy` / 200 | yes, both |
+| `ColdArmorBar` | `ColdArmorResult` = 0.5 + cold pieces / 20 | yes |
+| `ArmorBar` | `ArmorResult` = `ColdArmorResult` + other pieces / 20 | yes |
+| `Stomach` | from 0.21 to 0.81 as `Fullness` goes from 0.2 to 1 | yes |
+| `StomachStarvation` | from 0.21 to 0.81 as `Starvation` goes from 0 to 1 | yes |
+| `Hydration` | 1 - `Thirst` | yes |
+| `ThirstDamageTimer` | 1 - `ThirstCurrentDuration` / `ThirstSettings.DamageDelay` | the first; the delay is a setting (data) |
+| `AirReserve`, rebreather | `AirBreathing.CurrentRebreatherAir` / `.MaxRebreatherAirCapacity` | **no** |
+| `AirReserve`, lungs | `AirBreathing.CurrentAirPercent`, smoothed | **no** |
+
+- Always out of 100. The strength's "most" plays no part: `Update` clamps
+  `Health` to 0..100 and `Energy` to 10..100.
+- Pieces are counted in `CurrentArmorTypes` (public `ArmorTypes[]`, ten used):
+  cold = `DeerSkin` (2) and `Warmsuit` (16); other = `LizardSkin` (1),
+  `Leaves` (4), `Bone` (8), `Creepy` (9).
+- `private` are the six `...Result` fields; the stats themselves are public.
+
+When the parts are on:
+
+| Part | On while | From recorded values? |
+|---|---|---|
+| `HealthBarTarget.enabled` | `Health < HealthTarget` | yes |
+| `HealthBarOutline` | `Health < 20` | yes |
+| `StaminaBarOutline` | `Stamina < 30` | yes |
+| `EnergyBarOutline` | `Energy < 40` **or `IsCold`** | the energy half only |
+| `StomachOutline` | `Fullness < 0.6` | yes |
+| `ThirstOutline` | `Thirst` above `ThirstSettings.TutorialThreshold`; left as it was from 1 up | yes, with that setting |
+| `StomachStarvation` | on at `Fullness < 0.2`, from day `StarvationSettings.StartDay`, not dead or asleep; off from 0.2 up | yes, with that setting |
+| `ThirstDamageTimer` | on at `Thirst >= 1`, from day `ThirstSettings.StartDay`, not dead; off below 1 | yes, with that setting |
+| `AirReserve` | `WaterViz.ScreenCoverage` above `AirBreathing.ScreenCoverageThreshold` | **no** |
+| `AirReserveOutline` | lungs: always; rebreather: below `AirBreathing.OutOfAirWarningThreshold` | **no** |
+
+**Armour marks.** With N = `ArmorNibbles.Length`, mark `i` shows
+`CurrentArmorTypes[(N - 1 - i + ArmorVis) mod N]`: off when `None`, else in the
+colour from `GetArmorSetColor(type)` (public, only reads
+`ArmorSets[...].NibbleColor`). With the warm suit (`CurrentArmorTypes[0]` = 16)
+every mark is on in its colour.
+
+**Missing from today's runs:**
+
+1. `CurrentArmorTypes`. `ArmorVis` is recorded, and the two armour results give
+   how many cold and how many other pieces there are, but not which slot or
+   which of the four other types. An old run can show the rings right, and the
+   marks only by number.
+2. `IsCold` (public property over a backing field). **The recorded `Cold` is not
+   it:** `Cold` is a separate field that no method in `Assembly-CSharp` reads or
+   writes. Inferred: the replay bar's "Cold" value never changes.
+3. The air values, and whether the head is under water.
+4. `EnergyFlash`. Inferred: a jump in the recorded `NextAdrenalineRush` marks the
+   start of the adrenaline one; it lasts about 2 s or less.
