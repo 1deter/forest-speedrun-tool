@@ -56,6 +56,33 @@ namespace ForestOverlay.Game
 
         private Material _material;
         private readonly List<Collider> _found = new List<Collider>();
+        // T-1066: the shape under the crosshair (the module picks it), drawn in AimColour.
+        public Collider Aimed;
+        public static readonly Color AimColour = new Color(1f, 1f, 1f, 1f);
+        private readonly Dictionary<int, bool> _foundIds = new Dictionary<int, bool>();
+        private static readonly RaycastHit[] NoHits = new RaycastHit[0];
+
+        /// The nearest drawn shape a ray meets within `max` metres, or null. Triggers count
+        /// (they are drawn); a shape the filter hides is passed through. Allocates the hit
+        /// list: call it on a throttle, not per frame.
+        public Collider Pick(Vector3 origin, Vector3 direction, float max)
+        {
+            if (_found.Count == 0) return null;
+            RaycastHit[] hits;
+            try { hits = Physics.RaycastAll(origin, direction, max, ~0, QueryTriggerInteraction.Collide); }
+            catch (Exception) { hits = NoHits; }
+            Collider best = null;
+            float near = float.MaxValue;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider c = hits[i].collider;
+                if (c == null || hits[i].distance >= near || !_foundIds.ContainsKey(c.GetInstanceID())) continue;
+                near = hits[i].distance;
+                best = c;
+            }
+            return best;
+        }
+
         private string[] _keysFor;
         private ShapeKeys _keys;
         private float _nextRefresh;
@@ -174,11 +201,11 @@ namespace ForestOverlay.Game
                     if (mc == null) continue;
                     Mesh mesh = mc.sharedMesh;
                     if (mesh == null) continue;
-                    int want = mc.isTrigger ? 1 : 0;
+                    int want = ReferenceEquals(mc, Aimed) ? 2 : mc.isTrigger ? 1 : 0;
                     if (want != colour)
                     {
                         colour = want;
-                        _meshMaterial.SetColor("_Color", want == 1 ? TriggerColour : SolidColour);
+                        _meshMaterial.SetColor("_Color", want == 2 ? AimColour : want == 1 ? TriggerColour : SolidColour);
                         _meshMaterial.SetPass(0);
                     }
                     // Every submesh: the collider uses them all, the
@@ -204,6 +231,7 @@ namespace ForestOverlay.Game
         private void Refresh()
         {
             _found.Clear();
+            _foundIds.Clear();
             Largest.Clear();
             HiddenBySize = 0;
             HiddenByName = 0;
@@ -269,11 +297,14 @@ namespace ForestOverlay.Game
             }
 
             _checksLeft = ChecksPerRefresh;
+            _foundIds.Clear();
             for (int i = 0; i < _found.Count; i++)
             {
+                _foundIds[_found[i].GetInstanceID()] = true;
                 MeshCollider mc = _found[i] as MeshCollider;
                 if (mc != null) CheckMesh(mc);
             }
+            if (!ReferenceEquals(Aimed, null) && (Aimed == null || !_foundIds.ContainsKey(Aimed.GetInstanceID()))) Aimed = null;
         }
 
         /// Root first, every level: a shape's path in its one-shape fragment
@@ -307,7 +338,7 @@ namespace ForestOverlay.Game
             try
             {
                 if (Target != null) return;   // the preview's copy is refreshed by RefreshNow
-                if (!ShowColliders && !ShowTriggers) { _found.Clear(); return; }
+                if (!ShowColliders && !ShowTriggers) { _found.Clear(); _foundIds.Clear(); Aimed = null; return; }
                 if (Time.unscaledTime < _nextRefresh) return;
                 _nextRefresh = Time.unscaledTime + RefreshInterval;
                 Refresh();
@@ -377,7 +408,7 @@ namespace ForestOverlay.Game
                 Collider c = _found[i];
                 if (c == null) continue;
 
-                GL.Color(c.isTrigger ? TriggerColour : SolidColour);
+                GL.Color(ReferenceEquals(c, Aimed) ? AimColour : c.isTrigger ? TriggerColour : SolidColour);
 
                 // The real shape for boxes, spheres and capsules (runners:
                 // "more detailed hitboxes", v0.24.199); a mesh collider is

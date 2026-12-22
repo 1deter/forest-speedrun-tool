@@ -114,6 +114,8 @@ namespace ForestOverlay.Tests
         [InlineData("zone.done", true, KeyPage.ZoneEditor)]    // Enter leaves: a bind too (T-0776 review)
         [InlineData("replay.restart", true, KeyPage.Replay)]
         [InlineData("fly.slow", true, KeyPage.Fly)]
+        [InlineData("view.hide", true, KeyPage.Fly)]           // T-1066: with the keys they are read beside
+        [InlineData("view.undo", true, KeyPage.Fly)]
         public void EveryKeyHasItsGroup(string id, bool practice, int group)
         {
             Assert.Equal(group, KeyPage.Of(id, practice));
@@ -138,6 +140,8 @@ namespace ForestOverlay.Tests
         public void ARowSaysItShortly()
         {
             Assert.Equal("Abort run", KeyPage.Label("run.abort", "Abort run"));
+            Assert.Equal("Hide shape", KeyPage.Label("view.hide", "Hide the shape aimed at"));
+            Assert.Equal("Undo hide", KeyPage.Label("view.undo", "Bring back the last hidden shape"));
             Assert.Equal("Next comparison", KeyPage.Label("run.cycleComparison", "Splits: next comparison"));
             Assert.Equal("100%", KeyPage.Label("tab.collectibles", "Open 100% tab"));
             Assert.Equal("Undo split", KeyPage.Label("timer.free.undoSplit", "Free timer: undo split"));

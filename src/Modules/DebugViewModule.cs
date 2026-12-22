@@ -155,6 +155,21 @@ namespace ForestOverlay.Modules
         private SettingsModule _settings;      // the freecam key's cap (Views); DEV: the trajectory key's row
         private readonly ModeKeys _fly = FlyKeys.Make();
 
+        // T-1066 stage 1: aim at a drawn shape in freecam / noclip, hide it, bring the last one back.
+        // "view." binds (Data/KeyModes.View): read here while flying, never dispatched, never on foot.
+        private const int ViewHide = 0, ViewUndo = 1;
+        private readonly ModeKeys _view = new ModeKeys(
+            new[] { "view.hide", "view.undo" }, new KeyCode[2], new[] { KeyCode.Mouse0, KeyCode.Mouse1 },
+            new[] { "Hide the shape aimed at", "Bring back the last hidden shape" });
+        private const float AimInterval = 0.1f;
+        private bool _aimOn;
+        private float _nextAim;
+        private int _aimedId;
+        private readonly GUIContent _aimLabel = new GUIContent("");
+        private int _shapesHidden = -1;
+        private readonly GUIContent _shapesHiddenText = new GUIContent("");
+        private float _shapesHiddenW;
+
 #if DEV
         private AreaKeeper _areas;   // the aerial capture's moves
 #endif
@@ -303,6 +318,7 @@ namespace ForestOverlay.Modules
             map.Add("debug.noclip", KeyCode.KeypadMinus, "Toggle noclip", ToggleNoclip);
             map.Add("debug.fullbright", KeyCode.None, "Toggle fullbright", ToggleFullbright);
             _fly.Register(map);   // FLY on Settings > KEYS (T-0776)
+            _view.Register(map);  // with them: hide / undo a shape while flying (T-1066)
 #if DEV
             // The trajectory preview: Developer tab, Dev build only until rebuilt (author, 2026-12-04).
             map.Add("debug.trajectory", KeyCode.None, "Toggle trajectory preview", ToggleTrajectory);
@@ -347,6 +363,7 @@ namespace ForestOverlay.Modules
                 if (_deaths != null) _deaths.HoldGodMode();
             }
             TickBright();
+            TickAim(aerial);
 
             if (_draw != null)
             {
@@ -625,6 +642,85 @@ namespace ForestOverlay.Modules
             else if (_wireframe != null) _wireframe.Enabled = false;
         }
 
+        // --- aim, hide, undo (T-1066 stage 1; mock docs/mocks/T-1066.html, FREECAM screens) ---
+        private void TickAim(bool aerial)
+        {
+            bool flying = (_freeCamOn && _freeCam.InputEnabled && !aerial) || (NoclipOn && _noclipFlew);
+            bool on = flying && _draw != null && (_draw.ShowColliders || _draw.ShowTriggers) && Host != null;
+            if (!on)
+            {
+                if (_aimOn) { _aimOn = false; SetAimed(null); }
+                return;
+            }
+            _aimOn = true;
+            Host.Hotkeys.HoldMode(KeyModes.View);
+            if (Time.unscaledTime >= _nextAim)
+            {
+                _nextAim = Time.unscaledTime + AimInterval;
+                Camera cam = DrawTarget.View();
+                SetAimed(cam == null ? null : _draw.Pick(cam.transform.position, cam.transform.forward, _radius));
+            }
+            if (_shapesHidden < 0) CountHiddenShapes();
+            if (_view.Pressed(ViewHide)) HideAimed();
+            else if (_view.Pressed(ViewUndo)) UndoHide();
+        }
+
+        // The label is built when the aimed shape changes, not per frame.
+        private void SetAimed(Collider c)
+        {
+            int id = c == null ? 0 : c.GetInstanceID();
+            _draw.Aimed = c;
+            if (id == _aimedId) return;
+            _aimedId = id;
+            _aimLabel.text = c == null ? "" : VolumeFilter.ShapeLabel(DebugDrawBehaviour.FullPathOf(c.transform));
+        }
+
+        private void CountHiddenShapes()
+        {
+            int n = VolumeFilter.ShapeKeyCount(_excludeText);
+            if (n == _shapesHidden) return;
+            _shapesHidden = n;
+            _shapesHiddenText.text = n > 0 ? n + " HIDDEN" : "";
+            _shapesHiddenW = -1f;
+        }
+
+        /// Hides the shape under the crosshair alone (the view.hide key; the bridge calls this).
+        public string HideAimed()
+        {
+            Collider c = _draw == null ? null : _draw.Aimed;
+            if (c == null) return "nothing aimed at";
+            string label = _aimLabel.text;
+            string key = DebugDrawBehaviour.ShapeKeyOf(c);
+            if (key == null)
+            {
+                // a comma or @ in its path: the saved field could not hold it
+                Ctx.Notice.Show(NoticeKind.NotDone, "NOT HIDDEN", "its name cannot be saved");
+                Ctx.Log.LogWarning("Views filter: " + label + " not hidden, its path cannot be a fragment.");
+                return "not hidden";
+            }
+            _excludeText = VolumeFilter.AddToExclude(_excludeText, key);
+            SetAimed(null);
+            _nextAim = 0f;
+            FiltersChanged();
+            CountHiddenShapes();
+            Ctx.Log.LogInfo("Views filter: hid " + label + " (" + key + "), " + _shapesHidden + " shape(s) hidden.");
+            return "hid " + label;
+        }
+
+        /// Brings back the shape hidden last (the view.undo key; the bridge calls this).
+        public string UndoHide()
+        {
+            int i = VolumeFilter.LastShapeKey(_excludeText);
+            if (i < 0) return "nothing to bring back";
+            string label = VolumeFilter.Label(VolumeFilter.ParseExclude(_excludeText)[i]);
+            _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
+            _nextAim = 0f;
+            FiltersChanged();
+            CountHiddenShapes();
+            Ctx.Log.LogInfo("Views filter: " + label + " shown again, " + _shapesHidden + " shape(s) hidden.");
+            return "shown again " + label;
+        }
+
         // ------------------------------------------------------------------
         private void ApplyFilters()
         {
@@ -635,6 +731,7 @@ namespace ForestOverlay.Modules
 
         private void FiltersChanged()
         {
+            _shapesHidden = -1;   // the page's HIDE / x change the field too
             ApplyFilters();
             _saveAt = Time.unscaledTime + SaveDelay;
             _nextLabelBuild = 0f;
@@ -758,7 +855,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent FreecamTitle = new GUIContent("FREECAM");
         private static readonly GUIContent NoclipTitle = new GUIContent("NOCLIP");
         private float _fcTitleW, _ncTitleW, _fcTitleFor = -1f;
-        private readonly KeyRow _fcRow = new KeyRow(6);
+        private readonly KeyRow _fcRow = new KeyRow(8);
         private string _fcF, _fcL, _fcB, _fcR;
 
         public override void DrawScreenAlways()
@@ -774,7 +871,15 @@ namespace ForestOverlay.Modules
                 _fcTitleW = ModeHud.Width(ModeHud.Title, FreecamTitle);
                 _ncTitleW = ModeHud.Width(ModeHud.Title, NoclipTitle);
             }
-            ModeHud.DrawTitle(noclip ? NoclipTitle : FreecamTitle, noclip ? _ncTitleW : _fcTitleW, null, 0f);
+            // the count of shapes hidden one by one, beside the mode's name (T-1066)
+            bool count = _shapesHidden > 0 && _draw != null && (_draw.ShowColliders || _draw.ShowTriggers);
+            if (count && _shapesHiddenW < 0f) _shapesHiddenW = ModeHud.Width(ModeHud.TitleDetail, _shapesHiddenText);
+            ModeHud.DrawTitle(noclip ? NoclipTitle : FreecamTitle, noclip ? _ncTitleW : _fcTitleW, count ? _shapesHiddenText : null, count ? _shapesHiddenW : 0f);
+            if (_aimOn)
+            {
+                ModeHud.Dot(Color.white, 8f);
+                if (_aimLabel.text.Length > 0) ModeHud.CrossLabel(_aimLabel);
+            }
             if (!KeyHints.Fly(Ctx.KeyHints)) return;
             _fcRow.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
             string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);
@@ -792,6 +897,13 @@ namespace ForestOverlay.Modules
             _fcRow.Word(4, "SLOW");
             _fcRow.Fixed(5, "SCROLL", "SPEED");
             _fcRow.Detail(5, _speedText);
+            _fcRow.Bind(6, _view.Name(ViewHide));
+            _fcRow.Word(6, "HIDE");
+            _fcRow.Bind(7, _view.Name(ViewUndo));
+            _fcRow.Word(7, "UNDO");
+            _fcRow.Show(6, _aimOn);
+            _fcRow.Show(7, _aimOn);
+            _fcRow.Dim(7, _shapesHidden <= 0);
             _fcRow.Draw(KeyRow.BottomPx);
         }
 

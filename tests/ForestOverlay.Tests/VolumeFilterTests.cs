@@ -179,6 +179,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void UndoTakesTheNewestShapeAndLeavesNames()
+        {
+            string a = VolumeFilter.ShapeKey(Rock, 1f, 2f, 3f), b = VolumeFilter.ShapeKey(Lab, 4f, 5f, 6f);
+            string field = VolumeFilter.AddToExclude(VolumeFilter.AddToExclude(VolumeFilter.AddToExclude("", a), "TerrainBounds"), b);
+            Assert.Equal(2, VolumeFilter.ShapeKeyCount(field));
+            Assert.Equal(2, VolumeFilter.LastShapeKey(field));
+            field = VolumeFilter.RemoveAt(field, VolumeFilter.LastShapeKey(field));
+            Assert.Equal(a + ", TerrainBounds", field);
+            Assert.Equal(0, VolumeFilter.LastShapeKey(field));
+            field = VolumeFilter.RemoveAt(field, 0);
+            Assert.Equal("TerrainBounds", field);
+            Assert.Equal(-1, VolumeFilter.LastShapeKey(field));      // a name is the page's to remove
+            Assert.Equal(0, VolumeFilter.ShapeKeyCount(field));
+            Assert.Equal(-1, VolumeFilter.LastShapeKey(null));
+        }
+
+        [Fact]
         public void TwoShapesAtOnePlaceAreToldApartByPath()
         {
             ShapeKeys keys = ShapeKeys.Parse(new[] { VolumeFilter.ShapeKey(Rock, 1f, 2f, 3f), VolumeFilter.ShapeKey(Lab, 1f, 2f, 3f) });

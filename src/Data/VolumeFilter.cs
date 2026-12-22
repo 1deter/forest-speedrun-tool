@@ -128,6 +128,23 @@ namespace ForestOverlay.Data
             return s == "-0.0" ? "0.0" : s;
         }
 
+        /// The field's newest one-shape fragment (the last in it), or -1: what UNDO takes out.
+        public static int LastShapeKey(string text)
+        {
+            string[] current = ParseExclude(text);
+            for (int i = current.Length - 1; i >= 0; i--) if (IsShapeKey(current[i])) return i;
+            return -1;
+        }
+
+        /// How many one-shape fragments the field holds.
+        public static int ShapeKeyCount(string text)
+        {
+            string[] current = ParseExclude(text);
+            int n = 0;
+            for (int i = 0; i < current.Length; i++) if (IsShapeKey(current[i])) n++;
+            return n;
+        }
+
         /// What a row shows for a fragment: "owner / name" for one shape, the
         /// fragment itself otherwise.
         public static string Label(string frag)
