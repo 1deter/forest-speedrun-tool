@@ -817,6 +817,34 @@ namespace ForestOverlay.Tests
             Assert.True(worst < 0.2f, "off by " + worst);
         }
 
+        [Theory]
+        [InlineData(4f, 0.16f)]
+        [InlineData(8f, 0.16f)]
+        [InlineData(8f, 0.3f)]
+        public void TwoLongFramesInARowDoNotLeaveTheCopyBehind(float speed, float second)
+        {
+            // A straight run, a 0.3 s freeze, then another long frame right after it.
+            ActorTrack a = new ActorTrack();
+            float t = 0f;
+            for (int i = 0; i < 10; i++) { a.AddPosition(t, new Vector3(speed * t, 0f, 0f)); t += 1f / 30f; }
+            t += 0.3f; a.AddPosition(t, new Vector3(speed * t, 0f, 0f));
+            t += second; a.AddPosition(t, new Vector3(speed * t, 0f, 0f));
+            float from = t;
+            for (int i = 0; i < 10; i++) { t += 1f / 30f; a.AddPosition(t, new Vector3(speed * t, 0f, 0f)); }
+            Assert.True(BiggestStep(a, from - second, t) < 0.3f, "a step of " + BiggestStep(a, from - second, t));
+        }
+
+        [Fact]
+        public void AtFiveFramesASecondOnlyTheFirstKeyStandsStill()
+        {
+            ActorTrack a = new ActorTrack();
+            for (int i = 0; i < 20; i++) a.AddPosition(i * 0.2f, new Vector3(i * 0.2f * 4f, 0f, 0f));
+            int still = 0;
+            for (int i = 1; i < a.Pos.Count; i++) if (a.Pos[i].V.sqrMagnitude == 0f) still++;
+            Assert.True(still <= 1, still + " standing keys");
+            Assert.True(a.Pos.Count < 20, a.Pos.Count + " keys");
+        }
+
         [Fact]
         public void ASlowFrameIsNotAFreeze()
         {

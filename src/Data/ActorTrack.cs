@@ -111,6 +111,7 @@ namespace ForestOverlay.Data
         internal float PrevT = -1f;
         internal Vector3 Prev2P;      // the reading before PrevP
         internal float Prev2T = -1f;
+        internal bool PrevLate;       // the last reading came after a gap over LongGap
         internal int LastHealth = ActorSample.NoHealth;
         internal int LastSpeed = 1000;
         internal string LastLook;
@@ -207,10 +208,16 @@ namespace ForestOverlay.Data
             // and its copy ran on 0.89 m before the next key pulled it back (PC 2026-12-22,
             // I-0386). Such a key stands still, and the reading before the freeze is not
             // used for the next speed either: one tick later the key has the new way.
-            bool afterFreeze = PrevT >= 0f && t - PrevT > LongGap;
+            // When the next reading is late too (two long frames in a row, or a game
+            // under 7 fps) the travel since the last reading is the best there is: a
+            // second standing key would leave the copy a whole gap behind.
+            bool late = PrevT >= 0f && t - PrevT > LongGap;
+            bool afterFreeze = late && !PrevLate;
             if (afterFreeze) v = Vector3.zero;
+            else if (late) v = (p - PrevP) * (1f / (t - PrevT));
+            PrevLate = late;
             Prev2P = PrevP;
-            Prev2T = afterFreeze ? -1f : PrevT;
+            Prev2T = late ? -1f : PrevT;
             PrevP = p;
             PrevT = t;
             if (Pos.Count > 0)
