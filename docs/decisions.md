@@ -3142,6 +3142,31 @@ finish counts as a new best.
   panel in freecam / noclip. He likes the aim design ("I do like the free
   cam design. I think it's kind of neat"). Drawn in rev 3; the build waits
   for his yes on it.
+- **The filter is its own mode, opened from Views, not hidden behind
+  freecam** (author, on rev 3, 2026-12-22 15:14 UTC: "it's going to be
+  confusing hiding the world filtering behind the FreeCam. So it still
+  needs to be available as like a separate option, similar to the zone
+  editor. When configuring timed spots"). Views > WORLD gets a `Filter`
+  row that opens the flying view with the panel open; TAB in freecam /
+  noclip stays as the short way in. Rev 4 draws it and is the mock the
+  build follows ("once that's all addressed, the stuff that I've mentioned,
+  you can go ahead and build the filter mock"): no further review.
+- **CLEAR ALL and scrolling lists** (same message: "how it looks like when
+  there's a lot of filtered options and maybe a button to clear all. And a
+  way to potentially scroll through"). HIDDEN carries its count and CLEAR
+  ALL; a long list scrolls inside the panel.
+- **Shading for colliders and triggers** (same message: "some sort of
+  shading on collisions and triggers, because sometimes the boxes are kind
+  of out of proportionately large. And it's hard to see exactly where they
+  line up with the actual game terrain"). A `Shading` strength in the
+  panel: a see-through fill in the shape's colour, cut off where scenery
+  is in front, so the line where a box meets the ground shows.
+- **Nested shapes: NEXT** (his question: a big cube with tiny cubes in it,
+  keep the big one and hide the small ones or the other way round). The
+  thread's answer, built: the crosshair takes the nearest shape; MOUSE 3
+  NEXT steps to the shape behind it along the crosshair and round again; a
+  shape the camera is inside is not in front of it; HIDE takes only the lit
+  one.
 - **No ONLY** (author: "kind of a useless extra feature when you can just
   filter out one item anyways"). Cut from the mock, never built.
 - **WORLD's PREVIEW goes** (author: "the preview is kind of redundant
