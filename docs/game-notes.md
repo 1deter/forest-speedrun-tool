@@ -3371,6 +3371,14 @@ object**. The fallen top breaks into `Pool_PickUps/Log(Clone)` pickups
 (item 78) over the next seconds. Bridge: `call <view> TreeHealth.Hit`
 chops like a player.
 
+**The models** (IL, 2026-12-22, not proved live): the standing view's
+`TreeHealth.Trunk` is the chopped model's prefab, made at the view's place
+with the view's `localScale` (unless `dontScaleTrunk`) by `DoSpawnCutTree`;
+the chopped one's `TrunkUpperSpawn` is the falling piece's prefab until
+`DoFallTree` writes the live piece over it. `TreeCutChunk.damage` 0 to 3
+shows `Fake1` to `Fake4`, 4 takes the chunk out. The fall is physics from a
+push along the player's forward (`nudgeTree`).
+
 **The save** (`MassDestructionSaveManager`, `mass_v016`): `OnSerializing`
 lists every `LOD_Trees` that is disabled with `CurrentView == null` as
 `CutDownTreeIds` (negative id = its `LOD_Base` destroyed); `OnDeserialized`
@@ -6630,6 +6638,18 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   were the same pictures; since v0.24.178 the bake draws the sea from the
   heights. `ImageEffectOptimizer.Update` switches `Scene.OceanCeto` /
   `OceanFlat` by the Ocean quality option and off in a closed area.
+- **Clock, sway and lightning for a replay** (IL, 2026-12-22, not proved
+  live; used by `Game/SkyStage`, T-1212): `TheForestAtmosphere.Update` alone
+  turns the clock, by `RotationSpeed` x `GameTimeScale` (static; 0 holds it and
+  `DeltaTimeOfDay` too, `Animate = false` leaves that running).
+  `Clock` counts a day while `TimeOfDay` is in 266 to 270 and is dark
+  between 88 and 270, so writing it across those has effects;
+  `OverrideLightingTimeOfDay` + `LightingTimeOfDayOverrideValue` moves the sun
+  alone. The trees' and bushes' sway is three private counters of the foliage
+  script (`afs`: `domainTime_Wind`, `_2ndBending`, `_Grass`) and nothing else,
+  not the clock. Lightning comes once, as rain starts, never in snow or a
+  cave: `Scene.Clock.LightningFlashGroup` on for 0.5 s; `Lightning()` itself
+  also plays the thunder.
 - **Weather** (`TheForest.World.WeatherSystem`, `Scene.WeatherSystem`,
   2026-10-01): rolls rain and clouds on its own; an overcast sky
   (`CloudOvercastCurrentValue` 1, `State` Raining) lit the ground ~1.6x

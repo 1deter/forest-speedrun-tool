@@ -78,7 +78,7 @@ namespace ForestOverlay.Game
 
         private static bool _bound;
         private static Type _pickUp, _clothing, _lodBase, _treeIdType, _treeHealth, _chunk, _stump, _bushDamage, _cutBush;
-        private static FieldInfo _itemId, _view, _high, _treeId, _trunk, _upper;
+        private static FieldInfo _itemId, _view, _high, _treeId, _trunk, _upper, _keepSize;
         private static readonly FieldInfo[] FakeFields = new FieldInfo[4];
 
         public WorldStage(ManualLogSource log) { _log = log; }
@@ -107,6 +107,7 @@ namespace ForestOverlay.Game
             {
                 _trunk = _treeHealth.GetField("Trunk", Any);
                 _upper = _treeHealth.GetField("TrunkUpperSpawn", Any);
+                _keepSize = _treeHealth.GetField("dontScaleTrunk", Any);
             }
             for (int i = 0; i < FakeFields.Length && _chunk != null; i++) FakeFields[i] = _chunk.GetField("Fake" + (i + 1), Any);
         }
@@ -393,8 +394,11 @@ namespace ForestOverlay.Game
             Transform v = ViewOf(a);
             if (v == a.View) return;
             Reveal(a);
-            a.View = v;
             if (v == null) return;
+            // The pool may have handed on the view of another hidden thing not looked at
+            // since: that one lets go first, or it would draw this one again later.
+            for (int i = 0; i < _hidden.Count; i++) if (_actors[_hidden[i]].View == v) Reveal(_actors[_hidden[i]]);
+            a.View = v;
             v.GetComponentsInChildren<Renderer>(false, _read);
             for (int i = 0; i < _read.Count; i++)
             {
@@ -493,7 +497,8 @@ namespace ForestOverlay.Game
             if (cut == null) { why = "the chopped model did not copy"; UnityEngine.Object.Destroy(m.Root); return null; }
             whole.transform.localPosition = Vector3.zero;
             whole.transform.localRotation = Quaternion.identity;
-            whole.transform.localScale = at.lossyScale;
+            // As the game does: the near view's own size, not the scene object's.
+            if (!(_keepSize != null && (bool)_keepSize.GetValue(health))) whole.transform.localScale = high.transform.localScale;
             GameObject upper = _upper != null ? Object(_upper.GetValue(cut)) : null;
 
             Transform body = cut.transform;
@@ -524,7 +529,16 @@ namespace ForestOverlay.Game
             {
                 falls.transform.localPosition = Vector3.zero;
                 falls.transform.localRotation = Quaternion.identity;
-                falls.transform.localScale = at.lossyScale;
+                falls.transform.localScale = whole.transform.localScale;
+                // What was recorded is the part the physics moves, which may lie below the top.
+                Rigidbody moves = falls.GetComponentInChildren<Rigidbody>(true);
+                if (moves != null && moves.transform != falls.transform)
+                {
+                    Quaternion back = Quaternion.Inverse(moves.transform.rotation);
+                    Vector3 off = moves.transform.position - m.Trunk.transform.position;
+                    falls.transform.localRotation = back;
+                    falls.transform.localPosition = -(back * off);
+                }
                 ArmsReplica.Strip(falls);
             }
             if (falls == null || ArmsReplica.Remaining(falls) > 0)

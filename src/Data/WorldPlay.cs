@@ -43,7 +43,8 @@ namespace ForestOverlay.Data
                 WorldMark m = _marks[i];
                 string key = m.Kind + "|" + m.Name + "|" + PositionKey.Of(m.P.x, m.P.y, m.P.z);
                 int at;
-                if (!known.TryGetValue(key, out at))
+                // What was taken is gone for good: two of one kind in one spot are two things.
+                if (m.Kind == WorldMark.Pickup || !known.TryGetValue(key, out at))
                 {
                     at = Things.Count;
                     known[key] = at;

@@ -88,6 +88,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Two_of_one_kind_taken_from_one_spot_are_two_things()
+        {
+            WorldSet s = Run();
+            s.Add(10f, WorldMark.Pickup, Here, "57", WorldMark.Gone);
+            Assert.Equal(3, new WorldPlay(s).Things.Count);
+        }
+
+        [Fact]
+        public void A_reader_that_does_not_know_a_line_skips_it()
+        {
+            // How a version before these lines reads a new run: the same reader, a name it has not.
+            Attempt a = new Attempt();
+            a.Samples.Add(new RunSample());
+            a.World = Run();
+            string text = AttemptFormat.Write(a).Replace("wm|", "zz|");
+            Attempt b = AttemptFormat.Parse(text.Split('\n'));
+            Assert.Single(b.Samples);
+            Assert.True(b.World == null || b.World.Empty);
+        }
+
+        [Fact]
         public void A_run_keeps_its_changes_through_its_file()
         {
             Attempt a = new Attempt();

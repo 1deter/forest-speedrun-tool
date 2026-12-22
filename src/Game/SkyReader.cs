@@ -131,6 +131,27 @@ namespace ForestOverlay.Game
             text = Convert.ToString(now);
         }
 
+        private PropertyInfo _inCaves;
+        private FieldInfo _stats;
+        private MethodInfo _cold;
+        private bool _placeBound;
+
+        /// In a cave or the snow the game makes no lightning (IL, WeatherSystem.Lightning).
+        public bool NoLightningHere()
+        {
+            if (!_placeBound)
+            {
+                _placeBound = true;
+                Type player = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                _inCaves = player != null ? player.GetProperty("IsInCaves", Any) : null;
+                _stats = player != null ? player.GetField("Stats", Any) : null;
+                _cold = _stats != null ? _stats.FieldType.GetMethod("IsInNorthColdArea", Any, null, Type.EmptyTypes, null) : null;
+            }
+            if (_inCaves != null && (bool)_inCaves.GetValue(null, null)) return true;
+            object stats = _cold != null ? Alive(_stats.GetValue(null)) : null;
+            return stats != null && (bool)_cold.Invoke(stats, null);
+        }
+
         // --- the live objects (Game/SkyStage too) ---------------------------------
 
         public object Atmosphere()

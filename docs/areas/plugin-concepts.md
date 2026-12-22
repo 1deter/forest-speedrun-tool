@@ -491,7 +491,10 @@ concept before changing its feature. Where the code lives:
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
   rebreather, the warm suit; T-1135, T-1141), equipped from the restored
-  bag; the inventory, stats and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
+  bag; the inventory and stats of the restored start stay. The time of day,
+  weather and wind are the run's while it plays, and what the run took, cut
+  or chopped is gone, notched or fallen in the picture alone; at the end
+  the watcher's own world is back (T-1212, T-1210). For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
   runner is held in god mode, as in noclip (T-1100). A recording with no
   spot, a spot with no start state and a run

@@ -30,7 +30,8 @@ namespace ForestOverlay.Game
     // methods Game/NatureKeeper (the practice file) keeps a copy at. The two
     // do not know each other.
     //
-    // TREES (IL, game-notes *Trees, bushes and saplings*): each hit on a
+    // TREES (IL, game-notes *Trees, bushes and saplings*): the first hit swaps
+    // in the chopped model (DoSpawnCutTree); each one after it on a
     // chunk (TreeCutChunk.Hit) may change its damage; DoFallTree and
     // DoFallTreeExplosion return the falling trunk, whose way is physics:
     // it is followed among the run's props (Data/PropTrack) until the game
@@ -81,7 +82,7 @@ namespace ForestOverlay.Game
         private static FieldInfo _itemId, _destroyTarget, _lodTree, _treeId, _damage;
         private static Type _treeHealth, _treeIdType, _chunk;
         private static readonly Dictionary<Type, FieldInfo> TargetFields = new Dictionary<Type, FieldInfo>();
-        private static readonly int[] Damage = new int[TreeLook.Chunks];
+        private static readonly int[] Damage = new int[TreeLook.Chunks], Whole = new int[TreeLook.Chunks];
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
@@ -118,12 +119,13 @@ namespace ForestOverlay.Game
                 {
                     MethodInfo hit = Named(_chunk, "Hit");
                     if (hit != null) hooks += Patch(hit, null, "ChunkPostfix");
+                    hooks += Patch(Plain(_treeHealth, "DoSpawnCutTree"), null, "FirstHitPostfix");
                     hooks += Patch(Plain(_treeHealth, "DoFallTree"), null, "FallPostfix");
                     hooks += Patch(Plain(_treeHealth, "DoFallTreeExplosion"), null, "FallPostfix");
                 }
-                Status = "watching (" + hooks + "/10)";
+                Status = "watching (" + hooks + "/11)";
             }
-            catch (Exception e) { Status = "error after " + hooks + " of 10: " + e.Message; }
+            catch (Exception e) { Status = "error after " + hooks + " of 11: " + e.Message; }
             if (log != null) log.LogInfo("Replay world: " + Status + ".");
         }
 
@@ -268,6 +270,19 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        // The standing tree became the chopped model, every chunk still whole.
+        private static void FirstHitPostfix(object __instance)
+        {
+            if (!Recording || Pending.Count >= MaxPending) return;
+            try
+            {
+                int id;
+                Vector3 p;
+                if (TreeOf(__instance as Component, out id, out p)) Tree(id, p, TreeLook.Write(Whole));
+            }
+            catch (Exception) { }
+        }
+
         private static void ChunkPostfix(object __instance)
         {
             if (!Recording || Pending.Count >= MaxPending) return;
@@ -304,7 +319,9 @@ namespace ForestOverlay.Game
                 Felled.Add(id);
                 Tree(id, p, TreeLook.Fallen);
                 if (__result == null) return;
-                Trunks.Add(__result);
+                // The part the physics moves: the trunk itself, or one below it.
+                Rigidbody moves = __result.GetComponentInChildren<Rigidbody>(true);
+                Trunks.Add(moves != null ? moves.gameObject : __result);
                 TrunkKeys.Add(__result.GetInstanceID());
                 TrunkNames.Add(TreeLook.TrunkKind + id.ToString(CultureInfo.InvariantCulture));
             }

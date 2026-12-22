@@ -250,6 +250,7 @@ namespace ForestOverlay.Game
         {
             if (on == (_flash != null)) return;
             if (!on) { _flash.SetActive(false); _flash = null; return; }
+            if (_sky.NoLightningHere()) return;
             object clock = GameBridge.ReadStaticField("TheForest.Utils.Scene", "Clock");
             if (clock == null) return;
             FieldInfo f = clock.GetType().GetField("LightningFlashGroup", SkyReader.Any);
