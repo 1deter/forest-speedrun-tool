@@ -45,6 +45,10 @@ namespace ForestOverlay.Game
         private static float _restoreEnded = -1000f;
         private static bool _restoring;
 
+        /// Set while the restore itself equips the captured items
+        /// (SavestateBridge.EquipCaptured): the same step, made earlier.
+        public static bool Equipping;
+
         public static void Install(ManualLogSource log, string harmonyId)
         {
             _log = log;
@@ -98,7 +102,7 @@ namespace ForestOverlay.Game
                 _lastAt = now;
 
                 StackFrame[] frames = new StackTrace(1, false).GetFrames();
-                bool fromLoadEquip = false;
+                bool fromLoadEquip = Equipping;
                 StringBuilder sb = new StringBuilder();
                 int shown = 0;
                 for (int i = 0; frames != null && i < frames.Length; i++)

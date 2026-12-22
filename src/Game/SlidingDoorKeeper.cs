@@ -76,6 +76,30 @@ namespace ForestOverlay.Game
             catch (Exception ex) { _log.LogWarning("SlidingDoorKeeper: capture failed: " + ex.Message); return ""; }
         }
 
+        // The doors by path, kept between restores: the search walks every
+        // loaded asset, ~20 ms (T-1046). Good while each door the file names
+        // is in it and alive; else searched again.
+        private Dictionary<string, Component> _doors;
+
+        private Dictionary<string, Component> Doors(string[] entries)
+        {
+            bool good = _doors != null;
+            for (int i = 0; good && i < entries.Length; i++)
+            {
+                Component c;
+                good = _doors.TryGetValue(entries[i].Split('|')[0], out c) && c != null && c.gameObject.scene.IsValid();
+            }
+            if (good) return _doors;
+            _doors = new Dictionary<string, Component>();
+            UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Component c = all[i] as Component;
+                if (c != null && c.gameObject.scene.IsValid()) _doors[TransformPath.Of(c.transform)] = c;
+            }
+            return _doors;
+        }
+
         /// After a Quick load; the log note ("" when nothing changed).
         public string Restore(string value)
         {
@@ -83,17 +107,11 @@ namespace ForestOverlay.Game
             try
             {
                 if (!Bind()) return "";
-                Dictionary<string, Component> live = new Dictionary<string, Component>();
-                UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
-                for (int i = 0; i < all.Length; i++)
-                {
-                    Component c = all[i] as Component;
-                    if (c != null && c.gameObject.scene.IsValid()) live[TransformPath.Of(c.transform)] = c;
-                }
-
+                string[] entries = value.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                Dictionary<string, Component> live = Doors(entries);
                 int changed = 0, same = 0, missing = 0;
                 List<string> moved = new List<string>();
-                foreach (string entry in value.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+                foreach (string entry in entries)
                 {
                     string[] p = entry.Split('|');
                     float alpha;

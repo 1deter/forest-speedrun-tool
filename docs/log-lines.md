@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-301 prefixes from 1444 log calls.
+303 prefixes from 1459 log calls.
 
 ## `ActionRecorder`
 
@@ -111,6 +111,15 @@ Meaning: The plugin failed to start: the overlay stays inert for the session.
 Written by Plugin.cs; error.
 
 - error `Awake() threw - overlay will be inert: <ex>`
+
+## `Black boxes`
+
+Meaning: The cave black boxes view (T-1072, `[DebugViews] HideBlackBoxes`): how many light-blocking meshes were switched to shadows only, once at the switch (0 with no cave or lab loaded) and again when a cave or the lab streams in, and how many got their own mode back when it was switched off.
+Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
+
+- warning `Black boxes: could not hide them (<..>: <ex.Message>).`
+- info `Black boxes: hidden <took> (<CaveBlockers.Hidden> in all).`
+- info `Black boxes: shown again (<..>).`
 
 ## `Book after a reset`
 
@@ -530,7 +539,7 @@ Meaning: Death practice toggles: god mode on / off and the practice toggles in f
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
 - info `Deaths: god mode off.`
-- info `Deaths: god mode on (Cheats.GodMode).`
+- info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
 - info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
 - info `Deaths: boss fight <..> (Settings).`
@@ -1269,6 +1278,15 @@ Written by LoadingLook.cs; info / warning.
 
 - info `Loading look: logo <..>, font <..>.`
 - warning `Loading look: lookup failed: <ex.Message>`
+
+## `LoadStep`
+
+Meaning: Ending an older load's inventory step when a Quick load starts (T-1047): only written when it could not be hooked.
+Written by LoadStep.cs; warning.
+
+- warning `LoadStep: <ex.Message>`
+- warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
+- warning `LoadStep: reading the loaded bag failed: <ex.Message>`
 
 ## `Log copies`
 
@@ -2363,16 +2381,21 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 ## `Savestate`
 
 Meaning: A savestate's general lines: a failure, a forced unload, ids adopted from another save.
-Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
+Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 
+- warning `Savestate: the held map could not be drawn at once: <ex.Message>`
+- info `Savestate: the held map drawn at once (<_cells> cells).`
 - info `<..>` *(declared)*
 - warning `Savestate: <..> failed: <..>`
 - warning `Savestate: ForcedUnload(<unload>) failed: <..>`
 - warning `Savestate: could not clear the build mission for <go.name>: <..>`
+- warning `Savestate: enabling the held special items failed: <..>`
 - warning `Savestate: reading held items failed: <ex.Message>`
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`
-- warning `Savestate: stashing held items failed: <..>`
+- warning `Savestate: stashing held items failed: <..>` (x3)
+- warning `Savestate: the game's equip step is found, but not all of its extras<failed>.`
+- warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>)<failed> - held items come back as the game brings them.`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`
 - warning `Savestate <_loadWhat>: <why>.`
@@ -2403,10 +2426,12 @@ Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
 - warning `Savestate: removing story-spot pickups failed: <ex.Message>`
 - warning `Savestate: removing thrown spears failed: <ex.Message>`
 - warning `Savestate: removing wreck pickups failed: <ex.Message>`
+- warning `Savestate: searching the world's pickups failed: <ex.Message>`
 - info `Savestate: start state of '<s.Id>' deleted.`
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
+- warning `Savestate: watching for late pickups failed: <ex.Message>`
 
 ## `Savestate after restoring`
 

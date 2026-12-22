@@ -169,13 +169,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-22 (project mode: merge thread, batch 29; v0.24.487
-  pre-release, .442-.487 wait for the promote):** merged PR 104 (plane axe
-  at a new-game start; its T-1046 is now T-1061, PR 107 keeps T-1046) and
-  PR 109 (T-1059, one runner across reinstalls; the site deploys), tester
-  notes l4gle8 / sd04py. Owed on the PC: tag and smoke (T-1062), the live
-  look at T-1059, then joining the author's split runner ids. PRs 101, 103,
-  105-108, 110 wait for the game. Parked: docs/tasks.md.
+- **2026-12-22 (project mode: merge thread, batch 31; v0.24.487
+  pre-release, .442-.487 wait for the promote):** on main, not released:
+  PR 107 (T-1046 / T-1047 quick load, T-1063 stagger, T-1067 blueprint
+  prompts), PR 114 (T-1072 cave black boxes, one-shape filter; no screen
+  yet), PR 101 (T-1038 Esc while typing, T-1045 finish caps), PRs 110 / 112
+  (two testers); all passed in game. Still owed in game: T-1038 with a real
+  Esc key and at the title, T-1042 at night, e2e runmode. The next release
+  waits for PRs 105, 106, 115. Also open: 103, 108. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

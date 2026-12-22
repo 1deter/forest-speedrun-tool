@@ -30,6 +30,7 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/CommunityModule*.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/MapModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/PaintModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/CaveBlockersModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/DebugViewModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ViewsPreview.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ZoneEditorModule.cs" />
@@ -78,6 +79,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/TrajectoryView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CaveBlockers.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DebugViews.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/Fullbright.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/Noclip.cs" />
@@ -85,6 +87,7 @@
     <PracticeSources Include="$(RepoRoot)src/Core/PreviewRig.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathSequence.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/StaggerReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ItemCapPatch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FastBuild.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LogStore.cs" />
@@ -95,6 +98,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/RopeTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneCache.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SetupHold.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LoadStep.cs" />
 
     <!-- Pure logic only the practice tools use. -->
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
@@ -104,16 +108,19 @@
     <PracticeSources Include="$(RepoRoot)src/Data/DepthMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/EditDebounce.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/GreebleRecord.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/HandPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/HeldReport.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/KeptRead.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LevelText.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LineBuffer.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/MapView.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/MethodPick.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsPages.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/StaggerPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RunLineRules.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SlotSaveFlags.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedGraph.cs" />

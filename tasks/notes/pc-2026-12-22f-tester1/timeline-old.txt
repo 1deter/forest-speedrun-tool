@@ -1,0 +1,50 @@
+== none0
+   0.03 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+  log: place: done in 188 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 182 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+== fall0.3
+   0.33 s: clamp=0 CanJump=False jumpLand=True cool=True walk=6.5 run=13.5 look=0.55 isExplode=False down=False dmgFSM="startState" fpOn=True L1=0.00 L2=0.00 L3=0.00 L4=0.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   0.56 s: L1=0.10 L4=0.14 pos=(428, 78.4, -4)
+   1.07 s: clamp=1 jumpLand=False L1=0.36 L4=0.39
+   2.21 s: CanJump=True cool=False look=5.00 L1=1.00 L4=1.00
+  log: place: done in 183 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 187 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+== fall0.8
+   0.83 s: clamp=0 CanJump=False jumpLand=True cool=True walk=6.5 run=13.5 look=0.55 isExplode=False down=False dmgFSM="startState" fpOn=True L1=0.00 L2=0.00 L3=0.00 L4=0.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   0.94 s: L1=0.05 L4=0.08
+   1.04 s: clamp=1 jumpLand=False L1=0.99 L4=1.00 pos=(428, 78.4, -4)
+   1.52 s: CanJump=True cool=False look=5.00 L1=1.00
+  log: place: done in 182 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 186 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+== bomb0.3
+   0.34 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=True down=True dmgFSM="gotHitFall" fpOn=False L1=0.00 L2=1.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(424.1, 78.3, -7.1)
+   0.45 s: fpOn=True L1=1.00 L2=0.97
+   0.56 s: down=False L2=0.00 pos=(428, 78.4, -4)
+   2.20 s: isExplode=False
+   3.48 s: dmgFSM="startState"
+  log: place: done in 184 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 190 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  ended attack state 'resetDelayLyr2' 
+== hit0.2
+   0.24 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="gotHit" fpOn=True L1=1.00 L2=0.07 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+   0.34 s: L2=0.00
+   0.44 s: dmgFSM="startState"
+  log: place: done in 184 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 185 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  ended attack state 'gotHit' 
+== fallref
+   0.00 s: clamp=0 CanJump=False jumpLand=True cool=True walk=6.5 run=13.5 look=0.55 isExplode=False down=False dmgFSM="startState" fpOn=True L1=0.00 L2=0.00 L3=0.00 L4=0.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   1.43 s: clamp=1 jumpLand=False L1=1.00 L4=1.00
+   1.54 s: CanJump=True cool=False look=5.00
+  log: place: done in 327 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+== bombref
+   0.01 s: clamp=1 CanJump=True jumpLand=False cool=False walk=1.2 run=1.2 look=5.00 isExplode=True down=True dmgFSM="gotHitFall" fpOn=False L1=0.00 L2=1.00 L3=0.00 L4=1.00 vel=(-18.3, 3.4, -15.4) pos=(426.6, 78.6, -5.1)
+   0.11 s: vel=(0, 1.8, 0) pos=(423.9, 78.8, -7.4)
+   0.23 s: vel=(0, 0, 0) pos=(423.8, 78.8, -7.4)
+   0.33 s: walk=6.5 run=13.5 pos=(424.0, 78.8, -7.2)
+   1.45 s: L4=0.00 pos=(424.4, 78.1, -6.7)
+   1.98 s: pos=(424.4, 78.1, -6.6)
+   2.44 s: isExplode=False vel=(0.0, -0.0, -0.0) pos=(424.5, 78.1, -6.2)
+   2.78 s: vel=(0, 0, 0) pos=(424.7, 78.1, -6.2)
+   3.11 s: pos=(424.8, 78.2, -6.3)
+   3.46 s: down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.90 L4=0.12 vel=(0, -0.0, 0)
+   3.79 s: L2=0.23 L4=0.79 vel=(0, 0, 0)
+  log: place: done in 201 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 

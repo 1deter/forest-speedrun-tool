@@ -177,7 +177,7 @@ namespace ForestOverlay.Game
                     Active(Static(local, "PlayerDeadCam")));
         }
 
-        private static bool IsTrue(object o)
+        internal static bool IsTrue(object o)
         {
             return o is bool && (bool)o;
         }
@@ -384,13 +384,13 @@ namespace ForestOverlay.Game
             return go != null && go.activeSelf;
         }
 
-        private static void Enable(object o, bool on)
+        internal static void Enable(object o, bool on)
         {
             Behaviour b = o as Behaviour;
             if (b != null && b.enabled != on) b.enabled = on;
         }
 
-        private static object Static(Type t, string name)
+        internal static object Static(Type t, string name)
         {
             if (t == null) return null;
             FieldInfo f = t.GetField(name, Stat);
@@ -399,7 +399,7 @@ namespace ForestOverlay.Game
             return p != null ? p.GetValue(null, null) : null;
         }
 
-        private static object Get(object o, string name)
+        internal static object Get(object o, string name)
         {
             Type t = o.GetType();
             FieldInfo f = t.GetField(name, Inst);
@@ -408,7 +408,7 @@ namespace ForestOverlay.Game
             return p != null && p.GetIndexParameters().Length == 0 ? p.GetValue(o, null) : null;
         }
 
-        private static void Set(object o, string name, object value)
+        internal static void Set(object o, string name, object value)
         {
             Type t = o.GetType();
             FieldInfo f = t.GetField(name, Inst);
@@ -417,7 +417,7 @@ namespace ForestOverlay.Game
             if (p != null && p.CanWrite) p.SetValue(o, value, null);
         }
 
-        private static object Call(object o, string name, params object[] args)
+        internal static object Call(object o, string name, params object[] args)
         {
             Type[] types = new Type[args.Length];
             for (int i = 0; i < args.Length; i++) types[i] = args[i].GetType();

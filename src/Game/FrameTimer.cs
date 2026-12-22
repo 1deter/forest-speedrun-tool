@@ -48,6 +48,9 @@ namespace ForestOverlay.Game
         private static readonly int[] _spikeFrame = new int[SpikeCap];
         private static readonly float[] _spikeLen = new float[SpikeCap];
         private static int _spikes, _spikesLost;
+        /// What ran in a frame, by its number ("" = not known): the game
+        /// profiler's long calls while it is on (Dev), for Spikes().
+        public static Func<int, string> SpikeDetail;
 
         private static bool _cameraHooks;
         /// The per-camera marks (the Frame line's camera breakdown). Off in the run file alone.
@@ -217,7 +220,11 @@ namespace ForestOverlay.Game
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
             sb.Append(_spikes + _spikesLost).Append(" frame(s) of ").Append(SpikeMs.ToString("0")).Append(" ms or more");
             for (int i = 0; i < _spikes; i++)
-                sb.Append(i == 0 ? ": " : ", ").Append(_spikeLen[i].ToString("0")).Append(" ms (frame ").Append(_spikeFrame[i]).Append(')');
+            {
+                string ran = SpikeDetail != null ? SpikeDetail(_spikeFrame[i]) : "";
+                sb.Append(i == 0 ? ": " : ", ").Append(_spikeLen[i].ToString("0")).Append(" ms (frame ").Append(_spikeFrame[i])
+                  .Append(ran.Length > 0 ? ": " + ran : "").Append(')');
+            }
             if (_spikesLost > 0) sb.Append(", ").Append(_spikesLost).Append(" more not kept");
             _spikes = _spikesLost = 0;
             string text = sb.ToString();

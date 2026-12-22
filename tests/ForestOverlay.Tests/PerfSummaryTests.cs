@@ -464,25 +464,34 @@ namespace ForestOverlay.Tests
         [Fact]
         public void SamplerAllocatesNothingPerFrame()
         {
-            PerfSampler s = new PerfSampler();
-            s.Begin(4, 2.5f, 4f, 0, 0);
-            PerfFrame f = Fr(16f);
-            f.HasPhases = true; f.WaitMs = 4f; f.PhysicsMs = 1f; f.ScriptsMs = 5f; f.RenderMs = 6f;
-            for (int i = 0; i < 2000; i++) s.Frame(ref f);   // warm up
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 20000; i++)
+            // Three passes, each with a sampler of its own, the least kept
+            // (as LiveDeltaTests.AStepAllocatesNothing): an allocation of
+            // Frame's own is in every pass, while one seen once mid-suite
+            // (336 bytes, CI run 50922829026; never alone) is the runtime's.
+            long least = long.MaxValue;
+            for (int pass = 0; pass < 3; pass++)
             {
-                f.PhysicsStep = i % 2 == 0;
-                f.RenderMs = (i % 97 == 0) ? 50f : 6f;
-                f.DtMs = (i % 97 == 0) ? 60f : 16f + (i % 5);
-                f.Causes = (i % 97 == 0) ? PerfSampler.CauseGc | PerfSampler.CauseLoad : 0;
-                f.InLoad = i % 5000 < 20;
-                f.GcCount = i / 300;
-                f.Area = i % 3 == 0 ? PerfSampler.AreaCave + 1 : PerfSampler.AreaSurface;
-                if (i % 1000 == 0) s.SetSplit(i / 1000);
-                s.Frame(ref f);
+                PerfSampler s = new PerfSampler();
+                s.Begin(4, 2.5f, 4f, 0, 0);
+                PerfFrame f = Fr(16f);
+                f.HasPhases = true; f.WaitMs = 4f; f.PhysicsMs = 1f; f.ScriptsMs = 5f; f.RenderMs = 6f;
+                for (int i = 0; i < 2000; i++) s.Frame(ref f);   // warm up
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 20000; i++)
+                {
+                    f.PhysicsStep = i % 2 == 0;
+                    f.RenderMs = (i % 97 == 0) ? 50f : 6f;
+                    f.DtMs = (i % 97 == 0) ? 60f : 16f + (i % 5);
+                    f.Causes = (i % 97 == 0) ? PerfSampler.CauseGc | PerfSampler.CauseLoad : 0;
+                    f.InLoad = i % 5000 < 20;
+                    f.GcCount = i / 300;
+                    f.Area = i % 3 == 0 ? PerfSampler.AreaCave + 1 : PerfSampler.AreaSurface;
+                    if (i % 1000 == 0) s.SetSplit(i / 1000);
+                    s.Frame(ref f);
+                }
+                least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
             }
-            Assert.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before);
+            Assert.Equal(0L, least);
         }
 
         [Fact]

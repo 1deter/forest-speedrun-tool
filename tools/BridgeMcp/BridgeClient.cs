@@ -122,6 +122,15 @@ namespace ForestOverlay.BridgeMcp
             return mine;
         }
 
+        /// Another copy's game runs beside this install's.
+        public static bool OtherRunning()
+        {
+            var running = new List<(int pid, string folder)>();
+            foreach (Process p in Process.GetProcessesByName(Name))
+                using (p) running.Add((p.Id, Folder(p)));
+            return GameInstall.OtherRuns(running, Root, GameInstall.IsCopy(Root));
+        }
+
         private static string Folder(Process p)
         {
             try { return Path.GetDirectoryName(p.MainModule.FileName); }
