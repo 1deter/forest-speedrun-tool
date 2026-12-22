@@ -3258,7 +3258,14 @@ finish counts as a new best.
 - **Pieces that fly are recorded, not thrown anew:** the game pushes them by
   chance, and a second throw would land elsewhere than in the run.
 - **What the run built** (a fire, a raft) is shown by a stripped copy of the
-  building's prefab whose parts move, in place of the still copy.
+  building's prefab whose parts move, in place of the still copy. A wall, a
+  floor or a big raft has no prefab with its logs: the model put together
+  from the recorded ones is moved, log by log where a hit turned them. Logs
+  put into a blueprint are shown finished from the moment they went in.
+- **A raft or sled goes as a copy, also when the live one is here** (that one
+  is hidden meanwhile): the live one's scripts would carry the watcher.
+- **A quick load puts rafts and sleds back** where they stood at capture
+  (`Game/DriftKeeper`), at rest.
 - **The black screen** (asleep, knocked out, dead) is shown in first person
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay

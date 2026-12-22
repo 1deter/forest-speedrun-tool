@@ -92,7 +92,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Buildings and blueprints, by the runner | mostly | yes | yes | crooked logs after a hit and the collapse of a standing building (T-1213, not yet seen in game); logs added one by one, and damage to a wall the run itself built, missing (I-0425) |
+| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210, not yet seen in game); the flying pieces missing (I-0423) |
 | Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud stay (I-0423) |
@@ -105,8 +105,8 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Caves and lab loaded where the runner is | yes | yes | yes | |
 | Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
 | Traps set and sprung | mostly | ? | ? | sprung as recorded (T-1213, not yet seen in game); a trap set again stands sprung until then, trip wires missing (I-0427) |
-| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); racks, garden, water and sap missing (I-0428) |
-| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the rock thrower and logs on a sled that has moved missing (I-0429); a raft is not put back by a load |
+| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; racks, garden, water and sap missing (I-0428) |
+| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the rock thrower and logs on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
 | Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |

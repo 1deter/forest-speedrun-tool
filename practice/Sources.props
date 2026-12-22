@@ -89,6 +89,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlidingDoorKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DriftKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlotInfoGuard.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SunSync.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SwimTools.cs" />

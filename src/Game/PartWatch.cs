@@ -67,6 +67,7 @@ namespace ForestOverlay.Game
             public bool Scene;                // it puts a cutscene's props into the world
             public float SearchNext;
             public readonly List<Slot> Slots = new List<Slot>();
+            public HashSet<int> Asked;        // the things beside it whose names were read
             public readonly List<int> Inside = new List<int>();   // what lay under InsidePos before, and what is followed
         }
 
@@ -98,7 +99,9 @@ namespace ForestOverlay.Game
         private static PlayerRef _player;
         private static Func<object, float> _share;
         private static float _nearNext;
-        private static bool _said, _cams;
+        private static float _camsNext;
+        private static bool _said;
+        private static Component _cams;
 
         public static void Install(ManualLogSource log, string harmonyId, PlayerRef player)
         {
@@ -151,7 +154,9 @@ namespace ForestOverlay.Game
             Now.Clear();
             OwnerOf.Clear();
             _nearNext = 0f;
-            _said = _cams = false;
+            _camsNext = 0f;
+            _said = false;
+            _cams = null;
         }
 
         // Read-only; never throws into the game.
@@ -194,6 +199,21 @@ namespace ForestOverlay.Game
                 Take(f, part.Substring(0, at), part.Substring(at + 1));
             }
             Now.Add(f);
+            if (!kind.Ridden) return;
+            // Its other oars, while it still stands where all of them are found again.
+            PartTable.Objects(owner, "_rb", Objects);
+            if (Objects.Count == 0 || Objects[0] == null) return;
+            Component[] others = Objects[0].GetComponentsInChildren(kind.Type, true);
+            for (int i = 0; i < others.Length; i++) if (!ReferenceEquals(others[i], owner)) Began(others[i], kind);
+        }
+
+        // Another of its owners moves it already.
+        private static bool Moved(Transform at)
+        {
+            for (int i = 0; i < Now.Count; i++)
+                for (int k = 0; Now[i].Kind.Ridden && k < Now[i].Slots.Count; k++)
+                    if (Now[i].Slots[k].Sort == PartTrack.Move && ReferenceEquals(Now[i].Slots[k].At, at)) return true;
+            return false;
         }
 
         // The slots of one line of the table, each read as it is now.
@@ -219,10 +239,11 @@ namespace ForestOverlay.Game
                 member = member.Substring(0, wears);
             }
             PartTable.Objects(f.Owner, member, Objects);
+            List<object> holders = skins != null && skins[0][0] == '/' ? PartTable.HoldersOf(f.Owner, member) : null;
             for (int i = 0; i < Objects.Count; i++)
             {
                 GameObject g = Objects[i];
-                if (g == null) continue;
+                if (g == null || f.Kind.Ridden && sort == PartTrack.Move && Moved(g.transform)) continue;
                 string key = Objects.Count > 1 ? member + "#" + i.ToString(CultureInfo.InvariantCulture) : member;
                 if (sort == "cut" || sort == "swing")
                 {
@@ -236,7 +257,8 @@ namespace ForestOverlay.Game
                 {
                     s.Skin = g.GetComponentInChildren<Renderer>(true);
                     s.Skins = new Material[skins.Length];
-                    for (int k = 0; k < skins.Length; k++) s.Skins[k] = PartTable.Read(f.Owner, skins[k]) as Material;
+                    for (int k = 0; k < skins.Length; k++) 
+                        s.Skins[k] = (holders != null ? PartTable.Read(holders[i], skins[k].Substring(1)) : PartTable.Read(f.Owner, skins[k])) as Material;
                 }
                 if (sort == PartTrack.Switch) s.V = Step(s);
                 if (sort != PartTrack.Clip) continue;
@@ -280,7 +302,7 @@ namespace ForestOverlay.Game
             try
             {
                 LookBeside();
-                if (!_cams) Cams();
+                if (_cams == null) Cams();
                 if (Now.Count == 0) return;
                 PartSet set = run.Parts();
                 if (set == null) return;
@@ -296,6 +318,7 @@ namespace ForestOverlay.Game
             {
                 Say(e);
                 Now.Clear();
+                _cams = null;
             }
         }
 
@@ -327,11 +350,11 @@ namespace ForestOverlay.Game
         {
             if (s.Track != null) return s.Track;
             string sort = s.Sort == "gone" ? PartTrack.Switch : s.Sort == "held" ? PartTrack.Piece : s.Sort;
-            bool own = f.Kind.OnPlayer && s.At != null;
+            bool own = (f.Kind.OnPlayer || f.Kind.Each) && s.At != null;
             Vector3 p = own ? s.P : f.P;
             PartTrack found = set.Find(f.Kind.Owner, s.Key, p);
             if (found != null && found.Sort != sort) found = null;
-            s.Track = found ?? set.Begin(s.LastT, sort, f.Kind.Owner, s.Key, own ? TransformPath.Of(s.At) : f.Path, p, Of(own ? s.R : f.R));
+            s.Track = found ?? set.Begin(s.LastT, sort, f.Kind.Owner, s.Key, f.Kind.OnPlayer && own ? TransformPath.Of(s.At) : f.Path, p, Of(own ? s.R : f.R));
             if (s.Track == null) s.Done = true;
             return s.Track;
         }
@@ -532,11 +555,14 @@ namespace ForestOverlay.Game
             PartTable.Objects(f.Owner, member, Objects);
             if (Objects.Count == 0 || Objects[0] == null) return true;
             string kind = PropSet.KindOf(Objects[0].name);
+            if (f.Asked == null) f.Asked = new HashSet<int>();
             Vector3 p = f.Owner != null ? f.Owner.transform.position : f.P;
             int n = Physics.OverlapSphereNonAlloc(p, LookReach, Hits, ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
                 for (Transform at = Hits[i].transform; at != null; at = at.parent)
                 {
+                    // Once each: a name read is a new string, and this runs in a live run.
+                    if (!f.Asked.Add(at.GetInstanceID())) break;
                     if (PropSet.KindOf(at.name) != kind || Followed(at)) continue;
                     Pieces(f, member, kind, at.gameObject, t);
                     return true;
@@ -561,12 +587,15 @@ namespace ForestOverlay.Game
             for (int b = 0; b < Bodies.Count; b++) Add(f, PartTrack.Piece, PartTable.Key(member, prefab, b), Bodies[b]).LastT = t;
         }
 
-        // The black screen: read the whole run, three switches a reading.
+        // The black screen: read the whole run, three switches a reading; a game
+        // loaded inside the run has new cameras.
         private static void Cams()
         {
+            if (Time.unscaledTime < _camsNext) return;
+            _camsNext = Time.unscaledTime + 1f;
             Component cams = GameBridge.ReadStaticField("TheForest.Utils.Scene", PartTable.CamsField) as Component;
             if (cams == null) return;
-            _cams = true;
+            _cams = cams;
             Began(cams, PartTable.Named(PartTable.Cams));
         }
 

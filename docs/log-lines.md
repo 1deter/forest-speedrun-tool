@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-314 prefixes from 1573 log calls.
+315 prefixes from 1575 log calls.
 
 ## `ActionRecorder`
 
@@ -589,6 +589,14 @@ Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
 - info `Display mode: borderless windowed picked in the game's Options (was <..>).`
 - info `Display mode: the game is fullscreen - made windowed for borderless.`
 - info `Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.`
+
+## `DriftKeeper`
+
+Meaning: Where rafts and log sleds stood could not be read at a capture; a Quick load leaves them where they are.
+Written by DriftKeeper.cs; warning.
+
+- warning `DriftKeeper: RaftPush._rb or UniqueIdentifier.Id not found - rafts are not kept.`
+- warning `DriftKeeper: capture failed: <ex.Message>`
 
 ## `Dump failed`
 

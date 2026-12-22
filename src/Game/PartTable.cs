@@ -29,6 +29,13 @@ namespace ForestOverlay.Game
         public bool EndsGone;
         /// The owner is a script on the player: a part is known by its own scene path and place.
         public bool OnPlayer;
+        /// The runner takes the whole thing along: a replay shows a copy of it, since the
+        /// live one's scripts would carry the watcher. All of its owners (a big raft
+        /// has one for each oar) are met at once.
+        public bool Ridden;
+        /// Each part is known by its own place, not the owner's: the logs of a wall
+        /// are made in the run and have no other name.
+        public bool Each;
         public Type Type;
     }
 
@@ -49,7 +56,8 @@ namespace ForestOverlay.Game
     //   tilt    the same, for a great many of which few move
     //   clip    the Animator or legacy Animation on it
     //   on      it is switched on or off; `on:x>m>n` also which of the
-    //           owner's materials m, n it wears
+    //           owner's materials m, n it wears; `/m` is member m of what
+    //           holds the thing instead of the owner's
     //   gone    it is not there from the call on
     //   broken  a prefab the call puts at the owner's place, in pieces
     //   cut     an object inside the owner that the call lets go
@@ -67,6 +75,8 @@ namespace ForestOverlay.Game
         public const string Doors = "AutomatedDoorSystem";
         /// Its three cameras draw the game's black screen: asleep, dead, waking in a cave.
         public const string Cams = "CamController";
+        /// Its pieces are switched to the finished look one by one.
+        public const string Blueprint = "Craft_Structure";
         public const string CamsField = "Cams";
         /// How a thing made from a resource is named in a key.
         public const string Scene = "scene";
@@ -79,7 +89,7 @@ namespace ForestOverlay.Game
             Of("ElevatorSystem", "GotoRemotePoint", "move:_rb,on:_movingGos,on:_idleGos", 45f),
             Of("activateKeypadDoor", "DoEnvironmentAnimation,DoLateCompletion,CloseDoor", "clip:doorAnimator", 15f),
             Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
-            Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "move:_target1,move:_target2", 3f)),
+            Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:%r", 3f)),
             Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "move:_target,move:_targetRb", 3f))),
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
@@ -99,10 +109,13 @@ namespace ForestOverlay.Game
             Gone(Built(Of("enableEffigy", "receiveLightFire", "on:fires", -1f))),
             Built(Of("trapTrigger", "TriggerRabbitTrap,TriggerLargeTrap,releaseNooseTrap",
                      "clip:anim,on:spikeTrapBlockerGo,on:cutRope,on:looseRope,on:straightRope,on:nooseRope1,on:nooseRope2,move:nooseParent,swing:swingingRock", 8f)),
-            Built(Of("BuildingHealth", "LocalizedHitReal", "tilt:%r", 1f)),
-            Built(Of("BuildingHealthChunk", "LocalizedHitReal", "tilt:%r", 1f)),
-            Built(Of("FoundationHealth", "LocalizedTierHit", "tilt:%r", 2f)),
+            Each(Built(Of("BuildingHealth", "LocalizedHitReal", "tilt:%r", 1f))),
+            Each(Built(Of("BuildingHealthChunk", "LocalizedHitReal", "tilt:%r", 1f))),
+            Each(Built(Of("FoundationHealth", "LocalizedTierHit", "tilt:%r", 2f))),
             Built(Of("BuildingHealth", "Collapse", "gone:.,cut:%r", 6f)),
+            // A blueprint's pieces as they are put in; the finished one's replaces it.
+            Gone(Each(Built(Of(Blueprint, "AddIngrendient_Actual", "on:_requiredIngredients/_subIngredients/_renderers>/_material", 2f)))),
+            Built(Beside(Of("RabbitCage", "AddRabbit,TakeRabbit", "on:RabbitRender", 2f))),
             Built(Beside(Of("ItemHolder", "", "on:ItemsRender", 2f))),
             Built(Beside(Of("ItemCupboard", "", "on:ItemsRender", 2f))),
             Built(Beside(Of("LogHolder", "", "on:LogRender", 2f))),
@@ -110,8 +123,8 @@ namespace ForestOverlay.Game
             Built(Beside(Of("MultiItemHolder", "", "on:_acceptedItems/_renderers", 2f))),
 
             // --- what is ridden (T-1214)
-            Built(Of("RaftPush", "onRaft", "move:_rb,on:_oar", -1f)),
-            Built(Of("activateSledPush", "enableSled", "move:%root", -1f)),
+            Ridden(Of("RaftPush", "onRaft", "move:_rb,on:_oar", -1f)),
+            Ridden(Of("activateSledPush", "enableSled", "move:%root", -1f)),
             Gone(Built(Of("activateHangGlider", "SendPickupGlider", "gone:destroyTarget", 2f))),
             ByPath(Of("PlayerHangGliderAction", "pickupGlider", "held:gliderHeld", -1f)),
             ByPath(Of("PlayerHangGliderAction", "DropGlider", "broken:gliderSpawnPickup", 5f)),
@@ -139,6 +152,8 @@ namespace ForestOverlay.Game
         }
 
         private static PartKind Built(PartKind k) { k.Built = true; return k; }
+        private static PartKind Ridden(PartKind k) { k.Built = k.Ridden = true; return k; }
+        private static PartKind Each(PartKind k) { k.Each = true; return k; }
         private static PartKind ByPath(PartKind k) { k.OnPlayer = true; return k; }
         private static PartKind Beside(PartKind k) { k.Near = true; return k; }
         private static PartKind Gone(PartKind k) { k.EndsGone = true; return k; }
@@ -245,7 +260,7 @@ namespace ForestOverlay.Game
             else
             {
                 string[] steps = member.Split('/');
-                Gather(owner, steps, 0, into);
+                Gather(owner, steps, 0, into, null);
             }
             if (n < 0) return;
             GameObject one = n < into.Count ? into[n] : null;
@@ -253,22 +268,54 @@ namespace ForestOverlay.Game
             into.Add(one);
         }
 
-        private static void Gather(object from, string[] steps, int step, List<GameObject> into)
+        private static void Gather(object from, string[] steps, int step, List<GameObject> into, List<object> holders)
         {
             object v = Read(from, steps[step]);
             bool last = step == steps.Length - 1;
             IEnumerable list = v is UnityEngine.Object ? null : v as IEnumerable;
             if (list == null)
             {
-                if (last) into.Add(AsObject(v));
-                else if (v != null) Gather(v, steps, step + 1, into);
+                if (last) Found(v, from, into, holders);
+                else if (v != null) Gather(v, steps, step + 1, into, holders);
                 return;
             }
             foreach (object o in list)
             {
-                if (last) into.Add(AsObject(o));
-                else if (o != null) Gather(o, steps, step + 1, into);
+                if (last) Found(o, from, into, holders);
+                else if (o != null) Gather(o, steps, step + 1, into, holders);
             }
+        }
+
+        private static void Found(object o, object from, List<GameObject> into, List<object> holders)
+        {
+            into.Add(AsObject(o));
+            if (holders != null) holders.Add(from);
+        }
+
+        private static readonly List<GameObject> Same = new List<GameObject>();
+        private static readonly List<object> Holders = new List<object>();
+
+        /// What holds each of a member's objects, in the same order.
+        public static List<object> HoldersOf(Component owner, string member)
+        {
+            Same.Clear();
+            Holders.Clear();
+            int at = member.LastIndexOf('#');
+            if (at >= 0) member = member.Substring(0, at);
+            if ((object)owner != null) Gather(owner, member.Split('/'), 0, Same, Holders);
+            Same.Clear();
+            return Holders;
+        }
+
+        /// A material a part may wear: the owner's member, or with a `/` the member
+        /// of what holds the part.
+        public static Material MaterialOf(Component owner, string member, string material)
+        {
+            if (material[0] != '/') return Read(owner, material) as Material;
+            int at = member.LastIndexOf('#'), n = 0;
+            if (at >= 0) int.TryParse(member.Substring(at + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out n);
+            List<object> holders = HoldersOf(owner, member);
+            return n < holders.Count && holders[n] != null ? Read(holders[n], material.Substring(1)) as Material : null;
         }
 
         public static object Read(object owner, string member)

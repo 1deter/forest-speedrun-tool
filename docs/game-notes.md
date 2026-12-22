@@ -3384,6 +3384,10 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 - **Damage** turns the drawn pieces near a hit at random
   (`LocalizedHitReal`, `LocalizedTierHit`); **collapse**
   (`BuildingHealth.Collapse`) lets them go as bodies for 5 s.
+- **A piece put into a blueprint:** `Craft_Structure.AddIngrendient_Actual`;
+  `_requiredIngredients[]._subIngredients[]._renderers[]` get the sub
+  ingredient's `_material` in order. **Rabbit cage** `RabbitCage`: the first
+  n of `RabbitRender[]` are on (`AddRabbit`, `TakeRabbit`).
 - **Rides:** the raft moves by `RaftPush._rb` (`onRaft` as he takes the oar);
   the sled's root hangs on the player while pushed; the glider in the hands
   is `PlayerHangGliderAction.gliderHeld`, one put down is

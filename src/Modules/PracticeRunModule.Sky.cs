@@ -26,8 +26,7 @@ namespace ForestOverlay.Modules
                 "Replays: WATCH shows the time of day, the weather and the wind of the run, and what it took, cut and chopped. All is put back when it ends.");
             _skyStage = new SkyStage(ctx.Log);
             _worldStage = new WorldStage(ctx.Log);
-            _partStage = new PartStage(ctx.Log);
-            _buildings.StandIn = _partStage.StandsAt;
+            _partStage = new PartStage(ctx.Log, _buildings);
             WorldPace.Released = EndReplaySky;
         }
 
@@ -42,7 +41,7 @@ namespace ForestOverlay.Modules
             try
             {
                 _worldStage.Set(src.World, src.Props);
-                _partStage.Set(src.Parts);
+                _partStage.Set(src);
             }
             catch (System.Exception e) { WorldFailed(e); }
         }

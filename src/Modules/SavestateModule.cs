@@ -55,6 +55,7 @@ namespace ForestOverlay.Modules
         private MeganKeeper _megan;
         private ElevatorKeeper _elevators;
         private SlidingDoorKeeper _slidingDoors;
+        private DriftKeeper _drift;
         private WeatherKeeper _weather;
         private KeypadDoorKeeper _doors;
         private AreaKeeper _area;
@@ -202,6 +203,7 @@ namespace ForestOverlay.Modules
             _megan = new MeganKeeper(ctx.Log);
             _elevators = new ElevatorKeeper(ctx.Log);
             _slidingDoors = new SlidingDoorKeeper(ctx.Log);
+            _drift = new DriftKeeper(ctx.Log);
             _weather = new WeatherKeeper(ctx.Log);
             _doors = new KeypadDoorKeeper(ctx.Log);
             _area = new AreaKeeper(ctx.Log);
@@ -511,7 +513,7 @@ namespace ForestOverlay.Modules
             public string Ride = "", Blueprints = "";
             public string Cutscene;
             public float CutsceneAt = -1f;
-            public string Megan = "", Elevators = "", SlidingDoors = "", Weather = "", KeypadDoor = "";
+            public string Megan = "", Elevators = "", SlidingDoors = "", Rafts = "", Weather = "", KeypadDoor = "";
             public string ActiveArea = "", AreaWarning = "";
             public string Blueprint = "", Stance = "", Rope = "";
             public int Logs;
@@ -602,7 +604,10 @@ namespace ForestOverlay.Modules
                     break;
                 }
                 case 3: p.SlidingDoors = _slidingDoors.Capture(); break;
-                case 4: p.Weather = _weather.Capture(); break;
+                case 4:
+                    p.Weather = _weather.Capture();
+                    p.Rafts = _drift.Capture();
+                    break;
                 case 5:
                     p.KeypadDoor = p.Cutscene == GameEvents.KeycardDoor ? _doors.Capture(GameEvents.LastDoorPos) : "";
                     p.ActiveArea = _area.Capture();
@@ -693,7 +698,7 @@ namespace ForestOverlay.Modules
             List<string> pickups = p.Pickups, heldBefore = p.HeldBefore, panels = p.Panels;
             List<int> held = p.Held;
             string book = p.Book, bookNote = p.BookNote, cutscene = p.Cutscene, megan = p.Megan, elevators = p.Elevators;
-            string slidingDoors = p.SlidingDoors, activeArea = p.ActiveArea, keypadDoor = p.KeypadDoor, blueprint = p.Blueprint;
+            string slidingDoors = p.SlidingDoors, rafts = p.Rafts, activeArea = p.ActiveArea, keypadDoor = p.KeypadDoor, blueprint = p.Blueprint;
             string areas = p.Areas, enemyNote = p.EnemyNote ?? "", bushes = p.Bushes, spawned = p.Spawned, dropped = p.Dropped, stance = p.Stance, rope = p.Rope, ride = p.Ride;
             string blueprints = p.Blueprints, weather = p.Weather;
             float cutsceneAt = p.CutsceneAt;
@@ -731,6 +736,7 @@ namespace ForestOverlay.Modules
                 f.Megan = megan;
                 f.Elevators = elevators;
                 f.SlidingDoors = slidingDoors;
+                f.Rafts = rafts;
                 f.ActiveArea = activeArea;
                 f.KeypadDoor = keypadDoor;
                 f.Blueprint = blueprint;
@@ -1176,6 +1182,9 @@ namespace ForestOverlay.Modules
                 // a ride, it stayed open through the next one).
                 string slidingNote = r.Ok && file != null ? _slidingDoors.Restore(file.SlidingDoors) : "";
                 RestoreGarbage.Mark("sliding doors");
+                // A raft rowed or a sled pushed since the capture.
+                string raftNote = r.Ok && file != null ? _drift.Restore(file.Rafts) : "";
+                RestoreGarbage.Mark("rafts");
                 // Rain, clouds and fog are not in the save: the live
                 // weather stayed (maks's fog after a Quick load).
                 string weatherNote = r.Ok && file != null ? _weather.Restore(file.Weather) : "";
@@ -1301,6 +1310,7 @@ namespace ForestOverlay.Modules
                               (meganNote.Length == 0 ? "" : " | " + meganNote) +
                               (elevatorNote.Length == 0 ? "" : " | " + elevatorNote) +
                               (slidingNote.Length == 0 ? "" : " | " + slidingNote) +
+                              (raftNote.Length == 0 ? "" : " | " + raftNote) +
                               (weatherNote.Length == 0 ? "" : " | " + weatherNote) +
                               (areaNote.Length == 0 ? "" : " | " + areaNote) +
                               (fireNote.Length == 0 ? "" : " | " + fireNote) +
