@@ -355,8 +355,8 @@ namespace ForestOverlay.Modules
             MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, ruleY + MenuRows.Px, MenuRows.Px, Mathf.Max(0f, right.yMax - ruleY - MenuRows.Px)), MenuRows.Line);
             DrawOnlineTable(rt, OnTopHead, OnHeadTime, OnHeadRank, _onTop, _onTopCount, ref _onTopFirst, OnTopBarId, true);
         }
-        private static readonly GUIContent NotAskedNote = new GUIContent("Press CHECK NOW to ask the website for this spot's times (the automatic refresh is off in Settings > Network).");
-        private static readonly GUIContent AskingNote = new GUIContent("Asking the website for this spot's times...");
+        private static readonly GUIContent NotAskedNote = new GUIContent("Not checked yet.");
+        private static readonly GUIContent AskingNote = new GUIContent("Asking the website...");
 
         /// One table: a band, the column heads, the rows (a scroll bar when they do not fit). `rank`: a
         /// third column - the first holds the place, the second the runner, the last the time; the own
@@ -438,17 +438,17 @@ namespace ForestOverlay.Modules
             if (e == null || !Live) return;
             if (_community.WebBusy)
             {
-                e.Message.text = "Still asking the website - try again in a moment.";
+                e.Message.text = "Still asking the website.";
                 return;
             }
             if (OnlineSpots.UpdatesItself(OnlineActionFor(e), e.Mine))
             {
-                e.Message.text = "'" + e.Spot.Name + "' updates by itself when the website's copy changes.";
+                e.Message.text = "Updates by itself.";
                 return;
             }
             if (OnlineActionFor(e) == OnlineAction.None)
             {
-                e.Message.text = "'" + e.Spot.Name + "' is already in the local list.";
+                e.Message.text = CommunityModule.AlreadyLocal;
                 return;
             }
             Ctx.Log.LogInfo("Practice: ONLINE - " + OnlineActionFor(e) + " '" + e.Spot.Id + "'.");
@@ -479,13 +479,13 @@ namespace ForestOverlay.Modules
         /// The website's copy of the runner's own spot differs: ask in the shared box (T-0827).
         public void AskReplaceOwn(System.Action yes)
         {
-            Ask("Replace your spot?", "Takes the website's checkpoints; your start state and attempts stay.", "Replace", yes);
+            Ask("Replace the local spot?", "The local zones and checkpoints go.", "Replace", yes);
         }
 
         private void AskRemoveCopy(CommunityModule.WebEntry e)
         {
             CommunityModule.WebEntry ask = e;
-            Ask("Remove the downloaded copy?", "Takes '" + e.Spot.Name + "' and its start state off this computer. It stays on the website.", "Remove",
+            Ask("Remove the downloaded copy?", "'" + e.Spot.Name + "' and its start.", "Remove",
                 delegate
                 {
                     Segment copy = OnlineCopy(ask.Spot.Id);

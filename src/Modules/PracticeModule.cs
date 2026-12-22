@@ -216,6 +216,8 @@ namespace ForestOverlay.Modules
         private Segment _shareFor;
         private string _shareForId;
         private readonly GUIContent _shareStatus = new GUIContent("");
+        private string _shareQueued;    // the line said when runs were queued ("Sending N runs.", "N runs wait: ..."): goes once none wait and the row's tick is on
+        private int _sitePending;       // files of the shown spot still waiting to go up (RefreshSiteStatus)
         private CommunityModule _community;
 
 
@@ -570,7 +572,7 @@ namespace ForestOverlay.Modules
         /// `cause` null = a plain restart (F7 / the buttons); the auto-restart names itself.
         private void Restart(Segment s, string cause, RestartFrom from)
         {
-            if (s == null || !s.HasSpawn) { _status = "That entry has no spawn point."; return; }
+            if (s == null || !s.HasSpawn) { _status = NoSpawn; return; }
             // A run spot's Restart starts (or resets) a run - the one Restart
             // run mode allows.
             // A category over a capture is a plain practice spot (author,
@@ -602,13 +604,13 @@ namespace ForestOverlay.Modules
 
             if (_savestates != null && _savestates.HasStartState(s))
             {
-                if (_savestates.Busy) { _status = "A savestate action is still running."; return; }
+                if (_savestates.Busy) { _status = StillLoading; return; }
                 if (s.KeepLoaded && RestartKept(s, false, cause)) return;
 
                 _current = s;
                 PlaceCause.Set(cause ?? "start-state restore");
                 if (OnRestartStarting != null) OnRestartStarting();
-                RestartStatus(s, from, (s.StartRestoreWithLoad ? "Full load..." : "Quick load..."));
+                RestartStatus(s, from, "");   // the load itself is on screen (T-1068)
                 Ctx.Log.LogInfo("Restart '" + s.Id + "': restoring its start state " + (s.StartRestoreWithLoad ? "with a load." : "in place."));
                 if (s.KeepLoaded) _keep.Restoring(s.Id);
                 else _keep.Drop("another spot was restored");
@@ -631,7 +633,7 @@ namespace ForestOverlay.Modules
                     // beside the buttons, and on screen when the window is
                     // closed (F7, a death): the log alone went unseen.
                     Ctx.Log.LogWarning("Start state of '" + s.Id + "' not restored: " + error);
-                    string msg = "Start state not restored - " + error + ". Teleported only.";
+                    string msg = "Start not restored, teleported only: " + error + ".";
                     _status = "";   // said once, under the button clicked
                     RestartStatus(s, from, msg);
                     if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, "START STATE NOT RESTORED", "teleported only, " + NoticeRules.Grey(error));
@@ -655,10 +657,10 @@ namespace ForestOverlay.Modules
             if (Ctx.RunStart == null)
             {
                 Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
-                _status = "Run not started - run starts did not set up in this game. Restart the game; if it stays, tell the author.";
+                _status = "Run not started: restart the game.";
                 return;
             }
-            if (Ctx.RunStart.Busy || _savestates.Busy) { _status = "A load is still running."; return; }
+            if (Ctx.RunStart.Busy || _savestates.Busy) { _status = StillLoading; return; }
             // A new game at the spot's difficulty and plane spawn (T-0595):
             // no file - the start is the game's own New Game.
             if (s.IsNewGameStart)
@@ -705,7 +707,7 @@ namespace ForestOverlay.Modules
             if (OnRestartStarting != null) OnRestartStarting();
             _runMode.SpotRunStarting(s);
             _keep.Drop("a run started");
-            RestartStatus(s, from, (official ? "Starting a run..." : preset.IsNewGame ? "Starting a new game..." : "Loading its game save..."));
+            RestartStatus(s, from, "");   // the load itself is on screen (T-1068)
             Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - " +
                             (preset.IsNewGame ? "the game's own new game (" + preset.Describe() + ")."
                                               : "its start state (" + (preset.IsPreset ? "a preset save" : "a capture") + ") through the game's own load."));
@@ -720,7 +722,7 @@ namespace ForestOverlay.Modules
                 finally { PlacingRunStart = false; }
                 _runMode.SpotRunReady(s, preset, error);
                 if (error == null) return;
-                string msg = "Run not started - " + error + ".";
+                string msg = "Run not started: " + error + ".";
                 _status = "";
                 RestartStatus(s, from, msg);
                 if (!Host.AnyPanelOpen()) NotStartedNotice(error);
@@ -783,7 +785,7 @@ namespace ForestOverlay.Modules
             // The cave state is the restore's still (no scene since).
             PlaceAt(s, false);
             Ctx.Log.LogInfo("Restart '" + s.Id + "': kept loaded - no restore, " + note + ".");
-            StartStatus("Restarted (kept loaded).");
+            StartStatus("");   // the restart is on screen (T-1068)
             return true;
         }
 
@@ -804,7 +806,7 @@ namespace ForestOverlay.Modules
         private void Teleport(Segment s)
         {
             if (Ctx.Run.Refuse("go", "Go (teleport)")) { _status = _refusedByRun = Ctx.Run.RefusedText("Go"); return; }
-            if (s == null || !s.HasSpawn) { _status = "That entry has no spawn point."; return; }
+            if (s == null || !s.HasSpawn) { _status = NoSpawn; return; }
             PlaceCause.Set("Go");
             PlaceAt(s, true);
         }
@@ -850,7 +852,7 @@ namespace ForestOverlay.Modules
         private void PlaceAt(Segment s, bool syncCave)
         {
             string cave, fall;
-            if (!MovePlayer(s.SpawnPosition, s.SpawnYaw, s.SpawnPitch, s.Cave, syncCave, out cave, out fall)) { _status = "No player ref."; return; }
+            if (!MovePlayer(s.SpawnPosition, s.SpawnYaw, s.SpawnPitch, s.Cave, syncCave, out cave, out fall)) { _status = NoGame; return; }
             Ctx.Practice.Mark("teleport: " + s.Name);
 
             _current = s;
@@ -1054,15 +1056,14 @@ namespace ForestOverlay.Modules
                 RefreshStartStateLabel(s);
                 Touch(s);
                 // The segment is written with it; only a failure is said.
-                string kept = SaveStartStateChange(s);
-                _status = kept == "Segment saved." ? "Saved." : "Saved. " + kept;
+                _status = SaveStartStateChange(s) ?? "";
             });
             if (error != null)
             {
                 _status = "Not saved: " + error + ".";
                 return error;
             }
-            _status = "Saving the game...";
+            _status = "";
             return null;
         }
 
@@ -1211,13 +1212,13 @@ namespace ForestOverlay.Modules
 
             // Written straight through: a quick-save that only lived in
             // memory would vanish on the next reload.
-            if (WriteFile(s.SourceFile)) _status = "Saved '" + s.Name + "'";
-            else _status = "Save failed - see log.";
+            // the new row in the list says it; only a failure is said (T-1068)
+            _status = WriteFile(s.SourceFile) ? "" : SpotNotSaved;
         }
 
         private Segment NewFromHere(string name)
         {
-            if (!InPlay) { _status = "No player ref."; return null; }
+            if (!InPlay) { _status = NoGame; return null; }
 
             Segment s = new Segment();
             s.Name = name;
@@ -1367,7 +1368,7 @@ namespace ForestOverlay.Modules
             if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
             if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
             if (PracticeMock.ShowRunAnswer && _runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
-            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && (PracticeMock.StatusLive(Time.unscaledTime - _statusAt) || PracticeMock.StatusLasts(_status, _status == GroupPrompt, _unsaved.Count)))
+            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && (PracticeMock.StatusLive(Time.unscaledTime - _statusAt) || PracticeMock.StatusLasts(_status, _unsaved.Count)))
             {
                 if (!ReferenceEquals(_statusShownFor, _status)) { _statusShownFor = _status; _statusShown.text = _status; }
                 _msgs[n++] = _statusShown;
@@ -2404,17 +2405,17 @@ namespace ForestOverlay.Modules
                 try
                 {
                     string error = _savestates.WriteStartStateText(s, _savestates.ReadStartStateText(src));
-                    if (error == null) { s.StartState = src.StartState; copied = " with its start state"; }
-                    else copied = " - its start state was not copied (" + error + ")";
+                    if (error == null) s.StartState = src.StartState;
+                    else copied = "Start not copied: " + error + ".";
                 }
-                catch (Exception ex) { copied = " - its start state was not copied (" + ex.Message + ")"; }
+                catch (Exception ex) { copied = "Start not copied: " + ex.Message + "."; }
             }
 
             _library.Add(s);
             _selected = s;
             RebuildVisible();
             Touch();
-            _status = "Copied" + copied + ".";
+            _status = copied;   // the copy is the picked row; only a start that did not come is said (T-1068)
         }
 
         /// The ids of every entry that is not a community one - a pack
@@ -2506,8 +2507,9 @@ namespace ForestOverlay.Modules
             bool written = WriteFile(file);
             // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs
             int files = SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
-            _status = !written ? "Deleted here, but writing the file failed - see log."
-                    : files < 0 ? "Deleted, but some of its attempts could not be removed - see log." : "Deleted.";
+            // the row is gone; only what did not go is said (T-1068)
+            _status = !written ? "Delete not saved."
+                    : files < 0 ? "Some of its attempts could not be deleted." : "";
             // Here only (author, 2026-10-09, T-0265): the website copy stays
             // until Share -> Delete from the website; the owner can add it
             // back from Import -> Website spots.
@@ -2528,12 +2530,14 @@ namespace ForestOverlay.Modules
 
         /// Why an entry cannot be exported / submitted: spots autosave, so it
         /// is either held back (invalid) or its write failed.
-        private static string NotSavedWhy(Segment s, string what)
+        private static string NotSavedWhy(Segment s)
         {
-            return !s.IsValid
-                ? "'" + s.Name + "' needs a spawn, or a start and an end before " + what + "."
-                : "'" + s.Name + "' could not be saved - see the log. " + what.Substring(0, 1).ToUpperInvariant() + what.Substring(1) + " is the saved spot.";
+            return !s.IsValid ? NeedsZones : SpotNotSaved;
         }
+        private const string NeedsZones = "Not saved: needs a spawn, or a start and an end.";
+        private const string StillLoading = "Still busy.";
+        private const string NoSpawn = "No spawn point.";
+        private const string NoGame = "Load a game first.";
 
         /// The autosave (T-0217): the files of every unsaved entry, once the
         /// edits pause. Quiet when it works - it is not a runner's action,
@@ -2584,13 +2588,13 @@ namespace ForestOverlay.Modules
             if (ok) _autosaveFails = 0;
             if (!ok)
             {
-                _status = PracticeMock.AutosaveFailedPrefix + " - see log (" + _unsaved.Count + " unsaved). Retrying.";
+                _status = PracticeMock.AutosaveFailedPrefix + " (" + _unsaved.Count + " unsaved). Retrying.";
                 if (++_autosaveFails < MaxAutosaveRetries)
                     _autosave.Edit(Time.realtimeSinceStartup);   // tries again after the quiet time
             }
             else if (invalid != null && _heldReport.First(invalid.Id))
             {
-                _status = "Not saved: '" + invalid.Name + "' needs a spawn, or a start and an end.";
+                _status = "'" + invalid.Name + "' not saved: needs a spawn, or a start and an end.";
                 Ctx.Log.LogInfo("Practice: autosave held back " + string.Join(", ", held.ToArray()) + " - '" + invalid.Id + "' needs a spawn, or a start and an end.");
             }
         }
@@ -2787,14 +2791,13 @@ namespace ForestOverlay.Modules
             // times recorded from the old one are retired (author,
             // 2026-09-23) - so say both first.
             string replaces = _savestates.HasStartState(s)
-                ? "This replaces the start state of '" + s.Name + "' (" + _savestates.DescribeStartState(s) + ")."
-                : null;
+                ? "" : null;   // the title asks it; the box only adds what else goes (T-1068)
             string warning = RetireWarning(s);
             if (replaces != null || warning != null)
             {
                 Segment ask = s;
                 Ask(replaces != null ? "Replace the start?" : "Save the start here?",
-                    (replaces != null ? replaces + " " : "") + (warning ?? ""), replaces != null ? "Replace" : "Save",
+                    warning ?? "", replaces != null ? "Replace" : "Save",
                     delegate { CaptureStartNow(ask); });
                 return;
             }
@@ -2813,15 +2816,15 @@ namespace ForestOverlay.Modules
             // start state existed (author, v0.21.0). Capturing is choosing.
             _current = s;
             _keep.Drop("a new start state was captured");
-            StartStatus("Capturing...");
+            StartStatus("");
             Ctx.Log.LogInfo("Practice: start state of '" + s.Id + "' saved here.");
             _savestates.CaptureStartState(s, delegate(string error)
             {
                 RefreshStartStateLabel(s);
-                if (error != null) { StartStatus("Not captured: " + error); return; }
+                if (error != null) { StartStatus("Not saved: " + error); return; }
 
                 Touch(s);
-                StartStatus("Captured - F7 now restarts '" + s.Name + "'. " + SaveStartStateChange(s));
+                StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1068)
             });
         }
 
@@ -2830,33 +2833,34 @@ namespace ForestOverlay.Modules
         {
             int n = _attempts.CountOnRoute(s.Id, s.RouteFingerprint());
             if (n == 0) return null;
-            return "This retires " + n + " recorded time" + (n == 1 ? "" : "s") +
-                   " for '" + s.Name + "' (kept on disk, left out of comparisons).";
+            return n + (n == 1 ? " time leaves" : " times leave") + " the comparisons.";
         }
 
         // The .fosave is already written or gone, so the segment's note of
         // which state it expects is written straight through too - left
         // unsaved, a reload would pair the new state with the old times.
+        /// Null when the spot's file was written; else the one thing to say.
         private string SaveStartStateChange(Segment s)
         {
-            if (!s.IsValid) return "Save the segment to keep it.";
-            if (!WriteFile(s.SourceFile)) return "Saving the segment failed - see log.";
-            return "Segment saved.";
+            if (!s.IsValid) return NotSavedWhy(s);
+            if (!WriteFile(s.SourceFile)) return SpotNotSaved;
+            return null;
         }
+        private const string SpotNotSaved = "Spot not saved.";
 
         private void DeleteStartState(Segment s)
         {
             string warning = RetireWarning(s);
             Segment ask = s;
-            Ask("Delete the start?", "Restarts then keep the game as it is. " + (warning ?? ""), "Delete", delegate
+            Ask("Delete the start?", "Restarts then only teleport." + (warning != null ? " " + warning : ""), "Delete", delegate
             {
                 string error = _savestates.DeleteStartState(ask);
                 RefreshStartStateLabel(ask);
-                if (error != null) { StartStatus("Delete failed: " + error); return; }
+                if (error != null) { StartStatus("Not deleted: " + error); return; }
 
                 Touch(ask);
                 Ctx.Log.LogInfo("Practice: start state of '" + ask.Id + "' deleted.");
-                StartStatus("Deleted - restarts now keep the game as it is. " + SaveStartStateChange(ask));
+                StartStatus(SaveStartStateChange(ask));
             });
         }
 
@@ -2902,9 +2906,10 @@ namespace ForestOverlay.Modules
             }
             string id, name;
             OwnRunner(out id, out name);
+            _sitePending = _upload.PendingFor(s.Id);
             string text = SpotUploadStatus.Text(s.Id.Length > 0, s.IsTimed, _upload.SendOn, _upload.TokenRefused,
                 _community != null && _community.WebListKnown, _community != null ? _community.WebSpotById(s.Id) : null,
-                id, _upload.PendingFor(s.Id), _siteSavedRuns);
+                id, _sitePending, _siteSavedRuns);
             if (_siteStatus.text != text) _siteStatus.text = text;
         }
 
@@ -2913,7 +2918,7 @@ namespace ForestOverlay.Modules
         private void UploadSaved(Segment s)
         {
             FlushAutosave();
-            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = NotSavedWhy(s, "an upload"); return; }
+            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return; }
             string id, name;
             OwnRunner(out id, out name);
             string previous = PreviousRunner();
@@ -2925,12 +2930,14 @@ namespace ForestOverlay.Modules
             _shareFor = s; _shareForId = s.Id;
             string said = _upload.EnqueueSavedFor(s, mine);
             _shareStatus.text = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            _sitePending = _upload.PendingFor(s.Id);
+            _shareQueued = _sitePending > 0 ? _shareStatus.text : null;   // a refusal queued nothing and stays
             _siteNext = 0f;
             _siteCountNext = 0f;
         }
 
         private static readonly GUIContent NotYourSpotText = new GUIContent("A website spot: only its owner can remove it from the website.");
-        private const string DeleteSitePrompt = "Removes this spot and all its runs from the website (not from the game).";
+        private const string DeleteSitePrompt = "The spot and all its runs there. The local spot stays.";
 
         /// Takes the runner's own spot off the website (its runs too), after
         /// the confirm box. The site refuses another
@@ -2944,6 +2951,7 @@ namespace ForestOverlay.Modules
                 _upload.DeleteFromSite(ask, delegate(string text)
                 {
                     if (_shareFor == null || ReferenceEquals(_shareFor, ask)) { _shareFor = ask; _shareForId = null; _shareStatus.text = text; }
+                    if (_community != null) { _community.WebInvalidate(); _siteNext = 0f; }   // the tick follows the website's list at once (T-1068)
                 });
             });
         }
@@ -2951,7 +2959,7 @@ namespace ForestOverlay.Modules
         private void SetSpawnHere(Segment s)
         {
             Vector3 p;
-            if (!TryPlayerPosition(out p)) { _status = "No player ref."; return; }
+            if (!TryPlayerPosition(out p)) { _status = NoGame; return; }
 
             s.SpawnPosition = p;
             s.SpawnYaw = Ctx.Player.Transform.eulerAngles.y;

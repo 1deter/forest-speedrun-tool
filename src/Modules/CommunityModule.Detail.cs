@@ -76,7 +76,7 @@ namespace ForestOverlay.Modules
             string site = WebBase;
             if (string.IsNullOrEmpty(site))
             {
-                SetDetail(d, DetailState.Failed, "No website address set (Settings).");
+                SetDetail(d, DetailState.Failed, "No website address.");
                 return;
             }
             _detailBusy = true;

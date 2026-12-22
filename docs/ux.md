@@ -124,6 +124,17 @@ A "no" is a finding. The source is in brackets.
     where two or three words would do: on a screen full of data runners
     stop reading. [author, 2026-12-13]
 
+23c. Does a line appear only after a click or a confirm? It is a finding
+    unless it says something the screen does not already show: a
+    success whose result is on screen (saved, deleted, added, reset,
+    cleared, opened in the browser) gets no line; a failure or a refusal
+    gets a few words ("Not saved: <why>."), wrapped inside its frame
+    (`UiText.Draw`, never a one-line `MenuRows.Text`, which overflows);
+    a confirm box's second line names only what else goes. "On screen"
+    means it changes at once where the click was: a tick fed by the
+    website's list, not re-read yet, does not count. [author,
+    2026-12-21, T-1068: "trying to explain itself all the time"]
+
 ### F. Readable and reachable
 
 24. No clipped text at the smallest supported window (1366 x 768) and
@@ -358,3 +369,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-12-19 - T-1010 review (cloud, code of 4e95839b / f3c6c6fa against docs/mocks/T-1010.html rev 2; no game, no bridge): Settings > GENERAL SPEEDRUN.COM band, send box, finish footer, Runs tab picked run, RUNNER without SIGN IN; sizes / colours / words match in code (menu units = mock px / 1.35), 4 findings reported to main (1 sev 3: NOT SENT reason is one line, 140 chars, never clipped; 3 sev 1-2). First-run counts (check 32, from code): paste the key 2 (Settings, GENERAL, PASTE) + tick = 3; send from the finish panel 1 key (F8) + paste + ENTER. Screen part pending. Method: units from the mock's px / 1.35 checked against MenuRows.Kit (LabelSize 15 = 20 px, BandSize 10 = 13 px, CapSize 9 = 12 px); a text drawn by MenuRows.Text is never clipped, so a reason a data layer allows up to 140 characters needs a wrap in the box.
 - 2026-12-21 - T-0451 stage 1 review (cloud, code of fd6db7d against docs/mocks/T-0451.html rev 2; no game, no bridge): MOVE / SHOW bands, Go to row, ENTER GO line match the mock in code; 3 faults noted on T-0451 (ESC keeps the text, sev 2; a paste that cannot be used is silent, sev 1; greyed row gives no reason, sev 1), 1 inbox item for an older fault on the page (only the last hover note shows, sev 2). First-run counts (check 32, from code): Go to 2 clicks from the window (Views, the row) + typing + ENTER. Screen part pending. Method: for a new typed row, walk Esc, click elsewhere, Ctrl+V of junk and the disabled state through the kit and the window's ladder, not the row's doc comment.
 - 2026-12-22 - T-0451 stages 2 and 3 review (cloud, code of c8ea657a against docs/mocks/T-0451.html rev 2; no game, no bridge): Noclip and Fullbright rows, NOCLIP mode pieces, SCROLL SPEED, KEYS rows, notice; 3 faults noted on T-0451 (severity 2, 1, 1), 0 inbox items, 0 parked.
+- 2026-12-21 - T-1068 review (after-action text, cloud, code of 3c1e9c85; no game, no bridge; no mock of these lines): wording fixes and missed lines returned to the building thread, 0 inbox items; no click path changed (check 32 not walked). Screen part pending. Method: for a cut success line, check that something on that page really changes (a cached website list, an own spot whose button word stays the same); grep every status field and Say / report call, not only the files in the diff.

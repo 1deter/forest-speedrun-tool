@@ -383,7 +383,7 @@ namespace ForestOverlay.Modules
                 if (name.StartsWith("Mouse", StringComparison.Ordinal))
                 {
                     // the clicks that run this window: say so, keep waiting (T-0444)
-                    SetStatus("The mouse buttons are the Mouse buttons tick above. Press a key, or Esc to cancel.");
+                    SetStatus("Use the Mouse buttons tick.");
                     continue;
                 }
                 _capturing = false;
@@ -405,8 +405,8 @@ namespace ForestOverlay.Modules
         private void AddKey(string key)
         {
             int r = InputKeyList.Add(_keys, key);
-            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already in the block."); return; }
-            if (r == 2) { SetStatus(key + " has no place on the keyboard, so it is not added."); return; }
+            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already added."); return; }
+            if (r == 2) { SetStatus(key + " cannot be added."); return; }
             if (r == 3) { SetStatus("No room for another key."); return; }
             CommitKeys();
             EnsureBuilt();
@@ -814,7 +814,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent DefaultTip = new GUIContent("The keys the game's own bindings use for moving, jumping, sprinting and crouching, and the mouse.");
         private static readonly GUIContent WaitingText = new GUIContent("Press the key to add");
         private static readonly GUIContent CancelText = new GUIContent("ESC CANCELS");
-        private static readonly GUIContent NoKeysText = new GUIContent("No keys yet: ADD KEY, or DEFAULT KEYS for the moving keys.");
+        private static readonly GUIContent NoKeysText = new GUIContent("No keys yet.");
         private readonly GUIContent _sizeShown = new GUIContent(""), _opacityShown = new GUIContent(""), _colourName = new GUIContent("");
         private int _sizeShownFor = -1, _opacityShownFor = -1;
 

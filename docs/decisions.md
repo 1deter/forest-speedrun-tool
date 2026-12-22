@@ -2423,6 +2423,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   says so on the run's page; whether those runs stop counting one day is
   the author's call. Replaces
   save-editor.md question 8's "nothing to build".
+- **No line for what the screen already shows** (author, 2026-12-21, QA note 12, T-1068): text that appears only after a click or a confirm was "poorly formatted and honestly is sometimes completely redundant - sometimes clipping out of the UI frames ... ruining the minimalism of the UI because it's trying to explain itself all the time". A success whose result is on screen says nothing; a failure or refusal stays, short and wrapped in its frame; a confirm box's second line names only what else goes. The check: docs/ux.md 23c. Replaces the held-reports "one grey line says what went" (T-0782) and T-0321's reset line.
 
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
