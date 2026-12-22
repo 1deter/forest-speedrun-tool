@@ -185,6 +185,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFinishedDockCalledStairsEndsItsOwnBlueprint()
+        {
+            Vector3 at = new Vector3(650f, 95f, -693f);
+            var b = new List<RunBuilding>
+            {
+                Building(1f, RunBuilding.Placed, "Dock", at),
+                Building(1.5f, RunBuilding.Placed, "Stairs", at + new Vector3(1f, 0f, 0f)),
+                Building(6f, RunBuilding.Built, "Stairs", at + new Vector3(1f, 0f, 0f)),   // the stairs' own blueprint, not the dock
+                Building(7f, RunBuilding.Built, "Stairs", at + new Vector3(0.007f, 0f, 0f)),
+            };
+            float[] until = ReplayMarks.Until(b);
+            Assert.Equal(7f, until[0]);
+            Assert.Equal(6f, until[1]);
+            Assert.True(float.IsPositiveInfinity(until[3]));
+        }
+
+        [Fact]
         public void APlacedBlueprintShowsUntilItIsFinishedThere()
         {
             var b = new List<RunBuilding>
@@ -192,7 +209,7 @@ namespace ForestOverlay.Tests
                 Building(1f, RunBuilding.Placed, "Wall", new Vector3(0f, 0f, 0f)),
                 Building(2f, RunBuilding.Placed, "Wall", new Vector3(10f, 0f, 0f)),   // never finished
                 Building(3f, RunBuilding.Built, "Wall", new Vector3(0.5f, 0f, 0f)),   // the first one, finished
-                Building(4f, RunBuilding.Built, "Fire", new Vector3(10f, 0f, 0f)),    // another kind: not the second
+                Building(4f, RunBuilding.Built, "Fire", new Vector3(10.1f, 0f, 0f)),  // another kind: not the second
             };
             float[] until = ReplayMarks.Until(b);
             Assert.Equal(3f, until[0]);

@@ -114,8 +114,7 @@ namespace ForestOverlay.Data
         }
 
         /// For each building, the time it stops showing: a placed blueprint
-        /// until the same kind is finished at the same place after it, a
-        /// finished one never (+inf).
+        /// until it is finished (FinishedBy), a finished one never (+inf).
         public static float[] Until(IList<RunBuilding> b)
         {
             int[] by = FinishedBy(b);
@@ -147,6 +146,11 @@ namespace ForestOverlay.Data
         /// placed again (cancelled, then put back): it goes with it.
         public const float SameAgain = 0.3f;
 
+        /// A finished building with no blueprint of its own kind, this close (m)
+        /// to one of another kind, is that one: the game's finished dock says
+        /// Stairs (live 2026-12-22, T-0972).
+        public const float SameSpot = 0.05f;
+
         // Per building: the finished one a blueprint became, or -1. Each
         // finished one takes the nearest blueprint of its kind not taken yet:
         // pieces of one wall can stand closer than SamePlace.
@@ -155,21 +159,9 @@ namespace ForestOverlay.Data
             int n = b == null ? 0 : b.Count;
             int[] by = new int[n];
             for (int i = 0; i < n; i++) by[i] = -1;
-            for (int j = 0; j < n; j++)
-            {
-                if (b[j].State != RunBuilding.Built) continue;
-                int near = -1;
-                float best = SamePlace * SamePlace;
-                for (int i = 0; i < j; i++)
-                {
-                    if (by[i] >= 0 || !Before(b[i], b[j]) || b[i].Kind != b[j].Kind) continue;
-                    float d = (b[j].P - b[i].P).sqrMagnitude;
-                    if (d > best || (d == best && near >= 0)) continue;
-                    best = d;
-                    near = i;
-                }
-                if (near >= 0) by[near] = j;
-            }
+            bool[] had = new bool[n];
+            for (int j = 0; j < n; j++) had[j] = Take(b, by, j, true, SamePlace);
+            for (int j = 0; j < n; j++) if (!had[j] && !IsWallPiece(b[j].Kind)) Take(b, by, j, false, SameSpot);
             // The ones none took.
             for (int i = 0; i < n; i++)
             {
@@ -184,6 +176,24 @@ namespace ForestOverlay.Data
                 }
             }
             return by;
+        }
+
+        // Finished building j takes the nearest blueprint within `reach` left to take.
+        private static bool Take(IList<RunBuilding> b, int[] by, int j, bool sameKind, float reach)
+        {
+            if (b[j].State != RunBuilding.Built) return false;
+            int near = -1;
+            float best = reach * reach;
+            for (int i = 0; i < j; i++)
+            {
+                if (by[i] >= 0 || !Before(b[i], b[j]) || (sameKind && b[i].Kind != b[j].Kind)) continue;
+                float d = (b[j].P - b[i].P).sqrMagnitude;
+                if (d > best || (d == best && near >= 0)) continue;
+                best = d;
+                near = i;
+            }
+            if (near >= 0) by[near] = j;
+            return near >= 0;
         }
 
         private static bool Before(RunBuilding placed, RunBuilding built)

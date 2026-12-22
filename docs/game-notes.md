@@ -1062,7 +1062,8 @@ ghost in `DelayedDestroy` - a prefix reads `_type` / `_ghost` first.
 In multiplayer a blueprint other than a wall is placed without its
 `Trigger` switched on (`PlaceGhostRoutine` 0481 -> 0571), so it is not seen.
 
-**Walls, floors and the like (IL, 2026-12-22, T-0972; not yet seen live).**
+**Walls, floors and the like (IL, 2026-12-22, T-0972; walls, floors,
+fences, stairs, a dock and a log cabin confirmed live).**
 `TheForest.Buildings.Creation.*Architect` lay logs out in
 `CreateStructure(bool isRepair)`, one `Instantiate` per log from the class's
 own `_logPrefab` / `_logPrefabs` / `_stiltPrefab` or a `Prefabs.Instance`
@@ -1073,7 +1074,8 @@ meshes are never replaced, only blueprints change materials.
   and, with true, for a repair.
   Stairs, docks, coasters and cranes put their logs' root under the
   building only after it returns (`OnDeserialized`, IL; stairs live
-  2026-12-22, 11634c05).
+  2026-12-22, 11634c05). A finished dock's `Craft_Structure._type` reads
+  `Stairs`, not `Dock` (live, one placed by a probe).
 - **A placed wall / fence / path** (`WallArchitect` and its subclasses):
   `OnPlaced` makes one `*ChunkArchitect` object per segment a frame later,
   each with its own `Craft_Structure` (`_type` None); each runs

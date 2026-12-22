@@ -308,10 +308,10 @@ namespace ForestOverlay.Game
 
             // for the figure and the houses (all else here is unlit): from the viewer, so what
             // is looked at is lit in every view, and one from the side for its shape. At
-            // 4 and 2 skin, shirt and cabin burnt out to white (live 2026-12-22, 11634c05); a
-            // quarter of that light puts them at about half of white (linear colour).
-            _sun = SampleLight(1f);
-            _side = SampleLight(0.5f);
+            // 4 and 2 skin, shirt and cabin burnt out to white (live 2026-12-22, 11634c05); at
+            // 1 and 0.5 it was too dark again; these were picked by eye in game (T-0979).
+            _sun = SampleLight(1.6f);
+            _side = SampleLight(0.8f);
 
             // the replay's sample: a built house and a blueprint beside the path, three event markers
             _replay = _scene.AddComponent<ReplayBehaviour>();

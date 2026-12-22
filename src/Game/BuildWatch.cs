@@ -96,6 +96,9 @@ namespace ForestOverlay.Game
         // Each blueprint once (gotcha 52: a hook can run twice before the
         // Destroy lands); cleared per run.
         private static readonly HashSet<int> Seen = new HashSet<int>();
+        // Placed blueprint (instance id) -> its kind, for when it is finished: the
+        // game's finished dock says Stairs (live 2026-12-22, T-0972).
+        private static readonly Dictionary<int, string> PlacedKind = new Dictionary<int, string>();
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
@@ -182,6 +185,7 @@ namespace ForestOverlay.Game
         {
             Forget();
             Seen.Clear();
+            PlacedKind.Clear();
             _drawn.Clear();
             _runPieces = 0;
         }
@@ -376,6 +380,9 @@ namespace ForestOverlay.Game
         {
             int key = ghost.GetInstanceID() * 2 + (state == RunBuilding.Built ? 1 : 0);
             if (!Seen.Add(key)) return;
+            string placedAs;
+            if (state == RunBuilding.Placed) { if (!string.IsNullOrEmpty(kind)) PlacedKind[ghost.GetInstanceID()] = kind; }
+            else if (PlacedKind.TryGetValue(ghost.GetInstanceID(), out placedAs)) kind = placedAs;
             if (string.IsNullOrEmpty(kind)) kind = NameOf(ghost);
 
             Transform t = ghost.transform;
