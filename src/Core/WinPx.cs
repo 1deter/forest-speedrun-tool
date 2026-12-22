@@ -314,7 +314,7 @@ namespace ForestOverlay.Core
         // Outside the window (K 1) the HUD draws through a scaling matrix: a rect under two screen
         // pixels on a side (a rule, a separator, an outline) is put on the whole pixels it lights,
         // at least one, and drawn as pixels with no matrix - one unit under a scale below 1 lit no
-        // pixel row at some places (the finish screen's rules, T-1290; frames: Frame, T-1254).
+        // pixel row at some places (the finish screen's rules, T-1290; frames: Frame, T-1272).
         // Thicker rects light whole pixels anyway and are left as they are.
         private static bool HairlineDrawn(Rect r, Texture t)
         {
