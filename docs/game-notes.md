@@ -1195,6 +1195,15 @@ All in `PlayerStats` (IL):
 
 Full health is 100 (`Health`, `HealthTarget`).
 
+**God mode refills health** (IL, 2026-12-22, T-1181): `PlayerStats.Update`'s last instructions write
+`Health` = `HealthTarget` = 100 while `Cheats.GodMode` is on (nothing else: `Energy` / `Stamina`
+are `InfiniteEnergy`'s); `Hit` writes `Health` = 100 too. **All damage goes through
+`public void HealthChange(float amount)`** (one overload; adds `amount` to both) from
+`Hit(int, bool, DamageType)` (enemies, traps, falls, fire, poison, hunger, thirst, drowning,
+cold), `Explosion(float, bool)`, `Bleed` and `HitShark`; only `Fell` (-200) and scripted scenes
+(28 after a knock-out, 11 after the boss) write the fields past it. `Hit` and `Explosion` also
+spend armour, show blood and can infect. `Health` climbs to `HealthTarget` at 0.5 a second.
+
 **The blood overlay** is `BleedBehavior`: static `BloodAmount`, faded in
 `Update` by an amount scaled by static `BloodReductionRatio`.
 `PlayerStats.Awake` resets them to `0` / `1`; `KillPlayer` sets the ratio to
@@ -1853,6 +1862,29 @@ the live player wears (a run file holds no clothes or face).
   empty raised fist). It must go by the recorded states: the copy's own
   controller keeps starting a fade from `lighterIdle` to an idle state
   (seen live, 11634c05; that the run did not record that fade is inferred).
+- **Lights and fire in the hand** (IL 2026-12-22, nothing proved live; the
+  fuller read: `tasks/notes/pc-2026-12-22-il/lights.md`; T-1183):
+  - Lighter: lit = `LighterControler._lighterFlame.activeSelf`, no flag.
+    `SparkLighter` every 0.5 s while it is off: the strike sound
+    (`PlayerSfx.LighterSparkEvent`), then 1 in 2 lights it, the 10th always
+    (`_sparks` counts). `TurnLighterOff` 10 to 34 s later, and 1 hit in 4;
+    it strikes again by itself. No rule for rain or water in the class.
+  - `LightFlicker` (which light has it is prefab data): intensity =
+    `Lerp(_minIntensity, _maxIntensity, PerlinNoise(seed, time * _flickerSpeed))`.
+  - Flashlight: `BatteryBasedLight._mainLight.enabled` and `.intensity`,
+    `_fillLight` with it. Steady above a battery of 50, a new random value
+    every frame between 5 and 20, fades to 0 when empty.
+  - Burning weapon: `BurnableCloth.State` 5 or `BurnableItem._state` 2. The fire is
+    instantiated from `_weaponFirePrefab` under `_weaponFireSpawn` (else the
+    cloth), then `weaponFireParticleController` unparents its particles and
+    follows the weapon: a copy of the hand has none. Its light: particle
+    size 1.2 (x 0.75 swinging) x 3/7 (cloth, x 0.8 swinging) or 6/7 (item). It does not
+    shrink with the fuel.
+  - Molotov, flare: `LightableItemController.fire` / `LightableFlareController.fire`
+    and `flareHeldAnimSetup._flareLight`, by `activeSelf`; `isLit` and
+    `flareIsLit` turn true at the button, up to 2.35 s early.
+  - Player on fire: `PlayerStats.PlayerFlames.activeSelf`. Logs on the
+    shoulder: `LogControler._logsHeld[0]` and `[1]`, by `activeSelf`.
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean

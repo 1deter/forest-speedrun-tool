@@ -43,10 +43,10 @@ concept before changing its feature. Where the code lives:
   is kinematic and moved every frame, no collider is switched off, so cave
   mouths, water and story triggers still notice him; the cave state follows
   the position four times a second. His air under water does not drain
-  (`Noclip.HoldsAir`, one constant), and he is in the game's god mode for the
-  flight (`DeathModule.HoldGodMode`: health full, his own setting back when it
-  ends, never in a run). A shark's bite and a fall trigger do not ask god mode,
-  so `DeathHooks.Unharmed` stops those two. Taking off ends a timed attempt as Go to
+  (`Noclip.HoldsAir`, one constant), and nothing takes health or gives any for
+  the flight (`DeathModule.HoldUnharmed` -> `DeathHooks.Unharmed`, T-1181: damage,
+  hits, bites and fall triggers are skipped; not the game's god mode, which
+  refills health; never in a run). Taking off ends a timed attempt as Go to
   does; the restart key goes back to the spot. It is refused, with a notice
   that says why, on a rope, a cliff, the raft, the sled or the glider, in the
   plane, a cutscene or a death; when one of those, a teleport or a load takes
@@ -495,9 +495,10 @@ concept before changing its feature. Where the code lives:
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
   rebreather, the warm suit; T-1135, T-1141), equipped from the restored
-  bag; the inventory, stats and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
-  (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
-  runner is held in god mode, as in noclip (T-1100). A recording with no
+  bag; health, stamina, energy, food and water
+  are the runner's from WATCH again (T-1181); the inventory and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
+  (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
+  no healing: damage is skipped, as in noclip (T-1100, T-1181). A recording with no
   spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is.
   At the title screen there is no world (T-0974): WATCH of a spot with a start

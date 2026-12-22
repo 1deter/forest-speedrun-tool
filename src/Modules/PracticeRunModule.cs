@@ -499,8 +499,7 @@ namespace ForestOverlay.Modules
             {
                 // Only the next few seconds of the comparison (author, QA
                 // 2026-09-26): from where its ghost is now, or its start.
-                // The replay camera shows the whole line (its trajectory
-                // view frames the stretch it is on).
+                // The replay camera shows the whole line.
                 float from = running ? _timer.Run.Recorder.Elapsed : 0f;
                 int s, e;
                 _referenceLine.Window(from, from + LineAhead, out s, out e);

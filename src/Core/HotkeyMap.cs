@@ -159,6 +159,12 @@ namespace ForestOverlay.Core
         public void HoldTyping() { _typingFrame = Time.frameCount; }
         public void ReleaseCapture() { _captureFrame = -10; }
 
+        // A replay showing re-asserts this every frame: the restart keys do nothing
+        // (Data/HotkeyGate.Restarts), the overlay's window open or not. A frame stamp, so it lapses by itself.
+        private int _noRestartFrame = -10;
+
+        public void HoldRestarts() { _noRestartFrame = Time.frameCount; }
+
         // The key a rebind just consumed. IMGUI delivers the KeyDown event
         // during OnGUI, which runs AFTER Update - so without this, the very
         // key you bound could still be seen by Input.GetKeyDown and fire
@@ -359,6 +365,7 @@ namespace ForestOverlay.Core
             FillKeys(KeyModes.Global);
             for (int m = 0; m < KeyModes.Count; m++) _modeOpen[m] = ModeOpen(m);
             float dt = Time.unscaledDeltaTime;
+            bool noRestart = Time.frameCount - _noRestartFrame <= 1;
             for (int i = 0; i < _bindings.Count; i++)
             {
                 Binding b = _bindings[i];
@@ -367,7 +374,8 @@ namespace ForestOverlay.Core
                 KeyCode key = (KeyCode)_keys[i];
                 if (key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 if (key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
-                // An open mode owns its keys (ui-pass round 5): R rewinds a replay, it does not restart.
+                if (noRestart && Data.HotkeyGate.Restarts(b.Id)) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                // An open mode owns its keys (ui-pass round 5): Space pauses a replay, it does nothing else.
                 if (KeyModes.Owned(_keys[i], _allKeys, _modes, _bindings.Count, _modeOpen)) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 bool allowed = Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText(_keys[i]));
                 if (b.Hold != null)

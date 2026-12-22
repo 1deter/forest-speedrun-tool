@@ -109,7 +109,10 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   progress, weight by their rates) would drift more than 0.02; the 35
   blend-tree floats (`af|`) and the body's yaw (`ay|`) read with the
   position (30 Hz) and keyed when their extrapolation drifts (0.003 /
-  0.5 deg); the held items (`ah|`) from the live equipment slots. About
+  0.5 deg); the held items (`ah|`) from the live equipment slots, and what
+  their parts do (`hp|` / `hs|`, T-1183, `Data/HeldFxTrack`): the lighter's
+  flame, the flashlight, fire on a weapon, a lit molotov or flare, logs on the
+  shoulder, as switches when they change. About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
   the live arms: tasks/notes/T-0387.md. Playback in game: a copy of the
@@ -199,22 +202,22 @@ in game): a ghost with a body and the replay camera** (*Order* items 1,
   own camera through a second `FreeCamBehaviour` (gotchas 56 / 58: nothing
   copied or switched off; `FreeCamBehaviour.InUse` refuses a second flyer,
   so freecam and the replay camera exclude each other). Views
-  (`Data/ReplayCamera`, tested): **chase** (7 m behind, 4.5 before T-0979, above, looking
-  at the chest, smoothed at rate 6), **first person** (the recorded eye
-  and look, not smoothed; no look track = the heading, level), and
-  **trajectory** (side-on to the path from 2 s before to 4 s after,
-  distance fitted to the camera's fov / aspect, smoothed at rate 2.5; the
-  framed stretch drawn white). The player is held (HoldsPlayer) and no
+  (T-1180, three since 2026-12-22: decisions.md *The replay's views*;
+  `Data/ReplayCamera`, `Data/OrbitView`, tested): **first person** (the default: the
+  recorded eye and look, not smoothed; no look track = the heading, level),
+  **third person** (centred on the ghost's chest; opens 7 m behind; the mouse
+  turns it, the wheel zooms 2 to 60 m, nothing else does; no wall test) and
+  **free** (flown on FLY's keys). The player is held (HoldsPlayer) and no
   triggers are read while it is on, so no run arms or starts. Keys with
   the window closed: Space, Left / Right (Shift 5 s), `,` / `.`, Up /
-  Down, 1 2 3 / V, R, Esc. Ends on Esc, its key, F9 off, run mode, a run
+  Down, 1 2 3 / V, Esc; Space at the end plays it again, and the restart
+  keys do nothing (`HotkeyMap.HoldRestarts`). Ends on Esc, its key, F9 off, run mode, a run
   starting, or a load tearing the camera down. Log lines `Replay camera:
   on / view / off`; HUD `Replay`.
 - **Bridge check:** a segment with a finished run (practice mode on, Go
   to it), then `call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleReplayCamera`,
-  `wait 2`, `shot replay-chase`; `set ..._modules[practicerun]._camView FirstPerson`,
-  `shot replay-fp`; `set ..._camView Trajectory`, `wait 2`, `shot
-  replay-traj`; `set ..._clock.Paused true` + `set ..._clock.T <s>` to
+  `wait 2`, `shot replay-fp`; `set ..._modules[practicerun]._camView ThirdPerson`,
+  `wait 1`, `shot replay-tp`; `set ..._clock.Paused true` + `set ..._clock.T <s>` to
   pick the moment; `call ..._modules[practicerun].ToggleReplayCamera` ends it
   (check `_camOn` false and the view back on the player). A run recorded
   on this version first, for the look track (`l|` lines in

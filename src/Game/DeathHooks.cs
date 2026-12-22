@@ -89,8 +89,8 @@ namespace ForestOverlay.Game
         public static Action ChainStarted;
         public static Action Forgotten;
 
-        /// Noclip is flying the player (the practice file's DeathModule sets it each frame): the two ways to
-        /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing (noclip, a replay).
+        /// Noclip or a replay has the player (the practice file's DeathModule sets it each frame): nothing
+        /// takes health and nothing kills, a fall trigger's Fell and CheckDeath here, the rest in Game/DeathTools.
         public static bool Unharmed;
 
         /// A practice spot holds the player until the first move (the practice file's run module
@@ -262,6 +262,7 @@ namespace ForestOverlay.Game
                 if (health > 0f) return true;
                 if (IsDead(__instance)) return true;
                 if (GodMode()) return true;
+                if (Unharmed) return false;
 
                 // Drowning is always a real death (DeathInWater ->
                 // KillMeFast -> GameOver), whatever DeadTimes says.

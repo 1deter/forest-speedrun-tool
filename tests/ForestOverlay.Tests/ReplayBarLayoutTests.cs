@@ -27,7 +27,7 @@ namespace ForestOverlay.Tests
             b.SpeedWordW = W("SPEED", 18f, s);
             b.SpeedW = W(speed, 18f, s);
             for (int i = 0; i < 3; i++) { b.ShowW[i] = W(ReplayBar.ShowWords[i], 18f, s); b.ShowCapW[i] = Cap((i + 1).ToString(), s); }
-            for (int i = 0; i < 4; i++) b.ViewW[i] = W(ReplayBar.ViewWords[i], 18f, s);
+            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = W(ReplayBar.ViewWords[i], 18f, s);
             b.ViewCapW = Cap("V", s);
             b.Hints = hints;
             b.Place();
@@ -78,13 +78,13 @@ namespace ForestOverlay.Tests
             // A right group that fits only without its caps: one row, no caps.
             ReplayBarLayout b = new ReplayBarLayout { S = 1f, Left = 0f, Right = 1000f, ClockW = 100f, TotalW = 100f, SpeedWordW = 60f, SpeedW = 40f, ViewCapW = 30f };
             for (int i = 0; i < 3; i++) { b.ShowW[i] = 40f; b.ShowCapW[i] = 30f; }
-            for (int i = 0; i < 4; i++) b.ViewW[i] = 30f;
-            // without caps: 3*40 + 2*22 + 26 + 4*30 + 3*22 = 376 -> starts 624; with: + 4 * 40 = 536 -> 464
+            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = 47f;
+            // without caps: 3*40 + 2*22 + 26 + 3*47 + 2*22 = 375 -> starts 625; with: + 4 * 40 = 535 -> 465
             // SPEED centred: (1000 - 108) / 2 = 446 .. 554
             b.Place();
             Assert.False(b.TwoRows);
             Assert.False(b.Caps);
-            Assert.Equal(624f, b.RightX);
+            Assert.Equal(625f, b.RightX);
         }
 
         [Fact]
@@ -97,9 +97,11 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void The_view_word_is_the_mocks_TOP()
+        public void The_views_are_first_person_third_person_and_the_free_cam()
         {
-            Assert.Equal(new[] { "CHASE", "FIRST PERSON", "TOP", "FREE" }, ReplayBar.ViewWords);
+            Assert.Equal(new[] { "FIRST PERSON", "THIRD PERSON", "FREE" }, ReplayBar.ViewWords);
+            for (int i = 0; i < ReplayBar.ViewWords.Length; i++)
+                Assert.Equal(ReplayBar.ViewWords[i].ToLowerInvariant(), ReplayCamera.Label((ReplayView)i));   // the log's word
         }
     }
 }

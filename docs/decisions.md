@@ -2395,7 +2395,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **The game's Ghost building tint list** (author, 2026-12-20, card on QA #41, T-0997): its choices show the game's own tint pictures (not our drawn cubes, not names alone), and the list takes no typing; other lists keep their typing. Each choice shows both of the row's cubes, as the closed row does (author, 2026-12-20, card; T-1030).
 - **The game's settings sliders in our style** (author, 2026-12-20, card on QA #40, T-0996): the brightness and contrast rows show the typed number and keep a small mark at the game's default.
 - **Noclip, fullbright and Go to on Views > WORLD, before 1.0** (author, 2026-12-21, project thread decision card, T-0451; mock `docs/mocks/T-0451.html` rev 2, accepted as the design to build): the left column gets the bands MOVE (Freecam, Noclip with its own key, Go to = typed or pasted `x y z`, commas allowed, ENTER) and SHOW (the rows it had, Fullbright last as slider + tick, no key by default). Noclip flies the real player and is drawn in the world as freecam is; the flying speed is SCROLL in flight, shown in the key list, freecam too, no speed row. Freecam and Noclip end each other; leaving noclip lands without fall damage. Noclip and Go to end a timed attempt as Go does; practice file only. Typed coordinates are kept here on the author's word although *A tool that grows with the runner* (2026-11-30) moved them out of first views (forest-ux and forest-advisor named the clash; the author chose "Build all three as mocked"). T-0451's "after v1" hold is lifted.
-- **Nothing can hurt the player in noclip** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `DebugViewModule`'s `HoldGodMode` call): the game's god mode is on for the flight, which also fills his health, and his own setting is back when it ends.
+- **Nothing can hurt the player in noclip** (the project's coordinator, 2026-12-22, T-0451), **and nothing heals them** (author, 2026-12-22, T-1181: *The replay's views*): the damage is skipped (`DeathModule.HoldUnharmed`), not the game's god mode, which fills health.
 - **Noclip holds the player's air under water** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `Noclip.HoldsAir`): a flight through a lake would drown him after about 25 s.
 
 ## Answers 2026-12-21 (project chat, after the meeting with the speedrun.com admin)
@@ -2979,8 +2979,8 @@ his to overturn.
   replay: the frame a family spawns, when its members are in no list
   yet. While a restore runs, whatever the game's "enemies" pool has out
   is now hidden too (the pool lists a member in the spawn call itself).
-  With main's v0.24.489 merged in: a replay holds the runner's god mode
-  (PR 127, `DeathModule.HoldGodMode` from the replay camera's tick), so
+  With main's v0.24.489 merged in: a replay keeps the runner from harm
+  (PR 127, since T-1181 `DeathModule.HoldUnharmed` from the replay camera's tick), so
   an enemy still live during the wait cannot hurt him; and an enemy
   copy is posed by the player model's own routine (`ArmsReplica.Pose`,
   one posing for every copy).
@@ -3081,8 +3081,8 @@ the mock does not say was chosen while building, all open to change:
   are those of a comparison swapped in the middle of a run, until it ends:
   copying its held items then is a hitch). Any runner's ghost wears the viewer's face
   and clothes: the run file has neither.
-- **The chase camera** stands 7 m behind, not 4.5: the body is 4.7 high and
-  only its upper half fitted.
+- **The camera behind the ghost** (since T-1180 where THIRD PERSON opens) stands 7 m
+  behind, not 4.5: the body is 4.7 high and only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
 
@@ -3144,6 +3144,47 @@ The game's own models instead of wire boxes; all open to change:
 - **Views' preview** shows the game's log cabin and a shelter blueprint (plain
   blue there: the game's blueprint look is black on the dark ground); at the
   title screen, plain grey houses like the mock's.
+
+## The replay's views, keys and health (author, 2026-12-22, project chat)
+
+- **Three views** (T-1180): "get rid of the CHASE view as it's kinda useless, and just then
+  have 3 view modes: first person (default), third person (allows you to move your
+  camera pivoted and centered on the player, with zooming in/out DOES NOT SHIFT
+  CAMERA AUTOMATICALLY LIKE THE WEBSITE ...), free cam (as is) ... i think the other
+  modes are redundant". CHASE and TOP are gone from the bar, the V key, Views > REPLAY and its
+  preview; this replaces the mocks' four words (T-0712-modes, T-0712-views). Build
+  choices of the thread: it opens behind the runner at each replay and keeps the
+  zoom; the wheel zooms (SCROLL ZOOM in the key row); no wall pulls it in, which
+  would be a zoom nobody asked for; the bar's word stays FREE.
+- **The website's Follow** (T-1182) is the same rule: "the follow 3d view keeps
+  shifting the camera and makes it hard to see what's going on". It keeps the angle
+  the viewer had in 3D. A wall in the way is cut away instead of moving the
+  camera in front of it (the 2026-10-02 fix did that).
+- **No start-over key in a replay**: "a bit unnecessary, i mean we already have playback keys
+  + a scrub bar, and space at the end of the replay would do the same". R and its
+  row on KEYS are gone; SPACE at the end plays it again.
+- **The restart keys do nothing in a replay**, or while WATCH loads its start (only Esc cancels it), whatever they are bound to: "if you're in
+  the replay view, you probably want to watch the replay rather than instantly going
+  to restart a run". Restart, Restart from checkpoint and the new-game key; Esc
+  leaves the replay first. The menu's RESTART still works.
+- **Noclip and replays never refill health** (T-1181): "noclip + replay shouldn't refill your
+  health". The game's god mode did it: its update writes 100 every frame. Now
+  damage is skipped and health left alone; after a WATCH that loaded the spot's start the runner
+  gets back the health, stamina, energy, food and water they had.
+
+**The lighter and other lights in the hand** (T-1183): "that it accurately
+captures the lighter state ... since we want accurate replays" (author,
+2026-12-22). Build choices of the thread, open to change:
+
+- New runs record it; the flame on or out, the flashlight's brightness, fire
+  on a weapon, a lit molotov or flare, the player on fire, logs on the shoulder. A flame's flicker is noise
+  in the game, so a replay makes its own.
+- **An older run** never shows the watcher's own flame: its lighter and
+  flashlight are lit while in the hand (they come on by themselves), nothing burns.
+- A replay sounds the lighter's strikes and what burns, while it plays; a paused
+  one is silent, and so is a run's ghost beside the runner. Left out: the clicks of the
+  flashlight, putting the lighter away and quenching a weapon, which belong to the
+  runner's one-off sounds (docs/replay-coverage.md *Sounds*).
 
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 

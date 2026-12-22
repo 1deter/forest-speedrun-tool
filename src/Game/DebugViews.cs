@@ -976,11 +976,6 @@ namespace ForestOverlay.Game
         public readonly Vector3[] FigureVerts = new Vector3[ForestOverlay.Data.GhostFigure.Vertices];
         public int FigureCount;
 
-        /// The replay camera's trajectory view: the stretch of the
-        /// comparison it frames, drawn bright over the line.
-        public readonly Vector3[] PathWindow = new Vector3[96];
-        public int PathCount;
-
         /// Checkpoint markers on the comparison line (T-0371): where its run
         /// reached each split and its end. A dot with a dark ring each
         /// (drawn by the module as GUI discs, T-0384);
@@ -1029,7 +1024,6 @@ namespace ForestOverlay.Game
         public static readonly Color CurrentColour = new Color(1f, 0.95f, 0.35f, 0.9f);
         public static readonly Color GhostColour = new Color(1f, 0.35f, 0.75f, 1f);
         public static readonly Color FailedColour = new Color(1f, 0.3f, 0.25f, 0.75f);
-        private static readonly Color PathColour = new Color(1f, 1f, 1f, 0.95f);
 
         // ------------------------------------------------------------------
         // Ribbons, not GL lines (T-0368): a GL line is always 1 px on D3D11,
@@ -1077,7 +1071,7 @@ namespace ForestOverlay.Game
         private void OnEnable() { try { if (Target == null) LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnEnable", ex); } }
         private void OnDisable() { try { LatePass.Unregister(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnDisable", ex); } }
         private void LateUpdate() { try { if (Target == null) LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.LateUpdate", ex); } }
-        public bool WantsLateDraw { get { return Show && (ReferenceCount >= 2 || CurrentCount >= 2 || FailedCount >= 2 || HasGhost || PathCount >= 2 || ExtraN > 0); } }
+        public bool WantsLateDraw { get { return Show && (ReferenceCount >= 2 || CurrentCount >= 2 || FailedCount >= 2 || HasGhost || ExtraN > 0); } }
         public void DrawLate(Camera camera) { DrawLines(camera); }
 
         private void OnRenderObject()
@@ -1128,7 +1122,6 @@ namespace ForestOverlay.Game
                 AddLine(ExtraLine[x], 0, ExtraCount[x], Faded(ExtraColours[x % ExtraColours.Length], ExtraOpacity), null, drop);
             AddLine(CurrentLine, 0, CurrentCount, Faded(CurrentColour, Opacity), null, drop);
             AddLine(FailedLine, 0, FailedCount, Faded(FailedColour, Opacity), null, drop);
-            AddLine(PathWindow, 0, PathCount, PathColour, null, drop);
 
             if (HasGhost)
             {

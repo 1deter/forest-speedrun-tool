@@ -340,11 +340,11 @@ namespace ForestOverlay.Modules
             }
             if (_freeCamOn && _freeCam.InputEnabled && !aerial) ScrollSpeed();
             TickNoclip();
-            // Nothing kills him in flight (PC check 2026-12-22: he died in deep sea, most likely a shark). His own setting is back with the landing.
+            // Nothing hurts the runner in flight (PC check 2026-12-22: died in deep sea, most likely a shark), and nothing heals them.
             if (NoclipOn)
             {
                 if (_deaths == null) _deaths = Host.Find<DeathModule>();
-                if (_deaths != null) _deaths.HoldGodMode();
+                if (_deaths != null) _deaths.HoldUnharmed();
             }
             TickBright();
 

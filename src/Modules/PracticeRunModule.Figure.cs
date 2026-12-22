@@ -78,6 +78,7 @@ namespace ForestOverlay.Modules
             _arms.SetHeld(NoHeld);      // not the last run's, nor what the player held at the copy
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
+            _arms.UseFx(null);
             AnimTrack an = src.Anim;
             if (an == null || !an.HasPose) return;
             _armsHashes = new int[an.Floats.Length];
@@ -88,6 +89,7 @@ namespace ForestOverlay.Modules
             System.Collections.Generic.List<int> ids = new System.Collections.Generic.List<int>();
             an.AllHeldIds(ids);
             _arms.Prepare(ids);   // one hitch now, not mid-replay
+            _arms.UseFx(an.Fx);
         }
 
         private void DestroyArms()
@@ -190,6 +192,7 @@ namespace ForestOverlay.Modules
                 _armsHeldIdx = held;
                 _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
             }
+            _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }
 

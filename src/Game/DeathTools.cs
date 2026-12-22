@@ -50,6 +50,7 @@ namespace ForestOverlay.Game
                 _harmony = new Harmony(harmonyId + ".deathtools");
                 PatchLanding();
                 PatchShark();
+                PatchDamage();
             }
             catch (Exception ex) { _log.LogWarning("DeathHooks: landing hook unavailable: " + ex.Message); }
         }
@@ -65,6 +66,45 @@ namespace ForestOverlay.Game
         }
 
         private static bool SharkPrefix() { return !DeathHooks.Unharmed && !DeathHooks.Held(); }
+        private static bool UnharmedPrefix() { return !DeathHooks.Unharmed; }
+
+        /// Held unharmed takes no damage without the game's god mode (false: a game update hid HealthChange).
+        public static bool Shields;
+
+        // All damage goes through PlayerStats.HealthChange(float amount), negative (IL, 2026-12-22; Fell
+        // aside, the death hooks have it). Hit and Explosion are skipped whole too: their screen blood,
+        // knock-back, spent armour and infection are harm as well. Healing still works.
+        private static void PatchDamage()
+        {
+            Type stats = GameBridge.FindGameType("PlayerStats");
+            if (stats == null) return;
+            BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            MethodInfo change = stats.GetMethod("HealthChange", inst, null, new[] { typeof(float) }, null);
+            if (change == null) { _log.LogWarning("DeathHooks: PlayerStats.HealthChange(float) not found - noclip and replays use god mode, which refills health."); return; }
+            _harmony.Patch(change, new HarmonyMethod(typeof(DeathTools).GetMethod("HealthChangePrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+            Shields = true;
+            HarmonyMethod skip = new HarmonyMethod(typeof(DeathTools).GetMethod("UnharmedPrefix", BindingFlags.Static | BindingFlags.NonPublic));
+            MethodInfo[] all = stats.GetMethods(inst | BindingFlags.DeclaredOnly);
+            for (int i = 0; i < all.Length; i++)
+            {
+                int args = all[i].GetParameters().Length;
+                if ((all[i].Name == "Hit" && args == 3) || (all[i].Name == "Explosion" && args == 2)) _harmony.Patch(all[i], skip);
+            }
+        }
+
+        private static bool HealthChangePrefix(float __0) { return !(DeathHooks.Unharmed && __0 < 0f); }
+
+        private static FieldInfo _healthField;
+
+        /// The live player's health; 0 with no player.
+        public static float HealthNow()
+        {
+            object stats = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Stats");
+            UnityEngine.Object live = stats as UnityEngine.Object;
+            if (live == null) return 0f;
+            if (_healthField == null) _healthField = stats.GetType().GetField("Health", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            return _healthField != null && _healthField.FieldType == typeof(float) ? (float)_healthField.GetValue(stats) : 0f;
+        }
 
         // The practice revive: full health and a clean screen; the module
         // then teleports to the practice spot.
