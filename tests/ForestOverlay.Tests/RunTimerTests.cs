@@ -53,10 +53,11 @@ namespace ForestOverlay.Tests
             Way(start, end, ways, body, out started, out finished);
         }
 
-        private static void Way(Trigger start, Trigger end, Vector3[] ways, bool body, out int started, out int finished)
+        private static void Way(Trigger start, Trigger end, Vector3[] ways, bool body, out int started, out int finished, params Trigger[] checkpoints)
         {
             Segment s = new Segment();
             s.Id = "way";
+            s.Checkpoints.AddRange(checkpoints);
             s.Start = start;
             s.End = end;
             RunTimer timer = new RunTimer();
@@ -67,7 +68,7 @@ namespace ForestOverlay.Tests
             for (int i = 0; i < ways.Length && finished < 0; i++)
             {
                 Vector3 at = ways[i];
-                timer.Frame(body ? PlayerBody.Of(at, float.NaN) : (PlayerBody)at, 0f, 1f / 60f, false, null, feed, i, sink);
+                timer.Frame(body ? PlayerBody.Of(at, float.NaN) : (PlayerBody)at, 0f, 1f / 60f, false, new Bag(), feed, i, sink);
                 if (started < 0 && sink.Starts > 0) started = i;
                 if (sink.Finishes > 0) finished = i;
             }
@@ -175,20 +176,25 @@ namespace ForestOverlay.Tests
             }
         }
 
-        [Fact]
-        public void AWanderingWayFinishesWhereverAPointDoes()
+        [Theory]
+        [InlineData(0)]     // no checkpoint
+        [InlineData(1)]     // an item he already holds
+        [InlineData(2)]     // a zone
+        public void AWanderingWayFinishesWhereverAPointDoes(int checkpoint)
         {
             // Zones side by side or over each other, ways that turn anywhere: never lost, never later.
-            System.Random r = new System.Random(12887);
+            System.Random r = new System.Random(12887 + checkpoint);
             Func<float, float> upTo = m => m * (float)r.NextDouble();
             Vector3[] ways = new Vector3[600];
             int finished = 0;
-            for (int n = 0; n < 15000; n++)
+            for (int n = 0; n < 8000; n++)
             {
                 Trigger start = Box(Origin, 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f));
                 Trigger end = Box(new Vector3(upTo(10f) - 5f, upTo(4f) - 2f, upTo(10f) - 5f), 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f));
                 Vector3 at = new Vector3(upTo(12f) - 6f, 0f, upTo(12f) - 6f), to = at;
                 string legs = "";
+                Trigger[] on = checkpoint == 0 ? new Trigger[0] : checkpoint == 1 ? new[] { Item(210, 1) } :
+                               new[] { Box(new Vector3(upTo(8f) - 4f, 0f, upTo(8f) - 4f), 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f)) };
                 for (int i = 0; i < ways.Length; i++)
                 {
                     ways[i] = at;
@@ -202,14 +208,14 @@ namespace ForestOverlay.Tests
                     at = at + left * (0.18f / (float)Math.Max(0.18, left.magnitude));
                 }
                 int s0, f0, s1, f1;
-                Way(start, end, ways, false, out s0, out f0);
+                Way(start, end, ways, false, out s0, out f0, on);
                 if (f0 < 0) continue;
                 finished++;
-                Way(start, end, ways, true, out s1, out f1);
+                Way(start, end, ways, true, out s1, out f1, on);
                 Assert.True(f1 >= 0 && f1 <= f0 && s1 <= s0, "start " + TriggerParser.Write(start) + ", end " + TriggerParser.Write(end) +
-                            ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1 + legs);
+                            (on.Length > 0 ? ", over " + TriggerParser.Write(on[0]) : "") + ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1 + legs);
             }
-            Assert.True(finished > 3000, "only " + finished + " ways finished");
+            Assert.True(finished > 1000, "only " + finished + " ways finished");
         }
 
         [Fact]
@@ -225,6 +231,11 @@ namespace ForestOverlay.Tests
             Way(Box(new Vector3(0f, -4f, 0f), 3f, 3f, 3f), Box(new Vector3(6.3f, 0f, 0f), 3f, 3f, 3f), new Vector3(-8f, 0f, 0f),
                 new Vector3(0.1f, 0f, 0f), true, out s, out f);
             Assert.True(s > 0 && f > s && f < 120, s + " " + f);
+
+            // The end inside such a low start zone (round 7).
+            Way(Box(new Vector3(0f, -1.85f, 0f), 5f, 0.5f, 5f), Box(new Vector3(2f, 0f, 0f), 1f, 1.5f, 1f), new Vector3(-8f, 0f, 0f),
+                new Vector3(0.1f, 0f, 0f), true, out s, out f);
+            Assert.True(s > 0 && f > s && f < 100, s + " " + f);
         }
 
         [Theory]
@@ -269,6 +280,11 @@ namespace ForestOverlay.Tests
             Way(start, end, new Vector3(0f, 12f, 0f), new Vector3(0f, -0.05f, 0f), true, out s, out f);
             Assert.True(s > 0);
             Assert.Equal(-1, f);
+        }
+
+        private sealed class Bag : IItemCounts
+        {
+            public int AmountOf(int itemId) { return 1; }
         }
 
         private sealed class Feed : ITimerEvents

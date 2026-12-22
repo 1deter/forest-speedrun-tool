@@ -3483,6 +3483,8 @@ finish counts as a new best.
   middle is in the start zone too: with his middle in both then (a loop,
   whose end lies about the start zone) he must leave the end first, exactly
   where he had to with a point. He has left it once his middle is out.
+  His middle never reaches a start zone lower than it: there the zones after
+  it stop waiting as soon as he stands in it clear of them.
 
 ## Run lines at the feet (author, 2026-12-22, project chat)
 

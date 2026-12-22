@@ -202,7 +202,13 @@ namespace ForestOverlay.Data
         {
             if (body.MiddleIn(ref _start, false)) { _entering = false; _arrived = true; return; }
             if (!body.Touches(ref _start)) { _entering = false; _brushed = !_stood; return; }
-            if (TriggerEvaluator.StandsIn(_start, body)) _stood = true;
+            if (TriggerEvaluator.StandsIn(_start, body))
+            {
+                _stood = true;
+                // Clear of the next zone: nothing of it is left to tell apart.
+                Trigger next = Next < Count ? _checkpoints[Next] : _end;
+                if (next.Kind == TriggerKind.Zone && !body.Touches(ref next)) _entering = false;
+            }
             else if (_stood) _entering = false;   // walked out over a low one
         }
 
@@ -225,7 +231,13 @@ namespace ForestOverlay.Data
         private void MakeCurrent(Trigger t, ref TriggerState state, bool atRunStart)
         {
             if (atRunStart && t.Kind == TriggerKind.Zone) TriggerEvaluator.Reset(ref state);
-            else TriggerEvaluator.ArmAsNext(ref state);
+            else
+            {
+                // A checkpoint fired while he came in: what is next now is
+                // armed, not primed.
+                _entering = _arrived = _brushed = false;
+                TriggerEvaluator.ArmAsNext(ref state);
+            }
         }
     }
 
