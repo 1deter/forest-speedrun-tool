@@ -22,3 +22,11 @@ Off 10 s, on, compared at once / 2 s / 10 s later. L1 cave with its own 11 (4 bi
 - NOT CHECKED: sound while off (the enemies have no AudioSource, theirs are FMOD events; not listened to), a live hit by the player on a hidden one, the boss, two players.
 - Seen beside it, not caused by it: `activeSkinnyCannibals` and `activeInstantSpawnedCannibals` grow with restarts (3 to 20 / 0 to 20) with the same number of enemies.
 - Pictures: `freeze-surface.jpg` (top A, bottom B-ALL: off, 2 s, 10 s after), `freeze-cave-harm.jpg` (off, 8 s, 6 s after on).
+
+## PR 124 at 09d54478 (T-0974, main v0.24.488 in it)
+- **WATCH at the title: PASS** twice, a fresh launch each time (`title-watch-surface.jpg`, `title-watch-cave.jpg`): the TIMES row picked, then the method ENTER calls. Surface (t16 surf, 29.2 s) and L1 cave (t17 cave, 7.1 s). The game loads (about 13 s), the replay plays in the real world with its enemies.
+- **Its end: PASS**: stopped in the middle (surface), stopped at the last frame (cave): at the spot's start, timer 0.00 and Armed, cave state right. Surface: a jump works and leaving the start box starts a run.
+- **Refusals at the title: PASS** (`title-refused.jpg`): the replay action shows REPLAY NOT STARTED, load a game first; the recordings list's Watch gives the status line "Load a game first." (read from the module, its list row was not on a screenshot). No camera in either.
+- **GAP, T-1100's**: the cave's live creepy hit the hidden runner during the replay (god mode off): it ended at the start with health almost gone and "LOW HEALTH". PR 127 is meant to stop that; the two together are not tested.
+- The runner is a wire capsule here: this branch hasn't PR 117's figure.
+- NOT CHECKED: a real click or ENTER key, a run spot, a spot with no start state.
