@@ -286,6 +286,7 @@ canvas[hidden] + .maptip { display: none; }
 body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
 body.fs > :not(.fsview) { display: none; }
 .fsview:focus { outline: none; }
+.fsmap .mapnote { bottom: 130px; }   /* over the bar and its keys */
 .fsmap { position: absolute; inset: 0; background: #0b1114; }
 .fsmap .mapnote { bottom: 130px; }   /* over the bar */
 .fstop { position: absolute; left: 24px; right: 24px; top: 16px; display: flex; align-items: baseline; gap: 32px; }
@@ -300,6 +301,7 @@ body.fs > :not(.fsview) { display: none; }
 .lrow .n { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrow.own .n { color: var(--yellow); }
 .lrow .sp { font-size: 13px; padding-right: 0; }
+.lrow.off > :is(.n, .tm) { color: #999; }
 .fsbar { position: absolute; left: 24px; right: 24px; bottom: calc(14px + env(safe-area-inset-bottom)); }
 .fsbar.rb { margin-top: 0; }
 .fsbar .tl { background: rgba(0,0,0,.55); }

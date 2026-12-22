@@ -14,19 +14,13 @@ window.RunMap = (function () {
   // is white with a dark edge.
   const ZONE_COLORS = { start: "rgb(60,200,90)", check: "#ffffff", end: "rgb(235,80,60)" };
   const ZONE_FILLS = { start: "rgba(60,200,90,.10)", check: "rgba(255,255,255,.05)", end: "rgba(235,80,60,.10)" };
+  /// The zones' names, not on a phone's small map: there they show in full screen.
+  function namesFit(canvas) { return window.innerWidth > 700 || !!canvas.closest(".fsview"); }
   function labelFont(k) { return "600 " + 12 * (k || 1) + "px Montserrat, sans-serif"; }
   const SEA = "#0a1822";
   // -1: south up (x grows to the left, z downwards); 1 would be north up.
   // Everything on screen goes through toScreen / fromScreen and blit.
   const UP = -1;
-
-  // The 12 places the plane can crash (PlaneCrashLocations.finalPositions,
-  // HullRef, read live 2026-09-27): x, z, yaw. A save uses one of them.
-  const PLANES = [
-    [-577.19, 1437.1, 333.3], [-117.11, 1496.41, 317.9], [-928.96, 998.02, 31.4], [-211.94, 563.2, 281.3],
-    [893.66, 349.33, 290.6], [239.32, 849.33, 20.3], [443.3, 645.09, 240.9], [816.57, 621.1, 121.5],
-    [-246.74, 417.52, 174.8], [447.31, 246.9, 97.0], [355.7, 1055.42, 10.6], [-437.69, 1416.01, 296.1],
-  ];
 
   // --- terrain, loaded once per page ---------------------------------------
   const terrain = { meta: null, image: null, heights: null, maps: new Set() };
@@ -138,7 +132,6 @@ window.RunMap = (function () {
     this.zones = [];       // { kind, at, radius | size + yaw, label, role }
     this.runs = [];        // { color, path: [[t,x,y,z,speed]...] }
     this.marks = null;     // one run's { run, events, buildings } (setMarks)
-    this.showBuildings = true; this.showMarkers = true;
     this.tipAt = null;     // the marker / building under the pointer or last tapped: { kind, item }
     this.time = 0;
     this.view = null;      // { cx, cz, scale } - pixels per metre
@@ -157,16 +150,12 @@ window.RunMap = (function () {
   RunMap.prototype.setZones = function (zones) { this.zones = zones; };
   RunMap.prototype.setRuns = function (runs, refit) { this.runs = runs; if (refit || !this.view) this.fit(); this.draw(); };
   RunMap.prototype.setTime = function (t) { this.time = t; this.draw(); };
+  /// The picked run: its dot is the larger one.
+  RunMap.prototype.setFocus = function (id) { this.focus = id; this.draw(); };
   /// One run's buildings and markers ({ run, events, buildings }), or null.
   RunMap.prototype.setMarks = function (marks) {
     if (marks === this.marks) return;
     this.marks = marks; this.tipAt = null; this.draw();
-  };
-  /// The Buildings / Markers switches.
-  RunMap.prototype.setMarkOptions = function (buildings, markers) {
-    this.showBuildings = buildings; this.showMarkers = markers;
-    if (this.tipAt && !(this.tipAt.kind === "building" ? buildings : markers)) this.tipAt = null;
-    this.draw();
   };
   /// "canopy" / "ground" (the aerial photo, with or without trees; "-dry":
   /// the sea hidden) or "relief".
@@ -257,33 +246,31 @@ window.RunMap = (function () {
     const relief = !!(photo || (this.showTerrain && terrain.image));
     if (relief) this.relief(w, h, photo, dpr);
     this.grid(w, h, relief);
-    if (relief) this.planes();
     this.names = [];
     for (const zn of this.zones) this.zone(zn);
-    if (this.marks && this.showBuildings) this.buildings(this.marks.buildings);
+    if (this.marks) this.buildings(this.marks.buildings);
 
     for (const run of this.runs) {
       const p = run.path;
       if (p.length < 2) continue;
-      // The whole line dim, the part already run bright.
+      // The whole line at once: the dot shows how far the run is.
       ctx.lineJoin = "round"; ctx.lineCap = "round";
       if (relief) {
         // A dark edge keeps a line readable on light ground.
         ctx.globalAlpha = 0.45; ctx.strokeStyle = "#000"; ctx.lineWidth = 4;
-        this.line(p, this.time);
+        this.line(p);
       }
-      ctx.globalAlpha = 0.28; ctx.strokeStyle = run.color; ctx.lineWidth = 1.5;
-      this.line(p, Infinity);
-      ctx.globalAlpha = 1; ctx.lineWidth = 2.2;
-      this.line(p, this.time);
+      ctx.globalAlpha = 1; ctx.strokeStyle = run.color; ctx.lineWidth = 2.2;
+      this.line(p);
     }
-    if (this.marks && this.showMarkers) this.markers(this.marks.events);
-    this.zoneNames();
-    for (const run of this.runs) {
+    if (this.marks) this.markers(this.marks.events);
+    if (namesFit(this.canvas)) this.zoneNames();
+    // The picked run's dot over the others', and larger.
+    for (const run of this.runs.slice().sort((a, b) => (a.id === this.focus) - (b.id === this.focus))) {
       const s = at(run.path, this.time);
       if (!s) continue;
       const [x, y] = this.toScreen(s[1], s[3]);
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(x, y, run.id === this.focus ? 6.5 : 5, 0, Math.PI * 2);
       ctx.fillStyle = run.color; ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = "#000"; ctx.stroke();
     }
@@ -349,18 +336,18 @@ window.RunMap = (function () {
   };
 
   /// The marker or building nearest a screen point within maxPx, among the
-  /// switched-on kinds: { kind: "event" | "building", item }. A building
+  /// picked run's: { kind: "event" | "building", item }. A building
   /// counts when its centre is close or the point is inside its footprint.
   RunMap.prototype.markAt = function (px, py, maxPx) {
     const m = this.marks;
     if (!m) return null;
     let best = null, bestD = maxPx;
-    if (this.showMarkers) for (const e of m.events) {
+    for (const e of m.events) {
       const [x, y] = this.toScreen(e[3], e[5]), d = Math.hypot(x - px, y - py);
       if (d < bestD) { bestD = d; best = { kind: "event", item: e }; }
     }
     if (best) return best;
-    if (this.showBuildings) for (const b of m.buildings) {
+    for (const b of m.buildings) {
       if (!buildingShown(b, this.time)) continue;
       const [x, y] = this.toScreen(...centreOf(b)), d = Math.hypot(x - px, y - py);
       if (d < bestD || inside(footprint(b).map(([wx, wz]) => this.toScreen(wx, wz)), px, py)) { bestD = Math.min(bestD, d); best = { kind: "building", item: b }; }
@@ -490,43 +477,13 @@ window.RunMap = (function () {
     }
   };
 
-  /// The plane: where the shown runs' saves had it (plugin v0.24.163+, a
-  /// `plane` per run) bright, the other crash sites faint; with no run that
-  /// knows, every site as it may be. A small hull, nose along its yaw.
-  RunMap.prototype.planes = function () {
-    const ctx = this.ctx, dpr = window.devicePixelRatio || 1, k = Math.max(6, Math.min(16, 30 * this.view.scale));
-    const known = this.runs.filter(r => r.plane).map(r => r.plane);
-    const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 30;
-    ctx.save();
-    ctx.lineWidth = 1;
-    // The recorded position is the save's own (it can sit a little off the
-    // site's reference point); draw it, and the sites no run used.
-    const draw = known.slice();
-    for (const site of PLANES) if (!known.some(p => near(p, site))) draw.push(site);
-    for (const pl of draw) {
-      const [x, z, yaw] = pl;
-      const bright = !known.length || known.includes(pl);
-      ctx.fillStyle = bright ? "rgba(235,235,235,.85)" : "rgba(235,235,235,.22)";
-      ctx.strokeStyle = bright ? "rgba(0,0,0,.7)" : "rgba(0,0,0,.2)";
-      const [sx, sy] = this.toScreen(x, z);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.translate(sx, sy); ctx.rotate(yaw * Math.PI / 180 + (UP === 1 ? 0 : Math.PI));
-      ctx.beginPath();
-      ctx.moveTo(0, -k); ctx.lineTo(k * .18, -k * .2); ctx.lineTo(k * .8, k * .15); ctx.lineTo(k * .18, k * .1);
-      ctx.lineTo(k * .12, k * .75); ctx.lineTo(k * .4, k); ctx.lineTo(-k * .4, k); ctx.lineTo(-k * .12, k * .75);
-      ctx.lineTo(-k * .18, k * .1); ctx.lineTo(-k * .8, k * .15); ctx.lineTo(-k * .18, -k * .2); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-  };
-
-  RunMap.prototype.line = function (p, until) {
+  /// A run's whole path.
+  RunMap.prototype.line = function (p) {
     const ctx = this.ctx;
     ctx.beginPath();
     let [x, y] = this.toScreen(p[0][1], p[0][3]);
     ctx.moveTo(x, y);
     for (let i = 1; i < p.length; i++) {
-      if (p[i][0] > until) { const s = at(p, until); [x, y] = this.toScreen(s[1], s[3]); ctx.lineTo(x, y); break; }
       [x, y] = this.toScreen(p[i][1], p[i][3]);
       ctx.lineTo(x, y);
     }
@@ -700,6 +657,7 @@ window.RunMap = (function () {
   RunMap.labelFont = labelFont;
   RunMap.markColor = markColor;
   RunMap.buildingShown = buildingShown;
+  RunMap.namesFit = namesFit;
   RunMap.buildingLabel = buildingLabel;
   RunMap.placeTip = placeTip;
   RunMap.clock = clock;

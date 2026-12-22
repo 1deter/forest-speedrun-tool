@@ -1,7 +1,7 @@
 // forest.deter.cloud: /spot/<id>[/<route>], a spot - the map with its runs
 // (replaymap.js), the runners and the picked run's splits.
 // A runner's dot puts their run on the map, their row picks whose splits show
-// and whom FOLLOW follows. ?run=<id> (the Discord PB posts) picks one.
+// and whom FOLLOW follows: the picked run is on the map while any run is. ?run=<id> (the Discord PB posts) picks one.
 // Uses el / api / runTime / delta / date / show / loading from app.js.
 "use strict";
 
@@ -21,6 +21,7 @@ async function spotPage(id, routeId) {
   // --- what is shown ---
   const shown = new Map();   // run id -> its colour: the runs on the map
   board.slice(0, 3).forEach((b, i) => shown.set(b.id, RUN_COLORS[i]));
+  let lent = null;           // a run on the map only because its row was picked: it leaves with the next pick
   const kept = new Set();    // runs off the map that full screen still lists
   let picked = board[0] || null;   // whose splits show
   let own = null;                  // the signed-in runner's row
@@ -68,7 +69,7 @@ async function spotPage(id, routeId) {
   function handRuns(refit) {
     map.setRuns(board.filter(b => shown.has(b.id) || kept.has(b.id)).map(b => {
       const j = runs.get(b.id) || {};
-      return { id: b.id, color: shown.get(b.id) || null, path: j.path || [], plane: j.plane, name: nameOf(b), time: b.duration, own: b === own };
+      return { id: b.id, color: shown.get(b.id) || null, path: j.path || [], name: nameOf(b), time: b.duration, own: b === own };
     }), refit);
     const lost = board.filter(b => shown.has(b.id) && runs.has(b.id) && !(runs.get(b.id).path || []).length), failed = lost.filter(b => runs.get(b.id).failed);
     map.setNote(!board.length ? "" : !shown.size ? "No run on the map" : failed.length ? "Could not load " + failed.map(nameOf).join(", ")
@@ -112,13 +113,19 @@ async function spotPage(id, routeId) {
   }
   function toggle(runId) {
     if (!shown.delete(runId)) shown.set(runId, nextColor());
+    if (runId === lent) lent = null;
+    const next = picked && !shown.has(picked.id) && board.find(b => shown.has(b.id));
+    if (next) { picked = next; map.setFocus(next.id); }
     markRows(); drawSplits(); drawRuns(false);
   }
   function pick(b) {
     if (!b || b === picked) return;
     picked = b;
+    if (lent) shown.delete(lent);
+    lent = shown.has(b.id) ? null : b.id;
+    if (lent) shown.set(lent, nextColor());
     map.setFocus(b.id);
-    markRows(); drawSplits(); marksAndLength();
+    markRows(); drawSplits(); drawRuns(false);
     load(b.id).then(() => { if (picked === b) { drawSplits(); marksAndLength(); } });   // its load-removed time
   }
 
