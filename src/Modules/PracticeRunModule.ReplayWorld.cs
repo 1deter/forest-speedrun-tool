@@ -445,10 +445,12 @@ namespace ForestOverlay.Modules
             _quietUntil = Time.frameCount + 2;
             if (_fromTitle) { StayAtStart(); return; }
             // The watcher's item counts go back between the start's hands put away and theirs filled
-            // (an item in the hand reads 0 in the bag's list; T-1343).
+            // (an item in the hand reads 0 in the bag's list; T-1343), the carried logs once the hands
+            // are filled (Lift puts the weapon away and remembers it; T-1346).
             PlayerKeep items = _statsBefore.ItemsOnly();
             Func<string> bag = items == null ? null : (Func<string>)delegate { return items.RestoreItems(); };
-            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag) + ".");
+            Func<string> logs = items == null ? null : (Func<string>)delegate { return items.RestoreLogs(); };
+            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
             ArmAgain();

@@ -116,8 +116,9 @@ namespace ForestOverlay.Modules
         /// The runner back at `p`: cave state first (as a teleport does),
         /// then position and look. Says what was done, for the log line.
         /// `beforeEquip`: run between emptying the hands and filling them (the watcher's item counts,
-        /// T-1343); at once when there are no hands to put back.
-        public string PutBack(Place p, Func<string> beforeEquip = null)
+        /// T-1343); at once when there are no hands to put back. `afterEquip`: once they are filled
+        /// (the carried logs, T-1346); right after `beforeEquip` when there are no hands.
+        public string PutBack(Place p, Func<string> beforeEquip = null, Func<string> afterEquip = null)
         {
             _labHold++;
             string note = CaveNow().Same(p.Cave) ? "" : SwitchCave(p.Cave);
@@ -135,8 +136,14 @@ namespace ForestOverlay.Modules
             if (!Ctx.Player.MoveTo(p.Position, Quaternion.Euler(0f, p.Yaw, 0f))) return "no player ref";
             Ctx.Bridge.EndFall();
             Ctx.Bridge.ApplyLook(Ctx.Player.Transform, p.Yaw, p.Pitch);
-            if (_savestates != null && p.Hands != null) _savestates.PutHandsBack(p.Hands, beforeEquip);
-            else if (beforeEquip != null) note += (note.Length > 0 ? ", " : "") + beforeEquip();
+            if (_savestates != null && p.Hands != null) _savestates.PutHandsBack(p.Hands, beforeEquip, afterEquip);
+            else
+            {
+                string now = beforeEquip != null ? beforeEquip() : "";
+                string after = afterEquip != null ? afterEquip() : "";
+                if (after.Length > 0) now += (now.Length > 0 ? ", " : "") + after;
+                if (now.Length > 0) note += (note.Length > 0 ? ", " : "") + now;
+            }
             return "at (" + p.Position.x.ToString("0.0") + ", " + p.Position.y.ToString("0.0") + ", " + p.Position.z.ToString("0.0") +
                    "), " + p.Cave.Describe() + (note.Length > 0 ? " - " + note : "");
         }
