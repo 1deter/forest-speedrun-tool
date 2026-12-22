@@ -507,8 +507,12 @@ namespace ForestOverlay.Core
                     if (!ReferenceEquals(_rich[it].text, s)) _rich[it].text = s;
                     WinPx.Label(tr, _rich[it], on ? _inRichOn : _inRichOff);
                 }
-                else WinPx.Label(tr, _text[it], on ? _inRowOn : _inRow);
                 GUIContent mk = _mark[it].text.Length > 0 ? _mark[it] : typed ? _group[it] : null;
+                if (!(typed && !_pick.Plain(it)))
+                {
+                    float markW = mk != null && mk.text.Length > 0 ? WinPx.CalcSize(_inMark, mk).x + MarkGap : 0f;
+                    WinPx.Label(tr, RowFitted(it, tr.width - markW, on ? _inRowOn : _inRow), on ? _inRowOn : _inRow);   // a long choice ends in "..." (T-1144)
+                }
                 if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _inMark);
             }
             if (scrolls)
@@ -561,6 +565,36 @@ namespace ForestOverlay.Core
         }
 
         private float TextWidth(string t) { _measure.text = t; return ValueWidth(_measure); }
+
+        // A list row's text as it fits `room` in `style`: itself, or cut with "..." once per text / room
+        // (PC tester 2026-12-22: a long profile name in the open list was clipped, T-1144).
+        private GUIContent RowFitted(int it, float room, GUIStyle style)
+        {
+            GUIContent c = _text[it];
+            if (string.IsNullOrEmpty(c.text) || WinPx.CalcSize(style, c).x <= room + 0.5f) return c;
+            if (_rowCut.Length != _text.Length) { _rowCut = new GUIContent[_text.Length]; _rowCutRoom = new float[_text.Length]; _rowCutFor = new string[_text.Length]; }
+            if (_rowCut[it] == null) _rowCut[it] = new GUIContent("");
+            if (!ReferenceEquals(_rowCutFor[it], c.text) || Mathf.Abs(_rowCutRoom[it] - room) > 0.5f || _rowCutK != WinPx.K || _rowCutSize != _size)
+            {
+                if (_rowCutK != WinPx.K || _rowCutSize != _size) { for (int k = 0; k < _rowCutFor.Length; k++) _rowCutFor[k] = null; _rowCutK = WinPx.K; _rowCutSize = _size; }
+                _rowCutFor[it] = c.text;
+                _rowCutRoom[it] = room;
+                _rowStyle = style;
+                if (_rowWidth == null) _rowWidth = RowTextWidth;
+                _rowCut[it].text = TextCut.Ellipsis(c.text, room, _rowWidth);
+            }
+            return _rowCut[it];
+        }
+
+        private float RowTextWidth(string t) { _measure.text = t; return WinPx.CalcSize(_rowStyle, _measure).x; }
+
+        private GUIContent[] _rowCut = new GUIContent[0];
+        private float[] _rowCutRoom = new float[0];
+        private string[] _rowCutFor = new string[0];
+        private float _rowCutK;
+        private int _rowCutSize = -1;
+        private GUIStyle _rowStyle;
+        private System.Func<string, float> _rowWidth;
 
         private readonly GUIContent _cut = new GUIContent(""), _measure = new GUIContent("");
         private string _cutFor;
