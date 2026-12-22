@@ -1047,14 +1047,14 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public long MaxCachedLog { get; set; } = 64L * 1024 * 1024;
 
     private readonly Dictionary<string, Judged> _judged = new();
-    /// The verdict alone, per attempt: a few bytes each, so it outlives the
+    /// The verdict alone, per attempt: small (Brief; at most MaxSplitRows splits), so it outlives the
     /// views' cache - the official list asks every finished attempt's
     /// verdict, and with the views' cache full each new log made it replay
     /// all of them again (security audit, 2026-10-11: a runner's 500 red
     /// 4 MB logs were 2 GB of replay per /api/official). Valid as a view is.
     private readonly Dictionary<string, Brief> _verdicts = new();
 
-    /// What the official lists need of a judged attempt, a few bytes each:
+    /// What the official lists need of a judged attempt, small:
     /// its verdict, the difficulty it was played at (PlaneSites' spelling;
     /// "" when the report has none) and the timer at each `split` line
     /// (the category board, T-0545).
