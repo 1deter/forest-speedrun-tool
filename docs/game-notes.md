@@ -4748,6 +4748,21 @@ v0.22.0). A load restore is the reference for what should.
 - An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
   `BurntRagdoll`: no pose is copied.
 
+### Key prompts as a replay sees them (IL from a listing, 2026-12-22, T-1192; not proved live)
+
+- Every key icon comes from `TheForest.UI.ActionIconSystem.RegisterIcon` and
+  goes with `UnregisterIcon(Transform target, bool alt, bool big)`, both
+  public static; the `ActionIcon` they hand out is pooled.
+- `ActionIcon._follow` (`UiFollowTarget`) puts it on the screen: `_target` +
+  `_worldOffset` - camera up x `_verticalOffsetRatio`, through
+  `LocalPlayer.MainCam`'s viewport, depth held between `_minDepth` (1.45) and
+  `_maxDepth`, into `HudGui.ActionIconCams`' world (a perspective camera).
+- One hold at a time: `TheForest.Utils.Input.DelayedActionAlpha` (0 to 1, back
+  to 0 in the frame it completes); `ActionIcon._fillSprite.fillAmount` shows it.
+- `InputMappingIcons.UsesText(action)`: a key is text (`GetMappingFor`) over
+  `GetBackingFor`; mouse and pad buttons are a sprite named `GetMappingFor`.
+- `HudGui.CheckHudState()` sets `ActionIconCams.enabled` for the view shown.
+
 ### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
 
 - `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every

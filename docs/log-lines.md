@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-311 prefixes from 1550 log calls.
+312 prefixes from 1559 log calls.
 
 ## `ActionRecorder`
 
@@ -2145,6 +2145,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
+- info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
@@ -2174,6 +2175,20 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
+
+## `Replay prompts`
+
+Meaning: The key prompts of a run (T-1192): what is watched, how many a run recorded, the icons WATCH can copy, or why none is shown.
+Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay prompts: <set.Prompts.Count> recorded, <Models.Count> kind(s) of icon to copy<..>.`
+- warning `Replay prompts: <what>.`
+- warning `Replay prompts: not shown, not found in the game: <..><_missing>.`
+- warning `Replay prompts: not shown, the game has no icon to copy here.`
+- info `Replay prompts: <Status>.`
+- warning `Replay prompts: one could not be read: <..>: <e.Message>`
+- warning `Replay prompts: not shown, <what>: <..>: <e.Message>`
+- info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and <done.Prompts.HoldCount> hold(s).`
 
 ## `Replay props`
 

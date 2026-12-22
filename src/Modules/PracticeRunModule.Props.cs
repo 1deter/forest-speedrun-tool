@@ -15,7 +15,11 @@ namespace ForestOverlay.Modules
     // The dead bodies too (T-1191; Game/BodyStage), under `ReplayActors`.
     // And WATCH plays the run's sounds again (T-1196; Game/SoundStage).
     //
-    // No setting on screen: `[Runs] ReplayProps` and `ReplaySounds` in the
+    // In FIRST PERSON the key prompts the runner saw (T-1192; Game/
+    // PromptStage); the live body's own are hidden in every view, whatever
+    // the run recorded.
+    //
+    // No setting on screen: `[Runs] ReplayProps`, `ReplaySounds` and `ReplayPrompts` in the
     // config file turn them off (a row would need a mock first).
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
@@ -28,6 +32,9 @@ namespace ForestOverlay.Modules
         private Attempt _soundsFor;
         private readonly BodyStage _bodies = new BodyStage();
         private Attempt _bodiesFor;
+        private ConfigEntry<bool> _replayPromptsCfg;
+        private readonly PromptStage _prompts = new PromptStage();
+        private Attempt _promptsFor;
 
         private void InitReplayProps(ModuleContext ctx)
         {
@@ -35,6 +42,8 @@ namespace ForestOverlay.Modules
                 "Replays: WATCH shows the bombs a run threw and its explosions, as copies that do no damage.");
             _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
                 "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
+            _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
+                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, in first person.");
         }
 
         /// WATCH started, or it switched to another run.
@@ -53,6 +62,12 @@ namespace ForestOverlay.Modules
                 _bodiesFor = src;
                 try { _bodies.Set(src.Bodies, Ctx.Log); }
                 catch (System.Exception e) { StopReplayBodies("setting them up failed", e); }
+            }
+            if (_replayPromptsCfg.Value && src.Prompts != null && !src.Prompts.Empty)
+            {
+                _promptsFor = src;
+                try { _prompts.Set(src.Prompts, Ctx.Log); }
+                catch (System.Exception e) { StopReplayPrompts("setting them up failed", e); }
             }
             if (_replaySoundsCfg.Value && src.Sounds != null && !src.Sounds.Empty)
             {
@@ -76,6 +91,11 @@ namespace ForestOverlay.Modules
                 try { _bodies.Show(t, cam != null ? cam.position : PlayerPosition()); }
                 catch (System.Exception e) { StopReplayBodies("a frame failed", e); }
             }
+            if (ReferenceEquals(_promptsFor, src))
+            {
+                try { _prompts.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
+                catch (System.Exception e) { StopReplayPrompts("a frame failed", e); }
+            }
             if (!ReferenceEquals(_soundsFor, src)) return;
             try { _sounds.Show(t, played); }
             catch (System.Exception e)
@@ -98,6 +118,7 @@ namespace ForestOverlay.Modules
         {
             EndReplaySounds();
             EndReplayBodies();
+            EndReplayPrompts();
             if (_propsFor == null) return;
             _propsFor = null;
             _props.Clear();
@@ -114,6 +135,19 @@ namespace ForestOverlay.Modules
             if (_bodiesFor == null) return;
             _bodiesFor = null;
             _bodies.Clear();
+        }
+
+        private void StopReplayPrompts(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay prompts: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayPrompts();
+        }
+
+        private void EndReplayPrompts()
+        {
+            if (_promptsFor == null) return;
+            _promptsFor = null;
+            _prompts.Clear();
         }
 
         private void EndReplaySounds()

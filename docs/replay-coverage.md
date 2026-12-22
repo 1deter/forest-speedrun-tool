@@ -65,7 +65,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Interaction prompts and the hold bar | no | n/a | n/a | *Bombs* (T-1192) |
+| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) are not recorded (**nobody**); *Bombs* (T-1192) |
 | The survival book: open, page | no | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries and the to-do list in the book | no | yes | yes | shown as the watcher's (**nobody**) |
 | Inventory: open, the mat, the item under the cursor | no | closed | closed | *Bombs* (T-1194) |

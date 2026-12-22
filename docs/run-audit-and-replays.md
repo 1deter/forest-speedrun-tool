@@ -272,6 +272,9 @@ game starts near the runner, in `y*` lines (`Data/SoundTrack`,
 **Dead bodies** (T-1191, built 2026-12-22, not yet seen in game): bone by
 bone with their look, in `c*` lines (`Data/BodyTrack`, `Game/BodyWatch`),
 shown by `Game/BodyStage`.
+**Key prompts** (T-1192, built 2026-12-22, not yet seen in game): action,
+place, time and hold bar, in `q*` lines (`Data/PromptTrack`,
+`Game/PromptWatch`), shown in FIRST PERSON by `Game/PromptStage`.
 What replays still miss: `replay-coverage.md`.
 
 **Decided (author, 2026-10-03):**

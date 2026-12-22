@@ -29,7 +29,7 @@ namespace ForestOverlay.Modules
         private void InitActors(Core.ModuleContext ctx)
         {
             _recordActors = ctx.Config.Bind("Runs", "RecordActors", true,
-                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, the bombs, the explosions and the sounds, " +
+                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, the bombs, the explosions, the sounds and the key prompts, " +
                 "so a replay can show them. Only reads the game. Off: runs record none of them, and their replays show none.");
             if (!_recordActors.Value)
             {
@@ -50,6 +50,8 @@ namespace ForestOverlay.Modules
             Run.Recorder.PropSource += SoundWatch.Read;
             BodyWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, _actors, ctx.Player);
             Run.Recorder.PropSource += BodyWatch.Read;
+            PromptWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Run.Recorder.PropSource += PromptWatch.Read;
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
@@ -83,6 +85,7 @@ namespace ForestOverlay.Modules
                 PropWatch.Uninstall();
                 SoundWatch.Uninstall();
                 BodyWatch.Uninstall();
+                PromptWatch.Uninstall();
             }
             _breakWatch = false;
         }
@@ -135,6 +138,8 @@ namespace ForestOverlay.Modules
             if (done.Sounds != null && !done.Sounds.Empty)
                 Ctx.Log.LogInfo("Replay sounds: the run recorded " + done.Sounds.Sounds.Count + " sound(s) of " + done.Sounds.Names.Count +
                                 " kinds.");
+            if (done.Prompts != null && !done.Prompts.Empty)
+                Ctx.Log.LogInfo("Replay prompts: the run recorded " + done.Prompts.Prompts.Count + " key prompt(s) and " + done.Prompts.HoldCount + " hold(s).");
             if (done.Bodies != null && !done.Bodies.Empty)
                 Ctx.Log.LogInfo("Replay bodies: the run recorded " + done.Bodies.Bodies.Count + " dead body(ies) in " + done.Bodies.Keys + " bone key(s).");
             if (done.Actors == null || done.Actors.Empty) return;

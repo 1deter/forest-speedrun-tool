@@ -3073,7 +3073,11 @@ only near the runner. **Build choices of the thread, open to change:**
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.
 - **Prompts are drawn in FIRST PERSON only**, our own copy; the game's own
-  prompts are hidden during a replay and put back however it ends.
+  prompts are hidden during a replay and put back however it ends. The copy
+  (T-1192, `Data/PromptTrack`, `Game/PromptStage`) is the game's icon with
+  only its pictures and text, seen by a camera of its own; the run keeps the
+  action, so the watcher reads their own key. Icons inside the game's HUD,
+  the book and the bag are not in it.
 - **The inventory panel is new UI:** its mock goes to the author first; the
   recording goes in before it.
 - **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
