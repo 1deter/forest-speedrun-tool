@@ -83,8 +83,7 @@ function segmentBox(o, d, tMax, boxes, b) {
   return true;
 }
 
-// Kinds of model, each with its own switch (the map's "separate toggles per
-// kind"; 2026-10-01). The game's layers do not say it alone - trees are in
+// Kinds of model, each shown or hidden on its own (show()). The game's layers do not say it alone - trees are in
 // treeMid / treeSmall but so are cave panels' planks, cliffs sit in Prop /
 // ReflectBig - so a model's layer is read with its mesh's and materials'
 // names (checked against the live world.json: 125 tree, 249 rock, 268
@@ -93,12 +92,7 @@ const LAYER_TREE_MID = 11, LAYER_TREE_SMALL = 12, LAYER_PICKUP = 28;
 const TREE_NAME = /afsTREE|tree|bush|sapling|fern|skog|blombuske/i;
 const NOT_TREE = /plank|crucifix|stone/i;
 const ROCK_NAME = /rock|stone|cliff|boulder|poros|wallstone|mountain|cave|sinkhole|dirtrock|climbwall/i;
-export const KINDS = [
-  ["trees", "Trees", "Trees, bushes, saplings, ferns and plants"],
-  ["rocks", "Rocks", "Rocks, cliffs, mountains, cave walls and floors"],
-  ["props", "Props", "Buildings, the plane, the endgame, everything else the game placed"],
-  ["pickups", "Pickups", "Things the player can pick up"],
-];
+export const KINDS = ["trees", "rocks", "props", "pickups"];   // rocks: cliffs, cave walls and floors too; props: buildings, the plane, the rest
 
 /// A model's kind: "collision", "pickups", "trees", "rocks" or "props".
 export function kindOf(meta, model) {
@@ -208,8 +202,7 @@ function groundClip(mat, u) {
 
 export class World {
   /// scene: where the models go; changed(): something new to draw;
-  /// controls: an element the Models / Collision switches go into.
-  constructor(scene, changed, controls) {
+  constructor(scene, changed) {
     this.scene = scene;
     this.changed = changed;
     this.group = new THREE.Group();
@@ -243,22 +236,16 @@ export class World {
     this.hitRay = new THREE.Raycaster();
     this.hitM = new THREE.Matrix4(); this.hitInv = new THREE.Matrix4();
     for (const k of ["hitDir", "hitO", "hitE", "hitP", "hitA", "hitB", "hitC", "hitF0", "hitF1", "hitF2"]) this[k] = new THREE.Vector3();
-    this.show = { trees: true, rocks: true, props: true, pickups: true, collision: false };
-    try {
-      const s = JSON.parse(localStorage.getItem("forest.world3d") || "null");
-      if (s) {
-        // Before the kinds: one "models" switch for all four.
-        if (typeof s.models === "boolean") for (const [k] of KINDS) if (!(k in s)) s[k] = s.models;
-        delete s.models;
-        Object.assign(this.show, s);
-      }
-    } catch (e) { /* defaults */ }
+    // What is drawn: everything but the collision meshes (one look for every
+    // viewer, author 2026-12-19). show() switches a kind, for a session
+    // checking the render (scripts/site-look.py).
+    this.shown = { trees: true, rocks: true, props: true, pickups: true, collision: false };
+    this.loading = "";            // what is still being fetched, "" = all there (the same scripts wait for it)
     this.kinds = [];              // model index -> kind (kindOf), filled by use()
     this.fade = 1;
     this.target = null;
     this.next = 0;
-    this.water = true;                    // the lakes' surfaces shown (map3d.js: the Water button)
-    this.waterMats = new Set();
+    this.waterMats = new Set();           // the lakes' materials (scripts/site-look.py tells them apart)
     this.ground = { groundMap: { value: null }, groundRect: { value: new THREE.Vector4() }, groundOn: { value: 0 } };
     // One plane, always there (off = far below everything), so switching the
     // cutaway never recompiles the materials.
@@ -267,29 +254,12 @@ export class World {
     this.collideMat = new THREE.MeshBasicMaterial({ color: 0xff7a2f, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: this.cutPlanes });
     this.collideWire = new THREE.MeshBasicMaterial({ color: 0xffb070, wireframe: true, transparent: true, opacity: 0.35, clippingPlanes: this.cutPlanes });
 
-    const button = (key, label, title) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = label; b.title = title;
-      b.onclick = () => this.toggle(key, b);
-      this.mark(b, this.show[key]);
-      return b;
-    };
-    this.box = document.createElement("div");
-    this.box.className = "maplayers map3dworld";
-    this.box.hidden = true;
-    this.box.append(...KINDS.map(([key, label, title]) => button(key, label, title)),
-      button("collision", "Collision", "What the player collides with, invisible walls included"));
-    if (controls) controls.append(this.box);
-    this.status = document.createElement("span");
-    this.status.className = "map3dworldnote";
-    this.box.append(this.status);
-
     worldMeta(true).then(m => this.use(m));
   }
 
   use(m) {
     if (!m || this.disposed) return;
-    this.meta = m; this.v = "?v=" + (m.build || 0); this.box.hidden = false; this.next = 0;
+    this.meta = m; this.v = "?v=" + (m.build || 0); this.next = 0;
     this.kinds = m.models.map(model => kindOf(m, model));
     this.chunkOf = new Map(m.chunks.map(c => [c.file, c]));
     this.changed();
@@ -314,15 +284,12 @@ export class World {
     });
   }
 
-  mark(b, on) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
-
-  toggle(key, b) {
-    this.show[key] = !this.show[key];
-    this.mark(b, this.show[key]);
-    try { localStorage.setItem("forest.world3d", JSON.stringify(this.show)); } catch (e) { /* not kept */ }
+  /// Shows or hides a kind (KINDS, or "collision").
+  show(key, on) {
+    this.shown[key] = on;
     for (const [mi, mesh] of this.drawn) mesh.visible = this.wanted(mi);
     // Collision meshes are fetched when first shown (fetched(), rebuild()).
-    if (key === "collision" && this.show.collision)
+    if (key === "collision" && on)
       for (const [, c] of this.chunks) if (c.state === "ready")
         for (const [mi] of c.items) if (this.meta.models[mi].kind === "collide" && !this.drawn.has(mi)) this.dirtyModels.add(mi);
     this.next = 0;
@@ -331,13 +298,13 @@ export class World {
 
   /// Is model mi's mesh worth fetching now? Collision only while its switch is
   /// on (2026-10-02: every collider was fetched and built, hidden).
-  fetched(mi) { return this.meta.models[mi].kind !== "collide" || this.show.collision; }
+  fetched(mi) { return this.meta.models[mi].kind !== "collide" || this.shown.collision; }
 
   /// Is model mi switched on? (its kind's switch)
-  wanted(mi) { return !!this.show[this.kinds[mi] || "props"]; }
+  wanted(mi) { return !!this.shown[this.kinds[mi] || "props"]; }
 
-  /// Any switch on: chunks are worth loading.
-  anyShown() { return KINDS.some(([k]) => this.show[k]) || this.show.collision; }
+  /// Any kind shown: chunks are worth loading.
+  anyShown() { return KINDS.some(k => this.shown[k]) || this.shown.collision; }
 
   /// The terrain's heights (terrain.json's meta + heights.u16), for the lakes' clip.
   /// holes: the terrain's holes (map3d.js terrainHoles) - no ground there,
@@ -364,14 +331,6 @@ export class World {
     const { spheres, n, under } = far, g = this.grid;
     for (let i = 0; i < n; i++) under[i] = g && underGround(g, spheres[i * 5], spheres[i * 5 + 1], spheres[i * 5 + 2], spheres[i * 5 + 3]) ? 1 : 0;
     far.level.fill(255);
-  }
-
-  /// Water off: every lake's surface hidden (the sea is map3d.js's).
-  setWater(on) {
-    if (on === this.water) return;
-    this.water = on;
-    for (const m of this.waterMats) m.visible = on;
-    this.changed();
   }
 
   /// Surface models fade with the terrain when the view is underground.
@@ -555,7 +514,7 @@ export class World {
       if (!want.has(file) && c.state === "ready") { this.chunks.delete(file); for (const [mi] of c.items) this.dirtyModels.add(mi); }
     }
     if (this.dirtyModels.size) this.rebuild();
-    this.status.textContent = loading ? "loading " + loading + "…" : this.fetching ? "loading…" : "";
+    this.loading = loading ? "loading " + loading + "…" : this.fetching ? "loading…" : "";
   }
 
   async load(file) {
@@ -684,15 +643,13 @@ export class World {
       const water = new THREE.MeshLambertMaterial({ color: new THREE.Color(0x0e2a33), transparent: true, opacity: 0.85,
         depthWrite: false, clippingPlanes: this.cutPlanes });
       water.userData.opacity = 0.85;
-      water.visible = this.water;
       if (surface) groundClip(water, this.ground);
       this.waterMats.add(water);
       this.mats.set(key, water);
       return water;
     }
     // The black plane the game lays under a lake's water (its dark depth):
-    // part of the water - clipped to the shore with it, off with it (a
-    // black lake with the Water button off; 2026-10-01).
+    // part of the water - clipped to the shore with it.
     const bed = !!(d && /^LakeFake/.test(d.name || ""));
     const key = bed && surface ? index + "s" : index;
     if (this.mats.has(key)) return this.mats.get(key);
@@ -711,7 +668,6 @@ export class World {
     if (d && d.detail >= 0 && mat.map) detailLayer(mat, this.texture(d.detail), d.detailScale || [1, 1], d.scale);
     if (bed) {
       if (surface) groundClip(mat, this.ground);
-      mat.visible = this.water;
       this.waterMats.add(mat);
     }
     this.mats.set(key, mat);
@@ -948,7 +904,6 @@ export class World {
 
   dispose() {
     this.disposed = true;
-    this.box.remove();
     for (const [, mesh] of this.drawn) mesh.dispose();
     for (const p of this.geoms.values()) p.then(g => g && g.dispose());
     for (const t of this.textures.values()) t.dispose();

@@ -33,11 +33,12 @@ class ReplayMap {
     // The stage moves between the page and the full screen as one piece, so the
     // view, the zoom and the 3D picture stay.
     this.stage = el("div", { class: "stage" }, this.canvas, this.canvas3d, this.note);
-    this.open = el("button", { type: "button", class: "act", onclick: () => this.enter() }, "Full screen");
+    this.open = el("button", { type: "button", class: "act", onclick: e => this.enter(!e.detail) }, "Full screen");
     this.box = el("div", { class: "mapbox" }, this.stage, el("div", { class: "onmap" }, this.open));
 
     this.map = new RunMap(this.canvas);
     this.map.setZones(zones);
+    this.pagePad = this.map.pad;
     const pick = (run, t) => { this.bar.pause(); this.bar.setTime(t); if (this.onPick) this.onPick(run, t); };
     this.map.onPick = pick;
     this.hooks = { onPick: pick };
@@ -123,12 +124,15 @@ class ReplayMap {
 
   // --- full screen ---
 
-  enter() {
+  /// byKey: opened from the keyboard. Only then does a button get the focus,
+  /// here and on the way out - or SPACE would press it in place of playing.
+  enter(byKey = false) {
     if (this.full) return;
+    this.byKey = byKey;
     this.scroll = window.scrollY;
     this.leave = el("button", { type: "button", class: "act x", onclick: () => this.exit() }, el("kbd", null, "ESC"), "Exit full screen");
     this.list = el("div", { class: "legend" });
-    this.full = el("div", { class: "fsview", role: "dialog", "aria-modal": "true", "aria-label": "Replay, full screen" },
+    this.full = el("div", { class: "fsview", role: "dialog", tabindex: "-1", "aria-modal": "true", "aria-label": "Replay, full screen" },
       this.fsmap = el("div", { class: "fsmap" }), el("div", { class: "fstop" }, el("span", { class: "fst" }, this.title), this.leave), this.list);
     this.move(() => {
       this.fsmap.append(this.stage);
@@ -136,32 +140,36 @@ class ReplayMap {
       this.full.append(this.bar.el);
       document.body.append(this.full);
       document.body.classList.add("fs");
+      this.map.pad = { top: 64, bottom: 150, side: 48 };   // the title's line, the bar and its keys
     });
     this.legend();
     this.time(this.bar.time);
-    this.leave.focus({ preventScroll: true });
+    (byKey ? this.leave : this.full).focus({ preventScroll: true });
   }
 
   exit() {
+    const pad = this.pagePad;
     this.move(() => {
       this.box.prepend(this.stage);
       this.bar.el.classList.remove("fsbar");
       this.el.append(this.bar.el);
       this.full.remove();
       document.body.classList.remove("fs");
+      this.map.pad = pad;
     });
     this.full = null; this.speeds = [];
     if (this.gone) return;   // the page is being left
     window.scrollTo(0, this.scroll);
-    this.open.focus({ preventScroll: true });
+    if (this.byKey) this.open.focus({ preventScroll: true });
   }
 
-  /// Moves the stage; what the 2D map shows grows or shrinks with its box.
+  /// Moves the stage; what the 2D map shows grows or shrinks with its box
+  /// (a view nobody moved is fitted again by the map itself).
   move(how) {
     const c = this.canvas, size = () => Math.min(c.clientWidth, c.clientHeight), was = size();
     how();
     const now = size();
-    if (was && now && this.map.view) { this.map.view.scale *= now / was; this.map.draw(); }
+    if (was && now && this.map.view && !this.map.fitted) { this.map.view.scale *= now / was; this.map.draw(); }
   }
 
   /// The runs in the corner, each with its speed at the clock.
@@ -173,14 +181,15 @@ class ReplayMap {
       if (on) this.speeds.push([run, speed]);
       return el("div", { class: "lrow" + (run.own ? " own" : "") },
         el("span", { class: "dc" }, this.onDot
-          ? el("button", { type: "button", class: cls, style, title: on ? "Hide from the map" : "Show on the map", "aria-label": run.name + " on the map", "aria-pressed": String(on), "data-run": run.id, onclick: () => this.dot(run.id) })
+          ? el("button", { type: "button", class: cls, style, title: on ? "Hide from the map" : "Show on the map", "aria-label": run.name + " on the map", "aria-pressed": String(on), "data-run": run.id, onclick: e => this.dot(run.id, !e.detail) })
           : el("span", { class: cls, style })),
         el("span", { class: "n" }, run.name), el("span", { class: "tm" }, runTime(run.time)), speed);
     }));
   }
-  /// The page answers a dot with setRuns, which draws the list again: the focus stays on the dot.
-  dot(id) {
+  /// The page answers a dot with setRuns, which draws the list again: the keyboard's focus stays on the dot.
+  dot(id, byKey) {
     this.onDot(id);
+    if (!byKey) return this.full.focus({ preventScroll: true });
     const again = [...this.list.querySelectorAll("button")].find(b => b.dataset.run === String(id));
     if (again) again.focus({ preventScroll: true });
   }
