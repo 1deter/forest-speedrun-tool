@@ -53,6 +53,7 @@ namespace ForestOverlay.Game
         private float _lightAtWas, _windAtWas;
         private string _weatherWas = "";
         private object _rainWas;
+        private object _atmOf, _weatherOf;   // the level's own objects: a load's new ones never get these values
         private int _change;
         private GameObject _flash;   // the lightning's lights, while we have them on
         private readonly float[] _swayWas = new float[SkyReader.SwayCount];
@@ -110,6 +111,8 @@ namespace ForestOverlay.Game
             object atm = _sky.Atmosphere(), w = _sky.Weather();
             if (atm == null) return;
             _on = true;
+            _atmOf = atm;
+            _weatherOf = w;
             _change = -2;
 
             if (_sky.TimeField != null && _gameScale != null && _force != null)
@@ -167,7 +170,7 @@ namespace ForestOverlay.Game
         {
             if (!_on) return;
             object atm = _sky.Atmosphere();
-            if (atm == null) return;
+            if (atm == null || !ReferenceEquals(atm, _atmOf)) return;
             if (_clockHeld) ShowClock(atm, track, t);
             if (track == null) return;
             if (_windHeld)
@@ -178,7 +181,7 @@ namespace ForestOverlay.Game
             Put(_sky.FogField, atm, track.At(SkyTrack.Fog, t));
             if (_swayHeld) ShowSway(atm, track, t);
             object w = _weatherHeld ? _sky.Weather() : null;
-            if (w != null) ShowWeather(w, track, t);
+            if (w != null && ReferenceEquals(w, _weatherOf)) ShowWeather(w, track, t);
         }
 
         private void ShowClock(object atm, SkyTrack track, float t)
@@ -266,6 +269,9 @@ namespace ForestOverlay.Game
             object atm = null, w = null;
             try { atm = _sky.Atmosphere(); w = _sky.Weather(); }
             catch (Exception e) { failed += " " + e.Message; }
+            if (!ReferenceEquals(atm, _atmOf)) atm = null;
+            if (!ReferenceEquals(w, _weatherOf)) w = null;
+            _atmOf = _weatherOf = null;
             try
             {
                 if (_clockHeld)
