@@ -2292,7 +2292,7 @@ Meaning: The game's health dial in a replay (T-1219): how many of its pieces sho
 Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
-- info `Replay dial: <_parts.Count> pieces show the run's values.`
+- info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
 - warning `Replay dial: not found, left as they are:<missing>.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 

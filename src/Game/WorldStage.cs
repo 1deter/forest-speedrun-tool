@@ -64,7 +64,6 @@ namespace ForestOverlay.Game
         {
             public Component Lod;
             public string Name;
-            public bool Varies;                   // a PickUp of a kind of its own (AlternatingPickUp), which may hand out another item
             public Vector3 P;
         }
 
@@ -90,6 +89,7 @@ namespace ForestOverlay.Game
         private readonly List<Placed> _placed = new List<Placed>();
         private int _placedAt;                    // the scene events when _placed was read
         private string _mixed = "";               // a view near a taken one that holds more than it, for the log
+        private string _standing = "";            // the placed ones near something not found, for the log
         private readonly Dictionary<int, Component> _trees = new Dictionary<int, Component>();
         private readonly List<PropTrack> _trunks = new List<PropTrack>();
         private readonly List<int> _trunkOf = new List<int>();
@@ -170,7 +170,11 @@ namespace ForestOverlay.Game
                     found++;
                     if (_play.Things[i].Kind == WorldMark.Pickup && IsLod(_actors[i].Live)) placed++;
                 }
-                else _missing.Add(i);
+                else
+                {
+                    _missing.Add(i);
+                    if (_play.Things[i].Kind == WorldMark.Pickup) NameStanding(_play.Things[i]);
+                }
             }
             for (int i = 0; props != null && i < props.Props.Count; i++)
             {
@@ -188,6 +192,7 @@ namespace ForestOverlay.Game
             }
             if (_missing.Count > MostNamed) missing += " and " + (_missing.Count - MostNamed) + " more";
             if (_mixed.Length > 0) missing += " Views that hold more than the pickup are left whole from afar, such as " + _mixed + ".";
+            if (_standing.Length > 0) missing += " Another item's scene object stands there:" + _standing + ".";
             _log.LogInfo("Replay world: the run changed " + pickups + " pickup(s), " + bushes + " bush(es), " + trees + " tree(s); " + found +
                          " found here now (" + placed + " pickup(s) by their scene object), " + _trunks.Count + " trunk(s) fall." + missing);
         }
@@ -220,7 +225,7 @@ namespace ForestOverlay.Game
             _nature = null;
             _taken.Clear();
             _placed.Clear();
-            _mixed = "";
+            _mixed = _standing = "";
             _trees.Clear();
             _trunks.Clear();
             _trunkOf.Clear();
@@ -271,7 +276,6 @@ namespace ForestOverlay.Game
                 if (more && _mixed.Length == 0) _mixed = high.name;
                 if (item == null) continue;
                 Placed p;
-                p.Varies = item.GetType() != _pickUp;
                 p.Lod = lod;
                 p.Name = PickupName(item);
                 // A view stands at its scene object's place and turn, at the prefab's own size.
@@ -295,20 +299,22 @@ namespace ForestOverlay.Game
 
         private static bool IsLod(Component c) { return _lodBase != null && _lodBase.IsInstanceOfType(c); }
 
-        private Component PlacedAt(WorldThing t)
+        // Not taken for it: a stick dropped beside a mushroom is no mushroom. Said, in case a kind names its item otherwise.
+        private void NameStanding(WorldThing t)
         {
-            Component c = PlacedAt(t, false);
-            return c != null ? c : PlacedAt(t, true);
+            for (int i = 0; i < _placed.Count && _standing.Length < 200; i++)
+                if (_placed[i].Name != t.Name && (_placed[i].P - t.P).sqrMagnitude <= PickupReach * PickupReach)
+                    _standing += " " + _placed[i].Name + " for " + t.Name;
         }
 
-        private Component PlacedAt(WorldThing t, bool another)
+        private Component PlacedAt(WorldThing t)
         {
             Component best = null;
             float at = PickupReach * PickupReach;
             for (int i = 0; i < _placed.Count; i++)
             {
                 Placed p = _placed[i];
-                if (p.Lod == null || (another ? !p.Varies : p.Name != t.Name) || _claimed.Contains(p.Lod.GetInstanceID())) continue;
+                if (p.Lod == null || p.Name != t.Name || _claimed.Contains(p.Lod.GetInstanceID())) continue;
                 float d = (p.P - t.P).sqrMagnitude;
                 if (d > at) continue;
                 at = d;

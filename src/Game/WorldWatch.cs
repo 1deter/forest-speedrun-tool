@@ -24,7 +24,9 @@ namespace ForestOverlay.Game
     // (Destroy lands at the frame's end). Some are handed to a pool by
     // PickUp.TryPool alone, before ClearOut is asked, and clothing has an
     // ending of its own, ClothingPickup.DoDestroy: the same note there.
-    // Not seen: mushrooms, berries and mud, which go inside their Update.
+    // Not seen: a kind that goes inside its own Update (Game/PartTable has
+    // the types Mushroom, Berry and Mud). The chanterelles and twin berries
+    // of the forest are PickUps and are seen here (in game, 2026-12-22).
     //
     // BUSHES (IL, game-notes *Trees, bushes and saplings*): the same four
     // methods Game/NatureKeeper (the practice file) keeps a copy at. The two
