@@ -73,7 +73,7 @@ namespace ForestOverlay.Modules
         private const float WallsSteady = 0.5f;     // the count unchanged this long: they are in
         private const float WallsWaitMax = 10f;     // then it plays all the same
         private bool _wallsWait;
-        private bool _wallsTake;
+        private bool _wallsTake, _wallsRestored;
         private string _wallsLog;
         private float _wallsFrom, _wallsSteadySince;
         private int _wallsCount;
@@ -165,7 +165,7 @@ namespace ForestOverlay.Modules
             }
             Vector3 first = src.Samples[0].P;
             CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", src.Events, PlayerTeleport.UnderGround(first));
-            bool move = !want.Same(_practice.CaveNow());
+            bool move = ReplayWorld.MoveFor(want, _practice.CaveNow());
             if (move)
             {
                 List<int> hands = _placeKept ? null : _practice.HandsNow();
@@ -178,21 +178,22 @@ namespace ForestOverlay.Modules
                 _startCave = _appliedCave = want;
             }
             ++_watchSeq;
-            PlayWhenWallsIn(take, logName);
+            PlayWhenWallsIn(take, logName, false);
             return _camOn || _watchPending;
         }
 
         /// In a cave the camera waits until the cave's walls are around the held runner (their
         /// count near them unchanged for WallsSteady), at most WallsWaitMax; elsewhere it goes on now.
-        private void PlayWhenWallsIn(bool take, string logName)
+        private void PlayWhenWallsIn(bool take, string logName, bool restored)
         {
             int n = WallsNear();
             if (n < 0 || !Ctx.Bridge.IsInCaves() || AreaReport.InEndgame())
             {
-                PlayNow(take, logName);
+                PlayNow(take, logName, restored);
                 return;
             }
             _wallsWait = true;
+            _wallsRestored = restored;
             _wallsTake = take;
             _wallsLog = logName;
             _wallsFrom = _wallsSteadySince = Time.realtimeSinceStartup;
@@ -201,7 +202,7 @@ namespace ForestOverlay.Modules
             _watchPending = true;
             _watchCancelled = false;
             _watchPendingUntil = Time.realtimeSinceStartup + WallsWaitMax + 5f;
-            SetCamStatus("Loading the spot's start...");
+            SetCamStatus("Loading the cave...");
             Ctx.Log.LogInfo("Replay camera: waiting for the cave's walls (" + n + " piece(s) near the runner).");
         }
 
@@ -212,6 +213,7 @@ namespace ForestOverlay.Modules
         {
             if (!_wallsWait) return;
             if (!_watchPending) { _wallsWait = false; return; }   // a restart, a Go or a new WATCH took over
+            HoldUnharmed();   // held (HoldsPlayer) and unharmed as under the camera
             float now = Time.realtimeSinceStartup;
             int n = WallsNear();
             if (n != _wallsCount) { _wallsCount = n; _wallsSteadySince = now; }
@@ -231,17 +233,19 @@ namespace ForestOverlay.Modules
             }
             Ctx.Log.LogInfo("Replay camera: " + (steady ? "the cave's walls are in" : late ? "the cave's walls did not settle" : "the cave's pieces are not found") +
                             " after " + (now - _wallsFrom).ToString("0.0") + " s (" + n + " piece(s) near the runner).");
-            PlayNow(_wallsTake, _wallsLog);
+            PlayNow(_wallsTake, _wallsLog, _wallsRestored);
         }
 
         /// The camera on, or the runner back where they stood when it would not go on.
-        private void PlayNow(bool take, string logName)
+        /// `restored`: the spot's start was restored for it (the log line says so).
+        private void PlayNow(bool take, string logName, bool restored)
         {
             StartReplayCamera(take);
             if (_camOn) LogWatching(logName);
             else if (_placeKept)
             {
-                Ctx.Log.LogWarning("Replay camera: did not start after the restore.");
+                if (restored) Ctx.Log.LogWarning("Replay camera: did not start after the restore.");
+                else Ctx.Log.LogWarning("Replay camera: did not start.");
                 _worldFollows = false;
                 PutRunnerBack();
             }
@@ -372,7 +376,7 @@ namespace ForestOverlay.Modules
             // A Full load leaves the level, and the timer lets its spot go: the compared run plays on its own.
             // The timer shows the spot for the replay all the same (T-1284).
             if (!take && _timer.Segment == null) { take = true; _watchRun = compared; _watchSpot = spot; }
-            PlayWhenWallsIn(take, logName);
+            PlayWhenWallsIn(take, logName, true);
         }
 
         private void LogWatching(string logName)

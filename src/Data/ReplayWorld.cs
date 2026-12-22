@@ -94,6 +94,16 @@ namespace ForestOverlay.Data
             return startsUnderGround ? new CaveState(true, "") : CaveState.Surface;
         }
 
+        /// The runner must be moved for a run that began in `start` while
+        /// the world is `now`: another side of the ground, or another
+        /// numbered cave. A start in a cave with no number fits any cave
+        /// (a recording made inside a cave, with no spot: checker).
+        public static bool MoveFor(CaveState start, CaveState now)
+        {
+            if (start.InCave != now.InCave) return true;
+            return start.InCave && !string.IsNullOrEmpty(start.Cave) && !start.Same(now);
+        }
+
         /// The run has entered the endgame by the time last asked for: the
         /// lab is needed.
         public bool LabNeeded { get { return _lab; } }

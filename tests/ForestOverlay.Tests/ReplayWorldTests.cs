@@ -150,5 +150,17 @@ namespace ForestOverlay.Tests
             Assert.Equal("", ReplayWorld.StartOf("", null, true).Cave);
             Assert.False(ReplayWorld.StartOf(null, null, false).InCave);
         }
+
+        [Fact]
+        public void The_runner_is_moved_only_for_another_side_or_another_numbered_cave()
+        {
+            CaveState six = new CaveState(true, "cave06"), five = new CaveState(true, "cave05"), some = new CaveState(true, "");
+            Assert.True(ReplayWorld.MoveFor(six, CaveState.Surface));
+            Assert.True(ReplayWorld.MoveFor(CaveState.Surface, six));
+            Assert.True(ReplayWorld.MoveFor(five, six));
+            Assert.False(ReplayWorld.MoveFor(six, six));
+            Assert.False(ReplayWorld.MoveFor(some, six));      // a cave with no number fits the one the runner is in
+            Assert.False(ReplayWorld.MoveFor(CaveState.Surface, CaveState.Surface));
+        }
     }
 }
