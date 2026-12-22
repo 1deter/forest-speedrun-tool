@@ -406,3 +406,7 @@ h1 a.hl{text-decoration:underline;text-decoration-thickness:2px;text-underline-o
 .cks dt.ok i{background:var(--green)} .cks dt.warn i{background:var(--gold)} .cks dt.bad i{background:var(--red)}
 @media (max-width:700px){ .two{grid-template-columns:1fr;gap:22px 0} .cks dl{grid-template-columns:1fr} .cks dd{border-top:0;padding-top:0} }
 @media (max-width:700px){ .rules.pg.cks dl{grid-template-columns:1fr} .rules.pg.cks dd{border-top:0;padding-top:0} .cmd code{font-size:13px} }
+/* rev 18: a band runs the page's full width on the small pages too; a row with a field is centred */
+.narrow{max-width:none}
+.rules.pg .mid{align-self:stretch;display:flex;align-items:center} .rules.pg dd.mid .find.code{width:280px} .rules.pg dd.mid .find input{padding:4px 0 6px}
+.rules.pg dd .act{font-size:14px}

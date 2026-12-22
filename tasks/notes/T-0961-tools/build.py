@@ -329,13 +329,18 @@ def band(title, rows):
     return '<div class="rules open pg"><div class="bhead">'+title+'</div><dl>'+"".join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in rows)+'</dl></div>'
 def signin(state):
     if state=="out":
+        # one way in: the speedrun.com key (decisions.md 2026-12-19: the key links the account); a linked game opens the site signed in
         body=('<div class="headrow"><h1>Sign in</h1></div><div class="narrow">'
-          +band("FROM THE GAME",[("In game",path("!F2","Settings","General","Sign in")),("Then","This page opens signed in")])
-          +band("WITH SPEEDRUN.COM",[("1",'Open <a class="lnk" href="#">speedrun.com\'s key page ↗</a>'),("2",'<span class="inrow"><label class="find code"><input type="password" placeholder="Paste the key" aria-label="speedrun.com key"></label><a class="act" href="#">Sign in</a></span>'),("","Checked once, never kept. The key acts as its owner: share it with nobody. For a game already linked to speedrun.com.")])
-          +'<p class="quiet">Signed in, reset and unfinished runs open: they are private to their runner.</p></div>')
+          '<div class="rules open pg"><div class="bhead">WITH SPEEDRUN.COM</div><dl>'
+          '<dt>1</dt><dd><a class="act" href="#">Open the key page ↗</a></dd>'
+          '<dt>2</dt><dd>Copy the key shown there</dd>'
+          '<dt class="mid">3</dt><dd class="mid"><span class="inrow"><label class="find code"><input type="password" placeholder="Paste the key" aria-label="speedrun.com key"></label><a class="act" href="#">Sign in</a></span></dd></dl></div>'
+          '<p class="quiet">Checked once, never kept. Share the key with nobody.</p>'
+          +band("FROM A LINKED GAME",[("In game",path("!F2","Settings","General","Runs on the website","Open"))])
+          +'</div>')
     else:
         body=('<div class="headrow"><h1>Birchwood</h1><div class="acts"><a class="act" href="#">Sign out</a></div></div><div class="narrow">'
-          +band("ACCOUNT",[("speedrun.com",'<span class="inrow sp"><span>Linked</span><a class="act lite" href="#">Unlink</a></span>')])
+          +band("ACCOUNT",[("speedrun.com","Linked")])
           +'<div class="cats lst pb3"><div class="bhead"><span>BEST RUNS</span><span class="rec">TIME</span><span class="pl">PLACE</span></div>'
           +"".join(f'<div class="crow"><span class="cn{c}"><a href="#" data-go="p={g}">{n}</a></span><span class="rec">{t}</span><span class="pl">{pl}</span></div>' for n,t,pl,g,c in [("Any%","12:07.551","3","run",""),("100%","1:20:02.440","2","run",""),("Rope skip","0:44.015","3","spot"," sn"),("Exit climb","0:31.402","4","spot"," sn"),("Keycard run","2:11.530","2","spot"," sn")])+'</div></div>')
     return shell(body,state=="out","")
