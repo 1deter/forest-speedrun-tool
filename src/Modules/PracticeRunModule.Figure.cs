@@ -28,6 +28,7 @@ namespace ForestOverlay.Modules
         private ArmsReplica _arms;
         private Attempt _armsFor;
         private bool _armsFailed;      // no copy until the next placement or replay
+        private bool _armsBare;        // set up in the middle of a run: hands empty until it ends
         private bool _figureShown;     // this frame's ghost is the copy
         private float _figureT = -1f;  // the run time the walk stands at
         private int[] _armsHashes = new int[0];
@@ -61,14 +62,19 @@ namespace ForestOverlay.Modules
         private bool EnsureArms(Attempt src)
         {
             if (src == null || !BuildArms()) return false;
-            if (!ReferenceEquals(_armsFor, src)) SetUpArms(src);
+            // Another comparison in the middle of a live run (an online run that
+            // finished downloading): copying its held items then is a hitch.
+            bool live = !_camOn && _timer.Run.Recorder.State == RunRecorder.RunState.Running;
+            if (!ReferenceEquals(_armsFor, src) || (_armsBare && !live)) SetUpArms(src, live);
             return true;
         }
 
-        private void SetUpArms(Attempt src)
+        private void SetUpArms(Attempt src, bool bare)
         {
             _armsFor = src;
+            _armsBare = bare;
             _armsHeldIdx = -2;
+            _arms.SetHeld(NoHeld);      // not the last run's, nor what the player held at the copy
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
             AnimTrack an = src.Anim;
@@ -77,6 +83,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _armsHashes.Length; i++) _armsHashes[i] = Animator.StringToHash(an.Floats[i]);
             _poseLayers = new AnimLayerState[an.Layers];
             _poseFloats = new float[an.Floats.Length];
+            if (bare) return;
             System.Collections.Generic.List<int> ids = new System.Collections.Generic.List<int>();
             an.AllHeldIds(ids);
             _arms.Prepare(ids);   // one hitch now, not mid-replay
@@ -120,7 +127,7 @@ namespace ForestOverlay.Modules
         {
             if (_camOn) return;
             if (_arms == null) _armsFailed = false;
-            if (FigureWanted && BuildArms()) EnsureArms(_timer.ReferenceAttempt);
+            if (FigureWanted) BuildArms();   // set up for its comparison by the same frame's WarmFigure
         }
 
         /// Between runs, every tick: the ghost or FIGURE switched on, another
@@ -177,7 +184,7 @@ namespace ForestOverlay.Modules
             _arms.Place(position, yaw);
             _arms.PoseLayers(_poseLayers, _armsHashes, _poseFloats);
             int held = an.HeldIndexAt(t);
-            if (held != _armsHeldIdx)
+            if (held != _armsHeldIdx && !_armsBare)
             {
                 _armsHeldIdx = held;
                 _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
