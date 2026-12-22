@@ -13,7 +13,7 @@ namespace ForestOverlay.Data
 
         /// The stack's top edge. `tabsTop`: where the open menu's tab names begin (0 = no menu).
         /// Above the tabs with a gap, higher than usual when that needs it; a stack too tall for
-        /// that room goes to the bottom of the screen instead (T-1106).
+        /// that room goes to the bottom of the screen instead (T-1131).
         public static float Y(int screenH, float stackH, float tabsTop)
         {
             float s = Scale(screenH);
