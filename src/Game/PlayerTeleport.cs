@@ -122,7 +122,8 @@ namespace ForestOverlay.Game
                     _bodyAirTime = _jumpingTimerField != null ? (float)_jumpingTimerField.GetValue(fpc) : 0f;
                 }
                 Rigidbody body = fpc.GetComponent<Rigidbody>();
-                StandStill(bridge, fpc);
+                try { StandStill(bridge, fpc); }
+                catch (Exception ex) { StandFailed(bridge, ex); }
                 if (body == null || body.isKinematic) return false;
                 body.velocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
@@ -159,7 +160,8 @@ namespace ForestOverlay.Game
             {
                 ResolveFall(fpc.GetType());
                 if (_jumpingTimerField != null) _jumpingTimerField.SetValue(fpc, _onGround ? 0f : _bodyAirTime);
-                ReleaseOnGround(bridge, fpc);
+                try { ReleaseOnGround(fpc); }
+                catch (Exception ex) { StandFailed(bridge, ex); }
                 if (!ours) return;   // the game's own lock made it kinematic: UnLockView undoes it
                 Rigidbody body = fpc.GetComponent<Rigidbody>();
                 if (body == null) return;
@@ -216,6 +218,16 @@ namespace ForestOverlay.Game
             if (_landings++ == 0) bridge.Log.LogInfo("Hold: a fall had begun at a spot on the ground - ended, he stands.");
         }
 
+        // Never in the way of the hold itself: he is held and let go all the same.
+        private static bool _standFailed;
+
+        private static void StandFailed(GameBridge bridge, Exception ex)
+        {
+            if (_standFailed) return;
+            _standFailed = true;
+            bridge.Log.LogWarning("Hold: standing him on the ground failed: " + (ex.InnerException ?? ex).Message);
+        }
+
         private static bool GroundUnder(GameBridge bridge, Component fpc)
         {
             CapsuleCollider c = fpc.GetComponent<CapsuleCollider>();
@@ -243,7 +255,7 @@ namespace ForestOverlay.Game
         /// as well; on the ground he stands from the first step on - else that
         /// step reads "not grounded", which starts a jump or, at the next
         /// contact, a landing.
-        private static void ReleaseOnGround(GameBridge bridge, Component fpc)
+        private static void ReleaseOnGround(Component fpc)
         {
             if (_headBob == null) _headBob = FindHeadBob(fpc);
             if (_headBob != null && _headBobAir != null) _headBobAir.SetValue(_headBob, Time.time);

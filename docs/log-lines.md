@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-317 prefixes from 1583 log calls.
+317 prefixes from 1584 log calls.
 
 ## `ActionRecorder`
 
@@ -955,9 +955,10 @@ Written by DebugViewModule.cs; info.
 ## `Hold`
 
 Meaning: a practice restart waits for the first input at a spot on the ground, and the game had started a fall (no contact for one physics step): ended with its own soft landing (T-1287).
-Written by PlayerTeleport.cs; info.
+Written by PlayerTeleport.cs; info / warning.
 
 - info `Hold: a fall had begun at a spot on the ground - ended, he stands.`
+- warning `Hold: standing him on the ground failed: <..>`
 
 ## `Holding the body failed`
 
