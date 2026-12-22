@@ -211,6 +211,7 @@ namespace ForestOverlay.Modules
         {
             ItemCounter.Uninstall();
             ShutdownActors();
+            Store.SwapReady();
         }
 
         private float[] ReadState()
@@ -563,6 +564,11 @@ namespace ForestOverlay.Modules
             TickFree();
             TickActors();
             TickSounds();
+            if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
+            {
+                double packMs = PackPace.Take();
+                if (packMs > 0) Store.PackSome(packMs, PackPace.Free);
+            }
             // A run that ended without a finish (aborted, left): nothing to keep.
             if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
@@ -861,9 +867,10 @@ namespace ForestOverlay.Modules
             LogActors(done);
             Attempts.Add(done);
             PlayedFinished += done.Duration;
-            Store.Save(done);
-            if (_upload != null && Segment != null)
-                _upload.Enqueue(Segment, AttemptFormat.Write(done), done.RunnerId, done.RunnerName);
+            string text;
+            Store.Save(done, out text);
+            if (_upload != null && Segment != null && text != null)
+                _upload.Enqueue(Segment, text, done.RunnerId, done.RunnerName);
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
             ShowResults(done, outcome);
@@ -909,7 +916,9 @@ namespace ForestOverlay.Modules
             // what the times mean while leaving the id alone. Times from
             // a different route are kept on disk and left out of the
             // comparison rather than silently racing the new one.
-            List<Attempt> all = Store.LoadAll(s.Id);
+            System.Diagnostics.Stopwatch read = System.Diagnostics.Stopwatch.StartNew();
+            List<Attempt> all = Store.LoadAll(s.Id, true);
+            read.Stop();
             // Other runners' attempts (an imported .foseg) compare, never
             // count (Data/AttemptOwners, v0.24.190).
             string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
@@ -939,7 +948,8 @@ namespace ForestOverlay.Modules
 
             Ctx.Log.LogInfo("Loaded " + Attempts.Count + " attempt(s) for " + s.Id +
                             (others.Count > 0 ? ", " + others.Count + " by other runners (" + otherRunners + " runner(s), comparisons only)" : "") +
-                            (_otherRouteCount > 0 ? " (" + _otherRouteCount + " from another route)" : ""));
+                            (_otherRouteCount > 0 ? " (" + _otherRouteCount + " from another route)" : "") +
+                            ", files read in " + read.ElapsedMilliseconds + " ms");
         }
 
         /// The comparison's attempt for the delta, the ghost and the lines.

@@ -50,6 +50,32 @@ namespace ForestOverlay.Tests
             return set;
         }
 
+        /// T-1230: the movement mix is the one thing rounded in the text; a float that has been an angle more coarsely.
+        [Fact]
+        public void OnlyTheMovementMixIsRounded()
+        {
+            ActorSet set = new ActorSet();
+            float[] speed = { 0.123f, 0.456f, -0.003f, 1.999f }, turn = { 10.128f, 150.26f, -3.14f, 0.04f };
+            for (int i = 0; i < speed.Length; i++)
+            {
+                ActorSample s = Sample(1, "mutant_male", new Vector3(1.234f + i, 2f, 3f), 90.1f, 111, 0.123f, 100);
+                s.Anim.Floats[0] = speed[i];
+                s.Anim.Floats[1] = turn[i];
+                set.Add(i, new[] { s }, 1, true);
+            }
+            StringBuilder sb = new StringBuilder();
+            set.Write(sb, '\n');
+            string text = sb.ToString();
+            Assert.Contains("|0=0.12:", text);
+            Assert.Contains("|1=10.13:", text);
+            Assert.Contains("|1=150.3:", text);
+            Assert.Contains("|1=-3.1:", text);                    // coarse from there on
+            Assert.Contains("|0=0.00:", text);                    // never "-0.00"
+            Assert.DoesNotContain("-0.00:", text);
+            Assert.Contains("|1.234|2.000|3.000|", text);
+            Assert.Contains("|111|0.123|1.0000|", text);
+        }
+
         [Fact]
         public void AStraightWalkIsKeyedOnceAndACurveStaysWithinTheThreshold()
         {

@@ -24,7 +24,8 @@ go to decisions.md; feature detail goes here.
 - Checked locally with the author's real `s-splitstest01` attempts: all 6
   accepted (route fingerprints match the plugin's).
 - API: `GET /api/spots`, `/api/spots/{id}`, `/api/spots/{id}/{route}/runner/{runner}`,
-  `/api/runs/{id}` (path `[t,x,y,z,speed]`), `/api/runs/{id}/file`,
+  `/api/runs/{id}` (path `[t,x,y,z,speed]`), `/api/runs/{id}/file`
+  (`?packed=1`: packed by `Data/RunPack`, what the plugin asks for),
   `/api/spots/{id}/{route}/board.txt` (each runner's best as text for the
   plugin, `Data/SiteBoard`; runs under review left out);
   `/api/spots.txt` (the plugin's Website spots, `Data/SiteSpots`: a
@@ -32,7 +33,8 @@ go to decisions.md; feature detail goes here.
   runner who first uploaded on it, so the plugin adds a runner's own spot
   back into their own list, T-0265; `/api/spots` has `owner` too);
   `POST /api/register` `{runner, name}` -> `{token}`, `POST /api/runs`
-  (a `.foseg` with `[attempt]`s, Bearer token; answers `startstate:
+  (a `.foseg` with `[attempt]`s, as text up to 16 MB or packed by
+  `Data/RunPack` up to 32 MB of text, Bearer token; answers `startstate:
   "wanted"` when the route has a `startstate` hash and the site no data -
   the plugin re-sends the bundle with its `[startstate]`, kept per route
   in `<data>/startstates/` only from the route's owner and when its data

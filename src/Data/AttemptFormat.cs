@@ -665,11 +665,37 @@ namespace ForestOverlay.Data
             return v.ToString("F2", CultureInfo.InvariantCulture);
         }
 
-        private static float P(string s)
+        /// A number of a line, as float.TryParse reads it (0 for none). The plain "-12.345" the files are
+        /// full of is read here, several times faster: its digits as a whole number over a power of ten is
+        /// one exact step in a double, and with this few digits rounding that to a float gives the same float
+        /// (tested against TryParse). Anything else goes to TryParse.
+        public static float P(string s)
         {
+            int n = s != null ? s.Length : 0;
+            int i = n > 0 && s[0] == '-' ? 1 : 0;
+            if (n > i && n - i <= 13)
+            {
+                long digits = 0;
+                int dot = -1, k = i;
+                for (; k < n; k++)
+                {
+                    char c = s[k];
+                    if (c >= '0' && c <= '9') digits = digits * 10 + (c - '0');
+                    else if (c == '.' && dot < 0 && k > i) dot = k;
+                    else break;
+                }
+                int dec = dot < 0 ? 0 : n - dot - 1;
+                if (k == n && dec < Tens.Length && (dot < 0 || dec > 0))
+                {
+                    float f = (float)(digits / Tens[dec]);
+                    return i == 1 ? -f : f;
+                }
+            }
             float v;
             float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
             return v;
         }
+
+        private static readonly double[] Tens = { 1d, 10d, 100d, 1000d, 10000d, 100000d, 1000000d };
     }
 }
