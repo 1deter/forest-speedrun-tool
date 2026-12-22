@@ -902,6 +902,28 @@ namespace ForestOverlay.Modules
             _perfSampler.End();
         }
 
+        /// A replay of a spot's attempt (T-1284): the panel shows `s` - its splits, attempts and
+        /// comparison - with nothing armed, so the watched run's time and splits draw in it whichever
+        /// spot the timer had; null lets the spot go. Refused (false) while a run is armed or going,
+        /// or for a spot that is not timed.
+        public bool ShowSpot(Segment s)
+        {
+            if (Run.Recorder.State != RunRecorder.RunState.Idle) return false;
+            if (s != null && (!s.IsTimed || !Host.FeatureShown(ForestOverlay.Data.Feature.Timing))) return false;
+            Segment = s;
+            // This level is the spot's now: after a Full load (a start captured in another mode) the scene
+            // changed, and a stale ArmedScene let it go again at once (LeaveLevel).
+            ArmedScene = SceneManager.GetActiveScene().buildIndex;
+            if (s != null)
+            {
+                LoadAttemptsFor(s);
+                ArmedRoute = s.RouteFingerprint();
+            }
+            SelectReference();
+            ResetSplits();
+            return true;
+        }
+
         public void LoadAttemptsFor(Segment s)
         {
             string route = s.RouteFingerprint();

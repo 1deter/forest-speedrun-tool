@@ -55,6 +55,9 @@ namespace ForestOverlay.Modules
         private CaveState _startCave, _appliedCave;
         private readonly ReplayWorld _world = new ReplayWorld();
         private Segment _armedBefore;     // the spot that was armed at WATCH, else null
+        // WATCH of a spot's attempt pointed the timer at that spot (T-1284): the spot it had before.
+        private bool _timerPointed;
+        private Segment _timerSpotBefore, _timerPointedAt;
         private ArmSource _armSourceBefore;
         private int _quietUntil = -1;     // SuspendTriggers until this frame (the put-back's cave switch)
 
@@ -85,6 +88,7 @@ namespace ForestOverlay.Modules
             {
                 PutRunnerBack();   // another replay's place, when this one followed it
                 if (spot != null) Ctx.Log.LogInfo("Replay camera: playing in the world as it is - " + why + ".");
+                if (take) PointTimerAt(spot);
                 StartReplayCamera(take);
                 if (_camOn) LogWatching(logName);
                 return _camOn;
@@ -233,7 +237,8 @@ namespace ForestOverlay.Modules
                 return;
             }
             // A Full load leaves the level, and the timer lets its spot go: the compared run plays on its own.
-            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; _watchSpot = null; }
+            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; _watchSpot = spot; }
+            if (take) PointTimerAt(spot);
             StartReplayCamera(take);
             if (_camOn) LogWatching(logName);
             else
@@ -242,6 +247,38 @@ namespace ForestOverlay.Modules
                 _worldFollows = false;
                 PutRunnerBack();
             }
+        }
+
+        /// A WATCHed attempt of `spot` plays with its time and splits in the timer (T-1284; author
+        /// 2026-12-22: an online run of a spot not gone to showed no timer, and ACTIONS was refused):
+        /// the timer is pointed at the spot for the replay, nothing armed. A free recording (no spot)
+        /// leaves it alone.
+        private void PointTimerAt(Segment spot)
+        {
+            if (spot == null || !spot.IsTimed) return;
+            Segment now = _timer.Segment;
+            if (now != null && now.Id == spot.Id) return;
+            if (!_timerPointed) _timerSpotBefore = now;   // a switch keeps the first replay's
+            if (!_timer.ShowSpot(spot)) return;
+            _timerPointed = true;
+            _timerPointedAt = spot;
+            Ctx.Log.LogInfo("Replay camera: the timer shows '" + spot.Id + "' for the replay" + (now != null ? " (it had '" + now.Id + "')" : "") + ".");
+        }
+
+        /// The replay ended (`putBack`: the runner went back where they stood): the timer shows the
+        /// spot it had again, unless something armed it since (ArmAgain, a restart, a Go).
+        private void LetTimerGo(bool putBack)
+        {
+            if (!_timerPointed) return;
+            _timerPointed = false;
+            Segment before = _timerSpotBefore, at = _timerPointedAt;
+            _timerSpotBefore = null;
+            _timerPointedAt = null;
+            if (!putBack || !ReferenceEquals(_timer.Segment, at)) return;
+            if (_timer.Run.Recorder.State != RunRecorder.RunState.Idle) return;
+            if (before != null && !before.IsTimed) before = null;
+            if (_timer.ShowSpot(before))
+                Ctx.Log.LogInfo("Replay camera: the timer shows " + (before != null ? "'" + before.Id + "'" : "no spot") + " again.");
         }
 
         private void LogWatching(string logName)

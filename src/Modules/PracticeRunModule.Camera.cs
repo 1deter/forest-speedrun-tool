@@ -266,6 +266,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
             if (end == ReplayEnd.PutBack) PutRunnerBack();
             else if (end == ReplayEnd.Stay) _placeKept = false;
+            if (end != ReplayEnd.Switch) LetTimerGo(end == ReplayEnd.PutBack);
         }
 
         /// A refused start of the comparison replay: its status line, and a notice too - the replay key
