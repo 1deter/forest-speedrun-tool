@@ -116,6 +116,18 @@ namespace ForestOverlay.Data
             return n;
         }
 
+        /// One axis of a fill on the screen, from `a` to `b` pixels, as the whole pixels it lights
+        /// (their centres in [a, b)); a span that lights none (thinner than a pixel, between two
+        /// centres) gets the one pixel its middle is in, so a hairline under a HUD scale never
+        /// vanishes (T-1290). Returns the first pixel and the count.
+        public static float SpanPx(float a, float b, out float count)
+        {
+            float s = FirstLit(a), e = FirstLit(b);
+            if (e - s >= 1f) { count = e - s; return s; }
+            count = 1f;
+            return (float)System.Math.Floor((a + b) * 0.5f);
+        }
+
         // The first pixel whose centre is at or after `at` (screen pixels).
         private static float FirstLit(float at) { return (float)System.Math.Ceiling(at - 0.5f); }
 

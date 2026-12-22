@@ -685,7 +685,11 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     abort the panel stays until the next run starts. The results panel
     keeps best possible time and attempts, shows each fact once (no
     delta beside the time, no run number beside the attempts count) and
-    offers the run's page on the website.
+    offers the run's page on the website. A whole run of one split (a
+    spot with no checkpoints) has no splits table and no best possible
+    time, each only repeating the big time; its delta is a DELTA line over
+    attempts, not beside PERSONAL BEST (author, 2026-12-22, mock
+    T-1274-one-split.html B, T-1274).
     Later the same day (mock rev 3c): an aborted panel is not dimmed
     (ABORTED in red, a grey stopped clock); two transparent layouts a
     runner picks, the panel with no backdrop and a compact right-aligned

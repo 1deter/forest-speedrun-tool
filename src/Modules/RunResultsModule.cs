@@ -389,6 +389,7 @@ namespace ForestOverlay.Modules
             // run's are only the rows it ran.
             int shown = _result.Rows.Length;
             _resRows = shown;
+            _resOneSplit = !practice && shown == 1;
             _resScroll = 0;
             while (_resNames.Count < shown) _resNames.Add(new GUIContent(""));
             while (_resCells.Count < shown * ResCols) _resCells.Add(new GUIContent(""));
@@ -571,7 +572,14 @@ namespace ForestOverlay.Modules
         private float _colFit = 1f;   // < 1 when every column does not fit (ResultsBody)
         private bool _resHasCompare;
         private bool ColOn(int c) { return _resColCfg[c].Value && (c != ColDelta || _resHasCompare); }
-        private bool TableShown { get { return _resRows > 1 || _resHasCompare; } }
+        // One split (a spot with no checkpoints): no table and no best possible time - each only
+        // repeated the big time; the delta is a DELTA line over the others (author's pick B, T-1274).
+        private bool TableShown { get { return !_resOneSplit && (_resRows > 1 || _resHasCompare); } }
+        private bool _resOneSplit;   // a whole run of one split (not a practice run resumed at the last checkpoint)
+        private const int LineBestPossible = 0;
+        private static readonly GUIContent DeltaLabel = new GUIContent("DELTA");
+        private GUIStyle[] _resLineColour;
+        private int _resLineColourFor = -1;
         private float ColWidth(int c) { return _colFit * (c == ColSavedLost ? ResColW + 40f : c == ColDelta ? ResColW : ResColW + 20f); }
 
         /// The ticked columns' full width and the scroll bar's (0 while the list fits):
@@ -702,12 +710,19 @@ namespace ForestOverlay.Modules
             if (draw && visible > 0) Band(new Rect(x, y, w - barW, 1f), Separator);
             y += visible > 0 ? 10f : 8f;
 
+            // One split: its delta as the first line, in its colour (T-1274).
+            if (_resOneSplit && ColOn(ColDelta) && _resCells[ColDelta].text.Length > 0)
+            {
+                if (draw) DrawDeltaLine(x, y, w);
+                y += LineH;
+            }
             // The lines ticked, and the load-removed time after a run with loads.
             for (int k = 0; k < ResLines; k++)
             {
                 int i = PageLineOrder[k];   // the Finish page's order, the mock's (T-0849)
                 if (!_resLineCfg[i].Value || !TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
                 if (i == LineGolds && _resRows <= 1) continue;   // one row: its gold is the PB
+                if (i == LineBestPossible && _resOneSplit) continue;   // one row: it is the PB, shown above (T-1274)
                 if (draw) DrawLine(x, y, w, _resLineLabels[i], _resLineValues[i]);
                 y += LineH;
             }
@@ -804,6 +819,23 @@ namespace ForestOverlay.Modules
                 y += 26f;
             }
             return y - y0;
+        }
+
+        private void DrawDeltaLine(float x, float y, float w)
+        {
+            SplitStyles s = _timer.Styles;
+            if (_resLineColour == null || _resLineColourFor != s.ColourVersion)
+            {
+                _resLineColourFor = s.ColourVersion;
+                _resLineColour = new GUIStyle[s.Colour.Length];
+                for (int i = 0; i < _resLineColour.Length; i++)
+                {
+                    _resLineColour[i] = UiKit.Style(_resLineValue);
+                    _resLineColour[i].normal.textColor = s.Colour[i].normal.textColor;
+                }
+            }
+            CrispText.Label(new Rect(x, y, w - 90f, LineH), DeltaLabel, _resLabel);
+            CrispText.Label(new Rect(x, y, w, LineH), _resCells[ColDelta], _resLineColour[(int)_resDeltaColour[0]]);
         }
 
         private void DrawLine(float x, float y, float w, GUIContent label, GUIContent value)
@@ -966,6 +998,7 @@ namespace ForestOverlay.Modules
             _resShownDecimals = dec;
             _resHasCompare = true;   // the sample is compared, so a ticked Delta column draws (T-0836)
             _resRows = shown;
+            _resOneSplit = false;   // the sample has its splits
             _resScroll = 0;
             while (_resNames.Count < shown) _resNames.Add(new GUIContent(""));
             while (_resCells.Count < shown * ResCols) _resCells.Add(new GUIContent(""));
