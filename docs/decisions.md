@@ -3670,3 +3670,58 @@ depth-writing pass as walls).
   (they were its since T-0786): they play whole with Views off, as WATCH is on
   TIMES and ONLINE. The build thread's reading of "I wanted to showcase
   replays, but I had views disabled", easy to turn round.
+
+## Answers 2026-12-22 (project thread: the Views filter, T-1066)
+
+- **The collider filter is worked in freecam, not on Views > WORLD**
+  (author, on mock `docs/mocks/T-1066.html` rev 2: "moving it all into the
+  free cam ... having like the largest drawn and hidden lists in the free
+  cam version of the menu. Sort of like we have the edit HUD overlay ...
+  a lot more centralized and easier to manage. And then we can just keep
+  the views tab for just toggling it on and off"). Views > WORLD keeps
+  the MOVE and SHOW switches; the filter rows and the two lists go to a
+  panel in freecam / noclip. He likes the aim design ("I do like the free
+  cam design. I think it's kind of neat"). Drawn in rev 3; the build waits
+  for his yes on it.
+- **The filter is its own mode, opened from Views, not hidden behind
+  freecam** (author, on rev 3, 2026-12-22 15:14 UTC: "it's going to be
+  confusing hiding the world filtering behind the FreeCam. So it still
+  needs to be available as like a separate option, similar to the zone
+  editor. When configuring timed spots"). Views > WORLD gets a `Filter`
+  row that opens the flying view with the panel open; TAB in freecam /
+  noclip stays as the short way in. Rev 4 draws it and is the mock the
+  build follows ("once that's all addressed, the stuff that I've mentioned,
+  you can go ahead and build the filter mock"): no further review.
+- **CLEAR ALL and scrolling lists** (same message: "how it looks like when
+  there's a lot of filtered options and maybe a button to clear all. And a
+  way to potentially scroll through"). HIDDEN carries its count and CLEAR
+  ALL; a long list scrolls inside the panel.
+- **Shading for colliders and triggers** (same message: "some sort of
+  shading on collisions and triggers, because sometimes the boxes are kind
+  of out of proportionately large. And it's hard to see exactly where they
+  line up with the actual game terrain"). A `Shading` strength in the
+  panel: a see-through fill in the shape's colour, cut off where scenery
+  is in front, so the line where a box meets the ground shows.
+- **Nested shapes: NEXT** (his question: a big cube with tiny cubes in it,
+  keep the big one and hide the small ones or the other way round). The
+  thread's answer, built: the crosshair takes the nearest shape; MOUSE 3
+  NEXT steps to the shape behind it along the crosshair and round again; a
+  shape the camera is inside is not in front of it; HIDE takes only the lit
+  one.
+- **The thread's calls in the build, not the author's word** (forest-ux
+  and the checker, 2026-12-22; his to change): opening the filter with
+  Colliders and Triggers both off switches Colliders on (they are off at
+  every launch, and the panel would open on nothing); Views' `Filter` row
+  shows `N HIDDEN` while a filter is left on (it hides shapes on foot
+  too); CLEAR ALL also removes names typed on the Developer tab; the lists
+  show 4 and 6 rows before they scroll, so a full panel ends above the key
+  row; the fill is always cut off by scenery, whatever Behind scenery says.
+- **No ONLY** (author: "kind of a useless extra feature when you can just
+  filter out one item anyways"). Cut from the mock, never built.
+- **WORLD's PREVIEW goes** (author: "the preview is kind of redundant
+  because you're always going to sort of suck at making a preview ...
+  they're just really bad in terms of showing how things are really going
+  to look in practice"). The live world in freecam is the preview. This
+  narrows *Views previews live* (2026-12-14) for WORLD. Open, his idea, not
+  decided: the other pages' previews as "a glass through to their real
+  game scene" (T-1003 is the task for the preview scene).

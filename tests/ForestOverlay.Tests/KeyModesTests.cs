@@ -10,6 +10,10 @@ namespace ForestOverlay.Tests
         [InlineData("zone.place", KeyModes.Zone)]
         [InlineData("replay.pause", KeyModes.Replay)]
         [InlineData("fly.up", KeyModes.Fly)]
+        [InlineData("view.hide", KeyModes.View)]      // T-1066: aim and hide while flying
+        [InlineData("view.undo", KeyModes.View)]
+        [InlineData("view.next", KeyModes.View)]
+        [InlineData("view.panel", KeyModes.View)]
         [InlineData("paint.undo", KeyModes.Global)]   // paint reads beside the global keys
         [InlineData("practice.goToSpot", KeyModes.Global)]
         [InlineData("zone", KeyModes.Global)]
@@ -27,6 +31,12 @@ namespace ForestOverlay.Tests
             Assert.True(KeyModes.Together(KeyModes.Global, KeyModes.Global));
             Assert.True(KeyModes.Together(KeyModes.Replay, KeyModes.Replay));
             Assert.True(KeyModes.Together(KeyModes.Zone, KeyModes.Fly));
+            // T-1066: the view keys are read with the fly keys, never with the zone editor's or the
+            // replay's, so Mouse 1 can hide a shape and place a zone corner
+            Assert.True(KeyModes.Together(KeyModes.View, KeyModes.Fly));
+            Assert.False(KeyModes.Together(KeyModes.View, KeyModes.Zone));
+            Assert.False(KeyModes.Together(KeyModes.View, KeyModes.Replay));
+            Assert.False(KeyModes.Together(KeyModes.View, KeyModes.Global));
             Assert.True(KeyModes.Together(KeyModes.Fly, KeyModes.Replay));
             Assert.False(KeyModes.Together(KeyModes.Zone, KeyModes.Replay));
             Assert.False(KeyModes.Together(KeyModes.Global, KeyModes.Replay));
