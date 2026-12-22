@@ -162,7 +162,10 @@ namespace ForestOverlay.Modules
         public void ToggleReplayCamera()
         {
             if (_camOn) { EndReplayCamera("turned off"); return; }
-            RequestReplay(false, _timer.Segment, null);
+            // The key never ends a run (T-1285: only the WATCH click does; a key hit by accident would cost one).
+            _keyWatch = true;
+            try { RequestReplay(false, _timer.Segment, null); }
+            finally { _keyWatch = false; }
         }
 
         /// `take`: the recorder's last recording, else the comparison run.

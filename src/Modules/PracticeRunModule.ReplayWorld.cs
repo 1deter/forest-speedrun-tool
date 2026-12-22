@@ -55,6 +55,8 @@ namespace ForestOverlay.Modules
         private CaveState _startCave, _appliedCave;
         private readonly ReplayWorld _world = new ReplayWorld();
         private Segment _armedBefore;     // the spot that was armed at WATCH, else null
+        private Segment _spotBefore;      // the timer's spot at WATCH, armed or not (T-1284: shown again after a Full load)
+        private bool _keyWatch;           // the replay key asked (not a WATCH click): a run going is not ended
         private ArmSource _armSourceBefore;
         private int _quietUntil = -1;     // SuspendTriggers until this frame (the put-back's cave switch)
 
@@ -107,6 +109,7 @@ namespace ForestOverlay.Modules
                 }
                 else _statsBefore.Forget();
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
+                _spotBefore = atTitle ? null : _timer.Segment;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;
             }
@@ -134,6 +137,7 @@ namespace ForestOverlay.Modules
         private bool EndRunForWatch()
         {
             if (_timer.Run.Recorder.State != RunRecorder.RunState.Running) return true;
+            if (_keyWatch) return false;   // the replay key refuses as before
             string id = _timer.Segment != null ? _timer.Segment.Id : "?";
             _timer.AbortRun();
             bool ended = _timer.Run.Recorder.State != RunRecorder.RunState.Running;
@@ -306,6 +310,19 @@ namespace ForestOverlay.Modules
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.Restore() + ".");
             _statsBefore.Forget();
             ArmAgain();
+            ShowSpotAgain();
+        }
+
+        /// A Full load start left the level and the timer let its spot go (LeaveLevel): the runner
+        /// is back where they stood, so the timer shows that spot again as it was, nothing armed
+        /// (T-1284; the author wants WATCH to leave things as they stood). An armed spot came back
+        /// through ArmAgain already.
+        private void ShowSpotAgain()
+        {
+            Segment s = _spotBefore;
+            _spotBefore = null;
+            if (s == null || _timer.Segment != null) return;
+            if (_timer.ShowSpotAgain(s)) Ctx.Log.LogInfo("Replay camera: the timer shows '" + s.Id + "' again (a Full load had let it go).");
         }
 
         /// Loaded from the title for the replay: no place to go back to, so the
