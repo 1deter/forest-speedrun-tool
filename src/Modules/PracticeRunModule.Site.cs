@@ -182,6 +182,14 @@ namespace ForestOverlay.Modules
             return true;
         }
 
+        /// The runner took the spot off the website: its board, their own best with it, is no more.
+        private void SiteSpotGone(string id)
+        {
+            if (!_boardKey.StartsWith(id + "|", System.StringComparison.OrdinalIgnoreCase)) return;
+            ClearBoard(_boardKey);
+            _boardFetchedAt = -999f;
+        }
+
         private void ClearBoard(string key)
         {
             _siteOwn = null;

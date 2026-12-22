@@ -344,7 +344,10 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   sends only what the runner explicitly sends, so a shared spot is never a
   half-edit. The editor has no Save or Reload button (author, 2026-10-10:
   the file always matches the editor); a write waits 1 s after the last
-  edit, at most 5 s while a value is dragged.
+  edit, at most 5 s while a value is dragged. *(The website half changed
+  2026-12-22: a spot already shared follows its maker's finished edits,
+  see "Online spots update by themselves"; one never shared still stays
+  here.)*
 - **Deleting a spot here never deletes it online** (author, 2026-10-09,
   T-0265): the local Delete and *Delete from the website* are separate;
   the owner can add their spot back from the site, edit it and upload
@@ -3444,3 +3447,32 @@ depth-writing pass as walls).
   (they were its since T-0786): they play whole with Views off, as WATCH is on
   TIMES and ONLINE. The build thread's reading of "I wanted to showcase
   replays, but I had views disabled", easy to turn round.
+
+## Online spots update by themselves (author, 2026-12-22, project chat)
+
+"I thought we discussed automatic updating so that spots wouldn't need to
+be manually updated? ... the online spot is made by me, but I don't have an
+option here to delete it off of the website"; and "it mentioned it as a
+personal best although I already had a better time on this spot ... I can't
+find a way to view my last 5 attempts on this online spot." As built
+(T-1286, T-1287; the details are the build thread's):
+
+- **No UPDATE.** A downloaded copy follows the website (T-0983); the
+  runner's own spot sends its edits there once it is saved, left alone 10 s,
+  not open in EDIT or the zone editor and no clock runs. Only a spot already
+  on the website and theirs goes, only with sending on; an edit never puts a
+  spot there. This replaces the website half of 2026-10-10's "only gets what
+  is explicitly uploaded"; "never a half-edit" stands (the wait).
+- **A moved zone or start is a new version of the spot**: it is the one
+  listed and downloaded at once, with an empty board; the earlier times stay
+  under their own version (only the same route compares). A later run on an
+  older copy does not bring the old zones back.
+- **DELETE on ONLINE for its maker**, asked once. It takes the spot and its
+  runs off the website; the local spot stays. While other runners have runs
+  on it the website refuses (their times are not the maker's to delete; an
+  admin can), and a later run of its maker puts the spot back, both as before.
+- **The online best is the personal best** when it beats the runs saved on
+  this PC (a reinstall has none).
+- **ATTEMPTS beside TOP TIMES** for a spot that is here: LOCAL's TIMES page.
+- Answers to a click stand at the pane's foot and never move the tables;
+  what worked and shows is not said.

@@ -55,7 +55,13 @@ namespace ForestOverlay.Modules
         /// when either changed.
         private void TickTimes()
         {
-            if (!TabShowing || _runs == null || _page != SpotPage.Local) return;
+            if (!TabShowing || _runs == null) return;
+            if (_page == SpotPage.Online)
+            {
+                Segment online = OnlineTimesSpot();   // ATTEMPTS (T-1287)
+                if (online != null) RefreshTimes(online);
+                return;
+            }
             if (_selected != null) RefreshTimes(_selected);
             IList<Segment> all = _library.All;
             if (all.Count == 0) return;
@@ -96,8 +102,9 @@ namespace ForestOverlay.Modules
                     _page = (SpotPage)i;
                     _listFirst = 0;
                     _onFirst = 0;
-                    // a spot of the other page is not the picked one (LOCAL holds no website copy, ONLINE no own spot)
+                    // a spot of the other page is not the picked one (LOCAL holds no website copy; ONLINE has its own pick)
                     if (_selected != null && SegmentLibrary.IsCommunity(_selected) != (_page == SpotPage.Online)) _selected = null;
+                    if (_page == SpotPage.Online && _selected == null) _selected = OnlineLocal(_onId);   // still the picked one there
                     if (_page == SpotPage.Online && _community != null) _community.ImportViewOpened();
                     RebuildVisible();
                 }
@@ -176,11 +183,18 @@ namespace ForestOverlay.Modules
                 DrawEditRight(rcol, s);
                 return;
             }
+            DrawTimesPage(left, ex, y0 + PageDown, s);
+        }
+
+        /// The SPLITS and ATTEMPTS tables of `s` (LOCAL's TIMES, ONLINE's ATTEMPTS): `left` the first
+        /// frame, the second as wide at `ex`, ALL | KEPT over it at `wordsY`.
+        private void DrawTimesPage(Rect left, float ex, float wordsY, Segment s)
+        {
             if (!ReferenceEquals(s, _timesFor)) return;   // just picked: Tick reads its times next frame
             if (_attemptCount == 0 && !_splitsAreGolds) { UiText.DrawDim(left.x, left.y + 4f, left.width, NoTimes); return; }
-            DrawKeptWords(ex, y0 + PageDown);
+            DrawKeptWords(ex, wordsY);
             DrawSplits(left);
-            DrawAttempts(rcol, s);
+            DrawAttempts(new Rect(ex, left.y, left.width, left.height), s);
         }
 
         private static readonly GUIContent TimesHintUntimed = new GUIContent("Not timed - tick TIMED on EDIT"), TimesHintOff = new GUIContent("Timing is off - Settings > GENERAL");
@@ -681,14 +695,17 @@ namespace ForestOverlay.Modules
             _pickAt = a != null ? a.RecordedUtc : DateTime.MinValue;
         }
 
-        /// An attempt is picked on the TIMES page of a spot that is shown (the keys and the bottom line's).
-        private bool PickShown { get { return _page == SpotPage.Local && _view == SpotView.Times && _pick != null && _selected != null && ReferenceEquals(_timesFor, _selected); } }
+        /// The spot whose attempts show: the picked one on TIMES, ONLINE's on ATTEMPTS; null for none.
+        private Segment TimesSpot { get { return _page == SpotPage.Online ? OnlineTimesSpot() : _view == SpotView.Times ? _selected : null; } }
+
+        /// An attempt of the spot shown is picked (the keys and the bottom line's).
+        private bool PickShown { get { return _pick != null && _timesFor != null && ReferenceEquals(_timesFor, TimesSpot); } }
 
         /// ENTER watches the picked attempt when its recording is kept; the replay camera is the Views tab's.
         private void WatchPicked()
         {
             if (!PickShown || _runs == null) return;
-            string why = _runs.WatchAttempt(_pick, _selected);
+            string why = _runs.WatchAttempt(_pick, _timesFor);
             if (why.Length > 0) Ctx.Notice.Show(why, 4f);
         }
 
@@ -698,10 +715,10 @@ namespace ForestOverlay.Modules
             if (!PickShown || _runs == null || _pick.Samples.Count < 2) return;
             bool pinned = false;
             for (int i = 0; i < _timesAttempts.Count; i++) if (ReferenceEquals(_timesAttempts[i], _pick)) pinned = _tPinned[i];
-            Segment s = _selected;
+            Segment s = _timesFor;
             if (_runs.SetPinned(s, _pick, !pinned))
                 Ctx.Log.LogInfo("Practice: " + (pinned ? "unpinned" : "pinned") + " the attempt of " + _pick.RecordedUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " on '" + s.Id + "'.");
-            else _status = "Pin not saved.";
+            else Ctx.Notice.Show("Pin not saved.", 4f);
             _timesFiles = -1;   // read again: the pin shows
             _timesCheckAt = 0f;
         }

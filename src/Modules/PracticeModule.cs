@@ -1393,6 +1393,11 @@ namespace ForestOverlay.Modules
             if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
             if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
             if (PracticeMock.ShowRunAnswer && _runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
+            if (_page == SpotPage.Online)
+            {
+                CommunityModule.WebEntry e = _community != null && _community.Online ? OnlineEntry(_onId) : null;
+                if (e != null && e.Message.text.Length > 0) _msgs[n++] = e.Message;
+            }
             if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && (PracticeMock.StatusLive(Time.unscaledTime - _statusAt) || PracticeMock.StatusLasts(_status, _unsaved.Count)))
             {
                 if (!ReferenceEquals(_statusShownFor, _status)) { _statusShownFor = _status; _statusShown.text = _status; }
@@ -2431,41 +2436,18 @@ namespace ForestOverlay.Modules
             return null;
         }
 
-        /// The runner's own spot from the website (T-0265 / T-0218): into
-        /// their own list under its id - editable; their uploads on it
-        /// change the site's copy - replacing their entry with that id when
-        /// there is one (in its file; its attempts stay, they go by the id).
-        /// Written at once and selected; an error text, or null.
+        /// The runner's own spot from the website (T-0265), not in their list
+        /// now: back into it under its id, editable; their edits change the
+        /// site's copy. Written at once and selected; an error text, or null.
         public string TakeOwnFromWebsite(Segment incoming)
         {
-            Segment mine = OwnById(incoming.Id);
-            string file = mine != null && !string.IsNullOrEmpty(mine.SourceFile) ? mine.SourceFile : SegmentLibrary.UserFileName;
-            if (mine != null)
-            {
-                if (ReferenceEquals(_current, mine)) _current = null;
-                if (ReferenceEquals(_selected, mine)) _selected = null;
-                _library.Remove(mine);
-                _unsaved.Remove(mine);
-                ForgetReplaced(mine);
-            }
+            string file = SegmentLibrary.UserFileName;
             incoming.SourceFile = file;
             _library.Add(incoming);
             bool saved = WriteFile(file);
             _selected = incoming;
             RebuildVisible();
             return saved ? null : "writing " + file + " failed - see the log";
-        }
-
-        /// An entry replaced by another object of the same id (website
-        /// take-back, Import's Replace?): what held the old object lets go -
-        /// the share and delete-from-site targets, and the armed run
-        /// (PracticeRunModule drops its segment, so a run finished next
-        /// does not upload the OLD route over the site's copy).
-        private void ForgetReplaced(Segment old)
-        {
-            if (ReferenceEquals(_shareFor, old)) _shareFor = null;
-            try { if (OnSpotDeleted != null) OnSpotDeleted(old); }
-            catch (Exception ex) { Ctx.Log.LogWarning("Practice: clearing a replaced spot failed: " + ex.Message); }
         }
 
         /// The website spots' file changed (an Add / a Check now): reload only
@@ -2683,9 +2665,20 @@ namespace ForestOverlay.Modules
             _autosaveFails = 0;
             _autosave.Edit(Time.realtimeSinceStartup);
 
+            if (_community != null) _community.SpotEdited(s.Id);   // the website's copy follows (T-1287)
+
             if (_unsaved.Contains(s)) return;
             _unsaved.Add(s);
             RebuildLabels();
+        }
+
+        /// `s` is not as the runner leaves it yet: not saved, or open in EDIT or the zone editor.
+        public bool IsBeingEdited(Segment s)
+        {
+            if (_unsaved.Contains(s)) return true;
+            if (TabShowing && _page == SpotPage.Local && _view == SpotView.Edit && ReferenceEquals(_selected, s)) return true;
+            if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+            return _zoneEditor != null && ReferenceEquals(_zoneEditor.EditedSegment, s);
         }
 
         /// Switching never loses an edit, so it is never refused - it only
@@ -2876,7 +2869,7 @@ namespace ForestOverlay.Modules
         // --- the selected spot on the website (T-0495) ----------------------
         private readonly GUIContent _siteStatus = new GUIContent("");
         private float _siteNext;
-        private int _siteSavedRuns, _siteUploadedSeen;
+        private int _siteSavedRuns;
         private float _siteCountNext;
 
         /// The status line under the Share buttons, rebuilt once a second
@@ -2890,11 +2883,6 @@ namespace ForestOverlay.Modules
             {
                 _siteCountNext = Time.unscaledTime + 5f;
                 _siteSavedRuns = _attempts.CountFiles(s.Id);   // a new attempt shows within 5 s
-            }
-            if (_upload.UploadedCount != _siteUploadedSeen)
-            {
-                _siteUploadedSeen = _upload.UploadedCount;
-                if (_community != null) _community.WebInvalidate();
             }
             string id, name;
             OwnRunner(out id, out name);
@@ -2939,10 +2927,10 @@ namespace ForestOverlay.Modules
             Ask("Take it off the website?", DeleteSitePrompt, "Delete", delegate
             {
                 _shareFor = ask; _shareForId = null;
-                _upload.DeleteFromSite(ask, delegate(string text)
+                _upload.DeleteFromSite(ask.Id, delegate(string text)
                 {
                     if (_shareFor == null || ReferenceEquals(_shareFor, ask)) { _shareFor = ask; _shareForId = null; _shareStatus.text = text; }
-                    if (_community != null) { _community.WebInvalidate(); _siteNext = 0f; }   // the tick follows the website's list at once (T-1068)
+                    _siteNext = 0f;
                 });
             });
         }

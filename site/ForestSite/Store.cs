@@ -60,6 +60,9 @@ CREATE TABLE IF NOT EXISTS submissions (
         // it (2026-09-27): their later uploads carry its renames, and the
         // site shows who made it. Older databases get the column and the
         // first uploader of each route.
+        // T-1287: when the owner last sent the spot itself (its edits, with no run); '' = never.
+        if (!HasColumn(c, "routes", "sent"))
+            Exec(c, "ALTER TABLE routes ADD COLUMN sent TEXT NOT NULL DEFAULT '';");
         if (!HasColumn(c, "routes", "owner"))
         {
             Exec(c, "ALTER TABLE routes ADD COLUMN owner TEXT NOT NULL DEFAULT '';");
@@ -565,6 +568,15 @@ DELETE FROM runners WHERE id = $o;"))
         cmd.Parameters.AddWithValue("$o", owner ?? "");
         cmd.Parameters.AddWithValue("$now", Now());
         cmd.ExecuteNonQuery();
+    }
+
+    /// The owner sent the spot as it is now (T-1287): `route` is its current one from here on
+    /// (Runs.Newer). `always` false: a run of theirs, which moves it only on a spot sent before.
+    public void SentRoute(string segmentId, string route, bool always)
+    {
+        Update("UPDATE routes SET sent = $now WHERE segment_id = $s AND route = $r AND community = 0" +
+               (always ? "" : " AND EXISTS (SELECT 1 FROM routes x WHERE x.segment_id = $s AND x.sent <> '')"),
+               ("$now", Now()), ("$s", segmentId), ("$r", route));
     }
 
     /// Who a spot belongs to: its community route if it has one, else its
