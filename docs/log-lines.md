@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-301 prefixes from 1448 log calls.
+302 prefixes from 1451 log calls.
 
 ## `ActionRecorder`
 
@@ -2061,6 +2061,15 @@ Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeR
 - info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
+
+## `ReplayButtons`
+
+Meaning: The first replay of a launch patched the game's button reads so its actions do nothing while a replay plays (T-1102), or could not.
+Written by ReplayButtons.cs; info / warning.
+
+- info `ReplayButtons: <n> of 3 game button reads held during a replay.`
+- warning `ReplayButtons: TheForest.Utils.Input not found - only the menu key map holds the game's actions in a replay.`
+- warning `ReplayButtons: could not patch: <ex.Message>`
 
 ## `Restart`
 

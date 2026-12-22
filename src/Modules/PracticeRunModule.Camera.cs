@@ -304,6 +304,10 @@ namespace ForestOverlay.Modules
                 StartReplayKeys(src);
             }
 
+            // The game's own actions do nothing while the replay shows (T-1102); not under the
+            // pause menu, whose buttons the game reads the same way.
+            if (!MenuClose.PauseMenuOpen()) ReplayButtons.Hold(Ctx.Log, OverlayPlugin.PluginGuid);
+
             bool panel = Host != null && Host.AnyPanelOpen();
             bool free = _camView == ReplayView.Free;
             if (!panel)
