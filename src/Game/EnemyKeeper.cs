@@ -645,10 +645,17 @@ namespace ForestOverlay.Game
         }
         private const float DespawnsAfter = 1.2f;
 
+        /// A captured sleeper of the last placement is not lying yet (for at
+        /// most 4.5 s after it: then it gets the sleep order anyway).
+        public static bool SleepersUp;
+        private static int _lyingSeq;
+
         /// Returns the step's token for PlacingEnd.
         public static int PlacingBegin()
         {
             MembersPlaced = false;
+            SleepersUp = false;
+            _lyingSeq++;
             _placingIds.Add(++_placingSeq);
             _placingSince.Add(Time.realtimeSinceStartup);
             return _placingSeq;
@@ -924,7 +931,25 @@ namespace ForestOverlay.Game
             {
                 // 4.5 s in which time ran: the wake-up is the game's, in game time (T-1179).
                 float sleepFrom = Core.RanClock.Now;
-                while (Core.RanClock.Now - sleepFrom < 4.5f) yield return null;
+                int lying = ++_lyingSeq;
+                while (Core.RanClock.Now - sleepFrom < 4.5f)
+                {
+                    // Until every captured sleeper lies again, time must run: stopped 1.2 s
+                    // after the placement they stood or crouched through the whole wait for
+                    // the first move and were still up 2 s into the run (PC 2026-12-22, T-1179).
+                    if (lying == _lyingSeq)
+                    {
+                        bool up = false;
+                        for (int i = 0; i < sleepers.Count && !up; i++)
+                        {
+                            GameObject go = sleepers[i].Go;
+                            if (go != null && go.activeInHierarchy && !IsAsleep(go)) up = true;
+                        }
+                        SleepersUp = up;
+                    }
+                    yield return null;
+                }
+                if (lying == _lyingSeq) SleepersUp = false;
                 for (int i = 0; i < sleepers.Count; i++)
                 {
                     GameObject go = sleepers[i].Go;

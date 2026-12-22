@@ -3201,9 +3201,15 @@ finish counts as a new best.
   stick and new-pickup watchers, the setup hold after a full load, a
   sleeper's fix-up 4.5 s after placement. The late cave pickups' window
   is game time. Under the pause menu they ran out before; no longer.
-- Known and accepted: a captured sleeper is set back on its spot 4.5 s
-  of running time after placement, which is now up to 3.3 s into the
-  run, and it may stand awake during the wait.
+- **Sleepers (T-1254, PC tester-3 at 15e58245, 2026-12-22):** the first
+  PC look showed enemies standing through the wait and the first move
+  ending it at once, but the four captured sleepers of 'x1 meadow' stood
+  or crouched through the wait and were still up 2 s into the run: time
+  had stopped 1.2 s after the placement, before they lay down. Now time
+  runs until every captured sleeper lies again (`EnemyKeeper.SleepersUp`,
+  at most the 4.5 s after which one still awake gets the sleep order
+  anyway). The price: on such a spot an awake cannibal acts for up to
+  those seconds before the world stops. Not seen in game.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.
