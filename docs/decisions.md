@@ -3051,3 +3051,12 @@ recorded, and the timing, zones and comparisons computed from it, are as
 before, so old recordings draw at the feet as well. The website's 3D view
 draws its lines the same way (`map3d.js` `LINE_DROP`); its ghost ball stays
 at the recorded place.
+
+With the lines at the feet, **Behind scenery** defaults to **Faint** (the
+coordinator's call, 2026-12-22, the author's to overturn): the PC tester
+found them mostly hidden in tall grass with Hidden (no piece beyond ~10 m
+on the meadow, dashed by cave bodies), whole with Faint. A stored Hidden
+moves once (`[Runs] RunLineBehindMoved`, as T-0400 / T-0893), since it
+cannot be told from a pick; the changelog says to pick Hidden again.
+Grass alone not hiding the line is a filed idea (it is drawn in the same
+depth-writing pass as walls).
