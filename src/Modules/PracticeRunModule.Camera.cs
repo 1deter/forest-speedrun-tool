@@ -275,7 +275,7 @@ namespace ForestOverlay.Modules
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
-            StatsInPlaceBack(loaded);
+            StatsBack(end, loaded);
             if (end == ReplayEnd.PutBack) PutRunnerBack();
             else if (end == ReplayEnd.Stay) _placeKept = false;
         }
