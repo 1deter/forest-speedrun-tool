@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-344 prefixes from 1841 log calls.
+344 prefixes from 1842 log calls.
 
 ## `ActionRecorder`
 
@@ -2510,6 +2510,7 @@ Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
 - info `Replay runner: ready to record this player and <_anim.Items> item(s), listed before a run in <..> ms, <..> ms at the most in one frame.`
 - warning `Replay runner: the animation is not recorded until the next load (<..> <ex.Message>).` (x2)
 - warning `Replay runner: the look is not recorded until the next load (<..> <ex.Message>).`
+- warning `Replay runner: the other items are listed as they are first held, one could not be listed before (<_anim.Stopped>).`
 - info `Replay runner: recording is off ([Runs] RecordRunner = false in the config file).`
 - info `Replay runner: the run recorded <done.Looks.Count> look(s), <..> animation key(s), <..> part(s) of the body, <..> screen change(s); reading them took <..> us a frame, <..> ms at the most, over <frames> frames.`
 

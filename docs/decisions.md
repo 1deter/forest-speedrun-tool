@@ -3274,8 +3274,8 @@ stood, walked and ran. Build choices of the thread, open to change:
 - **`[Runs] RecordRunner`**, on, no row in a menu, as `RecordActors` and
   `RecordWorld`: off is for comparing the frame time.
 - **A new player and every item are listed before the clock starts**, once per
-  load, from two seconds after the player is there, one small step a frame while
-  no run goes. As an item first came to the hand it was up to 2.3 ms in one frame
+  load, from two seconds after the player is there, a step a frame while
+  no run goes: the player's own parts are the long ones, 12 ms in all, the rest small. As an item first came to the hand it was up to 2.3 ms in one frame
   (PC, 2026-12-23), the player 12 to 13 ms at once. A run that starts earlier lists the rest as it
   needs it. An item whose objects are others in number when first held is listed again.
   After a load in the middle of a run the player is done in the first frame read.

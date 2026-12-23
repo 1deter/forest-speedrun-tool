@@ -220,8 +220,8 @@ namespace ForestOverlay.Game
         }
 
         /// Lists an item's parts before it is held; Forget: again when it next is.
-        public void List(Transform body, int id) { if (body == _body && !_failed) ClipsOf(id); }
-        public void Forget(int id) { _clips.Remove(id); }
+        public void List(Transform body, int id) { if (body == _body && !_failed) { ClipsOf(id); HasScreen(id); } }
+        public void Forget(int id) { _clips.Remove(id); _hasScreen.Remove(id); }
 
         private List<Clip> ClipsOf(int id)
         {

@@ -5,8 +5,8 @@ Read `Replay runner:` lines only.
 
 1. Run file alone (`deploy.ps1 -NoPractice`), a new game as an official run. Before
    the clock starts: `ready to record this player and N item(s), listed before a
-   run in X ms, Y ms at the most in one frame.` Note N, X, Y (Y about 12 is the
-   player itself). No `not recorded` line.
+   run in X ms, Y ms at the most in one frame.` Note N, X, Y (Y up to about 12
+   is the player itself). No `not recorded` or `could not be listed before` line.
 2. The same 55 s as for T-1079 (walk, jump, crouch, swing, lighter, three or
    more weapons, each for the first time in this load). Finish.
    `the run recorded ...`: the most should be under 1 ms (it was 1.81 and 2.28).

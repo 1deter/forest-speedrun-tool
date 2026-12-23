@@ -26,7 +26,7 @@ namespace ForestOverlay.Game
         private readonly AnimReader _anim;
         private readonly ScreenFxReader _screen;
         private Transform _animFailed, _lookFailed;
-        private float _prepareAt;
+        private float _prepareAt, _screenAt;
         private long _ticks, _frame, _worst;
         private long _listed, _listedWorst;
         private int _frames, _frameNow = -1;
@@ -105,8 +105,16 @@ namespace ForestOverlay.Game
             try
             {
                 bool stepped = _anim.PrepareNext(_player.Transform, PrepareAfter);
+                // At once with the player's own parts, and asked again: a cutscene's camera may come
+                // first. The same camera costs nothing.
+                if (_anim.Prepared && now >= _screenAt)
+                {
+                    _screenAt = now + PrepareEvery;
+                    _screen.Prepare(DrawTarget.View());
+                }
                 if (stepped)
                 {
+                    if (_anim.FirstStep) _listed = _listedWorst = 0;   // a load may have cut the last player's short
                     long took = Stopwatch.GetTimestamp() - start;
                     _listed += took;
                     if (took > _listedWorst) _listedWorst = took;
@@ -114,13 +122,12 @@ namespace ForestOverlay.Game
                     {
                         _log.LogInfo("Replay runner: ready to record this player and " + _anim.Items + " item(s), listed before a run in " +
                                      Ms(_listed).ToString("0.0") + " ms, " + Ms(_listedWorst).ToString("0.00") + " ms at the most in one frame.");
-                        _listed = _listedWorst = 0;
+                        if (_anim.Stopped.Length > 0)
+                            _log.LogWarning("Replay runner: the other items are listed as they are first held, one could not be listed before (" + _anim.Stopped + ").");
                     }
                     return;
                 }
                 _prepareAt = now + PrepareEvery;
-                // Asked again each time: a cutscene's camera may come first. The same camera costs nothing.
-                if (_anim.Prepared) _screen.Prepare(DrawTarget.View());
             }
             catch (System.Exception ex)
             {

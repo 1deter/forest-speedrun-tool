@@ -45,6 +45,9 @@ namespace ForestOverlay.Game
         private int _step;
         private bool _stepsOff;
 
+        /// Why the listing ahead stopped before the last item; "" = it did not.
+        public string Stopped { get; private set; }
+
         public AnimReader(InventoryReader inventory, BepInEx.Logging.ManualLogSource log)
         {
             _fx = new HeldFxReader(log);
@@ -166,8 +169,9 @@ namespace ForestOverlay.Game
         /// This player's own parts are listed.
         public bool Prepared { get { return _step >= Readers; } }
 
-        /// The items that were listed ahead (once AllListed).
-        public int Items { get { return _items.Count; } }
+        /// The items listed ahead so far, and whether the last step was a new player's first.
+        public int Items { get { return Math.Max(0, _step / Readers - 1); } }
+        public bool FirstStep { get { return _step == 1; } }
         public bool AllListed { get { return Prepared && (_stepsOff || _step >= Readers + _items.Count * Readers); } }
 
         /// The next step of listing a new player's parts before a run needs them, `after` seconds
@@ -206,10 +210,12 @@ namespace ForestOverlay.Game
                     default: _view.List(an.transform, id); break;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Only this head start is lost: the readers list the rest as it is held, and say what fails.
+                // Only this head start is lost: the readers list the rest as it is held.
+                Stopped = ex.GetType().Name + " " + ex.Message;
                 _stepsOff = true;
+                _step = step / Readers * Readers;   // this item is not counted
                 ForgetItem(id);
             }
             return true;
@@ -246,6 +252,7 @@ namespace ForestOverlay.Game
             _askAt = 0f;
             _listed = _stepsOff = false;
             _step = 0;
+            Stopped = "";
             _items.Clear();
             _early.Clear();
             _nodes.Clear();
