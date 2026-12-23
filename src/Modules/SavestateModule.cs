@@ -1487,6 +1487,7 @@ namespace ForestOverlay.Modules
             _busy = false;
             _endgameTried = true;
             RestoreInPlace(data, unloadStreaming, presentPickups, what, savedInCave, file, after);
+            _endgameTried = false;   // this restore's alone: one refused before it read this left it to the next
         }
 
         /// What `done` gets when the game the restore was for was left (the title, or another load) before it
