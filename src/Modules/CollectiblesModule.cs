@@ -151,8 +151,9 @@ namespace ForestOverlay.Modules
 
         private static readonly Color Found = new Color(1f, 1f, 1f, 1f);
         private static readonly Color Missing = new Color(0.478f, 0.478f, 0.478f, 1f);
-        // The timer's ahead green (SplitStyles.Palette), one green everywhere.
-        private static readonly Color Green = SplitStyles.Palette[(int)SplitColour.AheadGaining];
+        // The timer's ahead green (SplitStyles.Palette), one green everywhere; read each time, as a
+        // runner's own split colour is written into the palette after this type is set up (I-0127).
+        private static Color Green { get { return SplitStyles.Palette[(int)SplitColour.AheadGaining]; } }
         private static readonly Color Band = new Color(1f, 1f, 1f, 0.09f);
         private static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
         private static readonly Color Yellow = MenuRows.Yellow;
