@@ -1302,7 +1302,7 @@ public static class Pages
 
     private static string Time(double seconds)
     {
-        var t = TimeSpan.FromSeconds(seconds);
+        var t = TimeSpan.FromSeconds(Math.Min(seconds, 1e9));   // a made-up log's timer can be past what a TimeSpan holds
         return t.TotalHours >= 1 ? ((int)t.TotalHours) + ":" + t.ToString(@"mm\:ss\.fff") : ((int)t.TotalMinutes) + ":" + t.ToString(@"ss\.fff");
     }
 

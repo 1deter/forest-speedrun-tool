@@ -53,6 +53,8 @@ packs).
   the views and the bar in one (its use is in the file's head). It draws with
   `map.js` (2D) and `map3d.js` (3D and FOLLOW, loaded when first opened).
   One map for everyone: no options on it (author, 2026-12-19).
+- `attempt.js`: a run's page. Every time on it is the **run's timer**, the
+  map, the bar and the check's findings included.
 - `spot.js`: a runner's dot puts the run on the map, the row picks whose
   splits show. VS is by default the record (for the record: the next run on
   the map); its list is best segments, the record, the reader's own best and
