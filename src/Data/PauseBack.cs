@@ -43,8 +43,17 @@ namespace ForestOverlay.Data
         /// pause menu's own entry (BACK then goes back to the list).
         public bool PausedByUs { get; private set; }
 
-        /// F2 opened the menu over a pause the overlay just made.
-        public void OpenPaused() { OverlayOpen = true; ReopenPending = false; PausedByUs = true; }
+        /// F2 opened the menu over a pause the overlay just made. True when it takes the
+        /// place of a pending reopen: the game's list is still out from that opening, so
+        /// finding it out does not mean the game left it out.
+        public bool OpenPaused()
+        {
+            bool reopened = ReopenPending;
+            OverlayOpen = true;
+            ReopenPending = false;
+            PausedByUs = true;
+            return reopened;
+        }
 
         /// An in-world mode takes the screen from the open overlay (the zone editor,
         /// T-0809): its close ends the pause too, as F2's does - the game's

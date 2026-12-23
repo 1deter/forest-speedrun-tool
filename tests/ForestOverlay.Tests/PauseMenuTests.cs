@@ -112,6 +112,23 @@ namespace ForestOverlay.Tests
             Assert.False(b.MenuOpened());          // closed by Esc: the next open is the list
         }
 
+        // SAVE HERE in the overlay opened at the pause menu's entry closes the pause: the list is
+        // out, by us. An F2 then must know that, or its BACK leaves the pause menu empty.
+        [Fact]
+        public void F2_in_place_of_a_pending_reopen_says_the_list_is_out_by_us()
+        {
+            PauseBack b = new PauseBack();
+            Assert.False(b.OpenPaused());          // a plain F2: the list is looked at
+            b.TakePausedByUs();
+            b.Closed();
+            b.Open();
+            b.MenuClosed();
+            Assert.True(b.ReopenPending);
+            Assert.True(b.OpenPaused());
+            Assert.False(b.ReopenPending);
+            Assert.True(b.PausedByUs);
+        }
+
         [Fact]
         public void ReopenSequence_ClosedOtherwiseOrNeverOpen_DoesNotReopen()
         {
