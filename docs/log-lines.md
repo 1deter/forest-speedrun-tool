@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1726 log calls.
+336 prefixes from 1728 log calls.
 
 ## `ActionRecorder`
 
@@ -421,7 +421,7 @@ Meaning: A data file (attempts, locations, segments) could not be read; the file
 Written by AttemptStore.cs, SegmentLibrary.cs; warning.
 
 - warning `Could not read <..>: <ex.Message>` (x2)
-- warning `Could not read <..>: <ex.Message>`
+- warning `Could not read <fileName>: <ex.Message>`
 
 ## `Could not read attempts for export`
 
@@ -2986,9 +2986,11 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
+- warning `Segments: '<s.Id>' not taken out of locations/<s.SourceFile>, it comes back at the next start: <ex.Message>`
 - warning `Segments: <..>: <done>.`
 - info `Segments: <Status> from <_folder>`
 - warning `Segments: <file>:<line> <message>`
+- info `Segments: <fileName> read now, before it is written.`
 - warning `Segments: <fileName>: duplicate segment id <s.Id> skipped.`
 - warning `Segments: <fileName>: segment (<..>) skipped - needs id, start and end.`
 - warning `Segments: could not tidy after an interrupted write of <..>: <ex.Message>`
