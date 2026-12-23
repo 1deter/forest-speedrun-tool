@@ -141,6 +141,9 @@ namespace ForestOverlay.Game
             return _listed;
         }
 
+        /// This player's parts are listed.
+        public bool Prepared { get { return _prepared; } }
+
         /// Lists a new player's parts before a run needs them, `after` seconds from when they
         /// were first seen; true in the one call that did it. Not while a run is recorded.
         public bool Prepare(Transform player, float after)

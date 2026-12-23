@@ -99,8 +99,10 @@ namespace ForestOverlay.Game
             long start = Stopwatch.GetTimestamp();
             try
             {
-                if (!_anim.Prepare(_player.Transform, PrepareAfter)) return;
-                _screen.Prepare(DrawTarget.View());
+                bool listed = _anim.Prepare(_player.Transform, PrepareAfter);
+                // Asked again each time: a cutscene's camera may come first. The same camera costs nothing.
+                if (_anim.Prepared) _screen.Prepare(DrawTarget.View());
+                if (!listed) return;
                 _log.LogInfo("Replay runner: ready to record this player, listed in " + Ms(Stopwatch.GetTimestamp() - start).ToString("0.0") + " ms before a run.");
             }
             catch (System.Exception ex)

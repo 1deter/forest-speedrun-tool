@@ -7,7 +7,9 @@ empty in the test config, one backup of the save slot. Delete the test runs afte
    and wait 5 s. The log has one `Replay runner: ready to record this player,
    listed in X ms before a run.` Note X. No `Screen effects: not found`,
    `Held lights: not found` or `Body look: not recorded` line.
-2. Start an official run (a new game with a category, or a run spot) and for
+2. Start an official run from a new game with a category: the `ready to record`
+   line comes before the clock starts, and no `Screen effects: not found` line
+   comes with it or after it. Then for
    about two minutes: walk, sprint, jump, crouch, swing the axe, take out the
    lighter and light it, change weapon three times, look around with the real
    mouse, go under water if it is near. Finish it (F12, or the category's end).
