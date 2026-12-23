@@ -77,6 +77,7 @@ namespace ForestOverlay.Game
         private static MenuTrack _set;     // the run it is in
         private static float _next, _nextWords;
         private static bool _off, _open;
+        private static MenuTrack _offFor;   // the run whose reading failed; the next one is tried again (T-1365)
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
@@ -195,7 +196,7 @@ namespace ForestOverlay.Game
             int view = _view(inv);
             if (view == _world && !_open) return;
             MenuTrack set = run.Menus();
-            if (set == null) return;
+            if (set == null || ReferenceEquals(set, _offFor)) return;
             if (!ReferenceEquals(set, _set))
             {
                 // Another run: what is open now is in it from its first frame.
@@ -222,12 +223,13 @@ namespace ForestOverlay.Game
             }
             catch (Exception e)
             {
-                _off = true;   // not tried again each frame; what was open does not stay open in the replay
+                _offFor = set;   // not tried again each frame; what was open does not stay open in the replay
+                _open = BagOpen = AnyOpen = false;
                 set.Set(t, MenuTrack.View, "");
                 ReadMouse(set, t, false);
                 ClearBag(set, t);
                 ClearBook(set, t);
-                if (_log != null) _log.LogWarning("Replay menus: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
+                if (_log != null) _log.LogWarning("Replay menus: off for this run, a reading failed: " + e.GetType().Name + ": " + e.Message);
             }
         }
 

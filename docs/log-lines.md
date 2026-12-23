@@ -2310,7 +2310,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, RunTimerModule.Actors.cs; info /
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
 - info `Replay cards: <..>.`
-- warning `Replay cards: off, a reading failed: <..>: <e.Message>`
+- warning `Replay cards: off for this run, a reading failed: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
 ## `Replay dial`
@@ -2335,8 +2335,8 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
-- warning `Replay inventory: off, a reading failed: <..>: <e.Message>`
-- warning `Replay inventory: off, a run held <BagTrack.MaxParts> parts.`
+- warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
+- warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
 
@@ -2346,7 +2346,7 @@ Meaning: The book and the inventory of a run (T-1193, T-1194): what is watched, 
 Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay menus: <Status>.`
-- warning `Replay menus: off, a reading failed: <..>: <e.Message>`
+- warning `Replay menus: off for this run, a reading failed: <..>: <e.Message>`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
 
 ## `Replay parts`

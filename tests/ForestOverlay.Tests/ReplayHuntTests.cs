@@ -69,5 +69,38 @@ namespace ForestOverlay.Tests
             Assert.True(t.At(0f).Blood > 0f);
             Assert.Equal(0f, late.At(0f).Blood);
         }
+
+        [Fact]
+        public void AFullInputTrackLetsGoOfTheKeysThatAreDown()
+        {
+            KeyTrack k = new KeyTrack(new[] { "Vertical+", "Jump" });
+            k.Add(0f, 0, true);
+            while (k.Changes.Count < KeyTrack.MaxChanges) k.Add(k.Changes.Count, 1, k.Changes.Count % 2 == 1);
+            Assert.False(k.Add(1e6f, 1, !Held(k, 1e6f).Contains(1)) && Held(k, 1e6f).Contains(1));   // no new press
+            k.Add(1e6f + 1f, 0, false);
+            k.Add(1e6f + 1f, 1, false);
+            Assert.Empty(Held(k, 2e6f));
+            Assert.False(k.Add(1e6f + 2f, 0, false));
+            Assert.InRange(k.Changes.Count, KeyTrack.MaxChanges, KeyTrack.MaxChanges + 2);
+        }
+
+        private static List<int> Held(KeyTrack k, float t)
+        {
+            List<int> held = new List<int>();
+            k.Apply(0, k.IndexAt(t), held, null);
+            return held;
+        }
+
+        [Fact]
+        public void AFullMenuTrackStillCloses()
+        {
+            MenuTrack m = new MenuTrack();
+            for (int i = 0; m.Count < MenuTrack.MaxChanges - 1; i++) m.Set(i * 0.01f, MenuTrack.Cursor, i.ToString());
+            m.Set(5000f, MenuTrack.View, "Book");
+            m.Set(5001f, MenuTrack.View, "");
+            Assert.Equal("", m.ValueAt(MenuTrack.View, 6000f));
+            m.Set(5002f, MenuTrack.View, "Book");
+            Assert.Equal("", m.ValueAt(MenuTrack.View, 6000f));
+        }
     }
 }

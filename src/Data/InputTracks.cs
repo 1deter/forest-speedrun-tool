@@ -87,23 +87,29 @@ namespace ForestOverlay.Data
     {
         /// A run keeps at most this many changes: a stuck key or a long
         /// recording must not grow the file without end.
-        public const int MaxChanges = 20000;
+        /// Two hours at the busiest are about 100,000 (T-1365: 20,000 ran out in a long run).
+        public const int MaxChanges = 400000;
 
         public const string HeaderPrefix = "keys";
         public const string ChangePrefix = "kc";
 
         public readonly string[] Names;
         public readonly List<KeyChange> Changes = new List<KeyChange>();
+        private readonly bool[] _isDown;   // after the last change
 
         public KeyTrack(string[] names)
         {
             Names = names ?? new string[0];
+            _isDown = new bool[Names.Length];
         }
 
-        /// False when not kept (an index out of range, or the track is full).
+        /// False when not kept (an index out of range, or the track is full; the release
+        /// of a key that is down is kept even then, or it would stay lit to the replay's end).
         public bool Add(float t, int index, bool down)
         {
-            if (index < 0 || index >= Names.Length || Changes.Count >= MaxChanges) return false;
+            if (index < 0 || index >= Names.Length) return false;
+            if (Changes.Count >= MaxChanges && (down || !_isDown[index])) return false;
+            _isDown[index] = down;
             KeyChange c;
             c.T = t;
             c.Index = index;
