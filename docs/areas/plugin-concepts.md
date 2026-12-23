@@ -565,7 +565,7 @@ concept before changing its feature. Where the code lives:
   plays and come back on any replay key, the freed cursor and the end (`Data/ReplayBarTuck`,
   T-1601; decisions.md *The replay bar steps aside while the run plays*), so the bottom-left
   corner stays the game's lines'; the watcher's own lines go off screen for the whole replay
-  (`Game/GameHudLines`, T-1130) and the runner's are drawn there (T-1603), and there is no harm while watching, and
+  (`Game/GameHudLines`, T-1130) and the runner's are drawn there while the bar is away (T-1603, T-1608), and there is no harm while watching, and
   no healing: damage is skipped and the breath held, as in noclip (T-1100, T-1181, T-1367). Before the run's
   first reading (one frame in) it shows that reading (T-1364). A recording with no
   spot, a spot with no start state and a run

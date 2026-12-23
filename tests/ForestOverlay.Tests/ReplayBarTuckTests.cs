@@ -58,6 +58,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void The_runners_lines_make_way_for_the_bar()
+        {
+            Assert.Equal(0f, ReplayBarTuck.Lines(1f, true));
+            Assert.Equal(1f, ReplayBarTuck.Lines(0f, true));
+            Assert.Equal(0.75f, ReplayBarTuck.Lines(0.25f, true));   // as fast as it fades
+            Assert.Equal(1f, ReplayBarTuck.Lines(1f, false));        // no bar on the screen
+        }
+
+        [Fact]
         public void Auto_hide_off_is_always_up()
         {
             ReplayBarTuck t = new ReplayBarTuck();

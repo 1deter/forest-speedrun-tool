@@ -4160,7 +4160,10 @@ is the thread's pick, for him to change after a look:
   the runner's screen and stand on nothing in the world.
 - **Gone when the runner did not see them**: the bag open, asleep, the game's
   HUD switched off. The watcher's own come back when the replay ends.
-- **While the bar is up it covers them**; it leaves by itself.
+- **They make way for the bar** (T-1608; the first look in game showed them
+  through it, both hard to read): gone while it is up, in as it fades out,
+  paused too. With Auto-hide bar off they stay away; where no bar is drawn
+  (the HUD hidden) they show.
 - **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
 - Runs recorded before have none. A quick load needs nothing.
 

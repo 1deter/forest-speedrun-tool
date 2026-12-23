@@ -54,6 +54,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _barAutoHideCfg;
         private bool _barSeen, _barAwayLogged;
         private float _barAlpha = 1f;
+        private int _barFrame;           // the bar was last drawn
 
         // SPLITS / INPUTS / ACTIONS, kept between replays.
         private ConfigEntry<bool> _replaySplitsCfg, _replayInputsCfg, _replayActionsCfg;
@@ -143,7 +144,11 @@ namespace ForestOverlay.Modules
             _barSeen = false;
             _barAwayLogged = false;
             _barAlpha = 1f;
+            _barFrame = Time.frameCount;     // it comes up with the replay
         }
+
+        // How much of the runner's bottom-left lines shows this frame: read in Update, after the last frame's bar.
+        private float LinesAlphaNow() { return ReplayBarTuck.Lines(_barAlpha, Time.frameCount - _barFrame <= 1); }
 
         /// A replay key was pressed: the bar is up again.
         private void TouchBar() { _tuck.Touch(Time.unscaledTime); }
@@ -309,6 +314,7 @@ namespace ForestOverlay.Modules
             Attempt src = Watched;
             if (e.type == EventType.Repaint) DrawReplayTitle(src);
             if (e.type == EventType.Layout || e.type == EventType.Repaint) _barAlpha = BarAlphaNow();
+            if (e.type == EventType.Repaint) _barFrame = Time.frameCount;
             float alpha = _barAlpha;
             SyncActions(src);
             SyncBarHint();
