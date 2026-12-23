@@ -28,6 +28,8 @@ namespace ForestOverlay.Data
     /// view is flown away by freecam / the replay camera).
     public delegate bool LookReader(out float yaw, out float pitch, out float eye);
 
+    /// See RunRecorder.PropSource.
+    public delegate void PropSource(RunRecorder run, float t, bool full);
     /// Reads what the runner's screen shows now; false = none this sample (as the look).
     public delegate bool ScreenReader(out ScreenFxState state);
 
@@ -197,6 +199,45 @@ namespace ForestOverlay.Data
         /// and what broke (T-1074; see ActorSet). Null for runs recorded
         /// before it or with the recording off.
         public ActorSet Actors;
+
+        /// What was thrown and what blew up (T-1190; see PropSet). Null for
+        /// runs recorded before it and for a run with neither.
+        public PropSet Props;
+
+        /// What the runner changed in the world (T-1210; see WorldSet). Null
+        /// for runs recorded before it and for a run that changed nothing.
+        public WorldSet World;
+
+        /// What moved and broke in the world (T-1211; see PartSet). Null for
+        /// runs without it.
+        public PartSet Parts;
+
+        /// Time of day, weather and wind (T-1212; see SkyTrack). Null for
+        /// runs recorded before it or with the recording off.
+        public SkyTrack Sky;
+
+        /// The sounds near the runner (T-1196; see SoundSet). Null for runs
+        /// recorded before it or with the recording off.
+        public SoundSet Sounds;
+
+        /// The bodies near the runner (T-1191; see BodySet). Null for runs
+        /// recorded before it and for a run with none.
+        public BodySet Bodies;
+
+        /// The key prompts the runner saw (T-1192; see PromptSet). Null for
+        /// runs from before, and for one that saw none.
+        public PromptSet Prompts;
+
+        /// The book and the inventory as the runner had them open (T-1193,
+        /// T-1194; see MenuTrack). Null for runs from before, and without any.
+        public MenuTrack Menus;
+
+        /// What the inventory screen showed (T-1291; see BagTrack). Null for
+        /// runs from before, and for one that never opened it.
+        public BagTrack Bag;
+
+        /// The game's cards over the inventory (T-1281; see UiTrack). Null as Bag.
+        public UiTrack Ui;
 
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
@@ -373,6 +414,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // Drives one attempt.
     //
+    // What it has put in the attempt's lists stays: a long run is written
+    // out and packed while it is recorded, so a sample or key changed later
+    // would be saved as it was. The exceptions are Data/AttemptLines' to know.
+    //
     // The state machine is the Momentum/KSF shape: being placed at the
     // anchor ARMS a run, and the clock starts when you actually move,
     // not when you teleport. That way lining yourself up at the start
@@ -455,6 +500,93 @@ namespace ForestOverlay.Data
         /// Asked every frame of a running run for the actors near the player
         /// (see ActorSource); null = none recorded. T-1074.
         public ActorSource ActorSource;
+
+        /// Asked beside the actors (every frame of a running run; `full` =
+        /// the 30 Hz tick): the game side puts what flies and what blew up
+        /// into Props() at this time. T-1190.
+        /// Each source adds itself (+=).
+        public PropSource PropSource;
+
+        /// The running run's props, made at the first use; null when no run is going.
+        public PropSet Props()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Props == null) Current.Props = new PropSet();
+            return Current.Props;
+        }
+
+        /// Something of the world changed, `ago` seconds before now (see
+        /// WorldMark). Only while running; false when not recorded.
+        public bool RecordWorld(string kind, Vector3 place, string name, string state, float ago)
+        {
+            if (State != RunState.Running || Current == null) return false;
+            if (Current.World == null) Current.World = new WorldSet();
+            return Current.World.Add(Elapsed - ago, kind, place, name, state);
+        }
+
+        /// The running run's moving parts, made at the first use; null when no run is going. T-1211.
+        public PartSet Parts()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Parts == null) Current.Parts = new PartSet();
+            return Current.Parts;
+        }
+
+        /// The running run's sky, made at the first use; null when no run is going. T-1212.
+        public SkyTrack Sky()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Sky == null) Current.Sky = new SkyTrack();
+            return Current.Sky;
+        }
+
+        /// The running run's sounds, made at the first use; null when no run is going.
+        public SoundSet Sounds()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Sounds == null) Current.Sounds = new SoundSet();
+            return Current.Sounds;
+        }
+
+        /// The running run's bodies, made at the first use; null when no run is going.
+        public BodySet Bodies()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Bodies == null) Current.Bodies = new BodySet();
+            return Current.Bodies;
+        }
+
+        /// The running run's prompts, made at the first use; null when no run is going.
+        public PromptSet Prompts()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Prompts == null) Current.Prompts = new PromptSet();
+            return Current.Prompts;
+        }
+
+        /// What the running run's inventory showed, made at the first use; null when no run is going.
+        public BagTrack Bag()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Bag == null) Current.Bag = new BagTrack();
+            return Current.Bag;
+        }
+
+        /// What the running run's cards showed, made at the first use; null when no run is going.
+        public UiTrack Ui()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Ui == null) Current.Ui = new UiTrack();
+            return Current.Ui;
+        }
+
+        /// The running run's menus, made at the first use; null when no run is going.
+        public MenuTrack Menus()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Menus == null) Current.Menus = new MenuTrack();
+            return Current.Menus;
+        }
 
         /// The input ends' names (KeyTrack.Names), asked when a run begins and
         /// every frame after until it answers (the actions bind late); null or
@@ -559,6 +691,7 @@ namespace ForestOverlay.Data
         /// first actor is read.
         private void SampleActors(bool full)
         {
+            if (PropSource != null && Current != null) PropSource(this, Elapsed, full);
             if (ActorSource == null || Current == null) return;
             ActorSample[] samples;
             int n = ActorSource(full, out samples);
@@ -796,6 +929,10 @@ namespace ForestOverlay.Data
             Current.Completed = true;
             Current.HasLoads = true;
             if (Current.Actors != null) Current.Actors.End();
+            if (Current.Props != null) Current.Props.End();
+            if (Current.Sky != null) Current.Sky.End();
+            if (Current.Parts != null) Current.Parts.End();
+            if (Current.Menus != null) Current.Menus.End();
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;
 

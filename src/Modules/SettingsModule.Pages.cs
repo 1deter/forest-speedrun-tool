@@ -711,8 +711,9 @@ namespace ForestOverlay.Modules
             settings.Part(this, SettingGroups.Runner, 10, "general.runner", DrawRunner);
         }
 
-        // RUNNER, the mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
-        // signs the browser in; not linked, the name is typed. The link is made by pasting the speedrun.com key in
+        // RUNNER, the mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed; not
+        // linked, the name is typed. OPEN signs the browser in, linked or not (T-1343): a runner's own private runs
+        // open on the website only signed in. The link is made by pasting the speedrun.com key in
         // the SPEEDRUN.COM band (T-1010, option B: the website step and its SIGN IN row are gone).
         private float DrawRunner(float x, float y, float cw)
         {
@@ -724,14 +725,21 @@ namespace ForestOverlay.Modules
                 if (_edit == EditName) CancelEdit();
                 if (_linkedShown.text != linked) _linkedShown.text = linked;
                 MenuRows.SourcedRow(x, ref y, cw, MenuRows.PageRow, NameText, SrcSourceText, _linkedShown);
-                if (MenuRows.ActionRow(x, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
-                y = Note(x, y, cw, _upload.SignInStatus);
+                y = DrawOpenSiteRow(x, y, cw);
             }
             else
             {
                 if (_timer != null) y = DrawNameRow(x, y, cw);
+                // Only once something was sent: before that the website knows no install to sign in as.
+                if (_upload != null && _upload.HasAccount) y = DrawOpenSiteRow(x, y, cw);
             }
             return y;
+        }
+
+        private float DrawOpenSiteRow(float x, float y, float w)
+        {
+            if (MenuRows.ActionRow(x, ref y, w, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
+            return Note(x, y, w, _upload.SignInStatus);
         }
 
         // The name at the right with no box, clicked to type in place; the yellow caret follows it.

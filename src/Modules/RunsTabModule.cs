@@ -65,6 +65,7 @@ namespace ForestOverlay.Modules
 
         private OwnRunsReader _own;
         private SplitStats _ownStatsFor;
+        private int _ownStatsVersion;
         private OwnRunData _ownFromStats;
 
         /// The runner's own numbers for a category's new-game runs (best,
@@ -91,9 +92,10 @@ namespace ForestOverlay.Modules
         private OwnRunData OwnFromTimer(string categoryId)
         {
             if (_timer.Stats == null || _timer.LoadedSegmentId != OwnRunData.SegmentId(categoryId)) return null;
-            if (!ReferenceEquals(_ownStatsFor, _timer.Stats))
+            if (!ReferenceEquals(_ownStatsFor, _timer.Stats) || _ownStatsVersion != _timer.Stats.Version)
             {
                 _ownStatsFor = _timer.Stats;
+                _ownStatsVersion = _timer.Stats.Version;
                 _ownFromStats = OwnRunData.From(_timer.Stats);
             }
             return _ownFromStats;

@@ -227,6 +227,36 @@ namespace ForestOverlay.Data
             return sb.ToString();
         }
 
+        /// A lit row (Lit's text) cut to its first `keep` letters with "..."
+        /// after them (T-1146): the cut is found on the plain text (TextCut),
+        /// then the markup is kept up to it and a colour left open is closed.
+        /// Lit's text holds no '<' of its own (a choice with one is drawn
+        /// plain), so every '<' starts a tag.
+        public static string CutLit(string lit, int keep)
+        {
+            if (string.IsNullOrEmpty(lit)) return lit ?? "";
+            StringBuilder sb = new StringBuilder(lit.Length + 12);
+            int shown = 0;
+            bool open = false;
+            for (int j = 0; j < lit.Length && shown < keep; j++)
+            {
+                char c = lit[j];
+                if (c == '<')
+                {
+                    int end = lit.IndexOf('>', j);
+                    if (end < 0) break;
+                    open = j + 1 < lit.Length && lit[j + 1] != '/';
+                    sb.Append(lit, j, end - j + 1);
+                    j = end;
+                    continue;
+                }
+                sb.Append(c);
+                shown++;
+            }
+            if (open) sb.Append("</color>");
+            return sb.Append("...").ToString();
+        }
+
         /// The query after a typed character: letters, digits, spaces and
         /// punctuation are taken (up to MaxQuery); control characters are not.
         public static string Type(string query, char c)

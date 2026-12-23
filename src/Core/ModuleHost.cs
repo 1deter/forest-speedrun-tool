@@ -116,12 +116,13 @@ namespace ForestOverlay.Core
             _perf = new PerfMonitor(ctx.Log);
             _perf.Breakdown = this;
             _hotkeys = new HotkeyMap(ctx.Config);
-            _hotkeys.FeatureShown = FeatureShown;
+            _hotkeys.FeaturesShown = FeaturesShown;
             if (ctx.Features != null) ctx.Features.TurnedOff = FeatureTurnedOff;
             _hotkeys.Log = ctx.Log;
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
             _hud.Widgets = new HudWidgets(ctx.Config, _hud.Settings, ctx.ConfigDirectory, ctx.Log);
+            _hud.Widgets.ModuleShown = ModuleShown;
             _hud.Widgets.Declare(ctx.Settings);
             ProfileEntry = ctx.Config.Bind("General", "Profile", ModuleProfile.Practice,
                 "Which modules load. Practice: every tool (the default). Race: only the run file's modules " +
@@ -238,6 +239,21 @@ namespace ForestOverlay.Core
             return OverlayFeatures.Shows(_ctx.Features, f);
         }
 
+        /// Any of a set of features shows (FeatureSet.Bit, or-ed; 0 = always).
+        public bool FeaturesShown(int features)
+        {
+            return OverlayFeatures.ShowsAny(_ctx.Features, features);
+        }
+
+        /// The module with this id is there with its feature on: what Edit HUD and the search menu ask before
+        /// they offer something it draws. True for an id that is no module's (the overlay's own lines).
+        public bool ModuleShown(string id)
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                if (string.Equals(_modules[i].Id, id, StringComparison.Ordinal)) return FeatureShown(_modules[i].Feature);
+            return true;
+        }
+
         private List<OverlayModule> _tabs;
         private int _tabsBuiltFailed = -1;
 
@@ -273,7 +289,7 @@ namespace ForestOverlay.Core
                     m.Initialise(_ctx);
                     _hotkeys.Registering = m.Feature;
                     m.RegisterHotkeys(_hotkeys);
-                    _hotkeys.Registering = ForestOverlay.Data.Feature.None;
+                    _hotkeys.Registering = _hotkeys.RegisteringAlso = ForestOverlay.Data.Feature.None;
                     _ctx.Log.LogInfo("  module ready: " + m.Id);
                 }
                 catch (Exception ex)
@@ -360,6 +376,8 @@ namespace ForestOverlay.Core
             _ctx.Settings.OwnerFailed(m);   // its Settings rows go with it (T-0954)
             if (ReferenceEquals(_ctx.RunsTabOwner, m)) _ctx.RunsTabOwner = null;   // the run file's Runs tab takes over
             _ctx.Log.LogError("Module '" + m.Id + "' disabled after throwing in " + where + ": " + ex);
+            try { m.Failed(); }
+            catch (Exception ex2) { _ctx.Log.LogWarning("Module '" + m.Id + "': letting go after the failure threw: " + ex2.Message); }
         }
 
         // A garbage collection runs inside whatever allocates when the heap
@@ -550,8 +568,9 @@ namespace ForestOverlay.Core
             if (!RunWindowAllowed()) CloseAllPanels();
 
             // What the window (or freecam) needs from the game this frame.
-            // Only while a player exists: at the title screen there is no
-            // one to hold, and the menu owns the input states itself.
+            // Only while a player exists. At the title screen one is found
+            // too (the menu's FakeCave) but has no controller to lock: a
+            // hold there locks the mouse alone, and HandBack below frees it.
             bool panel = AnyPanelOpen();
             if (panel || PauseOverMode()) _panelFrame = Time.frameCount;
             bool panelHold = panel && AnyPanelWantsPlayerLock();
@@ -587,6 +606,9 @@ namespace ForestOverlay.Core
                 // (T-0569, the restart hold; bridge 2026-12-09). The menu's
                 // close locks it again and the lock above is re-asserted.
                 if (hold && !MenuClose.PauseMenuOpen()) _cursor.EnsureLocked();
+                // Not held any more (off, a load, a quit, a module that threw): at the title there
+                // is no player whose unlock would settle the mouse, so it stayed locked (T-1293).
+                _cursor.HandBack(hold, _ctx.Bridge != null && _ctx.Bridge.Fpc != null);
             }
 
             // Clicks and keys go to the overlay, not the game - otherwise a
@@ -911,6 +933,7 @@ namespace ForestOverlay.Core
             _input.Release();
             _cursor.Release();
             ReleasePlayerLock();
+            _cursor.HandBack(false, true);
 
             for (int i = 0; i < _modules.Count; i++)
             {

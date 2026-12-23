@@ -462,11 +462,19 @@ namespace ForestOverlay.Data
         /// Why ACTIONS cannot list the watched run's actions now (forest-ux I-0216), or null: the list
         /// sits under the splits in the timer, so it needs SPLITS on and a run with splits (a
         /// recording has none). Meanwhile ACTIONS greys and the clock line keeps naming the last action.
-        public static string ActionsBlocked(bool splitsShown, bool recording)
+        public static string ActionsBlocked(bool splitsShown, bool recording, bool timingOn)
         {
+            if (!timingOn) return "ACTIONS: Timing is off - Settings > GENERAL.";
             if (recording) return "ACTIONS: a recording has no splits to list its actions under - the last one shows beside the clock.";
             if (!splitsShown) return "ACTIONS lists the actions under the splits: turn SPLITS on first.";
             return null;
+        }
+
+        /// Why SPLITS cannot show the watched run's splits (T-1251), or null: they are drawn in the timer,
+        /// which is gone with Timing off.
+        public static string SplitsBlocked(bool timingOn)
+        {
+            return timingOn ? null : "SPLITS: Timing is off - Settings > GENERAL.";
         }
 
         /// Why INPUTS cannot show the watched run's inputs (T-0971), or null: a run saved without

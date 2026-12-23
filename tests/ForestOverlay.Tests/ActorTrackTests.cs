@@ -50,6 +50,32 @@ namespace ForestOverlay.Tests
             return set;
         }
 
+        /// T-1230: the movement mix is the one thing rounded in the text; a float that has been an angle more coarsely.
+        [Fact]
+        public void OnlyTheMovementMixIsRounded()
+        {
+            ActorSet set = new ActorSet();
+            float[] speed = { 0.123f, 0.456f, -0.003f, 1.999f }, turn = { 10.128f, 150.26f, -3.14f, 0.04f };
+            for (int i = 0; i < speed.Length; i++)
+            {
+                ActorSample s = Sample(1, "mutant_male", new Vector3(1.234f + i, 2f, 3f), 90.1f, 111, 0.123f, 100);
+                s.Anim.Floats[0] = speed[i];
+                s.Anim.Floats[1] = turn[i];
+                set.Add(i, new[] { s }, 1, true);
+            }
+            RunText sb = new RunText(256);
+            new AttemptLines(new Attempt { Actors = set }).All(sb);
+            string text = sb.ToString();
+            Assert.Contains("|0=0.12:", text);
+            Assert.Contains("|1=10.13:", text);
+            Assert.Contains("|1=150.3:", text);
+            Assert.Contains("|1=-3.1:", text);                    // coarse from there on
+            Assert.Contains("|0=0.00:", text);                    // never "-0.00"
+            Assert.DoesNotContain("-0.00:", text);
+            Assert.Contains("|1.234|2.000|3.000|", text);
+            Assert.Contains("|111|0.123|1.0000|", text);
+        }
+
         [Fact]
         public void AStraightWalkIsKeyedOnceAndACurveStaysWithinTheThreshold()
         {
@@ -253,7 +279,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheCapStopsTheForestAndKeepsRoomForTheBoss()
         {
-            ActorSet set = new ActorSet();
+            ActorSet set = new ActorSet { KeyLimit = 20000, BossShare = 5000 };
             System.Random rng = new System.Random(3);
             float t = 0f;
             // A cannibal that jumps about every tick: a key (or more) each time.
@@ -264,7 +290,7 @@ namespace ForestOverlay.Tests
                 t += 1f / 30f;
             }
             Assert.True(set.FullAt >= 0f, "the cap is reached");
-            Assert.True(set.Keys <= ActorSet.MaxKeys - ActorSet.BossReserve + 8, "the forest stops at its part: " + set.Keys);
+            Assert.True(set.Keys <= 15000 + 8, "the forest stops at its part: " + set.Keys);
             // It left at the cap, and does not come back.
             Assert.True(set.Actors[0].GoneAt < float.MaxValue);
             int actors = set.Actors.Count;
@@ -276,6 +302,22 @@ namespace ForestOverlay.Tests
             set.Add(t + 1f, new[] { Sample(9, ActorTrack.BossPrefix + "girl", new Vector3(1f, 1f, 1f), 0f, 111, 0f, 370) }, 1, true);
             Assert.Equal(actors + 1, set.Actors.Count);
             Assert.True(set.Keys > before);
+        }
+
+        /// Two hours of a fight fit: enemies are never clipped (author, 2026-12-22, T-1233).
+        [Fact]
+        public void TwoHoursOfSixFightingCannibalsAreFarFromTheCap()
+        {
+            Assert.True(170 * 7200 * 2 < ActorSet.MaxKeys - ActorSet.BossReserve);   // 170 keys a second measured (T-1171)
+            ActorSet set = new ActorSet();
+            ActorSample[] one = { null };
+            for (int i = 0; i < 1500; i++)                                        // met and left behind, one after the other
+            {
+                one[0] = Sample(i, "mutant_male", new Vector3(i, 0f, 0f), 0f, 111, 0f, 100);
+                set.Add(i * 4.8f, one, 1, true);
+            }
+            Assert.Equal(1500, set.Actors.Count);
+            Assert.True(set.FullAt < 0f);
         }
 
         [Fact]
@@ -298,13 +340,13 @@ namespace ForestOverlay.Tests
         [Fact]
         public void AnimalsHaveTheirOwnShare_AndTheEnemiesGoOnPastIt()
         {
-            ActorSet set = new ActorSet();
+            ActorSet set = new ActorSet { AnimalKeyLimit = 4000 };
             ActorSample deer = Sample(1, ActorTrack.AnimalPrefix + "deerGo", Vector3.zero, 0f, 111, 0f, ActorSample.NoHealth);
             ActorSample man = Sample(2, "mutant_male", new Vector3(5f, 0f, 0f), 0f, 222, 0f, 100);
             ActorSample[] both = { deer, man };
             float t = 0f;
             // The deer jumps about (a key or more a tick); the cannibal stands.
-            for (int i = 0; i < ActorSet.AnimalKeys + 200 && set.Actors.Count < 2 || set.Actors.Count == 2 && set.Actors[0].GoneAt == float.MaxValue && i < 3 * ActorSet.AnimalKeys; i++)
+            for (int i = 0; i < 4000 + 200 && set.Actors.Count < 2 || set.Actors.Count == 2 && set.Actors[0].GoneAt == float.MaxValue && i < 3 * 4000; i++)
             {
                 deer.P = new Vector3(i % 2 == 0 ? 0f : 3f, 0f, i % 3);
                 deer.Anim.Yaw = (i * 37) % 360;
@@ -312,7 +354,7 @@ namespace ForestOverlay.Tests
                 t += 1f / 30f;
             }
             ActorTrack d = set.Actors[0], m = set.Actors[1];
-            Assert.True(d.KeyCount >= ActorSet.AnimalKeys);
+            Assert.True(d.KeyCount >= 4000);
             Assert.True(d.GoneAt < float.MaxValue);          // it left when its share ran out
             Assert.True(set.FullAt < 0f);                    // the recording itself is not full
 
@@ -330,17 +372,18 @@ namespace ForestOverlay.Tests
         [Fact]
         public void LookChangesPastTheCap_ReplaceTheLast_SoTheEndIsNeverStale()
         {
-            ActorSet set = new ActorSet();
+            const int limit = 32;
+            ActorSet set = new ActorSet { LookLimit = limit };
             ActorSample c = Sample(1, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
             c.Look = "2;1.00;far=m;";
             set.Add(0f, new[] { c }, 1, true);
-            for (int i = 1; i <= ActorSet.MaxLooks + 10; i++)
+            for (int i = 1; i <= limit + 10; i++)
             {
                 c.Look = "2;1.00;" + (i % 2 == 0 ? "far" : "full") + "=m" + i + ";";
                 set.Add(i * 0.1f, new[] { c }, 1, true);
             }
             ActorTrack t = set.Actors[0];
-            Assert.Equal(ActorSet.MaxLooks, t.Looks.Count);
+            Assert.Equal(limit, t.Looks.Count);
             Assert.Equal(c.Look, t.LookAt(1000f));
             Assert.Equal("2;1.00;far=m;", t.LookAt(0f));
         }
@@ -382,21 +425,22 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheActorCapStillLetsTheBossIn()
         {
-            ActorSet set = new ActorSet();
+            const int limit = 60;
+            ActorSet set = new ActorSet { ActorLimit = limit };
             float t = 0f;
-            for (int i = 0; i < ActorSet.MaxActors + 5; i++, t += 0.1f)
+            for (int i = 0; i < limit + 5; i++, t += 0.1f)
                 set.Add(t, new[] { Sample(100 + i, "mutant_male", Vector3.zero, 0f, 111, 0f, 100) }, 1, true);
-            Assert.Equal(ActorSet.MaxActors, set.Actors.Count);
+            Assert.Equal(limit, set.Actors.Count);
             Assert.True(set.FullAt >= 0f, "a refused actor is said in the file");
             set.Add(t, new[] { Sample(9, ActorTrack.BossPrefix + "girl", Vector3.zero, 0f, 111, 0f, 370) }, 1, true);
-            Assert.Equal(ActorSet.MaxActors + 1, set.Actors.Count);
-            Assert.True(set.Actors[ActorSet.MaxActors].Boss);
+            Assert.Equal(limit + 1, set.Actors.Count);
+            Assert.True(set.Actors[limit].Boss);
 
             // And the file with her past the cap reads back.
             Attempt a = RunWithActors();
             a.Actors = set;
             Attempt b = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n'));
-            Assert.Equal(ActorSet.MaxActors + 1, b.Actors.Actors.Count);
+            Assert.Equal(limit + 1, b.Actors.Actors.Count);
         }
 
         [Fact]
@@ -634,6 +678,8 @@ namespace ForestOverlay.Tests
             string text = "v|3\nxs|1|2|speed\nx|1|mutant_male|0\ns|0.5|1|2|3\nxp|1|0.5|1|2|3\nxfull|71.9\nw|1.5|panel|1|2|3\nxk|1|0.5|9\nend|1\n";
             string bare = ActorSet.StripActors(text);
             Assert.Equal("v|3\ns|0.5|1|2|3\nw|1.5|panel|1|2|3\nend|1\n", bare);
+            string more = "v|3\nc|1|2|deer_RAGDOLL\ncn|1|root\nchan|speed\no|1|2|bomb\nyn|0|hit\ny|1|2|0\nce|1|9\nqe|1|9\nm|1|v|Book\nmarks\nquick|1\nend|1\n";
+            Assert.Equal("v|3\nchan|speed\nmarks\nquick|1\nend|1\n", ActorSet.StripActors(more));
             Assert.Same(bare, ActorSet.StripActors(bare));                 // nothing to strip: the same text
             Assert.Equal("xray|1\r\nv|3", ActorSet.StripActors("xray|1\r\nx|1|a\r\nv|3"));   // not every x word, and CRLF
         }
@@ -705,6 +751,157 @@ namespace ForestOverlay.Tests
             }
             // 4 ms at 13 m/s is 5 cm; nothing like the 0.3 to 0.95 m of one made-up frame.
             Assert.True(worst <= 0.15f, "a step of " + worst + " m in 4 ms");
+        }
+
+        [Fact]
+        public void OverAFreezeTheCopyGoesBetweenTheKeysNotAhead()
+        {
+            // The boss at 21.9 m/s, then the game froze 168 ms while she turned back (PC
+            // 2026-12-22: the copy ran 3 m past and snapped back).
+            ActorTrack a = new ActorTrack();
+            ActorPosKey k;
+            k.T = 1.794f; k.P = new Vector3(-396.6f, 0f, 0f); k.V = new Vector3(21.9f, 0f, 0f); a.Pos.Add(k);
+            k.T = 1.962f; k.P = new Vector3(-396.45f, 0f, 0f); k.V = new Vector3(0.9f, 0f, 0f); a.Pos.Add(k);
+            for (float t = 1.794f; t <= 1.962f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                Assert.True(p.x >= -396.61f && p.x <= -396.44f, "at " + t + " the copy is at " + p.x);
+            }
+        }
+
+        // The biggest move of the copy in one 4 ms step between two keys.
+        private static float BiggestStep(ActorTrack a, float from, float to)
+        {
+            Vector3 was;
+            a.PositionAt(from, out was);
+            float worst = 0f;
+            for (float t = from + 0.004f; t <= to + 0.01f; t += 0.004f)   // past the second key
+            {
+                Vector3 p;
+                a.PositionAt(t, out p);
+                worst = Math.Max(worst, (p - was).magnitude);
+                was = p;
+            }
+            return worst;
+        }
+
+        private static ActorTrack Two(float t0, Vector3 p0, Vector3 v0, float t1, Vector3 p1, Vector3 v1)
+        {
+            ActorTrack a = new ActorTrack();
+            ActorPosKey k;
+            k.T = t0; k.P = p0; k.V = v0; a.Pos.Add(k);
+            k.T = t1; k.P = p1; k.V = v1; a.Pos.Add(k);
+            return a;
+        }
+
+        [Fact]
+        public void ATurnDuringAFreezeDoesNotSnap()
+        {
+            // 21.9 m/s, a 168 ms freeze, and she comes out of it having turned 90 degrees,
+            // or right back: wherever she could have got to, the copy goes there evenly.
+            Vector3 v = new Vector3(21.9f, 0f, 0f);
+            ActorTrack side = Two(1f, Vector3.zero, v, 1.168f, new Vector3(1.8f, 0f, 1.8f), new Vector3(0f, 0f, 21.9f));
+            ActorTrack back = Two(1f, Vector3.zero, v, 1.168f, new Vector3(-0.2f, 0f, 0f), new Vector3(-21.9f, 0f, 0f));
+            Assert.True(BiggestStep(side, 1f, 1.168f) < 0.2f, "a step of " + BiggestStep(side, 1f, 1.168f));
+            Assert.True(BiggestStep(back, 1f, 1.168f) < 0.2f, "a step of " + BiggestStep(back, 1f, 1.168f));
+        }
+
+        [Fact]
+        public void ARunnerPlacedSomewhereElseStillJumps()
+        {
+            // 13 m/s and then 5 m to the side of where it would be: not somewhere it ran to,
+            // 0.3 s after the last key or 0.8 s.
+            Vector3 v = new Vector3(13f, 0f, 0f);
+            ActorTrack soon = Two(1f, Vector3.zero, v, 1.3f, new Vector3(3.9f, 0f, 5f), v);
+            ActorTrack late = Two(1f, Vector3.zero, v, 1.8f, new Vector3(10.4f, 0f, 5f), v);
+            Assert.True(BiggestStep(soon, 1f, 1.3f) > 4.5f, "slid: " + BiggestStep(soon, 1f, 1.3f));
+            Assert.True(BiggestStep(late, 1f, 1.8f) > 4.5f, "slid: " + BiggestStep(late, 1f, 1.8f));
+        }
+
+        [Fact]
+        public void AStopInALongerGapIsTakenUpInTheLastQuarterSecond()
+        {
+            // Keys 0.4 s apart and he stopped somewhere in between (a freeze, or a stop
+            // the next reading caught). Where is not recorded, so the copy keeps its
+            // recorded place until a quarter second before the second key and then goes
+            // there evenly: no step in one frame, whichever of the two it was.
+            Vector3 v = new Vector3(13f, 0f, 0f);
+            ActorTrack a = Two(1f, Vector3.zero, v, 1.4f, new Vector3(2.6f, 0f, 0f), Vector3.zero);
+            Vector3 p;
+            Assert.True(a.PositionAt(1.14f, out p));
+            Assert.True(Math.Abs(p.x - 13f * 0.14f) < 0.01f, "off by " + (p.x - 13f * 0.14f));
+            Assert.True(BiggestStep(a, 1f, 1.4f) < 0.1f, "a step of " + BiggestStep(a, 1f, 1.4f));
+        }
+
+        [Fact]
+        public void AfterAFreezeTheKeyDoesNotRunOnTheOldWay()
+        {
+            // Running +x at 4 m/s, a 0.3 s freeze in which he turned back, then -x.
+            ActorTrack a = new ActorTrack();
+            float t = 0f; float x = 0f;
+            for (int i = 0; i < 10; i++) { a.AddPosition(t, new Vector3(x, 0f, 0f)); t += 1f / 30f; x += 4f / 30f; }
+            t += 0.3f; x += 0.6f;                                    // the freeze: 0.6 m further when read again
+            int before = a.Pos.Count;
+            a.AddPosition(t, new Vector3(x, 0f, 0f));
+            Assert.Equal(before + 1, a.Pos.Count);
+            Assert.Equal(Vector3.zero, a.Pos[a.Pos.Count - 1].V);     // where he is, not which way
+            float tFreeze = t;
+            for (int i = 0; i < 6; i++) { t += 1f / 30f; x -= 4f / 30f; a.AddPosition(t, new Vector3(x, 0f, 0f)); }
+            // The next key has the new way, from readings after the freeze alone.
+            ActorPosKey next = a.Pos[before + 1];
+            Assert.True(next.V.x < -3f && next.V.x > -5f, "speed " + next.V.x);
+            // And the copy is never further than a tick's travel from where he was.
+            Vector3 p;
+            float worst = 0f, xx = x + 6 * 4f / 30f;
+            for (int i = 1; i <= 6; i++)
+            {
+                float tt = tFreeze + i / 30f; xx -= 4f / 30f;
+                Assert.True(a.PositionAt(tt, out p));
+                worst = Math.Max(worst, Math.Abs(p.x - xx));
+            }
+            Assert.True(worst < 0.2f, "off by " + worst);
+        }
+
+        [Theory]
+        [InlineData(4f, 0.16f)]
+        [InlineData(8f, 0.16f)]
+        [InlineData(8f, 0.3f)]
+        public void TwoLongFramesInARowDoNotLeaveTheCopyBehind(float speed, float second)
+        {
+            // A straight run, a 0.3 s freeze, then another long frame right after it.
+            ActorTrack a = new ActorTrack();
+            float t = 0f;
+            for (int i = 0; i < 19; i++) { a.AddPosition(t, new Vector3(speed * t, 0f, 0f)); t += 1f / 30f; }
+            t += 0.3f;
+            int keys = a.Pos.Count;
+            a.AddPosition(t, new Vector3(speed * t, 0f, 0f));
+            Assert.Equal(keys + 1, a.Pos.Count);   // the freeze's reading is keyed: the case that snapped
+            t += second; a.AddPosition(t, new Vector3(speed * t, 0f, 0f));
+            float from = t;
+            for (int i = 0; i < 10; i++) { t += 1f / 30f; a.AddPosition(t, new Vector3(speed * t, 0f, 0f)); }
+            Assert.True(BiggestStep(a, from - second, t) < 0.3f, "a step of " + BiggestStep(a, from - second, t));
+        }
+
+        [Fact]
+        public void AtFiveFramesASecondOnlyTheFirstKeyStandsStill()
+        {
+            ActorTrack a = new ActorTrack();
+            for (int i = 0; i < 20; i++) a.AddPosition(i * 0.2f, new Vector3(i * 0.2f * 4f, 0f, 0f));
+            int still = 0;
+            for (int i = 1; i < a.Pos.Count; i++) if (a.Pos[i].V.sqrMagnitude == 0f) still++;
+            Assert.True(still <= 1, still + " standing keys");
+            Assert.True(a.Pos.Count < 20, a.Pos.Count + " keys");
+        }
+
+        [Fact]
+        public void ASlowFrameIsNotAFreeze()
+        {
+            // 20 fps readings (50 ms apart) keep their two-reading speed.
+            ActorTrack a = new ActorTrack();
+            for (int i = 0; i < 10; i++) a.AddPosition(i * 0.05f, new Vector3(i * 0.05f * 4f, 0f, 0f));
+            a.AddPosition(0.5f, new Vector3(2f, 0f, 3f));   // a turn: a key
+            Assert.True(a.Pos[a.Pos.Count - 1].V.sqrMagnitude > 1f);
         }
 
         [Fact]

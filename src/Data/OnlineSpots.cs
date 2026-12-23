@@ -9,32 +9,14 @@ namespace ForestOverlay.Data
     // spot's action carries, the list's order, and the best splits shown
     // beside a spot's top times. Pure: linked into the tests.
     // ------------------------------------------------------------------
-    public enum OnlineAction
-    {
-        /// The spot is not here yet: ENTER DOWNLOAD.
-        Download,
-        /// A read-only copy is here (or the runner's own spot has a website copy): ENTER UPDATE.
-        Update,
-        /// The id is in the runner's own list and is not theirs on the site: nothing to take.
-        None,
-    }
-
     public static class OnlineSpots
     {
-        /// What ENTER does on a shared spot. `added`: a read-only copy is in website.txt; `mine`: the id is
-        /// in the runner's own list now (not as it was when the site's list was read); `owner`: the site's
-        /// spot is the runner's own. With no local copy of either kind it is DOWNLOAD, the owner's too.
-        public static OnlineAction ActionFor(bool added, bool mine, bool owner)
+        /// DOWNLOAD is offered: no copy of the shared spot is here (`added`: a read-only one in website.txt)
+        /// and it is not in the runner's own list now (`mine`). What is here follows by itself, both ways:
+        /// a copy takes the website's changes (T-0983), the runner's own spot sends its own (T-1321).
+        public static bool CanDownload(bool added, bool mine)
         {
-            if (mine) return owner ? OnlineAction.Update : OnlineAction.None;
-            return added ? OnlineAction.Update : OnlineAction.Download;
-        }
-
-        /// A downloaded copy follows the website by itself (T-0983): no button for its UPDATE. The runner's
-        /// own spot (`mine`) still asks in the confirm box, so its UPDATE stays a click.
-        public static bool UpdatesItself(OnlineAction action, bool mine)
-        {
-            return action == OnlineAction.Update && !mine;
+            return !added && !mine;
         }
 
         /// ENTER on the ONLINE page takes the picked spot's action (the bottom line's ENTER cap): only
@@ -44,8 +26,8 @@ namespace ForestOverlay.Data
             return onlinePage && isEnterKey && !confirmOpen && !typing;
         }
 
-        /// A DOWNLOAD / UPDATE of `fetched` ended: its copy becomes the pick when that shared spot
-        /// is still the one picked on ONLINE (T-0833; an update replaces the copy, so the old pick is stale).
+        /// A DOWNLOAD of `fetched` ended: its copy becomes the pick when that shared spot
+        /// is still the one picked on ONLINE (T-0833).
         public static bool FollowsCopy(string fetched, string picked)
         {
             return fetched != null && picked != null && string.Equals(fetched, picked, System.StringComparison.OrdinalIgnoreCase);

@@ -44,6 +44,7 @@ namespace ForestOverlay.Modules
         private string _recLoadedFile;
         private Attempt _watchRun;      // the recording the replay camera plays
         private bool _watchTake;        // the replay camera plays _watchRun (only while _camOn)
+        private Segment _watchSpot;     // the spot _watchRun was WATCHed from (null: a recording of no spot)
         private bool _camAskedTake;     // the camera's messages go under the recordings' buttons
         private int _takeEventsSeen;
         private int _takeShownState = -1;
@@ -92,8 +93,20 @@ namespace ForestOverlay.Modules
         /// The run the replay camera plays: a recording while one is watched, else the comparison run.
         private Attempt Watched { get { return _watchTake ? _watchRun : _timer.ReferenceAttempt; } }
 
-        /// The replay camera plays the comparison run (its splits drive the panel).
-        private bool WatchingComparison { get { return _camOn && !_watchTake && _timer.ReferenceAttempt != null; } }
+        /// The run whose splits drive the panel while the camera plays: the
+        /// comparison, or a run WATCHed from the timer's own spot (its time
+        /// and splits, not the last finished run's); null otherwise (a
+        /// recording of no spot or of another spot leaves the panel alone).
+        private Attempt WatchedRun
+        {
+            get
+            {
+                if (!_camOn) return null;
+                if (!_watchTake) return _timer.ReferenceAttempt;
+                // Any spot: the timer shows a spot it does not have from that spot's attempts (T-1284).
+                return _watchRun != null && _watchSpot != null && _watchSpot.IsTimed ? _watchRun : null;
+            }
+        }
 
         /// A recording is being made (the bridge reads this).
         public bool Recording { get { return _take.State == RunRecorder.RunState.Running; } }
@@ -222,8 +235,10 @@ namespace ForestOverlay.Modules
         {
             if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }   // the one on its way stays picked
             _watchRun = a;
+            _watchSpot = spot;
             bool going = RequestReplay(true, spot, name);
-            if (!going) _watchRun = null;
+            if (!going) { _watchRun = null; _watchSpot = null; }
+            else _autoRestartAt = 0f;   // the auto-restart after a finish would end it
             return going;
         }
 
@@ -242,6 +257,17 @@ namespace ForestOverlay.Modules
             if (_camOn) EndReplayCamera("another run picked", ReplayEnd.Switch);
             if (PlayRecording(a, logName ?? FileNameOf(a), spot)) return "";
             return _takeStatus.text.Length > 0 ? _takeStatus.text : "The replay camera would not start.";
+        }
+
+        /// The finish screen's key (T-1295): WATCH of the run on it, from the spot it was run on. Nothing
+        /// while the screen is away, for a run from a checkpoint, or during a replay.
+        private void WatchFinishedRun()
+        {
+            Attempt a = _results != null ? _results.RunToWatch : null;
+            if (a == null || _camOn || WatchLoading) return;
+            Ctx.Log.LogInfo("Recording: WATCH pressed on the finish screen.");
+            string why = WatchAttempt(a, _timer.Segment);
+            if (why.Length > 0) Ctx.Notice.Show(NoticeKind.NotDone, "REPLAY NOT STARTED", NoticeRules.Grey(why));
         }
 
         /// The same saved attempt: a refresh loads the files again into new objects, so the key is its recorded time and length.

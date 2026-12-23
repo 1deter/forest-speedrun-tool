@@ -488,6 +488,7 @@ namespace ForestOverlay.Modules
             {
                 // The tab rows above already open every tab; the search key is this menu.
                 if (keys[i].Id.StartsWith("tab.") || keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
+                if (!Host.Hotkeys.Shown(keys[i])) continue;   // its feature is off: nothing it starts could be used (T-1250)
                 string keyName = keys[i].Name;   // "" unbound, "Shift + \" a pair (T-0777)
                 if (keyName.Length == 0 && KeyPage.IsCut(keys[i].Id)) continue;   // cut from the 1.0 UI, shown only while bound (T-0782)
                 string label = SearchLabels.KeyRow(keys[i].Description, keyName);
@@ -507,6 +508,9 @@ namespace ForestOverlay.Modules
                     // a declared setting lists its own row (SettingsModule.AddSearchEntries, T-0958)
                     Setting claimed = Ctx.Settings != null ? Ctx.Settings.ClaimOf(e) : null;
                     if (claimed != null && settingsTab != null && settingsTab.OnSettingsPage(claimed)) continue;
+                    // a switch of a feature that is off is not offered: it would change nothing on screen (T-1250)
+                    // (the timer's rows on Edit HUD declare no feature of their own, their entries' section says it)
+                    if ((claimed != null && !Host.FeatureShown(claimed.Gate)) || !OverlayFeatures.ConfigShows(Ctx.Features, d.Section, d.Key)) continue;
                     if (d.Section == "HUD" && ItemValues.IsSlotKey(d.Key)) continue;   // a tracked item's slot: Edit HUD's rows (T-0752)
                     if (d.Section == "HUD")
                     {
@@ -529,6 +533,7 @@ namespace ForestOverlay.Modules
                     int hudLine = e.Definition.Section == "HUD" ? HudLines.IndexOfKey(e.Definition.Key) : -1;
                     // a line Edit HUD offers no row for is not offered here either (T-0806)
                     if (hudLine >= 0 && !HudLines.Offered(hudLine) && !HudLines.IsItemSlot(hudLine)) continue;
+                    if (hudLine >= 0 && !Host.ModuleShown(HudLines.All[hudLine].Module)) continue;   // nor one of a feature that is off (T-1250)
                     HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
                     if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
                     {
@@ -564,7 +569,13 @@ namespace ForestOverlay.Modules
             else if (kind == SearchLabels.KindKey)
             {
                 _search = false;
-                ((HotkeyMap.Binding)r).Action();
+                HotkeyMap.Binding b = (HotkeyMap.Binding)r;
+                if (!Host.Hotkeys.Run(b) && b.Mode != KeyModes.Global)
+                {
+                    // a mode's key does something in its mode only: its row on KEYS is what it can open
+                    SettingsModule keysPage = Host.Find<SettingsModule>();
+                    if (keysPage != null) keysPage.ShowKey(b.Id);
+                }
             }
             else if (kind == SearchLabels.KindAction)
             {

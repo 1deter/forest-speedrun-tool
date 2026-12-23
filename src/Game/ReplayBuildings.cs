@@ -253,6 +253,7 @@ namespace ForestOverlay.Game
             public bool Solid;
             public ShadowCastingMode Shadows;
             public bool Receives;
+            public bool Finished;     // a blueprint's piece already put in
         }
 
         public string Kind;            // null = put together from pieces
@@ -376,7 +377,8 @@ namespace ForestOverlay.Game
                     Part p = _parts[i];
                     if (p.R == null) continue;
                     Material[] m = p.Own;
-                    if (look == BuildingLook.Plain) m = p.Plain ?? (p.Plain = mats.Plain(p.Own, p.Solid));
+                    if (p.Finished && look == BuildingLook.Blueprint) m = p.Own;
+                    else if (look == BuildingLook.Plain) m = p.Plain ?? (p.Plain = mats.Plain(p.Own, p.Solid));
                     else if (look == BuildingLook.Blueprint) m = mats.Blueprints(p.Own.Length) ?? p.Own;
                     p.R.sharedMaterials = m;
                     p.R.SetPropertyBlock(null);
@@ -385,6 +387,33 @@ namespace ForestOverlay.Game
                 }
             }
             if (Holder.activeSelf != on) Holder.SetActive(on);
+        }
+
+        /// The piece nearest to a point in the building's own frame; null when none is in reach.
+        public GameObject PieceAt(Vector3 local, float reach)
+        {
+            GameObject best = null;
+            float at = reach * reach;
+            Transform h = Holder.transform;
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                if (_parts[i].R == null) continue;
+                float d = (h.InverseTransformPoint(_parts[i].R.transform.position) - local).sqrMagnitude;
+                if (d < at) { at = d; best = _parts[i].R.gameObject; }
+            }
+            return best;
+        }
+
+        /// One piece of a blueprint looks finished, or as the rest again.
+        public void Finish(GameObject piece, bool on)
+        {
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                Part p = _parts[i];
+                if (p.R == null || p.Finished == on || !ReferenceEquals(p.R.gameObject, piece)) continue;
+                p.Finished = on;
+                _look = BuildingLook.None;   // put on at the next Show
+            }
         }
 
         /// The materials it was given are gone (another set): put on again at the next Show.
@@ -432,6 +461,23 @@ namespace ForestOverlay.Game
         // Per model: the building it stands for now (-1 none), and where it stands.
         private int[] _now = new int[0], _at = new int[0];
         private bool _shown;
+
+        /// Another copy stands at a building's place, with its parts moving (Game/PartStage).
+        public Func<Attempt, int, bool> StandIn;
+
+        /// What draws a building of that run, once it is made; null for a box.
+        public BuildingModel ModelOf(Attempt run, int building)
+        {
+            if (!ReferenceEquals(run, _source) || _root == null || building >= _modelOf.Length || _modelOf[building] < 0) return null;
+            return _models[_modelOf[building]];
+        }
+
+        /// It was moved: back to its building's place at the next Show.
+        public void PlaceAgain(BuildingModel m)
+        {
+            int i = _models.IndexOf(m);
+            if (i >= 0 && i < _at.Length) _at[i] = -1;
+        }
 
         /// Per building of the run: drawn here, so it needs no box.
         public bool[] Modelled { get { return _modelled; } }
@@ -602,6 +648,7 @@ namespace ForestOverlay.Game
                 if (i < 0 || opacity < GhostBody.GoneBelow) { _models[m].Show(BuildingLook.None, _mats); continue; }
                 RunBuilding b = _source.Buildings[i];
                 if (_at[m] != i) { _at[m] = i; if (_models[m].Holder != null) _models[m].Place(b.P, Quaternion.Euler(b.Euler)); }
+                if (StandIn != null && watched && _models[m].Kind != null && StandIn(_source, i)) { _models[m].Show(BuildingLook.None, _mats); continue; }
                 _models[m].Show(watched && b.State == RunBuilding.Built ? BuildingLook.Own : BuildingLook.Blueprint, _mats);
             }
         }

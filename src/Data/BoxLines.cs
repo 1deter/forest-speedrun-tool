@@ -74,6 +74,70 @@ namespace ForestOverlay.Data
             return n;
         }
 
+        /// The same frame for a rect drawn under a scaling matrix (the HUD: GUI.matrix scales its
+        /// virtual units by sx / sy and moves them by ox / oy pixels; the window's own k is 1
+        /// there). Unsnapped, a 1-unit line under a scale below 1, or at an unlucky sub-pixel
+        /// place, lit no pixel row at all: the finish screen's key caps lost their top edge
+        /// (author's picture, 2026-12-22). Here every line is found in screen pixels - the
+        /// box's corners on the pixels its fill lights, each line at least one pixel - and
+        /// handed back in the rect's own units, so the matrix puts it on exactly those pixels.
+        public static int FrameScaled(float x, float y, float w, float h, float line, float sx, float ox, float sy, float oy, float[] into)
+        {
+            int n = FramePixels(x, y, w, h, line, sx, ox, sy, oy, into);
+            for (int i = 0; i < n; i++)
+            {
+                int o = i * 4;
+                into[o] = (into[o] - ox) / sx; into[o + 1] = (into[o + 1] - oy) / sy;
+                into[o + 2] /= sx; into[o + 3] /= sy;
+            }
+            return n;
+        }
+
+        /// FrameScaled's lines left in screen pixels, to be drawn with no matrix (WinPx.Frame):
+        /// handed back in units, a line under one unit thick (a scale between 1 and 1.5) still
+        /// lost a side in game (tester-2, 2026-12-22), so the HUD draws these pixel rects as
+        /// they are, the way the window's own frames (and scale 1) always drew whole.
+        public static int FramePixels(float x, float y, float w, float h, float line, float sx, float ox, float sy, float oy, float[] into)
+        {
+            if (sx <= 0.01f || sy <= 0.01f) return 0;
+            // the pixels a fill lights: those whose centre is in [start, end)
+            float x0 = FirstLit(x * sx + ox), x1 = FirstLit((x + w) * sx + ox);
+            float y0 = FirstLit(y * sy + oy), y1 = FirstLit((y + h) * sy + oy);
+            float bw = x1 - x0, bh = y1 - y0;
+            float pw = Whole(line * sx), ph = Whole(line * sy);   // a side's width, a top / bottom line's height
+            if (bw < pw || bh < ph) return 0;
+            int n = 0;
+            n = Put(into, n, x0, y0, bw, ph);
+            if (bh >= ph * 2f) n = Put(into, n, x0, y1 - ph, bw, ph);
+            float top, sides;
+            if (!Sides(y0, bh, ph, out top, out sides)) return n;
+            n = Put(into, n, x0, top, pw, sides);
+            if (bw >= pw * 2f) n = Put(into, n, x1 - pw, top, pw, sides);
+            return n;
+        }
+
+        /// One axis of a fill on the screen, from `a` to `b` pixels, as the whole pixels it lights
+        /// (their centres in [a, b)); a span that lights none (thinner than a pixel, between two
+        /// centres) gets the one pixel its middle is in, so a hairline under a HUD scale never
+        /// vanishes (T-1290). Returns the first pixel and the count.
+        public static float SpanPx(float a, float b, out float count)
+        {
+            float s = FirstLit(a), e = FirstLit(b);
+            if (e - s >= 1f) { count = e - s; return s; }
+            count = 1f;
+            return (float)System.Math.Floor((a + b) * 0.5f);
+        }
+
+        // The first pixel whose centre is at or after `at` (screen pixels).
+        private static float FirstLit(float at) { return (float)System.Math.Ceiling(at - 0.5f); }
+
+        // A line's thickness in whole pixels, never under one.
+        private static float Whole(float px)
+        {
+            float n = (float)System.Math.Floor(px + 0.5f);
+            return n < 1f ? 1f : n;
+        }
+
         private static int Put(float[] into, int n, float x, float y, float w, float h)
         {
             int i = n * 4;

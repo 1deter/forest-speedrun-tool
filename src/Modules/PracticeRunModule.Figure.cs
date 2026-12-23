@@ -78,6 +78,7 @@ namespace ForestOverlay.Modules
             _arms.SetHeld(NoHeld);      // not the last run's, nor what the player held at the copy
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
+            _arms.UseView(null);
             _arms.UseFx(null);
             _arms.UseLook(null);
             _arms.UseUpgrades(null);
@@ -95,6 +96,7 @@ namespace ForestOverlay.Modules
             _arms.UseFx(an.Fx);
             _arms.UseLook(an.Look);
             _arms.UseUpgrades(an.Upgrades);
+            _arms.UseView(an.View);
         }
 
         private void DestroyArms()
@@ -200,8 +202,10 @@ namespace ForestOverlay.Modules
                 _armsHeldIdx = held;
                 _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
             }
+            _arms.Fx.Recorded = ReferenceEquals(_soundsFor, src) ? src.Sounds : null;
             _arms.Dress.Show(t);
             _arms.Upgrades.Show(t);
+            _arms.View.Show(t, position, _camOn, _clock.Paused);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }

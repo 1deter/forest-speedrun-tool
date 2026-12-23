@@ -84,7 +84,7 @@ namespace ForestOverlay.Data
         {
             x = (ux - 0.5f) * 30f;
             z = (1f - uy) * 34f;
-            y = 0.12f;
+            y = GhostBody.LineAbove;   // the live lines' height over the feet
         }
 
         /// The sample path point `i` (the compared run) in metres.

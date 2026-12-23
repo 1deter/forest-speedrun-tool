@@ -1,0 +1,189 @@
+LOG f30789 +0.002 Armed Bridge #401: call static:RD523Fw On C:/ForestCopies/x3/out/fw_a.txt -> ok, 1 line(s)
+PARAMS stickHeld:Bool attack:Bool randInt1:Int hSpeed:Float vSpeed:Float overallSpeed:Float AxeAttack:Bool weaponHit:Float gunAttack:Bool itemHeld:Bool axeHeld:Bool stickAttack:Bool hitDirection:Int stickShove:Bool smallTree:Bool stickBlock:Bool nextHit:Bool flaregunHeld:Bool lighterHeld:Bool checkArms:Bool pedHeld:Bool lighterIgnite:Bool flashLightHeld:Bool batteryDead:Bool crouchIdle:Bool normCamX:Float normCamY:Float pedIdleBlend:Float breatheFloat:Float tiredFloat:Float rockHeld:Bool smashBool:Bool aimAtTarget:Float Gravity:Float onHand:Bool leanForward:Bool crouch:Float comboBool:Bool bigTree:Bool attackHighBool:Bool spearHeld:Bool ballHeld:Bool molotovHeld:Bool parryBool:Bool knockBackTrigger:Trigger spearRaiseBool:Bool walkmanHeld:Bool walkmanPlayBool:Bool connectFloat:Float movingBool:Bool deathBool:Bool deathTrigger:Trigger resetTrigger:Trigger groundHeight:Float flareHeld:Bool oculusDemoBool:Bool swimmingBool:Bool genericHeld:Bool genericWideHeld:Bool sittingBool:Bool birdResetBool:Bool logHeld:Bool bowHeld:Bool drawBowBool:Bool cancelBowTrigger:Trigger bowFireBool:Bool smallAxe:Bool paddleIdleBool:Bool paddleBool:Bool groundAxeChopBool:Bool setClimbBool:Bool setClimbTrigger:Trigger setClimbTopTrigger:Trigger climbDirInt:Int pushSledBool:Bool resetClimbTrigger:Trigger exitClimbTopBool:Bool lookAtItem:Bool lookAtItemRight:Bool injuredTrigger:Trigger injuredBool:Bool genericHoldPouch:Bool bodyHeld:Bool swimDiveBool:Bool climbTypeInt:Int shellHeld:Bool pointAtMap:Bool mapHeld:Bool knockBackInt:Int coldFloat:Float jumpBool:Bool jumpType:Int attackHeavyBool:Bool inWaterBlend:Float ClientPredictionTrigger:Trigger spineBlendX:Float drinkWater:Bool turnLegInt:Int blockColdBool:Bool spearThrowBool:Bool dragAwayBool:Bool lightWeaponBool:Bool resetClimbBool:Bool clampSpine:Bool bookHeld:Bool bookCloseInt:Int hangingBool:Bool hangingInt:Int net:Bool lookAtPhoto:Bool enterCaveInt:Int introStandBool:Bool axeBlend1:Float skinDamage1:Float skinDamage2:Float skinDamage3:Float skinDamage4:Float weaponClipBlend:Float jumpAttack:Bool chargingBool:Bool doAttackHeavyBool:Bool shellBlend:Float terrainAngle:Float setThrowerBool:Bool releaseThrowerBool:Bool singleArmBlock:Float eatMeat:Bool client:Bool skinAnimal:Bool pickupTimmy:Bool openKeypadDoor:Bool flintLockHeld:Bool canReload:Bool girlTransform:Bool keypadFloat:Float operatePanel:Bool girlPickup:Bool toMachine:Bool couchBool:Bool landHeavyTrigger:Trigger sapHeld:Bool repairHammerHeld:Bool noAmmo:Bool resetBook:Bool spineClampFloat:Float climbSpeed:Float chainSawHeld:Bool sawAttack:Bool fuel:Float cancelCheckArms:Bool zipLineAttach:Bool craneAttach:Bool pullCraneSpeed:Float camCorderHeld:Bool forceReload:Bool wakeUp:Bool strikeFlare:Bool shellRideBool:Bool potHeld:Bool fillPotBool:Bool deathFromInjuredBool:Bool lookDownBlend:Float fastCloseBook:Bool bowSpeed:Float noBattery:Bool slingShotHeld:Bool aimSlingBool:Bool waterSkinHeld:Bool flameThrowerHeld:Bool flameAttack:Bool artifactHeld:Bool artifactState:Int firstTimePickup:Bool artifactWobble:Float artifactStateMP:Int operatePanelExit:Bool goodbyeTimmy:Bool leftLightWeaponBool:Bool VRBlend:Float laserHeld:Bool ghostMode:Bool crossbowHeld:Bool crossbowReload:Bool crossbowReloadState:Int hangGliderHeld:Bool hangGliderFlying:Bool 
+f30789 +0.008 Armed * y 95.0528 vy 0.000 jt 0.000 cam 1.966 hand (0.396, -1.146, 0.693) | Grounded True | prevGrounded True | jumpTimerStarted False | jumping False | jumpLand False | Locked False | CanJump True | kin False grav True ts 1 | groundAxeChopBool False | jumpBool False | jumpAttack False | repairHammerHeld False | anim True sp 1
+NOTE RESTART f30790
+LOG f30790 +0.000 Armed Bridge #402: call static:RD523Fw Note RESTART -> ok, 1 line(s)
+LOG f30791 +0.016 Idle Restart 's-51a000000003': restoring its start state in place.
+LOG f30791 +0.016 Idle Savestate restore start state of 'x1 meadow' in place: starting.
+f30791 +0.017 Idle SOUND event:/player/actions/molotov_quench
+f30791 +0.017 Idle SOUND event:/player/foley/new_pickups/pickup_aerosol
+f30791 +0.017 Idle SOUND event:/player/actions/pick_up
+LOG f30792 +0.035 Idle Load timing: scene 'MainSceneGreebles' unloaded
+LOG f30792 +0.035 Idle Load timing: scene 'MainSceneWorldStorySpots' unloaded
+f30796 +0.106 Idle   y 95.0528 vy 0.000 jt 0.000 cam 1.967 hand (0.818, -1.863, 0.088)
+f30802 +0.207 Idle   y 95.0528 vy 0.000 jt 0.000 cam 1.967 hand (0.925, -1.921, -0.199)
+f30806 +0.583 Idle   y 95.0528 vy 0.000 jt 0.000 cam 1.967 hand (0.926, -1.923, -0.199)
+LOG f30807 +0.601 Idle Load timing: hitch 321 ms
+f30808 +0.641 Idle SOUND event:/mutants/creepies/armsy/armsy_vox_idle_long_rare
+f30808 +0.641 Idle SOUND event:/mutants/creepies/armsy/armsy_foot_shuffle
+f30808 +0.641 Idle SOUND event:/mutants/creepies/armsy/armsy_foot_small
+LOG f30808 +0.675 Idle Savestate restore start state of 'x1 meadow': held at capture: nothing, 0 ms after the load.
+LOG f30808 +0.675 Idle Savestate restore start state of 'x1 meadow' in place: done in 360 ms, identifiers 167 -> 167, deleted 0 not in the save, kept 33 weapon-upgrade receiver(s) the save lacks, kept 18 held-item object(s) of the player the save lacks, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 0, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | after the load: 33 ms (greebles 27), 0 scene search(es), 7 kept | the load's steps, ms: streaming unload 252, LoadNow 309, the loader's frames 51, streaming back + hands 11
+LOG f30808 +0.701 Idle Loaded 0 attempt(s) for s-51a000000003, 5 by other runners (2 runner(s), comparisons only), files read in 25 ms
+LOG f30808 +0.702 Armed Run 's-51a000000003': armed after start-state restore (start: event first-input).
+LOG f30808 +0.702 Armed Run 's-51a000000003': held after the restart (start) until your first input.
+f30808 +0.705 Armed * y 95.0500 vy 0.000 jt 0.000 cam 1.966 hand (0.932, -1.930, -0.202) | Grounded True | prevGrounded True | jumpTimerStarted False | jumping False | jumpLand False | Locked False | CanJump True | kin True grav True ts 1 | groundAxeChopBool False | jumpBool False | jumpAttack False | repairHammerHeld False | anim True sp 1
+f30809 +0.751 Armed * y 95.0500 vy 0.000 jt 0.017 cam 1.966 hand (0.932, -1.932, -0.204) | Grounded False | prevGrounded False | jumpTimerStarted True | jumping True | jumpLand False | Locked True | CanJump False | kin True grav True ts 1 | groundAxeChopBool False | jumpBool False | jumpAttack False | repairHammerHeld False | anim True sp 1
+LOG f30810 +0.799 Armed Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+LOG f30810 +0.799 Armed Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+LOG f30810 +0.830 Armed Savestate restore start state of 'x1 meadow': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Axe Plane x1). Not at capture but kept: 19 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.
+LOG f30811 +0.853 Armed Bridge #403: restart s-51a000000003 -> done in 0.83 s
+f30811 +0.858 Armed   y 95.0500 vy 0.000 jt 0.154 cam 1.966 hand (0.930, -1.935, -0.206)
+LOG f30812 +0.866 Armed Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+LOG f30812 +0.871 Armed Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+LOG f30813 +0.924 Armed Load timing: scene 'MainSceneGreebles' loaded (additive)
+f30813 +0.931 Armed * y 95.0500 vy 0.000 jt 0.187 cam 1.966 hand (0.929, -1.936, -0.207) | Grounded False | prevGrounded False | jumpTimerStarted True | jumping True | jumpLand False | Locked True | CanJump False | kin True grav True ts 1 | groundAxeChopBool False | jumpBool True | jumpAttack False | repairHammerHeld False | anim True sp 1
+f30816 +0.970 Armed SOUND event:/mutants/creepies/armsy/armsy_vox_idle_short_rare
+f30820 +1.040 Armed   y 95.0500 vy 0.000 jt 0.341 cam 1.990 hand (1.260, -1.456, -0.001)
+f30821 +1.053 Armed SOUND event:/mutants/creepies/armsy/armsy_foot_small
+f30825 +1.119 Armed SOUND event:/mutants/creepies/armsy/armsy_foot_shuffle
+f30827 +1.156 Armed   y 95.0500 vy 0.000 jt 0.458 cam 1.916 hand (1.607, -0.768, -0.181)
+LOG f30829 +1.186 Armed Savestate restore start state of 'x1 meadow': sun: 331.6 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+f30834 +1.272 Armed   y 95.0500 vy 0.000 jt 0.573 cam 1.844 hand (1.731, -0.563, -0.454)
+LOG f30841 +1.384 Armed Bridge #404: wait 0.5 -> done in 0.51 s
+f30841 +1.388 Armed   y 95.0500 vy 0.000 jt 0.689 cam 1.798 hand (1.721, -0.564, -0.445)
+f30848 +1.504 Armed   y 95.0500 vy 0.000 jt 0.806 cam 1.760 hand (1.623, -0.693, -0.164)
+f30853 +1.583 Armed SOUND event:/mutants/mutant_jack/meta_list/mutant_sleeping
+f30853 +1.583 Armed SOUND event:/mutants/mutant_jack/meta_list/mutant_sleeping
+f30855 +1.619 Armed   y 95.0500 vy 0.000 jt 0.921 cam 1.732 hand (1.523, -0.756, 0.091)
+f30861 +1.716 Armed SOUND event:/mutants/creepies/armsy/armsy_vox_idle_long_rare
+f30861 +1.722 Armed   y 95.0500 vy 0.000 jt 1.021 cam 1.720 hand (1.470, -0.678, 0.160)
+f30868 +1.834 Armed   y 95.0500 vy 0.000 jt 1.137 cam 1.710 hand (1.418, -0.532, 0.214)
+f30874 +1.935 Armed   y 95.0500 vy 0.000 jt 1.237 cam 1.705 hand (1.370, -0.377, 0.256)
+f30876 +1.964 Armed SOUND event:/mutants/creepies/armsy/armsy_limb_light
+f30881 +2.050 Armed   y 95.0500 vy 0.000 jt 1.352 cam 1.701 hand (1.310, -0.185, 0.291)
+f30882 +2.063 Armed SOUND event:/mutants/creepies/armsy/armsy_limb_heavy
+f30887 +2.150 Armed   y 95.0500 vy 0.000 jt 1.452 cam 1.700 hand (1.260, -0.015, 0.313)
+LOG f30887 +2.151 Armed Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+LOG f30888 +2.162 Armed Run 's-51a000000003': the world waits with you (time scale 0) until your first input.
+f30888 +2.167 Armed * y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316) | Grounded False | prevGrounded False | jumpTimerStarted True | jumping True | jumpLand False | Locked True | CanJump False | kin True grav True ts 0 | groundAxeChopBool False | jumpBool True | jumpAttack False | repairHammerHeld False | anim True sp 1
+f30895 +2.280 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30902 +2.397 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f30903 +2.410 Armed Bridge #405: shot fwa0 -> done in 1.01 s
+f30909 +2.512 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30916 +2.629 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f30919 +2.676 Armed Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+f30922 +2.736 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30929 +2.844 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f30933 +2.908 Armed Site board 's-51a000000003|b6ffe275': Cannot connect to destination host.
+f30936 +2.960 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30943 +3.076 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30950 +3.192 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30957 +3.307 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30964 +3.423 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30971 +3.539 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30977 +3.639 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30984 +3.755 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f30991 +3.871 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f30995 +3.934 Armed Bridge #406: wait 1.5 -> done in 1.51 s
+f30998 +3.987 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31005 +4.102 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31012 +4.218 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31018 +4.318 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31025 +4.434 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31032 +4.549 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31039 +4.666 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31046 +4.782 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31052 +4.882 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f31057 +4.961 Armed Bridge #407: shot fwa1 -> done in 1.01 s
+f31059 +4.997 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31066 +5.114 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31073 +5.230 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31080 +5.345 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31087 +5.461 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31094 +5.576 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31100 +5.678 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31107 +5.793 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31114 +5.908 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31121 +6.024 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31128 +6.141 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31135 +6.258 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31142 +6.373 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31149 +6.489 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31156 +6.604 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31163 +6.719 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31169 +6.819 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31176 +6.935 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31183 +7.052 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31190 +7.167 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31197 +7.283 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31203 +7.384 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31210 +7.499 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31217 +7.615 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31224 +7.730 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31231 +7.846 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31238 +7.962 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31245 +8.078 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f31252 +8.192 Armed Bridge #408: wait 3.2 -> done in 3.21 s
+f31252 +8.195 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31259 +8.310 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31266 +8.426 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31273 +8.542 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31280 +8.658 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31287 +8.774 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31294 +8.890 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31301 +9.006 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+f31308 +9.122 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f31314 +9.219 Armed Bridge #409: shot fwa2 -> done in 1.01 s
+f31315 +9.235 Armed MARK W_DOWN
+LOG f31315 +9.235 Armed Bridge #410: call static:RD523Fw Mark W_DOWN -> ok, 1 line(s)
+f31315 +9.239 Armed   y 95.0500 vy 0.000 jt 1.468 cam 1.700 hand (1.252, 0.012, 0.316)
+LOG f31316 +9.251 Armed Bridge #411: axis Vertical 1 0.6 -> ok, 1 line(s)
+LOG f31317 +9.268 Running Run 's-51a000000003': hold ended (Input).
+f31317 +9.272 Running * y 95.0500 vy 0.000 jt 0.000 cam 1.700 hand (1.252, 0.012, 0.316) | Grounded False | prevGrounded False | jumpTimerStarted True | jumping True | jumpLand False | Locked False | CanJump True | kin False grav True ts 1 | groundAxeChopBool False | jumpBool True | jumpAttack False | repairHammerHeld False | anim True sp 1
+f31320 +9.322 Running * y 95.0528 vy 0.000 jt 0.050 cam 1.699 hand (1.227, 0.097, 0.324) | Grounded True | prevGrounded False | jumpTimerStarted True | jumping True | jumpLand False | Locked False | CanJump True | kin False grav True ts 1 | groundAxeChopBool False | jumpBool True | jumpAttack False | repairHammerHeld False | anim True sp 1
+f31321 +9.334 Running SOUND event:/player/foots/foot_jump_default
+f31321 +9.334 Running SOUND event:/player/player_vox/player_land
+f31321 +9.339 Running * y 95.0528 vy 0.000 jt 0.050 cam 1.699 hand (1.219, 0.125, 0.327) | Grounded True | prevGrounded True | jumpTimerStarted False | jumping False | jumpLand False | Locked False | CanJump True | kin False grav True ts 1 | groundAxeChopBool False | jumpBool False | jumpAttack False | repairHammerHeld False | anim True sp 1
+f31323 +9.369 Running SOUND event:/mutants/creepies/armsy/armsy_vox_idle_long
+LOG f31324 +9.385 Running Bridge #412: wait 0.1 -> done in 0.11 s
+f31327 +9.439 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.620 hand (1.101, -1.495, -0.052)
+f31330 +9.485 Running SOUND event:/mutants/mutant_jack/meta_list/mutant_sleeping
+f31331 +9.503 Running SOUND event:/mutants/mutant_jack/meta_list/mutant_sleeping
+f31334 +9.551 Running SOUND event:/mutants/mutant_jack/meta_list/mutant_sleeping
+f31334 +9.554 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.879 hand (0.832, -1.901, -0.152)
+f31336 +9.586 Running SOUND event:/mutants/mutant_jack/meta_list/mutant_sleeping
+f31341 +9.670 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.905 hand (0.767, -1.893, -0.062)
+f31344 +9.717 Running SOUND event:/mutants/creepies/armsy/armsy_foot_shuffle
+f31348 +9.786 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.885 hand (0.724, -1.914, -0.081)
+f31349 +9.798 Running SOUND event:/player/foots/foot_rock
+f31355 +9.904 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.876 hand (0.766, -1.927, -0.262)
+f31362 +10.018 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.939 hand (0.894, -1.912, -0.257)
+f31368 +10.118 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.957 hand (0.921, -1.916, -0.211)
+f31371 +10.165 Running SOUND event:/mutants/creepies/armsy/armsy_limb_light
+f31375 +10.233 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.968 hand (0.928, -1.925, -0.199)
+f31382 +10.349 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.967 hand (0.930, -1.927, -0.200)
+LOG f31386 +10.414 Running Bridge #413: shot fwa3 -> done in 1.01 s
+f31387 +10.430 Running SOUND event:/mutants/creepies/armsy/armsy_limb_light
+f31389 +10.466 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.967 hand (0.932, -1.929, -0.202)
+f31396 +10.581 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.967 hand (0.932, -1.932, -0.204)
+f31403 +10.697 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.966 hand (0.930, -1.935, -0.206)
+f31410 +10.814 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.966 hand (0.927, -1.937, -0.209)
+LOG f31412 +10.844 Running Bridge #414: wait 0.4 -> done in 0.41 s
+f31414 +10.877 Running SOUND event:/mutants/creepies/armsy/armsy_limb_heavy
+f31417 +10.929 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.966 hand (0.926, -1.937, -0.214)
+f31424 +11.045 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.966 hand (0.924, -1.935, -0.220)
+f31430 +11.145 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.965 hand (0.922, -1.934, -0.225)
+f31437 +11.261 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.965 hand (0.919, -1.932, -0.229)
+f31444 +11.377 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.965 hand (0.916, -1.930, -0.231)
+f31451 +11.492 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.965 hand (0.913, -1.928, -0.231)
+f31458 +11.609 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.965 hand (0.911, -1.928, -0.231)
+f31459 +11.622 Running SOUND event:/mutants/creepies/armsy/armsy_foot_shuffle
+f31465 +11.724 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.965 hand (0.907, -1.928, -0.231)
+f31468 +11.772 Running SOUND event:/mutants/creepies/armsy/armsy_limb_heavy
+f31472 +11.840 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.964 hand (0.902, -1.929, -0.230)
+LOG f31474 +11.871 Running Bridge #415: shot fwa4 -> done in 1.01 s
+f31479 +11.957 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.964 hand (0.895, -1.930, -0.226)
+f31486 +12.072 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.963 hand (0.890, -1.931, -0.223)
+f31492 +12.172 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.963 hand (0.887, -1.932, -0.223)
+f31499 +12.288 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.962 hand (0.887, -1.934, -0.221)
+f31506 +12.403 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.962 hand (0.887, -1.935, -0.218)
+LOG f31510 +12.469 Running Savestate after restoring start state of 'x1 meadow' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 5 rebuilt | positions: 5 of 5 placed, 0 sleep blocker(s) cleared, 4 sleeping families, 4 of 4 asleep on their spot, members spawned in 0.05 s.
+f31513 +12.519 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.961 hand (0.886, -1.937, -0.214)
+f31520 +12.636 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.961 hand (0.885, -1.938, -0.211)
+f31527 +12.758 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.961 hand (0.882, -1.939, -0.209)
+f31534 +12.868 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.961 hand (0.879, -1.939, -0.205)
+f31540 +12.964 Running SOUND event:/mutants/creepies/armsy/armsy_limb_light
+f31541 +12.983 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.961 hand (0.876, -1.938, -0.201)
+LOG f31548 +13.099 Running Bridge #416: wait 1.2 -> done in 1.21 s
+f31548 +13.102 Running   y 95.0528 vy 0.000 jt 0.050 cam 1.961 hand (0.873, -1.937, -0.197)

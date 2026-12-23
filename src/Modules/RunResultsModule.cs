@@ -27,8 +27,8 @@ namespace ForestOverlay.Modules
     //
     // No delta beside the time (the END row has it) and no run number:
     // each fact once. One key hides it and shows it again until the next
-    // run starts; one opens the run's page on the website. With the
-    // cursor free (the F2 window or the pause menu) the keys are buttons.
+    // run starts; one opens the run's page on the website; with the
+    // practice file one restarts the spot and one watches the run (T-1295).
     // Built once at the finish (Data/RunResults); only the receipt line is
     // rebuilt, in Tick, when the upload's state moves on. Dragged and
     // sized in Edit HUD only (T-0317).
@@ -60,7 +60,9 @@ namespace ForestOverlay.Modules
         private static readonly string[] ResColNames = { "Split time", "Delta", "Segment time", "Best segment", "Saved / lost" };
         // A heading wider than its column (every column on, a narrow panel)
         // takes the short word instead of running into the next (tester run 30).
-        private static readonly string[] ResColShort = { "SPLIT", "DELTA", "SEG", "BEST", "+/-" };
+        private static readonly string[] ResColShort = { "TIME", "DELTA", "SEG", "BEST", "+/-" };
+        // The heading over the split names (author's round 4, 2026-12-16; mock T-0712-timer.html .hd).
+        private static readonly GUIContent NamesHead = new GUIContent("SPLIT");
         private readonly GUIContent[] _resColShort = new GUIContent[ResCols];
         // Lines: best possible time, attempts, PB chance, total playtime, golds.
         private const int ResLines = 5;
@@ -87,8 +89,6 @@ namespace ForestOverlay.Modules
         private RunModeOutcome _resOutcome;
         private bool _resPractice;
         private int _resUploadVersion = -1;
-        private bool _resClickable;
-        private float _nextResCheck;
         private int _resRows, _resScroll;
         private readonly HoldRepeat _upRepeat = new HoldRepeat(), _downRepeat = new HoldRepeat();
 
@@ -116,8 +116,8 @@ namespace ForestOverlay.Modules
         private string _resLink = "";
 
         // The footer: a key cap and its words each (rebuilt when a key is rebound).
-        private readonly GUIContent _restartKey = new GUIContent(""), _hideKey = new GUIContent(""), _upKey = new GUIContent(""), _downKey = new GUIContent(""), _webKey = new GUIContent("");
-        private static readonly GUIContent HideText = new GUIContent("HIDE"), RestartText = new GUIContent("RESTART");
+        private readonly GUIContent _restartKey = new GUIContent(""), _watchKey = new GUIContent(""), _hideKey = new GUIContent(""), _upKey = new GUIContent(""), _downKey = new GUIContent(""), _webKey = new GUIContent("");
+        private static readonly GUIContent HideText = new GUIContent("HIDE"), RestartText = new GUIContent("RESTART"), WatchText = new GUIContent("WATCH");
         private static readonly GUIContent ScrollText = new GUIContent("SCROLL");
         private static readonly GUIContent WebText = new GUIContent("VIEW ON THE WEBSITE");
         // T-1010 (mock T-1010.html rev 2, FINISHED / FINISHED: SENT): the send key at the right, a grey word once sent
@@ -128,9 +128,10 @@ namespace ForestOverlay.Modules
         public SrcSendModule Src;
         private SrcSendModule.RunToSend _srcRun;
         private GUIStyle _resSentStyle;
-        private string _hideFor, _upFor, _downFor, _webFor, _restartFor;   // the binds' names the caps show (by reference)
-        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding, _restartBinding;   // restart: the practice file's (looked up late)
+        private string _hideFor, _upFor, _downFor, _webFor, _restartFor, _watchFor;   // the binds' names the caps show (by reference)
+        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding, _restartBinding, _watchBinding, _replayBinding;   // restart, watch, the replay's own: the practice file's (looked up late)
 
+        private GUIStyle _resNamesHeading;
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
                          _resLabel, _resLineValue, _resWhen, _resBad, _resCap, _resKeyWords, _rName, _rCell;
         private GUIStyle[] _rColour;
@@ -222,6 +223,14 @@ namespace ForestOverlay.Modules
             DeclareEditRows(Ctx.Settings);
         }
 
+        /// It closes a timed run, so it is Timing's: off, no panel, no keys, no row in Edit HUD (T-1253).
+        public override Feature Feature { get { return Feature.Timing; } }
+
+        public override void FeatureTurnedOff(Feature f)
+        {
+            if (f == Feature.Timing) CloseResults();
+        }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
             // F3 / F4 are free in the game (docs/game-notes.md *The default
@@ -246,6 +255,7 @@ namespace ForestOverlay.Modules
             _resultsOpen = false;
             _resHidden = false;
             _resDragging = false;
+            _resRun = null;
         }
 
         // The panel is up (or hidden by its key) for a finished run.
@@ -254,6 +264,11 @@ namespace ForestOverlay.Modules
         // Not while the replay camera plays: the panel shows the watched run then.
         public bool Showing { get { return Finished && !_resHidden; } }
 
+        /// Showing, and not waiting under the game's own Options page (title or pause menu): the card would sit
+        /// over its rows, so it waits there, as the free widgets do, and its arrow keys (the page's own) leave
+        /// its scroll alone (T-1270, T-0711).
+        private bool OnScreen { get { return Showing && !ForestOverlay.Game.OptionMenus.MenuOpen; } }
+
         private void ToggleKey()
         {
             if (!Finished) return;
@@ -261,16 +276,14 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Results panel: " + (_resHidden ? "hidden" : "shown again") + " (key).");
         }
 
-        private void ScrollUpKey() { if (Showing) ScrollBy(-1); }
+        private void ScrollUpKey() { if (OnScreen) ScrollBy(-1); }
 
-        private void ScrollDownKey() { if (Showing) ScrollBy(1); }
+        private void ScrollDownKey() { if (OnScreen) ScrollBy(1); }
 
         private void ScrollBy(int d)
         {
             _resScroll = TimerLayout.ClampScroll(_resScroll + d, _resRows, _resRowsCfg.Value);
         }
-
-        private float _copiedUntil;
 
         private void WebsiteKey()
         {
@@ -332,6 +345,7 @@ namespace ForestOverlay.Modules
                 ? RunResults.BuildPractice(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, resumedFrom, p, p)
                 : RunResults.Build(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, p, p);
             _resOutcome = outcome;
+            _resRun = practice ? null : done;
             _resSample = false;
             _srcRun = practice || outcome == null ? null : new SrcSendModule.RunToSend
             {
@@ -373,6 +387,7 @@ namespace ForestOverlay.Modules
             // run's are only the rows it ran.
             int shown = _result.Rows.Length;
             _resRows = shown;
+            _resOneSplit = !practice && shown == 1;
             _resScroll = 0;
             while (_resNames.Count < shown) _resNames.Add(new GUIContent(""));
             while (_resCells.Count < shown * ResCols) _resCells.Add(new GUIContent(""));
@@ -437,17 +452,12 @@ namespace ForestOverlay.Modules
             // Held arrows keep scrolling (the press itself is the hotkey's).
             // Not while the window is open: its own keys only (HotkeyGate).
             MainWindowModule main = Host != null ? Host.Find<MainWindowModule>() : null;
-            bool keysFree = Showing && !(main != null && main.PanelOpen);
+            bool keysFree = OnScreen && !(main != null && main.PanelOpen);
             float dt = Time.unscaledDeltaTime;
             int up = _upRepeat.Step(keysFree && Held(_upBinding), dt);
             int down = _downRepeat.Step(keysFree && Held(_downBinding), dt);
             if (up > 0) ScrollBy(-up);
             if (down > 0) ScrollBy(down);
-
-            if (Time.unscaledTime < _nextResCheck) return;
-            _nextResCheck = Time.unscaledTime + 0.1f;
-            // The cursor is the runner's: the window, or the pause menu.
-            _resClickable = (main != null && main.PanelOpen) || MenuClose.PauseMenuOpen();
         }
 
         // A pair only with its held key (T-0777).
@@ -460,13 +470,32 @@ namespace ForestOverlay.Modules
         private void RefreshKeyCaps()
         {
             if (_restartBinding == null) _restartBinding = Host.Hotkeys.Find("practice.goToSpot");   // registered by the practice file, after us
+            if (_watchBinding == null) _watchBinding = Host.Hotkeys.Find("run.resultsWatch");
+            if (_replayBinding == null) _replayBinding = Host.Hotkeys.Find("replay.pause");
             Cap(_restartBinding, _restartKey, ref _restartFor);
+            Cap(_watchBinding, _watchKey, ref _watchFor);
             Cap(_hideBinding, _hideKey, ref _hideFor);
             Cap(_upBinding, _upKey, ref _upFor);
             Cap(_downBinding, _downKey, ref _downFor);
             Cap(_webBinding, _webKey, ref _webFor);
             if (Src != null) Cap(Src.FinishBinding, _srcKey, ref _srcFor);
         }
+
+        private Attempt _resRun;   // the run on the panel, null for one from a checkpoint (never saved, so never watched)
+
+        // Only where a replay has its own keys: with their feature ticked off it could be started but not
+        // steered (T-0786). The sample shows every key.
+        private bool WatchOffered
+        {
+            get
+            {
+                return (_resSample || _resRun != null && _resRun.Samples.Count >= 2) && !Ctx.Run.Locks("replaycam")
+                       && _replayBinding != null && Host.Hotkeys.Shown(_replayBinding);
+            }
+        }
+
+        /// The run the WATCH key plays (T-1295): the one on the panel while the panel shows, else null.
+        public Attempt RunToWatch { get { return Host.UiVisible && Showing && !_resSample && WatchOffered && !OptionMenus.MenuOpen ? _resRun : null; } }
 
         /// The run on the panel when it can be sent to speedrun.com (a valid official run of a speedrun.com
         /// category, the send on, a key saved), else null (T-1010).
@@ -531,6 +560,8 @@ namespace ForestOverlay.Modules
             _resHeading = UiKit.Style(_resVsStyle);
             _resHeading.fontSize = 12;
             _resHeading.alignment = TextAnchor.MiddleRight;
+            _resNamesHeading = UiKit.Style(_resHeading);
+            _resNamesHeading.alignment = TextAnchor.MiddleLeft;
             _resLabel = UiKit.Style(_resVsStyle);
             _resLabel.fontSize = 14;
             _resLineValue = UiKit.Style(s.Cell);
@@ -553,7 +584,14 @@ namespace ForestOverlay.Modules
         private float _colFit = 1f;   // < 1 when every column does not fit (ResultsBody)
         private bool _resHasCompare;
         private bool ColOn(int c) { return _resColCfg[c].Value && (c != ColDelta || _resHasCompare); }
-        private bool TableShown { get { return _resRows > 1 || _resHasCompare; } }
+        // One split (a spot with no checkpoints): no table and no best possible time - each only
+        // repeated the big time; the delta is a DELTA line over the others (author's pick B, T-1274).
+        private bool TableShown { get { return !_resOneSplit && (_resRows > 1 || _resHasCompare); } }
+        private bool _resOneSplit;   // a whole run of one split (not a practice run resumed at the last checkpoint)
+        private const int LineBestPossible = 0;
+        private static readonly GUIContent DeltaLabel = new GUIContent("DELTA");
+        private GUIStyle[] _resLineColour;
+        private int _resLineColourFor = -1;
         private float ColWidth(int c) { return _colFit * (c == ColSavedLost ? ResColW + 40f : c == ColDelta ? ResColW : ResColW + 20f); }
 
         /// The ticked columns' full width and the scroll bar's (0 while the list fits):
@@ -580,7 +618,7 @@ namespace ForestOverlay.Modules
 
         /// Lays the panel out at (x, y), `w` wide, and returns its height;
         /// draws only when `draw` (the first pass measures for the background).
-        private float ResultsBody(float x, float y, float w, bool draw, bool overWindow)
+        private float ResultsBody(float x, float y, float w, bool draw)
         {
             float y0 = y;
             // The header: the category, the comparison under it, a line.
@@ -635,6 +673,7 @@ namespace ForestOverlay.Modules
             {
                 if (draw)
                 {
+                    CrispText.Label(new Rect(x, y, nameW, 20f), NamesHead, _resNamesHeading);
                     float cx = cellsX;
                     for (int c = 0; c < ResCols; c++)
                     {
@@ -679,14 +718,23 @@ namespace ForestOverlay.Modules
                 TimerLayout.ScrollBar(y - rowsTop, _resRows, ResRowsNow, first, out top, out th);
                 FlatBar.PaintAt(new Rect(x + w - FlatBar.Width, rowsTop, FlatBar.Width, y - rowsTop), top, th);
             }
-            y += 8f;
+            // The rule closing the table, over the summary lines (mock .lns: its top border, 10 px under it).
+            if (draw && visible > 0) Band(new Rect(x, y, w - barW, 1f), Separator);
+            y += visible > 0 ? 10f : 8f;
 
+            // One split: its delta as the first line, in its colour (T-1274).
+            if (_resOneSplit && ColOn(ColDelta) && _resCells[ColDelta].text.Length > 0)
+            {
+                if (draw) DrawDeltaLine(x, y, w);
+                y += LineH;
+            }
             // The lines ticked, and the load-removed time after a run with loads.
             for (int k = 0; k < ResLines; k++)
             {
                 int i = PageLineOrder[k];   // the Finish page's order, the mock's (T-0849)
                 if (!_resLineCfg[i].Value || !TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
                 if (i == LineGolds && _resRows <= 1) continue;   // one row: its gold is the PB
+                if (i == LineBestPossible && _resOneSplit) continue;   // one row: it is the PB, shown above (T-1274)
                 if (draw) DrawLine(x, y, w, _resLineLabels[i], _resLineValues[i]);
                 y += LineH;
             }
@@ -703,86 +751,76 @@ namespace ForestOverlay.Modules
             }
 
             y += 10f;
-            if (_resClickable && !_resSample)
-            {
-                // The cursor is the runner's: the keys as buttons.
-                if (draw)
-                {
-                    bool before = GUI.enabled;
-                    // A click meant for the F2 window over the panel is the window's.
-                    GUI.enabled = before && !overWindow;
-                    // Restart is the practice file's (F7); the run file alone has none.
-                    float bx = x;
-                    if (_timer.CanRestartSpot)
-                    {
-                        if (WinPx.Button(new Rect(bx, y, 110f, 24f), "Restart")) _timer.RestartSpot();
-                        bx += 116f;
-                    }
-                    if (WinPx.Button(new Rect(bx, y, 80f, 24f), "Hide"))
-                    {
-                        _resHidden = true;
-                        Ctx.Log.LogInfo("Results panel: hidden (button).");
-                    }
-                    bx += 86f;
-                    if (_resLink.Length > 0)
-                    {
-                        if (WinPx.Button(new Rect(bx, y, 150f, 24f), "View on the website")) OpenWebsite();
-                        bx += 156f;
-                        // Answered on the button, not with a notice (T-0761).
-                        if (WinPx.Button(new Rect(bx, y, 90f, 24f), Time.unscaledTime < _copiedUntil ? "Copied" : "Copy link"))
-                        {
-                            GUIUtility.systemCopyBuffer = _resLink;
-                            _copiedUntil = Time.unscaledTime + 2f;
-                            Ctx.Log.LogInfo("Results panel: the attempt's link copied.");
-                        }
-                    }
-                    GUI.enabled = before;
-                }
-                y += 28f;
-            }
-            else
-            {
-                // The keys, as the mock has them: HIDE left, SCROLL while it
-                // scrolls, VIEW ON THE WEBSITE right when the run has a page;
-                // a finished spot's RESTART first (author's note, 2026-12-21).
-                if (draw)
-                {
-                    float fx = x;
-                    if (_timer.CanRestartSpot && _restartKey.text.Length > 0) fx = KeyHint(fx, y, _restartKey, null, RestartText) + 22f;
-                    if (_hideKey.text.Length > 0) fx = KeyHint(fx, y, _hideKey, null, HideText) + 22f;
-                    if (barW > 0f && _upKey.text.Length > 0) fx = KeyHint(fx, y, _upKey, _downKey, ScrollText);
-                    // the right-hand keys (mock T-1010 FINISHED: 34 px apart): VIEW ON THE WEBSITE, then the send
-                    float rx = x + w;
-                    int src = SrcFooter();
-                    if (src == 1)
-                    {
-                        float sw = KeyHintWidth(_srcKey, null, SrcText);
-                        rx -= sw;
-                        KeyHint(Mathf.Max(fx + 16f, rx), y, _srcKey, null, SrcText);
-                        rx -= 34f;
-                    }
-                    else if (src == 2)
-                    {
-                        if (_resSentStyle == null || _resSentStyle.fontSize != 13)
-                        {
-                            _resSentStyle = UiKit.Style(_resKeyWords);
-                            _resSentStyle.fontSize = 13;
-                            _resSentStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
-                        }
-                        float sw = CrispText.CalcSize(_resSentStyle, SrcSentText).x + 4f;
-                        rx -= sw;
-                        CrispText.Label(new Rect(Mathf.Max(fx + 16f, rx), y, sw, 24f), SrcSentText, _resSentStyle);
-                        rx -= 34f;
-                    }
-                    if (_resLink.Length > 0 && _webKey.text.Length > 0)
-                    {
-                        float ww = KeyHintWidth(_webKey, null, WebText);
-                        KeyHint(Mathf.Max(fx + 16f, rx - ww), y, _webKey, null, WebText);
-                    }
-                }
-                y += 26f;
-            }
+            y = DrawKeys(x, y, w, barW > 0f, draw);
             return y - y0;
+        }
+
+        private const float KeyRowH = 26f, KeyGap = 22f, RightKeyGap = 34f;
+
+        /// The keys, as the mock has them: a finished spot's RESTART first (author's note, 2026-12-21), WATCH
+        /// (T-1295), HIDE, SCROLL while it scrolls; at the right VIEW ON THE WEBSITE when the run has a page, then
+        /// the send. Caps with the cursor free too: they work in the pause menu (author, 2026-12-22). What does
+        /// not fit goes on the next row. Returns the new y; draws only when `draw`.
+        private float DrawKeys(float x, float y, float w, bool scrolls, bool draw)
+        {
+            float fx = x;
+            if (_timer.CanRestartSpot) LeftKey(ref fx, ref y, x, w, _restartKey, null, RestartText, draw);
+            if (WatchOffered) LeftKey(ref fx, ref y, x, w, _watchKey, null, WatchText, draw);
+            LeftKey(ref fx, ref y, x, w, _hideKey, null, HideText, draw);
+            if (scrolls) LeftKey(ref fx, ref y, x, w, _upKey, _downKey, ScrollText, draw);
+
+            // the right-hand keys (mock T-1010 FINISHED: 34 px apart)
+            int src = SrcFooter();
+            if (src == 2 && _resSentStyle == null)
+            {
+                _resSentStyle = UiKit.Style(_resKeyWords);
+                _resSentStyle.fontSize = 13;
+                _resSentStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+            }
+            float srcW = src == 1 ? KeyHintWidth(_srcKey, null, SrcText) : src == 2 ? CrispText.CalcSize(_resSentStyle, SrcSentText).x + 4f : 0f;
+            bool web = _resLink.Length > 0 && _webKey.text.Length > 0;
+            float webW = web ? KeyHintWidth(_webKey, null, WebText) : 0f;
+            float rightW = srcW + webW + (srcW > 0f && webW > 0f ? RightKeyGap : 0f);
+            if (rightW > 0f && fx > x && fx - KeyGap + 16f + rightW > x + w) { fx = x; y += KeyRowH; }
+            if (draw && rightW > 0f)
+            {
+                float rx = Mathf.Max(x, x + w - rightW);
+                if (web)
+                {
+                    KeyHint(rx, y, _webKey, null, WebText);
+                    rx += webW + RightKeyGap;
+                }
+                if (src == 1) KeyHint(rx, y, _srcKey, null, SrcText);
+                else if (src == 2) CrispText.Label(new Rect(rx, y, srcW, 24f), SrcSentText, _resSentStyle);
+            }
+            return y + KeyRowH;
+        }
+
+        // One key at the left, on the next row when this one is full; an unbound key has none.
+        private void LeftKey(ref float fx, ref float y, float x, float w, GUIContent key, GUIContent key2, GUIContent words, bool draw)
+        {
+            if (key.text.Length == 0) return;
+            float kw = KeyHintWidth(key, key2, words);
+            if (fx > x && fx + kw > x + w) { fx = x; y += KeyRowH; }
+            if (draw) KeyHint(fx, y, key, key2, words);
+            fx += kw + KeyGap;
+        }
+
+        private void DrawDeltaLine(float x, float y, float w)
+        {
+            SplitStyles s = _timer.Styles;
+            if (_resLineColour == null || _resLineColourFor != s.ColourVersion)
+            {
+                _resLineColourFor = s.ColourVersion;
+                _resLineColour = new GUIStyle[s.Colour.Length];
+                for (int i = 0; i < _resLineColour.Length; i++)
+                {
+                    _resLineColour[i] = UiKit.Style(_resLineValue);
+                    _resLineColour[i].normal.textColor = s.Colour[i].normal.textColor;
+                }
+            }
+            CrispText.Label(new Rect(x, y, w - 90f, LineH), DeltaLabel, _resLabel);
+            CrispText.Label(new Rect(x, y, w, LineH), _resCells[ColDelta], _resLineColour[(int)_resDeltaColour[0]]);
         }
 
         private void DrawLine(float x, float y, float w, GUIContent label, GUIContent value)
@@ -814,16 +852,18 @@ namespace ForestOverlay.Modules
 
         private float KeyHintWidth(GUIContent key, GUIContent key2, GUIContent words)
         {
-            float w = CrispText.CalcSize(_resCap, key).x + 10f;
-            if (key2 != null && key2.text.Length > 0) w += 4f + CrispText.CalcSize(_resCap, key2).x + 10f;
+            float w = CapWidth(key);
+            if (key2 != null && key2.text.Length > 0) w += 4f + CapWidth(key2);
             return w + 8f + CrispText.CalcSize(_resKeyWords, words).x + 4f;
         }
 
         private static readonly Color CapEdge = new Color(1f, 1f, 1f, 0.28f);   // mock T-1010 .key
 
+        private float CapWidth(GUIContent key) { return Mathf.Max(20f, CrispText.CalcSize(_resCap, key).x + 10f); }
+
         private float KeyCapAt(float x, float y, GUIContent key)
         {
-            float cw = Mathf.Max(20f, CrispText.CalcSize(_resCap, key).x + 10f);
+            float cw = CapWidth(key);
             Rect cap = new Rect(x, y + 3f, cw, 18f);
             // the mock's cap: a 1 px light edge (UiKit.Outline is the gold 2 px focus ring: it read as lit, author 2026-12-21)
             if (Event.current != null && Event.current.type == EventType.Repaint)
@@ -842,7 +882,7 @@ namespace ForestOverlay.Modules
         /// run has finished; it moves by its body and sizes by its right edge.
         private void DrawResults(bool editing)
         {
-            bool real = Showing;
+            bool real = OnScreen;
             bool picked = editing && _resultsCfg.Value && Host.Hud.Widgets.IsPicked(this);
             if (!editing && _resResizing != 0) EndResultsResize();
             if (!real && !picked)
@@ -860,7 +900,7 @@ namespace ForestOverlay.Modules
 
             float w = ResPanelW(_resResizing != 0 ? _resLiveW : _resWidth.Value, 360f);
             float inner = w - 2f * PadX;
-            float h = ResultsBody(0f, 0f, inner, false, false) + 2f * PadY;
+            float h = ResultsBody(0f, 0f, inner, false) + 2f * PadY;
             float x, y;
             if (_resResizing != 0) { x = _resResizeX; y = _resResizeY; }
             else
@@ -880,7 +920,7 @@ namespace ForestOverlay.Modules
             bool overWindow = main != null && e != null && Host.Hud.Settings.Virtual(main.ScreenRect).Contains(e.mousePosition);
             if (editing) HandleResultsResize(panel, overWindow, picked);
             // Edit HUD only: the F2 window or the pause menu alone is not a
-            // drag mode (author, 2026-10-11, T-0317); the buttons stay live.
+            // drag mode (author, 2026-10-11, T-0317).
             if (_resResizing == 0) HandleResultsDrag(panel, overWindow, editing);
 
             // Flat black, .86 by default (mock): the rows read over a bright forest.
@@ -888,7 +928,7 @@ namespace ForestOverlay.Modules
             // The picked finish screen has a dashed frame, sized from any edge
             // or corner; the others have none (T-0743, mock rev 3b).
             if (picked || _resDragging) EditRows.DashedFrame(panel);
-            ResultsBody(x + PadX, y + PadY, inner, true, overWindow);
+            ResultsBody(x + PadX, y + PadY, inner, true);
             if (editing && _resSample) DrawSampleTag(panel);
             // Edit HUD's picked panel (the sample too): the wheel over it scrolls the list one row a step,
             // as the arrows do on the live one (T-0999; the cursor is free there, the arrows are not).
@@ -945,6 +985,7 @@ namespace ForestOverlay.Modules
             _resShownDecimals = dec;
             _resHasCompare = true;   // the sample is compared, so a ticked Delta column draws (T-0836)
             _resRows = shown;
+            _resOneSplit = false;   // the sample has its splits
             _resScroll = 0;
             while (_resNames.Count < shown) _resNames.Add(new GUIContent(""));
             while (_resCells.Count < shown * ResCols) _resCells.Add(new GUIContent(""));

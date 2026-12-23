@@ -329,6 +329,17 @@ namespace ForestOverlay.Data
             for (int i = 0; i < n; i++) if (kept[i] && group[i] == KeptPick.None && i != compared) into.Add(i);
         }
 
+        /// An attempt's file without its recording, from the attempt in memory. Null when it has no position sample.
+        public static string Strip(Attempt a)
+        {
+            if (a.Samples.Count == 0) return null;
+            string[] head = AttemptFormat.Header(a).Split('\n');   // ends in a line end: its last one is empty
+            RunText last = new RunText(64);
+            AttemptLines.Sample(last, a.Samples[a.Samples.Count - 1]);
+            head[head.Length - 1] = last.ToString();
+            return Strip(head);
+        }
+
         /// A run file's text without its recording: the header lines HeaderKeys names and the last position
         /// sample, nothing else. Null when the text has no position sample (not an attempt).
         public static string Strip(string[] lines)

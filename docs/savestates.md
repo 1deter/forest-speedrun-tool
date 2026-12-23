@@ -111,8 +111,11 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   ropes share one path), the captured height set again once the climb
   idles (`... : on the rope at y 35.0.`); before, the top entry put the
   player near the top, or stuck in the ground low on a rope. The wall
-  climb (`PlayerClimbWallAction`) has no trigger in the game. Not
-  covered: the raft.
+  climb (`PlayerClimbWallAction`) has no trigger in the game. Rafts and
+  sleds nobody holds are put back where they stood (`Game/DriftKeeper`,
+  `rafts` header = `Data/DriftState`; T-1214, not yet seen in game); a
+  *Keep loaded* restart leaves them (author: "Player + endgame movers"). A
+  player who was rowing at capture stands on the raft, not at the oar.
   **Blueprints and menus** (v0.24.203, `Game/BlueprintKeeper`,
   `blueprints` header = `Data/BlueprintState`): the capture lists every
   placed blueprint's ingredient counts; a Quick load deletes a blueprint
@@ -305,7 +308,9 @@ the Savestates test panel (author's call), not for a fault.
   (not an F12 split) is captured to
   `savestates/segments/<safe id>.cp<N>.fosave` + `.cp<N>.meta` (N = 1 for
   the first). The meta holds the route, the run's split times up to N,
-  its item baseline (relative item triggers) and the clock **when the
+  its item baseline (relative item triggers), with a spot that has an
+  item-change trigger also what each such split counts from at that
+  checkpoint (a `marks` line, T-1340; left out otherwise) and the clock **when the
   level was serialized** (a few frames after the split - a resumed run
   counts them). **Newest wins**: holding every run's captures until a PB
   is known would cost files and hitches, and the state you want is the
@@ -420,6 +425,7 @@ RemoveItem <id> <n> true true` (`InventoryItemView.Update`). The build HUD
 tally: `static:TheForest.Buildings.Creation.BuildMission ActiveMissions`
 (per item, `_amountNeeded`).
 
+The whole list, beside what a replay shows: `docs/replay-coverage.md`.
 Not covered yet (no bridge call, or needs hands): achievements, the
 bestiary (same shape as the nature
 guide, not runner-facing), a built structure damaged or destroyed since

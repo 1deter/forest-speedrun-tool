@@ -44,6 +44,17 @@
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorCast.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PropReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PropStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LoosePrefabs.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BodyStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PromptStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BookStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CursorStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BagStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/UiStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldSounds.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SoundStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BodyLook.cs" />
@@ -52,6 +63,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/HeldFxCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldUpgrades.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldUpgradesCopy.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldView.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldViewCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSound.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ScreenFx.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerLightsHide.cs" />
@@ -86,10 +99,15 @@
     <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlidingDoorKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DriftKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlotInfoGuard.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SunSync.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SwimTools.cs" />
@@ -121,6 +139,7 @@
 
     <!-- Pure logic only the practice tools use. -->
     <PracticeSources Include="$(RepoRoot)src/Data/ActorPlay.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PropPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />
@@ -139,9 +158,13 @@
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayPace.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/WorldPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/StaggerPlan.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/DialShow.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/NightSwap.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RunLineRules.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SlotSaveFlags.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedGraph.cs" />

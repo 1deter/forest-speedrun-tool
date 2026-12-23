@@ -36,11 +36,16 @@ namespace ForestOverlay.Core
         public int Count { get { return _ids.Length; } }
 
         /// Adds every bind to the map (RegisterHotkeys); the module reads them itself. A bind
-        /// already there (fly's, registered by each module that flies) is shared, not added twice.
+        /// already there (fly's, registered by each module that flies) is shared, not added twice:
+        /// it shows while any of their features is on.
         public void Register(HotkeyMap map)
         {
             for (int i = 0; i < _ids.Length; i++)
-                if (map.Find(_ids[i]) == null) map.Add(_ids[i], _helds[i], _keys[i], _descriptions[i], Nothing);
+            {
+                HotkeyMap.Binding there = map.Find(_ids[i]);
+                if (there == null) map.Add(_ids[i], _helds[i], _keys[i], _descriptions[i], Nothing);
+                else map.Share(there);
+            }
             _map = map;
             for (int i = 0; i < _ids.Length; i++) _binds[i] = null;
         }

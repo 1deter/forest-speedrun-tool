@@ -1777,7 +1777,9 @@ namespace ForestOverlay.Game
         /// away, then `wanted` is equipped from the bag (Equip(id, false), as
         /// ReEquip); an item the start's inventory lacks is refused and not
         /// added. `done` gets the log note; never called once `stale`.
-        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        /// `beforeEquip` (may be null): run once the hands are emptied, before they are filled - the
+        /// replay sets the watcher's item counts back there (T-1350); its note goes into `done`'s.
+        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done, Func<string> beforeEquip = null)
         {
             yield return new WaitForSecondsRealtime(0.3f);
             // the restore's own equip first: it ends within a few seconds of the start (T-1142)
@@ -1811,6 +1813,7 @@ namespace ForestOverlay.Game
             start = Time.realtimeSinceStartup;
             while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
             if (stale()) yield break;
+            string bag = beforeEquip != null && error == null ? beforeEquip() : "";
 
             List<HandPlan.Step> steps = HandPlan.Build(null, wanted, HeldIds());
             bool[] equipped = new bool[steps.Count];
@@ -1834,6 +1837,7 @@ namespace ForestOverlay.Game
 
             StringBuilder sb = new StringBuilder(right || left ? (right && left ? "both hands emptied" : right ? "the right hand emptied" : "the left hand emptied") : "nothing put away");
             if (worn.Length > 0) sb.Append(", ").Append(worn);
+            if (bag.Length > 0) sb.Append(", ").Append(bag);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
@@ -2145,6 +2149,14 @@ namespace ForestOverlay.Game
         // the wait is bounded (HandPlan.EquipWait).
         private static int _equipping;
         private static float _equippingSince;
+
+        /// A restore is putting its captured items back in the hands now (bounded
+        /// as the replay's wait is): an item count that moves is the restore's
+        /// doing, not the runner's (the timer's item-change splits, T-1340).
+        public static bool HandsSettling
+        {
+            get { return HandPlan.EquipWait(_equipping, Time.realtimeSinceStartup - _equippingSince); }
+        }
 
         private static IEnumerator Equipping(IEnumerator steps)
         {
@@ -2562,6 +2574,17 @@ namespace ForestOverlay.Game
             }
             if (busyFor >= 0.05f) sb.Append(" - hands busy ").Append(busyFor.ToString("0.0")).Append(" s first");
             if (failure != null) sb.Append(" | failed: ").Append(failure);
+            // An accepted Equip is not yet an item in the hand: taking it out is animated in
+            // game time. Whoever waits for this job to stop time (the first-move wait,
+            // T-1179: PC 2026-12-22, lighter and axe not in the hands through the wait after
+            // a surface Full load, back 3 s into the run) gets it only once that has run:
+            // half a second in which time ran, then until the hands are free (3 s at most).
+            float landFrom = Core.RanClock.Now;
+            while (Core.RanClock.Now - landFrom < 0.5f || (HandsBusy() && Core.RanClock.Now - landFrom < 3f))
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
             done(sb.ToString());
         }
 

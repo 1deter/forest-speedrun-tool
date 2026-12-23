@@ -136,7 +136,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < channels.Length; i++)
             {
                 string c = channels[i];
-                if (string.IsNullOrEmpty(c) || IsBasic(c) || all.Contains(c)) continue;
+                if (string.IsNullOrEmpty(c) || StatDial.IsOwn(c) || IsBasic(c) || all.Contains(c)) continue;
                 all.Add(c);
             }
             return all;

@@ -1,0 +1,227 @@
+using BepInEx.Configuration;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // WATCH shows the bombs a run threw and what blew up (T-1190;
+    // decisions.md *Replays: bombs, bodies, prompts and menus*): copies
+    // that can hurt nobody (Game/PropStage), only for a run that recorded
+    // them (Data/PropTrack) and only while the replay is on.
+    //
+    // Arrows, spears, molotovs, flares, dropped items and logs with them
+    // (T-1195).
+    //
+    // The dead bodies too (T-1191; Game/BodyStage), under `ReplayActors`.
+    // And WATCH plays the run's sounds again (T-1196; Game/SoundStage).
+    //
+    // In FIRST PERSON the key prompts the runner saw (T-1192; Game/
+    // PromptStage); the live body's own are hidden in every view, whatever
+    // the run recorded. And the survival book as they read it (T-1193;
+    // Game/BookStage). What they did in the inventory is recorded too
+    // (T-1194) and what its screen showed (T-1291; Game/BagStage), with the cursor.
+    //
+    // No setting on screen: `[Runs] ReplayProps`, `ReplaySounds`, `ReplayPrompts`, `ReplayBook` and
+    // `ReplayInventory` in the
+    // config file turn them off (a row would need a mock first).
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeRunModule
+    {
+        private ConfigEntry<bool> _replayPropsCfg;
+        private readonly PropStage _props = new PropStage();
+        private Attempt _propsFor;
+        private ConfigEntry<bool> _replaySoundsCfg;
+        private readonly SoundStage _sounds = new SoundStage();
+        private Attempt _soundsFor;
+        private readonly BodyStage _bodies = new BodyStage();
+        private Attempt _bodiesFor;
+        private ConfigEntry<bool> _replayPromptsCfg;
+        private readonly PromptStage _prompts = new PromptStage();
+        private Attempt _promptsFor;
+        private ConfigEntry<bool> _replayBookCfg;
+        private readonly BookStage _book = new BookStage();
+        private Attempt _bookFor;
+        private ConfigEntry<bool> _replayBagCfg;
+        private readonly BagStage _bag = new BagStage();
+        private Attempt _bagFor;
+
+        private void InitReplayProps(ModuleContext ctx)
+        {
+            _replayPropsCfg = ctx.Config.Bind("Runs", "ReplayProps", true,
+                "Replays: WATCH shows what a run threw, shot and dropped and its explosions, as copies that do no damage.");
+            _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
+                "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
+            _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
+                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, in first person.");
+            _replayBookCfg = ctx.Config.Bind("Runs", "ReplayBook", true,
+                "Replays: WATCH shows the survival book as the runner had it open, in first person.");
+            _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
+                "Replays: WATCH shows the inventory as the runner had it open, in first person. The watcher's own is not touched.");
+        }
+
+        /// WATCH started, or it switched to another run.
+        private void StartReplayProps(Attempt src)
+        {
+            EndReplayProps();
+            if (src == null) return;
+            if (_replayPropsCfg.Value && src.Props != null && !src.Props.Empty)
+            {
+                _propsFor = src;
+                try { _props.Set(src.Props, Ctx.Log); }
+                catch (System.Exception e) { StopReplayProps("setting them up failed", e); }
+            }
+            if (_replayActorsCfg.Value && src.Bodies != null && !src.Bodies.Empty)
+            {
+                _bodiesFor = src;
+                try { _bodies.Set(src.Bodies, Ctx.Log); }
+                catch (System.Exception e) { StopReplayBodies("setting them up failed", e); }
+            }
+            if (_replayPromptsCfg.Value && src.Prompts != null && !src.Prompts.Empty)
+            {
+                _promptsFor = src;
+                try { _prompts.Set(src.Prompts, Ctx.Log); }
+                catch (System.Exception e) { StopReplayPrompts("setting them up failed", e); }
+            }
+            if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
+            {
+                _bookFor = src;
+                try { _book.Set(src.Menus, src.Ui, Ctx.Log); }
+                catch (System.Exception e) { StopReplayBook("setting it up failed", e); }
+            }
+            if (_replayBagCfg.Value && src.Bag != null && !src.Bag.Empty)
+            {
+                _bagFor = src;
+                try { _bag.Set(src.Bag, src.Menus, src.Ui, Ctx.Log); }
+                catch (System.Exception e) { StopReplayBag("setting it up failed", e); }
+            }
+            if (_replaySoundsCfg.Value && src.Sounds != null && !src.Sounds.Empty)
+            {
+                _soundsFor = src;
+                _sounds.Set(src.Sounds, _propsFor != null ? _props : null, Ctx.Log);
+            }
+        }
+
+        /// Every frame of WATCH, at the clock's time.
+        private void TickReplayProps(Attempt src, float t, float played)
+        {
+            if (src == null || GameLoading.Now) return;
+            if (ReferenceEquals(_propsFor, src))
+            {
+                try { _props.Show(t, played); }
+                catch (System.Exception e) { StopReplayProps("a frame failed", e); }
+            }
+            if (ReferenceEquals(_bodiesFor, src))
+            {
+                Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
+                try { _bodies.Show(t, cam != null ? cam.position : PlayerPosition()); }
+                catch (System.Exception e) { StopReplayBodies("a frame failed", e); }
+            }
+            if (ReferenceEquals(_promptsFor, src))
+            {
+                try { _prompts.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
+                catch (System.Exception e) { StopReplayPrompts("a frame failed", e); }
+            }
+            if (ReferenceEquals(_bookFor, src))
+            {
+                try { _book.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
+                catch (System.Exception e) { StopReplayBook("a frame failed", e); }
+            }
+            if (ReferenceEquals(_bagFor, src))
+            {
+                try { _bag.Show(t, _camView == ReplayView.FirstPerson); }
+                catch (System.Exception e) { StopReplayBag("a frame failed", e); }
+            }
+            if (!ReferenceEquals(_soundsFor, src)) return;
+            try { _sounds.Show(t, played); }
+            catch (System.Exception e)
+            {
+                Ctx.Log.LogWarning("Replay sounds: stopped, a frame failed: " + e.GetType().Name + ": " + e.Message);
+                EndReplaySounds();
+            }
+        }
+
+        // The replay goes on without them.
+        private void StopReplayProps(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay props: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            _propsFor = null;
+            _props.Clear();
+        }
+
+        /// WATCH ended, however it did.
+        private void EndReplayProps()
+        {
+            EndReplaySounds();
+            EndReplayBodies();
+            EndReplayPrompts();
+            EndReplayBook();
+            EndReplayBag();
+            LoosePrefabs.Forget();
+            if (_propsFor == null) return;
+            _propsFor = null;
+            _props.Clear();
+        }
+
+        private void StopReplayBodies(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay bodies: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayBodies();
+        }
+
+        private void EndReplayBodies()
+        {
+            if (_bodiesFor == null) return;
+            _bodiesFor = null;
+            _bodies.Clear();
+        }
+
+        private void StopReplayPrompts(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay prompts: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayPrompts();
+        }
+
+        private void EndReplayPrompts()
+        {
+            if (_promptsFor == null) return;
+            _promptsFor = null;
+            _prompts.Clear();
+        }
+
+        private void StopReplayBook(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay book: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayBook();
+        }
+
+        private void EndReplayBook()
+        {
+            if (_bookFor == null) return;
+            _bookFor = null;
+            _book.Clear();
+        }
+
+        private void StopReplayBag(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay inventory: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayBag();
+        }
+
+        private void EndReplayBag()
+        {
+            if (_bagFor == null) return;
+            _bagFor = null;
+            _bag.Clear();
+        }
+
+        private void EndReplaySounds()
+        {
+            if (_soundsFor == null) return;
+            _soundsFor = null;
+            _sounds.Clear();
+        }
+    }
+}

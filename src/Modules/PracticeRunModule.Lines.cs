@@ -50,7 +50,7 @@ namespace ForestOverlay.Modules
                 string v = _lineBehindCfg == null ? null : _lineBehindCfg.Value;
                 for (int i = 0; i < BehindNames.Length; i++)
                     if (string.Equals(v, BehindNames[i], System.StringComparison.OrdinalIgnoreCase)) return i;
-                return 0;
+                return 1;   // an unknown value: the default, Faint (T-1149)
             }
         }
 
@@ -85,8 +85,18 @@ namespace ForestOverlay.Modules
             _lineAhead = ctx.Config.Bind("Runs", "RunLineAheadSeconds", 5f, "How far ahead the comparison line reaches with RunLineAheadOnly (1-60 s).");
             _lineWidth = ctx.Config.Bind("Runs", "RunLineWidth", 3f,
                 "Run lines' and the ghost's width in pixels on a 1080p screen (scaled with the screen's height), 1-8.");
-            _lineBehindCfg = ctx.Config.Bind("Runs", "RunLineBehind", "Hidden",
+            _lineBehindCfg = ctx.Config.Bind("Runs", "RunLineBehind", ForestOverlay.Data.RunLineRules.BehindDefault,
                 "Run lines behind plants, rocks and the ground: Hidden (depth-tested), Faint (the hidden parts at a third of the opacity) or Through (drawn fully through).");
+            // Hidden was the default until T-1149 (lines at the feet vanished in tall grass): a value still on it moves once.
+            ConfigEntry<bool> behindMoved = ctx.Config.Bind("Runs", "RunLineBehindMoved", false,
+                "Set once the run lines' old Behind scenery default (Hidden) was moved to the new one (Faint); leave it.");
+            string behindNext = ForestOverlay.Data.RunLineRules.MoveOldBehind(_lineBehindCfg.Value, behindMoved.Value);
+            if (!behindMoved.Value) behindMoved.Value = true;
+            if (behindNext != _lineBehindCfg.Value)
+            {
+                _lineBehindCfg.Value = behindNext;
+                ctx.Log.LogInfo("Run lines: Behind scenery moved from the old default Hidden to " + behindNext + ".");
+            }
             _lineBySpeedCfg = ctx.Config.Bind("Runs", "RunLineBySpeed", false,
                 "Colour the comparison line along its length by the speed it was run at (green fast, amber, red slow) instead of one colour.");
             _markFieldsCfg = ctx.Config.Bind("Runs", "RunLineCheckpoints", MarkSpec.Default,

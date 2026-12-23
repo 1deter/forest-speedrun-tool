@@ -186,9 +186,12 @@ namespace ForestOverlay.Modules
         {
             // Run mode: the toggles follow the category (locked: they keep
             // their saved value but do nothing; forced: on for the run).
-            bool noStagger = Ctx.Run.Forces("nostagger") || (_noStaggerCfg.Value && !Ctx.Run.Locks("nostagger"));
-            bool noBlood = Ctx.Run.Forces("nostagger") || (_noBloodCfg.Value && !Ctx.Run.Locks("nostagger"));
-            bool godMode = Ctx.Run.Forces("godmode") || (_godModeCfg.Value && !Ctx.Run.Locks("godmode"));
+            // Overlay features > Game off: none of the three applies, as their rows are gone (T-1252); the
+            // settings stay.
+            bool game = Host.FeatureShown(ForestOverlay.Data.Feature.Game);
+            bool noStagger = Ctx.Run.Forces("nostagger") || (game && _noStaggerCfg.Value && !Ctx.Run.Locks("nostagger"));
+            bool noBlood = Ctx.Run.Forces("nostagger") || (game && _noBloodCfg.Value && !Ctx.Run.Locks("nostagger"));
+            bool godMode = Ctx.Run.Forces("godmode") || (game && _godModeCfg.Value && !Ctx.Run.Locks("godmode"));
             _noBloodNow = noBlood; _noStaggerNow = noStagger; _godModeNow = godMode;
 
             DeathTools.NoStagger = noStagger;

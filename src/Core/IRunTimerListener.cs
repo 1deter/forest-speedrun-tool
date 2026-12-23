@@ -43,14 +43,20 @@ namespace ForestOverlay.Core
         bool PracticeOn { get; }
         /// The run being played is a TAS replay's: shown, never the runner's.
         bool NotRunnersRun { get; }
-        /// The replay camera plays the comparison: no triggers are read.
+        /// The replay camera plays a run: no triggers are read.
         bool SuspendTriggers { get; }
-        /// A comparison run is being watched (replay camera / bar) and its clock.
-        bool WatchingComparison { get; }
+        /// The run the replay camera plays when the panel shows its splits:
+        /// the comparison, or another run of the timer's spot (null when
+        /// none is watched); and its clock.
+        Attempt WatchedRun { get; }
+        /// The spot of a WATCHed attempt (saved or online, or the comparison after a Full load start)
+        /// while it plays, whatever spot the timer has; null for the comparison of the timer's own spot
+        /// or a free recording (T-1284).
+        Segment WatchedSpot { get; }
         float WatchClock { get; }
         /// The replay camera plays a comparison (the results panel hides).
         bool ReplayCameraOn { get; }
-        /// The results panel's Restart button exists (the practice file's F7).
+        /// The results panel's RESTART key exists (the practice file's F7).
         bool CanRestartSpot { get; }
         /// The Runs tab is on screen.
         bool TabShowing { get; }
@@ -62,6 +68,9 @@ namespace ForestOverlay.Core
         Attempt ExternalReference(Reference kind);
         /// The comparison's split times, null = use the personal best's.
         float[] ExternalSplits(Reference kind);
+        /// The runner's own best on the website is faster than `localBest`, the best run saved on this
+        /// PC (null: none). `run` is then that run, null while its file is not here.
+        bool SiteBestIsFaster(Attempt localBest, out Attempt run);
         /// The comparison's name, null = "Personal best".
         string ExternalName(Reference kind);
         /// Picks the next external comparison after `current`; false = none,
@@ -94,8 +103,6 @@ namespace ForestOverlay.Core
         void Split(int row);
         /// The stats for a run are built (practice's golds join them).
         void StatsBuilt(SplitStats stats);
-        /// The results panel's Restart button was clicked.
-        void RestartSpot();
 
         // --- the end --------------------------------------------------------------------
 
@@ -137,7 +144,8 @@ namespace ForestOverlay.Core
         public bool PracticeOn { get { if (Off("PracticeOn")) return false; try { return _l.PracticeOn; } catch (Exception e) { Fail("PracticeOn", e); return false; } } }
         public bool NotRunnersRun { get { if (Off("NotRunnersRun")) return false; try { return _l.NotRunnersRun; } catch (Exception e) { Fail("NotRunnersRun", e); return false; } } }
         public bool SuspendTriggers { get { if (Off("SuspendTriggers")) return false; try { return _l.SuspendTriggers; } catch (Exception e) { Fail("SuspendTriggers", e); return false; } } }
-        public bool WatchingComparison { get { if (Off("WatchingComparison")) return false; try { return _l.WatchingComparison; } catch (Exception e) { Fail("WatchingComparison", e); return false; } } }
+        public Attempt WatchedRun { get { if (Off("WatchedRun")) return null; try { return _l.WatchedRun; } catch (Exception e) { Fail("WatchedRun", e); return null; } } }
+        public Segment WatchedSpot { get { if (Off("WatchedSpot")) return null; try { return _l.WatchedSpot; } catch (Exception e) { Fail("WatchedSpot", e); return null; } } }
         public float WatchClock { get { if (Off("WatchClock")) return 0f; try { return _l.WatchClock; } catch (Exception e) { Fail("WatchClock", e); return 0f; } } }
         public bool ReplayCameraOn { get { if (Off("ReplayCameraOn")) return false; try { return _l.ReplayCameraOn; } catch (Exception e) { Fail("ReplayCameraOn", e); return false; } } }
         public bool CanRestartSpot { get { if (Off("CanRestartSpot")) return false; try { return _l.CanRestartSpot; } catch (Exception e) { Fail("CanRestartSpot", e); return false; } } }
@@ -146,6 +154,7 @@ namespace ForestOverlay.Core
         public float ClockDt(float dt) { if (Off("ClockDt")) return dt; try { return _l.ClockDt(dt); } catch (Exception e) { Fail("ClockDt", e); return dt; } }
 
         public Attempt ExternalReference(Reference kind) { if (Off("ExternalReference")) return null; try { return _l.ExternalReference(kind); } catch (Exception e) { Fail("ExternalReference", e); return null; } }
+        public bool SiteBestIsFaster(Attempt localBest, out Attempt run) { run = null; if (Off("SiteBestIsFaster")) return false; try { return _l.SiteBestIsFaster(localBest, out run); } catch (Exception e) { Fail("SiteBestIsFaster", e); run = null; return false; } }
         public float[] ExternalSplits(Reference kind) { if (Off("ExternalSplits")) return null; try { return _l.ExternalSplits(kind); } catch (Exception e) { Fail("ExternalSplits", e); return null; } }
         public string ExternalName(Reference kind) { if (Off("ExternalName")) return null; try { return _l.ExternalName(kind); } catch (Exception e) { Fail("ExternalName", e); return null; } }
         public bool NextExternal(Reference current) { if (Off("NextExternal")) return false; try { return _l.NextExternal(current); } catch (Exception e) { Fail("NextExternal", e); return false; } }
@@ -161,7 +170,6 @@ namespace ForestOverlay.Core
         public void Started() { if (Off("Started")) return; try { _l.Started(); } catch (Exception e) { Fail("Started", e); } }
         public void Split(int row) { if (Off("Split")) return; try { _l.Split(row); } catch (Exception e) { Fail("Split", e); } }
         public void StatsBuilt(SplitStats stats) { if (Off("StatsBuilt")) return; try { _l.StatsBuilt(stats); } catch (Exception e) { Fail("StatsBuilt", e); } }
-        public void RestartSpot() { if (Off("RestartSpot")) return; try { _l.RestartSpot(); } catch (Exception e) { Fail("RestartSpot", e); } }
 
         public void RunFinishing(Attempt done) { if (Off("RunFinishing")) return; try { _l.RunFinishing(done); } catch (Exception e) { Fail("RunFinishing", e); } }
         public void TasFinished(Attempt done) { if (Off("TasFinished")) return; try { _l.TasFinished(done); } catch (Exception e) { Fail("TasFinished", e); } }

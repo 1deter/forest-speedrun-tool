@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using BepInEx.Configuration;
@@ -71,12 +72,9 @@ namespace ForestOverlay.Modules
             int n = 0;
             try
             {
-                if (Directory.Exists(_pendingDir))
-                {
-                    string[] files = Directory.GetFiles(_pendingDir, "*" + SegmentBundle.Extension);
-                    for (int i = 0; i < files.Length; i++)
-                        if (SegmentBundle.IsHeld(ReadHead(files[i]))) n++;
-                }
+                List<string> files = Pending();
+                for (int i = 0; i < files.Count; i++)
+                    if (SegmentBundle.IsHeld(ReadHead(files[i]))) n++;
                 if (Directory.Exists(_attemptDir))
                     n += Directory.GetFiles(_attemptDir, "*" + AttemptExt + HoldExt).Length;
             }
@@ -86,6 +84,7 @@ namespace ForestOverlay.Modules
 
         private static string ReadHead(string path)
         {
+            if (IsPacked(path)) return Encoding.UTF8.GetString(RunPack.Head(File.ReadAllBytes(path), 512));
             using (StreamReader r = new StreamReader(path))
             {
                 char[] buf = new char[512];

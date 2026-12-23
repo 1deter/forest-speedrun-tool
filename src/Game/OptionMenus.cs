@@ -32,6 +32,13 @@ namespace ForestOverlay.Game
     // UISlider.value. A typed number sets UISlider.value on the shown page
     // (it stores through MenuOptions.OnChange; a hidden page's set does
     // not). Facts: docs/game-notes.md *The game's option menus*.
+    // The slider's collider is about half as high as the bar and ends 5%
+    // short of it (189.66 x 20.62 under 200 x 40): WidenGrip makes it the
+    // bar's length (and 4% left of it) by the row's height (T-1294).
+    // ONE SPRITE STAYS ON (T-1341): NGUI takes a collider's depth from the
+    // enabled widgets under it. With all of the slider's off it is int.Max
+    // (live) and the pause menu's pointer hits nothing, so the track
+    // (Slider/Background) is made clear instead of switched off.
     //
     // WHICH ROWS: every UIPopupList that a TheForest.UI.ToggleUIPopupList-
     // Selection (the arrows) targets, under the MenuOptions instance that
@@ -99,12 +106,19 @@ namespace ForestOverlay.Game
             public GameSliders.Spec Spec;
             public float Default = float.NaN;    // the game's default tick across the bar, once read
             public bool DefaultRead;
+            public Component Track;              // Slider/Background: clear, not off, while we draw (T-1341)
+            public Color TrackColor;             // the game's own, put back by RestoreSliders
+            public bool TrackClear;
+            public BoxCollider Grip;             // the slider's own collider (what NGUI's click hits)
+            public Vector3 GripCenter, GripSize; // as the game made it, put back by RestoreSliders
         }
 
         private static readonly List<SliderRow> Sliders = new List<SliderRow>();
         private static Type _sliderType;
         private static PropertyInfo _sliderValue;
         private static Func<object, float> _getSlider;
+        private static Func<object, Color> _getColor;      // UISprite.color
+        private static Action<object, Color> _setColor;
         private static float[] _x = new float[0], _y = new float[0], _w = new float[0], _h = new float[0];
         private static bool[] _on = new bool[0];
         private static Component _camHandler;
@@ -147,7 +161,7 @@ namespace ForestOverlay.Game
             {
                 // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
                 _titlesOn = alive;
-                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } RestoreSliders(); UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
             }
             return alive;
         }
@@ -205,6 +219,17 @@ namespace ForestOverlay.Game
                     else if (openP != null && openP.PropertyType == typeof(bool)) _popupOpen = FastField.StaticProperty<bool>(openP);
                 }
                 _corners = _spriteType == null ? null : _spriteType.GetProperty("worldCorners", Any);
+                PropertyInfo color = _spriteType == null ? null : _spriteType.GetProperty("color", Any);
+                if (color != null && color.CanRead && color.CanWrite && color.PropertyType == typeof(Color))
+                {
+                    _getColor = FastField.InstanceProperty<Color>(color);
+                    _setColor = FastField.InstancePropertySetter<Color>(color);
+                }
+                if (_getColor == null || _setColor == null)
+                {
+                    _setColor = null;
+                    log.LogWarning("OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.");
+                }
                 if (_camType != null)
                 {
                     _hovered = (MemberInfo)_camType.GetProperty("hoveredObject", Any) ?? _camType.GetField("hoveredObject", Any);
@@ -238,7 +263,7 @@ namespace ForestOverlay.Game
             FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
-            Sliders.Clear();
+            ClearSliders();
             OpenShut();
         }
 
@@ -266,7 +291,7 @@ namespace ForestOverlay.Game
             ShowGamePieces();
             _menu = __instance as Component;
             Rows.Clear();
-            Sliders.Clear();
+            ClearSliders();
             _rowsTried = -100;
             _pending = -1;
         }
@@ -279,7 +304,7 @@ namespace ForestOverlay.Game
             FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
-            Sliders.Clear();
+            ClearSliders();
             _pending = -1;
         }
 
@@ -349,7 +374,7 @@ namespace ForestOverlay.Game
         // The menu's UISlider rows (T-0996): one per known setting (GameSliders.Find), the game's pieces named once.
         private static void FindSliders()
         {
-            Sliders.Clear();
+            ClearSliders();
             if (_sliderType == null || _sliderValue == null || _spriteType == null) return;
             Component[] all = _menu.GetComponentsInChildren(_sliderType, true);
             string names = "";
@@ -366,7 +391,8 @@ namespace ForestOverlay.Game
                 List<Component> pieces = new List<Component>();
                 pieces.Add(bar);
                 Transform t = all[a].transform.Find("Background");
-                if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
+                s.Track = t == null ? null : t.GetComponent(_spriteType);
+                if (s.Track != null && _setColor == null) pieces.Add(s.Track);
                 t = all[a].transform.Find("Thumb");   // hidden on the rows read live; CONTROLS' rows were not read, so off here too
                 if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
                 s.DefaultMark = holder.Find("defaultTop");
@@ -381,6 +407,8 @@ namespace ForestOverlay.Game
                 Component[] v = ValueTexts(holder);
                 for (int k = 0; k < v.Length; k++) pieces.Add(v[k]);
                 s.Pieces = pieces.ToArray();
+                s.Grip = all[a].GetComponent<BoxCollider>();
+                if (s.Grip != null) { s.GripCenter = s.Grip.center; s.GripSize = s.Grip.size; }
                 Sliders.Add(s);
                 names += (names.Length > 0 ? ", " : "") + spec.Key;
             }
@@ -424,6 +452,73 @@ namespace ForestOverlay.Game
             return cam != null && RectOf(cam, Sliders[i].Box, out box);
         }
 
+        /// The area over row i's bar that takes a press, IMGUI pixels: the row lights there.
+        public static bool SliderGrip(int i, out Rect grip)
+        {
+            Rect bar, box;
+            grip = new Rect();
+            if (!SliderBar(i, out bar)) return false;
+            if (!SliderBox(i, out box)) box = bar;
+            float x0, x1, y0, y1;
+            GameSliders.Grip(bar.x, bar.xMax, bar.y, bar.yMax, box.y, box.yMax, out x0, out x1, out y0, out y1);
+            grip = new Rect(x0, y0, x1 - x0, y1 - y0);
+            return true;
+        }
+
+        /// The same area as the game's own collider of the slider (T-1294). Called while the row is drawn: a page's
+        /// places are only right once it shows; written when it differs.
+        public static void WidenGrip(int i)
+        {
+            if (!SliderShown(i)) return;
+            SliderRow s = Sliders[i];
+            if (s.Grip == null) return;
+            try
+            {
+                Vector3[] b = _getCorners(s.Bar);   // bottom left, top left, top right, bottom right
+                if (b == null || b.Length < 4) return;
+                Transform t = s.Grip.transform;
+                Vector3 b0 = t.InverseTransformPoint(b[0]), b2 = t.InverseTransformPoint(b[2]);
+                Vector3 r0 = b0, r2 = b2;
+                Vector3[] r = s.Box == null ? null : _getCorners(s.Box);
+                if (r != null && r.Length > 3) { r0 = t.InverseTransformPoint(r[0]); r2 = t.InverseTransformPoint(r[2]); }
+                float x0, x1, y0, y1;
+                GameSliders.Grip(b0.x, b2.x, b0.y, b2.y, r0.y, r2.y, out x0, out x1, out y0, out y1);
+                if (x1 - x0 < 1f || y1 - y0 < 1f) return;   // not laid out yet
+                Vector3 centre = new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, s.GripCenter.z);
+                Vector3 size = new Vector3(x1 - x0, y1 - y0, s.GripSize.z);
+                if ((s.Grip.center - centre).sqrMagnitude < 0.01f && (s.Grip.size - size).sqrMagnitude < 0.01f) return;
+                s.Grip.center = centre;
+                s.Grip.size = size;
+                if (_gripSaid) return;
+                _gripSaid = true;
+                _log.LogInfo("OptionMenus: a slider takes a press anywhere over its bar: " + s.Spec.Key + " " +
+                             s.GripSize.x.ToString("0") + " x " + s.GripSize.y.ToString("0") + " -> " + size.x.ToString("0") + " x " + size.y.ToString("0") + " (first of the menu's sliders).");
+            }
+            catch (Exception ex)
+            {
+                s.Grip = null;   // the game's own area stays for this row
+                _log.LogWarning("OptionMenus: could not widen " + s.Spec.Key + "'s slider: " + ex.Message);
+            }
+        }
+
+        private static bool _gripSaid;
+
+        private static void ClearSliders() { RestoreSliders(); Sliders.Clear(); }
+
+        // The sliders' colliders and tracks as the game made them (Uninstall, the menu closing, the module gone).
+        private static void RestoreSliders()
+        {
+            for (int i = 0; i < Sliders.Count; i++)
+            {
+                SliderRow s = Sliders[i];
+                if (s.Grip != null) { s.Grip.center = s.GripCenter; s.Grip.size = s.GripSize; }
+                if (!s.TrackClear) continue;
+                s.TrackClear = false;
+                try { if (s.Track != null) _setColor(s.Track, s.TrackColor); }
+                catch (Exception) { }
+            }
+        }
+
         /// The game's default tick across the bar (0..1) read from its defaultTop sprite, else the table's; NaN for none.
         public static float SliderDefault(int i)
         {
@@ -455,12 +550,34 @@ namespace ForestOverlay.Game
             return float.IsNaN(s.Default) ? s.Spec.Default : s.Default;
         }
 
-        /// Switches off the game's track, fill, ticks, number and box of slider row i (set again each draw).
+        /// Clears the game's track and switches off its fill, ticks, number and box of slider row i (set again each draw).
         public static void HideSlider(int i)
         {
             if (i < 0 || i >= Sliders.Count) return;
             Component[] p = Sliders[i].Pieces;
             for (int k = 0; k < p.Length; k++) Off(p[k]);
+            ClearTrack(Sliders[i]);
+        }
+
+        // The track on but clear: it draws nothing and gives the slider's collider its depth (T-1341).
+        private static void ClearTrack(SliderRow s)
+        {
+            if (s.Track == null || _setColor == null) return;
+            try
+            {
+                Color now = _getColor(s.Track);
+                if (now.a <= 0f) return;   // clear already: the usual draw
+                s.TrackColor = now;
+                s.TrackClear = true;
+                now.a = 0f;
+                _setColor(s.Track, now);
+            }
+            catch (Exception ex)
+            {
+                Off(s.Track);
+                s.Track = null;
+                _log.LogWarning("OptionMenus: could not clear " + s.Spec.Key + "'s track: " + ex.Message);
+            }
         }
 
         /// Sets slider row i from a typed number's value (0..1): only on its shown page, where the set stores

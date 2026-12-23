@@ -102,7 +102,7 @@ namespace ForestOverlay.Tests
 
             string text = AttemptFormat.Write(a);
             Assert.Contains("lp|0|-1/arms\n", text);
-            Assert.Contains("lk|3|2=-\n", text);
+            Assert.Contains("lk|3.000|2=-\n", text);
             BodyLookTrack back = AttemptFormat.Parse(text.Split('\n')).Anim.Look;
             Assert.Equal(t.Names, back.Names);
             Assert.Equal(t.Parts, back.Parts);

@@ -60,12 +60,81 @@ namespace ForestOverlay.Tests
             Assert.Equal("r-a", others[0].RunnerId);
         }
 
+        private static Attempt Run(float duration, params float[] splits)
+        {
+            return new Attempt { Duration = duration, Splits = splits, Completed = true };
+        }
+
+        [Fact]
+        public void Own_IsTheAskersRow_OrNull()
+        {
+            var board = new List<BoardEntry> { Entry(2, "r-a", "a", 6.77f, 6.77f), Entry(1, "r-me", "me", 7.93f, 7.93f) };
+            Assert.Equal(1, SiteBoard.Own(board, "r-me").RunId);
+            Assert.Null(SiteBoard.Own(board, "r-other"));
+            Assert.Null(SiteBoard.Own(board, ""));
+            Assert.Null(SiteBoard.Own(null, "r-me"));
+        }
+
+        // T-1320, the author's case: nothing saved on this PC, 7.93 on the website, a 41.632 finish.
+        [Fact]
+        public void ApplyOwn_NothingSavedHere_TheWebsitesBestIsThePb()
+        {
+            SplitStats st = SplitStats.Build(new List<Attempt>(), 0);
+            Assert.True(SiteBoard.ApplyOwn(st, Entry(1, "r-me", "me", 7.93f, 7.93f)));
+            RunResult r = RunResults.Build(st, st.PbSplits, true, "Personal best", new[] { 41.632f }, new[] { "End" }, 3, 3);
+            Assert.False(r.NewPb);
+            Assert.False(r.FirstFinish);
+            Assert.Equal(7.93f, r.PreviousPb);
+            Assert.Equal("7.930", r.BestPossible);
+            Assert.False(RunResults.BeatsPb(41.632f, st.Pb));
+            Assert.True(RunResults.BeatsPb(7.5f, st.Pb));
+            Assert.Equal(0, st.Completed);   // the attempts stay this PC's
+        }
+
+        [Fact]
+        public void ApplyOwn_FasterRunSavedHere_KeepsThePb_TakesTheGolds()
+        {
+            SplitStats st = SplitStats.Build(new List<Attempt> { Run(8f, 5f) }, 1);
+            Assert.True(SiteBoard.ApplyOwn(st, Entry(1, "r-me", "me", 9f, 4f, 9f)));
+            Assert.Equal(8f, st.Pb);
+            Assert.Equal(new[] { 5f, 8f }, st.PbSplits);
+            Assert.Equal(new[] { 4f, 3f }, st.BestSegments);
+            Assert.Equal(7f, st.SumOfBest);
+            Assert.Equal(1, st.Version);
+            Assert.False(SiteBoard.ApplyOwn(st, Entry(1, "r-me", "me", 9f, 4f, 9f)));   // again: nothing new
+            Assert.Equal(1, st.Version);
+        }
+
+        [Fact]
+        public void ApplyOwn_NoRow_OtherCheckpointCount_UnknownSplits()
+        {
+            SplitStats st = SplitStats.Build(new List<Attempt>(), 1);
+            Assert.False(SiteBoard.ApplyOwn(st, null));
+            Assert.False(SiteBoard.ApplyOwn(null, Entry(1, "r-me", "me", 9f, 9f)));
+            // the end alone counts: no segment is made up from it
+            Assert.True(SiteBoard.ApplyOwn(st, Entry(1, "r-me", "me", 9f, 9f)));
+            Assert.Equal(9f, st.Pb);
+            Assert.True(float.IsNaN(st.PbSplits[0]));
+            Assert.True(float.IsNaN(st.BestSegments[1]));
+        }
+
+        [Fact]
+        public void OwnIsFaster_ToTheMillisecond()
+        {
+            BoardEntry own = Entry(1, "r-me", "me", 7.93f, 7.93f);
+            Assert.True(SiteBoard.OwnIsFaster(own, float.NaN));
+            Assert.True(SiteBoard.OwnIsFaster(own, 7.94f));
+            Assert.False(SiteBoard.OwnIsFaster(own, 7.9302f));   // the same run, saved here to more places
+            Assert.False(SiteBoard.OwnIsFaster(own, 7.5f));
+            Assert.False(SiteBoard.OwnIsFaster(null, float.NaN));
+        }
+
         [Fact]
         public void Url_EscapesIdAndRoute()
         {
             Assert.Equal("https://x.test/api/spots/s-1/ab%2Bc%3D/board.txt", SiteBoard.Url("https://x.test/", "s-1", "ab+c="));
             Assert.Equal("https://x.test/api/spots/s-1/ab/board.txt?runner=r-1", SiteBoard.Url("https://x.test/", "s-1", "ab", "r-1"));
-            Assert.Equal("https://x.test/api/runs/42/file", SiteBoard.RunFileUrl("https://x.test", 42));
+            Assert.Equal("https://x.test/api/runs/42/file?packed=1", SiteBoard.RunFileUrl("https://x.test", 42));
         }
     }
 }

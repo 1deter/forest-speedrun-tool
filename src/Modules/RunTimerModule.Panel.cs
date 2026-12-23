@@ -166,7 +166,7 @@ namespace ForestOverlay.Modules
         /// was aborted), as LiveSplit keeps it until a reset; else 0.
         public float TimerSeconds(bool running)
         {
-            if (_l.WatchingComparison) return _l.WatchClock;   // watching a replay: its time (author, 2026-10-16)
+            if (_l.WatchedRun != null) return _l.WatchClock;   // watching a replay: its time (author, 2026-10-16)
             if (running) return Run.Recorder.Elapsed;
             if (_aborted) return _abortedAt;
             int n = Times.Length;
@@ -259,7 +259,7 @@ namespace ForestOverlay.Modules
 
         public bool PanelShowing
         {
-            get { return _splitsPanel != null && _splitsPanel.Value && Timing && Segment != null && _shownRows > 0 && !_sample; }
+            get { return _splitsPanel != null && _splitsPanel.Value && Timing && (Segment != null || ViewSpot != null) && _shownRows > 0 && !_sample; }
         }
 
         // The panel's name as an Edit HUD piece (snapping, T-0020).

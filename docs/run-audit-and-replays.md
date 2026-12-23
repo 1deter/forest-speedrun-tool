@@ -116,8 +116,11 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   T-1184, `Data/BodyLookTrack`): the body's visible meshes and materials by
   name, wounds and skin colour, when they change; what is stuck on the held weapons
   (`hc|` / `hu|`, T-1189, `Data/HeldUpgradeTrack`): each piece's kind and place as it
-  comes on; and the effects on their screen
-  (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, a dive's lamp, the camera's
+  comes on; what a held thing shows (`ha|` / `hm|` / `hv|`, T-1218,
+  `Data/HeldViewTrack`): its own animation, the map's drawn squares, the
+  camcorder's film; and the effects on their screen
+  (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, a dive's lamp,
+  the camera's
   lean and shake, when they change. About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
@@ -258,8 +261,8 @@ look (each shown renderer by name with its material and tint, read
 again 5 times a second and each change kept), `dead` and `gone`, and one `w|` line per
 cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
 `Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
-in the run file so official runs carry it). At most 120,000 keys a run,
-15,000 of them the boss's alone (about 10 minutes of six fighting cannibals). Older readers and the site skip the `x*`
+in the run file so official runs carry it). For the whole run: the cap (3,000,000
+keys, about five hours of six fighting cannibals, T-1233) only guards the memory. Older readers and the site skip the `x*`
 and `w` lines. WATCH plays them back (T-1075, built 2026-12-22, not yet
 seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
 the live enemies hidden and frozen for a replay that has recorded enemies
@@ -270,6 +273,24 @@ breaks made with the game's own call and put back
 fish and birds are not. The flag is on by default (T-1176), after the PC measured the frame cost and
 the file's growth. The plan, the limits and the PC's steps: decisions.md
 *Replays: enemies, animals, the boss and breakables*.
+
+**Bombs and explosions** (T-1190, built 2026-12-22, not yet seen in game):
+each lit bomb's way as few keys and each blast, in `o*` lines
+(`Data/PropTrack`, `Game/PropWatch` and `ThrowWatch`, run file); WATCH shows copies that can
+hurt nobody, on the replay's clock (`Game/PropReplica`, `Game/PropStage`).
+**Sounds** (T-1196, built 2026-12-22, not yet heard in game): every sound the
+game starts near the runner, in `y*` lines (`Data/SoundTrack`,
+`Game/SoundWatch`); WATCH plays the same events (`Game/SoundStage`).
+**Dead bodies** (T-1191, built 2026-12-22, not yet seen in game): bone by
+bone with their look, in `c*` lines (`Data/BodyTrack`, `Game/BodyWatch`),
+shown by `Game/BodyStage`.
+**Key prompts** (T-1192, built 2026-12-22, not yet seen in game): action,
+place, time and hold bar, in `q*` lines (`Data/PromptTrack`,
+`Game/PromptWatch`), shown in FIRST PERSON by `Game/PromptStage`.
+**Book and inventory** (T-1193, T-1194, built 2026-12-22, not yet seen in
+game): `m` lines (`Data/MenuTrack`, `Game/MenuWatch`); the open book is shown
+by `Game/BookStage`, the inventory by nothing yet.
+What replays still miss: `replay-coverage.md`.
 
 **Decided (author, 2026-10-03):**
 1. The audit log is for verifiers and runners alike; its point is a

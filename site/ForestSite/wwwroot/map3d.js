@@ -29,10 +29,16 @@ const DETAIL = MOBILE ? 320 : 512; // the runs' patch, in samples per side at fu
 const UNDER = 3;                  // metres below the ground that count as underground (map.js)
 // Follow: the distance it opens at, and how far on the ghost's side of a wall
 // in the way the world is cut (metres).
-const FOLLOW_DIST = 12, WALL_GAP = 0.4;
+const FOLLOW_DIST = 12, FOLLOW_HEAD = 1.2, WALL_GAP = 0.4;
 const ORDER = { terrain: 0, sea: 1, zone: 2, line: 3, xray: 4, ghost: 5, label: 6 };
 
 const P = (x, y, z) => new THREE.Vector3(x, y, -z);
+// A run's line is drawn just over the runner's feet, as in the game (the
+// author, 2026-12-22): a path point is the centre of the player's capsule,
+// the feet 2.35 m under it, the line 0.12 m over them (Data/GhostBody.LineDrop).
+// The ghost ball sits on the line too, Follow frames it there, and a hover
+// finds the line where it is drawn.
+const LINE_DROP = 2.23;
 
 // --- fat lines -----------------------------------------------------------------
 // One quad per path segment, widened on screen (WebGL draws 1 px lines only).
@@ -90,8 +96,8 @@ function lineMesh(path, color, xray) {
   const data = new Float32Array(n * 8);
   for (let i = 0; i < n; i++) {
     const a = path[i], b = path[i + 1], o = i * 8;
-    data[o] = a[1]; data[o + 1] = a[2]; data[o + 2] = -a[3];
-    data[o + 3] = b[1]; data[o + 4] = b[2]; data[o + 5] = -b[3];
+    data[o] = a[1]; data[o + 1] = a[2] - LINE_DROP; data[o + 2] = -a[3];
+    data[o + 3] = b[1]; data[o + 4] = b[2] - LINE_DROP; data[o + 5] = -b[3];
     data[o + 6] = a[0]; data[o + 7] = b[0];
   }
   const g = new THREE.InstancedBufferGeometry();
@@ -842,7 +848,7 @@ class Map3D {
       const s = RunMap.at(g.userData.run.path, this.time);
       g.visible = !!s;
       if (!s) continue;
-      g.position.set(s[1], s[2], -s[3]);
+      g.position.set(s[1], s[2] - LINE_DROP, -s[3]);   // on its line, as the game's ghost post
       const ground = RunMap.groundAt(s[1], s[3]);
       under.push({ run: g.userData.run, under: ground !== null && s[2] < ground - UNDER });
     }
@@ -913,7 +919,7 @@ class Map3D {
   followCamera(run, dt) {
     const f = this.follow, s = RunMap.at(run.path, this.time);
     if (!s) return false;
-    const target = P(s[1], s[2], s[3]);
+    const target = P(s[1], s[2] - LINE_DROP + FOLLOW_HEAD, s[3]);
     if (!f.target) f.target = target;
     else f.target.lerp(target, dt ? 1 - Math.exp(-dt * 12) : 1);
     let moving = f.target.distanceToSquared(target) > 1e-4;
@@ -1059,7 +1065,7 @@ class Map3D {
     this.camera.updateMatrixWorld();
     let best = null, bestD = maxPx;
     for (const run of this.runs) for (const s of run.path) {
-      v.set(s[1], s[2], -s[3]).project(this.camera);
+      v.set(s[1], s[2] - LINE_DROP, -s[3]).project(this.camera);   // where the line is drawn
       if (v.z > 1 || v.z < -1) continue;
       const d = Math.hypot((v.x + 1) / 2 * w - px, (1 - v.y) / 2 * h - py);
       if (d < bestD) { bestD = d; best = { run, t: s[0] }; }

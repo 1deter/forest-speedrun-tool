@@ -87,6 +87,17 @@ namespace ForestOverlay.Game
         // saved fall on purpose) - and the startJumpTimer coroutine, which
         // counts air time every frame regardless of the lock, is set back
         // to its value when the hold began, so the wait is not a fall.
+        //
+        // On the ground (T-1347, author 2026-12-22: the wait "puts the player
+        // incorrectly into a free-fall state"). Grounded is cleared at the
+        // end of every fixed step and only a collision sets it again; a
+        // kinematic body gets none (IL). So one step without contact after
+        // the restore's placement started a fall (HandleStartJumping: the
+        // jump pose 0.2 s later), the lock kept the landing from ever
+        // running, and the release landed him, with the sound. Where there
+        // is ground right under the capsule the hold ends that fall with the
+        // game's own soft landing, and the release tells the game he stands.
+        // With none he is in the air: his fall stays, as captured.
         // ------------------------------------------------------------------
         private static bool _bodyHeld;          // a hold is in progress
         private static bool _bodyMadeKinematic; // and it was us who made the body kinematic
@@ -106,9 +117,13 @@ namespace ForestOverlay.Game
                 {
                     _bodyHeld = true;
                     _bodyMadeKinematic = false;
+                    _onGround = false;
+                    _landings = 0;
                     _bodyAirTime = _jumpingTimerField != null ? (float)_jumpingTimerField.GetValue(fpc) : 0f;
                 }
                 Rigidbody body = fpc.GetComponent<Rigidbody>();
+                try { StandStill(bridge, fpc); }
+                catch (Exception ex) { StandFailed(bridge, ex); }
                 if (body == null || body.isKinematic) return false;
                 body.velocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
@@ -123,7 +138,7 @@ namespace ForestOverlay.Game
                 _bodyMadeKinematic = true;
                 // On the ground the game's LockView would have done it too
                 // (the hold's first frame runs before the host's lock).
-                return first && _jumpTimerStartedField != null && (bool)_jumpTimerStartedField.GetValue(fpc);
+                return first && !_onGround && _jumpTimerStartedField != null && (bool)_jumpTimerStartedField.GetValue(fpc);
             }
             catch (Exception ex)
             {
@@ -144,7 +159,9 @@ namespace ForestOverlay.Game
             try
             {
                 ResolveFall(fpc.GetType());
-                if (_jumpingTimerField != null) _jumpingTimerField.SetValue(fpc, _bodyAirTime);
+                if (_jumpingTimerField != null) _jumpingTimerField.SetValue(fpc, _onGround ? 0f : _bodyAirTime);
+                try { ReleaseOnGround(fpc); }
+                catch (Exception ex) { StandFailed(bridge, ex); }
                 if (!ours) return;   // the game's own lock made it kinematic: UnLockView undoes it
                 Rigidbody body = fpc.GetComponent<Rigidbody>();
                 if (body == null) return;
@@ -158,6 +175,150 @@ namespace ForestOverlay.Game
             }
         }
 
+        // --- standing through the hold (T-1347) ---------------------------------
+
+        private const float GroundWithin = 0.15f;  // m under the capsule that still is standing
+        private const float CastSkin = 0.05f;      // the cast starts this far up, and as much thinner
+
+        private static bool _onGround;             // there is ground right under him where he is held
+        private static Vector3 _groundAt;          // where that was found
+        private static int _landings;
+        private static readonly RaycastHit[] _groundHits = new RaycastHit[16];
+        private static MethodInfo _landed;         // HandleLanded()
+        private static PropertyInfo _grounded;     // Grounded
+        private static FieldInfo _prevGroundedField, _allowJumpField, _headBobAir;
+        private static Func<object, bool> _jumpingGet, _jumpTimerOnGet;
+        private static FieldInfo _playerAnimator;  // static LocalPlayer.Animator
+        private static Component _headBob;
+
+        /// A frame of the hold: looks for the ground until it is there (a cave's
+        /// or a load's floor may come late), and ends a fall that began although
+        /// he stands on it. Not on a rope: hanging is not falling or standing.
+        private static void StandStill(GameBridge bridge, Component fpc)
+        {
+            Vector3 at = fpc.transform.position;
+            if (_onGround && (at - _groundAt).sqrMagnitude > 0.0025f) _onGround = false;
+            if (!_onGround)
+            {
+                if (RopeClimb.IsOnRope() || !GroundUnder(bridge, fpc)) return;
+                _onGround = true;
+                _groundAt = at;
+            }
+            if (_landed == null || _jumpingGet == null || _jumpTimerOnGet == null) return;
+            if (!_jumpingGet(fpc) && !_jumpTimerOnGet(fpc)) return;
+
+            // Judged as nothing: EndFall's zeroes, again (a contact since may have written them).
+            if (_prevVelocityField != null) _prevVelocityField.SetValue(fpc, 0f);
+            if (_prevVelocityXZField != null) _prevVelocityXZField.SetValue(fpc, Vector3.zero);
+            if (_jumpingTimerField != null) _jumpingTimerField.SetValue(fpc, 0f);
+            _landed.Invoke(fpc, null);
+            // HandleLanded leaves the pose while jumpCoolDown is on.
+            Animator a = _playerAnimator != null ? _playerAnimator.GetValue(null) as Animator : null;
+            if (a != null) a.SetBool("jumpBool", false);
+            if (_landings++ == 0) bridge.Log.LogInfo("Hold: a fall had begun at a spot on the ground - ended, he stands.");
+        }
+
+        // Never in the way of the hold itself: he is held and let go all the same.
+        private static bool _standFailed;
+
+        private static void StandFailed(GameBridge bridge, Exception ex)
+        {
+            if (_standFailed) return;
+            _standFailed = true;
+            bridge.Log.LogWarning("Hold: standing him on the ground failed: " + (ex.InnerException ?? ex).Message);
+        }
+
+        private static bool GroundUnder(GameBridge bridge, Component fpc)
+        {
+            CapsuleCollider c = fpc.GetComponent<CapsuleCollider>();
+            if (c == null) return false;
+            bool cave = bridge.IsInCaves();   // there the game takes the terrain away from him
+            Vector3 centre = fpc.transform.TransformPoint(c.center) + Vector3.up * CastSkin;
+            Vector3 half = Vector3.up * Mathf.Max(0f, c.height * 0.5f - c.radius);
+            int layer = fpc.gameObject.layer, mask = 0;
+            for (int i = 0; i < 32; i++)
+                if (i != layer && !Physics.GetIgnoreLayerCollision(layer, i)) mask |= 1 << i;
+            int n = Physics.CapsuleCastNonAlloc(centre - half, centre + half, c.radius - CastSkin, Vector3.down, _groundHits,
+                                                GroundWithin + 2f * CastSkin, mask, QueryTriggerInteraction.Ignore);
+            Transform root = fpc.transform.root;
+            for (int i = 0; i < n && i < _groundHits.Length; i++)
+            {
+                RaycastHit h = _groundHits[i];
+                if (h.collider == null || h.collider.transform.root == root || (cave && h.collider is TerrainCollider)) continue;
+                if (h.distance > 0f) return true;   // 0: a wall he already leans on, not ground
+            }
+            return false;
+        }
+
+        /// The hold ends: the wait was no air time for the landing sound
+        /// (FirstPersonHeadBob: over 0.4 s since airborneStartTime), in the air
+        /// as well; on the ground he stands from the first step on - else that
+        /// step reads "not grounded", which starts a jump or, at the next
+        /// contact, a landing.
+        private static void ReleaseOnGround(Component fpc)
+        {
+            if (_headBob == null) _headBob = FindHeadBob(fpc);
+            if (_headBob != null && _headBobAir != null) _headBobAir.SetValue(_headBob, Time.time);
+            if (!_onGround) return;
+            if (_grounded != null) _grounded.SetValue(fpc, true, null);
+            if (_prevGroundedField != null) _prevGroundedField.SetValue(fpc, true);
+            // The fall's start took the jump away 0.25 s later (disableAllowJump) until the
+            // next contact: a jump as the first input must not be lost to that.
+            MonoBehaviour body = fpc as MonoBehaviour;
+            if (body != null) body.CancelInvoke("disableAllowJump");
+            if (_allowJumpField != null) _allowJumpField.SetValue(fpc, true);
+        }
+
+        // The body, which carries the camera, is no plain child of the player:
+        // ForceLocalPosZero.LateUpdate keeps its own world position and eases it
+        // to the player's (SmoothDamp, 0.06 s), so at time scale 0 it never
+        // comes along (T-1355, IL and live). ForcedUpdate puts it there at once;
+        // the speed it had goes to zero too, as in the game's own snap branch.
+        private static Type _bodyFollowType;
+        private static MethodInfo _bodySnap;
+        private static FieldInfo _bodySpeed;
+        private static bool _snapFailed;
+
+        /// The body and the camera where the player is, now.
+        public static void SnapView(this GameBridge bridge)
+        {
+            try
+            {
+                Component fpc = bridge.Fpc;
+                if (fpc == null) return;
+                ResolveFall(fpc.GetType());
+                Animator a = _playerAnimator != null ? _playerAnimator.GetValue(null) as Animator : null;
+                // Switched off (a cutscene, a ride): then the body is a plain child.
+                Behaviour follow = a != null ? a.GetComponent("ForceLocalPosZero") as Behaviour : null;
+                if (follow == null || !follow.enabled) return;
+                if (_bodyFollowType != follow.GetType())
+                {
+                    _bodyFollowType = follow.GetType();
+                    _bodySnap = _bodyFollowType.GetMethod("ForcedUpdate", Inst, null, Type.EmptyTypes, null);
+                    _bodySpeed = _bodyFollowType.GetField("velRef", Inst);
+                    if (_bodySnap == null) bridge.Log.LogWarning("Hold: the body's snap was not found - the picture may stay behind while a spot waits.");
+                }
+                if (_bodySnap == null) return;
+                _bodySnap.Invoke(follow, null);
+                if (_bodySpeed != null) _bodySpeed.SetValue(follow, Vector3.zero);
+            }
+            catch (Exception ex)
+            {
+                if (_snapFailed) return;
+                _snapFailed = true;
+                bridge.Log.LogWarning("Hold: moving the picture to the player failed: " + (ex.InnerException ?? ex).Message);
+            }
+        }
+
+        private static Component FindHeadBob(Component fpc)
+        {
+            Type t = GameBridge.FindGameType("FirstPersonHeadBob");
+            if (t == null) return null;
+            FieldInfo air = t.GetField("airborneStartTime", Inst);
+            _headBobAir = air != null && air.FieldType == typeof(float) ? air : null;
+            return fpc.transform.root.GetComponentInChildren(t, true);
+        }
+
         private static void ResolveFall(Type t)
         {
             if (t == _fpcType) return;
@@ -166,6 +327,15 @@ namespace ForestOverlay.Game
             _prevVelocityXZField = t.GetField("prevVelocityXZ", Inst);
             _jumpingTimerField = t.GetField("jumpingTimer", Inst);
             _jumpTimerStartedField = t.GetField("jumpTimerStarted", Inst);
+            _jumpingGet = FastField.Instance<bool>(t.GetField("jumping", Inst));
+            _jumpTimerOnGet = FastField.Instance<bool>(_jumpTimerStartedField);
+            _landed = t.GetMethod("HandleLanded", Inst, null, Type.EmptyTypes, null);
+            _grounded = t.GetProperty("Grounded", Inst);
+            if (_grounded != null && _grounded.GetSetMethod(true) == null) _grounded = null;
+            _prevGroundedField = t.GetField("prevGrounded", Inst);
+            _allowJumpField = t.GetField("allowJump", Inst);
+            Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+            _playerAnimator = local != null ? local.GetField("Animator", Stat) : null;
         }
 
         // ------------------------------------------------------------------
@@ -316,6 +486,17 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return "setting the current cave failed: " + ex.Message; }
         }
 
+        /// How far under the terrain a place is in a cave, seen from the surface / from a cave.
+        private const float CaveDepthFromSurface = 6f, CaveDepthInCaves = 3f;
+
+        /// `p` lies under the terrain as a cave floor does: the test SyncCaveState makes for a
+        /// teleport from the surface.
+        public static bool UnderGround(Vector3 p)
+        {
+            Terrain terrain = Terrain.activeTerrain;
+            return terrain != null && terrain.SampleHeight(p) - p.y > CaveDepthFromSurface;
+        }
+
         /// Call BEFORE moving the player to `destination`. Returns what was
         /// done, for the status line.
         public static string SyncCaveState(this GameBridge bridge, Vector3 destination)
@@ -327,7 +508,7 @@ namespace ForestOverlay.Game
             if (terrain == null) return "";
 
             bool inCaves = bridge.IsInCaves();
-            bool destInCave = terrain.SampleHeight(destination) - destination.y > (inCaves ? 3f : 6f);
+            bool destInCave = terrain.SampleHeight(destination) - destination.y > (inCaves ? CaveDepthInCaves : CaveDepthFromSurface);
             if (destInCave == inCaves) return "";
 
             // Found per call, never kept: a cached LocalPlayer outlived a

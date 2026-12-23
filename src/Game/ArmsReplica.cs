@@ -41,6 +41,7 @@ namespace ForestOverlay.Game
         public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
         public HeldUpgradesCopy Upgrades;   // the runner's feathers and teeth on the weapons (T-1189)
         public BodyLookCopy Dress;  // the runner's clothes, armour and blood instead of the watcher's (T-1184)
+        public HeldViewCopy View;   // the map's squares, the film, the held things' own animations (T-1218)
         public HeldFxCopy Fx;       // the held things' flames and lights as the run had them (T-1183)
 
         /// False once a scene load took the copy (it lives in the active scene).
@@ -65,6 +66,7 @@ namespace ForestOverlay.Game
         public void Show(bool on)
         {
             if (!on && Fx != null) Fx.Quiet();
+            if (!on && View != null) View.Quiet();
             if (Holder != null && Holder.activeSelf != on) Holder.SetActive(on);
         }
 
@@ -109,6 +111,7 @@ namespace ForestOverlay.Game
             r.FindLamp(src.transform, body.transform, log);
             r.Dress = new BodyLookCopy(r.Look, log);
             r.Upgrades = new HeldUpgradesCopy(r.Look, log);
+            r.View = new HeldViewCopy(log);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -303,6 +306,7 @@ namespace ForestOverlay.Game
             if (Fx != null) Fx.Destroy();
             if (Dress != null) Dress.Destroy();
             if (Upgrades != null) Upgrades.Destroy();
+            if (View != null) View.Destroy();
             Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
@@ -355,6 +359,12 @@ namespace ForestOverlay.Game
         public void UseUpgrades(ForestOverlay.Data.HeldUpgradeTrack track)
         {
             if (Upgrades != null && Body != null) Upgrades.Use(track, _held);
+        }
+
+        /// The run whose map, films and moving held things show (null = none). After Prepare.
+        public void UseView(ForestOverlay.Data.HeldViewTrack track)
+        {
+            if (View != null && Body != null) View.Use(track, _held);
         }
 
         private GameObject _lamp, _mouthpiece;
@@ -571,7 +581,7 @@ namespace ForestOverlay.Game
         }
 
         // Everything but the transforms, the animator, renderers (with
-        // their mesh filters), particle systems and lights. Scripts first,
+        // their mesh filters), particle systems, lights and 3D texts. Scripts first,
         // and never one another component on its object still needs
         // (Needed): DestroyImmediate refuses those with a Unity error per
         // try ("Can't remove Camera because GUILayer depends on it" - the
@@ -651,7 +661,7 @@ namespace ForestOverlay.Game
         private static bool Keep(Component c)
         {
             return c is Transform || c is Animator || c is Renderer || c is MeshFilter ||
-                   c is ParticleSystem || c is Light;
+                   c is ParticleSystem || c is Light || c is TextMesh;
         }
     }
 }

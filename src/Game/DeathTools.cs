@@ -62,9 +62,10 @@ namespace ForestOverlay.Game
             Type stats = GameBridge.FindGameType("PlayerStats");
             MethodInfo bite = stats != null ? stats.GetMethod("HitShark", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) : null;
             if (bite == null) { _log.LogWarning("DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip."); return; }
-            _harmony.Patch(bite, new HarmonyMethod(typeof(DeathTools).GetMethod("UnharmedPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+            _harmony.Patch(bite, new HarmonyMethod(typeof(DeathTools).GetMethod("SharkPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
         }
 
+        private static bool SharkPrefix() { return !DeathHooks.Unharmed && !DeathHooks.Held(); }
         private static bool UnharmedPrefix() { return !DeathHooks.Unharmed; }
 
         /// Held unharmed takes no damage without the game's god mode (false: a game update hid HealthChange).

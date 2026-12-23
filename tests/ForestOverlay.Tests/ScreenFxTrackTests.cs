@@ -124,8 +124,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(1f, t.At(6f).Blood);
             Assert.True(t.At(6f).InWater);
             StringBuilder sb = new StringBuilder();
-            t.Write(sb, "\n");
-            Assert.Equal("sx|1|0|0.5\nsx|5|2|1|0|41\n", sb.ToString());
+            sb.Append(EveryKind.LinesOf(new Attempt { Screen = t }));
+            Assert.Equal("sx|1.000|0|0.500\nsx|5.000|2|1.000|0.000|41.000\n", sb.ToString());
         }
 
         [Fact]
@@ -139,11 +139,10 @@ namespace ForestOverlay.Tests
                 s.Lamp = at < 1f ? 0f : at < 4f ? 1f : Mathf.Max(0f, 1f - (at - 4f) / 5f);
                 t.Add(at, s);
             }
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            t.Write(sb, "\n");
-            Assert.Contains("sx|1|0|0|0|0|0|0|0|0|1\n", sb.ToString());
+            string lines = EveryKind.LinesOf(new Attempt { Screen = t });
+            Assert.Contains("sx|1.000|0|0.000|0.000|0.000|0.000|0.000|0.000|0.000|1.000\n", lines);
             ScreenFxTrack back = new ScreenFxTrack();
-            foreach (string line in sb.ToString().Split('\n')) if (line.Length > 0) back.Read(line.Split('|'));
+            foreach (string line in lines.Split('\n')) if (line.Length > 0) back.Read(line.Split('|'));
             foreach (ScreenFxTrack x in new[] { t, back })
             {
                 Assert.Equal(0f, x.At(0.9f).Lamp);
@@ -165,11 +164,10 @@ namespace ForestOverlay.Tests
                 s.InWater = i >= 40;
                 t.Add(i / 30f, s);
             }
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            t.Write(sb, "\n");
-            Assert.Contains("sx|1|4\n", sb.ToString());
+            string lines = EveryKind.LinesOf(new Attempt { Screen = t });
+            Assert.Contains("sx|1.000|4\n", lines);
             ScreenFxTrack back = new ScreenFxTrack();
-            foreach (string line in sb.ToString().Split('\n')) if (line.Length > 0) back.Read(line.Split('|'));
+            foreach (string line in lines.Split('\n')) if (line.Length > 0) back.Read(line.Split('|'));
             Assert.False(back.At(0.9f).Mouthpiece);
             Assert.True(back.At(1.2f).Mouthpiece);
             Assert.False(back.At(1.2f).InWater);

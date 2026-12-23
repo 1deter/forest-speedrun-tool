@@ -130,7 +130,7 @@ namespace ForestOverlay.Tests
 
             string text = AttemptFormat.Write(a);
             Assert.Contains("hp|0|-3/\n", text);
-            Assert.Contains("hs|13.5|2=5:0.45|3=9\n", text);
+            Assert.Contains("hs|13.500|2=5:0.45|3=9\n", text);
             HeldFxTrack back = AttemptFormat.Parse(text.Split('\n')).Anim.Fx;
             Assert.Equal(new[] { Flame, HeldFxTrack.Strikes, Beam, "80/Axe 1/Cloth" }, back.Parts.ToArray());
             Assert.Equal(fx.Keys.Count, back.Keys.Count);
