@@ -202,12 +202,15 @@ namespace ForestOverlay.Game
         /// The block's _Color, as the shader reads it. In this Unity a slot the game filled with
         /// SetColor stays a colour: SetVector on it turns the value linear once more (live
         /// 2026-12-22: 0.67 read back as 0.406), on a new one it does not. So it is read back.
-        public static void SetShaderColour(MaterialPropertyBlock block, Vector4 v)
+        /// True when it read back off and was written as a colour (a guard the replay's copies count;
+        /// a pale copy was never measured).
+        public static bool SetShaderColour(MaterialPropertyBlock block, Vector4 v)
         {
             block.SetVector(ColourId, v);
-            if (!Off(block.GetVector(ColourId), v)) return;
+            if (!Off(block.GetVector(ColourId), v)) return false;
             Color c = new Color(v.x, v.y, v.z, v.w);
             block.SetColor(ColourId, QualitySettings.activeColorSpace == ColorSpace.Linear ? c.gamma : c);
+            return true;
         }
 
         private static bool Off(Vector4 a, Vector4 b)

@@ -193,6 +193,9 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsLayout.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PreviewRigMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/VolumeFilter.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/FrameHold.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayBlock.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/Parked.cs" />
   </ItemGroup>
 
   <ItemGroup>
