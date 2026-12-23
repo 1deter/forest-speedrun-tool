@@ -328,6 +328,8 @@
 
   /* admin Performance tab (T-0953): the first column keeps its words; the table scrolls inside its wrap */
   table.admin.perf td:first-child { white-space: nowrap; }
+  /* a long CPU / GPU name wraps on a phone, so the answer beside it shows (I-0290) */
+  @media (max-width: 500px) { table.admin.perf td:first-child { white-space: normal; min-width: 7em; } }
 }
 @keyframes unsaved-shake {
   0%, 100% { transform: translateX(-50%); }

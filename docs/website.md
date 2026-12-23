@@ -142,7 +142,8 @@ go to decisions.md; feature detail goes here.
   (1000 ms); a lone hitch is a burst of 1 (`Perf.Bursts`). Each has start,
   span, count, total hitch ms, worst frame, area / 50 m cell (where it starts)
   and its causes (it counts under each). Rows: bursts, runners, median hitches
-  per burst, median / worst span, total hitch ms, worst frame, sorted by how
+  per burst, median / worst span, total hitch ms, worst frame (shown as name, Mostly, Span =
+  median / longest, Hitch time, the counts, so the answer shows on a phone; I-0287 / I-0290), sorted by how
   long a burst lasts (worst span in the row, then total hitch ms; `Perf.BySpan`)
   so a long stream of small hitches ranks high. A `perf_bursts` aggregate (hitches
   past the plugin's row cap, grouped by the same gap rule) counts as a burst of
