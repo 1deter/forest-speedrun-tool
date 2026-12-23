@@ -197,7 +197,9 @@ namespace ForestOverlay.Modules
             if (_checker.State != UpdateChecker.Status.UpdateAvailable) return;
 
             _autoOpened = true;
-            OpenMyTab();
+            // Not over a run: a release caught mid-publish is found minutes
+            // after the start, and the window takes the game's input.
+            if (!RunGoing) OpenMyTab();
             // A toast as well: the update line is one HUD value and can be off.
             if (Ctx.Notice != null) Ctx.Notice.ShowGo(NoticeKind.Waits, "v" + _checker.LatestVersion + " AVAILABLE", "", TabId, "Updates");
         }
