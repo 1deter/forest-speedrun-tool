@@ -630,6 +630,7 @@ namespace ForestOverlay.Modules
                 if (s.KeepLoaded && RestartKept(s, false, cause)) return;
 
                 _current = s;
+                string picked = SelectedId;   // a spot picked while this loads is newer (T-1564)
                 PlaceCause.Set(cause ?? "start-state restore");
                 if (OnRestartStarting != null) OnRestartStarting();
                 RestartStatus(s, from, "");   // the load itself is on screen (T-1068)
@@ -650,7 +651,7 @@ namespace ForestOverlay.Modules
                     if (error != null) StartsNotRestored++;
                     // A restored state has set the cave state from its file;
                     // the terrain guess below can be wrong at a cave mouth.
-                    PlaceAt(s, error != null);
+                    PlaceAt(s, error != null, picked);
                     if (error == null) return;
 
                     // After the teleport, which writes its own status. Shown
@@ -729,6 +730,7 @@ namespace ForestOverlay.Modules
             // timed spot is timed as practice, like any other spot.
             bool official = _runMode.OfficialRunsAllowed;
             _current = s;
+            string picked = SelectedId;   // as a restart's restore (T-1564)
             PlaceCause.Set(cause ?? "run start");
             if (OnRestartStarting != null) OnRestartStarting();
             _runMode.SpotRunStarting(s);
@@ -743,8 +745,8 @@ namespace ForestOverlay.Modules
                 PlacingRunStart = error == null;
                 try
                 {
-                    if (error == null) PlacedByLoad(s);
-                    else if (s.HasSpawn) PlaceAt(s, true);
+                    if (error == null) PlacedByLoad(s, picked);
+                    else if (s.HasSpawn) PlaceAt(s, true, picked);
                 }
                 finally { PlacingRunStart = false; }
                 _runMode.SpotRunReady(s, preset, error);
@@ -773,10 +775,10 @@ namespace ForestOverlay.Modules
 
         /// A run start's load placed the player (its save's own place and
         /// facing): the spot is current and the run arms, with no move.
-        private void PlacedByLoad(Segment s)
+        private void PlacedByLoad(Segment s, string picked)
         {
             _current = s;
-            _selectedIdAtPlace = _selected != null ? _selected.Id : null;
+            _selectedIdAtPlace = picked;
             _status = "-> " + s.Name + " (where its save puts you)";
             if (OnPlacedAtSpot != null) OnPlacedAtSpot();
         }
@@ -893,14 +895,17 @@ namespace ForestOverlay.Modules
             return ok;
         }
 
-        private void PlaceAt(Segment s, bool syncCave)
+        private void PlaceAt(Segment s, bool syncCave) { PlaceAt(s, syncCave, SelectedId); }
+
+        /// `picked`: the selection when this placement was asked for.
+        private void PlaceAt(Segment s, bool syncCave, string picked)
         {
             string cave, fall;
             if (!MovePlayer(s.SpawnPosition, s.SpawnYaw, s.SpawnPitch, s.Cave, syncCave, out cave, out fall)) { _status = NoGame; return; }
             Ctx.Practice.Mark("teleport: " + s.Name);
 
             _current = s;
-            _selectedIdAtPlace = _selected != null ? _selected.Id : null;
+            _selectedIdAtPlace = picked;
             _status = "-> " + s.Name + (cave.Length > 0 ? " (" + cave + ")" : "");
 
             // Logged too: the status line is easy to miss, and the log is
@@ -1018,9 +1023,12 @@ namespace ForestOverlay.Modules
             }
         }
 
-        // The selection's id when the player was last placed at a spot (an
-        // id: a Reload rebuilds every entry object under the same ids).
+        // The selection's id when the player's last placement at a spot was
+        // asked for (an id: a Reload rebuilds every entry object under the same
+        // ids). Not when it arrived: a load holds him for seconds (T-1564).
         private string _selectedIdAtPlace;
+
+        private string SelectedId { get { return _selected != null ? _selected.Id : null; } }
 
         /// A death's "Revive at the current spot" (Settings > DEATHS): Go to the
         /// current spot, its start state left alone.
@@ -2306,21 +2314,36 @@ namespace ForestOverlay.Modules
         {
             string file = _selected.SourceFile;
 
-            if (ReferenceEquals(_current, _selected)) _current = null;
-
             Segment gone = _selected;
-            _library.Remove(_selected);
-            _unsaved.Remove(_selected);
+            int at = _library.All.IndexOf(gone);
+            bool wasCurrent = ReferenceEquals(_current, gone), wasUnsaved = _unsaved.Contains(gone);
+            if (wasCurrent) _current = null;
+            _library.Remove(gone);
+            _unsaved.Remove(gone);
             _selected = null;
-            if (ReferenceEquals(_shareFor, gone)) _shareFor = null;
-            try { if (OnSpotDeleted != null) OnSpotDeleted(gone); }
-            catch (Exception ex) { Ctx.Log.LogWarning("Practice: clearing a deleted spot failed: " + ex.Message); }
 
             // Written straight through: a delete that only existed in memory
             // would reappear on reload and look like a bug.
             bool written = WriteFile(file) && _library.RemoveLegacy(gone);
+            if (!written)
+            {
+                // Not deleted: it stays in the list with its times, or the next
+                // edit of another spot would write the file without it (T-1562).
+                Segment read = _library.ById(gone.Id);   // the write may have read the file just now
+                if (read == null) _library.PutBack(gone, at);
+                if (read == null && wasUnsaved) _unsaved.Add(gone);
+                _selected = read ?? gone;
+                if (wasCurrent) _current = _selected;
+                RebuildVisible();
+            }
+            else
+            {
+                if (ReferenceEquals(_shareFor, gone)) _shareFor = null;
+                try { if (OnSpotDeleted != null) OnSpotDeleted(gone); }
+                catch (Exception ex) { Ctx.Log.LogWarning("Practice: clearing a deleted spot failed: " + ex.Message); }
+            }
             // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs.
-            // Not when the file was not written: the spot is back at the next start, and would be without its times.
+            // Not when the file was not written: the spot stays, and would be without its times.
             int files = !written || SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
             // the row is gone; only what did not go is said (T-1068)
             _status = !written ? "Delete not saved."
@@ -2328,7 +2351,8 @@ namespace ForestOverlay.Modules
             // Here only (author, 2026-10-09, T-0265): the website copy stays
             // until Share -> Delete from the website; the owner can add it
             // back from Import -> Website spots.
-            Ctx.Log.LogInfo("Practice: deleted '" + gone.Id + "' here" + (written ? "" : " (the file was not written)") +
+            if (!written) { Ctx.Log.LogWarning("Practice: '" + gone.Id + "' not deleted (the file was not written); it stays in the list."); return; }
+            Ctx.Log.LogInfo("Practice: deleted '" + gone.Id + "' here" +
                             (files > 0 ? ", " + files + " saved file(s) removed" : files < 0 ? ", its saved files not all removed" : "") +
                             "; any website copy stays.");
         }

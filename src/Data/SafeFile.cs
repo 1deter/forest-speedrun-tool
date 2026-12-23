@@ -20,6 +20,12 @@ namespace ForestOverlay.Data
     // Recover puts the newest whole copy back after a crash at any step:
     // a .bak exists only once the .tmp is complete, so a .tmp beside a
     // .bak is whole, and a lone .tmp beside its file is a broken step 1.
+    //
+    // A write that throws has changed nothing, one that returns is on disk
+    // (T-1562: a read-only file was swapped, then its .bak could not be
+    // deleted - "not saved" was said of a saved file). So a read-only file
+    // is refused before anything moves, and a .bak left in step 4 is not a
+    // failure: the next write or Recover takes it.
     // ------------------------------------------------------------------
     public static class SafeFile
     {
@@ -31,6 +37,10 @@ namespace ForestOverlay.Data
             string tmp = path + TempSuffix;
             string bak = path + BackupSuffix;
 
+            // Moving a read-only file away works on Windows: it is asked first.
+            if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
+                throw new UnauthorizedAccessException("the file is read-only: " + path);
+
             try { File.WriteAllText(tmp, text, encoding); }
             catch (Exception)
             {
@@ -40,8 +50,16 @@ namespace ForestOverlay.Data
 
             if (File.Exists(path))
             {
-                if (File.Exists(bak)) File.Delete(bak);
-                File.Move(path, bak);
+                try
+                {
+                    if (File.Exists(bak)) Drop(bak);
+                    File.Move(path, bak);
+                }
+                catch (Exception)
+                {
+                    try { File.Delete(tmp); } catch (Exception) { }
+                    throw;
+                }
             }
 
             try { File.Move(tmp, path); }
@@ -52,7 +70,16 @@ namespace ForestOverlay.Data
                 throw;
             }
 
-            if (File.Exists(bak)) File.Delete(bak);
+            try { if (File.Exists(bak)) Drop(bak); }
+            catch (Exception) { }   // the new file is in place: written
+        }
+
+        // A leftover of ours, also one an older version left read-only.
+        private static void Drop(string leftover)
+        {
+            FileAttributes a = File.GetAttributes(leftover);
+            if ((a & FileAttributes.ReadOnly) != 0) File.SetAttributes(leftover, a & ~FileAttributes.ReadOnly);
+            File.Delete(leftover);
         }
 
         /// The file (ending in `extension`) that a leftover .tmp or .bak belongs to; null for any other file.
@@ -78,7 +105,7 @@ namespace ForestOverlay.Data
                 {
                     // Crashed between steps 2 and 3: the .tmp is whole and newer.
                     File.Move(tmp, path);
-                    File.Delete(bak);
+                    Drop(bak);
                     return "finished an interrupted write";
                 }
                 if (hasBak)
@@ -94,7 +121,7 @@ namespace ForestOverlay.Data
             // The file is whole: crashed in step 1 (the .tmp may be cut
             // short) or step 4 (the .bak is the older copy).
             if (hasTmp) File.Delete(tmp);
-            if (hasBak) File.Delete(bak);
+            if (hasBak) Drop(bak);
             return "removed a leftover " + (hasTmp ? TempSuffix : BackupSuffix);
         }
     }

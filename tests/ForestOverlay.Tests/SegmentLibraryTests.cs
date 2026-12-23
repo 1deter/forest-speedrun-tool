@@ -64,6 +64,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ARefusedDeleteLeavesTheFileAndTheSpotInItsPlace()
+        {
+            File.WriteAllText(Own, Spot("a", "one") + "\n" + Spot("b", "two"));
+            SegmentLibrary l = Load();
+            Segment gone = l.ById("a");
+            l.Remove(gone);
+            File.SetAttributes(Own, FileAttributes.ReadOnly);
+            Assert.False(l.SaveFile(SegmentLibrary.UserFileName));
+            File.SetAttributes(Own, FileAttributes.Normal);
+            l.PutBack(gone, 0);
+            l.PutBack(gone, 0);
+            Assert.Equal(2, l.All.Count);
+            Assert.Same(gone, l.All[0]);
+            Assert.NotNull(Load().ById("a"));
+            Assert.True(l.SaveFile(SegmentLibrary.UserFileName));   // the next edit keeps it (T-1562)
+            Assert.NotNull(Load().ById("a"));
+        }
+
+        [Fact]
         public void ADeletedSpotOfTheOldFolderStaysDeleted()
         {
             string old = Path.Combine(_dir, "locations");

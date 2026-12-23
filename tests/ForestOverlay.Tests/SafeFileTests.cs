@@ -101,6 +101,35 @@ namespace ForestOverlay.Tests
             Assert.False(File.Exists(Bak));
         }
 
+        // T-1562: "not saved" was said of a file that had been swapped.
+        [Fact]
+        public void AReadOnlyFileIsRefusedAndStaysAsItWas()
+        {
+            File.WriteAllText(_file, "old");
+            File.SetAttributes(_file, FileAttributes.ReadOnly);
+            Assert.ThrowsAny<UnauthorizedAccessException>(() => SafeFile.WriteAllText(_file, "new", new UTF8Encoding(false)));
+            File.SetAttributes(_file, FileAttributes.Normal);
+            Assert.Equal("old", File.ReadAllText(_file));
+            Assert.False(File.Exists(Tmp));
+            Assert.False(File.Exists(Bak));
+        }
+
+        [Fact]
+        public void AReadOnlyBackupLeftBeforeDoesNotStopAWrite()
+        {
+            File.WriteAllText(_file, "old");
+            File.WriteAllText(Bak, "older");
+            File.SetAttributes(Bak, FileAttributes.ReadOnly);
+            SafeFile.WriteAllText(_file, "new", new UTF8Encoding(false));
+            Assert.Equal("new", File.ReadAllText(_file));
+            Assert.False(File.Exists(Bak));
+            File.WriteAllText(Bak, "older");
+            File.SetAttributes(Bak, FileAttributes.ReadOnly);
+            Assert.NotEqual("", SafeFile.Recover(_file));
+            Assert.Equal("new", File.ReadAllText(_file));
+            Assert.False(File.Exists(Bak));
+        }
+
         [Fact]
         public void ALoneBackupGoesBack()
         {

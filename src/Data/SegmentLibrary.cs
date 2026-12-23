@@ -377,6 +377,13 @@ namespace ForestOverlay.Data
             _all.Add(s);
         }
 
+        /// A removed entry whose removal was not written goes back where it was.
+        public void PutBack(Segment s, int index)
+        {
+            if (s == null || _all.Contains(s)) return;
+            _all.Insert(Math.Max(0, Math.Min(index, _all.Count)), s);
+        }
+
         public void Remove(Segment s)
         {
             if (s == null) return;

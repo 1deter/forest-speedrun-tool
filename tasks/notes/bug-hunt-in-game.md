@@ -126,3 +126,18 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 
 - Run save category, automatic restart on death: start, move, die after 2 to 3 s. The log's `unfinished after` is the time at the death, not about 10 s, and names `death`. The same for F7 during a run (`reset`) and a new-game category's death: the clock stops and reads ABORTED until the next start. Esc > quit to the title also stops it, by the older way: the log says `left the level` and ABORTED does not show.
 - A finished run is still kept as finished, with its time.
+
+## T-1562 A delete that says "not saved" changed nothing
+
+- my-segments.txt read-only, delete a spot with attempts: "Delete not saved.", the spot is still in the list and picked, no .tmp or .bak beside the file. Move another spot's value with the file writable again, restart the game: both spots are there, the times too. Then delete it for real: gone after a restart.
+
+## T-1563 A sapling cut by one spot's restart stands again at the other
+
+- zsB captured with the sapling standing, zsA after it was cut. Title, load the save, restart zsA (cut, two sticks), restart zsB: `bushes: 1 back`, the sapling stands (a `CutBush2` within 4 m) and still does 5 s later. zsA, zsB again: the same. Cut it by hand after that, restart zsB: it stands.
+- The same in the session of the capture: zsB, zsA, zsB, zsA, zsB (the last zsB was not in the first test).
+- If it fails, look for `NatureKeeper: 1 of 1 bush(es) a restore put back are gone again` and note whether `find Sapling1_344` still lists the object and whether its LOD is enabled.
+- Once with a Full load for zsA, and once with a green bush.
+
+## T-1564 The restart key takes the spot picked during a load
+
+- zlab with a load, restart it; pick zsur while the load or its hold still runs; once in game press the restart key: zsur restarts. With nothing picked meanwhile the key restarts zlab. A Go to a row and then the key still restarts that row's spot.
