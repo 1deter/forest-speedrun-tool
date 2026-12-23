@@ -28,7 +28,7 @@ namespace ForestOverlay.Modules
     //     (I-0208); a click anywhere on the lit row acts.
     //   - the game's 11 slider rows (T-0996) in our slider style: the game's
     //     slider stays the input; its track, fill, ticks, number and box are
-    //     off, ours is a hairline track, a yellow fill, a thumb and the typed
+    //     off, ours is a grey hairline, a thumb and the typed
     //     number (no unit) over the game's bar; a small default mark on the
     //     two brightness rows and Contrast (GameSliders.ShowDefaultMark).
     // A pick sets the game's own value, exactly as an arrow would. Sets
@@ -265,10 +265,15 @@ namespace ForestOverlay.Modules
             Vector2 m = WinPx.Mouse;
             // the slider the keys / pad are on has its thumb lit, as a < > row its value (I-0208); one the
             // mouse has picked is not: its thumb is lit under the pointer only
-            int key = repaint && !listOpen && !shut ? OptionMenus.KeySlider() : -1;
-            if (repaint && key != _mouseSlider) _mouseSlider = -1;
-            if (key >= 0 && Input.GetMouseButton(0)) _mouseSlider = key;
-            if (key == _mouseSlider) key = -1;
+            int key = -1;
+            if (repaint)
+            {
+                // read every time, a list open or not: a pick is forgotten only when the focus moved on
+                key = OptionMenus.KeySlider();
+                if (key != _mouseSlider) _mouseSlider = -1;
+                if (key >= 0 && (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))) _mouseSlider = key;
+                if (key == _mouseSlider) key = -1;
+            }
             for (int i = 0; i < n; i++)
             {
                 if (!OptionMenus.SliderShown(i)) continue;
@@ -310,7 +315,7 @@ namespace ForestOverlay.Modules
                 {
                     float nv;
                     // a press on its own bar has just set the slider: that wins over the number half typed (T-1294)
-                    if (MenuRows.Pressed && onGrip) continue;
+                    if (MenuRows.Pressed && onGrip && !shut) continue;
                     if (GameSliders.Changed(_sText[i], kept) && GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
                 }
             }
