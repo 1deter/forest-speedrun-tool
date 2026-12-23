@@ -54,11 +54,13 @@ namespace ForestOverlay.Modules
         private bool OnlineOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Online); } }
         private bool _onlineWas = true;
 
-        /// The tick changed: the runners leave Compare to at once, or are read again.
+        /// The tick changed: the runners leave Compare to, or are read again. Not during a run,
+        /// whose comparison must not change under it: once it is over.
         private void TickOnlineSwitch()
         {
             bool on = OnlineOn;
             if (on == _onlineWas || _timer == null) return;
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) return;
             _onlineWas = on;
             _boardState = "";
             MergeOthers();

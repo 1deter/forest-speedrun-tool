@@ -63,12 +63,13 @@ namespace ForestOverlay.Game
             catch (Exception ex) { log.LogWarning("MenuShield: could not patch the game's menu input: " + ex.Message); }
         }
 
-        /// Every tick of the host: whether an overlay window is open now.
-        public static void WindowOpen(bool open)
+        /// Every tick of the host: whether an overlay window is open now, or a module shuts the
+        /// menus out without one (the freecam at the title), which leaves the option rows drawn.
+        public static void WindowOpen(bool open, bool shield)
         {
             _tickFrame = Time.frameCount;
             OptionMenus.OverlayWindow = open;
-            if (OptionMenus.ListOpen) open = true;   // an option menu's dropdown is open (T-0588)
+            if (shield || OptionMenus.ListOpen) open = true;   // an option menu's dropdown is open (T-0588)
             if (!open && !Shield.Armed) { _blocked = false; return; }   // the usual frame
             bool held = UnityEngine.Input.GetMouseButton(0) || UnityEngine.Input.GetMouseButton(1) || UnityEngine.Input.GetMouseButton(2);
             bool released = UnityEngine.Input.GetMouseButtonUp(0) || UnityEngine.Input.GetMouseButtonUp(1) || UnityEngine.Input.GetMouseButtonUp(2);

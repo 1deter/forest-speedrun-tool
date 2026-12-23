@@ -11,7 +11,7 @@ namespace ForestOverlay.Modules
     // Checkpoint states and "Restart from checkpoint" ("saveloc", like KSF
     // surf; author, QA Discord 2026-09-26 - full-run practice per category).
     //
-    // - Capture at checkpoints (Runs tab, OFF by default): as a practice run
+    // - Checkpoint states (Practice > EDIT, OFF by default): as a practice run
     //   fires a checkpoint, a Quick-load state is captured for it
     //   (SavestateModule.CaptureCheckpointState: no memory clean-up, the
     //   file written on a worker thread). Still a hitch - the level is

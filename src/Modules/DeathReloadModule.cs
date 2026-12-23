@@ -372,7 +372,7 @@ namespace ForestOverlay.Modules
                                 " s (a Quick load of the slot's save).");
                 return;
             }
-            _whyLoaded.Set("in place failed: " + error, Time.unscaledTime);
+            _whyLoaded.Set("in place did not work, the log says why", Time.unscaledTime);
             LoadWithLoad(" - in place failed after " + took.ToString("0.0") + " s: " + error);
         }
 

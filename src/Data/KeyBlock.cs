@@ -409,9 +409,6 @@ namespace ForestOverlay.Data
             return any;
         }
 
-        /// The game's own keys for moving, jumping, sprinting and crouching,
-        /// from its shipped default bindings; the usual four when the table is
-        /// not read yet. The mouse is the Mouse buttons tick, not a key here.
         /// True when DEFAULT KEYS would change something (I-0100): other keys (their order aside), or the mouse off.
         public static bool DiffersFrom(IList<string> keys, IList<string> defaults, bool mouse)
         {
@@ -426,6 +423,9 @@ namespace ForestOverlay.Data
             return KeyNames.Runner(code) + " cannot be shown: the block has the main keys, the arrows and the mouse.";
         }
 
+        /// The game's own keys for moving, jumping, sprinting and crouching,
+        /// from its shipped default bindings; the usual four when the table is
+        /// not read yet. The mouse is the Mouse buttons tick, not a key here.
         public static List<string> Defaults(InputActionTable table)
         {
             List<string> l = new List<string>();
