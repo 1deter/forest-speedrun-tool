@@ -17,6 +17,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Says_where_it_belongs_while_away()
+        {
+            Parked p = new Parked();
+            Assert.Equal(12f, p.Home(12f));
+            float away = p.Park(12f);
+            Assert.Equal(12f, p.Home(away));
+            Assert.Equal(40f, p.Home(40f));   // the game has placed it anew
+        }
+
+        [Fact]
         public void A_place_the_game_sets_meanwhile_is_the_one_kept()
         {
             Parked p = new Parked();

@@ -4285,6 +4285,13 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   `playerAnimatorControl.upsideDown` (IL; not checked live).
   `PlayerTuts` (hunger, thirst, low health, step tutorials) and
   `BuildMissionWidget` share the grid.
+- **A line's pieces** (widget dump over the bridge, 2026-12-23, T-1419):
+  `30 BuildMissionWidget(Clone)001/BM Show Container/BM Hide Container/BM
+  Crossoff 2 Container/BM Crossoff 1 Container/{BM_Gather, BM_Number, BM_Name}`
+  and `220 Tutorial_OpenBook/Tut ShowContainer/{Name, Name 2, Sprite tut,
+  Tutorial ActionIconSprite}`. Every container is a bare `UIWidget`; the
+  tutorial's key is a pooled icon under `ActionIconCamera` that stands on
+  `Tutorial ActionIconSprite`. What the crossing off moves: not read.
 - **How a line's text is drawn** (bridge + IL, 2026-10-16, T-0335): the
   game's template label has `effectStyle` None (plain yellow, no
   outline, shadow or backing plate - the container is a bare

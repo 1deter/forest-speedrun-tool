@@ -3293,8 +3293,8 @@ only near the runner. **Build choices of the thread, open to change:**
   like the inventory's cards, so their keys are the runner's own bindings. The
   count is kept by its place in the world and put on the screen as the game
   does it. All of the icons' part of the HUD is read, not only the ones known,
-  so none is left out. The lines bottom left stay away (T-1130) until the
-  runner's are recorded (I-0611); the replay bar leaves their place free (T-1601).
+  so none is left out. The lines bottom left: *The runner's
+  bottom-left lines in a replay* (T-1603).
   A holder has a card of its own (`UiTrack.Holder` on), pieces the game makes
   while playing are found later, and the small pictures in the world at a key
   (a shelter's disk) are in the prompt's own lines with their corners, because
@@ -4144,6 +4144,22 @@ he has played with it:
 - **Telling the runner's from the watcher's** (the inventory decision of
   2026-12-22 named the replay bar for it): with the bar away the replay's
   title at the top, which stays, does that.
-- The watcher's own lines still go off screen for the replay (T-1130) until
-  the runner's are recorded (I-0611); those are then drawn at the game's own
-  place, which this leaves free.
+- The watcher's own lines go off screen for the replay (T-1130); the runner's
+  are drawn at the game's own place, which this leaves free (T-1603, below).
+
+## The runner's bottom-left lines in a replay (T-1603, 2026-12-23)
+
+From I-0611; the author: the lines "keep as is", in the game's own place. How
+is the thread's pick, for him to change after a look:
+
+- **The game's own lines, piece by piece**: what to gather, items taken, can't
+  carry more, tutorials with their key. Each text, picture, colour, fade and
+  slide is recorded as the game draws it (`UiTrack.Lines`, `ul|<kind>`) and put
+  on a copy of the game's own line of that kind, by the replay's clock.
+- **In every view**, as the stat dial is, not in first person only: they are on
+  the runner's screen and stand on nothing in the world.
+- **Gone when the runner did not see them**: the bag open, asleep, the game's
+  HUD switched off. The watcher's own come back when the replay ends.
+- **While the bar is up it covers them**; it leaves by itself.
+- **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
+- Runs recorded before have none. A quick load needs nothing.

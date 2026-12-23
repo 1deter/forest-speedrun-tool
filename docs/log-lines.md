@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1813 log calls.
+342 prefixes from 1814 log calls.
 
 ## `ActionRecorder`
 
@@ -2381,6 +2381,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: not shown, <..>: <e.Message>`
 - warning `Replay cards: off, a frame failed: <..>: <e.Message>`
 - warning `Replay cards: not shown, not found in the game: its interface.`
+- warning `Replay cards: the game has no '<kind>' here, the runner's are not shown.`
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
 - info `Replay cards: HudGui's fields on no card: <s>.`
@@ -2388,7 +2389,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: off for this run, a reading failed: <..>: <e.Message>`
 - info `Replay cards: off, not found: <_none>.`
 - info `Replay cards: watching <_pieces> piece(s), <Extra.Count> part(s) of the HUD found by what they stand on<..>.`
-- warning `Replay cards: a building's count and keys are not shown, <what>: <..>: <e.Message>`
+- warning `Replay cards: a building's count and keys and the lines at the bottom left are not shown, <what>: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
 ## `Replay dial`

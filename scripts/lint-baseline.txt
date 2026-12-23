@@ -34,6 +34,7 @@ findall	src/Game/SavestateBridge.cs	UnityEngine.Object[] all = Resources.FindObj
 findall	src/Game/SlidingDoorKeeper.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
 findall	src/Game/SlidingDoorKeeper.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
 findall	src/Game/SurvivalBookReader.cs	try { found = Resources.FindObjectsOfTypeAll(type); }
+findall	src/Game/UiWatch.cs	if (memory == null) memory = Resources.FindObjectsOfTypeAll(_widget);
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(lodType);
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(zoneType);
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] lods = high != null ? Resources.FindObjectsOfTypeAll(lodType) : new UnityEngine.Object[0];

@@ -22,6 +22,10 @@ namespace ForestOverlay.Game
     // the game's UiFollowTarget does it, and the HUD's own icons, where the
     // game has them. The watcher's own are hidden with their camera
     // (PromptStage.HideGame).
+    //
+    // The game's lines at the bottom left (T-1603) are its last card, in every view, as the dial is:
+    // each a copy of the game's own of that kind, at the place the watcher's grid has when it is
+    // not away (Game/GameHudLines).
     // ------------------------------------------------------------------
     public sealed class UiStage
     {
@@ -36,6 +40,7 @@ namespace ForestOverlay.Game
             public int State = -1;
             public Quaternion Own;       // as the game has it turned
             public bool Turned;
+            public Transform Base;       // what its place is from; null = the card
         }
 
         private sealed class Card
@@ -78,7 +83,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < UiTrack.Cards; i++)
             {
                 if (i == UiTrack.Cursor || UiTrack.InWorld(i) != world || !set.Has(i)) continue;
-                GameObject root = i < UiTrack.Extra ? UiWatch.RootOf(hud, i) : UiWatch.RootAt(hud, set.WhereOf(i));
+                GameObject root = i < UiTrack.Extra || i == UiTrack.Lines ? UiWatch.RootOf(hud, i) : UiWatch.RootAt(hud, set.WhereOf(i));
                 Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
                 Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
@@ -102,9 +107,19 @@ namespace ForestOverlay.Game
             c.Root.layer = model.layer;
             GameHud.StandCopy(c.Root.transform, of < UiTrack.Holder ? 2 + of : -_cards.Count);   // 0 and 1 are the prompts and the cursor; near 0
             // Under the switched-off root nothing of it runs before it is bare.
-            GameObject go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
+            GameObject go;
+            if (of == UiTrack.Lines)
+            {
+                go = new GameObject();
+                go.layer = model.layer;
+                go.transform.SetParent(c.Root.transform, false);
+            }
+            else
+            {
+                go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
+                Bare(go);
+            }
             go.name = "ForestOverlay_CardCopy";
-            Bare(go);
             c.Root.AddComponent(_panel);
             c.Body = go.transform;
             c.Body.localRotation = Quaternion.Inverse(eye.transform.rotation) * model.transform.rotation;   // the mat's cog stands turned
@@ -115,8 +130,9 @@ namespace ForestOverlay.Game
             UiWatch.Walk(c.Body, found, paths);
             Dictionary<uint, int> widgets = new Dictionary<uint, int>();
             for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
+            if (of == UiTrack.Lines) TakeLines(c, set, widgets);
             Take(c, found, paths, widgets);
-            if (widgets.Count > 0) Made(c, widgets, found);
+            if (widgets.Count > 0 && of != UiTrack.Lines) Made(c, widgets, found);
             if (widgets.Count > 0) Keys(c, widgets);
             missing = widgets.Count;
 
@@ -133,9 +149,47 @@ namespace ForestOverlay.Game
                 c.Follow = new PromptTrack();
                 PromptWatch.FollowScreen(follow, c.Follow);
             }
-            else if (UiTrack.InWorld(of)) c.Body.localPosition = Quaternion.Inverse(eye.transform.rotation) * (model.transform.position - eye.transform.position);
+            else if (UiTrack.InWorld(of)) c.Body.localPosition = Quaternion.Inverse(eye.transform.rotation) * ((of == UiTrack.Lines ? GameHudLines.Home(model.transform) : model.transform.position) - eye.transform.position);
             return c;
         }
+
+        // As many of each kind of line as the run had up at once.
+        private void TakeLines(Card c, UiTrack set, Dictionary<uint, int> widgets)
+        {
+            object hud = UiWatch.Hud();
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            UnityEngine.Object[] memory = null;
+            for (int k = 0; k < set.Kinds.Count; k++)
+            {
+                string kind = set.Kinds[k];
+                Transform model = UiWatch.LineModel(hud, kind, ref memory);
+                if (model == null) { _log.LogWarning("Replay cards: the game has no '" + kind + "' here, the runner's are not shown."); continue; }
+                int most = -1;
+                for (int n = 0; n < MaxLines; n++)
+                {
+                    found.Clear();
+                    paths.Clear();
+                    UiWatch.WalkLine(model, UiWatch.LinePath(kind, n), found, paths);
+                    for (int i = 0; i < paths.Count && most < n; i++) if (widgets.ContainsKey(paths[i])) most = n;
+                }
+                for (int n = 0; n <= most; n++)   // none left out: the keys on them are found by their order
+                {
+                    GameObject go = (GameObject)UnityEngine.Object.Instantiate(model.gameObject, c.Body);
+                    go.name = kind;
+                    Bare(go);
+                    go.transform.localPosition = Vector3.zero;
+                    go.transform.localRotation = Quaternion.identity;
+                    go.transform.localScale = Vector3.one;
+                    found.Clear();
+                    paths.Clear();
+                    UiWatch.WalkLine(go.transform, UiWatch.LinePath(kind, n), found, paths);
+                    Take(c, found, paths, widgets);
+                }
+            }
+        }
+
+        private const int MaxLines = 32;
 
         private static void Bare(GameObject go)
         {
@@ -238,6 +292,7 @@ namespace ForestOverlay.Game
                 p.C = found[i];
                 p.On = on;
                 p.Own = found[i].transform.localRotation;
+                if (c.Of == UiTrack.Lines) p.Base = UiWatch.BaseOf(found[i].transform, c.Body);
                 c.Pieces.Add(p);
                 widgets.Remove(paths[i]);
             }
@@ -253,6 +308,7 @@ namespace ForestOverlay.Game
         private void Show(Card c, float t, bool shown, Camera view)
         {
             if (c.Root == null) return;
+            shown |= c.Of == UiTrack.Lines;
             bool any = false;
             for (int i = 0; shown && i < c.Pieces.Count; i++)
             {
@@ -319,7 +375,7 @@ namespace ForestOverlay.Game
             if (s.Turned) { t.rotation = c.Body.rotation * Quaternion.Euler(0f, 0f, s.Turn); p.Turned = true; }
             else if (p.Turned) { t.localRotation = p.Own; p.Turned = false; }
             Vector3 whole = c.Body.lossyScale, up = t.parent.lossyScale;
-            t.position = c.Body.TransformPoint(s.P);
+            t.position = (p.Base != null ? p.Base : c.Body).TransformPoint(s.P);
             t.localScale = new Vector3(Over(s.Sx * whole.x, up.x), Over(s.Sy * whole.y, up.y), 1f);
         }
 

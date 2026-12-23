@@ -1,7 +1,7 @@
 namespace ForestOverlay.Data
 {
     /// A thing of the game's moved far off screen for a while, by its x alone, and put
-    /// back (Game/GameHudLines: the bottom-left lines over the replay bar). The game may
+    /// back (Game/GameHudLines: the bottom-left lines while a replay is on). The game may
     /// place it again meanwhile: that place is then the one to go back to.
     public sealed class Parked
     {
@@ -29,6 +29,9 @@ namespace ForestOverlay.Data
             _on = false;
             return away ? _home : x;
         }
+
+        /// Where it belongs, `x` being where it is.
+        public float Home(float x) { return _on && x <= _home - Away * 0.5f ? _home : x; }
 
         /// The thing is gone (a load): nothing to put back.
         public void Forget() { _on = false; }
