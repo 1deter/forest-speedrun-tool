@@ -1170,7 +1170,8 @@ played next to each other. Site only, no plugin change.
   them up again). Once paused, each video is put on the frame its number says:
   a hidden page's picture was 8 to 12 frames older after a plain pause (seen on
   the PC with YouTube, T-1353), and *Set* would note a frame not on screen.
-  The holds that keep the two together never do this. SYNCING shows on a wait over a second. A video refused or not answering
+  Not one stopped in its own controls, nor one that ended. The holds that keep
+  the two together never do this. SYNCING shows on a wait over a second. A video refused or not answering
   leaves the other one usable. It runs on a 50 ms
   timer, not rAF: a hidden tab stops frames. Measured on simulated players
   (3 minutes, five networks): 0 seeks, 30 to 54 ms apart, against up to 5.5

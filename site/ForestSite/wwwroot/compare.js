@@ -752,7 +752,7 @@ function comparePage() {
   sync.onStop = (p, jumped) => {
     const i = S.findIndex(s => s.player === p);
     if (jumped) c.last = i;
-    live().filter(j => j !== i).forEach(rest);
+    live().filter(j => j !== i && sync.P.includes(S[j].player)).forEach(rest);   // one still loading is not of the two
   };
   // Keeping the two together runs on its own timer: a hidden tab stops frames, not timers.
   let before = 0, apart = 0;
