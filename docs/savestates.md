@@ -184,13 +184,16 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   now sets `DeadTimes` 0 / `doneDragScene` false as a load does, and one
   that finds the death in progress (`Data/DeathProgress`, tested: `Dead`,
   hanging, the drag-away's cannibals, the death view, a pending
-  `BlackScreen` / `KillPlayer` / `GameOver`, a dead cam - each set only by
+  `BlackScreen` / `KillPlayer` / `KillMeFast` (a drowning or a shark's
+  kill, T-1606) / `GameOver`, a dead cam - each set only by
   the death chain in single player) ends it before anything else
   (`Game/DeathSequence`, game-notes *The death chain and a restore in
   place*): PlayerStats' coroutines and the chain's Invokes stopped, the
   cutscene clones and the rope destroyed, controls, look, body physics,
   animator, cameras (only what the chain changed) and HUD as the game's
-  wake-ups leave them. If anything still shows the death after that, or
+  wake-ups leave them (every hide of the HUD taken back: a drowning hides it
+  once per hit), health 100 if it was at 0, and no new death starts until the
+  restore is through (T-1606). If anything still shows the death after that, or
   a step throws, the restore is a Full load instead (author: only then).
   Go ends it the same way before it moves the player. Proved step by step over
   the bridge (the fall, the drag-away, the hanging, the dead cam) and

@@ -1265,7 +1265,7 @@ known). A fresh launch has both. Its buttons still work on it
 looks it up by path (T-0247).
 
 The plugin's quick-load and practice revive (`Game/DeathHooks.cs`,
-`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath` and `Fell`, so nothing of the
+`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath`, `Fell` and `DeathInWater`, so nothing of the
 death sequence has run when they act.
 
 **The death chain and a restore in place** (decompiled `PlayerStats` +
@@ -1281,7 +1281,10 @@ off, `deathBool`, both FSMs `toDeath`, `Invoke("BlackScreen", 4)`) ->
 `hangingInCaveCutScene`: upside down, `hangingBool`, no rotator, the rope
 `CutScene/hangingPlayerRopeGo` parented to `hipsJnt`; the release is
 `releaseFromHanging` once the plane axe is in hand). A real death:
-`DeadCam` + `PlayerDeadCam`, `Invoke("GameOver", 6)`. **Not in the save:**
+`DeadCam` + `PlayerDeadCam`, `Invoke("GameOver", 6)`. In the water:
+`DeathInWater` (`Dead` stays unset) -> `Invoke("KillMeFast", 7)` -> the
+same cameras and `GameOver`; until then every hit calls `CheckDeath` again
+(bridge: 35 times in one drowning). **Not in the save:**
 `DeadTimes`, `doneDragScene`, `Dead` (bridge: set, capture, change,
 restore in place - the live value stays; a Full load gives 0 / false), so
 a restore in place after a capture made the next death a real one. **The
