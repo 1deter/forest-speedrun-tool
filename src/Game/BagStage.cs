@@ -333,7 +333,7 @@ namespace ForestOverlay.Game
                 if (_mats[i] == null || !ActorReplica.SeveralNamed(set.Names[i])) continue;
                 bool here = _ofBag.ContainsKey(set.Names[i]);
                 if (!here) chance++;
-                if (two++ < 8) twins += (twins.Length > 0 ? ", " : "") + set.Names[i] + (here ? "" : " (not in it)");
+                if (two++ < 40) twins += (twins.Length > 0 ? ", " : "") + set.Names[i] + (here ? "" : " (not in it)");
             }
             if (two > 0) _log.LogInfo("Replay inventory: " + two + " material name(s) of the run belong to several in the game (" + twins + "); the inventory's own is taken" + (chance > 0 ? ", for " + chance + " it has none and the look may be wrong" : "") + ".");
             if (n > 0) _log.LogWarning("Replay inventory: " + n + " material(s) of the run are not loaded here (" + missing + "); those parts show in their own.");
