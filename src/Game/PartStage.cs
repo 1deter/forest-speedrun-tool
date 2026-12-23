@@ -70,6 +70,8 @@ namespace ForestOverlay.Game
             public int Index;
             public bool On, Failed;
             public Component Owner;
+            public Component Mine;        // the live owner, while a stand-in is made for it
+            public GameObject Up;         // the live building the run put up
             public GameObject Target;
             // As found, for the way back.
             public Transform Parent;
@@ -180,10 +182,31 @@ namespace ForestOverlay.Game
                 if (_actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
             for (int i = 0; i < _actors.Count; i++) if (_actors[i].Logs >= 0 && _actors[i].Owner != null) Cover(_actors[i]);
             for (int i = 0; i < _actors.Count; i++) if (_actors[i].Kind.Arc > 0f) Pair(_actors[i]);
+            // Built in the run, with no logs, and still standing here as the run left it:
+            // shown like one that is not here, and the live one is not drawn.
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                if (a.Owner == null || a.Logs >= 0 || a.Kind.Ridden || a.Track.Sort == PartTrack.Piece || (a.Up = UpHere(a)) == null) continue;
+                a.Mine = a.Owner;
+                a.Owner = null;
+            }
             for (int i = 0; i < _actors.Count; i++)
             {
                 Actor a = _actors[i];
                 if (a.By == null && a.Logs < 0 && a.Track.Sort != PartTrack.Piece && a.Kind.Built && (a.Owner == null || a.Kind.Ridden)) Stand(a);
+            }
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                if (a.Mine == null) continue;
+                a.Owner = a.Mine;
+                if (a.By != null && !_standIns.Contains(a.By)) a.By = null;   // none could be made: the live one is shown moving
+                if (a.By == null || a.By.Live != null) continue;
+                // One of its stand-ins hides it: two would each look for what the other has hidden.
+                bool hidden = false;
+                for (int k = 0; k < _standIns.Count; k++) hidden |= ReferenceEquals(_standIns[k].Live, a.Up);
+                if (!hidden) a.By.Live = a.Up;
             }
             for (int i = 0; i < _actors.Count; i++) if (Resolve(_actors[i])) here++;
             _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in" +
@@ -426,6 +449,21 @@ namespace ForestOverlay.Game
                 _standIns.Add(s);
             }
             s.For.Add(a);
+        }
+
+        // The live building this owner is part of, if the run put it up; null for one from before it.
+        private GameObject UpHere(Actor a)
+        {
+            if (!a.Kind.Built || a.Kind.Owner == PartTable.Blueprint) return null;
+            for (int i = 0; i < _run.Buildings.Count; i++)
+            {
+                RunBuilding b = _run.Buildings[i];
+                if (b.State != RunBuilding.Built || b.Pieces != null && b.Pieces.Items.Count > 0 || b.T > a.Track.From + 1f) continue;
+                GameObject top = null;
+                for (Transform at = a.Owner.transform; at != null; at = at.parent) if ((at.position - b.P).sqrMagnitude <= 0.0025f) top = at.gameObject;
+                if (top != null) return top;
+            }
+            return null;
         }
 
         // The other parts that name this log: a log is named by where it first stood.

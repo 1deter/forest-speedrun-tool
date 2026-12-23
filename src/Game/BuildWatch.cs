@@ -352,7 +352,7 @@ namespace ForestOverlay.Game
                         _again.Add(w);
                     }
                     if (ReadPieces(t, w)) DropBlueprint(w);
-                    PartWatch.Built(w.P, t);
+                    if (_pieces.Contains(c.GetType())) PartWatch.Built(w.P, t);   // gates and doors are walls
                     return;
                 }
                 // A piece of the wall placed just now.

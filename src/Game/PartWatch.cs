@@ -81,11 +81,13 @@ namespace ForestOverlay.Game
             public Quaternion R;
         }
 
-        private struct Spot
+        private sealed class Spot
         {
             public Vector3 P;
             public Transform Root;      // null: not known, looked for by its place
-            public int Frame;
+            public int Looks;
+            public float Until;         // Time.unscaledTime
+            public HashSet<int> Asked;  // the transforms whose scripts were read
         }
 
         private struct Beside
@@ -100,7 +102,8 @@ namespace ForestOverlay.Game
         private const float TakeReach = 5f, TakeFor = 1.5f;
         private const int MaxFollowed = 256;
         private const float NearEvery = 0.5f, NearReach = 3f;
-        private const int NewFrames = 10;          // a building is there in the frame after, its colliders with the next physics step
+        private const float NewFor = 0.25f;        // seconds until a new building's colliders are surely there: a few physics steps
+        private const int RootLooks = 3;
         private const int NewANear = 16;           // colliders asked for the first time, each look
 
         /// Set while a timed run records. Off, the prefix returns at once.
@@ -726,10 +729,11 @@ namespace ForestOverlay.Game
         public static void Built(Vector3 p, Transform root)
         {
             if (!Recording || NewKinds.Count == 0) return;
-            Spot s;
+            Spot s = new Spot();
             s.P = p;
             s.Root = root;
-            s.Frame = Time.frameCount;
+            s.Until = Time.unscaledTime + NewFor;
+            if (root == null) s.Asked = new HashSet<int>();
             // With its logs: read at once, still as it was made.
             if (root == null || !Found(s)) New.Add(s);
         }
@@ -737,14 +741,16 @@ namespace ForestOverlay.Game
         private static void LookNew()
         {
             for (int i = New.Count - 1; i >= 0; i--)
-                if (Time.frameCount - New[i].Frame > NewFrames || Found(New[i])) New.RemoveAt(i);
+                if (Found(New[i]) || Time.unscaledTime > New[i].Until || New[i].Asked == null && New[i].Looks >= RootLooks) New.RemoveAt(i);
         }
 
         private static bool Found(Spot s)
         {
             bool any = false;
+            s.Looks++;
             try
             {
+                if (s.Asked == null && s.Root == null) return true;   // taken down already
                 if (s.Root != null)
                 {
                     s.Root.GetComponentsInChildren(true, Scripts);
@@ -756,12 +762,14 @@ namespace ForestOverlay.Game
                     for (int i = 0; i < n; i++)
                         for (Transform at = Hits[i].transform; at != null; at = at.parent)
                         {
+                            if (!s.Asked.Add(at.GetInstanceID())) break;   // and so were those above it
                             at.GetComponents(Scripts);
                             for (int k = 0; k < Scripts.Count; k++)
                                 if (IsNew(Scripts[k]) && !Parts.Contains(Scripts[k]) && StandsAt(at, s.P)) Parts.Add(Scripts[k]);
                         }
                 }
                 for (int i = 0; i < Parts.Count; i++) any |= FollowNew(Parts[i], KindOfNew(Parts[i].GetType()));
+                if (!any && Parts.Count > 0 && s.Asked != null) s.Asked.Clear();   // its parts are not there yet
             }
             catch (Exception e) { Say(e); any = true; }
             Scripts.Clear();
