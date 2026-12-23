@@ -1,0 +1,41 @@
+  ok    slot 5 loaded in 20 s
+  129 kinds
+  15 kinds, 15 with a place
+    ll static:ForestOverlay.Game.BuildProbe Stand 596.0 -613.0 0 stands
+    l static:ForestOverlay.Game.BuildProbe Make Decoration_skull holds Ghost_Decoration_skull(Clone)
+    wait 0.5 
+    call static:ForestOverlay.Game.BuildProbe Aim 596.0 -609.0 4 nothing to aim
+    wait 0.2 
+    call static:ForestOverlay.Game.BuildProbe Place placed Ghost_Decoration_skull(Clone) at 596.01,-609.13
+    wait 1 
+    ll static:ForestOverlay.Game.BuildProbe Build 596.0 -609.0 9  built Ghost_Decoration_skull(Clone)
+    wait 1 
+    940942/scratchpad/s13-202035/Decoration_skull.own.before.txt 6 drawn
+clock running
+  Platform placed        0 frame(s) of 12 ms or more 
+  Platform finished      1 frame(s) of 12 ms or more: 26 ms  
+  LogCabin placed        0 frame(s) of 12 ms or more 
+  LogCabin finished      1 frame(s) of 12 ms or more: 44 ms  
+  Cross placed           0 frame(s) of 12 ms or more 
+  Cross finished         1 frame(s) of 12 ms or more: 27 ms  
+  Shelter placed         0 frame(s) of 12 ms or more 
+  Shelter finished       2 frame(s) of 12 ms or more: 35 ms , 34 ms  
+  Table placed           0 frame(s) of 12 ms or more 
+  Table finished         1 frame(s) of 12 ms or more: 28 ms  
+  Bed placed             0 frame(s) of 12 ms or more 
+  Bed finished           1 frame(s) of 12 ms or more: 26 ms  
+  cabin hit 1            1 frame(s) of 12 ms or more: 44 ms  
+  cabin hit 2            1 frame(s) of 12 ms or more: 40 ms  
+  cabin hit 3            1 frame(s) of 12 ms or more: 43 ms  
+  nothing                0 frame(s) of 12 ms or more 
+  first run: 15 buildings, 556 meshes; 1332 readings, 0.100 ms each, worst 0.411 ms, 0 over 0.5 ms; sweep 50 m
+[] after restart: armed: e2e every blueprint
+clock running
+clock finished 00:06.705   NEW BEST looked at 3.9686
+  second run: 0 buildings, 0 meshes; 192 readings, 0.012 ms each, worst 0.252 ms, 0 over 0.5 ms; sweep 50 m
+replay length 6.7046
+start differences: 6 missing (default x2, Stick_03, Stick_02, ...); 1 too much (DecorationSkull_LOD2)
+   skull lines: [('DecorationSkull_LOD2', 'ForestOverlay_Building')] run: []
+at differences: 4 missing (Stick_03, Stick_02, Stick_01, ...)
+   skull lines: [] run: []
+C:\Users\user\AppData\Local\Temp\claude\s\912636940942\scratchpad\s13-202035
