@@ -1,0 +1,32 @@
+rt 695.641 run Armed 0.000 HELD flame False sparks 0 burning False
+rt 695.780 run Armed 0.000 START event:/player/actions/lighter_on
+rt 695.785 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 695.785 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 697.292 run Armed 0.000 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 697.789 run Armed 0.000 HELD flame False sparks 0 burning False
+rt 698.283 run Armed 0.000 START event:/player/actions/lighter_on
+rt 698.287 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 698.287 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 698.831 run Armed 0.000 START event:/combat/molotov_light
+rt 698.831 run Armed 0.000 START event:/combat/molotov_held
+rt 698.833 run Armed 0.000 PLAYING 0 -> 1 event:/combat/molotov_light
+rt 698.833 run Armed 0.000 PLAYING 0 -> 1 event:/combat/molotov_held
+rt 699.725 run Armed 0.000 NOTE watch
+rt 699.839 REPLAY 0.000 PLAYING 1 -> 0 event:/combat/molotov_light
+rt 699.839 REPLAY 0.000 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 699.839 REPLAY 0.000 PLAYING 1 -> 0 event:/combat/molotov_held
+rt 699.864 REPLAY 0.017 START event:/combat/weapon_fire
+rt 699.869 REPLAY 0.017 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 703.427 REPLAY 3.579 NOTE esc
+rt 703.451 run Armed 0.000 PLAYING 0 -> 1 event:/combat/molotov_light
+rt 703.451 run Armed 0.000 PLAYING 0 -> 1 event:/combat/molotov_held
+rt 703.480 run Armed 0.000 PLAYING 1 -> 0 event:/combat/weapon_fire
+rt 706.508 run Armed 0.000 NOTE stash
+rt 706.529 run Armed 0.000 PLAYING 0 -> 1 event:/player/foley/molotov_liquid
+rt 706.545 run Armed 0.000 PLAYING 1 -> 0 event:/player/foley/molotov_liquid
+rt 706.644 run Armed 0.000 PLAYING 1 -> 0 event:/combat/molotov_light
+rt 706.644 run Armed 0.000 PLAYING 1 -> 0 event:/combat/molotov_held
+rt 707.787 run Armed 0.000 HELD flame False sparks 0 burning False
+rt 708.280 run Armed 0.000 START event:/player/actions/lighter_on
+rt 708.284 run Armed 0.000 HELD flame False sparks 1 burning False
+rt 708.284 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
