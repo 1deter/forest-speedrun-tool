@@ -23,6 +23,10 @@ namespace ForestOverlay.Data
         public Vector3 P;
         public float Yaw;
         public float Pitch;
+        /// From P to where the body, with the camera on it, was drawn (BodyLagTrack); zero for an older run.
+        public Vector3 Lag;
+        /// The body's place.
+        public Vector3 Body { get { return P + Lag; } }
         /// The view's height above P (the recorded one, else DefaultEye).
         public float Eye;
         /// False: the run has no look track - Yaw is where it moved, Pitch 0.
@@ -165,6 +169,7 @@ namespace ForestOverlay.Data
             if (t > end) t = end;
             if (t < 0f) t = 0f;
             pose.P = PositionAt(a.Samples, t);
+            if (a.BodyLag != null) pose.Lag = a.BodyLag.At(t);
 
             if (a.Looks.Count > 0)
             {
@@ -206,12 +211,12 @@ namespace ForestOverlay.Data
         }
 
         /// The wire figure's height from its feet (GhostBody.FeetBelow under
-        /// the recorded position): the recorded eye + the top of the head (a
+        /// the body's place): the recorded eye + the top of the head (a
         /// crouch is shorter), else the body's.
         public static float FigureHeight(GhostPose g)
         {
             if (!g.HasLook) return GhostBody.Height;
-            float h = GhostBody.FeetBelow + g.Eye + 0.33f;
+            float h = GhostBody.FeetBelow + g.Eye - g.Lag.y + 0.33f;
             return h < 2.4f ? 2.4f : (h > 5f ? 5f : h);
         }
 
@@ -221,7 +226,8 @@ namespace ForestOverlay.Data
         public static CamPose FirstPerson(GhostPose g)
         {
             CamPose c;
-            c.Position = g.P + new Vector3(0f, g.HasLook ? g.Eye : DefaultEye, 0f);
+            // The recorded eye has the body's height in it already.
+            c.Position = g.P + new Vector3(g.Lag.x, g.HasLook ? g.Eye : DefaultEye + g.Lag.y, g.Lag.z);
             c.Pitch = Math.Max(-89f, Math.Min(89f, g.Pitch));
             c.Yaw = g.Yaw;
             return c;

@@ -22,14 +22,14 @@ namespace ForestOverlay.Game
     //                          _tapesInfo[_loadedTapeIndex]._path, or _rewindClipName
     //                          while _rewinding, in _targetMaterial's _EmissionMap
     // ------------------------------------------------------------------
-    internal static class HeldView
+    public static class HeldView
     {
         private static readonly Type Drawer = GameBridge.FindGameType("TheForest.Items.World.CaveMapDrawer");
-        internal static readonly Type Camcorder = GameBridge.FindGameType("TheForest.Items.Special.CamCorderControler");
-        internal static readonly int Emission = Shader.PropertyToID("_EmissionMap");
+        public static readonly Type Camcorder = GameBridge.FindGameType("TheForest.Items.Special.CamCorderControler");
+        public static readonly int Emission = Shader.PropertyToID("_EmissionMap");
 
         /// What is missing after a game update, for one log line ("" = all there).
-        internal static string Missing()
+        public static string Missing()
         {
             string m = "";
             string[] map = { "_colors", "_toColor", "_targetMeshFilter", "_playerPositionPin", "_mapXmin", "_mapXmax", "_mapZmin", "_mapZmax" };
@@ -47,7 +47,7 @@ namespace ForestOverlay.Game
         }
 
         /// The player's map drawer; null without one.
-        internal static Component FindDrawer()
+        public static Component FindDrawer()
         {
             Component player = HeldFx.Local("Transform") as Component;
             Component[] all = Drawer == null || player == null ? null : player.GetComponentsInChildren(Drawer, true);
@@ -83,21 +83,21 @@ namespace ForestOverlay.Game
         }
 
         /// The one the player owns; null while there is none.
-        internal static object FindCamcorder()
+        public static object FindCamcorder()
         {
             object o = Instance != null ? Instance() : null;
             return o as UnityEngine.Object != null ? o : null;
         }
 
         /// The material the films are put in; null = none. The watcher's own too: never written.
-        internal static Material Screen()
+        public static Material Screen()
         {
             object cam = FindCamcorder();
             return cam == null || Player == null ? null : HeldFx.Field<Material>(Player(cam), "_targetMaterial");
         }
 
         /// The player's own camcorder plays a film.
-        internal static bool FilmPlaying()
+        public static bool FilmPlaying()
         {
             object cam = FindCamcorder();
             object player = cam == null || Player == null ? null : Player(cam);
@@ -114,7 +114,7 @@ namespace ForestOverlay.Game
         }
 
         /// The film it plays, a path in the game's Resources; "" = none.
-        internal static string Film()
+        public static string Film()
         {
             if (!FilmPlaying()) return "";
             object cam = FindCamcorder();
@@ -125,18 +125,18 @@ namespace ForestOverlay.Game
         }
 
         /// The map's corners; null = it cannot be read.
-        internal static Color[] ColorsOf(Component drawer) { return Colors == null ? null : Colors(drawer) as Color[]; }
+        public static Color[] ColorsOf(Component drawer) { return Colors == null ? null : Colors(drawer) as Color[]; }
 
-        internal static float LowerEdge(Component drawer) { return MapZ != null ? MapZ(drawer) : 0f; }
+        public static float LowerEdge(Component drawer) { return MapZ != null ? MapZ(drawer) : 0f; }
 
-        internal static Color Drawn(Component drawer)
+        public static Color Drawn(Component drawer)
         {
             FieldInfo f = Drawer.GetField("_toColor", HeldFx.Any);
             return f != null && f.FieldType == typeof(Color) ? (Color)f.GetValue(drawer) : new Color(1f, 1f, 1f, 1f);
         }
 
         /// The held model with this transform in it: its item id; -1 = none.
-        internal static int ModelOf(Transform t, Dictionary<int, GameObject> models)
+        public static int ModelOf(Transform t, Dictionary<int, GameObject> models)
         {
             if (t == null) return -1;
             foreach (KeyValuePair<int, GameObject> kv in models) if (kv.Value != null && t.IsChildOf(kv.Value.transform)) return kv.Key;
@@ -146,7 +146,7 @@ namespace ForestOverlay.Game
 
     /// Reads it on the recorder's 30 Hz tick: only what is in the hands, and
     /// nothing is allocated while it stays the same.
-    internal sealed class HeldViewReader
+    public sealed class HeldViewReader
     {
         private sealed class Clip
         {

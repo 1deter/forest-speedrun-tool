@@ -39,7 +39,6 @@
 
     <!-- Their keepers and readers in Game/. -->
     <PracticeSources Include="$(RepoRoot)src/Game/ActionRecorder.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/AnimReader.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
@@ -58,17 +57,13 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SoundStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/BodyLook.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BodyLookCopy.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/HeldFx.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldFxCopy.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/HeldUpgrades.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldUpgradesCopy.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/HeldView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldViewCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HandBookCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSound.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/ScreenFx.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ScreenFxShow.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerLightsHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureModel.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BlueprintKeeper.cs" />

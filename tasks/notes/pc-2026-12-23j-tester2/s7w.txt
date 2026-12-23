@@ -1,0 +1,84 @@
+  ok    slot 5 loaded in 21 s
+raft [('#-598694', (693.01, 43.29, -310.62))]
+  seat (691.39, 42.34, -312.25)
+  state ['RaftPush._state = DriverLocked  (States)']
+   at (690.58, 41.84, -298.02)
+   at (693.37, 41.84, -285.44)
+   at (700.94, 41.84, -274.79)
+  state ['RaftPush._state = DriverStanding  (States)']
+  samples 37 longest 0.009999999999999787
+house [('#-607286', (700.44, 42.92, -243.04))]
+  seat (698.86, 41.96, -244.69)
+  state ['RaftPush._state = DriverLocked  (States)']
+   at (689.72, 41.6, -231.06)
+   at (691.23, 41.6, -217.14)
+   at (693.93, 41.6, -204.62)
+  state ['RaftPush._state = DriverStanding  (States)']
+  samples 37 longest 0.012999999999998124
+  recorder: 2 buildings, 103 meshes; 1184 readings, 0.068 ms each, worst 0.867 ms, 3 over 0.5 ms; sweep 50 m
+  finished in 00:44.202
+  replay length 44.2015
+reports\t2\s7w-205058
+== raft
+   t 8.36 parts 19 missing [] extra 0 off median 0.003 worst 0.007 turned 0.9 camera 0.010
+   t 11.65 parts 24 missing [] extra 0 off median 0.013 worst 0.013 turned 0.6 camera 0.010
+   t 11.77 parts 24 missing [] extra 0 off median 0.011 worst 0.012 turned 0.5 camera 0.020
+   t 11.88 parts 24 missing [] extra 0 off median 0.008 worst 0.010 turned 1.3 camera 0.010
+   t 13.23 parts 24 missing [] extra 0 off median 0.003 worst 0.004 turned 0.6 camera 0.051
+   t 13.35 parts 24 missing [] extra 0 off median 0.006 worst 0.008 turned 0.6 camera 0.032
+   t 13.89 parts 24 missing [] extra 0 off median 0.012 worst 0.018 turned 0.7 camera 0.010
+   t 14.01 parts 24 missing [] extra 0 off median 0.011 worst 0.012 turned 0.8 camera 0.022
+   t 14.12 parts 24 missing [] extra 0 off median 0.017 worst 0.025 turned 1.2 camera 0.022
+   t 15.46 parts 24 missing [] extra 0 off median 0.004 worst 0.007 turned 1.4 camera 0.036
+   t 16.01 parts 24 missing [] extra 0 off median 0.011 worst 0.011 turned 0.9 camera 0.017
+   t 16.12 parts 24 missing [] extra 0 off median 0.009 worst 0.010 turned 1.2 camera 0.022
+   t 16.23 parts 24 missing [] extra 0 off median 0.005 worst 0.006 turned 1.1 camera 0.030
+   t 17.56 parts 24 missing [] extra 0 off median 0.009 worst 0.009 turned 0.9 camera 0.050
+   t 17.68 parts 24 missing [] extra 0 off median 0.002 worst 0.003 turned 1.3 camera 0.033
+   t 20.26 parts 20 missing [''] extra 0 off median 0.004 worst 0.005 turned 1.4 camera 0.108
+   t 20.37 parts 20 missing [''] extra 0 off median 0.003 worst 0.005 turned 1.4 camera 0.150
+   t 20.49 parts 20 missing [''] extra 0 off median 0.003 worst 0.006 turned 1.4 camera 0.202
+   t 21.83 parts 20 missing [''] extra 0 off median 0.003 worst 0.006 turned 1.4 camera 0.000
+   1x: 11.66: off 0.007/0.007 miss 0 extra 3 cam 0.011 | 11.72: off 0.010/0.011 miss 0 extra 3 cam 0.021 | 11.78: off 0.009/0.010 miss 0 extra 3 cam 0.017 | 11.84: off 0.005/0.006 miss 0 extra 3 cam 0.023 | 11.89: off 0.005/0.007 miss 0 extra 3 cam 0.014
+   1x: 13.84: off 0.011/0.017 miss 0 extra 3 cam 0.011 | 13.89: off 0.009/0.014 miss 0 extra 3 cam 0.021 | 13.95: off 0.005/0.007 miss 0 extra 3 cam 0.008 | 14.00: off 0.005/0.006 miss 0 extra 3 cam 0.028 | 14.06: off 0.012/0.014 miss 0 extra 3 cam 0.029 | 14.11: off 0.016/0.022 miss 0 extra 3 cam 0.034
+   1x: 16.01: off 0.011/0.011 miss 0 extra 3 cam 0.024 | 16.07: off 0.007/0.007 miss 0 extra 3 cam 0.020 | 16.12: off 0.002/0.003 miss 0 extra 3 cam 0.027 | 16.18: off 0.002/0.003 miss 0 extra 3 cam 0.023 | 16.23: off 0.007/0.008 miss 0 extra 3 cam 0.028
+   1x: 20.22: off 0.004/0.005 miss 1 extra 4 cam 0.044 | 20.28: off 0.004/0.005 miss 1 extra 4 cam 0.108 | 20.33: off 0.004/0.005 miss 1 extra 4 cam 0.138 | 20.39: off 0.004/0.006 miss 1 extra 4 cam 0.137 | 20.44: off 0.004/0.006 miss 1 extra 4 cam 0.155
+   half: 11.67: off 0.002/0.003 miss 0 extra 3 cam 0.013 | 11.70: off 0.002/0.004 miss 0 extra 3 cam 0.008 | 11.73: off 0.003/0.004 miss 0 extra 3 cam 0.008 | 11.76: off 0.005/0.005 miss 0 extra 3 cam 0.023 | 11.79: off 0.005/0.005 miss 0 extra 3 cam 0.016 | 11.82: off 0.007/0.008 miss 0 extra 3 cam 0.013 | 11.85: off 0.002/0.002 miss 0 extra 3 cam 0.020 | 11.88: off 0.007/0.008 miss 0 extra 3 cam 0.014
+   half: 13.86: off 0.003/0.005 miss 0 extra 3 cam 0.014 | 13.89: off 0.012/0.017 miss 0 extra 3 cam 0.019 | 13.92: off 0.003/0.004 miss 0 extra 3 cam 0.004 | 13.95: off 0.007/0.009 miss 0 extra 3 cam 0.005 | 13.98: off 0.001/0.003 miss 0 extra 3 cam 0.022 | 14.01: off 0.007/0.008 miss 0 extra 3 cam 0.022 | 14.04: off 0.007/0.009 miss 0 extra 3 cam 0.026 | 14.07: off 0.009/0.012 miss 0 extra 3 cam 0.027
+   half: 16.03: off 0.002/0.003 miss 0 extra 3 cam 0.025 | 16.06: off 0.011/0.011 miss 0 extra 3 cam 0.022 | 16.09: off 0.002/0.004 miss 0 extra 3 cam 0.025 | 16.12: off 0.007/0.008 miss 0 extra 3 cam 0.021 | 16.14: off 0.001/0.003 miss 0 extra 3 cam 0.021 | 16.17: off 0.005/0.006 miss 0 extra 3 cam 0.025 | 16.20: off 0.005/0.006 miss 0 extra 3 cam 0.022 | 16.23: off 0.003/0.004 miss 0 extra 3 cam 0.030
+   half: 20.23: off 0.004/0.005 miss 1 extra 4 cam 0.079 | 20.26: off 0.004/0.005 miss 1 extra 4 cam 0.109 | 20.30: off 0.004/0.005 miss 1 extra 4 cam 0.140 | 20.33: off 0.004/0.005 miss 1 extra 4 cam 0.146 | 20.36: off 0.004/0.005 miss 1 extra 4 cam 0.151 | 20.39: off 0.004/0.005 miss 1 extra 4 cam 0.150 | 20.41: off 0.004/0.006 miss 1 extra 4 cam 0.152 | 20.45: off 0.004/0.006 miss 1 extra 4 cam 0.168
+== house
+   t 29.59 parts 82 missing [] extra 8 off median 0.000 worst 0.000 turned 1.7 camera 0.010
+   t 32.86 parts 87 missing [] extra 8 off median 0.017 worst 0.017 turned 1.7 camera 0.014
+   t 32.97 parts 87 missing [] extra 8 off median 0.023 worst 0.024 turned 1.5 camera 0.017
+   t 33.07 parts 87 missing [] extra 8 off median 0.033 worst 0.034 turned 1.4 camera 0.014
+   t 34.40 parts 87 missing [] extra 8 off median 0.045 worst 0.047 turned 1.6 camera 0.014
+   t 34.51 parts 87 missing [] extra 8 off median 0.015 worst 0.017 turned 1.6 camera 0.014
+   t 35.07 parts 87 missing [] extra 0 off median 0.021 worst 0.028 turned 1.8 camera 0.000
+   t 35.18 parts 87 missing [] extra 0 off median 0.031 worst 0.037 turned 1.7 camera 0.010
+   t 35.29 parts 87 missing [] extra 0 off median 0.049 worst 0.063 turned 1.8 camera 0.000
+   t 36.84 parts 87 missing [] extra 0 off median 0.032 worst 0.034 turned 1.6 camera 0.010
+   t 37.38 parts 87 missing [] extra 0 off median 0.006 worst 0.009 turned 1.5 camera 0.024
+   t 37.50 parts 87 missing [] extra 0 off median 0.029 worst 0.031 turned 1.7 camera 0.010
+   t 37.61 parts 87 missing [] extra 0 off median 0.005 worst 0.007 turned 1.4 camera 0.010
+   t 38.96 parts 87 missing [] extra 0 off median 0.021 worst 0.027 turned 1.6 camera 0.040
+   t 39.07 parts 87 missing [] extra 0 off median 0.021 worst 0.026 turned 1.6 camera 0.010
+   t 41.87 parts 83 missing [''] extra 0 off median 0.003 worst 0.005 turned 1.6 camera 0.104
+   t 42.00 parts 83 missing [''] extra 0 off median 0.002 worst 0.005 turned 1.6 camera 0.233
+   t 42.13 parts 83 missing [''] extra 0 off median 0.003 worst 0.005 turned 1.6 camera 0.165
+   t 43.48 parts 82 missing [] extra 0 off median 0.003 worst 0.005 turned 1.6 camera 0.000
+   1x: 32.88: off 0.009/0.009 miss 0 extra 11 cam 0.017 | 32.94: off 0.004/0.005 miss 0 extra 11 cam 0.011 | 33.00: off 0.016/0.019 miss 0 extra 11 cam 0.016 | 33.06: off 0.029/0.029 miss 0 extra 11 cam 0.027 | 33.12: off 0.063/0.063 miss 0 extra 11 cam 0.022
+   1x: 35.02: off 0.012/0.016 miss 0 extra 3 cam 0.015 | 35.09: off 0.016/0.022 miss 0 extra 3 cam 0.002 | 35.15: off 0.007/0.008 miss 0 extra 3 cam 0.007 | 35.21: off 0.036/0.049 miss 0 extra 3 cam 0.013 | 35.27: off 0.045/0.057 miss 0 extra 3 cam 0.018
+   1x: 37.38: off 0.002/0.005 miss 0 extra 3 cam 0.021 | 37.45: off 0.008/0.010 miss 0 extra 3 cam 0.015 | 37.52: off 0.021/0.023 miss 0 extra 3 cam 0.007 | 37.59: off 0.027/0.029 miss 0 extra 3 cam 0.015 | 37.65: off 0.045/0.047 miss 0 extra 3 cam 0.018
+   1x: 41.82: off 0.002/0.005 miss 1 extra 5 cam 0.017 | 41.88: off 0.002/0.005 miss 1 extra 5 cam 0.102 | 41.94: off 0.002/0.005 miss 1 extra 5 cam 0.145 | 42.02: off 0.002/0.005 miss 1 extra 5 cam 0.242 | 42.08: off 0.002/0.005 miss 1 extra 5 cam 0.149
+   half: 32.89: off 0.001/0.001 miss 0 extra 11 cam 0.010 | 32.91: off 0.017/0.017 miss 0 extra 11 cam 0.011 | 32.94: off 0.005/0.007 miss 0 extra 11 cam 0.013 | 32.98: off 0.018/0.020 miss 0 extra 11 cam 0.017 | 33.01: off 0.023/0.025 miss 0 extra 11 cam 0.010
+   half: 35.04: off 0.010/0.013 miss 0 extra 3 cam 0.010 | 35.07: off 0.017/0.023 miss 0 extra 3 cam 0.003 | 35.10: off 0.036/0.046 miss 0 extra 3 cam 0.005 | 35.13: off 0.003/0.007 miss 0 extra 3 cam 0.008 | 35.16: off 0.018/0.020 miss 0 extra 3 cam 0.006 | 35.19: off 0.028/0.036 miss 0 extra 3 cam 0.004 | 35.22: off 0.039/0.053 miss 0 extra 3 cam 0.006 | 35.25: off 0.046/0.059 miss 0 extra 3 cam 0.007
+   half: 37.41: off 0.028/0.031 miss 0 extra 3 cam 0.014 | 37.44: off 0.002/0.004 miss 0 extra 3 cam 0.013 | 37.46: off 0.012/0.014 miss 0 extra 3 cam 0.004 | 37.50: off 0.026/0.027 miss 0 extra 3 cam 0.005 | 37.53: off 0.024/0.026 miss 0 extra 3 cam 0.004 | 37.56: off 0.031/0.032 miss 0 extra 3 cam 0.003 | 37.59: off 0.026/0.028 miss 0 extra 3 cam 0.008 | 37.62: off 0.007/0.010 miss 0 extra 3 cam 0.012
+   half: 41.84: off 0.002/0.005 miss 1 extra 5 cam 0.057 | 41.87: off 0.002/0.005 miss 1 extra 5 cam 0.110 | 41.90: off 0.002/0.005 miss 1 extra 5 cam 0.126 | 41.93: off 0.002/0.005 miss 1 extra 5 cam 0.153 | 41.97: off 0.002/0.005 miss 1 extra 5 cam 0.192 | 42.00: off 0.002/0.005 miss 1 extra 5 cam 0.225 | 42.02: off 0.002/0.005 miss 1 extra 5 cam 0.168 | 42.05: off 0.002/0.005 miss 1 extra 5 cam 0.137
+  sheet reports\t2\s7w-205058\sheet_0.jpg
+  sheet reports\t2\s7w-205058\sheet_1.jpg
+  sheet reports\t2\s7w-205058\sheet_2.jpg
+
+real	2m39.355s
+user	0m0.030s
+sys	0m0.000s

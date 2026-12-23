@@ -242,6 +242,7 @@ namespace ForestOverlay.Game
             }
             _cursor = new HeldFxTrack.Cursor(track);
             _strikeSound = HeldFx.StrikeSound(out _soundAt);
+            if (!HeldSound.CanStart && _log != null) _log.LogWarning("Held lights: FMOD_StudioEventEmitter.CreateStartOnAwakeEmitter not found, so burning things are silent.");
             if (_log != null)
                 _log.LogInfo("Held lights: " + track.Parts.Count + " parts and " + track.Keys.Count + " changes in the run, " +
                              (missing == 0 ? "all on the copy." : missing + " not on the copy (first: " + first + ")."));

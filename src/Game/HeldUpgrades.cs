@@ -17,12 +17,12 @@ namespace ForestOverlay.Game
     // holder has no other children. So the holder's children are the whole
     // picture: they are read, not the lists behind them.
     // ------------------------------------------------------------------
-    internal static class HeldUpgrades
+    public static class HeldUpgrades
     {
         private static readonly Type Coop = GameBridge.FindGameType("CoopWeaponUpgrades");
 
         /// What is missing after a game update, for one log line ("" = all there).
-        internal static string Missing()
+        public static string Missing()
         {
             string m = "";
             if (Coop == null || Coop.GetField("_mirror", HeldFx.Any) == null) m += " CoopWeaponUpgrades._mirror";
@@ -31,7 +31,7 @@ namespace ForestOverlay.Game
         }
 
         /// The holders on a live held model; empty for one that takes no upgrades.
-        internal static List<Transform> HoldersOf(GameObject model)
+        public static List<Transform> HoldersOf(GameObject model)
         {
             List<Transform> found = new List<Transform>();
             Component[] coop = Coop == null ? null : model.GetComponentsInChildren(Coop, true);
@@ -48,14 +48,14 @@ namespace ForestOverlay.Game
         }
 
         /// `t` is an upgrade, or a part of one.
-        internal static bool IsUpgrade(Transform t, List<Transform> holders)
+        public static bool IsUpgrade(Transform t, List<Transform> holders)
         {
             for (int i = 0; i < holders.Count; i++) if (t != holders[i] && t.IsChildOf(holders[i])) return true;
             return false;
         }
 
         /// A prefab's or its copy's name, as it stands in a line.
-        internal static string NameOf(Transform t)
+        public static string NameOf(Transform t)
         {
             string name = t.name;
             const string clone = "(Clone)";
@@ -65,7 +65,7 @@ namespace ForestOverlay.Game
 
         /// Name -> prefab, of everything the game can stick on a weapon
         /// (UpgradeCog.SupportedItemsCache, full from the inventory's Awake on).
-        internal static Dictionary<string, Transform> Prefabs()
+        public static Dictionary<string, Transform> Prefabs()
         {
             Dictionary<string, Transform> found = new Dictionary<string, Transform>();
             object cog = HeldFx.Field<object>(HeldFx.Field<object>(HeldFx.Local("Inventory"), "_craftingCog"), "_upgradeCog");
@@ -84,7 +84,7 @@ namespace ForestOverlay.Game
     /// Reads the held weapons' upgrades on the recorder's 30 Hz tick: a count
     /// and two references per holder, and the pieces themselves only when those
     /// differ. The game only adds pieces at the end or takes all of them off.
-    internal sealed class HeldUpgradesReader
+    public sealed class HeldUpgradesReader
     {
         private sealed class Holder
         {

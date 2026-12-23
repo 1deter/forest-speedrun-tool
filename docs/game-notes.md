@@ -253,6 +253,9 @@ player 0 with these maps, and which read (`Input.player.GetButton("Take")`
 / `"Back"` / `GetAxis("Vertical")`, the joystick itself, or Unity's
 `Input.GetKey("joystick button 0")`) sees A, B and the D-pad while the
 plugin's window holds `Menu`. The probe: tasks/notes/T-0700-pad-probe.txt.
+**Built on it anyway (T-0700, 2026-12-23):** `Game/PadInput` asks player 0
+for `Take`, `Back` and `Vertical` while `Input.IsGamePad`. If the probe shows
+another read, only that file changes.
 
 **Keys with two actions, and runners' rebinds (bridge + SendInput,
 2026-10-16, T-0361).** The shipped Default keyboard map binds some keys
@@ -1821,7 +1824,11 @@ live, 2026-12-23, T-1355): `ForceLocalPosZero.LateUpdate` keeps its own world
 writes it to the body, so after a teleport at `timeScale` 0 body, head and
 camera stay at the old place. `ForcedUpdate()` (called by nothing in the
 game) puts them right at once; it leaves `velRef`, which the game's own
-`forcePositionUpdate` branch zeroes. The recorded position is the capsule's middle (4.7 high), the
+`forcePositionUpdate` branch zeroes. So the drawn body and the camera trail the
+player by about speed x 0.06 s (0.15 m walking, 0.8 m running, falls too);
+not on a rope or under root motion (IL: there it is set, not eased), nor while
+the component is off (a ride, a cutscene). A run holds where the body was drawn
+since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
@@ -6324,6 +6331,11 @@ in 3 of 3 exits. The component is disabled until the player owns the map
 since the last one (heap 300-420 MB). A savestate restore's reload of the
 player does the same redraw: two collections of 176-182 ms, ~50 frames apart
 (profiler, 2026-12-22); `Game/CaveMapRedraw` draws it at once there (T-1046).
+Every newly visited cell runs the same routine once: ~3.7 MB at 300 fps in
+the second after it is found (IL). `Game/CaveMapFade` (`[Performance]
+CaveMapFadeNoGarbage`, T-1711) hands the routine the two lengths without the
+arrays, everywhere but in a restore's redraw, which skips the routine; not
+seen in game yet.
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene

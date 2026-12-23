@@ -1,3 +1,4 @@
+using ForestOverlay.Data;
 using UnityEngine;
 namespace ForestOverlay.Core
 {
@@ -72,6 +73,9 @@ namespace ForestOverlay.Core
         /// GUI.Window as well as inside it - IMGUI hands a key to a window's function only while that
         /// window has the focus, which it can lose until a click (T-0696). A key the tab takes is Used.
         public virtual void MenuKeysOutsideWindow() { }
+
+        /// The fullscreen menu: a gamepad's Up / Down / A on the open tab (T-0700); B is the window's, like Esc.
+        public virtual void MenuPad(PadKey k) { }
 
         /// True when this module writes game state and so must not be used
         /// in a submitted run. Surfaced to the user by the HUD.

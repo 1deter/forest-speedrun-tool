@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1827 log calls.
+344 prefixes from 1840 log calls.
 
 ## `ActionRecorder`
 
@@ -1018,6 +1018,7 @@ Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
 - warning `Held lights: not recorded until the next load (<..> <ex.Message>).`
 - warning `Held lights: <..> not set up (<..> <ex.Message>).`
 - info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
+- warning `Held lights: FMOD_StudioEventEmitter.CreateStartOnAwakeEmitter not found, so burning things are silent.`
 - warning `Held lights: FlickerRedLight's fields not found, so <..> does not flicker.`
 - warning `Held lights: no fire to show on <live.name>.`
 - warning `Held lights: the sound <path> did not start (<..>).`
@@ -1745,6 +1746,13 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 
+## `PadInput`
+
+Meaning: The gamepad in the overlay's menus (T-0700): written once a session, at the first step a real pad gave a menu (Up / Down / Accept / Back). Steps sent over the bridge without a pad are not logged here.
+Written by PadInput.cs; info.
+
+- info `PadInput: a gamepad moves the overlay's menus (first step <Nav.Peek>).`
+
 ## `Paint`
 
 Meaning: The paint tool (T-0219): a stroke painted, paint erased / undone / cleared, a spot's paint loaded from or saved to config/ForestOverlay/paint/.
@@ -1845,6 +1853,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: back` (x2)
 - warning `PauseEntry: could not build the entry: <ex.Message>`
 - warning `PauseEntry: could not patch Esc: <ex.Message>`
+- info `PauseEntry: gamepad B, one level back (the lines after it say Esc).`
 - info `PauseEntry: menu closed with the overlay open - the list comes back.`
 - info `PauseEntry: opened`
 - info `PauseEntry: opened by F2 over the pause menu`
@@ -1897,6 +1906,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: building removals - <_navWaveRemovals> at once recalculated in <_navWaveBatches> places instead of one area of <..> x <..> m.`
 - warning `Performance: clearing the old 30 Hz physics switch failed: <ex.Message>`
 - info `Performance: one more asset clean-up - a scene unloaded while the merged one ran.`
+- info `Performance: skipped a cave entry's asset clean-up (<..> this session).`
 - info `Performance: skipped the endgame-animation asset clean-up at load (<AnimSweepsSkipped> this session).`
 - info `Performance: the old cave-surface switch (on by default before v0.24.402) is gone - the ground is drawn in caves again; 'Caves: don't draw the ground' is off.`
 - info `Performance: the removed 30 Hz physics switch was on - physics back at 60 Hz (fixed step <..> s).`
@@ -2324,13 +2334,13 @@ Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.World.cs;
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, SavestateModule.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, RunTimerModule.Actors.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
 - info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`
@@ -2380,6 +2390,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
 - info `Replay camera: auto-hide bar set to <..>.`
 - warning `Replay camera: ending it failed: <..>: <e.Message>`
+- warning `Replay camera: a frame's body was not read: <..>: <e.Message>`
 - info `Replay camera: hands put back - <note>.`
 
 ## `Replay cards`
@@ -2490,6 +2501,17 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - warning `Replay props: the run holds no more things or keys, the rest is not in the replay.`
 - warning `Replay props: not shown, <what>: <..>: <e.Message>`
 - info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
+
+## `Replay runner`
+
+Meaning: The runner in a run's recording (T-1079; [Runs] RecordRunner): that a new player's body and held things were listed and how long that took (once per load, before a run), per finished run what was recorded and what reading it cost a frame (mean and longest), or that it is off or a reading failed and is left out until the next load (the timer goes on).
+Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
+
+- info `Replay runner: ready to record this player, listed in <..> ms before a run.`
+- warning `Replay runner: the animation is not recorded until the next load (<..> <ex.Message>).` (x2)
+- warning `Replay runner: the look is not recorded until the next load (<..> <ex.Message>).`
+- info `Replay runner: recording is off ([Runs] RecordRunner = false in the config file).`
+- info `Replay runner: the run recorded <done.Looks.Count> look(s), <..> animation key(s), <..> part(s) of the body, <..> screen change(s); reading them took <..> us a frame, <..> ms at the most, over <frames> frames.`
 
 ## `Replay sky`
 
@@ -2866,7 +2888,7 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: not-valid warning closed, no run.` (x2)
 - info `Runs tab: not-valid warning shown - <..>.`
 - info `Runs tab: opened on the sent run (<cat.Name>).`
-- info `Runs tab: rules closed.` (x2)
+- info `Runs tab: rules closed.` (x3)
 - info `Runs tab: rules opened - <cat.Name>.`
 - info `Runs tab: the sent run is not among the runs shown.`
 - info `Runs tab: the sent run not opened - <..>.`
@@ -3081,11 +3103,12 @@ Written by MemoryCensus.cs; info.
 ## `Screen effects`
 
 Meaning: The blood, frost, grey, water and shake on the runner's screen (T-1185): what a game update renamed, so a run no longer records or a replay shows it.
-Written by ScreenFx.cs; warning.
+Written by ScreenFx.cs, ScreenFxShow.cs; warning.
 
 - warning `Screen effects: <name> (<..> <ex.Message>).`
 - warning `Screen effects: not found after a game update, so neither recorded nor shown:<missing>`
-- warning `Screen effects: not recorded this session (<..> <ex.Message>).`
+- warning `Screen effects: not recorded until the next load (<..> <ex.Message>).`
+- warning `Screen effects: cannot be set after a game update, so not shown:<missing>`
 - warning `Screen effects: the game set the field of view after the replay did (<..>, not <..>); it may not show as in the run.`
 
 ## `Segment load failed`

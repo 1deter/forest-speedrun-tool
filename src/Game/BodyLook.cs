@@ -17,13 +17,13 @@ namespace ForestOverlay.Game
     // block. So the visible meshes under player_BASE are the whole look, and
     // no class of the game is needed to read it.
     // ------------------------------------------------------------------
-    internal static class BodyLook
+    public static class BodyLook
     {
-        internal static readonly int[] Damage = { Shader.PropertyToID("_Damage1"), Shader.PropertyToID("_Damage2"), Shader.PropertyToID("_Damage3"), Shader.PropertyToID("_Damage4") };
-        internal static readonly int Colour = Shader.PropertyToID("_Color");
+        public static readonly int[] Damage = { Shader.PropertyToID("_Damage1"), Shader.PropertyToID("_Damage2"), Shader.PropertyToID("_Damage3"), Shader.PropertyToID("_Damage4") };
+        public static readonly int Colour = Shader.PropertyToID("_Color");
 
         /// The body's own meshes: not a held item's, a log's, a flame's, or what hangs on the view camera.
-        internal static List<Renderer> MeshesOf(Transform body, ICollection<Transform> except)
+        public static List<Renderer> MeshesOf(Transform body, ICollection<Transform> except)
         {
             List<Renderer> found = new List<Renderer>();
             Renderer[] all = body.GetComponentsInChildren<Renderer>(true);
@@ -39,7 +39,7 @@ namespace ForestOverlay.Game
 
         /// What of the live body is not its look: the held models, HeldFx's own parts, the cameras, and the
         /// survival book in the hand (Game/HandBookCopy shows it to the frame; this reader sees a change up to 0.3 s late).
-        internal static HashSet<Transform> NotTheBody(Transform body, IEnumerable<GameObject> held)
+        public static HashSet<Transform> NotTheBody(Transform body, IEnumerable<GameObject> held)
         {
             HashSet<Transform> except = new HashSet<Transform>();
             foreach (GameObject go in held) if (go != null && go.transform != body) except.Add(go.transform);
@@ -57,7 +57,7 @@ namespace ForestOverlay.Game
             return except;
         }
 
-        internal static Mesh MeshOf(Renderer r)
+        public static Mesh MeshOf(Renderer r)
         {
             SkinnedMeshRenderer s = r as SkinnedMeshRenderer;
             if (s != null) return s.sharedMesh;
@@ -67,7 +67,7 @@ namespace ForestOverlay.Game
 
         /// `t`'s place under `root` (null: not under it). Of several siblings with one name the
         /// second is "name#2", and so on: Transform.Find would only ever give the first.
-        internal static string Path(Transform root, Transform t)
+        public static string Path(Transform root, Transform t)
         {
             string path = "";
             for (; t != null && t != root; t = t.parent)
@@ -82,7 +82,7 @@ namespace ForestOverlay.Game
         }
 
         /// The transform at a Path; null = none.
-        internal static Transform Find(Transform root, string path)
+        public static Transform Find(Transform root, string path)
         {
             if (path.Length == 0) return root;
             Transform at = root;
@@ -106,9 +106,9 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        internal static string NameOf(UnityEngine.Object o) { return o != null ? BodyLookTrack.CleanName(o.name) : ""; }
+        public static string NameOf(UnityEngine.Object o) { return o != null ? BodyLookTrack.CleanName(o.name) : ""; }
 
-        internal static string NamesOf(Material[] ms)
+        public static string NamesOf(Material[] ms)
         {
             if (ms.Length == 1) return NameOf(ms[0]);
             StringBuilder sb = new StringBuilder();
@@ -117,7 +117,7 @@ namespace ForestOverlay.Game
         }
 
         /// Fire changes these materials itself (Game/HeldFxCopy).
-        internal static bool Burns(Renderer r)
+        public static bool Burns(Renderer r)
         {
             return (HeldFx.Cloth != null && r.GetComponent(HeldFx.Cloth) != null) || (HeldFx.Burnable != null && r.GetComponent(HeldFx.Burnable) != null);
         }
@@ -127,7 +127,7 @@ namespace ForestOverlay.Game
     /// each time (all as a run starts), so a change is seen within 0.3 s. Names
     /// are read only when an object behind them changes; else nothing is
     /// allocated.
-    internal sealed class BodyLookReader
+    public sealed class BodyLookReader
     {
         private const int Slices = 8;
 

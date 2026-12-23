@@ -33,6 +33,9 @@ namespace ForestOverlay.Data
     /// Reads what the runner's screen shows now; false = none this sample (as the look).
     public delegate bool ScreenReader(out ScreenFxState state);
 
+    /// False = not readable now.
+    public delegate bool BodyReader(out Vector3 position);
+
     /// One snapshot of the player's full numeric state.
     ///
     /// Kept on a SEPARATE track from the position samples, at a lower
@@ -186,6 +189,10 @@ namespace ForestOverlay.Data
         /// Where the runner looked, in time order (see LookSample). Empty
         /// for runs recorded before the look track.
         public readonly KeyList<LookSample> Looks = new KeyList<LookSample>();
+
+        /// Where the body was drawn, next to the position (T-1626; see BodyLagTrack). Null for runs
+        /// recorded before it.
+        public BodyLagTrack BodyLag;
 
         /// The effects on the runner's screen (T-1185; see ScreenFxTrack). Null or empty when the
         /// screen stayed clear, or for runs recorded before it.
@@ -497,6 +504,10 @@ namespace ForestOverlay.Data
         /// Asked with each position sample; null = no screen effects.
         public ScreenReader ScreenSource;
 
+        /// Asked at the end of a frame with a position sample (BodyNow): the player's position
+        /// that the drawn body stands for; null = no body track.
+        public BodyReader BodySource;
+
         /// Asked every frame of a running run: fill the snapshot's layers
         /// (buffers reused) - and, when the bool is true (the 30 Hz position
         /// tick), its floats, yaw and held items - and return true; false =
@@ -683,6 +694,7 @@ namespace ForestOverlay.Data
             s.P = position;
             s.Speed = horizontalSpeed;
             Current.Samples.Add(s);
+            _bodyDue = true;
 
             SampleLook();
             SampleScreen();
@@ -737,6 +749,21 @@ namespace ForestOverlay.Data
             _actorsFull = false;
             if (State != RunState.Running) return;
             SampleActors(full);
+        }
+
+        private bool _bodyDue;
+
+        /// The end of a frame Tick ran in: where that frame drew the body (BodyLagTrack), against
+        /// the position it recorded. Not in Tick: the game moves the body after it (LateUpdate).
+        public void BodyNow()
+        {
+            if (!_bodyDue) return;
+            _bodyDue = false;
+            Vector3 body;
+            if (State != RunState.Running || Current == null || Current.Samples.Count == 0 || BodySource == null || !BodySource(out body)) return;
+            RunSample s = Current.Samples[Current.Samples.Count - 1];
+            if (Current.BodyLag == null) Current.BodyLag = new BodyLagTrack();
+            Current.BodyLag.Add(s.T, body - s.P);
         }
 
         /// A breakable broke now at `position` (see WorldBreak; `index` is

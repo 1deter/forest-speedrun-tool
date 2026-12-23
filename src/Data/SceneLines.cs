@@ -20,12 +20,12 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     internal sealed class SceneLines
     {
-        internal const int Sections = 9;
+        internal const int Sections = 10;
 
         private readonly Attempt _a;
         private readonly ReplayLines.Kind _parts = new ReplayLines.Kind();
         private readonly List<int> _sky = new List<int>();   // per value of the sky, its keys written
-        private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _skyLine, _weather, _marks, _partKeys, _maps, _films, _clip;
+        private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _lag, _skyLine, _weather, _marks, _partKeys, _maps, _films, _clip;
         private readonly List<int> _clips = new List<int>();   // per held animator, its keys written
 
         private int _sMeshes, _sLooks, _sThings, _sGroups, _sPieces, _sKeys, _sWay;
@@ -48,6 +48,7 @@ namespace ForestOverlay.Data
                 case 5: return _a.World != null && Mark(to, _a.World);
                 case 6: return an != null && an.View != null && View(to, an.View);
                 case 7: return _a.Parts != null && Part(to, _a.Parts, ref idle);
+                case 8: return _a.BodyLag != null && Lag(to, _a.BodyLag);
                 default: return _a.Scene != null && Building(to, _a.Scene);
             }
         }
@@ -165,6 +166,14 @@ namespace ForestOverlay.Data
             }
             _clip = 0;
             return false;
+        }
+
+        private bool Lag(RunText to, BodyLagTrack track)
+        {
+            if (_lag >= track.Keys.Count) return false;
+            BodyLagKey k = track.Keys[_lag++];
+            F(F(F(F(to.Append(BodyLagTrack.Prefix), k.T), k.D.x), k.D.y), k.D.z).End();
+            return true;
         }
 
         private bool Screen(RunText to, ScreenFxTrack track)

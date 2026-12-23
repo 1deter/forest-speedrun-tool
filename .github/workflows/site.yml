@@ -22,6 +22,7 @@ on:
       - 'src/Data/ActorTrack.cs'
       - 'src/Data/AttemptLines.cs'
       - 'src/Data/BagTrack.cs'
+      - 'src/Data/BodyLagTrack.cs'
       - 'src/Data/BodyLookTrack.cs'
       - 'src/Data/BodyTrack.cs'
       - 'src/Data/BuildingPieces.cs'
