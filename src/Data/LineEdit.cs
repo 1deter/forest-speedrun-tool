@@ -38,7 +38,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < c.Length; i++)
             {
                 char k = c[i] == '\n' || c[i] == '\t' ? ' ' : c[i];
-                if (k >= ' ' && k != '\u007f') c[n++] = k;
+                if (k >= ' ' && k != '\u007f' && !Unseen(k)) c[n++] = k;
             }
             if (AllSelected) Set("");
             n = Math.Min(n, Max - Text.Length);
@@ -47,6 +47,9 @@ namespace ForestOverlay.Data
             Caret += n;
             return true;
         }
+
+        // Pasted text can bring marks nobody sees (a byte order mark, spaces of no width), and a word with one is no word.
+        private static bool Unseen(char k) { return k == '\ufeff' || k == '\u00ad' || k == '\u2060' || (k >= '\u200b' && k <= '\u200f'); }
 
         /// `word`: up to the word's start (Ctrl).
         public bool Backspace(bool word)

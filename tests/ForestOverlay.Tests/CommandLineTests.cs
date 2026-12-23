@@ -93,6 +93,108 @@ namespace ForestOverlay.Tests
             Assert.Equal(fault, r.Faults.Count > 0 ? r.Faults[0].Text : null);
         }
 
+        // --- names of several words (T-1590) --------------------------------------------------
+
+        private static CommandReader Names()
+        {
+            string[] tabs = { "Runs", "Views", "Edit HUD" }, items = { "Axe Plane", "AxeRusty", "Stick", "StickBag", "Rope" }, sets = { "god mode", "timer opacity", "opacity" };
+            CommandArg count = CommandArg.Num("count", 1f, 99f, true);
+            count.Optional = true;
+            return new CommandReader(new List<CommandDef>
+            {
+                Def("open", new List<CommandArg> { CommandArg.Words("tab", tabs, null) }, null),
+                Def("give", new List<CommandArg> { CommandArg.Words("item", items, null), count }, null),
+                new CommandDef { Name = "set", Args = w => new List<CommandArg> { CommandArg.Words("setting", sets, null), w.Count > 1 && w[1] == "god mode" ? CommandArg.Switch(false, false) : CommandArg.Num("value", 0f, 100f, false) } },
+                Def("alias", new List<CommandArg> { new CommandArg("name", ArgKind.Word), new CommandArg("command", ArgKind.Line) }, null),
+            }, null);
+        }
+
+        [Theory]
+        [InlineData("open edit hud", "Edit HUD")]
+        [InlineData("open edit  HUD ", "Edit HUD")]
+        [InlineData("open \"edit hud\"", "Edit HUD")]
+        [InlineData("give plane axe", "Axe Plane")]
+        [InlineData("give \"plane axe\"", "Axe Plane")]
+        [InlineData("give plane axe 2", "Axe Plane,2")]
+        [InlineData("give rusty axe", "AxeRusty")]
+        [InlineData("give stick bag 3", "StickBag,3")]
+        [InlineData("give stick 3", "Stick,3")]
+        [InlineData("set god mode on", "god mode,on")]
+        [InlineData("set timer opacity 80", "timer opacity,80")]
+        [InlineData("set opacity 80", "opacity,80")]
+        [InlineData("alias hud open edit hud", "hud,open edit hud")]
+        public void ANameOfSeveralWordsNeedsNoQuotes(string line, string args)
+        {
+            CommandRead r = Names().Read(line, 0, false);
+            Assert.True(r.Complete, r.Faults.Count > 0 ? r.Faults[0].Text : "something is missing");
+            Assert.Equal(args, string.Join(",", r.Args));
+        }
+
+        [Theory]
+        [InlineData("open edit hut", "No tab \u201cedit hut\u201d")]
+        [InlineData("open views now", "Nothing after tab")]
+        [InlineData("open \"edit\" hud", "No tab \u201cedit\u201d")]
+        [InlineData("give axe", "No item \u201caxe\u201d")]
+        [InlineData("give plane axe 200", "count: 1 to 99")]
+        public void AWrongNameIsStillAFault(string line, string fault)
+        {
+            Assert.Equal(fault, Names().Read(line, 0, false).Faults[0].Text);
+        }
+
+        [Theory]
+        [InlineData("goto 2", false)]
+        [InlineData("goto 2 3 4", false)]
+        [InlineData("goto 2 ~ 4", false)]
+        [InlineData("goto 2 caves", true)]
+        [InlineData("goto 2 c", true)]
+        [InlineData("goto 5 caves", false)]
+        [InlineData("goto 7", true)]
+        public void APlaceMayStartWithANumber(string line, bool name)
+        {
+            List<CommandValue> places = new List<CommandValue> { new CommandValue("2 caves", ""), new CommandValue("7", "") };
+            Assert.Equal(name, CommandReader.NameWithNumber(line.Split(' '), 1, places));
+        }
+
+        [Fact]
+        public void ANameOnItsWayIsNoFault()
+        {
+            string line = "";
+            foreach (char c in "open edit hud") Assert.Empty(Names().Read(line += c, 0, true).Faults);
+            line = "";
+            foreach (char c in "give plane axe 2") Assert.Empty(Names().Read(line += c, 0, true).Faults);
+            line = "";
+            foreach (char c in "set god mode on") Assert.Empty(Names().Read(line += c, 0, true).Faults);
+            Assert.Single(Names().Read("open runs hud", 0, true).Faults);
+            Assert.Single(Names().Read("give axeq ", 0, true).Faults);
+        }
+
+        [Fact]
+        public void ANameTypedInPartIsTakenWhole()
+        {
+            CommandSession s = new CommandSession(Names);
+            s.Open();
+            Typed(s, "open edit h");
+            Assert.Equal("Edit HUD", s.Rows[0].Label);
+            Assert.Equal("UD", s.Ghost);
+            Assert.Equal("open \"Edit HUD\"", s.Enter().Trim());
+            s.Open();
+            Typed(s, "give plane a");
+            Assert.True(s.Accept());
+            Assert.Equal("give \"Axe Plane\" ", s.Edit.Text);
+            s.Open();
+            Typed(s, "open edit hud");
+            Assert.NotNull(s.Enter());
+        }
+
+        [Fact]
+        public void MarksNobodySeesStayOut()
+        {
+            LineEdit e = new LineEdit();
+            Assert.True(e.Insert("\ufeffgoto\u200b 1"));
+            Assert.Equal("goto 1", e.Text);
+            Assert.False(e.Insert("\ufeff"));
+        }
+
         [Fact]
         public void AFaultMarksItsWord()
         {

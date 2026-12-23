@@ -302,13 +302,56 @@ namespace ForestOverlay.Data
             string t = Plain(typed);
             for (int i = 0; i < values.Count; i++)
                 if (string.Equals(Plain(values[i].Text), t, StringComparison.OrdinalIgnoreCase)) return values[i];
-            return null;
+            // "plane axe" for Axe Plane, "rusty axe" for AxeRusty: the same words in another order, when only one has them
+            List<string> words = WordsIn(t);
+            if (words.Count < 2) return null;
+            CommandValue hit = null;
+            for (int i = 0; i < values.Count; i++)
+            {
+                List<string> has = WordsIn(values[i].Text);
+                if (has.Count != words.Count || !Covers(words, has, true)) continue;
+                if (hit != null) return null;
+                hit = values[i];
+            }
+            return hit;
+        }
+
+        /// The words of a name, in small letters: parted by spaces, _ and -, and where a capital follows a small letter.
+        private static List<string> WordsIn(string name)
+        {
+            string s = Plain(name);
+            List<string> l = new List<string>();
+            int from = 0;
+            for (int i = 0; i <= s.Length; i++)
+            {
+                bool gap = i == s.Length || s[i] == ' ' || s[i] == '_' || s[i] == '-';
+                if (!gap && !(i > from && char.IsUpper(s[i]) && char.IsLower(s[i - 1]))) continue;
+                if (i > from) l.Add(s.Substring(from, i - from).ToLowerInvariant());
+                from = gap ? i + 1 : i;
+            }
+            return l;
+        }
+
+        // Each word of `typed` is another word of `has`: whole, or (not `whole`) its start.
+        private static bool Covers(List<string> typed, List<string> has, bool whole)
+        {
+            bool[] used = new bool[has.Count];
+            for (int i = 0; i < typed.Count; i++)
+            {
+                int at = -1;
+                for (int k = 0; k < has.Count && at < 0; k++)
+                    if (!used[k] && (whole ? has[k] == typed[i] : has[k].StartsWith(typed[i], StringComparison.Ordinal))) at = k;
+                if (at < 0) return false;
+                used[at] = true;
+            }
+            return true;
         }
 
         /// How well `q` finds `s`; below 0 it does not. The whole, then the start, a later word's
-        /// start, somewhere inside, and letters in order with few between.
+        /// start, its words in any order, somewhere inside, and letters in order with few between.
         public static float Score(string q, string s)
         {
+            string name = s;
             q = Plain(q).ToLowerInvariant();
             s = Plain(s).ToLowerInvariant();
             if (q.Length == 0) return 50f;
@@ -316,7 +359,12 @@ namespace ForestOverlay.Data
             if (s.StartsWith(q, StringComparison.Ordinal)) return 120f - s.Length * 0.1f;
             for (int i = 1; i < s.Length; i++)
                 if ((s[i - 1] == ' ' || s[i - 1] == '%') && string.CompareOrdinal(s, i, q, 0, q.Length) == 0) return 90f;
-            if (s.IndexOf(q, StringComparison.Ordinal) >= 0) return 70f;
+            if (q.IndexOf(' ') > 0)
+            {
+                List<string> words = WordsIn(q);
+                if (words.Count > 1 && Covers(words, WordsIn(name), false)) return 80f;
+            }
+            if (s.IndexOf(q, StringComparison.Ordinal) >= 0) return FoundScore;
             int at = 0, gap = 0, last = -1;
             for (int k = 0; k < s.Length && at < q.Length; k++)
             {
@@ -380,6 +428,18 @@ namespace ForestOverlay.Data
                 && !float.IsNaN(v) && !float.IsInfinity(v);
         }
 
+        /// The number at `i` is a name of the list, or starts one there ("2 caves"): what follows is no number.
+        public static bool NameWithNumber(IList<string> words, int i, List<CommandValue> values)
+        {
+            if (Exact(words[i], values) != null) return true;
+            float v;
+            bool rel;
+            if (i + 1 >= words.Count || TryCoord(words[i + 1], out v, out rel)) return false;
+            for (int k = 0; k < values.Count; k++)
+                if (Plain(values[k].Text).StartsWith(words[i] + " ", StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
         /// A coordinate: a number, or ~ (here) with a number after it. `rel`: from here.
         public static bool TryCoord(string t, out float v, out bool rel)
         {
@@ -428,11 +488,80 @@ namespace ForestOverlay.Data
             return a.Values != null ? Pick(typed, a.Values()) : new List<CommandRow>();
         }
 
+        // A name of several words needs no quotes (T-1590): `open edit hud`, `give plane axe 2`. Where one
+        // of a list is wanted, the words from there on are one word when they name one, or (`live`) are on
+        // the way to one; else the most of them that name one; else, with nothing wanted after it, all.
+        private void JoinNames(string text, List<CommandWord> w, bool live)
+        {
+            CommandDef cmd = Find(w[0].Text);
+            if (cmd == null) return;
+            for (int i = 1; i < w.Count; i++)
+            {
+                string[] words = new string[w.Count];
+                for (int k = 0; k < words.Length; k++) words[k] = w[k].Text;
+                List<CommandArg> defs = cmd.ArgsFor(words);
+                if (i > defs.Count) return;
+                CommandArg a = defs[i - 1];
+                if (a.Kind == ArgKind.Line || a.Kind == ArgKind.Text) return;
+                if (a.Kind != ArgKind.Pick || a.Values == null || text[w[i].Start] == '"') continue;
+                int last = i;   // a word in quotes stands alone
+                while (last + 1 < w.Count && text[w[last + 1].Start] != '"') last++;
+                bool toEnd = last == w.Count - 1, open = toEnd && live, spaced = text.Length > w[w.Count - 1].End;
+                if (last == i && !(open && spaced)) continue;
+                List<CommandValue> values = a.Values();
+                string all = Span(text, w[i].Start, w[last].End);
+                int to = Exact(all, values) != null ? last : -1;
+                if (to < 0 && open && GoesOn(all, values, spaced))
+                {
+                    Join(w, i, last, all);
+                    CommandWord typed = w[i];
+                    typed.End = text.Length;   // the caret is still in the name, also after a space
+                    w[i] = typed;
+                    return;
+                }
+                for (int k = last - 1; to < 0 && k >= i; k--) if (Exact(Span(text, w[i].Start, w[k].End), values) != null) to = k;
+                if (to < 0 && toEnd && i == defs.Count) to = last;
+                if (to > i) Join(w, i, to, Span(text, w[i].Start, w[to].End));
+            }
+        }
+
+        private static void Join(List<CommandWord> w, int from, int to, string text)
+        {
+            CommandWord one = w[from];
+            one.Text = text;
+            one.End = w[to].End;
+            w[from] = one;
+            w.RemoveRange(from + 1, to - from);
+        }
+
+        // The text between, with one space where there were more.
+        private static string Span(string text, int from, int to)
+        {
+            string s = text.Substring(from, to - from);
+            while (s.IndexOf("  ", StringComparison.Ordinal) >= 0) s = s.Replace("  ", " ");
+            return s;
+        }
+
+        // `typed` is the start of a longer name. `spaced`: with a space after it, so whole words of one that has more.
+        private static bool GoesOn(string typed, List<CommandValue> values, bool spaced)
+        {
+            List<string> words = WordsIn(typed);
+            for (int i = 0; i < values.Count; i++)
+            {
+                if (!spaced && Score(typed, values[i].Text) >= FoundScore) return true;
+                if (!spaced) continue;
+                List<string> has = WordsIn(values[i].Text);
+                if (has.Count > words.Count && Covers(words, has, true)) return true;
+            }
+            return false;
+        }
+
         /// Reads one command that starts at `offset` in the whole line. `live`: the caret is at its end.
         public CommandRead Read(string text, int offset, bool live)
         {
             CommandRead r = new CommandRead { Text = text.Trim() };
             List<CommandWord> w = Words(text);
+            if (w.Count > 1) JoinNames(text, w, live);
             r.Empty = w.Count == 0;
             bool typing = live && w.Count > 0 && w[w.Count - 1].End == text.Length;   // the caret is in the last word
             if (r.Empty)
