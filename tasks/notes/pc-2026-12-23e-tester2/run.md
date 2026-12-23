@@ -23,7 +23,7 @@ Cause, read live and from IL: `_slots[]._items[]._renderers` is a `MultiItemRack
 ## Also seen
 Two buildings of the save are not drawn in some replays though they stand in the world: the food holder in `kr` watched from 29 m away (drawn in `kf`, watched from about 13 m), and the mannequin in `kr` after loading the save (24 m away; drawn from the same place before the load). It fits the known gap "things far from where the watcher stands"; not looked into. So the armour after loading the save could not be judged from there: stand near it before WATCH (`wkt.py` does).
 
-No exception in the log.
+The log's only two exceptions are my own bridge calls (`AddItem 50`, an item id that does not exist).
 
 ## How to go on with T-1586
 - Tools: `C:\Users\user\AppData\Local\Temp\claude\s\657592995374\scratchpad\t\tools` and `..\..\t44\tools` (with `t44\rprobe`), aimed at copy 2. Copy them, replace `657592995374` and `hopeful-mahavira-dd73ce`.
