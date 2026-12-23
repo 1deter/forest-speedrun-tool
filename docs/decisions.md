@@ -3978,8 +3978,9 @@ The thread's own calls where the mock left it open, his to change:
   load a level under the player, fill the memory, or belong to the console's
   window). Of the rest a command is offered when its code shows that it can
   run without the console being awake (no coroutine, no field its start
-  fills, nothing left to its window); the log names each one left out and why. The game's own cheat
-  switch stays off.
+  fills, nothing left to its window); the log names each one left out and why. That reading cannot
+  see everything: trying each offered one on the PC settles the rest
+  (tasks/notes/T-1443.md step 9). The game's own cheat switch stays off.
 - `game <name>` is there for goto and enemies only, the names both have.
 - They need a loaded game, no load running and no run on. The four that
   destroy something (`save`, `clearsaveslot`, `clearallsettings`,
