@@ -2507,7 +2507,7 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 Meaning: The runner in a run's recording (T-1079; [Runs] RecordRunner): that a new player's body and held things were listed and how long that took (once per load, before a run), per finished run what was recorded and what reading it cost a frame (mean and longest), or that it is off or a reading failed and is left out until the next load (the timer goes on).
 Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
 
-- info `Replay runner: ready to record this player, listed in <..> ms before a run.`
+- info `Replay runner: ready to record this player and <_anim.Items> item(s), listed before a run in <..> ms, <..> ms at the most in one frame.`
 - warning `Replay runner: the animation is not recorded until the next load (<..> <ex.Message>).` (x2)
 - warning `Replay runner: the look is not recorded until the next load (<..> <ex.Message>).`
 - info `Replay runner: recording is off ([Runs] RecordRunner = false in the config file).`

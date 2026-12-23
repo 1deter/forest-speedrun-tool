@@ -3273,11 +3273,14 @@ stood, walked and ran. Build choices of the thread, open to change:
   the screen's effects stands alone in `Game/ScreenFxShow` (practice file).
 - **`[Runs] RecordRunner`**, on, no row in a menu, as `RecordActors` and
   `RecordWorld`: off is for comparing the frame time.
-- **A new player is looked over before the clock starts**, once per load, two
-  seconds after they are there: listing the body's meshes and the held models
-  in a run's first frame would be a hitch in it. An item's own parts are still
-  listed as it first comes to the hand. After a load in the middle of a run it
-  is done in the first frame read.
+- **A new player and every item are listed before the clock starts**, once per
+  load, from two seconds after the player is there, one small step a frame while
+  no run goes. As an item first came to the hand it was up to 2.3 ms in one frame
+  (PC, 2026-12-23), the player 12 to 13 ms at once. A run that starts earlier lists the rest as it
+  needs it. An item whose objects are others in number when first held is listed again.
+  After a load in the middle of a run the player is done in the first frame read.
+- **Cost in game** (v0.24.500's build, PC, 2026-12-23): 3 to 4 us a frame; with
+  `RecordRunner` on and off the frame time is the same within the noise.
 - **A reading that fails is left out until the next load.** The timer's module
   is switched off by an exception, and no recording is worth a run's time.
 - **Nothing is rounded or left out for size**, as only the enemies' `xf` lines
