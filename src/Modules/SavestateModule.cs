@@ -2547,7 +2547,8 @@ namespace ForestOverlay.Modules
         /// not a capture - what makes a spot with a Run category a run spot
         /// (Data/RunPreset.IsRunSpot). Cached by id + start-state hash
         /// (every start-state change renames the hash), so a per-frame
-        /// caller reads the file once.
+        /// caller reads the file once. A missing or unreadable file is not
+        /// kept: a website spot's start can come after the spot, same hash.
         public bool HasGameSave(Segment s)
         {
             if (s == null || string.IsNullOrEmpty(s.Id)) return false;
@@ -2565,13 +2566,12 @@ namespace ForestOverlay.Modules
             catch (Exception) { return false; }
             bool known;
             if (_gameSaveKnown.TryGetValue(key, out known)) return known;
-            known = false;
             try
             {
-                if (File.Exists(path))
-                    using (StreamReader r = new StreamReader(path, Encoding.UTF8)) known = SavestateFile.HeaderIsPreset(r);
+                if (!File.Exists(path)) return false;
+                using (StreamReader r = new StreamReader(path, Encoding.UTF8)) known = SavestateFile.HeaderIsPreset(r);
             }
-            catch (Exception) { known = false; }
+            catch (Exception) { return false; }
             _gameSaveKnown[key] = known;
             return known;
         }
