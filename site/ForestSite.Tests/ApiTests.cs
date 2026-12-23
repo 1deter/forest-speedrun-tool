@@ -882,7 +882,7 @@ public sealed class ApiTests : IDisposable
         Assert.Contains("1 run by 1 runner, best 1:15.500 by Runner 0000", html);
         Assert.Contains("og:url\" content=\"https://forest.deter.cloud/spot/" + seg.Id, html);
 
-        string plain = await _http.GetStringAsync("/spot/s-nothere");
+        string plain = await (await _http.GetAsync("/spot/s-nothere")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("og:title", plain);
         Assert.Contains("<title>Forest Overlay</title>", plain);
     }
@@ -976,9 +976,17 @@ public sealed class ApiTests : IDisposable
         // ... and the world it imports (a plain import would carry no version).
         Assert.Matches(@"data-world3d-src=""/world3d\.js\?v=[0-9a-f]{10}""", html);
 
-        Assert.Equal(html, await _http.GetStringAsync("/spot/anything"));
-        // Old ids have dots: the fallback alone would take them for files.
-        Assert.Equal(html, await _http.GetStringAsync("/spot/spot.my.new-spot-3/abc123"));
+        // Nothing there: the same page (its script says NOT FOUND) as a 404. Old spot ids have dots:
+        // the fallback alone would take them for files.
+        foreach (string path in new[] { "/no-such-page", "/no/such/page", "/spot", "/spot/anything", "/spot/spot.my.new-spot-3/abc123",
+                                        "/category/no-such-board", "/attempt", "/attempt/not-an-id" })
+        {
+            var none = await _http.GetAsync(path);
+            Assert.True(none.StatusCode == HttpStatusCode.NotFound, path + ": " + none.StatusCode);
+            Assert.Equal("no-cache", none.Headers.CacheControl.ToString());
+            Assert.Equal(html, await none.Content.ReadAsStringAsync());
+        }
+        Assert.Equal(html, await _http.GetStringAsync("/admin"));
         Assert.Equal(html, await _http.GetStringAsync("/admin/runners"));
         foreach (string path in new[] { "/practice", "/install", "/signin" }) Assert.Equal(html, await _http.GetStringAsync(path));
         Assert.Equal(html, await _http.GetStringAsync("/about"));   // INSTALL's old name: redirected

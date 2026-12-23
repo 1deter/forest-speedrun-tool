@@ -2147,7 +2147,9 @@ public sealed class AttemptTests : IDisposable
         await PutCategory("any-normal", "Any% - Normal", "draft");
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/categories/any-normal/board.txt")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/categories/any-normal/board")).StatusCode);
-        string page = await _http.GetStringAsync("/category/any-normal");
+        var draft = await _http.GetAsync("/category/any-normal");
+        Assert.Equal(HttpStatusCode.NotFound, draft.StatusCode);     // as an id nobody uses
+        string page = await draft.Content.ReadAsStringAsync();
         Assert.DoesNotContain("Any% - Normal", page);                // a draft's name never leaves the site
 
         await PutCategory("any-normal", "Any% - Normal", "published");

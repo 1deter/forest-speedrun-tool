@@ -1107,6 +1107,13 @@ IResult Page(HttpContext c)
     c.Response.Headers.CacheControl = "no-cache";
     return Results.Content(indexHtml, "text/html; charset=utf-8");
 }
+// An address with nothing at it: the same page, whose script says NOT FOUND, as a 404 (a search
+// engine or a link checker reads only the status).
+IResult NoPage(HttpContext c)
+{
+    c.Response.Headers.CacheControl = "no-cache";
+    return Results.Content(indexHtml, "text/html; charset=utf-8", statusCode: 404);
+}
 // A spot's page carries its name and best time as OpenGraph tags, so a link
 // pasted in Discord shows a preview (author, QA 2026-09-27). The script
 // still builds the page itself.
@@ -1115,7 +1122,7 @@ IResult SpotPage(HttpContext c, string rest)
     c.Response.Headers.CacheControl = "no-cache";
     string id = (rest ?? "").Split('/')[0];
     JsonObject s = id.Length > 0 && id.Length <= 80 ? runs.Spot(id) : null;
-    if (s == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
+    if (s == null) return NoPage(c);
     var (title, description) = Pages.SpotSummary(s);
     string url = siteUrl + "/spot/" + Uri.EscapeDataString(id);
     return Results.Content(Pages.WithMeta(indexHtml, title, description, url), "text/html; charset=utf-8");
@@ -1124,8 +1131,10 @@ IResult SpotPage(HttpContext c, string rest)
 IResult AttemptPage(HttpContext c, string id)
 {
     c.Response.Headers.CacheControl = "no-cache";
+    if (!ForestOverlay.Data.AttemptChain.IsAttemptId(id)) return NoPage(c);
     // A private one (T-0650): the plain page, no preview - its script asks with the admin's token if there is one.
-    var a = ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.MaySee(id, null, false) ? attempts.View(id) : null;
+    // A missing one answers the same 200: a 404 for it alone would tell which private runs exist.
+    var a = attempts.MaySee(id, null, false) ? attempts.View(id) : null;
     if (a == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
     var j = System.Text.Json.JsonSerializer.SerializeToNode(a)!.AsObject();
     var (title, description) = Pages.AttemptSummary(j);
@@ -1145,7 +1154,7 @@ app.MapGet("/category/{id}", (HttpContext c, string id) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     var cat = categories.Published().FirstOrDefault(x => x.Id == id);
-    if (cat == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
+    if (cat == null) return NoPage(c);
     return Results.Content(Pages.WithMeta(indexHtml, cat.Name + " · Forest Overlay",
         "The " + cat.Name + " board: every verified run, fastest first.", siteUrl + "/category/" + id), "text/html; charset=utf-8");
 }).RequireRateLimiting("read");
@@ -1235,7 +1244,7 @@ liveAdmin.MapPost("/{code}/close", (string code) =>
     live.CloseByAdmin(code) ? Results.NoContent() : Problem(404, "no such live session"));
 
 api.MapFallback(() => Problem(404, "no such endpoint"));
-app.MapFallback(Page);
+app.MapFallback(NoPage);
 
 app.Run();
 
