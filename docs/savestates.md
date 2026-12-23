@@ -507,6 +507,11 @@ blast). If the pools cannot be read, none are removed. The done line gains
 `, removed N thing(s) thrown since the capture (bomb x1, flare x2)` and
 `, moved N copy(ies) back to where they lay at the capture`.
 
+Going back and forth between captures of one world: a pickup taken before
+capture A and put back by restoring an older capture B is taken again when A
+is restored (`Data/TakenSpans`, by the `spawned` mark; before, it lay in the
+world while the restored inventory held it too). Not yet seen in game.
+
 A dropped copy gone since the capture is made again (T-0418; after a Full load too, T-0422). The game
 despawns a `_Dynamic` copy on its own timer (`destroyAfter`: 60 s, then
 every 10 s while the player is 20 m+ away; game-notes *A dropped copy's

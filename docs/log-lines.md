@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1730 log calls.
+336 prefixes from 1732 log calls.
 
 ## `ActionRecorder`
 
@@ -1877,8 +1877,10 @@ Written by PickupKeeper.cs; info / warning.
 
 - warning `PickupKeeper: <Status>` (x2)
 - info `PickupKeeper: <Status>.`
+- info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
+- warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
 - warning `PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.`
 - warning `PickupKeeper: game type '<..>' not found; things thrown since a capture of that kind stay after a restore.`
