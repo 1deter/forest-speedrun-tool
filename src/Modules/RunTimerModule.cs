@@ -632,6 +632,17 @@ namespace ForestOverlay.Modules
 
             if (!Ctx.Player.Found || Segment == null) { Run.SyncEvents(Ctx.Events.Count); return; }
 
+            // TIMED unticked: a plain spot now, as after a Go to one - a running attempt
+            // kept as unfinished, no panel, and the free timer's keys free again.
+            if (Segment.Revision != _armedRevision && !Segment.IsTimed)
+            {
+                Ctx.Log.LogInfo("Run '" + Segment.Id + "': " + (Run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
+                                " - the spot is not timed any more.");
+                PlaceAtSpot(Segment, ArmSource.None, "not timed");
+                Run.SyncEvents(Ctx.Events.Count);
+                return;
+            }
+
             // The segment can be edited while armed. Re-arm against the
             // new geometry rather than keeping a run pointed at a zone
             // that has moved.
