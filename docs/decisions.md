@@ -3666,7 +3666,11 @@ finish counts as a new best.
   were not in the hands through the wait and came back 3 s into the run:
   `RefreshHeld` ended when Equip was accepted, and taking an item out is
   animated in game time; it now ends half a second of running time
-  later, once the hands are free. (3) Small, open: the red blur of a hit
+  later, once the hands are free. That was enough for the axe; the lit
+  lighter was held and burning but below the picture, the animator's
+  `leftArm` layer stopped at 0.61 of its raising state (tester-3's read,
+  2026-12-23). The job now also waits until that layer has left the
+  raising state (hash 425455377) and is in no transition, 3 s at most. (3) Small, open: the red blur of a hit
   just before RESTART stays for the wait (it fades in game time):
   needs the blur's members read first.
 - Still to prove on the PC: the first-input
