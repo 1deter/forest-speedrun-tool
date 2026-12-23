@@ -79,7 +79,7 @@ public sealed class Runs
             return res;
         }
         if (!seg.IsTimed) { res.Error = "not a timed segment (no start or end)"; return res; }
-        if (!Placed(seg)) { res.Error = "a zone or the spawn has a position or size that is not a number"; return res; }
+        if (!Placed(seg)) { res.Error = NotPlaced; return res; }
         if (b.Attempts.Count == 0) { res.Error = "no [attempt] sections"; return res; }
 
         string route = seg.RouteFingerprint();
@@ -332,6 +332,7 @@ public sealed class Runs
         if (b == null) return (0, false, error);
         string why = SiteProtocol.SubmitRefusal(b.Segment.Id, b.Attempts.Count > 0);
         if (why != null) return (0, false, why);
+        if (!Placed(b.Segment)) return (0, false, NotPlaced);
         // Each waiting submission keeps its file: a cap per runner, so one
         // token cannot fill the disk. A re-submit of a waiting spot replaces.
         if (_store.OpenSubmissions(runnerId, b.Segment.Id) >= MaxOpenSubmissions)
@@ -626,7 +627,7 @@ public sealed class Runs
         var path = new JsonArray();
         if (a != null)
             foreach (RunSample s in a.Samples)
-                if (float.IsFinite(s.T) && Finite(s.P)) path.Add(new JsonArray(R(s.T), R(s.P.x), R(s.P.y), R(s.P.z), R(s.Speed)));
+                if (float.IsFinite(s.T) && Finite(s.P) && float.IsFinite(s.Speed)) path.Add(new JsonArray(R(s.T), R(s.P.x), R(s.P.y), R(s.P.z), R(s.Speed)));
         JsonObject o = RunJson(r, r.Splits.Length + 1, r.Name, 0);
         o["segment"] = r.SegmentId;
         o["route"] = r.Route;
@@ -879,6 +880,8 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
     private static JsonNode R(float f) => Num(f);
 
     private static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+
+    private const string NotPlaced = "a zone or the spawn has a position or size that is not a number";
 
     /// Every zone and the spawn are real places.
     private static bool Placed(Segment seg)

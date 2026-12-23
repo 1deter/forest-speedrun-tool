@@ -123,6 +123,9 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Contains("not a number", await refused.Content.ReadAsStringAsync());
 
+        string spotOnly = moved.Substring(0, moved.IndexOf("[attempt]", StringComparison.Ordinal));
+        Assert.Contains("not a number", await (await Upload(other, spotOnly, "/api/submissions")).Content.ReadAsStringAsync());
+
         // A copy stored before the refusal: the spot still opens.
         string block = _factory.Services.GetRequiredService<Store>().Scalar("SELECT block FROM routes") as string;
         _factory.Services.GetRequiredService<Store>().SeeRoute(seg.Id, "0badc0de", "x", "x", block.Replace("20.00", bad), false, A, true);
@@ -130,16 +133,16 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, spot.StatusCode);
         Assert.Equal(2, (await spot.Content.ReadFromJsonAsync<JsonObject>())["routes"].AsArray().Count);
 
-        // A run with a bad sample and a bad event: taken, the sample left out, the rest shown.
+        // A run with a bad place, a bad first speed (the pages read the first sample's) and a bad event: taken, those samples left out, the rest shown.
         string run = RunText(seg, A, 9, 5, 1);
-        string broken = run.Replace("|4.000|6.000", "|" + bad + "|6.000").Replace("e|1.000|crafted|0.000", "e|1.000|crafted|" + bad);
+        string broken = run.Replace("|4.000|6.000", "|" + bad + "|6.000").Replace("s|0.000|0.000|0.000|0.000|6.000", "s|0.000|0.000|0.000|0.000|" + bad).Replace("e|1.000|crafted|0.000", "e|1.000|crafted|" + bad);
         Assert.NotEqual(run, broken);
         long second = (await (await Upload(token, Bundle(seg, broken))).Content.ReadFromJsonAsync<JsonObject>())["added"].AsArray()[0].GetValue<long>();
         int samples = (await _http.GetFromJsonAsync<JsonObject>("/api/runs/" + id))["path"].AsArray().Count;
         var opened = await _http.GetAsync("/api/runs/" + second + "?all=1");
         Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
         var json = await opened.Content.ReadFromJsonAsync<JsonObject>();
-        Assert.Equal(samples - 1, json["path"].AsArray().Count);
+        Assert.Equal(samples - 2, json["path"].AsArray().Count);
         Assert.Null(json["events"].AsArray()[0].AsArray()[3]);
     }
 
