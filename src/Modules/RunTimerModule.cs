@@ -63,7 +63,8 @@ namespace ForestOverlay.Modules
             catch (System.Exception e) { Ctx.Log.LogWarning("Run timer: the results panel failed (the run is saved): " + e); }
         }
 
-        internal void CloseResults()
+        /// The finished run's card goes; the splits panel shows its times until the next clock starts.
+        public void CloseResults()
         {
             if (Results == null) return;
             try { Results.Close(); }

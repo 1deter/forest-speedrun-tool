@@ -301,7 +301,7 @@ live session's reply box holds them the same way with the window closed
 | Default | Action |
 |---|---|
 | `F2` | Open Forest Overlay |
-| `F3` | Hide / show the finish screen (until the next run) |
+| `F3` | Hide / show the finish screen (until the next run, or a restart that waits for the first input) |
 | `F4` | Finish screen: open the run's page on the website |
 | `F5` | Show / hide **all** overlay UI |
 | `F6` | Save spot here |
