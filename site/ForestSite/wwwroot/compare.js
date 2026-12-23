@@ -180,7 +180,7 @@ class PairSync {
   static LOOSE = 0.2;   // holds in quick succession loosen that up to this: a small offset beats a stutter
   static JUMP = 1.5;    // a video that moves this much by itself was moved in its own controls
 
-  constructor() { this.mode = "paused"; this.P = []; this.rate = 1; this.onJump = null; }
+  constructor() { this.mode = "paused"; this.P = []; this.rate = 1; this.onStop = null; }
 
   /// Players in time order [{ player, ref, to }]: ref = the video times that
   /// line up, to = where to put it first, null = it is there already.
@@ -195,6 +195,8 @@ class PairSync {
     this.mode = "lining";
   }
   pause() { this.mode = "paused"; for (const p of this.P) p.pause(); }
+  /// Stopped by player p: it broke, ended, or was paused or moved in its own controls.
+  stop(p, jumped) { this.pause(); if (this.onStop) this.onStop(p, !!jumped); }
 
   go(now) {
     this.mode = "playing";
@@ -212,7 +214,8 @@ class PairSync {
     if (this.mode === "paused") return;
     const P = this.P, dt = (now - this.lastTick) / 1000;
     this.lastTick = now;
-    if (P.some((p, i) => !p.ready || (p.state === 0 && this.sides[i].ran))) return this.pause();   // one broke, or ended since it was started
+    const over = P.find((p, i) => !p.ready || (p.state === 0 && this.sides[i].ran));   // one broke, or ended since it was started
+    if (over) return this.stop(over);
 
     if (this.mode === "lining") {
       // All have settled after the seek (not buffering for 0.3 s): go together.
@@ -232,7 +235,7 @@ class PairSync {
     for (let i = 0; i < P.length; i++) {
       const s = this.sides[i], at = this.run(i), by = s.last === null ? 0 : at - s.last;
       s.last = at;
-      if (by < -PairSync.JUMP || by > dt * this.rate + PairSync.JUMP) { this.pause(); if (this.onJump) this.onJump(P[i]); return; }
+      if (by < -PairSync.JUMP || by > dt * this.rate + PairSync.JUMP) return this.stop(P[i], true);
     }
 
     for (let i = 0; i < P.length; i++) {
@@ -254,7 +257,7 @@ class PairSync {
         } else {
           s.settled = 0;
           // Paused by the viewer in the video itself: it had been playing since we asked.
-          if (p.state === 2 && s.ran && now - s.askedAt > 1000) return this.pause();
+          if (p.state === 2 && s.ran && now - s.askedAt > 1000) return this.stop(p);
           // The command got lost (or autoplay was refused once): ask again.
           if (p.state !== 3 && !s.ran && now - s.askedAt > 2000) { s.resumeAt = 0; this.ask(i, "play", now); }
         }
@@ -376,7 +379,7 @@ function comparePage() {
     const p = player(i);
     if (!p) return;
     say(i, "");
-    pauseAll();
+    pauseAll(i);
     c.last = i; c.kept = null;
     p.place(middle(S[i], t));
   }
@@ -530,7 +533,18 @@ function comparePage() {
     return { L: isFinite(L) && L > 0 ? L : 0, ends: ends <= far };
   }
   const playing = () => sync.mode !== "paused" || S.some(s => s.player.playing);
-  function pauseAll() { sync.pause(); for (const s of S) if (s.player.playing) s.player.pause(); }
+  /// Pauses what plays, and puts each on the frame its number says: a browser can leave an
+  /// older picture up (a hidden page's is drawn a few times a second). but: the side that is
+  /// moved next anyway.
+  function pauseAll(but = -1) {
+    const both = sync.mode !== "paused";
+    const on = live().filter(i => i !== but && (S[i].player.playing || (both && sync.P.includes(S[i].player))));
+    sync.pause();
+    on.forEach(rest);
+    if (both) { settling = 0; c.places = S.map(s => s.player.now()); }
+  }
+  /// Paused on the frame it is at. Not one that has ended: a seek would start it again.
+  function rest(i) { const p = S[i].player; if (p.state === 0) p.pause(); else p.place(middle(S[i], p.now())); }
 
   /// Every video to run time R of these refs, then on playing when `play`.
   function put(R, r, play) {
@@ -546,7 +560,7 @@ function comparePage() {
       return { player: p, ref: r[i], to: there ? null : to };
     });
     if (play) { sync.rate = c.speed; sync.start(list, performance.now()); return; }
-    pauseAll();
+    sync.pause();
     for (const x of list) x.player.place(x.to);
     settling = 0;
     c.places = S.map(s => s.player.now());
@@ -734,7 +748,12 @@ function comparePage() {
   }
   raf = requestAnimationFrame(draw);
 
-  sync.onJump = p => { c.last = S.findIndex(s => s.player === p); };
+  // One stopped the two: it stays where the viewer or its end left it, the other rests on its frame.
+  sync.onStop = (p, jumped) => {
+    const i = S.findIndex(s => s.player === p);
+    if (jumped) c.last = i;
+    live().filter(j => j !== i).forEach(rest);
+  };
   // Keeping the two together runs on its own timer: a hidden tab stops frames, not timers.
   let before = 0, apart = 0;
   const syncTimer = setInterval(() => {
@@ -744,7 +763,7 @@ function comparePage() {
     if (t < settling) c.places = S.map(s => s.player.now());
     // The end of the later run: the videos go no further by themselves.
     const { L, ends } = runLength(), R = runNow();
-    if (sync.mode === "playing" && ends && L && before < L && R >= L) sync.pause();
+    if (sync.mode === "playing" && ends && L && before < L && R >= L) pauseAll();
     before = R;
     // A wait the viewer notices says so; the short ones that keep the two together do not.
     const waits = sync.mode !== "paused" && sync.P.some(p => p.state !== 1);
