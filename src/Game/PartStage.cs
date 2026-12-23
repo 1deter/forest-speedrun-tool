@@ -767,6 +767,8 @@ namespace ForestOverlay.Game
                 Actor a = _actors[i];
                 if (a.By != null || a.Logs >= 0 || a.Track.Sort == PartTrack.Piece || (a.Owner == null) == live) continue;
                 if (a.Kind.Type != first.Kind.Type && (live || !a.Kind.Built)) continue;
+                // What is steered goes whole: a log held where the hit found it would stay behind.
+                if (first.Kind.Ridden && Hit(a)) continue;
                 if (!theirs.TryGetValue(a.Kind.Type, out its))
                 {
                     mine[a.Kind.Type] = root.GetComponentsInChildren(a.Kind.Type, true);
