@@ -357,7 +357,7 @@ namespace ForestOverlay.Modules
             {
                 // Compare to changed: the new run, from the same time.
                 _camSource = src;
-                _clock.Start(ReplayCamera.EndOf(src), _clock.T);
+                _clock.Switch(ReplayCamera.EndOf(src));
                 _clockRunsFrom = Time.frameCount + 2;   // new copies: the same long frame as at the start
                 _camSnap = true;
                 StartReplayKeys(src);

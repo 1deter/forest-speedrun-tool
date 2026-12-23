@@ -142,5 +142,36 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, set.HoldCount);
             Assert.Equal(set.Prompts[0].From, set.Prompts[0].Holds[0].From);
         }
+
+        [Fact]
+        public void AnAnimationStartedOverPlayedOnUntilThen()
+        {
+            PartTrack a = new PartTrack(PartTrack.Clip);
+            for (int i = 0; i <= 90; i++)
+            {
+                float t = i / 60f;
+                a.AddClip(1f + t, "7", 0.005f + t / 2f, 1f);
+            }
+            for (int i = 0; i <= 30; i++) a.AddClip(2.5125f + i / 60f, "7", 0.0125f + i / 120f, 1f);
+            string state;
+            float at;
+            Assert.True(a.ClipAt(2.4f, out state, out at));
+            Assert.InRange(at, 0.65f, 0.75f);
+        }
+
+        [Fact]
+        public void AnotherRunKeepsAPausedReplayPaused()
+        {
+            ReplayClock c = new ReplayClock();
+            c.Start(10f, 0f);
+            c.Advance(4f);
+            c.TogglePause();
+            c.Switch(3f);
+            Assert.True(c.Paused);
+            Assert.Equal(3f, c.T);
+            c.TogglePause();   // at the end: from the start
+            c.Switch(8f);
+            Assert.False(c.Paused);
+        }
     }
 }

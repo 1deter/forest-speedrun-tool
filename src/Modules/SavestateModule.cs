@@ -3037,6 +3037,8 @@ namespace ForestOverlay.Modules
             if (f.CutsceneAt >= 0f) return "its start state was captured in a cutscene";
             if (!_player.Has) return "the player's state was not taken";
 
+            // A replay ends before this touches the world, as for a restore: it puts back the lifts it moved (T-1368).
+            ReplayEnemies.StateRestored();
             _handsSeq++;
             Ctx.Practice.Mark("keep loaded restart");
             string fall = Ctx.Bridge.EndFall();

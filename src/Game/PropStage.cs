@@ -44,11 +44,13 @@ namespace ForestOverlay.Game
                 if (Elsewhere(kind)) continue;
                 if (First(set.Props, i)) things += Make(_things, kind, false, PropPlay.Most(set.Props, kind));
             }
+            List<string> kinds = new List<string>();   // each counted once: 400 explosions took seconds (T-1368)
             for (int i = 0; i < set.Blasts.Count; i++)
             {
                 string kind = set.Blasts[i].Kind;
-                int most = PropPlay.MostBlasts(set.Blasts, kind, BlastLife);
-                if (Count(_blasts, kind) == 0) blasts += Make(_blasts, kind, true, most);
+                if (kinds.Contains(kind)) continue;
+                kinds.Add(kind);
+                blasts += Make(_blasts, kind, true, PropPlay.MostBlasts(set.Blasts, kind, BlastLife));
             }
             log.LogInfo("Replay props: " + set.Props.Count + " thrown thing(s) and " + set.Blasts.Count + " explosion(s) recorded; made " +
                         things + " and " + blasts + " copies.");
@@ -61,13 +63,6 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; i < at; i++) if (props[i].Kind == props[at].Kind) return false;
             return true;
-        }
-
-        private static int Count(List<PropReplica> pool, string kind)
-        {
-            int n = 0;
-            for (int i = 0; i < pool.Count; i++) if (pool[i].Kind == kind) n++;
-            return n;
         }
 
         private int Make(List<PropReplica> pool, string kind, bool blast, int most)

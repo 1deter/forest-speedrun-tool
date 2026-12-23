@@ -150,8 +150,9 @@ namespace ForestOverlay.Data
             if (i < 0) return false;
             state = Clips[i].State;
             at = Math.Max(0f, Clips[i].At + Clips[i].Rate * (t - Clips[i].T));
-            // Never past where the next reading of the same state found it.
-            if (i + 1 < Clips.Count && Clips[i + 1].State == state && Clips[i].Rate > 0f && Clips[i + 1].At >= Clips[i].At) at = Math.Min(at, Clips[i + 1].At);
+            // Never past where the next reading of the same state found it; one that runs back there
+            // was started over, and this play went on to its own end (T-1368).
+            if (i + 1 < Clips.Count && Clips[i + 1].State == state && Clips[i].Rate > 0f && Clips[i + 1].Rate >= 0f && Clips[i + 1].At >= Clips[i].At) at = Math.Min(at, Clips[i + 1].At);
             return true;
         }
 
