@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1816 log calls.
+342 prefixes from 1817 log calls.
 
 ## `ActionRecorder`
 
@@ -2402,6 +2402,7 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
 - info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
 - warning `Replay dial: not found, left as they are:<missing>.`
+- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
 ## `Replay inventory`

@@ -341,11 +341,28 @@ namespace ForestOverlay.Modules
             L.Place();
             float extra = L.TwoRows ? rowH + rowGap : 0f;   // the right group's own row lifts the bar
 
-            float barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
             float trackH = Mathf.Round(8f * s);
-            Rect track = new Rect(left, barTop, right - left, trackH);
+            float barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
             float rowY = barTop + trackH + Mathf.Round(10f * s);
             float clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
+
+            // The game's dial stays where it is: what of the bar is level with it ends before it (T-1609).
+            Rect dial = new Rect();
+            bool hasDial = _dialShow != null && _dialShow.Box(out dial);
+            float dialGap = Mathf.Round(ReplayBarLayout.DialGap * s);
+            float wordsRight = ReplayBarLayout.RightBefore(left, right, rowY, clockY + rowH, hasDial, dial.xMin, dial.yMin, dial.yMax, dialGap);
+            if (wordsRight < right)
+            {
+                L.Right = wordsRight;
+                L.Place();
+                extra = L.TwoRows ? rowH + rowGap : 0f;
+                barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
+                rowY = barTop + trackH + Mathf.Round(10f * s);
+                clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
+            }
+            // the track with its playhead and ticks above, its marks below
+            float trackRight = ReplayBarLayout.RightBefore(left, right, barTop - Mathf.Round(8f * s), barTop + trackH + Mathf.Round(16f * s), hasDial, dial.xMin, dial.yMin, dial.yMax, dialGap);
+            Rect track = new Rect(left, barTop, trackRight - left, trackH);
 
             // the key row, above the bar (mock rp .kl.up: 76 px from the edge)
             float keyBottom = Mathf.Round(76f * s) + extra;

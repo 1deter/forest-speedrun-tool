@@ -3604,6 +3604,12 @@ tasks/notes/pc-2026-12-22-il/health-dial.md.
   refills the lungs, each frame; `StomachStarvation` found on or off resets
   the hunger's timers. So never switch the game's own.
 - `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
+- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; not
+  proved live): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
+  `EnergyBar`, `ColdArmorBar`, `ArmorBar`, `Stomach`, `Hydration`; `UIWidget.worldCorners`,
+  used live on the option menus' sprites) through `GuiCamC`. From a tester's
+  picture at 1400 x 787 (2026-12-23): about x 1200 to 1330, y 612 to 742. A
+  box not at the lower right is not built on.
 - The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
   pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
 
