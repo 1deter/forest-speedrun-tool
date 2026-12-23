@@ -484,6 +484,7 @@ public sealed class Runs
                 Id = s["id"].GetValue<string>(), Name = s["name"].GetValue<string>(), By = s["by"]?.GetValue<string>() ?? "",
                 Owner = s["owner"]?.GetValue<string>() ?? "",
                 Runs = s["runs"].GetValue<int>(), Best = s["best"] is null ? float.NaN : (float)s["best"].GetValue<double>(),
+                Version = SpotVersion(s["id"].GetValue<string>()),
             });
         }
         return SiteSpots.Write(list);
@@ -499,6 +500,27 @@ public sealed class Runs
     /// still carries the save when the current route is such a run's. None
     /// such: the current route, as before.
     public string SpotFoseg(string segmentId, string state = null)
+    {
+        if (SpotPick(segmentId, state) is not var (seg, route)) return null;
+        return new SegmentBundle
+        {
+            Segment = seg, StartState = _store.StartStateText(segmentId, route),
+            Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"), PluginVersion = "website",
+        }.Write();
+    }
+
+    /// The list's `version` of a spot (I-0330): 16 hex digits over what
+    /// SpotFoseg gives with no `state`, the `exported` time left out. Null
+    /// for a spot with no route.
+    private string SpotVersion(string segmentId)
+    {
+        if (SpotPick(segmentId, null) is not var (seg, route)) return null;
+        string text = new SegmentBundle { Segment = seg, Exported = "", PluginVersion = "website" }.Write();
+        return Store.Hash(text + "\n" + _store.StartStateHash(segmentId, route)).Substring(0, 16).ToLowerInvariant();
+    }
+
+    /// The route a .foseg is made from, as its segment; null for no spot.
+    private (Segment, string)? SpotPick(string segmentId, string state)
     {
         List<RouteRow> routes = Routes(segmentId);
         if (routes.Count == 0) return null;
@@ -519,11 +541,7 @@ public sealed class Runs
         Segment seg = ParseBlock(pick.Block);
         seg.Name = pick.Name;
         seg.Category = pick.Category;
-        return new SegmentBundle
-        {
-            Segment = seg, StartState = _store.StartStateText(segmentId, pick.Route),
-            Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"), PluginVersion = "website",
-        }.Write();
+        return (seg, pick.Route);
     }
 
     /// Each runner's best on one route, fastest first, for the plugin's

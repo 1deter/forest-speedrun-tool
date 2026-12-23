@@ -20,11 +20,15 @@ namespace ForestOverlay.Data
     //   forest-spots 1
     //   spot|<id>|<runs>|<best s or ->|<by>|<name>
     //   owner|<id>|<runner id>
+    //   version|<id>|<version>
     //
     // The name is last so a '|' in it survives; an id with a '|' is skipped.
     // The owner line (T-0265) names the runner who first uploaded on the
     // spot (the one whose token can change or delete it); plugins before it
     // skip the line. Runner ids are public already (the board's lines).
+    // The version line (I-0330) is an opaque word that changes when the
+    // spot's .foseg (without ?state=) does, its `exported` time aside. The
+    // parser does not read it yet; every plugin so far skips the line.
     // ------------------------------------------------------------------
     public sealed class SiteSpot
     {
@@ -33,6 +37,8 @@ namespace ForestOverlay.Data
         public string By = "";
         /// The owner's runner id; "" when the site did not say.
         public string Owner = "";
+        /// Written by the site (I-0330); Parse does not read it yet.
+        public string Version = "";
         public int Runs;
         public float Best = float.NaN;
     }
@@ -74,6 +80,8 @@ namespace ForestOverlay.Data
                   .Append('|').Append(Clean(s.By).Replace('|', ' ')).Append('|').Append(Clean(s.Name)).Append('\n');
                 if (!string.IsNullOrEmpty(s.Owner) && s.Owner.IndexOf('|') < 0)
                     sb.Append("owner|").Append(Clean(s.Id)).Append('|').Append(Clean(s.Owner)).Append('\n');
+                if (!string.IsNullOrEmpty(s.Version) && s.Version.IndexOf('|') < 0)
+                    sb.Append("version|").Append(Clean(s.Id)).Append('|').Append(Clean(s.Version)).Append('\n');
             }
             return sb.ToString();
         }

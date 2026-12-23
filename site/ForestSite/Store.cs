@@ -745,6 +745,21 @@ ON CONFLICT DO NOTHING RETURNING id";
         return File.Exists(path) ? ReadGz(path) : null;
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Ticks, long Length, string Hash)> _stateHashes = new();
+
+    /// A route's kept start state as a hash, "" for none. Read again only when
+    /// the file changes: the spot list asks for every spot's (I-0330).
+    public string StartStateHash(string segmentId, string route)
+    {
+        var file = new FileInfo(StartStatePath(segmentId, route));
+        if (!file.Exists) return "";
+        long ticks = file.LastWriteTimeUtc.Ticks, length = file.Length;
+        if (_stateHashes.TryGetValue(file.FullName, out var kept) && kept.Ticks == ticks && kept.Length == length) return kept.Hash;
+        string hash = Hash(ReadGz(file.FullName));
+        _stateHashes[file.FullName] = (ticks, length, hash);
+        return hash;
+    }
+
     public void SaveStartState(string segmentId, string route, string text) =>
         WriteGz(StartStatePath(segmentId, route), text);
 
@@ -883,7 +898,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         return r.ReadToEnd();
     }
 
-    private static string Hash(string token) =>
+    internal static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
     private static string Now() => DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);

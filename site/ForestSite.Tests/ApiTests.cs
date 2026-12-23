@@ -404,6 +404,42 @@ public sealed class ApiTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(_data, "startstates")));
     }
 
+    // I-0330: a version per spot in the list, for the game to see a stale copy with one request.
+    [Fact]
+    public async Task SpotList_VersionChangesWithTheFoseg()
+    {
+        var state = new SavestateFile { Name = "boost", Level = "TheForest", Data = "level data 1" };
+        Segment seg = TestSegment();
+        seg.StartState = Segment.HashText(state.Data);
+        string ta = await Register(A);
+        async Task<string> Version()
+        {
+            string list = await _http.GetStringAsync(SiteSpots.ListUrl(""));
+            Assert.Single(SiteSpots.Parse(list));   // a plugin that knows no version line reads the same spot
+            string line = Assert.Single(list.Split('\n'), l => l.StartsWith("version|"));
+            Assert.Matches("^version\\|" + seg.Id + "\\|[0-9a-f]{16}$", line);
+            return line;
+        }
+
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+        string first = await Version();
+        // Another run changes the list, not the spot's file.
+        await Upload(ta, Bundle(seg, RunText(seg, A, 9f, 4f, 2)));
+        Assert.Equal(first, await Version());
+
+        // The start state arriving does, with the same route hash.
+        var b = new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test", StartState = state.Write() };
+        b.Attempts.Add(RunText(seg, A, 8f, 4f, 3));
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, b.Write())).StatusCode);
+        string withState = await Version();
+        Assert.NotEqual(first, withState);
+
+        // And a rename by the owner.
+        seg.Name = "Renamed dash";
+        await Upload(ta, Bundle(seg, RunText(seg, A, 7f, 4f, 4)));
+        Assert.NotEqual(withState, await Version());
+    }
+
     // T-0638: a run file's official run on a spot makes a route of its own
     // (the category's end, no state kept); ?state= still finds the save.
     [Fact]

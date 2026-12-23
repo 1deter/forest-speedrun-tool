@@ -31,7 +31,10 @@ go to decisions.md; feature detail goes here.
   `spot|...` line per runner spot, then `owner|<id>|<runner id>` - the
   runner who first uploaded on it, so the plugin adds a runner's own spot
   back into their own list, T-0265; `/api/spots` has `owner` too, and
-  `bestBy`: who holds `best`, by the name the spot's board shows, T-1311);
+  `bestBy`: who holds `best`, by the name the spot's board shows, T-1311;
+  then `version|<id>|<16 hex>`, I-0330: opaque, changes when the spot's
+  `.foseg` without `?state=` does, its `exported` time aside; the plugin does
+  not read it yet);
   `POST /api/register` `{runner, name}` -> `{token}`, `POST /api/runs`
   (a `.foseg` with `[attempt]`s, as text up to 16 MB or packed by
   `Data/RunPack` up to 32 MB of text, Bearer token; answers `startstate:
