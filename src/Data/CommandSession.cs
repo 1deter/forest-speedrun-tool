@@ -354,6 +354,7 @@ namespace ForestOverlay.Data
                 CommandRow r = Rows[Sel];
                 string typed = Blank ? "" : last.RepStart >= 0 ? v.Substring(last.RepStart) : v;
                 string want = Blank ? r.Full ?? r.Insert : r.Full != null ? null : r.Insert;
+                if (!Blank && want != null && want[0] == '"' && typed.Length > 0 && typed[0] != '"') want = r.Label;   // typed without quotes
                 if (want != null && want.StartsWith(typed, StringComparison.OrdinalIgnoreCase)) Ghost = want.Substring(typed.Length);
             }
             // else the last line run that starts like this one

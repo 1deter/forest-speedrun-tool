@@ -66,11 +66,26 @@ namespace ForestOverlay.Tests
         public void TheAnswerIsTheFirstLine()
         {
             bool usage;
-            Assert.Equal("Day 3", ConsoleCommands.Answer(new[] { "$> ", "$> Day 3\nmore", "$> x" }, out usage));
+            Assert.Equal("Day 3", ConsoleCommands.Answer("cavelight", new[] { "$> ", "$> Day 3\nmore", "$> x" }, out usage));
             Assert.False(usage);
-            Assert.Equal("usage: cavelight <on|off>", ConsoleCommands.Answer(new[] { "$> usage: cavelight <on|off>" }, out usage));
+            Assert.Equal("usage: cavelight <on|off>", ConsoleCommands.Answer("cavelight", new[] { "$> usage: cavelight <on|off>" }, out usage));
             Assert.True(usage);
-            Assert.Equal("", ConsoleCommands.Answer(new string[0], out usage));
+            Assert.Equal("", ConsoleCommands.Answer("cavelight", new string[0], out usage));
+        }
+
+        [Theory]
+        [InlineData("goto", "$> 'Armsy' not found, cancelling goto", true)]
+        [InlineData("allowasync", "$> allowAsync <on|off>", true)]
+        [InlineData("setskill", "$> setSkill <runTime/lungTime/ath> <amount>", true)]
+        [InlineData("scioneyeadaption", "$> Usage: scioneyeadaption <on|off>", true)]
+        [InlineData("toggleocclusionculling", "$> Disabled occlusion culling", false)]
+        [InlineData("listitems", "$> <b>12 items</b>", false)]
+        [InlineData("listitems", "$> 12 items\n", false)]
+        public void AnAnswerThatNothingWasDoneIsNotDone(string name, string line, bool not)
+        {
+            bool refused;
+            ConsoleCommands.Answer(name, new[] { line }, out refused);
+            Assert.Equal(not, refused);
         }
 
         [Theory]

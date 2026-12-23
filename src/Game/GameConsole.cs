@@ -83,7 +83,7 @@ namespace ForestOverlay.Game
         // --- running one -----------------------------------------------------------------------
 
         /// Runs the command; `answer` is what the game said first ("" nothing). False: it threw,
-        /// logged an error, or only said how it is written.
+        /// logged an error, or its answer says that it did nothing.
         public bool Run(string name, string arg, out string answer)
         {
             answer = "";
@@ -105,9 +105,9 @@ namespace ForestOverlay.Game
             finally { Application.logMessageReceived -= Heard; }
             // a list is long: whole in the log, its first line in the notice
             for (int i = 0; i < _lines.Count; i++) _log.LogInfo("Game console: " + name + ": " + _lines[i]);
-            bool usage;
-            answer = ConsoleCommands.Answer(_lines, out usage);
-            if (!_failed) return !usage;
+            bool refused;
+            answer = ConsoleCommands.Answer(name, _lines, out refused);
+            if (!_failed) return !refused;
             answer = "the game could not do it, see the log";
             return false;
         }

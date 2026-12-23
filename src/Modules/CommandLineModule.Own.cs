@@ -166,6 +166,21 @@ namespace ForestOverlay.Modules
             return key == KeyCode.W || key == KeyCode.A || key == KeyCode.S || key == KeyCode.D || key == KeyCode.E || key == KeyCode.Space || key == KeyCode.Tab;
         }
 
+        // Not offered, though they can be typed: signs that need Shift (Unity has them as keys), and the keys
+        // that text, lists, replays and the zone editor use.
+        private static bool Awkward(KeyCode k)
+        {
+            switch (k)
+            {
+                case KeyCode.Exclaim: case KeyCode.DoubleQuote: case KeyCode.Hash: case KeyCode.Dollar: case KeyCode.Ampersand:
+                case KeyCode.LeftParen: case KeyCode.RightParen: case KeyCode.Asterisk: case KeyCode.Plus: case KeyCode.Colon:
+                case KeyCode.Less: case KeyCode.Greater: case KeyCode.Question: case KeyCode.At: case KeyCode.Caret: case KeyCode.Underscore:
+                case KeyCode.Backspace: case KeyCode.UpArrow: case KeyCode.DownArrow: case KeyCode.LeftArrow: case KeyCode.RightArrow: case KeyCode.Mouse2:
+                    return true;
+            }
+            return false;
+        }
+
         // The keys nothing uses, the F row first.
         private List<CommandValue> FreeKeys()
         {
@@ -174,7 +189,7 @@ namespace ForestOverlay.Modules
             List<CommandValue> l = new List<CommandValue>();
             for (int pass = 0; pass < 2; pass++)
                 for (int i = 0; i < _allKeys.Length; i++)
-                    if ((_allKeys[i] >= KeyCode.F1 && _allKeys[i] <= KeyCode.F15) == (pass == 0) && Unfree(KeyCode.None, _allKeys[i]) == null)
+                    if ((_allKeys[i] >= KeyCode.F1 && _allKeys[i] <= KeyCode.F15) == (pass == 0) && !Awkward(_allKeys[i]) && Unfree(KeyCode.None, _allKeys[i]) == null)
                         l.Add(new CommandValue(HotkeyMap.KeyName(_allKeys[i]), ""));
             return l;
         }

@@ -4065,6 +4065,13 @@ The thread's own calls where the mock left it open, his to change:
   see everything: trying each offered one on the PC settles the rest
   (tasks/notes/T-1443.md step 9). The game's own cheat switch stays off.
 - `game <name>` is there for goto and enemies only, the names both have.
+  (On the PC, 2026-12-23: 156 offered, 14 left out. `enemies` is one of
+  them, it goes on after the call, so ours by that name is not there either.)
+- An answer of the game's that says it did nothing ("not found, cancelling",
+  its usage line) counts as not done, whatever it may have done besides.
+- A name of several words needs no quotes, and its words may come in any
+  order: `open edit hud`, `give plane axe 2` for the item Axe Plane (T-1590).
+  Quotes still work, and what Tab fills in has them.
 - They need a loaded game, no load running and no run on. The four that
   destroy something (`save`, `clearsaveslot`, `clearallsettings`,
   `resetstatsandachievements`) ask for Enter twice and never run from a key.

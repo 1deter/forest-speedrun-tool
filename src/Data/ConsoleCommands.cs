@@ -118,10 +118,23 @@ namespace ForestOverlay.Data
             return f.Shown.Length > 0 ? "left to the console's window: " + f.Shown : null;
         }
 
-        /// The game's answer: its lines without the "$> " in front; `usage`: it only said how to write it.
-        public static string Answer(IList<string> lines, out bool usage)
+        // How the game says that it did not do it ("'Armsy' not found, cancelling goto").
+        private static readonly string[] Refusals = { "not found", "cancelling", "canceling", "could not", "couldn't", "cannot", "can't", "invalid", "unknown", "failed" };
+
+        // Its usage lines begin with "usage", or are only the command and what it takes: "allowAsync <on|off>".
+        private static bool Usage(string line, string name)
         {
-            usage = false;
+            if (line.StartsWith("usage", StringComparison.OrdinalIgnoreCase)) return true;
+            int open = line.IndexOf('<');
+            if (open < 0 || line.IndexOf('>', open) < 0) return false;
+            return line.IndexOf('|', open) > open || line.StartsWith(name + " ", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// What the game answered to `name`: its first line, without the "$> " in front. `refused`: it said
+        /// that it did not do it, or only how the command is written.
+        public static string Answer(string name, IList<string> lines, out bool refused)
+        {
+            refused = false;
             string first = "";
             for (int i = 0; i < lines.Count; i++)
             {
@@ -130,7 +143,9 @@ namespace ForestOverlay.Data
                 int end = l.IndexOf('\n');
                 if (end >= 0) l = l.Substring(0, end).Trim();
                 if (l.Length == 0) continue;
-                if (l.StartsWith("usage", StringComparison.OrdinalIgnoreCase)) usage = true;
+                if (Usage(l, name)) refused = true;
+                // its first line only: a list may well name such a thing
+                for (int k = 0; first.Length == 0 && k < Refusals.Length; k++) if (l.IndexOf(Refusals[k], StringComparison.OrdinalIgnoreCase) >= 0) refused = true;
                 if (first.Length == 0) first = l.Length > AnswerMax ? l.Substring(0, AnswerMax) + "..." : l;
             }
             return first;
