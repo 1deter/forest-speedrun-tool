@@ -537,31 +537,32 @@ namespace ForestOverlay.Game
         /// (v0.24.400: only Location went from the file to "") as they were
         /// (T-0414). One array and a string per assembly, every second or
         /// few, never a frame; 0 when unreadable. The module ids are read
-        /// again when the object or the file is another, and all of them on
-        /// every tenth reading: each costs a text and its parsing (T-1358).
-        /// The two who ask within a second share one reading.
-        public static ulong AssemblySignature()
+        /// again when the object or the file is another, and all of them every
+        /// ten seconds: each costs a text and its parsing (T-1358). The two
+        /// who ask within a second share one reading. `fresh`: everything is
+        /// read now (an attempt's last look: no later one finds what it missed).
+        public static ulong AssemblySignature(bool fresh)
         {
             float now = UnityEngine.Time.realtimeSinceStartup;
-            if (_signature != 0UL && now >= _signedAt && now - _signedAt < 0.9f) return _signature;
-            _signature = ReadSignature();
+            if (!fresh && _signature != 0UL && now >= _signedAt && now - _signedAt < 0.9f) return _signature;
+            bool whole = fresh || _signature == 0UL || now - _wholeAt >= 9.5f;
+            if (whole) _wholeAt = now;
+            _signature = ReadSignature(whole);
             _signedAt = now;
             return _signature;
         }
 
         private static ulong _signature;
-        private static float _signedAt;
-        private static int _signings;
+        private static float _signedAt, _wholeAt;
         private static Assembly[] _signed = new Assembly[0];
         private static string[] _signedFile = new string[0];
         private static int[] _signedModule = new int[0];
 
-        private static ulong ReadSignature()
+        private static ulong ReadSignature(bool whole)
         {
             try
             {
                 Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
-                bool whole = _signings++ % 10 == 0 || all.Length > _signed.Length;
                 if (all.Length > _signed.Length)
                 {
                     _signed = new Assembly[all.Length + 8];
