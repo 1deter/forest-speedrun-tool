@@ -147,3 +147,7 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 
 - Game closed: rename my-segments.txt to my-segments.txt.bak and hold it open in PowerShell (`$f=[IO.File]::Open(path,'Open','ReadWrite','None')`). Start the game: the spots are missing from the list. Add a spot: not saved. `$f.Close()`, change the new spot: all the old spots are back in the list and in the file.
 - locations/my-spots.txt read-only with a line of a spot that was edited since: delete that spot: "Delete not saved."; restart the game: it is there with its edits.
+
+## T-1395 The run timer on a long run
+
+- Uploads off. Start a timed spot and a phone stopwatch together, stand still for 40 minutes, stop both: they agree to your reaction time (about 0.5 s).

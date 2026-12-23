@@ -444,7 +444,7 @@ namespace ForestOverlay.Data
         public float StateInterval = 0.2f;
 
         public RunState State { get; private set; }
-        public float Elapsed { get; private set; }
+        public float Elapsed { get { return (float)_elapsed; } }
         public Attempt Current { get; private set; }
 
         /// The loads in Elapsed (load-removed time, Data/LoadTimes). The
@@ -455,6 +455,9 @@ namespace ForestOverlay.Data
         /// Elapsed with the loads taken out.
         public float Lrt { get { return LoadClock.Lrt(Elapsed); } }
 
+        // Summed as a double: a float rounds every frame's time, seconds an hour,
+        // more or less by frame rate (T-1395).
+        private double _elapsed;
         private Vector3 _anchor;
         private string _anchorLabel = "";
         private float _nextSampleTime;
@@ -619,14 +622,14 @@ namespace ForestOverlay.Data
             _anchor = anchor;
             _anchorLabel = label;
             State = RunState.Armed;
-            Elapsed = 0f;
+            _elapsed = 0.0;
             Current = null;
         }
 
         public void Abort()
         {
             State = RunState.Idle;
-            Elapsed = 0f;
+            _elapsed = 0.0;
             LoadClock.Reset();
             Current = null;
         }
@@ -652,7 +655,7 @@ namespace ForestOverlay.Data
 
             if (State != RunState.Running) return;
 
-            Elapsed += dt;
+            _elapsed += dt;
             LoadClock.Tick(dt, LoadingNow);
 
             bool due = Elapsed >= _nextSampleTime;
@@ -889,7 +892,7 @@ namespace ForestOverlay.Data
             _anchor = position;
             BeginRun();
             if (elapsed < 0f) elapsed = 0f;
-            Elapsed = elapsed;
+            _elapsed = elapsed;
             _nextSampleTime = elapsed;
             _nextStateTime = elapsed;
             RunSample s = Current.Samples[0];
@@ -900,7 +903,7 @@ namespace ForestOverlay.Data
         private void BeginRun()
         {
             State = RunState.Running;
-            Elapsed = 0f;
+            _elapsed = 0.0;
             LoadClock.Reset();
             _nextSampleTime = 0f;
             _nextStateTime = 0f;
@@ -939,7 +942,7 @@ namespace ForestOverlay.Data
             Attempt done = Current;
             State = RunState.Idle;
             Current = null;
-            Elapsed = 0f;
+            _elapsed = 0.0;
             return done;
         }
     }
