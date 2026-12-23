@@ -340,18 +340,6 @@ namespace ForestOverlay.Data
 
         // --- formatting -------------------------------------------------
 
-        /// One HUD line. Normal: the label padded to a column (today's
-        /// look). Compact: the label and the value with one space, and
-        /// a label-less line (pinned items) without its indent.
-        public static string Pair(string label, string value, bool compact)
-        {
-            if (label == null) label = "";
-            if (value == null) value = "";
-            if (!compact) return label.PadRight(7) + value;
-            if (label.Length == 0) return value.Trim();
-            return label + " " + value.Trim();
-        }
-
         /// The same in both forms since T-0603 (Compact had "FO v", a name
         /// the author dropped); the tool's full name since T-0709.
         public static string Title(string version, bool compact)
