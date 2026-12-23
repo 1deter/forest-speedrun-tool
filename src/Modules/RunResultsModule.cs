@@ -237,9 +237,9 @@ namespace ForestOverlay.Modules
             // bindings*: no F-key in its maps) and in ours (no F-key of ours on F3 / F4);
             // the game's maps bind no arrow key either.
             map.Add("run.resultsToggle", KeyCode.F3, "Hide / show the finish screen", ToggleKey);
-            map.Add("run.resultsWebsite", KeyCode.F4, "Finish screen: view the run on the website", WebsiteKey);
-            map.Add("run.resultsUp", KeyCode.UpArrow, "Finish screen: scroll up (hold to keep scrolling)", ScrollUpKey);
-            map.Add("run.resultsDown", KeyCode.DownArrow, "Finish screen: scroll down (hold to keep scrolling)", ScrollDownKey);
+            map.Add("run.resultsWebsite", KeyCode.F4, "View the run on the website", WebsiteKey);
+            map.Add("run.resultsUp", KeyCode.UpArrow, "Finish screen: scroll up", ScrollUpKey);
+            map.Add("run.resultsDown", KeyCode.DownArrow, "Finish screen: scroll down", ScrollDownKey);
             _hideBinding = map.Find("run.resultsToggle");
             _webBinding = map.Find("run.resultsWebsite");
             _upBinding = map.Find("run.resultsUp");
@@ -351,6 +351,7 @@ namespace ForestOverlay.Modules
             {
                 AttemptId = outcome.AttemptId ?? "",
                 Source = outcome.Source ?? "",
+                CategoryId = outcome.CategoryId ?? "",
                 Category = outcome.Label ?? "",
                 Difficulty = outcome.Difficulty ?? "",
                 TimerMs = (long)System.Math.Round(_result.Final * 1000.0),
@@ -1169,8 +1170,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
         private readonly GUIContent _resOpText = new GUIContent("");
         private int _resOpShown = -1;
-        private static readonly GUIContent ResLoadTip = new GUIContent(
-            "After a run with no loads too: a run with loads always shows its time without them.");
         private const int MinResRows = 3, MaxResRows = 40;
         private static readonly int[] PageLineOrder = { 0, 2, 1, 3, 4 };
 
@@ -1256,8 +1255,7 @@ namespace ForestOverlay.Modules
                 if (!TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
                 s.Tick(this, SettingGroups.ResultsLines, 10 + k, "edit.results.line" + i, i == LinePbChance ? "PB chance" : ResLineNames[i], _resLineCfg[i]).Rows(MenuRows.SideRow).Silent();
             }
-            s.Tick(this, SettingGroups.ResultsLines, 100, "edit.results.load", "Load-removed time", _resLoadAlways).Rows(MenuRows.SideRow).Silent()
-                .Tip(ResLoadTip).TipRect(0f, 4f);
+            s.Tick(this, SettingGroups.ResultsLines, 100, "edit.results.load", "Load-removed time, even with no loads", _resLoadAlways).Rows(MenuRows.SideRow).Silent();
         }
     }
 }

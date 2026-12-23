@@ -50,6 +50,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void VersionLine_IsWrittenAndSkippedByTheParser()
+        {
+            string text = SiteSpots.Write(new List<SiteSpot>
+            {
+                new SiteSpot { Id = "s-1", Name = "Mine", Owner = "r-00000000000000aa", Version = "0123456789abcdef" },
+            });
+            Assert.Contains("\nversion|s-1|0123456789abcdef\n", text);
+            SiteSpot back = Assert.Single(SiteSpots.Parse(text));
+            Assert.Equal("Mine", back.Name);
+            Assert.Equal("r-00000000000000aa", back.Owner);
+        }
+
+        [Fact]
         public void IsOwner_OnlyTheSameRunnerId()
         {
             SiteSpot s = new SiteSpot { Id = "s-1", Owner = "r-00000000000000aa" };
@@ -143,6 +156,18 @@ namespace ForestOverlay.Tests
             Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, true));           // not the route's
             site.StartState = copy.StartState = f.StateHash();
             Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, false));          // local state unreadable
+        }
+
+        [Theory]
+        [InlineData(59.996f, "1:00.00")]
+        [InlineData(119.997f, "2:00.00")]
+        [InlineData(59.99f, "0:59.99")]
+        [InlineData(62.35f, "1:02.35")]
+        [InlineData(5.004f, "0:05.00")]
+        [InlineData(4512f, "75:12.00")]
+        public void ABestTimeNeverReadsSixtySeconds(float seconds, string text)
+        {
+            Assert.Equal(text, SiteSpots.TimeText(seconds));
         }
 
         [Fact]

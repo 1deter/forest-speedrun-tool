@@ -299,6 +299,10 @@ namespace ForestOverlay.Data
             bool now = IsSatisfied(t, body, items, firedEvent, baseline);
             bool zone = t.Kind == TriggerKind.Zone;
 
+            // An event is an instant after the arming: seen on the very first look
+            // it starts the clock too, it is not how things stood.
+            if (!state.Primed && t.Kind == TriggerKind.Event) state.Primed = true;
+
             if (!state.Primed)
             {
                 state.Primed = true;

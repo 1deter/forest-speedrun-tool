@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -28,7 +29,7 @@ namespace ForestOverlay.Game
         /// these are turned about, so that neither is ever before the other's cameras.
         public static void StandCopy(Transform root, int n)
         {
-            root.position = new Vector3(100f * n, 0f, 0f);
+            root.position = new Vector3(100f * n, 0f, 0f);   // n may be below 0: the other side
             root.rotation = Quaternion.Euler(0f, 180f, 0f);
         }
 
@@ -37,6 +38,17 @@ namespace ForestOverlay.Game
         {
             float height = camera.orthographic ? 2f * camera.orthographicSize : 2f * z * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
             return new Vector3(x * height, y * height, z);
+        }
+
+        /// Where the game's UiFollowTarget puts a place in the world, for Before: screen heights from
+        /// the middle, no nearer and no farther than its limits. False behind the eyes.
+        public static bool OnScreen(Camera view, Vector3 place, PromptTrack follow, out Vector3 at)
+        {
+            Vector3 p = view.WorldToViewportPoint(place - view.transform.up * follow.Drop);
+            bool ahead = p.z > 0f;
+            p += follow.Screen;
+            at = new Vector3((p.x - 0.5f) * view.aspect, p.y - 0.5f, Mathf.Clamp(p.z, follow.Near, Mathf.Max(follow.Near, follow.Far)));
+            return ahead;
         }
 
         /// The game sets its HUD's cameras for the view that is shown now

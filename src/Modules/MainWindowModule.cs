@@ -61,7 +61,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             UiFont.Resolve(ctx.Log);
             _modeCfg = ctx.Config.Bind("UI", "Mode", UiMode.Window,
-                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu; / opens it in any mode).");
+                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu).");
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
@@ -94,9 +94,14 @@ namespace ForestOverlay.Modules
         private void CloseFromPause() { ResetSearch(); if (PanelOpen) TogglePanel(); }
         private bool WindowShown() { return PanelOpen; }
 
+        /// A question, a box or Edit HUD has the screen: the command line does not open over it.
+        public bool HoldsTheScreen
+        {
+            get { return PanelOpen && (Asking || ModalOn || (Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)); }
+        }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("panel.search", KeyCode.Slash, "Search every setting, tab and key", SlashPressed);
             map.Add("panel.main", KeyCode.F2, "Open Forest Overlay", F2Pressed);
         }
 
@@ -131,14 +136,31 @@ namespace ForestOverlay.Modules
         public bool IsShowing(OverlayModule module)
         {
             if (!PanelOpen) return false;
-            List<OverlayModule> tabs = Host.Tabs();
+            List<OverlayModule> tabs = _tabsSeen ?? Host.Tabs();   // the row _active counts in
             return _active < tabs.Count && ReferenceEquals(tabs[_active], module);
+        }
+
+        // The tab row _active (and the Panels look's open panels) count in. A feature ticked on or
+        // off adds or takes a tab: the places move with their tabs, so ticking Views on Settings
+        // leaves Settings open. Between draws only: a page being drawn keeps its row to its end.
+        private List<OverlayModule> _tabsSeen;
+
+        private void SyncTabs()
+        {
+            List<OverlayModule> now = Host.Tabs();
+            if (ReferenceEquals(now, _tabsSeen)) return;
+            List<OverlayModule> was = _tabsSeen;
+            _tabsSeen = now;
+            if (was == null) return;
+            _active = Mathf.Max(0, TabKeep.Place(was, _active, now));
+            SyncPanels(was, now);
         }
 
         /// Opens the window focused on a given module's tab. Used by the
         /// optional per-feature hotkeys.
         public void OpenAt(OverlayModule module)
         {
+            SyncTabs();
             List<OverlayModule> tabs = Host.Tabs();
 
             for (int i = 0; i < tabs.Count; i++)
@@ -153,6 +175,7 @@ namespace ForestOverlay.Modules
 
         public override void DrawPanel(int windowId)
         {
+            SyncTabs();
             // The screen in window units. A resolution change keeps the
             // rect's units, so the window keeps its look and its place
             // relative to the screen's height.
@@ -243,6 +266,11 @@ namespace ForestOverlay.Modules
                 EscLeavesBox();
                 if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
                 hudw.RenameKeys();   // the profile's new name, whatever window has the focus (T-1138)
+            }
+            if (want == WindowMode.Normal && _search)
+            {
+                SearchKeyDown(Event.current);   // its keys too, focused or not (T-1570)
+                if (!_search || !PanelOpen) return;   // that key left the search: the next event draws what is there now
             }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
@@ -427,6 +455,7 @@ namespace ForestOverlay.Modules
 
         private void DrawContents(int id)
         {
+            SyncTabs();   // a key of the first-open box may have ticked a feature since DrawPanel
             if (_fullscreenNow) { DrawMenuContents(); return; }
             HudWidgets hudw = Host.Hud.Widgets;
             bool editing = hudw != null && hudw.Editing;

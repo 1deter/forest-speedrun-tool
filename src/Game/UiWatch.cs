@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
@@ -22,9 +23,28 @@ namespace ForestOverlay.Game
     // one of its pooled key icons over the card (Game/PromptWatch), so those
     // that stand on a piece of a card are read as pieces of it.
     //
-    // COST: nothing outside the menus. In them a card that is up is read as
+    // OUT OF THE MENUS (T-1520; live 2026-12-23, game-notes *What the HUD
+    // shows at a building*) the same for what the HUD shows at a building: the
+    // count over a blueprint, a trap's, and all the HUD's own icons. Drawn by
+    // the key icons' camera; the first two stand on something in the world, and
+    // so do HudGui.HolderWidgets, one for each kind of holder (logs, sticks, a cage).
+    //
+    // THE OTHERS (a drying rack, 2026-12-23: missing in a replay) are not named here but looked for, once
+    // when the HUD is new: every part below its camera with a UiFollowTarget of its own is a card
+    // (UiTrack.Extra on), so a kind nobody thought of is in the run too. A key that stands on a part of the
+    // HUD that is none is said in the log, once each.
+    //
+    // PIECES MADE LATER (the ring of a repair: clones made at the first one, IL
+    // and live): a drawn piece on which, or beside which, more hangs than when it was
+    // listed has that part listed again.
+    //
+    // COST: a card that is up is read as
     // it comes or moves, and ten times a second; every frame for half a second
     // after a piece or a key of it came or went (a craft changes several).
+    // The HUD's own icons are always up and are hundreds of pieces, nearly
+    // all of them off: each frame looks at those that are drawn and at the
+    // next few of the others (AtOnce), and at all only when one came or went
+    // or a key did. The game's parts are listed one card a frame.
     // ------------------------------------------------------------------
     public static class UiWatch
     {
@@ -34,8 +54,9 @@ namespace ForestOverlay.Game
         // A field of HudGui, and one inside it ("" = none); in UiTrack's order. With a "/" it is a place
         // below the HUD's camera instead: the mat's hints and its grey cog, which no known field names.
         private static readonly string[] Fields = { "_inventoryItemInfoView", "_clothingItemInfoView", "ClickToRemoveInfo", "ClickToEquipInfo", "MouseSprite",
-                                                    "ToggleableHud/Inventory/CraftingMatIcons", "ToggleableHud/Inventory/CraftingReceipeBacking" };
-        private static readonly string[] Inner = { "_root", "_root", "", "", "", "", "" };
+                                                    "ToggleableHud/Inventory/CraftingMatIcons", "ToggleableHud/Inventory/CraftingReceipeBacking",
+                                                    "BuildingIngredientsFollow", "TrapReArmIngredientsFollow", "AlwaysOnHud/ActionIconCamera/ActionIcons/IconHolder/IconsAndText" };
+        private static readonly string[] Inner = { "_root", "_root", "", "", "", "", "", "", "", "" };
 
         private sealed class Piece
         {
@@ -48,16 +69,22 @@ namespace ForestOverlay.Game
             public UiState Was;
             public Color Tint;
             public Texture Pic;
+            public Transform At, Over;  // itself and what it hangs on
+            public int Kids, OverKids;  // how many hung on them when they were listed
+            public bool Made;           // by the game while playing
         }
 
         private sealed class Card
         {
             public GameObject Root;
             public Camera Eye;
+            public Component Follow;
             public Piece[] Pieces = new Piece[0];
-            public bool Up;
+            public bool Up, Holding;
             public Vector3 At;
             public float Next, Lively;
+            public int Relisted;
+            public int From;     // where the look at the pieces that are off goes on
             public readonly List<Key> Keys = new List<Key>();
         }
 
@@ -73,10 +100,13 @@ namespace ForestOverlay.Game
         private static readonly List<Component> Icons = new List<Component>();
         private static readonly List<Transform> IconsOn = new List<Transform>();
         private const int MaxKeys = 64;   // of a card
+        private const int AtOnce = 64;    // pieces that are off looked at in one frame
         private const float LivelyFor = 0.5f;
+        private const int MaxRelisted = 500;   // of a card: a safety stop
 
         private static ManualLogSource _log;
         private static bool _bound, _off;
+        private static UiTrack _offFor;   // the run whose reading failed; the next one is tried again (T-1365)
         private static string _missing = "";
         private static Type _widget, _label, _sprite, _texture;
         private static Func<object, int> _width, _height;
@@ -109,6 +139,15 @@ namespace ForestOverlay.Game
         /// The card's object in the game's interface; null when it is not there.
         public static GameObject RootOf(object hud, int card)
         {
+            if (card >= UiTrack.Extra) return card - UiTrack.Extra < Extra.Count ? RootAt(hud, Extra[card - UiTrack.Extra]) : null;
+            if (card >= UiTrack.Holder)
+            {
+                Array holders = Field(hud, "HolderWidgets") as Array;
+                int n = card - UiTrack.Holder;
+                object one = holders != null && n < holders.Length ? holders.GetValue(n) : null;
+                Component on = one as Component;
+                return on != null ? on.gameObject : one as GameObject;
+            }
             if (Fields[card].IndexOf('/') >= 0)
             {
                 Camera gui = Field(hud, "GuiCamC") as Camera;
@@ -121,11 +160,79 @@ namespace ForestOverlay.Game
             return c != null ? c.gameObject : o as GameObject;
         }
 
+        /// The object at a place below the HUD's camera (PathTo); null when it is not there.
+        public static GameObject RootAt(object hud, string path)
+        {
+            Camera gui = Field(hud, "GuiCamC") as Camera;
+            Transform at = gui != null && path != null ? gui.transform : null;
+            string[] steps = at != null ? path.Split('/') : new string[0];
+            for (int s = 1; s < steps.Length && at != null; s++)   // the path starts with a "/"
+            {
+                int mark = steps[s].LastIndexOf('#'), n;
+                if (mark < 0 || !int.TryParse(steps[s].Substring(mark + 1), out n)) return null;
+                string name = steps[s].Substring(0, mark);
+                Transform next = null;
+                for (int i = 0; i < at.childCount && next == null; i++) if (at.GetChild(i).name == name && n-- == 0) next = at.GetChild(i);
+                at = next;
+            }
+            return at != null && at != gui.transform ? at.gameObject : null;
+        }
+
+        // The places of the cards from UiTrack.Extra on. Kept when the game builds its HUD anew: a card's number stays its own.
+        private static readonly List<string> Extra = new List<string>();
+
+        // Those of them below the HUD's own icons: they are not read with these too.
+        private static readonly List<Transform> InIcons = new List<Transform>();
+
+        private static bool Own(int card, Transform t)
+        {
+            if (card != UiTrack.Icons) return false;
+            for (int i = 0; i < InIcons.Count; i++) if (InIcons[i] != null && t.IsChildOf(InIcons[i])) return true;
+            return false;
+        }
+
+        private static void NotOwn(int card, List<Component> found, List<uint> paths)
+        {
+            for (int k = found.Count - 1; k >= 0; k--) if (Own(card, found[k].transform)) { found.RemoveAt(k); paths.RemoveAt(k); }
+        }
+
+        private static void FindExtra(object hud)
+        {
+            InIcons.Clear();
+            GameObject icons = RootOf(hud, UiTrack.Icons);
+            Camera gui = Field(hud, "GuiCamC") as Camera;
+            if (gui == null) return;
+            List<Transform> known = new List<Transform>();
+            for (int i = UiTrack.Blueprint; i < UiTrack.Extra; i++)
+            {
+                GameObject root = i != UiTrack.Icons ? RootOf(hud, i) : null;
+                if (root != null && PromptWatch.FollowOn(root) != null) known.Add(root.transform);   // else it is no card
+            }
+            List<Component> all = PromptWatch.Followers(gui.transform);   // parents first
+            int more = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Transform t = all[i].transform;
+                bool own = t != gui.transform;
+                for (int k = 0; k < known.Count && own; k++) own = !t.IsChildOf(known[k]) && !known[k].IsChildOf(t);
+                if (!own) continue;
+                known.Add(t);
+                string path = PathTo(gui.transform, t);
+                if (!Extra.Contains(path))
+                {
+                    if (Extra.Count >= UiTrack.Extras) { more++; continue; }
+                    Extra.Add(path);
+                }
+                if (icons != null && t.IsChildOf(icons.transform)) InIcons.Add(t);
+            }
+            if (more > 0) NotFound("room for " + more + " more");
+        }
+
         /// The one of the interface's cameras that draws it. Both draw the same layer, each what is
         /// before it: the hovered item's card is placed for the key icons' camera (IL), the rest is the HUD's.
         public static Camera EyeOf(object hud, int card)
         {
-            return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes ? "ActionIconCams" : "GuiCamC") as Camera;
+            return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes || UiTrack.InWorld(card) ? "ActionIconCams" : "GuiCamC") as Camera;
         }
 
         private static object Field(object of, string name)
@@ -212,18 +319,15 @@ namespace ForestOverlay.Game
         public static void Read(RunRecorder run, float t, bool full)
         {
             if (_off) return;
-            if (!MenuWatch.AnyOpen)
-            {
-                if (_set != null && run.Current != null && ReferenceEquals(run.Current.Ui, _set)) for (int i = 0; i < All.Length; i++) if (All[i] != null && All[i].Up) Away(All[i], t);
-                return;
-            }
             UiTrack set = run.Ui();
-            if (set == null) return;
+            if (set == null || ReferenceEquals(set, _offFor)) return;
             try { ReadInto(set, t); }
             catch (Exception e)
             {
-                _off = true;   // not tried again each frame
-                if (_log != null) _log.LogWarning("Replay cards: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
+                _offFor = set;   // not tried again each frame; what is up goes, or it would stand to the replay's end
+                try { if (ReferenceEquals(set, _set)) for (int i = 0; i < All.Length; i++) if (All[i] != null && All[i].Up) Away(All[i], t); }
+                catch (Exception) { }
+                if (_log != null) _log.LogWarning("Replay cards: off for this run, a reading failed: " + e.GetType().Name + ": " + e.Message);
             }
         }
 
@@ -231,7 +335,9 @@ namespace ForestOverlay.Game
         {
             object hud = Hud();
             if (hud as UnityEngine.Object == null) return;
-            if (!ReferenceEquals(hud, _hud)) { First(hud); if (_off) return; }
+            if (!ReferenceEquals(hud, _hud)) First(hud);
+            if (_off) return;
+            if (_listed < All.Length) List(hud);
             if (!ReferenceEquals(set, _set))
             {
                 _set = set;
@@ -244,14 +350,20 @@ namespace ForestOverlay.Game
                     for (int k = 0; k < All[i].Keys.Count; k++) { All[i].Keys[k].Up = false; Forget(All[i].Keys[k].Pieces); }
                 }
             }
+            bool menu = MenuWatch.AnyOpen;
             for (int i = 0; i < All.Length; i++)
             {
                 Card c = All[i];
                 if (c == null) continue;
-                bool up = c.Root != null && c.Root.activeInHierarchy && (i == UiTrack.Cursor || MenuWatch.BagOpen);
+                bool world = UiTrack.InWorld(i);
+                Vector3 on = Vector3.zero;
+                bool up = c.Root != null && c.Root.activeInHierarchy &&
+                          (world ? !menu && c.Eye.enabled && (!UiTrack.Follows(i) || PromptWatch.FollowPlace(c.Follow, out on)) : menu && (i == UiTrack.Cursor || MenuWatch.BagOpen));
                 if (!up) { if (c.Up) Away(c, t); continue; }
                 bool moved = !c.Up;
-                if (i != UiTrack.Cursor)   // where the cursor is, MenuWatch reads
+                if (i >= UiTrack.Extra && !c.Up) set.Tell(i, Extra[i - UiTrack.Extra]);
+                if (UiTrack.Follows(i)) set.Follow(t, i, on, moved);
+                if (i != UiTrack.Cursor && !world)   // where the cursor is, MenuWatch reads
                 {
                     Vector3 at = c.Root.transform.position;
                     if (!c.Up || (at - c.At).sqrMagnitude > 1e-10f)
@@ -264,13 +376,106 @@ namespace ForestOverlay.Game
                 }
                 c.Up = true;
                 bool due = moved || t >= c.Next || t < c.Lively;
-                for (int k = 0; k < c.Pieces.Length && !due; k++) due = Drawn(c.Pieces[k]) != c.Pieces[k].Drawn;
-                if (i != UiTrack.Cursor && ReadKeys(set, c, i, t, due)) due = true;
+                if (world && c.Holding | (c.Holding = PromptWatch.Holding)) due = true;   // a key's bar fills in half a second; once more after it
+                bool few = i == UiTrack.Icons, all = moved || !few;
+                int from = c.From, to = from + AtOnce;
+                if (few) c.From = to < c.Pieces.Length ? to : 0;
+                if (few || !due)
+                    for (int k = 0; k < c.Pieces.Length; k++)
+                    {
+                        Piece p = c.Pieces[k];
+                        if ((few && !p.Drawn && (k < from || k >= to)) || Drawn(p) == p.Drawn) continue;
+                        due = all = true;
+                        break;
+                    }
+                if (i != UiTrack.Cursor && ReadKeys(set, c, i, t, due)) due = all = true;
                 else if (due && !moved && t < c.Next && t >= c.Lively) c.Lively = t + LivelyFor;
                 if (!due) continue;
                 c.Next = t + ReadEvery;
-                for (int k = 0; k < c.Pieces.Length; k++) ReadPiece(set, c, i, c.Pieces[k], t);
+                Transform more = null;
+                for (int k = 0; k < c.Pieces.Length; k++)
+                {
+                    Piece p = c.Pieces[k];
+                    if (!all && !p.Drawn) continue;
+                    ReadPiece(set, c, i, p, t, Vector3.zero);
+                    if (more != null || !p.Drawn || i == UiTrack.Cursor || c.Relisted >= MaxRelisted) continue;
+                    if (p.At != c.Root.transform && p.Over != null && p.Over.childCount != p.OverKids) more = p.Over;
+                    else if (p.At.childCount != p.Kids) more = p.At;
+                }
+                if (more != null) Relist(set, c, i, more, t);
             }
+            if (!menu && _listed == All.Length && Time.unscaledTime >= _keysNext) LookForKeys(hud);
+        }
+
+        private static float _keysNext;
+        private static readonly HashSet<int> Said = new HashSet<int>();
+
+        // A key on a part of the HUD that no card has: the replay misses it and what it stands beside.
+        private static void LookForKeys(object hud)
+        {
+            _keysNext = Time.unscaledTime + 0.5f;
+            Icons.Clear();
+            IconsOn.Clear();
+            PromptWatch.OnHud(Icons, IconsOn);
+            for (int n = 0; n < IconsOn.Count; n++)
+            {
+                Transform on = IconsOn[n];
+                bool has = false;
+                for (int i = UiTrack.Blueprint; i < All.Length && !has; i++) has = All[i] != null && All[i].Up && All[i].Root != null && on.IsChildOf(All[i].Root.transform);
+                if (has || !Said.Add(on.GetInstanceID())) continue;
+                Camera gui = Field(hud, "GuiCamC") as Camera;
+                if (_log != null) _log.LogInfo("Replay cards: a key on the HUD is not recorded, it stands on " + (gui != null && on.IsChildOf(gui.transform) ? PathTo(gui.transform, on) : on.name) + ".");
+            }
+        }
+
+#if DEV
+        // For a tester: what HudGui names that no card has.
+        private static void SayFields(object hud)
+        {
+            string s = "";
+            foreach (FieldInfo f in hud.GetType().GetFields(Inst))
+            {
+                object v = f.GetValue(hud);
+                IEnumerable many = v as IList;
+                if (many == null) many = new[] { v };
+                foreach (object o in many)
+                {
+                    Component c = o as Component;
+                    GameObject go = c != null ? c.gameObject : o as GameObject;
+                    if (go == null) continue;
+                    bool has = false;
+                    for (int i = 0; i < All.Length && !has; i++) has = All[i] != null && All[i].Root != null && go.transform.IsChildOf(All[i].Root.transform);
+                    if (!has) { s += (s.Length > 0 ? ", " : "") + f.Name; break; }
+                }
+            }
+            if (_log != null) _log.LogInfo("Replay cards: HudGui's fields on no card: " + s + ".");
+        }
+#endif
+
+        // More hangs on `at` than when it was listed.
+        private static void Relist(UiTrack set, Card c, int card, Transform at, float t)
+        {
+            c.Relisted++;
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            Below(at, PathTo(c.Root.transform, at), found, paths);
+            NotOwn(card, found, paths);
+            for (int k = found.Count - 1; k >= 0; k--)
+                for (int n = 0; n < c.Pieces.Length; n++)
+                    if (ReferenceEquals(c.Pieces[n].C, found[k])) { found.RemoveAt(k); paths.RemoveAt(k); break; }
+            Piece[] made = Pieces(found, paths);
+            List<Piece> all = new List<Piece>(c.Pieces.Length + made.Length);
+            for (int n = 0; n < c.Pieces.Length; n++)
+            {
+                Piece p = c.Pieces[n];
+                if (p.C == null && !p.Drawn) continue;   // gone from the game, and hidden in the run
+                if (ReferenceEquals(p.Over, at)) p.OverKids = at.childCount;
+                if (ReferenceEquals(p.At, at)) p.Kids = at.childCount;
+                all.Add(p);
+            }
+            all.AddRange(made);
+            c.Pieces = all.ToArray();
+            for (int n = 0; n < made.Length; n++) ReadPiece(set, c, card, made[n], t, Vector3.zero);
         }
 
         private static void Forget(Piece[] pieces)
@@ -285,6 +490,7 @@ namespace ForestOverlay.Game
             Icons.Clear();
             IconsOn.Clear();
             PromptWatch.On(c.Root.transform, Icons, IconsOn);
+            for (int n = Icons.Count - 1; n >= 0; n--) if (Own(card, IconsOn[n])) { Icons.RemoveAt(n); IconsOn.RemoveAt(n); }
             for (int k = 0; k < c.Keys.Count; k++)
             {
                 Key key = c.Keys[k];
@@ -318,7 +524,9 @@ namespace ForestOverlay.Game
                 if (key.Up && !due) continue;
                 changed |= !key.Up;
                 key.Up = true;
-                for (int k = 0; k < key.Pieces.Length; k++) ReadPiece(set, c, card, key.Pieces[k], t);
+                // On what moves with the camera the icon may be a frame behind the place it stands on.
+                Vector3 late = UiTrack.Follows(card) ? key.On.position - key.Icon.transform.position : Vector3.zero;
+                for (int k = 0; k < key.Pieces.Length; k++) ReadPiece(set, c, card, key.Pieces[k], t, late);
             }
             if (changed) c.Lively = t + LivelyFor;
             return changed;
@@ -350,29 +558,70 @@ namespace ForestOverlay.Game
         {
             Bind();
             _hud = hud;
-            string none = _missing;
-            int pieces = 0;
-            GameObject mat = RootOf(hud, UiTrack.Mat);
-            for (int i = 0; i < All.Length; i++)
-            {
-                All[i] = null;
-                GameObject root = RootOf(hud, i);
-                Camera eye = root != null ? EyeOf(hud, i) : null;
-                if ((i == UiTrack.Remove || i == UiTrack.Equip) && root != null && mat != null && root.transform.IsChildOf(mat.transform)) continue;   // read with the others beside the mat
-                if (root == null || (eye == null && i != UiTrack.Cursor)) { none += (none.Length > 0 ? ", " : "") + Fields[i] + (root != null ? "'s camera" : ""); continue; }
-                Card c = new Card();
-                c.Root = root;
-                c.Eye = eye;
-                List<Component> found = new List<Component>();
-                List<uint> paths = new List<uint>();
-                Walk(root.transform, found, paths);
-                c.Pieces = Pieces(found, paths);
-                pieces += found.Count;
-                All[i] = c;
-            }
+            _none = _missing;
+            _pieces = _listed = 0;
+            _mat = RootOf(hud, UiTrack.Mat);
+            Said.Clear();
+            FindExtra(hud);
             _off = _missing.Length > 0;
-            if (_log != null) _log.LogInfo("Replay cards: " + (_off ? "off" : "watching " + pieces + " piece(s)") + (none.Length > 0 ? ", not found: " + none : "") + ".");
+            for (int i = 0; i < All.Length; i++) All[i] = null;
+            if (_off && _log != null) _log.LogInfo("Replay cards: off, not found: " + _none + ".");
         }
+
+        private static string _none = "";    // what First and List did not find
+        private static int _pieces, _listed;
+        private static GameObject _mat;
+
+        // The next card's parts.
+        private static void List(object hud)
+        {
+            Card c = null;
+            while (c == null && _listed < All.Length)
+            {
+                int i = _listed++;
+                All[i] = c = CardOf(hud, i);
+                if (c != null) _pieces += c.Pieces.Length;
+            }
+            if (_listed < All.Length) return;
+#if DEV
+            SayFields(hud);
+#endif
+            if (_log != null) _log.LogInfo("Replay cards: watching " + _pieces + " piece(s), " + Extra.Count + " part(s) of the HUD found by what they stand on" + (_none.Length > 0 ? ", not found: " + _none : "") + ".");
+        }
+
+        private static Card CardOf(object hud, int i)
+        {
+            GameObject root = RootOf(hud, i);
+            Camera eye = root != null ? EyeOf(hud, i) : null;
+            if (i >= UiTrack.Extra && root == null)
+            {
+                if (i - UiTrack.Extra < Extra.Count) NotFound(NameOf(i));
+                return null;
+            }
+            if (i >= UiTrack.Holder && i < UiTrack.Extra)
+            {
+                if (i == UiTrack.Holder && !(Field(hud, "HolderWidgets") is Array)) NotFound("HolderWidgets");
+                if (root == null) return null;   // the game has fewer
+                for (int k = UiTrack.Holder; k < i; k++) if (All[k] != null && ReferenceEquals(All[k].Root, root)) return null;
+            }
+            if ((i == UiTrack.Remove || i == UiTrack.Equip) && root != null && _mat != null && root.transform.IsChildOf(_mat.transform)) return null;   // read with the others beside the mat
+            if (root == null || (eye == null && i != UiTrack.Cursor)) { NotFound(NameOf(i) + (root != null ? "'s camera" : "")); return null; }
+            Card c = new Card();
+            c.Root = root;
+            c.Eye = eye;
+            c.Follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
+            if (UiTrack.Follows(i) && c.Follow == null) { NotFound("what " + NameOf(i) + " stands on"); return null; }
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            Walk(root.transform, found, paths);
+            NotOwn(i, found, paths);
+            c.Pieces = Pieces(found, paths);
+            return c;
+        }
+
+        private static string NameOf(int card) { return card < Fields.Length ? Fields[card] : card < UiTrack.Extra ? "HolderWidgets " + (card - UiTrack.Holder) : Extra[card - UiTrack.Extra]; }
+
+        private static void NotFound(string what) { _none += (_none.Length > 0 ? ", " : "") + what; }
 
         private static bool Drawn(Piece p) { return p.C != null && p.On.enabled && p.C.gameObject.activeInHierarchy; }
 
@@ -385,6 +634,11 @@ namespace ForestOverlay.Game
                 p.C = found[k];
                 p.On = found[k] as Behaviour;
                 p.Path = paths[k];
+                p.At = found[k].transform;
+                p.Over = p.At.parent;
+                p.Kids = p.At.childCount;
+                p.OverKids = p.Over != null ? p.Over.childCount : 0;
+                p.Made = found[k].name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0;
                 p.Label = _label != null && _label.IsInstanceOfType(p.C);
                 p.Sprite = _sprite != null && _sprite.IsInstanceOfType(p.C);
                 p.Texture = _texture != null && _texture.IsInstanceOfType(p.C);
@@ -393,7 +647,7 @@ namespace ForestOverlay.Game
             return all;
         }
 
-        private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t)
+        private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t, Vector3 late)
         {
             if (!Drawn(p))
             {
@@ -418,13 +672,21 @@ namespace ForestOverlay.Game
                     p.Pic = pic;
                 }
                 Transform root = c.Root.transform, at = p.C.transform;
-                s.P = root.InverseTransformPoint(at.position);
+                s.P = root.InverseTransformPoint(at.position + late);
                 Vector3 whole = root.lossyScale, own = at.lossyScale;
                 s.Sx = Mathf.Abs(whole.x) > 1e-9f ? own.x / whole.x : 1f;
                 s.Sy = Mathf.Abs(whole.y) > 1e-9f ? own.y / whole.y : 1f;
+                // Turned on the screen (the parts of a ring). One the game made has it always: the
+                // watcher's own may stand otherwise.
+                Quaternion q = Quaternion.Inverse(root.rotation) * at.rotation;
+                if (p.Made || Mathf.Abs(q.z) > 0.001f)
+                {
+                    Vector3 e = q.eulerAngles;
+                    if ((e.x < 1f || e.x > 359f) && (e.y < 1f || e.y > 359f)) { s.Turned = true; s.Turn = Mathf.Repeat(Mathf.Round(e.z * 10f) / 10f, 360f); }
+                }
             }
             if (p.Drawn && s.W == p.Was.W && s.H == p.Was.H && s.Text == p.Was.Text && s.Pic == p.Was.Pic && Mathf.Abs(s.Fill - p.Was.Fill) < 0.002f &&
-                (s.P - p.Was.P).sqrMagnitude < 0.01f && Mathf.Abs(s.Sx - p.Was.Sx) < 0.005f && Mathf.Abs(s.Sy - p.Was.Sy) < 0.005f && Same(tint, p.Tint)) return;
+                (s.P - p.Was.P).sqrMagnitude < 0.01f && Mathf.Abs(s.Sx - p.Was.Sx) < 0.005f && Mathf.Abs(s.Sy - p.Was.Sy) < 0.005f && s.Turned == p.Was.Turned && Mathf.Abs(s.Turn - p.Was.Turn) < 0.5f && Same(tint, p.Tint)) return;
             p.Tint = tint;
             s.Color = Number(tint);
             if (p.Track < 0) p.Track = set.Add(card, p.Path);

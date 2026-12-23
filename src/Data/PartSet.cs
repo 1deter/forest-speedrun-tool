@@ -41,8 +41,8 @@ namespace ForestOverlay.Data
 
         public MovePath Way;          // Move, Piece, Size
         public SkyLine Line;          // Share
-        public List<ClipKey> Clips;   // Clip
-        public List<SkyKey> Steps;    // Switch
+        public KeyList<ClipKey> Clips;   // Clip
+        public KeyList<SkyKey> Steps;   // Switch
 
         private ClipKey _read;
         private bool _any;
@@ -52,8 +52,8 @@ namespace ForestOverlay.Data
             Sort = sort;
             if (sort == Move || sort == Piece || sort == Size) Way = new MovePath();
             else if (sort == Share) Line = new SkyLine("", 0.01f);
-            else if (sort == Clip) Clips = new List<ClipKey>();
-            else if (sort == Switch) Steps = new List<SkyKey>();
+            else if (sort == Clip) Clips = new KeyList<ClipKey>(4);
+            else if (sort == Switch) Steps = new KeyList<SkyKey>(4);
         }
 
         /// A sort this version knows.
@@ -150,8 +150,9 @@ namespace ForestOverlay.Data
             if (i < 0) return false;
             state = Clips[i].State;
             at = Math.Max(0f, Clips[i].At + Clips[i].Rate * (t - Clips[i].T));
-            // Never past where the next reading of the same state found it.
-            if (i + 1 < Clips.Count && Clips[i + 1].State == state && Clips[i].Rate > 0f && Clips[i + 1].At >= Clips[i].At) at = Math.Min(at, Clips[i + 1].At);
+            // Never past where the next reading of the same state found it; one that runs back there
+            // was started over, and this play went on to its own end (T-1368).
+            if (i + 1 < Clips.Count && Clips[i + 1].State == state && Clips[i].Rate > 0f && Clips[i + 1].Rate >= 0f && Clips[i + 1].At >= Clips[i].At) at = Math.Min(at, Clips[i + 1].At);
             return true;
         }
 
@@ -274,7 +275,7 @@ namespace ForestOverlay.Data
             else if (o.Known)
             {
                 SkyKey k;
-                List<SkyKey> keys = o.Line != null ? o.Line.Keys : o.Steps;
+                KeyList<SkyKey> keys = o.Line != null ? o.Line.Keys : o.Steps;
                 if (!N(p[3], out k.V) || keys.Count > 0 && t < keys[keys.Count - 1].T) return;
                 k.T = t;
                 keys.Add(k);

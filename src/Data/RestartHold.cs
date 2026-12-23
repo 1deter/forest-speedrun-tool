@@ -39,6 +39,15 @@ namespace ForestOverlay.Data
             return IsRestartCause(cause) && cause != "auto-restart";
         }
 
+        /// An input ends the hold only once the clock runs (T-1389): the reading that starts
+        /// it does not see an input in a frame with a placement, nor before the frame after an
+        /// arming, and a key let go right then would leave him free with no clock.
+        /// `clockWaits`: the clock is armed and starts on the first input.
+        public static bool InputEnds(bool input, bool clockWaits)
+        {
+            return input && !clockWaits;
+        }
+
         /// Whether a restart holds (T-0570, author 2026-12-09): only when
         /// the clock is running already (`clockRunning`: a checkpoint
         /// restore resumes it) or the segment's start is the first-input
@@ -86,6 +95,10 @@ namespace ForestOverlay.Data
             if (still) return scale != 0f ? World.Stop : World.Leave;
             return scale == 1f ? World.Stop : World.Leave;
         }
+
+        /// What he reads now is not his own: a replay plays over the wait and the game heals him
+        /// meanwhile (T-1363), or a restore has yet to set it.
+        public static bool HealthNotHis(bool watching, bool restoring) { return watching || restoring; }
 
         /// The health a held runner keeps (T-1271): the highest seen since the restore gave him
         /// his own back; nothing is kept (-1) while the restore still runs, whose health it is to

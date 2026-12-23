@@ -31,6 +31,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AStartedCountThatCouldNotBeReadIsNotWrittenOver()
+        {
+            string file = Path.Combine(SpotDir("cave7"), "started.txt");
+            File.WriteAllText(file, "50");
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Equal(-1, store.Started("cave7"));
+                Assert.Equal(4, store.SetStarted("cave7", 4));   // three finished runs are on file, one more starts
+            }
+            Assert.Equal("50", File.ReadAllText(file));
+            Assert.Equal(52, store.SetStarted("cave7", 5));
+            Assert.Equal("52", File.ReadAllText(file));
+            Assert.Equal(53, store.SetStarted("cave7", 53));
+        }
+
+        [Fact]
         public void DropRecordingRewritesTheSameFileWithItsTimes()
         {
             // T-0915: the file keeps its name and times, one sample left
@@ -211,6 +228,34 @@ namespace ForestOverlay.Tests
             System.Collections.Generic.List<Attempt> all = store.LoadAll("cave7", true);
             Assert.Equal(11, all.Count);
             for (int i = 1; i < all.Count; i++) Assert.True(all[i - 1].RecordedUtc < all[i].RecordedUtc);
+        }
+
+        [Fact]
+        public void ADamagedPackedRunDoesNotKeepTheLaterOnesFromAnUpload()
+        {
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            for (int i = 0; i < 6; i++) { Assert.True(store.Save(Long(i, 400))); }
+            PackAll(store);
+            string bad = store.ListFiles("cave7")[1] + ".fpk";
+            File.WriteAllBytes(bad, new byte[File.ReadAllBytes(bad).Length]);   // what a power cut leaves
+            Assert.Equal(5, store.RunTexts("cave7").Count);
+            Assert.Equal(5, store.CountOnRoute("cave7", "r1"));
+        }
+
+        [Fact]
+        public void PinsThatCouldNotBeReadAreKeptThroughAPin()
+        {
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            Assert.True(store.SetPinned("cave7", "a.run", true));
+            string path = Path.Combine(_root, "runs", "cave7", "pinned.txt");
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.False(store.TryLoadPins("cave7", out _));
+                Assert.False(store.SetPinned("cave7", "b.run", true));
+            }
+            Assert.Contains("a.run", store.LoadPins("cave7"));
+            Assert.True(store.SetPinned("cave7", "b.run", true));
+            Assert.Equal(2, store.LoadPins("cave7").Count);
         }
 
         [Fact]

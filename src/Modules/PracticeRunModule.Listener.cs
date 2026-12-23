@@ -27,8 +27,18 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn || Time.frameCount == _camTickFrame) return;
             _camTickFrame = Time.frameCount;
-            TickReplayCamera();
+            // A frame that fails keeps the triggers off (the timer took the failure for "no replay",
+            // so an armed spot could start under it); the next frame tries again, and Esc still ends it.
+            try { TickReplayCamera(); }
+            catch (System.Exception e)
+            {
+                if (_camOn && ReferenceEquals(_camFailedFor, _camSource)) return;   // ended by it: always said
+                _camFailedFor = _camSource;
+                Ctx.Log.LogWarning("Replay camera: a frame failed: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+            }
         }
+
+        private Attempt _camFailedFor;   // said once a run
         Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
         Segment IRunTimerListener.WatchedSpot { get { return _camOn && _watchTake ? _watchSpot : null; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
@@ -200,7 +210,8 @@ namespace ForestOverlay.Modules
             Segment s = _timer.Segment;
             if (s == null) return;
             List<Attempt> mine = _timer.Attempts;
-            HashSet<string> pins = PinsOf(s);
+            HashSet<string> pins;
+            if (!_timer.Store.TryLoadPins(s.Id, out pins)) return;   // a pinned one could be among them: at the next finish
             _dropPinned.Clear();
             int compared = -1;
             for (int i = 0; i < mine.Count; i++)

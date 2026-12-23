@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
             _arms.UseView(null);
+            _arms.UseBook(null);
             _arms.UseFx(null);
             _arms.UseLook(null);
             _arms.UseUpgrades(null);
@@ -89,6 +90,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _armsHashes.Length; i++) _armsHashes[i] = Animator.StringToHash(an.Floats[i]);
             _poseLayers = new AnimLayerState[an.Layers];
             _poseFloats = new float[an.Floats.Length];
+            _arms.UseBook(_replayBookCfg.Value ? src.Menus : null);
             if (bare) return;
             System.Collections.Generic.List<int> ids = new System.Collections.Generic.List<int>();
             an.AllHeldIds(ids);
@@ -184,7 +186,7 @@ namespace ForestOverlay.Modules
             Quaternion look = Quaternion.Euler(pitch, yaw, screen.Roll);
             _arms.PlaceLamp(_arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake), look, screen, false);
             // Its torch lights a replay as it did the run, never the runner's own world.
-            _arms.Look.Set(true, opacity, _camOn);
+            _arms.Look.Set(true, _camOn);
             return true;
         }
 
@@ -193,6 +195,7 @@ namespace ForestOverlay.Modules
         {
             AnimTrack an = src.Anim;
             float yaw;
+            if (an != null) t = an.FromFirst(t);
             if (an == null || !an.HasPose || !an.PoseAt(t, _poseLayers, _poseFloats, out yaw)) return false;
             _arms.Place(position, yaw);
             _arms.PoseLayers(_poseLayers, _armsHashes, _poseFloats);
@@ -204,6 +207,7 @@ namespace ForestOverlay.Modules
             }
             _arms.Fx.Recorded = ReferenceEquals(_soundsFor, src) ? src.Sounds : null;
             _arms.Dress.Show(t);
+            _arms.Book.Show(t);
             _arms.Upgrades.Show(t);
             _arms.View.Show(t, position, _camOn, _clock.Paused);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
@@ -219,7 +223,7 @@ namespace ForestOverlay.Modules
             if (src == null || src.Anim == null || !src.Anim.HasPose || !EnsureArms(src)) { HideFigure(); return false; }
             _arms.Show(true);
             if (!PoseArms(src, _clock.T, g.P)) { HideFigure(); return false; }
-            _arms.Look.Set(false, 1f, true);
+            _arms.Look.Set(false, true);
             Quaternion look = Quaternion.Euler(target.Pitch, target.Yaw, screen.Roll);
             target.Position = src.Screen != null ? _arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake) : _arms.EyeAt(look);
             _arms.PlaceLamp(target.Position, look, screen, true);

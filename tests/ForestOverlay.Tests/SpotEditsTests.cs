@@ -62,6 +62,11 @@ namespace ForestOverlay.Tests
             Assert.True(next.Remove("s-1"));
             Assert.False(next.Remove("s-1"));
             Assert.Equal("s-2\n", next.Text());
+
+            next.Mark("s-3", 8f);
+            next.Load("s-3\ns-4\n");   // the file could not be read at the start: read before it is written
+            Assert.Equal(8f, next.EditedAt(1));
+            Assert.Equal("s-2\ns-3\ns-4\n", next.Text());
             Assert.Equal(0, new SpotEdits().Count);
         }
     }

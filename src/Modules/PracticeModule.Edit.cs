@@ -17,11 +17,11 @@ namespace ForestOverlay.Modules
     //   Name, Group (typed, TAB completes), Start (SAVE HERE asks before
     //   replacing), Compare to, Auto-restart, On the site
     //   TIMED (tick)  Clock (FIRST INPUT / ITEM / EVENT), the checkpoints
-    //   (ITEM / EVENT / KEY, a click opens one: its kind, its item or event,
+    //   (ITEM / EVENT, no KEY since T-1356; a click opens one: its kind, its item or event,
     //   its split name, order, hide), End, + Checkpoint, Checkpoint states,
     //   Zones (the world editor). T-1340 (author, 2026-12-22): a zone is
     //   drawn in the world editor and has no fields here, a new spot's clock
-    //   starts on the first input, a start on the key is the free timer's,
+    //   starts on the first input, timing on a key is the free timer's,
     //   and an item split is the item alone (Data/TriggerKinds).
     //   MORE  what the mock has no row for and no decision cuts (stage 3): the spawn
     //   coordinates, the cave, delete the start, how it loads (quick / full), keep
@@ -92,8 +92,7 @@ namespace ForestOverlay.Modules
                                            ClockText = new GUIContent("Clock"), OnSiteText = new GUIContent("On the site"), ZonesRowText = new GUIContent("Zones"),
                                            NameEndText = new GUIContent("End"), AddCheckpointText = new GUIContent("+  Checkpoint"),
                                            EditInWorldWord = new GUIContent("EDIT IN THE WORLD"), SaveHereWord = new GUIContent("SAVE HERE"),
-                                           UpWord = new GUIContent("UP"), DownWord = new GUIContent("DOWN"), MoreHead = new GUIContent("MORE"),
-                                           MoreOpenHead = new GUIContent("MORE  -  OLD SETTINGS KEPT HERE");
+                                           UpWord = new GUIContent("UP"), DownWord = new GUIContent("DOWN"), MoreHead = new GUIContent("MORE");
         private static readonly GUIContent KindZone = new GUIContent("ZONE"), KindItem = new GUIContent("ITEM"), KindEvent = new GUIContent("EVENT"),
                                            KindKey = new GUIContent("KEY"), KindNone = new GUIContent("NOT SET"), TagEnd = new GUIContent("END"),
                                            ClockFirstInput = new GUIContent("STARTS ON FIRST INPUT"), Cross = new GUIContent("\u00d7"),
@@ -102,7 +101,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent KindFirstInput = new GUIContent("FIRST INPUT"), ZoneText = new GUIContent("Zone");
         // in TriggerKinds' order
         private static readonly GUIContent[] ClockKindWords = { KindFirstInput, KindItem, KindEvent };
-        private static readonly GUIContent[] SplitKindWords = { KindItem, KindEvent, KindKey };
+        private static readonly GUIContent[] SplitKindWords = { KindItem, KindEvent };   // no KEY: T-1356
 
         private int _edOpen = int.MinValue;      // the open row: -2 clock, -3 end, 0.. a checkpoint, MinValue none
         private Segment _edFor;
@@ -374,7 +373,8 @@ namespace ForestOverlay.Modules
 
             // the clock: the first input, an item or an event; a start zone is drawn in the world
             GUIContent clock = s.Start.IsFirstInput ? ClockFirstInput : KindOf(s.Start.Kind);
-            int click = SubRow(0, Ind, ref y, cw - Ind, k, ClockText, null, clock, null, _edOpen == -2, false, off);
+            // its kind small beside the name, as a checkpoint's (mock T-0712-practice; T-1359)
+            int click = SubRow(0, Ind, ref y, cw - Ind, k, ClockText, clock, null, null, _edOpen == -2, false, off);
             if (click == 1) _edOpen = _edOpen == -2 ? NoRow : -2;
             if (_edOpen == -2) y = DrawTriggerEditor(y, cw, k, s, ref s.Start, -2, -1);
 
@@ -431,7 +431,9 @@ namespace ForestOverlay.Modules
             bool hot = MenuRows.Hot(add);
             MenuRows.Text(new Rect(Ind + 10f, y, cw - Ind - 10f, k.H), AddCheckpointText, k.Label, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Grey, false);
             y += k.H;
-            if (MenuRows.Click(add))
+            bool clicked = MenuRows.Click(add);
+            if (clicked && !InPlay) _status = NoGame;
+            else if (clicked)
             {
                 s.Checkpoints.Add(ZoneHere());
                 _edOpen = s.Checkpoints.Count - 1;
@@ -532,7 +534,7 @@ namespace ForestOverlay.Modules
             const float Ind = 24f;
             bool clock = slot == -2;
             GUIContent[] words = clock ? ClockKindWords : SplitKindWords;
-            int at = TriggerKinds.Index(t, clock);   // a zone, an old spot's key start: none lit
+            int at = TriggerKinds.Index(t, clock);   // a zone, an old spot's key start or key split: none lit
             int pick = MenuRows.Choice(Ind, ref y, cw - Ind, k, KindText, words, at, false);
             if (pick >= 0 && pick != at)
             {
@@ -590,7 +592,7 @@ namespace ForestOverlay.Modules
         private float DrawMore(float y, float cw, RowLook k, Segment s)
         {
             Rect band = new Rect(0f, y + MenuRows.BandGap, cw, MenuRows.BandH);
-            y = MenuRows.Band(0f, y, cw, _edMore ? MoreOpenHead : MoreHead, MenuRows.BandGap);
+            y = MenuRows.Band(0f, y, cw, MoreHead, MenuRows.BandGap);
             if (MenuRows.Click(band)) _edMore = !_edMore;
             if (!_edMore) return y;
             y += 6f;

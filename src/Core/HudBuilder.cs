@@ -25,7 +25,6 @@ namespace ForestOverlay.Core
     // ------------------------------------------------------------------
     public sealed class HudBuilder
     {
-        private readonly List<GUIContent> _lines = new List<GUIContent>();
         private int _count;
 
         // What each slot's Pair text was built from: the same label, value
@@ -86,15 +85,13 @@ namespace ForestOverlay.Core
             _count = 0;
         }
 
-        // Reuses the GUIContent at this slot when one already exists, so a
-        // steady-state HUD allocates nothing after the first few frames.
-        public void Line(string text)
+        // The next slot, empty. One that exists is used again, GUIContents
+        // and all, so a steady-state HUD allocates nothing after the first
+        // few frames.
+        private void Slot()
         {
-            if (text == null) text = "";
-
-            if (_count < _lines.Count)
+            if (_count < _labelC.Count)
             {
-                _lines[_count].text = text;
                 _builtLabel[_count] = null;   // not a Pair's text
                 _lineIndex[_count] = -1;
                 _trend[_count] = -1;
@@ -103,7 +100,6 @@ namespace ForestOverlay.Core
             }
             else
             {
-                _lines.Add(new GUIContent(text));
                 _builtLabel.Add(null);
                 _builtValue.Add(null);
                 _builtCompact.Add(false);
@@ -205,7 +201,7 @@ namespace ForestOverlay.Core
             bool compact = Compact;
             int text = Widgets != null ? Widgets.TextVersion : 0;
             int slot = _count;
-            if (slot < _lines.Count && _builtLabel[slot] != null && _builtCompact[slot] == compact && _lineIndex[slot] == idx &&
+            if (slot < _labelC.Count && _builtLabel[slot] != null && _builtCompact[slot] == compact && _lineIndex[slot] == idx &&
                 _builtText[slot] == text && string.Equals(_builtLabel[slot], label) && string.Equals(_builtValue[slot], value))
             {
                 _trend[slot] = -1;
@@ -213,7 +209,7 @@ namespace ForestOverlay.Core
                 _count++;
                 return slot;
             }
-            Line(HudLines.Pair(label, value, compact));
+            Slot();
             _builtLabel[slot] = label;
             _builtValue[slot] = value;
             _builtCompact[slot] = compact;
@@ -247,10 +243,5 @@ namespace ForestOverlay.Core
         /// The HUD customiser: which values are placed on their own, and
         /// the runner's text around each.
         public HudWidgets Widgets;
-
-        public GUIContent At(int index)
-        {
-            return _lines[index];
-        }
     }
 }

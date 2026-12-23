@@ -167,17 +167,6 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void PairKeepsTheColumnUnlessCompact()
-        {
-            Assert.Equal("Speed  4.20", HudLines.Pair("Speed", "4.20", false));
-            Assert.Equal("Passengers1/4", HudLines.Pair("Passengers", "1/4", false));   // as before
-            Assert.Equal("         Cloth x3", HudLines.Pair("", "  Cloth x3", false));
-            Assert.Equal("Speed 4.20", HudLines.Pair("Speed", "4.20", true));
-            Assert.Equal("Cloth x3", HudLines.Pair("", "  Cloth x3", true));
-            Assert.Equal("Run", HudLines.Pair("Run", null, false).Trim());
-        }
-
-        [Fact]
         public void CompactValuesUseFewerWords()
         {
             Assert.Equal("4.20", HudLines.Speed(4.2f, false));

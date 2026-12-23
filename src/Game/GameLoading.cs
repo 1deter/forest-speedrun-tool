@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -86,6 +87,17 @@ namespace ForestOverlay.Game
             {
                 try { return GameObject.Find("LoadingHolder") != null; }
                 catch (Exception) { return false; }
+            }
+        }
+
+        /// A load is under way, at the title too (Now alone reads true at the
+        /// idle title). At the title a name search: for a key press or a short wait.
+        public static bool UnderWay
+        {
+            get
+            {
+                bool atTitle = PlayerRef.AtTitleScreen;
+                return HudGate.LoadScreenUp(Now, atTitle, OperationRunning || (atTitle && TitleLoadingShown));
             }
         }
 

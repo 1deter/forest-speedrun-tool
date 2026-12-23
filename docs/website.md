@@ -12,10 +12,9 @@ go to decisions.md; feature detail goes here.
 - `site/ForestSite`: `Store` (SQLite + gzip run files), `Runs` (upload
   rules, the
   JSON), `Program` (endpoints, rate limits, admin). Pages in `wwwroot`:
-  spot list with search, a spot (map: zones, lines, ghost dots, play /
-  scrub / speed; runners board with map toggles; splits vs #1 or best
-  segments, LiveSplit colours; .run download; older route versions as
-  chips), about. Phone width checked.
+  spot list with search, a spot (map: zones, lines, ghost dots, the replay
+  bar, full screen; runners board with map toggles; splits against a chosen
+  run or the best segments; older route versions as links), about. Phone width checked.
 - `site/ForestSite.Tests`: 16 end-to-end tests (register, upload, board,
   golds, duplicates, refusals, moved zone = new route, flag, community,
   submissions + replace + refusals, page routes, admin tokens / log, spot
@@ -31,7 +30,11 @@ go to decisions.md; feature detail goes here.
   `/api/spots.txt` (the plugin's Website spots, `Data/SiteSpots`: a
   `spot|...` line per runner spot, then `owner|<id>|<runner id>` - the
   runner who first uploaded on it, so the plugin adds a runner's own spot
-  back into their own list, T-0265; `/api/spots` has `owner` too);
+  back into their own list, T-0265; `/api/spots` has `owner` too, and
+  `bestBy`: who holds `best`, by the name the spot's board shows, T-1311;
+  then `version|<id>|<16 hex>`, I-0330: opaque, changes when the spot's
+  `.foseg` without `?state=` does, its `exported` time aside; the plugin does
+  not read it yet);
   `POST /api/register` `{runner, name}` -> `{token}`, `POST /api/runs`
   (a `.foseg` with `[attempt]`s, as text up to 16 MB or packed by
   `Data/RunPack` up to 32 MB of text, or one run in parts (`Data/RunParts`,
@@ -78,8 +81,7 @@ go to decisions.md; feature detail goes here.
   released, and with `?discord=1` (the runner's yes, as for an upload)
   posts each spot's PB that beats the runner's best shown, official spots
   first, with the run's own date (embed timestamp and "Run on 14 Oct 2026, held
-  back until now"); the attempt page then says "Held back by the runner
-  until <date>";
+  back until now"); the view says so (`held`, `heldUntil`);
   runner sign-in (T-0652): `POST /api/runner/signin` (Bearer -> `{code,
   seconds}`, one use, 2 minutes; the game opens `/signin#<code>`, the
   code in the fragment so no log or referrer holds it), `POST
@@ -141,7 +143,8 @@ go to decisions.md; feature detail goes here.
   (1000 ms); a lone hitch is a burst of 1 (`Perf.Bursts`). Each has start,
   span, count, total hitch ms, worst frame, area / 50 m cell (where it starts)
   and its causes (it counts under each). Rows: bursts, runners, median hitches
-  per burst, median / worst span, total hitch ms, worst frame, sorted by how
+  per burst, median / worst span, total hitch ms, worst frame (shown as name, Mostly, Span =
+  median / longest, Hitch time, the counts, so the answer shows on a phone; I-0287 / I-0290), sorted by how
   long a burst lasts (worst span in the row, then total hitch ms; `Perf.BySpan`)
   so a long stream of small hitches ranks high. A `perf_bursts` aggregate (hitches
   past the plugin's row cap, grouped by the same gap rule) counts as a burst of
@@ -179,7 +182,8 @@ go to decisions.md; feature detail goes here.
   changes are unsaved (they reload the list).
   The bot side (poller, live reload, cache): docs/knowledge-bot.md.
 - **Clean paths** (author, 2026-09-27: the `#/` "doesn't look clean"):
-  `/spot/<id>[/<route>]`, `/about`, `/admin[/<tab>]` - the server answers
+  `/spot/<id>[/<route>]`, `/practice`, `/install` (`/about` redirects
+  there), `/signin`, `/admin[/<tab>]` - the server answers
   each with the page (mapped by name: the fallback skips paths with a
   dot, and old ids have dots); links move by `history.pushState`; an old
   `#/...` link is rewritten on load (plugins before v0.24.158 open those).
@@ -306,8 +310,10 @@ with a Water switch.
 ## The 3D world (2026-09-28)
 
 The game's own models and collision in the spot page's 3D view
-(`wwwroot/world3d.js`, switches per kind - Trees / Rocks / Props / Pickups,
-`kindOf`: layer + mesh / material names, 2026-10-01 - and Collision), streamed in 250 m
+(`wwwroot/world3d.js`; every kind of model - trees, rocks, props, pickups,
+`kindOf`: layer + mesh / material names - and no collision; the switches went
+with the redesign, T-1289: one look for everyone, `forest3d.world.show(kind,
+on)` for a check), streamed in 250 m
 chunks within 700 m of the camera's target, one InstancedMesh per model.
 
 1. **Pooled objects** (game, bridge, <1 s): `call
@@ -357,7 +363,7 @@ chunks within 700 m of the camera's target, one InstancedMesh per model.
   in 22 s; uploaded as 168 files, 60.4 MB): the live Labskip view measured
   **60 world requests (59 `b/` + world.json), 42.0 MB, 4 s** on a desktop
   (`SITE=https://forest.deter.cloud site-measure.py view live desktop`), the
-  same picture; Collision loads on its click. Versions 1 (one file per
+  same picture; Collision loaded on its click (the switch went with T-1289). Versions 1 (one file per
   mesh) and 2 (`p/` mesh packs + `q/` texture packs) are still read; a page older than
   version 3 shows no world for its json (no errors) - deploy the site
   before uploading one.
@@ -457,7 +463,8 @@ chunks within 700 m of the camera's target, one InstancedMesh per model.
   committed. Before (same day): 60
   phone-only copies within 2 cm (70.6M -> 67.9M; a quarter everywhere had
   holed the trees and sunk Cave 6's floor).
-- **Collision is fetched when switched on** (2026-10-02): every collider's
+- **Collision is fetched when shown** (2026-10-02; since T-1289 only
+  `world.show("collision", true)` from the console or a script asks for it): every collider's
   mesh was fetched and built, hidden; now a rebuild that finds a collision
   mesh missing fetches it ("loading...") and builds the model when it is here.
 - `python scripts/world_pack.py test` checks a synthetic world round-trips
@@ -592,8 +599,8 @@ What the export decides (details: gotchas 64-67):
   sheet over the cave view; now clipped and faded with the surface. The
   sinkhole's pool stays with its floor (not faded). Checked headless
   (`site-look.py eval`, KEEPRUNS=1, under BigLake) before / after.
-- **Water button**: a `-dry` layer hides the sea plane, the lakes and
-  their `LakeFake` planes (`World.setWater`).
+- The Water button (a `-dry` layer hid the sea and the lakes) went with the
+  redesign (T-1289): the water is always drawn.
 - **South at the top** (author, 2026-10-01): 2D draws turned 180 degrees
   (`map.js` `UP`, `toScreen` / `fromScreen` / `blit`), the 3D fit looks
   from the north (`yaw` pi).
@@ -685,8 +692,7 @@ cave, *Follow*'s camera sat inside the rock and a wall covered part of the
 view - **fixed 2026-10-02**: `World3D.firstHit` finds the first solid rock /
 prop face (no cut-outs, front faces only) on the line ghost -> camera, and
 Follow pulls the camera 0.4 m in front of it at once (eases back out;
-closer than 4 m it aims lower so the ghost stays on screen). Not the
-collision meshes (fetched only with Collision on) but the drawn ones, by
+closer than 4 m it aims lower so the ghost stays on screen). Not the collision meshes (never fetched) but the drawn ones, by
 instance sphere, then triangles in groups of 32 with a box each (made once
 per mesh): ~0.2 ms a test (all triangles: ~13 ms). The cut plane alone
 left the 4 m in front of the ghost. Checked headless on 1st logboost's runs
@@ -709,13 +715,8 @@ Standard textures keep smoothness (0); colour and alpha now shrink apart
 
 Open: the web replay as fast
 as possible (author, 2026-10-02) - **started**: the 3D view draws at one
-pixel per CSS pixel with no antialiasing by default; its **Detail** button
-(beside Collision, `forest.map3d.detail` in localStorage, `Map3D.sharp`;
-it was `this.detail` at first - the terrain patch's own name, so with Detail
-on the patch was a boolean: the two console errors in `buildDetail` /
-`detailTexture`, and no patch; renamed 2026-10-02) draws at the
-screen's density (max 2) and antialiases after a reload (a WebGL context
-attribute) - more fast-by-default switches can join it (texture size, draw
+pixel per CSS pixel with no antialiasing (the *Detail* button that drew
+sharper went with the redesign, T-1289) - more can join it (texture size, draw
 distance); pickups spawned at run time and the player's random sticks / rocks are missing. The photo map's `aerial.json` is still read once per page
 (map.js): a tab open across an aerial upload gets 404 tiles (holes) until
 a reload.
@@ -752,17 +753,19 @@ plugin change (Practice's Share row).
 - **Categories** are the segment's own `category` (the Practice editor's
   Category field - a simple field, the runner's choice). The owner's next
   upload carries a change (a finished run, or Runs tab -> *Upload this
-  spot's saved runs*). The spot list groups each section by it; the
+  spot's saved runs*). PRACTICE groups the spots by it (upper / lower case
+  the same); the
   plugin's defaults (`My spots`, `Segments`, `Spots`, empty) group as
-  *Other*, last. One category in a section = no sub-headings. Admin-set
+  *Other*, last. Admin-set
   categories: not built (later, if asked).
-- **Folding groups** (app.js `homePage`): *Runners' spots* first (the
-  timed ones with runs), *Community spots* after - folded by default while
-  none of them has a run (mostly teleports today; a community teleport
-  says "teleport", `/api/spots` has `timed`). Every section and category
-  folds; the viewer's choice is kept in localStorage `forest.folded`
-  (`{key: true|false}`, keys `runners`, `community`, `runners/<category>`,
-  `official`, `official/<category id>`; read / written in try/catch). A search opens every group it finds.
+- **PRACTICE and the search** (`practice.js`, T-1311; mock
+  `docs/mocks/T-0961-site.html`): one table, a band per group, BEST / BY / PB
+  (`/api/me/best`, signed in only); a spot with no start / end has the tag
+  TELEPORT (`timed` false). `listSearch(own)` puts the one search box over a
+  list page's own table: results in a RUNS band (`runRows()` in `home.js`)
+  and a PRACTICE band, the text in the address (`?q=`). Letters together
+  first, then the tool's matching (`src/Data/FuzzyFind.cs`, copied in
+  `findLetters`: change both), then spots found by their group's name.
 - **A runner deleting their own spot**: the site has no browser login -
   a runner is their upload token (`/api/register`, kept by the plugin), so
   the delete goes through the game. `DELETE /api/spots/<id>` with
@@ -966,9 +969,11 @@ section**, apart from the runners' spots.
 - **The log against itself** (T-0476, `Attempts.Implausibles`, pure,
   `AttemptTests.Implausible_*`): the site's own checks of the log, a third
   part of the verdict beside the receipt and the report. Each finding is
-  **amber** with the real time it happened, in `why` (the upload's answer
+  **amber** with the run's timer at that moment (`Attempts.At`, T-1303; the
+  receipt's findings too: its lines are worked out again at each read, the
+  stored verdict stands), in `why` (the upload's answer
   too) and in the view's `checks` (`[{realMs, text}]`; the attempt page's
-  *Checks on the log*, an ok line when empty; an amber with checks heads
+  THE LOG under MODERATOR DETAILS, ok lines when empty; an amber with checks heads
   the page *Needs a look* instead of *Partly checked*). `Overall` counts
   them even for a category without the anti-splice codes, so no client or
   category turns them off; computed from the stored log at every
@@ -1015,18 +1020,32 @@ section**, apart from the runners' spots.
   offline): 404. The parser refuses a line it does not know, so this site
   deploys before the plugin version that writes `mark` lines. Tested:
   `AttemptTests.MarksTxt_...`.
-- **The home page** (`app.js` `renderOfficial`): *Official runs* above the
-  spots' search (author: placement stays above the spots), one fold per
-  category, each row the runner, the date and the best timer, linking to
-  the attempt; the button **Show recent runs** (per viewer, kept with the
-  folds) adds under each row the latest runs as links and their average.
+- **The home page, RUNS** (`home.js`, T-1300; mock
+  docs/mocks/T-0961-site.html): a table of the published categories -
+  record, by, runners, latest run, the signed-in runner's PB with its place
+  - each row its board. `GET /api/categories` (`Attempts.CategoryList`)
+  gives the lines, each read off the board the category opens on with
+  speedrun.com's runs ranked in, so the two never disagree; the latest run
+  is any accepted one on that board, not only a best. The page no longer
+  reads `/api/official`.
 - **The attempt page's route replay** (`attempt.js`): `GET
-  /api/attempts/<id>` carries `path` - `[seconds, x, y, z, speed]` per
-  second from the log's `step` lines (`Attempts.PathOf`; "-" = a load,
-  skipped; not in `AttemptChain.Replay`, so no `src/Data` change) - and the
-  page draws it on `RunMap` (the spot page's map: photo / ground / relief
-  layers, line and dot) with play, a scrub bar and 1-8x speed. No map when
-  the log has fewer than two positions.
+  /api/attempts/<id>` carries `path` - `[seconds, x, y, z, speed, timer
+  seconds]` (the timer -1 while it does not run) per second from the log's
+  `step` lines (`Attempts.PathOf`; "-" = a load, skipped; with or without
+  the game clock at the line's end; not in `AttemptChain.Replay`, so no
+  `src/Data` change) - and the page draws it in `ReplayMap` (replaymap.js)
+  on the run's timer. "No route in this run's log" with fewer than two
+  positions.
+- **The attempt page's splits and place** (T-1303, `Attempts.View`):
+  `splits` - `{name, timerMs}` per `split` line; a log's splits have no
+  name, so it is the run mark within 50 ms ("Cave 1 exit"), else "" (the
+  page says "Split 2"). `board` (a finished run of a published category) -
+  `place` (0 = not the runner's best, then `best` is that one), `listed`,
+  `compare` (the record, then the signed-in reader's own best: their time at
+  each of this run's splits, matched by mark, else by row when both have the
+  same number; -1 unknown), last the best segments of the other listed runs,
+  and `gold` per row. `rulesEnd` = the end event in words; `timerMs` on moves
+  and loads; `categoryId` / `categoryName` (a published category only).
 
 ### A category's board (2026-12-11, T-0545 slice 1)
 
@@ -1060,12 +1079,27 @@ board page shows all of it.
 - **`GET /api/categories/<id>/board`**: the same as JSON for the page,
   every runner (up to 2000 runs read), with the category's name, its
   difficulties (empty for one) and the suggested spawn's name.
-- **`/category/<id>`** (`category.js`): the full board - difficulty and
-  Top times / Recent chips (links: `?difficulty=`, `?view=`, `?runner=`
-  for one runner's runs), runners and the suggested plane spawn, the
-  table (#, runner linking to the attempt, time at 3 decimals, date, rank
-  when set; the podium in medal colours; a phone drops date and rank when
-  set). The page's title names the category only when it is published.
+  It differs from `board.txt` in the difficulties (`Attempts.SiteBoard`,
+  T-1300): a category that follows a speedrun.com one has one board for all
+  it allows, as in game (`RunsBoard.BoardDifficulty`, T-0738), so none is
+  offered and a `difficulty=` is dropped; any other keeps a board for each,
+  and `difficulty=default` is the one it opens on: the one most runners are
+  on, none ahead the category's own default, else Normal (`Creative` too: it has none). Also there:
+  `category` (`Categories.View`: the rules), `endName`, `srcUrl` (its board
+  on speedrun.com: the address the poll was answered with, kept in
+  `speedrun_boards`; before a poll its category page), and with
+  `speedrun=1` the recent view ranks speedrun.com's runs in too.
+- **`/category/<id>`** (`category.js`, T-1300): RULES opened in place,
+  speedrun.com, difficulty (a value with a list on a phone; none for one
+  board) and Top times / Recent as words (`?difficulty=`, `?view=recent`),
+  the table (#, runner, time, date; own row marked, the record gold; tags
+  SRC and Approved; a phone drops the date). RULES (`rulesBand`, for the
+  run's page too) sorts the moderators' lines into *Time starts*, *Time
+  ends*, *Not allowed* and *Also* in their own words; the category's fields
+  fill what no line says. A category's name wraps in the list:
+  speedrun.com's differ only at their end. Cut, as the mock has no place
+  for them (T-1301): one runner's runs, a tool run's speedrun.com link.
+  The page's title names the category only when it is published.
 - **The suggested plane spawn**: `spawn = <marker>` on a category
   (`RunCategory.Spawn`, a `PlaneSites` marker; unknown ones dropped),
   edited on /admin's Categories form (*Suggested plane spawn*, the sites
@@ -1109,8 +1143,7 @@ board page shows all of it.
   an older one does not and would skip the lines). Without it nothing
   changes. **/category/<id>** asks for them: a speedrun.com row's name
   links to its speedrun.com page with a grey SRC tag and a "Best with the
-  tool <time>" line linking the attempt; a tool row also on speedrun.com
-  has a "speedrun.com" link under the name. Only `https://(www.)speedrun.com/`
+  tool <time>" line linking the attempt. Only `https://(www.)speedrun.com/`
   links are followed (site and game).
 - Tested: `CategoryBoardTests` (format), `AttemptTests.CategoryBoard_*`
   (board rules, HTTP, 304, drafts); the smoke publishes a category after
@@ -1123,38 +1156,46 @@ the picture): a separate tab, one run's YouTube link on each side, each
 run's real start and end frame set by hand, every segment timed, the two
 played next to each other. Site only, no plugin change.
 
-- **`/compare`** (nav: Spots / Compare / About; `wwwroot/compare.js`):
-  per side a link (youtube.com/watch, youtu.be, /shorts/, /live/, /embed/
-  or a bare id - anything else is refused under the box; a link's `t=`
-  opens there), runner name, frame rate (default 60), frame steps
-  +-1 / 10 / 100 / 1k / 10k, Start / End *Set to current* + *Go*, the run
-  time live, *Split here* (fills the next empty split). The table: one row
-  per split + End, each side's segment and running total (a click shows
-  that moment), *Set* / clear per cell, names editable, B - A per segment
-  and total (green = B faster; a split earlier than the one above is red).
-  *Play both from* Start / a split / where each is now: both seek there and
-  play. Pause both, both +-1 frame, speed 0.25-2x. **Skip both** -10 / -1 /
-  +1 / +10 s and a **shared slider over run time** (video time minus each
-  side's Start; seeks both on release). Keys `,` / `.` (Shift = 10) step the
-  last-used side; space / `k` play-pause both, left / right (Shift: 10 s) and
-  `j` / `l` (10 s) skip both.
-- **Keeping the two together (2026-10-04, the author: desync, pause / replay
-  loop):** one run-time clock (a reference per side), driven by a 100 ms
-  timer (not rAF: a hidden tab stops frames). Modes: paused / starting
-  (after a seek: wait until neither side buffers, then play both in one go) /
-  playing / holding. Every command the page sends opens a 1-1.5 s quiet
-  window in which state changes are not reacted to (the old ping-pong:
-  a seek on a playing side buffers, which paused the other, whose pause
-  paused both...). Playing: a side buffering 0.5 s pauses the other; when it
-  plays again (stable 0.3 s) the other seeks to it and plays - one resume;
-  a drift over 0.25 s for 0.6 s moves the one ahead back, at most once in
-  3 s; a pause in a video's own controls pauses both. Checked live
-  (two public Forest videos, hidden-pane Chromium): play lines up after one
-  correction, forced pause / space, skips, slider, a forced seek of one side,
-  a forged buffering hold + resume - no loops.
+- **`/compare`** (`wwwroot/compare.js`; redrawn as a retiming tool first,
+  author 2026-12-22, T-1480, mock `docs/mocks/T-0961-site.html`): per side a
+  runner's name, a link (youtube.com/watch, youtu.be, /shorts/, /live/,
+  /embed/ or a bare id, read as soon as it is whole; a link's `t=` opens
+  there), the frame on screen, -10 / -1 / +1 / +10 frames, *Set* / *Go* for
+  Start and End, *Split here* (fills the next empty split), the frame rate
+  (60 / 50 / 30 / 25 / 24; an address may hold any other). The table: a row
+  per split + End, each side's time since the start (a click shows that
+  moment) over its segment, the deltas B - A (green = B faster, red = slower;
+  a split earlier than the one above is red). Setting a rate or a point goes
+  through `setRate` / `setPoint` alone: the place for T-1279's reading of
+  the video's picture. Nothing of that shows on the page.
+- **The bar plays both.** Its clock is run time: the first video's, from its
+  Start. *From start* / a split puts both there and lines them up there; until
+  every video has a start the two keep the offset the viewer gave them. One
+  video alone uses the same bar. It stops at the later End. Keys: space / `k`,
+  left / right 1 s (Shift 10 s, as `j` / `l`), `,` / `.` a frame (Shift ten).
+- **Keeping the two together: `PairSync`, by waiting only** (T-1279's
+  prototype; the old page's re-seeks set the two chasing each other). While
+  playing, nothing is ever sought: the side ahead by 60 ms pauses until the
+  other is nearly there (holds in quick succession loosen that up to 200 ms,
+  so uneven players do not stutter). Lining up (a skip, a split, the bar) pauses both,
+  seeks, waits until neither buffers for 0.3 s, then starts both. A pause in
+  a video's own controls pauses both; a jump there stops both (PLAY lines
+  them up again). Once paused, each video is put on the frame its number says:
+  a hidden page's picture was 8 to 12 frames older after a plain pause (seen on
+  the PC with YouTube, T-1353), and *Set* would note a frame not on screen.
+  Not one stopped in its own controls, nor one that ended. The holds that keep
+  the two together never do this. SYNCING shows on a wait over a second. A video refused or not answering
+  leaves the other one usable. It runs on a 50 ms
+  timer, not rAF: a hidden tab stops frames. Measured on simulated players
+  (3 minutes, five networks): 0 seeks, 30 to 54 ms apart, against up to 5.5
+  seeks and 41 to 84 ms before. `site-smoke.py` plays two stand-in videos
+  (`compare-player.html`), one stalling, and fails on any seek while playing.
 - **Frame-exact like the retiming tools:** the frame at time t is
-  floor(t x fps); a set time is snapped to its frame, a step / Go seeks to
-  the middle of the frame (checked live: +1 = exactly 1/60 s).
+  floor(t x fps); a point counts from its frame's start and keeps the time it
+  was set at, so changing the rate and back loses nothing. A step / *Go*
+  seeks to the middle of the frame. The address holds milliseconds, so
+  reading one back allows 0.6 ms (before T-1480 some points came back a
+  frame early).
 - **The address is the comparison; nothing is stored** (no new write
   endpoint, nothing to moderate): `?a=<id>~<fps>~<start ms>~<end ms>~<split
   ms>...&b=...&n=<name>|<name>&an=<runner>&bn=<runner>`, rewritten as you
@@ -1166,13 +1207,11 @@ played next to each other. Site only, no plugin change.
   `infoDelivery` brings currentTime about 4 times a second, interpolated
   between). **No YouTube script on the page**: the CSP gains only
   `frame-src https://www.youtube-nocookie.com`; `script-src 'self'` stands
-  (test `Compare_PageWithPreviewAndYouTubeFrameOnly`). A video loaded with
-  a start is played muted and paused on its first frame (a cued video shows
-  no frame), then put back on the exact one. Player errors and a player
-  that never answers (an extension blocking the frame) show under the video.
-- Checked in the preview (Chromium, 1280 / 375 px): both play lined up
-  (1 frame apart after 15 s), steps, split here, a refused link, an
-  unavailable video's message, the share address round trip.
+  (test `Compare_PageWithPreviewAndYouTubeFrameOnly`). A loaded video
+  is played muted and paused on its first frame (a cued video shows no
+  frame), then put back on the exact one. A refused video says why in its
+  own box with a link to YouTube; a bad link and a player that never answers
+  (an extension blocking the frame) show under the link.
 - **Not built (ideas, if runners ask):** a run on the site carrying its
   video (the owner sets the link from the game - a runner is their upload
   token, so a Runs tab text field + `POST /api/runs/<id>/video` checked
@@ -1210,9 +1249,8 @@ older readers' indices hold (`ApiTests` *Upload_ThenBoardShowsEachRunnersBest*).
   one `THREE.Points` (a diamond shader, fixed pixel size, not depth
   tested - as the ghosts), hover / tap as in 2D (the label placed by
   projecting the marker each render).
-- **Buildings / Markers** switches beside the map's other buttons
-  (`markSwitches` in app.js), shown only when the focused run has some,
-  kept per browser (`forest.mapBuildings` / `forest.mapMarkers`).
+- Always shown (the Buildings / Markers switches went with the redesign,
+  T-1289: one map for everyone).
 - Checked on a local copy with a test run (`b|` / `e|` lines): desktop and
   375 px, 2D and 3D, hover, tap, switches, hiding the run's line; no
   console error or CSP report. Not seen with a real run from the game yet.
@@ -1286,7 +1324,8 @@ and the practice tools beside it, `ForestOverlay.Practice.dll` (T-0474; same
 URL form; asked "Also install the practice tools? (y/N)", default no - an
 install that already has the file updates it without asking; a failed
 download warns and the install goes on; author 2026-12-08);
-other `ForestOverlay*.dll` there (not the practice file) become `.old`.
+other `ForestOverlay*.dll` there (not the practice file) become `.old`, and both
+`.pending` files go, so an older download in the game does not undo it.
 It also puts `ForestOverlay.Updater.dll` into `BepInEx\patchers` (T-1280),
 read as bytes out of the downloaded `ForestOverlay.dll` (`Export-Updater`; no
 release asset, nothing loaded): the file the plugin would write on its first
@@ -1353,7 +1392,9 @@ Tests: `site/ForestSite.Tests/ProblemReportTests.cs` (fake Discord).
 2. ~~A spot submission button in Practice; an admin page~~ done
    (v0.24.158-159; the author submitted and rejected one live).
 3. ~~The player's state at a point of a run~~ done (2026-09-27, site
-   only): the spot page's *State* panel shows the selected run at the
+   only), cut with the redesign (author, 2026-12-19: the tool's own replay
+   shows it; T-1289) - the API still serves it. It was: the spot page's
+   *State* panel shows the selected run at the
    scrub time; a click on a line jumps there (that run, that moment).
    `/api/runs/{id}` serves `state: {channels, samples: [[t, v...]]}` -
    a preset (`Runs.ShownChannels`: health, stamina, energy, fullness,
@@ -1381,8 +1422,7 @@ Tests: `site/ForestSite.Tests/ProblemReportTests.cs` (fake Discord).
    `wwwroot/terrain/` (map.jpg 2048 px relief, heights.u16 1025^2,
    terrain.json; sea level 41.5 = Ceto `Ocean.level`); map.js draws it
    under the grid, fades it with "UNDERGROUND" while every ghost is 3 m+
-   below the ground (caves, endgame), and draws the 12 plane crash sites
-   (`PlaneCrashLocations.finalPositions`, HullRef). Heights checked
+   below the ground (caves, endgame). Heights checked
    against `Terrain.SampleHeight` at 4 points. **Aerial photo layer**
    (2026-09-27, site only): map.js draws the tiles of `/aerial/` (bake:
    `scripts/aerial-bake.py`, upload: `FOREST_SITE_ADMIN_TOKEN=... python

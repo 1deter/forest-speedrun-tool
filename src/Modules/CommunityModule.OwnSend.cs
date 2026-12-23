@@ -25,19 +25,27 @@ namespace ForestOverlay.Modules
 
         private string EditsPath { get { return Path.Combine(Path.Combine(Ctx.ConfigDirectory, "uploads"), "changed-spots.txt"); } }
 
+        private bool _editsUnread;   // the file is there but could not be read: read before it is written over
+
         private void LoadEdits()
         {
-            try { if (File.Exists(EditsPath)) _edits.Load(File.ReadAllText(EditsPath)); }
-            catch (Exception ex) { Ctx.Log.LogWarning("Website spots: changed-spots.txt unreadable: " + ex.Message); }
+            _editsUnread = false;
+            try
+            {
+                SafeFile.RecoverToRead(EditsPath);
+                if (File.Exists(EditsPath)) _edits.Load(File.ReadAllText(EditsPath));
+            }
+            catch (Exception ex) { _editsUnread = true; Ctx.Log.LogWarning("Website spots: changed-spots.txt unreadable: " + ex.Message); }
         }
 
         private void SaveEdits()
         {
+            if (_editsUnread) { LoadEdits(); if (_editsUnread) return; }
             try
             {
-                if (_edits.Count == 0) { if (File.Exists(EditsPath)) File.Delete(EditsPath); return; }
+                if (_edits.Count == 0) { SafeFile.Delete(EditsPath); return; }
                 Directory.CreateDirectory(Path.GetDirectoryName(EditsPath));
-                File.WriteAllText(EditsPath, _edits.Text(), new UTF8Encoding(false));
+                SafeFile.WriteAllText(EditsPath, _edits.Text(), new UTF8Encoding(false));
             }
             catch (Exception ex) { Ctx.Log.LogWarning("Website spots: changed-spots.txt not written: " + ex.Message); }
         }

@@ -1,0 +1,27 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : FirstPersonCharacter::UnLockView
+
+=== FirstPersonCharacter::UnLockView ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.0
+    IL_0002: stfld System.Boolean FirstPersonCharacter::Locked
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.1
+    IL_0009: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_000e: call System.Void TheForest.Utils.Input::LockMouse()
+    IL_0013: ldarg.0
+    IL_0014: ldfld UnityEngine.Rigidbody FirstPersonCharacter::rb
+    IL_0019: ldc.i4.0
+    IL_001a: callvirt System.Void UnityEngine.Rigidbody::set_isKinematic(System.Boolean)
+    IL_001f: ldarg.0
+    IL_0020: ldfld UnityEngine.Rigidbody FirstPersonCharacter::rb
+    IL_0025: ldc.i4.1
+    IL_0026: callvirt System.Void UnityEngine.Rigidbody::set_useGravity(System.Boolean)
+    IL_002b: ldarg.0
+    IL_002c: ldfld UnityEngine.Rigidbody FirstPersonCharacter::rb
+    IL_0031: callvirt System.Void UnityEngine.Rigidbody::WakeUp()
+    IL_0036: ret
+
+
+# 1 match(es)

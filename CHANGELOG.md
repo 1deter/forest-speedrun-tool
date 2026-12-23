@@ -9,6 +9,64 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.493 - 2026-12-23
+
+- New: Replays show the icons at buildings: how many logs are in, a building's progress, what a holder or a trap takes, and its keys. Known: the house over a building the run itself built is missing, and so are the icons at drying racks and other racks.
+- New: Replays show the survival book opening and closing in the runner's hand.
+- New: Replays use the field of view the run was played with.
+- New: A spot's ALL list shows its unfinished runs, folded into one line.
+- Changed: Checkpoints and the end no longer offer a key as their trigger. Old spots with one keep working, and the free timer keeps its split key.
+- Changed: Views > RUN LINES off hides the watched run's line too, and the runner's figure keeps its own colours at any opacity.
+- Changed: Recording a run asks for less memory.
+- Changed: The replay key says why it can't play, and a replay that ends by itself says so.
+- Fixed: After a replay you have your carried logs and bag upgrades back, also after a Go or a savestate taken right after it.
+- Fixed: Dynamite in a replayed inventory has its own colour, and the runner's dive lamp shines.
+- Fixed: Replays should now show a defensive wall's gate moving, a clean cannibal without blood, and the runner's map while you hold your own. These three have not been checked in the game yet.
+- Fixed: After a Full load the lit lighter shows at once while the spot waits for the first move.
+- Fixed: Pressing the start key while a death's reload is running no longer leaves you unable to walk. The run waits for the load.
+- Fixed: A run that ends in a death or a reset stops its clock there, not after the next load.
+- Fixed: A restart soon after a load ends at the right spot and difficulty.
+- Fixed: Spots, times and HUD profiles survive a busy, read-only or damaged file. A delete that can't be saved changes nothing.
+- Fixed: The restart key takes the spot you picked while another one was loading.
+- Fixed: Cleared times stay cleared, and a spot you untick as timed stops at once.
+- Fixed: Runs count for their own category, and a category this version can't read says so instead of starting.
+- Fixed: The Updates tab no longer stays at CHECKING, a slow download finishes, and the restart is offered once both files are in.
+- Fixed: The pause menu is no longer empty after SAVE HERE, F2 and BACK.
+- Fixed: Settings > KEYS labels fit at small window sizes, and typed values and HUD changes are kept when you switch page or profile.
+- Fixed: A click while you fly the freecam at the title no longer presses the game's buttons.
+
+## v0.24.492 - 2026-12-23
+
+- New: Replays show the game's own inventory, survival book and key prompts as the runner had them, with their mouse.
+- New: Replays show trees, bushes and pickups as they were cut or taken, doors, elevators and crates as they moved, fires, traps and building damage. Known: a defensive wall's gate does not move yet.
+- New: Replays show fish, sharks and birds, arrows, spears and other thrown or dropped things, and the sled, raft and glider.
+- New: Replays show the runner's own clothes, armour, blood and weapon upgrades, the blood and frost on their screen, and their health dial. Known: a clean cannibal can look bloody, and the runner's dive lamp stays dark.
+- New: Replays show maps, drawings and tapes the runner looked at. Known: a map stays hidden while you hold your own.
+- New: The finish screen has a WATCH key (F9) that plays the run you just finished.
+- New: A spot's start can be the first input: the clock starts when you move, look or act. New timed spots start this way.
+- New: In noclip or the freecam with colliders shown, aim at a shape to see its name, and hide it with a click. Known: a hidden shape that moves comes back.
+- New: Practice > ONLINE sends the edits of your own spots by itself, can delete them, and shows your last attempts beside the top times.
+- New: Everyone who uploads runs can open them on the website from Settings > General, with no speedrun.com account needed.
+- Changed: A replay has two views, PLAYER and FREE CAM. PLAYER starts in first person, and the mouse wheel zooms out to third person.
+- Changed: While you watch a run the timer shows that run's time and splits.
+- Changed: WATCH during a timed run ends that run and plays the other one.
+- Changed: An item split fires on any change of that item, at the moment you take or use it. Equipping it does not split.
+- Changed: Zones fire as soon as any part of your body touches them, so a finish can come up to 0.1 s earlier than before.
+- Changed: Your best time on the website counts as your personal best.
+- Changed: A spot with no checkpoints shows its time once on the finish screen.
+- Changed: Runs of up to two hours can be saved and uploaded.
+- Fixed: After a replay you have your own inventory back, also when WATCH loaded the spot's start. Known: carried logs and bag upgrades are not given back yet.
+- Fixed: Watching a cave run from the surface shows the cave's walls.
+- Fixed: The game no longer freezes for 0.1 to 0.3 s after the finish of a run.
+- Fixed: A replayed night is as bright as the run's.
+- Fixed: A key held or let go at a restart starts the clock with your first movement, and never moves you with the clock at zero.
+- Fixed: The first move at a spot no longer starts with a short fall.
+- Fixed: RESTART shows the spot at once instead of the old place until the first key.
+- Fixed: The mouse works again after the freecam at the title screen.
+- Fixed: The game's settings sliders take a click anywhere on the bar, also in the pause menu.
+- Fixed: Thin lines of the HUD no longer go missing at small HUD sizes.
+- Fixed: Installing next to ModAPI needs no extra restart of the game.
+
 ## v0.24.491 - 2026-12-22
 
 - New: Replays show thrown bombs and their explosions, the bodies of killed animals and cannibals, and play the run's sounds. Bombs shot from the multi-thrower do not show yet.

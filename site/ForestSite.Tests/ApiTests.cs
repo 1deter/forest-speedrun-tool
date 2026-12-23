@@ -103,6 +103,49 @@ public sealed class ApiTests : IDisposable
         return await _http.SendAsync(msg);
     }
 
+    // I-0590: JSON has no NaN or infinity; one in a zone or a sample made the page a 500.
+    [Theory]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    [InlineData("1e39")]
+    public async Task NumbersThatAreNone_AZoneIsRefused_ARunStillOpens(string bad)
+    {
+        string token = await Register(A);
+        Segment seg = TestSegment();
+        string bundle = Bundle(seg, RunText(seg, A, 10, 5));
+        long id = (await (await Upload(token, bundle)).Content.ReadFromJsonAsync<JsonObject>())["added"].AsArray()[0].GetValue<long>();
+
+        // Another runner's copy of the spot, a zone moved to nowhere: nothing of it is kept.
+        string other = await Register(B);
+        string moved = bundle.Replace("zone 0.00 0.00 20.00", "zone " + bad + " 0.00 20.00");
+        Assert.NotEqual(bundle, moved);
+        var refused = await Upload(other, moved);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("not a number", await refused.Content.ReadAsStringAsync());
+
+        string spotOnly = moved.Substring(0, moved.IndexOf("[attempt]", StringComparison.Ordinal));
+        Assert.Contains("not a number", await (await Upload(other, spotOnly, "/api/submissions")).Content.ReadAsStringAsync());
+
+        // A copy stored before the refusal: the spot still opens.
+        string block = _factory.Services.GetRequiredService<Store>().Scalar("SELECT block FROM routes") as string;
+        _factory.Services.GetRequiredService<Store>().SeeRoute(seg.Id, "0badc0de", "x", "x", block.Replace("20.00", bad), false, A, true);
+        var spot = await _http.GetAsync("/api/spots/" + seg.Id);
+        Assert.Equal(HttpStatusCode.OK, spot.StatusCode);
+        Assert.Equal(2, (await spot.Content.ReadFromJsonAsync<JsonObject>())["routes"].AsArray().Count);
+
+        // A run with a bad place, a bad first speed (the pages read the first sample's) and a bad event: taken, those samples left out, the rest shown.
+        string run = RunText(seg, A, 9, 5, 1);
+        string broken = run.Replace("|4.000|6.000", "|" + bad + "|6.000").Replace("s|0.000|0.000|0.000|0.000|6.000", "s|0.000|0.000|0.000|0.000|" + bad).Replace("e|1.000|crafted|0.000", "e|1.000|crafted|" + bad);
+        Assert.NotEqual(run, broken);
+        long second = (await (await Upload(token, Bundle(seg, broken))).Content.ReadFromJsonAsync<JsonObject>())["added"].AsArray()[0].GetValue<long>();
+        int samples = (await _http.GetFromJsonAsync<JsonObject>("/api/runs/" + id))["path"].AsArray().Count;
+        var opened = await _http.GetAsync("/api/runs/" + second + "?all=1");
+        Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
+        var json = await opened.Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(samples - 2, json["path"].AsArray().Count);
+        Assert.Null(json["events"].AsArray()[0].AsArray()[3]);
+    }
+
     // T-1230: packed on the way in and out, the text in between.
     [Fact]
     public async Task PackedRunsAreTakenAndGiven()
@@ -472,6 +515,42 @@ public sealed class ApiTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(_data, "startstates")));
     }
 
+    // I-0330: a version per spot in the list, for the game to see a stale copy with one request.
+    [Fact]
+    public async Task SpotList_VersionChangesWithTheFoseg()
+    {
+        var state = new SavestateFile { Name = "boost", Level = "TheForest", Data = "level data 1" };
+        Segment seg = TestSegment();
+        seg.StartState = Segment.HashText(state.Data);
+        string ta = await Register(A);
+        async Task<string> Version()
+        {
+            string list = await _http.GetStringAsync(SiteSpots.ListUrl("", null));
+            Assert.Single(SiteSpots.Parse(list));   // a plugin that knows no version line reads the same spot
+            string line = Assert.Single(list.Split('\n'), l => l.StartsWith("version|"));
+            Assert.Matches("^version\\|" + seg.Id + "\\|[0-9a-f]{16}$", line);
+            return line;
+        }
+
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+        string first = await Version();
+        // Another run changes the list, not the spot's file.
+        await Upload(ta, Bundle(seg, RunText(seg, A, 9f, 4f, 2)));
+        Assert.Equal(first, await Version());
+
+        // The start state arriving does, with the same route hash.
+        var b = new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test", StartState = state.Write() };
+        b.Attempts.Add(RunText(seg, A, 8f, 4f, 3));
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, b.Write())).StatusCode);
+        string withState = await Version();
+        Assert.NotEqual(first, withState);
+
+        // And a rename by the owner.
+        seg.Name = "Renamed dash";
+        await Upload(ta, Bundle(seg, RunText(seg, A, 7f, 4f, 4)));
+        Assert.NotEqual(withState, await Version());
+    }
+
     // T-0638: a run file's official run on a spot makes a route of its own
     // (the category's end, no state kept); ?state= still finds the save.
     [Fact]
@@ -728,7 +807,7 @@ public sealed class ApiTests : IDisposable
         Segment seg = TestSegment();
         string ta = await Register(A), tb = await Register(B);
 
-        var up = await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1), RunText(seg, A, 9f, 4.5f, 2)));
+        var up = await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1), RunText(seg, A, 9f, 4.5f, 2).Replace("Runner 0000", "Alice")));
         Assert.Equal(HttpStatusCode.OK, up.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Upload(tb, Bundle(seg, RunText(seg, B, 9.5f, 3.5f)))).StatusCode);
 
@@ -737,6 +816,7 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(3, spot["runs"].GetValue<int>());
         Assert.Equal(2, spot["runners"].GetValue<int>());
         Assert.Equal(9.0, spot["best"].GetValue<double>());
+        Assert.Equal("Alice", spot["bestBy"].GetValue<string>());   // T-1311: who holds it
 
         var detail = await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id);
         JsonNode route = detail["routes"][0];
@@ -797,14 +877,14 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 75.5f, 4f)))).StatusCode);
 
         string html = await _http.GetStringAsync("/spot/" + seg.Id);
-        Assert.Contains("<title>Dash &lt;to&gt; the rock - Forest Practice Runs</title>", html);
-        Assert.Contains("<meta property=\"og:title\" content=\"Dash &lt;to&gt; the rock - Forest Practice Runs\">", html);
+        Assert.Contains("<title>Dash &lt;to&gt; the rock - Forest Overlay</title>", html);
+        Assert.Contains("<meta property=\"og:title\" content=\"Dash &lt;to&gt; the rock - Forest Overlay\">", html);
         Assert.Contains("1 run by 1 runner, best 1:15.500 by Runner 0000", html);
         Assert.Contains("og:url\" content=\"https://forest.deter.cloud/spot/" + seg.Id, html);
 
-        string plain = await _http.GetStringAsync("/spot/s-nothere");
+        string plain = await (await _http.GetAsync("/spot/s-nothere")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("og:title", plain);
-        Assert.Contains("<title>Forest Practice Runs</title>", plain);
+        Assert.Contains("<title>Forest Overlay</title>", plain);
     }
 
     [Fact]
@@ -896,17 +976,42 @@ public sealed class ApiTests : IDisposable
         // ... and the world it imports (a plain import would carry no version).
         Assert.Matches(@"data-world3d-src=""/world3d\.js\?v=[0-9a-f]{10}""", html);
 
-        Assert.Equal(html, await _http.GetStringAsync("/spot/anything"));
-        // Old ids have dots: the fallback alone would take them for files.
-        Assert.Equal(html, await _http.GetStringAsync("/spot/spot.my.new-spot-3/abc123"));
+        // Nothing there: the same page (its script says NOT FOUND) as a 404. Old spot ids have dots:
+        // the fallback alone would take them for files.
+        foreach (string path in new[] { "/no-such-page", "/no/such/page", "/spot", "/spot/anything", "/spot/spot.my.new-spot-3/abc123",
+                                        "/category/no-such-board", "/attempt", "/attempt/not-an-id", "/practice/x", "/compare/x" })
+        {
+            var none = await _http.GetAsync(path);
+            Assert.True(none.StatusCode == HttpStatusCode.NotFound, path + ": " + none.StatusCode);
+            Assert.Equal("no-cache", none.Headers.CacheControl.ToString());
+            Assert.Equal(html, await none.Content.ReadAsStringAsync());
+            Assert.Equal(HttpStatusCode.NotFound, (await _http.SendAsync(new HttpRequestMessage(HttpMethod.Head, path))).StatusCode);
+        }
+        // A link checker asks with HEAD: a page answers it as it does GET.
+        foreach (string path in new[] { "/", "/practice", "/compare", "/install", "/about", "/signin", "/admin", "/admin/runners", "/attempt/a-00000000000000fe" })
+        {
+            var head = await _http.SendAsync(new HttpRequestMessage(HttpMethod.Head, path));
+            Assert.True(head.StatusCode == HttpStatusCode.OK, "HEAD " + path + ": " + head.StatusCode);
+        }
+        Assert.Equal(html, await _http.GetStringAsync("/admin"));
         Assert.Equal(html, await _http.GetStringAsync("/admin/runners"));
-        Assert.Equal(html, await _http.GetStringAsync("/about"));
+        foreach (string path in new[] { "/practice", "/install", "/signin" }) Assert.Equal(html, await _http.GetStringAsync(path));
+        Assert.Equal(html, await _http.GetStringAsync("/about"));   // INSTALL's old name: redirected
+        Assert.Matches(@"href=""/old\.css\?v=[0-9a-f]{10}""", html);
         var missing = await _http.GetAsync("/api/nope");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Contains("no such endpoint", await missing.Content.ReadAsStringAsync());
 
-        var asset = await _http.GetAsync("/app.js?v=1");
-        Assert.Contains("immutable", asset.Headers.CacheControl.ToString());
+        foreach (string name in new[] { @"/app\.js", @"/map3d\.js", @"/style\.css" })
+        {
+            var asset = await _http.GetAsync(System.Text.RegularExpressions.Regex.Match(html, name + @"\?v=[0-9a-f]{10}").Value);
+            Assert.Contains("immutable", asset.Headers.CacheControl.ToString());
+        }
+        Assert.Contains("immutable", (await _http.GetAsync("/vendor/three-0.170.0.module.min.js?v=0.170.0")).Headers.CacheControl.ToString());
+        // Another build's address (a tab open since before a deploy) is answered, never kept: a roll back links it again.
+        var another = await _http.GetAsync("/map3d.js?v=747dec75a9");
+        Assert.Equal(HttpStatusCode.OK, another.StatusCode);
+        Assert.Equal("no-cache", another.Headers.CacheControl.ToString());
     }
 
     [Fact]
@@ -1511,7 +1616,7 @@ public sealed class ApiTests : IDisposable
         string board = $"/api/spots/{seg.Id}/{seg.RouteFingerprint()}/board.txt";
         await Upload(old, Bundle(seg, RunText(seg, A, 10f, 5f)));
         await Upload(other, Bundle(seg, RunText(seg, C, 10.2f, 5f, 1)));
-        await Upload(again, Bundle(seg, RunText(seg, B, 10.5f, 5f, 2)));
+        await Upload(again, Bundle(seg, RunText(seg, B, 10.5f, 5f, 2).Replace("Runner 0000", "Newest name")));
 
         // Not linked: nothing says they are one person.
         Assert.Equal(3, SiteBoard.Parse(await _http.GetStringAsync(board)).Count);
@@ -1526,12 +1631,22 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(2, route["board"][0]["attempts"].GetValue<int>());
         var spot = Assert.Single((await _http.GetFromJsonAsync<JsonArray>("/api/spots")), s => s["id"].GetValue<string>() == seg.Id);
         Assert.Equal(2, spot["runners"].GetValue<int>());
+        // T-1311: the best run's holder, by the name the spot's board shows (their newest run's).
+        Assert.Equal(("Newest name", "Newest name"), (spot["bestBy"].GetValue<string>(), route["board"][0]["name"].GetValue<string>()));
         foreach (string id in new[] { A, B })
         {
             var rows = SiteBoard.Parse(await _http.GetStringAsync(board + "?runner=" + id));
             Assert.Equal((id, 10f), (rows[0].RunnerId, rows[0].Duration));   // the game asking knows its row
             Assert.Equal((C, 10.2f), (rows[1].RunnerId, rows[1].Duration));
             Assert.Equal(2, (await _http.GetFromJsonAsync<JsonArray>($"/api/spots/{seg.Id}/{seg.RouteFingerprint()}/runner/{id}")).Count);
+        }
+
+        // The account page's line (T-1283): the person's best and place, from either install.
+        var runsOf = _factory.Services.GetRequiredService<Runs>();
+        foreach (var (id, ms, place) in new[] { (A, 10_000L, 1), (B, 10_000L, 1), (C, 10_200L, 2) })
+        {
+            var line = Assert.Single(runsOf.BestOf(id));
+            Assert.Equal(("spot", "/spot/" + seg.Id, seg.Name, ms, place), (line.Kind, line.Href, line.Name, line.Ms, line.Place));
         }
 
         // Slower than the other install's best: no PB; faster: one, first of two runners.
@@ -1923,6 +2038,35 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(0, heldAfter["runs"].GetValue<int>());
     }
 
+    // A newer route with nothing to show (its runs held back, hidden or deleted) was the spot's
+    // current one: the spot left the list with everyone's runs on the route before.
+    [Fact]
+    public async Task ARouteWithNoRunsToShow_DoesNotTakeTheSpotOffTheList()
+    {
+        string ta = await Register(A), tb = await Register(B);
+        var seg = TestSegment("s-0a0a0a0a0a0a");
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+
+        var moved = TestSegment(seg.Id);   // B's import with a moved end, held back
+        moved.End.Position = new Vector3(0, 0, 41);
+        await Upload(tb, HeldBundle(moved, RunText(moved, B, 9f, 4f, 2)));
+        async Task Shown()
+        {
+            var spot = (await _http.GetFromJsonAsync<JsonArray>("/api/spots")).Single(x => x["id"].GetValue<string>() == seg.Id);
+            Assert.Equal((1, 10.0), (spot["runs"].GetValue<int>(), spot["best"].GetValue<double>()));
+            Assert.Contains(SiteSpots.Parse(await _http.GetStringAsync("/api/spots.txt")), x => x.Id == seg.Id && x.Runs == 1);
+            var page = await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id);
+            Assert.Equal(seg.RouteFingerprint(), page["routes"][0]["route"].GetValue<string>());
+        }
+        await Shown();
+
+        // The owner tries another end, then deletes that run.
+        moved.End.Position = new Vector3(0, 0, 42);
+        var up = await (await Upload(ta, Bundle(moved, RunText(moved, A, 8f, 4f, 3)))).Content.ReadFromJsonAsync<JsonObject>();
+        await AsRunner(HttpMethod.Delete, "/api/runs/" + up["added"][0].GetValue<long>(), ta);
+        await Shown();
+    }
+
     [Fact]
     public async Task HeldRun_NotInTheReviewBest_ShownToAdminsTagged_SurvivesRekeyAndTheRunnersDelete()
     {
@@ -2304,7 +2448,7 @@ public sealed class ApiTests : IDisposable
         string html = await _http.GetStringAsync("/spot/" + seg.Id);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<script src=\"/app\\.js"));
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<title>"));
-        Assert.Contains("<title>$_ $` $&#39; $$ $0 - Forest Practice Runs</title>", html);
+        Assert.Contains("<title>$_ $` $&#39; $$ $0 - Forest Overlay</title>", html);
     }
 
     [Fact]

@@ -202,6 +202,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheLampAndTheFieldOfViewHavePlacesOfTheirOwn()
+        {
+            ScreenFxState s = Read("sx|1|0|0|0|0|0|0|0|0|0.5|70").At(1f);
+            Assert.Equal(0.5f, s.Lamp);
+            Assert.Equal(70f, s.View);
+            s = Read("sx|1|0|0|0|0|0|0|0|0|0|95").At(1f);
+            Assert.Equal(0f, s.Lamp);
+            Assert.Equal(95f, s.View);
+        }
+
+        [Fact]
         public void TheDiveLampGoesOnAndFades()
         {
             ScreenFxTrack t = new ScreenFxTrack();

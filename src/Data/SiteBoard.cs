@@ -101,6 +101,13 @@ namespace ForestOverlay.Data
             return list;
         }
 
+        /// The other runners Compare to offers: the website's and the imported files', none with
+        /// Online off (I-0461; "Spots and times from other runners").
+        public static List<BoardEntry> Offered(bool online, List<BoardEntry> site, List<BoardEntry> local)
+        {
+            return online ? AttemptOwners.Merge(site, local) : new List<BoardEntry>();
+        }
+
         /// The entries a runner compares against: the same number of rows,
         /// never their own (theirs is their PB: ApplyOwn).
         public static List<BoardEntry> Others(List<BoardEntry> board, string ownRunnerId, int rows)

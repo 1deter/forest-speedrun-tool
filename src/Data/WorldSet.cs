@@ -83,7 +83,7 @@ namespace ForestOverlay.Data
         public const int MaxMarks = 100000;
 
         /// In time order.
-        public readonly List<WorldMark> Marks = new List<WorldMark>();
+        public readonly KeyList<WorldMark> Marks = new KeyList<WorldMark>(4);
 
         public bool Empty { get { return Marks.Count == 0; } }
 

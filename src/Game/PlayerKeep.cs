@@ -31,7 +31,7 @@ namespace ForestOverlay.Game
     // Never FixMaxAmountBonuses, which re-applies every owned stat effect.
     //
     // Logs are not an inventory item (game-notes *Logs*): LogControler._logs,
-    // set back by its own Lift() / PutDown(false, false, false, false), one
+    // set back by its own Lift() / PutDown(false, false, false, null), one
     // log each, so the model, the weapon put away and the animator follow the
     // game's own steps (with Logs in the inventory on, Lift stores one).
     // ------------------------------------------------------------------
@@ -105,7 +105,8 @@ namespace ForestOverlay.Game
                 _logsCount = logs.GetField("_logs", inst);
                 if (_logsCount != null && _logsCount.FieldType != typeof(int)) _logsCount = null;
                 _lift = logs.GetMethod("Lift", inst, null, Type.EmptyTypes, null);
-                _putDown = logs.GetMethod("PutDown", inst, null, new[] { typeof(bool), typeof(bool), typeof(bool), typeof(bool) }, null);
+                // PutDown(bool fake, bool drop, bool equipPrevious, GameObject preSpawned): live read on the PC, 2026-12-23.
+                _putDown = logs.GetMethod("PutDown", inst, null, new[] { typeof(bool), typeof(bool), typeof(bool), typeof(UnityEngine.GameObject) }, null);
             }
             if (_stamina == null || _possessed == null || _itemId == null || _amount == null ||
                 _addItem == null || _removeItem == null) return false;
@@ -173,7 +174,7 @@ namespace ForestOverlay.Game
 
         /// The items `from` still has to put back, instead of the ones taken here (a replay begun
         /// before the one before it had given the watcher's bag back).
-        public void ItemsOf(PlayerKeep from) { _items = from._items; _logsKept = from._logsKept; _bonus = from._bonus; }
+        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _logsKept = from._logsKept; }
 
         /// The taken items alone, to be put back later (RestoreItems), while this one keeps the stats;
         /// null when no items were taken.
@@ -301,17 +302,19 @@ namespace ForestOverlay.Game
         {
             if (_logsKept < 0) return "";
             object c = LogsController(inv);
-            if (c == null || _lift == null || _putDown == null) return "logs not set back (LogControler not found)";
+            if (c == null) return "logs not set back (LogControler not found)";
             try
             {
                 int was = (int)_logsCount.GetValue(c);
+                if (up ? was >= _logsKept : was <= _logsKept) return "";   // nothing to do this way
+                if ((up ? _lift : _putDown) == null) return "logs not set back (LogControler." + (up ? "Lift" : "PutDown") + " not found)";
                 // With Logs in the inventory on, _logs is the stored count (cap up to 99): one call a log.
                 for (int guard = 0; guard < 256; guard++)
                 {
                     int have = (int)_logsCount.GetValue(c);
                     if (have == _logsKept || (have < _logsKept) != up) break;
                     if (up) _lift.Invoke(c, null);
-                    else _putDown.Invoke(c, new object[] { false, false, false, false });
+                    else _putDown.Invoke(c, new object[] { false, false, false, null });
                     if ((int)_logsCount.GetValue(c) == have) break;   // refused (swimming, a sled...): no retries
                 }
                 int now = (int)_logsCount.GetValue(c);

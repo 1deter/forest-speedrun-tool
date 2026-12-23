@@ -169,20 +169,18 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-22 (project mode: merge thread, batch 35; v0.24.491
-  pre-release, .442-.491 wait for the promote):** released PRs 137 to 139
-  and 141 to 146, and PR 119's first-move wait (T-1271): bombs, bodies,
-  sounds, held lights, the clock and weather in replays, the world standing
-  with a paused replay, three views, lines at the feet, packed runs, feature
-  switches. The combined build passed in game. Known: a hitch of 0.1 to
-  0.3 s after the finish of runs with several cannibals, replayed nights are
-  darker, a lit lighter shows late after a Full load, a cave run watched from
-  the surface can lack the cave's walls (spot with no start state),
-  multi-thrower bombs do not show in a replay. Next batch is joined and tested on
-  `claude/project-thread-fkgxi3` after this merge (T-1291, T-1292). PR 148
-  waits for its PC check. Still owed in game: T-1038 with a real Esc key and
-  at the title, T-1042 at night, the site's Follow view at a cave spot.
-  Parked: docs/tasks.md.
+- **2026-12-23 (project mode: merge thread, batch 37; v0.24.493
+  pre-release, .442-.493 wait for the promote):** released PRs 119, 139,
+  141, 142, 145, 153, 166, 171, the bug hunts (T-1360 to T-1369, T-1380 to
+  T-1395, T-1560 to T-1564) and the overlay sweep (T-1400 to T-1417). The
+  website redesign (PR 156) went live before it. Passed in game at fa20b25b.
+  Known: the house over a building the run built (T-1551) is missing in
+  replays. Not a fix: T-1563, the sapling was the game's own draw distance.
+  Owed in game: T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412,
+  T-1417, the wall gate, clean cannibal and own map in replays (T-1227,
+  T-1352, T-1225), most of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
+  the command line, speedrun.com follow-ups and rack icons, joined as T-1571
+  on `claude/project-thread-fkgxi3` after this merge. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

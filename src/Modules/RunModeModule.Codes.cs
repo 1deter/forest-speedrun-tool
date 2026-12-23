@@ -38,7 +38,7 @@ namespace ForestOverlay.Modules
         private readonly Stopwatch _clock = new Stopwatch();
         private long _nextStepMs, _nextCheckpointMs, _nextSaveMs;
         private int _lastStepN;
-        private string _lastStepHead = "";
+        private byte[] _lastStepHead;   // as text only when it is sent, not every second
         private int _flagsFolded;
         // The run timer when each flag was folded in (the results' AT m:ss, T-0740).
         private readonly System.Collections.Generic.List<long> _flagTimerMs = new System.Collections.Generic.List<long>();
@@ -169,7 +169,7 @@ namespace ForestOverlay.Modules
             if (_upload != null)
                 _upload.AttemptStart(id, category, spot, delegate(string nonce) { OnNonce(id, nonce); });
             Ctx.Log.LogInfo("Run mode: attempt " + Ctx.Run.Attempt + " is " + id + " (" +
-                            (_offline ? "not sent - sending attempts is off" : "asking the site for its start code") + ").");
+                            (_offline ? (_upload != null && _upload.AttemptsWanted ? "no start code - it waits in the queue" : "not sent - sending attempts is off") : "asking the site for its start code") + ").");
         }
 
         private void OnNonce(string id, string nonce)
@@ -195,7 +195,7 @@ namespace ForestOverlay.Modules
             if (_online && ms >= _nextCheckpointMs && _upload != null)
             {
                 _nextCheckpointMs = ms + CheckpointMs;
-                _upload.AttemptCheckpoint(_attemptId, _lastStepN, _lastStepHead);
+                _upload.AttemptCheckpoint(_attemptId, _lastStepN, _lastStepHead != null ? AttemptChain.Hex(_lastStepHead) : "");
             }
             if (ms >= _nextSaveMs)
             {
@@ -232,7 +232,7 @@ namespace ForestOverlay.Modules
             long timer = TimerMs();
             _codeText.text = _chain.Step(ms, timer, hasPos, p.x, p.y, p.z, GameClockMs());
             _lastStepN = _chain.Steps;
-            _lastStepHead = _chain.Head;
+            _lastStepHead = _chain.HeadBytes;
             // A second a step; after a freeze (a load), from now on.
             _nextStepMs += StepMs;
             if (_nextStepMs <= ms) _nextStepMs = ms + StepMs;
@@ -305,11 +305,12 @@ namespace ForestOverlay.Modules
             o.AttemptId = _attemptId;
             o.Code = _chain.Code ?? "";
             o.Online = _online;
-            o.SendOn = _upload != null && _upload.AttemptsOn;
+            o.SendOn = _upload != null && _upload.AttemptsWanted;
             o.AntiSplice = Ctx.Run.Category == null || Ctx.Run.Category.AntiSplice;
             o.Report = _report != null ? _report.Summary() : "";
             RunCategory cat = Ctx.Run.Category;
             o.Source = cat != null ? cat.Source ?? "" : "";
+            o.CategoryId = cat != null ? cat.Id ?? "" : "";
             o.Difficulty = cat != null && cat.Difficulty != "any" && cat.Difficulty.Length > 0
                 ? char.ToUpperInvariant(cat.Difficulty[0]) + cat.Difficulty.Substring(1) : "";
             // Every reason and when it came (T-0740): the results panel's NOT VALID list.
@@ -351,7 +352,7 @@ namespace ForestOverlay.Modules
                 if (_upload != null)
                 {
                     _upload.ClearOpenAttempt(_attemptId);
-                    if (_upload.AttemptsOn) _upload.QueueAttemptLog(_attemptId, text);
+                    if (_upload.AttemptsWanted) _upload.QueueAttemptLog(_attemptId, text);
                 }
             }
             finally { CloseLogStreams(); }
@@ -371,7 +372,7 @@ namespace ForestOverlay.Modules
         private void SaveOpen()
         {
             WriteLocalSoFar();
-            if (_upload != null && _upload.AttemptsOn)
+            if (_upload != null && _upload.AttemptsWanted)
                 _upload.AppendOpenAttempt(_attemptId, _chain, _report != null ? _report.Format() : "");
         }
 

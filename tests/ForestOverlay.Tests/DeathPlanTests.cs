@@ -29,6 +29,18 @@ namespace ForestOverlay.Tests
 
         private static DeathOutcome Out(DeathChoice c, DeathSituation s) { return DeathPlan.Decide(c, s).Outcome; }
 
+        [Theory]
+        [InlineData("death", true)]
+        [InlineData("reset", true)]
+        [InlineData("title screen", true)]
+        [InlineData("finished", false)]
+        [InlineData("aborted", false)]
+        [InlineData("game closed", false)]
+        public void AnOfficialAttemptsDeathOrResetStopsItsClock(string reason, bool stops)
+        {
+            Assert.Equal(stops, DeathPlan.AttemptEndStopsClock(reason));   // T-1561
+        }
+
         // ---- the default, and the dropped Automatic ----
 
         [Fact]
@@ -419,6 +431,28 @@ namespace ForestOverlay.Tests
             c = InLab();
             c.SaveInEndgame = false;
             Assert.Contains("you are in the endgame and the save is not", DeathPlan.InPlaceRefusal(c));
+        }
+
+        // A Full load of a Hard spot in a Normal slot's game: the slot's save
+        // in place would go on in a Hard game.
+        [Fact]
+        public void InPlaceRefusesASaveOfAnotherDifficultyOrMode()
+        {
+            InPlaceCheck c = InLab();
+            c.SaveMode = "Normal"; c.LiveMode = "Hard"; c.LiveBase = "Hard";
+            Assert.Equal("the save is Normal, this game is Hard - the load sets it", DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "Creative"; c.LiveMode = "Peaceful"; c.LiveBase = "Peaceful";
+            Assert.Contains("the save is Creative", DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "Peaceful"; c.LiveMode = "Creative";
+            Assert.Contains("this game is Creative", DeathPlan.InPlaceRefusal(c));
+            // The same one, Creative's Peaceful underneath, or unknown: in place.
+            c.SaveMode = "Creative";
+            Assert.Null(DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "Normal"; c.LiveMode = "Normal"; c.LiveBase = "Normal";
+            Assert.Null(DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "";
+            c.LiveMode = "Hard";
+            Assert.Null(DeathPlan.InPlaceRefusal(c));
         }
 
         [Fact]

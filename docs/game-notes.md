@@ -679,7 +679,8 @@ inventory mat) to `TheForest.Items.Special.LogControler`
   spine), whoosh; the first log also puts the weapon / utility away
   (`MemorizeItem` + `UnequipItemAtSlot`), sets the animator bools and
   enables the component (its `Update` drops a log on the drop key).
-- `PutDown(fake, drop, equipPrevious, preSpawned)`: not `fake` = take one
+- `PutDown(bool fake, bool drop, bool equipPrevious, GameObject preSpawned)`
+  (types read live on the PC, 2026-12-23): not `fake` = take one
   (`RemoveLog`: hide the model; at 0 clear the bools, re-equip); `drop` =
   spawn `_logPrefab` in front (a raycast to the ground). `FakeDrop(78)` =
   `PutDown(true, true, ...)`. Building / fires / repairs take through
@@ -973,7 +974,7 @@ shown as words from its own name.
 texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
 robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
 10 holdingaxe. Every pickup's `DrawingPickUp._id` N renders `TimmyPaper_N` (proven
-live, PC tester, 2026-12-22, `tasks/notes/pc-2026-12-22o-tester2`: all pickups with
+live, PC tester, 2026-12-22, pc-2026-12-22o-tester2 (tester notes, not in the repo): all pickups with
 cave scenes 15, 16, 19, 25 loaded; IL agrees, `TimmyDrawingsMats[_id]`). Ids with a
 pickup in the world: 1 2 3 5 6 8 9 10 (0 is only a prefab, 4 and 7 have none). Seen:
 2 is a wooden door with crosses in a cave, 3 is dad and Timmy with a plane above.
@@ -1068,7 +1069,7 @@ without touching the flag, and only `PlaceGhostRoutine` and
 `OpenBookSequence` clear it - so a blueprint pulled out without the book
 has to clear it too.
 
-**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
+**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, pc-2026-12-20d (tester notes, not in the repo), T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
 
 **The hands around a blueprint (IL + bridge, 2026-12-02, T-0487).**
 - Picking a page (`CreateGui.PollInput`) runs `CreateBuilding` and then
@@ -2154,7 +2155,7 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
 
 The PC's reads for the replay plan (decisions.md *Replays: enemies,
 animals, the boss and breakables*); the full notes with the numbers are
-`tasks/notes/pc-2026-12-22k-tester2/run.md` on the tester's branch
+pc-2026-12-22k-tester2 (tester notes, not in the repo)
 `claude/project-thread-tx728f` (8ae06012; on main once the tester notes
 branches are merged). Seen on skinny and regular
 cannibals only; pale, painted, leader and a moving female are not checked.
@@ -3750,7 +3751,9 @@ and nulls `LodBase.CurrentLodTransform`; the LOD's next `RefreshLODs`
 sees it spawned with no view (`lodWasDestroyed`) and, as these answer
 `DestroyInsteadOfDisable = true`, **destroys the scene object**. None of
 them is in the save: a bush cut **before** a capture was back after its
-Full load. A copy of the scene object (under its parent with local values
+Full load. (A copy taken by a restore that cut a sapling again did not stand
+after the next restore, bridge 2026-12-23, cause not found; since T-1563 such a
+restore lays the scene object itself aside, inactive, and puts it back.) A copy of the scene object (under its parent with local values
 - `Instantiate` copies the local transform) spawns its own view and cuts
 like the original (bridge). `NatureKeeper` keeps such a copy under an
 inactive holder at each cut (prefixes on `BushDamage.CutDownReal` /
@@ -3767,7 +3770,8 @@ is recorded by scene path and place (`Nature_Spawned/GreenBush_40@x,y,z` -
 names repeat, so the nearest within 0.5 m); capture writes the ones still
 cut (`cutbushes`). After a Full load - and a Quick load from another
 world - each is cut again: `DespawnCurrent` if its view is up, then the
-LOD object destroyed, which is what the game's cut leaves. Scene bush
+LOD object laid aside, inactive (destroyed, as the game's cut does, when no
+restore is armed). Scene bush
 objects are there as soon as the load ends (`Nature_Spawned` is in
 `ForestMain_v08`). A sapling cut at capture drops its two sticks again after the re-cut (T-0067: `MyCut` instantiated at the burst pose; the ones taken before the capture are removed 3.5 s later).
 
@@ -5098,6 +5102,41 @@ v0.22.0). A load restore is the reference for what should.
 - An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
   `BurntRagdoll`: no pose is copied.
 
+### What the HUD shows at a building (live and IL, 2026-12-23, T-1520)
+
+tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.GuiCamC`'s object.
+
+- The count: `HudGui.BuildingIngredientsFollow` = `~/AlwaysOnHud/Buildings/Ingredients`,
+  always there, switched by `Craft_Structure`; one object per kind of item in
+  `Grid Ingredients` (border, icon, label `1/93`), red (0.721, 0.138, 0.138) when
+  the player carries none. A trap's: `TrapReArmIngredientsFollow` beside it (off when read).
+- Its `UiFollowTarget` stands on `<blueprint>/Trigger/UiFollowTarget`, which
+  `SetUpIcons` puts by where the player stands and looks; depth 1 to 3. Behind the
+  player it stays on and is behind the camera.
+- `ActionIconCams` (perspective) draws it and all icons below
+  `~/AlwaysOnHud/ActionIconCamera/ActionIcons/IconHolder/IconsAndText` (`PlaceIcon`,
+  `RotateIcon`, `RepairMissingToolIcon` ...), not `GuiCamC` (orthographic).
+- Their keys are pooled `ActionIcon`s with `_inHud` true, standing on a piece of
+  them; C (take the blueprint away) has a hold bar, E (one log in) has none.
+- Holders: `HudGui.HolderWidgets[]` (`ItemDualActionWidget`, one for each kind; [2]
+  = `~/AlwaysOnHud/Buildings/LogHolderWidget`), each a `UiFollowTarget` on the
+  holder's `TakeIcon`; `LogHolder.Update` calls `Show(take, add, place)`.
+  `ItemHolder`, `MultiHolder` and `RabbitCage` use others (IL).
+- The ring of a repair: `IconsAndText/Held/RepairIcon` is a
+  `RoundStepProgressBarWidget`; `Show(step, max, canAdd)` makes its parts
+  (`Sprite(Clone)`, `white_circle`, filled, turned) at the first use, from `Prefabs/Sprite`.
+- The disk and the bed at a shelter are not the HUD's: `ShelterTrigger/BillBoardSave`
+  and `BillBoardSleep`, a MeshRenderer with `SheenBillboard` and a nameless mesh, on
+  the object their key stands on; they come and go with it. Live lists:
+  tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
+- The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
+  in the building, with no key at it (seen in game 2026-12-23).
+- A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`
+  (`ItemListWidget`; seen live 2026-12-23, its object not read). `HudGui` has more of
+  the kind (`RackWidgets`, `GardenWidgets`, `StewWidget`, `FireWidget`, `Multi*Widget`).
+- The tally bottom left is made when needed:
+  `HudGui.Grid/30 BuildMissionWidget(Clone)001`, carried / still needed.
+
 ### Key prompts as a replay sees them (IL from a listing, 2026-12-22, T-1192; not proved live)
 
 - Every key icon comes from `TheForest.UI.ActionIconSystem.RegisterIcon` and
@@ -5121,6 +5160,14 @@ v0.22.0). A load restore is the reference for what should.
   scene, held at `localBookPosTr`; `survivalBookAnimated` shows while it opens
   and closes. Real on = the frame layer 1 is in `upperBody.bookIdle`
   (`realBookOpen`).
+- Seen live on 2026-12-22: the script is on `book_ANIM_base2` under
+  `rightHandHeld` (part of player_BASE), with an Animator of its own (one layer,
+  `toBookIdle` 1.05 s, `bookIdleToIdle` 1.25 s); the book in the hand is
+  `book_geo2` below it (`LocalPlayer.AnimatedBook`), two lights below that. Opening, from the
+  frame the view is Book: both on at 0.33 s, `book_geo2` off and `SurvivalBook`
+  on in one frame at 0.95 s. Closing: swapped at once, the view World at about
+  0.64 s, both off at about 1.0 s. Closed by opening the bag, it is on for
+  0.16 s and never seen.
 - Ticks are objects switched on, stats are `TextMesh`es and one tiled bar per
   value, the map a mesh coloured per cell; all by scripts.
 - There is no "item under the cursor": `InventoryItemView.OnMouseEnterCollider`
@@ -7198,10 +7245,12 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   alpha is smoothness, not a cut-out. Foliage uses AFS shaders (alpha
   cut-out).
 
-## The game ships a debug console — 256 methods
+## The game ships a debug console — 185 commands
 
 `TheForest.DebugConsole` (static `Instance`, `_availableConsoleMethods`) is a
-full developer console in the retail build. Methods are instance methods named
+full developer console in the retail build (185 commands: the class has 256
+methods, 185 of them start with `_`; IL, 2026-12-22, the table with each
+command's words: `tasks/notes/console-commands-2026-12-22.tsv`). Methods are instance methods named
 `_<command>` taking a `String` or `Object`, invokable by reflection without the
 console UI.
 
@@ -7210,8 +7259,13 @@ view), `_speedyrun`, `_timescale`, `GotoPosition(Vector3)` (typed),
 `_additem` / `_spawnitem` / `_removeitem`, `_setDrawDistance`,
 `_eval(sCSCode)` (runtime C#).
 
-There is a `CheatsAllowedSet` gate on the console UI; reflection should
-sidestep it but that is **untested**.
+**It runs without the cheat** (bridge, 2026-12-22, `Cheats.DebugConsole` off):
+added to a GameObject that is not active, its `Awake` never runs, so it does
+not destroy itself, and its private commands can be invoked. `_caveLight`
+and `_checkDay` worked so; `_caveLight` leaves an inactive `CaveLight` under
+the player. By rule of the engine such a console starts no coroutine, and the
+fields `Awake` or the scene fills are empty: `Game/ConsoleCode` reads from
+each command's IL which ones need neither (T-1443).
 
 **No wireframe, trigger or collider view, and no freecam** — those are drawn by
 the plugin (`Game/DebugDraw.cs`, `Game/ZonePreview.cs`) with `GL` lines and

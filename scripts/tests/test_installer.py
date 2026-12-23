@@ -97,6 +97,14 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(read(PLUGIN)).hexdigest(), after.pop("BepInEx/plugins/ForestOverlay.dll"))
         self.assertEqual(before, after)
 
+    def test_an_older_download_left_waiting_does_not_go_over_the_new_copy(self):
+        self.put("BepInEx/plugins/ForestOverlay.dll.pending", b"an older update")
+        self.put("BepInEx/plugins/ForestOverlay.Practice.dll.pending", b"an older update")
+        self.install()
+        after = self.files()
+        self.assertNotIn("BepInEx/plugins/ForestOverlay.dll.pending", after)
+        self.assertNotIn("BepInEx/plugins/ForestOverlay.Practice.dll.pending", after)
+
     def test_first_install_makes_the_patchers_folder(self):
         shutil.rmtree(os.path.join(self.game, "BepInEx", "patchers"))
         self.install()

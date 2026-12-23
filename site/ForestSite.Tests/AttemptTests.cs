@@ -55,7 +55,7 @@ public sealed class AttemptTests : IDisposable
         var r = AttemptChain.Read(Chain(300).Text);
         var (v, why) = Attempts.Judge(r, "n1", Issued, Cps(r), LogAt(r));
         Assert.Equal("green", v);
-        Assert.Contains("5 checkpoint(s)", why[0]);
+        Assert.Contains("5 checkpoints", why[0]);
     }
 
     [Fact]
@@ -137,7 +137,21 @@ public sealed class AttemptTests : IDisposable
         var r = AttemptChain.Read(Chain(100, nonceMs: 40_300).Text);
         var (v, why) = Attempts.Judge(r, "n1", Issued, new List<Attempts.Cp>(), LogAt(r));
         Assert.Equal("amber", v);
-        Assert.Contains(why, w => w.Contains("arrived 0:40"));
+        Assert.Contains(why, w => w.Contains("arrived at 0:40"));
+
+        // With a timer that starts 40 s in, a code at 2:00 of the log is 1:20 on the video, in both lines.
+        var timed = new AttemptChain();
+        timed.Header(Id, Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
+        for (long ms = 1000; ms <= 360_000; ms += 1000)
+        {
+            if (ms == 120_000) timed.Nonce(ms, "n1");
+            timed.Step(ms, ms >= 40_000 ? ms - 40_000 : -1, true, 0, 0, 0);
+        }
+        timed.End(360_000, "finished", 320_000);
+        var t = AttemptChain.Read(timed.Text);
+        var lines = Attempts.Judge(t, "n1", Issued, new List<Attempts.Cp>(), LogAt(t)).why;
+        Assert.Contains(lines, w => w.Contains("arrived at 1:20 "));
+        Assert.Contains(lines, w => w.Contains("during 1:20-5:20"));
 
         var open = AttemptChain.Read(Chain(100, end: false).Text);
         Assert.Contains(Attempts.Judge(open, "n1", Issued, new List<Attempts.Cp>(), Issued + 100_000).why, w => w.Contains("no end"));
@@ -413,7 +427,7 @@ public sealed class AttemptTests : IDisposable
         c.Step(1000, -1, true, 0, 0, 0);
         c.Step(50_000, 10_000, true, 0, 0, 0);
         var since = Attempts.TimerOverSpan(Ended(c, 60_000, 40_000));
-        Assert.Contains("counted 20 s more than the real time that passed since the timer read 0:10 at 0:50", since!.Text);
+        Assert.Contains("counted 20 s more than the real time that passed since the timer read 0:10.", since!.Text);
         Assert.Single(Attempts.Implausibles(AttemptChain.Read(c.Text)));
         // A reset (no final timer) and an open log are not judged.
         Assert.Null(Attempts.TimerOverSpan(Ended(Walk(5), 5_100)));
@@ -872,6 +886,17 @@ public sealed class AttemptTests : IDisposable
         Assert.Single((await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + OldId + "/code/" + oldCode))["matches"].AsArray());
     }
 
+    // I-0060: with no log yet the server does not know which plugin runs, so it says no length.
+    [Fact]
+    public async Task Codes_NoLengthWhileRunning()
+    {
+        string token = await Register(Runner);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts", JsonContent.Create(new { attempt = Id, category = "Any%", spot = "" }))).StatusCode);
+        var view = JsonNode.Parse(await (await Send(HttpMethod.Get, "/api/attempts/" + Id, token)).Content.ReadAsStringAsync()).AsObject();
+        Assert.True(view.ContainsKey("codeLength"));
+        Assert.Null(view["codeLength"]);
+    }
+
     private static string LogFor(string attemptId, string runner)
     {
         var c = new AttemptChain();
@@ -957,7 +982,7 @@ public sealed class AttemptTests : IDisposable
         string page = await _http.GetStringAsync("/attempt/" + Id);
         Assert.DoesNotContain("Any% attempt by Runner", page);
         Assert.Contains("/attempt.js?v=", page);
-        Assert.Contains("<title>Forest Practice Runs</title>", await _http.GetStringAsync("/attempt/a-00000000000000fe"));
+        Assert.Contains("<title>Forest Overlay</title>", await _http.GetStringAsync("/attempt/a-00000000000000fe"));
     }
 
     private async Task<JsonObject> ViewAs(string token, string id)
@@ -1084,6 +1109,15 @@ public sealed class AttemptTests : IDisposable
         string theirs = await SignIn(stranger);
         Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Post, "/api/src/link", theirs, new { key = "goodkey2" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, theirs)).StatusCode);
+
+        // Unlinking without a game (T-1283): a key sign-in drops its own account's link, nobody else's; signed out, nothing.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().DeleteAsync("/api/src/link")).StatusCode);
+        string otherBrowser = (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey2" })).Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", otherBrowser, null)).StatusCode);
+        Assert.False((await GameSrc(stranger))["linked"].GetValue<bool>());
+        Assert.True((await GameSrc(token))["linked"].GetValue<bool>());
+        Assert.Null((await (await GetWithCookie("/api/me", otherBrowser)).Content.ReadFromJsonAsync<JsonObject>())["runner"]);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", otherBrowser, null)).StatusCode);
 
         // The key is nowhere in the database or the admin log.
         foreach (string f in Directory.GetFiles(_data, "forest.db*"))
@@ -1349,6 +1383,33 @@ public sealed class AttemptTests : IDisposable
     }
 
     [Fact]
+    public void Board_AskedForByManyAfterAStart_JudgesEachLogOnce()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new Store(dir);
+            var categories = new Categories(store);
+            Assert.Null(categories.Save("any", new RunCategory { Id = "any", Name = "Any%", Status = "published" }.Format(), "admin").error);
+            var before = new Attempts(store, dir, () => Issued, categories);
+            const int logs = 20, visitors = 8;
+            for (int i = 1; i <= logs; i++) Assert.Equal(200, before.Log(Runner, AId(i), FinishedLog(AId(i), "any", 1_000 + i)).Status);
+
+            var a = new Attempts(store, dir, () => Issued, categories);   // the site after a deploy: nothing judged yet
+            using var together = new Barrier(visitors);
+            var asks = Enumerable.Range(0, visitors).Select(_ => new Thread(() => { together.SignalAndWait(); a.CategoryBoardView("any", null, null, null); })).ToList();
+            asks.ForEach(t => t.Start());
+            asks.ForEach(t => t.Join());
+            Assert.Equal(logs, a.LogsJudged);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
     public async Task DailyCap_AnsweredOverHttp_As413()
     {
         _factory.Services.GetRequiredService<Attempts>().MaxAttemptsPerDay = 1;
@@ -1412,6 +1473,37 @@ public sealed class AttemptTests : IDisposable
 
     private const string Runner2 = "r-00000000000000bb";
     private const string Mod = "Other 1.0 (other.dll)";
+
+    [Fact]
+    public async Task MeBest_TheSignedInRunnersPlaces_AsTheBoardsGiveThem()   // T-1283
+    {
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync("/api/me/best")).StatusCode);
+        string token = await Register(Runner), token2 = await Register(Runner2);
+        string mine = await SignIn(token), theirs = await SignIn(token2);
+        async Task<List<string>> Best(string cookie)
+        {
+            var r = await GetWithCookie("/api/me/best", cookie);
+            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            return (await r.Content.ReadFromJsonAsync<JsonArray>())!.Select(b =>
+                (string)b!["kind"] + "|" + (string)b["href"] + "|" + (string)b["name"] + "|" + (string)b["difficulty"] + "|" + (long)b["ms"] + "|" + (int)b["place"]).ToList();
+        }
+        Assert.Empty(await Best(mine));
+
+        async Task Up(string t, int n, string category, long timerMs, string runner, string reason = "finished", string report = null) =>
+            Assert.Equal(HttpStatusCode.OK, (await Post(t, "/api/attempts/" + AId(n) + "/log",
+                new StringContent(FinishedLog(AId(n), category, timerMs, reason, runner, report, await StartOnline(t, AId(n), category)), Encoding.UTF8, "text/plain"))).StatusCode);
+        await Up(token, 1, "any-normal", 2_900, Runner);
+        await Up(token, 2, "any-normal", 2_600, Runner);
+        await Up(token, 3, "any-normal", 1_000, Runner, "reset");
+        await Up(token, 4, "secret-draft", 1_500, Runner);
+        await Up(token2, 5, "any-normal", 2_000, Runner2);
+        await PutCategory("secret-draft", "Secret Draft", "draft");
+        await PutCategory("any-normal", "Any% - Normal", "published");
+
+        // The best finished run and its place; a reset and a draft category are nowhere.
+        Assert.Equal(new[] { "run|/attempt/" + AId(2) + "|Any% - Normal||2600|2" }, await Best(mine));
+        Assert.Equal(new[] { "run|/attempt/" + AId(5) + "|Any% - Normal||2000|1" }, await Best(theirs));
+    }
 
     [Fact]
     public async Task Official_OnlyPublished_EachRunnersBest_RecentAndAverage_RedRunsOnlyOnceAllowed_DraftsNeverNamed()
@@ -1642,6 +1734,205 @@ public sealed class AttemptTests : IDisposable
         }
     }
 
+    // --- a run's page: splits, place, comparisons (T-1303) --------------------------
+
+    [Theory]
+    [InlineData("cave-exit-cave06|1", "Cave 6 exit")]
+    [InlineData("cave-enter-cave06|2", "Cave 6 entry (2)")]
+    [InlineData("cave-enter-underwatercave2|1", "Underwater Cave 2 entry")]
+    [InlineData("timmy-pickup|1", "Found Timmy")]
+    [InlineData("keycard-door-210|1", "Keycard door")]
+    [InlineData("end-button|1", "End button")]
+    [InlineData("built-log-cabin|1", "Built log cabin")]
+    [InlineData("item-plane-axe|1", "Plane axe")]
+    [InlineData("", "")]
+    [InlineData("|1", "")]
+    [InlineData("item-|1", "")]
+    public void SplitName_InARunnersWords(string key, string name) => Assert.Equal(name, Attempts.SplitName(key));
+
+    [Fact]
+    public void SplitRows_TakeTheNearestMark_AndLeaveOutTheEnd()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        c.Mark(1000, 990, "timmy-pickup", 1); c.Mark(1000, 1000, "cave-exit-cave01", 1);
+        c.Split(1000, 0, 1005); c.Split(2000, 1, 2000); c.Split(3000, 2, 3000);
+        c.End(3000, "finished", 3000);
+        Assert.Equal(new[] { new Attempts.SplitRow(1005, "cave-exit-cave01|1"), new Attempts.SplitRow(2000, "") }, Attempts.SplitRows(AttemptChain.Read(c.Text)));
+    }
+
+    [Fact]
+    public void TimesAt_ByTheMark_ElseByNumberWhenBothHaveAsMany()
+    {
+        Attempts.SplitRow R(long ms, string key = "") => new(ms, key);
+        var mine = new[] { R(10, "a|1"), R(20, "b|1") };
+        Assert.Equal(new long[] { 11, 22, 30 }, Attempts.TimesAt(mine, new[] { R(5, "x|1"), R(11, "a|1"), R(22, "b|1") }, 30));
+        Assert.Equal(new long[] { 7, -1, 30 }, Attempts.TimesAt(mine, new[] { R(7), R(9, "c|1") }, 30));   // two different moments never compare
+        Assert.Equal(new long[] { -1, -1, 30 }, Attempts.TimesAt(mine, new[] { R(7) }, 30));
+        Assert.Equal(new long[] { 30 }, Attempts.TimesAt(Array.Empty<Attempts.SplitRow>(), mine, 30));
+    }
+
+    [Fact]
+    public void TimerAt_FromTheStepBefore_NeverPastTheNextStepOrTheEnd()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        c.Step(1000, -1, true, 0, 0, 0); c.Step(2000, 500, true, 0, 0, 0); c.Step(3000, 900, true, 0, 0, 0);
+        c.End(5000, "finished", 1500);
+        var r = AttemptChain.Read(c.Text);
+        Assert.Equal(new long[] { -1, -1, 500, 700, 900, 900, 1500 }, new long[] { 500, 1500, 2000, 2200, 2900, 3000, 4900 }.Select(t => Attempts.TimerAt(r, t)));
+    }
+
+    [Fact]
+    public void At_AFindingsMoment_IsTheRunsTimer()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        c.Step(4_000, -1, true, 0, 0, 0); c.Step(65_000, 60_000, true, 0, 0, 0); c.Step(70_000, -1, false, 0, 0, 0);
+        c.Split(80_000, 1, 75_000); c.Step(80_000, 75_000, true, 0, 0, 0);
+        c.End(90_000, "finished", 85_000);
+        var r = AttemptChain.Read(c.Text);
+        // Before the first reading 0:00; while it stood still, its last reading; never past the end.
+        Assert.Equal(new[] { "0:00", "1:00", "1:00", "1:15", "1:25" }, new long[] { 5_000, 65_000, 72_000, 80_000, 99_000 }.Select(t => Attempts.At(r, t)));
+        Assert.StartsWith("At 1:15 checkpoint 2 was split", Assert.Single(Attempts.SplitOrder(r)).Text);
+        // No timer in the whole log: its real time.
+        Assert.Equal("2:00", Attempts.At(AttemptChain.Read(Chain(300).Text), 120_000));
+    }
+
+    [Fact]
+    public void View_AReceiptStoredWithRealTimes_IsWordedAgain_TheStoredVerdictStands()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var store = new Store(dir);
+            var a = new Attempts(store, dir, () => now, new Categories(store, () => now));
+            string nonce = JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.Start(Runner, AId(1), "any", "").Body))!["nonce"]!.GetValue<string>();
+            // The timer starts 10 s in; no checkpoint reaches the site for the whole 5:10.
+            var c = new AttemptChain();
+            c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+            c.Nonce(300, nonce);
+            for (long ms = 1000; ms <= 310_000; ms += 1000) c.Step(ms, ms >= 10_000 ? ms - 10_000 : -1, true, 0, 0, 0);
+            c.End(310_000, "finished", 300_000);
+            now += 311_000;
+            Assert.Equal(200, a.Log(Runner, AId(1), c.Text).Status);
+
+            string[] Shown() => JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(
+                new Attempts(store, dir, () => now, new Categories(store, () => now)).View(AId(1))))!["recording"]!["why"]!.AsArray().Select(w => (string)w!).ToArray();
+            const string old = "No checkpoint reached the site during 0:00-5:10 - checked by the video's codes only.";
+            store.Update("UPDATE attempts SET why = $w WHERE id = $id", ("$w", old), ("$id", AId(1)));
+            Assert.Equal(old.Replace("5:10", "5:00"), Assert.Single(Shown()));
+            // A verdict that a judgement now would not give keeps the lines it was given with.
+            store.Update("UPDATE attempts SET verdict = 'red', why = 'An old rule.' WHERE id = $id", ("$id", AId(1)));
+            Assert.Equal("An old rule.", Assert.Single(Shown()));
+        }
+        finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
+    /// A made-up log near the size limit must not hold the site's processor:
+    /// each split was once worded by a scan of every step, and named by a scan
+    /// of every mark (13 s for 2 MB).
+    [Fact]
+    public void AMadeUpLogOfManySplits_IsReadInOneGo()
+    {
+        const int many = 40_000;
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        for (int i = 1; i <= many; i++) c.Step(i * 10, i == 1 ? 1 : -1, true, 0, 0, 0);
+        for (int i = 1; i <= many; i++) { c.Split(many * 10, 7, i); c.Mark(many * 10, i, "item-plane-axe", i); }
+        c.End(many * 10, "finished", many + 1);
+        var r = AttemptChain.Read(c.Text);
+        Assert.Null(r.Error);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.NotEmpty(Attempts.Implausibles(r));
+        var rows = Attempts.SplitRows(r);
+        Assert.Equal(Attempts.MaxSplitRows, rows.Length);
+        Assert.Equal("item-plane-axe|" + rows.Length, rows[^1].Key);
+        Assert.InRange(clock.ElapsedMilliseconds, 0, 2_000);
+
+        // A name no game thing has would be written once per split: it names none.
+        var named = new AttemptChain();
+        named.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        named.Split(1_000, 0, 900); named.Mark(1_000, 900, "item-" + new string('x', 100_000), 1);
+        named.Split(2_000, 1, 1_900); named.Mark(2_000, 1_900, "item-" + new string('x', Attempts.MaxMarkName - 5), 1);
+        named.Split(2_500, 2, 2_400); named.Mark(2_500, 2_400, "item-", 1);   // no mark's name (it once broke the page)
+        named.End(3_000, "finished", 2_900);
+        Assert.Equal(new[] { 0, Attempts.MaxMarkName + 2, 0 }, Attempts.SplitRows(AttemptChain.Read(named.Text)).Select(s => s.Key.Length));
+    }
+
+    [Fact]
+    public void AttemptSummary_AMadeUpTimerPastAnyTime_StillAnswers() =>
+        Assert.Contains("Checked", Pages.AttemptSummary(new JsonObject { ["verdict"] = "green", ["finalTimerMs"] = long.MaxValue }).description);
+
+    [Fact]
+    public void SegmentsOf_ASplitOutOfOrder_HasNone_AndTheNextCountsFromTheLatest()
+    {
+        Assert.Equal(new long[] { 100, 200, -1, 400 }, Attempts.SegmentsOf(new long[] { 100, 300, 50, 700 }));
+        Assert.Equal(new long[] { 100, -1, -1 }, Attempts.SegmentsOf(new long[] { 100, -1, 700 }));   // unknown, so the next too
+    }
+
+    [Fact]
+    public void View_PlaceOnItsBoard_AndTheRunsItsSplitsAreReadAgainst()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var store = new Store(dir);
+            var categories = new Categories(store, () => now);
+            Assert.Null(categories.Save("any", new RunCategory { Id = "any", Name = "Any%", Status = "published", Difficulty = "normal" }.Format(), "admin").error);
+            Assert.Null(categories.Save("secret", new RunCategory { Id = "secret", Name = "Secret", Status = "draft" }.Format(), "admin").error);
+            var a = new Attempts(store, dir, () => now, categories);
+            void Up(int n, string runner, long timerMs, string category, string report, params long[] splits)
+            {
+                now += 60_000;
+                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, AId(n), category, "").Body)!["nonce"]!.GetValue<string>();
+                Assert.Equal(200, a.Log(runner, AId(n), SplitLog(AId(n), runner, timerMs, nonce, report, splits)).Status);
+            }
+            string clean = Report(r => r.Difficulty = "Normal"), modded = Report(r => { r.Difficulty = "Normal"; r.OtherPlugins.Add(Mod); });
+            Up(1, Runner, 3_000, "any", clean, 1_000, 2_000);
+            Up(2, Runner2, 2_500, "any", clean, 1_100, 1_900);
+            Up(3, Runner3, 2_800, "any", clean, 900, 2_100);
+            Up(4, Runner, 3_050, "any", clean, 1_050, 2_050);
+            Up(5, Runner3, 2_000, "any", modded, 500, 1_000);   // red
+            Up(6, Runner, 2_000, "secret", clean);
+            foreach (var (id, name) in new[] { (Runner, "A"), (Runner2, "B"), (Runner3, "C") }) store.Register(id, name);
+
+            JsonNode Board(int n, string viewer = null) => JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.View(AId(n), viewer)))!["board"];
+            string[] Names(JsonNode b) => b["compare"]!.AsArray().Select(c => (string)c!["name"]!).ToArray();
+            long[] Times(JsonNode b, int i) => b["compare"]![i]!["timesMs"]!.AsArray().Select(t => (long)t!).ToArray();
+
+            // The third: against the record, the best segments of the others (0.9, 0.8, 0.6).
+            var third = Board(1);
+            Assert.Equal((3, true, "any"), ((int)third["place"]!, (bool)third["listed"]!, (string)third["id"]!));
+            Assert.Equal(new[] { "B", "" }, Names(third));
+            Assert.Equal(new long[] { 1_100, 1_900, 2_500 }, Times(third, 0));
+            Assert.Equal(new long[] { 900, 1_700, 2_300 }, Times(third, 1));
+            Assert.Equal(new[] { false, false, false }, third["gold"]!.AsArray().Select(g => (bool)g!));
+            // The record: against the next one, and the reader's own best.
+            var first = Board(2, Runner);
+            Assert.Equal(1, (int)first["place"]!);
+            Assert.Equal(new[] { "C", "A", "" }, Names(first));
+            Assert.Equal(new[] { false, true, true }, first["gold"]!.AsArray().Select(g => (bool)g!));
+            // A slower run of a runner on the board names their better one; a refused one is not listed and holds no gold.
+            var slower = Board(4);
+            Assert.Equal((0, true, AId(1), 3_000L), ((int)slower["place"]!, (bool)slower["listed"]!, (string)slower["best"]!["id"]!, (long)slower["best"]!["timerMs"]!));
+            var red = Board(5);
+            Assert.Equal((0, false), ((int)red["place"]!, (bool)red["listed"]!));
+            Assert.Null(red["best"]);
+            Assert.DoesNotContain(true, red["gold"]!.AsArray().Select(g => (bool)g!));
+            // A draft category is never named, so there is no board.
+            Assert.Null(Board(6));
+            // The heading's category, also before a log has arrived: a published one only.
+            Assert.Equal(200, a.Start(Runner, AId(7), "any", "").Status);
+            (string, string) Category(int n) => JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.View(AId(n)))) is { } v ? ((string)v["categoryId"]!, (string)v["categoryName"]!) : default;
+            Assert.Equal(("any", "Any%"), Category(7));
+            Assert.Equal(("", ""), Category(6));
+        }
+        finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
     // --- a category's board (T-0545) ------------------------------------------------
 
     private const string Runner3 = "r-00000000000000cc";
@@ -1762,6 +2053,29 @@ public sealed class AttemptTests : IDisposable
             Assert.Equal("", viaCreative.Difficulty);
             Assert.Equal(all.Runs.Select(r => r.AttemptId), viaCreative.Runs.Select(r => r.AttemptId));
 
+            // The account page's lines (T-1283): one per difficulty they are on, placed as that board places them.
+            Assert.Equal(new[] { ("Normal", "/attempt/" + AId(2), 2_500L, 1), ("Hard", "/attempt/" + AId(7), 2_200L, 2) },
+                a.BestOf(Runner).Select(x => (x.Difficulty, x.Href, x.Ms, x.Place)).OrderByDescending(x => x.Item1));
+            Assert.Empty(a.BestOf(Runner3));   // a red run only
+
+            // The site's page (T-1300): opened with no pick it is the board most runners are on (two each: Normal);
+            // the RUNS line is that board's, its latest run any accepted one on it, not only a best.
+            System.Text.Json.Nodes.JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o)!;
+            var opened = Json(a.CategoryBoardView("any", Attempts.DefaultBoard, null, Runner2));
+            Assert.Equal(("Normal", 2, "Any%"), ((string)opened["difficulty"], (int)opened["runners"], (string)opened["category"]!["name"]));
+            Assert.Equal("Normal", (string)Json(a.CategoryBoardView("any", "Creative", null, null))["difficulty"]);
+            string line = Json(a.CategoryList(Runner2, null)).ToJsonString();
+            Assert.Equal("[{\"id\":\"any\",\"name\":\"Any%\",\"runners\":2,\"latest\":\"" + Json(a.CategoryBoardView("any", "Normal", null, null))["runs"]![1]!["at"] +
+                         "\",\"record\":{\"ms\":2500,\"by\":\"" + Runner + "\"},\"pb\":{\"ms\":2800,\"rank\":2}}]", line);
+            Assert.Null(Json(a.CategoryList(null, null))[0]!["pb"]);
+            Up(10, Runner3, 3_500, "Hard");   // three on Hard: it opens there now
+            Up(11, Runner3, 3_600, "Hard");   // slower, but the latest run
+            opened = Json(a.CategoryBoardView("any", Attempts.DefaultBoard, null, null));
+            Assert.Equal(("Hard", 3), ((string)opened["difficulty"], (int)opened["runners"]));
+            Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(now).UtcDateTime, DateTime.Parse((string)Json(a.CategoryList(null, null))[0]!["latest"], null,
+                System.Globalization.DateTimeStyles.AdjustToUniversal));
+            Assert.True(a.Delete(AId(10)) && a.Delete(AId(11)));
+
             // Recent: the runners' bests, newest first.
             Assert.Equal(new[] { AId(3), AId(2) }, Board("Normal", "recent").Runs.Select(r => r.AttemptId));
             // Mine: the runner's finished runs, newest first, any verdict; rank only on the best.
@@ -1833,7 +2147,9 @@ public sealed class AttemptTests : IDisposable
         await PutCategory("any-normal", "Any% - Normal", "draft");
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/categories/any-normal/board.txt")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/categories/any-normal/board")).StatusCode);
-        string page = await _http.GetStringAsync("/category/any-normal");
+        var draft = await _http.GetAsync("/category/any-normal");
+        Assert.Equal(HttpStatusCode.NotFound, draft.StatusCode);     // as an id nobody uses
+        string page = await draft.Content.ReadAsStringAsync();
         Assert.DoesNotContain("Any% - Normal", page);                // a draft's name never leaves the site
 
         await PutCategory("any-normal", "Any% - Normal", "published");
@@ -1849,6 +2165,7 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(("Any% - Normal", 1, AId(1)), ((string)json["name"], (int)json["runners"], (string)json["runs"]![0]!["id"]));
         Assert.Empty(json["difficulties"]!.AsArray());             // one difficulty: no picker
         Assert.Contains("Any% - Normal", await _http.GetStringAsync("/category/any-normal"));
+        Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/category/any-normal"))).StatusCode);
     }
 
     [Fact]
@@ -1977,14 +2294,41 @@ public sealed class AttemptTests : IDisposable
     {
         var c = new AttemptChain();
         c.Header(AId(1), Runner, "Runner", "test", "Any%", "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
-        c.Step(1000, 1000, true, 1.5f, 10f, -3f);
-        c.Step(2000, 2000, false, 0, 0, 0);               // a load: no player
-        c.Step(3000, 3000, true, 4.5f, 10f, -3f);
+        c.Step(1000, 400, true, 1.5f, 10f, -3f);
+        c.Step(2000, 1400, false, 0, 0, 0);               // a load: no player
+        c.Step(3000, -1, true, 4.5f, 10f, -3f, 2990);     // with the game's clock, as the plugin writes it now
         var path = Attempts.PathOf(c.Text);
         Assert.Equal(2, path.Count);
-        Assert.Equal(new[] { 1.0, 1.5, 10.0, -3.0, 0.0 }, path[0]);
-        Assert.Equal(new[] { 3.0, 4.5, 10.0, -3.0, 1.5 }, path[1]);   // 3 m in 2 s
+        Assert.Equal(new[] { 1.0, 1.5, 10.0, -3.0, 0.0, 0.4 }, path[0]);     // the timer started 0.6 s in
+        Assert.Equal(new[] { 3.0, 4.5, 10.0, -3.0, 1.5, -1.0 }, path[1]);   // 3 m in 2 s; no timer
         Assert.Empty(Attempts.PathOf(""));
+    }
+
+    // A step also carries the game clock (T-0530): the page's map lost every newer attempt's route.
+    [Fact]
+    public void PathOf_ReadsStepsWithTheGameClock()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "0.24.491", "Any%", "", "h", "seed", new DateTime(2026, 12, 4, 12, 0, 0, DateTimeKind.Utc));
+        c.Step(1000, 1000, true, 1.5f, 10f, -3f, 990);
+        c.Step(2000, 2000, false, 0, 0, 0, 1990);
+        c.Step(3000, 3000, true, 4.5f, 10f, -3f, 2990);
+        Assert.Null(AttemptChain.Read(c.Text).Error);
+        var path = Attempts.PathOf(c.Text);
+        Assert.Equal(2, path.Count);
+        Assert.Equal(new[] { 3.0, 4.5, 10.0, -3.0, 1.5, 3.0 }, path[1]);
+    }
+
+    // A link preview's time is the page's, to the millisecond: a time a hair under in binary lost one.
+    [Fact]
+    public void LinkPreviews_ShowTheTimeThePagesShow()
+    {
+        for (long ms = 60_000; ms < 90_000; ms++)
+        {
+            string want = "1:" + ((ms - 60_000) / 1000).ToString("00") + "." + (ms % 1000).ToString("000");
+            var a = new System.Text.Json.Nodes.JsonObject { ["verdict"] = "green", ["finalTimerMs"] = ms };
+            Assert.StartsWith(want + ". ", Pages.AttemptSummary(a).description);
+        }
     }
 
     // --- T-0536: the category's start and end --------------------------------------------

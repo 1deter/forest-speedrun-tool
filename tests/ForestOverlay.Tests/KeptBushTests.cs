@@ -49,5 +49,25 @@ namespace ForestOverlay.Tests
             Assert.Equal(KeptBush.Fate.Drop, KeptBush.AtRestore(8, Mark, false, false));   // original alive
             Assert.Equal(KeptBush.Fate.Drop, KeptBush.AtRestore(8, Mark, false, true));
         }
+
+        [Fact]
+        public void ABushCutAgainStaysCutForACaptureItWasAlreadyGoneAt()
+        {
+            // Cut (5), capture (7), an older restart put it back (8), cut again (9).
+            TakenSpans earlier = new TakenSpans();
+            earlier.Add(5, 8);
+            Assert.Equal(KeptBush.Fate.Stay, KeptBush.AtRestore(9, Mark, true, false, earlier, false));
+            Assert.Equal(KeptBush.Fate.Back, KeptBush.AtRestore(9, 4, true, false, earlier, false));   // captured before the first cut
+            Assert.Equal(KeptBush.Fate.Back, KeptBush.AtRestore(9, 8, true, false, earlier, false));   // captured while it was back
+            Assert.Equal(KeptBush.Fate.Back, KeptBush.AtRestore(9, Mark, true, false, null, false));
+        }
+
+        [Fact]
+        public void ABushCutForAnotherWorldsFileComesBackForAFileThatDoesNotListIt()
+        {
+            Assert.Equal(KeptBush.Fate.Stay, KeptBush.AtRestore(5, -1, true, false, null, true));
+            Assert.Equal(KeptBush.Fate.Back, KeptBush.AtRestore(5, -1, true, false, null, false));
+            Assert.Equal(KeptBush.Fate.Drop, KeptBush.AtRestore(5, -1, false, false, null, true));
+        }
     }
 }

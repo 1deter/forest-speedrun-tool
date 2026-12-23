@@ -204,5 +204,28 @@ namespace ForestOverlay.Tests
             Step(q, 5.5f, 0f);
             Assert.Equal(SplitEvent.None, Step(q, 4f, 0f));      // nor an "end blocked"
         }
+
+        [Fact]
+        public void ALoopsEndSaysNothingRightAfterTheStart()
+        {
+            Trigger check = Zone("box 40 0 0 5 3 5");
+
+            // Dropped into: the feet touch it, then his middle goes in.
+            Trigger zone = Zone("box 0 0 0 5 3 5");
+            SplitSequence q = new SplitSequence();
+            q.Begin(new[] { check }, zone);
+            q.PrimeZone(Standing(0f, 4.2f, 0f), zone, true);
+            for (float y = 4.1f; y >= 0f; y -= 0.1f) Assert.Equal(SplitEvent.None, Step(q, 0f, y));
+            // Left and come back to with the checkpoint missed: said.
+            Assert.Equal(SplitEvent.None, Step(q, 9f, 0f));
+            Assert.Equal(SplitEvent.EndBlocked, Step(q, 5.5f, 0f));
+
+            // Walked into, its top under his middle: across it and out.
+            Trigger low = Zone("box 0 -2 0 5 1 5");
+            q.Begin(new[] { check }, low);
+            q.PrimeZone(Standing(5.6f, 0f, 0f), low, true);
+            for (float x = 5.5f; x >= -9f; x -= 0.1f) Assert.Equal(SplitEvent.None, Step(q, x, 0f));
+            Assert.Equal(SplitEvent.EndBlocked, Step(q, -5.5f, 0f));
+        }
     }
 }

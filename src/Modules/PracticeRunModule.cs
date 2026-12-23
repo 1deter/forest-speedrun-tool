@@ -119,6 +119,7 @@ namespace ForestOverlay.Modules
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
                 _practice.OnRestartStarting += OnRestartDuringReplay;
+                _practice.GoBlocked = delegate { return WatchLoading && !_wallsWait; };   // a Full load's hold is not Busy (I-0615); the walls wait takes a Go (T-1357)
                 ReplayEnemies.Restoring = OnRestoreDuringReplay;
                 _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
@@ -215,7 +216,7 @@ namespace ForestOverlay.Modules
             map.Registering = ForestOverlay.Data.Feature.Timing;
             map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
             map.Add("run.resultsWatch", KeyCode.F9, "Finish screen: watch the run", WatchFinishedRun);
-            map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
+            map.Add("run.replayCamera", KeyCode.None, "Replay camera", ToggleReplayCamera);
             map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
             map.Registering = ForestOverlay.Data.Feature.Timing;
@@ -227,6 +228,22 @@ namespace ForestOverlay.Modules
 
         public override void Failed()
         {
+            // The replay goes first and whole: the camera, the live enemies and the runner's body are
+            // held by parts that run on without this module (T-1360).
+            if (_wallsWait)   // not on yet: the triggers would stay off for good
+            {
+                _wallsWait = _watchPending = _worldFollows = false;
+                Ctx.Notice.Clear(WallsLine);
+                PutBack("runner", PutRunnerBack);
+            }
+            try { if (_camOn) EndReplayCamera("the module failed", ReplayEnd.Stay); }
+            catch (System.Exception e)
+            {
+                Ctx.Log.LogWarning("Replay camera: ending it failed: " + e.GetType().Name + ": " + e.Message);
+                _replayCam.End();
+                PlayerBodyHide.Show();
+                ReplayEnemies.Back();
+            }
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             ReleaseWorld();
             WorldPace.Release();
@@ -251,7 +268,11 @@ namespace ForestOverlay.Modules
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
-            LeaveReplayToTheRunner("moved to a spot");   // a Go or a restart during a replay (T-0975)
+            // A Go or a restart during a replay (T-0975): a move that loaded nothing, so the watcher's
+            // own bag comes back (T-1357), also for a Go to a spot with a start state (a Go only
+            // teleports). A restart that restores left the replay before its restore already.
+            HeldBagAtPlacement();   // after a restart whose start failed to restore (I-0614)
+            LeaveReplayToTheRunner("moved to a spot", true);
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
             // A run spot's run start is timed whatever practice mode says (run mode).
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);
@@ -270,7 +291,7 @@ namespace ForestOverlay.Modules
         /// its spot) - and no replay flies the view.
         private void OnLeavingSpot()
         {
-            LeaveReplayToTheRunner("Go to");   // stays where the tool takes them: no put back (T-0975)
+            LeaveReplayToTheRunner("Go to", true);   // stays where the tool takes them: no put back (T-0975), their own bag (T-1357)
             _timer.PlaceAtSpot(null, ArmSource.None, "Go to");
             _timer.Status = IdleStatus;
         }
@@ -288,6 +309,7 @@ namespace ForestOverlay.Modules
         {
             BuildEventLine();
             FlushLineOptions();
+            TickOnlineSwitch();
             RefreshTabText();
             RefreshLss();
             RefreshCheckpointText();
@@ -431,6 +453,8 @@ namespace ForestOverlay.Modules
             string route = s.RouteFingerprint();
             System.Predicate<string> own = _timer.IsOwnRunner;
             int n = _timer.Store.DeleteWhere(s.Id, delegate(Attempt a) { return OwnRuns.Shown(a, route, own); });
+            // not armed now but still loaded (a plain spot or the title screen since): read again when it is armed
+            if (_timer.Segment == null || _timer.Segment.Id != s.Id) _timer.SavedTimesGone(s.Id);
             if (n < 0) return n;   // the times stay, so the golds stay with them
             // the golds go with the times: the checkpoint segments and the unfinished runs (author, 2026-12-17, T-0840)
             int g = _timer.Store.ClearGolds(s.Id);
@@ -491,7 +515,7 @@ namespace ForestOverlay.Modules
             // Each drawing follows its own feature's settings (T-0253): your
             // lines and the comparison's during a run the run lines', the
             // ghost its switch, and while the replay camera plays the
-            // comparison line and ghost the replay's (always shown there).
+            // ghost is always shown, the lines only with LINES on (the author, 2026-12-23).
             bool running = _timer.Run.Recorder.State == RunRecorder.RunState.Running;
             bool ghostOn = _camOn || (_ghostCfg.Value && running);
             if (running && _doneLine.Count > 0) _doneLine.Clear();   // before the Show return: a run started with lines hidden
@@ -512,7 +536,7 @@ namespace ForestOverlay.Modules
             }
             _lines.ReferenceLine = _referenceLine.Points;
             _lines.ReferenceStart = 0;
-            _lines.ReferenceCount = _camOn || _showLines ? _referenceLine.Count : 0;
+            _lines.ReferenceCount = _showLines ? _referenceLine.Count : 0;
             _lines.Opacity = LineOpacity;
             _lines.ReferenceOpacity = _camOn ? ReplayOpacity : LineOpacity;
             _lines.GhostOpacity = ReplayOpacity;
@@ -554,10 +578,10 @@ namespace ForestOverlay.Modules
             }
             _lines.FailedLine = _failedLine.Points;
             _lines.FailedCount = _showLines && _keepFailedCfg.Value && !_watchTake ? _failedLine.Count : 0;
-            // The segment's checkpoint marks belong to the comparison run, not to a recording.
-            if (_watchTake) ClearLineMarks();
+            // The segment's checkpoint marks belong to the comparison run, not to a recording, and sit on its line.
+            if (_watchTake || !_showLines) ClearLineMarks();
             else UpdateLineMarks();
-            UpdateExtraLines(!_watchTake && (_camOn || _showLines));
+            UpdateExtraLines(!_watchTake && _showLines);
 
             _lines.HasGhost = false;
             _figureShown = false;

@@ -10,7 +10,8 @@ concept before changing its feature. Where the code lives:
   teleport; tick "Timed segment" and it gains start/end triggers and
   checkpoints. There is no separate "anchor". **F7 and the bottom line's
   Restart follow the selection** (author, 2026-10-10, T-0256): the spot
-  selected in the list when it was selected after the last placement,
+  selected in the list when it was selected after the last placement was asked for
+  (also while its load ran, T-1564),
   else the *current* spot (the last one teleported to, restarted or
   captured on). Go on a list row selects that row too (T-0271), so the
   strip, F7 and the HUD's Spot line name one spot. A death's restart and
@@ -106,6 +107,9 @@ concept before changing its feature. Where the code lives:
   keeps his health and cannot die (T-1271: what a hit took is put back
   each frame, `CheckDeath` / `Fell` / a shark's bite do nothing; not god
   mode, the spot's own health stays); the hit's reaction still plays.
+  A replay watched meanwhile does not count for that health, and in co-op the
+  world does not wait (a replay there shows no recorded enemies and leaves the live
+  ones and the panels alone; T-1363).
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that
@@ -115,7 +119,9 @@ concept before changing its feature. Where the code lives:
   ground, T-0568; the pause menu keeps its mouse, T-0569) (`HoldsPlayerKeepInput`: the lock, but the
   game's input stays on so the reader works) and the clock gets dt 0,
   also on the input frame, so it resumes at exactly the restored time
-  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list);
+  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list), where the
+  clock waits for the first input only in the frame the clock starts, so he
+  is never free with it standing (T-1389, `HoldAndClockTests`);
   ended by a death, leaving the segment, no reader, or 2 s of a cursor
   with no window / pause menu. A toast says why you are held. Log:
   `Run '<id>': held after the restart` / `hold ended (<reason>)`.
@@ -179,8 +185,9 @@ concept before changing its feature. Where the code lives:
   USE ANY CHANGE. A timed spot's clock starts on the **first input**
   unless a start zone is drawn in the world editor (its remove key puts the
   first input back); Practice > EDIT's Kind lists are FIRST INPUT / ITEM /
-  EVENT for the clock and ITEM / EVENT / KEY for a split - no ZONE, no key
-  start (`Data/TriggerKinds`); a zone row has EDIT IN THE WORLD, no fields.
+  EVENT for the clock and ITEM / EVENT for a split - no ZONE, no KEY (an
+  old spot's key start or key split keeps working, T-1356;
+  `Data/TriggerKinds`); a zone row has EDIT IN THE WORLD, no fields.
   A new end / checkpoint is a 3 m **box** facing the player's look;
   the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
   are read only: an existing one keeps working and drawing, nothing makes
@@ -287,12 +294,13 @@ concept before changing its feature. Where the code lives:
   *Automatically restart attempt on death* (the boss fight always
   restarts) and *Restart on the second death instead of the first*
   (`QuickLoadOnCapture` off); a stored spot choice reads as a reload there
-  (`DeathPlan.InEffect`). In run mode the death ends the attempt and the
+  (`DeathPlan.InEffect`). In run mode the death ends the attempt, stops its
+  clock (T-1561) and the
   next starts the way the run started (T-0617, author 2026-12-10): a
   new-game run skips the death and starts the same new game (its
   difficulty and spawn; Hard Survival too, as no save is reloaded); a run
-  started from a preset save reloads the save and that load starts the next; preset
-  categories restart from their preset once T-0598 brings them.
+  started from its category's run save (T-0638) skips the death and loads
+  that save again.
   The reload **skips the title screen** by default (`QuickLoadSkipMenu`,
   author: "faster load with no compromise") via `LevelSerializer.Resume()`,
   falling back to the menu path. Run mode follows the setting too
@@ -518,7 +526,8 @@ concept before changing its feature. Where the code lives:
   refuses, and if the start then fails to restore or Esc cancels it, that run
   stays aborted; the replay key still refuses while a run is going. While a
   WATCHed attempt of another spot plays, the timer panel shows that spot from
-  your own attempts of it, your spot and run untouched (T-1284); after a Full
+  your own attempts of it, your spot and run untouched (T-1284); an online run still being fetched as the overlay closes or a run begins is
+  kept, not played (T-1361); after a Full
   load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
   pause menu; the runner is put back once the restore lands, T-1143; the
@@ -536,15 +545,25 @@ concept before changing its feature. Where the code lives:
   before the hands are filled (author, 2026-12-22, T-1350), and the carried
   logs (the game's own PutDown before the hands are filled, Lift after, one log
   at a time, then the weapon the logs had put away is remembered again;
-  T-1351), and the bag upgrades (the game's SetMaxAmountBonus, T-1354);
-  health, stamina, energy, food and water are the runner's from WATCH again (T-1181). The time of day,
+  T-1351), and the bag upgrades (the game's SetMaxAmountBonus, T-1354); until they
+  are back a savestate capture is refused (T-1362);
+  health, stamina, energy, food and water are the runner's from WATCH again
+  (T-1181). A Go to any spot, a Go to, or a restart to a spot with no start
+  state, during a replay (or its wait for a cave's walls) leaves them where it
+  puts them, with that same bag, hands, logs and upgrades (T-1357); a restart
+  to a spot with a start state loads that start's, and when that start fails
+  to restore ("teleported only") their own bag comes back (I-0614). A Go is
+  refused while a restore runs, a WATCH loading its start too (I-0615). The
+  time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
-  move as recorded, in the picture alone; at the end
+  move as recorded (what happened up to 0.25 s before the clock started, the pickup that
+  started it, is there from 0.000: T-1369), in the picture alone; at the end
   the watcher's own world is back (T-1212, T-1210,
   T-1211, T-1213 to T-1215). For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
-  no healing: damage is skipped, as in noclip (T-1100, T-1181). A recording with no
+  no healing: damage is skipped and the breath held, as in noclip (T-1100, T-1181, T-1367). Before the run's
+  first reading (one frame in) it shows that reading (T-1364). A recording with no
   spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is,
   but in the cave state the run began in: when that is not the runner's, the

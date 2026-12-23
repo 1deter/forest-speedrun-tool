@@ -72,11 +72,12 @@ namespace ForestOverlay.Data
             return sb.ToString();
         }
 
-        /// The last session's marks: edited before anything of this one.
+        /// The last session's marks: edited before anything of this one, whose own marks stay as they are.
         public void Load(string text)
         {
             string[] lines = (text ?? "").Split('\n');
-            for (int i = 0; i < lines.Length; i++) Mark(lines[i].Trim(), float.NegativeInfinity);
+            for (int i = 0; i < lines.Length; i++)
+                if (!Has(lines[i].Trim())) Mark(lines[i].Trim(), float.NegativeInfinity);
         }
 
         /// What to do now with an edited spot.

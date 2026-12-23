@@ -39,6 +39,8 @@ namespace ForestOverlay.Core
             /// with a held key (T-0777). A string since T-0777; the KeyCode values
             /// written before read as single keys.
             public ConfigEntry<string> Entry;
+            /// A command line's own bind (AddOwn), which has no config entry: its key was changed.
+            public Action Changed;
             public KeyCode Default;
             /// The default's held key (None: a single key).
             public KeyCode DefaultHeld;
@@ -94,7 +96,12 @@ namespace ForestOverlay.Core
             {
                 if (key == KeyCode.None) held = KeyCode.None;
                 if (Entry != null) Entry.Value = Text(held, key);
-                else { _parsed = true; _held = held; _key = key; _name = Name(held, key); }
+                else if (Changed == null || key != Key || held != Held)
+                {
+                    _parsed = true; _held = held; _key = key; _name = Name(held, key);
+                    // a line's key: the one it has is the one it was given, there is no default to go back to
+                    if (Changed != null) { Default = key; DefaultHeld = held; Changed(); }
+                }
             }
 
             public void SetDefault() { Set(DefaultHeld, Default); }
@@ -158,6 +165,10 @@ namespace ForestOverlay.Core
         private int _typingFrame = -10;
 
         public void HoldTyping() { _typingFrame = Time.frameCount; }
+        private bool TypingNow { get { return Time.frameCount - _typingFrame <= 1; } }
+
+        /// Its letter is going into a text line now (HoldTyping): a key a module reads itself is not down.
+        private bool TypedAway(Binding b) { return TypingNow && Data.HotkeyGate.TypesText((int)b.Key); }
         public void ReleaseCapture() { _captureFrame = -10; }
 
         // A replay showing re-asserts this every frame: the restart keys do nothing
@@ -266,6 +277,27 @@ namespace ForestOverlay.Core
             _bindings.Add(b);
         }
 
+        /// The ids of the binds a runner makes on the command line (T-1442).
+        public const string OwnPrefix = "cmd.";
+
+        /// Goes up when an own bind comes or goes: a list of the binds is made again.
+        public int Version { get; private set; }
+
+        /// A bind the runner made: `description` is its line. Not kept in the config (its owner keeps it).
+        /// Never from inside Dispatch, which walks the list.
+        public Binding AddOwn(string id, KeyCode held, KeyCode key, string description, Action action)
+        {
+            Binding b = new Binding { Id = id, Description = description, Action = action, Default = key, DefaultHeld = held, Mode = KeyModes.Of(id) };
+            _bindings.Add(b);
+            Version++;
+            return b;
+        }
+
+        public void RemoveOwn(Binding b)
+        {
+            if (_bindings.Remove(b)) Version++;
+        }
+
         /// Where the migrated binds are logged (ModuleHost sets it; null: not logged).
         public BepInEx.Logging.ManualLogSource Log;
 
@@ -303,7 +335,7 @@ namespace ForestOverlay.Core
 
         // Every bind's key and held key as ints for Data/KeyChord.Fires, refilled per check (no allocation
         // once the arrays fit). Only the binds read together with the asking one's mode count
-        // (Data/KeyModes.Together); the rest read as none.
+        // (Data/KeyModes.Counts); the rest read as none.
         private int[] _keys = new int[0], _helds = new int[0], _allKeys = new int[0], _modes = new int[0];
         private static readonly Func<int, bool> KeyDown = IsKeyDown;
         private static bool IsKeyDown(int code) { return Input.GetKey((KeyCode)code); }
@@ -317,7 +349,7 @@ namespace ForestOverlay.Core
                 Binding b = _bindings[i];
                 _modes[i] = b.Mode;
                 _allKeys[i] = (int)b.Key;
-                bool with = KeyModes.Together(mode, b.Mode);
+                bool with = KeyModes.Counts(mode, b.Mode, Shown(b));
                 _keys[i] = with ? _allKeys[i] : 0;
                 _helds[i] = with ? (int)b.Held : 0;
             }
@@ -359,14 +391,14 @@ namespace ForestOverlay.Core
         /// it: whatever opened the mode, no tick can leave it open with dead keys (T-1251).
         public bool IsHeld(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKey(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKey(b.Key) || TypedAway(b)) return false;
             return HeldFits(b);
         }
 
         /// The bind was pressed this frame (as IsHeld).
         public bool IsPressed(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKeyDown(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKeyDown(b.Key) || TypedAway(b)) return false;
             return HeldFits(b);
         }
 
@@ -377,7 +409,7 @@ namespace ForestOverlay.Core
         /// its held key down, and wins over a single key on its key (Data/KeyChord).
         public void Dispatch(bool windowOpen, bool typing)
         {
-            typing = typing || Time.frameCount - _typingFrame <= 1;
+            typing = typing || TypingNow;
             if (_swallowed != KeyCode.None && !Input.GetKey(_swallowed))
                 _swallowed = KeyCode.None;
 

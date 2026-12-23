@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.491";
+        public const string PluginVersion = "0.24.493";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -108,12 +108,14 @@ namespace ForestOverlay
                 {
                     Logger.LogWarning("ModAPI: its Assembly-CSharp is not repaired this launch (the patcher was just installed) - overlay off until the game is restarted.");
                     _notice.Show(NoticeKind.Waits, ModApiWhat, ModApiWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
                 if (modApi == ModApi.Repair.Failed)
                 {
                     Logger.LogError("ModAPI: the patcher could not repair its Assembly-CSharp (see the 'ModAPI fix:' line above) - overlay off.");
                     _notice.Show(NoticeKind.NotDone, ModApiFailedWhat, ModApiFailedWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
 
@@ -209,6 +211,16 @@ namespace ForestOverlay
             }
         }
 
+        // A new install that stopped before its modules (ModAPI) wrote only a
+        // default config: gone again, so the restart is still its first launch
+        // and not an update (no "NEW LOOK", no practice file fetched unasked).
+        private void ForgetNewInstall()
+        {
+            if (PracticePack.InstallExisted) return;
+            try { File.Delete(Config.ConfigFilePath); }
+            catch (Exception ex) { Logger.LogWarning("Could not put the new config file off to the next launch: " + ex.Message); }
+        }
+
         // ------------------------------------------------------------------
         // The whole registration surface. Adding a feature is one line.
         // ------------------------------------------------------------------
@@ -219,6 +231,7 @@ namespace ForestOverlay
         // is not loaded (T-0474; src/Practice/PracticePack.cs).
         private static void BuildModules(ModuleHost host, IModulePack pack)
         {
+            host.Register(ModuleKind.Core, () => new CommandLineModule());  // the typed command line (T-1441); before the window, so it reads its keys first
             host.Register(ModuleKind.Core, () => new MainWindowModule());   // the shell every tab lives in
             host.Register(ModuleKind.Core, () => new UpdateModule());       // info-only
             host.Register(ModuleKind.Core, () => new SettingsModule());     // info-only

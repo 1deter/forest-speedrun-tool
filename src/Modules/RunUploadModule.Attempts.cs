@@ -50,6 +50,10 @@ namespace ForestOverlay.Modules
         /// Run mode's attempts reach the site (nonce, checkpoints, logs).
         public bool AttemptsOn { get { return _attemptsOn != null && _attemptsOn.Value && !_tokenBad; } }
 
+        /// The switch alone: with a token the site refused, an ended attempt's log still waits in the
+        /// outbox, as a finished run does.
+        public bool AttemptsWanted { get { return _attemptsOn != null && _attemptsOn.Value; } }
+
         // What became of each attempt's log this session, for the results
         // panel (Modules/PracticeRunModule.Results): words per id, and a
         // count that moves on every change so the panel rebuilds only then.
@@ -142,7 +146,7 @@ namespace ForestOverlay.Modules
                 {
                     string id = Path.GetFileNameWithoutExtension(files[i]);
                     string report = File.Exists(files[i] + ReportExt) ? File.ReadAllText(files[i] + ReportExt) : "";
-                    if (AttemptsOn) QueueAttemptLog(id, AttemptChain.Recovered(File.ReadAllText(files[i]), report));
+                    if (AttemptsOn && !QueueAttemptLog(id, AttemptChain.Recovered(File.ReadAllText(files[i]), report))) continue;   // tried again at the next start
                     TryDelete(files[i]);
                     TryDelete(files[i] + ReportExt);
                     Ctx.Log.LogInfo("Attempts: " + id + " never ended (the game closed during it) - its log is " +
@@ -228,21 +232,29 @@ namespace ForestOverlay.Modules
         // --- the outbox -------------------------------------------------------------
 
         /// The attempt's finished log, to send now or later.
-        public void QueueAttemptLog(string attemptId, string text)
+        /// False = it is not queued (a full disk): nothing is left behind.
+        public bool QueueAttemptLog(string attemptId, string text)
         {
+            string file = null;
             try
             {
                 Directory.CreateDirectory(_attemptDir);
                 string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_attemptSeq++).ToString("000") + "_" + attemptId + AttemptExt;
-                string file = Path.Combine(_attemptDir, name);
+                file = Path.Combine(_attemptDir, name);
                 if (HoldBackOn) File.WriteAllText(file + HoldExt, "", new UTF8Encoding(false));   // the mark, before the log is there to send (T-0292)
-                File.WriteAllText(file, text, new UTF8Encoding(false));
+                SafeFile.WriteAllText(file, text, new UTF8Encoding(false));   // half a log would be judged as one that never ended
                 if (text.IndexOf("\n" + AttemptChain.PerfMarker + "\n", StringComparison.Ordinal) >= 0) PerfQueued();
                 _nextAttemptTry = 0f;
                 _recentDirty = true;
-                SetAttemptWords(attemptId, AttemptUpload.Waiting, null);
+                SetAttemptWords(attemptId, _tokenBad && !string.IsNullOrEmpty(_token.Value) ? AttemptUpload.TokenBad : AttemptUpload.Waiting, null);
             }
-            catch (Exception ex) { Ctx.Log.LogWarning("Attempts: could not queue " + attemptId + ": " + ex.Message); }
+            catch (Exception ex)
+            {
+                if (file != null && !File.Exists(file)) TryDelete(file + HoldExt);   // a mark with no log would count as held and waiting for good
+                Ctx.Log.LogWarning("Attempts: could not queue " + attemptId + ": " + ex.Message);
+                return file != null && File.Exists(file);
+            }
+            return true;
         }
 
         private void TickAttempts()
@@ -311,7 +323,7 @@ namespace ForestOverlay.Modules
                 Encoding.UTF8.GetBytes(text), "text/plain; charset=utf-8", _token.Value, RequestTimeout,
                 delegate(long c, string b, string e) { code = c; answer = b; error = e; }));
 
-            switch (SiteProtocol.Classify(code))
+            switch (SiteProtocol.ClassifyLog(code))
             {
                 case UploadOutcome.Done:
                     string verdict = SiteProtocol.Field(answer, "verdict") ?? "?";

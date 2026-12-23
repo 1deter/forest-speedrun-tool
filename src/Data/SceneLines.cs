@@ -110,7 +110,7 @@ namespace ForestOverlay.Data
 
         private bool Upgrade(RunText to, HeldUpgradeTrack track)
         {
-            List<HeldUpgradeTrack.Entry> all = track.Entries;
+            KeyList<HeldUpgradeTrack.Entry> all = track.Entries;
             if (_upgrades >= all.Count) return false;
             HeldUpgradeTrack.Entry e = all[_upgrades];
             F(to.Append(e.Piece == null ? "hc" : "hu"), e.T).Append('|').Append(Name(e.Holder));

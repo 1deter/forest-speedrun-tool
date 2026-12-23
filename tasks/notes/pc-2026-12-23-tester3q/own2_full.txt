@@ -1,0 +1,66 @@
+rt 636.811 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 636.811 run Armed 0.000 PLAYING 0 -> 2 event:/player/actions/lighter_on
+rt 636.903 run Armed 0.000 HELD flame False sparks 0 burning False
+rt 637.069 run Armed 0.000 PLAYING 2 -> 1 event:/player/actions/lighter_on
+rt 637.549 run Armed 0.000 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 639.949 run Armed 0.000 START event:/player/actions/lighter_on
+rt 639.951 run Armed 0.000 HELD flame False sparks 1 burning False
+rt 639.951 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 640.446 run Armed 0.000 START event:/player/actions/lighter_on
+rt 640.449 run Armed 0.000 HELD flame False sparks 2 burning False
+rt 640.449 run Armed 0.000 PLAYING 1 -> 2 event:/player/actions/lighter_on
+rt 640.943 run Armed 0.000 START event:/player/actions/lighter_on
+rt 640.946 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 640.946 run Armed 0.000 PLAYING 2 -> 3 event:/player/actions/lighter_on
+rt 641.460 run Armed 0.000 PLAYING 3 -> 2 event:/player/actions/lighter_on
+rt 641.692 run Armed 0.000 HELD flame False sparks 0 burning False
+rt 641.937 run Armed 0.000 START event:/player/actions/lighter_on
+rt 641.940 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 641.940 run Armed 0.000 PLAYING 2 -> 3 event:/player/actions/lighter_on
+rt 641.957 run Armed 0.000 PLAYING 3 -> 2 event:/player/actions/lighter_on
+rt 642.468 run Armed 0.000 START event:/combat/weapon_fire
+rt 642.469 run Armed 0.000 START event:/fire/fire_built_start
+rt 642.472 run Armed 0.000 HELD flame True sparks 0 burning True
+rt 642.472 run Armed 0.000 PLAYING 2 -> 1 event:/player/actions/lighter_on
+rt 642.472 run Armed 0.000 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 642.472 run Armed 0.000 PLAYING 0 -> 1 event:/fire/fire_built_start
+rt 643.447 run Armed 0.000 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 643.582 run Armed 0.000 HELD flame False sparks 0 burning True
+rt 643.941 run Armed 0.000 START event:/player/actions/lighter_on
+rt 643.945 run Armed 0.000 HELD flame False sparks 1 burning True
+rt 643.945 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 644.438 run Armed 0.000 START event:/player/actions/lighter_on
+rt 644.442 run Armed 0.000 HELD flame True sparks 0 burning True
+rt 644.442 run Armed 0.000 PLAYING 1 -> 2 event:/player/actions/lighter_on
+rt 644.505 run Armed 0.000 NOTE watch
+rt 644.629 REPLAY 0.000 PLAYING 1 -> 0 event:/combat/weapon_fire
+rt 644.653 REPLAY 0.017 START event:/combat/weapon_fire
+rt 644.658 REPLAY 0.017 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 645.053 REPLAY 0.414 PLAYING 1 -> 0 event:/fire/fire_built_start
+rt 645.450 REPLAY 0.812 PLAYING 2 -> 1 event:/player/actions/lighter_on
+rt 645.964 REPLAY 1.325 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 648.216 REPLAY 3.578 NOTE pause
+rt 649.525 REPLAY 4.839 PLAYING 1 -> 0 event:/combat/weapon_fire
+rt 649.772 REPLAY 4.839 NOTE play
+rt 655.355 REPLAY 4.839 NOTE esc
+rt 655.379 run Armed 0.000 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 657.149 run Armed 0.000 HELD flame False sparks 0 burning True
+rt 657.326 run Armed 0.000 START event:/player/actions/lighter_on
+rt 657.330 run Armed 0.000 HELD flame True sparks 0 burning True
+rt 657.330 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 658.706 run Armed 0.000 HELD flame False sparks 0 burning True
+rt 658.818 run Armed 0.000 START event:/player/actions/lighter_on
+rt 658.822 run Armed 0.000 HELD flame False sparks 1 burning True
+rt 658.822 run Armed 0.000 PLAYING 1 -> 2 event:/player/actions/lighter_on
+rt 658.854 run Armed 0.000 PLAYING 2 -> 1 event:/player/actions/lighter_on
+rt 658.934 run Armed 0.000 NOTE stash
+rt 658.951 run Armed 0.000 START event:/player/actions/molotov_quench
+rt 658.956 run Armed 0.000 HELD flame False sparks 1 burning False
+rt 658.956 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/molotov_quench
+rt 658.992 run Armed 0.000 PLAYING 1 -> 0 event:/combat/weapon_fire
+rt 659.331 run Armed 0.000 START event:/player/actions/lighter_on
+rt 659.335 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 659.335 run Armed 0.000 PLAYING 1 -> 2 event:/player/actions/lighter_on
+rt 660.329 run Armed 0.000 PLAYING 2 -> 1 event:/player/actions/lighter_on
+rt 660.859 run Armed 0.000 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 661.986 run Armed 0.000 PLAYING 1 -> 0 event:/player/actions/molotov_quench

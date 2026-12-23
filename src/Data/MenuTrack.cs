@@ -27,6 +27,10 @@ namespace ForestOverlay.Data
     //   p  the cursor: x,y from the middle of the screen, up and right, in
     //      screen heights; between two of them it goes evenly; "" = none
     //   k  the mouse buttons held: 1 left, 2 right, 3 both
+    //   a  the book in the hand while it opens and closes, its animation:
+    //      <state>,<time>, and in a crossfade ,<next>,<its time>,<progress>;
+    //      nothing = it is not drawn
+    //   g  the page that one shows: its material's name
     //
     // s, h, c and r count only while the view is Inventory, b and o only
     // while it is Book.
@@ -39,23 +43,23 @@ namespace ForestOverlay.Data
             public string Value;
         }
 
-        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x', Cursor = 'p', Buttons = 'k';
-        private const string Known = "vshcrboxpk";
+        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x', Cursor = 'p', Buttons = 'k', Hand = 'a', HandPage = 'g';
+        private const string Known = "vshcrboxpkag";
         // A safety stop, far above two hours of play.
         public const int MaxChanges = 200000;
 
-        private readonly List<Change>[] _of = new List<Change>[Known.Length];
-        private readonly List<int> _order = new List<int>();   // the channel of each change, as they came
+        private readonly KeyList<Change>[] _of = new KeyList<Change>[Known.Length];
+        private readonly KeyList<int> _order = new KeyList<int>(4);   // the channel of each change, as they came
 
         public MenuTrack()
         {
-            for (int i = 0; i < _of.Length; i++) _of[i] = new List<Change>();
+            for (int i = 0; i < _of.Length; i++) _of[i] = new KeyList<Change>(4);
         }
 
         public bool Empty { get { return _order.Count == 0; } }
         public int Count { get { return _order.Count; } }
 
-        public List<Change> Of(char what)
+        public KeyList<Change> Of(char what)
         {
             int at = Known.IndexOf(what);
             return at >= 0 ? _of[at] : null;
@@ -67,7 +71,7 @@ namespace ForestOverlay.Data
         /// ("" before the first).
         public void Set(float t, char what, string value)
         {
-            List<Change> c = Of(what);
+            KeyList<Change> c = Of(what);
             value = value ?? "";
             if (c == null || (c.Count > 0 ? c[c.Count - 1].Value : "") == value) return;
             Add(ActorSet.KeyTime(t), what, value);
@@ -75,7 +79,12 @@ namespace ForestOverlay.Data
 
         private void Add(float t, char what, string value)
         {
-            if (_order.Count >= MaxChanges) return;
+            // Full: what is open still closes (T-1365), nothing opens any more.
+            if (_order.Count >= MaxChanges)
+            {
+                KeyList<Change> c = Of(what);
+                if (value.Length > 0 || c.Count == 0 || c[c.Count - 1].Value.Length == 0) return;
+            }
             Change n;
             n.T = t;
             n.Value = value;
@@ -88,7 +97,7 @@ namespace ForestOverlay.Data
         /// The number of the change that counts at t in Of(what); -1 before the first.
         public int At(char what, float t)
         {
-            List<Change> c = Of(what);
+            KeyList<Change> c = Of(what);
             int lo = 0, hi = c.Count;
             while (lo < hi)
             {
@@ -101,7 +110,7 @@ namespace ForestOverlay.Data
         /// How many of the seconds between two times the game's view was `view`.
         public float TimeIn(string view, float from, float to)
         {
-            List<Change> c = Of(View);
+            KeyList<Change> c = Of(View);
             float sum = 0f;
             for (int i = 0; i < c.Count && c[i].T < to; i++)
             {
@@ -110,6 +119,14 @@ namespace ForestOverlay.Data
                 sum += Math.Max(0f, until - Math.Max(from, c[i].T));
             }
             return sum;
+        }
+
+        /// The number of the open book's change that counts at t; -1 while it is not read.
+        /// Runs until 2026-12-23 kept it on when the bag was opened out of the book.
+        public int BookAt(float t)
+        {
+            int at = ValueAt(View, t) == "Book" ? At(Book, t) : -1;
+            return at >= 0 && Of(Book)[at].Value.Length > 0 ? at : -1;
         }
 
         public string ValueAt(char what, float t)
@@ -168,12 +185,12 @@ namespace ForestOverlay.Data
             public bool Ok;
             public float X, Y;
         }
-        private readonly List<Spot> _spots = new List<Spot>();
+        private readonly KeyList<Spot> _spots = new KeyList<Spot>(4);
 
         /// Where the cursor was at t. False when there was none.
         public bool CursorAt(float t, out float x, out float y)
         {
-            List<Change> c = Of(Cursor);
+            KeyList<Change> c = Of(Cursor);
             for (int i = _spots.Count; i < c.Count; i++)
             {
                 Spot s = new Spot();
@@ -206,13 +223,13 @@ namespace ForestOverlay.Data
             public Vector3 P;
             public Turn R;
         }
-        private readonly List<Held> _held = new List<Held>();
+        private readonly KeyList<Held> _held = new KeyList<Held>(4);
 
         /// Where the open book was at t. Between two places close in time it
         /// goes evenly; after a longer stay it was where it was last.
         public bool PlaceAt(float t, out Vector3 p, out Turn r)
         {
-            List<Change> c = Of(Place);
+            KeyList<Change> c = Of(Place);
             for (int i = _held.Count; i < c.Count; i++)
             {
                 Held h = new Held();
@@ -231,7 +248,70 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        // Read once, like the places.
+        private readonly List<AnimLayerState> _hand = new List<AnimLayerState>();
+
+        /// The animation of the book in the hand at t; evenly between two keys
+        /// of the same state. False when it is not drawn.
+        public bool HandAt(float t, out AnimLayerState s)
+        {
+            KeyList<Change> c = Of(Hand);
+            for (int i = _hand.Count; i < c.Count; i++)
+            {
+                AnimLayerState one;
+                ReadHand(c[i].Value, out one);
+                _hand.Add(one);
+            }
+            int at = At(Hand, t);
+            s = at >= 0 ? _hand[at] : new AnimLayerState();
+            if (s.Hash == 0) return false;
+            if (at + 1 >= c.Count || c[at + 1].T <= c[at].T || c[at + 1].T - c[at].T > 0.25f) return true;
+            AnimLayerState n = _hand[at + 1];
+            if (n.Hash != s.Hash || n.Next != s.Next) return true;
+            float f = (t - c[at].T) / (c[at + 1].T - c[at].T);
+            s.Time += (n.Time - s.Time) * f;
+            s.NextTime += (n.NextTime - s.NextTime) * f;
+            s.P += (n.P - s.P) * f;
+            return true;
+        }
+
         // --- the values --------------------------------------------------------------
+
+        /// A material's name without what Unity adds to one of a renderer's own.
+        public static string PageName(string material)
+        {
+            const string own = " (Instance)";
+            string name = material ?? "";
+            while (name.EndsWith(own, StringComparison.Ordinal)) name = name.Substring(0, name.Length - own.Length);
+            return name;
+        }
+
+        public static string HandText(AnimLayerState s)
+        {
+            string text = s.Hash.ToString(CultureInfo.InvariantCulture) + "," + N(s.Time);
+            return s.Next == 0 ? text : text + "," + s.Next.ToString(CultureInfo.InvariantCulture) + "," + N(s.NextTime) + "," + N(s.P);
+        }
+
+        /// False, and a state 0, when the value is broken or empty.
+        public static bool ReadHand(string value, out AnimLayerState s)
+        {
+            s = new AnimLayerState();
+            string[] v = (value ?? "").Split(',');
+            AnimLayerState r = new AnimLayerState();
+            r.Weight = 1f;
+            if (v.Length != 2 && v.Length != 5) return false;
+            if (!Whole(v[0], out r.Hash) || !Finite(v[1], out r.Time)) return false;
+            if (v.Length == 5 && (!Whole(v[2], out r.Next) || !Finite(v[3], out r.NextTime) || !Finite(v[4], out r.P))) return false;
+            s = r;
+            return true;
+        }
+
+        private static bool Whole(string s, out int v) { return int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v); }
+
+        private static bool Finite(string s, out float v)
+        {
+            return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
+        }
 
         /// "<parts>:<hex>", the first part in the first digit's lowest bit.
         public static string Bits(bool[] on, int count)
@@ -312,7 +392,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "m"; }
 
-        internal const int Kinds = 10;
+        internal const int Kinds = 12;
 
         /// Writes the next change (Data/ReplayLines); `next`: how many of each kind are written. False when there is none.
         internal bool Line(RunText to, ref int at, int[] next)
@@ -331,7 +411,7 @@ namespace ForestOverlay.Data
             float t;
             if (p.Length < 4 || p[2].Length != 1 || !float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out t) ||
                 float.IsNaN(t) || float.IsInfinity(t)) return;
-            List<Change> c = Of(p[2][0]);
+            KeyList<Change> c = Of(p[2][0]);
             if (c == null || (c.Count > 0 && t < c[c.Count - 1].T)) return;
             Add(t, p[2][0], p[3]);
         }

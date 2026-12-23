@@ -19,6 +19,10 @@ namespace ForestOverlay.Data
     {
         public const string WidthKey = "Reference.Width", HeightKey = "Reference.Height";
 
+        /// True when a profile switch puts this entry in. An applier runs even for an equal value: its owner
+        /// may hold a slider move not written yet, which would land in the new profile (I-0342).
+        public static bool Puts(bool hasApplier, bool same) { return hasApplier || !same; }
+
         /// True when a stored reference (fw x fh) needs converting to (tw x th).
         public static bool Differs(int fw, int fh, int tw, int th)
         {

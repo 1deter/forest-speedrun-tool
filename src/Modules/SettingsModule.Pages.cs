@@ -114,11 +114,24 @@ namespace ForestOverlay.Modules
             if (_askOpen) AskKeys();
         }
 
+        private bool _generalShown;
+
         private void TickPages()
         {
+            // the line under DELETE is for the visit it was clicked on: leaving GENERAL drops it (I-0137)
+            bool general = TabShowing && _page == SettingsPages.General;
+            if (_generalShown && !general && _upload != null) _upload.ForgetDeleteStatus();
+            _generalShown = general;
             if (_edit != EditNone || _deleteOpen || _askOpen)
             {
-                if (!TabShowing) { CancelEdit(); _deleteOpen = false; _caret.Cancel(); if (_askOpen) CloseAsk(); }
+                if (!TabShowing)
+                {
+                    // Another tab or the window closed: a click elsewhere, so what was typed is kept (only ESC puts it back).
+                    if (_edit != EditNone) CommitEdit();
+                    _deleteOpen = false;
+                    _caret.Cancel();
+                    if (_askOpen) CloseAsk();
+                }
                 else Host.Hotkeys.HoldTyping();   // no hotkey fires on a typed letter
             }
             if (!TabShowing) return;
@@ -309,7 +322,10 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _kHeads = new GUIContent[KeyPage.Headings.Length];
         private static readonly GUIContent HoldHead = new GUIContent("HOLD TO RESTART OR ABORT");
         private static readonly GUIContent HoldForText = new GUIContent("Seconds to hold");
-        private static readonly GUIContent HoldAfterText = new GUIContent("Only once a run is past, seconds");
+        private static readonly GUIContent HoldAfterText = new GUIContent("Only once a run is past, seconds");   // the mock's
+        // a narrow column (1024x768) says it shorter, so it never meets its slider (I-0134)
+        private static readonly GUIContent HoldAfterShort = new GUIContent("Only after, seconds");
+        private const float HoldSliderRoom = 200f;   // the slider, its number, the reset slot and the gaps
         private static readonly GUIContent DotsText = new GUIContent("...");
 
         // The rows by group, labels and clashes: worked out when the bindings or a key change, not per draw.
@@ -318,10 +334,11 @@ namespace ForestOverlay.Modules
             IList<HotkeyMap.Binding> binds = map.Bindings;
             bool practice = map.Find("practice.goToSpot") != null;
             int fv = Ctx.Features != null ? Ctx.Features.Set.Version : 0;
-            if (_kBind.Length != binds.Count || practice != _kPractice || fv != _kFeat)
+            if (_kBind.Length != binds.Count || practice != _kPractice || fv != _kFeat || map.Version != _kOwn)
             {
                 _kPractice = practice;
                 _kFeat = fv;
+                _kOwn = map.Version;
                 _kBind = new HotkeyMap.Binding[binds.Count];
                 _kGroup = new int[binds.Count];
                 _kLabel = new GUIContent[binds.Count];
@@ -352,6 +369,7 @@ namespace ForestOverlay.Modules
             if (changed) _kClash = KeyModes.Flags(_kKeys, _kModes);
         }
 
+        private int _kOwn = -1;    // and the command line's own binds (T-1442)
         private int _kFeat = -1;   // the overlay features' version the key rows were built for (T-0786)
         private float _colW, _rightX;
 
@@ -646,7 +664,7 @@ namespace ForestOverlay.Modules
             int band;
             y = DrawBandHead(x, y, w, HoldHead, -1, out band);
             y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, HoldForText, map.HoldSeconds, EditHold, HoldNumbers.HoldSlider, HoldNumbers.HoldStep, "hold length") : y + RowH;
-            y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, HoldAfterText, map.HoldAfterSeconds, EditAfter, HoldNumbers.AfterSlider, HoldNumbers.AfterStep, "start after") : y + RowH;
+            y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, MenuRows.Width(HoldAfterText, MenuRows.DenseLabelSize, false) + HoldSliderRoom <= w ? HoldAfterText : HoldAfterShort, map.HoldAfterSeconds, EditAfter, HoldNumbers.AfterSlider, HoldNumbers.AfterStep, "start after") : y + RowH;
             _blocks.EndBand(band, y + _off);
             return y;
         }
@@ -664,7 +682,7 @@ namespace ForestOverlay.Modules
             else if (_numFor[slotI] != value || _numTyped[slotI] != null) { _numFor[slotI] = value; _numTyped[slotI] = null; numC.text = HoldNumbers.Format(value); }
 
             float ry = y, at;
-            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.PageDense, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, out at);
+            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.PageDense, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, typing && HoldNumbers.Bad(_editText), out at);
             if (hit == MenuRows.NumClick) BeginEdit(kind, HoldNumbers.Format(entry.Value));   // what is typed replaces the number; Enter on nothing keeps it
             else if (hit == MenuRows.NumDrag && _edit != EditNone) CommitEdit();
             else if (hit == MenuRows.NumDrop) SetHold(entry, HoldNumbers.Snap(at * reach, step), what);   // one write per drag (gotcha 60)

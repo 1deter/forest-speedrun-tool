@@ -56,7 +56,7 @@ namespace ForestOverlay.Game
                 if (_plain[k] == null) MakePlain(k, parent);
                 if (_plain[k] == null) { drawn[k] = false; continue; }
                 Color c = k == 0 ? Grey : ReplayBehaviour.PlacedColour;
-                if (k == 0) c = FigureLook.Tinted(c, opacity); else c.a *= opacity;
+                if (k == 1) c.a *= opacity;   // the finished one is solid, as in a replay
                 _plainMats[k].color = c;
                 _plain[k].SetActive(true);
             }

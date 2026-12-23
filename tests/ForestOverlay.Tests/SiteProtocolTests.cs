@@ -103,6 +103,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(expected, SiteProtocol.Classify(code));
         }
 
+        // The site has another log of that attempt (409) and never replaces it: trying again would hold up every later log.
+        [Theory]
+        [InlineData(409, UploadOutcome.Refused)]
+        [InlineData(200, UploadOutcome.Done)]
+        [InlineData(400, UploadOutcome.Refused)]
+        [InlineData(401, UploadOutcome.TokenBad)]
+        [InlineData(0, UploadOutcome.RetryLater)]
+        [InlineData(429, UploadOutcome.RetryLater)]
+        [InlineData(503, UploadOutcome.RetryLater)]
+        public void ClassifyLog_AnotherLogIsIn_IsRefused(long code, UploadOutcome expected)
+        {
+            Assert.Equal(expected, SiteProtocol.ClassifyLog(code));
+        }
+
         [Fact]
         public void RetryDelay_DoublesToFifteenMinutes()
         {

@@ -37,6 +37,30 @@ namespace ForestOverlay.Data
         public bool Seen;
     }
 
+    /// When the 100% list's latch belongs to a game that is over: a new run
+    /// mode attempt, or a new game started from the title screen. Continuing a
+    /// save keeps it (the same game goes on, its used-up items stay ticked).
+    public sealed class SeenScope
+    {
+        private int _attempt;
+        private bool _title;
+
+        /// Fed each frame; true when what was collected must be forgotten.
+        /// `isNewGame`: asked only on the first frame in the world after the title.
+        public bool Over(int attempt, bool atTitle, bool inWorld, Func<bool> isNewGame)
+        {
+            bool over = attempt != _attempt;
+            _attempt = attempt;
+            if (atTitle) _title = true;
+            else if (inWorld && _title)
+            {
+                _title = false;
+                over |= isNewGame();
+            }
+            return over;
+        }
+    }
+
     // ------------------------------------------------------------------
     // The 100% collection checklist.
     //
@@ -132,6 +156,14 @@ namespace ForestOverlay.Data
                 Status = "load failed - see log";
                 _log.LogWarning("Collection list failed: " + ex.Message);
             }
+        }
+
+        /// Nothing collected yet: another game has begun (SeenScope). The
+        /// latch is for one game - an item used up in it stays ticked - and
+        /// must not carry one run's finds into the next.
+        public void ForgetSeen()
+        {
+            for (int i = 0; i < _entries.Count; i++) { _entries[i].Held = 0; _entries[i].Seen = false; }
         }
 
         private static string LatchKey(CollectionEntry e)

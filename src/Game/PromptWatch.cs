@@ -20,6 +20,17 @@ namespace ForestOverlay.Game
     // WHAT: those in the world (the HUD's, the book's and the bag's own are
     // left out), while they are drawn: ten times a second where they are,
     // and every frame of a hold how full the bar is.
+    //
+    // THE PICTURE at one (live 2026-12-23: the disk over a shelter's V) is not
+    // the interface's but a small mesh in the world, on the very object the
+    // key stands on, with the game's SheenBillboard; it comes and goes with
+    // the key. Its mesh is made by the game and nameless, so the run holds its
+    // corners, once for all that look alike.
+    //
+    // A PICTURE WITHOUT A KEY (the skull at a set trap, BillBoardDangerZone)
+    // at something built is a prompt with no key
+    // (PromptSet.NoKey): known from SheenBillboard.OnEnable. Only at
+    // buildings: a pickup's glint is in the watcher's own world.
     // ------------------------------------------------------------------
     public static class PromptWatch
     {
@@ -32,11 +43,25 @@ namespace ForestOverlay.Game
             public float NextRead;
             public bool Holding;
             public float HoldFrom, HoldV;
+            public MeshRenderer Picture;       // what the game draws at its place itself; null = nothing
+            public bool PictureLooked;
         }
 
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const float ReadEvery = 0.1f;
+        private const float BoardsWithin = 30f;   // the game shows them up to about 10 m
+
+        private sealed class Board
+        {
+            public MeshRenderer On;
+            public Transform At;
+            public PromptTrack Track;
+            public int Number;
+        }
+
+        private static readonly List<Board> Boards = new List<Board>();
+        private static float _boardsNext;
 
         public static string Status = "not installed";
 
@@ -48,6 +73,7 @@ namespace ForestOverlay.Game
         private static bool _failed;
 
         private static FieldInfo _action;
+        private static Type _followType;
         private static Func<object, int> _actionNumber;
         private static Func<object, object> _fill, _sideArrow, _middleArrow, _follow, _target, _target2;
         private static Func<object, Vector3> _offset, _screen;
@@ -71,6 +97,17 @@ namespace ForestOverlay.Game
                     int went = Patch(system, "UnregisterIcon", "WentPrefix", null);
                     Status = came > 0 && went > 0 ? "watching the game's key prompts" : "off, RegisterIcon " + came + ", UnregisterIcon " + went;
                     if (came == 0 || went == 0) { _harmony.UnpatchSelf(); _harmony = null; }
+                    else
+                    {
+                        Type board = GameBridge.FindGameType("SheenBillboard");
+                        MethodInfo on = board != null ? board.GetMethod("OnEnable", Inst, null, Type.EmptyTypes, null) : null;
+                        if (on != null)
+                        {
+                            _harmony.Patch(on, null, new HarmonyMethod(typeof(PromptWatch).GetMethod("BoardPostfix", Stat)));
+                            _boardsPatched = true;
+                        }
+                        else Status += ", but not pictures without a key (SheenBillboard.OnEnable not found)";
+                    }
                 }
             }
             catch (Exception e) { Status = "error: " + e.Message; }
@@ -91,6 +128,7 @@ namespace ForestOverlay.Game
             _sideArrow = Read<object>(icon, "_sideUpArrowIcon");
             _middleArrow = Read<object>(icon, "_middleUpArrowIcon");
             Type f = follow.FieldType;
+            _followType = f;
             _target = FastField.Instance<object>(Need(f, "_target", ref missing));
             _target2 = Read<object>(f, "_target2");
             _offset = Read<Vector3>(f, "_worldOffset");
@@ -162,6 +200,9 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             Icons.Clear();
+            Boards.Clear();
+            Live.Clear();
+            _boardsPatched = false;
             _set = null;
         }
 
@@ -187,6 +228,110 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { }
         }
+
+        private static void BoardPostfix(Component __instance)
+        {
+            try
+            {
+                MeshRenderer on = __instance.GetComponent<MeshRenderer>();
+                if (on == null) return;
+                Known(on);
+                if (!AtBuilding(__instance.transform)) return;
+                for (int i = Boards.Count - 1; i >= 0; i--)
+                {
+                    if (ReferenceEquals(Boards[i].On, on)) return;
+                    if (Boards[i].On == null && Boards[i].Track == null) Boards.RemoveAt(i);
+                }
+                Boards.Add(new Board { On = on, At = on.transform });
+            }
+            catch (Exception) { }
+        }
+
+        // Every such picture the game has switched on, by its number: a replay draws none where the game shows its own.
+        private static readonly Dictionary<int, MeshRenderer> Live = new Dictionary<int, MeshRenderer>();
+        private static readonly List<int> Gone = new List<int>();
+        private static int _liveMost = 512;
+        private static bool _boardsPatched;
+
+        private static void Known(MeshRenderer on)
+        {
+            Live[on.GetInstanceID()] = on;
+            if (Live.Count < _liveMost) return;
+            Gone.Clear();
+            foreach (KeyValuePair<int, MeshRenderer> k in Live) if (k.Value == null) Gone.Add(k.Key);
+            for (int i = 0; i < Gone.Count; i++) Live.Remove(Gone[i]);
+            _liveMost = Math.Max(512, Live.Count * 2);
+        }
+
+        /// Before a replay: with [Runs] RecordActors off nothing has told of them, so they are looked for once here.
+        public static void FindBoards()
+        {
+            Type board = _boardsPatched ? null : GameBridge.FindGameType("SheenBillboard");
+            if (board == null) return;
+            Live.Clear();
+            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(board);
+            for (int i = 0; i < all.Length; i++)
+            {
+                MeshRenderer on = ((Component)all[i]).GetComponent<MeshRenderer>();
+                if (on != null) Known(on);
+            }
+        }
+
+        // The game's finished buildings are named for it (LeafHutBuilt(Clone), some with a small b), but for these.
+        private static readonly string[] BuiltNames = { "built", "EffigyHead", "HouseBoat_Small" };
+
+        private static bool AtBuilding(Transform t)
+        {
+            for (int up = 0; t != null && up < 8; up++, t = t.parent)
+            {
+                string name = t.name;
+                for (int i = 0; i < BuiltNames.Length; i++) if (name.IndexOf(BuiltNames[i], StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
+            return false;
+        }
+
+        /// The game shows a picture of its own at this place now (a building or a pickup the watcher's world has too).
+        public static bool BoardAt(Vector3 p)
+        {
+            foreach (KeyValuePair<int, MeshRenderer> k in Live)
+                if (Shows(k.Value) && (k.Value.transform.position - p).sqrMagnitude < 0.01f) return true;
+            return false;
+        }
+
+        private static bool Shows(MeshRenderer on) { return on != null && on.enabled && on.gameObject.activeInHierarchy; }
+
+        private static void ReadBoards(PromptSet set, float t)
+        {
+            _boardsNext = t + ReadEvery;
+            Camera view = Camera.main;
+            for (int i = Boards.Count - 1; i >= 0; i--)
+            {
+                Board b = Boards[i];
+                bool shown = view != null && b.Number != Unreadable && Shows(b.On) && b.On.sharedMaterial != null &&
+                             (b.At.position - view.transform.position).sqrMagnitude < BoardsWithin * BoardsWithin;
+                for (int k = 0; k < Icons.Count && shown; k++)   // it is recorded with its key
+                    if (ReferenceEquals(Icons[k].Target, b.At) && Icons[k].Track != null && Icons[k].Track.Picture >= 0) shown = false;
+                int number = shown ? NumberOf(set, b.On) : -1;
+                if (number == Unreadable) b.Number = Unreadable;
+                if (b.Track != null && (number < 0 || number != b.Number)) { set.Gone(b.Track, t); b.Track = null; }
+                if (b.On == null) { Boards.RemoveAt(i); continue; }
+                if (number < 0) continue;
+                Vector3 p = b.At.position;
+                if (b.Track == null)
+                {
+                    b.Track = set.Add(t, "", "", PromptSet.NoKey, p, 0f, 0f, 0f, Vector3.zero, 0f);
+                    if (b.Track == null) return;   // the run is full
+                    b.Number = number;
+                    Quaternion q = b.At.rotation;
+                    set.Stand(b.Track, number, Vector3.zero, new Turn(q.x, q.y, q.z, q.w), b.At.lossyScale);
+                    if (!_saidBoard && _log != null) _log.LogInfo("Replay prompts: recording the picture '" + b.On.name + "' (" + b.On.sharedMaterial.name + "), which has no key.");
+                    _saidBoard = true;
+                }
+                else set.Move(b.Track, t, p);
+            }
+        }
+
+        private static bool _saidBoard;
 
         private static void WentPrefix(Transform __0)
         {
@@ -222,20 +367,87 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// A key is held for one of the game's hold bars now.
+        public static bool Holding { get { return _alpha != null && _alpha() > 0f; } }
+
+        private static bool _bindTried;
+
+        /// The script by which a part of the interface stands on something in the world; null = it has none.
+        public static Component FollowOn(GameObject part)
+        {
+            // The recorder is not installed with [Runs] RecordActors off; a replay needs this all the same.
+            if (_followType == null && !_bindTried)
+            {
+                _bindTried = true;
+                try { Bind(); }
+                catch (Exception) { }
+            }
+            return _followType != null && _target != null && part != null ? part.GetComponent(_followType) : null;
+        }
+
+        /// Every part below `root`, on or off, that stands on something in the world by itself: none of the key
+        /// icons, and none that stands on the HUD, the book or the bag.
+        public static List<Component> Followers(Transform root)
+        {
+            List<Component> found = new List<Component>();
+            FollowOn(root.gameObject);   // binds
+            if (_followType == null || _target == null) return found;
+            Type icon = _action.DeclaringType;
+            Component[] all = root.GetComponentsInChildren(_followType, true);
+            for (int i = 0; i < all.Length; i++)
+                if (all[i].GetComponent(icon) == null && !Is(_inHud, all[i]) && !Is(_inBook, all[i]) && !Is(_inBag, all[i])) found.Add(all[i]);
+            return found;
+        }
+
+        /// The keys the game shows on its own HUD now, and what each stands on.
+        public static void OnHud(List<Component> icons, List<Transform> on)
+        {
+            for (int i = 0; i < Icons.Count; i++)
+            {
+                Icon n = Icons[i];
+                object follow = n.Shown != null && n.Target != null && n.Shown.gameObject.activeInHierarchy ? _follow(n.Shown) : null;
+                if (follow as UnityEngine.Object == null || !Is(_inHud, follow)) continue;
+                icons.Add(n.Shown);
+                on.Add(n.Target);
+            }
+        }
+
+        /// The place in the world it stands on now. False when it has none.
+        public static bool FollowPlace(Component follow, out Vector3 p)
+        {
+            Transform target = follow != null ? _target(follow) as Transform : null;
+            p = target != null ? target.position + (_offset != null ? _offset(follow) : Vector3.zero) : Vector3.zero;
+            return target != null;
+        }
+
+        /// How it puts that place on the screen, as PromptTrack says it.
+        public static void FollowScreen(Component follow, PromptTrack into)
+        {
+            into.Drop = _drop != null ? _drop(follow) : 0f;
+            into.Near = _near != null ? _near(follow) : 1f;
+            into.Far = _far != null ? _far(follow) : 1000f;
+            into.Screen = _screen != null ? _screen(follow) : Vector3.zero;
+        }
+
         // --- reading ---------------------------------------------------------------
 
         /// RunRecorder.PropSource, at the end of the frame.
         public static void Read(RunRecorder run, float t, bool full)
         {
             _lastT = t;
-            if (Icons.Count == 0) return;
+            if (Icons.Count == 0 && Boards.Count == 0) return;
             PromptSet set = run.Prompts();
             if (set == null) return;
             if (!ReferenceEquals(set, _set))
             {
                 _set = set;
                 _failed = false;
-                for (int i = 0; i < Icons.Count; i++) { Icons[i].Track = null; Icons[i].Holding = false; Icons[i].HoldV = 0f; Icons[i].NextRead = 0f; }
+                _saidBoard = false;
+                _saidPicture = false;
+                Pictures.Clear();
+                _boardsNext = 0f;
+                for (int i = 0; i < Boards.Count; i++) { Boards[i].Track = null; Boards[i].Number = 0; }
+                for (int i = 0; i < Icons.Count; i++) { Icons[i].Track = null; Icons[i].Holding = false; Icons[i].HoldV = 0f; Icons[i].NextRead = 0f; Icons[i].PictureLooked = false; }
             }
             bool hold = _alpha() > 0f;
             for (int i = Icons.Count - 1; i >= 0; i--)
@@ -259,6 +471,14 @@ namespace ForestOverlay.Game
                     if (!_failed && _log != null) _log.LogWarning("Replay prompts: one could not be read: " + e.GetType().Name + ": " + e.Message);
                     _failed = true;
                 }
+            }
+            if (Boards.Count == 0 || t < _boardsNext) return;
+            try { ReadBoards(set, t); }
+            catch (Exception e)
+            {
+                for (int i = 0; i < Boards.Count; i++) if (Boards[i].Track != null) set.Gone(Boards[i].Track, t);
+                Boards.Clear();
+                if (_log != null) _log.LogWarning("Replay prompts: the pictures without a key could not be read: " + e.GetType().Name + ": " + e.Message);
             }
         }
 
@@ -285,6 +505,85 @@ namespace ForestOverlay.Game
             if (n.Track == null) return;
             n.Track.Size = n.Shown.transform.lossyScale.x;   // the last one: it may grow in
             set.Move(n.Track, t, p);
+            if (n.Track.Picture < 0) ReadPicture(set, n, p);
+        }
+
+        private static readonly Dictionary<int, int> Pictures = new Dictionary<int, int>();   // a mesh -> its number in this run
+        private static bool _saidPicture;
+        private const int NotYet = -1, Unreadable = -2;
+
+        // Its number in this run, NotYet while the game has not made its mesh, Unreadable for good.
+        private static int NumberOf(PromptSet set, MeshRenderer on)
+        {
+            MeshFilter filter = on.GetComponent<MeshFilter>();
+            Mesh mesh = filter != null ? filter.sharedMesh : null;
+            if (mesh == null) return NotYet;
+            int number, key = unchecked(mesh.GetInstanceID() * 397 ^ on.sharedMaterial.GetInstanceID());
+            if (!Pictures.TryGetValue(key, out number))
+            {
+                number = PictureOf(set, mesh, on);
+                Pictures[key] = number = number < 0 ? Unreadable : number;
+            }
+            return number;
+        }
+
+        private static void ReadPicture(PromptSet set, Icon n, Vector3 at)
+        {
+            if (!n.PictureLooked)
+            {
+                n.PictureLooked = true;
+                n.Picture = n.Target.GetComponent("SheenBillboard") != null ? n.Target.GetComponent<MeshRenderer>() : null;
+            }
+            if (n.Picture == null || !n.Picture.enabled || !n.Picture.gameObject.activeInHierarchy || n.Picture.sharedMaterial == null) return;
+            for (int i = 0; i < Icons.Count; i++)   // two keys on one place: once
+                if (Icons[i] != n && ReferenceEquals(Icons[i].Target, n.Target) && Icons[i].Track != null && Icons[i].Track.Picture >= 0) return;
+            int number = NumberOf(set, n.Picture);
+            if (number == Unreadable) n.Picture = null;
+            if (number < 0) return;
+            Transform t = n.Target;
+            Quaternion q = t.rotation;
+            set.Stand(n.Track, number, t.position - at, new Turn(q.x, q.y, q.z, q.w), t.lossyScale);
+        }
+
+        private static int PictureOf(PromptSet set, Mesh mesh, MeshRenderer on)
+        {
+            int count = mesh.vertexCount;
+            if (count == 0 || count > PromptPicture.MaxCorners || !mesh.isReadable)
+            {
+                if (!_saidPicture && _log != null) _log.LogInfo("Replay prompts: the picture of '" + on.name + "' is not recorded, its mesh has " + count + " corner(s)" + (mesh.isReadable ? "" : " and can't be read") + ".");
+                _saidPicture = true;
+                return -1;
+            }
+            PromptPicture p = new PromptPicture();
+            p.Material = ActorSet.CleanName(on.sharedMaterial.name);
+            p.Layer = on.gameObject.layer;
+            p.Triangles = mesh.triangles;
+            if (p.Triangles.Length == 0 || p.Triangles.Length > PromptPicture.MaxCorners * 6) return -1;
+            p.Corners = new float[count * PromptPicture.Per];
+            p.Colors = new uint[count];
+            Vector3[] at = mesh.vertices, normal = mesh.normals;
+            Vector4[] tangent = mesh.tangents;
+            Vector2[] uv = mesh.uv, second = mesh.uv2;
+            Color32[] colors = mesh.colors32;
+            for (int i = 0; i < count; i++)
+            {
+                int k = i * PromptPicture.Per;
+                Three(p.Corners, k, at[i]);
+                if (normal.Length == count) Three(p.Corners, k + 3, normal[i]);
+                if (tangent.Length == count) { Three(p.Corners, k + 6, tangent[i]); p.Corners[k + 9] = tangent[i].w; }
+                if (uv.Length == count) { p.Corners[k + 10] = uv[i].x; p.Corners[k + 11] = uv[i].y; }
+                if (second.Length == count) { p.Corners[k + 12] = second[i].x; p.Corners[k + 13] = second[i].y; }
+                Color32 c = colors.Length == count ? colors[i] : new Color32(255, 255, 255, 255);
+                p.Colors[i] = ((uint)c.r << 24) | ((uint)c.g << 16) | ((uint)c.b << 8) | c.a;
+            }
+            return set.Picture(p);
+        }
+
+        private static void Three(float[] to, int at, Vector3 v)
+        {
+            to[at] = v.x;
+            to[at + 1] = v.y;
+            to[at + 2] = v.z;
         }
 
         // The place it follows. With a second one the game changes between the

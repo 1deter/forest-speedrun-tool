@@ -149,10 +149,11 @@ namespace ForestOverlay.Modules
             GameEvents ev = Ctx.Events;
             if (ev == null) return;
             int count = ev.Count;
-            // The event that ends the run (a new-game run's category, T-0536)
+            // The event that ends the run (its category's, a new game's or a run save's; T-0536)
             // is always in the log under its own name, past the line budget
             // too: the site looks for that line right before the end.
-            string end = _newGame != null && _ngCat != null ? _ngCat.EndEvent : null;
+            RunCategory cat = Ctx.Run.Category;
+            string end = cat != null ? cat.EndEvent : null;
             for (int i = _eventsSeen; i < count; i++)
             {
                 string name = ev.NameAt(i);
@@ -161,7 +162,7 @@ namespace ForestOverlay.Modules
                 if (end != null && name == end)
                 {
                     WriteEnd(ms, name, detail);
-                    if (_ngCat.NeedsHundredPercent) WriteHundred(ms);
+                    if (cat.NeedsHundredPercent) WriteHundred(ms);
                     if (WrittenAsItself(name)) continue;   // else its general line follows (clothing)
                 }
                 if (name == GameEvents.AnyCutscene)

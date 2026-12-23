@@ -3,16 +3,18 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The Kind words of a trigger row on Practice > EDIT (T-1340, author
     // 2026-12-22): the clock's are FIRST INPUT / ITEM / EVENT, a
-    // checkpoint's and the end's ITEM / EVENT / KEY. No ZONE: zones are
-    // drawn in the world editor ("that's what the zone editor is for"); no
-    // KEY start: starting by hand is the free timer's. A trigger of a kind
-    // its list lacks (a zone, an old spot's manual start) lights none, and
-    // stays as it is until another kind is picked. Pure, tested.
+    // checkpoint's and the end's ITEM / EVENT. No ZONE: zones are drawn in
+    // the world editor ("that's what the zone editor is for"); no KEY, for
+    // the start or a split: timing by hand is the free timer's (author
+    // 2026-12-23, T-1356: "we have a manual timer for that"). A trigger of
+    // a kind its list lacks (a zone, an old spot's key start or key split)
+    // lights none, and stays as it is until another kind is picked. Pure,
+    // tested.
     // ------------------------------------------------------------------
     public static class TriggerKinds
     {
         public const int ClockFirstInput = 0, ClockItem = 1, ClockEvent = 2;
-        public const int SplitItem = 0, SplitEvent = 1, SplitKey = 2;
+        public const int SplitItem = 0, SplitEvent = 1;
 
         /// The lit word of `t`'s Kind list (`clock`: the start's), -1 for none.
         public static int Index(Trigger t, bool clock)
@@ -26,7 +28,6 @@ namespace ForestOverlay.Data
             }
             if (t.Kind == TriggerKind.Item) return SplitItem;
             if (t.Kind == TriggerKind.Event) return SplitEvent;
-            if (t.Kind == TriggerKind.Manual) return SplitKey;
             return -1;
         }
 
@@ -47,11 +48,6 @@ namespace ForestOverlay.Data
             {
                 t.Kind = TriggerKind.Event;
                 t.EventName = "";
-                return t;
-            }
-            if (!clock && pick == SplitKey)
-            {
-                t.Kind = TriggerKind.Manual;
                 return t;
             }
             return was;

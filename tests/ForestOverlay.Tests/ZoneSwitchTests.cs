@@ -139,6 +139,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AZoneRowsEntryFacesItsZoneTheStartsToo()
+        {
+            Trigger zone = new Trigger { Kind = TriggerKind.Zone };
+            Assert.True(ZoneSwitch.FaceOnEnter(true, true, zone));      // any row's zone: the start's has no special case (T-1421)
+            Assert.False(ZoneSwitch.FaceOnEnter(false, true, zone));    // the plain entry leaves the view
+            Assert.False(ZoneSwitch.FaceOnEnter(true, false, zone));    // a new checkpoint: no zone yet
+            Assert.False(ZoneSwitch.FaceOnEnter(true, true, TriggerKinds.FirstInput()));   // a first-input start
+        }
+
+        [Fact]
         public void OnlyZonesAreFaced()
         {
             Assert.True(ZoneSwitch.Faceable(new Trigger { Kind = TriggerKind.Zone }));

@@ -409,7 +409,7 @@ namespace ForestOverlay.Modules
             Backdrop(frame);
             PreviewScene.SetReplayLook(look);
             PreviewRigMath.Signature sg = PreviewRigMath.Signature.Start(PreviewScene.ReplayPage);
-            sg.Add(look.View); sg.Add(look.Figure); sg.Add(look.Buildings); sg.Add(look.Events); sg.Add(look.Opacity);
+            sg.Add(look.View); sg.Add(look.Figure); sg.Add(look.Buildings); sg.Add(look.Events); sg.Add(look.Line); sg.Add(look.Opacity);
             if (Live(PreviewScene.ReplayPage, frame, sg.Value))
             {
                 Caption_(frame, look.View == ReplayLook.FirstPerson ? "First person: the camera is the ghost"
@@ -429,12 +429,13 @@ namespace ForestOverlay.Modules
             if (look.Buildings)
             {
                 float x = ReplayHouse[0] * w, y = ReplayHouse[1] * h, bw = ReplayHouse[2] * w, bh = ReplayHouse[3] * h;
-                PreviewCanvas.Fill(x, y, bw, bh, Alpha(ReplayBehaviour.BuiltColour, look.Opacity * 0.5f));
-                PreviewCanvas.Outline(x, y, bw, bh, 1.5f, Alpha(ReplayBehaviour.BuiltColour, look.Opacity));
-                PreviewCanvas.Quad(x - 6f, y, x + bw * 0.5f, y - bh * 0.4f, x + bw * 0.5f, y - bh * 0.4f, x + bw + 6f, y, Alpha(ReplayBehaviour.BuiltColour, look.Opacity * 0.7f));
+                PreviewCanvas.Fill(x, y, bw, bh, Alpha(ReplayBehaviour.BuiltColour, 0.5f));
+                PreviewCanvas.Outline(x, y, bw, bh, 1.5f, ReplayBehaviour.BuiltColour);
+                PreviewCanvas.Quad(x - 6f, y, x + bw * 0.5f, y - bh * 0.4f, x + bw * 0.5f, y - bh * 0.4f, x + bw + 6f, y, Alpha(ReplayBehaviour.BuiltColour, 0.7f));
                 PreviewCanvas.Outline(x - 60f, y + bh * 0.45f, 36f, bh * 0.55f, 1.5f, Alpha(ReplayBehaviour.PlacedColour, look.Opacity));
             }
             // the comparison line under the ghost, faint
+            if (look.Line)
             {
                 int n = PreviewCanvas.Strip(px, py, 0, ViewsPreviewMath.PathPoints, 0f, 2.5f);
                 for (int i = 0; i + 1 < n; i++) PreviewCanvas.StripPiece(i, Alpha(RunLineBehaviour.ReferenceColour, look.Opacity * 0.6f));
@@ -449,7 +450,7 @@ namespace ForestOverlay.Modules
             ViewsPreviewMath.ReplayFigure(look.View, out fx, out fy, out fs, out shown);
             if (shown)
             {
-                if (look.Figure) DrawFigure(fx * w, fy * h, fs, Alpha(new Color(0.91f, 0.91f, 0.91f, 1f), look.Opacity));
+                if (look.Figure) DrawFigure(fx * w, fy * h, fs, new Color(0.91f, 0.91f, 0.91f, 1f));   // solid, as in a replay
                 else DrawMarker(fx * w, fy * h - 8f * fs, fs, Alpha(RunLineBehaviour.GhostColour, look.Opacity));
             }
             PreviewCanvas.End();

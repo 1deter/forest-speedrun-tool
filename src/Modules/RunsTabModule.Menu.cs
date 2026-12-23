@@ -85,6 +85,7 @@ namespace ForestOverlay.Modules
                     if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _boardFirst = 0; }
                     YouOf(b);
                     _pickedRun = PickedRunOf(b);
+                    SaySoughtSent(b);
                     float lw = narrow ? Mathf.Round(w * 0.47f) : Mathf.Round((w - 40f) / 2f);
                     float rw = w - lw - 40f;
                     DrawMenuBoard(lw, colTop, rows, narrow, b, cat, diff);
@@ -127,6 +128,7 @@ namespace ForestOverlay.Modules
 
         private BoardState _mRowsFor;
         private int _mRowsVersion = -1, _mRowsDec = -1;
+        private double _mRowsYou;         // as _rowsYou
         private bool _mRowsNarrow;
         private string[] _mRank = new string[0], _mName = new string[0], _mTime = new string[0], _mDelta = new string[0];
         private int[] _mDeltaCol = new int[0];
@@ -153,8 +155,9 @@ namespace ForestOverlay.Modules
         private void SyncMenuRows(BoardState b, bool narrow)
         {
             int dec = Decimals;
-            if (ReferenceEquals(_mRowsFor, b) && _mRowsVersion == b.Version && _mRowsDec == dec && _mRowsNarrow == narrow) return;
-            _mRowsFor = b; _mRowsVersion = b.Version; _mRowsDec = dec; _mRowsNarrow = narrow;
+            double you = YourSeconds(b);
+            if (ReferenceEquals(_mRowsFor, b) && _mRowsVersion == b.Version && _mRowsDec == dec && _mRowsNarrow == narrow && _mRowsYou.Equals(you)) return;
+            _mRowsFor = b; _mRowsVersion = b.Version; _mRowsDec = dec; _mRowsNarrow = narrow; _mRowsYou = you;
             CategoryBoardData d = b.Data;
             int n = d != null ? d.Runs.Count : 0;
             CategoryRun youRun = YouOf(b);
@@ -172,7 +175,6 @@ namespace ForestOverlay.Modules
             _mCount = m;
             _mRank = new string[m]; _mName = new string[m]; _mTime = new string[m]; _mDelta = new string[m];
             _mDeltaCol = new int[m]; _mRun = new CategoryRun[m];
-            double you = YourSeconds(b);
             for (int i = 0; i < m; i++)
             {
                 CategoryRun r = extra && i == n ? youRun : d.Runs[i];
@@ -483,7 +485,8 @@ namespace ForestOverlay.Modules
             if (run == null)
             {
                 MenuRows.PaintBand(new Rect(0f, HeadBandY, rw, MenuRows.BandH), PickedHead, -1, false);
-                DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
+                float after = 40f + DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
+                if (_pickMsg.Length > 0) DimText(0, after + 6f, rw, _pickMsg);   // a rejected run the notice named (T-1034)
                 WinPx.EndGroup();
                 return;
             }
@@ -508,7 +511,7 @@ namespace ForestOverlay.Modules
 
             // one band: #rank NAME, the date (and the rank when set) grey at its right; a sent run's state beside it (T-1010)
             SentRun sent = ranked == null && v.IsOwn && _src != null ? _src.SentOf(run.AttemptId) : null;
-            if (sent != null) _src.WantStatus(run.AttemptId);
+            if (sent != null) { _src.WantStatus(run.AttemptId); _src.Opened(sent); }
             GUIContent state = sent == null || run.SrcUrl.Length > 0 ? null : sent.Status == SrcSend.Rejected ? RejectedWord
                              : sent.Status == SrcSend.Waiting ? AwaitingWord : null;
             DrawPickBand(rw, v.Band, v.BandAside, v.H1W, state, state == RejectedWord ? MenuRows.Red : MenuRows.Yellow);
@@ -651,7 +654,7 @@ namespace ForestOverlay.Modules
 
         private SrcSendModule _src;
         private static readonly GUIContent AwaitingWord = new GUIContent("AWAITING VERIFICATION"), RejectedWord = new GUIContent("REJECTED");
-        private const string SendSrcLabel = "SEND TO SPEEDRUN.COM", SendAgainLabel = "SEND AGAIN";
+        private const string SendSrcLabel = "SEND TO SPEEDRUN.COM", SendAgainLabel = "SEND AGAIN", EditSrcLabel = "EDIT";
         private SrcSendModule.RunToSend _sendRun;
         private bool _sendOffNote;
         private const string SendOffTail = " - SEND AGAIN: Settings > General, speedrun.com.";
@@ -664,7 +667,7 @@ namespace ForestOverlay.Modules
             return _offNote;
         }
 
-        // A run not sent yet: SEND TO SPEEDRUN.COM; waiting: its page; rejected: SEND AGAIN (the box with the old link).
+        // A run not sent yet: SEND TO SPEEDRUN.COM; waiting: its page and EDIT; rejected: SEND AGAIN (both the sent box, T-1033).
         private void SendAction(ref float ax, float ay, CategoryRun run, RunCategory cat, SentRun sent)
         {
             _sendOffNote = false;
@@ -679,6 +682,7 @@ namespace ForestOverlay.Modules
                     try { Application.OpenURL(url); }
                     catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: the sent run not opened - " + ex.Message); }
                 }
+                if (_src.CanEdit(cat.Source, valid, sent)) BoxAction(ref ax, ay, EditSrcLabel, run, cat);
                 return;
             }
             if (!_src.Offers(cat.Source, valid))
@@ -687,7 +691,12 @@ namespace ForestOverlay.Modules
                 if (sent != null && _pickMsg.Length == 0) _sendOffNote = true;
                 return;
             }
-            string label = sent != null ? SendAgainLabel : SendSrcLabel;
+            BoxAction(ref ax, ay, sent != null ? SendAgainLabel : SendSrcLabel, run, cat);
+        }
+
+        // An action that opens the speedrun.com box on this run.
+        private void BoxAction(ref float ax, float ay, string label, CategoryRun run, RunCategory cat)
+        {
             float lw = WidthOf(label, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
             if (Link(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, CWhite))
             {
@@ -696,6 +705,7 @@ namespace ForestOverlay.Modules
                     {
                         AttemptId = run.AttemptId,
                         Source = cat.Source ?? "",
+                        CategoryId = cat.Id ?? "",
                         Category = cat.Name ?? "",
                         Difficulty = cat.Difficulty != "any" && cat.Difficulty.Length > 0 ? char.ToUpperInvariant(cat.Difficulty[0]) + cat.Difficulty.Substring(1) : "",
                         TimerMs = run.TimerMs,

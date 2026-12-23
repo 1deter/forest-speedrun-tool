@@ -59,6 +59,7 @@ namespace ForestOverlay.Modules
 
         // Noclip too: the lock stops the game's own walking and look, Game/Noclip moves the player.
         public override bool HoldsPlayer { get { return _freeCamOn || NoclipOn; } }
+        public override bool ShieldsGameMenus { get { return _freeCamOn && PlayerRef.AtTitleScreen; } }
         public override bool ModeOn { get { return _freeCamOn || NoclipOn; } }
 
         private GameObject _host;
@@ -194,6 +195,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             ctx.SettingsParts.Register("settings.perf", DrawPerformance);   // T-0470
+            DeclareCommands(ctx.Commands);
 
             // One hidden host object carries the behaviours. DontDestroyOnLoad
             // so a level change does not silently drop them.
@@ -476,6 +478,55 @@ namespace ForestOverlay.Modules
                 Ctx.Practice.Mark("freecam");
                 _status = "freecam on - close the window to fly";
             }
+        }
+
+        // --- the command line's words for this page (T-1441) ----------------------------------
+        private void DeclareCommands(CommandSet set)
+        {
+            SwitchCommand(set, 160, "noclip", "Fly through walls", "fly clip", () => NoclipOn, ToggleNoclip);
+            SwitchCommand(set, 170, "freecam", "Fly the camera, the player stays", "camera fly spectate", () => _freeCamOn, ToggleFreeCam);
+            SwitchCommand(set, 180, "fullbright", "Light dark places", "light cave dark brightness", () => _brightOn, ToggleFullbright);
+            set.Add(this, 190, new CommandDef
+            {
+                Name = "show", Does = "Draw colliders or triggers", Keywords = "views debug hitbox collision", Examples = new[] { "show colliders on" },
+                Args = words => new List<CommandArg>
+                {
+                    CommandArg.Words("what", ShownShapes, null),
+                    CommandArg.Switch(ShapesOn(words.Count > 1 ? words[1] : ""), true),
+                },
+                Run = a =>
+                {
+                    bool on = CommandArg.Wanted(a, 1, ShapesOn(a[0]));
+                    if (a[0] == ShownShapes[0]) _draw.ShowColliders = on; else _draw.ShowTriggers = on;
+                    _draw.RefreshSoon();
+                    return CommandOutcome.Done(a[0].ToUpperInvariant() + (on ? " ON" : " OFF"));
+                },
+            });
+        }
+
+        private static readonly string[] ShownShapes = { "colliders", "triggers" };
+
+        private bool ShapesOn(string which)
+        {
+            return string.Equals(which, ShownShapes[0], System.StringComparison.OrdinalIgnoreCase) ? _draw.ShowColliders : _draw.ShowTriggers;
+        }
+
+        private void SwitchCommand(CommandSet set, int order, string name, string does, string keywords, System.Func<bool> on, System.Action toggle)
+        {
+            set.Add(this, order, new CommandDef
+            {
+                Name = name, Does = does, Keywords = keywords, Examples = new[] { name, name + " off" },
+                Args = words => new List<CommandArg> { CommandArg.Switch(on(), true) },
+                Run = a =>
+                {
+                    bool want = CommandArg.Wanted(a, 0, on());
+                    if (on() != want) toggle();
+                    if (on() == want) return CommandOutcome.Done(name.ToUpperInvariant() + (want ? " ON" : " OFF"));
+                    // noclip and a run's refusal have said it themselves
+                    if (_statusOn != OnFreecam || Ctx.Run.Active) return CommandOutcome.Refused;
+                    return CommandOutcome.Not(name.ToUpperInvariant() + (want ? " NOT ON" : " NOT OFF"), _status);
+                },
+            });
         }
 
         // --- noclip (T-0451, mock docs/mocks/T-0451.html NOCLIP) ------------------------------
@@ -1477,7 +1528,8 @@ namespace ForestOverlay.Modules
         // T-0956): the registry draws each column, this tab places them.
         private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
 
-        private void DrawPageRow()
+        /// Draws the page row and says whether there is one.
+        private bool DrawPageRow()
         {
             if (_pageWK != WinPx.K)
             {
@@ -1493,6 +1545,7 @@ namespace ForestOverlay.Modules
             bool rl = Ctx.Settings.HasRows(SettingsPages.ViewsRunLines) && Host.FeatureShown(ForestOverlay.Data.Feature.Timing),
                  rp = Ctx.Settings.HasRows(SettingsPages.ViewsReplay) && Host.FeaturesShown(FeatureSet.Replays);
             _page = ViewsPages.Resolve(_page, rl, rp);
+            if (!ViewsPages.RowShown(rl, rp)) return false;
             float x = 0f;
             for (int i = 0; i < _pageTitles.Length; i++)
             {
@@ -1504,12 +1557,13 @@ namespace ForestOverlay.Modules
                 if (MenuRows.Click(r) && !on) _page = i;
                 x += _pageW[i] + MenuFrame.SubGap;
             }
+            return true;
         }
 
         public override void DrawTab(Rect area)
         {
-            DrawPageRow();
-            Rect body = new Rect(area.x, area.y + BodyTop, area.width, Mathf.Max(0f, area.height - BodyTop));
+            float top = DrawPageRow() ? BodyTop : 0f;
+            Rect body = new Rect(area.x, area.y + top, area.width, Mathf.Max(0f, area.height - top));
             float w = _frame.Begin(BarId, body, MenuRows.Black);
             int wanted = _page == ViewsPages.Replay ? 1 : 2;
             ViewsLayout.Plan plan = ViewsLayout.Make(w, wanted, MenuRows.ColW);

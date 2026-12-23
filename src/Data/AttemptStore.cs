@@ -153,14 +153,27 @@ namespace ForestOverlay.Data
         /// The file names of the spot's pinned attempts (empty with none).
         public HashSet<string> LoadPins(string anchorLabel)
         {
-            HashSet<string> pins = new HashSet<string>();
+            HashSet<string> pins;
+            TryLoadPins(anchorLabel, out pins);
+            return pins;
+        }
+
+        /// False (logged) when the file stands but could not be read: which attempts are pinned is not known then.
+        public bool TryLoadPins(string anchorLabel, out HashSet<string> pins)
+        {
+            pins = new HashSet<string>();
             try
             {
                 string path = Path.Combine(FolderFor(anchorLabel), "pinned.txt");
+                SafeFile.RecoverToRead(path);
                 if (File.Exists(path)) PinFile.Parse(File.ReadAllText(path), pins);
             }
-            catch (Exception ex) { _log.LogWarning("Could not read the pinned attempts: " + ex.Message); }
-            return pins;
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not read the pinned attempts: " + ex.Message);
+                return false;
+            }
+            return true;
         }
 
         /// Pins or unpins one run file (by its name); false (logged) when the file could not be written.
@@ -169,12 +182,13 @@ namespace ForestOverlay.Data
             try
             {
                 string dir = FolderFor(anchorLabel);
-                HashSet<string> pins = LoadPins(anchorLabel);
+                HashSet<string> pins;
+                if (!TryLoadPins(anchorLabel, out pins)) return false;
                 if (pinned) pins.Add(fileName); else pins.Remove(fileName);
                 string path = Path.Combine(dir, "pinned.txt");
-                if (pins.Count == 0) { if (File.Exists(path)) File.Delete(path); return true; }
+                if (pins.Count == 0) { SafeFile.Delete(path); return true; }
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(path, PinFile.Write(pins));
+                SafeFile.WriteAllText(path, PinFile.Write(pins), new UTF8Encoding(false));
                 return true;
             }
             catch (Exception ex)
@@ -212,8 +226,7 @@ namespace ForestOverlay.Data
         {
             try
             {
-                string path = Path.Combine(FolderFor(anchorLabel), "pinned.txt");
-                if (File.Exists(path)) File.Delete(path);
+                SafeFile.Delete(Path.Combine(FolderFor(anchorLabel), "pinned.txt"));
             }
             catch (Exception ex) { _log.LogWarning("Could not clear the pinned attempts of " + anchorLabel + ": " + ex.Message); }
         }
@@ -477,23 +490,55 @@ namespace ForestOverlay.Data
         {
             try
             {
-                string path = Path.Combine(FolderFor(anchorLabel), "started.txt");
-                if (!File.Exists(path)) return -1;
-                int n;
-                return int.TryParse(File.ReadAllText(path).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? n : -1;
+                int n = ReadStarted(anchorLabel);
+                int since;
+                if (n >= 0 && _startedUnread.TryGetValue(anchorLabel, out since)) n += since;
+                return n;
             }
-            catch (Exception) { return -1; }
+            catch (Exception ex)
+            {
+                if (!_startedUnread.ContainsKey(anchorLabel))
+                {
+                    _startedUnread[anchorLabel] = 0;
+                    _log.LogWarning("Could not read the attempt count: " + ex.Message);
+                }
+                return -1;
+            }
         }
 
-        public void SetStarted(string anchorLabel, int count)
+        // Spots whose started.txt was there but could not be read (another program had it open), with the runs
+        // started since: the count in memory lacks the file's, so the file is read before it is written over.
+        private readonly Dictionary<string, int> _startedUnread = new Dictionary<string, int>();
+
+        // -1 = no file, or no number in it; throws when it cannot be read.
+        private int ReadStarted(string anchorLabel)
+        {
+            string path = Path.Combine(FolderFor(anchorLabel), "started.txt");
+            SafeFile.Recover(path);
+            if (!File.Exists(path)) return -1;
+            int n;
+            return int.TryParse(File.ReadAllText(path).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? n : -1;
+        }
+
+        /// One more run started, `count` in all as the caller knows it. Returns the count: more than
+        /// `count` when the file could not be read before and can be now.
+        public int SetStarted(string anchorLabel, int count)
         {
             try
             {
+                int since;
+                if (_startedUnread.TryGetValue(anchorLabel, out since))
+                {
+                    _startedUnread[anchorLabel] = ++since;
+                    count = Math.Max(count, ReadStarted(anchorLabel) + since);   // still held: thrown, nothing written
+                }
                 string dir = FolderFor(anchorLabel);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, "started.txt"), count.ToString(CultureInfo.InvariantCulture));
+                SafeFile.WriteAllText(Path.Combine(dir, "started.txt"), count.ToString(CultureInfo.InvariantCulture), new UTF8Encoding(false));
+                _startedUnread.Remove(anchorLabel);
             }
             catch (Exception ex) { _log.LogWarning("Could not count the attempt: " + ex.Message); }
+            return count;
         }
 
         /// Segments run live after a "Restart from checkpoint" (gold
@@ -630,7 +675,9 @@ namespace ForestOverlay.Data
                 List<string> files = RunFiles(dir);
                 for (int i = 0; i < files.Count; i++)
                 {
-                    string r = RouteOf(files[i]);
+                    string r;
+                    try { r = RouteOf(files[i]); }
+                    catch (Exception) { continue; }   // damaged: no time of it counts anywhere
                     if (r.Length == 0 || r == route) n++;
                 }
             }
@@ -663,7 +710,12 @@ namespace ForestOverlay.Data
                 if (!Directory.Exists(dir)) return texts;
                 List<string> files = RunFiles(dir);
                 files.Sort(StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < files.Count; i++) texts.Add(ReadText(files[i]));
+                for (int i = 0; i < files.Count; i++)
+                {
+                    // A damaged one is left out alone, as Load leaves it.
+                    try { texts.Add(ReadText(files[i])); }
+                    catch (Exception ex) { _log.LogWarning("Could not read " + Path.GetFileName(files[i]) + ": " + ex.Message); }
+                }
             }
             catch (Exception ex)
             {

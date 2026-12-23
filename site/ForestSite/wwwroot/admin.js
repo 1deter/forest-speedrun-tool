@@ -7,16 +7,31 @@
 // Uses el / time / date / show / loading from app.js.
 "use strict";
 
+pages.admin = { old: true, deep: Infinity, open: parts => adminPage(parts[1]) };
+
 const ADMIN_KEY = "forest-admin-token";
 function adminToken() { try { return localStorage.getItem(ADMIN_KEY) || ""; } catch { return ""; } }
 function setAdminToken(t) { try { if (t) localStorage.setItem(ADMIN_KEY, t); else localStorage.removeItem(ADMIN_KEY); } catch { } }
 
+/// A GET whose reader left for another page meanwhile never answers, as api() does.
 async function adminCall(method, path, body) {
+  if (method !== "GET") return adminFetch(method, path, body);
+  const asked = visit, left = () => asked !== visit, never = () => new Promise(() => {});
+  try { const got = await adminFetch(method, path); return left() ? never() : got; }
+  catch (e) { if (left()) return never(); throw e; }
+}
+async function adminFetch(method, path, body) {
   const r = await fetch("/api/admin" + path, { method, headers: { "X-Admin-Token": adminToken() }, body });
   if (r.status === 403) { const e = new Error("the admin token was refused"); e.denied = true; throw e; }
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  if (!r.ok) throw await apiError(r);
   const type = r.headers.get("content-type") || "";
   return type.includes("json") ? r.json() : type.startsWith("text/") ? r.text() : null;
+}
+
+/// Draws a tab again once a change is through, unless its reader left it meanwhile.
+function again(tab) {
+  const asked = visit;
+  return () => { if (asked === visit) { unsaved = null; adminPage(tab); } };
 }
 
 /// "Plane crash dash" -> "plane-crash-dash" (a download file name).
@@ -42,7 +57,7 @@ function confirmButton(label, armedLabel, action) {
 }
 
 async function adminPage(tab) {
-  document.title = "Admin · Forest Practice Runs";
+  pageTitle("Admin");
   if (!adminToken()) return adminSignIn("");
   loading();
   let me;
@@ -53,7 +68,7 @@ async function adminPage(tab) {
   try {
     [subs, flagged, runners, spots] = await Promise.all([adminCall("GET", "/submissions"), adminCall("GET", "/flagged"),
       adminCall("GET", "/runners"), api("/spots")]);
-  } catch (e) { return failed(e); }
+  } catch (e) { return failed(e, "Admin"); }
 
   const tabs = [
     ["submissions", "Submissions", subs.filter(s => s.status === "open").length],
@@ -79,7 +94,7 @@ async function adminPage(tab) {
       : tab === "perf" ? perfView(await adminCall("GET", "/perf" + perfQuery()))
       : tab === "allowed" ? allowedView(await adminCall("GET", "/allowed"))
       : tab === "categories" ? categoriesView(await adminCall("GET", "/categories"), spots) : submissionsView(subs);
-  } catch (e) { return failed(e); }
+  } catch (e) { return failed(e, "Admin"); }
 
   show(
     el("div", { class: "adminbar" },
@@ -390,6 +405,7 @@ function categoriesView(data, spots) {
   render();
 
   async function saveAll() {
+    const redraw = again("categories");
     const changed = [...editors.values()].filter(e => e.dirty());
     const outs = [];
     for (const e of changed) {
@@ -410,16 +426,17 @@ function categoriesView(data, spots) {
       }
     }
     bar.say("Saved: " + done.join(", ") + ".");
-    setTimeout(() => { unsaved = null; adminPage("categories"); }, 900);
+    setTimeout(redraw, 900);
   }
 
   const sync = actions(el("button", { class: "chip", onclick: async () => {
     if (leaveRefused()) return;   // it reloads the list
+    const redraw = again("categories");
     sync.say("Reading speedrun.com…");
     try {
       const r = await adminCall("POST", "/categories/sync");
       sync.say(r.done.length ? r.done.length + " change(s) - reloading" : "No changes on speedrun.com.");
-      if (r.done.length) setTimeout(() => adminPage("categories"), 800);
+      if (r.done.length) setTimeout(redraw, 800);
     } catch (e) { sync.say("Failed: " + e.message); }
   } }, "Check speedrun.com now"), el("button", { class: "chip", onclick: () => newCategory() }, "New category"));
 
@@ -431,7 +448,7 @@ function categoriesView(data, spots) {
     if (list.some(x => x.id === id)) { sync.say("A category with that id exists: " + id); return; }
     const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", clock: "first-input", end: "", spot: "", spawn: "", antisplice: true,
       amber: true, banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
-    adminCall("PUT", "/categories/" + id, categoryText(c)).then(() => adminPage("categories"), e => sync.say("Failed: " + e.message));
+    adminCall("PUT", "/categories/" + id, categoryText(c)).then(again("categories"), e => sync.say("Failed: " + e.message));
   }
 
   return el("section", { class: "hasbar" },
@@ -514,9 +531,9 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   let changed = null;
   if (x.changed) {
     const a = actions(
-      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/accept", () => adminPage("categories")); } },
+      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/accept", again("categories")); } },
         x.changed.name === "(removed from speedrun.com)" ? "Hide this category" : "Accept speedrun.com's version"),
-      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/dismiss", () => adminPage("categories")); } }, "Keep ours"));
+      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/dismiss", again("categories")); } }, "Keep ours"));
     changed = el("div", { class: "srcdiff" },
       el("h3", null, "Speedrun.com changed this category"),
       x.changed.name === "(removed from speedrun.com)" ? el("p", null, "It is no longer on speedrun.com.")
@@ -529,7 +546,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
 
   // Delete (T-0250): a second click within 4 s; the server refuses a category with runs.
   const del = actions(confirmButton("Delete category", "Click again: delete it and its versions",
-    () => { if (!leaveRefused()) act(del.say, "DELETE", "/categories/" + x.id, () => adminPage("categories")); }));
+    () => { if (!leaveRefused()) act(del.say, "DELETE", "/categories/" + x.id, again("categories")); }));
 
   const node = el("div", { class: "catform", onclick: stop },
     changed,
@@ -1040,29 +1057,35 @@ function perfTable(head, rows, empty) {
 }
 
 function perfView(d) {
-  const ms = v => (Math.round(v * 10) / 10) + " ms";
+  // One decimal everywhere, so 28.3% sits beside 10.0%.
+  const ms = v => v.toFixed(1) + " ms";
   const pick = el("select", { class: "search", "aria-label": "Plugin version" },
     el("option", { value: "" }, "All plugin versions"),
     d.versions.map(v => el("option", { value: v }, v || "(unknown)")));
   pick.value = d.plugin || "";
   pick.addEventListener("change", () => { history.pushState(null, "", "/admin/perf" + (pick.value ? "?plugin=" + encodeURIComponent(pick.value) : "")); adminPage("perf"); });
   const hitchHead = [["Count", 1], ["Runners", 1], ["Median", 1], ["Worst", 1]];
-  const burstHead = [["Bursts", 1], ["Runners", 1], ["Hitches each", 1], ["Median span", 1], ["Worst span", 1], ["Hitch time", 1], ["Worst frame", 1], ["Mostly"]];
-  const mostly = p => ({ wait: "GPU wait", physics: "physics (and early scripts)", scripts: "scripts", render: "rendering" })[p] || "-";
-  const burstRow = c => [c.bursts, c.runners, c.medianCount, ms(c.medianSpanMs), ms(c.worstSpanMs), ms(c.totalMs), ms(c.worstMs), mostly(c.mostly)];
-  const pct = v => (Math.round(v * 10) / 10) + "%";
-  const phaseHead = what => [[what], ["Runners", 1], ["Frames", 1], ["Scripts", 1], ["Physics", 1], ["Rendering", 1], ["GPU wait", 1], ["Physics-step frames", 1], ["Biggest share"]];
-  const phaseRow = a => [a.key, a.runners, a.frames, pct(a.scriptsPct), pct(a.physicsPct), pct(a.renderPct), pct(a.waitPct), pct(a.stepPct), a.label || "-"];
+  // The answer (Mostly, Biggest share) comes right after the name, so a phone shows it.
+  const burstHead = [["Mostly"], ["Span", 1], ["Hitch time", 1], ["Bursts", 1], ["Runners", 1], ["Hitches each", 1], ["Worst frame", 1]];
+  const mostly = p => ({ wait: "GPU wait", physics: "physics", scripts: "scripts", render: "rendering" })[p] || "-";
+  const burstRow = c => [mostly(c.mostly), c.medianSpanMs.toFixed(1) + " / " + ms(c.worstSpanMs), ms(c.totalMs), c.bursts, c.runners, c.medianCount, ms(c.worstMs)];
+  // The report's tags (Data/PerfSummary) in words.
+  const words = { "scene-load": "scene load", "scene-unload": "scene unload", gc: "GC", "forced-gc": "forced GC", "unload-assets": "unload assets",
+    newgame: "new game", saveload: "save load", "(none seen)": "none seen" };
+  const word = k => words[k] || k;
+  const pct = v => v.toFixed(1) + "%";
+  const phaseHead = what => [[what], ["Biggest share"], ["Runners", 1], ["Frames", 1], ["Scripts", 1], ["Physics", 1], ["Rendering", 1], ["GPU wait", 1], ["Physics-step frames", 1]];
+  const phaseRow = a => [a.key, a.label || "-", a.runners, a.frames, pct(a.scriptsPct), pct(a.physicsPct), pct(a.renderPct), pct(a.waitPct), pct(a.stepPct)];
   const phases = d.phases || { byArea: [], byCpu: [], byGpu: [] };
   const crossing = k => k === "cave" || k === "endgame";
-  const loadRow = c => [c.kind, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)];
+  const loadRow = c => [word(c.kind), c.count, c.runners, ms(c.medianMs), ms(c.worstMs)];
   return el("section", null,
-    el("p", { class: "note" }, d.summaries + " summaries from " + d.runners + " runners. A hitch is a frame well over the runner's own recent median. Hitches less than " + (d.burstGapMs / 1000) + " s apart are one burst; sorted by how long it lasts (the longest burst in the row), hitch time breaking a tie, so a long stream of small hitches ranks high. A stream past the plugin's row limit comes as one pre-grouped burst. Places are " + d.cellMetres + " m cells (centre shown, a burst sits where it starts)."),
+    el("p", { class: "note" }, d.summaries + " summaries from " + d.runners + " runners. Hitch = a frame well over the runner's recent median; a burst = hitches under " + (d.burstGapMs / 1000) + " s apart."),
     el("div", { class: "btnrow" }, pick),
     d.overflow && d.overflow.hitches > 0 ? el("p", { class: "note" }, d.overflow.hitches + " hitches past the cap, not placed (" + d.overflow.summaries + " summaries, " + ms(d.overflow.totalMs) + " in all, worst " + ms(d.overflow.worstMs) + "). Not in the tables below.") : null,
     el("h2", null, "Where the frame time goes"),
-    el("p", { class: "note" }, "Share of the main thread's frame time, from " + phases.summaries + " summaries that carry it (older plugins send none)." + (phases.capped ? " " + phases.capped + " more ran with vsync or an fps cap: most of their wait at present is idle time to the cap, so they are left out of the labels and shares here." : "") + " CPU side: scripts, physics (on a frame with a physics step: physics, FixedUpdates and the game scripts that run before ours). Graphics side: rendering (culling and draw calls) and GPU wait. Unity 5.6 cannot time the GPU directly, so GPU time is inferred from how long the main thread waits at present for the GPU or the render thread."),
-    phases.all ? el("p", { class: "note" }, "All together: " + phases.all.label + " (scripts " + pct(phases.all.scriptsPct) + ", physics " + pct(phases.all.physicsPct) + ", rendering " + pct(phases.all.renderPct) + ", GPU wait " + pct(phases.all.waitPct) + "; " + phases.all.msPerFrame + " ms a frame).") : null,
+    el("p", { class: "note" }, "Share of the main thread's frame time, from " + phases.summaries + " summaries that carry it (older plugins send none)." + (phases.capped ? " " + phases.capped + " more ran with vsync or an fps cap: most of their wait at present is idle time to the cap, so they are left out of the labels and shares here." : "") + " CPU side: scripts, physics (on a frame with a physics step: physics, FixedUpdates and the game scripts that run before ours). Graphics side: rendering (culling and draw calls) and GPU wait. Unity 5.6 cannot time the GPU directly, so GPU time is inferred from how long the main thread waits at present for the GPU or the render thread. Physics-step frames: the share of frames that ran a physics step."),
+    phases.all ? el("p", { class: "note" }, "All together: " + phases.all.label + " (scripts " + pct(phases.all.scriptsPct) + ", physics " + pct(phases.all.physicsPct) + ", rendering " + pct(phases.all.renderPct) + ", GPU wait " + pct(phases.all.waitPct) + "; " + ms(phases.all.msPerFrame) + " a frame).") : null,
     el("h3", null, "By area"),
     perfTable(phaseHead("Area"), phases.byArea.map(phaseRow), "No phase data yet."),
     el("h3", null, "By CPU"),
@@ -1070,8 +1093,10 @@ function perfView(d) {
     el("h3", null, "By GPU"),
     perfTable(phaseHead("GPU"), phases.byGpu.map(phaseRow), "No phase data yet."),
     el("h2", null, "Stutter bursts by cause"),
-    perfTable([["Cause"]].concat(burstHead), d.burstsByCause.map(c => [c.cause].concat(burstRow(c))), "No hitches yet."),
+    el("p", { class: "note" }, "Longest burst first. Span: median / longest. Mostly: the part of the frame most of the hitches spent their time in (physics includes early scripts)."),
+    perfTable([["Cause"]].concat(burstHead), d.burstsByCause.map(c => [word(c.cause)].concat(burstRow(c))), "No hitches yet."),
     el("h2", null, "Stutter bursts by place"),
+    el("p", { class: "note" }, "A place is a " + d.cellMetres + " m cell (its centre), where the burst starts."),
     perfTable([["Area · x, z"]].concat(burstHead), d.burstsByPlace.map(c => [c.place.area + " · " + c.place.x + ", " + c.place.z].concat(burstRow(c))), "No hitches yet."),
     el("h2", null, "Loads"),
     el("p", { class: "note" }, "New game, restart and save load: the time the game's load flag was up."),

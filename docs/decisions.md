@@ -1859,6 +1859,29 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   time stays real time*), on PC, with the category's subcategory value
   and no comment; a runner who sends nothing to the website yet is
   linked once its first send makes the account.
+  **Changing a sent run** (T-1033, T-1037; mock `docs/mocks/T-1033.html`
+  rev 2; author, 2026-12-20: "the cleanest solution is to delete the
+  submission and re-upload it"; 2026-12-23: "speedrun.com follow-ups seem
+  fine too - i'll work deeper through everything again later once it's
+  built"): a run that waits for verification has EDIT on the Runs tab. It
+  opens the sent box: DEL asks once and deletes the run from speedrun.com
+  (it stays in the game), another link and ENTER deletes it and sends it
+  again. A verified run is never touched from the game. **Only the video
+  link can be edited, not the time** (the mock's own pick, not the
+  author's word yet: category, difficulty, time and date are what the game
+  recorded). Built (Claude's picks): what the new send needs is read before
+  the old run is deleted, so most failures happen with nothing lost; the
+  file says "deleted", with the new link, before the new send goes out; a
+  rejected run speedrun.com will not delete is left there and the new one
+  sent, as before. **Notices** (T-1034, same mock): with a key saved the
+  game asks at its start how the waiting runs stand and says so on the
+  title screen only, never in a run: RUN VERIFIED once, with the time
+  speedrun.com lists; RUN REJECTED with the key to the run, at each start
+  until it was opened. Several at once are one line with their number and
+  names. Where the Runs tab cannot show the run (the practice file, uploads
+  off, a run sent before the file kept its category) there is no key: the
+  line gives the moderator's reason, once. The newest 20 waiting runs are
+  asked about.
 - **The id move goes out even with sending off** (author, 2026-12-12,
   I-0059): a runner who uploaded before T-0478 and has both sends off
   still makes the one rekey request (it carries only the new random id),
@@ -2856,14 +2879,14 @@ his to overturn.
     block with neither; a copy whose live renderer had a block gets the
     four, 0 where none was written, so older recordings come out clean
     too. Known: each change of them writes that actor's look again, and
-    an actor keeps 32 looks (after that the 31st shows until the last).
+    an actor keeps 1000 looks (32 until T-1233).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
   - The look is read at every 5 Hz pass for every actor, not once: one
     first seen far off was recorded with its far model
     (`char_male_mutant_LOW`), and a burning one changes skin later. Each
-    change is an `xl` line, at most 32 an actor.
+    change is an `xl` line, at most 1000 an actor.
   The first format (numbered renderers) was never released; it reads as
   no look. Right on the PC before this: the main skin of seven kinds, the
   leaders' and fireman's props and weapons, scale, blend shapes.
@@ -3152,6 +3175,17 @@ savings will be huge").
   cause is not proved in game yet. At the finish the packed parts are written
   to disk and into the upload queue one by one, not joined in one more block
   (sending, later, still joins them).
+- **A run's keys stand in blocks of 32 that never move** (`Data/KeyList`,
+  T-1424): a `List<T>` doubles, copies and leaves the old block as garbage, in
+  sizes the game's heap has no gap for. Every list a run has is one, but for
+  those a test names with their reason (the things themselves, names, scratch,
+  what the playback or the finish makes) and a body's bones, which move for
+  seconds; a new one fails that test. Storing tester 1's fights (Mono 6.8, the
+  storing alone; those recordings hold runner, enemies, keys and stats): 31 s 45 to 19 KB/s, the 72
+  and 79 s ones 30 to 12, without enemies 7 to 3; nearly all of the rest is the
+  recording itself. Ten made-up minutes of 30 sounds and 30 screen changes a
+  second: 7.6 to 3.4 KB/s, the most asked for in one frame 1.8 MB to 18 KB. The blocks are
+  not kept for the next run: a saved run, a ghost or a line may still read them.
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as
@@ -3174,13 +3208,18 @@ savings will be huge").
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
 the mock does not say was chosen while building, all open to change:
 
-- **Solid at every opacity.** At 100 the game's own materials, untinted;
-  lower, tinted towards a cold blue, stronger the lower, never see-through:
+- **Solid at every opacity, in its own colours.** Never see-through:
   the game draws its sky and water over anything see-through, so by day a
   ghost lost its head and its hair (PC tester, 2026-12-22; two materials
-  tried). The same for a replay's finished buildings.
+  tried). The same for a replay's finished buildings. Below 100 they were
+  tinted blue until the author read that as a fault (2026-12-23); the
+  opacity is now the marker's, the line's, the blueprints' and the event markers'.
   A new install's Replay opacity starts at 100 (it took the run lines' 90),
   so the first look is the real one; a stored value stays.
+- **LINES off is off in a replay too** (author, 2026-12-23: "run lines
+  disabled doesn't hide the run lines when watching a replay?"): no line of
+  the watched run, no dots or labels on it, no extra lines. The figure and
+  the event markers stay.
 - **Dark where the runner is dark.** No glow or light of its own in a cave.
   A light for the spectator is theirs to choose (*Replay world restore*) and
   has no place in the mock: filed.
@@ -3238,10 +3277,30 @@ only near the runner. **Build choices of the thread, open to change:**
   only its pictures and text, seen by a camera of its own; the run keeps the
   action, so the watcher reads their own key. Icons inside the game's HUD,
   the book and the bag are not in it.
+- **What the HUD shows at a building** (T-1520, the author's finding of
+  2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
+  trap's, and every icon of the HUD's own are kept piece by piece as drawn,
+  like the inventory's cards, so their keys are the runner's own bindings. The
+  count is kept by its place in the world and put on the screen as the game
+  does it. All of the icons' part of the HUD is read, not only the ones known,
+  so none is left out. The lines bottom left stay away: the replay bar is
+  there (T-1130).
+  A holder has a card of its own (`UiTrack.Holder` on), pieces the game makes
+  while playing are found later, and the small pictures in the world at a key
+  (a shelter's disk) are in the prompt's own lines with their corners, because
+  their mesh is made by the game: any key's, not only a building's. One without a
+  key (a trap's skull) only at buildings, because a pickup's glint is in the
+  watcher's own world; none is drawn where the watcher's game shows its own.
+  Everything else of the HUD that stands on something in the world (a drying rack,
+  a garden, a fire) is found by its `UiFollowTarget`, not by a list of names, so a
+  kind nobody listed is in the run too; the run says where in the HUD it is (`uc`).
 - **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
   run keeps which of the open book's parts are drawn, its texts and where it
   is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON
-  only. Opening and closing it shows no book yet, and a page's bars and the
+  only. Opening and closing (2026-12-23) is the other book, the one in the
+  hand of the runner's copy (`Game/HandBookCopy`): the run keeps its own
+  animation's state and its page, not a time to play it by. It shows in
+  every view and on a live run's ghost. A page's bars and the
   map's cells are the watcher's.
 - **The inventory is recorded as changes** (T-1194): open, the item under the
   cursor each frame, the mat, whether its recipe can be made, the storage.
@@ -3252,7 +3311,8 @@ only near the runner. **Build choices of the thread, open to change:**
   models before a camera of its own (T-1291, `Data/BagTrack`, `Game/BagStage`):
   the run keeps what was drawn, in which materials and where, not why, so
   upgrades, rot and shine need no rule of their own; the watcher's own
-  inventory, view and time are never used. The cards over it (T-1281,
+  inventory, view and time are never used. Several of the game's materials share
+  a name, so a part takes its own of that name first (T-1522). The cards over it (T-1281,
   `Data/UiTrack`) are kept the same way, piece by piece with their finished
   texts, in the runner's language: the game makes them from its own amounts
   and wear, which in a replay are the watcher's.
@@ -3666,7 +3726,11 @@ finish counts as a new best.
   were not in the hands through the wait and came back 3 s into the run:
   `RefreshHeld` ended when Equip was accepted, and taking an item out is
   animated in game time; it now ends half a second of running time
-  later, once the hands are free. (3) Small, open: the red blur of a hit
+  later, once the hands are free. That was enough for the axe; the lit
+  lighter was held and burning but below the picture, the animator's
+  `leftArm` layer stopped at 0.61 of its raising state (tester-3's read,
+  2026-12-23). The job now also waits until that layer has left the
+  raising state (hash 425455377) and is in no transition, 3 s at most. (3) Small, open: the red blur of a hit
   just before RESTART stays for the wait (it fades in game time):
   needs the blur's members read first.
 - Still to prove on the PC: the first-input
@@ -3864,12 +3928,15 @@ Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accep
 - **RUNS and PRACTICE stay two tabs with one search for both** (letters match in order, matched letters yellow, results under a band per kind), not one merged list (author, 2026-12-19).
 - **No file downloads on the site**: runs reach it by themselves, a runner handles no file (author, 2026-12-19).
 - **A spot's page:** one map for everyone, no background or layer options, no values panel; the replay bar is the tool's own minus what the site has not, its key row small under the bar; FULL SCREEN top right on the map, EXIT FULL SCREEN with its ESC cap in the same place; underground, the map follows the runner's layer and dims the rest (T-0965) (author, 2026-12-19).
+- **FOLLOW always rides the picked run** (its camera: *The website's Follow*, T-1182): picking a runner whose run is off the map puts it on until the next pick (T-1289's reading).
 - **COMPARE stays for 1.0, as a retiming tool first** (replacing the moderators' retimers) and a comparison of videos second; frame rate, start, end and splits read automatically as far as that proves reliable - a server-side experiment the author judges afterwards (T-1279) (author, 2026-12-21 / 22).
 - **Directions on the site are paths and lists, not sentences:** where something is in the game reads as key, tab, row; features are bullets; no text that assumes the runner already knows (author, 2026-12-22: the sentence form "reads AI coded").
 - **INSTALL** has no ModAPI restart step: the installer is to place the patcher (T-1280). No big heading over a band of the same name, no link the footer already has (author, 2026-12-22).
 - **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
-- **A runner signs in on the website from the game with or without a speedrun.com account** (author, 2026-12-22, decision card "Yes, straight from the game"): Settings > General shows Runs on the website > OPEN to everyone who uploads; it was for linked accounts only since T-1010, so the others could not open their own private runs (T-1343).
 - **The site's tables, one standard** (author, 2026-12-22: "we should have a standardized ruling on tabulated data ... apply it everywhere"; the pass's reading of it, on top of *One spacing rule for table columns*): columns as that rule says (32 px gap, 16 on a phone); every column name in the band white at one size; every cell on the first line's baseline with the same space above and below; the name white, numbers (times, places, counts) white, words about the row (who, when) light grey, all data at one size; colour only with a meaning (yellow own, gold the best, green / red a delta, grey a rank number or a tag). In `tasks/notes/T-0961-tools/new.css` under *ONE TABLE STANDARD*.
+- **The account page:** BEST RUNS as drawn, with its own endpoint (author, 2026-12-22: "a nice touch"); speedrun.com can be unlinked on the site too, not only in the game (author, 2026-12-22). Built so UNLINK works from either sign-in: from a game's it drops that game's link, from the key's it drops every game linked to the account, since no one game is signed in (T-1283's reading of it).
+- **A runner signs in on the website from the game with or without a speedrun.com account** (author, 2026-12-22, decision card "Yes, straight from the game"): Settings > General shows Runs on the website > OPEN to everyone who uploads; it was for linked accounts only since T-1010, so the others could not open their own private runs (T-1343).
+- **The site's DISCORD link** is the community server's one invite, not the QA server's (author, 2026-12-22).
 - **The site mock is accepted for the build** (author, 2026-12-22: "the frames are more or less fine ... we could go through a redesign again later"); not drawn: admin, COMPARE's detection (waits for T-1279).
 
 ## Online spots update by themselves (author, 2026-12-22, project chat)
@@ -3920,9 +3987,12 @@ autosplitter splits late: it sees an item only once it is in the bag.
   the world zone editor; its remove key on the start puts the first input
   back.
 - **No key start.** The clock's Kind list is FIRST INPUT / ITEM / EVENT.
-  Starting by hand is the free timer's. The thread's reading: KEY stays for
-  a checkpoint and the end (he named the start only), and ITEM / EVENT stay
-  for the clock; his to cut.
+  Starting by hand is the free timer's. **No KEY split either** (author,
+  2026-12-23, T-1356: "i don't really like the idea of key splits at all.
+  we have a manual timer for that functionality"): a checkpoint's and the
+  end's list is ITEM / EVENT; an old spot's key split keeps working and
+  its row lights no Kind. ITEM / EVENT stay for the clock (the thread's
+  reading; his to cut).
 - **No ZONE in a Kind list**, and none of the typed zone fields
   (coordinates, Here, radius, box size, polygon points): a zone row shows
   ZONE and EDIT IN THE WORLD, which opens the editor on that zone.
@@ -3945,3 +4015,64 @@ autosplitter splits late: it sees an item only once it is in the bag.
   a zone row asks first ("Replace this zone?"): the zone is gone with it. A build before this one does not read `item <id> change`
   (it warns and drops that checkpoint), so a spot made here and fetched by
   an older build loses its item splits until that build updates.
+
+## The command line (author, 2026-12-22 / 23, project chat; T-1441 to T-1443)
+
+The author, on the search menu's redesign: after Roblox's Cmdr bar, "not
+1:1", "an enhanced, more user friendly and powerful version of the game's
+built-in terminal". On mock rev 1: the centre placement; Enter runs and
+closes (Shift + Enter stays); the game never pauses while it is open; the
+list scrolls by the wheel; no `game` in front of the game's commands. On
+rev 2 (`docs/mocks/T-0713-command-line.html`), 2026-12-23: "command line is
+fine for now - i'll give more design feedback later as i use it. just get it
+built for now". So it is in before 1.0, an exception to *the search menu
+waits*; the panels mode still waits (T-0713).
+
+- **`/` is the command line** in every mode; the old search view is left only
+  in the hidden `[UI] Mode = Search`. Its bind keeps the id `panel.search`.
+- **The run file has open, set, run, bind / unbind, alias / unalias and
+  help**: no practice command and no game console command (rule 12).
+
+The thread's own calls where the mock left it open, his to change:
+
+- Ours win a name the game also has; the game's version is `game <name>`.
+- `run` is not in the practice file: no run can be started there, and a word
+  that never works must not be offered (T-1250). The mock lists it there.
+- `show` has colliders and triggers, not zones: the Zones row itself is held
+  off the Views page (T-0916).
+- `set` offers what the pages offer: a tick, a choice, a slider, by its label
+  ("timer opacity" for Edit HUD's); not action rows, nor the picked value's
+  or spot's own pages. A greyed row refuses.
+- `goto` knows the runner's spots and the twelve crash sites. The mock's
+  "East" and "North" hints are left out: the game's axes are not those.
+- A click on a row takes it, as Tab does; a click beside the bar closes it.
+- What a command shows by itself (a tab, a load) gets no notice.
+- Shift + Enter stays only where there is something to stay over: a command
+  that opens a tab, loads a spot or moves the player closes the bar.
+- `bind` takes only a free key: not one the overlay or the game uses, not a
+  left or right click, not a pad's button (hold a second key: `shift+f6`).
+  Its row is on Settings > KEYS under COMMANDS, where another key or none can
+  be given (none is `unbind`: the line is gone); RESET ALL KEYS leaves it alone. To put another line on the key,
+  `unbind` it first.
+- A line on a key does nothing over a menu, and waits as the bar does: not
+  while a replay shows, in a run only over the pause menu.
+- **The game's console** (stage 3): of its 185 commands, 15 are never
+  offered (`Data/ConsoleCommands.Never`: they run code, send something out,
+  load a level under the player, fill the memory, or belong to the console's
+  window). Of the rest a command is offered when its code shows that it can
+  run without the console being awake (no coroutine, no field its start
+  fills, nothing left to its window); the log names each one left out and why. That reading cannot
+  see everything: trying each offered one on the PC settles the rest
+  (tasks/notes/T-1443.md step 9). The game's own cheat switch stays off.
+- `game <name>` is there for goto and enemies only, the names both have.
+- They need a loaded game, no load running and no run on. The four that
+  destroy something (`save`, `clearsaveslot`, `clearallsettings`,
+  `resetstatsandachievements`) ask for Enter twice and never run from a key.
+- `give` / `remove` and `time` do not go through the console: its `additem`
+  takes no count, and its time command moves the light only. `time` sets the
+  clock (morning 8, evening 17, night 22), and no day is counted for it.
+- `speed` is until the pause menu or the inventory closes: the game sets 1.
+- All of it goes with OVERLAY FEATURES' GAME tick, as `god` does.
+- A named command is letters and digits and cannot take one of ours' names;
+  naming it again replaces it. Both kinds are kept in
+  `config/ForestOverlay/commands.txt`, as typed; RECENT lasts one session.

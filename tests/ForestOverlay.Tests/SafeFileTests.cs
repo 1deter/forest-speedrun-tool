@@ -101,6 +101,69 @@ namespace ForestOverlay.Tests
             Assert.False(File.Exists(Bak));
         }
 
+        // T-1562: "not saved" was said of a file that had been swapped.
+        [Fact]
+        public void AReadOnlyFileIsRefusedAndStaysAsItWas()
+        {
+            File.WriteAllText(_file, "old");
+            File.SetAttributes(_file, FileAttributes.ReadOnly);
+            Assert.ThrowsAny<UnauthorizedAccessException>(() => SafeFile.WriteAllText(_file, "new", new UTF8Encoding(false)));
+            File.SetAttributes(_file, FileAttributes.Normal);
+            Assert.Equal("old", File.ReadAllText(_file));
+            Assert.False(File.Exists(Tmp));
+            Assert.False(File.Exists(Bak));
+        }
+
+        [Fact]
+        public void ADeletedFileDoesNotComeBackFromItsLeftovers()
+        {
+            File.WriteAllText(_file, "old");
+            File.WriteAllText(Bak, "older");
+            File.SetAttributes(Bak, FileAttributes.ReadOnly);
+            SafeFile.Delete(_file);
+            Assert.Equal("", SafeFile.Recover(_file));
+            Assert.False(File.Exists(_file));
+
+            File.WriteAllText(_file, "old");
+            File.SetAttributes(_file, FileAttributes.ReadOnly);
+            Assert.ThrowsAny<UnauthorizedAccessException>(() => SafeFile.Delete(_file));
+            File.SetAttributes(_file, FileAttributes.Normal);
+            Assert.Equal("old", File.ReadAllText(_file));
+        }
+
+        [Fact]
+        public void OnlyAFileStillInPiecesStopsARead()
+        {
+            File.WriteAllText(Bak, "old");
+            Assert.True(SafeFile.Unfinished(_file));
+            Directory.CreateDirectory(_file);   // the move back is refused
+            Assert.ThrowsAny<IOException>(() => SafeFile.RecoverToRead(_file));
+            Directory.Delete(_file);
+            Assert.Equal("put the previous copy back", SafeFile.RecoverToRead(_file));
+            Assert.False(SafeFile.Unfinished(_file));
+
+            File.WriteAllText(Bak, "older");
+            using (new FileStream(Bak, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                SafeFile.RecoverToRead(_file);   // held or not, the whole file can be read
+            Assert.Equal("old", File.ReadAllText(_file));
+        }
+
+        [Fact]
+        public void AReadOnlyBackupLeftBeforeDoesNotStopAWrite()
+        {
+            File.WriteAllText(_file, "old");
+            File.WriteAllText(Bak, "older");
+            File.SetAttributes(Bak, FileAttributes.ReadOnly);
+            SafeFile.WriteAllText(_file, "new", new UTF8Encoding(false));
+            Assert.Equal("new", File.ReadAllText(_file));
+            Assert.False(File.Exists(Bak));
+            File.WriteAllText(Bak, "older");
+            File.SetAttributes(Bak, FileAttributes.ReadOnly);
+            Assert.NotEqual("", SafeFile.Recover(_file));
+            Assert.Equal("new", File.ReadAllText(_file));
+            Assert.False(File.Exists(Bak));
+        }
+
         [Fact]
         public void ALoneBackupGoesBack()
         {
@@ -118,6 +181,15 @@ namespace ForestOverlay.Tests
             Assert.NotEqual("", SafeFile.Recover(_file));
             Assert.False(File.Exists(_file));
             Assert.False(File.Exists(Tmp));
+        }
+
+        [Fact]
+        public void ALeftoverNamesItsFile()
+        {
+            Assert.Equal("hud/Default.txt", SafeFile.TargetOf("hud/Default.txt.tmp", ".txt"));
+            Assert.Equal("hud/Default.txt", SafeFile.TargetOf("hud/Default.txt.bak", ".txt"));
+            Assert.Null(SafeFile.TargetOf("hud/Default.txt", ".txt"));
+            Assert.Null(SafeFile.TargetOf("hud/other.cfg.tmp", ".txt"));
         }
     }
 }

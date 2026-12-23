@@ -19,15 +19,19 @@ namespace ForestOverlay.Data
         public float Until = float.MaxValue;
         public Vector3 P;
         /// Its places after the first; null = it stayed.
-        public List<PathKey> Way;
+        public KeyList<PathKey> Way;
         /// How the game puts it on the screen: this far down along the
         /// camera's up, and no nearer / farther from the camera than this.
         public float Drop, Near = 1.45f, Far = 1000f;
         /// Moved this much on the screen after that (in screens; z = depth).
         public Vector3 Screen;
         public float Size;         // of the icon in the prompt camera's world
+        /// The picture it stands at (PromptSet.Pictures), -1 = none, and where that is from P.
+        public int Picture = -1;
+        public Vector3 PictureOff, PictureSize = new Vector3(1f, 1f, 1f);
+        public Turn PictureTurn = Turn.None;
         internal float LastRead;
-        public readonly List<HoldKey> Holds = new List<HoldKey>();
+        public readonly KeyList<HoldKey> Holds = new KeyList<HoldKey>(4);
 
         /// The bar went evenly from nothing at From to V at To, then was gone.
         public struct HoldKey
@@ -79,6 +83,8 @@ namespace ForestOverlay.Data
     //   qf|<n>|<t0>|<t1>|<v>        its bar filled from 0 to v
     //   qz|<n>|<size>               its size when it had grown in (Data/ReplayLines)
     //   qe|<n>|<t>                  it went
+    //   qm|<n>|<material>|<layer>|<corners>|<triangles>   a picture (PromptPicture), n from 0
+    //   qi|<n>|<picture>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>|<sx>|<sy>|<sz>   the prompt stands at it, so far from its place
     // ------------------------------------------------------------------
     public sealed class PromptSet
     {
@@ -86,12 +92,17 @@ namespace ForestOverlay.Data
         public const int MaxPrompts = 50000;
         public const int MaxWay = 100000;
         public const int MaxHolds = 50000;
+        public const int MaxPictures = 500;
 
         public const int FillShown = 1, SideArrow = 2, MiddleArrow = 4;
+        /// Only the picture, no key (the skull at a trap).
+        public const int NoKey = 8;
 
         private const float WayStep = 0.03f;
 
-        public readonly List<PromptTrack> Prompts = new List<PromptTrack>();
+        public readonly KeyList<PromptTrack> Prompts = new KeyList<PromptTrack>(4);
+        public readonly List<PromptPicture> Pictures = new List<PromptPicture>();
+        internal readonly List<string> PictureLines = new List<string>();
         private int _way, _holds;
 
         public bool Empty { get { return Prompts.Count == 0; } }
@@ -118,6 +129,25 @@ namespace ForestOverlay.Data
             return q;
         }
 
+        /// A picture's number; the same one has the same number. -1 when the run holds no more.
+        public int Picture(PromptPicture p)
+        {
+            string line = p.Write();
+            int n = PictureLines.IndexOf(line);
+            if (n >= 0 || Pictures.Count >= MaxPictures) return n;
+            Pictures.Add(p);
+            PictureLines.Add(line);
+            return Pictures.Count - 1;
+        }
+
+        public void Stand(PromptTrack q, int picture, Vector3 off, Turn turn, Vector3 size)
+        {
+            q.PictureOff = off;
+            q.PictureTurn = turn;
+            q.PictureSize = size;
+            q.Picture = picture;
+        }
+
         public void Move(PromptTrack q, float t, Vector3 p)
         {
             t = ActorSet.KeyTime(t);
@@ -131,7 +161,7 @@ namespace ForestOverlay.Data
 
         private void Key(PromptTrack q, float t, Vector3 p)
         {
-            if (q.Way == null) q.Way = new List<PathKey>();
+            if (q.Way == null) q.Way = new KeyList<PathKey>(4);
             PathKey k;
             k.T = t;
             k.P = p;
@@ -145,7 +175,9 @@ namespace ForestOverlay.Data
         public void Hold(PromptTrack q, float from, float to, float v)
         {
             PromptTrack.HoldKey h;
-            h.From = ActorSet.KeyTime(from);
+            // Never before the prompt: a rounded time rounded again can be 1 ms less, and the file's
+            // reader drops a hold from before its prompt (T-1366).
+            h.From = Math.Max(q.From, ActorSet.KeyTime(from));
             h.To = ActorSet.KeyTime(to);
             h.V = ActorSet.Q(Math.Min(1f, v), 100f);
             if (h.To <= h.From || h.V <= 0f) return;
@@ -206,7 +238,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first)
         {
-            return first == "q" || first == "qp" || first == "qf" || first == "qz" || first == "qe";
+            return first == "q" || first == "qp" || first == "qf" || first == "qz" || first == "qe" || first == "qm" || first == "qi";
         }
 
         /// One line of a file; a broken one, or one past the caps, is skipped
@@ -216,6 +248,14 @@ namespace ForestOverlay.Data
             int n, flags;
             float t, a, b;
             Vector3 v;
+            if (p[0] == "qm")
+            {
+                PromptPicture pic = p.Length >= 6 && I(p[1], out n) && n == Pictures.Count && n < MaxPictures ? PromptPicture.Read(p, 2) : null;
+                if (pic == null) return;
+                Pictures.Add(pic);
+                PictureLines.Add(string.Join("|", p, 2, 4));
+                return;
+            }
             if (p.Length < 3 || !I(p[1], out n) || n < 0 || !N(p[2], out t)) return;
             if (p[0] == "q")
             {
@@ -238,7 +278,19 @@ namespace ForestOverlay.Data
                 return;
             }
             if (p[0] == "qz") { if (n < Prompts.Count) Prompts[n].Size = t; return; }
-            if (n >= Prompts.Count || t < Prompts[n].From) return;
+            if (n >= Prompts.Count) return;
+            if (p[0] == "qi")
+            {
+                int picture;
+                Vector3 size;
+                float x, y, z, w;
+                if (p.Length >= 13 && I(p[2], out picture) && picture >= 0 && picture < Pictures.Count && V(p, 3, out v) && N(p[6], out x) && N(p[7], out y) &&
+                    N(p[8], out z) && N(p[9], out w) && V(p, 10, out size)) Stand(Prompts[n], picture, v, new Turn(x, y, z, w), size);
+                return;
+            }
+            // Runs from before T-1366 hold that 1 ms.
+            if (p[0] == "qf" && t < Prompts[n].From && t > Prompts[n].From - 0.0025f) t = Prompts[n].From;
+            if (t < Prompts[n].From) return;
             PromptTrack to = Prompts[n];
             if (p[0] == "qe") { to.Until = t; return; }
             if (p[0] == "qf")

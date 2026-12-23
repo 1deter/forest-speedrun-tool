@@ -1441,3 +1441,14 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     stands near the origin now, turned away from the game's interface
     (`GameHud.StandCopy`), and its place comes from the field of view in the
     camera's own frame (`GameHud.Before`).
+
+141. **Never start a load inside a load.** (2026-12-23, T-1560.)
+    `LevelLoader.Load` sets `Time.fixedDeltaTime` to 9 for the load and puts
+    back the value it found (IL). F7 about 3 s into a death's reload began a
+    second load; the game came up with the step at 9 (seen in game at
+    e394938e), so the player could not walk, the attempt was flagged, and
+    every later load found and kept the 9 until the game was restarted.
+    `LevelSerializer.IsDeserializing` was false at that moment: it does not
+    cover the whole load. `GameLoading.UnderWay` does; a run start waits for
+    it (`Game/RunStartLoad`), a restore is refused, and a run start puts a
+    left-over 9 back (`Data/NestedLoad`).

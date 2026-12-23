@@ -193,6 +193,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void LinksReadLateDoNotReplaceNewerOnes()
+        {
+            List<LssLink> now = LssLink.ParseAll("a\tnew.lss\n");
+            LssLink.AddMissing(now, LssLink.ParseAll("a\told.lss\nb\tb.lss\n"));
+            Assert.Equal(2, now.Count);
+            Assert.Equal("new.lss", now[0].File);
+            Assert.Equal("b.lss", now[1].File);
+        }
+
+        [Fact]
         public void ReadsTheRunHeaderAttemptsAndSegments()
         {
             LssRun run = Load(Sample);

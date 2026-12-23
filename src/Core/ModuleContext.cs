@@ -56,7 +56,10 @@ namespace ForestOverlay.Core
         /// first-open boxes draw from it.
         public SettingsRegistry Settings;
 
-        public ModuleContext() { Settings = new SettingsRegistry(this); }
+        /// Every command of the typed command line, declared once by its module (T-1441).
+        public CommandSet Commands;
+
+        public ModuleContext() { Settings = new SettingsRegistry(this); Commands = new CommandSet(this); }
 
         /// Settings folds owned by other modules, by fold id.
         public SettingsParts SettingsParts = new SettingsParts();
