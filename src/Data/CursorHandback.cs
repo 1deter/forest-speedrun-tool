@@ -22,5 +22,13 @@ namespace ForestOverlay.Data
             if (atTitle || menuOpen) return MouseHandback.Free;
             return inPlay ? MouseHandback.Leave : MouseHandback.Wait;
         }
+
+        /// The game's own cursor step is skipped this frame (Game/CursorShield): a window has the mouse
+        /// and that step would lock the pointer, which moves it to the screen's centre - the game
+        /// locked the mouse after the window freed it (T-1016), or its inventory / book is open (T-1110).
+        public static bool ShutOut(bool windowHasMouse, bool gameLocked, bool inventoryOrBook)
+        {
+            return windowHasMouse && (gameLocked || inventoryOrBook);
+        }
     }
 }

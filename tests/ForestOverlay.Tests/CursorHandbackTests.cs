@@ -26,5 +26,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(MouseHandback.Wait, CursorHandback.Next(false, false, false, false));
             Assert.Equal(MouseHandback.Free, CursorHandback.Next(false, true, false, false));
         }
+
+        [Theory]
+        [InlineData(true, true, false, true)]     // the game locked it after the window freed it: a death behind the window (T-1016)
+        [InlineData(true, false, true, true)]     // the inventory or the book (T-1110)
+        [InlineData(true, true, true, true)]
+        [InlineData(true, false, false, false)]   // nothing would lock it: the game's own step runs
+        [InlineData(false, true, false, false)]   // no window: play is the game's
+        [InlineData(false, false, true, false)]
+        public void TheGamesCursorStepIsShutOutOnlyWhenItWouldLockUnderAWindow(bool window, bool locked, bool bag, bool want)
+        {
+            Assert.Equal(want, CursorHandback.ShutOut(window, locked, bag));
+        }
     }
 }

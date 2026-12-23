@@ -139,7 +139,9 @@ T-1110; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
 there it writes Locked + hidden with `IsMouseLocked` false too, whenever its
 `_active` is false or the pointer is visible, and shows `HudGui.MouseSprite`.
 An overlay window over them got no clicks (seen in game); `Game/CursorShield`
-skips the method there while a window is open.
+skips the method there while a window is open, and in any view on a frame
+where the game locked the mouse after the window's `Update` freed it (one
+locked `LateUpdate` recentres the pointer; T-1016, from IL, not seen live yet).
 
 ### The inventory's 60 fps cap and the sprite cursor (IL + bridge + SendInput, 2026-12-12, T-0517)
 
