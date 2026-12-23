@@ -219,6 +219,15 @@ namespace ForestOverlay.Core
         /// click on it; returns true when the rest of the row was clicked. `picked` lights it.
         public static bool LeadRow(float x, ref float y, float w, RowLook k, int tick, GUIContent label, GUIContent summary, bool picked, out bool ticked)
         {
+            return LeadRow(x, ref y, w, k, tick, label, summary, picked, false, out ticked);
+        }
+
+        /// Where a LeadRow's words start after its tick, from the row's left end.
+        public const float LeadText = TickSide + 10f;
+
+        /// `off`: grey and dead, as TickRow's; no arrow, as it opens nothing.
+        public static bool LeadRow(float x, ref float y, float w, RowLook k, int tick, GUIContent label, GUIContent summary, bool picked, bool off, out bool ticked)
+        {
             ticked = tick == 1;
             x += k.Pad; w -= k.Pad * 2f;
             Rect row = new Rect(x, y, w, k.H);
@@ -231,21 +240,21 @@ namespace ForestOverlay.Core
             float cy = y + k.H * 0.5f, lx = x;
             if (tick >= 0)
             {
-                Rect tr = new Rect(x, y, TickSide + 10f, k.H);
-                bool th = Hot(tr);
-                Tick(x + TickSide, cy, tick == 1, th);
-                if (Click(tr)) ticked = tick != 1;
-                lx = x + TickSide + 10f;
+                Rect tr = new Rect(x, y, LeadText, k.H);
+                bool th = !off && Hot(tr);
+                Tick(x + TickSide, cy, tick == 1, th, off);
+                if (!off && Click(tr)) ticked = tick != 1;
+                lx = x + LeadText;
             }
             const float ArrowW = 12f;
             float sw = summary != null && summary.text.Length > 0 ? Width(summary, k.Value, true) + 8f : 0f;
             Rect rest = new Rect(lx, y, x + w - lx, k.H);
-            bool hot = Hot(rest);
-            Text(new Rect(lx, y, Mathf.Max(0f, x + w - lx - sw - ArrowW), k.H), label, k.Label, TextAnchor.MiddleLeft, hot ? Hover : White, false);
+            bool hot = !off && Hot(rest);
+            Text(new Rect(lx, y, Mathf.Max(0f, x + w - lx - sw - ArrowW), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : hot ? Hover : White, false);
             if (sw > 0f) Text(new Rect(x + w - ArrowW - sw, y, sw - 6f, k.H), summary, k.Value, TextAnchor.MiddleRight, Grey, true);
-            if (Repaint) Chevron.Draw(x + w - ArrowW * 0.5f, cy, 8f, hot ? Hover : Grey, ChevronDir.Right);
+            if (Repaint && !off) Chevron.Draw(x + w - ArrowW * 0.5f, cy, 8f, hot ? Hover : Grey, ChevronDir.Right);
             y += k.H;
-            return Click(rest);
+            return !off && Click(rest);
         }
 
         /// A row of a list the runner orders: the tick at the left, the label, the handle at the

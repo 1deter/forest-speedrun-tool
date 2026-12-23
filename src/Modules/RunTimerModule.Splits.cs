@@ -294,6 +294,7 @@ namespace ForestOverlay.Modules
                 "The order under the timer's clock: summary lines (L:Name) and HUD values placed in the timer (V:Key), comma-separated. Empty = the lines, then the values.");
             Host.Hud.Widgets.RegisterProfileEntry(_clockOrderCfg, SplitsOptionApplier(_clockOrderCfg));
             Host.Hud.Widgets.AddElement(this);
+            Host.Hud.Widgets.ClockInTimer = () => TimerInPanel;
             DeclareEditRows(ctx.Settings);
             _runnerName = c.Bind("Runs", "RunnerName", "", "The runner name on recorded attempts. Empty = the Steam name.");
             _localRunnerId = c.Bind("Runs", "LocalRunnerId", "", "The runner id on the website: random, made once, not tied to the Steam account.");

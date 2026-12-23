@@ -2250,7 +2250,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **F6 NEW SPOT HERE works with the menu open** (author, 2026-12-18, T-0940,
   decision card after the PC tester found the line inert on PR 73): in play,
   Practice LOCAL's F6 NEW SPOT HERE is an action, yellow like the other footer
-  actions; F6 and a click make a spot where the runner stands. At the title it
+  actions (white since 2026-12-23); F6 and a click make a spot where the runner stands. At the title it
   stays grey and does nothing. This replaces the T-0712 practice mock's note
   "F6 does the same in play, with the menu closed" for the Practice tab only;
   other tabs keep the HotkeyGate rule (no game key while the window is open).
@@ -3293,8 +3293,8 @@ only near the runner. **Build choices of the thread, open to change:**
   like the inventory's cards, so their keys are the runner's own bindings. The
   count is kept by its place in the world and put on the screen as the game
   does it. All of the icons' part of the HUD is read, not only the ones known,
-  so none is left out. The lines bottom left stay away: the replay bar is
-  there (T-1130).
+  so none is left out. The lines bottom left: *The runner's
+  bottom-left lines in a replay* (T-1603).
   A holder has a card of its own (`UiTrack.Holder` on), pieces the game makes
   while playing are found later, and the small pictures in the world at a key
   (a shelter's disk) are in the prompt's own lines with their corners, because
@@ -3317,7 +3317,7 @@ only near the runner. **Build choices of the thread, open to change:**
 - **The author's (2026-12-22, on the mock of three panels): the game's own
   inventory is shown**, with the runner's cursor, hovers and clicks, and so are
   the book and the menus; no tile panel. The replay bar over it is enough to
-  tell the runner's from the watcher's. Built as a copy of the game's inventory
+  tell the runner's from the watcher's (the replay's title while the bar is away, T-1601). Built as a copy of the game's inventory
   models before a camera of its own (T-1291, `Data/BagTrack`, `Game/BagStage`):
   the run keeps what was drawn, in which materials and where, not why, so
   upgrades, rot and shine need no rule of their own; the watcher's own
@@ -4107,3 +4107,101 @@ frame was added to a float, which rounds: a simulated even 144 fps was 20.9 s
 short after an hour, and how much depended on the frame rate. Runs over about
 30 minutes now read slightly differently from before and the same on every PC.
 Times already saved stay as they are; nothing recomputes them.
+
+## The replay bar steps aside while the run plays (author, 2026-12-23; T-1601)
+
+The author: the game's bottom-left lines (GATHER LOGS 1/92, an item taken,
+can't carry more) "keep as is"; for the bar "a method to hide the replay bar,
+reposition it, or some sort of on hover ... run it through UX and pick the most
+rational decision". Picked, with one `forest-ux` ruling, and his to change once
+he has played with it:
+
+- **The bar and its key row hide themselves, as a video player's controls do.**
+  They are up when the replay is first seen (5 s, after the start's load), for
+  3 s from any of the replay's keys (pause, a step, a frame, the speed, the view,
+  SPLITS / INPUTS / ACTIONS), while the cursor is free (RIGHT CLICK) or the
+  timeline is dragged, and at the run's end (SPACE plays it again). Then they
+  fade out in 0.3 s, paused too: a paused frame is where the runner's lines are
+  read. They come back at once. FLY's keys, the wheel and the mouse do not
+  bring them back.
+- **Every key acts while they are away**, and the same press brings them back.
+- **No new key and no other place.** A hide key would be one more key for what
+  the bar does by itself (the hide-all key still hides everything); the top has
+  the title, the timer and the splits; a key row at the right still meets a
+  long line. "On hover" cannot be a mouse move: the mouse looks or turns the
+  view, and is never unlocked in play.
+- **Nothing is left on screen while they are away** (no thin progress line:
+  the timer has the time, check 23b). How to bring them back is the key row
+  seen at the start and the tick's hint.
+- **Views > REPLAY > Auto-hide bar**, a tick, on by default; off keeps them
+  up, as before. `[Runs] ReplayBarAutoHide`.
+- **The bottom-left corner is the game's lines'.** Nothing of the overlay is
+  drawn there while the bar is away. The input overlay no longer goes to the
+  bottom left in a replay (that replaces the mock's place, T-0712-modes `rp
+  .inp`, I-0215): it keeps the place Edit HUD gave it and is only lifted clear
+  of the room the bar and key row take, the same room whether they are up or
+  away, so it never moves as they come and go.
+- **Telling the runner's from the watcher's** (the inventory decision of
+  2026-12-22 named the replay bar for it): with the bar away the replay's
+  title at the top, which stays, does that.
+- The watcher's own lines go off screen for the replay (T-1130); the runner's
+  are drawn at the game's own place, which this leaves free (T-1603, below).
+
+## The runner's bottom-left lines in a replay (T-1603, 2026-12-23)
+
+From I-0611; the author: the lines "keep as is", in the game's own place. How
+is the thread's pick, for him to change after a look:
+
+- **The game's own lines, piece by piece**: what to gather, items taken, can't
+  carry more, tutorials with their key. Each text, picture, colour, fade and
+  slide is recorded as the game draws it (`UiTrack.Lines`, `ul|<kind>`) and put
+  on a copy of the game's own line of that kind, by the replay's clock.
+- **In every view**, as the stat dial is, not in first person only: they are on
+  the runner's screen and stand on nothing in the world.
+- **Gone when the runner did not see them**: the bag open, asleep, the game's
+  HUD switched off. The watcher's own come back when the replay ends.
+- **They make way for the bar** (T-1608; the first look in game showed them
+  through it, both hard to read): gone while it is up, in as it fades out,
+  paused too. With Auto-hide bar off they stay away; where no bar is drawn
+  (the HUD hidden) they show.
+- **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
+- Runs recorded before have none. A quick load needs nothing.
+
+## Seven open design choices answered (author, 2026-12-23, project chat)
+
+- **Practice times follow the timer's Decimals setting** (T-0922), lists and
+  tables, LOCAL and ONLINE alike, minutes always (`0:06.77`). A delta that
+  rounds to zero is a plain grey `0.00`: no sign, no green or red.
+- **Key hints shrink, they do not wrap** (T-0923: "wrapping is honestly ugly
+  when it happens"). At 16:10 and narrower the key row alone gets smaller, by
+  whole pixels, down to 11 px; the mode's title, bar and labels keep the
+  height's size (this replaces T-0902's one smaller scale for the whole
+  mode). A row too wide even at 11 px wraps at its full size. The finish
+  screen's keys and the search menu's key list do the same.
+- **Speed is the bare number** (T-0928): no unit after it. Its label "Speed"
+  in front stays, as every value has one (T-0336).
+- **A fresh install shows nothing under the title line** (T-0928): no HUD
+  value is ticked by default. The last one that was, the run timer popped out
+  of the panel, is off now. A runner's saved ticks are untouched. With no
+  value to bring back, Edit HUD's Values tick opens their page. While the
+  timer panel shows the clock, the Run timer value would draw nothing: its
+  row is greyed with "Shown in the Timer" under it, it is not counted, and
+  the search does not offer it (T-1605; *A feature switched off never looks
+  available*).
+- **Key hints are white, gold only under the mouse** (T-0936), cap and word
+  alike, everywhere: footers, boxes, Updates, the send box. It replaces
+  "yellow like the other footer actions" (T-0940), PLAY's yellow (T-0594) and
+  the dim caps beside a yellow word (T-0983, T-0990). The yellow marked the
+  main action of a line; its place at the right and ENTER say that already.
+  On Settings > KEYS a changed key is white too, told by its reset mark.
+  Gold stays where it is a state, never a hint: docs/ux.md check 49. The
+  small x, + and reset marks are no hints and stay grey (the coordinator's
+  call, not the author's word; I-0635).
+- **F6 NEW SPOT HERE stays on the empty Practice page** (T-0936), against the
+  mock's bare BACK.
+- **Edit HUD's headings and sliders are Settings'** (T-0937): dark bands and
+  hairline sliders, as the closing review built them, not the Edit HUD mock's.
+  The author may redesign further after a look.
+- **The first-start box moves right only where it would cover the title's
+  menu** (T-0938), 16:10 and narrower; at 16:9 it is centred, as the mock.
+- **The HUD outline stays 2 px at 1080p** (I-0335), to be looked at again.

@@ -38,6 +38,7 @@ namespace ForestOverlay.Modules
 
         private static readonly string[] GhostWords = { "MARKER", "FIGURE" };
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
+        private static readonly GUIContent TipAutoHide = new GUIContent("Hides after a few seconds, paused too; any replay key or the freed cursor brings it back.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
 
         // --- shared pieces ------------------------------------------------------------------
@@ -150,6 +151,8 @@ namespace ForestOverlay.Modules
                     .Rows(PageLook).TipWhen(BuildingsTip);
             settings.Tick(this, SettingGroups.Replay, 50, "views.replay.events", "Events", EventsNow, SetEvents)
                     .Rows(PageLook).TipWhen(EventsTip);
+            settings.Tick(this, SettingGroups.Replay, 55, "views.replay.autohide", "Auto-hide bar", BarAutoHideNow, SetBarAutoHide)
+                    .Rows(PageLook).Tip(TipAutoHide);
             // the Dev build's value chooser (WATCH itself lives only in the Practice tab, T-0981)
             settings.Part(this, SettingGroups.Replay, 60, "views.replay.values", DrawValuesPart);
 
@@ -193,6 +196,12 @@ namespace ForestOverlay.Modules
         private GUIContent BuildingsTip() { return _replayBuildText.text.Length > 0 ? _replayBuildText : TipBuildings; }
         private bool EventsNow() { return _replayMarkersCfg.Value; }
         private void SetEvents(bool on) { _replayMarkersCfg.Value = on; }
+        private bool BarAutoHideNow() { return _barAutoHideCfg.Value; }
+        private void SetBarAutoHide(bool on)
+        {
+            _barAutoHideCfg.Value = on;
+            Ctx.Log.LogInfo("Replay camera: auto-hide bar set to " + (on ? "on" : "off") + ".");
+        }
         private GUIContent EventsTip() { return _replayText.text.Length > 0 ? _replayText : TipEvents; }
 
         // `bx`, `bw` below: the column's band extent; its rows sit BandPad inside it (T-0882).

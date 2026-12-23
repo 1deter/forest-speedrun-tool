@@ -8,7 +8,8 @@ namespace ForestOverlay.Data
     // writers listed from the decompiled game, gotcha 102): `Dead`, the
     // hanging's `upsideDown`, the drag-away's two cannibal clones, the
     // inventory's Death view (the setter turns any view into Death while
-    // `Dead`), the dead cameras, and three PlayerStats Invokes. Not signs:
+    // `Dead`), the dead cameras, and four PlayerStats Invokes. A death in
+    // the water has only its Invokes: `Dead` stays unset. Not signs:
     // CutSceneWake / CutSceneBlackToMorning (the intro's knock-out),
     // CheckArmsStart (also a new game's Start), ResetHit (every hit).
     // ------------------------------------------------------------------
@@ -16,17 +17,29 @@ namespace ForestOverlay.Data
     {
         /// PlayerStats Invokes queued only by the death chain (FallDownDead
         /// and KnockOut: BlackScreen; BlackScreen and the drag-away:
-        /// KillPlayer; a real death and KillMeFast: GameOver).
-        public static readonly string[] Signs = { "BlackScreen", "KillPlayer", "GameOver" };
+        /// KillPlayer; a real death and KillMeFast: GameOver; a drowning and a
+        /// shark's kill: KillMeFast, 7 s later).
+        public static readonly string[] Signs = { "BlackScreen", "KillPlayer", "KillMeFast", "GameOver" };
 
         /// Cancelled when a death is ended: the signs plus the wake-up's
         /// own (WakeFromKnockOut) and the multiplayer / VR ones FallDownDead
         /// queues.
         public static readonly string[] Cancelled =
         {
-            "BlackScreen", "KillPlayer", "GameOver", "CheckArmsStart", "PlayWakeMusic",
+            "BlackScreen", "KillPlayer", "KillMeFast", "GameOver", "CheckArmsStart", "PlayWakeMusic",
             "resetInjuredBool", "disablePlayerControl", "EnableGhostMode",
         };
+
+        /// How often HudGui.ShowHud(true) is due to end a death. ShowHud is a counter
+        /// (each hide needs its own show) and a drowning queues one KillMeFast per hit,
+        /// each hiding the HUD again. All `hides` are taken back, a book's open at the
+        /// death too: ending the death leaves the book's view, so nothing closes it later.
+        /// At least once, as the game's own wake-up (also when unknown, -1); a show too
+        /// many does nothing, the counter stops at 0.
+        public static int HudShows(int hides)
+        {
+            return hides > 1 ? hides : 1;
+        }
 
         /// What shows the death still playing, for the log; "" when nothing
         /// does. `pending` is the first sign Invoke still queued, or null.

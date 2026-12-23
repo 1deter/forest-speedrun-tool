@@ -188,7 +188,7 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // Called from inside PlayerStats.CheckDeath / Fell. Cheap, no throw.
+        // Called from inside PlayerStats.CheckDeath / Fell / DeathInWater. Cheap, no throw.
         // Run mode: no revive unless the category allows it; Reload save on
         // death follows the category - the game's own load, a QoL saving
         // menuing (author, 2026-10-02); Skip the title screen decides in a

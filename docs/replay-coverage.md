@@ -75,7 +75,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; models, card, hints and cursor match in game; the card's exact height and the cog's turn fixed after it, not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
 | Notes, pictures, tapes looked at | yes, not seen in game yet | ? | ? | which picture or drawing, the film from its start (T-1218); after a jump on the bar the film stands still |
 | Pause menu | a marker; the cursor and clicks are recorded, not shown | closed | closed | |
-| The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
+| The game's messages (item taken, "can't carry any more", GATHER ...) | the runner's, at the game's place, in every view, new runs only, not seen in game yet; the watcher's own are hidden meanwhile | partly | yes | *Bombs* (T-1603) |
 
 ## Living things
 
@@ -96,7 +96,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game); a stick put in was black, brown since T-1585 (the same) |
+| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit (a heap of whole copies until T-1589, not yet seen in game; a raft that was steered in the run is shown unhit), collapse, also of what the run built (T-1213, not yet seen in game); a stick put in is brown (T-1585, seen in game) and a ghost before that, also when it is still in the live blueprint (T-1587, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
 | Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
@@ -109,7 +109,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Caves and lab loaded where the runner is | yes | yes | yes | |
 | Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
 | Traps set and sprung | mostly | ? | ? | sprung as recorded, a spike trap built in the run also as it is set (T-1213, T-1580, not yet seen in game); trip wires (T-1220, the same); a trap set again stands sprung until then (I-0427) |
-| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap (T-1220, the same); weapon racks (guns seen in game) and garden beds since T-1583, a bow and the armour, food and drying racks since T-1584, new runs only, not yet seen in game; on a raft that rides on, what hangs on its rack stays where the rack last stood still |
+| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap (T-1220, the same); weapon racks (guns seen in game) and garden beds since T-1583, a bow and the food and drying racks since T-1584 (all seen in game), armour since T-1587 (not yet seen in game), new runs only; one that stood before the run is not drawn when the watcher stood about 25 m or more away (T-1226's gap by the look of it, not proved); on a raft that rides on, what hangs on its rack stays where the rack last stood still |
 | Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | a raft built in the run that floated on by itself and still stands is seen too early and twice; they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, seen in game); past nightfall the moon, the night's brightness and sounds too (T-1221, not yet seen in game) |

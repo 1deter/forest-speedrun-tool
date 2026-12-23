@@ -96,19 +96,27 @@ namespace ForestOverlay.Data
     // rack, a garden, a fire); those are not known by number, so the run says which it means:
     //
     //   uc|<card>|<path>              where the card is in the game's HUD
+    //
+    // The last card is the game's lines at the bottom left (GATHER LOGS 1/92, an item taken, a
+    // tutorial; T-1603). They come and go, several of a kind at once, so a piece's path starts with
+    // its kind and which of them it is, and its place is from the piece it hangs on: a line that
+    // slides in is then one piece that moves, not all of its texts anew.
+    //
+    //   ul|<kind>                     a kind of line that came up, by its name in the game
     // ------------------------------------------------------------------
     public sealed class UiTrack
     {
         /// The cards; Game/UiWatch says what they are in the game.
-        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Holder = 10, Holders = 16, Extra = Holder + Holders, Extras = 64, Cards = Extra + Extras;
+        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Holder = 10, Holders = 16, Extra = Holder + Holders, Extras = 64, Lines = Extra + Extras, Cards = Lines + 1;
 
         /// Shown while no menu is open; the others belong to the inventory.
         public static bool InWorld(int card) { return card >= Blueprint; }
         /// Stands on a place in the world.
-        public static bool Follows(int card) { return card == Blueprint || card == Trap || card >= Holder; }
+        public static bool Follows(int card) { return card == Blueprint || card == Trap || (card >= Holder && card < Lines); }
 
         // Safety stops, far above two hours of play.
         public const int MaxWidgets = 2000;
+        public const int MaxKinds = 200;
         public const int MaxStates = 60000;
         public const int MaxChanges = 400000;
 
@@ -134,6 +142,14 @@ namespace ForestOverlay.Data
         private readonly KeyList<Change>[] _places = new KeyList<Change>[Cards];
         private readonly Dictionary<string, int> _known = new Dictionary<string, int>();
 
+        /// The kinds of line that came up, each once.
+        public readonly List<string> Kinds = new List<string>();
+
+        public void Kind(string kind)
+        {
+            if (!string.IsNullOrEmpty(kind) && Kinds.Count < MaxKinds && !Kinds.Contains(kind)) Kinds.Add(kind);
+        }
+
         /// Where each card from Extra on is in the game's HUD; null = not said.
         private readonly string[] _where = new string[Extras];
         internal readonly List<int> Told = new List<int>();   // those said, in their order
@@ -141,12 +157,12 @@ namespace ForestOverlay.Data
         /// The card (Extra or more) is the one at `path`. The first word counts.
         public void Tell(int card, string path)
         {
-            if (card < Extra || card >= Cards || string.IsNullOrEmpty(path) || _where[card - Extra] != null) return;
+            if (card < Extra || card >= Lines || string.IsNullOrEmpty(path) || _where[card - Extra] != null) return;
             _where[card - Extra] = path;
             Told.Add(card);
         }
 
-        public string WhereOf(int card) { return card >= Extra && card < Cards ? _where[card - Extra] : null; }
+        public string WhereOf(int card) { return card >= Extra && card < Lines ? _where[card - Extra] : null; }
 
         public UiTrack()
         {
@@ -304,7 +320,7 @@ namespace ForestOverlay.Data
 
         // --- the lines -----------------------------------------------------------------
 
-        public static bool IsLine(string first) { return first == "u" || first == "uc" || first == "uw" || first == "us" || first == "up"; }
+        public static bool IsLine(string first) { return first == "u" || first == "uc" || first == "ul" || first == "uw" || first == "us" || first == "up"; }
 
         /// One line of a file; a broken one, or one out of its order, is skipped.
         public void Parse(string[] p)
@@ -315,6 +331,11 @@ namespace ForestOverlay.Data
             if (p[0] == "uc")
             {
                 if (p.Length >= 3 && int.TryParse(p[1], NumberStyles.None, inv, out of)) Tell(of, UiState.Words(p[2]));
+                return;
+            }
+            if (p[0] == "ul")
+            {
+                if (p.Length >= 2) Kind(UiState.Words(p[1]));
                 return;
             }
             if (p[0] == "uw")

@@ -546,6 +546,7 @@ namespace ForestOverlay.Modules
                     // a line Edit HUD offers no row for is not offered here either (T-0806)
                     if (hudLine >= 0 && !HudLines.Offered(hudLine) && !HudLines.IsItemSlot(hudLine)) continue;
                     if (hudLine >= 0 && !Host.ModuleShown(HudLines.All[hudLine].Module)) continue;   // nor one of a feature that is off (T-1250)
+                    if (Host.Hud != null && Host.Hud.Widgets.HeldByTimer(hudLine)) continue;   // nor the Run timer while the timer panel holds the clock
                     HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
                     if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
                     {
@@ -852,7 +853,7 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (HelpKeyDown(e)) return;
             WinPx.Label(new Rect(Pad, 30f, w, 22f), HelpTitle, UiKit.Title);
-            WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, HelpDim());
+            WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, _row);
             float y = 76f;
             // The tags first: what Enter does on each kind of row.
             for (int k = 0; k <= SearchLabels.KindAction; k++)

@@ -206,8 +206,7 @@ namespace ForestOverlay.Game
             List<GameObject> holds = HungReader.HoldsOf(h.Owner, h.Member, ref h.Holds);
             for (int i = 0; i < holds.Count; i++)
             {
-                if (holds[i] == null) continue;
-                holds[i].GetComponentsInChildren<Renderer>(false, _drawn);
+                HungReader.DrawnBelow(holds[i], _drawn);
                 for (int k = 0; k < _drawn.Count; k++)
                     if (_drawn[k].enabled) { _drawn[k].enabled = false; h.Off.Add(_drawn[k]); }
             }

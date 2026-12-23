@@ -54,7 +54,7 @@ namespace ForestOverlay.Data
         private readonly Kind _props = new Kind(), _bodies = new Kind(), _prompts = new Kind(), _parts = new Kind();
         private readonly List<int> _running = new List<int>();   // sounds that run on and are not over
         private readonly List<int> _way = new List<int>();       // how many places of each are written
-        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves, _pictures, _told;
+        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves, _pictures, _told, _kinds;
         private readonly int[] _menuNext = new int[MenuTrack.Kinds];
 
         internal ReplayLines(Attempt attempt) { _a = attempt; }
@@ -301,6 +301,7 @@ namespace ForestOverlay.Data
                 int card = set.Told[_told++];
                 to.Append("uc|").Whole(card).Append('|').Append(UiState.Line(set.WhereOf(card))).End();
             }
+            else if (_kinds < set.Kinds.Count) to.Append("ul|").Append(UiState.Line(set.Kinds[_kinds++])).End();
             else if (_pieces < set.Widgets.Count)
             {
                 UiTrack.Widget w = set.Widgets[_pieces];

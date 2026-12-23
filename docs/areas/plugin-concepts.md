@@ -511,7 +511,8 @@ concept before changing its feature. Where the code lives:
   centre on the tool title's line and the key row at the bottom (28 px at
   1080 p): ESC DONE then the mode's keys, each a dark cap (14 px, a thin
   light edge) naming the bound key and a white word with a 1 px black
-  outline, evenly spaced, wrapping upward on a narrow screen; no
+  outline, evenly spaced, the row alone getting smaller on a screen too
+  narrow for it (T-0923; at 11 px it wraps upward instead); no
   background blocks (notices and the run code keep theirs). While a mode
   is on the HUD column hides but its FOREST OVERLAY line (`OverlayModule.ModeOn`).
   KEY HINTS on Settings > GENERAL (`Core/KeyHints`, `[Modes] KeyHints*`, on by
@@ -560,8 +561,11 @@ concept before changing its feature. Where the code lives:
   move as recorded (what happened up to 0.25 s before the clock started, the pickup that
   started it, is there from 0.000: T-1369), in the picture alone; at the end
   the watcher's own world is back (T-1212, T-1210,
-  T-1211, T-1213 to T-1215). For the whole replay the game's bottom-left lines go off screen
-  (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
+  T-1211, T-1213 to T-1215). The replay bar and its key row hide themselves while the run
+  plays and come back on any replay key, the freed cursor and the end (`Data/ReplayBarTuck`,
+  T-1601; decisions.md *The replay bar steps aside while the run plays*), so the bottom-left
+  corner stays the game's lines'; the watcher's own lines go off screen for the whole replay
+  (`Game/GameHudLines`, T-1130) and the runner's are drawn there while the bar is away (T-1603, T-1608), and there is no harm while watching, and
   no healing: damage is skipped and the breath held, as in noclip (T-1100, T-1181, T-1367). Before the run's
   first reading (one frame in) it shows that reading (T-1364). A recording with no
   spot, a spot with no start state and a run

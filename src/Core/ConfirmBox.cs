@@ -137,7 +137,7 @@ namespace ForestOverlay.Core
             MenuRows.Text(new Rect(x + kw + 10f, y, MenuRows.Width(BackText, 13, false) + 2f, 18f), BackText, 13, TextAnchor.MiddleLeft, bt, false);
             float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(_action, 13, false);
             float yx = x + iw - ew - 10f - aw - 2f;
-            Color t = MenuRows.Hot(_yes) ? MenuRows.Hover : MenuRows.Yellow;
+            Color t = MenuRows.Hint(true, MenuRows.Hot(_yes));
             MenuRows.KeyCap(yx, y + 9f, EnterText, t, MenuRows.CapSize);
             MenuRows.Text(new Rect(yx + ew + 10f, y, aw + 2f, 18f), _action, 13, TextAnchor.MiddleLeft, t, false);
         }

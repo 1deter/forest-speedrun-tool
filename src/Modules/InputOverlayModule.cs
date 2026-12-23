@@ -538,9 +538,9 @@ namespace ForestOverlay.Modules
             float x, y;
             if (_resizing != 0) { x = _resizeX; y = _resizeY; }
             else if (_dragging) { x = _dragX; y = _dragY; }
-            else if (ReplayPlace(ui, h, out x, out y)) { }
             else if (_xCfg.Value < 0f || _yCfg.Value < 0f) KeyBlock.DefaultOrigin(ui.VW, ui.VH, w, h, out x, out y);
             else { x = ui.PosX(_xCfg.Value); y = ui.PosY(_yCfg.Value); }
+            if (_resizing == 0 && !_dragging) y = ReplayLift(ui, h, y);
             // Kept ScreenMargin in from every edge, so the dashed frame (drawn
             // outside the block) stays whole: an old layout's origin near the
             // bottom put the taller block flush with it (tester run 36).
@@ -549,18 +549,16 @@ namespace ForestOverlay.Modules
             return new Rect(x, y, w, h);
         }
 
-        // In a replay with its bar up (T-0783, forest-ux I-0215; mock rp .inp: left 40, bottom 112 at
-        // 1080 p): the block sits at the bottom left, clear above the bar and its key row, whatever
-        // its saved place - which comes back when the replay ends (nothing is saved here).
-        private bool ReplayPlace(UiScale ui, float h, out float x, out float y)
+        // In a replay (T-1601, replacing T-0783's bottom-left place, mock rp .inp: that corner is the
+        // game's own lines', author 2026-12-23): the block keeps its own place and is only lifted clear
+        // of the room the bar and its key row take - the same room while they are away, so it never
+        // moves as they come and go. Nothing is saved here: its place is back when the replay ends.
+        private float ReplayLift(UiScale ui, float h, float y)
         {
-            x = y = 0f;
             ReplayShow r = Ctx.Replay;
-            if (r == null || !r.On || r.ClearBottom <= 0f || Editing) return false;
+            if (r == null || !r.On || r.ClearBottom <= 0f || Editing) return y;
             float f = ui.F > 0f ? ui.F : 1f;
-            x = Mathf.Round(KeyRowLayout.Left * KeyRowLayout.Scale(Screen.height, Screen.width)) / f;
-            y = ui.VH - r.ClearBottom / f - h;
-            return true;
+            return KeyBlock.LiftedY(y, h, ui.VH, r.ClearBottom / f);
         }
 
         public override void DrawScreen()
@@ -901,7 +899,7 @@ namespace ForestOverlay.Modules
             if (_capturing)
             {
                 WinPx.Label(new Rect(0f, y, w * 0.6f, EditRows.RowH - 4f), WaitingText, EditRows.Label);
-                WinPx.Label(new Rect(w * 0.6f, y, w * 0.4f, EditRows.RowH - 4f), CancelText, UiKit.HintStyle);
+                WinPx.Label(new Rect(w * 0.6f, y, w * 0.4f, EditRows.RowH - 4f), CancelText, EditRows.Label);
                 y += EditRows.RowH;
             }
             else

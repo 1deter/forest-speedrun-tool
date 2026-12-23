@@ -81,10 +81,22 @@ namespace ForestOverlay.Data
 
         /// The question's rectangle for its size `w` x `h`: first shown (`fresh`) or on a screen of
         /// another size, centred at `top`; else where the runner left it (its rows changed). A box
-        /// placed on a wide screen sat off a narrower one (T-1049).
-        public static WinRect Question(WinRect now, bool fresh, bool screenChanged, float screenW, float top, float w, float h)
+        /// placed on a wide screen sat off a narrower one (T-1049). `clearOf`: the right end of what it
+        /// must not cover (the title's menu, AskBoxLayout.TitleMenuRight), 0 for nothing: centred it
+        /// moves right only as far as that needs, and never off the screen (author, 2026-12-23, T-0938).
+        public static WinRect Question(WinRect now, bool fresh, bool screenChanged, float screenW, float top, float w, float h, float clearOf)
         {
-            return fresh || screenChanged ? new WinRect((screenW - w) * 0.5f, top, w, h) : new WinRect(now.X, now.Y, w, h);
+            if (!fresh && !screenChanged) return new WinRect(now.X, now.Y, w, h);
+            float x = (screenW - w) * 0.5f;
+            float last = screenW - w - AskBoxLayout.EdgeGap;
+            if (clearOf > x && last > x) x = clearOf < last ? clearOf : last;
+            return new WinRect(x, top, w, h);
+        }
+
+        /// The box still stands where it was put at (`x`, `y`): the runner has not dragged it (whole pixels round it by a part of a unit).
+        public static bool Undragged(WinRect now, float x, float y)
+        {
+            return System.Math.Abs(now.X - x) < 1.5f && System.Math.Abs(now.Y - y) < 1.5f;
         }
 
         private void Store(WindowMode m, WinRect r)

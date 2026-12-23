@@ -21,7 +21,9 @@ namespace ForestOverlay.Game
     //                  the title screen); else the capture: WakeInCave ->
     //                  hangingInCaveCutScene (the rope `hangingPlayerRopeGo`
     //                  parented to the hips, upside down, no control)
-    //   KillMeFast (drowning) and EndgameWakeUp (the boss fight) likewise.
+    //   DeathInWater (drowning, a shark) -> Invoke KillMeFast (7 s), `Dead`
+    //                  unset -> dead cam, Invoke GameOver (6 s)
+    //   EndgameWakeUp (the boss fight) likewise.
     // A Full load builds a new player, so none of it survives. A restore
     // in place keeps the live PlayerStats: its pending Invokes fired after
     // the restore (GameOver: the menu), its coroutines carried on (the
@@ -136,6 +138,9 @@ namespace ForestOverlay.Game
                 Cameras(local);
                 Hud(local, stats);
                 DeathTools.ClearBlood();
+                // Left at 0, the next hit kills: under water before the restore has put the save's back, after a Go at any time.
+                object health = Get(stats, "Health");
+                if (health is float && (float)health < 1f) DeathHooks.RestoreHealth(stats);
 
                 // Whatever still shows the death means a step did not take:
                 // the caller loads instead.
@@ -351,9 +356,17 @@ namespace ForestOverlay.Game
         private static void Hud(Type local, object stats)
         {
             object hud = Static(SceneType(), "HudGui");
-            if (hud != null) Call(hud, "ShowHud", true);
+            if (hud != null)
+                for (int n = DeathProgress.HudShows(HudHides(hud)); n > 0; n--) Call(hud, "ShowHud", true);
             object scene = Get(stats, "sceneInfo");
             if (scene != null) Call(scene, "EnableMusic");
+        }
+
+        // HudGui's private counter (IL: ShowHud(false) adds one, true takes one off); -1 = not there.
+        private static int HudHides(object hud)
+        {
+            object n = hud != null ? Get(hud, "_hudCameraOffCounter") : null;
+            return n is int ? (int)n : -1;
         }
 
         // ------------------------------------------------------------------

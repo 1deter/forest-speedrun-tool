@@ -1265,7 +1265,7 @@ known). A fresh launch has both. Its buttons still work on it
 looks it up by path (T-0247).
 
 The plugin's quick-load and practice revive (`Game/DeathHooks.cs`,
-`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath` and `Fell`, so nothing of the
+`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath`, `Fell` and `DeathInWater`, so nothing of the
 death sequence has run when they act.
 
 **The death chain and a restore in place** (decompiled `PlayerStats` +
@@ -1281,7 +1281,10 @@ off, `deathBool`, both FSMs `toDeath`, `Invoke("BlackScreen", 4)`) ->
 `hangingInCaveCutScene`: upside down, `hangingBool`, no rotator, the rope
 `CutScene/hangingPlayerRopeGo` parented to `hipsJnt`; the release is
 `releaseFromHanging` once the plane axe is in hand). A real death:
-`DeadCam` + `PlayerDeadCam`, `Invoke("GameOver", 6)`. **Not in the save:**
+`DeadCam` + `PlayerDeadCam`, `Invoke("GameOver", 6)`. In the water:
+`DeathInWater` (`Dead` stays unset) -> `Invoke("KillMeFast", 7)` -> the
+same cameras and `GameOver`; until then every hit calls `CheckDeath` again
+(bridge: 35 times in one drowning). **Not in the save:**
 `DeadTimes`, `doneDragScene`, `Dead` (bridge: set, capture, change,
 restore in place - the live value stays; a Full load gives 0 / false), so
 a restore in place after a capture made the next death a real one. **The
@@ -3680,7 +3683,11 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   `SkinnedMeshRenderer` whose own transform is about 1 km off: its bones say
   where it is. `MultiItemRack` (`ArmorMannequinBuilt`, `FoodHolderLarge_Built new`,
   script on `Trigger`): `_slots` (`SlotInfo[]`), each with `_slotTr`, and by IL
-  `_items[]._renderers`; `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
+  `_items[]._renderers` (`RendererInfo[]`, a plain class with `_renderer`, whose own
+  object `UpdateRenderers` switches on, and `_mat`; all armour a slot can wear is
+  there, switched off (Unity's `GetComponentsInChildren(false)` returned them all the same:
+  it takes the very object it is called on, by Unity's manual and a bad recording); live and IL 2026-12-23,
+  pc-2026-12-23e-tester2 on claude/project-thread-hea888); `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
   gets `Cook` objects by IL (the rest live 2026-12-23,
   tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
@@ -4285,6 +4292,13 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   `playerAnimatorControl.upsideDown` (IL; not checked live).
   `PlayerTuts` (hunger, thirst, low health, step tutorials) and
   `BuildMissionWidget` share the grid.
+- **A line's pieces** (widget dump over the bridge, 2026-12-23, T-1419):
+  `30 BuildMissionWidget(Clone)001/BM Show Container/BM Hide Container/BM
+  Crossoff 2 Container/BM Crossoff 1 Container/{BM_Gather, BM_Number, BM_Name}`
+  and `220 Tutorial_OpenBook/Tut ShowContainer/{Name, Name 2, Sprite tut,
+  Tutorial ActionIconSprite}`. Every container is a bare `UIWidget`; the
+  tutorial's key is a pooled icon under `ActionIconCamera` that stands on
+  `Tutorial ActionIconSprite`. What the crossing off moves: not read.
 - **How a line's text is drawn** (bridge + IL, 2026-10-16, T-0335): the
   game's template label has `effectStyle` None (plain yellow, no
   outline, shadow or backing plate - the container is a bare

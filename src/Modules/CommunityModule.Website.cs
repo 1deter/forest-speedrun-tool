@@ -368,6 +368,14 @@ namespace ForestOverlay.Modules
         /// Counts every change of the list or of a row's labels: the ONLINE page rebuilds its rows when it moves.
         public int WebVersion { get; private set; }
 
+        /// The best times' decimals: the timer's setting, kept by the Practice page (T-0922).
+        public int WebPlaces
+        {
+            get { return _webPlaces; }
+            set { if (_webPlaces == value) return; _webPlaces = value; WebRelabel(); }
+        }
+        private int _webPlaces = 2;
+
         private void WebRelabel()
         {
             WebVersion++;
@@ -375,11 +383,11 @@ namespace ForestOverlay.Modules
             {
                 SiteSpot s = WebSpots[i].Spot;
                 WebSpots[i].Title.text = s.Name;
-                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : SiteSpots.TimeText(s.Best);
+                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : SpotClock.Time(s.Best, _webPlaces);
                 StringBuilder sb = new StringBuilder(s.Name);
                 if (s.By.Length > 0) sb.Append("  by ").Append(s.By);
                 sb.Append("  -  ").Append(s.Runs).Append(s.Runs == 1 ? " run" : " runs");
-                if (!float.IsNaN(s.Best)) sb.Append(", best ").Append(SiteSpots.TimeText(s.Best));
+                if (!float.IsNaN(s.Best)) sb.Append(", best ").Append(SpotClock.Time(s.Best, _webPlaces));
                 if (WebSpots[i].Added) sb.Append("  [added]");
                 else if (WebSpots[i].Mine) sb.Append("  [in the local list]");
                 WebSpots[i].Label.text = sb.ToString();

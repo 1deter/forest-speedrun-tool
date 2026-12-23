@@ -2,6 +2,22 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 41)
+
+- **2026-12-23 (project mode: merge thread, batch 40; v0.24.496
+  pre-release, .442-.496 wait for the promote):** released a shark's kill as a
+  death (T-1598), the mouse after a death or a closed window (T-1016), bows,
+  food and drying racks (T-1584), old gates and blueprint sticks (T-1585) in
+  replays. Passed in game at 4e8df1e25.
+  Known: armour on a mannequin is not recorded (T-1584 stays open for it); a
+  restart within 7 s of a water death ends at the title (I-0631), one drowning
+  logs many deaths (I-0632), both fixed on `claude/project-thread-46cta3`.
+  Owed in game: a long run (T-1395, T-1595), a stew in T-1552, most game
+  commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
+  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
+  T-1606 and T-1602 (water deaths), T-1601, T-1603, T-1605, the design answers.
+  Parked: docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 40)
 
 - **2026-12-23 (project mode: merge thread, batch 39; v0.24.495

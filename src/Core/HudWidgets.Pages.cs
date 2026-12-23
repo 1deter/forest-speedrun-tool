@@ -57,6 +57,18 @@ namespace ForestOverlay.Core
 
         private bool LineShown(int i) { return ModuleShown == null || ModuleShown(HudLines.All[i].Module); }
 
+        /// Whether the timer panel draws the run's clock now (RunTimerModule sets it): the Run timer value
+        /// then draws nothing, so its row is greyed with the reason and it counts as no value.
+        public Func<bool> ClockInTimer;
+
+        /// The value at `i` is the Run timer while the timer panel holds the clock. Its tick stays as left.
+        public bool HeldByTimer(int i)
+        {
+            return i >= 0 && i == RunTimerLine && ClockInTimer != null && ClockInTimer();
+        }
+
+        private static readonly int RunTimerLine = HudLines.IndexOfKey("ShowRunTimer");
+
         /// The left edge, in HUD units, of the left-most element drawn now
         /// in the right half of the screen and reaching into its top 60 %
         /// (the timer at the top right), or -1: what a panel drawn from the
@@ -131,6 +143,7 @@ namespace ForestOverlay.Core
 
         private static readonly GUIContent EditHudTitle = new GUIContent("Edit HUD");
         private static readonly GUIContent ValuesRowText = new GUIContent("Values");
+        private static readonly GUIContent ClockInTimerText = new GUIContent("Shown in the Timer");
         private readonly GUIContent _valuesCount = new GUIContent("");
         private int _valuesCountFor = -1;
         private static readonly GUIContent ProfileRowText = new GUIContent("Profile");
@@ -273,10 +286,10 @@ namespace ForestOverlay.Core
         private float DrawValuesRow(float y, float w, HudSettings settings)
         {
             // A tick for the values: on while any is ticked; off hides them
-            // all, on brings them back (the defaults when none were kept).
+            // all, on brings them back (with none kept it opens their page to pick from).
             int n = 0;
             for (int i = 0; i < HudLines.All.Length; i++)
-                if (Toggled(settings, i) && LineShown(i) && settings.Shows(i)) n++;   // what is on screen; the tick switches the rest along
+                if (Toggled(settings, i) && LineShown(i) && !HeldByTimer(i) && settings.Shows(i)) n++;   // what is on screen; the tick switches the rest along
             if (n != _valuesCountFor)
             {
                 _valuesCountFor = n;
@@ -289,8 +302,7 @@ namespace ForestOverlay.Core
             if (ticked != n > 0)
             {
                 // Off keeps the set the runner had (in the profile, so it
-                // survives a restart); on brings it back, or the title line
-                // when there is none.
+                // survives a restart); on brings it back.
                 string kept = _valuesOffCfg.Value ?? "";
                 bool any = false;
                 if (!ticked)
@@ -303,17 +315,18 @@ namespace ForestOverlay.Core
                 else
                 {
                     for (int i = 0; i < HudLines.All.Length; i++)
-                        if (Toggled(settings, i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
+                        if (Toggled(settings, i) && LineShown(i) && !HeldByTimer(i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
+                    // nothing kept that would show: a new profile starts with no value (T-0928), so there is nothing to bring back
+                    if (!any) { GoTo(Page.Values); return y; }
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
-                    if (!Toggled(settings, i) || (ticked && !any && !LineShown(i))) continue;   // the defaults: not over a hidden value's own tick
-                    // nothing kept: the lines a new profile starts with (the title is fixed, no row, T-0782)
-                    bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].DefaultOn);
+                    if (!Toggled(settings, i)) continue;
+                    bool on = ticked && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey);
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
                 _valuesOffCfg.Value = ticked ? "" : kept;
-                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (any ? "on again (the ones shown before)" : "on (the default ones)") : "off") + ".");
+                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? "on again (the ones shown before)" : "off") + ".");
             }
             return y;
         }
@@ -348,6 +361,12 @@ namespace ForestOverlay.Core
                 bool shown = settings.Shows(i);
                 bool ticked;
                 float rowY = y;
+                if (HeldByTimer(i))
+                {
+                    EditRows.DeadLink(ref y, w, shown ? 1 : 0, _toggleNames[i]);
+                    y += UiText.Draw(EditRows.LinkTextX, y, w - EditRows.LinkTextX, ClockInTimerText, UiKit.HintStyle) + 4f;
+                    continue;
+                }
                 GUIContent where = IsFree(i) ? FreeWord : IsDocked(i) ? TimerWord : NoWord;
                 bool open = EditRows.Link(ref y, w, shown ? 1 : 0, _toggleNames[i], where, false, out ticked);
                 UiKit.HintAbove(new Rect(0f, rowY, w, EditRows.LinkH), _descriptions[i]);
@@ -369,6 +388,7 @@ namespace ForestOverlay.Core
             if (i < 0 || i >= HudLines.All.Length) { GoTo(Page.Values); return y; }
             bool item = HudLines.IsItemSlot(i);
             if (item && settings.ItemName(i - HudLines.ItemFirst).Length == 0) { GoTo(Page.Values); return y; }   // removed
+            if (HeldByTimer(i)) { GoTo(Page.Values); return y; }   // its row there says why
             if (EditRows.Title(ref y, w, item ? ItemContent(settings, i - HudLines.ItemFirst) : NameOf(i), true)) { GoTo(Page.Values); return y; }
 
             // no Show tick: the Values list's row tick switches it (mock T-0712-edithud value, T-0837)

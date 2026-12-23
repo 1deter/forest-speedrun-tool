@@ -100,6 +100,7 @@ namespace ForestOverlay.Game
         /// stamps the frame while it does; it lapses by itself two frames after the last stamp):
         /// no way to die counts: CheckDeath, Fell and (Game/DeathTools) a shark's bite do nothing. Not the game's god mode, which
         /// puts health to 100 every Update: a spot captured at 40 health must start at 40.
+        /// A restore that ended a death stamps it too, until it is through (SavestateModule).
         public static int HeldFrame = -1000;
         public static bool Held() { return Time.frameCount - HeldFrame <= 2; }
 
@@ -267,6 +268,7 @@ namespace ForestOverlay.Game
                 if (IsDead(__instance)) return true;
                 if (GodMode()) return true;
                 if (Unharmed) return false;
+                if (Dying(__instance)) return true;
 
                 // Drowning is always a real death (DeathInWater ->
                 // KillMeFast -> GameOver), whatever DeadTimes says.
@@ -281,9 +283,7 @@ namespace ForestOverlay.Game
             if (__0 == 0) return true;
             try
             {
-                // Dying in the water already (single player leaves Dead unset): the same death.
-                MonoBehaviour body = __instance as MonoBehaviour;
-                if (IsDead(__instance) || (body != null && body.IsInvoking("KillMeFast"))) return true;
+                if (IsDead(__instance) || Dying(__instance)) return true;
                 return Handle(__instance, ClassifyRealOnly());
             }
             catch (Exception) { return true; }
@@ -296,7 +296,7 @@ namespace ForestOverlay.Game
             {
                 float health = (float)_health.GetValue(__instance);
                 if (health - 200f > 0f) return true;
-                if (IsDead(__instance)) return true;
+                if (IsDead(__instance) || Dying(__instance)) return true;
 
                 return Handle(__instance, Classify(__instance));
             }
@@ -401,6 +401,15 @@ namespace ForestOverlay.Game
         {
             FieldInfo dead = stats.GetType().GetField("Dead", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             return dead != null && (bool)dead.GetValue(stats);
+        }
+
+        // A death in the water leaves Dead unset in single player, and every hit until the
+        // title came here as another death (35 for one drowning, T-1602): KillMeFast is due
+        // 7 s after it, GameOver 6 s after that. A restore calls both off (DeathSequence).
+        private static bool Dying(object stats)
+        {
+            MonoBehaviour body = stats as MonoBehaviour;
+            return body != null && (body.IsInvoking("KillMeFast") || body.IsInvoking("GameOver"));
         }
 
         private static FieldInfo _godModeField;
