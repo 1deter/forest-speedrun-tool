@@ -29,6 +29,8 @@ namespace ForestOverlay.Game
         private static FieldInfo _ids, _used;
         private static UnityEngine.Object _view;
         private static float _nextSearch;
+        private static readonly System.Collections.Generic.List<int> Now = new System.Collections.Generic.List<int>();
+        private static int[] _last = new int[0];   // never written to, only replaced: the caller keeps it
 
         /// The view was found and is alive: an empty Found() is then a real
         /// none, not a view not loaded yet (T-0752, run 41's false "+5").
@@ -67,11 +69,15 @@ namespace ForestOverlay.Game
                     }
                     if (_view == null) return new int[0];
                 }
-                System.Collections.Generic.List<int> found = new System.Collections.Generic.List<int>();
-                Add(found, _ids.GetValue(_view) as IList);
-                Add(found, _used.GetValue(_view) as IList);
-                found.Sort();
-                return found.ToArray();
+                // Asked twice a second: a new array only when one more is found.
+                Now.Clear();
+                Add(Now, _ids.GetValue(_view) as IList);
+                Add(Now, _used.GetValue(_view) as IList);
+                Now.Sort();
+                bool same = Now.Count == _last.Length;
+                for (int i = 0; same && i < _last.Length; i++) same = Now[i] == _last[i];
+                if (!same) _last = Now.ToArray();
+                return _last;
             }
             catch (Exception) { return new int[0]; }
         }
@@ -105,9 +111,10 @@ namespace ForestOverlay.Game
         private static void Add(System.Collections.Generic.List<int> found, IList list)
         {
             if (list == null) return;
+            System.Collections.Generic.List<int> ids = list as System.Collections.Generic.List<int>;   // typed: no box for each id
             for (int i = 0; i < list.Count; i++)
             {
-                int id = (int)list[i];
+                int id = ids != null ? ids[i] : (int)list[i];
                 if (!found.Contains(id)) found.Add(id);
             }
         }

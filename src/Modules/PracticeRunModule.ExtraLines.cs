@@ -134,6 +134,13 @@ namespace ForestOverlay.Modules
                 if (tok == ExtraPicks.Pb) { run = pb; name = "Personal best"; }
                 else if (tok == ExtraPicks.Last) { run = _timer.Attempts.Count > 0 ? _timer.Attempts[_timer.Attempts.Count - 1] : null; name = "Last run"; }
                 else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(); name = "Best segments"; }
+                else if (tok.StartsWith(ExtraPicks.RunnerPrefix) && !OnlineOn)
+                {
+                    // the pick is kept, nothing of it shows with Online off (I-0461)
+                    SetExtraRun(i, null, "", XOk);
+                    sig *= 6;
+                    continue;
+                }
                 else if (tok.StartsWith(ExtraPicks.RunnerPrefix))
                 {
                     string id = tok.Substring(ExtraPicks.RunnerPrefix.Length);

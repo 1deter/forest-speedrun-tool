@@ -227,6 +227,13 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Typed text the row cannot keep: red while it is typed (I-0137). Nothing typed is not red.
+        public static bool Bad(string typed)
+        {
+            float v;
+            return !string.IsNullOrEmpty(typed) && !TryParse(typed, float.MaxValue, out v);
+        }
+
         /// "0.5", "30", "1.25": no unit mark.
         public static string Format(float v)
         {

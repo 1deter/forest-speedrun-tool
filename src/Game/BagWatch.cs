@@ -53,7 +53,8 @@ namespace ForestOverlay.Game
         private static Behaviour _over;
         private static int _turn, _count;
         private static float _nextScan;
-        private static bool _open, _off, _gone;
+        private static bool _open, _gone;
+        private static BagTrack _offFor;   // the run whose reading failed or is full; the next one is tried again (T-1365)
 
         public static void Install(ManualLogSource log) { _log = log; }
 
@@ -71,14 +72,14 @@ namespace ForestOverlay.Game
         /// RunRecorder.PropSource, at the end of the frame, after MenuWatch.
         public static void Read(RunRecorder run, float t, bool full)
         {
-            if (_off || !MenuWatch.BagOpen) { _open = false; return; }
+            if (!MenuWatch.BagOpen) { _open = false; return; }
             BagTrack set = run.Bag();
-            if (set == null) return;
+            if (set == null || ReferenceEquals(set, _offFor)) return;
             try { ReadInto(set, t); }
             catch (Exception e)
             {
-                _off = true;   // not tried again each frame
-                if (_log != null) _log.LogWarning("Replay inventory: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
+                _offFor = set;   // not tried again each frame
+                if (_log != null) _log.LogWarning("Replay inventory: off for this run, a reading failed: " + e.GetType().Name + ": " + e.Message);
             }
         }
 
@@ -206,8 +207,8 @@ namespace ForestOverlay.Game
                 p.Track = _set.Add(p.Path, BagTree.MeshName(BagTree.MeshOf(p.R)));
                 if (p.Track == null)   // the run holds no more
                 {
-                    _off = true;
-                    if (_log != null) _log.LogWarning("Replay inventory: off, a run held " + BagTrack.MaxParts + " parts.");
+                    _offFor = _set;
+                    if (_log != null) _log.LogWarning("Replay inventory: off for this run, it holds " + BagTrack.MaxParts + " parts.");
                     return;
                 }
             }

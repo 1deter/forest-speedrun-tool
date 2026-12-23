@@ -70,29 +70,10 @@ namespace ForestOverlay.Game
         private readonly List<int> _tinted = new List<int>();   // renderers whose block the look wears
         private MaterialPropertyBlock[] _ownBlock;              // each one's block as the prefab has it (null = none)
         private static readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
-        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int Damage1Id = Shader.PropertyToID("_Damage1"), Damage2Id = Shader.PropertyToID("_Damage2"),
+                                    Damage3Id = Shader.PropertyToID("_Damage3"), Damage4Id = Shader.PropertyToID("_Damage4");
 
-        /// The block's _Color as the shader reads it, which is how the look was read (GetVector).
-        /// In this Unity a slot the game filled with SetColor stays a colour: SetVector on it
-        /// turns the value linear once more (live 2026-12-22 on the player's skin: 0.67 read
-        /// back as 0.406, the copy too dark), on a new slot it does not. A copy is a fresh
-        /// instance of the prefab and Instantiate copies no property block, so its slot
-        /// should be new and the plain SetVector right: this is a GUARD, not a proved fault
-        /// (a pale copy was never measured). The value is read back and only if it is off
-        /// written as a colour; the replay's end logs how often that happened.
-        /// The same as FigureLook.SetShaderColour of the player model work (T-1184): one of
-        /// the two goes once both are merged.
-        private static void SetShaderColour(MaterialPropertyBlock block, Vector4 v)
-        {
-            block.SetVector(ColorId, v);
-            Vector4 got = block.GetVector(ColorId);
-            if (Mathf.Abs(got.x - v.x) <= 0.005f && Mathf.Abs(got.y - v.y) <= 0.005f && Mathf.Abs(got.z - v.z) <= 0.005f) return;
-            Color c = new Color(v.x, v.y, v.z, v.w);
-            block.SetColor(ColorId, QualitySettings.activeColorSpace == ColorSpace.Linear ? c.gamma : c);
-            TintsRewritten++;
-        }
-
-        /// Tints that read back off and were written as a colour (the replay's end logs it once, then it is 0 again).
+        /// Tints FigureLook.SetShaderColour had to write as a colour (the replay's end logs it once, then it is 0 again).
         public static int TintsRewritten;
         private string _dressed;            // the look it wears (by reference: a track's string)
         private bool _plain = true;         // as the prefab is
@@ -500,10 +481,17 @@ namespace ForestOverlay.Game
                 if (r.sharedMaterial != want) r.sharedMaterial = want;
                 if (i == _fishSkin) FishMesh(want);
 
-                if (look.Tinted[e])
+                if (look.Blocked[e])
                 {
+                    // The live one's block: its tint, and the skin's four damage values. The
+                    // material alone is bloody (EnemySkin_Male2: 0.4 / 0.6 / 1 / 0) and a clean
+                    // cannibal's block sets them to 0: without them the copy was red.
                     r.GetPropertyBlock(Block);
-                    SetShaderColour(Block, new Vector4(look.R[e], look.G[e], look.B[e], 1f));
+                    if (look.Tinted[e] && FigureLook.SetShaderColour(Block, new Vector4(look.R[e], look.G[e], look.B[e], 1f))) TintsRewritten++;
+                    Block.SetFloat(Damage1Id, look.Damage[e * 4]);
+                    Block.SetFloat(Damage2Id, look.Damage[e * 4 + 1]);
+                    Block.SetFloat(Damage3Id, look.Damage[e * 4 + 2]);
+                    Block.SetFloat(Damage4Id, look.Damage[e * 4 + 3]);
                     r.SetPropertyBlock(Block);
                     _tinted.Add(i);
                 }

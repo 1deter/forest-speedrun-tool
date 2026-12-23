@@ -50,6 +50,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void BlockedReason_ACategoryThisVersionCannotRead_WaitsForAnUpdate()
+        {
+            // The Start key takes the picked category past the page's NotRunnable:
+            // an end this version does not know would fall back to the end button.
+            string text = "[category]\nid = cave\nname = Cave%\nspot = s-0123456789ab\nstarthash = " + Segment.StateHash(Save) + "\nend = event ";
+            RunCategory newer = RunCategory.Parse(text + "shark-eaten\n")[0];
+            Assert.True(SpotStart.HasRunSpot(newer));
+            Assert.Equal(NewGamePick.NeedsUpdate, SpotStart.BlockedReason(newer));
+            Assert.Null(SpotStart.BlockedReason(RunCategory.Parse(text + "end-button\n")[0]));
+            Assert.NotNull(SpotStart.BlockedReason(Cat("")));
+            Assert.NotNull(SpotStart.BlockedReason(null));
+        }
+
+        [Fact]
         public void Runnable_RunSpotCategoryWithItsHash()
         {
             Assert.Equal("", CategoryList.NotRunnable(Cat()));

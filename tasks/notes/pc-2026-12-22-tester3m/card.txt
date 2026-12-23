@@ -1,0 +1,58 @@
+=== run_80 screen 2899x1639
+ActionIconCams HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera on True at 60.01175,86.95757,414.95000 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 40 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho False size 1.6000 px 2899x1639 depth 95
+GuiCamC HudGui/HUD_Ngui/Camera_HUD on True at 60.01175,86.95757,407.48050 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 5 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho True size 1.4000 px 2899x1639 depth 90
+card HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/ItemInfo on True at 58.71914,86.97532,417.95000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.28904,0.50513,3.00000
+    by GuiCamC 0.23900,0.50634,10.46945
+card bg HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/ItemInfo/Texture_Background on True at 58.82470,87.22532,417.95000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.30626,0.57729,3.00000
+    by GuiCamC 0.26031,0.59563,10.46945
+    UISprite 460x190 pivot Top visible True
+    corner A 585.57670,696.47160,3.00000 G 380.66900,667.29110,10.46945
+    corner A 585.57670,946.18390,3.00000 G 380.66900,976.23240,10.46945
+    corner A 1190.14300,946.18390,3.00000 G 1128.62600,976.23240,10.46945
+    corner A 1190.14300,696.47160,3.00000 G 1128.62600,667.29110,10.46945
+=== run_57 screen 2899x1639
+ActionIconCams HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera on True at 60.01175,86.95757,414.95000 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 40 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho False size 1.6000 px 2899x1639 depth 95
+GuiCamC HudGui/HUD_Ngui/Camera_HUD on True at 60.01175,86.95757,407.48050 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 5 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho True size 1.4000 px 2899x1639 depth 90
+card HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/ItemInfo on True at 59.29129,87.64259,417.95000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.38242,0.69775,3.00000
+    by GuiCamC 0.35453,0.74465,10.46945
+card bg HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/ItemInfo/Texture_Background on True at 59.39685,87.89259,417.95000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.39964,0.76992,3.00000
+    by GuiCamC 0.37584,0.83394,10.46945
+    UISprite 460x140 pivot Top visible True
+    corner A 856.28530,1077.90300,3.00000 G 715.58500,1139.18900,10.46945
+    corner A 856.28530,1261.89900,3.00000 G 715.58500,1366.82500,10.46945
+    corner A 1460.85200,1261.89900,3.00000 G 1463.54200,1366.82500,10.46945
+    corner A 1460.85200,1077.90300,3.00000 G 1463.54200,1139.18900,10.46945
+=== replay_1 screen 2899x1639
+ActionIconCams HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera on False at 60.01175,86.95757,414.95000 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 40 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho False size 1.6000 px 2899x1639 depth 95
+GuiCamC HudGui/HUD_Ngui/Camera_HUD on True at 60.01175,86.95757,407.48050 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 5 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho True size 1.4000 px 2899x1639 depth 90
+copy parent ForestOverlay_Card0 ch 12
+copy ForestOverlay_Card0/ForestOverlay_CardCopy on True at -1.29246,-2399.99600,3.00000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.57286,5.72822,-411.95000
+    by GuiCamC -11.87836,-887.69780,-404.48050
+copy bg ForestOverlay_Card0/ForestOverlay_CardCopy/Texture_Background on True at -1.18690,-2399.74600,3.00000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.57274,5.72770,-411.95000
+    by GuiCamC -11.85704,-887.60860,-404.48050
+    UISprite 460x190 pivot Top visible True
+    corner A 1662.56800,9389.51100,-411.95000 G -34747.55000,-1455099.00000,-404.48050
+    corner A 1662.56800,9387.69100,-411.95000 G -34747.55000,-1454791.00000,-404.48050
+    corner A 1658.16500,9387.69100,-411.95000 G -33999.59000,-1454791.00000,-404.48050
+    corner A 1658.16500,9389.51100,-411.95000 G -33999.59000,-1455099.00000,-404.48050
+=== replay_2 screen 2899x1639
+ActionIconCams HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera on False at 60.01175,86.95757,414.95000 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 40 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho False size 1.6000 px 2899x1639 depth 95
+GuiCamC HudGui/HUD_Ngui/Camera_HUD on True at 60.01175,86.95757,407.48050 rot 0.00000,0.00000,0.00000 fov 60.0000 near 0.01 far 5 rect (x:0.00, y:0.00, width:1.00, height:1.00) ortho True size 1.4000 px 2899x1639 depth 90
+copy parent ForestOverlay_Card0 ch 12
+copy ForestOverlay_Card0/ForestOverlay_CardCopy on True at -0.72053,-2399.34000,3.00000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.57218,5.72684,-411.95000
+    by GuiCamC -11.76288,-887.46340,-404.48050
+copy bg ForestOverlay_Card0/ForestOverlay_CardCopy/Texture_Background on True at -0.61498,-2399.09000,3.00000 scale 0.00278,0.00278,0.00278 rot 0.00000,0.00000,0.00000
+    by ActionIconCams 0.57206,5.72631,-411.95000
+    by GuiCamC -11.74156,-887.37410,-404.48050
+    UISprite 460x140 pivot Top visible True
+    corner A 1660.59700,9386.77000,-411.95000 G -34412.77000,-1454634.00000,-404.48050
+    corner A 1660.59700,9385.42900,-411.95000 G -34412.77000,-1454406.00000,-404.48050
+    corner A 1656.19400,9385.42900,-411.95000 G -33664.81000,-1454406.00000,-404.48050
+    corner A 1656.19400,9386.77000,-411.95000 G -33664.81000,-1454634.00000,-404.48050

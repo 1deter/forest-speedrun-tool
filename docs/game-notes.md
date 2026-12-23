@@ -607,6 +607,19 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   coroutine; plus `CoopSharableStorageProxy.RefreshStorage` (co-op
   storage, not the player). `Game/ItemCounter` postfixes all but the last
   to know when to re-read.
+- **Bag upgrades** (IL, PC code read 2026-12-23, T-1354; not yet proved
+  live): `InventoryItem.MaxAmount = _maxAmount + _maxAmountBonus`; a
+  pouch's bonus sits on the item it makes room for. Only
+  `SetMaxAmountBonus` / `AddMaxAmountBonus` / `FixMaxAmountBonuses` write
+  `_maxAmountBonus`. `PlayerInventory.SetMaxAmountBonus(itemId, bonus)`
+  *sets* one item's bonus; with no `_possessedItemCache` entry it makes one
+  (`_amount` 0, cache and `_possessedItems`); it never changes an existing
+  `_amount`; it skips the log item (and does nothing there without Logs).
+  `FixMaxAmountBonuses()` zeroes every positive bonus and re-applies every
+  owned item's `_ownedStatEffect` (other effects could apply twice):
+  avoid. `RemoveItem` of a pouch subtracts its bonus by itself.
+  `_upgradeCounters` is the save form of `ItemsUpgradeCounters` (the
+  crafting cog's upgrades), not the bag.
 
 ### The backpack's 1-4 quick-select slots (IL + bridge, 2026-10-19, T-0344)
 
@@ -1901,6 +1914,11 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     (`PlayerSfx.LighterSparkEvent`), then 1 in 2 lights it, the 10th always
     (`_sparks` counts). `TurnLighterOff` 10 to 34 s later, and 1 hit in 4;
     it strikes again by itself. No rule for rain or water in the class.
+  - A timed bomb's red `Point light` carries `FlickerRedLight` (`Assembly-UnityScript.dll`, no
+    namespace; IL): `Start` = `InvokeRepeating("Flicker", 0, FlickerSpeed)`; `Flicker` writes only
+    `Light.range = Random.Range(LightMinRange, LightMaxRange)`, the int one. Constructor: 0.1 s,
+    0, 10. Live 2026-12-22: range 0 to 9, intensity 0.8 all the time. `enabled = false` does not
+    stop it.
   - `LightFlicker` (which light has it is prefab data): intensity =
     `Lerp(_minIntensity, _maxIntensity, PerlinNoise(seed, time * _flickerSpeed))`.
   - Flashlight: `BatteryBasedLight._mainLight.enabled` and `.intensity`,
@@ -1960,7 +1978,9 @@ the live player wears, unless the run holds the runner's own look (T-1184).
   - A dive's lamp (with or without a rebreather, by the code): `WaterViz.LightGO` (on or
     off), `Light1`, `Light2`, full strength in private `intensityL1` / `intensityL2`. Out of the
     water it shines 2 s more, then fades over `LightsDimDuration` (5 s) in a coroutine on game
-    time. Nobody writes `enabled`. Where it hangs is prefab data. `WaterViz` is on the main camera.
+    time. Nobody writes `enabled`. It hangs on the view camera (live, 2026-12-22):
+    `player_BASE/LookObject/MainCamNew/mouthpiece/Rebreather Point light`; `mouthpiece` is off
+    without the rebreather, so then the lamp lights nothing. `WaterViz` is on the main camera.
   - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
     while the live player is in a closed cave area.
   - `BleedBehavior.OnRenderImage` throws, and `WaterBlurEffect`'s draws nothing, before
@@ -2181,7 +2201,10 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   male, 19 / 20 female): `mutant_*_BASE/mutantWorldPosition (1)/Sphere` is
   not under a live one. The pale kinds are a tint in the property block,
   `_Color` (0.61, 0.73, 0.81), white on the others; the four `_Damage`
-  values were 0, and go to 1 / 0.5 / 0.5 / 1 with the skin
+  values were 0 **in the block, which is what keeps a clean one clean: the
+  skin material alone is bloody** (`EnemySkin_Male2` 0.4 / 0.6 / 1 / 0,
+  the two female skins `_Damage1` 0.07 / 0.08; live 2026-12-22, a copy
+  without them was red, T-1150's look now carries them). They were 0, and go to 1 / 0.5 / 0.5 / 1 with the skin
   `EnemySkin_Male_Burnt` / `EnemySkin_FemaleBurnt` on one set on fire. A
   skinny female's hair is `FemaleHair` (prefab `Female_Mutant_Hair`). One
   first seen far off has its far model on (`char_male_mutant_LOW`); armsy
@@ -3557,6 +3580,10 @@ A smash does ~50 (one break), a swing ~10.
 Read for T-1219 (used by `Game/DialReader`, `Game/DialShow`). The full notes:
 tasks/notes/pc-2026-12-22-il/health-dial.md.
 
+- The crouch eye (`EyeIcon_new`) is not under the dial's camera but under
+  `HudGui.ActionIconCams` (`AlwaysOnHud/ActionIconCamera`), the key prompts'
+  camera (seen live 2026-12-22): SHOW HUD does not switch it off.
+
 - `PlayerStats.Update` writes every piece itself, each frame, also at
   timeScale 0: public `HudGui` fields, `UISprite.fillAmount`, or `SetActive`
   on the low marks (`...Outline`) and the timers. Only the armour marks
@@ -3601,6 +3628,10 @@ held at 87.5, only the light override at the run's time) against live.
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full
 notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 
+- **Items that share one held model** (live 2026-12-22, pc-2026-12-22zu-tester2 on claude/project-thread-xku605):
+  `CaveMapHeld` 169 and 196 (under `rightHandHeld`), `GenericMeatHeld` 123 and
+  181, `CodHeld` 7 ids; `CamTape_held` and `AmmoPos` too, without a
+  `FakeParent`. Going by the item, one switches off what the other needs.
 - **What a held thing shows** (T-1218; used by `Game/HeldView`):
   - Timmy's drawings are one model; the picture is its own renderer's
     `sharedMaterial`, `Prefabs.Instance.TimmyDrawingsMats[last of
@@ -3628,7 +3659,11 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 - **Elevator** `ElevatorSystem.GotoRemotePoint`: the car `_rb` jumps once, the
   rest is a wait; `_movingGos` / `_idleGos` switched. **Keypad door**
   `activateKeypadDoor.doorAnimator`. **Built gate** `WallDefensiveGate`: leaves
-  `_target1/2` turned in 1 s by `ToggleDoorStatusAction`; **built door**
+  `_target1/2` turned in 1 s by `ToggleDoorStatusAction`; the script is on
+  `ExLog_WallDefensiveGateTrigger(Clone)`, which draws only its icons, the leaves
+  (`GateChunk1`) hang beside it under `WallChunk`, `_target2` is null on a gate
+  with one leaf, and calling the method alone turns nothing (live 2026-12-23,
+  pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); **built door**
   `WallDoor._targetRb` is pushed open by the body and calls nothing.
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),

@@ -142,6 +142,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void OfTwoWaysOfOneThingTheLastKeyTellsWhichMovedItLast()
+        {
+            // A gate's log: used at 1 s, hit at 5 s, used again at 9 s.
+            MovePath used = new MovePath(), hit = new MovePath();
+            Assert.Equal(float.MinValue, used.LastKey(1f));
+            foreach (float t in new[] { 1f, 2f, 9f, 10f }) used.Keys.Add(new PathKey { T = t, R = Turn.None });
+            foreach (float t in new[] { 5f, 5.5f }) hit.Keys.Add(new PathKey { T = t, R = Turn.None });
+            Assert.Equal(float.MinValue, used.LastKey(0.99f));
+            Assert.True(used.LastKey(3f) > hit.LastKey(3f));
+            Assert.True(hit.LastKey(7f) > used.LastKey(7f));
+            Assert.True(used.LastKey(9f) > hit.LastKey(9f));
+            Assert.Equal(10f, used.LastKey(100f));
+        }
+
+        [Fact]
         public void AThingAtRestTakesNoKeysAndStartsAgainWhereItLay()
         {
             PropSet set = new PropSet();

@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -755,6 +756,8 @@ namespace ForestOverlay.Game
         {
             public Bounds Area;
             public Vector3 Pos;
+            public int Tracker;               // the sceneTracker whose coroutine it is
+            public float Since;               // game time, as its wait
             public readonly List<int> Roots = new List<int>();
         }
 
@@ -806,6 +809,11 @@ namespace ForestOverlay.Game
                                  "(already recalculated); this one covers its own place.");
                 }
                 int id = __0 != null ? __0.GetInstanceID() : 0;
+                // A load ends the old world's coroutine: its batch never runs, so nothing may join it.
+                UnityEngine.Object owner = __instance as UnityEngine.Object;
+                int tracker = owner != null ? owner.GetInstanceID() : 0;
+                for (int i = _navBatches.Count - 1; i >= 0; i--)
+                    if (!NavBatchRule.Waiting(_navBatches[i].Tracker, tracker, Time.time - _navBatches[i].Since, NavBatchWait)) _navBatches.RemoveAt(i);
                 NavBatch join = null;
                 for (int i = 0; i < _navBatches.Count; i++)
                 {
@@ -823,7 +831,7 @@ namespace ForestOverlay.Game
                     __result = Nothing();
                     return false;
                 }
-                NavBatch batch = new NavBatch { Area = __2, Pos = __1 };
+                NavBatch batch = new NavBatch { Area = __2, Pos = __1, Tracker = tracker, Since = Time.time };
                 if (id != 0) batch.Roots.Add(id);
                 _navBatches.Add(batch);
                 _navWaveBatches++;

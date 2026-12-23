@@ -32,7 +32,7 @@ namespace ForestOverlay.Modules
         {
             public float[] Lo = new float[0], Hi = new float[0], Smooth = new float[0];
             public bool Ok;
-            public List<RunSample> Src;
+            public IList<RunSample> Src;
             // What the columns were built from: rebuilt only when one changes.
             public int BuiltCols = -1;
             public float BuiltT = -1f, Peak;
@@ -40,7 +40,7 @@ namespace ForestOverlay.Modules
             // not when the time axis does. Version: a reused source list that
             // got new contents (the failed copy).
             public int Version, SmoothVersion = -1, SmoothCount = -1;
-            public List<RunSample> SmoothSrc;
+            public IList<RunSample> SmoothSrc;
         }
         private readonly GraphCurve _gRef = new GraphCurve(), _gNow = new GraphCurve(), _gFailed = new GraphCurve();
         private float _graphNext, _graphT, _graphTop = 5f, _graphTopShown = 5f;
@@ -65,7 +65,7 @@ namespace ForestOverlay.Modules
             if (gw < 60f) return y;
             int cols = (int)gw;
 
-            List<RunSample> now = _timer.Run.Recorder.State == RunRecorder.RunState.Running && _timer.Run.Recorder.Current != null ? _timer.Run.Recorder.Current.Samples : null;
+            IList<RunSample> now = _timer.Run.Recorder.State == RunRecorder.RunState.Running && _timer.Run.Recorder.Current != null ? _timer.Run.Recorder.Current.Samples : null;
             _gRef.Src = _timer.ReferenceAttempt != null ? _timer.ReferenceAttempt.Samples : null;
             _gNow.Src = now;
             _gFailed.Src = _keepFailedCfg.Value && _failedSamples.Count >= 2 ? _failedSamples : null;   // off = no red curve
@@ -158,7 +158,7 @@ namespace ForestOverlay.Modules
             if (_graphTop != _graphTopShown) { _graphTopShown = _graphTop; _graphTopText.text = _graphTop.ToString("0"); }
         }
 
-        private static float LastT(List<RunSample> s)
+        private static float LastT(IList<RunSample> s)
         {
             return s != null && s.Count > 0 ? s[s.Count - 1].T : 0f;
         }

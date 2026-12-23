@@ -23,6 +23,15 @@ namespace ForestOverlay.Data
         private static readonly Dictionary<string, string> Table = Build();
         private static readonly Dictionary<string, string> Said = new Dictionary<string, string>(StringComparer.Ordinal);
 
+        /// The add field with no item list (I-0126): the reader's own status is not shown (the log has it).
+        /// `status`: InventoryReader.CatalogStatus; its two "not there yet" answers, or none, need a game loaded.
+        public static string NoList(string status)
+        {
+            bool notYet = string.IsNullOrEmpty(status) || status.IndexOf("not found yet", StringComparison.Ordinal) >= 0 ||
+                          status.IndexOf("none usable", StringComparison.Ordinal) >= 0;
+            return notYet ? "Load a game first." : "The game's item list cannot be read.";
+        }
+
         public static string Say(string gameName)
         {
             if (gameName == null) return "";

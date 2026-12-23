@@ -324,6 +324,74 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// Shapes hidden as objects (T-1066, PC check 2026-12-22): a shape that moves (a creature's,
+    /// anything on a rigidbody) cannot be remembered by its place, so it is remembered by its
+    /// object for this session, newest last, with its row's label; and which kind each hide was,
+    /// so UNDO walks both kinds back in order. Pure.
+    public sealed class ObjectHides
+    {
+        public readonly System.Collections.Generic.List<int> Ids = new System.Collections.Generic.List<int>();
+        public readonly System.Collections.Generic.List<string> Labels = new System.Collections.Generic.List<string>();
+        // every hide of this session in order: an object's id, or 0 with the place's fragment
+        private readonly System.Collections.Generic.List<int> _orderId = new System.Collections.Generic.List<int>();
+        private readonly System.Collections.Generic.List<string> _orderKey = new System.Collections.Generic.List<string>();
+
+        public int Count { get { return Ids.Count; } }
+
+        /// False when it is hidden already.
+        public bool Hide(int id, string label)
+        {
+            if (id == 0 || Ids.Contains(id)) return false;
+            Ids.Add(id);
+            Labels.Add(label ?? "");
+            _orderId.Add(id);
+            _orderKey.Add(null);
+            return true;
+        }
+
+        /// A shape was hidden by its place (a saved fragment): kept for UNDO's order.
+        public void HidPlace(string key) { if (key == null) return; PlaceShown(key); _orderId.Add(0); _orderKey.Add(key); }
+
+        /// A place's row was taken away (its x): UNDO no longer stops at it.
+        public void PlaceShown(string key)
+        {
+            for (int i = _orderKey.Count - 1; i >= 0; i--)
+                if (_orderId[i] == 0 && string.Equals(_orderKey[i], key, StringComparison.OrdinalIgnoreCase)) { _orderId.RemoveAt(i); _orderKey.RemoveAt(i); }
+        }
+
+        /// An object's row goes (its x, UNDO, its object is gone), its place in the order with it.
+        public void RemoveAt(int i)
+        {
+            if (i < 0 || i >= Ids.Count) return;
+            int at = _orderId.LastIndexOf(Ids[i]);
+            if (at >= 0) { _orderId.RemoveAt(at); _orderKey.RemoveAt(at); }
+            Ids.RemoveAt(i);
+            Labels.RemoveAt(i);
+        }
+
+        public void Clear() { Ids.Clear(); Labels.Clear(); _orderId.Clear(); _orderKey.Clear(); }
+
+        /// What UNDO brings back, the newest hide of this session: 1 an object (`index` in Ids;
+        /// the caller removes it with RemoveAt), 0 a place (`key` its fragment, taken out of the
+        /// order here; null = the newest saved one, hidden in an earlier session, while `places`
+        /// one-shape fragments are left), -1 nothing.
+        public int Undo(int places, out int index, out string key)
+        {
+            index = -1;
+            key = null;
+            if (_orderId.Count > 0)
+            {
+                int last = _orderId.Count - 1;
+                if (_orderId[last] != 0) { index = Ids.IndexOf(_orderId[last]); return 1; }
+                key = _orderKey[last];
+                _orderId.RemoveAt(last);
+                _orderKey.RemoveAt(last);
+                return 0;
+            }
+            return places > 0 ? 0 : -1;
+        }
+    }
+
     /// The largest drawn shapes, one row each (T-1066: LargestList keeps one row per name, and the
     /// game's collision objects share theirs). Slots index the caller's own list. Pure, no allocation.
     public sealed class LargestShapes

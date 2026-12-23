@@ -16,6 +16,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheRowNeedsTwoPages()
+        {
+            Assert.False(ViewsPages.RowShown(false, false));
+            Assert.True(ViewsPages.RowShown(true, false));
+            Assert.True(ViewsPages.RowShown(false, true));
+        }
+
+        [Fact]
         public void Resolve_FallsBackToWorld()
         {
             Assert.Equal(ViewsPages.World, ViewsPages.Resolve(ViewsPages.Replay, true, false));

@@ -92,7 +92,9 @@ namespace ForestOverlay.Game
             if (!_on) return;
             _on = false;
             _settleUntil = 0f;
-            if (Released != null) Released();
+            // Whatever fails in it, time and sounds run again below: nothing would try a second time.
+            try { if (Released != null) Released(); }
+            catch (Exception e) { if (_log != null) _log.LogWarning("Replay world: putting it back failed: " + e.GetType().Name + ": " + e.Message); }
             Camera.onPreCull -= Watchdog;
             PauseSound(false);
             Core.RanClock.Rate = 1f;

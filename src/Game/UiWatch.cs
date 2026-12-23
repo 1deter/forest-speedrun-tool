@@ -84,6 +84,7 @@ namespace ForestOverlay.Game
 
         private static ManualLogSource _log;
         private static bool _bound, _off;
+        private static UiTrack _offFor;   // the run whose reading failed; the next one is tried again (T-1365)
         private static string _missing = "";
         private static Type _widget, _label, _sprite, _texture;
         private static Func<object, int> _width, _height;
@@ -220,12 +221,14 @@ namespace ForestOverlay.Game
         {
             if (_off) return;
             UiTrack set = run.Ui();
-            if (set == null) return;
+            if (set == null || ReferenceEquals(set, _offFor)) return;
             try { ReadInto(set, t); }
             catch (Exception e)
             {
-                _off = true;   // not tried again each frame
-                if (_log != null) _log.LogWarning("Replay cards: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
+                _offFor = set;   // not tried again each frame; what is up goes, or it would stand to the replay's end
+                try { if (ReferenceEquals(set, _set)) for (int i = 0; i < All.Length; i++) if (All[i] != null && All[i].Up) Away(All[i], t); }
+                catch (Exception) { }
+                if (_log != null) _log.LogWarning("Replay cards: off for this run, a reading failed: " + e.GetType().Name + ": " + e.Message);
             }
         }
 

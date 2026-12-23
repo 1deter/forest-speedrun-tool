@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.491";
+        public const string PluginVersion = "0.24.492";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -108,12 +108,14 @@ namespace ForestOverlay
                 {
                     Logger.LogWarning("ModAPI: its Assembly-CSharp is not repaired this launch (the patcher was just installed) - overlay off until the game is restarted.");
                     _notice.Show(NoticeKind.Waits, ModApiWhat, ModApiWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
                 if (modApi == ModApi.Repair.Failed)
                 {
                     Logger.LogError("ModAPI: the patcher could not repair its Assembly-CSharp (see the 'ModAPI fix:' line above) - overlay off.");
                     _notice.Show(NoticeKind.NotDone, ModApiFailedWhat, ModApiFailedWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
 
@@ -207,6 +209,16 @@ namespace ForestOverlay
             {
                 Logger.LogError("Awake() threw - overlay will be inert: " + ex);
             }
+        }
+
+        // A new install that stopped before its modules (ModAPI) wrote only a
+        // default config: gone again, so the restart is still its first launch
+        // and not an update (no "NEW LOOK", no practice file fetched unasked).
+        private void ForgetNewInstall()
+        {
+            if (PracticePack.InstallExisted) return;
+            try { File.Delete(Config.ConfigFilePath); }
+            catch (Exception ex) { Logger.LogWarning("Could not put the new config file off to the next launch: " + ex.Message); }
         }
 
         // ------------------------------------------------------------------

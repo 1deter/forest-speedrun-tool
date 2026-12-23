@@ -143,12 +143,6 @@ namespace ForestOverlay.Modules
             if (showing && _upload != null) _upload.RefreshText();
         }
 
-        /// Run mode's section from the top of the page; returns the y below it.
-        public float DrawModeSection(float w)
-        {
-            return _runMode != null ? _runMode.DrawSection(0f, w) + 4f : 0f;
-        }
-
         private ProblemReportModule _problems;
         private bool _problemsLooked;
     }

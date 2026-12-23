@@ -119,5 +119,14 @@ namespace ForestOverlay.Tests
             Assert.False(File.Exists(_file));
             Assert.False(File.Exists(Tmp));
         }
+
+        [Fact]
+        public void ALeftoverNamesItsFile()
+        {
+            Assert.Equal("hud/Default.txt", SafeFile.TargetOf("hud/Default.txt.tmp", ".txt"));
+            Assert.Equal("hud/Default.txt", SafeFile.TargetOf("hud/Default.txt.bak", ".txt"));
+            Assert.Null(SafeFile.TargetOf("hud/Default.txt", ".txt"));
+            Assert.Null(SafeFile.TargetOf("hud/other.cfg.tmp", ".txt"));
+        }
     }
 }

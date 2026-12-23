@@ -1285,7 +1285,8 @@ public static class Pages
 
     private static string Time(double seconds)
     {
-        var t = TimeSpan.FromSeconds(seconds);
+        // Whole milliseconds first: 64.064 s is a hair under in binary, and the format cuts.
+        var t = TimeSpan.FromMilliseconds(Math.Round(seconds * 1000.0));
         return t.TotalHours >= 1 ? ((int)t.TotalHours) + ":" + t.ToString(@"mm\:ss\.fff") : ((int)t.TotalMinutes) + ":" + t.ToString(@"ss\.fff");
     }
 

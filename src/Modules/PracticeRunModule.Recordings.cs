@@ -233,7 +233,7 @@ namespace ForestOverlay.Modules
         /// it would not start the reason is in the camera's status.
         private bool PlayRecording(Attempt a, string name, Segment spot)
         {
-            if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }   // the one on its way stays picked
+            if (WatchLoading) { CamRefused("Still loading the spot's start.", "still loading the spot's start"); return true; }   // the one on its way stays picked
             _watchRun = a;
             _watchSpot = spot;
             bool going = RequestReplay(true, spot, name);
@@ -255,7 +255,11 @@ namespace ForestOverlay.Modules
             if (_camOn && _watchTake && SameAttempt(_watchRun, a)) { EndReplayCamera("turned off"); return ""; }
             if (WatchLoading) return "Still loading the spot's start.";
             if (_camOn) EndReplayCamera("another run picked", ReplayEnd.Switch);
-            if (PlayRecording(a, logName ?? FileNameOf(a), spot)) return "";
+            bool going;
+            _camCallerShows = true;   // the words go back to the button or the finish screen
+            try { going = PlayRecording(a, logName ?? FileNameOf(a), spot); }
+            finally { _camCallerShows = false; }
+            if (going) return "";
             return _takeStatus.text.Length > 0 ? _takeStatus.text : "The replay camera would not start.";
         }
 

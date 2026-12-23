@@ -96,6 +96,10 @@ namespace ForestOverlay.Data
             return scale == 1f ? World.Stop : World.Leave;
         }
 
+        /// What he reads now is not his own: a replay plays over the wait and the game heals him
+        /// meanwhile (T-1363), or a restore has yet to set it.
+        public static bool HealthNotHis(bool watching, bool restoring) { return watching || restoring; }
+
         /// The health a held runner keeps (T-1271): the highest seen since the restore gave him
         /// his own back; nothing is kept (-1) while the restore still runs, whose health it is to
         /// set. A reading at or under 0 is a hit that would have killed, never his own: not kept.

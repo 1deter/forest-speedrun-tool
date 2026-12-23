@@ -17,6 +17,7 @@ const VERDICT_NAMES = { green: "", approved: "approved by a moderator", amber: "
 async function categoryPage(id) {
   document.title = "Run category · Forest Practice Runs";
   loading();
+  const mineVisit = visit;
   const q = new URLSearchParams(location.search);
   const want = { difficulty: q.get("difficulty") || "", view: q.get("view") || "top", runner: q.get("runner") || "" };
   let b;
@@ -26,9 +27,11 @@ async function categoryPage(id) {
     qs.set("speedrun", "1");   // speedrun.com's rows (only the top view of the whole category has them)
     b = await api("/categories/" + encodeURIComponent(id) + "/board?" + qs);
   } catch (e) {
+    if (mineVisit !== visit) return;
     show(el("h1", null, "Run category"), el("p", { class: "empty" }, "No such board: the category is not published, or the link is wrong."));
     return;
   }
+  if (mineVisit !== visit) return;
   document.title = b.name + " · Forest Practice Runs";
 
   /// The page's own address for another pick (the board reloads with it).

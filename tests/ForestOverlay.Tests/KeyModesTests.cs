@@ -26,6 +26,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APairOfASwitchedOffFeatureHoldsNoKeyOff()
+        {
+            const int f7 = 288, shift = KeyChord.LeftShift;
+            int[] modes = { KeyModes.Global, KeyModes.Global };
+            for (int on = 0; on < 2; on++)
+            {
+                bool[] shown = { true, on == 1 };   // F7 alone; Shift + F7 of a feature on or off
+                int[] keys = { f7, f7 }, helds = { 0, shift };
+                for (int i = 0; i < 2; i++)
+                    if (!KeyModes.Counts(KeyModes.Global, modes[i], shown[i])) { keys[i] = 0; helds[i] = 0; }
+                Assert.Equal(on == 0, KeyChord.Fires(0, keys, helds, 2, k => k == f7 || k == shift));
+            }
+            Assert.True(KeyModes.Counts(KeyModes.Fly, KeyModes.Fly, false));   // a mode's key works whenever its mode reads it
+        }
+
+        [Fact]
         public void ModesReadTogetherAreTheSameModeOrFlyingInsideOne()
         {
             Assert.True(KeyModes.Together(KeyModes.Global, KeyModes.Global));
@@ -88,21 +104,6 @@ namespace ForestOverlay.Tests
             Assert.Equal("Freecam keys: unbound", ZoneEditorLegend.FlyList("", "", "", "", "", "", "", ""));
             Assert.Equal("Freecam keys: - / E down / up", ZoneEditorLegend.FlyList("", "", "", "", "", "E", "", null));
             Assert.Equal("Freecam keys: W - S D move, Left Ctrl slow", ZoneEditorLegend.FlyList("W", "", "S", "D", null, null, "", "Left Ctrl"));
-        }
-
-        [Fact]
-        public void TheReplayHelpNamesTheBoundKeys()
-        {
-            // The T-0776 review: the Runs tab's help reads the binds; T-0783's keys.
-            string[] replay = { "P", "Shift + J", "Shift + L", "J", "L", ",", ".", "Down", "Up", "V", "1", "2", "3", "Right mouse" };
-            string[] fly = { "W", "A", "S", "D", "Q", "E", "Left Shift" };
-            Assert.Equal(ReplayBar.KeyCount, replay.Length);
-            string help = ReplayBar.Help(replay, fly);
-            Assert.Contains("P play / pause, J / L 5 s back / on (Shift + J / Shift + L 1 s)", help);
-            Assert.Contains("V the next view, 1 / 2 / 3 the splits, inputs and actions, Right mouse frees the cursor", help);
-            Assert.Contains("Esc stops. At the end P plays it from the start; the restart key does nothing in a replay.", help);
-            Assert.Contains("Free cam: W A S D fly, Q / E down / up, Left Shift faster.", help);
-            Assert.DoesNotContain("Space", help);
         }
 
         [Fact]

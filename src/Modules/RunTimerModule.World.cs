@@ -14,6 +14,7 @@ namespace ForestOverlay.Modules
     public sealed partial class RunTimerModule
     {
         private const float SkyEvery = 0.5f;
+        private const float StartedBy = 0.25f;   // what happened this long before the clock is the run's first frame
 
         private BepInEx.Configuration.ConfigEntry<bool> _recordWorld;
         private SkyReader _sky;
@@ -58,11 +59,14 @@ namespace ForestOverlay.Modules
             if (running != _worldWere)
             {
                 _worldWere = running;
-                WorldWatch.Reset();
+                if (running) WorldWatch.KeepRecent(StartedBy); else WorldWatch.Reset();
                 PartWatch.Reset();
             }
-            WorldWatch.Recording = running;
+            // An armed spot listens too: the pickup that starts the clock comes first (T-1369).
+            bool armed = Run.Recorder.State == RunRecorder.RunState.Armed;
+            WorldWatch.Recording = running || armed;
             PartWatch.Recording = running;
+            if (armed) { WorldWatch.Tick(); WorldWatch.KeepRecent(StartedBy); }
             if (!running) return;
             WorldWatch.Tick();
             PartWatch.Tick();

@@ -56,6 +56,8 @@ namespace ForestOverlay.Game
             public PartTrack Track;
             public StandIn By;
             public int Logs = -1;         // the run's building of recorded logs it is, or is part of
+            public Vector3 Log;           // where the recorded log stands
+            public List<Actor> Same;      // others that may move the same log: a gate used, hit and used again
             public BuildingModel Model;
             public Component Reads;       // whose fields name the materials: the owner, or the prefab's
             public string[] Skins;
@@ -177,6 +179,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _actors.Count; i++)
                 if (_actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
             for (int i = 0; i < _actors.Count; i++) if (_actors[i].Logs >= 0 && _actors[i].Owner != null) Cover(_actors[i]);
+            for (int i = 0; i < _actors.Count; i++) if (_actors[i].Kind.Arc > 0f) Pair(_actors[i]);
             for (int i = 0; i < _actors.Count; i++)
             {
                 Actor a = _actors[i];
@@ -297,8 +300,16 @@ namespace ForestOverlay.Game
         {
             // Flames, ropes and the like are no logs: a stand-in shows those beside them.
             if (!a.Kind.Each && !a.Kind.Ridden && a.Member != "." && a.Track.Sort != PartTrack.Piece) return -1;
+            int found = LogsOf(a, a.Log = a.Track.P);
+            if (found >= 0 || a.Kind.Arc <= 0f || a.Track.Way == null) return found;
+            // A new gate opens itself: its logs may be recorded shut and this part's first place open. It swings through both.
+            for (int i = 0; i < a.Track.Way.Keys.Count && found < 0; i++) found = LogsOf(a, a.Log = a.Track.Way.Keys[i].P);
+            return found;
+        }
+
+        private int LogsOf(Actor a, Vector3 p)
+        {
             bool blueprint = a.Kind.Owner == PartTable.Blueprint;
-            Vector3 p = a.Track.P;
             int best = -1;
             float at = a.Kind.Ridden ? 15f * 15f : a.Kind.Each ? 0.0025f : 0.09f;
             for (int i = 0; i < _run.Buildings.Count; i++)
@@ -341,8 +352,11 @@ namespace ForestOverlay.Game
             bool one = a.Kind.Each || a.Track.Sort == PartTrack.Piece;
             if (one)
             {
+                Quaternion back = Quaternion.Inverse(Quaternion.Euler(b.Euler));
                 Vector3 p = a.Track.Way != null && a.Track.Way.Keys.Count > 0 ? a.Track.Way.Keys[0].P : a.Track.P;
-                a.Target = m.PieceAt(Quaternion.Inverse(Quaternion.Euler(b.Euler)) * (p - b.P), a.Track.Sort == PartTrack.Piece ? 0.4f : 0.06f);   // one blown away has moved by its first reading
+                a.Target = m.PieceAt(back * (p - b.P), a.Track.Sort == PartTrack.Piece ? 0.4f : 0.06f);   // one blown away has moved by its first reading
+                // A gate's log hangs there only while its leaf does: else where it was built.
+                if (a.Target == null && a.Track.Sort == PartTrack.Move) a.Target = m.PieceAt(back * (a.Log - b.P), 0.06f);
             }
             else if (a.Track.Sort == PartTrack.Move || a.Track.Sort == PartTrack.Switch && a.Member == ".") a.Target = m.Holder;
             a.Model = a.Target != null ? m : null;
@@ -394,6 +408,15 @@ namespace ForestOverlay.Game
                 PartTable.Objects(a.Owner, "_rb", _objects);
                 if (_objects.Count > 0 && _objects[0] != null) live = _objects[0];
             }
+            else if (a.Kind.Arc > 0f)
+            {
+                if (!StandsAt(a.Owner.transform, _run.Buildings[a.Logs].P)) return;
+                // A gate's script is beside its leaves: what holds them both, or the log alone.
+                GameObject log = Named(a, a.Owner);
+                Transform both = a.Owner.transform;
+                while (log != null && both != null && !log.transform.IsChildOf(both)) both = both.parent;
+                if (log != null) live = both != null ? both.gameObject : log;
+            }
             StandIn s = null;
             for (int i = 0; i < _standIns.Count && s == null; i++) if (_standIns[i].Holder == null && ReferenceEquals(_standIns[i].Live, live)) s = _standIns[i];
             if (s == null)
@@ -403,6 +426,40 @@ namespace ForestOverlay.Game
                 _standIns.Add(s);
             }
             s.For.Add(a);
+        }
+
+        // The other parts that name this log: a log is named by where it first stood.
+        private void Pair(Actor a)
+        {
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor b = _actors[i];
+                if (b == a || !b.Kind.Each || b.Track.Sort != PartTrack.Move || (b.Track.P - a.Track.P).sqrMagnitude > 0.0001f) continue;
+                if (a.Same == null) a.Same = new List<Actor>();
+                if (b.Same == null) b.Same = new List<Actor>();
+                if (!a.Same.Contains(b)) a.Same.Add(b);
+                if (!b.Same.Contains(a)) b.Same.Add(a);
+            }
+        }
+
+        // Another part has moved the same log since: that one says where it is.
+        private static bool Older(Actor a, float t)
+        {
+            if (a.Same == null) return false;
+            float last = a.Track.Way.LastKey(t);
+            for (int i = 0; i < a.Same.Count; i++)
+            {
+                Actor b = a.Same[i];
+                if (!b.Failed && ReferenceEquals(b.Target, a.Target) && b.Track.Shown(t) && b.Track.Way.LastKey(t) > last) return true;
+            }
+            return false;
+        }
+
+        // The building stands where the run put its own up: another of its kind may be beside it.
+        private static bool StandsAt(Transform one, Vector3 p)
+        {
+            for (; one != null; one = one.parent) if ((one.position - p).sqrMagnitude <= 0.0025f) return true;
+            return false;
         }
 
         /// The prefab a recorded building came from: the owner's scene path ends
@@ -844,7 +901,7 @@ namespace ForestOverlay.Game
             Turn q;
             if (a.Track.Sort == PartTrack.Move)
             {
-                if (!a.Track.Way.At(t, out p, out q)) return;
+                if (Older(a, t) || !a.Track.Way.At(t, out p, out q)) return;
                 a.Target.transform.position = p;
                 a.Target.transform.rotation = new Quaternion(q.X, q.Y, q.Z, q.W);
             }

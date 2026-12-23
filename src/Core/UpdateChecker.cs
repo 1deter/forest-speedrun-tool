@@ -269,13 +269,24 @@ namespace ForestOverlay.Core
                 _log.LogWarning("Update download: v" + LatestVersion + " has no " + UpdateStaging.PracticeFile + " - the practice tools stay off until it has.");
                 yield break;
             }
+            // Not DOWNLOADED yet: the tab would offer the restart, and one
+            // taken now leaves the practice file behind at the old version.
+            State = Status.Downloading;
+            Message = "downloading v" + LatestVersion + "...";
+            IEnumerator pack = StagePracticeFile(pluginDllPath, sums);
+            while (pack.MoveNext()) yield return pack.Current;
+            State = Status.Staged;   // the run file's update stands, whatever became of it
+            Message = StagedMessage();
+        }
+
+        /// The update's practice file (PracticeUrl), staged beside the run file's; logs why not.
+        private IEnumerator StagePracticeFile(string pluginDllPath, Dictionary<string, string> sums)
+        {
             byte[] pack = null;
             IEnumerator fetchPack = FetchBytes(PracticeUrl, delegate(byte[] body) { pack = body; });
             while (fetchPack.MoveNext()) yield return fetchPack.Current;
             if (State == Status.Failed || pack == null || !IsDll(pack))
             {
-                State = Status.Staged;   // the run file's update stands
-                Message = StagedMessage();
                 _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " not downloaded (HTTP " + _lastResponseCode + ") - fetched again after the restart.");
                 yield break;
             }
@@ -300,7 +311,8 @@ namespace ForestOverlay.Core
         /// the run file (it is not loaded, so it can be written): an install
         /// updating from a one-file version, or a practice file left at
         /// another version (Data/PracticePackRules.ShouldFetch). `done` gets
-        /// null when it is in place, else why not.
+        /// null when it is in place, else why not. Runs on its own checker
+        /// (Modules/UpdateModule), never the one whose check may be running.
         public IEnumerator FetchPracticeFile(string pluginDllPath, Action<string> done)
         {
             string url = UpdateUrls.Asset(Repo, BaseOverride, _currentVersion, UpdateStaging.PracticeFile);
@@ -325,7 +337,7 @@ namespace ForestOverlay.Core
                         error = "refused: " + refused;
                 }
             }
-            // The update check's own state is not this fetch's.
+            // A failure must not stand for the next fetch.
             State = before;
             Message = message;
             if (error == null)
@@ -504,18 +516,18 @@ namespace ForestOverlay.Core
 
             System.Reflection.PropertyInfo isDone = requestType.GetProperty("isDone");
             System.Reflection.PropertyInfo progressProp = requestType.GetProperty("downloadProgress");
-            float timeout = Time.unscaledTime + 30f;
+            StallTimeout timeout = new StallTimeout(30f, Time.unscaledTime);
 
             while (!(bool)isDone.GetValue(request, null))
             {
-                if (Time.unscaledTime > timeout)
+                if (progressProp != null) Progress = (float)progressProp.GetValue(request, null);
+                if (timeout.Expired(Time.unscaledTime, Progress))
                 {
                     State = Status.Failed;
                     Message = "timed out";
                     _log.LogWarning("Update request timed out: " + url);
                     yield break;
                 }
-                if (progressProp != null) Progress = (float)progressProp.GetValue(request, null);
                 yield return null;
             }
 

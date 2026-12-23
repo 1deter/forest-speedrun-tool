@@ -97,6 +97,8 @@ namespace ForestOverlay.Modules
 
         /// The held items, read before a replay closes a view or restores (I-0353).
         public List<int> HandsNow() { return _savestates == null ? null : _savestates.HandsNow(); }
+        public List<string> RememberedHands() { return _savestates == null ? null : _savestates.RememberedHands(); }
+        public int RememberHands(List<string> entries) { return _savestates == null ? 0 : _savestates.RememberHands(entries); }
 
         /// Where the runner stands. In noclip they are landed first: a restore drops noclip
         /// where it is, and the place kept would be in the air or inside a rock. High up, the
@@ -113,11 +115,23 @@ namespace ForestOverlay.Modules
             return p;
         }
 
+        /// `hands` (HandsNow) back in the hands where the runner stands, with PutBack's two steps;
+        /// the steps' note when they ran at once (no hands to put back), else "" (the put-back logs its own).
+        public string HandsBack(List<int> hands, Func<string> beforeEquip, Func<string> afterEquip)
+        {
+            if (_savestates != null && hands != null) { _savestates.PutHandsBack(hands, beforeEquip, afterEquip); return ""; }
+            string now = beforeEquip != null ? beforeEquip() : "";
+            string after = afterEquip != null ? afterEquip() : "";
+            if (after.Length > 0) now += (now.Length > 0 ? ", " : "") + after;
+            return now;
+        }
+
         /// The runner back at `p`: cave state first (as a teleport does),
         /// then position and look. Says what was done, for the log line.
         /// `beforeEquip`: run between emptying the hands and filling them (the watcher's item counts,
-        /// T-1350); at once when there are no hands to put back.
-        public string PutBack(Place p, Func<string> beforeEquip = null)
+        /// T-1350); at once when there are no hands to put back. `afterEquip`: once they are filled
+        /// (the carried logs, T-1351); right after `beforeEquip` when there are no hands.
+        public string PutBack(Place p, Func<string> beforeEquip = null, Func<string> afterEquip = null)
         {
             _labHold++;
             string note = CaveNow().Same(p.Cave) ? "" : SwitchCave(p.Cave);
@@ -135,8 +149,8 @@ namespace ForestOverlay.Modules
             if (!Ctx.Player.MoveTo(p.Position, Quaternion.Euler(0f, p.Yaw, 0f))) return "no player ref";
             Ctx.Bridge.EndFall();
             Ctx.Bridge.ApplyLook(Ctx.Player.Transform, p.Yaw, p.Pitch);
-            if (_savestates != null && p.Hands != null) _savestates.PutHandsBack(p.Hands, beforeEquip);
-            else if (beforeEquip != null) note += (note.Length > 0 ? ", " : "") + beforeEquip();
+            string bag = HandsBack(p.Hands, beforeEquip, afterEquip);
+            if (bag.Length > 0) note += (note.Length > 0 ? ", " : "") + bag;
             return "at (" + p.Position.x.ToString("0.0") + ", " + p.Position.y.ToString("0.0") + ", " + p.Position.z.ToString("0.0") +
                    "), " + p.Cave.Describe() + (note.Length > 0 ? " - " + note : "");
         }

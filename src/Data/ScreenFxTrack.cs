@@ -24,6 +24,8 @@ namespace ForestOverlay.Data
         public float Lamp;
         /// The camera's field of view in degrees; 0 = not known (an older run).
         public float View;
+        /// The rebreather's mouthpiece, on the camera, was there; the lamp hangs on it.
+        public bool Mouthpiece;
     }
 
     public struct ScreenFxKey
@@ -44,7 +46,7 @@ namespace ForestOverlay.Data
     //
     // Own lines in the .run, skipped by older readers and the site; what is
     // zero at a line's end is left out:
-    //   sx|<t>|<flags: 1 grey, 2 in water>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>|<lamp>|<view>
+    //   sx|<t>|<flags: 1 grey, 2 in water, 4 mouthpiece>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>|<lamp>|<view>
     //
     // THE FIELD OF VIEW (T-1344) is the camera's own, whatever set it: the
     // open book narrows it (95 to 70 on the PC, 2026-12-22), and the game may
@@ -62,7 +64,7 @@ namespace ForestOverlay.Data
         /// its own frame (camFollowHead.offsetZ; measured live, T-0387).
         public static readonly Vector3 Rest = new Vector3(0f, 0f, -0.05f);
 
-        public readonly List<ScreenFxKey> Keys = new List<ScreenFxKey>();
+        public readonly KeyList<ScreenFxKey> Keys = new KeyList<ScreenFxKey>();
 
         private ScreenFxState _last;      // as written
         private float _lastRead = -1f;
@@ -104,7 +106,7 @@ namespace ForestOverlay.Data
 
         private static bool Same(ScreenFxState a, ScreenFxState b)
         {
-            return a.Grey == b.Grey && a.InWater == b.InWater && a.Blood == b.Blood && a.Frost == b.Frost &&
+            return a.Grey == b.Grey && a.InWater == b.InWater && a.Mouthpiece == b.Mouthpiece && a.Blood == b.Blood && a.Frost == b.Frost &&
                    a.WaterLevel == b.WaterLevel && a.Roll == b.Roll && a.Lamp == b.Lamp && a.View == b.View &&
                    a.Shake.x == b.Shake.x && a.Shake.y == b.Shake.y && a.Shake.z == b.Shake.z;
         }
@@ -119,7 +121,8 @@ namespace ForestOverlay.Data
 
         // --- playback ----------------------------------------------------------
 
-        /// The screen at `t`; clear before the first key, the last one's after it.
+        /// The screen at `t`; clear before the first key (but for the run's first frame, see
+        /// AnimTrack.FirstReading), the last one's after it.
         public ScreenFxState At(float t)
         {
             int lo = 0, hi = Keys.Count;      // the first key after t
@@ -128,7 +131,7 @@ namespace ForestOverlay.Data
                 int mid = (lo + hi) / 2;
                 if (Keys[mid].T <= t) lo = mid + 1; else hi = mid;
             }
-            if (lo == 0) return default(ScreenFxState);
+            if (lo == 0) return Keys.Count > 0 && Keys[0].T <= AnimTrack.FirstReading ? Keys[0].S : default(ScreenFxState);
             ScreenFxState a = Keys[lo - 1].S;
             if (lo == Keys.Count) return a;
             ScreenFxState b = Keys[lo].S;
@@ -197,6 +200,7 @@ namespace ForestOverlay.Data
             ScreenFxState s;
             s.Grey = (flags & 1) != 0;
             s.InWater = (flags & 2) != 0;
+            s.Mouthpiece = (flags & 4) != 0;
             s.Blood = Math.Min(1f, Math.Max(0f, v[0]));
             s.Frost = Math.Min(1f, Math.Max(0f, v[1]));
             s.WaterLevel = v[2];

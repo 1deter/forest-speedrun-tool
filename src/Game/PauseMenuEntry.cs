@@ -76,6 +76,7 @@ namespace ForestOverlay.Game
         // overlay then neither slides it out nor back: sliding it back in drew it over that
         // page (T-0744).
         private bool _listWasOut;
+        private bool _listKept;   // F2 in place of a pending reopen: _listWasOut still stands from that opening
         private Component _tween;
         private Harmony _harmony;
 
@@ -119,7 +120,7 @@ namespace ForestOverlay.Game
                 return true;
             }
             if (!MenuClose.CanPause() || !MenuClose.TogglePause()) return false;
-            _back.OpenPaused();
+            _listKept = _back.OpenPaused();
             _slidePending = true;
             _log.LogInfo("PauseEntry: F2 paused the game" + (MenuClose.Multiplayer() ? " (multiplayer: time keeps running)" : ""));
             _open();
@@ -323,7 +324,7 @@ namespace ForestOverlay.Game
                 // Only a list that is in is slid out (and later back): the game may reopen its
                 // pause menu on the OPTIONS page, its list already out (T-0744).
                 _slidePending = false;
-                _listWasOut = ListIsOut();
+                if (!_listKept) _listWasOut = ListIsOut();
                 if (!_listWasOut) ListOut();
             }
 

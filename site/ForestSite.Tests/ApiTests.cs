@@ -1923,6 +1923,35 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(0, heldAfter["runs"].GetValue<int>());
     }
 
+    // A newer route with nothing to show (its runs held back, hidden or deleted) was the spot's
+    // current one: the spot left the list with everyone's runs on the route before.
+    [Fact]
+    public async Task ARouteWithNoRunsToShow_DoesNotTakeTheSpotOffTheList()
+    {
+        string ta = await Register(A), tb = await Register(B);
+        var seg = TestSegment("s-0a0a0a0a0a0a");
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+
+        var moved = TestSegment(seg.Id);   // B's import with a moved end, held back
+        moved.End.Position = new Vector3(0, 0, 41);
+        await Upload(tb, HeldBundle(moved, RunText(moved, B, 9f, 4f, 2)));
+        async Task Shown()
+        {
+            var spot = (await _http.GetFromJsonAsync<JsonArray>("/api/spots")).Single(x => x["id"].GetValue<string>() == seg.Id);
+            Assert.Equal((1, 10.0), (spot["runs"].GetValue<int>(), spot["best"].GetValue<double>()));
+            Assert.Contains(SiteSpots.Parse(await _http.GetStringAsync("/api/spots.txt")), x => x.Id == seg.Id && x.Runs == 1);
+            var page = await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id);
+            Assert.Equal(seg.RouteFingerprint(), page["routes"][0]["route"].GetValue<string>());
+        }
+        await Shown();
+
+        // The owner tries another end, then deletes that run.
+        moved.End.Position = new Vector3(0, 0, 42);
+        var up = await (await Upload(ta, Bundle(moved, RunText(moved, A, 8f, 4f, 3)))).Content.ReadFromJsonAsync<JsonObject>();
+        await AsRunner(HttpMethod.Delete, "/api/runs/" + up["added"][0].GetValue<long>(), ta);
+        await Shown();
+    }
+
     [Fact]
     public async Task HeldRun_NotInTheReviewBest_ShownToAdminsTagged_SurvivesRekeyAndTheRunnersDelete()
     {

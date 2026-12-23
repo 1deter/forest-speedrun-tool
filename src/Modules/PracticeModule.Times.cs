@@ -361,6 +361,7 @@ namespace ForestOverlay.Modules
             _colsStale = true;
             if (_runs == null || !s.IsTimed) return;
             _runs.OwnAttempts(s, _timesAttempts);
+            _runs.OwnUnfinished(s, _timesAttempts);   // folded into grey lines in ALL (T-1345)
             if (_timesAttempts.Count == 0)
             {
                 if (_timesGolds) BuildGolds(s);
@@ -399,6 +400,8 @@ namespace ForestOverlay.Modules
                 }
                 _splitCount = rows;
             }
+            // Unfinished runs alone: the SPLITS table shows the golds, as with no attempts (T-0844).
+            else if (_timesGolds) BuildGolds(s);
 
             // what each attempt is: a recording kept (its path is in the file), pinned
             if (_tKept.Length < total) { _tKept = new bool[total]; _tPinned = new bool[total]; _tDur = new float[total]; _tGroup = new int[total]; }

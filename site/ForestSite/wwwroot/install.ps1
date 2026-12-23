@@ -165,6 +165,11 @@
         $target = Join-Path $plugins 'ForestOverlay.dll'
         $updated = Test-Path -LiteralPath $target
         Copy-Item -LiteralPath $dll -Destination $target -Force
+        # An update downloaded in the game and not installed yet would go over this copy at the next start.
+        foreach ($name in 'ForestOverlay.dll', 'ForestOverlay.Practice.dll') {
+            $pending = Join-Path $plugins ($name + '.pending')
+            if (Test-Path -LiteralPath $pending) { Remove-Item -LiteralPath $pending -Force }
+        }
         $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($target).ProductVersion -replace '\+.*$', ''
         if ($updated) { Say "ForestOverlay $version installed (replaced the old copy)." } else { Say "ForestOverlay $version installed." }
 

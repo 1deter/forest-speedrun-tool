@@ -40,11 +40,13 @@
   <!-- Other logic under test, compiled from the real source. -->
   <ItemGroup>
     <Compile Include="../../src/Game/FastField.cs" Link="Linked/FastField.cs" />
+    <Compile Include="../../src/Game/FastOut.cs" Link="Linked/FastOut.cs" />
     <Compile Include="../../patcher/PendingSwap.cs" Link="Linked/PendingSwap.cs" />
     <Compile Include="../../patcher/DefaultRepair.cs" Link="Linked/DefaultRepair.cs" />
     <Compile Include="../../src/Game/LayerRocks.cs" Link="Linked/LayerRocks.cs" />
     <Compile Include="../../src/Game/ModApi.cs" Link="Linked/ModApi.cs" />
     <Compile Include="../../src/Game/LogStoreTables.cs" Link="Linked/LogStoreTables.cs" />
+    <Compile Include="../../src/Modules/OwnRunsReader.cs" Link="Linked/OwnRunsReader.cs" />
     <Compile Include="../../src/Core/ModuleProfile.cs" Link="Linked/ModuleProfile.cs" />
     <Compile Include="../../src/Core/PracticeState.cs" Link="Linked/PracticeState.cs" />
     <!-- The bridge MCP server's pure text side (a dev tool, not the plugin). -->

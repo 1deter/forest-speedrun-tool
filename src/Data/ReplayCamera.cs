@@ -287,6 +287,14 @@ namespace ForestOverlay.Data
             Paused = false;
         }
 
+        /// Another run from the same time: a replay that stood stays standing (T-1368).
+        public void Switch(float duration)
+        {
+            bool paused = Paused;
+            Start(duration, T);
+            Paused = paused;
+        }
+
         public void Advance(float realDt)
         {
             if (Paused || realDt <= 0f) return;
@@ -483,25 +491,6 @@ namespace ForestOverlay.Data
         {
             return runHasInputs ? null : "INPUTS: this run has no recorded inputs.";
         }
-
-        /// The Runs tab's replay camera help, from the bound keys (`replay` by the constants
-        /// above; `fly`: forward, left, back, right, down, up, fast).
-        public static string Help(string[] replay, string[] fly)
-        {
-            return "Plays the comparison run back and follows its ghost (a recording made here: Recordings, above). " +
-                   "Close this window to use the keys: " + K(replay[Pause]) + " play / pause, " +
-                   K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s back / on (" + K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s), " +
-                   K(replay[FrameBack]) + " and " + K(replay[FrameForward]) + " one frame, " +
-                   K(replay[Faster]) + " / " + K(replay[Slower]) + " faster / slower, " +
-                   K(replay[View]) + " the next view, " + K(replay[Splits]) + " / " + K(replay[Inputs]) + " / " + K(replay[Actions]) +
-                   " the splits, inputs and actions, " + K(replay[Cursor]) + " frees the cursor for the bar, Esc stops. " +
-                   "At the end " + K(replay[Pause]) + " plays it from the start; the restart key does nothing in a replay. " +
-                   "The player view opens in first person: scroll out for third person, where the mouse turns the view around the runner and the wheel zooms; scroll in for first person again. Free cam: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
-                   K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[6]) + " faster. " +
-                   "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.";
-        }
-
-        private static string K(string name) { return string.IsNullOrEmpty(name) ? "-" : name; }
 
         /// Where x sits along a track from `left`, `width` wide: 0 to 1.
         public static float Fraction(float x, float left, float width)

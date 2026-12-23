@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1726 log calls.
+338 prefixes from 1759 log calls.
 
 ## `ActionRecorder`
 
@@ -76,11 +76,12 @@ Written by AreaKeeper.cs; warning.
 
 ## `Arms replica`
 
-Meaning: The first-person replay's copy of the player's body (T-0387): built (time, components stripped, renderers, held models mapped, the head joint found), or not built because a component could not be stripped (a script left on would wake as a second player).
+Meaning: The first-person replay's copy of the player's body (T-0387): built (time, components stripped, renderers, held models mapped, the head joint found), or not built because a component could not be stripped (a script left on would wake as a second player). "one for several items: 169 = 196" names items of the watcher's hands and body that share one model (T-1225).
 Written by ArmsReplica.cs; info / warning.
 
-- info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models, head <..>.`
+- info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models<..>, head <..>.`
 - warning `Arms replica: not built, <why>.`
+- warning `Arms replica: the dive lamp was not found on the view camera, so replays show none.`
 - warning `Arms replica: the left hand's holder could not be read (<..> <ex.Message>).`
 - warning `Arms replica: the left hand's holder was not found; what it holds may not show.`
 
@@ -279,12 +280,13 @@ Written by CollectiblesModule.cs; info.
 ## `Collection list`
 
 Meaning: The 100% collection checklist: loaded, and names that matched no item.
-Written by BepLog.cs, CollectionList.cs; info / warning.
+Written by BepLog.cs, CollectionList.cs, CollectiblesModule.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - info `Collection list: <Status>`
 - info `Collection list: <Unresolved> name(s) did not match an item.`
+- info `Collection list: <had> item(s) found in the last game forgotten - a new one began.`
 
 ## `Collection list failed`
 
@@ -413,13 +415,20 @@ Written by AttemptStore.cs; warning.
 
 - warning `Could not pack <..> (it stays as text): <ex.Message>` (x2)
 
+## `Could not put the new config file off to the next launch`
+
+Meaning: A new install stopped by ModAPI could not remove the config file it had just written; the next launch counts as an update.
+Written by Plugin.cs; warning.
+
+- warning `Could not put the new config file off to the next launch: <ex.Message>`
+
 ## `Could not read`
 
 Meaning: A data file (attempts, locations, segments) could not be read; the file is named.
 Written by AttemptStore.cs, SegmentLibrary.cs; warning.
 
-- warning `Could not read <..>: <ex.Message>`
-- warning `Could not read <..>: <ex.Message>`
+- warning `Could not read <..>: <ex.Message>` (x2)
+- warning `Could not read <fileName>: <ex.Message>`
 
 ## `Could not read attempts for export`
 
@@ -438,6 +447,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Could not read checkpoint practice segments: <ex.Message>`
+
+## `Could not read the attempt count`
+
+Meaning: A spot's started.txt is there but could not be read: ATTEMPTS shows the finished runs only, and the file is read again before the next start is written.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not read the attempt count: <ex.Message>`
 
 ## `Could not read the pinned attempts`
 
@@ -975,6 +991,7 @@ Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
 - warning `Held lights: not recorded until the next load (<..> <ex.Message>).`
 - warning `Held lights: <..> not set up (<..> <ex.Message>).`
 - info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
+- warning `Held lights: FlickerRedLight's fields not found, so <..> does not flicker.`
 - warning `Held lights: no fire to show on <live.name>.`
 - warning `Held lights: the sound <path> did not start (<..>).`
 
@@ -1041,17 +1058,20 @@ Meaning: The HUD profiles (T-0019, files in config/ForestOverlay/hud): which one
 Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 
 - warning `HUD profile '<..>': <..> not moved (<ex.Message>)`
-- warning `HUD profile '<name>' not read (<ex.Message>) - the default look.`
+- warning `HUD profile '<name>' not read (<ex.Message>) - the default look until it can be read.`
 - warning `HUD profile '<name>' not saved: <ex.Message>`
 - warning `HUD profile: '<name>' not found in <_dir> - using <..>.`
 - info `HUD profile: <..> - <..> moved to its new default.`
+- warning `HUD profile: <..>: <done>.`
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
 - info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
+- info `HUD profile: <name> read now.`
 - info `HUD profile: <name> was made at <fw>x<fh> - positions and sizes converted to <tw>x<th><..>`
 - info `HUD profile: Default made from the current HUD settings and layout.`
+- warning `HUD profile: could not tidy after an interrupted write: <ex.Message>` (x2)
 - warning `HUD profile: folder not read (<_dir>): <ex.Message>`
 - warning `HUD profile: hud-layout.txt left in place (<ex.Message>); it is no longer read.`
 - info `HUD profile: new profile <name> (the default look).`
@@ -1876,8 +1896,10 @@ Written by PickupKeeper.cs; info / warning.
 
 - warning `PickupKeeper: <Status>` (x2)
 - info `PickupKeeper: <Status>.`
+- info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
+- warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
 - warning `PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.`
 - warning `PickupKeeper: game type '<..>' not found; things thrown since a capture of that kind stay after a restore.`
@@ -2250,10 +2272,11 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: <..>.`
+- info `Replay camera: not started - <grey>.`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
@@ -2262,6 +2285,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
 - warning `Replay camera: no copy of the player - <why>.`
+- warning `Replay camera: a frame failed: <..>: <e.Message> <e.StackTrace>`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
@@ -2281,6 +2305,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - <error>.`
 - info `Replay camera: not started - <why> while the cave came in.`
 - info `Replay camera: not started - cancelled.` (x2)
 - warning `Replay camera: not started - still at the title screen (<..>).`
@@ -2292,11 +2317,14 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: stats as before - <..>.` (x2)
 - warning `Replay camera: stats not kept - <lost>.` (x2)
+- info `Replay camera: the bag from WATCH back where they stand<..>.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the run began <..>, the runner is <..> - held at its start <..>.`
 - info `Replay camera: the run of '<id>' <..>.`
+- info `Replay camera: the start was not restored, the bag from WATCH back where they stand<..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
+- warning `Replay camera: ending it failed: <..>: <e.Message>`
 - info `Replay camera: hands put back - <note>.`
 
 ## `Replay cards`
@@ -2310,7 +2338,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
 - info `Replay cards: <..>.`
-- warning `Replay cards: off, a reading failed: <..>: <e.Message>`
+- warning `Replay cards: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay cards: a building's count and keys are not shown, <what>: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
@@ -2320,7 +2348,7 @@ Meaning: The game's health dial in a replay (T-1219): how many of its pieces sho
 Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
-- info `Replay dial: <_parts.Count> pieces show the run's values.`
+- info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
 - warning `Replay dial: not found, left as they are:<missing>.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
@@ -2336,8 +2364,8 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
-- warning `Replay inventory: off, a reading failed: <..>: <e.Message>`
-- warning `Replay inventory: off, a run held <BagTrack.MaxParts> parts.`
+- warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
+- warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
 
@@ -2347,7 +2375,7 @@ Meaning: The book and the inventory of a run (T-1193, T-1194): what is watched, 
 Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay menus: <Status>.`
-- warning `Replay menus: off, a reading failed: <..>: <e.Message>`
+- warning `Replay menus: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay menus: the book in the hand is not recorded, <..> was not found.`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
 
@@ -2420,6 +2448,7 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 - info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
 - info `Replay sounds: the replay ended - <_played> played<..>.`
 - info `Replay sounds: <Status>.`
+- warning `Replay sounds: <call> failed (<..>: <e.Message>), asked by reflection from now on.`
 - warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
@@ -2438,13 +2467,15 @@ Meaning: The world in a replay: the game's own time follows it and is let go at 
 Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
+- warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
 - warning `Replay world: a chopped tree is shown as gone, <why>.`
-- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.<missing>`
+- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now (<placed> pickup(s) by their scene object), <_trunks.Count> trunk(s) fall.<missing>`
 - info `Replay world: <Status>.`
+- warning `Replay world: putting the <what> back failed: <..>: <e.Message>`
 - warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
 - info `Replay world: the run recorded <changes> change(s) and <parts> moving part(s) of the world.`
@@ -2531,6 +2562,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<..>': not armed after <cause> - an official run's clock has run; a new game starts the next run.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended.`
+- info `Run '<Segment.Id>': <..> - the spot is not timed any more.`
 - info `Run '<Segment.Id>': aborted - restarting the spot.`
 - info `Run '<Segment.Id>': armed after <cause> (start: <..>).`
 - info `Run '<Segment.Id>': autosplit on <why> at <..>.`
@@ -2646,7 +2678,9 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `<head><..>` *(declared)*
 - info `Run mode: <menu>.`
 - warning `Run mode: no run timer - the run spot's clock is not armed.`
+- info `Run mode: restart on death - <_spotCat.Name>, its run save.`
 - warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`
+- info `Run mode: run spot start (<how>) refused - <blocked>`
 - info `Run mode: run spot start - <cat.Name> not loaded: another start is already running.`
 - info `Run mode: run spot start refused - the practice pack is loaded.`
 - info `Run mode: the clock starts on the spot's start (<..>) and the run ends on the event <cat.EndEvent>.`
@@ -2666,6 +2700,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: report not written: <ex.Message>`
 - warning `Run mode: the player's movement fields were not found - that watch is off.`
 - warning `Run mode: the player's run / swim speed fields were not found - that watch is off.`
+- info `Run mode: the reload on death gives way to the run start.`
 - warning `Run mode: the run spot's category '<s.RunCategory>' is not one of the site's <_categories.Count> - the defaults apply (everything locked).`
 - warning `Run mode: the run's spot '<s.Name>' did not load - no attempt: <error>`
 
@@ -2798,12 +2833,15 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - info `Savestate <what>: captured <..> s into cutscene '<f.Cutscene>', but no cutscene began within <CutsceneWait> s of the restore - nothing fast-forwarded.`
 - info `Savestate <what>: cutscene '<..>' <..> in <..> s real time<..>.`
 - info `Savestate <what>: cutscene '<running>' began, not the captured '<f.Cutscene>' - left at normal speed.`
+- info `Savestate <what>: given up - the game was left before the restore was through.`
 - info `Savestate <what>: scene load started.`
+- info `Savestate: <..> - <done>.`
 - info `Savestate: <what> restores with a Full load - <why>.`
 - info `Savestate: <why>.`
 - warning `Savestate: an action never finished; buttons re-enabled.`
 - warning `Savestate: capture step '<..>' failed: <ex.Message>`
 - warning `Savestate: continuation failed: <ex.Message>` (x2)
+- warning `Savestate: could not tidy '<dir>': <ex.Message>`
 - info `Savestate: nearest cave panel after the restore: <near>`
 - info `Savestate: nearest cave panel at capture: <near>`
 - warning `Savestate: pickup restore failed: <ex.Message>`
@@ -2988,11 +3026,14 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
+- warning `Segments: '<s.Id>' not taken out of locations/<..>, it comes back at the next start: <ex.Message>`
 - warning `Segments: <..>: <done>.`
 - info `Segments: <Status> from <_folder>`
 - warning `Segments: <file>:<line> <message>`
+- info `Segments: <fileName> read now, before it is written.`
 - warning `Segments: <fileName>: duplicate segment id <s.Id> skipped.`
 - warning `Segments: <fileName>: segment (<..>) skipped - needs id, start and end.`
+- warning `Segments: could not look for '<s.Id>' in locations/: <ex.Message>`
 - warning `Segments: could not tidy after an interrupted write of <..>: <ex.Message>`
 
 ## `Settings`
@@ -3092,6 +3133,7 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Site.cs; info / wa
 - info `Site run <e.RunId> (<e.Name>, <..>): <a.Samples.Count> samples - the reference for '<key>'.`
 - warning `Site run <id> (<runner>): <why>`
 - info `Site run <id> (<runner>, <..>): <a.Samples.Count> samples - to watch.`
+- info `Site run <id>: not played, the overlay was closed or a run began while it was fetched.`
 
 ## `SlidingDoorKeeper`
 
@@ -3188,6 +3230,7 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: sending <_run.Category> <_run.Time> to speedrun.com.`
 - info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
 - info `SrcSend: the box not opened - <..>.`
+- info `SrcSend: the box not opened - this run is being sent.`
 - info `SrcSend: the key speedrun.com refused was removed from this PC.`
 - warning `SrcSend: the sent run not opened - <ex.Message>`
 - info `SrcSend: the sent run opened on speedrun.com.`
@@ -3604,14 +3647,13 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 ## `Views filter`
 
 Meaning: The shape filter of Views (T-1066): opened from Views > WORLD's Filter row or left, its panel opened or closed, which shape a click hid or brought back (its "owner / name" and its saved fragment) and how many are hidden so, CLEAR ALL, shading on / off.
-Written by DebugViewModule.cs; info / warning.
+Written by DebugViewModule.cs; info.
 
 - info `<..>` *(declared)*
-- warning `Views filter: <label> not hidden, its path cannot be a fragment.`
-- info `Views filter: <label> shown again, <_shapesHidden> shape(s) hidden.` (x2)
+- info `Views filter: <label> shown again, <_shapesHidden> shape(s) hidden.` (x3)
 - info `Views filter: Colliders switched on by <by> (nothing was drawn).`
 - info `Views filter: cleared, <n> hidden row(s) shown again.`
-- info `Views filter: hid <label> (<key>), <_shapesHidden> shape(s) hidden.`
+- info `Views filter: hid <label><..><_shapesHidden> shape(s) hidden.`
 - info `Views filter: left (<why>)<..>`
 - info `Views filter: opened from Views<..>`
 - info `Views filter: panel closed (<..>).`

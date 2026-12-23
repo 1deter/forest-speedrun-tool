@@ -2849,7 +2849,14 @@ his to overturn.
     `Female_Mutant_Hair` on the prefab): the material is per renderer now,
     found among the loaded materials by name.
   - The pale kinds are a tint in the block (`_Color` 0.61, 0.73, 0.81):
-    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) are not.
+    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) were not,
+    and that made a clean cannibal's copy red: the skin material alone is
+    bloody and the live block sets the four to 0 (PC 2026-12-22, T-1352).
+    The entry is now `material[@rrggbb][@d1d2d3d4]`, "@" alone for a
+    block with neither; a copy whose live renderer had a block gets the
+    four, 0 where none was written, so older recordings come out clean
+    too. Known: each change of them writes that actor's look again, and
+    an actor keeps 32 looks (after that the 31st shows until the last).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
@@ -3145,6 +3152,17 @@ savings will be huge").
   cause is not proved in game yet. At the finish the packed parts are written
   to disk and into the upload queue one by one, not joined in one more block
   (sending, later, still joins them).
+- **A run's keys stand in blocks of 32 that never move** (`Data/KeyList`,
+  T-1424): a `List<T>` doubles, copies and leaves the old block as garbage, in
+  sizes the game's heap has no gap for. Every list a run has is one, but for
+  those a test names with their reason (the things themselves, names, scratch,
+  what the playback or the finish makes) and a body's bones, which move for
+  seconds; a new one fails that test. Storing tester 1's fights (Mono 6.8, the
+  storing alone; those recordings hold runner, enemies, keys and stats): 31 s 45 to 19 KB/s, the 72
+  and 79 s ones 30 to 12, without enemies 7 to 3; nearly all of the rest is the
+  recording itself. Ten made-up minutes of 30 sounds and 30 screen changes a
+  second: 7.6 to 3.4 KB/s, the most asked for in one frame 1.8 MB to 18 KB. The blocks are
+  not kept for the next run: a saved run, a ghost or a line may still read them.
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as
@@ -3167,13 +3185,18 @@ savings will be huge").
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
 the mock does not say was chosen while building, all open to change:
 
-- **Solid at every opacity.** At 100 the game's own materials, untinted;
-  lower, tinted towards a cold blue, stronger the lower, never see-through:
+- **Solid at every opacity, in its own colours.** Never see-through:
   the game draws its sky and water over anything see-through, so by day a
   ghost lost its head and its hair (PC tester, 2026-12-22; two materials
-  tried). The same for a replay's finished buildings.
+  tried). The same for a replay's finished buildings. Below 100 they were
+  tinted blue until the author read that as a fault (2026-12-23); the
+  opacity is now the marker's, the line's, the blueprints' and the event markers'.
   A new install's Replay opacity starts at 100 (it took the run lines' 90),
   so the first look is the real one; a stored value stays.
+- **LINES off is off in a replay too** (author, 2026-12-23: "run lines
+  disabled doesn't hide the run lines when watching a replay?"): no line of
+  the watched run, no dots or labels on it, no extra lines. The figure and
+  the event markers stay.
 - **Dark where the runner is dark.** No glow or light of its own in a cave.
   A light for the spectator is theirs to choose (*Replay world restore*) and
   has no place in the mock: filed.
@@ -3359,8 +3382,8 @@ a lake's water and the camera's shake and lean, when they change.
 - **FIRST PERSON** shows them as they were. **THIRD PERSON and FREE CAM** show a clear
   screen (builder's choice: they are nobody's eyes).
 - The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
-- The lamp a dive switches on is the runner's too: in first person if it hangs on the
-  camera, in every view if it hangs on the body (prefab data, not known). The watcher's own, still
+- The lamp a dive switches on is the runner's too, at their eyes in every view, and the rebreather's
+  mouthpiece it hangs on is seen in first person, as in the run. The watcher's own, still
   fading after a dive, is out of every view (tester, 2026-12-22: a whole replay went cyan).
 - An older run shows a clear screen and a camera that does not lean.
 
@@ -3670,7 +3693,11 @@ finish counts as a new best.
   were not in the hands through the wait and came back 3 s into the run:
   `RefreshHeld` ended when Equip was accepted, and taking an item out is
   animated in game time; it now ends half a second of running time
-  later, once the hands are free. (3) Small, open: the red blur of a hit
+  later, once the hands are free. That was enough for the axe; the lit
+  lighter was held and burning but below the picture, the animator's
+  `leftArm` layer stopped at 0.61 of its raising state (tester-3's read,
+  2026-12-23). The job now also waits until that layer has left the
+  raising state (hash 425455377) and is in no transition, 3 s at most. (3) Small, open: the red blur of a hit
   just before RESTART stays for the wait (it fades in game time):
   needs the blur's members read first.
 - Still to prove on the PC: the first-input
@@ -3924,9 +3951,12 @@ autosplitter splits late: it sees an item only once it is in the bag.
   the world zone editor; its remove key on the start puts the first input
   back.
 - **No key start.** The clock's Kind list is FIRST INPUT / ITEM / EVENT.
-  Starting by hand is the free timer's. The thread's reading: KEY stays for
-  a checkpoint and the end (he named the start only), and ITEM / EVENT stay
-  for the clock; his to cut.
+  Starting by hand is the free timer's. **No KEY split either** (author,
+  2026-12-23, T-1356: "i don't really like the idea of key splits at all.
+  we have a manual timer for that functionality"): a checkpoint's and the
+  end's list is ITEM / EVENT; an old spot's key split keeps working and
+  its row lights no Kind. ITEM / EVENT stay for the clock (the thread's
+  reading; his to cut).
 - **No ZONE in a Kind list**, and none of the typed zone fields
   (coordinates, Here, radius, box size, polygon points): a zone row shows
   ZONE and EDIT IN THE WORLD, which opens the editor on that zone.

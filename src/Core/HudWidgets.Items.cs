@@ -141,11 +141,10 @@ namespace ForestOverlay.Core
                 if (!ReferenceEquals(status, _catNoteFor))
                 {
                     _catNoteFor = status;
-                    _catNote.text = "The game's item list is not read yet" + (string.IsNullOrEmpty(status) ? "." : " (" + status + ").");
+                    _catNote.text = ItemWords.NoList(status);
                 }
                 y += UiText.Draw(0f, y + 4f, w, _catNote, UiKit.HintStyle) + 4f;
-                if (MenuRows.Action(new Rect(0f, y, MenuRows.ActionWidth(CancelText, 11), 26f), CancelText, 11, true, TextAnchor.MiddleLeft)) CloseAdd();
-                return y + 30f;
+                return DrawAddCancel(y);
             }
 
             // The field: no box, the + then the letters with the yellow caret (the kit's typed line,
@@ -170,14 +169,21 @@ namespace ForestOverlay.Core
             if (_found.Count == 0)
             {
                 y += UiText.Draw(0f, y, w, NoMatchText, UiKit.HintStyle) + 2f;
-                return y;
+                return DrawAddCancel(y);
             }
             int last = Mathf.Min(_found.Count, _addTop + VisibleResults);
             for (int k = _addTop; k < last; k++)
             {
                 if (DrawResult(ref y, w, k, settings)) return y;
             }
-            return y;
+            return DrawAddCancel(y);
+        }
+
+        // the field's way out by mouse (I-0126), under whatever it lists
+        private float DrawAddCancel(float y)
+        {
+            if (MenuRows.Action(new Rect(0f, y, MenuRows.ActionWidth(CancelText, 11), 26f), CancelText, 11, true, TextAnchor.MiddleLeft)) CloseAdd();
+            return y + 30f;
         }
 
         // A result row: dim capitals, the typed letters yellow; the picked one white on a faint fill (the mock's

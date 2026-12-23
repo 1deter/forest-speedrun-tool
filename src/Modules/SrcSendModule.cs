@@ -119,14 +119,22 @@ namespace ForestOverlay.Modules
 
         // --- the sent runs -----------------------------------------------------------
 
+        private bool _sentUnread;   // the file is there but could not be read: read before it is written over
+
         private void LoadSent()
         {
-            try { if (File.Exists(_sentPath)) _sent = SentRuns.Parse(File.ReadAllText(_sentPath, Encoding.UTF8)); }
-            catch (Exception ex) { Ctx.Log.LogWarning("SrcSend: the sent runs file not read - " + ex.Message); }
+            _sentUnread = false;
+            try
+            {
+                SafeFile.Recover(_sentPath);
+                if (File.Exists(_sentPath)) _sent.InsertRange(0, SentRuns.Parse(File.ReadAllText(_sentPath, Encoding.UTF8)));   // before any sent since: the newest wins
+            }
+            catch (Exception ex) { _sentUnread = true; Ctx.Log.LogWarning("SrcSend: the sent runs file not read - " + ex.Message); }
         }
 
         private void SaveSent()
         {
+            if (_sentUnread) { LoadSent(); if (_sentUnread) return; }
             try { SafeFile.WriteAllText(_sentPath, SentRuns.Write(_sent), new UTF8Encoding(false)); }
             catch (Exception ex) { Ctx.Log.LogWarning("SrcSend: the sent runs file not written - " + ex.Message); }
         }
