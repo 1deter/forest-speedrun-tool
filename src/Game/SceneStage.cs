@@ -290,11 +290,23 @@ namespace ForestOverlay.Game
         /// What moved in the run is part of a building shown here.
         public bool Covers(PartTrack track)
         {
-            if (_set == null || string.IsNullOrEmpty(track.Path)) return false;
+            return Covered(ThingOf(track));
+        }
+
+        /// The run's building that what moved is part of; -1 when it knows none.
+        public int ThingOf(PartTrack track)
+        {
+            if (_set == null || string.IsNullOrEmpty(track.Path)) return -1;
             int cut = track.Path.IndexOf('/');
             string root = HungState.Name(PropSet.KindOf(cut < 0 ? track.Path : track.Path.Substring(0, cut)));
-            return Covered(_set.ThingAt(root, track.P, track.From, 40f));
+            return _set.ThingAt(root, track.P, track.From, 40f);
         }
+
+        /// That building stands at t, or `reach` from where it last did the one a load brought back.
+        public bool Stands(int thing, float t, float reach) { return _set == null || thing < 0 || _set.Stands(thing, t, reach); }
+
+        /// The very one of then, not one a load brought back.
+        public bool Same(int thing, float t) { return _set == null || thing < 0 || t < _set.Things[thing].Until; }
 
         /// Which of the run's buildings have no box: these, and those with a model.
         public bool[] Modelled(bool[] models)
@@ -341,6 +353,12 @@ namespace ForestOverlay.Game
             if (r == null || of.Mesh < 0) return;
             if (of.Look < _worn.Length && _worn[of.Look] != null) r.sharedMaterials = _worn[of.Look];
             if (!of.Boned) copy.transform.localScale = of.Size;
+            // The watcher's own has let go of its mesh meanwhile, and so has the copy.
+            if (of.Mesh >= _meshes.Length || _meshes[of.Mesh] == null) return;
+            MeshFilter f = copy.GetComponent<MeshFilter>();
+            SkinnedMeshRenderer s = r as SkinnedMeshRenderer;
+            if (f != null && f.sharedMesh == null) f.sharedMesh = _meshes[of.Mesh];
+            if (s != null && s.sharedMesh == null) s.sharedMesh = _meshes[of.Mesh];
         }
 
         /// This thing of the game's is drawn with the piece's own mesh, or with none like it.

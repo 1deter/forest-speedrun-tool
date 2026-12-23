@@ -83,6 +83,7 @@ namespace ForestOverlay.Game
             public PartTrack Track;
             public StandIn By;
             public int Logs = -1;         // the run's building of recorded logs it is, or is part of
+            public int Thing = -1;        // the run's building it is part of (SceneStage)
             public Vector3 Log;           // where the recorded log stands
             public List<Actor> Same;      // others that may move the same log: a gate used, hit and used again
             public BuildingModel Model;
@@ -134,6 +135,7 @@ namespace ForestOverlay.Game
 
         private readonly ManualLogSource _log;
         private readonly List<Actor> _actors = new List<Actor>();
+        private readonly List<Actor> _broken = new List<Actor>();   // the calls that broke a building
         private readonly Dictionary<string, List<Component>> _owners = new Dictionary<string, List<Component>>();
         private readonly List<GameObject> _objects = new List<GameObject>();
         private readonly List<StandIn> _standIns = new List<StandIn>();
@@ -265,6 +267,13 @@ namespace ForestOverlay.Game
             }
             for (int i = 0; i < _actors.Count; i++) if (Resolve(_actors[i])) here++;
             for (int i = 0; i < _actors.Count; i++) KeepSeen(_actors[i]);
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                if (!a.Kind.Built || a.Track.Sort == PartTrack.Piece) continue;
+                a.Thing = _scene.ThingOf(a.Track);
+                if (a.Member == "." && a.Track.Sort == PartTrack.Switch) _broken.Add(a);
+            }
             Rest();
             _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in, " + _hung.Count + " rack(s) and garden(s) changed" +
                          (unknown > 0 ? ", " + unknown + " this version does not show" : "") + ".");
@@ -312,6 +321,7 @@ namespace ForestOverlay.Game
             _standIns.Clear();
             _loaded.Clear();
             _actors.Clear();
+            _broken.Clear();
             _owners.Clear();
             _black.Clear();
             _lookAt[0] = _lookAt[1] = _checkAt = 0;
@@ -1145,6 +1155,7 @@ namespace ForestOverlay.Game
                     gone &= p.Steps != null && p.StepAt(t) == 0;
                 }
                 gone &= ends;
+                gone |= up && !_scene.Stands(s.For[0].Thing, t, ReachOf(s.For[0]));
                 s.Gone = up && gone;
                 up &= !gone;
                 if (s.Holder != null && s.Holder.activeSelf != up) s.Holder.SetActive(up);
@@ -1376,6 +1387,24 @@ namespace ForestOverlay.Game
             }
         }
 
+        private const float EmptyFor = 1f;   // from the call that breaks a building to the end of what is left of it (IL)
+
+        private static float ReachOf(Actor a) { return a.Kind.Ridden ? 30f : 0.5f; }
+
+        // What it hangs on is no more: a fire is broken while it burns, and nothing says that it went out.
+        private bool Ended(Actor a, float t)
+        {
+            if (!_scene.Stands(a.Thing, t, ReachOf(a))) return true;
+            // One on a raft goes without the raft, and a run can be without its list of buildings.
+            if (_broken.Count == 0 || !_scene.Same(a.Thing, t)) return false;
+            for (int i = 0; i < _broken.Count; i++)
+            {
+                Actor b = _broken[i];
+                if (b != a && b.Target != null && t >= b.Track.From + EmptyFor && a.Track.From <= b.Track.From + EmptyFor && b.Track.StepAt(t) == 0 && a.Target.transform.IsChildOf(b.Target.transform)) return true;
+            }
+            return false;
+        }
+
         private void Pose(Actor a, float t)
         {
             Vector3 p;
@@ -1444,7 +1473,7 @@ namespace ForestOverlay.Game
                     if (a.Skin != null) { a.Skin.sharedMaterial = a.SkinWas; a.Skin = null; }
                     if (a.CopySkin != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }   // made anew below
                 }
-                bool want = step > 0, live = a.Target.activeInHierarchy;
+                bool want = step > 0 && !Ended(a, t), live = a.Target.activeInHierarchy;
                 // A piece put into a blueprint is on another layer too: a copy has it, the live one is left as it is.
                 bool put = step > 1 && a.Kind.Owner == PartTable.Blueprint;
                 // Put in here since: before its moment it is still a ghost.
@@ -1595,6 +1624,7 @@ namespace ForestOverlay.Game
                 Actor a = _actors[_checkAt++];
                 if (!a.Hidden) continue;
                 for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null && a.Off[i].enabled) a.Off[i].enabled = false;
+                for (int i = 0; i < a.Dark.Count; i++) if (a.Dark[i] != null && a.Dark[i].enabled) a.Dark[i].enabled = false;
             }
         }
 

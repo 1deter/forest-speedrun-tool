@@ -258,6 +258,25 @@ namespace ForestOverlay.Data
         /// It goes at t: a blueprint as its building is finished.
         public static bool EndsAt(SceneThing n, float t) { return System.Math.Abs(n.Until - t) <= AtOnce; }
 
+        /// It stands at t: until its end, and again once a load has put up another in its place,
+        /// within `reach` of where it last was.
+        public bool Stands(int thing, float t, float reach)
+        {
+            SceneThing n = Things[thing];
+            if (t < n.Until) return true;
+            Vector3 last, p;
+            Turn r;
+            if (!n.Way.At(n.Until, out last, out r)) last = n.P;
+            for (int i = 0; i < Things.Count; i++)
+            {
+                SceneThing o = Things[i];
+                if (i == thing || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
+                if (!o.Way.At(o.From, out p, out r)) p = o.P;
+                if ((p - last).sqrMagnitude <= reach * reach) return true;
+            }
+            return false;
+        }
+
         /// Which building of the run stood there when something of it was recorded: the nearest of
         /// that name whose middle is within `reach` of `p`, there at t or put up just then. -1: none.
         public int ThingAt(string name, Vector3 p, float t, float reach) { return ThingAt(name, p, t, reach, false); }

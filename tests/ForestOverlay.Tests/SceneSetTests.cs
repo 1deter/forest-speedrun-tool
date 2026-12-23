@@ -55,6 +55,41 @@ namespace ForestOverlay.Tests
             Assert.Equal(text, AttemptFormat.Write(Read(text)));
         }
 
+        // T-1630: flames go with the fire that is broken.
+        [Fact]
+        public void ABuildingStandsUntilItsEndAndAgainAfterALoad()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing fire = s.Begin("FireBuilt", 1f, true, new Vector3(5, 0, 0), Turn.None), beside = s.Begin("FireBuilt", 1f, true, new Vector3(7, 0, 0), Turn.None);
+            Assert.True(s.Stands(fire.Id, 100f, 0.5f));
+            s.Gone(fire, 10f);
+            Assert.True(s.Stands(fire.Id, 9.9f, 0.5f));
+            Assert.False(s.Stands(fire.Id, 10f, 0.5f));
+            Assert.False(s.Stands(fire.Id, 20f, 5f));   // the one beside it stood already
+            s.Begin("Ghost_Fire", 11f, true, new Vector3(5, 0, 0), Turn.None);
+            Assert.False(s.Stands(fire.Id, 20f, 0.5f));
+            SceneThing again = s.Begin("FireBuilt", 30f, false, new Vector3(5.1f, 0, 0), Turn.None);
+            Assert.False(s.Stands(fire.Id, 29f, 0.5f));
+            Assert.True(s.Stands(fire.Id, 31f, 0.5f));
+            s.Gone(again, 40f);
+            Assert.False(s.Stands(fire.Id, 41f, 0.5f));
+            Assert.True(s.Stands(beside.Id, 41f, 0.5f));
+        }
+
+        // A raft is looked for where it was last, not where it was built.
+        [Fact]
+        public void OneThatSailedIsFoundWhereItWent()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing raft = s.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            raft.Way.Add(1f, Vector3.zero, Turn.None);
+            raft.Way.Add(5f, new Vector3(100, 0, 0), Turn.None);
+            s.Gone(raft, 6f);
+            s.Begin("RaftBuilt", 6f, false, new Vector3(90, 0, 0), Turn.None);
+            Assert.True(s.Stands(raft.Id, 7f, 30f));
+            Assert.False(s.Stands(raft.Id, 7f, 0.5f));
+        }
+
         [Fact]
         public void ACommaCultureWritesTheSame()
         {
