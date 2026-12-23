@@ -337,10 +337,11 @@ namespace ForestOverlay.Core
                             if (cs != (string)want) { want = cs; converted = true; }
                         }
                     }
-                    if (Equals(want, e.BoxedValue)) continue;
+                    bool same = Equals(want, e.BoxedValue);
+                    if (!ProfileUnits.Puts(_appliers[i] != null, same)) continue;
                     if (_appliers[i] != null) _appliers[i](want);
                     else e.BoxedValue = want;
-                    changed = true;
+                    if (!same) changed = true;
                 }
             }
             finally

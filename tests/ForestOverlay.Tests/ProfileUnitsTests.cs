@@ -6,6 +6,14 @@ namespace ForestOverlay.Tests
     public class ProfileUnitsTests
     {
         [Fact]
+        public void AnOwnerHoldingASliderMoveHearsOfASwitchWithTheSameValue()
+        {
+            Assert.True(ProfileUnits.Puts(true, true));
+            Assert.True(ProfileUnits.Puts(false, false));
+            Assert.False(ProfileUnits.Puts(false, true));
+        }
+
+        [Fact]
         public void XFollowsWidthYAndSizeFollowHeight()
         {
             Assert.Equal(200f, ProfileUnits.Convert(100f, ProfileUnit.X, 1920, 1080, 3840, 2160));
