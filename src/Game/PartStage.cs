@@ -21,7 +21,10 @@ namespace ForestOverlay.Game
     // Something switched on in the run and off here is a copy too, since
     // switching the real one on would wake its scripts.
     //
-    // Before a part's first moment the watcher's world is left alone.
+    // Before its first moment a part from before the run stands as that moment
+    // found it: the run had not touched it yet, the watcher may have since. What
+    // broke or was taken, and an animation in the state the run found it in, is
+    // left alone until then.
     //
     // WHAT THE RUN BUILT is not in the watcher's world: a fire lit, a raft
     // rowed. Its stand-in is the building's prefab stripped to what draws,
@@ -90,6 +93,7 @@ namespace ForestOverlay.Game
             public string Member, Prefab;
             public int Index;
             public bool On, Failed;
+            public bool Rests;            // stands as the run found it until its first moment
             public Component Owner;
             public Component Mine;        // the live owner, while a stand-in is made for it
             public GameObject Target;
@@ -228,10 +232,13 @@ namespace ForestOverlay.Game
                 a.Owner = a.Mine;
                 if (a.By != null && !_standIns.Contains(a.By)) a.By = null;   // none could be made: the live one is shown moving
                 if (a.By != null) continue;
-                for (int k = _puts.Count - 1; k >= 0; k--) if (a.Owner.transform.IsChildOf(_puts[k].Live.transform)) _puts.RemoveAt(k);
+                // One with recorded logs is shown by those: this part is none of them.
+                for (int k = _puts.Count - 1; k >= 0; k--)
+                    if (!OfLogs(_puts[k]) && a.Owner.transform.IsChildOf(_puts[k].Live.transform)) _puts.RemoveAt(k);
             }
             for (int i = 0; i < _actors.Count; i++) if (Resolve(_actors[i])) here++;
             for (int i = 0; i < _actors.Count; i++) KeepSeen(_actors[i]);
+            Rest();
             _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in" +
                          (unknown > 0 ? ", " + unknown + " this version does not show" : "") + ".");
         }
@@ -517,12 +524,54 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        private bool OfLogs(Put p)
+        {
+            BuildingPieces logs = _run.Buildings[p.Building].Pieces;
+            return logs != null && logs.Items.Count > 0;
+        }
+
+        // Which parts stand as the run found them until their first moment.
+        private void Rest()
+        {
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                bool did = a.Rests;
+                a.Rests = false;
+                if (a.Owner == null || a.Target == null || a.By != null || a.Mine != null || a.Logs >= 0 || a.Kind.OnPlayer || a.Kind.Ridden || a.Failed || !(a.On && did || Found(a))) continue;
+                a.Rests = true;
+                // Of several that move one thing, the first.
+                for (int k = 0; k < _actors.Count && a.Rests; k++)
+                {
+                    Actor b = _actors[k];
+                    if (k != i && ReferenceEquals(b.Target, a.Target) && b.Track.Sort == a.Track.Sort && (b.Track.From < a.Track.From || b.Track.From == a.Track.From && k < i)) a.Rests = false;
+                }
+            }
+        }
+
+        // The track begins with how the run found the part.
+        private static bool Found(Actor a)
+        {
+            PartTrack t = a.Track;
+            if (t.Sort == PartTrack.Piece) return false;
+            // Gone from a call on: that says nothing of before.
+            if (t.Sort == PartTrack.Switch) return t.Steps.Count > 1 || t.Steps[0].V > 0f;
+            if (t.Sort != PartTrack.Clip) return true;
+            Animator plays = PartTable.AnimatorOf(a.Target);
+            if (plays == null) return true;
+            if (!plays.isActiveAndEnabled || !plays.isInitialized || plays.layerCount == 0) return false;
+            // In the same state it goes on by itself (an idle one would stand still).
+            return plays.GetCurrentAnimatorStateInfo(0).fullPathHash.ToString(CultureInfo.InvariantCulture) != t.Clips[0].State;
+        }
+
+        private static bool Due(Actor a, float t) { return a.Track.Shown(t) || a.Rests && t < a.Track.From; }
+
         private void KeepSeen(Actor a)
         {
             if (a.Owner == null || a.Target == null || a.By != null || a.Logs >= 0 || a.Track.Sort == PartTrack.Piece) return;
             for (int i = 0; i < _puts.Count; i++)
             {
-                if (!a.Target.transform.IsChildOf(_puts[i].Live.transform)) continue;
+                if (a.Kind.Each && OfLogs(_puts[i]) || !a.Target.transform.IsChildOf(_puts[i].Live.transform)) continue;
                 if (_puts[i].Keep == null) _puts[i].Keep = new List<GameObject>();
                 _puts[i].Keep.Add(a.Target);
             }
@@ -807,7 +856,7 @@ namespace ForestOverlay.Game
             {
                 if (_lookAt >= _actors.Count) _lookAt = 0;
                 Actor a = _actors[_lookAt++];
-                if (a.Target != null || a.By != null || a.Logs >= 0 || a.Kind.Ridden || t < a.Track.From || a.Failed || a.Member == PartTable.Scene || (a.Track.P - eye).sqrMagnitude > Near * Near) continue;
+                if (a.Target != null || a.By != null || a.Logs >= 0 || a.Kind.Ridden || a.Kind.Built && t < a.Track.From || a.Failed || a.Member == PartTable.Scene || (a.Track.P - eye).sqrMagnitude > Near * Near) continue;
                 int hits = Physics.OverlapSphereNonAlloc(a.Track.P, 2.5f, _hits, ~0, QueryTriggerInteraction.Collide);
                 for (int i = 0; i < hits && a.Owner == null && !a.Kind.OnPlayer; i++)
                 {
@@ -825,6 +874,7 @@ namespace ForestOverlay.Game
                     b.Owner = a.Owner;
                     Resolve(b);
                 }
+                Rest();
                 return;
             }
         }
@@ -859,9 +909,9 @@ namespace ForestOverlay.Game
                 else for (int k = 0; k < s.Off.Count; k++) if (s.Off[k] != null && s.Off[k].enabled) s.Off[k].enabled = false;
             }
             // The newest first, as in Clear: two can hold one log.
-            for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !_actors[i].Track.Shown(t)) Guard(_actors[i], t, true);
+            for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !Due(_actors[i], t)) Guard(_actors[i], t, true);
             for (int i = 0; i < _puts.Count; i++) HidePut(_puts[i], t);
-            for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && _actors[i].Track.Shown(t)) Guard(_actors[i], t, false);
+            for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && Due(_actors[i], t)) Guard(_actors[i], t, false);
             HideAgain();
         }
 
@@ -879,7 +929,7 @@ namespace ForestOverlay.Game
                 // A piece flies on when what it was copied from has gone.
                 if (a.Target == null && !(a.Track.Sort == PartTrack.Piece && a.Copy != null)) { if (a.On) Forget(a); return; }
                 if (!a.On) { Hold(a); a.On = true; }
-                Pose(a, t);
+                Pose(a, Mathf.Max(t, a.Track.From));
             }
             catch (Exception e)
             {

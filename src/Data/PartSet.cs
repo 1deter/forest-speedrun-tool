@@ -167,8 +167,8 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The world's parts a run set moving (T-1211 on; docs/decisions.md
     // *Replays: the world's changes*). A part is in the run from the moment
-    // the game first moves it; before that the replay leaves it as the
-    // watcher's world has it. Own lines in the .run, which older readers and
+    // the game first moves it; before that the replay shows it as
+    // that moment found it. Own lines in the .run, which older readers and
     // the site skip:
     //
     //   wp|<id>|<sort>|<owner>|<key>|<path>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>   a part from t on
