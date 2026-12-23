@@ -60,6 +60,7 @@ namespace ForestOverlay.Game
     // one of its components, or a list of either; `a/b` is member b of each
     // of a. `.` is the owner itself, `%parent` what it hangs on, `%root` the top of its tree, `%r` each
     // thing drawn below it, `a/%r` each thing drawn below member a,
+    // `%Name` each game script of that name below what the owner hangs on,
     // `@name/%r` below the child of that name of the owner or of the nearest thing above it.
     //   share   the owner's own number 0 to 1 (a sliding door)
     //   move    the object goes: its place and turn
@@ -77,6 +78,7 @@ namespace ForestOverlay.Game
     //   scene   a cutscene's prop or person: `scene:<member>><resource>`, made from
     //           that resource while it plays, held by the member (or none is known)
     //   hung    whatever is drawn below it is put there and taken away by the game: the picture itself
+    //           (two members with `&` between: below either)
     //   inside  the prefabs one of which appears under `InsidePos`
     // In a run a key names one object: `<member>`, `<member>#<n>` for the
     // n-th of a list, `<member>*<prefab>:<n>` for the n-th body of a prefab.
@@ -153,6 +155,9 @@ namespace ForestOverlay.Game
             // A seed is a new thing in the garden, an item on a weapon rack a copy made as it is hung.
             Beside(Of("Garden", "SpawnDirtPile", "hung:GrowSpots", 2f)),
             Beside(Of("WeaponRackSlot", "", "hung:_storedItemGO", 2f)),
+            // Armour and food: a slot's own renderers switched on, or a copy put under it. Drying food is a thing of its own on the rack.
+            Beside(Of("MultiItemRack", "", "hung:_slots/_slotTr&_slots/_items/_renderers", 2f)),
+            Beside(Of("DryingRack", "", "hung:%Cook", 2f)),
             Built(Beside(Of("rockThrowerItemHolder", "", "on:ItemsRender", 2f))),
             Built(Beside(Of("rockThrowerAnimEvents", "throwRocks", "clip:.,on:rockAmmo", 4f))),
             Built(Beside(Of("ItemHolder", "", "on:ItemsRender", 2f))),
@@ -332,6 +337,13 @@ namespace ForestOverlay.Game
             else if (member == "%parent") into.Add((owner.transform.parent != null ? owner.transform.parent : owner.transform).gameObject);
             else if (member == "%root") into.Add(owner.transform.root.gameObject);
             else if (member == "%r") Drawn(owner.gameObject, into);
+            else if (member[0] == '%')
+            {
+                Type of;
+                if (!Scripts.TryGetValue(member, out of)) Scripts[member] = of = FindType(member.Substring(1));
+                Component[] all = of != null ? (owner.transform.parent != null ? owner.transform.parent : owner.transform).GetComponentsInChildren(of) : new Component[0];
+                for (int i = 0; i < all.Length; i++) into.Add(all[i].gameObject);
+            }
             else if (member[0] == '@' && member.EndsWith("/%r", StringComparison.Ordinal))
             {
                 string name = member.Substring(1, member.Length - 4);
@@ -357,6 +369,7 @@ namespace ForestOverlay.Game
             into.Add(one);
         }
 
+        private static readonly Dictionary<string, Type> Scripts = new Dictionary<string, Type>();
         private static readonly List<GameObject> Above = new List<GameObject>();
 
         private static void Drawn(GameObject below, List<GameObject> into)

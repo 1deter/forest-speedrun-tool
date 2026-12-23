@@ -14,18 +14,42 @@ namespace ForestOverlay.Game
     public static class HungReader
     {
         private static readonly List<GameObject> Holds = new List<GameObject>();
+        private static readonly List<GameObject> More = new List<GameObject>();
         private static readonly List<Renderer> Drawn = new List<Renderer>();
+        private static readonly HashSet<Renderer> Once = new HashSet<Renderer>();
         private static readonly List<HungPiece> Pieces = new List<HungPiece>();
 
+        /// The objects that hold what hangs there. `known`: those found before, null at
+        /// first; the ones reached by a path (the slots of a rack) stay the same.
+        public static List<GameObject> HoldsOf(Component owner, string member, ref List<GameObject> known)
+        {
+            if (known != null) return known;
+            Holds.Clear();
+            int and;
+            for (int from = 0; from < member.Length; from = and + 1)
+            {
+                and = member.IndexOf('&', from);
+                if (and < 0) and = member.Length;
+                PartTable.Objects(owner, from == 0 && and == member.Length ? member : member.Substring(from, and - from), More);
+                Holds.AddRange(More);
+            }
+            More.Clear();
+            if (member.IndexOf('/') < 0) return Holds;
+            return known = new List<GameObject>(Holds);
+        }
+
+        // A mesh drawn from its bones is where they are; its own transform can be anywhere.
+        private static Vector3 PlaceOf(Renderer r) { return r is SkinnedMeshRenderer ? r.bounds.center : r.transform.position; }
+
         /// `what`: which renderers with which materials; `where`: their places and sizes.
-        public static void Stamp(Component owner, string member, out int what, out int where)
+        public static void Stamp(Component owner, string member, ref List<GameObject> known, out int what, out int where)
         {
             what = where = 17;
-            PartTable.Objects(owner, member, Holds);
-            for (int i = 0; i < Holds.Count; i++)
+            List<GameObject> holds = HoldsOf(owner, member, ref known);
+            for (int i = 0; i < holds.Count; i++)
             {
-                if (Holds[i] == null) continue;
-                Holds[i].GetComponentsInChildren<Renderer>(false, Drawn);
+                if (holds[i] == null) continue;
+                holds[i].GetComponentsInChildren<Renderer>(false, Drawn);
                 for (int k = 0; k < Drawn.Count; k++)
                 {
                     if (!Drawn[k].enabled) continue;
@@ -34,7 +58,7 @@ namespace ForestOverlay.Game
                     unchecked
                     {
                         what = (what * 31 + Drawn[k].GetInstanceID()) * 31 + (m != null ? m.GetInstanceID() : 0);
-                        Vector3 p = at.position;
+                        Vector3 p = PlaceOf(Drawn[k]);
                         where = ((where * 31 + Mathf.RoundToInt(p.x * 20f)) * 31 + Mathf.RoundToInt(p.y * 20f)) * 31 + Mathf.RoundToInt(p.z * 20f);
                         where = where * 31 + Mathf.RoundToInt(at.lossyScale.y * 50f);
                     }
@@ -44,25 +68,38 @@ namespace ForestOverlay.Game
             Holds.Clear();
         }
 
-        public static string State(Component owner, string member, Vector3 p, Quaternion rotation)
+        public static string State(Component owner, string member, ref List<GameObject> known, Vector3 p, Quaternion rotation)
         {
             Pieces.Clear();
             Matrix4x4 toLocal = Matrix4x4.TRS(p, rotation, Vector3.one).inverse;
-            PartTable.Objects(owner, member, Holds);
-            for (int i = 0; i < Holds.Count; i++)
+            Once.Clear();
+            List<GameObject> holds = HoldsOf(owner, member, ref known);
+            for (int i = 0; i < holds.Count; i++)
             {
-                if (Holds[i] == null) continue;
-                HashSet<Renderer> far = FarLevels(Holds[i]);
-                Holds[i].GetComponentsInChildren<Renderer>(false, Drawn);
+                if (holds[i] == null) continue;
+                HashSet<Renderer> far = FarLevels(holds[i]);
+                holds[i].GetComponentsInChildren<Renderer>(false, Drawn);
                 for (int k = 0; k < Drawn.Count; k++)
                 {
                     Renderer r = Drawn[k];
-                    if (!r.enabled || far.Contains(r)) continue;
+                    if (!r.enabled || far.Contains(r) || !Once.Add(r)) continue;
                     SkinnedMeshRenderer skinned = r as SkinnedMeshRenderer;
                     MeshFilter f = skinned == null ? r.GetComponent<MeshFilter>() : null;
                     Mesh mesh = skinned != null ? skinned.sharedMesh : f != null ? f.sharedMesh : null;
                     HungPiece one = new HungPiece();
-                    if (mesh == null || !Local(toLocal * r.transform.localToWorldMatrix, out one.P, out one.Euler, out one.Scale)) continue;
+                    Transform[] bones = skinned != null ? skinned.bones : null;
+                    if (mesh == null) continue;
+                    if (bones != null && bones.Length > 0)
+                    {
+                        one.Bones = BonesOf(bones, toLocal);
+                        if (one.Bones == null) continue;
+                        one.P = one.Bones[0].P;
+                        one.Euler = one.Bones[0].Euler;
+                        one.Scale = one.Bones[0].Scale;
+                    }
+                    else if (!Local(toLocal * r.transform.localToWorldMatrix, out one.P, out one.Euler, out one.Scale)) continue;
+                    one.Layer = r.gameObject.layer;
+                    one.Shadow = r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                     one.Mesh = mesh.name;
                     one.Vertices = mesh.vertexCount;
                     Material[] worn = r.sharedMaterials;
@@ -73,7 +110,21 @@ namespace ForestOverlay.Game
             }
             Drawn.Clear();
             Holds.Clear();
+            Once.Clear();
             return HungState.Write(Pieces);
+        }
+
+        // Null when one is gone.
+        private static HungBone[] BonesOf(Transform[] bones, Matrix4x4 toLocal)
+        {
+            HungBone[] all = new HungBone[bones.Length];
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (bones[i] == null) return null;
+                // One shrunk to nothing (a string cut, an arrow taken off) stays so.
+                if (!Local(toLocal * bones[i].localToWorldMatrix, out all[i].P, out all[i].Euler, out all[i].Scale)) all[i].Scale = Vector3.zero;
+            }
+            return all;
         }
 
         /// A piece's place, turn and size from its matrix; false when it has no size.

@@ -12,6 +12,15 @@ namespace ForestOverlay.Data
         public int Vertices;          // two meshes can share a name
         public string[] Materials;
         public Vector3 P, Euler, Scale;
+        /// A mesh drawn from its bones (a bow): where each of them is, in the mesh's order. Null for any other.
+        public HungBone[] Bones;
+        public int Layer;             // some layers no camera of the world draws
+        public bool Shadow;           // only its shadow is drawn
+    }
+
+    public struct HungBone
+    {
+        public Vector3 P, Euler, Scale;
     }
 
     // ------------------------------------------------------------------
@@ -20,7 +29,10 @@ namespace ForestOverlay.Data
     // itself is in the run, as one text: its meshes by name, each with its
     // materials and where it is. "" when there is nothing.
     //
-    //   <mesh>,<vertices>,<material>+<material>,<x>,<y>,<z>,<ex>,<ey>,<ez>,<sx>,<sy>,<sz>;<the next>
+    //   <mesh>,<vertices>,<material>+<material>,<x>,<y>,<z>,<ex>,<ey>,<ez>,<sx>,<sy>,<sz>,<layer>,<shadow>,<bone>+<bone>;<the next>
+    //
+    // A bone is nine numbers with spaces between. The last three fields came
+    // later (T-1584): a run without them has layer 0 and no bones.
     // ------------------------------------------------------------------
     public static class HungState
     {
@@ -57,18 +69,26 @@ namespace ForestOverlay.Data
                 if (i > 0) sb.Append(';');
                 sb.Append(Name(p.Mesh)).Append(',').Append(p.Vertices.ToString(CultureInfo.InvariantCulture)).Append(',');
                 for (int k = 0; k < p.Materials.Length; k++) sb.Append(k > 0 ? "+" : "").Append(Name(p.Materials[k]));
-                V(sb, p.P, "0.###");
-                V(sb, p.Euler, "0.#");
-                V(sb, p.Scale, "0.####");
+                V(sb, ',', p.P, "0.###");
+                V(sb, ',', p.Euler, "0.#");
+                V(sb, ',', p.Scale, "0.####");
+                sb.Append(',').Append(p.Layer.ToString(CultureInfo.InvariantCulture)).Append(p.Shadow ? ",1," : ",0,");
+                for (int k = 0; p.Bones != null && k < p.Bones.Length; k++)
+                {
+                    if (k > 0) sb.Append('+');
+                    V(sb, ' ', p.Bones[k].P, "0.###");
+                    V(sb, ' ', p.Bones[k].Euler, "0.#");
+                    V(sb, ' ', p.Bones[k].Scale, "0.####");
+                }
             }
             return sb.ToString();
         }
 
-        private static void V(StringBuilder sb, Vector3 v, string format)
+        private static void V(StringBuilder sb, char before, Vector3 v, string format)
         {
-            sb.Append(',').Append(v.x.ToString(format, CultureInfo.InvariantCulture))
-              .Append(',').Append(v.y.ToString(format, CultureInfo.InvariantCulture))
-              .Append(',').Append(v.z.ToString(format, CultureInfo.InvariantCulture));
+            sb.Append(before).Append(v.x.ToString(format, CultureInfo.InvariantCulture))
+              .Append(before).Append(v.y.ToString(format, CultureInfo.InvariantCulture))
+              .Append(before).Append(v.z.ToString(format, CultureInfo.InvariantCulture));
         }
 
         /// A piece that can't be read is left out.
@@ -83,17 +103,42 @@ namespace ForestOverlay.Data
                 string[] f = all[i].Split(',');
                 HungPiece p = new HungPiece();
                 if (f.Length < 12 || !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Vertices)) continue;
-                bool ok = true;
-                for (int k = 0; k < 9 && ok; k++)
-                    ok = float.TryParse(f[3 + k], NumberStyles.Float, CultureInfo.InvariantCulture, out v[k]) && !float.IsNaN(v[k]) && !float.IsInfinity(v[k]);
-                if (!ok) continue;
+                if (!Nine(f, 3, v)) continue;
                 p.Mesh = f[0];
                 p.Materials = f[2].Split('+');
                 p.P = new Vector3(v[0], v[1], v[2]);
                 p.Euler = new Vector3(v[3], v[4], v[5]);
                 p.Scale = new Vector3(v[6], v[7], v[8]);
+                if (f.Length > 13)
+                {
+                    if (!int.TryParse(f[12], NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Layer) || p.Layer < 0 || p.Layer > 31) p.Layer = 0;
+                    p.Shadow = f[13] == "1";
+                }
+                if (f.Length > 14 && f[14].Length > 0 && !Bones(f[14], v, out p.Bones)) continue;
                 into.Add(p);
             }
+        }
+
+        private static bool Bones(string text, float[] v, out HungBone[] bones)
+        {
+            string[] all = text.Split('+');
+            bones = new HungBone[all.Length];
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (!Nine(all[i].Trim().Split(' '), 0, v)) return false;
+                bones[i].P = new Vector3(v[0], v[1], v[2]);
+                bones[i].Euler = new Vector3(v[3], v[4], v[5]);
+                bones[i].Scale = new Vector3(v[6], v[7], v[8]);
+            }
+            return true;
+        }
+
+        private static bool Nine(string[] f, int from, float[] v)
+        {
+            if (f.Length < from + 9) return false;
+            for (int k = 0; k < 9; k++)
+                if (!float.TryParse(f[from + k], NumberStyles.Float, CultureInfo.InvariantCulture, out v[k]) || float.IsNaN(v[k]) || float.IsInfinity(v[k])) return false;
+            return true;
         }
     }
 }
