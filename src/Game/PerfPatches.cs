@@ -162,6 +162,11 @@ namespace ForestOverlay.Game
     //    captured families set up once and at once instead of the game's
     //    roll first and ours 1.5 s on (SetupHold), the leftover pickups
     //    found in one search right after the restore, not four 0.5 s on.
+    // 31. The held map's fade without garbage (T-1711): Game/CaveMapFade.
+    // 32. A cave entry's asset sweep (T-1712): Dev build only, off. The
+    //    surface scenes' unload asks for the same clean-up as in 19, one
+    //    frame of 376-430 ms about a second after the door; skipped, their
+    //    ~45 MB stay in memory until the game's next sweep (T-0950).
     // ------------------------------------------------------------------
     public sealed class PerfPatches
     {
@@ -325,6 +330,11 @@ namespace ForestOverlay.Game
                 "frame for a second; clearing it up froze the game twice for ~0.18 s just as you set off. Draw the finished map " +
                 "in one go.",
                 delegate { return CaveMapRedraw.Apply(_harmony, _log); }, delegate { CaveMapRedraw.Remove(_harmony); });
+            Add(config, "CaveMapFadeNoGarbage", "Caves: fade the held map in without garbage",
+                "Entering or leaving a cave, the game redraws the map you carry and copies the whole drawing twice per cell per " +
+                "frame for a second, only to count its points; clearing that up froze the game up to four times for ~0.1 s. " +
+                "Count the points without the copies; the map looks and fades the same.",
+                delegate { return CaveMapFade.Apply(_harmony); }, delegate { CaveMapFade.Remove(_harmony); });
             Add(config, "CheckpointCaptureLean", "Checkpoint states: capture without the save's memory clean-up",
                 "Capture at checkpoints took each state through the game's save text, which first walks every loaded asset to " +
                 "free unused ones (a ~0.35 s frame) and runs two or three full garbage collections (~0.08 s each), and its " +
@@ -383,6 +393,14 @@ namespace ForestOverlay.Game
                 "you load. Nothing changes in game.",
                 delegate { return TitlePrefabs.Apply(_harmony, _log); }, delegate { TitlePrefabs.Remove(_harmony); }, false);
             _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0795): ~1.8 s off a load from the title.";
+
+            // 32 (T-1712): Dev build only, off: it takes a freeze out of play,
+            // so whether runs may have it is a question for the author.
+            Add(config, "CaveEntrySkipSweep", "Caves: skip the asset clean-up on the way in",
+                "About a second after you enter a cave the game walks every loaded asset to free the surface's (one frame of ~0.4 s). " +
+                "Skip that walk; the ~45 MB go at the game's next clean-up.",
+                ApplyCaveSweep, RemoveCaveSweep, false);
+            _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-1712): no ~0.4 s freeze after a cave's door.";
 #endif
 
             for (int i = 0; i < _fixes.Count; i++)
@@ -624,22 +642,16 @@ namespace ForestOverlay.Game
         // 19. The restore's own asset sweep (T-0279, T-0504)
         private readonly List<MethodInfo> _sweepMethods = new List<MethodInfo>();
 
-        private string _sweepNote = "";
+        private string _sweepNote = "", _sweepMissing = "";
+#pragma warning disable 0649   // set in the Dev build only
+        private static bool _caveSweepOff;   // 32 is on
+#pragma warning restore 0649
 
         private string ApplyStreamingSweep()
         {
             _sweepNote = "";
             RestoreSkipStreamingSweep = true;
-            string missing = "";
-            string[] types = { "GreebleZonesManager", "TheForest.World.SceneUnloadInCave" };
-            for (int i = 0; i < types.Length; i++)
-            {
-                Type t = GameType(types[i]);
-                MethodInfo m = t == null ? null : t.GetMethod("DelayedCleanUp", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
-                if (m == null) { missing += (missing.Length > 0 ? ", " : "") + types[i] + ".DelayedCleanUp"; continue; }
-                _harmony.Patch(m, new HarmonyMethod(typeof(PerfPatches).GetMethod("SweepPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
-                _sweepMethods.Add(m);
-            }
+            string missing = PatchSweeps();
             // The cancel path in the restore still works without the prefixes,
             // so the fix stays on (and removable); say what is not covered.
             if (missing.Length > 0)
@@ -651,19 +663,79 @@ namespace ForestOverlay.Game
         private void RemoveStreamingSweep()
         {
             RestoreSkipStreamingSweep = false;
+            SweepWindow.Close();
+            UnpatchSweeps();
+        }
+
+        // Both loaders' DelayedCleanUp, for 19 and 32; what was not found.
+        private string PatchSweeps()
+        {
+            if (_sweepMethods.Count > 0) return _sweepMissing;
+            _sweepMissing = "";
+            string[] types = { "GreebleZonesManager", "TheForest.World.SceneUnloadInCave" };
+            for (int i = 0; i < types.Length; i++)
+            {
+                Type t = GameType(types[i]);
+                MethodInfo m = t == null ? null : t.GetMethod("DelayedCleanUp", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                if (m == null) { _sweepMissing += (_sweepMissing.Length > 0 ? ", " : "") + types[i] + ".DelayedCleanUp"; continue; }
+                _harmony.Patch(m, new HarmonyMethod(typeof(PerfPatches).GetMethod("SweepPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+                _sweepMethods.Add(m);
+            }
+            return _sweepMissing;
+        }
+
+        // Once neither needs them.
+        private void UnpatchSweeps()
+        {
+            if (RestoreSkipStreamingSweep || _caveSweepOff) return;
             for (int i = 0; i < _sweepMethods.Count; i++) _harmony.Unpatch(_sweepMethods[i], HarmonyPatchType.Prefix, _harmony.Id);
             _sweepMethods.Clear();
-            SweepWindow.Close();
         }
 
         private static bool SweepPrefix(MonoBehaviour __instance)
         {
             try
             {
-                return !SweepWindow.Blocks(__instance.GetInstanceID(), Time.realtimeSinceStartup);
+                if (SweepWindow.Blocks(__instance.GetInstanceID(), Time.realtimeSinceStartup)) return false;
+#if DEV
+                if (ForestOverlay.Data.SweepWindow.SkipsEntry(_caveSweepOff, _caveSweepOff && _sweepInCaves()))
+                {
+                    _sweepLog.LogInfo("Performance: skipped a cave entry's asset clean-up (" + (++CaveSweepsSkipped) + " this session).");
+                    return false;
+                }
+#endif
+                return true;
             }
             catch (Exception) { return true; }
         }
+
+#if DEV
+        // 32. A cave entry's asset sweep (T-1712)
+        private static Func<bool> _sweepInCaves;
+        private static ManualLogSource _sweepLog;
+        public static int CaveSweepsSkipped { get; private set; }
+
+        private string ApplyCaveSweep()
+        {
+            PropertyInfo p = null;
+            Type lp = GameType("TheForest.Utils.LocalPlayer");
+            if (lp != null) p = lp.GetProperty("IsInCaves", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            MethodInfo get = p != null ? p.GetGetMethod(true) : null;
+            if (get == null || get.ReturnType != typeof(bool)) return "LocalPlayer.IsInCaves not found";
+            _sweepInCaves = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), get);
+            _sweepLog = _log;
+            string missing = PatchSweeps();
+            if (missing.Length > 0) { UnpatchSweeps(); return missing + " not found"; }
+            _caveSweepOff = true;
+            return "";
+        }
+
+        private void RemoveCaveSweep()
+        {
+            _caveSweepOff = false;
+            UnpatchSweeps();
+        }
+#endif
 
         // ------------------------------------------------------------------
         // 10. The endgame-animation sweep at load

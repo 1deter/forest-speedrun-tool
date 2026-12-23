@@ -19,7 +19,8 @@ namespace ForestOverlay.Core
     //
     // BepInEx holds the log open with read sharing, so it is read with
     // FileShare.ReadWrite. Main thread: only the new bytes are read, and
-    // only when the length changed.
+    // only when the length changed; both files stay open for the session
+    // (Data/LogFollower).
     //
     // Before the pruning, a crashed session's copy goes into Unity's crash
     // folder beside TheForest.exe (T-0276, Data/CrashFolders), with
@@ -30,13 +31,11 @@ namespace ForestOverlay.Core
         private const float CopyInterval = 2f;
 
         private readonly ManualLogSource _log;
-        private readonly string _source;
+        private readonly LogFollower _copy;
         private readonly string _folder;
         private readonly string _target;
-        private long _copied;
         private float _nextCopy;
         private bool _failed;
-        private readonly byte[] _buffer = new byte[64 * 1024];
 
         /// The folder holding the kept logs (the report zips it).
         public string Folder { get { return _folder; } }
@@ -47,10 +46,10 @@ namespace ForestOverlay.Core
         public LogKeeper(string bepinexRoot, string gameRoot, string configDir, int keepPrevious, ManualLogSource log)
         {
             _log = log;
-            _source = Path.Combine(bepinexRoot, "LogOutput.log");
             _folder = Path.Combine(configDir, "logs");
             string name = LogArchive.SessionFileName(DateTime.Now);
             _target = Path.Combine(_folder, name);
+            _copy = new LogFollower(Path.Combine(bepinexRoot, "LogOutput.log"), _target);
 
             try
             {
@@ -124,30 +123,7 @@ namespace ForestOverlay.Core
             if (_failed) return;
             try
             {
-                if (!File.Exists(_source)) return;
-                using (FileStream src = new FileStream(_source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                {
-                    long length = src.Length;
-                    if (length == _copied) return;
-                    if (length < _copied)
-                    {
-                        // Should not happen within a session; start over
-                        // rather than leave a gap.
-                        _copied = 0;
-                        File.Delete(_target);
-                    }
-
-                    src.Seek(_copied, SeekOrigin.Begin);
-                    using (FileStream dst = new FileStream(_target, FileMode.Append, FileAccess.Write, FileShare.Read))
-                    {
-                        int n;
-                        while ((n = src.Read(_buffer, 0, _buffer.Length)) > 0)
-                        {
-                            dst.Write(_buffer, 0, n);
-                            _copied += n;
-                        }
-                    }
-                }
+                _copy.Copy();
             }
             catch (Exception ex)
             {
