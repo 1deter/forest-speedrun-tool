@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1723 log calls.
+336 prefixes from 1724 log calls.
 
 ## `ActionRecorder`
 
@@ -2643,6 +2643,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `<head><..>` *(declared)*
 - info `Run mode: <menu>.`
 - warning `Run mode: no run timer - the run spot's clock is not armed.`
+- info `Run mode: restart on death - <_spotCat.Name>, its run save.`
 - warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`
 - info `Run mode: run spot start - <cat.Name> not loaded: another start is already running.`
 - info `Run mode: run spot start refused - the practice pack is loaded.`

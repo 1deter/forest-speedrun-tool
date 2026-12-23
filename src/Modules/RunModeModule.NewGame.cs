@@ -477,11 +477,13 @@ namespace ForestOverlay.Modules
         }
 
         // IRunRestart (T-0617): an open new-game attempt restarts through
-        // the same new game (its difficulty and spawn, not the current pick).
+        // the same new game (its difficulty and spawn, not the current pick);
+        // one from a category's run save through that save (SpotStart).
         public string RestartFrom
         {
             get
             {
+                if (OfficialRunsAllowed && SpotAttemptOpen) return "the category's run save";
                 if (!_newGameMode || !_attemptOpen || _spotStarting || _newGame == null || !OfficialRunsAllowed) return null;
                 if (_ngRestartFrom == null || !ReferenceEquals(_ngRestartFor, _newGame))
                 {
@@ -497,6 +499,12 @@ namespace ForestOverlay.Modules
 
         public void RestartAfterDeath()
         {
+            if (SpotAttemptOpen)
+            {
+                EndAttempt("death - the next attempt starts", "death");
+                RestartSpotAfterDeath();
+                return;
+            }
             RunPreset again = _newGame;
             RunCategory cat = _ngCat;
             _ngDeathsSeen = DeathHooks.Deaths;   // this death is the restart's, not TickNewGame's

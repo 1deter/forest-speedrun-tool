@@ -290,8 +290,8 @@ concept before changing its feature. Where the code lives:
   next starts the way the run started (T-0617, author 2026-12-10): a
   new-game run skips the death and starts the same new game (its
   difficulty and spawn; Hard Survival too, as no save is reloaded); a run
-  started from a preset save reloads the save and that load starts the next; preset
-  categories restart from their preset once T-0598 brings them.
+  started from its category's run save (T-0638) skips the death and loads
+  that save again.
   The reload **skips the title screen** by default (`QuickLoadSkipMenu`,
   author: "faster load with no compromise") via `LevelSerializer.Resume()`,
   falling back to the menu path. Run mode follows the setting too

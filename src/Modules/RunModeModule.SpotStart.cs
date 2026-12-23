@@ -161,6 +161,29 @@ namespace ForestOverlay.Modules
             else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(false, true));
         }
 
+        // What the open attempt loaded (LoadSpot): a death with 'Automatically
+        // restart attempt on death' starts the next from it (author,
+        // 2026-12-10: a preset-save run restarts from that preset).
+        private RunCategory _spotCat;
+        private Segment _spotSeg;
+        private RunPreset _spotPreset;
+
+        /// The open attempt began from its category's run save (not a new game).
+        private bool SpotAttemptOpen
+        {
+            get { return _attemptOpen && !_spotStarting && !_newGameMode && _spotPreset != null && ReferenceEquals(_runSpot, _spotSeg); }
+        }
+
+        // The attempt has ended as a death: the same save again; read anew
+        // only when the site has published another version meanwhile (as F7 does).
+        private void RestartSpotAfterDeath()
+        {
+            RunCategory now = Picked;
+            Ctx.Log.LogInfo("Run mode: restart on death - " + _spotCat.Name + ", its run save.");
+            if (SpotStart.HasRunSpot(now) && SpotKey(now) != SpotKey(_spotCat)) StartSpotCategory("death");
+            else LoadSpot(_spotCat, _spotSeg, _spotPreset);
+        }
+
         private void LoadSpot(RunCategory cat, Segment seg, RunPreset preset)
         {
             if (Ctx.RunStart == null || Ctx.RunStart.Busy || _spotStarting)
@@ -174,6 +197,9 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
             _newGame = null;
             _newGameMode = false;
+            _spotCat = cat;
+            _spotSeg = seg;
+            _spotPreset = preset;
             _lastPlayedCfg.Value = cat.Id;
             SpotRunStarting(seg);   // an open attempt ends here (a reset)
             _spotIsCategorys = true;
