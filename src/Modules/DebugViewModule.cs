@@ -1477,7 +1477,8 @@ namespace ForestOverlay.Modules
         // T-0956): the registry draws each column, this tab places them.
         private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
 
-        private void DrawPageRow()
+        /// Draws the page row and says whether there is one.
+        private bool DrawPageRow()
         {
             if (_pageWK != WinPx.K)
             {
@@ -1493,6 +1494,7 @@ namespace ForestOverlay.Modules
             bool rl = Ctx.Settings.HasRows(SettingsPages.ViewsRunLines) && Host.FeatureShown(ForestOverlay.Data.Feature.Timing),
                  rp = Ctx.Settings.HasRows(SettingsPages.ViewsReplay) && Host.FeaturesShown(FeatureSet.Replays);
             _page = ViewsPages.Resolve(_page, rl, rp);
+            if (!ViewsPages.RowShown(rl, rp)) return false;
             float x = 0f;
             for (int i = 0; i < _pageTitles.Length; i++)
             {
@@ -1504,12 +1506,13 @@ namespace ForestOverlay.Modules
                 if (MenuRows.Click(r) && !on) _page = i;
                 x += _pageW[i] + MenuFrame.SubGap;
             }
+            return true;
         }
 
         public override void DrawTab(Rect area)
         {
-            DrawPageRow();
-            Rect body = new Rect(area.x, area.y + BodyTop, area.width, Mathf.Max(0f, area.height - BodyTop));
+            float top = DrawPageRow() ? BodyTop : 0f;
+            Rect body = new Rect(area.x, area.y + top, area.width, Mathf.Max(0f, area.height - top));
             float w = _frame.Begin(BarId, body, MenuRows.Black);
             int wanted = _page == ViewsPages.Replay ? 1 : 2;
             ViewsLayout.Plan plan = ViewsLayout.Make(w, wanted, MenuRows.ColW);
