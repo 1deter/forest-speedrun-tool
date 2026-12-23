@@ -113,7 +113,7 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   their parts do (`hp|` / `hs|`, T-1183, `Data/HeldFxTrack`): the lighter's
   flame, the flashlight, fire on a weapon, a lit molotov or flare, logs on the
   shoulder, as switches when they change; and how the runner looked (`la|` to `ls|`,
-  T-1184, `Data/BodyLookTrack`): the body's visible meshes and materials by
+  T-1184, `Data/BodyLookTrack`): the body's visible meshes (not the book in the hand) and materials by
   name, wounds and skin colour, when they change; what is stuck on the held weapons
   (`hc|` / `hu|`, T-1189, `Data/HeldUpgradeTrack`): each piece's kind and place as it
   comes on; what a held thing shows (`ha|` / `hm|` / `hv|`, T-1218,

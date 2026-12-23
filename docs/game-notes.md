@@ -5160,7 +5160,7 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   frame the view is Book: both on at 0.33 s, `book_geo2` off and `SurvivalBook`
   on in one frame at 0.95 s. Closing: swapped at once, the view World at about
   0.64 s, both off at about 1.0 s. Closed by opening the bag, it is on for
-  0.16 s and never seen. A replay takes it from the book's own lines, not from the runner's look.
+  0.16 s and never seen.
 - Ticks are objects switched on, stats are `TextMesh`es and one tiled bar per
   value, the map a mesh coloured per cell; all by scripts.
 - There is no "item under the cursor": `InventoryItemView.OnMouseEnterCollider`
