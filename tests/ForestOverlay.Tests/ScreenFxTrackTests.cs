@@ -233,6 +233,34 @@ namespace ForestOverlay.Tests
             ScreenFxState again = Read(EveryKind.LinesOf(new Attempt { Screen = dry }).Trim()).At(1f);
             Assert.Equal(0f, again.Lamp);
             Assert.Equal(80f, again.View);
+            ScreenFxTrack worn = new ScreenFxTrack();
+            worn.Add(1f, new ScreenFxState { Mouthpiece = true, View = 80f });
+            again = Read(EveryKind.LinesOf(new Attempt { Screen = worn }).Trim()).At(1f);
+            Assert.True(again.Mouthpiece);
+            Assert.False(again.Grey || again.InWater);
+            Assert.Equal(80f, again.View);
+        }
+
+        [Fact]
+        public void TheMouthpieceIsThereBeforeAndAfterTheLamp()
+        {
+            ScreenFxTrack t = new ScreenFxTrack();
+            for (int i = 0; i <= 90; i++)
+            {
+                ScreenFxState s = default(ScreenFxState);
+                s.Mouthpiece = i >= 30 && i < 60;
+                s.InWater = i >= 40;
+                t.Add(i / 30f, s);
+            }
+            string lines = EveryKind.LinesOf(new Attempt { Screen = t });
+            Assert.Contains("sx|1.000|4\n", lines);
+            ScreenFxTrack back = new ScreenFxTrack();
+            foreach (string line in lines.Split('\n')) if (line.Length > 0) back.Read(line.Split('|'));
+            Assert.False(back.At(0.9f).Mouthpiece);
+            Assert.True(back.At(1.2f).Mouthpiece);
+            Assert.False(back.At(1.2f).InWater);
+            Assert.True(back.At(1.5f).Mouthpiece && back.At(1.5f).InWater);
+            Assert.False(back.At(2.5f).Mouthpiece);
         }
 
         private static ScreenFxTrack Read(string line)

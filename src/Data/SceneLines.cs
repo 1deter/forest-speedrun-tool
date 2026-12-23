@@ -166,7 +166,7 @@ namespace ForestOverlay.Data
         {
             if (_screen >= track.Keys.Count) return false;
             ScreenFxKey k = track.Keys[_screen++];
-            F(to.Append(ScreenFxTrack.Prefix), k.T).Append('|').Whole((k.S.Grey ? 1 : 0) + (k.S.InWater ? 2 : 0));
+            F(to.Append(ScreenFxTrack.Prefix), k.T).Append('|').Whole((k.S.Grey ? 1 : 0) + (k.S.InWater ? 2 : 0) + (k.S.Mouthpiece ? 4 : 0));
             int end = to.Length;   // after the last value that is not nothing: the rest is left out
             Value(to, k.S.Blood, ref end);
             Value(to, k.S.Frost, ref end);

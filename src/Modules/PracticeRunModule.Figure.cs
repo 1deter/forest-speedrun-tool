@@ -82,7 +82,7 @@ namespace ForestOverlay.Modules
             _arms.UseFx(null);
             _arms.UseLook(null);
             _arms.UseUpgrades(null);
-            _arms.ShowLamp(0f);
+            _arms.PlaceLamp(Vector3.zero, Quaternion.identity, default(ScreenFxState), false);
             AnimTrack an = src.Anim;
             if (an == null || !an.HasPose) return;
             _armsHashes = new int[an.Floats.Length];
@@ -154,7 +154,7 @@ namespace ForestOverlay.Modules
 
         /// The ghost as the player's model at `t`, seen from outside. False:
         /// no copy (the caller draws the wire figure).
-        private bool ShowFigure(Attempt src, float t, Vector3 position, float yaw)
+        private bool ShowFigure(Attempt src, float t, Vector3 position, float yaw, float pitch)
         {
             if (src == null) return false;
             // Never built in the middle of a run: that is the hitch.
@@ -180,6 +180,9 @@ namespace ForestOverlay.Modules
                 if (t != _figureT) _arms.Walk(overall, forward, side, dt);
                 _figureT = t;
             }
+            ScreenFxState screen = src.Screen != null ? src.Screen.At(t) : default(ScreenFxState);
+            Quaternion look = Quaternion.Euler(pitch, yaw, screen.Roll);
+            _arms.PlaceLamp(_arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake), look, screen, false);
             // Its torch lights a replay as it did the run, never the runner's own world.
             _arms.Look.Set(true, opacity, _camOn);
             return true;
@@ -203,7 +206,6 @@ namespace ForestOverlay.Modules
             _arms.Dress.Show(t);
             _arms.Upgrades.Show(t);
             _arms.View.Show(t, position, _camOn, _clock.Paused);
-            _arms.ShowLamp(src.Screen != null ? src.Screen.At(t).Lamp : 0f);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }
@@ -220,6 +222,7 @@ namespace ForestOverlay.Modules
             _arms.Look.Set(false, 1f, true);
             Quaternion look = Quaternion.Euler(target.Pitch, target.Yaw, screen.Roll);
             target.Position = src.Screen != null ? _arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake) : _arms.EyeAt(look);
+            _arms.PlaceLamp(target.Position, look, screen, true);
             return true;
         }
     }

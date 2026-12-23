@@ -561,7 +561,7 @@ namespace ForestOverlay.Modules
             _lines.GhostPosition = exact && pose ? g.P : position;
             bool inside = _camOn && _camView == ReplayView.FirstPerson;   // the camera is the ghost: TickArms has the copy
             if (inside) _figureShown = true;
-            else if (FigureLook && pose) _figureShown = ShowFigure(Watched, t, _lines.GhostPosition, g.Yaw);
+            else if (FigureLook && pose) _figureShown = ShowFigure(Watched, t, _lines.GhostPosition, g.Yaw, g.Pitch);
             _lines.HasGhost = !_figureShown;
             _lines.DrawFigure = FigureLook && pose && !_figureShown;
             _lines.FigureCount = _lines.DrawFigure

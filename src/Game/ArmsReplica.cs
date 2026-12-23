@@ -108,7 +108,7 @@ namespace ForestOverlay.Game
             r.FindLeftHand(src.transform, body.transform, log);
             r.Fx = new HeldFxCopy(r.Look, log);
             r.Fx.Rest(src, body);
-            r.FindLamp(src.transform, body.transform);
+            r.FindLamp(src.transform, body.transform, log);
             r.Dress = new BodyLookCopy(r.Look, log);
             r.Upgrades = new HeldUpgradesCopy(r.Look, log);
             r.View = new HeldViewCopy(log);
@@ -382,41 +382,69 @@ namespace ForestOverlay.Game
         /// Items in the copied body whose model is one object, for the log.
         public readonly List<string> Shared = new List<string>();
 
-        private GameObject _lamp;
+        private GameObject _lamp, _mouthpiece;
         private Light _lamp1, _lamp2;
+        private Transform _onCamera;               // what the copy has of the view camera's things
+        private Renderer[] _mouthParts;
         private float _lampFull1, _lampFull2, _lampNow = -1f;
 
-        // A dive's lamp, if it hangs on the body: copied as the watcher has it now, lit for
-        // seconds after a dive and with nothing to fade it. Off until the run lights it.
-        private void FindLamp(Transform src, Transform body)
+        // A dive's lamp hangs on the view camera, by the rebreather's mouthpiece (live, 2026-12-22:
+        // LookObject/MainCamNew/mouthpiece/Rebreather Point light). The copy has no camera and its
+        // LookObject never turns, so it is taken off there and put at the runner's eyes by PlaceLamp.
+        private void FindLamp(Transform src, Transform body, ManualLogSource log)
         {
             ScreenFx live = ScreenFx.OnlyLamp();
-            string path = live != null ? BodyLook.Path(src, live.Lamp.transform) : null;
-            Transform twin = string.IsNullOrEmpty(path) ? null : BodyLook.Find(body, path);
-            if (twin == null) return;
-            twin.gameObject.SetActive(false);
-            if (!live.LampOnBody) return;   // on the camera: Game/ScreenFx shows it there
-            _lamp1 = TwinLight(src, body, live.Lamp1);
-            _lamp2 = TwinLight(src, body, live.Lamp2);
+            if (live == null)
+            {
+                if (log != null) log.LogWarning("Arms replica: the dive lamp was not found on the view camera, so replays show none.");
+                return;
+            }
+            GameObject at = new GameObject("ForestOverlay_LampAtEyes");
+            _onCamera = at.transform;
+            _onCamera.SetParent(Holder.transform, false);
+            _onCamera.localScale = live.Mouthpiece.transform.parent.lossyScale;
+            Transform mouth = Twin(src, body, live.Mouthpiece.transform), lamp = Twin(src, body, live.Lamp.transform);
+            Transform one = Twin(src, body, live.Lamp1.transform), two = Twin(src, body, live.Lamp2.transform);
+            if (mouth == null || lamp == null || one == null || two == null) return;
+            mouth.SetParent(_onCamera, false);
+            _mouthpiece = mouth.gameObject;
+            _lamp = lamp.gameObject;
+            _lamp1 = one.GetComponent<Light>();
+            _lamp2 = two.GetComponent<Light>();
+            // Copied as the watcher has it now: lit for seconds after a dive, or put out for a frame.
+            if (_lamp1 != null) _lamp1.enabled = true;
+            if (_lamp2 != null) _lamp2.enabled = true;
             _lampFull1 = live.LampFull1; _lampFull2 = live.LampFull2;
-            _lamp = twin.gameObject;
+            _mouthParts = Array.FindAll(_mouthpiece.GetComponentsInChildren<Renderer>(true), r => r.enabled);
+            _mouthpiece.SetActive(false);
+            _lamp.SetActive(false);
+            Look.Add(_onCamera.gameObject);
         }
 
-        private static Light TwinLight(Transform src, Transform body, Light of)
+        private static Transform Twin(Transform src, Transform body, Transform of)
         {
-            string path = BodyLook.Path(src, of.transform);
-            Transform twin = path != null ? BodyLook.Find(body, path) : null;
-            return twin != null ? twin.GetComponent<Light>() : null;
+            string path = BodyLook.Path(src, of);
+            return path != null ? BodyLook.Find(body, path) : null;
         }
 
-        /// The runner's dive lamp, 0..1 of its full brightness.
-        public void ShowLamp(float level)
+        /// The runner's mouthpiece and dive lamp, with his view camera at `eyes` looking along
+        /// `look`. The mouthpiece itself is drawn for the runner's own eyes only.
+        public void PlaceLamp(Vector3 eyes, Quaternion look, ForestOverlay.Data.ScreenFxState s, bool ownEyes)
         {
-            if (_lamp == null || level == _lampNow) return;
-            _lampNow = level;
-            if (_lamp1 != null) _lamp1.intensity = _lampFull1 * level;
-            if (_lamp2 != null) _lamp2.intensity = _lampFull2 * level;
-            if (_lamp.activeSelf != level > 0f) _lamp.SetActive(level > 0f);
+            if (_mouthpiece == null) return;
+            bool worn = s.Mouthpiece || s.Lamp > 0f;   // runs before the mouthpiece was recorded: with the lamp
+            if (_mouthpiece.activeSelf != worn) _mouthpiece.SetActive(worn);
+            if (!worn) return;
+            _onCamera.position = eyes;
+            _onCamera.rotation = look;
+            for (int i = 0; i < _mouthParts.Length; i++) if (_mouthParts[i] != null && _mouthParts[i].enabled != ownEyes) _mouthParts[i].enabled = ownEyes;
+            if (s.Lamp != _lampNow)
+            {
+                _lampNow = s.Lamp;
+                if (_lamp1 != null) _lamp1.intensity = _lampFull1 * s.Lamp;
+                if (_lamp2 != null) _lamp2.intensity = _lampFull2 * s.Lamp;
+            }
+            if (_lamp.activeSelf != s.Lamp > 0f) _lamp.SetActive(s.Lamp > 0f);
         }
 
         public int HeldCount { get { return _held.Count; } }

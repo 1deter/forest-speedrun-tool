@@ -46,7 +46,7 @@ namespace ForestOverlay.Data
     //                                       (the replay camera; eye = the
     //                                       camera's height above s's point)
     //   sx|<t>|<flags>|<blood>|<frost>|<water>|<roll>|<x>|<y>|<z>|<lamp>|<view>   the runner's screen: blood,
-    //                                       frost, grey, under water, the camera's shake, a dive's lamp (T-1185) and
+    //                                       frost, grey, under water, the camera's shake, a dive's lamp, the mouthpiece (T-1185) and
     //                                       field of view (T-1344,
     //                                       Data/ScreenFxTrack), when something changes
     //   anim|<layers>|<float name>|...      the arms (T-0387; Data/AnimTrack): header

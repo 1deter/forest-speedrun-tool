@@ -1959,7 +1959,9 @@ the live player wears, unless the run holds the runner's own look (T-1184).
   - A dive's lamp (with or without a rebreather, by the code): `WaterViz.LightGO` (on or
     off), `Light1`, `Light2`, full strength in private `intensityL1` / `intensityL2`. Out of the
     water it shines 2 s more, then fades over `LightsDimDuration` (5 s) in a coroutine on game
-    time. Nobody writes `enabled`. Where it hangs is prefab data. `WaterViz` is on the main camera.
+    time. Nobody writes `enabled`. It hangs on the view camera (live, 2026-12-22):
+    `player_BASE/LookObject/MainCamNew/mouthpiece/Rebreather Point light`; `mouthpiece` is off
+    without the rebreather, so then the lamp lights nothing. `WaterViz` is on the main camera.
   - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
     while the live player is in a closed cave area.
   - `BleedBehavior.OnRenderImage` throws, and `WaterBlurEffect`'s draws nothing, before
