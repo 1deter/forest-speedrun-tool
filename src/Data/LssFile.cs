@@ -644,6 +644,18 @@ namespace ForestOverlay.Data
             return all;
         }
 
+        /// The links of `from` whose segment has none in `into`.
+        public static void AddMissing(List<LssLink> into, List<LssLink> from)
+        {
+            int had = into.Count;
+            for (int i = 0; i < from.Count; i++)
+            {
+                bool has = false;
+                for (int k = 0; k < had && !has; k++) has = into[k].SegmentId == from[i].SegmentId;
+                if (!has) into.Add(from[i]);
+            }
+        }
+
         public static string FormatAll(List<LssLink> links)
         {
             StringBuilder sb = new StringBuilder();

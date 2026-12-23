@@ -31,6 +31,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AStartedCountThatCouldNotBeReadIsNotWrittenOver()
+        {
+            string file = Path.Combine(SpotDir("cave7"), "started.txt");
+            File.WriteAllText(file, "50");
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Equal(-1, store.Started("cave7"));
+                Assert.Equal(4, store.SetStarted("cave7", 4));   // three finished runs are on file, one more starts
+            }
+            Assert.Equal("50", File.ReadAllText(file));
+            Assert.Equal(52, store.SetStarted("cave7", 5));
+            Assert.Equal("52", File.ReadAllText(file));
+            Assert.Equal(53, store.SetStarted("cave7", 53));
+        }
+
+        [Fact]
         public void DropRecordingRewritesTheSameFileWithItsTimes()
         {
             // T-0915: the file keeps its name and times, one sample left

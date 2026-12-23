@@ -776,7 +776,7 @@ namespace ForestOverlay.Modules
             if (Segment != null && !_l.NotRunnersRun)
             {
                 Started = Mathf.Max(Started, Attempts.Count) + 1;
-                Store.SetStarted(Segment.Id, Started);
+                Started = Store.SetStarted(Segment.Id, Started);
             }
             _l.Started();
             ResetSplits();   // the last run's times stay up until now

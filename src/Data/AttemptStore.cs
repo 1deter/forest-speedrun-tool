@@ -491,23 +491,55 @@ namespace ForestOverlay.Data
         {
             try
             {
-                string path = Path.Combine(FolderFor(anchorLabel), "started.txt");
-                if (!File.Exists(path)) return -1;
-                int n;
-                return int.TryParse(File.ReadAllText(path).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? n : -1;
+                int n = ReadStarted(anchorLabel);
+                int since;
+                if (n >= 0 && _startedUnread.TryGetValue(anchorLabel, out since)) n += since;
+                return n;
             }
-            catch (Exception) { return -1; }
+            catch (Exception ex)
+            {
+                if (!_startedUnread.ContainsKey(anchorLabel))
+                {
+                    _startedUnread[anchorLabel] = 0;
+                    _log.LogWarning("Could not read the attempt count: " + ex.Message);
+                }
+                return -1;
+            }
         }
 
-        public void SetStarted(string anchorLabel, int count)
+        // Spots whose started.txt was there but could not be read (another program had it open), with the runs
+        // started since: the count in memory lacks the file's, so the file is read before it is written over.
+        private readonly Dictionary<string, int> _startedUnread = new Dictionary<string, int>();
+
+        // -1 = no file, or no number in it; throws when it cannot be read.
+        private int ReadStarted(string anchorLabel)
+        {
+            string path = Path.Combine(FolderFor(anchorLabel), "started.txt");
+            SafeFile.Recover(path);
+            if (!File.Exists(path)) return -1;
+            int n;
+            return int.TryParse(File.ReadAllText(path).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? n : -1;
+        }
+
+        /// One more run started, `count` in all as the caller knows it. Returns the count: more than
+        /// `count` when the file could not be read before and can be now.
+        public int SetStarted(string anchorLabel, int count)
         {
             try
             {
+                int since;
+                if (_startedUnread.TryGetValue(anchorLabel, out since))
+                {
+                    _startedUnread[anchorLabel] = ++since;
+                    count = Math.Max(count, ReadStarted(anchorLabel) + since);   // still held: thrown, nothing written
+                }
                 string dir = FolderFor(anchorLabel);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, "started.txt"), count.ToString(CultureInfo.InvariantCulture));
+                SafeFile.WriteAllText(Path.Combine(dir, "started.txt"), count.ToString(CultureInfo.InvariantCulture), new UTF8Encoding(false));
+                _startedUnread.Remove(anchorLabel);
             }
             catch (Exception ex) { _log.LogWarning("Could not count the attempt: " + ex.Message); }
+            return count;
         }
 
         /// Segments run live after a "Restart from checkpoint" (gold
