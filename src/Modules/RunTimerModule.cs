@@ -977,7 +977,8 @@ namespace ForestOverlay.Modules
             RunParts parts = null;
             LiveRunPack live = _livePack;
             _livePack = null;
-            if (live == null || !ReferenceEquals(live.Run, done) || !live.Begun || !Store.Save(live, out parts)) Store.Save(done, out text);
+            bool saved = live != null && ReferenceEquals(live.Run, done) && live.Begun && Store.Save(live, out parts);
+            if (!saved) saved = Store.Save(done, out text) || text == null;   // no text: there was nothing to save
             FinishStep("save");
             if (_upload != null && Segment != null && (text != null || parts != null))
                 _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
@@ -985,6 +986,7 @@ namespace ForestOverlay.Modules
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
             ShowResults(done, outcome);
+            if (!saved) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotSaved, NoticeRules.RunNotSavedWhy);
             FinishStep("results");
 
             Attempt best = RunCompare.Best(Attempts);
