@@ -340,7 +340,7 @@ namespace ForestOverlay.Modules
             return false;
         }
 
-        /// The Runs tab's category rows; returns the new y.
+        /// The old Runs tab's category rows, with no caller now (I-0570); returns the new y.
         private float DrawCategories(float y, float w)
         {
             if (!Ctx.Run.AttemptOpen)
