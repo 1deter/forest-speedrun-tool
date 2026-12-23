@@ -1626,6 +1626,15 @@ refused Equip for 2 s (0 of 20 after). Author's theory, unproven: the second
 load after the scene load (here the endgame force-load, `EndgameLoader`)
 freezes the arms.
 
+**The left arm raising the lighter** (live, tester-3, 2026-12-23): after
+`Equip` the lighter is held and lit at once (`LighterHeld`, renderers,
+flame), but the player animator's layer `leftArm` first plays a raising
+state, hash 425455377, and the hand is in view only when that ends into
+574543410 (about 0.2 s of game time from 0.61). By the hash of their
+names, matched offline: `leftArm.idleToLighterIdle` and
+`leftArm.lighterIgnite`. A first-move wait that stopped time in between
+showed no lighter (T-1418: `RefreshHeld` waits for the layer).
+
 **A Full load drops the player before the endgame is there.** "In game"
 comes before streaming ends, and `ForceLoad` on the endgame trigger goes
 through its 0.5 s `_loadDelay`, so right after it nothing is loading yet.
