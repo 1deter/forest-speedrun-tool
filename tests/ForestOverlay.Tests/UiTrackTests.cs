@@ -108,7 +108,7 @@ namespace ForestOverlay.Tests
             foreach (string l in new[]
             {
                 "uw|1|0|a", "uw|0|0|zz", "uw|0|0|a", "us|0|t|p|1|1|1|0|0|0|1|1", "us|1|t|p|1|1|1|0|0|0|1|1|ff", "us|0|t|p|1|1|1|0|0|0|1|1|ff",
-                "u|1|3|0", "u|x|0|0", "u|2|0|0", "u|1|0|", "u|3|0|9", "up|1|9|0|0|0", "up|1|0|a|0|0", "up|1|0|1|2|3"
+                "u|1|3|0", "u|x|0|0", "u|2|0|0", "u|1|0|", "u|3|0|9", "up|1|99|0|0|0", "up|1|0|a|0|0", "up|1|0|1|2|3"
             }) u.Parse(l.Split('|'));
             Assert.Single(u.Widgets);
             Assert.Single(u.States);
