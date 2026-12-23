@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-340 prefixes from 1805 log calls.
+340 prefixes from 1806 log calls.
 
 ## `ActionRecorder`
 
@@ -2417,6 +2417,7 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 Meaning: Doors, lifts, what breaks, fires, traps, rides and cutscene props in a replay (T-1211 to T-1215): which kinds the recording watches, how many parts of a run are found here, or which one is not shown and why.
 Written by PartStage.cs, PartWatch.cs; info / warning.
 
+- info `Replay parts: <_puts.Count> building(s) of the run still stand here, not drawn before the run built them.`
 - warning `Replay parts: <what>.`
 - info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in<..>.`
 - info `Replay parts: <Status>.`
