@@ -505,18 +505,18 @@ namespace ForestOverlay.Core
 
             System.Reflection.PropertyInfo isDone = requestType.GetProperty("isDone");
             System.Reflection.PropertyInfo progressProp = requestType.GetProperty("downloadProgress");
-            float timeout = Time.unscaledTime + 30f;
+            StallTimeout timeout = new StallTimeout(30f, Time.unscaledTime);
 
             while (!(bool)isDone.GetValue(request, null))
             {
-                if (Time.unscaledTime > timeout)
+                if (progressProp != null) Progress = (float)progressProp.GetValue(request, null);
+                if (timeout.Expired(Time.unscaledTime, Progress))
                 {
                     State = Status.Failed;
                     Message = "timed out";
                     _log.LogWarning("Update request timed out: " + url);
                     yield break;
                 }
-                if (progressProp != null) Progress = (float)progressProp.GetValue(request, null);
                 yield return null;
             }
 
