@@ -395,7 +395,7 @@ namespace ForestOverlay.Game
         private static void Warm()
         {
             float began = Time.realtimeSinceStartup;
-            Type[] all = { typeof(SceneWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
+            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
                            typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>) };
             for (int i = 0; i < all.Length; i++)
             {
@@ -704,6 +704,7 @@ namespace ForestOverlay.Game
                 n.Hot = t + HotFor;
             }
             n.Listed = Below.Count;
+            if (first && !IsBlueprint(n.Root.name)) PartWatch.Met(n.Root, n.Kept.From, !n.Kept.New);
             n.Known = true;
             n.Kept.Whole |= n.Waiting == 0;
             Levels.Clear();

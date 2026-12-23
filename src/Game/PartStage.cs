@@ -131,6 +131,8 @@ namespace ForestOverlay.Game
             public string ClipNow;        // the clip it shows
             // Hidden, or shown by a copy.
             public bool Hidden;
+            public bool Glows;            // hidden, but for its flames and lights
+            public float Over;            // of a call that broke a building: the last of it goes then
             public readonly List<Renderer> Off = new List<Renderer>();
             public readonly List<Light> Dark = new List<Light>();
             public GameObject Copy;
@@ -277,7 +279,9 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _actors.Count; i++)
             {
                 Actor a = _actors[i];
-                if (a.Kind.Built && Breaks(a)) _broken.Add(a);
+                if (!a.Kind.Built || !Breaks(a)) continue;
+                a.Over = _scene.OverAt(a.Thing, a.Track.From);
+                _broken.Add(a);
             }
             Rest();
             _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in, " + _hung.Count + " rack(s) and garden(s) changed" +
@@ -1427,8 +1431,6 @@ namespace ForestOverlay.Game
             }
         }
 
-        private const float EmptyFor = 1f;   // from the call that breaks a building to the end of what is left of it (IL)
-
         private static bool Breaks(Actor a) { return a.Member == "." && a.Track.Sort == PartTrack.Switch; }
 
         // What it broke stands again: a load brought it back.
@@ -1443,7 +1445,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _broken.Count; i++)
             {
                 Actor b = _broken[i];
-                if (b != a && b.Target != null && t >= b.Track.From + EmptyFor && a.Track.From <= b.Track.From + EmptyFor && b.Track.StepAt(t) == 0 && a.Target.transform.IsChildOf(b.Target.transform)) return true;
+                if (b != a && b.Target != null && t >= b.Over && a.Track.From <= b.Over && b.Track.StepAt(t) == 0 && a.Target.transform.IsChildOf(b.Target.transform)) return true;
             }
             return false;
         }
@@ -1524,7 +1526,8 @@ namespace ForestOverlay.Game
                 bool copy = want && (!live || put || ghost);
                 if (a.Copy != null && a.Ghost != ghost) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }
                 a.Ghost = ghost;
-                if (live && (!want || put || ghost)) Hide(a);
+                // Its logs fly, its flames and light stay until the last of it goes.
+                if (live && (!want || put || ghost)) Hide(a, step == 0 && t < a.Over);
                 else if (a.Hidden) Draw(a);
                 if (copy && a.Copy == null)
                 {
@@ -1625,18 +1628,23 @@ namespace ForestOverlay.Game
 
         // --- hidden, and copies ---------------------------------------------------------
 
-        private void Hide(Actor a)
+        private void Hide(Actor a, bool glows)
         {
-            if (a.Hidden) return;
+            if (a.Hidden && a.Glows == glows) return;
+            if (a.Hidden) Draw(a);
             a.Hidden = true;
-            Hide(a.Target, a.Off, a.Dark);
+            a.Glows = glows;
+            Hide(a.Target, a.Off, a.Dark, glows);
         }
 
-        private void Hide(GameObject g, List<Renderer> off, List<Light> dark)
+        private void Hide(GameObject g, List<Renderer> off, List<Light> dark) { Hide(g, off, dark, false); }
+
+        private void Hide(GameObject g, List<Renderer> off, List<Light> dark, bool glows)
         {
             g.GetComponentsInChildren<Renderer>(false, _read);
             for (int i = 0; i < _read.Count; i++)
-                if (_read[i].enabled) { _read[i].enabled = false; off.Add(_read[i]); }
+                if (_read[i].enabled && (!glows || _read[i] is MeshRenderer || _read[i] is SkinnedMeshRenderer)) { _read[i].enabled = false; off.Add(_read[i]); }
+            if (glows) { _read.Clear(); return; }
             g.GetComponentsInChildren<Light>(false, _lights);
             for (int i = 0; i < _lights.Count; i++)
                 if (_lights[i].enabled) { _lights[i].enabled = false; dark.Add(_lights[i]); }

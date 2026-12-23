@@ -258,6 +258,16 @@ namespace ForestOverlay.Data
         /// It goes at t: a blueprint as its building is finished.
         public static bool EndsAt(SceneThing n, float t) { return System.Math.Abs(n.Until - t) <= AtOnce; }
 
+        public const float EmptyFor = 1f;
+        private const float LastsFor = 3f;   // a rock pit burnt on for 1.9 s
+
+        /// When the last of a building goes that was broken at t, its flames with it: as the run saw it go, else a second later (IL).
+        public float OverAt(int thing, float t)
+        {
+            float end = thing >= 0 ? Things[thing].Until : float.MaxValue;
+            return end >= t && end <= t + LastsFor ? end : t + EmptyFor;
+        }
+
         /// It stands at t: until its end, and again once a load has put up another in its place,
         /// within `reach` of where it last was, or anywhere on the way it went: a load puts it back where it was saved.
         public bool Stands(int thing, float t, float reach) { return Standing(thing, t, reach) >= 0; }

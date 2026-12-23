@@ -76,6 +76,19 @@ namespace ForestOverlay.Tests
             Assert.True(s.Stands(beside.Id, 41f, 0.5f));
         }
 
+        // T-1890: the flames stay until the last of a broken building goes.
+        [Fact]
+        public void TheLastOfABrokenBuildingGoesWhenTheRunSawItGo()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing pit = s.Begin("FireRockPit", 0f, false, Vector3.zero, Turn.None), raft = s.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            s.Gone(pit, 11.9f);
+            Assert.Equal(11.9f, s.OverAt(pit.Id, 10f), 2);
+            Assert.Equal(6f, s.OverAt(pit.Id, 5f), 2);      // it still stood long after: something on it was broken
+            Assert.Equal(11f, s.OverAt(raft.Id, 10f), 2);   // a fire on it: the raft stays
+            Assert.Equal(11f, s.OverAt(-1, 10f), 2);
+        }
+
         // A raft is looked for where it was last, not where it was built.
         [Fact]
         public void OneThatSailedIsFoundWhereItWent()

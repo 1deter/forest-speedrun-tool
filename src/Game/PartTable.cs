@@ -46,6 +46,8 @@ namespace ForestOverlay.Game
         public bool Taken;
         /// A call of it puts a prefab in pieces into the world.
         public bool Breaks;
+        /// The member that is on while it burns: one that burnt before the run is in it from its start.
+        public string Burns;
         public Type Type;
     }
 
@@ -139,8 +141,8 @@ namespace ForestOverlay.Game
             Taken(Of("Mud", "", "on:%parent", 2f)),
 
             // --- fires, traps, buildings (T-1213)
-            Gone(Built(Of("Fire2", "On,Off", "on:ModelUnlit,on:ModelLit>MaterialAlight>MaterialBurnt,on:FlamesAll", 3f))),
-            Gone(Built(Of("enableEffigy", "receiveLightFire", "on:fires", -1f))),
+            Burns("FlamesAll", Gone(Built(Of("Fire2", "On,Off", "on:ModelUnlit,on:ModelLit>MaterialAlight>MaterialBurnt,on:FlamesAll", 3f)))),
+            Burns("fires", Gone(Built(Of("enableEffigy", "receiveLightFire", "on:fires", -1f)))),
             New(Built(Of("trapTrigger", "TriggerRabbitTrap,TriggerLargeTrap,SprungTrap,releaseNooseTrap",
                      "clip:anim,on:spikeTrapBlockerGo,on:cutRope,on:looseRope,on:straightRope,on:nooseRope1,on:nooseRope2,move:nooseParent,swing:swingingRock", 8f))),
             Each(Built(Of("BuildingHealth", "LocalizedHitReal", "tilt:%r", 1f))),
@@ -208,6 +210,7 @@ namespace ForestOverlay.Game
         private static PartKind ByPath(PartKind k) { k.OnPlayer = true; return k; }
         private static PartKind Beside(PartKind k) { k.Near = true; return k; }
         private static PartKind Taken(PartKind k) { k.Near = k.EndsGone = k.Taken = true; return k; }
+        private static PartKind Burns(string member, PartKind k) { k.Burns = member; return k; }
         private static PartKind Gone(PartKind k) { k.EndsGone = true; return k; }
 
         /// The kinds this game has.

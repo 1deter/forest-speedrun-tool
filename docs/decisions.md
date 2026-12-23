@@ -3664,6 +3664,10 @@ finish counts as a new best.
   fire without putting it out, so the replay asks whether the run's building still
   stands (`SceneSet.Stands`; one that a load brings back counts), and for one on a raft, or
   in a run without the building lines, whether the call that broke it was over a second ago.
+  Until the last of a broken building goes (`SceneSet.OverAt`, 0.6 to 1.9 s in game) only its
+  meshes are hidden here, its flames and light stay (T-1890). A fire that burns as
+  the run meets it is written down as burning, from the run's start when it stood there
+  before (`PartWatch.Met`): no call tells of it, and the watcher's world may not have it.
   A flame is no piece that comes off, and a piece begins when the game lets go of it.
   What stands on a raft goes along with it (`SceneSet.Carry`), so a fire lit in one place and
   broken in another is one fire.
