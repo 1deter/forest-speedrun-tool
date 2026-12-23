@@ -204,6 +204,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/FrameHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayBlock.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/Parked.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayBarTuck.cs" />
   </ItemGroup>
 
   <ItemGroup>

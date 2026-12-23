@@ -291,6 +291,13 @@ namespace ForestOverlay.Data
             y = Math.Max(0f, vh - h - Math.Max(16f, vh * 0.03f));
         }
 
+        /// The block's top in a replay (T-1601): its own, or as high as it must go to end
+        /// `clear` above the screen's bottom edge (the room of the replay's bar and key row).
+        public static float LiftedY(float y, float h, float vh, float clear)
+        {
+            return Math.Min(y, vh - clear - h);
+        }
+
         /// The new key pitch from dragging an edge or a corner of the block's
         /// frame (EditRows.FrameEdges: 1 right, 4 left, 2 bottom, 8 top): the
         /// block grows by the same ratio on both sides, a corner follows the

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1810 log calls.
+342 prefixes from 1813 log calls.
 
 ## `ActionRecorder`
 
@@ -2315,7 +2315,7 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.cs, SavestateModule.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: <..>.`
@@ -2336,6 +2336,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: cursor <..>.`
 - info `Replay camera: inputs not shown (none recorded).`
 - info `Replay camera: splits not shown (Timing is off).`
+- info `Replay camera: the bar away (auto-hide).`
+- info `Replay camera: the bar up.`
 - info `Replay camera: <..> after <..> s (<n> piece(s) near the runner).`
 - info `Replay camera: <book>.`
 - info `Replay camera: <menu>.` (x2)
@@ -2367,6 +2369,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the start was not restored, the bag from WATCH back where they stand<..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
+- info `Replay camera: auto-hide bar set to <..>.`
 - warning `Replay camera: ending it failed: <..>: <e.Message>`
 - info `Replay camera: hands put back - <note>.`
 

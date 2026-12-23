@@ -133,9 +133,9 @@ namespace ForestOverlay.Core
             if (e == null || e.type != EventType.Repaint) return;
             Texture2D white = Texture2D.whiteTexture;
             Color old = GUI.color;
-            GUI.color = CapFill;
+            GUI.color = Faded(CapFill, old.a);
             WinPx.DrawTexture(r, white);
-            GUI.color = CapEdge;
+            GUI.color = Faded(CapEdge, old.a);
             WinPx.Frame(r, 1f, white);   // each corner once, on the fill's own outline (T-0962)
             GUI.color = old;
             CapParts p = PartsOf(c);
@@ -303,11 +303,19 @@ namespace ForestOverlay.Core
         {
             Texture2D white = Texture2D.whiteTexture;
             Color old = GUI.color;
-            GUI.color = Color.black;
+            GUI.color = Faded(Color.black, old.a);
             WinPx.DrawTexture(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, r.height + 2f), white);
-            GUI.color = c;
+            GUI.color = Faded(c, old.a);
             WinPx.DrawTexture(r, white);
             GUI.color = old;
+        }
+
+        /// `c` at the caller's GUI.color alpha: a piece fades with the block it is in (the
+        /// replay bar stepping aside, T-1601); alpha 1 leaves it as it is.
+        public static Color Faded(Color c, float alpha)
+        {
+            c.a *= alpha;
+            return c;
         }
 
         /// The band of the tool title's line at the top (the mock's 44 px strip).

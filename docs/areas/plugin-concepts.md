@@ -560,8 +560,11 @@ concept before changing its feature. Where the code lives:
   move as recorded (what happened up to 0.25 s before the clock started, the pickup that
   started it, is there from 0.000: T-1369), in the picture alone; at the end
   the watcher's own world is back (T-1212, T-1210,
-  T-1211, T-1213 to T-1215). For the whole replay the game's bottom-left lines go off screen
-  (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
+  T-1211, T-1213 to T-1215). The replay bar and its key row hide themselves while the run
+  plays and come back on any replay key, the freed cursor and the end (`Data/ReplayBarTuck`,
+  T-1601; decisions.md *The replay bar steps aside while the run plays*), so the bottom-left
+  corner stays the game's lines'; the watcher's own lines go off screen for the whole replay
+  (`Game/GameHudLines`, T-1130) until the runner's are recorded, and there is no harm while watching, and
   no healing: damage is skipped and the breath held, as in noclip (T-1100, T-1181, T-1367). Before the run's
   first reading (one frame in) it shows that reading (T-1364). A recording with no
   spot, a spot with no start state and a run
