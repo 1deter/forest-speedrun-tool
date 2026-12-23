@@ -4153,7 +4153,7 @@ he has played with it:
   cannot be measured: the full width as before.
 - **A mark's label and count stay clear of the keys** (T-1617, the thread's
   pick): the label stands over the key row where the row reaches it, and the
-  input overlay is lifted 24 px (1080 p) more for it; the timeline stands 2 px
+  input overlay is lifted 24 px (1080 p) more for it (38 with the key hints off); the timeline stands 2 px
   higher than the mock's at 1080 p (5 at 768), so a count never touches a cap.
 - The watcher's own lines go off screen for the replay (T-1130); the runner's
   are drawn at the game's own place, which this leaves free (T-1603, below).
