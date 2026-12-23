@@ -2587,13 +2587,15 @@ namespace ForestOverlay.Game
                 yield return null;
                 if (stale()) yield break;
             }
-            if (raised >= 0.05f) sb.Append(" - the hands came up ").Append(raised.ToString("0.0")).Append(" s later");
+            if (Core.RanClock.Now - landFrom >= 3f) sb.Append(" - the hands were still coming up after 3 s, not waited for");
+            else if (raised >= 0.05f) sb.Append(" - the hands came up ").Append(raised.ToString("0.0")).Append(" s later");
             done(sb.ToString());
         }
 
         // The player animator's `leftArm` layer while it raises the left hand's item: the state
-        // read live (hash 425455377; it ends into 574543410, the held one), or any transition
-        // on that layer. False when the animator or the layer is not there.
+        // read live (hash 425455377; it ends into 574543410, where the hand is in view), or any
+        // transition on that layer. By the hash of their names (matched offline, not read
+        // live) the two are leftArm.idleToLighterIdle and leftArm.lighterIgnite. False when the animator or the layer is not there.
         private const int LeftArmRaisingState = 425455377;
 
         private static bool ArmRaising(Animator arms, int layer)
