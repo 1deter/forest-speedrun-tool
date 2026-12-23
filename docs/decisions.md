@@ -3174,13 +3174,18 @@ savings will be huge").
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
 the mock does not say was chosen while building, all open to change:
 
-- **Solid at every opacity.** At 100 the game's own materials, untinted;
-  lower, tinted towards a cold blue, stronger the lower, never see-through:
+- **Solid at every opacity, in its own colours.** Never see-through:
   the game draws its sky and water over anything see-through, so by day a
   ghost lost its head and its hair (PC tester, 2026-12-22; two materials
-  tried). The same for a replay's finished buildings.
+  tried). The same for a replay's finished buildings. Below 100 they were
+  tinted blue until the author read that as a fault (2026-12-23); the
+  opacity is now the marker's, the line's, the blueprints' and the event markers'.
   A new install's Replay opacity starts at 100 (it took the run lines' 90),
   so the first look is the real one; a stored value stays.
+- **LINES off is off in a replay too** (author, 2026-12-23: "run lines
+  disabled doesn't hide the run lines when watching a replay?"): no line of
+  the watched run, no dots or labels on it, no extra lines. The figure and
+  the event markers stay.
 - **Dark where the runner is dark.** No glow or light of its own in a cave.
   A light for the spectator is theirs to choose (*Replay world restore*) and
   has no place in the mock: filed.

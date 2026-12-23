@@ -496,7 +496,7 @@ namespace ForestOverlay.Modules
             // Each drawing follows its own feature's settings (T-0253): your
             // lines and the comparison's during a run the run lines', the
             // ghost its switch, and while the replay camera plays the
-            // comparison line and ghost the replay's (always shown there).
+            // ghost is always shown, the lines only with LINES on (the author, 2026-12-23).
             bool running = _timer.Run.Recorder.State == RunRecorder.RunState.Running;
             bool ghostOn = _camOn || (_ghostCfg.Value && running);
             if (running && _doneLine.Count > 0) _doneLine.Clear();   // before the Show return: a run started with lines hidden
@@ -517,7 +517,7 @@ namespace ForestOverlay.Modules
             }
             _lines.ReferenceLine = _referenceLine.Points;
             _lines.ReferenceStart = 0;
-            _lines.ReferenceCount = _camOn || _showLines ? _referenceLine.Count : 0;
+            _lines.ReferenceCount = _showLines ? _referenceLine.Count : 0;
             _lines.Opacity = LineOpacity;
             _lines.ReferenceOpacity = _camOn ? ReplayOpacity : LineOpacity;
             _lines.GhostOpacity = ReplayOpacity;
@@ -559,10 +559,10 @@ namespace ForestOverlay.Modules
             }
             _lines.FailedLine = _failedLine.Points;
             _lines.FailedCount = _showLines && _keepFailedCfg.Value && !_watchTake ? _failedLine.Count : 0;
-            // The segment's checkpoint marks belong to the comparison run, not to a recording.
-            if (_watchTake) ClearLineMarks();
+            // The segment's checkpoint marks belong to the comparison run, not to a recording, and sit on its line.
+            if (_watchTake || !_showLines) ClearLineMarks();
             else UpdateLineMarks();
-            UpdateExtraLines(!_watchTake && (_camOn || _showLines));
+            UpdateExtraLines(!_watchTake && _showLines);
 
             _lines.HasGhost = false;
             _figureShown = false;

@@ -280,7 +280,7 @@ The HUD-wide options sit in Edit HUD; Sizes follow the screen and the trend
 colours are config-only until T-0743 places them
 (T-0018: no info box - a column of values, placed values, orange flags); Views > RUN LINES holds the run lines' options (T-0763; shown
 only while on; your own line is hidden while a run is going unless
-`[Runs] RunLineOwnLive` is on, T-0393) and Views > REPLAY the ghost's look + an opacity for the ghost and replay (the ghost's switch is on RUN LINES); the results panel has its own load-time choice. The QA tab goes at the public release. The type explorer keeps its own window (`F10`) — it needs the
+`[Runs] RunLineOwnLive` is on, T-0393) and Views > REPLAY the ghost's look + an opacity for its marker, line, blueprints and event markers (the figure and finished buildings are solid, T-1419; LINES off hides the lines in a replay too) (the ghost's switch is on RUN LINES); the results panel has its own load-time choice. The QA tab goes at the public release. The type explorer keeps its own window (`F10`) — it needs the
 space and is a dev tool, not runner-facing.
 
 **The window scales with the screen's height** (T-0324, author 2026-10-15):

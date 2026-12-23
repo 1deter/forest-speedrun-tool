@@ -103,15 +103,5 @@ namespace ForestOverlay.Tests
             Assert.True(GhostBody.NearShown(true, mid));
             Assert.False(GhostBody.NearShown(false, mid));
         }
-
-        [Fact]
-        public void LowerOpacityIsAStrongerTint()
-        {
-            Vector3 whole = GhostBody.Tint(1f), slider = GhostBody.Tint(0.999f), half = GhostBody.Tint(0.5f), least = GhostBody.Tint(0f);
-            Assert.Equal(1f, whole.x); Assert.Equal(1f, whole.y); Assert.Equal(1f, whole.z);
-            Assert.Equal(1f, slider.x);
-            Assert.True(half.x < 0.7f && half.z > 1.3f);
-            Assert.True(least.x < half.x && least.x > 0f && least.z > half.z);
-        }
     }
 }

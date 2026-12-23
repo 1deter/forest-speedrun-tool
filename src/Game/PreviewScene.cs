@@ -455,7 +455,7 @@ namespace ForestOverlay.Game
             r.Opacity = op; r.ReferenceOpacity = op; r.ExtraOpacity = op; r.GhostOpacity = op;
             r.ScaleOverride = PreviewRigMath.LineScale(_h, _frameH);
             r.Width = 3f; r.Behind = RunLineBehaviour.BehindHidden; r.BySpeed = false;
-            r.ReferenceStart = 0; r.ReferenceCount = ViewsPreviewMath.PathPoints;
+            r.ReferenceStart = 0; r.ReferenceCount = l.Line ? ViewsPreviewMath.PathPoints : 0;
             r.CurrentCount = 0; r.FailedCount = 0; r.ExtraN = 0;
             PutGhost(r, l.View != ReplayLook.FirstPerson, l.Figure);     // first person: the camera is the ghost
             ReplayBehaviour b = _replay;
@@ -487,7 +487,6 @@ namespace ForestOverlay.Game
             _figure.Root.transform.position = r.GhostPosition;
             _figure.Root.transform.rotation = Quaternion.Euler(0f, PreviewRigMath.GhostYaw(), 0f);
             _figure.Root.transform.localScale = Vector3.one * PreviewRigMath.FigureScale;
-            _figure.Opacity(r.GhostOpacity);
             _figure.Root.SetActive(true);
         }
     }
