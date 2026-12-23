@@ -3664,7 +3664,9 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   `ExLog_WallDefensiveGateTrigger(Clone)`, which draws only its icons, the leaves
   (`GateChunk1`) hang beside it under `WallChunk`, `_target2` is null on a gate
   with one leaf, and calling the method alone turns nothing (live 2026-12-23,
-  pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); **built door**
+  pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); one just built opens
+  itself once, without a `ToggleDoorStatusAction` our hook hears (live 2026-12-23,
+  pc-2026-12-23-tester-1bt on claude/project-thread-v44hlz); **built door**
   `WallDoor._targetRb` is pushed open by the body and calls nothing.
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
@@ -3676,7 +3678,8 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   `MaterialBurnt`, `FlamesAll`; destroyed after going out twice. **Effigy**
   `enableEffigy.receiveLightFire`, `fires[]`. **Trap** `trapTrigger`, one type for
   all: `TriggerRabbitTrap` / `TriggerLargeTrap`, `anim`, the ropes; the swinging
-  rock is physics.
+  rock is physics. A deadfall also drops by `SprungTrap` alone (live over the
+  bridge, pc-2026-12-23-tester-1bj). A spike trap set up plays `trapSet` backwards.
 - **Damage** turns the drawn pieces near a hit at random
   (`LocalizedHitReal`, `LocalizedTierHit`); **collapse**
   (`BuildingHealth.Collapse`) lets them go as bodies for 5 s.

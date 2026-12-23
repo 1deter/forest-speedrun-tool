@@ -22,6 +22,8 @@ namespace ForestOverlay.Game
         public float Settle = 3f;
         /// Read while the runner is beside it: it is used by hand, or pushed.
         public bool Near;
+        /// Just built it moves by itself, with no call to hear (a gate opens): read from then on.
+        public bool New;
         /// A building: it stands where the run put it up, so the watcher's world may not have it.
         public bool Built;
         /// Once the game takes it away it stays away (a fire burnt down). Else
@@ -99,8 +101,8 @@ namespace ForestOverlay.Game
             Of("activateKeypadDoor", "DoEnvironmentAnimation,DoLateCompletion,CloseDoor", "clip:doorAnimator", 15f),
             Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
             // The script sits on the trigger beside the leaves; a gate has one leaf or two. Log by log, as a gate built in the run is only known by its logs.
-            Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f),
-            Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "move:_target,move:_targetRb", 3f))),
+            New(Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f)),
+            New(Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "move:_target,move:_targetRb", 3f)))),
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
             Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
@@ -131,8 +133,8 @@ namespace ForestOverlay.Game
             // --- fires, traps, buildings (T-1213)
             Gone(Built(Of("Fire2", "On,Off", "on:ModelUnlit,on:ModelLit>MaterialAlight>MaterialBurnt,on:FlamesAll", 3f))),
             Gone(Built(Of("enableEffigy", "receiveLightFire", "on:fires", -1f))),
-            Built(Of("trapTrigger", "TriggerRabbitTrap,TriggerLargeTrap,releaseNooseTrap",
-                     "clip:anim,on:spikeTrapBlockerGo,on:cutRope,on:looseRope,on:straightRope,on:nooseRope1,on:nooseRope2,move:nooseParent,swing:swingingRock", 8f)),
+            New(Built(Of("trapTrigger", "TriggerRabbitTrap,TriggerLargeTrap,SprungTrap,releaseNooseTrap",
+                     "clip:anim,on:spikeTrapBlockerGo,on:cutRope,on:looseRope,on:straightRope,on:nooseRope1,on:nooseRope2,move:nooseParent,swing:swingingRock", 8f))),
             Each(Built(Of("BuildingHealth", "LocalizedHitReal", "tilt:%r", 1f))),
             Each(Built(Of("BuildingHealthChunk", "LocalizedHitReal", "tilt:%r", 1f))),
             Each(Built(Of("FoundationHealth", "LocalizedTierHit", "tilt:%r", 2f))),
@@ -186,6 +188,7 @@ namespace ForestOverlay.Game
         }
 
         private static PartKind Built(PartKind k) { k.Built = true; return k; }
+        private static PartKind New(PartKind k) { k.New = true; return k; }
         private static PartKind Ridden(PartKind k) { k.Built = k.Ridden = true; return k; }
         private static PartKind Each(PartKind k) { k.Each = true; return k; }
         private static PartKind Swings(PartKind k, float arc) { k.Arc = arc; return k; }

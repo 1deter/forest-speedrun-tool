@@ -29,6 +29,10 @@ namespace ForestOverlay.Game
     // WHAT TELLS NOTHING (a built door pushed by the body, a holder filled by
     // hand) is read while the runner is beside it: twice a second the
     // colliders within reach are looked through.
+    //
+    // WHAT WAS JUST BUILT may move by itself once, before any call: a gate opens,
+    // a spike trap is set. BuildWatch tells of it as its logs are made (Built),
+    // else it is found where it stands, within a few frames (LookNew).
     // ------------------------------------------------------------------
     public static class PartWatch
     {
@@ -77,6 +81,13 @@ namespace ForestOverlay.Game
             public Quaternion R;
         }
 
+        private struct Spot
+        {
+            public Vector3 P;
+            public Transform Root;      // null: not known, looked for by its place
+            public int Frame;
+        }
+
         private struct Beside
         {
             public Component Owner;
@@ -89,6 +100,7 @@ namespace ForestOverlay.Game
         private const float TakeReach = 5f, TakeFor = 1.5f;
         private const int MaxFollowed = 256;
         private const float NearEvery = 0.5f, NearReach = 3f;
+        private const int NewFrames = 10;          // a building is there in the frame after, its colliders with the next physics step
         private const int NewANear = 16;           // colliders asked for the first time, each look
 
         /// Set while a timed run records. Off, the prefix returns at once.
@@ -103,6 +115,9 @@ namespace ForestOverlay.Game
         // How each log stood when it first moved in this run: its name in the
         // recording, also once a gate stands open.
         private static readonly Dictionary<int, Pose> First = new Dictionary<int, Pose>();
+        private static readonly List<Spot> New = new List<Spot>();
+        private static readonly List<Component> Parts = new List<Component>();
+        private static readonly List<PartKind> NewKinds = new List<PartKind>();
         private static readonly List<PartKind> NearKinds = new List<PartKind>();
         private static readonly Dictionary<Type, PartKind> NearOf = new Dictionary<Type, PartKind>();
         private static readonly List<MonoBehaviour> Scripts = new List<MonoBehaviour>();
@@ -136,10 +151,12 @@ namespace ForestOverlay.Game
                 HarmonyMethod began = new HarmonyMethod(typeof(PartWatch).GetMethod("BeganPrefix", BindingFlags.Static | BindingFlags.NonPublic));
                 HashSet<MethodInfo> hooked = new HashSet<MethodInfo>();
                 NearKinds.Clear();
+                NewKinds.Clear();
                 NearOf.Clear();
                 for (int i = 0; i < kinds.Count; i++)
                 {
                     if (kinds[i].Near) NearKinds.Add(kinds[i]);
+                    if (kinds[i].New) NewKinds.Add(kinds[i]);
                     for (int m = 0; m < kinds[i].Methods.Length; m++)
                     {
                         int n = 0;
@@ -179,6 +196,7 @@ namespace ForestOverlay.Game
         public static void Reset()
         {
             Now.Clear();
+            New.Clear();
             OwnerOf.Clear();
             First.Clear();
             Lost.Clear();
@@ -341,7 +359,9 @@ namespace ForestOverlay.Game
         /// Each frame of a run: whether Take was pressed, while something to take is near.
         public static void Tick()
         {
-            if (!Recording || _taken == 0) return;
+            if (!Recording) return;
+            if (New.Count > 0) LookNew();
+            if (_taken == 0) return;
             try
             {
                 if (!_takeKnown)
@@ -574,9 +594,9 @@ namespace ForestOverlay.Game
             if (!s.Legacy.isPlaying)
             {
                 if (s.Playing == null) return false;
-                // Over: it stays where the clip ended.
+                // Over: it stays where the clip ended, its start when it ran backwards (a spike trap being set).
+                s.V = s.Playing.speed < 0f ? 0f : 1f;
                 s.Playing = null;
-                s.V = 1f;
                 return true;
             }
             if (s.Playing == null || !s.Playing.enabled)
@@ -698,6 +718,85 @@ namespace ForestOverlay.Game
             if (cams == null) return;
             _cams = cams;
             Began(cams, PartTable.Named(PartTable.Cams));
+        }
+
+        // --- what the run just built --------------------------------------------------------
+
+        /// A building was finished at `p`; `root` once its logs are under it.
+        public static void Built(Vector3 p, Transform root)
+        {
+            if (!Recording || NewKinds.Count == 0) return;
+            Spot s;
+            s.P = p;
+            s.Root = root;
+            s.Frame = Time.frameCount;
+            // With its logs: read at once, still as it was made.
+            if (root == null || !Found(s)) New.Add(s);
+        }
+
+        private static void LookNew()
+        {
+            for (int i = New.Count - 1; i >= 0; i--)
+                if (Time.frameCount - New[i].Frame > NewFrames || Found(New[i])) New.RemoveAt(i);
+        }
+
+        private static bool Found(Spot s)
+        {
+            bool any = false;
+            try
+            {
+                if (s.Root != null)
+                {
+                    s.Root.GetComponentsInChildren(true, Scripts);
+                    for (int i = 0; i < Scripts.Count; i++) if (IsNew(Scripts[i])) Parts.Add(Scripts[i]);
+                }
+                else
+                {
+                    int n = Physics.OverlapSphereNonAlloc(s.P, LookReach, Hits, ~0, QueryTriggerInteraction.Collide);
+                    for (int i = 0; i < n; i++)
+                        for (Transform at = Hits[i].transform; at != null; at = at.parent)
+                        {
+                            at.GetComponents(Scripts);
+                            for (int k = 0; k < Scripts.Count; k++)
+                                if (IsNew(Scripts[k]) && !Parts.Contains(Scripts[k]) && StandsAt(at, s.P)) Parts.Add(Scripts[k]);
+                        }
+                }
+                for (int i = 0; i < Parts.Count; i++) any |= FollowNew(Parts[i], KindOfNew(Parts[i].GetType()));
+            }
+            catch (Exception e) { Say(e); any = true; }
+            Scripts.Clear();
+            Parts.Clear();
+            return any;
+        }
+
+        private static bool IsNew(Component c) { return c != null && KindOfNew(c.GetType()) != null; }
+
+        private static PartKind KindOfNew(Type t)
+        {
+            for (Type c = t; c != null; c = c.BaseType)
+                for (int i = 0; i < NewKinds.Count; i++) if (NewKinds[i].Type == c) return NewKinds[i];
+            return null;
+        }
+
+        /// What it hangs on, or itself, stands there: a neighbour of the same kind does not.
+        public static bool StandsAt(Transform one, Vector3 p)
+        {
+            for (; one != null; one = one.parent) if ((one.position - p).sqrMagnitude <= 0.0025f) return true;
+            return false;
+        }
+
+        // False while its parts are not there yet.
+        private static bool FollowNew(Component owner, PartKind kind)
+        {
+            Began(owner, kind);
+            for (int i = Now.Count - 1; i >= 0; i--)
+            {
+                if (!ReferenceEquals(Now[i].Owner, owner) || !ReferenceEquals(Now[i].Kind, kind)) continue;
+                if (Now[i].Slots.Count > 0) return true;
+                Now.RemoveAt(i);
+                return false;
+            }
+            return false;
         }
 
         // --- what the runner stands beside --------------------------------------------------

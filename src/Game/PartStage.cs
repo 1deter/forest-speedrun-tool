@@ -410,7 +410,7 @@ namespace ForestOverlay.Game
             }
             else if (a.Kind.Arc > 0f)
             {
-                if (!StandsAt(a.Owner.transform, _run.Buildings[a.Logs].P)) return;
+                if (!PartWatch.StandsAt(a.Owner.transform, _run.Buildings[a.Logs].P)) return;   // another gate may be beside it
                 // A gate's script is beside its leaves: what holds them both, or the log alone.
                 GameObject log = Named(a, a.Owner);
                 Transform both = a.Owner.transform;
@@ -452,13 +452,6 @@ namespace ForestOverlay.Game
                 Actor b = a.Same[i];
                 if (!b.Failed && ReferenceEquals(b.Target, a.Target) && b.Track.Shown(t) && b.Track.Way.LastKey(t) > last) return true;
             }
-            return false;
-        }
-
-        // The building stands where the run put its own up: another of its kind may be beside it.
-        private static bool StandsAt(Transform one, Vector3 p)
-        {
-            for (; one != null; one = one.parent) if ((one.position - p).sqrMagnitude <= 0.0025f) return true;
             return false;
         }
 
