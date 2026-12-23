@@ -1877,7 +1877,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   game asks at its start how the waiting runs stand and says so on the
   title screen only, never in a run: RUN VERIFIED once, with the time
   speedrun.com lists; RUN REJECTED with the key to the run, at each start
-  until it was opened. Several at once are one line with their number and
+  until the runner opened it: the notice's key, a click on the run, or its
+  SEND AGAIN; a run the tab shows by itself (after Edit HUD, say) stays
+  unseen. Several at once are one line with their number and
   names. Where the Runs tab cannot show the run (the practice file, uploads
   off, a run sent before the file kept its category) there is no key: the
   line gives the moderator's reason, once. The newest 20 waiting runs are

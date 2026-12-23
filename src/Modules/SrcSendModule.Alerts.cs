@@ -73,7 +73,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("SrcSend: notice - " + no.What + " " + no.Why);
         }
 
-        /// The Runs tab shows this sent run picked: a rejected one is known now, its notice does not come back.
+        /// The runner opened this sent run in the Runs tab: a rejected one is known now, its notice does not come back.
         public void Opened(SentRun r)
         {
             if (r == null || r.Told || r.Status != SrcSend.Rejected) return;

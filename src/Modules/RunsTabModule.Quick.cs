@@ -91,6 +91,7 @@ namespace ForestOverlay.Modules
             _nav.OpenPage();
             SetView(CategoryBoard.Mine, cat);
             _pickedId = id;
+            _openedId = id;
             _soughtSent = sent;
             Ctx.Log.LogInfo("Runs tab: opened on the sent run (" + cat.Name + ").");
         }

@@ -855,7 +855,7 @@ namespace ForestOverlay.Modules
             if (r.Src) DrawSrcTag(x + 46f + Mathf.Min(WidthOf(_nameS[i], St(14, TextAnchor.MiddleLeft, CWhite)), w - 46f - 200f - SrcTagW() - SrcTagGap) + SrcTagGap, y, RowH);
             T(x + w - 200f, y, 110f, RowH, _timeS[i], 14, TextAnchor.MiddleRight, hot ? CHover : CWhite);
             T(x + w - 90f, y, 82f, RowH, _deltaS[i], 13, TextAnchor.MiddleRight, _deltaCol[i]);
-            if (Click(row) && !sel) PickRun(r, b);
+            if (Click(row)) ClickRun(r, sel, b);
         }
 
         private bool IsYouRow(BoardState b, CategoryRun r)
@@ -879,7 +879,18 @@ namespace ForestOverlay.Modules
             T(x + 8f, y, 38f, RowH, you.Rank > 0 ? you.Rank.ToString() : "", 14, TextAnchor.MiddleLeft, CGrey);
             T(x + 46f, y, w - 46f - 200f, RowH, _pinName, 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
             T(x + w - 200f, y, 110f, RowH, _pinTime, 14, TextAnchor.MiddleRight, hot ? CHover : CWhite);
-            if (Click(row) && !sel) PickRun(you, b);
+            if (Click(row)) ClickRun(you, sel, b);
+        }
+
+        // The run the runner opened themselves since the tab came into view: a click on its row (also on the row that is
+        // picked already), a notice's key, its own action. Only that ends a rejected run's notice (T-1034): the tab picks
+        // a run by itself too, and shows by itself after Edit HUD.
+        private string _openedId = "";
+
+        private void ClickRun(CategoryRun r, bool picked, BoardState b)
+        {
+            _openedId = r.AttemptId;
+            if (!picked) PickRun(r, b);
         }
 
         private void PickRun(CategoryRun r, BoardState b)
