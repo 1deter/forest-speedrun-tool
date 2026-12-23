@@ -13,12 +13,25 @@ const ADMIN_KEY = "forest-admin-token";
 function adminToken() { try { return localStorage.getItem(ADMIN_KEY) || ""; } catch { return ""; } }
 function setAdminToken(t) { try { if (t) localStorage.setItem(ADMIN_KEY, t); else localStorage.removeItem(ADMIN_KEY); } catch { } }
 
+/// A GET whose reader left for another page meanwhile never answers, as api() does.
 async function adminCall(method, path, body) {
+  if (method !== "GET") return adminFetch(method, path, body);
+  const asked = visit, left = () => asked !== visit, never = () => new Promise(() => {});
+  try { const got = await adminFetch(method, path); return left() ? never() : got; }
+  catch (e) { if (left()) return never(); throw e; }
+}
+async function adminFetch(method, path, body) {
   const r = await fetch("/api/admin" + path, { method, headers: { "X-Admin-Token": adminToken() }, body });
   if (r.status === 403) { const e = new Error("the admin token was refused"); e.denied = true; throw e; }
   if (!r.ok) throw await apiError(r);
   const type = r.headers.get("content-type") || "";
   return type.includes("json") ? r.json() : type.startsWith("text/") ? r.text() : null;
+}
+
+/// Draws a tab again once a change is through, unless its reader left it meanwhile.
+function again(tab) {
+  const asked = visit;
+  return () => { if (asked === visit) { unsaved = null; adminPage(tab); } };
 }
 
 /// "Plane crash dash" -> "plane-crash-dash" (a download file name).
@@ -392,6 +405,7 @@ function categoriesView(data, spots) {
   render();
 
   async function saveAll() {
+    const redraw = again("categories");
     const changed = [...editors.values()].filter(e => e.dirty());
     const outs = [];
     for (const e of changed) {
@@ -412,16 +426,17 @@ function categoriesView(data, spots) {
       }
     }
     bar.say("Saved: " + done.join(", ") + ".");
-    setTimeout(() => { unsaved = null; adminPage("categories"); }, 900);
+    setTimeout(redraw, 900);
   }
 
   const sync = actions(el("button", { class: "chip", onclick: async () => {
     if (leaveRefused()) return;   // it reloads the list
+    const redraw = again("categories");
     sync.say("Reading speedrun.com…");
     try {
       const r = await adminCall("POST", "/categories/sync");
       sync.say(r.done.length ? r.done.length + " change(s) - reloading" : "No changes on speedrun.com.");
-      if (r.done.length) setTimeout(() => adminPage("categories"), 800);
+      if (r.done.length) setTimeout(redraw, 800);
     } catch (e) { sync.say("Failed: " + e.message); }
   } }, "Check speedrun.com now"), el("button", { class: "chip", onclick: () => newCategory() }, "New category"));
 
@@ -433,7 +448,7 @@ function categoriesView(data, spots) {
     if (list.some(x => x.id === id)) { sync.say("A category with that id exists: " + id); return; }
     const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", clock: "first-input", end: "", spot: "", spawn: "", antisplice: true,
       amber: true, banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
-    adminCall("PUT", "/categories/" + id, categoryText(c)).then(() => adminPage("categories"), e => sync.say("Failed: " + e.message));
+    adminCall("PUT", "/categories/" + id, categoryText(c)).then(again("categories"), e => sync.say("Failed: " + e.message));
   }
 
   return el("section", { class: "hasbar" },
@@ -516,9 +531,9 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   let changed = null;
   if (x.changed) {
     const a = actions(
-      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/accept", () => adminPage("categories")); } },
+      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/accept", again("categories")); } },
         x.changed.name === "(removed from speedrun.com)" ? "Hide this category" : "Accept speedrun.com's version"),
-      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/dismiss", () => adminPage("categories")); } }, "Keep ours"));
+      el("button", { class: "chip", onclick: () => { if (!leaveRefused()) act(a.say, "POST", "/categories/" + x.id + "/dismiss", again("categories")); } }, "Keep ours"));
     changed = el("div", { class: "srcdiff" },
       el("h3", null, "Speedrun.com changed this category"),
       x.changed.name === "(removed from speedrun.com)" ? el("p", null, "It is no longer on speedrun.com.")
@@ -531,7 +546,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
 
   // Delete (T-0250): a second click within 4 s; the server refuses a category with runs.
   const del = actions(confirmButton("Delete category", "Click again: delete it and its versions",
-    () => { if (!leaveRefused()) act(del.say, "DELETE", "/categories/" + x.id, () => adminPage("categories")); }));
+    () => { if (!leaveRefused()) act(del.say, "DELETE", "/categories/" + x.id, again("categories")); }));
 
   const node = el("div", { class: "catform", onclick: stop },
     changed,
