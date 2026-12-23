@@ -10,19 +10,17 @@
 "use strict";
 
 window.RunMap = (function () {
-  const YELLOW = "#e5c501";
+  // A zone's outline by its role, as the tool colours them; every zone's name
+  // is white with a dark edge.
+  const ZONE_COLORS = { start: "rgb(60,200,90)", check: "#ffffff", end: "rgb(235,80,60)" };
+  const ZONE_FILLS = { start: "rgba(60,200,90,.10)", check: "rgba(255,255,255,.05)", end: "rgba(235,80,60,.10)" };
+  /// The zones' names, not on a phone's small map: there they show in full screen.
+  function namesFit(canvas) { return window.innerWidth > 700 || !!canvas.closest(".fsview"); }
+  function labelFont(k) { return "600 " + 12 * (k || 1) + "px Montserrat, sans-serif"; }
   const SEA = "#0a1822";
   // -1: south up (x grows to the left, z downwards); 1 would be north up.
   // Everything on screen goes through toScreen / fromScreen and blit.
   const UP = -1;
-
-  // The 12 places the plane can crash (PlaneCrashLocations.finalPositions,
-  // HullRef, read live 2026-09-27): x, z, yaw. A save uses one of them.
-  const PLANES = [
-    [-577.19, 1437.1, 333.3], [-117.11, 1496.41, 317.9], [-928.96, 998.02, 31.4], [-211.94, 563.2, 281.3],
-    [893.66, 349.33, 290.6], [239.32, 849.33, 20.3], [443.3, 645.09, 240.9], [816.57, 621.1, 121.5],
-    [-246.74, 417.52, 174.8], [447.31, 246.9, 97.0], [355.7, 1055.42, 10.6], [-437.69, 1416.01, 296.1],
-  ];
 
   // --- terrain, loaded once per page ---------------------------------------
   const terrain = { meta: null, image: null, heights: null, maps: new Set() };
@@ -134,7 +132,6 @@ window.RunMap = (function () {
     this.zones = [];       // { kind, at, radius | size + yaw, label, role }
     this.runs = [];        // { color, path: [[t,x,y,z,speed]...] }
     this.marks = null;     // one run's { run, events, buildings } (setMarks)
-    this.showBuildings = true; this.showMarkers = true;
     this.tipAt = null;     // the marker / building under the pointer or last tapped: { kind, item }
     this.time = 0;
     this.view = null;      // { cx, cz, scale } - pixels per metre
@@ -143,22 +140,22 @@ window.RunMap = (function () {
     this.layer = "canopy"; // an aerial layer, or "relief"; see setLayer
     terrain.maps.add(this);
     this.bind();
-    new ResizeObserver(() => this.draw()).observe(canvas);
+    // What fit() keeps free at the edges (px): a zone's name under it, and what
+    // the page lays over the map.
+    this.pad = { top: 48, bottom: 48, side: 48 };
+    this.fitted = false;   // the view is fit()'s own: it follows the box's size
+    new ResizeObserver(() => { if (this.fitted) this.fit(); this.draw(); }).observe(canvas);
   }
 
   RunMap.prototype.setZones = function (zones) { this.zones = zones; };
   RunMap.prototype.setRuns = function (runs, refit) { this.runs = runs; if (refit || !this.view) this.fit(); this.draw(); };
   RunMap.prototype.setTime = function (t) { this.time = t; this.draw(); };
+  /// The picked run: its dot is the larger one.
+  RunMap.prototype.setFocus = function (id) { this.focus = id; this.draw(); };
   /// One run's buildings and markers ({ run, events, buildings }), or null.
   RunMap.prototype.setMarks = function (marks) {
     if (marks === this.marks) return;
     this.marks = marks; this.tipAt = null; this.draw();
-  };
-  /// The Buildings / Markers switches.
-  RunMap.prototype.setMarkOptions = function (buildings, markers) {
-    this.showBuildings = buildings; this.showMarkers = markers;
-    if (this.tipAt && !(this.tipAt.kind === "building" ? buildings : markers)) this.tipAt = null;
-    this.draw();
   };
   /// "canopy" / "ground" (the aerial photo, with or without trees; "-dry":
   /// the sea hidden) or "relief".
@@ -180,10 +177,13 @@ window.RunMap = (function () {
       add(zn.at[0], zn.at[2], zn.radius || Math.hypot(zn.size[0], zn.size[2]));
     }
     for (const run of this.runs) for (const s of run.path) add(s[1], s[3], 0);
+    this.fitted = true;
     if (!isFinite(x0)) { this.view = { cx: 0, cz: 0, scale: 0.2 }; return; }
-    const w = this.canvas.clientWidth || 800, h = this.canvas.clientHeight || 500;
-    const span = Math.max((x1 - x0) / (w - 60), (z1 - z0) / (h - 60), 0.02);
-    this.view = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, scale: 1 / span };
+    const w = this.canvas.clientWidth || 800, h = this.canvas.clientHeight || 500, { top, bottom, side } = this.pad;
+    if (this.zones.length === 1 && !this.runs.some(r => r.path.length)) { x0 -= 60; x1 += 60; z0 -= 60; z1 += 60; }   // one place: its surroundings too
+    const span = Math.max((x1 - x0) / Math.max(60, w - 2 * side), (z1 - z0) / Math.max(60, h - top - bottom), 0.02);
+    // The middle of what is left free, not of the whole box.
+    this.view = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 - UP * (bottom - top) / 2 * span, scale: 1 / span };
   };
 
   RunMap.prototype.toScreen = function (x, z) {
@@ -246,31 +246,31 @@ window.RunMap = (function () {
     const relief = !!(photo || (this.showTerrain && terrain.image));
     if (relief) this.relief(w, h, photo, dpr);
     this.grid(w, h, relief);
-    if (relief) this.planes();
+    this.names = [];
     for (const zn of this.zones) this.zone(zn);
-    if (this.marks && this.showBuildings) this.buildings(this.marks.buildings);
+    if (this.marks) this.buildings(this.marks.buildings);
 
     for (const run of this.runs) {
       const p = run.path;
       if (p.length < 2) continue;
-      // The whole line dim, the part already run bright.
+      // The whole line at once: the dot shows how far the run is.
       ctx.lineJoin = "round"; ctx.lineCap = "round";
       if (relief) {
         // A dark edge keeps a line readable on light ground.
         ctx.globalAlpha = 0.45; ctx.strokeStyle = "#000"; ctx.lineWidth = 4;
-        this.line(p, this.time);
+        this.line(p);
       }
-      ctx.globalAlpha = 0.28; ctx.strokeStyle = run.color; ctx.lineWidth = 1.5;
-      this.line(p, Infinity);
-      ctx.globalAlpha = 1; ctx.lineWidth = 2.2;
-      this.line(p, this.time);
+      ctx.globalAlpha = 1; ctx.strokeStyle = run.color; ctx.lineWidth = 2.2;
+      this.line(p);
     }
-    if (this.marks && this.showMarkers) this.markers(this.marks.events);
-    for (const run of this.runs) {
+    if (this.marks) this.markers(this.marks.events);
+    if (namesFit(this.canvas)) this.zoneNames();
+    // The picked run's dot over the others', and larger.
+    for (const run of this.runs.slice().sort((a, b) => (a.id === this.focus) - (b.id === this.focus))) {
       const s = at(run.path, this.time);
       if (!s) continue;
       const [x, y] = this.toScreen(s[1], s[3]);
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(x, y, run.id === this.focus ? 6.5 : 5, 0, Math.PI * 2);
       ctx.fillStyle = run.color; ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = "#000"; ctx.stroke();
     }
@@ -336,18 +336,18 @@ window.RunMap = (function () {
   };
 
   /// The marker or building nearest a screen point within maxPx, among the
-  /// switched-on kinds: { kind: "event" | "building", item }. A building
+  /// picked run's: { kind: "event" | "building", item }. A building
   /// counts when its centre is close or the point is inside its footprint.
   RunMap.prototype.markAt = function (px, py, maxPx) {
     const m = this.marks;
     if (!m) return null;
     let best = null, bestD = maxPx;
-    if (this.showMarkers) for (const e of m.events) {
+    for (const e of m.events) {
       const [x, y] = this.toScreen(e[3], e[5]), d = Math.hypot(x - px, y - py);
       if (d < bestD) { bestD = d; best = { kind: "event", item: e }; }
     }
     if (best) return best;
-    if (this.showBuildings) for (const b of m.buildings) {
+    for (const b of m.buildings) {
       if (!buildingShown(b, this.time)) continue;
       const [x, y] = this.toScreen(...centreOf(b)), d = Math.hypot(x - px, y - py);
       if (d < bestD || inside(footprint(b).map(([wx, wz]) => this.toScreen(wx, wz)), px, py)) { bestD = Math.min(bestD, d); best = { kind: "building", item: b }; }
@@ -420,8 +420,6 @@ window.RunMap = (function () {
         ctx.imageSmoothingQuality = this.view.scale * dpr * caves.meta.sizeX / cw > 1 ? "low" : "high";
         this.imagePart(w, h, caves.image, caves.meta);
       }
-      ctx.fillStyle = "#bbb"; ctx.font = "600 11px Montserrat, sans-serif";
-      ctx.textAlign = "center"; ctx.fillText("UNDERGROUND", w / 2, 16); ctx.textAlign = "start";
     }
   };
 
@@ -479,50 +477,20 @@ window.RunMap = (function () {
     }
   };
 
-  /// The plane: where the shown runs' saves had it (plugin v0.24.163+, a
-  /// `plane` per run) bright, the other crash sites faint; with no run that
-  /// knows, every site as it may be. A small hull, nose along its yaw.
-  RunMap.prototype.planes = function () {
-    const ctx = this.ctx, dpr = window.devicePixelRatio || 1, k = Math.max(6, Math.min(16, 30 * this.view.scale));
-    const known = this.runs.filter(r => r.plane).map(r => r.plane);
-    const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 30;
-    ctx.save();
-    ctx.lineWidth = 1;
-    // The recorded position is the save's own (it can sit a little off the
-    // site's reference point); draw it, and the sites no run used.
-    const draw = known.slice();
-    for (const site of PLANES) if (!known.some(p => near(p, site))) draw.push(site);
-    for (const pl of draw) {
-      const [x, z, yaw] = pl;
-      const bright = !known.length || known.includes(pl);
-      ctx.fillStyle = bright ? "rgba(235,235,235,.85)" : "rgba(235,235,235,.22)";
-      ctx.strokeStyle = bright ? "rgba(0,0,0,.7)" : "rgba(0,0,0,.2)";
-      const [sx, sy] = this.toScreen(x, z);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.translate(sx, sy); ctx.rotate(yaw * Math.PI / 180 + (UP === 1 ? 0 : Math.PI));
-      ctx.beginPath();
-      ctx.moveTo(0, -k); ctx.lineTo(k * .18, -k * .2); ctx.lineTo(k * .8, k * .15); ctx.lineTo(k * .18, k * .1);
-      ctx.lineTo(k * .12, k * .75); ctx.lineTo(k * .4, k); ctx.lineTo(-k * .4, k); ctx.lineTo(-k * .12, k * .75);
-      ctx.lineTo(-k * .18, k * .1); ctx.lineTo(-k * .8, k * .15); ctx.lineTo(-k * .18, -k * .2); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-  };
-
-  RunMap.prototype.line = function (p, until) {
+  /// A run's whole path.
+  RunMap.prototype.line = function (p) {
     const ctx = this.ctx;
     ctx.beginPath();
     let [x, y] = this.toScreen(p[0][1], p[0][3]);
     ctx.moveTo(x, y);
     for (let i = 1; i < p.length; i++) {
-      if (p[i][0] > until) { const s = at(p, until); [x, y] = this.toScreen(s[1], s[3]); ctx.lineTo(x, y); break; }
       [x, y] = this.toScreen(p[i][1], p[i][3]);
       ctx.lineTo(x, y);
     }
     ctx.stroke();
   };
 
-  /// Metre grid: a step that keeps lines ~60-150 px apart, labelled.
+  /// A faint metre grid: a step that keeps lines ~60-150 px apart.
   RunMap.prototype.grid = function (w, h, relief) {
     const ctx = this.ctx, v = this.view;
     const steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
@@ -530,29 +498,25 @@ window.RunMap = (function () {
     for (const s of steps) if (s * v.scale >= 70) { step = s; break; }
     const x0 = v.cx - w / 2 / v.scale, x1 = v.cx + w / 2 / v.scale;
     const z0 = v.cz - h / 2 / v.scale, z1 = v.cz + h / 2 / v.scale;
-    ctx.lineWidth = 1; ctx.strokeStyle = relief ? "rgba(0,0,0,.22)" : "#161616"; ctx.fillStyle = relief ? "rgba(255,255,255,.7)" : "#3a3a3a";
-    ctx.font = "500 10px Montserrat, sans-serif";
+    ctx.lineWidth = 1; ctx.strokeStyle = relief ? "rgba(0,0,0,.22)" : "rgba(255,255,255,.05)";
     ctx.beginPath();
     for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) {
       const [sx] = this.toScreen(x, 0); ctx.moveTo(Math.round(sx) + .5, 0); ctx.lineTo(Math.round(sx) + .5, h);
-      ctx.fillText(Math.round(x), sx + 3, h - 5);
     }
     for (let z = Math.ceil(z0 / step) * step; z <= z1; z += step) {
       const [, sy] = this.toScreen(0, z); ctx.moveTo(0, Math.round(sy) + .5); ctx.lineTo(w, Math.round(sy) + .5);
-      ctx.fillText(Math.round(z), 4, sy - 3);
     }
     ctx.stroke();
-    // Which way north is.
-    ctx.fillStyle = relief ? "#ddd" : "#555"; ctx.fillText(UP === 1 ? "N ↑" : "N ↓", w - 30, h - 8);
   };
 
   RunMap.prototype.zone = function (zn) {
     const ctx = this.ctx, v = this.view;
     const [x, y] = this.toScreen(zn.at[0], zn.at[2]);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = zn.role === "check" ? "#8a7a1c" : YELLOW;
-    ctx.fillStyle = zn.role === "check" ? "rgba(138,122,28,.10)" : "rgba(229,197,1,.10)";
-    ctx.setLineDash(zn.role === "start" ? [] : zn.role === "end" ? [6, 3] : [2, 3]);
+    let bottom = y;   // the outline's lowest point on screen: the name goes under it
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = ZONE_COLORS[zn.role]; ctx.fillStyle = ZONE_FILLS[zn.role];
+    ctx.setLineDash(zn.role === "check" ? [4, 5] : []);
+    ctx.globalAlpha = zn.role === "check" ? 0.8 : 1;
     ctx.beginPath();
     if (zn.kind === "box") {
       // Unity yaw: clockwise from north. Local (x, z) -> world.
@@ -561,6 +525,7 @@ window.RunMap = (function () {
       const corners = [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]];
       corners.forEach(([lx, lz], i) => {
         const [px, py] = this.toScreen(zn.at[0] + lx * cs + lz * sn, zn.at[2] - lx * sn + lz * cs);
+        bottom = Math.max(bottom, py);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       });
       ctx.closePath();
@@ -568,22 +533,42 @@ window.RunMap = (function () {
       // The outline as the game tests it (Data/Segments: ZonePolygon).
       zn.points.forEach(([px, pz], i) => {
         const [sx, sy] = this.toScreen(px, pz);
+        bottom = Math.max(bottom, sy);
         if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
       });
       ctx.closePath();
     } else {
-      ctx.arc(x, y, Math.max(2, zn.radius * v.scale), 0, Math.PI * 2);
+      const r = Math.max(2, zn.radius * v.scale);
+      bottom = y + r;
+      ctx.arc(x, y, r, 0, Math.PI * 2);
     }
-    ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = zn.role === "check" ? "#8a7a1c" : YELLOW;
-    ctx.font = "600 10px Montserrat, sans-serif";
-    ctx.fillText(zn.label, x + 6, y - 6);
+    ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    this.names.push([zn.label.toUpperCase(), x, bottom + 18]);
+  };
+
+  /// The zones' names, over the lines: white with a dark edge. One that would
+  /// cover a name already written is left out (zoomed out, they pile up); the
+  /// start and the end are written first.
+  RunMap.prototype.zoneNames = function () {
+    const ctx = this.ctx, taken = [];
+    ctx.save();
+    ctx.font = labelFont(); ctx.textAlign = "center"; ctx.lineJoin = "round";
+    ctx.lineWidth = 3; ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
+    const n = this.names, ends = n.length > 1 ? [n[0], n[n.length - 1], ...n.slice(1, -1)] : n;
+    for (const [text, x, y] of ends) {
+      const half = ctx.measureText(text).width / 2 + 3;
+      if (taken.some(b => x - half < b[1] && x + half > b[0] && Math.abs(y - b[2]) < 15)) continue;
+      taken.push([x - half, x + half, y]);
+      ctx.strokeText(text, x, y); ctx.fillText(text, x, y);
+    }
+    ctx.restore();
   };
 
   // --- pan and zoom -----------------------------------------------------------
 
   /// Zoom by k, the world point under (px, py) staying there.
   RunMap.prototype.zoomAt = function (px, py, k) {
+    this.fitted = false;
     const v = this.view, w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     const [wx, wz] = this.fromScreen(px, py);
     const most = terrain.meta ? Math.min(w, h) / (1.5 * Math.max(terrain.meta.sizeX, terrain.meta.sizeZ)) : 0.01;
@@ -650,6 +635,7 @@ window.RunMap = (function () {
         return;
       }
       // The ground follows the pointer, either way up.
+      this.fitted = false;
       this.view.cx -= (e.clientX - prev[0]) / (UP * this.view.scale);
       this.view.cz += (e.clientY - prev[1]) / (UP * this.view.scale);
       this.draw();
@@ -667,8 +653,11 @@ window.RunMap = (function () {
   };
 
   RunMap.at = at;
+  RunMap.ZONE_COLORS = ZONE_COLORS;
+  RunMap.labelFont = labelFont;
   RunMap.markColor = markColor;
   RunMap.buildingShown = buildingShown;
+  RunMap.namesFit = namesFit;
   RunMap.buildingLabel = buildingLabel;
   RunMap.placeTip = placeTip;
   RunMap.clock = clock;

@@ -671,15 +671,16 @@ on the menu and to gate its starts. So the definition is ours:
 
 **`/attempt/<id>`** (`wwwroot/attempt.js`; the server adds the verdict to
 the link preview, `Pages.AttemptSummary`): the verdict in plain words
-(Checked / Partly checked / Problems found / In progress; under it, in
-red, the category's rules the attempt broke, the view's `offRule`, T-0872), the facts
-(category, runner, spot, game mode, timer, real length, end, online,
-plugin), a **check a code** box (where a code from the video shows in
-the log, real time and timer), *What the site saw during the run* (the
-receipt's lines), *Checks on the log* (the site's own checks of
-the log, T-0476) and *What ran in the game* (the report's findings),
-the report as written behind a fold, and the log's download. An attempt
-played with ModAPI loaded is marked **ModAPI Detected** beside the title
+(Checked / Partly checked / Needs a look / Problems found / In progress;
+under it the lines that made it so, the category's rules the attempt broke
+among them, the view's `offRule`, T-0872), the facts (time, load-removed,
+place, date, start), the replay on the map and the splits (T-1303: every
+time on the run's timer). Behind MODERATOR DETAILS: *Check a code* (where
+a code from the video shows in the log), *The site saw* (the receipt's
+lines), *The log* (the site's own checks of it, T-0476), *Ran in the game*
+(the report's findings; the report as written behind its own button),
+*Moves the game saw* and *Events*. An attempt
+played with ModAPI loaded has it as a red finding under the verdict
 (T-0295, `Attempts.ModApiSession`: run mode's flag of that name - every
 attempt of a session whose Assembly-CSharp references ModAPI's BaseModLib,
 `Game/ModApi` - in the chain or the report's flag lines). It is a flag, so
@@ -690,7 +691,7 @@ outside the game folders, a foreign Harmony patch; `Game/ExternalModWatch`
 over `RunIntegrity.GatherMods`) is flagged the same way: run mode's flag `Mods Detected: A, B` on every attempt
 (appended again, longer, if one turns up mid-attempt; readers take the
 last), `flags|Mods Detected: ...` in the `.run`, a **Mods Detected** tag on
-the board and the attempt page (`Attempts.ModsSession`).
+the board, a red finding on the attempt page (`Attempts.ModsSession`).
 
 **The verdict = the worst of three parts**, worked out when the page is
 read (so the allow-list and new checks apply to old attempts too):
