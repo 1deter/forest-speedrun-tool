@@ -554,7 +554,7 @@ Written by AttemptStore.cs; warning.
 
 ## `Cursor`
 
-Meaning: The game's mouse-lock members found by reflection (startup); a mouse we locked for a flown view given back to the title or an open game menu (T-1293).
+Meaning: The game's mouse-lock members found by reflection (startup); a mouse we locked for a flown view, or as a window closed, given back to the title or an open game menu (T-1293, T-1016).
 Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
