@@ -102,6 +102,17 @@ namespace ForestOverlay.Core
             return MenuRows.LeadRow(0f, ref y, w, Link_, tick, name, summary, picked, out ticked);
         }
 
+        /// A Link row that cannot act now: grey, its tick as left, no arrow, no click. The caller
+        /// draws why under it, from LinkTextX.
+        public static void DeadLink(ref float y, float w, int tick, GUIContent name)
+        {
+            bool ticked;
+            MenuRows.LeadRow(0f, ref y, w, Link_, tick, name, null, false, true, out ticked);
+        }
+
+        /// Where a Link row's words start, after its tick.
+        public static float LinkTextX { get { return Link_.Pad + MenuRows.LeadText; } }
+
         /// A row of Edit HUD's first list (the mock's 40 px rows, taller than a Values row's 34).
         public static bool ListLink(ref float y, float w, int tick, GUIContent name, GUIContent summary, bool picked, out bool ticked)
         {

@@ -546,6 +546,7 @@ namespace ForestOverlay.Modules
                     // a line Edit HUD offers no row for is not offered here either (T-0806)
                     if (hudLine >= 0 && !HudLines.Offered(hudLine) && !HudLines.IsItemSlot(hudLine)) continue;
                     if (hudLine >= 0 && !Host.ModuleShown(HudLines.All[hudLine].Module)) continue;   // nor one of a feature that is off (T-1250)
+                    if (Host.Hud != null && Host.Hud.Widgets.HeldByTimer(hudLine)) continue;   // nor the Run timer while the timer panel holds the clock
                     HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
                     if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
                     {

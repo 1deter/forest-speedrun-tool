@@ -4124,14 +4124,20 @@ Times already saved stay as they are; nothing recomputes them.
 - **A fresh install shows nothing under the title line** (T-0928): no HUD
   value is ticked by default. The last one that was, the run timer popped out
   of the panel, is off now. A runner's saved ticks are untouched. With no
-  value to bring back, Edit HUD's Values tick opens their page.
+  value to bring back, Edit HUD's Values tick opens their page. While the
+  timer panel shows the clock, the Run timer value would draw nothing: its
+  row is greyed with "Shown in the Timer" under it, it is not counted, and
+  the search does not offer it (T-1603; *A feature switched off never looks
+  available*).
 - **Key hints are white, gold only under the mouse** (T-0936), cap and word
   alike, everywhere: footers, boxes, Updates, the send box. It replaces
   "yellow like the other footer actions" (T-0940), PLAY's yellow (T-0594) and
   the dim caps beside a yellow word (T-0983, T-0990). The yellow marked the
   main action of a line; its place at the right and ENTER say that already.
   On Settings > KEYS a changed key is white too, told by its reset mark.
-  Gold stays where it is a state, never a hint: docs/ux.md check 49.
+  Gold stays where it is a state, never a hint: docs/ux.md check 49. The
+  small x, + and reset marks are no hints and stay grey (the coordinator's
+  call, not the author's word; I-0635).
 - **F6 NEW SPOT HERE stays on the empty Practice page** (T-0936), against the
   mock's bare BACK.
 - **Edit HUD's headings and sliders are Settings'** (T-0937): dark bands and

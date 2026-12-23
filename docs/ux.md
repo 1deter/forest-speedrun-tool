@@ -205,7 +205,7 @@ no sideways scroll), plus:
     picked tab, page, row or word, a tick that is on, a row or field being typed in or waiting for a
     key, an armed SURE?, a best time or a gold, PRACTICE. A removal's red stays. [author, 2026-12-23]
     In code, look past the footers: hints written as a sentence or a grey line ("Esc or Enter: ...", ESC CANCELS,
-    ENTER KEEPS IT), `Link(..., CDim)`, `MenuRows.Grey` / `Dim` on an `Action`, a x or a +. [T-0936 review]
+    ENTER KEEPS IT), `Link(..., CDim)`, `MenuRows.Grey` / `Dim` on an `Action`. The small marks (x, +, a changed key's reset) are no hints: grey at rest. [T-0936 review]
 50. Do key hints stay on one row at 16:10 and 4:3 by getting smaller, never under 11 px, before
     they wrap? [author, 2026-12-23]
 
