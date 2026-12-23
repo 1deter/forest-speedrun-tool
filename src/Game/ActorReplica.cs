@@ -355,6 +355,7 @@ namespace ForestOverlay.Game
         // --- dressed -------------------------------------------------------------------
 
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
+        private static readonly Dictionary<string, int> Twins = new Dictionary<string, int>();   // assets of one name
         private static bool _materialsRead;
 
         /// Every loaded material by name, read once a replay (a few ms and
@@ -364,6 +365,7 @@ namespace ForestOverlay.Game
             if (_materialsRead) return;
             _materialsRead = true;
             Materials.Clear();
+            Twins.Clear();
             UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Material));
             for (int i = 0; i < all.Length; i++)
             {
@@ -371,6 +373,8 @@ namespace ForestOverlay.Game
                 if (m == null) continue;
                 string raw = m.name;
                 string name = ActorSet.CleanName(raw);
+                int n;
+                if (raw == name) { Twins.TryGetValue(name, out n); Twins[name] = n + 1; }
                 // The asset itself before an instance of it.
                 if (!Materials.ContainsKey(name) || raw == name) Materials[name] = m;
             }
@@ -417,6 +421,13 @@ namespace ForestOverlay.Game
             ReadMaterials();
             Material m;
             return Materials.TryGetValue(name, out m) && m != null ? m : null;
+        }
+
+        /// More than one loaded asset has this name: MaterialNamed gives one of them, which is chance.
+        public static bool SeveralNamed(string name)
+        {
+            int n;
+            return Twins.TryGetValue(name, out n) && n > 1;
         }
 
         /// How the actor looked (an ActorTrack look, taken apart once by the

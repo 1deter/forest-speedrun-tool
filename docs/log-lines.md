@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1760 log calls.
+338 prefixes from 1765 log calls.
 
 ## `ActionRecorder`
 
@@ -2359,10 +2359,12 @@ Meaning: The inventory screen a run recorded and a replay shows (T-1291): how mu
 Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay inventory: <n> material(s) of the run are not loaded here (<missing>); those parts show in their own.`
+- info `Replay inventory: <two> material name(s) of the run belong to several in the game (<twins>); the inventory's own is taken<..>.`
 - info `Replay inventory: camera copied, field of view <..>, depth <..>, effects:<..>.`
 - info `Replay inventory: copy made in <..> ms, <_parts.Count> of <set.Parts.Count> recorded part(s)<..>, <set.Count> change(s).`
 - warning `Replay inventory: not shown, <why>.`
 - warning `Replay inventory: not shown, not found in the game: <..>.`
+- warning `Replay inventory: the looks its items can have were not all read, <..>: <e.Message>`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
@@ -2402,8 +2404,11 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 - info `Replay prompts: <Status>.`
 - info `Replay prompts: <t.Name>.<name> is <..>, left out.`
 - warning `Replay prompts: one could not be read: <..>: <e.Message>`
+- info `Replay prompts: recording the picture '<b.On.name>' (<b.On.sharedMaterial.name>), which has no key.`
+- info `Replay prompts: the picture of '<on.name>' is not recorded, its mesh has <count> corner(s)<..>.`
+- warning `Replay prompts: the pictures without a key could not be read: <..>: <e.Message>`
 - warning `Replay prompts: not shown, <what>: <..>: <e.Message>`
-- info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and <done.Prompts.HoldCount> hold(s).`
+- info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and picture(s) without a key, and <done.Prompts.HoldCount> hold(s).`
 
 ## `Replay props`
 

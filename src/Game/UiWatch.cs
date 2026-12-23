@@ -25,7 +25,12 @@ namespace ForestOverlay.Game
     // OUT OF THE MENUS (T-1520; live 2026-12-23, game-notes *What the HUD
     // shows at a building*) the same for what the HUD shows at a building: the
     // count over a blueprint, a trap's, and all the HUD's own icons. Drawn by
-    // the key icons' camera; the first two stand on something in the world.
+    // the key icons' camera; the first two stand on something in the world, and
+    // so do HudGui.HolderWidgets, one for each kind of holder (logs, sticks, a cage).
+    //
+    // PIECES MADE LATER (the ring of a repair: clones made at the first one, IL
+    // and live): a drawn piece on which, or beside which, more hangs than when it was
+    // listed has that part listed again.
     //
     // COST: a card that is up is read as
     // it comes or moves, and ten times a second; every frame for half a second
@@ -58,6 +63,9 @@ namespace ForestOverlay.Game
             public UiState Was;
             public Color Tint;
             public Texture Pic;
+            public Transform At, Over;  // itself and what it hangs on
+            public int Kids, OverKids;  // how many hung on them when they were listed
+            public bool Made;           // by the game while playing
         }
 
         private sealed class Card
@@ -69,6 +77,7 @@ namespace ForestOverlay.Game
             public bool Up, Holding;
             public Vector3 At;
             public float Next, Lively;
+            public int Relisted;
             public int From;     // where the look at the pieces that are off goes on
             public readonly List<Key> Keys = new List<Key>();
         }
@@ -87,6 +96,7 @@ namespace ForestOverlay.Game
         private const int MaxKeys = 64;   // of a card
         private const int AtOnce = 64;    // pieces that are off looked at in one frame
         private const float LivelyFor = 0.5f;
+        private const int MaxRelisted = 500;   // of a card: a safety stop
 
         private static ManualLogSource _log;
         private static bool _bound, _off;
@@ -123,6 +133,14 @@ namespace ForestOverlay.Game
         /// The card's object in the game's interface; null when it is not there.
         public static GameObject RootOf(object hud, int card)
         {
+            if (card >= UiTrack.Holder)
+            {
+                Array holders = Field(hud, "HolderWidgets") as Array;
+                int n = card - UiTrack.Holder;
+                object one = holders != null && n < holders.Length ? holders.GetValue(n) : null;
+                Component on = one as Component;
+                return on != null ? on.gameObject : one as GameObject;
+            }
             if (Fields[card].IndexOf('/') >= 0)
             {
                 Camera gui = Field(hud, "GuiCamC") as Camera;
@@ -298,8 +316,43 @@ namespace ForestOverlay.Game
                 else if (due && !moved && t < c.Next && t >= c.Lively) c.Lively = t + LivelyFor;
                 if (!due) continue;
                 c.Next = t + ReadEvery;
-                for (int k = 0; k < c.Pieces.Length; k++) if (all || c.Pieces[k].Drawn) ReadPiece(set, c, i, c.Pieces[k], t, Vector3.zero);
+                Transform more = null;
+                for (int k = 0; k < c.Pieces.Length; k++)
+                {
+                    Piece p = c.Pieces[k];
+                    if (!all && !p.Drawn) continue;
+                    ReadPiece(set, c, i, p, t, Vector3.zero);
+                    if (more != null || !p.Drawn || i == UiTrack.Cursor || c.Relisted >= MaxRelisted) continue;
+                    if (p.At != c.Root.transform && p.Over != null && p.Over.childCount != p.OverKids) more = p.Over;
+                    else if (p.At.childCount != p.Kids) more = p.At;
+                }
+                if (more != null) Relist(set, c, i, more, t);
             }
+        }
+
+        // More hangs on `at` than when it was listed.
+        private static void Relist(UiTrack set, Card c, int card, Transform at, float t)
+        {
+            c.Relisted++;
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            Below(at, PathTo(c.Root.transform, at), found, paths);
+            for (int k = found.Count - 1; k >= 0; k--)
+                for (int n = 0; n < c.Pieces.Length; n++)
+                    if (ReferenceEquals(c.Pieces[n].C, found[k])) { found.RemoveAt(k); paths.RemoveAt(k); break; }
+            Piece[] made = Pieces(found, paths);
+            List<Piece> all = new List<Piece>(c.Pieces.Length + made.Length);
+            for (int n = 0; n < c.Pieces.Length; n++)
+            {
+                Piece p = c.Pieces[n];
+                if (p.C == null && !p.Drawn) continue;   // gone from the game, and hidden in the run
+                if (ReferenceEquals(p.Over, at)) p.OverKids = at.childCount;
+                if (ReferenceEquals(p.At, at)) p.Kids = at.childCount;
+                all.Add(p);
+            }
+            all.AddRange(made);
+            c.Pieces = all.ToArray();
+            for (int n = 0; n < made.Length; n++) ReadPiece(set, c, card, made[n], t, Vector3.zero);
         }
 
         private static void Forget(Piece[] pieces)
@@ -396,10 +449,13 @@ namespace ForestOverlay.Game
         // The next card's parts.
         private static void List(object hud)
         {
-            int i = _listed++;
-            Card c = CardOf(hud, i);
-            All[i] = c;
-            if (c != null) _pieces += c.Pieces.Length;
+            Card c = null;
+            while (c == null && _listed < All.Length)
+            {
+                int i = _listed++;
+                All[i] = c = CardOf(hud, i);
+                if (c != null) _pieces += c.Pieces.Length;
+            }
             if (_listed == All.Length && _log != null) _log.LogInfo("Replay cards: watching " + _pieces + " piece(s)" + (_none.Length > 0 ? ", not found: " + _none : "") + ".");
         }
 
@@ -407,19 +463,27 @@ namespace ForestOverlay.Game
         {
             GameObject root = RootOf(hud, i);
             Camera eye = root != null ? EyeOf(hud, i) : null;
+            if (i >= UiTrack.Holder)
+            {
+                if (i == UiTrack.Holder && !(Field(hud, "HolderWidgets") is Array)) NotFound("HolderWidgets");
+                if (root == null) return null;   // the game has fewer
+                for (int k = UiTrack.Holder; k < i; k++) if (All[k] != null && ReferenceEquals(All[k].Root, root)) return null;
+            }
             if ((i == UiTrack.Remove || i == UiTrack.Equip) && root != null && _mat != null && root.transform.IsChildOf(_mat.transform)) return null;   // read with the others beside the mat
-            if (root == null || (eye == null && i != UiTrack.Cursor)) { NotFound(Fields[i] + (root != null ? "'s camera" : "")); return null; }
+            if (root == null || (eye == null && i != UiTrack.Cursor)) { NotFound(NameOf(i) + (root != null ? "'s camera" : "")); return null; }
             Card c = new Card();
             c.Root = root;
             c.Eye = eye;
             c.Follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
-            if (UiTrack.Follows(i) && c.Follow == null) { NotFound("what " + Fields[i] + " stands on"); return null; }
+            if (UiTrack.Follows(i) && c.Follow == null) { NotFound("what " + NameOf(i) + " stands on"); return null; }
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
             Walk(root.transform, found, paths);
             c.Pieces = Pieces(found, paths);
             return c;
         }
+
+        private static string NameOf(int card) { return card < Fields.Length ? Fields[card] : "HolderWidgets " + (card - UiTrack.Holder); }
 
         private static void NotFound(string what) { _none += (_none.Length > 0 ? ", " : "") + what; }
 
@@ -434,6 +498,11 @@ namespace ForestOverlay.Game
                 p.C = found[k];
                 p.On = found[k] as Behaviour;
                 p.Path = paths[k];
+                p.At = found[k].transform;
+                p.Over = p.At.parent;
+                p.Kids = p.At.childCount;
+                p.OverKids = p.Over != null ? p.Over.childCount : 0;
+                p.Made = found[k].name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0;
                 p.Label = _label != null && _label.IsInstanceOfType(p.C);
                 p.Sprite = _sprite != null && _sprite.IsInstanceOfType(p.C);
                 p.Texture = _texture != null && _texture.IsInstanceOfType(p.C);
@@ -471,9 +540,17 @@ namespace ForestOverlay.Game
                 Vector3 whole = root.lossyScale, own = at.lossyScale;
                 s.Sx = Mathf.Abs(whole.x) > 1e-9f ? own.x / whole.x : 1f;
                 s.Sy = Mathf.Abs(whole.y) > 1e-9f ? own.y / whole.y : 1f;
+                // Turned on the screen (the parts of a ring). One the game made has it always: the
+                // watcher's own may stand otherwise.
+                Quaternion q = Quaternion.Inverse(root.rotation) * at.rotation;
+                if (p.Made || Mathf.Abs(q.z) > 0.001f)
+                {
+                    Vector3 e = q.eulerAngles;
+                    if ((e.x < 1f || e.x > 359f) && (e.y < 1f || e.y > 359f)) { s.Turned = true; s.Turn = Mathf.Repeat(Mathf.Round(e.z * 10f) / 10f, 360f); }
+                }
             }
             if (p.Drawn && s.W == p.Was.W && s.H == p.Was.H && s.Text == p.Was.Text && s.Pic == p.Was.Pic && Mathf.Abs(s.Fill - p.Was.Fill) < 0.002f &&
-                (s.P - p.Was.P).sqrMagnitude < 0.01f && Mathf.Abs(s.Sx - p.Was.Sx) < 0.005f && Mathf.Abs(s.Sy - p.Was.Sy) < 0.005f && Same(tint, p.Tint)) return;
+                (s.P - p.Was.P).sqrMagnitude < 0.01f && Mathf.Abs(s.Sx - p.Was.Sx) < 0.005f && Mathf.Abs(s.Sy - p.Was.Sy) < 0.005f && s.Turned == p.Was.Turned && Mathf.Abs(s.Turn - p.Was.Turn) < 0.5f && Same(tint, p.Tint)) return;
             p.Tint = tint;
             s.Color = Number(tint);
             if (p.Track < 0) p.Track = set.Add(card, p.Path);

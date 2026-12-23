@@ -116,5 +116,34 @@ namespace ForestOverlay.Tests
             Assert.Equal(-1, u.StateAt(0, 3f));   // a state the file does not hold
             Assert.Equal(3, u.Count);
         }
+
+        [Fact]
+        public void ATurnedPieceAndAHoldersCardAreTheSameFromTheFile()
+        {
+            UiTrack u = new UiTrack();
+            int ring = u.Add(UiTrack.Icons, 7u), log = u.Add(UiTrack.Holder + 2, 8u);
+            UiState half = new UiState { Pic = "white_circle", Fill = 0.475f, W = 68, H = 68, Sx = 1f, Sy = 1f, Color = 0xffffff23u, Turned = true, Turn = 0f };
+            u.Draw(1f, ring, half);
+            half.Turn = 180f;
+            u.Draw(2f, ring, half);
+            half.Turned = false;
+            half.Turn = 0f;
+            u.Draw(3f, ring, half);
+            u.Follow(1f, UiTrack.Holder + 2, new Vector3(5f, 6f, 7f), true);
+            u.Draw(1f, log, half);
+            Assert.True(UiTrack.Follows(UiTrack.Holder + 2) && UiTrack.InWorld(UiTrack.Holder + 2) && !UiTrack.Follows(UiTrack.Icons));
+
+            Attempt a = new Attempt { AnchorLabel = "x", Ui = u };
+            a.Samples.Add(new RunSample());
+            UiTrack back = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n')).Ui;
+            Assert.Equal(3, back.States.Count);   // not turned is another state than turned by 0
+            UiState at1 = back.States[back.StateAt(ring, 1.5f)], at2 = back.States[back.StateAt(ring, 2.5f)];
+            Assert.True(at1.Turned && at1.Turn == 0f && at2.Turned && at2.Turn == 180f);
+            Assert.False(back.States[back.StateAt(ring, 3.5f)].Turned);
+            Vector3 p;
+            Assert.True(back.FollowAt(UiTrack.Holder + 2, 2f, out p));
+            Assert.Equal(6f, p.y);
+            Assert.True(back.StateAt(log, 2f) >= 0);
+        }
     }
 }

@@ -15,7 +15,7 @@ namespace ForestOverlay.Tests
         {
             "anim", "ak", "af", "ay", "ah", "hp", "hs", "xs", "x", "xp", "xk", "xf", "xy", "xe", "xl", "xfull", "w",
             "o", "op", "oe", "ob", "yn", "y", "yp", "ye", "c", "cn", "cb", "cl", "cd", "ce", "wc", "ww",
-            "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "q", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp", "hu", "hc", "ha", "hm", "hv", "uw", "us", "u", "up",
+            "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "qm", "q", "qi", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp", "hu", "hc", "ha", "hm", "hv", "uw", "us", "u", "up",
         };
 
         private static string F(double v) { return ((float)v).ToString("F3", CultureInfo.InvariantCulture); }
@@ -96,7 +96,8 @@ namespace ForestOverlay.Tests
             sb.Append("os|0|0.500|2|3\n");
             sb.Append("wm|cut|bush|1|2.000|1.000|2.000|3.000\n");
             sb.Append("wp|0|move|cave|door|Hinge|0.000|1.000|2.000|3.000|0.000|0.000|0.000|1.000\nwk|0|0.500|1.000|2.000|3.500|0.000|0.000|0.000|1.000\nwe|0|" + F(seconds) + "\n");
-            sb.Append("q|0|1.000|Take|stick|0|1.000|2.000|3.000|0.000|2.000|5.000|0.01|0.500|0.500|0.000\nqp|0|1.500|1.000|2.100|3.000\nqf|0|1.200|1.400|0.500\nqe|0|2.000\n");
+            sb.Append("qm|0|BillBoardSave|0|0,0,0,0,0,1,1,0,0,-1,0,0,0.5,0.5,ffffffff;1,0,0,0,0,1,1,0,0,-1,1,0,0.5,0.5,ffffffff;0,1,0,0,0,1,1,0,0,-1,0,1,0.5,0.5,ff00ff80|0,1,2\n");
+            sb.Append("q|0|1.000|Take|stick|0|1.000|2.000|3.000|0.000|2.000|5.000|0.01|0.500|0.500|0.000\nqi|0|0|0.000|-0.700|0.000|0.000|0.000|0.000|1.000|1.200|1.200|1.200\nqp|0|1.500|1.000|2.100|3.000\nqf|0|1.200|1.400|0.500\nqe|0|2.000\n");
             sb.Append("m|1.000|v|Book\nm|2.000|v|Pause\n");
             sb.Append("gm|0|stick_mat\ngm|1|shine\ngn|0|1f|stick\ng|1.000|0|0,1\ng|2.000|0|\ngp|1.500|0|1.000|2.000|3.000|0.000|0.000|0.000|1.000|1.000|1.000|1.000\n");
             return sb.ToString();

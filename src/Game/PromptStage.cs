@@ -33,11 +33,15 @@ namespace ForestOverlay.Game
             public int Prompt = -1;
             public float Filled = -1f;
             public string Action;
+            public GameObject Picture;   // what the game draws in the world at such a key; null = none yet
+            public int Pictured = -1;    // which one it has
+            public bool Doubled;         // the game shows its own there; looked at four times a second
+            public float LookNext;
         }
 
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private const int MaxShown = 8;
+        private const int MaxShown = 32;   // most are pictures at buildings
 
         private static bool _bound;
         private static string _missing = "";
@@ -97,6 +101,7 @@ namespace ForestOverlay.Game
             FindModels();
             if (Models.Count == 0) { log.LogWarning("Replay prompts: not shown, the game has no icon to copy here."); return; }
             _set = set;
+            if (set.Pictures.Count > 0) PromptWatch.FindBoards();
             _root = new GameObject("ForestOverlay_Prompts");
             UnityEngine.Object.DontDestroyOnLoad(_root);
             GameHud.StandCopy(_root.transform, 0);
@@ -130,10 +135,12 @@ namespace ForestOverlay.Game
                 if (c.Prompt < 0) continue;
                 bool keep = false;
                 for (int k = 0; k < n; k++) if (_on[k] == c.Prompt) keep = true;
-                if (!keep) { c.Prompt = -1; c.Go.SetActive(false); }
+                if (!keep) { c.Prompt = -1; if (c.Go != null) c.Go.SetActive(false); if (c.Picture != null) c.Picture.SetActive(false); }
             }
             for (int k = 0; k < n; k++) Draw(_on[k], t, view);
-            if (_cam.enabled != n > 0) _cam.enabled = n > 0;
+            bool keys = false;
+            for (int k = 0; k < n; k++) if ((_set.Prompts[_on[k]].Flags & PromptSet.NoKey) == 0) keys = true;
+            if (_cam.enabled != keys) _cam.enabled = keys;
         }
 
         private void Draw(int at, float t, Camera view)
@@ -146,8 +153,11 @@ namespace ForestOverlay.Game
                 c = Free(q);
                 if (c == null) return;
                 c.Prompt = at;
-                Dress(c, q);
+                c.LookNext = 0f;
+                if (c.Go != null) Dress(c, q);
             }
+            PictureAt(c, q, t);
+            if (c.Go == null) return;
             // As the game's UiFollowTarget does it: the place on the view's screen, no nearer and no farther than its limits.
             Vector3 p;
             bool ahead = GameHud.OnScreen(view, q.At(t), q, out p);
@@ -157,8 +167,94 @@ namespace ForestOverlay.Game
             if (c.Fill != null && c.Fill.gameObject.activeSelf) SetFill(c, q.FillAt(t));
         }
 
+        // It stands in the world, so what is before it hides it, as in the game.
+        private void PictureAt(Copy c, PromptTrack q, float t)
+        {
+            Vector3 p0 = q.At(t) + q.PictureOff;
+            bool any = q.Picture >= 0 && q.Picture < _set.Pictures.Count;
+            if (any && Time.unscaledTime >= c.LookNext)
+            {
+                c.LookNext = Time.unscaledTime + 0.25f;
+                c.Doubled = PromptWatch.BoardAt(p0);
+            }
+            any &= !c.Doubled;
+            if (any && c.Pictured != q.Picture)
+            {
+                c.Pictured = q.Picture;
+                PromptPicture p = _set.Pictures[q.Picture];
+                Material look = ActorReplica.MaterialNamed(p.Material);
+                if (look == null) Say("the picture's material '" + p.Material + "' is not in the game here");
+                if (c.Picture == null)
+                {
+                    c.Picture = new GameObject("ForestOverlay_PromptPicture");
+                    UnityEngine.Object.DontDestroyOnLoad(c.Picture);
+                    c.Picture.AddComponent<MeshFilter>();
+                    MeshRenderer r = c.Picture.AddComponent<MeshRenderer>();
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                }
+                c.Picture.layer = p.Layer;
+                c.Picture.GetComponent<MeshFilter>().sharedMesh = MeshOf(q.Picture, p);
+                MeshRenderer on = c.Picture.GetComponent<MeshRenderer>();
+                on.sharedMaterial = look;
+                on.enabled = look != null;
+            }
+            if (c.Picture == null) return;
+            if (c.Picture.activeSelf != any) c.Picture.SetActive(any);
+            if (!any) return;
+            Transform at = c.Picture.transform;
+            at.position = p0;
+            at.rotation = new Quaternion(q.PictureTurn.X, q.PictureTurn.Y, q.PictureTurn.Z, q.PictureTurn.W);
+            at.localScale = q.PictureSize;
+        }
+
+        private readonly Dictionary<int, Mesh> _meshes = new Dictionary<int, Mesh>();
+
+        private Mesh MeshOf(int number, PromptPicture p)
+        {
+            Mesh m;
+            if (_meshes.TryGetValue(number, out m)) return m;
+            int n = p.Count;
+            Vector3[] at = new Vector3[n], normal = new Vector3[n];
+            Vector4[] tangent = new Vector4[n];
+            Vector2[] uv = new Vector2[n], second = new Vector2[n];
+            Color32[] colors = new Color32[n];
+            for (int i = 0; i < n; i++)
+            {
+                int k = i * PromptPicture.Per;
+                float[] v = p.Corners;
+                at[i] = new Vector3(v[k], v[k + 1], v[k + 2]);
+                normal[i] = new Vector3(v[k + 3], v[k + 4], v[k + 5]);
+                tangent[i] = new Vector4(v[k + 6], v[k + 7], v[k + 8], v[k + 9]);
+                uv[i] = new Vector2(v[k + 10], v[k + 11]);
+                second[i] = new Vector2(v[k + 12], v[k + 13]);
+                uint c = p.Colors[i];
+                colors[i] = new Color32((byte)(c >> 24), (byte)(c >> 16), (byte)(c >> 8), (byte)c);
+            }
+            m = new Mesh();
+            m.name = "ForestOverlay_PromptPicture";
+            m.vertices = at;
+            m.normals = normal;
+            m.tangents = tangent;
+            m.uv = uv;
+            m.uv2 = second;
+            m.colors32 = colors;
+            m.triangles = p.Triangles;
+            // The game's shader turns it to the eyes: the corners may all lie in one place.
+            m.bounds = new Bounds(Vector3.zero, Vector3.one * 4f);
+            _meshes[number] = m;
+            return m;
+        }
+
         private Copy Free(PromptTrack q)
         {
+            if ((q.Flags & PromptSet.NoKey) != 0)
+            {
+                for (int i = 0; i < _copies.Count; i++) if (_copies[i].Prompt < 0 && _copies[i].Go == null) return _copies[i];
+                Copy bare = new Copy();
+                _copies.Add(bare);
+                return bare;
+            }
             object action = Action(q.Action);
             if (action == null) { Say("the game has no action '" + q.Action + "'"); return null; }
             bool text = (bool)_usesText.Invoke(null, new[] { action });
@@ -255,7 +351,13 @@ namespace ForestOverlay.Game
 
         public void Clear()
         {
-            for (int i = 0; i < _copies.Count; i++) if (_copies[i].Go != null) UnityEngine.Object.Destroy(_copies[i].Go);
+            for (int i = 0; i < _copies.Count; i++)
+            {
+                if (_copies[i].Go != null) UnityEngine.Object.Destroy(_copies[i].Go);
+                if (_copies[i].Picture != null) UnityEngine.Object.Destroy(_copies[i].Picture);
+            }
+            foreach (Mesh m in _meshes.Values) if (m != null) UnityEngine.Object.Destroy(m);
+            _meshes.Clear();
             _copies.Clear();
             if (_root != null) UnityEngine.Object.Destroy(_root);
             _root = null;

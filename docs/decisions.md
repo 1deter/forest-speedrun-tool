@@ -3262,6 +3262,12 @@ only near the runner. **Build choices of the thread, open to change:**
   does it. All of the icons' part of the HUD is read, not only the ones known,
   so none is left out. The lines bottom left stay away: the replay bar is
   there (T-1130).
+  A holder has a card of its own (`UiTrack.Holder` on), pieces the game makes
+  while playing are found later, and the small pictures in the world at a key
+  (a shelter's disk) are in the prompt's own lines with their corners, because
+  their mesh is made by the game: any key's, not only a building's. One without a
+  key (a trap's skull) only at buildings, because a pickup's glint is in the
+  watcher's own world; none is drawn where the watcher's game shows its own.
 - **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
   run keeps which of the open book's parts are drawn, its texts and where it
   is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON
@@ -3279,7 +3285,8 @@ only near the runner. **Build choices of the thread, open to change:**
   models before a camera of its own (T-1291, `Data/BagTrack`, `Game/BagStage`):
   the run keeps what was drawn, in which materials and where, not why, so
   upgrades, rot and shine need no rule of their own; the watcher's own
-  inventory, view and time are never used. The cards over it (T-1281,
+  inventory, view and time are never used. Several of the game's materials share
+  a name, so a part takes its own of that name first (T-1522). The cards over it (T-1281,
   `Data/UiTrack`) are kept the same way, piece by piece with their finished
   texts, in the runner's language: the game makes them from its own amounts
   and wear, which in a replay are the watcher's.

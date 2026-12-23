@@ -54,7 +54,7 @@ namespace ForestOverlay.Data
         private readonly Kind _props = new Kind(), _bodies = new Kind(), _prompts = new Kind(), _parts = new Kind();
         private readonly List<int> _running = new List<int>();   // sounds that run on and are not over
         private readonly List<int> _way = new List<int>();       // how many places of each are written
-        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves;
+        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves, _pictures;
         private readonly int[] _menuNext = new int[MenuTrack.Kinds];
 
         internal ReplayLines(Attempt attempt) { _a = attempt; }
@@ -212,6 +212,12 @@ namespace ForestOverlay.Data
 
         private bool Prompt(RunText to, PromptSet set, bool last, ref int idle)
         {
+            if (_pictures < set.PictureLines.Count)
+            {
+                to.Append("qm|").Whole(_pictures).Append('|').Append(set.PictureLines[_pictures]).End();
+                _pictures++;
+                return true;
+            }
             if (!_prompts.Next(set.Prompts.Count)) return false;
             int n = _prompts.At;
             PromptTrack q = set.Prompts[n];
@@ -225,6 +231,11 @@ namespace ForestOverlay.Data
                   .Append('|').Whole(q.Flags);
                 F(F(F(V(to, q.P), q.Drop), q.Near), q.Far).Append('|').Short(q.Size, 6);
                 V(to, q.Screen).End();
+            }
+            else if (q.Picture >= 0 && w.C == 0)
+            {
+                w.C = 1;
+                V(R(V(to.Append("qi|").Whole(n).Append('|').Whole(q.Picture), q.PictureOff), q.PictureTurn), q.PictureSize).End();
             }
             else if (q.Way != null && w.A < q.Way.Count)
             {

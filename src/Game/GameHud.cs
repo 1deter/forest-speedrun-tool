@@ -29,7 +29,7 @@ namespace ForestOverlay.Game
         /// these are turned about, so that neither is ever before the other's cameras.
         public static void StandCopy(Transform root, int n)
         {
-            root.position = new Vector3(100f * n, 0f, 0f);
+            root.position = new Vector3(100f * n, 0f, 0f);   // n may be below 0: the other side
             root.rotation = Quaternion.Euler(0f, 180f, 0f);
         }
 

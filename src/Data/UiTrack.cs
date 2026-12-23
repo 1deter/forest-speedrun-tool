@@ -16,13 +16,15 @@ namespace ForestOverlay.Data
         public Vector3 P;        // from its card's own place
         public float Sx, Sy;     // against its card's size
         public uint Color;       // rrggbbaa
+        public bool Turned;      // it stands turned by Turn degrees against its card; else as the game has it
+        public float Turn;
 
         /// As it stands in the file.
         public string Write()
         {
             CultureInfo inv = CultureInfo.InvariantCulture;
             return Line(Text) + "|" + Line(Pic) + "|" + F(Fill) + "|" + W.ToString(inv) + "|" + H.ToString(inv) + "|" +
-                   F(P.x) + "|" + F(P.y) + "|" + F(P.z) + "|" + F(Sx) + "|" + F(Sy) + "|" + Color.ToString("x8", inv);
+                   F(P.x) + "|" + F(P.y) + "|" + F(P.z) + "|" + F(Sx) + "|" + F(Sy) + "|" + Color.ToString("x8", inv) + (Turned ? "|" + F(Turn) : "");
         }
 
         /// From field `at` on. False when it is broken.
@@ -34,6 +36,7 @@ namespace ForestOverlay.Data
             if (p.Length < at + 11 || !N(p[at + 2], out s.Fill) || !int.TryParse(p[at + 3], NumberStyles.Integer, inv, out s.W) ||
                 !int.TryParse(p[at + 4], NumberStyles.Integer, inv, out s.H) || !N(p[at + 5], out x) || !N(p[at + 6], out y) || !N(p[at + 7], out z) ||
                 !N(p[at + 8], out s.Sx) || !N(p[at + 9], out s.Sy) || !uint.TryParse(p[at + 10], NumberStyles.AllowHexSpecifier, inv, out s.Color)) return false;
+            s.Turned = p.Length > at + 11 && N(p[at + 11], out s.Turn);
             s.Text = Words(p[at]);
             s.Pic = Words(p[at + 1]);
             s.P = new Vector3(x, y, z);
@@ -79,25 +82,26 @@ namespace ForestOverlay.Data
     // readers and the site skip:
     //
     //   uw|<n>|<card>|<path>          a piece (BagTrack.PathHash below its card), n from 0
-    //   us|<n>|<text>|<picture>|<fill>|<w>|<h>|<x>|<y>|<z>|<sx>|<sy>|<rrggbbaa>
+    //   us|<n>|<text>|<picture>|<fill>|<w>|<h>|<x>|<y>|<z>|<sx>|<sy>|<rrggbbaa>[|<turned by>]
     //   u|<t>|<piece>|<state>         it is drawn so from t on, nothing = not drawn
     //   up|<t>|<card>|<x>|<y>|<z>     the card is there: from the middle of
     //                                 the screen in screen heights, z = depth
     //
     // Out of the menus (T-1520) the same for what the HUD shows at a
-    // building: the count over a blueprint and a trap's stand on something in
+    // building: the count over a blueprint, a trap's and those at the holders (logs,
+    // sticks, a rabbit cage: Holder on, one for each the game has) stand on something in
     // the world, so their `up` is that place in it, and goes evenly between two
     // close in time; the HUD's own icons stand still on the screen, no `up`.
     // ------------------------------------------------------------------
     public sealed class UiTrack
     {
         /// The cards; Game/UiWatch says what they are in the game.
-        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Cards = 10;
+        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Holder = 10, Holders = 16, Cards = Holder + Holders;
 
         /// Shown while no menu is open; the others belong to the inventory.
         public static bool InWorld(int card) { return card >= Blueprint; }
         /// Stands on a place in the world.
-        public static bool Follows(int card) { return card == Blueprint || card == Trap; }
+        public static bool Follows(int card) { return card == Blueprint || card == Trap || card >= Holder; }
 
         // Safety stops, far above two hours of play.
         public const int MaxWidgets = 2000;
@@ -306,7 +310,7 @@ namespace ForestOverlay.Data
                 UiState s;
                 if (p.Length < 3 || !int.TryParse(p[1], NumberStyles.None, inv, out n) || n != States.Count || n >= MaxStates) return;
                 if (!UiState.Read(p, 2, out s)) return;
-                AddState(string.Join("|", p, 2, 11), s);
+                AddState(string.Join("|", p, 2, Math.Min(p.Length - 2, 12)), s);
                 return;
             }
             if (p.Length < 4 || !UiState.N(p[1], out t) || !int.TryParse(p[2], NumberStyles.None, inv, out of)) return;

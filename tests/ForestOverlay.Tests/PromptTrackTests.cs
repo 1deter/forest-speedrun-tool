@@ -126,5 +126,59 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, set.FirstAfter(2f));
             Assert.Equal(4, set.FirstAfter(9f));
         }
+
+        private static PromptPicture Disk(string material)
+        {
+            PromptPicture p = new PromptPicture { Material = material, Layer = 3, Corners = new float[3 * PromptPicture.Per], Colors = new uint[] { 0xffffffffu, 0xff00ff80u, 1u }, Triangles = new[] { 0, 1, 2 } };
+            for (int i = 0; i < p.Corners.Length; i++) p.Corners[i] = i * 0.25f - 3f;
+            return p;
+        }
+
+        [Fact]
+        public void ThePictureAtAKeyIsTheSameFromTheFile()
+        {
+            PromptSet set = new PromptSet();
+            PromptTrack plain = Take(set, 1f), save = Take(set, 2f), again = Take(set, 3f);
+            Assert.Equal(0, set.Picture(Disk("BillBoardSave")));
+            Assert.Equal(1, set.Picture(Disk("BillBoardSleep")));
+            Assert.Equal(0, set.Picture(Disk("BillBoardSave")));   // held once
+            set.Stand(save, 1, new Vector3(0f, -0.7f, 0f), new Turn(0f, 0.6f, 0f, 0.8f), new Vector3(1f, 2f, 3f));
+            set.Stand(again, 0, Vector3.zero, Turn.None, new Vector3(1f, 1f, 1f));
+
+            PromptTrack skull = set.Add(4f, "", "", PromptSet.NoKey, new Vector3(9f, 8f, 7f), 0f, 0f, 0f, Vector3.zero, 0f);
+            set.Stand(skull, 0, Vector3.zero, Turn.None, new Vector3(1f, 1f, 1f));
+            set.Gone(skull, 5f);
+
+            PromptSet back = AttemptFormat.Parse(AttemptFormat.Write(Run(set)).Split('\n')).Prompts;
+            Assert.Equal(2, back.Pictures.Count);
+            Assert.Equal(-1, back.Prompts[0].Picture);
+            PromptTrack q = back.Prompts[1];
+            Assert.Equal(1, q.Picture);
+            Assert.Equal(-0.7f, q.PictureOff.y);
+            Assert.Equal(0.8f, q.PictureTurn.W);
+            Assert.Equal(3f, q.PictureSize.z);
+            Assert.Equal(0, back.Prompts[2].Picture);
+            Assert.Equal(PromptSet.NoKey, back.Prompts[3].Flags);
+            Assert.Equal(0, back.Prompts[3].Picture);
+            Assert.Equal(5f, back.Prompts[3].Until);
+            PromptPicture p = back.Pictures[1], was = Disk("BillBoardSleep");
+            Assert.Equal("BillBoardSleep", p.Material);
+            Assert.Equal(3, p.Layer);
+            Assert.Equal(was.Corners, p.Corners);
+            Assert.Equal(was.Colors, p.Colors);
+            Assert.Equal(was.Triangles, p.Triangles);
+        }
+
+        [Fact]
+        public void ABrokenPictureIsSkipped()
+        {
+            PromptSet set = new PromptSet();
+            Take(set, 1f);
+            string good = Disk("a").Write();
+            foreach (string l in new[] { "qm|1|" + good, "qm|0|a|0|1,2|0,1,2", "qm|0|" + good.Replace("0,1,2", "0,1,9"), "qm|0|" + good.Replace("0,1,2", "0,1"), "qi|0|0|0|0|0|0|0|0|1|1|1|1" })
+                set.Parse(l.Split('|'));
+            Assert.Empty(set.Pictures);
+            Assert.Equal(-1, set.Prompts[0].Picture);
+        }
     }
 }
