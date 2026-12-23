@@ -1812,6 +1812,7 @@ namespace ForestOverlay.Modules
         {
             if (on)
             {
+                if (!s.End.IsSet && !InPlay) { _status = NoGame; return; }   // the end is where you stand
                 // The clock starts on the first input (author, 2026-12-14 and
                 // 2026-12-22, T-1340: "rather than a zone"); the end is a zone
                 // where you stand, so a fresh segment is immediately coherent
@@ -2790,7 +2791,7 @@ namespace ForestOverlay.Modules
 
         private bool TryPlayerPosition(out Vector3 p)
         {
-            if (Ctx.Player.Found) { p = Ctx.Player.Transform.position; return true; }
+            if (InPlay) { p = Ctx.Player.Transform.position; return true; }   // the title screen's stand-in player is nowhere
             p = Vector3.zero;
             return false;
         }
