@@ -1905,7 +1905,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _zoneRowNote = new GUIContent("");
         private int _zoneRowNoteSlot = int.MinValue;   // the row it was said under: another row shows none
         private static readonly GUIContent AnyChangeOf = new GUIContent("Any change of"), AnyChangeWord = new GUIContent("USE ANY CHANGE");
-        private static readonly GUIContent FirstInputNote = new GUIContent("Any key or movement, not the camera.");
+        private static readonly GUIContent FirstInputNote = new GUIContent("Any input but the camera.");
         private static readonly GUIContent KeyStartNote = new GUIContent("Starts on the split key."),
                                            KeySplitNote = new GUIContent("Fires on the split key."),
                                            NotSetNote = new GUIContent("Not set: pick a kind."),
