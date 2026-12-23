@@ -177,6 +177,10 @@ namespace ForestOverlay.Game
         /// True while an overlay window is open (set by MenuShield): the option menus under it are left alone.
         public static bool OverlayWindow;
 
+        /// A module shuts the game's menus out without a window (the freecam at the title): the rows stay
+        /// drawn, a press is not theirs (I-0576).
+        public static bool ShutOut;
+
         /// True while an option menu is enabled (title or pause menu).
         public static bool MenuOpen { get { return _menu != null; } }
 
@@ -962,6 +966,21 @@ namespace ForestOverlay.Game
         /// The row the key / pad navigation is on (UICamera.selectedObject), -1 for none: the module lights
         /// it as the pointer would (I-0208). Once per repaint, no allocation.
         public static int KeyRow() { return _menu == null ? -1 : Focus(1); }
+
+        /// The slider the key / pad navigation is on, -1 for none; a click selects it too. Once per repaint, no allocation.
+        public static int KeySlider()
+        {
+            if (_menu == null || Sliders.Count == 0 || _selected == null) return -1;
+            try
+            {
+                GameObject go = (_selected is PropertyInfo ? ((PropertyInfo)_selected).GetValue(null, null) : ((FieldInfo)_selected).GetValue(null)) as GameObject;
+                if (go == null) return -1;
+                for (int i = 0; i < Sliders.Count; i++)
+                    if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return i;
+            }
+            catch (Exception) { }
+            return -1;
+        }
 
         // tries = 1: the key focus only; 2: then the pointer when the key focus is on nothing
         private static int Focus(int tries)

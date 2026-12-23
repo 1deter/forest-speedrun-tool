@@ -361,7 +361,7 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 |---|---|---|
 | 7.1 The pause menu's OVERLAY entry (`Game/PauseMenuEntry`) | Built, reviewed in game | T-0482 |
 | 7.2 The title screen: the version line beside BUILD ID; F2 opens the menu (an entry in the title list: later) | Built | T-0604 |
-| 7.3 The game's Options rows as dropdowns, borderless windowed (`Game/OptionMenus`) | Rebuilt to rev 6 (boxless, the one list form, the title top left); the slider rows wait for IL (no `UISlider` member confirmed, tasks/notes/T-0780.md) | T-0588, T-0780 (`docs/mocks/T-0588.html` rev 6), T-0698 (question), T-0700 (gamepad), T-0587 |
+| 7.3 The game's Options rows as dropdowns, borderless windowed (`Game/OptionMenus`) | Rebuilt to rev 6 (boxless, the one list form, the title top left); the slider rows too (T-0996, without the yellow fill since T-0789) | T-0588, T-0780 (`docs/mocks/T-0588.html` rev 6), T-0698 (question), T-0700 (gamepad), T-0587 |
 | 7.4 Our dropdown with a filter line (`Core/Dropdown`) | Built to the mock; the chevron is a texture | T-0512, `docs/mocks/T-0512.html` |
 
 ### 8. The practice file's tabs
