@@ -229,6 +229,12 @@ namespace ForestOverlay.Modules
         {
             // The replay goes first and whole: the camera, the live enemies and the runner's body are
             // held by parts that run on without this module (T-1360).
+            if (_wallsWait)   // not on yet: the triggers would stay off for good
+            {
+                _wallsWait = _watchPending = _worldFollows = false;
+                Ctx.Notice.Clear(WallsLine);
+                PutBack("runner", PutRunnerBack);
+            }
             try { if (_camOn) EndReplayCamera("the module failed", ReplayEnd.Stay); }
             catch (System.Exception e)
             {

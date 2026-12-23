@@ -285,27 +285,29 @@ namespace ForestOverlay.Modules
             _replayCam.InputEnabled = false;
             _replayCam.LookOff = false;
             _cursorFree = false;
-            _replayCam.End();
-            PlayerBodyHide.Show();   // every way out, before a frame of play
-            _lightsHide.Show();      // and before a new copy is made of him (WATCH pressed again, in OnGUI)
+            // Each by itself (PutBack): nothing tries again once the camera is off, so one that fails must not
+            // keep the enemies, the body or his health from coming back (T-1360).
+            PutBack("camera", _replayCam.End);
+            PutBack("runner's body", PlayerBodyHide.Show);   // every way out, before a frame of play
+            PutBack("runner's lights", _lightsHide.Show);    // and before a new copy is made of him (WATCH pressed again, in OnGUI)
             _runnerHidLogged = false;
-            GameHudLines.Show();
-            PromptStage.ShowGame();
-            HeldSounds.Release();
+            PutBack("bottom-left lines", GameHudLines.Show);
+            PutBack("key prompts", PromptStage.ShowGame);
+            PutBack("held sounds", HeldSounds.Release);
             if (Ctx.Replay != null) Ctx.Replay.On = false;
-            HideFigure();   // kept for the next run while it is wanted (WarmFigure)
-            EndReplayActors();
+            PutBack("figure", HideFigure);   // kept for the next run while it is wanted (WarmFigure)
+            PutBack("enemies", EndReplayActors);
             EndReplaySky();
-            EndReplayProps();
-            ActorReplica.Forget();   // materials can unload with a scene, also after a run with bodies alone
+            PutBack("props", EndReplayProps);
+            PutBack("copies", ActorReplica.Forget);   // materials can unload with a scene, also after a run with bodies alone
             _orbit.Forget();
             if (_camView == ReplayView.ThirdPerson) _camView = PlayerView;   // as the next one opens: Views > REPLAY's preview
             _camSource = null;
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
-            StatsBack(end, loaded);
-            if (end == ReplayEnd.PutBack) { PutRunnerBack(); PrimeAgain(); }
+            PutBack("runner's health", delegate { StatsBack(end, loaded); });
+            if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBack); PutBack("armed spot", PrimeAgain); }
             else if (end == ReplayEnd.Stay) _placeKept = false;
         }
 

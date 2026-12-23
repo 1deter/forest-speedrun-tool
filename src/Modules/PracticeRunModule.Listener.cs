@@ -32,7 +32,7 @@ namespace ForestOverlay.Modules
             try { TickReplayCamera(); }
             catch (System.Exception e)
             {
-                if (ReferenceEquals(_camFailedFor, _camSource)) return;
+                if (_camOn && ReferenceEquals(_camFailedFor, _camSource)) return;   // ended by it: always said
                 _camFailedFor = _camSource;
                 Ctx.Log.LogWarning("Replay camera: a frame failed: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
             }

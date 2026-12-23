@@ -160,11 +160,11 @@ namespace ForestOverlay.Modules
         {
             if (_actorsFor == null) return;
             _actorsFor = null;
-            _cast.Clear();
+            PutBack("enemy copies", _cast.Clear);   // the live ones come back below whatever fails here
             // Also when a restore ends the replay: this runs as the restore begins, so the panels
             // the replay broke are whole before the state sets its own (one the state does not
             // list would stay broken otherwise).
-            PutPanelsBack("the replay ended");
+            PutBack("panels", delegate { PutPanelsBack("the replay ended"); });
             _panelsBefore = null;
             _breaksDone = 0;
             int hidden = ReplayEnemies.Back();
