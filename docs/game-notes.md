@@ -7198,7 +7198,7 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `InACave` (IL, `tasks/notes/pc-2026-12-22j-tester2` on
   `claude/project-thread-zs6jkm`): `IsInCaves` stays
   false down there, and a move out has to make the ground solid again
-  (`PlayerStats.IgnoreCollisionWithTerrain(false)`, T-1592). The only other height-0 samples inland of
+  (`PlayerStats.IgnoreCollisionWithTerrain(false)`, T-1593). The only other height-0 samples inland of
   the coast are under the open sea (the yacht's cove).
 - **The yacht moves at run time** (2026-10-01): the scene's `Yacht` root
   (level2, at about (469, 71, 1315)) is reparented under a spawned

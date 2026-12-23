@@ -1454,7 +1454,7 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     left-over 9 back (`Data/NestedLoad`).
 
 142. **The sinkhole takes the ground away without the cave flag.**
-    (2026-12-23, T-1592.) Its trigger turns the player's terrain collision
+    (2026-12-23, T-1593.) Its trigger turns the player's terrain collision
     off and never sends `InACave` (IL), so `IsInCaves` read false, a restart
     at a surface spot had no cave state to switch, and the player fell
     through the ground there (live, 2 of 2). Unity 5.6 cannot read an

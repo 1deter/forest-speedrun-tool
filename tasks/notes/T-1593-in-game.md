@@ -1,4 +1,4 @@
-# In-game check: a surface spot restarted from inside the sinkhole (T-1592)
+# In-game check: a surface spot restarted from inside the sinkhole (T-1593)
 
 Cause: the sinkhole's trigger turns the player's terrain collision off and
 never sends `InACave`. Found by: tasks/notes/pc-2026-12-23-tester-1bx

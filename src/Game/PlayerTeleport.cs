@@ -507,7 +507,7 @@ namespace ForestOverlay.Game
         // the player's terrain collision off; it never sends InACave (IL,
         // docs/game-notes.md). So IsInCaves stays false, a
         // teleport out to the surface had nothing to switch, and the player
-        // fell through the ground there (T-1592). Unity 5.6 cannot read an
+        // fell through the ground there (T-1593). Unity 5.6 cannot read an
         // ignored pair back, so every move to the surface asks for solid
         // ground, with the call NotInACave makes - not the message, which
         // would set the enemy families up again at each restart.

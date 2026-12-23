@@ -85,6 +85,9 @@ go to decisions.md; feature detail goes here.
   runner sign-in (T-0652): `POST /api/runner/signin` (Bearer -> `{code,
   seconds}`, one use, 2 minutes; the game opens `/signin#<code>`, the
   code in the fragment so no log or referrer holds it), `POST
+  /api/signin/who` `{code}` (`{runner, name}` without spending the code, so
+  the page asks "Sign in as X?" before it signs anyone in; no question when
+  the browser is that runner's already), `POST
   /api/signin` `{code}` (sets the `forest_runner` cookie: HttpOnly, Lax,
   Secure off localhost, 30 days; 400 for a used or old code), `GET
   /api/me` (`{runner, name}`, nulls when not signed in), `POST

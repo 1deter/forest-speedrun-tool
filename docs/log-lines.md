@@ -1473,7 +1473,7 @@ Written by LogStore.cs; info / warning.
 
 ## `Making the ground solid failed`
 
-Meaning: The player's terrain collision could not be switched back on for a teleport to the surface (T-1592).
+Meaning: The player's terrain collision could not be switched back on for a teleport to the surface (T-1593).
 Written by PlayerTeleport.cs; warning.
 
 - warning `Making the ground solid failed: <..>`
