@@ -314,6 +314,12 @@ namespace ForestOverlay.Game
         private static readonly List<GameObject> _fresh = new List<GameObject>();
         private static int _cullFrame = -1;
         private static readonly List<GameObject> _failed = new List<GameObject>();   // not tried again this replay
+        // Read into again every sweep: while an enemy waits they run every frame (I-0371).
+        private static readonly List<MonoBehaviour> _scriptsRead = new List<MonoBehaviour>();
+        private static readonly List<Renderer> _renderersRead = new List<Renderer>();
+        private static readonly List<Collider> _collidersRead = new List<Collider>();
+        private static readonly List<Animator> _animatorsRead = new List<Animator>();
+        private static Type _switcherType;   // mutantMeshSwitcher
         private static bool _held;
         private static float _nextSweep;
         private static bool _resolved;
@@ -357,6 +363,7 @@ namespace ForestOverlay.Game
                 _ctrlField = scene != null ? scene.GetField("MutantControler", stat) : null;
                 _activeField = ctrl != null ? ctrl.GetField("activeCannibals", inst) : null;
                 _babiesField = ctrl != null ? ctrl.GetField("activeBabies", inst) : null;
+                _switcherType = GameBridge.FindGameType("mutantMeshSwitcher");
                 _why = _ctrlField == null || _activeField == null ? "the enemy lists were not found" : null;
             }
             catch (Exception e) { _why = e.GetType().Name + ": " + e.Message; }
@@ -393,6 +400,13 @@ namespace ForestOverlay.Game
                     try { Show(h); } catch (Exception) { }
                     _hidden.RemoveAt(i);
                     continue;
+                }
+                // The restore is through: frozen now, listed or not. One that died while it
+                // waited is in no list any more and would be swept every frame for good (I-0371).
+                if (!h.Frozen && !EnemyKeeper.Restoring)
+                {
+                    try { Veil(h); Freeze(h); }
+                    catch (Exception e) { LeaveIn(h, e); continue; }
                 }
                 if (!h.Frozen) waiting = true;
                 try { KeepOff(h); }
@@ -438,6 +452,10 @@ namespace ForestOverlay.Game
             _hidden.Clear();
             _failed.Clear();
             _failNote = null;
+            _scriptsRead.Clear();   // no hold on the enemies' parts between replays
+            _renderersRead.Clear();
+            _collidersRead.Clear();
+            _animatorsRead.Clear();
             return n;
         }
 
@@ -546,13 +564,19 @@ namespace ForestOverlay.Game
                 catch (Exception e)
                 {
                     failed++;
-                    try { Show(h); } catch (Exception) { }
-                    _hidden.Remove(h);
-                    _failed.Add(go);
-                    if (_failed.Count == 1) _failNote = go.name + ": " + e.GetType().Name + ": " + e.Message;
+                    LeaveIn(h, e);
                 }
             }
             return failed;
+        }
+
+        // One that could not be frozen: as it was, seen, and not tried again this replay.
+        private static void LeaveIn(Hidden h, Exception e)
+        {
+            try { Show(h); } catch (Exception) { }
+            _hidden.Remove(h);
+            _failed.Add(h.Root);
+            if (_failed.Count == 1) _failNote = h.Root.name + ": " + e.GetType().Name + ": " + e.Message;
         }
 
         // PlayMaker is its own assembly and nothing here references it: its members come from
@@ -607,30 +631,63 @@ namespace ForestOverlay.Game
             // The script that swaps an enemy's near and far model goes off with the renderers:
             // left on, it shows the body again at once (the PC's probe), and a swap made while
             // waiting would leave both models on at the end.
-            MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
-            for (int i = 0; i < ms.Length; i++)
-                if (ms[i] != null && ms[i].enabled && ms[i].GetType().Name == "mutantMeshSwitcher") { ms[i].enabled = false; if (!h.Scripts.Contains(ms[i])) h.Scripts.Add(ms[i]); }
-            Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
-            for (int i = 0; i < rs.Length; i++)
-                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; if (!h.Renderers.Contains(rs[i])) h.Renderers.Add(rs[i]); }
+            h.Root.GetComponentsInChildren<MonoBehaviour>(true, _scriptsRead);
+            for (int i = 0; i < _scriptsRead.Count; i++)
+            {
+                MonoBehaviour m = _scriptsRead[i];
+                if (m == null || !m.enabled || !IsSwitcher(m)) continue;
+                m.enabled = false;
+                if (!h.Scripts.Contains(m)) h.Scripts.Add(m);
+            }
+            VeilRenderers(h);
+        }
+
+        private static bool IsSwitcher(MonoBehaviour m)
+        {
+            return _switcherType != null ? ReferenceEquals(m.GetType(), _switcherType) : m.GetType().Name == "mutantMeshSwitcher";
+        }
+
+        private static void VeilRenderers(Hidden h)
+        {
+            h.Root.GetComponentsInChildren<Renderer>(true, _renderersRead);
+            for (int i = 0; i < _renderersRead.Count; i++)
+            {
+                Renderer r = _renderersRead[i];
+                if (r == null || !r.enabled) continue;
+                r.enabled = false;
+                if (!h.Renderers.Contains(r)) h.Renderers.Add(r);
+            }
         }
 
         // A part that was off at the freeze and that the game has switched on since goes off
         // like the rest, and on again at the end: the game asked for it.
         private static void Late(Hidden h)
         {
-            Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
-            for (int i = 0; i < rs.Length; i++)
-                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; if (!h.Renderers.Contains(rs[i])) h.Renderers.Add(rs[i]); }
-            Collider[] cs = h.Root.GetComponentsInChildren<Collider>(true);
-            for (int i = 0; i < cs.Length; i++)
-                if (cs[i] != null && cs[i].enabled) { cs[i].enabled = false; if (!h.Colliders.Contains(cs[i])) h.Colliders.Add(cs[i]); }
-            Animator[] ans = h.Root.GetComponentsInChildren<Animator>(true);
-            for (int i = 0; i < ans.Length; i++)
-                if (ans[i] != null && ans[i].enabled) { ans[i].enabled = false; if (!h.Animators.Contains(ans[i])) h.Animators.Add(ans[i]); }
-            MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
-            for (int i = 0; i < ms.Length; i++)
-                if (ms[i] != null && ms[i].enabled) { ms[i].enabled = false; if (!h.Scripts.Contains(ms[i])) h.Scripts.Add(ms[i]); }
+            VeilRenderers(h);
+            h.Root.GetComponentsInChildren<Collider>(true, _collidersRead);
+            for (int i = 0; i < _collidersRead.Count; i++)
+            {
+                Collider c = _collidersRead[i];
+                if (c == null || !c.enabled) continue;
+                c.enabled = false;
+                if (!h.Colliders.Contains(c)) h.Colliders.Add(c);
+            }
+            h.Root.GetComponentsInChildren<Animator>(true, _animatorsRead);
+            for (int i = 0; i < _animatorsRead.Count; i++)
+            {
+                Animator a = _animatorsRead[i];
+                if (a == null || !a.enabled) continue;
+                a.enabled = false;
+                if (!h.Animators.Contains(a)) h.Animators.Add(a);
+            }
+            h.Root.GetComponentsInChildren<MonoBehaviour>(true, _scriptsRead);
+            for (int i = 0; i < _scriptsRead.Count; i++)
+            {
+                MonoBehaviour m = _scriptsRead[i];
+                if (m == null || !m.enabled) continue;
+                m.enabled = false;
+                if (!h.Scripts.Contains(m)) h.Scripts.Add(m);
+            }
         }
 
         private static void Freeze(Hidden h)

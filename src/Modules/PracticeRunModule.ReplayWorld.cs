@@ -64,6 +64,7 @@ namespace ForestOverlay.Modules
         private float _watchPendingUntil;
         private bool _replayOfComparison; // asked for as the comparison run's; a Full load plays that one as a recording
         private int _watchSeq;
+        private int _watchRestores;       // RestoresBegun once the WATCH had asked for its start (I-0379)
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
         private CaveState _startCave, _appliedCave;
@@ -92,7 +93,7 @@ namespace ForestOverlay.Modules
         private bool RequestReplay(bool take, Segment spot, string logName)
         {
             _camAskedTake = take;
-            if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }
+            if (WatchLoading) { CamRefused("Still loading the spot's start.", "still loading the spot's start"); return true; }
             _replayOfComparison = !take;
             if (_watchPending) { _watchPending = false; _placeKept = false; }   // that load never finished: its place is stale
 
@@ -133,7 +134,14 @@ namespace ForestOverlay.Modules
                 _practice.RestoreForReplay(spot, delegate(string error) { StartAfterRestore(seq, take, compared, spot, logName, error); });
             }
             finally { _ownRestore = false; }
+            _watchRestores = RestoresBegun();
             return _camOn || _watchPending;
+        }
+
+        private int RestoresBegun()
+        {
+            if (_savestates == null) _savestates = Host.Find<SavestateModule>();
+            return _savestates != null ? _savestates.RestoresBegun : 0;
         }
 
         /// Where the runner stands, kept once for the put-back (a replay that follows another keeps the first's).
@@ -310,24 +318,24 @@ namespace ForestOverlay.Modules
         private bool CanRestoreFor(bool take)
         {
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return false; }
-            if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return false; }
+            if (_take.State == RunRecorder.RunState.Running) { CamRefused("Recording - press Done first.", "recording, press Done first"); return false; }
             if (take)
             {
-                if (_watchRun == null || _watchRun.Samples.Count < 2) { SetCamStatus("That recording has no path to play."); return false; }
+                if (_watchRun == null || _watchRun.Samples.Count < 2) { CamRefused("That recording has no path to play.", "that recording has no path"); return false; }
             }
             else
             {
                 // It would end at once ("practice mode off") with the world already reloaded.
                 if (!Enabled) { CamRefused("Practice mode is off.", "practice mode is off"); return false; }
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return false; }
-                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return false; }
+                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", NoComparisonRun); return false; }
             }
-            if (DrawTarget.FreeCam != null) { SetCamStatus("Switch the freecam off first."); return false; }
-            if (_practice.ReplayStartBusy) { SetCamStatus("A savestate action is still running."); return false; }
+            if (DrawTarget.FreeCam != null) { CamRefused("Switch the freecam off first.", "switch the freecam off first"); return false; }
+            if (_practice.ReplayStartBusy) { CamRefused("A savestate action is still running.", "a savestate action is still running"); return false; }
             // Before the camera is asked for: the inventory switches the game's off (I-0349).
             CloseGameViews();
             // At the title both are the menu's and say nothing; the load brings the real ones.
-            if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { SetCamStatus("No player yet."); return false; }
+            if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { CamRefused("No player yet.", "no player yet"); return false; }
             // Last, once nothing else refuses: a run going is ended rather than refused (T-1285).
             if (!EndRunForWatch()) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             return true;
@@ -384,8 +392,7 @@ namespace ForestOverlay.Modules
                 // The load from the title did not happen: never a camera over the title's scene.
                 _placeKept = false;
                 Ctx.Log.LogWarning("Replay camera: not started - still at the title screen (" + (error ?? "no load") + ").");
-                SetCamStatus("Load a game first.");
-                Ctx.Notice.Show(NoticeKind.NotDone, "REPLAY NOT STARTED", "load a game first");
+                CamRefused("Load a game first.", "load a game first");
                 return;
             }
             if (_fromTitle)
@@ -596,13 +603,19 @@ namespace ForestOverlay.Modules
         private void OnRestartDuringReplay() { LeaveReplayToTheRunner("a restart"); }
 
         /// A quick load, a checkpoint or a savestate loaded under a replay that is on, or one waiting for
-        /// its cave's walls (its own start is restored before the camera is): the replay ends before the restore touches the world,
-        /// and the runner stays where the load puts them (I-0375, I-0352).
+        /// its cave's walls (its own start is restored before the camera is) or for its start to load (a
+        /// savestate or a death's reload over it, I-0379): the replay ends before the restore touches the
+        /// world, and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
             // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
-            if (!_camOn && !_wallsWait) return;
-            try { LeaveReplayToTheRunner("a state is restored"); }
+            bool loading = !_wallsWait && ReplayWorld.DropsLoad(WatchLoading, _ownRestore, RestoresBegun(), _watchRestores);
+            if (!_camOn && !_wallsWait && !loading) return;
+            try
+            {
+                if (loading && !_watchCancelled) CamRefused("A state was loaded.", "a state was loaded");
+                LeaveReplayToTheRunner("a state is restored");
+            }
             catch (System.Exception e)
             {
                 // Never into the restore that called this. The WATCH place is the load's now.

@@ -83,6 +83,21 @@ namespace ForestOverlay.Data
         // RUN NOT STARTED: every cause keeps what to do (forest-ux, T-0712).
         // ------------------------------------------------------------------
 
+        /// REPLAY ENDED's grey part for the reason a replay went off (the log's words), or null
+        /// when the runner asked for it (Esc, the key, a restart, a setting): that needs no notice.
+        public static string ReplayEndedWhy(string why)
+        {
+            switch (why)
+            {
+                case "the camera changed (a load)": return "the game loaded something";
+                case "a run started": return "a run started";
+                case "no player / segment": return "the player or the spot is gone";
+                case "no comparison run": return "the comparison run is gone";
+                case "no recording": return "the recording is gone";
+                default: return null;
+            }
+        }
+
         public const string RunNotStarted = "RUN NOT STARTED";
         public const string AnotherStart = "another start is running";
         /// F7 with no spot picked (T-0822).

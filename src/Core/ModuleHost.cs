@@ -617,7 +617,7 @@ namespace ForestOverlay.Core
             else _input.Release();
             // The game's own menus read the mouse by themselves (the title screen, the pause
             // menu): shut out while a window is open, and until the click that closed it is over.
-            MenuShield.WindowOpen(panel);
+            MenuShield.WindowOpen(panel || AnyModuleShieldsMenus());
 
             RefreshHudIfDue();
             _perf.EndAlloc(allocStart);
@@ -634,6 +634,13 @@ namespace ForestOverlay.Core
         {
             for (int i = 0; i < _modules.Count; i++)
                 if (IsLive(_modules[i]) && _modules[i].HoldsPlayerKeepInput) return true;
+            return false;
+        }
+
+        private bool AnyModuleShieldsMenus()
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                if (IsLive(_modules[i]) && _modules[i].ShieldsGameMenus) return true;
             return false;
         }
 

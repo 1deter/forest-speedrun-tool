@@ -6,6 +6,16 @@ namespace ForestOverlay.Tests
 {
     public class ReplayWorldTests
     {
+        [Theory]
+        [InlineData(true, false, 5, 4, true)]    // a bridge restore or a death's reload over the load
+        [InlineData(true, false, 4, 4, false)]   // the WATCH's own, going on after the endgame came in
+        [InlineData(true, true, 5, 4, false)]    // the WATCH asking for its own
+        [InlineData(false, false, 5, 4, false)]  // nothing loading
+        public void ARestoreThatIsNotTheWatchsDropsItsLoad(bool loading, bool own, int begun, int asked, bool drops)
+        {
+            Assert.Equal(drops, ReplayWorld.DropsLoad(loading, own, begun, asked));
+        }
+
         private static RunEvent E(float t, string kind, string detail)
         {
             RunEvent e = new RunEvent();

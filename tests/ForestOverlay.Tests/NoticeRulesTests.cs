@@ -6,6 +6,21 @@ namespace ForestOverlay.Tests
     // The on-screen notices (T-0761): how long each stays, the stack of three, the run start causes.
     public class NoticeRulesTests
     {
+        [Theory]
+        [InlineData("the camera changed (a load)", "the game loaded something")]
+        [InlineData("a run started", "a run started")]
+        [InlineData("no player / segment", "the player or the spot is gone")]
+        [InlineData("no comparison run", "the comparison run is gone")]
+        [InlineData("no recording", "the recording is gone")]
+        [InlineData("Esc", null)]
+        [InlineData("turned off", null)]
+        [InlineData("another run picked", null)]
+        [InlineData("a restart", null)]
+        public void AReplayEndSaysWhyOnlyWhenNotAskedFor(string why, string grey)
+        {
+            Assert.Equal(grey, NoticeRules.ReplayEndedWhy(why));
+        }
+
         [Fact]
         public void EachKindHasItsBaseAndFourWordsAddASecond()
         {

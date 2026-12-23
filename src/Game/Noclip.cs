@@ -347,7 +347,7 @@ namespace ForestOverlay.Game
         private bool _cave;
 
         /// Where to put the player down. Call before Release; `report` says what was done. `standing` =
-        /// a place to come back to later: with no ground near below, where noclip began.
+        /// a place to come back to later: with no ground near below, where noclip began (on the ground under it).
         public Vector3 Land(bool standing, out string report)
         {
             Vector3 at = _pos;
@@ -406,6 +406,13 @@ namespace ForestOverlay.Game
                 {
                     at = _start;
                     said.Append(", no ground near below: back to where noclip began");
+                    // Begun in the air (a jump, a fall): on to the ground under that, or the place
+                    // kept is in the air (I-0344). No collider found there: left as it was.
+                    if (GroundUnder(at, GroundWithin, out drop))
+                    {
+                        at.y -= Mathf.Max(0f, drop - 0.02f);
+                        said.Append(", put down ").Append(drop.ToString("F1")).Append(" m");
+                    }
                 }
                 report = said.ToString();
                 return at;
