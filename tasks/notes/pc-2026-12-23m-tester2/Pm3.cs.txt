@@ -1,0 +1,23 @@
+using System; using System.Collections.Generic; using System.Reflection; using System.Text; using UnityEngine; using ForestOverlay.Game;
+public class Pm3:MonoBehaviour {
+  const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+  public static object G(object o,string n){ if(o==null) return null; Type t=o as Type; object i=t!=null?null:o; if(t==null) t=o.GetType(); for(;t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null) return f.GetValue(i); var p=t.GetProperty(n,B); if(p!=null) return p.GetValue(i,null);} return null; }
+  static string Kind(object o,string n){ for(var t=o.GetType();t!=null;t=t.BaseType){ if(t.GetField(n,B)!=null) return "field"; if(t.GetProperty(n,B)!=null) return "property"; } return "none"; }
+  static Type T(string n){ return GameBridge.FindGameType(n); }
+  static string Path(Transform t,Transform top){ string s=t.name; while(t.parent!=null&&t!=top){ t=t.parent; s=t.name+"/"+s; } return s; }
+  static object Hud(){ return G(T("TheForest.Utils.Scene"),"HudGui"); }
+  static string F(object o){ return o is float?((float)o).ToString("F3"):""+o; }
+  public static string Dump(string file){
+    var s=new StringBuilder(); var hud=Hud(); var pm=((GameObject)G(hud,"PauseMenu")).transform; int w=0,vis=0;
+    foreach(var c in pm.GetComponentsInChildren<MonoBehaviour>(true)){ if(c==null) continue; bool panel=false,wid=false; for(var t=c.GetType();t!=null;t=t.BaseType){ if(t.Name=="UIPanel") panel=true; if(t.Name=="UIWidget") wid=true; }
+      if(panel) s.Append("PANEL "+Path(c.transform,pm)+" | depth "+G(c,"depth")+" | on "+c.isActiveAndEnabled+" | alpha "+F(G(c,"alpha"))+" finalAlpha("+Kind(c,"finalAlpha")+") "+F(G(c,"finalAlpha"))+" | clip "+G(c,"clipping")+" sort "+G(c,"sortingOrder")+" q "+G(c,"startingRenderQueue")+"\n");
+      if(wid&&c.isActiveAndEnabled){ w++; bool v=true.Equals(G(c,"isVisible")); if(v) vis++; var p=G(c,"panel") as Component; s.Append("W "+c.GetType().Name+" "+Path(c.transform,pm)+" | visible "+v+" | finalAlpha("+Kind(c,"finalAlpha")+") "+F(G(c,"finalAlpha"))+" | depth "+G(c,"depth")+" | panel "+(p==null?"-":p.name)+" | "+(""+G(c,"text")+G(c,"spriteName")+(G(c,"mainTexture") as Texture)).Replace("\n","/")+"\n"); } }
+    foreach(var c in ((Component)hud).GetComponentsInChildren<Camera>(true)) s.Append("CAM "+Path(c.transform,((Component)hud).transform)+" | depth "+c.depth+" "+c.clearFlags+" mask "+c.cullingMask.ToString("X")+" ortho "+c.orthographic+" size "+c.orthographicSize+" on "+c.isActiveAndEnabled+"\n");
+    foreach(var f in hud.GetType().GetFields(B)) if(f.FieldType.Name.IndexOf("Blur")>=0) s.Append("BLUR HudGui."+f.Name+"\n");
+    foreach(var p in T("TheForest.Utils.LocalPlayer").GetProperties(BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic)) if(p.PropertyType.Name.IndexOf("Blur")>=0){ var b=p.GetValue(null,null) as Behaviour; s.Append("BLUR LocalPlayer."+p.Name+" "+p.PropertyType.FullName+(b==null?" null":" on "+Path(b.transform,null)+" enabled "+b.enabled)+"\n"); }
+    foreach(var b in Resources.FindObjectsOfTypeAll<MonoBehaviour>()) if(b!=null&&b.GetType().Name=="Blur"&&b.gameObject.scene.IsValid()) s.Append("BLURALL "+Path(b.transform,null)+" enabled "+b.enabled+" active "+b.gameObject.activeInHierarchy+"\n");
+    foreach(var c in Camera.allCameras) s.Append("ALLCAM "+Path(c.transform,null)+" depth "+c.depth+" "+c.clearFlags+" mask "+c.cullingMask.ToString("X")+(c==Camera.main?" MAIN":"")+"\n");
+    var mo=G(hud,"MouseSprite"); s.Append("MSTYPE "+(mo==null?"null":mo.GetType().FullName)+"\n"); var ms=mo is Component?((Component)mo).gameObject:(GameObject)mo; s.Append("MOUSE "+Path(ms.transform,null)+" active "+ms.activeInHierarchy+" Cursor.visible "+Cursor.visible+" lock "+Cursor.lockState+"\n"); foreach(var t in ms.GetComponentsInChildren<Transform>(true)) s.Append("  M "+Path(t,ms.transform)+" active "+t.gameObject.activeInHierarchy+" "+string.Join(",",Array.ConvertAll(t.GetComponents<Component>(),q=>q==null?"?":q.GetType().Name))+"\n");
+    var vc=G(T("TheForest.UI.VirtualCursor")??T("VirtualCursor"),"Instance") as Component; if(vc!=null){ s.Append("VCURSOR "+Path(vc.transform,null)+" on "+((Behaviour)vc).isActiveAndEnabled+"\n"); foreach(var f in vc.GetType().GetFields(B)) s.Append("  "+f.Name+" = "+f.GetValue(vc)+"\n"); }
+    System.IO.File.WriteAllText(file,s.ToString()); return "widgets on "+w+" visible "+vis; }
+}
