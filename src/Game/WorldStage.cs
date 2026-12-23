@@ -25,15 +25,24 @@ namespace ForestOverlay.Game
     // ones are looked at again a few at a time: a new view is hidden, the
     // old one's renderers are on again before the pool hands it on.
     //
-    // A pickup is found by its item id near the recorded place. One that
-    // is not there (its cave is not loaded, or it came into the world
+    // A placed pickup (a mushroom) is such a scene object too, and its far
+    // view is a bare model with no PickUp on it. The watcher's own body
+    // decides the view, not the replay's camera, so what the runner took at
+    // their feet can stand there as the far view (T-1223). So the scene
+    // object is what is looked for first; its near view, `High`, names the
+    // item. Not where a view holds more than the pickup (berries on a bush):
+    // there the pickup alone goes, and only in the near view.
+    //
+    // Any other pickup is found by its item id near the recorded place. One
+    // that is not there (its cave is not loaded, or it came into the world
     // during the run: a log, a dropped stick) is looked for again while the
-    // camera is near.
+    // camera is near, and so is one the pool has since put somewhere else.
     // ------------------------------------------------------------------
     internal sealed class WorldStage
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const float PickupReach = 0.6f, BushReach = 0.5f;   // metres from the recorded place
+        private const float Moved = 1.5f;        // further from its place than this it is the pool's again
         private const float Near = 80f;          // looked for again this near the camera
         private const int MostNamed = 8;         // of what is not found, in the log
         private const int ChecksAFrame = 40;     // hidden things looked at again
@@ -41,12 +50,21 @@ namespace ForestOverlay.Game
         /// One recorded thing and what stands for it in the scene.
         private sealed class Actor
         {
-            public Component Live;                // the pickup, or the bush's / tree's LOD object
+            public Component Live;                // the pickup, or the LOD object of a bush, a tree, a placed pickup
+            public Vector3 At;                    // where a lone pickup was found
             public Transform View;                // what of it is hidden now
             public readonly List<Renderer> Off = new List<Renderer>();
             public bool Hide;
             public TreeModel Model;
             public bool ModelTried;
+        }
+
+        /// A placed pickup's scene object and where its item stands.
+        private struct Placed
+        {
+            public Component Lod;
+            public string Name;
+            public Vector3 P;
         }
 
         /// The game's chopped model as a picture.
@@ -67,6 +85,11 @@ namespace ForestOverlay.Game
         private readonly HashSet<int> _claimed = new HashSet<int>();
         private readonly Dictionary<string, List<Component>> _pickups = new Dictionary<string, List<Component>>();
         private Dictionary<string, List<Transform>> _nature;
+        private readonly SpotGrid _taken = new SpotGrid();
+        private readonly List<Placed> _placed = new List<Placed>();
+        private int _placedAt;                    // the scene events when _placed was read
+        private string _mixed = "";               // a view near a taken one that holds more than it, for the log
+        private string _standing = "";            // the placed ones near something not found, for the log
         private readonly Dictionary<int, Component> _trees = new Dictionary<int, Component>();
         private readonly List<PropTrack> _trunks = new List<PropTrack>();
         private readonly List<int> _trunkOf = new List<int>();
@@ -131,14 +154,27 @@ namespace ForestOverlay.Game
                 else if (kind == WorldMark.Bush) bushes++;
                 else if (kind == WorldMark.Tree) trees++;
             }
-            if (pickups > 0) ReadPickups();
+            if (pickups > 0)
+            {
+                for (int i = 0; i < _actors.Length; i++) if (_play.Things[i].Kind == WorldMark.Pickup) _taken.Add(_play.Things[i].P);
+                ReadPlaced();
+                ReadPickups();
+            }
             if (bushes > 0) ReadNature();
             if (trees > 0) ReadTrees();
-            int found = 0;
+            int found = 0, placed = 0;
             for (int i = 0; i < _actors.Length; i++)
             {
-                if (Find(i, false)) found++;
-                else _missing.Add(i);
+                if (Find(i, false))
+                {
+                    found++;
+                    if (_play.Things[i].Kind == WorldMark.Pickup && IsLod(_actors[i].Live)) placed++;
+                }
+                else
+                {
+                    _missing.Add(i);
+                    if (_play.Things[i].Kind == WorldMark.Pickup) NameStanding(_play.Things[i]);
+                }
             }
             for (int i = 0; props != null && i < props.Props.Count; i++)
             {
@@ -155,8 +191,10 @@ namespace ForestOverlay.Game
                 missing += (i == 0 ? " Not here yet: " : ", ") + m.Kind + " " + m.Name + " at " + m.P.ToString("0.0");
             }
             if (_missing.Count > MostNamed) missing += " and " + (_missing.Count - MostNamed) + " more";
+            if (_mixed.Length > 0) missing += " Views that hold more than the pickup are left whole from afar, such as " + _mixed + ".";
+            if (_standing.Length > 0) missing += " Another item's scene object stands there:" + _standing + ".";
             _log.LogInfo("Replay world: the run changed " + pickups + " pickup(s), " + bushes + " bush(es), " + trees + " tree(s); " + found +
-                         " found here now, " + _trunks.Count + " trunk(s) fall." + missing);
+                         " found here now (" + placed + " pickup(s) by their scene object), " + _trunks.Count + " trunk(s) fall." + missing);
         }
 
         private int TreeAt(string id)
@@ -185,6 +223,9 @@ namespace ForestOverlay.Game
             _claimed.Clear();
             _pickups.Clear();
             _nature = null;
+            _taken.Clear();
+            _placed.Clear();
+            _mixed = _standing = "";
             _trees.Clear();
             _trunks.Clear();
             _trunkOf.Clear();
@@ -212,6 +253,74 @@ namespace ForestOverlay.Game
                 if (!_pickups.TryGetValue(name, out l)) _pickups[name] = l = new List<Component>();
                 l.Add(c);
             }
+        }
+
+        // The scene objects near what was taken whose near view is one pickup and nothing else.
+        // One search of the whole world (25 to 40 ms): at the start, and again after a
+        // scene came or went while something is still missing.
+        private void ReadPlaced()
+        {
+            _placed.Clear();
+            _placedAt = SceneCache.SceneEvents;
+            if (_lodBase == null || _high == null || _view == null || _taken.Empty) return;
+            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_lodBase);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Component lod = all[i] as Component;
+                if (lod == null) continue;
+                Transform at = lod.transform;
+                if (!_taken.Near(at.position)) continue;
+                GameObject high = Object(_high.GetValue(lod));
+                bool more = false;
+                Component item = high != null ? LonePickup(high, out more) : null;
+                if (more && _mixed.Length == 0) _mixed = high.name;
+                if (item == null) continue;
+                Placed p;
+                p.Lod = lod;
+                p.Name = PickupName(item);
+                // A view stands at its scene object's place and turn, at the prefab's own size.
+                p.P = at.position + at.rotation * (Quaternion.Inverse(high.transform.rotation) * (Place(item) - high.transform.position));
+                if (p.Name != null) _placed.Add(p);
+            }
+        }
+
+        // A view's one pickup, when taking it takes all there is to see; else null (`more`: it has one, and other things).
+        private static Component LonePickup(GameObject view, out bool more)
+        {
+            more = false;
+            Component item = _pickUp != null ? view.GetComponentInChildren(_pickUp, true) : null;
+            if (item == null && _clothing != null) item = view.GetComponentInChildren(_clothing, true);
+            if (item == null) return null;
+            Transform goes = Target(item).transform;
+            Renderer[] drawn = view.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < drawn.Length && !more; i++) more = !drawn[i].transform.IsChildOf(goes);
+            return more ? null : item;
+        }
+
+        private static bool IsLod(Component c) { return _lodBase != null && _lodBase.IsInstanceOfType(c); }
+
+        // Not taken for it: a stick dropped beside a mushroom is no mushroom. Said, in case a kind names its item otherwise.
+        private void NameStanding(WorldThing t)
+        {
+            for (int i = 0; i < _placed.Count && _standing.Length < 200; i++)
+                if (_placed[i].Name != t.Name && (_placed[i].P - t.P).sqrMagnitude <= PickupReach * PickupReach)
+                    _standing += " " + _placed[i].Name + " for " + t.Name;
+        }
+
+        private Component PlacedAt(WorldThing t)
+        {
+            Component best = null;
+            float at = PickupReach * PickupReach;
+            for (int i = 0; i < _placed.Count; i++)
+            {
+                Placed p = _placed[i];
+                if (p.Lod == null || p.Name != t.Name || _claimed.Contains(p.Lod.GetInstanceID())) continue;
+                float d = (p.P - t.P).sqrMagnitude;
+                if (d > at) continue;
+                at = d;
+                best = p.Lod;
+            }
+            return best;
         }
 
         private static string PickupName(Component c)
@@ -267,7 +376,8 @@ namespace ForestOverlay.Game
             else if (t.Kind == WorldMark.Pickup)
             {
                 List<Component> l;
-                if (_pickups.TryGetValue(t.Name, out l)) found = Nearest(l, t.P, PickupReach);
+                found = PlacedAt(t);
+                if (found == null && _pickups.TryGetValue(t.Name, out l)) found = Nearest(l, t.P, PickupReach);
                 if (found == null && around) found = PickupAround(t);
             }
             else if (t.Kind == WorldMark.Bush)
@@ -278,6 +388,7 @@ namespace ForestOverlay.Game
             if (found == null) return false;
             _claimed.Add(found.GetInstanceID());
             _actors[i].Live = found;
+            if (t.Kind == WorldMark.Pickup && !IsLod(found)) _actors[i].At = Place(found);
             return true;
         }
 
@@ -288,7 +399,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < l.Count; i++)
             {
                 Component c = l[i];
-                if (c == null || !c.gameObject.activeInHierarchy || _claimed.Contains(c.GetInstanceID())) continue;
+                if (c == null || !c.gameObject.activeInHierarchy || !Target(c).activeInHierarchy || _claimed.Contains(c.GetInstanceID())) continue;
                 float d = (Place(c) - p).sqrMagnitude;
                 if (d > at) continue;
                 at = d;
@@ -374,7 +485,8 @@ namespace ForestOverlay.Game
         {
             Actor a = _actors[i];
             a.Hide = _play.Things[i].Now >= 0;
-            if (a.Live == null) return;
+            if (ReferenceEquals(a.Live, null)) return;
+            if (Left(a)) { LetGo(i); return; }
             if (_play.Things[i].Kind == WorldMark.Tree) ShowTree(i);
             if (a.Hide)
             {
@@ -392,7 +504,7 @@ namespace ForestOverlay.Game
         private Transform ViewOf(Actor a)
         {
             if (a.Live == null) return null;
-            if (_lodBase == null || !_lodBase.IsInstanceOfType(a.Live)) return Target(a.Live).activeInHierarchy ? Target(a.Live).transform : null;
+            if (!IsLod(a.Live)) return Target(a.Live).activeInHierarchy ? Target(a.Live).transform : null;
             Transform v = _view != null ? _view.GetValue(a.Live) as Transform : null;
             return v != null && v.gameObject.activeInHierarchy ? v : null;
         }
@@ -429,13 +541,33 @@ namespace ForestOverlay.Game
             for (int n = Mathf.Min(ChecksAFrame, _hidden.Count); n > 0; n--)
             {
                 if (_checkAt >= _hidden.Count) _checkAt = 0;
-                Hide(_actors[_hidden[_checkAt++]]);
+                int i = _hidden[_checkAt++];
+                if (Left(_actors[i])) { LetGo(i); return; }
+                Hide(_actors[i]);
             }
+        }
+
+        // A lone pickup the pool took back, or put somewhere else, is another one's now.
+        private static bool Left(Actor a)
+        {
+            if (a.Live == null) return true;
+            return !IsLod(a.Live) && (!Target(a.Live).activeInHierarchy || (Place(a.Live) - a.At).sqrMagnitude > Moved * Moved);
+        }
+
+        private void LetGo(int i)
+        {
+            Actor a = _actors[i];
+            Reveal(a);
+            if (!ReferenceEquals(a.Live, null)) _claimed.Remove(a.Live.GetInstanceID());
+            a.Live = null;
+            _hidden.Remove(i);
+            _missing.Add(i);
         }
 
         // One thing not found yet per frame, when it is near and gone at this time.
         private void LookFor(Vector3 eye)
         {
+            if (_missing.Count > 0 && !_taken.Empty && _placedAt != SceneCache.SceneEvents) ReadPlaced();
             for (int n = Mathf.Min(ChecksAFrame, _missing.Count); n > 0; n--)
             {
                 if (_missAt >= _missing.Count) _missAt = 0;

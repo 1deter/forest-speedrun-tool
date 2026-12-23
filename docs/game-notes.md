@@ -3556,6 +3556,10 @@ A smash does ~50 (one break), a swing ~10.
 Read for T-1219 (used by `Game/DialReader`, `Game/DialShow`). The full notes:
 tasks/notes/pc-2026-12-22-il/health-dial.md.
 
+- The crouch eye (`EyeIcon_new`) is not under the dial's camera but under
+  `HudGui.ActionIconCams` (`AlwaysOnHud/ActionIconCamera`), the key prompts'
+  camera (seen live 2026-12-22): SHOW HUD does not switch it off.
+
 - `PlayerStats.Update` writes every piece itself, each frame, also at
   timeScale 0: public `HudGui` fields, `UISprite.fillAmount`, or `SetActive`
   on the low marks (`...Outline`) and the timers. Only the armour marks
@@ -3600,6 +3604,10 @@ held at 87.5, only the light override at the run's time) against live.
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full
 notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 
+- **Items that share one held model** (live 2026-12-22, pc-2026-12-22zu-tester2 on claude/project-thread-xku605):
+  `CaveMapHeld` 169 and 196 (under `rightHandHeld`), `GenericMeatHeld` 123 and
+  181, `CodHeld` 7 ids; `CamTape_held` and `AmmoPos` too, without a
+  `FakeParent`. Going by the item, one switches off what the other needs.
 - **What a held thing shows** (T-1218; used by `Game/HeldView`):
   - Timmy's drawings are one model; the picture is its own renderer's
     `sharedMaterial`, `Prefabs.Instance.TimmyDrawingsMats[last of

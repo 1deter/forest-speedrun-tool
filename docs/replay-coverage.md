@@ -33,7 +33,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Armour pieces breaking off | no | ? | ? | *Model* |
 | Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (*Model*) |
 | Wet, cold, shivering, burning body | partly | partly | partly | the shiver is in the animation; frost and fire on the body are not. A load sets warm and not burning, whatever was captured (**nobody**) |
-| Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, not yet seen in game); its red flash at a hunger or thirst hit is not shown |
+| Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, seen in game at 45c5a6e9); the crouch eye beside it was missing (T-1224, the fix is not yet seen in game); its red flash at a hunger or thirst hit is not shown |
 | Air under water, rebreather air | yes (dial, T-1219) | ? | ? | worn or not is right (T-1081); the air left is not checked (**nobody**) |
 | Poison, infection, sickness | as numbers | ? | ? | **nobody** |
 | Hanging in a cave, waking up, the drag by cannibals | partly | ended | ended | the cannibal and rope of those scenes are not in a replay (**nobody**) |
@@ -96,7 +96,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), the cut pieces fly (T-1220), neither seen in game yet; leaf bursts and splinters missing (I-0423) |
-| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
 | Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |

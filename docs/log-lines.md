@@ -76,10 +76,10 @@ Written by AreaKeeper.cs; warning.
 
 ## `Arms replica`
 
-Meaning: The first-person replay's copy of the player's body (T-0387): built (time, components stripped, renderers, held models mapped, the head joint found), or not built because a component could not be stripped (a script left on would wake as a second player).
+Meaning: The first-person replay's copy of the player's body (T-0387): built (time, components stripped, renderers, held models mapped, the head joint found), or not built because a component could not be stripped (a script left on would wake as a second player). "one for several items: 169 = 196" names items of the watcher's hands and body that share one model (T-1225).
 Written by ArmsReplica.cs; info / warning.
 
-- info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models, head <..>.`
+- info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models<..>, head <..>.`
 - warning `Arms replica: not built, <why>.`
 - warning `Arms replica: the left hand's holder could not be read (<..> <ex.Message>).`
 - warning `Arms replica: the left hand's holder was not found; what it holds may not show.`
@@ -2316,7 +2316,7 @@ Meaning: The game's health dial in a replay (T-1219): how many of its pieces sho
 Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
-- info `Replay dial: <_parts.Count> pieces show the run's values.`
+- info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
 - warning `Replay dial: not found, left as they are:<missing>.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
@@ -2438,7 +2438,7 @@ Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs,
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
 - warning `Replay world: a chopped tree is shown as gone, <why>.`
-- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.<missing>`
+- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now (<placed> pickup(s) by their scene object), <_trunks.Count> trunk(s) fall.<missing>`
 - info `Replay world: <Status>.`
 - warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
