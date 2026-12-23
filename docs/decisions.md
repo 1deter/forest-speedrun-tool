@@ -3620,8 +3620,9 @@ finish counts as a new best.
   size from the run's own lists, in the piece's key (`Data/PieceLook`). Its number
   among the building's pieces is another one in the prefab as soon as something
   was lit, added or taken, so a leaf flew as a whole stand. The game's own piece
-  of that number is copied only for its light or flame, and only when its mesh is
-  the same. Runs from before this still go by the number.
+  of that number is copied only for its light, flame or bones, or when the run's mesh
+  is not found, and only when its mesh is the same. Runs from before this, and ones
+  recorded with `RecordBuildings` off, still go by the number.
 - **Bones are compared by turn too**, not by place alone: a stick that falls
   over about its end turns in its place (the deadfall trap).
 - **Buildings without a collider** (a skull, a skin, a path's stones) are found

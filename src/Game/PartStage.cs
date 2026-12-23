@@ -1396,7 +1396,12 @@ namespace ForestOverlay.Game
                 if (a.Copy == null)
                 {
                     a.Copy = a.Loose ? OffCopy(a) : CopyOf(a.Target, a.Index >= 0);
-                    if (a.Copy == null) { a.Failed = true; return; }
+                    if (a.Copy == null)
+                    {
+                        a.Failed = true;
+                        Say("a piece off '" + a.Track.Path + "' is not shown, " + (a.Look.Mesh < 0 ? "it has no mesh" : a.Look.Boned ? "it is drawn from bones" : "not in this game"));
+                        return;
+                    }
                     if (a.Target != null) _scene.Dress(a.Target, a.Copy);
                     a.Plays = a.Reel != null ? a.Copy.GetComponentInChildren<Animator>() : null;
                     if (a.Plays != null) { a.Plays.fireEvents = false; a.Plays.speed = 0f; }
@@ -1621,9 +1626,11 @@ namespace ForestOverlay.Game
             GameObject of = a.Target;
             if (of != null && !_scene.Same(a.Look, of)) of = null;
             bool more = of != null && (a.Look.Boned || a.Look.Mesh < 0 || of.GetComponentInChildren<Light>(true) != null || of.GetComponentInChildren<ParticleSystem>(true) != null);
-            if (more) return CopyOf(of, true);
-            GameObject copy = _scene.Off(a.Look);
-            return copy != null || of == null ? copy : CopyOf(of, true);
+            GameObject copy = more ? null : _scene.Off(a.Look);
+            if (copy != null || of == null) return copy;
+            copy = CopyOf(of, true);
+            _scene.Wear(a.Look, copy.transform.GetChild(0).gameObject);
+            return copy;
         }
 
         // A piece's own children that are bodies too are pieces of their own.

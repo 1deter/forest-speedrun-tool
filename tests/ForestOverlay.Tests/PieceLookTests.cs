@@ -20,13 +20,13 @@ namespace ForestOverlay.Tests
         public void A_piece_says_which_mesh_it_is_and_how_large()
         {
             string s = Of(12, 3, false).Write();
-            Assert.Equal("=12,3,0.5,-1,2.721", s);
+            Assert.Equal("=12,3,0.5,-1,2.7211", s);
             PieceLook back = PieceLook.Parse(s);
             Assert.Equal(12, back.Mesh);
             Assert.Equal(3, back.Look);
             Assert.False(back.Boned);
             Assert.Equal(-1f, back.Size.y);
-            Assert.Equal(2.721f, back.Size.z, 3);
+            Assert.Equal(2.7211f, back.Size.z, 4);
         }
 
         [Fact]

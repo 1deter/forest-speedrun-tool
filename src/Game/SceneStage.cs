@@ -334,6 +334,15 @@ namespace ForestOverlay.Game
             return holder;
         }
 
+        /// A copy of the game's own piece, in the materials and the size the run had it.
+        public void Wear(PieceLook of, GameObject copy)
+        {
+            Renderer r = copy.GetComponent<Renderer>();
+            if (r == null || of.Mesh < 0) return;
+            if (of.Look < _worn.Length && _worn[of.Look] != null) r.sharedMaterials = _worn[of.Look];
+            if (!of.Boned) copy.transform.localScale = of.Size;
+        }
+
         /// This thing of the game's is drawn with the piece's own mesh, or with none like it.
         public bool Same(PieceLook of, GameObject thing)
         {

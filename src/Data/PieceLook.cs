@@ -48,7 +48,7 @@ namespace ForestOverlay.Data
             return l;
         }
 
-        private static string N(float v) { return v.ToString("0.###", CultureInfo.InvariantCulture); }
+        private static string N(float v) { return v.ToString("0.####", CultureInfo.InvariantCulture); }
         private static bool I(string s, out int v) { return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v); }
 
         private static bool F(string s, out float v)
