@@ -4205,6 +4205,6 @@ is the thread's pick, for him to change after a look:
 - **The first-start box moves right only where it would cover the title's
   menu** (T-0938), 16:10 and narrower; at 16:9 it is centred, as the mock.
   It cannot be dragged, as no other box can, and darkens the world behind it
-  also when it was opened at the title (T-1610; the coordinator asked for one
+  also when it was opened at the title (T-1612; the coordinator asked for one
   behaviour everywhere, the author has not said which).
 - **The HUD outline stays 2 px at 1080p** (I-0335), to be looked at again.

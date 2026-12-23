@@ -114,7 +114,7 @@ namespace ForestOverlay.Core
         public static float LinkTextX { get { return Link_.Pad + MenuRows.LeadText; } }
 
         /// A wrapped sentence of an Edit HUD page (why a row is grey, a problem, a state), in the rows'
-        /// own font; returns the height used. Not UiText: that is the old skin's font (T-1610).
+        /// own font; returns the height used. Not UiText: that is the old skin's font (T-1612).
         public static float Note(float x, float y, float w, GUIContent text, bool bright)
         {
             if (text == null || string.IsNullOrEmpty(text.text) || w <= 0f) return 0f;

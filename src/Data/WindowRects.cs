@@ -50,7 +50,7 @@ namespace ForestOverlay.Data
         /// pause menu: never in Edit HUD, whose point is the game as it looks
         /// in play (T-0805, mock T-0712-edithud). The question has it over the
         /// world however it got there: opened at the title and carried into a
-        /// save, no pause menu is under it (T-1610).
+        /// save, no pause menu is under it (T-1612).
         public static bool Backing(bool overPause, WindowMode look, bool inWorld)
         {
             return look != WindowMode.Edit && (overPause || (look == WindowMode.Ask && inWorld));

@@ -230,7 +230,7 @@ namespace ForestOverlay.Modules
             }
             // The question is sized to its text: placed on entry, again when
             // the screen changes or a row is answered. At the title it keeps clear of the game's menu
-            // (T-0938), in play it is centred. Like every other box it cannot be dragged (T-1610).
+            // (T-0938), in play it is centred. Like every other box it cannot be dragged (T-1612).
             bool askTitle = _asking && Game.PlayerRef.AtTitleScreen;
             if (_asking && (_rects.NeedsPlacing || _askTitle != askTitle || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
