@@ -114,8 +114,14 @@ namespace ForestOverlay.Modules
             if (_askOpen) AskKeys();
         }
 
+        private bool _generalShown;
+
         private void TickPages()
         {
+            // the line under DELETE is for the visit it was clicked on: leaving GENERAL drops it (I-0137)
+            bool general = TabShowing && _page == SettingsPages.General;
+            if (_generalShown && !general && _upload != null) _upload.ForgetDeleteStatus();
+            _generalShown = general;
             if (_edit != EditNone || _deleteOpen || _askOpen)
             {
                 if (!TabShowing) { CancelEdit(); _deleteOpen = false; _caret.Cancel(); if (_askOpen) CloseAsk(); }
@@ -664,7 +670,7 @@ namespace ForestOverlay.Modules
             else if (_numFor[slotI] != value || _numTyped[slotI] != null) { _numFor[slotI] = value; _numTyped[slotI] = null; numC.text = HoldNumbers.Format(value); }
 
             float ry = y, at;
-            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.PageDense, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, out at);
+            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.PageDense, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, typing && HoldNumbers.Bad(_editText), out at);
             if (hit == MenuRows.NumClick) BeginEdit(kind, HoldNumbers.Format(entry.Value));   // what is typed replaces the number; Enter on nothing keeps it
             else if (hit == MenuRows.NumDrag && _edit != EditNone) CommitEdit();
             else if (hit == MenuRows.NumDrop) SetHold(entry, HoldNumbers.Snap(at * reach, step), what);   // one write per drag (gotcha 60)
