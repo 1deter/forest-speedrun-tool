@@ -34,6 +34,11 @@ namespace ForestOverlay.Game
     // (UiTrack.Extra on), so a kind nobody thought of is in the run too. A key that stands on a part of the
     // HUD that is none is said in the log, once each.
     //
+    // THE LINES AT THE BOTTOM LEFT (T-1603; game-notes *The bottom-left HUD messages*) are the last card:
+    // what is switched on in HudGui.Grid, in every view and menu, since the grid itself is off with
+    // the bag. The game takes them from a pool, so each that comes up is named by its kind and which of
+    // that kind it is, not by its place in the grid.
+    //
     // PIECES MADE LATER (the ring of a repair: clones made at the first one, IL
     // and live): a drawn piece on which, or beside which, more hangs than when it was
     // listed has that part listed again.
@@ -72,6 +77,7 @@ namespace ForestOverlay.Game
             public Transform At, Over;  // itself and what it hangs on
             public int Kids, OverKids;  // how many hung on them when they were listed
             public bool Made;           // by the game while playing
+            public Transform Base;      // of a line: the piece it hangs on; null = its place is from the card
         }
 
         private sealed class Card
@@ -86,6 +92,18 @@ namespace ForestOverlay.Game
             public int Relisted;
             public int From;     // where the look at the pieces that are off goes on
             public readonly List<Key> Keys = new List<Key>();
+            public readonly List<Line> Lines = new List<Line>();
+        }
+
+        // One of the lines at the bottom left. The game uses them again, so it is kept.
+        private sealed class Line
+        {
+            public Transform T;
+            public string Kind, Path;
+            public int Slot = -1;       // which of its kind it is, of those up at once
+            public Piece[] Pieces = new Piece[0];
+            public bool Up;
+            public float Last, Lively;
         }
 
         // One of the game's key icons on one place of a card. Both come back, so it is kept.
@@ -139,6 +157,11 @@ namespace ForestOverlay.Game
         /// The card's object in the game's interface; null when it is not there.
         public static GameObject RootOf(object hud, int card)
         {
+            if (card == UiTrack.Lines)
+            {
+                Component grid = Field(hud, "Grid") as Component;
+                return grid != null ? grid.gameObject : null;
+            }
             if (card >= UiTrack.Extra) return card - UiTrack.Extra < Extra.Count ? RootAt(hud, Extra[card - UiTrack.Extra]) : null;
             if (card >= UiTrack.Holder)
             {
@@ -232,7 +255,7 @@ namespace ForestOverlay.Game
         /// before it: the hovered item's card is placed for the key icons' camera (IL), the rest is the HUD's.
         public static Camera EyeOf(object hud, int card)
         {
-            return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes || UiTrack.InWorld(card) ? "ActionIconCams" : "GuiCamC") as Camera;
+            return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes || (UiTrack.InWorld(card) && card != UiTrack.Lines) ? "ActionIconCams" : "GuiCamC") as Camera;
         }
 
         private static object Field(object of, string name)
@@ -256,6 +279,72 @@ namespace ForestOverlay.Game
             Bind();
             if (_widget != null) Below(icon.transform, on + "!" + PropSet.KindOf(icon.name), pieces, paths);
         }
+
+        /// The pieces of a line at the bottom left, or of the game's model of one; `path`: LinePath.
+        public static void WalkLine(Transform line, string path, List<Component> pieces, List<uint> paths)
+        {
+            Bind();
+            if (_widget != null) Below(line, path, pieces, paths);
+        }
+
+        public static string LinePath(string kind, int slot) { return "/" + kind + "#" + slot; }
+
+        /// "05 Got Item(Clone)003" -> "05 Got Item".
+        public static string LineKind(string name)
+        {
+            int at = name.IndexOf("(Clone)", StringComparison.Ordinal);
+            return at > 0 ? name.Substring(0, at) : name;
+        }
+
+        /// The nearest piece `t` hangs on, up to and with `top`; null = none.
+        public static Transform BaseOf(Transform t, Transform top)
+        {
+            while (t != top)
+            {
+                t = t.parent;
+                if (t == null) return null;
+                if (t.GetComponent(_widget) != null) return t;
+            }
+            return null;
+        }
+
+        /// The game's own of a kind of line, to copy; null when it has none now. `memory`: null at first, kept
+        /// by the caller for its other kinds.
+        public static Transform LineModel(object hud, string kind, ref UnityEngine.Object[] memory)
+        {
+            GameObject grid = RootOf(hud, UiTrack.Lines);
+            List<Transform> all = new List<Transform>();
+            for (int i = 0; grid != null && i < grid.transform.childCount; i++) all.Add(grid.transform.GetChild(i));
+            foreach (FieldInfo f in hud.GetType().GetFields(Inst))   // HudGui.BuildMissionWidget and the like: not in the grid
+            {
+                if (!typeof(Component).IsAssignableFrom(f.FieldType) && f.FieldType != typeof(GameObject)) continue;
+                object o = f.GetValue(hud);
+                Component c = o as Component;
+                GameObject go = o as GameObject;
+                if (c != null) all.Add(c.transform);
+                else if (go != null) all.Add(go.transform);
+            }
+            Transform found = Named(all, kind);
+            if (found != null) return found;
+            // Else anywhere in memory: about 25 ms, at most once as a replay is set up.
+            if (memory == null) memory = Resources.FindObjectsOfTypeAll(_widget);
+            all.Clear();
+            string bare = Unnumbered(kind);
+            for (int i = 0; i < memory.Length && bare.Length > 0; i++)
+                for (Transform t = ((Component)memory[i]).transform.parent; t != null; t = t.parent) if (Unnumbered(t.name) == bare) { all.Add(t); break; }
+            return Named(all, kind);
+        }
+
+        // By its whole name, else by what follows the number the grid sorts by, which the game may have put there.
+        private static Transform Named(List<Transform> all, string kind)
+        {
+            for (int i = 0; i < all.Count; i++) if (LineKind(all[i].name) == kind) return all[i];
+            string bare = Unnumbered(kind);
+            for (int i = 0; i < all.Count && bare.Length > 0; i++) if (Unnumbered(all[i].name) == bare) return all[i];
+            return null;
+        }
+
+        private static string Unnumbered(string name) { return LineKind(name).TrimStart('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ' '); }
 
         /// `t` below `root` as Below names it.
         public static string PathTo(Transform root, Transform t)
@@ -347,6 +436,7 @@ namespace ForestOverlay.Game
                     All[i].Up = false;
                     All[i].Next = All[i].Lively = 0f;
                     Forget(All[i].Pieces);
+                    for (int k = 0; k < All[i].Lines.Count; k++) { All[i].Lines[k].Up = false; Forget(All[i].Lines[k].Pieces); }
                     for (int k = 0; k < All[i].Keys.Count; k++) { All[i].Keys[k].Up = false; Forget(All[i].Keys[k].Pieces); }
                 }
             }
@@ -355,6 +445,17 @@ namespace ForestOverlay.Game
             {
                 Card c = All[i];
                 if (c == null) continue;
+                if (i == UiTrack.Lines)
+                {
+                    try { ReadLines(set, c, t); }
+                    catch (Exception e)   // the others go on
+                    {
+                        All[i] = null;
+                        Away(c, t);
+                        if (_log != null) _log.LogWarning("Replay cards: the lines at the bottom left are off until the next load, a reading failed: " + e.GetType().Name + ": " + e.Message);
+                    }
+                    continue;
+                }
                 bool world = UiTrack.InWorld(i);
                 Vector3 on = Vector3.zero;
                 bool up = c.Root != null && c.Root.activeInHierarchy &&
@@ -452,6 +553,90 @@ namespace ForestOverlay.Game
         }
 #endif
 
+        private const float LineStep = 1f / 30f;   // of a line that moves
+        private static readonly List<Transform> On = new List<Transform>();
+
+        private static void ReadLines(UiTrack set, Card c, float t)
+        {
+            if (c.Root == null || !c.Root.activeInHierarchy || !c.Eye.enabled) { if (c.Up) Away(c, t); return; }
+            c.Up = true;
+            On.Clear();
+            Transform grid = c.Root.transform;
+            for (int i = 0, n = grid.childCount; i < n; i++)
+            {
+                Transform child = grid.GetChild(i);
+                if (child.gameObject.activeSelf) On.Add(child);
+            }
+            // Those that went first: one that comes in the same frame can be the same number.
+            for (int k = c.Lines.Count - 1; k >= 0; k--)
+            {
+                Line line = c.Lines[k];
+                if (line.Up && !Has(On, line.T)) { line.Up = false; Hide(line.Pieces, t); }
+                if (line.T == null && !line.Up) c.Lines.RemoveAt(k);
+            }
+            bool due = t >= c.Next || t < c.Lively;
+            if (t >= c.Next) c.Next = t + ReadEvery;
+            for (int i = 0; i < On.Count; i++)
+            {
+                Line line = null;
+                for (int k = 0; k < c.Lines.Count && line == null; k++) if (ReferenceEquals(c.Lines[k].T, On[i])) line = c.Lines[k];
+                if (line == null)
+                {
+                    line = new Line();
+                    line.T = On[i];
+                    line.Kind = LineKind(On[i].name);
+                    c.Lines.Add(line);
+                }
+                bool came = !line.Up;
+                if (came) Start(set, c, line, t);
+                bool read = came || t >= line.Last + (t < line.Lively ? LineStep : ReadEvery);
+                for (int k = 0; k < line.Pieces.Length && !read; k++) read = Drawn(line.Pieces[k]) != line.Pieces[k].Drawn;
+                if (!read) continue;
+                line.Last = t;
+                int before = set.Count;
+                for (int k = 0; k < line.Pieces.Length; k++) ReadPiece(set, c, UiTrack.Lines, line.Pieces[k], t, Vector3.zero);
+                if (set.Count != before) { line.Lively = t + LivelyFor; due = true; }   // it slides or fades
+            }
+            ReadKeys(set, c, UiTrack.Lines, t, due);
+        }
+
+        private static bool Has(List<Transform> all, Transform t)
+        {
+            for (int i = 0; i < all.Count; i++) if (ReferenceEquals(all[i], t)) return true;
+            return false;
+        }
+
+        private static void Start(UiTrack set, Card c, Line line, float t)
+        {
+            line.Up = true;
+            int slot = 0;
+            for (int k = 0; k < c.Lines.Count; k++)
+                if (c.Lines[k] != line && c.Lines[k].Up && c.Lines[k].Slot == slot && c.Lines[k].Kind == line.Kind) { slot++; k = -1; }
+            set.Kind(line.Kind);
+            if (slot == line.Slot) return;
+            line.Slot = slot;
+            line.Path = LinePath(line.Kind, slot);
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            WalkLine(line.T, line.Path, found, paths);
+            line.Pieces = Pieces(found, paths);
+            for (int k = 0; k < found.Count; k++) line.Pieces[k].Base = BaseOf(found[k].transform, line.T);
+            // The keys on it are named by it.
+            for (int k = c.Keys.Count - 1; k >= 0; k--)
+            {
+                if (c.Keys[k].On != null && !c.Keys[k].On.IsChildOf(line.T)) continue;
+                if (c.Keys[k].Up) Gone(c.Keys[k], t);
+                c.Keys.RemoveAt(k);
+            }
+        }
+
+        // `t` below the card as the run names it.
+        private static string PlaceIn(Card c, Transform t)
+        {
+            for (int k = 0; k < c.Lines.Count; k++) if (c.Lines[k].Up && c.Lines[k].T != null && t.IsChildOf(c.Lines[k].T)) return c.Lines[k].Path + PathTo(c.Lines[k].T, t);
+            return PathTo(c.Root.transform, t);
+        }
+
         // More hangs on `at` than when it was listed.
         private static void Relist(UiTrack set, Card c, int card, Transform at, float t)
         {
@@ -517,8 +702,9 @@ namespace ForestOverlay.Game
                     key.On = IconsOn[n];
                     List<Component> found = new List<Component>();
                     List<uint> paths = new List<uint>();
-                    WalkIcon(key.Icon, PathTo(c.Root.transform, key.On), found, paths);
+                    WalkIcon(key.Icon, PlaceIn(c, key.On), found, paths);
                     key.Pieces = Pieces(found, paths);
+                    for (int k = 0; k < found.Count && card == UiTrack.Lines; k++) key.Pieces[k].Base = BaseOf(found[k].transform, key.Icon.transform);
                     c.Keys.Add(key);
                 }
                 if (key.Up && !due) continue;
@@ -551,6 +737,7 @@ namespace ForestOverlay.Game
         {
             c.Up = false;
             Hide(c.Pieces, t);
+            for (int k = 0; k < c.Lines.Count; k++) if (c.Lines[k].Up) { c.Lines[k].Up = false; Hide(c.Lines[k].Pieces, t); }
             for (int k = 0; k < c.Keys.Count; k++) if (c.Keys[k].Up) Gone(c.Keys[k], t);
         }
 
@@ -593,7 +780,7 @@ namespace ForestOverlay.Game
         {
             GameObject root = RootOf(hud, i);
             Camera eye = root != null ? EyeOf(hud, i) : null;
-            if (i >= UiTrack.Extra && root == null)
+            if (i >= UiTrack.Extra && i < UiTrack.Lines && root == null)
             {
                 if (i - UiTrack.Extra < Extra.Count) NotFound(NameOf(i));
                 return null;
@@ -611,6 +798,7 @@ namespace ForestOverlay.Game
             c.Eye = eye;
             c.Follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
             if (UiTrack.Follows(i) && c.Follow == null) { NotFound("what " + NameOf(i) + " stands on"); return null; }
+            if (i == UiTrack.Lines) return c;   // each is listed as it comes up
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
             Walk(root.transform, found, paths);
@@ -619,7 +807,7 @@ namespace ForestOverlay.Game
             return c;
         }
 
-        private static string NameOf(int card) { return card < Fields.Length ? Fields[card] : card < UiTrack.Extra ? "HolderWidgets " + (card - UiTrack.Holder) : Extra[card - UiTrack.Extra]; }
+        private static string NameOf(int card) { return card < Fields.Length ? Fields[card] : card < UiTrack.Extra ? "HolderWidgets " + (card - UiTrack.Holder) : card < UiTrack.Lines ? Extra[card - UiTrack.Extra] : "Grid"; }
 
         private static void NotFound(string what) { _none += (_none.Length > 0 ? ", " : "") + what; }
 
@@ -672,7 +860,9 @@ namespace ForestOverlay.Game
                     p.Pic = pic;
                 }
                 Transform root = c.Root.transform, at = p.C.transform;
-                s.P = root.InverseTransformPoint(at.position + late);
+                s.P = (p.Base != null ? p.Base : root).InverseTransformPoint(at.position + late);
+                // In quarters of a pixel of the game's 720, so that the next line that slides in is the same states again.
+                if (card == UiTrack.Lines) s.P = new Vector3(Mathf.Round(s.P.x * 4f) / 4f, Mathf.Round(s.P.y * 4f) / 4f, Mathf.Round(s.P.z * 4f) / 4f);
                 Vector3 whole = root.lossyScale, own = at.lossyScale;
                 s.Sx = Mathf.Abs(whole.x) > 1e-9f ? own.x / whole.x : 1f;
                 s.Sy = Mathf.Abs(whole.y) > 1e-9f ? own.y / whole.y : 1f;

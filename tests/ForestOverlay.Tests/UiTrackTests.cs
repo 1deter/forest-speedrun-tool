@@ -48,6 +48,34 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheGamesLinesNameTheirKindsAndStandWhereTheyAre()
+        {
+            UiTrack u = new UiTrack();
+            u.Kind("05 Got Item");
+            u.Kind("30 Build | Mission");
+            u.Kind("05 Got Item");
+            u.Kind("");
+            int name = u.Add(UiTrack.Lines, 5u);
+            u.Draw(1f, name, Text("3 STICK COLLECTED", 0f));
+            u.Hide(3f, name);
+            Assert.True(UiTrack.InWorld(UiTrack.Lines));     // with the HUD's others, not the bag's
+            Assert.False(UiTrack.Follows(UiTrack.Lines));    // on nothing in the world
+            Assert.Equal(UiTrack.Lines, UiTrack.Cards - 1);
+            u.Tell(UiTrack.Lines, "/x#0");
+            Assert.Null(u.WhereOf(UiTrack.Lines));
+
+            Attempt a = new Attempt { AnchorLabel = "x", Ui = u };
+            a.Samples.Add(new RunSample());
+            UiTrack r = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n')).Ui;
+            Assert.Equal(new[] { "05 Got Item", "30 Build | Mission" }, r.Kinds.ToArray());
+            Assert.True(r.HasAny(true));
+            Assert.False(r.HasAny(false));
+            Assert.Equal(-1, r.StateAt(name, 0.9f));
+            Assert.Equal("3 STICK COLLECTED", r.States[r.StateAt(name, 2f)].Text);
+            Assert.Equal(-1, r.StateAt(name, 3.1f));
+        }
+
+        [Fact]
         public void ACardComesBackAsItWasDrawn()
         {
             UiTrack u = new UiTrack();
@@ -94,7 +122,7 @@ namespace ForestOverlay.Tests
             plain.Samples.Add(new RunSample());
             Assert.Equal(file, AttemptFormat.Write(AttemptFormat.Parse(file.Split('\n'))));
             Assert.Equal(AttemptFormat.Write(plain), ActorSet.StripActors(file));
-            foreach (string n in new[] { "u", "uc", "uw", "us", "up" })
+            foreach (string n in new[] { "u", "uc", "ul", "uw", "us", "up" })
             {
                 Assert.True(UiTrack.IsLine(n));
                 Assert.False(ActorSet.IsLine(n) || PropSet.IsLine(n) || SoundSet.IsLine(n) || BodySet.IsLine(n) || PromptSet.IsLine(n) || MenuTrack.IsLine(n) || BagTrack.IsLine(n));

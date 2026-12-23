@@ -243,6 +243,7 @@ namespace ForestOverlay.Modules
                             src.Looks.Count + " look sample(s), " + (src.Screen != null ? src.Screen.Keys.Count : 0) + " screen change(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
             _cursorFree = false;   // locked: the key row names RIGHT CLICK CURSOR (T-0783)
+            ResetBarTuck();
             // WATCH takes the screen as the zone editor does: the window and the pause menu under it close,
             // so no Esc is needed to see the replay, and that Esc no longer ends it (T-0976 / T-0978,
             // author QA 2026-12-19 #7 / #12). Esc then belongs to the replay (ESC DONE).
@@ -498,6 +499,9 @@ namespace ForestOverlay.Modules
         {
             // A pair (Shift + Left: 1 s) wins over the single key on it (Data/KeyChord).
             ModeKeys k = _replayKeys;
+            // Any of the bar's keys brings the bar back up (T-1601), and acts as always.
+            for (int i = 0; i < ReplayBar.KeyCount; i++)
+                if (k.Pressed(i)) { TouchBar(); break; }
             if (k.Pressed(ReplayBar.Pause))
             {
                 if (_clock.AtEnd) _camSnap = true;   // from the start: cut there, no glide back

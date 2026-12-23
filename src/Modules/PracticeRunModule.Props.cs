@@ -57,7 +57,7 @@ namespace ForestOverlay.Modules
             _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
                 "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
             _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
-                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, and what the HUD showed at a building (counts, keys), in first person.");
+                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, and what the HUD showed at a building (counts, keys), in first person; and the game's lines at the bottom left (what to gather, items taken) in every view.");
             _replayBookCfg = ctx.Config.Bind("Runs", "ReplayBook", true,
                 "Replays: WATCH shows the survival book as the runner had it: open in first person, opening and closing in the hand in every view.");
             _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
@@ -208,7 +208,7 @@ namespace ForestOverlay.Modules
         private void StopReplayHud(string what, System.Exception e)
         {
             e = e.InnerException ?? e;
-            Ctx.Log.LogWarning("Replay cards: a building's count and keys are not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            Ctx.Log.LogWarning("Replay cards: a building's count and keys and the lines at the bottom left are not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
             EndReplayHud();
         }
 

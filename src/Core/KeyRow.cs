@@ -159,7 +159,7 @@ namespace ForestOverlay.Core
                 float y = Mathf.Round(KeyRowLayout.RowTop(_row[i], _rows, Screen.height, bottom, s));
                 float x = Mathf.Round(_x[i]);
                 Color old = GUI.color;
-                if (_dim[i]) GUI.color = new Color(1f, 1f, 1f, 0.7f);
+                if (_dim[i]) GUI.color = new Color(1f, 1f, 1f, 0.7f * old.a);
                 ModeHud.DrawCap(new Rect(x, y + Mathf.Round((rowH - capH) * 0.5f), _cw[i], capH), _cap[i]);
                 x += _cw[i] + inner;
                 if (_ww[i] > 0f)

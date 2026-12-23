@@ -75,7 +75,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; models, card, hints and cursor match in game; the card's exact height and the cog's turn fixed after it, not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
 | Notes, pictures, tapes looked at | yes, not seen in game yet | ? | ? | which picture or drawing, the film from its start (T-1218); after a jump on the bar the film stands still |
 | Pause menu | a marker; the cursor and clicks are recorded, not shown | closed | closed | |
-| The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
+| The game's messages (item taken, "can't carry any more", GATHER ...) | the runner's, at the game's place, in every view, new runs only, not seen in game yet; the watcher's own are hidden meanwhile | partly | yes | *Bombs* (T-1603) |
 
 ## Living things
 

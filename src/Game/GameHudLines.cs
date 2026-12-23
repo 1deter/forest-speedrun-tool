@@ -8,8 +8,9 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // The game's bottom-left lines (the build mission tally "GATHER LOGS
     // 0/4", pickups, tutorials) are all children of one grid, HudGui.Grid
-    // (game-notes *The bottom-left HUD messages*). They are drawn where the
-    // replay bar is, so a replay moves the grid off screen (T-1130). Moved,
+    // (game-notes *The bottom-left HUD messages*). They are the
+    // watcher's, so a replay moves the grid off screen (T-1130) and shows the
+    // runner's in its place (T-1603, Game/UiWatch, Game/UiStage). Moved,
     // not switched off: the game reads the grid's active state before it
     // adds a line, and the inventory switches it itself.
     // ------------------------------------------------------------------
@@ -42,6 +43,15 @@ namespace ForestOverlay.Game
             }
             _parked.Forget();
             _grid = null;
+        }
+
+        /// Where the grid stands when it is not away, in the world.
+        public static Vector3 Home(Transform grid)
+        {
+            if (!ReferenceEquals(grid, _grid) || grid.parent == null) return grid.position;
+            Vector3 p = grid.localPosition;
+            p.x = _parked.Home(p.x);
+            return grid.parent.TransformPoint(p);
         }
 
         private static Transform Grid()

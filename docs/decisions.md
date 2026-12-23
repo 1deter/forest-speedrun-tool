@@ -3293,8 +3293,8 @@ only near the runner. **Build choices of the thread, open to change:**
   like the inventory's cards, so their keys are the runner's own bindings. The
   count is kept by its place in the world and put on the screen as the game
   does it. All of the icons' part of the HUD is read, not only the ones known,
-  so none is left out. The lines bottom left stay away: the replay bar is
-  there (T-1130).
+  so none is left out. The lines bottom left: *The runner's
+  bottom-left lines in a replay* (T-1603).
   A holder has a card of its own (`UiTrack.Holder` on), pieces the game makes
   while playing are found later, and the small pictures in the world at a key
   (a shelter's disk) are in the prompt's own lines with their corners, because
@@ -3317,7 +3317,7 @@ only near the runner. **Build choices of the thread, open to change:**
 - **The author's (2026-12-22, on the mock of three panels): the game's own
   inventory is shown**, with the runner's cursor, hovers and clicks, and so are
   the book and the menus; no tile panel. The replay bar over it is enough to
-  tell the runner's from the watcher's. Built as a copy of the game's inventory
+  tell the runner's from the watcher's (the replay's title while the bar is away, T-1601). Built as a copy of the game's inventory
   models before a camera of its own (T-1291, `Data/BagTrack`, `Game/BagStage`):
   the run keeps what was drawn, in which materials and where, not why, so
   upgrades, rot and shine need no rule of their own; the watcher's own
@@ -4107,3 +4107,59 @@ frame was added to a float, which rounds: a simulated even 144 fps was 20.9 s
 short after an hour, and how much depended on the frame rate. Runs over about
 30 minutes now read slightly differently from before and the same on every PC.
 Times already saved stay as they are; nothing recomputes them.
+
+## The replay bar steps aside while the run plays (author, 2026-12-23; T-1601)
+
+The author: the game's bottom-left lines (GATHER LOGS 1/92, an item taken,
+can't carry more) "keep as is"; for the bar "a method to hide the replay bar,
+reposition it, or some sort of on hover ... run it through UX and pick the most
+rational decision". Picked, with one `forest-ux` ruling, and his to change once
+he has played with it:
+
+- **The bar and its key row hide themselves, as a video player's controls do.**
+  They are up when the replay is first seen (5 s, after the start's load), for
+  3 s from any of the replay's keys (pause, a step, a frame, the speed, the view,
+  SPLITS / INPUTS / ACTIONS), while the cursor is free (RIGHT CLICK) or the
+  timeline is dragged, and at the run's end (SPACE plays it again). Then they
+  fade out in 0.3 s, paused too: a paused frame is where the runner's lines are
+  read. They come back at once. FLY's keys, the wheel and the mouse do not
+  bring them back.
+- **Every key acts while they are away**, and the same press brings them back.
+- **No new key and no other place.** A hide key would be one more key for what
+  the bar does by itself (the hide-all key still hides everything); the top has
+  the title, the timer and the splits; a key row at the right still meets a
+  long line. "On hover" cannot be a mouse move: the mouse looks or turns the
+  view, and is never unlocked in play.
+- **Nothing is left on screen while they are away** (no thin progress line:
+  the timer has the time, check 23b). How to bring them back is the key row
+  seen at the start and the tick's hint.
+- **Views > REPLAY > Auto-hide bar**, a tick, on by default; off keeps them
+  up, as before. `[Runs] ReplayBarAutoHide`.
+- **The bottom-left corner is the game's lines'.** Nothing of the overlay is
+  drawn there while the bar is away. The input overlay no longer goes to the
+  bottom left in a replay (that replaces the mock's place, T-0712-modes `rp
+  .inp`, I-0215): it keeps the place Edit HUD gave it and is only lifted clear
+  of the room the bar and key row take, the same room whether they are up or
+  away, so it never moves as they come and go.
+- **Telling the runner's from the watcher's** (the inventory decision of
+  2026-12-22 named the replay bar for it): with the bar away the replay's
+  title at the top, which stays, does that.
+- The watcher's own lines go off screen for the replay (T-1130); the runner's
+  are drawn at the game's own place, which this leaves free (T-1603, below).
+
+## The runner's bottom-left lines in a replay (T-1603, 2026-12-23)
+
+From I-0611; the author: the lines "keep as is", in the game's own place. How
+is the thread's pick, for him to change after a look:
+
+- **The game's own lines, piece by piece**: what to gather, items taken, can't
+  carry more, tutorials with their key. Each text, picture, colour, fade and
+  slide is recorded as the game draws it (`UiTrack.Lines`, `ul|<kind>`) and put
+  on a copy of the game's own line of that kind, by the replay's clock.
+- **In every view**, as the stat dial is, not in first person only: they are on
+  the runner's screen and stand on nothing in the world.
+- **Gone when the runner did not see them**: the bag open, asleep, the game's
+  HUD switched off. The watcher's own come back when the replay ends.
+- **While the bar is up it covers them**; it leaves by itself.
+- **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
+- Runs recorded before have none. A quick load needs nothing.

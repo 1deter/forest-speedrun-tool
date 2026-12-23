@@ -189,6 +189,7 @@
                 case "ReplayOpacity":
                 case "ReplayMarkers":
                 case "ReplayBuildings":
+                case "ReplayBarAutoHide":
                 case "ReplayActors":
                 case "GhostLook": return Shows(Feature.Views, loaded) && ShowsAny(Replays, loaded);   // Views > REPLAY
                 case "Ghost": return Shows(Feature.Views, loaded) && Shows(Feature.Timing, loaded);

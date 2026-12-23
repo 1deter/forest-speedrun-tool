@@ -25,8 +25,17 @@ namespace ForestOverlay.Modules
     // row is placed from measured widths (Data/ReplayBarLayout): on a narrow
     // screen the caps go, then the right group takes its own row; ACTIONS
     // greys while it cannot list (SPLITS off, a recording) and the clock line
-    // keeps the last action; the input overlay sits above it all at the left
-    // (ReplayShow.ClearBottom).
+    // keeps the last action; the input overlay keeps its own place, lifted clear
+    // of it all (ReplayShow.ClearBottom).
+    //
+    // The bar and the key row step aside while the run plays (T-1601,
+    // Data/ReplayBarTuck; author 2026-12-23: the game's bottom-left lines keep
+    // their place): up when the replay is first seen, for a few seconds from
+    // any replay key, while the cursor is free and at the run's end, then
+    // faded out - paused too. Every key acts while they are away and brings
+    // them back. The title stays; the room kept for them (ClearBottom) stays
+    // too, so nothing moves as they come and go. Views > REPLAY > Auto-hide
+    // bar off keeps them up.
     //
     // The cursor is locked (the free view looks with the mouse) until RIGHT
     // CLICK frees it (rc): then the timeline seeks on a click or drag, a
@@ -39,6 +48,12 @@ namespace ForestOverlay.Modules
     {
         private bool _barScrub;
         private bool _cursorFree;
+
+        // The bar steps aside while the run plays (T-1601).
+        private readonly ReplayBarTuck _tuck = new ReplayBarTuck();
+        private ConfigEntry<bool> _barAutoHideCfg;
+        private bool _barSeen, _barAwayLogged;
+        private float _barAlpha = 1f;
 
         // SPLITS / INPUTS / ACTIONS, kept between replays.
         private ConfigEntry<bool> _replaySplitsCfg, _replayInputsCfg, _replayActionsCfg;
@@ -100,6 +115,7 @@ namespace ForestOverlay.Modules
             _replaySplitsCfg = ctx.Config.Bind("Runs", "ReplaySplits", true, "A replay shows the watched run's splits in the timer (its 1 key, T-0783).");
             _replayInputsCfg = ctx.Config.Bind("Runs", "ReplayInputs", true, "A replay shows the watched run's inputs in the input overlay (its 2 key, T-0783).");
             _replayActionsCfg = ctx.Config.Bind("Runs", "ReplayActions", false, "A replay lists the watched run's actions under their split (its 3 key, T-0783).");
+            _barAutoHideCfg = ctx.Config.Bind("Runs", "ReplayBarAutoHide", true, "A replay's bar and key row hide while the run plays; any replay key or the freed cursor brings them back. Off = always shown (T-1601).");
         }
 
         private void SyncBarHint()
@@ -119,6 +135,37 @@ namespace ForestOverlay.Modules
         }
 
         private bool ReplayHints { get { return KeyHints.Replays(Ctx.KeyHints); } }
+
+        /// A new replay: the bar is up until it is first seen, then for its first seconds.
+        private void ResetBarTuck()
+        {
+            _tuck.Reset();
+            _barSeen = false;
+            _barAwayLogged = false;
+            _barAlpha = 1f;
+        }
+
+        /// A replay key was pressed: the bar is up again.
+        private void TouchBar() { _tuck.Touch(Time.unscaledTime); }
+
+        // How much of the bar shows this frame (1 up, 0 away). The count starts when the bar
+        // can first be seen: after the start's load, and again when a window over it closes.
+        private float BarAlphaNow()
+        {
+            float now = Time.unscaledTime;
+            bool loading = _savestates != null && (_savestates.Busy || _savestates.Settling);
+            if (!loading && !_barSeen) { _barSeen = true; _tuck.Seen(now); }
+            bool hold = _cursorFree || _barScrub || _clock.AtEnd;
+            float a = _tuck.Alpha(now, _barAutoHideCfg == null || _barAutoHideCfg.Value, hold);
+            bool away = a <= 0f;
+            if (away != _barAwayLogged)
+            {
+                _barAwayLogged = away;
+                if (away) Ctx.Log.LogInfo("Replay camera: the bar away (auto-hide).");
+                else Ctx.Log.LogInfo("Replay camera: the bar up.");
+            }
+            return a;
+        }
 
         /// Each frame the camera plays: what the replay shows, for the timer and the input overlay.
         private void PublishReplayShow()
@@ -217,6 +264,7 @@ namespace ForestOverlay.Modules
             if (!BarShowing)
             {
                 _barScrub = false;
+                _barSeen = false;   // seen again when the window closes
                 if (Ctx.Replay != null) Ctx.Replay.ClearBottom = 0f;
                 return;
             }
@@ -260,6 +308,8 @@ namespace ForestOverlay.Modules
             float s = ModeHud.S;
             Attempt src = Watched;
             if (e.type == EventType.Repaint) DrawReplayTitle(src);
+            if (e.type == EventType.Layout || e.type == EventType.Repaint) _barAlpha = BarAlphaNow();
+            float alpha = _barAlpha;
             SyncActions(src);
             SyncBarHint();
             MeasureBar();
@@ -294,18 +344,34 @@ namespace ForestOverlay.Modules
             // the key row, above the bar (mock rp .kl.up: 76 px from the edge)
             float keyBottom = Mathf.Round(76f * s) + extra;
             float clear = keyBottom;
+            // The room is the bar's whether it is up or away (T-1601): what sits above never moves.
             if (hints)
             {
                 SyncReplayRow();
-                float top = _replayRow.Draw(keyBottom);
-                clear = Screen.height - top + Mathf.Round(10f * s);
+                _replayRow.Measure();
+                clear = keyBottom + _replayRow.Height + Mathf.Round(10f * s);
             }
-            if (Ctx.Replay != null) Ctx.Replay.ClearBottom = clear;   // the input overlay sits above (I-0215)
+            if (Ctx.Replay != null) Ctx.Replay.ClearBottom = clear;   // the input overlay keeps above it (I-0215)
+            if (alpha <= 0f) return;   // away: the corner is the game's lines'
+
+            Color whole = GUI.color;
+            GUI.color = ModeHud.Faded(whole, alpha);
+            ModeHud.Fade = alpha;
+            try { DrawBarPieces(e, src, L, track, rowY, clockY, rowH, keyBottom, hints, actionsBlocked, inputsBlocked, splitsBlocked); }
+            finally { GUI.color = whole; ModeHud.Fade = 1f; }
+        }
+
+        private void DrawBarPieces(Event e, Attempt src, ReplayBarLayout L, Rect track, float rowY, float clockY, float rowH, float keyBottom,
+                                   bool hints, bool actionsBlocked, bool inputsBlocked, bool splitsBlocked)
+        {
+            float s = ModeHud.S, left = L.Left;
+            float x;
+            if (hints) _replayRow.Draw(keyBottom);
 
             DrawTimeline(track, e, src);
 
             // the clock, the run's length, the last action (not while ACTIONS lists them)
-            float x = left;
+            x = left;
             ModeHud.Outlined(new Rect(x, clockY, _clockW + 4f, rowH), _barClock, ModeHud.Bar);
             x += _clockW + Mathf.Round(ReplayBarLayout.ClockGap * s);
             ModeHud.Outlined(new Rect(x, clockY, _totalW + 4f, rowH), _barTotal, ModeHud.BarDetail);
@@ -358,7 +424,7 @@ namespace ForestOverlay.Modules
         {
             float h = Mathf.Round(22f * ModeHud.S);
             Color old = GUI.color;
-            if (blocked) GUI.color = new Color(1f, 1f, 1f, 0.6f);
+            if (blocked) GUI.color = new Color(1f, 1f, 1f, 0.6f * old.a);
             ModeHud.DrawCap(new Rect(x, rowY + Mathf.Round((rowH - h) * 0.5f), w, h), c);
             GUI.color = old;
         }
@@ -498,9 +564,9 @@ namespace ForestOverlay.Modules
 
             Texture2D white = Texture2D.whiteTexture;
             Color before = GUI.color;
-            GUI.color = BarTrack;
+            GUI.color = ModeHud.Faded(BarTrack, ModeHud.Fade);
             WinPx.DrawTexture(r, white);
-            GUI.color = BarEdge;   // a thin edge round the track
+            GUI.color = ModeHud.Faded(BarEdge, ModeHud.Fade);   // a thin edge round the track
             WinPx.DrawTexture(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, 1f), white);
             WinPx.DrawTexture(new Rect(r.x - 1f, r.yMax, r.width + 2f, 1f), white);
             WinPx.DrawTexture(new Rect(r.x - 1f, r.y, 1f, r.height), white);
