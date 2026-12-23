@@ -16,7 +16,10 @@ namespace ForestOverlay.Data
     //   POST /api/runs      a .foseg (segment + [attempt]s), Bearer token
     //                       200 stored (or already there), 400 / 422 refused
     //                       (another route version, not a bundle), 401 the
-    //                       token is not known, 429 too many
+    //                       token is not known, 429 too many. With
+    //                       ?discord=1 (the runner's Discord posts switch,
+    //                       T-0479) the site may post a new PB to Discord;
+    //                       POST /api/held/release takes the same
     //   POST /api/submissions  a .foseg (segment + start state, no
     //                       attempts), Bearer token -> {"id":n,"replaced":b}:
     //                       a spot for the author to approve as a community
