@@ -20,7 +20,7 @@ Pictures: run left, replay right in each pair. New ids (not filed in the task fi
 | No blur after ESC out of the replay while the runner's menu is up | **PASS** for MainCamNew and ParticleCam; own Esc menu then opens and blurs, closes and is sharp |
 | Third person, free camera | **PASS**: no menu, no blur; back in first person it is there |
 | Replay over the menu | the replay's yellow route lines are drawn over the black backing and the blur (I-0873) |
-| Hitch at the start | 705 ms with options pages in the run (one start, beside another game; not split into parts). None logged for the short run in either WATCH |
+| Hitch at the start | 705 ms with options pages in the run (two starts of the same run, the same number, beside another game; not split into parts). None logged for the short run in either WATCH |
 | Blur's ParticleCam, cursor's picture | known, fixed in the next build |
 
 **Cause of I-0870 (IL and code):** `OptionMenuLoader._optionMenuPrefab` is a `Transform`; `Game/UiStage.Whole` reads it `as GameObject`, which is null every time. So "were not found" is in the log of every WATCH, and the pages only show when the watcher's own OPTIONS was opened before in that load. `Transform` to `.gameObject` should do it; not tried.
