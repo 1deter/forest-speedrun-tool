@@ -323,7 +323,7 @@ namespace ForestOverlay.Modules
             _unread = false;
             try
             {
-                string recovered = SafeFile.Recover(path);
+                string recovered = SafeFile.RecoverToRead(path);
                 if (recovered.Length > 0) Ctx.Log.LogInfo("Paint: " + recovered + " (" + path + ")");
                 if (!File.Exists(path)) return new PaintSet();
                 int bad;
@@ -349,7 +349,7 @@ namespace ForestOverlay.Modules
                 if (_unread) throw new IOException("this spot's paint file could not be read");
                 if (_spotSet.Count == 0)
                 {
-                    if (File.Exists(path)) File.Delete(path);
+                    SafeFile.Delete(path);
                 }
                 else
                 {
