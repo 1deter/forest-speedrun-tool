@@ -57,6 +57,8 @@ namespace ForestOverlay.Tests
                     shows.Film = f > 200 ? "Films/" + round : "";
                     a.Anim.View.Add(t, shows);
                 }
+                if (a.BodyLag == null) a.BodyLag = new BodyLagTrack();
+                if (f > 30) a.BodyLag.Add(t, f < 200 ? new Vector3(n(0.8f), n(0.1f), n(0.8f)) : Vector3.zero);
                 if (a.Screen == null) a.Screen = new ScreenFxTrack();
                 a.Screen.Add(t, new ScreenFxState { View = f > 160 && f < 190 ? 70f : 95f, Blood = f < 50 ? f / 50f : 0f, InWater = f > 100 && f < 150, WaterLevel = 41.5f, Shake = f > 200 && f < 220 ? new Vector3(n(1), n(1), 0) : Vector3.zero });
                 if (frame > 200)
@@ -114,7 +116,7 @@ namespace ForestOverlay.Tests
             string once = AttemptFormat.Write(a);
             Assert.Equal(once, AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));
             Assert.Equal(Sorted(once), Sorted(Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue))));
-            foreach (string kind in "hp hs la lp lk ls hc hu ha hm hv sx wc ww wm wp wk we nm nl nt ng np nk nw ne".Split(' ')) Assert.Contains("\n" + kind + "|", once);
+            foreach (string kind in "hp hs la lp lk ls hc hu ha hm hv bl sx wc ww wm wp wk we nm nl nt ng np nk nw ne".Split(' ')) Assert.Contains("\n" + kind + "|", once);
         }
 
         /// Cut anywhere, the lines of a pass can be read: no name stands after what speaks of it.

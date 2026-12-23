@@ -29,7 +29,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Place, view, stance | yes | yes | yes | |
+| Place, view, stance | yes | yes | yes | replay: the body and the camera trail the player as in the run (T-1626, not yet seen in game); a run recorded before it shows them on the player's position, 0.15 m ahead walking, 0.8 m running |
 | Body and arm animation (swing, block, jump, swim, climb) | partly | yes | yes | an official run records no animation or look (T-1079, *Model*); a landing, hit or knockback in progress is ended by a load, not resumed |
 | Clothes, armour, warm suit | partly | yes | yes | the ghost wears what the watcher wears now, not what the runner wore (*Model*) |
 | Armour pieces breaking off | no | ? | ? | *Model* |

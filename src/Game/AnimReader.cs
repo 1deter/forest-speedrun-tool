@@ -71,6 +71,18 @@ namespace ForestOverlay.Game
             catch (Exception) { return null; }
         }
 
+        /// The player's position that the drawn body stands for (RunRecorder.BodySource): the
+        /// animator's object is player_BASE, which stands GhostBody.FeetBelow under the player and
+        /// is eased after them (ForceLocalPosZero). Read once the frame is drawn.
+        public static bool BodyPlace(out Vector3 position)
+        {
+            position = Vector3.zero;
+            Animator an = PlayerAnimator();
+            if (an == null) return false;
+            position = an.transform.position + new Vector3(0f, GhostBody.FeetBelow, 0f);
+            return true;
+        }
+
         /// False when there is no player animator. `player` is the recorded
         /// position's transform (its yaw is the body's facing).
         public bool Read(AnimSnapshot s, Transform player, bool floats)

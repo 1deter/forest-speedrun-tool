@@ -1821,7 +1821,11 @@ live, 2026-12-23, T-1355): `ForceLocalPosZero.LateUpdate` keeps its own world
 writes it to the body, so after a teleport at `timeScale` 0 body, head and
 camera stay at the old place. `ForcedUpdate()` (called by nothing in the
 game) puts them right at once; it leaves `velRef`, which the game's own
-`forcePositionUpdate` branch zeroes. The recorded position is the capsule's middle (4.7 high), the
+`forcePositionUpdate` branch zeroes. So the drawn body and the camera trail the
+player by about speed x 0.06 s (0.15 m walking, 0.8 m running, falls too);
+not on a rope or under root motion (IL: there it is set, not eased), nor while
+the component is off (a ride, a cutscene). A run holds where the body was drawn
+since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's

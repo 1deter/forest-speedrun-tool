@@ -152,7 +152,7 @@ namespace ForestOverlay.Game
             return r;
         }
 
-        /// The recorded player position and yaw (the "player" transform;
+        /// Where the run drew the body (ReplayCamera's GhostPose.Body, as a player position) and its yaw (the "player" transform;
         /// player_BASE keeps its local offset under the holder).
         public void Place(Vector3 playerPos, float yaw)
         {
