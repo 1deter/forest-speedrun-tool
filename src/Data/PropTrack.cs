@@ -122,6 +122,25 @@ namespace ForestOverlay.Data
             return k;
         }
 
+        // How many keys lie at or before t.
+        private int After(float t)
+        {
+            int lo = 0, hi = Keys.Count;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) >> 1;
+                if (Keys[mid].T <= t) lo = mid + 1; else hi = mid;
+            }
+            return lo;
+        }
+
+        /// The time of the last key at or before t; float.MinValue before the first.
+        public float LastKey(float t)
+        {
+            int n = After(t);
+            return n > 0 ? Keys[n - 1].T : float.MinValue;
+        }
+
         /// Where it was at t (before the first key: there; after the last:
         /// where it came to rest). False with no key.
         public bool At(float t, out Vector3 p, out Turn r)
@@ -129,12 +148,7 @@ namespace ForestOverlay.Data
             p = Vector3.zero;
             r = Turn.None;
             if (Keys.Count == 0) return false;
-            int lo = 0, hi = Keys.Count;
-            while (lo < hi)
-            {
-                int mid = (lo + hi) >> 1;
-                if (Keys[mid].T <= t) lo = mid + 1; else hi = mid;
-            }
+            int lo = After(t);
             PathKey k = lo == 0 ? Keys[0] : lo == Keys.Count ? Keys[Keys.Count - 1] : Between(Keys[lo - 1], Keys[lo], t);
             p = k.P;
             r = k.R.Unit();
