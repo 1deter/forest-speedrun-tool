@@ -59,6 +59,7 @@ namespace ForestOverlay.Modules
 
         // Noclip too: the lock stops the game's own walking and look, Game/Noclip moves the player.
         public override bool HoldsPlayer { get { return _freeCamOn || NoclipOn; } }
+        public override bool ShieldsGameMenus { get { return _freeCamOn && PlayerRef.AtTitleScreen; } }
         public override bool ModeOn { get { return _freeCamOn || NoclipOn; } }
 
         private GameObject _host;
