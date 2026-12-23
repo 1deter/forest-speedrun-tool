@@ -352,7 +352,6 @@ namespace ForestOverlay.Modules
             Ctx.Inventory.Resolve();
             Ctx.Inventory.Refresh();
 
-            IList<ItemStack> stacks = Ctx.Inventory.Stacks;
             IList<CollectionEntry> entries = _list.Entries;
 
             for (int i = 0; i < entries.Count; i++)
@@ -360,9 +359,7 @@ namespace ForestOverlay.Modules
                 CollectionEntry e = entries[i];
                 if (e.ItemId < 0) continue;
 
-                int held = 0;
-                for (int s = 0; s < stacks.Count; s++)
-                    if (stacks[s].Id == e.ItemId) held += stacks[s].Amount;
+                int held = Ctx.Inventory.HeldNow(e.ItemId);   // the one in the hands too
 
                 // Latched: the highest count seen, so the checklist
                 // cannot un-tick itself when something is used up.
@@ -390,17 +387,10 @@ namespace ForestOverlay.Modules
             // 100-percent.txt must not change an official run's verdict.
             CollectionList ruling = CollectionList.FromText(new Core.BepLog(Ctx.Log), ShippedData.ReadEmbedded("collectibles/100-percent.txt"));
             if (Ctx.Inventory.Catalog.Count > 0) ruling.Resolve(FindItemId);
-            IList<ItemStack> stacks = Ctx.Inventory.Stacks;
             List<string> open = new List<string>();
             for (int i = 0; i < _book.Todo.Count; i++)
                 if (!_book.Todo[i].Done) open.Add(_book.Todo[i].Name);
-            HundredPercent.Result r = HundredPercent.Evaluate(ruling.Entries, delegate(int id)
-            {
-                int held = 0;
-                for (int s = 0; s < stacks.Count; s++)
-                    if (stacks[s].Id == id) held += stacks[s].Amount;
-                return held;
-            }, _book.Todo.Count, open,
+            HundredPercent.Result r = HundredPercent.Evaluate(ruling.Entries, Ctx.Inventory.HeldNow, _book.Todo.Count, open,
                _nature.Entries.Count, _nature.Entries.Count - _nature.TickedCount,
                _passengers.Seats.Count, _passengers.Seats.Count - _passengers.FoundCount);
             string detail = HundredPercent.Detail(r);

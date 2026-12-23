@@ -419,6 +419,19 @@ namespace ForestOverlay.Game
             catch (Exception) { _amountOf = null; return -1; }
         }
 
+        /// How many of an item the player has, in the bag or in a hand: OwnedCount,
+        /// else what Stacks lists (refresh it first). An equipped item's stack reads
+        /// 0, so whoever asks "does the player have it" asks here, not the stacks.
+        public int HeldNow(int itemId)
+        {
+            int owned = OwnedCount(itemId);
+            if (owned >= 0) return owned;
+            int listed = 0;
+            for (int s = 0; s < _stacks.Count; s++)
+                if (_stacks[s].Id == itemId) listed += _stacks[s].Amount;
+            return listed;
+        }
+
         private Func<object, object> _nextSlots;   // bound once (FastField): asked every frame of a run with an item trigger
         private Func<object, int> _nextIdGet;
         private bool _nextTried;
