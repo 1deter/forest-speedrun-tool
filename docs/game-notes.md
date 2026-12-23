@@ -5114,6 +5114,19 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   `RotateIcon`, `RepairMissingToolIcon` ...), not `GuiCamC` (orthographic).
 - Their keys are pooled `ActionIcon`s with `_inHud` true, standing on a piece of
   them; C (take the blueprint away) has a hold bar, E (one log in) has none.
+- Holders: `HudGui.HolderWidgets[]` (`ItemDualActionWidget`, one for each kind; [2]
+  = `~/AlwaysOnHud/Buildings/LogHolderWidget`), each a `UiFollowTarget` on the
+  holder's `TakeIcon`; `LogHolder.Update` calls `Show(take, add, place)`.
+  `ItemHolder`, `MultiHolder` and `RabbitCage` use others (IL).
+- The ring of a repair: `IconsAndText/Held/RepairIcon` is a
+  `RoundStepProgressBarWidget`; `Show(step, max, canAdd)` makes its parts
+  (`Sprite(Clone)`, `white_circle`, filled, turned) at the first use, from `Prefabs/Sprite`.
+- The disk and the bed at a shelter are not the HUD's: `ShelterTrigger/BillBoardSave`
+  and `BillBoardSleep`, a MeshRenderer with `SheenBillboard` and a nameless mesh, on
+  the object their key stands on; they come and go with it. Live lists:
+  tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
+- The white skull at a set trap (seen 2026-12-23) has no key at it; what draws it
+  is not read, taken for another `SheenBillboard` in the building.
 - The tally bottom left is made when needed:
   `HudGui.Grid/30 BuildMissionWidget(Clone)001`, carried / still needed.
 

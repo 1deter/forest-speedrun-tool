@@ -34,6 +34,8 @@ namespace ForestOverlay.Game
             public Component C;
             public Behaviour On;
             public int State = -1;
+            public Quaternion Own;       // as the game has it turned
+            public bool Turned;
         }
 
         private sealed class Card
@@ -98,7 +100,7 @@ namespace ForestOverlay.Game
             _cards.Add(c);   // so that Clear takes it when the rest fails
             c.Root.SetActive(false);
             c.Root.layer = model.layer;
-            GameHud.StandCopy(c.Root.transform, 2 + of);   // 0 and 1 are the prompts and the cursor
+            GameHud.StandCopy(c.Root.transform, of < UiTrack.Holder ? 2 + of : UiTrack.Holder - 1 - of);   // 0 and 1 are the prompts and the cursor
             // Under the switched-off root nothing of it runs before it is bare.
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
             go.name = "ForestOverlay_CardCopy";
@@ -114,6 +116,7 @@ namespace ForestOverlay.Game
             Dictionary<uint, int> widgets = new Dictionary<uint, int>();
             for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
             Take(c, found, paths, widgets);
+            if (widgets.Count > 0) Made(c, widgets, found);
             if (widgets.Count > 0) Keys(c, widgets);
             missing = widgets.Count;
 
@@ -146,6 +149,42 @@ namespace ForestOverlay.Game
             Collider[] solid = go.GetComponentsInChildren<Collider>(true);
             for (int i = 0; i < solid.Length; i++) UnityEngine.Object.DestroyImmediate(solid[i]);
         }
+
+        // The pieces the game made while playing (the ring of a repair): copies of another piece of the card, hung on
+        // something above that one (UiWatch names them "<its name>(Clone)"). The watcher's own game may not have made them yet.
+        private static void Made(Card c, Dictionary<uint, int> widgets, List<Component> pieces)
+        {
+            Dictionary<Transform, string> names = new Dictionary<Transform, string>();
+            int had = pieces.Count;
+            for (int i = 0; i < had && widgets.Count > 0; i++)
+            {
+                Transform of = pieces[i].transform;
+                if (of == c.Body || of.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0) continue;
+                for (Transform on = of.parent; on != null; on = on.parent)
+                {
+                    string at;
+                    if (!names.TryGetValue(on, out at)) names[on] = at = UiWatch.PathTo(c.Body, on);
+                    at += "/" + of.name + "(Clone)#";
+                    bool any = false;
+                    for (int n = 0; n < 4 && !any; n++) any = widgets.ContainsKey(BagTrack.PathHash(at + n));
+                    for (int n = 0; any && n < MaxMade && widgets.Count > 0; n++)
+                    {
+                        uint path = BagTrack.PathHash(at + n);
+                        if (!widgets.ContainsKey(path)) continue;
+                        GameObject go = (GameObject)UnityEngine.Object.Instantiate(of.gameObject, on);
+                        go.name = "ForestOverlay_Made";
+                        List<Component> one = new List<Component>();
+                        one.Add(go.GetComponent(UiWatch.WidgetType));
+                        List<uint> its = new List<uint>();
+                        its.Add(path);
+                        Take(c, one, its, widgets);
+                    }
+                    if (on == c.Body) break;
+                }
+            }
+        }
+
+        private const int MaxMade = 32;
 
         // The key icons the run says stood on a place of the card: of every place and every kind
         // of icon, the ones whose pieces the run has.
@@ -198,6 +237,7 @@ namespace ForestOverlay.Game
                 p.Widget = n;
                 p.C = found[i];
                 p.On = on;
+                p.Own = found[i].transform.localRotation;
                 c.Pieces.Add(p);
                 widgets.Remove(paths[i]);
             }
@@ -276,6 +316,8 @@ namespace ForestOverlay.Game
         {
             Transform t = p.C.transform;
             if (t == c.Body) return;   // it is the card
+            if (s.Turned) { t.rotation = c.Body.rotation * Quaternion.Euler(0f, 0f, s.Turn); p.Turned = true; }
+            else if (p.Turned) { t.localRotation = p.Own; p.Turned = false; }
             Vector3 whole = c.Body.lossyScale, up = t.parent.lossyScale;
             t.position = c.Body.TransformPoint(s.P);
             t.localScale = new Vector3(Over(s.Sx * whole.x, up.x), Over(s.Sy * whole.y, up.y), 1f);

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1762 log calls.
+338 prefixes from 1765 log calls.
 
 ## `ActionRecorder`
 
@@ -2404,6 +2404,9 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 - info `Replay prompts: <Status>.`
 - info `Replay prompts: <t.Name>.<name> is <..>, left out.`
 - warning `Replay prompts: one could not be read: <..>: <e.Message>`
+- info `Replay prompts: recording the picture '<b.On.name>' (<b.On.sharedMaterial.name>), which has no key.`
+- info `Replay prompts: the picture of '<on.name>' is not recorded, its mesh has <count> corner(s)<..>.`
+- warning `Replay prompts: the pictures without a key could not be read: <..>: <e.Message>`
 - warning `Replay prompts: not shown, <what>: <..>: <e.Message>`
 - info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and <done.Prompts.HoldCount> hold(s).`
 
