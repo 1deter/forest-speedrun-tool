@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-340 prefixes from 1804 log calls.
+340 prefixes from 1805 log calls.
 
 ## `ActionRecorder`
 
@@ -2690,6 +2690,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: no site address set (Settings) - categories not checked.`
 - info `Run mode: <_attemptId> ended (<reason>) after <_chain.Steps> step(s), <..>; last code <_chain.Code>.`
 - info `Run mode: <id> got the site's start code after <_clock.ElapsedMilliseconds> ms.`
+- warning `Run mode: an attempt's report not read: <ex.Message>`
 - info `Run mode: attempt <Ctx.Run.Attempt> is <id> (<..>).`
 - warning `Run mode: attempt log not written: <ex.Message>` (x2)
 - warning `Run mode: attempt not closed on shutdown: <ex.Message>`

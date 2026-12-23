@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Text;
 
 namespace ForestOverlay.Data
@@ -250,6 +253,39 @@ namespace ForestOverlay.Data
             if (PracticePack == PackNotInstalled || PracticePack == PackNotLoaded) lines.Add("OK  Practice pack: " + PracticePack + ".");
             else if (PracticePack.Length > 0) lines.Add("Note  Practice pack: " + PracticePack + ".");
             return lines;
+        }
+
+        /// The difficulty to show for a run: the category's own, or, for one played on any, what this run was played on
+        /// ("Hard Survival"). "" when neither says.
+        public static string DifficultyWord(string category, RunReport played)
+        {
+            if (!string.IsNullOrEmpty(category) && category != "any") return Capital(category);
+            if (played == null) return "";
+            if (played.NewGameDifficulty.Length > 0) return RunsBoard.DifficultyName(played.NewGameDifficulty);
+            return played.Creative ? "Creative" : RunsBoard.DifficultyName(played.Difficulty);
+        }
+
+        private const int FindMost = 500;   // files read at most: every restart leaves one
+
+        /// The report of attempt `id` among the folder's attempt-<yyyyMMdd_HHmmss>.txt files, newest first from
+        /// a day after `endedMs` (unix ms; the two clocks may differ, the names are local time). Null when none has it.
+        public static RunReport Find(string folder, string id, long endedMs)
+        {
+            if (string.IsNullOrEmpty(id) || !Directory.Exists(folder)) return null;
+            string[] files = Directory.GetFiles(folder, "attempt-*.txt");
+            Array.Sort(files, StringComparer.Ordinal);
+            string last = "attempt-" + new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(endedMs).AddDays(1)
+                .ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + ".txt";
+            string want = "id = " + id;
+            int read = 0;
+            for (int i = files.Length - 1; i >= 0 && read < FindMost; i--)
+            {
+                if (string.CompareOrdinal(Path.GetFileName(files[i]), last) > 0) continue;
+                read++;
+                string text = File.ReadAllText(files[i]).Replace("\r\n", "\n");
+                if (text.IndexOf("\n" + want + "\n", StringComparison.Ordinal) >= 0) return Parse(text);
+            }
+            return null;
         }
 
         /// The report file's text.

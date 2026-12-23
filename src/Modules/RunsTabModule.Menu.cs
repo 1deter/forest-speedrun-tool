@@ -357,7 +357,7 @@ namespace ForestOverlay.Modules
             if (r.Src) DrawSrcTag(xName + _mShownW[idx] + SrcTagGap, y, MRow);
             T(xTime, y, wTime, MRow, _mTime[idx], 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
             T(xDelta, y, wDelta, MRow, _mDelta[idx], 14, TextAnchor.MiddleLeft, _mDeltaCol[idx]);
-            if (Click(row) && !sel) PickRun(r, b);
+            if (Click(row)) ClickRun(r, sel, b);
         }
 
         // ------------------------------------------------------------------
@@ -511,7 +511,7 @@ namespace ForestOverlay.Modules
 
             // one band: #rank NAME, the date (and the rank when set) grey at its right; a sent run's state beside it (T-1010)
             SentRun sent = ranked == null && v.IsOwn && _src != null ? _src.SentOf(run.AttemptId) : null;
-            if (sent != null) { _src.WantStatus(run.AttemptId); _src.Opened(sent); }
+            if (sent != null) { _src.WantStatus(run.AttemptId); if (run.AttemptId == _openedId) _src.Opened(sent); }
             GUIContent state = sent == null || run.SrcUrl.Length > 0 ? null : sent.Status == SrcSend.Rejected ? RejectedWord
                              : sent.Status == SrcSend.Waiting ? AwaitingWord : null;
             DrawPickBand(rw, v.Band, v.BandAside, v.H1W, state, state == RejectedWord ? MenuRows.Red : MenuRows.Yellow);
@@ -700,6 +700,7 @@ namespace ForestOverlay.Modules
             float lw = WidthOf(label, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
             if (Link(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, CWhite))
             {
+                _openedId = run.AttemptId;
                 if (_sendRun == null || _sendRun.AttemptId != run.AttemptId)
                     _sendRun = new SrcSendModule.RunToSend
                     {
@@ -707,7 +708,7 @@ namespace ForestOverlay.Modules
                         Source = cat.Source ?? "",
                         CategoryId = cat.Id ?? "",
                         Category = cat.Name ?? "",
-                        Difficulty = cat.Difficulty != "any" && cat.Difficulty.Length > 0 ? char.ToUpperInvariant(cat.Difficulty[0]) + cat.Difficulty.Substring(1) : "",
+                        Difficulty = RunReport.DifficultyWord(cat.Difficulty, cat.Difficulty == "any" && _runMode != null ? _runMode.ReportOf(run.AttemptId, run.SetMs) : null),
                         TimerMs = run.TimerMs,
                         Time = RunsBoard.Time(run.TimerMs),
                         Day = run.SetDay,
