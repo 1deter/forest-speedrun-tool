@@ -2856,7 +2856,7 @@ his to overturn.
     block with neither; a copy whose live renderer had a block gets the
     four, 0 where none was written, so older recordings come out clean
     too. Known: each change of them writes that actor's look again, and
-    an actor keeps 32 looks (after that the 31st shows until the last).
+    an actor keeps 1000 looks (after that the 31st shows until the last).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
