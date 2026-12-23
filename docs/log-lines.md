@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1771 log calls.
+338 prefixes from 1773 log calls.
 
 ## `ActionRecorder`
 
@@ -3045,8 +3045,10 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 - warning `Segments: <fileName>: <done>.`
 - warning `Segments: <fileName>: duplicate segment id <s.Id> skipped.`
 - warning `Segments: <fileName>: segment (<..>) skipped - needs id, start and end.`
+- warning `Segments: <name>: <done>.`
 - warning `Segments: could not look for '<s.Id>' in locations/: <ex.Message>`
 - warning `Segments: could not tidy after an interrupted write of <fileName>: <ex.Message>`
+- warning `Segments: could not tidy after an interrupted write of <name>: <ex.Message>`
 
 ## `Settings`
 
