@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ForestOverlay.Data;
+using ForestOverlay.Game;
 using UnityEngine;
 using Xunit;
 
@@ -130,6 +131,61 @@ namespace ForestOverlay.Tests
         {
             public int GetDescription(out Description d) { d = new Description(); return 0; }
             public int GetState(out DayOfWeek state) { state = DayOfWeek.Friday; return 7; }
+            public DayOfWeek GetId(out Guid id) { id = Id; return DayOfWeek.Monday; }
+            public int GetPlace(out Attributes a) { a = new Attributes(); a.velocity.x = 9; a.position.x = 1; a.position.y = 2; a.position.z = X; return 3; }
+            public int Fails(out Guid id) { throw new InvalidOperationException(); }
+            public int Two(int a, out int b) { b = a; return 0; }
+            public static int NoOne(out int b) { b = 1; return 0; }
+            public long Long(out int b) { b = 1; return 0; }
+            public float X = 3;
+            public static readonly Guid Id = new Guid("0f8fad5b-d9cb-469f-a165-70867728950e");
+        }
+
+        private struct Vector { public float x, y, z; }
+        private struct Attributes { public Vector velocity, position; public int more; }
+
+        // The same calls with no garbage (T-1357).
+        [Fact]
+        public void TheEmittedCallsSayWhatTheReflectedOnesSay()
+        {
+            Type t = typeof(Instance);
+            Instance one = new Instance();
+            OutValue<object> description = FastOut.Value<object>(t.GetMethod("GetDescription"));
+            OutValue<int> state = FastOut.Value<int>(t.GetMethod("GetState"));
+            OutValue<Guid> id = FastOut.Value<Guid>(t.GetMethod("GetId"));
+            OutPlace place = FastOut.Place(t.GetMethod("GetPlace"), "position");
+            object d;
+            int s = 0;
+            Guid g = Guid.Empty;
+            float x = 0, y = 0, z = 0;
+            Assert.Equal(0, description(one, out d));
+            Assert.IsType<Description>(d);
+            Assert.Equal(7, state(one, out s));
+            Assert.Equal((int)DayOfWeek.Friday, s);
+            Assert.Equal((int)DayOfWeek.Monday, id(one, out g));
+            Assert.Equal(Instance.Id, g);
+            Assert.Equal(3, place(one, out x, out y, out z));
+            Assert.Equal(new Vector3(1, 2, 3), new Vector3(x, y, z));
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) { state(one, out s); id(one, out g); place(one, out x, out y, out z); }
+            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+
+        [Fact]
+        public void WhatDoesNotFitIsLeftToReflection()
+        {
+            Type t = typeof(Instance);
+            Assert.Null(FastOut.Value<int>(null));
+            Assert.Null(FastOut.Value<int>(t.GetMethod("GetId")));
+            Assert.Null(FastOut.Value<object>(t.GetMethod("GetId")));
+            Assert.Null(FastOut.Value<int>(t.GetMethod("Two")));
+            Assert.Null(FastOut.Value<int>(t.GetMethod("NoOne")));
+            Assert.Null(FastOut.Value<int>(t.GetMethod("Long")));
+            Assert.Null(FastOut.Place(t.GetMethod("GetId"), "position"));
+            Assert.Null(FastOut.Place(t.GetMethod("GetPlace"), "nothing"));
+            Assert.Null(FastOut.Place(t.GetMethod("GetPlace"), "more"));
+            Guid g;
+            Assert.Throws<InvalidOperationException>(() => FastOut.Value<Guid>(t.GetMethod("Fails"))(new Instance(), out g));
         }
 
         // What the copy in the hand asks before it plays a strike or a fire itself (T-1216, merge).

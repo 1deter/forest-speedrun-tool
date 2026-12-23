@@ -103,7 +103,7 @@ namespace ForestOverlay.Data
         public int Shape = -1;
         /// Layers, floats and the yaw (held items unused). Never null.
         public AnimTrack Anim = new AnimTrack(0, null);
-        public readonly List<ActorPosKey> Pos = new List<ActorPosKey>();
+        public readonly KeyList<ActorPosKey> Pos = new KeyList<ActorPosKey>();
         public readonly List<ActorMark> Marks = new List<ActorMark>();
 
         // Recording.

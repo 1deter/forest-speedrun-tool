@@ -3152,6 +3152,12 @@ savings will be huge").
   cause is not proved in game yet. At the finish the packed parts are written
   to disk and into the upload queue one by one, not joined in one more block
   (sending, later, still joins them).
+- **A run's keys stand in blocks of 32 that never move** (`Data/KeyList`,
+  T-1357): a `List<T>` doubles, copies and leaves the old block as garbage, in
+  sizes the game's heap has no gap for. Storing tester 1's fights (Mono 6.8, the
+  storing alone): 31 s 45 to 20 KB/s, the 72 and 79 s ones 30 to 12, without
+  enemies 7 to 3; nearly all of the rest is the recording itself. The blocks are
+  not kept for the next run: a saved run, a ghost or a line may still read them.
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as

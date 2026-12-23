@@ -64,7 +64,15 @@ namespace ForestOverlay.Game
         private static readonly List<Running> Live = new List<Running>();
         private static readonly Dictionary<string, Known> ByPath = new Dictionary<string, Known>();
         private static Harmony _harmony;
+        // By FMOD's own id of the event: its path is a new string at every asking.
+        private static readonly Dictionary<Guid, Known> ById = new Dictionary<Guid, Known>();
         private static OutCall _description, _path, _oneShot, _place, _state;
+        // The same calls with no garbage; null = asked through the ones above (T-1357).
+        private static OutValue<object> _descriptionFast;
+        private static OutValue<Guid> _idFast;
+        private static OutValue<int> _stateFast;
+        private static OutPlace _placeFast;
+        private static int _stopped;
         private static FieldInfo _position, _x, _y, _z;
         private static float _askAt;
 
@@ -95,17 +103,49 @@ namespace ForestOverlay.Game
                 {
                     _harmony = new Harmony(harmonyId + ".soundwatch");
                     _harmony.Patch(start, new HarmonyMethod(typeof(SoundWatch).GetMethod("StartPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
-                    Status = "watching the game's sounds";
+                    Fast(ev, desc);
+                    Status = "watching the game's sounds" + Slow();
                 }
             }
             catch (Exception e) { Status = "error: " + e.Message; }
             if (log != null) log.LogInfo("Replay sounds: " + Status + ".");
         }
 
+        // getID is FMOD's documented one, not seen in a dump of the game: without it each start reads its path.
+        private static void Fast(Type ev, Type desc)
+        {
+            try
+            {
+                _descriptionFast = FastOut.Value<object>(Method(ev, "getDescription"));
+                _idFast = FastOut.Value<Guid>(Method(desc, "getID"));
+                _placeFast = FastOut.Place(Method(ev, "get3DAttributes"), "position");
+                MethodInfo state = Method(ev, "getPlaybackState");
+                Type states = state.GetParameters()[0].ParameterType.GetElementType();
+                if (!states.IsEnum || !Enum.IsDefined(states, "STOPPED")) return;
+                _stopped = Convert.ToInt32(Enum.Parse(states, "STOPPED"));
+                _stateFast = FastOut.Value<int>(state);
+            }
+            catch (Exception) { }   // Slow() names what is left
+        }
+
+        // Which calls still make garbage, for the log.
+        private static string Slow()
+        {
+            string s = (_descriptionFast == null ? " getDescription" : "") + (_idFast == null ? " getID" : "") +
+                       (_placeFast == null ? " get3DAttributes" : "") + (_stateFast == null ? " getPlaybackState" : "");
+            return s.Length == 0 ? "" : " (by reflection, with garbage:" + s + ")";
+        }
+
         public static OutCall Call(Type t, string name)
         {
+            MethodInfo m = Method(t, name);
+            return m != null ? new OutCall(m) : null;
+        }
+
+        private static MethodInfo Method(Type t, string name)
+        {
             foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-                if (m.Name == name && m.GetParameters().Length == 1 && m.GetParameters()[0].IsOut) return new OutCall(m);
+                if (m.Name == name && m.GetParameters().Length == 1 && m.GetParameters()[0].IsOut) return m;
             return null;
         }
 
@@ -173,12 +213,24 @@ namespace ForestOverlay.Game
         /// answer OK (the instance was let go), is an end.
         private static bool Plays(object instance)
         {
+            if (_stateFast != null)
+            {
+                int now;
+                try { return _stateFast(instance, out now) == 0 && now != _stopped; }
+                catch (Exception) { _stateFast = null; }   // the old way answers, or says why not
+            }
             object state = _state.On(instance);
             return Convert.ToInt32(_state.Result) == 0 && state != null && state.ToString() != "STOPPED";
         }
 
         private static Vector3 Place(object instance)
         {
+            if (_placeFast != null)
+            {
+                Vector3 v;
+                try { _placeFast(instance, out v.x, out v.y, out v.z); return v; }
+                catch (Exception) { _placeFast = null; }
+            }
             object a = _place.On(instance);
             if (_position == null)
             {
@@ -192,6 +244,47 @@ namespace ForestOverlay.Game
             return new Vector3((float)_x.GetValue(p), (float)_y.GetValue(p), (float)_z.GetValue(p));
         }
 
+        private static object Description(object instance)
+        {
+            if (_descriptionFast != null)
+            {
+                object d;
+                try { _descriptionFast(instance, out d); return d; }
+                catch (Exception) { _descriptionFast = null; }
+            }
+            return _description.On(instance);
+        }
+
+        /// The event an instance is of; null when it has no path.
+        private static Known EventOf(object instance)
+        {
+            object d = Description(instance);
+            Guid id = Guid.Empty;
+            Known k;
+            if (_idFast != null && d != null)
+            {
+                try { if (_idFast(d, out id) != 0) id = Guid.Empty; }
+                catch (Exception) { _idFast = null; id = Guid.Empty; }
+                if (id != Guid.Empty && ById.TryGetValue(id, out k)) return k;
+            }
+            string path = _path.On(d) as string;
+            if (string.IsNullOrEmpty(path)) return null;
+            if (!ByPath.TryGetValue(path, out k))
+            {
+                k = new Known();
+                k.Path = path;
+                k.Wanted = SoundSet.Wanted(path);
+                if (k.Wanted)
+                {
+                    object once = _oneShot.On(d);
+                    k.Runs = !(once is bool) || !(bool)once;
+                }
+                ByPath[path] = k;
+            }
+            if (id != Guid.Empty) ById[id] = k;
+            return k;
+        }
+
         // Read-only; never throws into the game.
         private static void StartPrefix(object __instance)
         {
@@ -201,23 +294,8 @@ namespace ForestOverlay.Game
 #endif
             try
             {
-                object d = _description.On(__instance);
-                string path = _path.On(d) as string;
-                if (string.IsNullOrEmpty(path)) return;
-                Known k;
-                if (!ByPath.TryGetValue(path, out k))
-                {
-                    k = new Known();
-                    k.Path = path;
-                    k.Wanted = SoundSet.Wanted(path);
-                    if (k.Wanted)
-                    {
-                        object once = _oneShot.On(d);
-                        k.Runs = !(once is bool) || !(bool)once;
-                    }
-                    ByPath[path] = k;
-                }
-                if (!k.Wanted) return;
+                Known k = EventOf(__instance);
+                if (k == null || !k.Wanted) return;
                 Started s;
                 s.Path = k.Path;
                 s.Runs = k.Runs;

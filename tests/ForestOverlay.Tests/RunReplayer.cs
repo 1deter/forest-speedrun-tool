@@ -13,7 +13,7 @@ namespace ForestOverlay.Tests
 
         public RunReplayer(Attempt from) { _from = from; }
 
-        private static void Add<T>(List<T> to, List<T> from, float t, Func<T, float> at)
+        private static void Add<T>(IList<T> to, IList<T> from, float t, Func<T, float> at)
         {
             while (to.Count < from.Count && at(from[to.Count]) <= t) to.Add(from[to.Count]);
         }
