@@ -101,7 +101,11 @@ namespace ForestOverlay.Game
                     {
                         Type board = GameBridge.FindGameType("SheenBillboard");
                         MethodInfo on = board != null ? board.GetMethod("OnEnable", Inst, null, Type.EmptyTypes, null) : null;
-                        if (on != null) _harmony.Patch(on, null, new HarmonyMethod(typeof(PromptWatch).GetMethod("BoardPostfix", Stat)));
+                        if (on != null)
+                        {
+                            _harmony.Patch(on, null, new HarmonyMethod(typeof(PromptWatch).GetMethod("BoardPostfix", Stat)));
+                            _boardsPatched = true;
+                        }
                         else Status += ", but not pictures without a key (SheenBillboard.OnEnable not found)";
                     }
                 }
@@ -197,6 +201,8 @@ namespace ForestOverlay.Game
             _harmony = null;
             Icons.Clear();
             Boards.Clear();
+            Live.Clear();
+            _boardsPatched = false;
             _set = null;
         }
 
@@ -228,7 +234,9 @@ namespace ForestOverlay.Game
             try
             {
                 MeshRenderer on = __instance.GetComponent<MeshRenderer>();
-                if (on == null || !AtBuilding(__instance.transform)) return;
+                if (on == null) return;
+                Known(on);
+                if (!AtBuilding(__instance.transform)) return;
                 for (int i = Boards.Count - 1; i >= 0; i--)
                 {
                     if (ReferenceEquals(Boards[i].On, on)) return;
@@ -239,23 +247,58 @@ namespace ForestOverlay.Game
             catch (Exception) { }
         }
 
-        // The game's finished buildings are named for it: LeafHutBuilt(Clone), Trap_DeadfallBuilt(Clone).
+        // Every such picture the game has switched on, by its number: a replay draws none where the game shows its own.
+        private static readonly Dictionary<int, MeshRenderer> Live = new Dictionary<int, MeshRenderer>();
+        private static readonly List<int> Gone = new List<int>();
+        private static int _liveMost = 512;
+        private static bool _boardsPatched;
+
+        private static void Known(MeshRenderer on)
+        {
+            Live[on.GetInstanceID()] = on;
+            if (Live.Count < _liveMost) return;
+            Gone.Clear();
+            foreach (KeyValuePair<int, MeshRenderer> k in Live) if (k.Value == null) Gone.Add(k.Key);
+            for (int i = 0; i < Gone.Count; i++) Live.Remove(Gone[i]);
+            _liveMost = Math.Max(512, Live.Count * 2);
+        }
+
+        /// Before a replay: with [Runs] RecordActors off nothing has told of them, so they are looked for once here.
+        public static void FindBoards()
+        {
+            Type board = _boardsPatched ? null : GameBridge.FindGameType("SheenBillboard");
+            if (board == null) return;
+            Live.Clear();
+            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(board);
+            for (int i = 0; i < all.Length; i++)
+            {
+                MeshRenderer on = ((Component)all[i]).GetComponent<MeshRenderer>();
+                if (on != null) Known(on);
+            }
+        }
+
+        // The game's finished buildings are named for it (LeafHutBuilt(Clone), some with a small b), but for these.
+        private static readonly string[] BuiltNames = { "built", "EffigyHead", "HouseBoat_Small" };
+
         private static bool AtBuilding(Transform t)
         {
             for (int up = 0; t != null && up < 8; up++, t = t.parent)
-                if (t.name.IndexOf("Built", StringComparison.Ordinal) >= 0) return true;
+            {
+                string name = t.name;
+                for (int i = 0; i < BuiltNames.Length; i++) if (name.IndexOf(BuiltNames[i], StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
             return false;
         }
 
-        /// The game shows a picture of its own at this place now (a building the watcher's world has too).
+        /// The game shows a picture of its own at this place now (a building or a pickup the watcher's world has too).
         public static bool BoardAt(Vector3 p)
         {
-            for (int i = 0; i < Boards.Count; i++)
-                if (Shows(Boards[i]) && (Boards[i].At.position - p).sqrMagnitude < 0.01f) return true;
+            foreach (KeyValuePair<int, MeshRenderer> k in Live)
+                if (Shows(k.Value) && (k.Value.transform.position - p).sqrMagnitude < 0.01f) return true;
             return false;
         }
 
-        private static bool Shows(Board b) { return b.On != null && b.On.enabled && b.On.gameObject.activeInHierarchy; }
+        private static bool Shows(MeshRenderer on) { return on != null && on.enabled && on.gameObject.activeInHierarchy; }
 
         private static void ReadBoards(PromptSet set, float t)
         {
@@ -264,7 +307,7 @@ namespace ForestOverlay.Game
             for (int i = Boards.Count - 1; i >= 0; i--)
             {
                 Board b = Boards[i];
-                bool shown = view != null && b.Number != Unreadable && Shows(b) && b.On.sharedMaterial != null &&
+                bool shown = view != null && b.Number != Unreadable && Shows(b.On) && b.On.sharedMaterial != null &&
                              (b.At.position - view.transform.position).sqrMagnitude < BoardsWithin * BoardsWithin;
                 for (int k = 0; k < Icons.Count && shown; k++)   // it is recorded with its key
                     if (ReferenceEquals(Icons[k].Target, b.At) && Icons[k].Track != null && Icons[k].Track.Picture >= 0) shown = false;

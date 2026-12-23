@@ -35,6 +35,8 @@ namespace ForestOverlay.Game
             public string Action;
             public GameObject Picture;   // what the game draws in the world at such a key; null = none yet
             public int Pictured = -1;    // which one it has
+            public bool Doubled;         // the game shows its own there; looked at four times a second
+            public float LookNext;
         }
 
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -99,6 +101,7 @@ namespace ForestOverlay.Game
             FindModels();
             if (Models.Count == 0) { log.LogWarning("Replay prompts: not shown, the game has no icon to copy here."); return; }
             _set = set;
+            if (set.Pictures.Count > 0) PromptWatch.FindBoards();
             _root = new GameObject("ForestOverlay_Prompts");
             UnityEngine.Object.DontDestroyOnLoad(_root);
             GameHud.StandCopy(_root.transform, 0);
@@ -150,6 +153,7 @@ namespace ForestOverlay.Game
                 c = Free(q);
                 if (c == null) return;
                 c.Prompt = at;
+                c.LookNext = 0f;
                 if (c.Go != null) Dress(c, q);
             }
             PictureAt(c, q, t);
@@ -167,7 +171,13 @@ namespace ForestOverlay.Game
         private void PictureAt(Copy c, PromptTrack q, float t)
         {
             Vector3 p0 = q.At(t) + q.PictureOff;
-            bool any = q.Picture >= 0 && q.Picture < _set.Pictures.Count && !PromptWatch.BoardAt(p0);
+            bool any = q.Picture >= 0 && q.Picture < _set.Pictures.Count;
+            if (any && Time.unscaledTime >= c.LookNext)
+            {
+                c.LookNext = Time.unscaledTime + 0.25f;
+                c.Doubled = PromptWatch.BoardAt(p0);
+            }
+            any &= !c.Doubled;
             if (any && c.Pictured != q.Picture)
             {
                 c.Pictured = q.Picture;

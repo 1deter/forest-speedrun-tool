@@ -2408,7 +2408,7 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 - info `Replay prompts: the picture of '<on.name>' is not recorded, its mesh has <count> corner(s)<..>.`
 - warning `Replay prompts: the pictures without a key could not be read: <..>: <e.Message>`
 - warning `Replay prompts: not shown, <what>: <..>: <e.Message>`
-- info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and <done.Prompts.HoldCount> hold(s).`
+- info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and picture(s) without a key, and <done.Prompts.HoldCount> hold(s).`
 
 ## `Replay props`
 
