@@ -30,9 +30,10 @@ function el(tag, attrs, ...kids) {
   return e;
 }
 
-/// A refused answer as an Error: the site's own words, and .status.
+/// A refused answer as an Error: the site's own words, and .status. Without words (the rate
+/// limiter; HTTP/2 sends no status text) the number, so a refusal is never an empty message.
 async function apiError(r) {
-  return Object.assign(new Error((await r.json().catch(() => ({}))).error || r.statusText), { status: r.status });
+  return Object.assign(new Error((await r.json().catch(() => ({}))).error || r.statusText || "error " + r.status), { status: r.status });
 }
 /// GET /api<path> for the page being drawn. The reader left for another page
 /// meanwhile: it never answers, so the old page does not draw over the new one.

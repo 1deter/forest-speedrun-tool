@@ -16,7 +16,7 @@ function setAdminToken(t) { try { if (t) localStorage.setItem(ADMIN_KEY, t); els
 async function adminCall(method, path, body) {
   const r = await fetch("/api/admin" + path, { method, headers: { "X-Admin-Token": adminToken() }, body });
   if (r.status === 403) { const e = new Error("the admin token was refused"); e.denied = true; throw e; }
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  if (!r.ok) throw await apiError(r);
   const type = r.headers.get("content-type") || "";
   return type.includes("json") ? r.json() : type.startsWith("text/") ? r.text() : null;
 }
