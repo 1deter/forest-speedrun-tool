@@ -10,7 +10,8 @@ token) - then opens each page in
 headless Chromium (Python Playwright): every page in PAGES below. A page passes when it renders its content (no
 "Loading", no .error) with no console error, no page exception (CSP
 violations are console errors) and no failed same-origin request. The API
-is checked too. Exit 0 = all passed; the report names each failure.
+is checked too, and /compare plays two stand-in videos (check_compare).
+Exit 0 = all passed; the report names each failure.
 
 CI: .github/workflows/site.yml runs it before Publish, so a broken page
 stops the deploy (docs/harness.md 8c, T-0011). Setup once:
@@ -32,6 +33,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site", "ForestSite")
+PLAYER = os.path.join(ROOT, "site", "ForestSite.Tests", "compare-player.html")   # stands in for YouTube's embed
 FIXTURE = os.path.join(ROOT, "site", "ForestSite.Tests", "smoke-run.foseg")
 SPOT = "s-5a0ce0000001"   # the fixture's segment
 RUNNER = "r-00000000000000aa"  # the fixture run's runner (an upload must come from its owner)
@@ -50,7 +52,7 @@ PAGES = [
     ("/signin", "Paste the key"),
     ("/no-such-page", "Nothing at this address."),
     ("/admin", "Submissions"),
-    ("/compare", None),
+    ("/compare", "Paste a YouTube link"),
     ("/spot/{spot}", "Test dash"),
     ("/attempt/{attempt}", "In progress"),
     ("/category/" + BOARD, "Smoke board"),
@@ -268,6 +270,128 @@ def check_pages(base, attempt, headed):
     return results
 
 
+def compare_problems(before, after, marked):
+    """The failures of /compare's two videos: `before` / `after` = per video
+    { time, state, seen } when both had started and seconds later, one of them
+    having stalled in between; `marked` = the frames the page showed for A
+    before and after one step forward."""
+    out = []
+    for name, b, a in zip("AB", before, after):
+        sought = [c for c in a["seen"][len(b["seen"]):] if c["func"] == "seekTo"]
+        if sought:
+            out.append("video %s was sought %d time(s) while playing" % (name, len(sought)))
+        if a["time"] - b["time"] < 2:
+            out.append("video %s moved %.2f s in 6 s" % (name, a["time"] - b["time"]))
+    # Lined up at their starts: A's at 10 s, B's at 20 s.
+    apart = abs((after[0]["time"] - 10) - (after[1]["time"] - 20))
+    if apart > 0.25:
+        out.append("the videos are %.2f s apart after a stall" % apart)
+    if marked[1] != marked[0] + 1:
+        out.append("a step forward went from frame %d to %d" % tuple(marked))
+    return out
+
+
+def check_compare(base, headed):
+    """Two stand-in videos on /compare, B stalling once: played together they
+    end up together and neither is sought on the way (T-1320; the old page's
+    seeks made the two chase each other)."""
+    from playwright.sync_api import sync_playwright
+    problems, console, errors = [], [], []
+    with sync_playwright() as p:
+        browser = launch(p, headed)
+        page = browser.new_page()
+        page.on("console", lambda m: console.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        with open(PLAYER, encoding="utf-8") as f:
+            html = f.read()
+        page.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(content_type="text/html", body=html))
+        try:
+            page.goto(base + "/compare?a=plays-fine0~60~10000&b=stalls-once~60~20000", timeout=WAIT_PAGE * 1000)
+
+            def videos():
+                return [f.evaluate("() => ({ ...place, seen })") for f in page.frames if "youtube-nocookie" in f.url]
+
+            def until(what, ok, seconds=10):
+                end = time.time() + seconds
+                while time.time() < end:
+                    if ok(videos()):
+                        return
+                    page.wait_for_timeout(100)
+                raise RuntimeError(what)
+
+            def frame():
+                return int(page.locator(".cfacts dd b").first.evaluate("b => b.firstChild.data.replace(/ /g, '')"))
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the first frames did not show", lambda v: all(x["state"] == 2 and x["time"] >= 10 for x in v))
+            page.keyboard.press("Space")
+            until("the videos did not start together", lambda v: all(x["state"] == 1 for x in v))
+            before = videos()
+            page.wait_for_timeout(6000)
+            after = videos()
+            page.keyboard.press("Space")
+            until("the videos did not pause", lambda v: all(x["state"] == 2 for x in v))
+            page.wait_for_timeout(500)
+            marked = [frame()]
+            page.locator(".cfacts .steps button").nth(2).click()   # A: +1
+            page.wait_for_timeout(500)
+            marked.append(frame())
+            problems = compare_problems(before, after, marked)
+            # Stepped while playing: the frame said is the one on screen.
+            page.keyboard.press("Space")
+            until("the videos did not play on", lambda v: all(x["state"] == 1 for x in v))
+            # ... and stepped right after PLAY, before the player has answered it.
+            for wait in (700, 30, 130, 200):
+                page.wait_for_timeout(wait)
+                for _ in range(3):
+                    page.locator(".cfacts .steps button").nth(2).click()
+                page.wait_for_timeout(100)   # drawn on the next frame
+                said = frame()
+                page.wait_for_timeout(900)
+                shown = int(videos()[0]["time"] * 60)
+                if said != shown or frame() != shown:
+                    problems.append("stepped %d ms into playing: said frame %d, then %d, on screen %d" % (wait, said, frame(), shown))
+                page.keyboard.press("Space")
+            # Lined up at a split: the videos go there and the bar says so.
+            page.goto(base + "/compare?a=plays-fine0~60~10000~~14000&b=stalls-once~60~20000~~25000&n=Cave", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the videos of a split did not show", lambda v: all(x["state"] == 2 and x["time"] >= 10 for x in v))
+            for pick, label, at in ((1, "From Cave", (14, 25)), (0, "From start", (10, 20))):
+                page.locator("[aria-controls=from]").click()
+                page.locator("#from button").nth(pick).click()
+                page.wait_for_timeout(600)
+                places, says = [x["time"] for x in videos()], page.text_content("[aria-controls=from]")
+                if says != label or any(abs(p - want) > 0.05 for p, want in zip(places, at)):
+                    problems.append("%s: the bar says %r, the videos stand at %s" % (label, says, places))
+            # No starts yet, 60 and 30 fps: stepped together they keep their offset.
+            page.goto(base + "/compare?a=plays-fine0~60&b=stalls-once~30", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the first frames did not show again",
+                  lambda v: all(x["state"] == 2 and any(c["func"] == "unMute" for c in x["seen"]) for x in v))
+            for _ in range(20):
+                page.keyboard.press(".")
+            page.wait_for_timeout(500)
+            frames = page.eval_on_selector_all(".cfacts dd:nth-of-type(1) b", "bs => bs.map(b => b.firstChild.data)")
+            if frames != ["20", "10"]:
+                problems.append("20 steps of both, 60 and 30 fps, went to frames %s, not 20 and 10" % " and ".join(frames))
+            # Played to its end, one press of PLAY starts it over.
+            page.goto(base + "/compare?a=ends-early0~60", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe")
+            page.wait_for_timeout(500)
+            until("the short video did not show", lambda v: v and v[0]["state"] == 2 and any(c["func"] == "unMute" for c in v[0]["seen"]))
+            page.keyboard.press("Space")
+            until("the short video did not end", lambda v: v[0]["state"] == 0)
+            page.wait_for_timeout(300)
+            page.keyboard.press("Space")
+            until("an ended video did not play again on one press", lambda v: v[0]["state"] == 1 and v[0]["time"] > 0.5, 5)
+        except Exception as e:
+            problems.append("did not play: " + str(e).splitlines()[0])
+        browser.close()
+    return problems + page_problems(console, errors, [], [], set(), base)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--no-build", action="store_true", help="use the existing Release build")
@@ -299,6 +423,7 @@ def main(argv=None):
                     fails += check_api(base, attempt)
                     fails += publish_board(base)
                     results = check_pages(base, attempt, a.headed)
+                    results.append(("/compare, playing", check_compare(base, a.headed)))
         finally:
             proc.terminate()
             try:

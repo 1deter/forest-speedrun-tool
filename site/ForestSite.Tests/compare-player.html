@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- The stand-in for youtube-nocookie.com/embed in scripts/site-smoke.py's /compare
+     check: it speaks the embed's postMessage protocol and keeps its habits (commands
+     arrive late, a seek starts a video that was not paused, the time is told 4 times
+     a second). The id "stalls-once" runs out of video once, a second into playing;
+     "ends-early0" is over after 3 s and, as YouTube, stays ended when paused.
+     window.seen = every command with the state it met. -->
+<title>Stand-in player</title>
+<script>
+const STALLS = location.pathname.endsWith("/stalls-once"), LENGTH = location.pathname.endsWith("/ends-early0") ? 3 : 600;
+let time = 0, state = -1, want = false, startAt = 0, last = performance.now(), told = 0, up = false, played = 0, stall = 0;
+window.seen = [];
+const send = m => setTimeout(() => parent.postMessage(JSON.stringify(m), "*"), 10);
+function set(s) { if (s !== state) { state = s; send({ event: "onStateChange", info: s }); } }
+onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (m.event === "listening" && !up) { up = true; send({ event: "initialDelivery", info: { playerState: state, currentTime: 0, duration: LENGTH } }); send({ event: "onReady" }); return; }
+  if (m.event !== "command") return;
+  setTimeout(() => {
+    seen.push({ func: m.func, state, arg: m.args[0] });
+    if (m.func === "playVideo") { if (!want) { want = true; startAt = performance.now() + 100; } }
+    else if (m.func === "pauseVideo") { want = false; if (state !== 0) set(2); }
+    else if (m.func === "seekTo") { time = m.args[0]; startAt = performance.now() + 150; if (state !== 2) { want = true; set(3); } }
+  }, 40);
+};
+setInterval(() => {
+  const now = performance.now(), dt = (now - last) / 1000;
+  last = now;
+  if (want && now > startAt) {
+    if (STALLS && !stall && played > 1) stall = now + 1500;
+    if (time >= LENGTH) { want = false; set(0); } else if (now < stall) set(3); else { set(1); time += dt; played += dt; }
+  }
+  if (up && now - told > 250) { told = now; send({ event: "infoDelivery", info: { currentTime: time, playerState: state, duration: LENGTH, playbackRate: 1 } }); }
+  window.place = { time, state };
+}, 10);
+</script>

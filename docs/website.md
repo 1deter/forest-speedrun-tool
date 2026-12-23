@@ -1143,38 +1143,42 @@ the picture): a separate tab, one run's YouTube link on each side, each
 run's real start and end frame set by hand, every segment timed, the two
 played next to each other. Site only, no plugin change.
 
-- **`/compare`** (nav: Spots / Compare / About; `wwwroot/compare.js`):
-  per side a link (youtube.com/watch, youtu.be, /shorts/, /live/, /embed/
-  or a bare id - anything else is refused under the box; a link's `t=`
-  opens there), runner name, frame rate (default 60), frame steps
-  +-1 / 10 / 100 / 1k / 10k, Start / End *Set to current* + *Go*, the run
-  time live, *Split here* (fills the next empty split). The table: one row
-  per split + End, each side's segment and running total (a click shows
-  that moment), *Set* / clear per cell, names editable, B - A per segment
-  and total (green = B faster; a split earlier than the one above is red).
-  *Play both from* Start / a split / where each is now: both seek there and
-  play. Pause both, both +-1 frame, speed 0.25-2x. **Skip both** -10 / -1 /
-  +1 / +10 s and a **shared slider over run time** (video time minus each
-  side's Start; seeks both on release). Keys `,` / `.` (Shift = 10) step the
-  last-used side; space / `k` play-pause both, left / right (Shift: 10 s) and
-  `j` / `l` (10 s) skip both.
-- **Keeping the two together (2026-10-04, the author: desync, pause / replay
-  loop):** one run-time clock (a reference per side), driven by a 100 ms
-  timer (not rAF: a hidden tab stops frames). Modes: paused / starting
-  (after a seek: wait until neither side buffers, then play both in one go) /
-  playing / holding. Every command the page sends opens a 1-1.5 s quiet
-  window in which state changes are not reacted to (the old ping-pong:
-  a seek on a playing side buffers, which paused the other, whose pause
-  paused both...). Playing: a side buffering 0.5 s pauses the other; when it
-  plays again (stable 0.3 s) the other seeks to it and plays - one resume;
-  a drift over 0.25 s for 0.6 s moves the one ahead back, at most once in
-  3 s; a pause in a video's own controls pauses both. Checked live
-  (two public Forest videos, hidden-pane Chromium): play lines up after one
-  correction, forced pause / space, skips, slider, a forced seek of one side,
-  a forged buffering hold + resume - no loops.
+- **`/compare`** (`wwwroot/compare.js`; redrawn as a retiming tool first,
+  author 2026-12-22, T-1320, mock `docs/mocks/T-0961-site.html`): per side a
+  runner's name, a link (youtube.com/watch, youtu.be, /shorts/, /live/,
+  /embed/ or a bare id, read as soon as it is whole; a link's `t=` opens
+  there), the frame on screen, -10 / -1 / +1 / +10 frames, *Set* / *Go* for
+  Start and End, *Split here* (fills the next empty split), the frame rate
+  (60 / 50 / 30 / 25 / 24; an address may hold any other). The table: a row
+  per split + End, each side's time since the start (a click shows that
+  moment) over its segment, the deltas B - A (green = B faster, red = slower;
+  a split earlier than the one above is red). Setting a rate or a point goes
+  through `setRate` / `setPoint` alone: the place for T-1279's reading of
+  the video's picture. Nothing of that shows on the page.
+- **The bar plays both.** Its clock is run time: the first video's, from its
+  Start. *From start* / a split puts both there and lines them up there; until
+  every video has a start the two keep the offset the viewer gave them. One
+  video alone uses the same bar. It stops at the later End. Keys: space / `k`,
+  left / right 1 s (Shift 10 s, as `j` / `l`), `,` / `.` a frame (Shift ten).
+- **Keeping the two together: `PairSync`, by waiting only** (T-1279's
+  prototype; the old page's re-seeks set the two chasing each other). While
+  playing, nothing is ever sought: the side ahead by 60 ms pauses until the
+  other is nearly there (holds in quick succession loosen that up to 200 ms,
+  so uneven players do not stutter). Lining up (a skip, a split, the bar) pauses both,
+  seeks, waits until neither buffers for 0.3 s, then starts both. A pause in
+  a video's own controls pauses both; a jump there stops both (PLAY lines
+  them up again). SYNCING shows on a wait over a second. A video refused or not answering
+  leaves the other one usable. It runs on a 50 ms
+  timer, not rAF: a hidden tab stops frames. Measured on simulated players
+  (3 minutes, five networks): 0 seeks, 30 to 54 ms apart, against up to 5.5
+  seeks and 41 to 84 ms before. `site-smoke.py` plays two stand-in videos
+  (`compare-player.html`), one stalling, and fails on any seek while playing.
 - **Frame-exact like the retiming tools:** the frame at time t is
-  floor(t x fps); a set time is snapped to its frame, a step / Go seeks to
-  the middle of the frame (checked live: +1 = exactly 1/60 s).
+  floor(t x fps); a point counts from its frame's start and keeps the time it
+  was set at, so changing the rate and back loses nothing. A step / *Go*
+  seeks to the middle of the frame. The address holds milliseconds, so
+  reading one back allows 0.6 ms (before T-1320 some points came back a
+  frame early).
 - **The address is the comparison; nothing is stored** (no new write
   endpoint, nothing to moderate): `?a=<id>~<fps>~<start ms>~<end ms>~<split
   ms>...&b=...&n=<name>|<name>&an=<runner>&bn=<runner>`, rewritten as you
@@ -1186,13 +1190,11 @@ played next to each other. Site only, no plugin change.
   `infoDelivery` brings currentTime about 4 times a second, interpolated
   between). **No YouTube script on the page**: the CSP gains only
   `frame-src https://www.youtube-nocookie.com`; `script-src 'self'` stands
-  (test `Compare_PageWithPreviewAndYouTubeFrameOnly`). A video loaded with
-  a start is played muted and paused on its first frame (a cued video shows
-  no frame), then put back on the exact one. Player errors and a player
-  that never answers (an extension blocking the frame) show under the video.
-- Checked in the preview (Chromium, 1280 / 375 px): both play lined up
-  (1 frame apart after 15 s), steps, split here, a refused link, an
-  unavailable video's message, the share address round trip.
+  (test `Compare_PageWithPreviewAndYouTubeFrameOnly`). A loaded video
+  is played muted and paused on its first frame (a cued video shows no
+  frame), then put back on the exact one. A refused video says why in its
+  own box with a link to YouTube; a bad link and a player that never answers
+  (an extension blocking the frame) show under the link.
 - **Not built (ideas, if runners ask):** a run on the site carrying its
   video (the owner sets the link from the game - a runner is their upload
   token, so a Runs tab text field + `POST /api/runs/<id>/video` checked
