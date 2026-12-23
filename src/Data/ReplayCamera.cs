@@ -298,11 +298,15 @@ namespace ForestOverlay.Data
             Paused = paused;
         }
 
-        public void Advance(float realDt)
+        /// Returns how far it ran: above 0 whenever it plays, also on a slowed
+        /// frame too short to change T (a float).
+        public float Advance(float realDt)
         {
-            if (Paused || realDt <= 0f) return;
+            if (Paused || realDt <= 0f) return 0f;
+            double before = _t;
             _t += (double)realDt * Speed;
             if (T >= Duration) { T = Duration; Paused = true; }
+            return (float)Math.Max(0.0, _t - before);
         }
 
         public void Seek(float delta)

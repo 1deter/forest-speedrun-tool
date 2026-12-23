@@ -387,11 +387,10 @@ namespace ForestOverlay.Modules
 
             float dt = Time.frameCount < _clockRunsFrom ? 0f : Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
-            float before = _clock.T;
-            if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
+            // Held still while the playhead is dragged. Any other way the clock moved is a jump (Data/PropPlay).
+            float played = _barScrub ? 0f : _clock.Advance(dt);
             // The world stands with the replay and runs at its speed (T-1216).
             WorldPace.Hold(_clock.Paused || _barScrub, _clock.Speed, _savestates != null && (_savestates.Busy || _savestates.Settling), Ctx.Log);
-            float played = _clock.T - before;     // any other way the clock moved is a jump (Data/PropPlay)
             if (src.Keys != null)
             {
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet

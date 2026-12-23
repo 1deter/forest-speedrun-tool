@@ -242,21 +242,36 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, c.T, 3);
         }
 
-        /// Two hours into a run a replay still plays at the speed picked (I-0627).
+        /// Hours into a run a replay still plays at the speed picked, and every
+        /// frame counts as playing: a running sound is not cut (T-1595).
         [Theory]
-        [InlineData(60, 3)]
-        [InlineData(144, 2)]
-        [InlineData(240, 0)]
-        [InlineData(240, 4)]
-        public void ClockKeepsItsSpeedLateInALongRun(int fps, int speed)
+        [InlineData(60)]
+        [InlineData(144)]
+        [InlineData(240)]
+        public void ClockKeepsItsSpeedLateInALongRun(int fps)
         {
-            var c = new ReplayClock { SpeedIndex = speed };
-            c.Start(9000f, 7200f);
-            for (int i = 0; i < 100 * fps; i++) c.Advance(1f / fps);
-            Assert.Equal(7200f + 100f * c.Speed, c.T, 2);
-            c.Seek(-c.T + 5000f);
-            c.Advance(1f);
-            Assert.Equal(5000f + c.Speed, c.T, 2);
+            float[] starts = { 5000f, 7200f, 9000f };
+            for (int speed = 0; speed < ReplayClock.Speeds.Length; speed++)
+                foreach (float at in starts)
+                {
+                    var c = new ReplayClock { SpeedIndex = speed };
+                    c.Start(12000f, at);
+                    float by, sum = 0f, prev = c.T;
+                    for (int i = 0; i < 100 * fps; i++)
+                    {
+                        float played = c.Advance(1f / fps);
+                        Assert.True(PropPlay.Runs(prev, c.T, played), speed + " at " + c.T);
+                        Assert.Equal(EffectMove.Advance, PropPlay.Effect(4000f, 7000f, true, prev, c.T, played, out by));
+                        sum += by;
+                        prev = c.T;
+                    }
+                    Assert.InRange(c.T - at - 100f * c.Speed, -0.002f, 0.002f);
+                    Assert.InRange(sum - (c.T - at), -0.01f, 0.01f);
+                    c.TogglePause();
+                    Assert.Equal(0f, c.Advance(1f / fps));
+                    Assert.Equal(EffectMove.Hold, PropPlay.Effect(4000f, 7000f, true, prev, c.T, 0f, out by));
+                    Assert.False(PropPlay.Runs(prev, c.T, 0f));
+                }
         }
 
         [Fact]
