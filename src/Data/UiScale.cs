@@ -109,6 +109,20 @@ namespace ForestOverlay.Data
             return r < 0f || !HasReference ? r : r * VH / RefH;
         }
 
+        /// As PosX for a piece `w` wide, by the room it can move in, not its left edge: in the middle
+        /// at the reference it is in the middle on a screen of any shape, against a side it stays there.
+        public float PosX(float r, float w)
+        {
+            if (r < 0f || !HasReference || RefW - w < 1f) return PosX(r);
+            return VW > w ? r * (VW - w) / (RefW - w) : 0f;
+        }
+
+        /// The value to save for a piece `w` wide at `v` (PosX(r, w) backwards).
+        public float ToRefX(float v, float w)
+        {
+            return !HasReference || RefW - w < 1f || VW - w < 1f ? ToRefX(v) : v * (RefW - w) / (VW - w);
+        }
+
         /// A virtual-screen x as the value to save.
         public float ToRefX(float v)
         {

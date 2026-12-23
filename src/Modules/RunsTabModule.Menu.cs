@@ -328,8 +328,8 @@ namespace ForestOverlay.Modules
                 Rect lr = new Rect(lx, ay, total, 24f);
                 bool lhot = Hover(lr);
                 // the link stays: the browser opening is the answer (T-1068)
-                T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
-                if (Repaint) ArrowUpRight(lx + _mLinkW + 5f, ay + 7f, lhot ? Col(CHover) : Col(CWhite));
+                T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CAct);
+                if (Repaint) ArrowUpRight(lx + _mLinkW + 5f, ay + 7f, lhot ? Col(CHover) : Col(CAct));
                 if (Click(lr)) OpenBoardPage(b, cat, diff);
             }
             DrawBoardStatus(ay + 24f + 4f, lw, b, d, empty);
@@ -554,14 +554,14 @@ namespace ForestOverlay.Modules
                 float cwid = WidthOf(cl, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
                 bool was = GUI.enabled;
                 GUI.enabled = was && !cmpLocked;
-                if (Link(ax, ay, cwid, 24f, cl, 14, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CWhite)) ToggleCompare(run, comparing);
+                if (Link(ax, ay, cwid, 24f, cl, 14, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CAct)) ToggleCompare(run, comparing);
                 GUI.enabled = was;
                 ax += cwid + 26f;
             }
             float ww = WidthOf("WATCH", St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
             bool wasW = GUI.enabled;
             GUI.enabled = wasW && !cmpLocked;   // locked with COMPARE during a run: grey like it
-            bool watch = Link(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CWhite);
+            bool watch = Link(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CAct);
             GUI.enabled = wasW;
             if (watch)
             {
@@ -698,7 +698,7 @@ namespace ForestOverlay.Modules
         private void BoxAction(ref float ax, float ay, string label, CategoryRun run, RunCategory cat)
         {
             float lw = WidthOf(label, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
-            if (Link(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, CWhite))
+            if (Link(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, CAct))
             {
                 _openedId = run.AttemptId;
                 if (_sendRun == null || _sendRun.AttemptId != run.AttemptId)
@@ -725,8 +725,8 @@ namespace ForestOverlay.Modules
             float lw = WidthOf(label, st) + 4f;
             Rect r = new Rect(ax, ay, lw + 14f, 24f);
             bool hot = Hover(r);
-            T(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
-            if (Repaint) ArrowUpRight(ax + lw + 2f, ay + 7f, hot ? Col(CHover) : Col(CWhite));
+            T(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, hot ? CHover : CAct);
+            if (Repaint) ArrowUpRight(ax + lw + 2f, ay + 7f, hot ? Col(CHover) : Col(CAct));
             ax += lw + 14f + 26f;
             return Click(r);
         }

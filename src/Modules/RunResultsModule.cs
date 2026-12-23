@@ -971,7 +971,7 @@ namespace ForestOverlay.Modules
             if (_resResizing != 0) { x = _resResizeX; y = _resResizeY; }
             else
             {
-                float px = _resDragging ? _resDragX : HudUi.PosX(_resX.Value);
+                float px = _resDragging ? _resDragX : HudUi.PosX(_resX.Value, w);
                 float py = _resDragging ? _resDragY : HudUi.PosY(_resY.Value);
                 x = px < 0f && !_resDragging ? (HudUi.VW - w) * 0.5f : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
                 y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
@@ -1157,7 +1157,7 @@ namespace ForestOverlay.Modules
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
             c.SaveOnConfigSet = false;
-            _resX.Value = Mathf.Round(HudUi.ToRefX(_resResizeX));   // saved in reference pixels (T-0318)
+            _resX.Value = Mathf.Round(HudUi.ToRefX(_resResizeX, _resLiveW));   // saved in reference pixels (T-0318)
             _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));
             // the width only when a side moved; at the columns' own width (the panel widened
             // to them, T-0861) the saved width stays, so unticking columns brings it back
@@ -1213,8 +1213,8 @@ namespace ForestOverlay.Modules
         {
             _resDragging = false;
             if (HudEditing) Host.Hud.Widgets.EndSnap();
-            float w = ResPanelW(_resWidth.Value, 300f);
-            _resX.Value = HudUi.ToRefX(Mathf.Clamp(_resDragX, 0f, Mathf.Max(0f, HudUi.VW - w)));
+            float w = ResPanelW(_resWidth.Value, 360f);   // as drawn
+            _resX.Value = HudUi.ToRefX(Mathf.Clamp(_resDragX, 0f, Mathf.Max(0f, HudUi.VW - w)), w);
             _resY.Value = HudUi.ToRefY(Mathf.Max(0f, _resDragY));
             Ctx.Log.LogInfo("Results panel moved to (" + Mathf.RoundToInt(_resX.Value) + ", " + Mathf.RoundToInt(_resY.Value) + ").");
         }

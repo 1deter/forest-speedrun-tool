@@ -2826,7 +2826,7 @@ Meaning: The Runs tab's board for a category (T-0545): a board read from the web
 Written by CategoryBoardClient.cs; info / warning.
 
 - info `Runs board: <..> - <data.Runs.Count> run(s), <data.Runners> runner(s) on the board.`
-- warning `Runs board: <..> not read - <b.Error>.`
+- warning `Runs board: <..> not read - <b.Error><..>.`
 - info `Runs board: Check now - <..>.`
 
 ## `Runs tab`
