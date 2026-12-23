@@ -1998,6 +1998,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (author, 2026-12-13, T-0646 question 4): no second account is arranged
   before the build; the two-player behaviour (the label drawn, a
   client's count, Esc) is first seen when testers try it.
+- **Co-op replays wait until after 1.0** (author, 2026-12-23, project
+  chat: "let's save it for after 1.0 then"): what a teammate without the
+  tool could show, what to record and the two-game test are in
+  [`co-op-replays.md`](co-op-replays.md).
 - **The quick run start: the category list is its own page** (author,
   2026-12-13, T-0594, `docs/mocks/T-0594.html` rev 1 option C; rev 2
   holds it): the Runs tab opens a full-width category list - each
