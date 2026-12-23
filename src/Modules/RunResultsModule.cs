@@ -1169,8 +1169,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
         private readonly GUIContent _resOpText = new GUIContent("");
         private int _resOpShown = -1;
-        private static readonly GUIContent ResLoadTip = new GUIContent(
-            "After a run with no loads too: a run with loads always shows its time without them.");
         private const int MinResRows = 3, MaxResRows = 40;
         private static readonly int[] PageLineOrder = { 0, 2, 1, 3, 4 };
 
@@ -1256,8 +1254,7 @@ namespace ForestOverlay.Modules
                 if (!TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
                 s.Tick(this, SettingGroups.ResultsLines, 10 + k, "edit.results.line" + i, i == LinePbChance ? "PB chance" : ResLineNames[i], _resLineCfg[i]).Rows(MenuRows.SideRow).Silent();
             }
-            s.Tick(this, SettingGroups.ResultsLines, 100, "edit.results.load", "Load-removed time", _resLoadAlways).Rows(MenuRows.SideRow).Silent()
-                .Tip(ResLoadTip).TipRect(0f, 4f);
+            s.Tick(this, SettingGroups.ResultsLines, 100, "edit.results.load", "Load-removed time, even with no loads", _resLoadAlways).Rows(MenuRows.SideRow).Silent();
         }
     }
 }
