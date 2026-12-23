@@ -5,7 +5,7 @@
 // Uses el / api / runTime / delta / date / show / loading from app.js.
 "use strict";
 
-pages.spot = { tab: "practice", wide: true, open: parts => parts[1] ? spotPage(parts[1], parts[2]) : notFound() };
+pages.spot = { tab: "practice", wide: true, deep: Infinity, open: parts => parts[1] ? spotPage(parts[1], parts[2]) : notFound() };
 
 /// A run's line on the map: neither the accent's yellow nor the zones' red and green.
 const RUN_COLORS = ["#5fb3ff", "#d58cff", "#46d9d0", "#ff9a5a", "#eaeaea", "#ff8fc4", "#8f9bff", "#b9c97a"];

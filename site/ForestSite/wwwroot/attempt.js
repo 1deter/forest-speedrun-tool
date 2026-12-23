@@ -6,7 +6,7 @@
 // Mock: docs/mocks/T-0961-site.html, A RUN. Uses app.js and replaymap.js.
 "use strict";
 
-pages.attempt = { tab: "runs", wide: true, open: parts => parts[1] ? runPage(parts[1]) : notFound() };
+pages.attempt = { tab: "runs", wide: true, deep: 2, open: parts => parts[1] ? runPage(parts[1]) : notFound() };
 
 const RULED = " A moderator still rules on a record, from the video.";
 // The check's word and what it means (T-0479: the tool never decides a run).
