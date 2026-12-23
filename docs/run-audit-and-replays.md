@@ -120,7 +120,8 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   `Data/HeldViewTrack`): its own animation, the map's drawn squares, the
   camcorder's film; and the effects on their screen
   (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, a dive's lamp,
-  the camera's lean and shake, and its field of view (T-1344), when they change. About
+  the camera's lean and shake, and its field of view (T-1344), when they change; and how far
+  the drawn body trailed the position (`bl|`, T-1626, `Data/BodyLagTrack`). About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
   the live arms: tasks/notes/T-0387.md. Playback in game: a copy of the

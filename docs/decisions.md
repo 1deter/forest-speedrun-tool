@@ -4194,7 +4194,8 @@ The replay's camera was 0.12 to 0.25 m ahead of the run's while walking (PC,
 78abda40a). Not a time shift: the game eases the body, and the camera on it,
 after the player (game-notes *A copy of the player's body*), and the replay's
 copy stood on the player's position itself.
-- **New runs record it** (`bl`, at the end of the frame with each position
+- **New runs made with the practice file record it** (as they do the look and
+  the animation; a run of the run file alone has none of them) (`bl`, at the end of the frame with each position
   sample) rather than the replay working the easing out: the game does not
   ease on a rope, a ride or in a cutscene, and a teleport is its own case.
   About 175 KB packed for an hour of running without a stop.
