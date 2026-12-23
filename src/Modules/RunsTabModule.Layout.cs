@@ -526,7 +526,7 @@ namespace ForestOverlay.Modules
                     if (rm.CheckNowOffered)
                     {
                         string c = fetching ? "CHECKING..." : "CHECK NOW";
-                        if (Link(tx, y, 100f, 20f, c, 12, TextAnchor.MiddleLeft, fetching ? CGrey : CDim) && !fetching) rm.CheckCategoriesNow();
+                        if (Link(tx, y, 100f, 20f, c, 12, TextAnchor.MiddleLeft, fetching ? CGrey : CWhite) && !fetching) rm.CheckCategoriesNow();
                         y += 22f;
                     }
                     y += 2f;
@@ -786,8 +786,8 @@ namespace ForestOverlay.Modules
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
                 // the link stays: the browser opening is the answer (T-1068)
-                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
-                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
+                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
+                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, Col(lhot ? CHover : CWhite));
                 if (Click(lr)) OpenBoardPage(b, cat, diff);
                 if (ly > y) y += 24f;
             }
@@ -951,7 +951,7 @@ namespace ForestOverlay.Modules
             if (offerCheck)
             {
                 string t = b.Asking ? "CHECKING..." : "CHECK NOW";
-                if (Link(0, y, 110f, 20f, t, 12, TextAnchor.MiddleLeft, b.Asking ? CGrey : CDim) && !b.Asking) Boards.CheckNow(b);
+                if (Link(0, y, 110f, 20f, t, 12, TextAnchor.MiddleLeft, b.Asking ? CGrey : CWhite) && !b.Asking) Boards.CheckNow(b);
                 if (d != null && !b.Asking)
                 {
                     int mins = (int)((Time.unscaledTime - b.FetchedAt) / 60f);

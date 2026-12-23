@@ -38,7 +38,7 @@ namespace ForestOverlay.Core
             _page = UiKit.Style(_label);
             _page.fontSize = 18;
             _back = UiKit.Style(_page);
-            _back.normal.textColor = UiKit.DimColour;
+            _back.normal.textColor = Color.white;
             _back.hover.textColor = UiKit.Accent;
         }
 

@@ -776,6 +776,7 @@ namespace ForestOverlay.Modules
         private const float RightKeyRoom = 16f;   // the least between the left keys and the right ones
 
         private int _keyFit = KeyWordPx, _keyFitSig;
+        private RunResult _keyFitFor;
         private float _keyFitW = -1f, _keyFitF = -1f;
 
         // The largest size at which every key is on one row of `w`; the full size when none is. Measured
@@ -793,10 +794,13 @@ namespace ForestOverlay.Modules
             sig = sig * 31 + _webKey.text.GetHashCode();
             sig = sig * 31 + _srcKey.text.GetHashCode();
             float f = HudUi.F;
-            if (sig == _keyFitSig && w == _keyFitW && f == _keyFitF) return _keyFit;
-            _keyFitSig = sig; _keyFitW = w; _keyFitF = f;
+            bool same = ReferenceEquals(_result, _keyFitFor) && w == _keyFitW && f == _keyFitF;
+            if (same && sig == _keyFitSig) return _keyFit;
+            // on one finish the keys only get smaller: a link that arrives or SEND turned SENT makes no jump back
+            int from = same ? _keyFit : KeyWordPx;
+            _keyFitFor = _result; _keyFitSig = sig; _keyFitW = w; _keyFitF = f;
             _keyFit = KeyWordPx;
-            for (int size = KeyWordPx; size >= KeyWordMin && size * f >= KeyScreenMin; size--)
+            for (int size = from; size >= KeyWordMin && size * f >= KeyScreenMin; size--)
             {
                 _resKeyWords.fontSize = size;
                 bool fits = KeysWidth(scrolls, src, web, size / (float)KeyWordPx) <= w;

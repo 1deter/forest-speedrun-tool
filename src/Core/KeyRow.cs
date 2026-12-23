@@ -25,7 +25,7 @@ namespace ForestOverlay.Core
         private readonly int[] _row;
         private int _rows;
         private bool _dirty = true;
-        private bool _refit = true;     // the row's size is worked out again (not for a word or a detail: the row would jump in size)
+        private bool _refit = true;     // the row's size is worked out again (not for a word, a detail or an item that comes and goes: the row would jump in size)
         private ModeHud.KeyLook _look, _full;
         private float _forH = -1f, _forW = -1f;
 
@@ -101,7 +101,7 @@ namespace ForestOverlay.Core
         {
             if (_shown[i] == on) return;
             _shown[i] = on;
-            _dirty = _refit = true;
+            _dirty = true;   // as a word: the row may get smaller, never larger again while it is used
         }
 
         /// A greyed item (the replay's RIGHT CLICK CURSOR while the cursor is locked).

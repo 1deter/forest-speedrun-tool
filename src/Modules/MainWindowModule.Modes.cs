@@ -852,7 +852,7 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (HelpKeyDown(e)) return;
             WinPx.Label(new Rect(Pad, 30f, w, 22f), HelpTitle, UiKit.Title);
-            WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, HelpDim());
+            WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, _row);
             float y = 76f;
             // The tags first: what Enter does on each kind of row.
             for (int k = 0; k <= SearchLabels.KindAction; k++)

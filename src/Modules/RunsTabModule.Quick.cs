@@ -249,7 +249,7 @@ namespace ForestOverlay.Modules
             }
             T(0f, ny, Math.Max(0f, _pgNameW), 40f, _pgName, 24, TextAnchor.MiddleLeft, CWhite);
             Rect rr = new Rect(_pgNameW + 28f, ny, _rulesW, 40f);
-            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CDim);
+            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CWhite);
             if (Click(rr)) { _nav.RulesOpen = true; Ctx.Log.LogInfo("Runs tab: rules opened - " + cat.Name + "."); }
 
             // the setup row: difficulty, plane spawn, compare to

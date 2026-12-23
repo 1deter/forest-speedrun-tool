@@ -53,7 +53,7 @@ namespace ForestOverlay.Core
                 _style.alignment = TextAnchor.MiddleLeft;
                 _style.padding = new RectOffset(0, 0, 0, 0);
                 _style.wordWrap = false;
-                _style.normal.textColor = new Color(1f, 1f, 1f, 0.86f);
+                _style.normal.textColor = Color.white;
             }
             if (_white == null)
             {
