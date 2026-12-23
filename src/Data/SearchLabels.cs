@@ -87,6 +87,13 @@ namespace ForestOverlay.Data
             return sb.ToString();
         }
 
+        /// A key that only acts while held: ENTER on it would do nothing, so the search leaves it
+        /// out (I-0460). Settings > KEYS still lists it.
+        public static bool IsHoldKey(string id)
+        {
+            return id == "paint.paint" || id == "paint.erase" || id == "collectibles.peek" || id == "live.click";
+        }
+
         /// A setting the search leaves out: one kept only for the migration
         /// ("Replaced by ..."), bookkeeping the runner never sets (a "leave it"
         /// marker, the one-time question's answer, window reference sizes) and

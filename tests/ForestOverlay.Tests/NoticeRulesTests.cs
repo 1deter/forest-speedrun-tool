@@ -184,6 +184,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("go to a timed spot first", NoticeRules.CheckpointWhy(false));
             string why = NoticeRules.CheckpointWhy(true);
             Assert.Equal(NoticeRules.Grey(why), why);
+            Assert.Equal("checkpoint 2: no file", NoticeRules.Grey(NoticeRules.CheckpointFailed(1, "no file")));
         }
 
         [Fact]

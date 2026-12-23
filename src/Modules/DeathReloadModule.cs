@@ -333,6 +333,7 @@ namespace ForestOverlay.Modules
 
             if (_pendingInGameLoad) LoadInGame();
             if (_pendingQuickLoad) DriveTitleScreen();
+            if (_whyLoaded.Waiting) SayWhyLoaded();
         }
 
         private void LoadInGame()
@@ -351,6 +352,7 @@ namespace ForestOverlay.Modules
                     return;
                 }
                 note = " - in place cannot apply: " + why;
+                _whyLoaded.Set(why, Time.unscaledTime);
             }
             LoadWithLoad(note);
         }
@@ -370,7 +372,17 @@ namespace ForestOverlay.Modules
                                 " s (a Quick load of the slot's save).");
                 return;
             }
+            _whyLoaded.Set("in place failed: " + error, Time.unscaledTime);
             LoadWithLoad(" - in place failed after " + took.ToString("0.0") + " s: " + error);
+        }
+
+        // A reload asked in place that used a load says why, once the player is back (I-0166).
+        private readonly AfterLoadNotice _whyLoaded = new AfterLoadNotice();
+
+        private void SayWhyLoaded()
+        {
+            string why = _whyLoaded.Due(PlayerRef.AtTitleScreen || PerfReads.InLoad(), Time.unscaledTime);
+            if (why != null) Ctx.Notice.Show(NoticeKind.Happened, "RELOADED WITH A LOAD", why);
         }
 
         /// The game's own load of the slot: from in game (Resume) or, with
@@ -507,6 +519,7 @@ namespace ForestOverlay.Modules
                 // A reload that failed says so on screen (T-0759: no status line on the page).
                 if (DeathRows.IsFailure(_status))
                 {
+                    _whyLoaded.Drop();   // nothing was reloaded
                     Ctx.Notice.Show(NoticeKind.NotDone, "SAVE NOT RELOADED", ReloadFailedWhy);
                     Ctx.Log.LogWarning("Deaths: reload failure shown in a notice: " + _status);
                 }
