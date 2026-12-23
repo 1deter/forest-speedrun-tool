@@ -260,10 +260,13 @@ namespace ForestOverlay.Data
 
         /// It stands at t: until its end, and again once a load has put up another in its place,
         /// within `reach` of where it last was.
-        public bool Stands(int thing, float t, float reach)
+        public bool Stands(int thing, float t, float reach) { return Standing(thing, t, reach) >= 0; }
+
+        /// The one that stands there then: itself, or the one a load has put up in its place; -1 for none.
+        private int Standing(int thing, float t, float reach)
         {
             SceneThing n = Things[thing];
-            if (t < n.Until) return true;
+            if (t < n.Until) return thing;
             Vector3 last, p;
             Turn r;
             if (!n.Way.At(n.Until, out last, out r)) last = n.P;
@@ -272,18 +275,23 @@ namespace ForestOverlay.Data
                 SceneThing o = Things[i];
                 if (i == thing || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
                 if (!o.Way.At(o.From, out p, out r)) p = o.P;
-                if ((p - last).sqrMagnitude <= reach * reach) return true;
+                if ((p - last).sqrMagnitude <= reach * reach) return i;
             }
-            return false;
+            return -1;
         }
 
-        /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft.
-        /// False when the building never moved.
-        public bool Carry(int thing, float from, float to, ref Vector3 p, ref Turn r)
+        /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft,
+        /// and with the one a load has put in its place, within `reach`. False when the building never moved.
+        public bool Carry(int thing, float from, float to, float reach, ref Vector3 p, ref Turn r)
         {
+            SceneThing n = Things[thing], o = n;
+            int now = Standing(thing, to, reach);
+            if (now >= 0) o = Things[now];
+            if (n.Way.Keys.Count == 0 && o.Way.Keys.Count == 0) return false;
             Vector3 a, b;
             Turn q, u;
-            if (!Things[thing].Way.At(from, out a, out q) || !Things[thing].Way.At(to, out b, out u)) return false;
+            if (!n.Way.At(from, out a, out q)) { a = n.P; q = n.R.Unit(); }
+            if (!o.Way.At(to, out b, out u)) { b = o.P; u = o.R.Unit(); }
             Turn by = Turn.Of(u, q.Back());
             p = b + by.Rotate(p - a);
             r = Turn.Of(by, r).Unit();

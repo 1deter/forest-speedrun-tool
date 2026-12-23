@@ -103,20 +103,44 @@ namespace ForestOverlay.Tests
             raft.Way.End();
             Vector3 p = new Vector3(10, 0.5f, 2);
             Turn r = Turn.None;
-            Assert.True(s.Carry(raft.Id, 0.5f, 6f, ref p, ref r));
+            Assert.True(s.Carry(raft.Id, 0.5f, 6f, 0.5f, ref p, ref r));
             Assert.Equal(52f, p.x, 2);
             Assert.Equal(1.5f, p.y, 2);
             Assert.Equal(0f, p.z, 2);
             Assert.Equal(1f, Turn.Dot(r, quarter), 3);
-            Assert.True(s.Carry(raft.Id, 6f, 0.5f, ref p, ref r));
+            Assert.True(s.Carry(raft.Id, 6f, 0.5f, 0.5f, ref p, ref r));
             Assert.Equal(2f, p.z, 2);
-            Assert.False(s.Carry(hut.Id, 0f, 6f, ref p, ref r));
+            Assert.False(s.Carry(hut.Id, 0f, 6f, 0.5f, ref p, ref r));
             Assert.True(s.Sails(raft.Id));
             Assert.False(s.Sails(hut.Id));
             hut.Way.Add(1f, Vector3.zero, Turn.None);
             hut.Way.Add(2f, new Vector3(0, 0.02f, 0), Turn.None);
             hut.Way.End();
             Assert.False(s.Sails(hut.Id));
+        }
+
+        // After a load it stands on the raft that came back, not where the old one had gone.
+        [Fact]
+        public void WhatStoodOnARaftComesBackWithIt()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing raft = s.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            raft.Way.Add(1f, Vector3.zero, Turn.None);
+            raft.Way.Add(5f, new Vector3(20, 0, 0), Turn.None);
+            raft.Way.End();
+            s.Gone(raft, 30f);
+            SceneThing back = s.Begin("RaftBuilt", 32f, false, new Vector3(3, 0, 0), Turn.None);
+            Vector3 p = new Vector3(20, 0, 1);
+            Turn r = Turn.None;
+            Assert.True(s.Carry(raft.Id, 10f, 40f, 30f, ref p, ref r));
+            Assert.Equal(3f, p.x, 2);
+            Assert.Equal(1f, p.z, 2);
+            back.Way.Add(41f, new Vector3(3, 0, 0), Turn.None);
+            back.Way.Add(45f, new Vector3(3, 0, 8), Turn.None);
+            back.Way.End();
+            p = new Vector3(20, 0, 1);
+            Assert.True(s.Carry(raft.Id, 10f, 45f, 30f, ref p, ref r));
+            Assert.Equal(9f, p.z, 2);
         }
 
         [Fact]

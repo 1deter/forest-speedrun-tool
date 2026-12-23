@@ -87,6 +87,7 @@ namespace ForestOverlay.Game
             public StandIn By;
             public int Logs = -1;         // the run's building of recorded logs it is, or is part of
             public int Thing = -1;        // the run's building it is part of (SceneStage)
+            public Actor Next;            // on a raft that went on, the same part followed again: from there on that one says
             public float Reach = 0.5f;    // how far from there the one a load brings back can stand
             public Vector3 Log;           // where the recorded log stands
             public List<Actor> Same;      // others that may move the same log: a gate used, hit and used again
@@ -637,9 +638,11 @@ namespace ForestOverlay.Game
             return plays.GetCurrentAnimatorStateInfo(0).fullPathHash.ToString(CultureInfo.InvariantCulture) != t.Clips[0].State;
         }
 
+        private static bool Followed(Actor a, float t) { return a.Next != null && t >= a.Next.Track.From; }
+
         private bool Due(Actor a, float t)
         {
-            return a.Track.Shown(t) || a.Rests && t < a.Track.From && (a.Under == null || t >= _run.Buildings[a.Under.Building].T);
+            return a.Track.Shown(t) && !Followed(a, t) || a.Rests && t < a.Track.From && (a.Under == null || t >= _run.Buildings[a.Under.Building].T);
         }
 
         private void KeepSeen(Actor a)
@@ -872,6 +875,13 @@ namespace ForestOverlay.Game
             }
             // A building shown as the run drew it: its flames and lights are what is wanted of this one.
             if (_scene.Covers(first.Track)) SceneStage.Bare(g);
+            for (int i = 0; s.Carried && i < s.For.Count; i++)
+                for (int k = 0; k < s.For.Count; k++)
+                {
+                    Actor a = s.For[i], b = s.For[k];
+                    if (a.Track.Sort != PartTrack.Switch || b.Track.Sort != PartTrack.Switch || a.Kind != b.Kind || a.Member != b.Member || !ReferenceEquals(a.Target, b.Target) || b.Track.From <= a.Track.From) continue;
+                    if (a.Next == null || b.Track.From < a.Next.Track.From) a.Next = b;
+                }
             if (Draws(g)) s.Building = hit >= 0 ? hit : BuildingOf(first, root, g.transform.position, live ? 5f : 30f);
             _standIns.Add(s);
         }
@@ -880,9 +890,12 @@ namespace ForestOverlay.Game
         private bool Beside(Actor first, Actor a, Vector3 at)
         {
             if ((at - a.Track.P).sqrMagnitude <= 0.0025f) return true;
-            Vector3 p = a.Track.P;
+            // From the earlier to the later: a load may have put another raft in its place since.
+            bool later = a.Track.From > first.Track.From;
+            Actor from = later ? first : a, to = later ? a : first;
+            Vector3 p = later ? at : a.Track.P;
             Quaternion r = Quaternion.identity;
-            return a.Thing == first.Thing && _scene.Carry(a.Thing, a.Track.From, first.Track.From, ref p, ref r) && (at - p).sqrMagnitude <= OnRaft * OnRaft;
+            return _scene.Carry(from.Thing, from.Track.From, to.Track.From, from.Reach, ref p, ref r) && (p - (later ? a.Track.P : at)).sqrMagnitude <= OnRaft * OnRaft;
         }
 
         private const float HitReach = 0.05f, OnRaft = 0.3f;
@@ -1163,7 +1176,7 @@ namespace ForestOverlay.Game
                 for (int k = 0; k < s.For.Count; k++)
                 {
                     PartTrack p = s.For[k].Track;
-                    if (!p.Shown(t)) continue;
+                    if (!p.Shown(t) || Followed(s.For[k], t)) continue;
                     up = true;
                     stands |= _scene.Stands(s.For[k].Thing, t, s.For[k].Reach);
                     // A burnt down fire has gone, whether it was hit before or not.
@@ -1180,7 +1193,7 @@ namespace ForestOverlay.Game
                 {
                     Vector3 p = s.P;
                     Quaternion r = s.R;
-                    if (_scene.Carry(s.For[0].Thing, s.For[0].Track.From, t, ref p, ref r))
+                    if (_scene.Carry(s.For[0].Thing, s.For[0].Track.From, t, s.For[0].Reach, ref p, ref r))
                     {
                         s.Holder.transform.position = p;
                         s.Holder.transform.rotation = r;

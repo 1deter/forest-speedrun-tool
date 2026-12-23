@@ -299,16 +299,17 @@ namespace ForestOverlay.Game
             if (_set == null || string.IsNullOrEmpty(track.Path)) return -1;
             int cut = track.Path.IndexOf('/');
             string root = HungState.Name(PropSet.KindOf(cut < 0 ? track.Path : track.Path.Substring(0, cut)));
-            // Its script is on the building itself: nothing further off is meant.
-            return _set.ThingAt(root, track.P, track.From, cut < 0 ? 3f : 40f);
+            // Its script is on the building itself: nothing further off is meant. Of a log the place is its own.
+            PartKind kind = PartTable.Of(track);
+            return _set.ThingAt(root, track.P, track.From, cut < 0 && kind != null && !kind.Each ? 3f : 40f);
         }
 
         /// Where what stood so at `from`, on that building, is at `to`; false when that building never moved.
-        public bool Carry(int thing, float from, float to, ref Vector3 p, ref Quaternion r)
+        public bool Carry(int thing, float from, float to, float reach, ref Vector3 p, ref Quaternion r)
         {
             if (_set == null || thing < 0) return false;
             Turn q = new Turn(r.x, r.y, r.z, r.w);
-            if (!_set.Carry(thing, from, to, ref p, ref q)) return false;
+            if (!_set.Carry(thing, from, to, reach, ref p, ref q)) return false;
             r = QuaternionOf(q);
             return true;
         }
