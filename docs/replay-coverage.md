@@ -96,7 +96,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game); a stick put in is brown (T-1585, seen in game) and a ghost before that, also when it is still in the live blueprint (T-1587, not yet seen in game) |
+| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit (a heap of whole copies until T-1589, not yet seen in game), collapse, also of what the run built (T-1213, not yet seen in game); a stick put in is brown (T-1585, seen in game) and a ghost before that, also when it is still in the live blueprint (T-1587, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
 | Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |

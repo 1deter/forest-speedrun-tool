@@ -728,6 +728,9 @@ namespace ForestOverlay.Game
             bool live = first.Owner != null;
             Component prefab = live ? first.Owner : PrefabOf(first);
             if (prefab == null) return;
+            // Of a building the run did not put up nobody knows here how it stood: a hit log alone does not say.
+            int hit = Hit(first) ? HitOf(first, prefab) : -1;
+            if (Hit(first) && hit < 0) return;
             StandIn s = new StandIn();
             GameObject root = prefab.transform.root.gameObject;
             if (live)
@@ -740,27 +743,47 @@ namespace ForestOverlay.Game
             s.Holder = new GameObject("ForestOverlay_StandIn");
             s.Holder.SetActive(false);
             GameObject g = UnityEngine.Object.Instantiate(root, s.Holder.transform) as GameObject;
-            Component[] mine = root.GetComponentsInChildren(first.Kind.Type, true), theirs = g.GetComponentsInChildren(first.Kind.Type, true);
-            int at = Array.IndexOf(mine, prefab);
-            if (at < 0 || at >= theirs.Length) { UnityEngine.Object.Destroy(s.Holder); return; }
-            Component owner = theirs[at];
-            // Turned and put so that the part the recording names stands where it stood.
-            GameObject known = first.Kind.Each ? Named(first, owner) : owner.gameObject;
+            Dictionary<Type, Component[]> mine = new Dictionary<Type, Component[]>(), theirs = new Dictionary<Type, Component[]>();
+            Component[] of = mine[first.Kind.Type] = root.GetComponentsInChildren(first.Kind.Type, true), its = theirs[first.Kind.Type] = g.GetComponentsInChildren(first.Kind.Type, true);
+            int at = Array.IndexOf(of, prefab);
+            if (at < 0 || at >= its.Length) { UnityEngine.Object.Destroy(s.Holder); return; }
+            Component owner = its[at];
+            // Turned and put so that the part the recording names stands where it stood; a hit one as the run put it up.
+            GameObject known = hit >= 0 ? g : first.Kind.Each ? Named(first, owner) : owner.gameObject;
             if (known == null) { UnityEngine.Object.Destroy(s.Holder); return; }
-            Vector3 place = known.transform.position;
+            Vector3 place = known.transform.position, to = hit >= 0 ? _run.Buildings[hit].P : first.Track.P;
             Turn r = first.Track.R;
-            Quaternion turn = new Quaternion(r.X, r.Y, r.Z, r.W) * Quaternion.Inverse(known.transform.rotation);
-            // Everything the run says of this one, by whichever of its scripts of that kind.
+            Quaternion turn = (hit >= 0 ? Quaternion.Euler(_run.Buildings[hit].Euler) : new Quaternion(r.X, r.Y, r.Z, r.W)) * Quaternion.Inverse(known.transform.rotation);
+            // Everything the run says of this one, by whichever of its scripts.
             List<Component> owners = new List<Component>();
+            List<GameObject> logs = new List<GameObject>();
+            Dictionary<Component, Drawn> drawn = new Dictionary<Component, Drawn>();
             for (int i = 0; i < _actors.Count; i++)
             {
                 Actor a = _actors[i];
-                if (a.By != null || a.Logs >= 0 || a.Track.Sort == PartTrack.Piece || a.Kind.Type != first.Kind.Type || (a.Owner == null) == live) continue;
-                for (int k = 0; k < theirs.Length; k++)
+                if (a.By != null || a.Logs >= 0 || a.Track.Sort == PartTrack.Piece || (a.Owner == null) == live) continue;
+                if (a.Kind.Type != first.Kind.Type && (live || !a.Kind.Built)) continue;
+                if (!theirs.TryGetValue(a.Kind.Type, out its))
                 {
-                    if (a != first && (turn * (PlaceOf(a, theirs[k]) - place) + first.Track.P - a.Track.P).sqrMagnitude > 0.0025f) continue;
+                    mine[a.Kind.Type] = root.GetComponentsInChildren(a.Kind.Type, true);
+                    theirs[a.Kind.Type] = its = g.GetComponentsInChildren(a.Kind.Type, true);
+                }
+                for (int k = 0; k < its.Length; k++)
+                {
+                    GameObject log = null;
+                    if (Hit(a))
+                    {
+                        Drawn d;
+                        if (!drawn.TryGetValue(its[k], out d)) drawn[its[k]] = d = new Drawn(its[k], turn, place, to);
+                        int n = LogMatch.Nearest(d.Places, d.Turns, d.Taken, a.Track.P, a.Track.R, HitReach);
+                        if (n < 0) continue;
+                        d.Taken[n] = true;
+                        log = d.Things[n];
+                    }
+                    else if (a != first && (turn * (PlaceOf(a, its[k]) - place) + to - a.Track.P).sqrMagnitude > 0.0025f) continue;
                     s.For.Add(a);
-                    owners.Add(a == first ? owner : theirs[k]);
+                    owners.Add(a == first && log == null ? owner : its[k]);
+                    logs.Add(log);
                     break;
                 }
             }
@@ -770,9 +793,9 @@ namespace ForestOverlay.Game
             {
                 Actor a = s.For[i];
                 a.By = s;
-                a.Reads = mine[Array.IndexOf(theirs, owners[i])];
+                a.Reads = mine[a.Kind.Type][Array.IndexOf(theirs[a.Kind.Type], owners[i])];
                 // `%root` of the copy is the copy, not what holds it.
-                a.Target = a.Member == "%root" ? g : Named(a, owners[i]);
+                a.Target = logs[i] != null ? logs[i] : a.Member == "%root" ? g : Named(a, owners[i]);
                 Animation legacy = a.Target != null && a.Track.Sort == PartTrack.Clip ? a.Target.GetComponent<Animation>() : null;
                 if (legacy != null && !clips.Contains(legacy)) clips.Add(legacy);
             }
@@ -804,14 +827,65 @@ namespace ForestOverlay.Game
             }
             // The holder at the origin until here: now so that the owner stands as recorded.
             s.Holder.transform.rotation = turn;
-            s.Holder.transform.position = first.Track.P - turn * place;
+            s.Holder.transform.position = to - turn * place;
             if (live)
             {
                 Component from = PrefabOf(first);
                 root = from != null ? from.transform.root.gameObject : null;
             }
-            if (Draws(g)) s.Building = BuildingOf(first, root, g.transform.position, live ? 5f : 30f);
+            if (Draws(g)) s.Building = hit >= 0 ? hit : BuildingOf(first, root, g.transform.position, live ? 5f : 30f);
             _standIns.Add(s);
+        }
+
+        private const float HitReach = 0.05f;
+
+        // A log a hit turned: known by where it lay, its number is another one in the prefab.
+        private static bool Hit(Actor a) { return a.Kind.Each && a.Track.Sort == PartTrack.Move && a.Member.StartsWith("%r", StringComparison.Ordinal); }
+
+        // What is drawn below a script, where it lies once the copy stands in its place.
+        private sealed class Drawn
+        {
+            public readonly GameObject[] Things;
+            public readonly Vector3[] Places;
+            public readonly Turn[] Turns;
+            public readonly bool[] Taken;
+
+            public Drawn(Component below, Quaternion turn, Vector3 place, Vector3 to)
+            {
+                List<GameObject> all = new List<GameObject>();
+                PartTable.Objects(below, "%r", all);
+                Things = all.ToArray();
+                Places = new Vector3[Things.Length];
+                Turns = new Turn[Things.Length];
+                Taken = new bool[Things.Length];
+                for (int i = 0; i < Things.Length; i++)
+                {
+                    Places[i] = turn * (Things[i].transform.position - place) + to;
+                    Quaternion q = turn * Things[i].transform.rotation;
+                    Turns[i] = new Turn(q.x, q.y, q.z, q.w);
+                }
+            }
+        }
+
+        // The run's building that has a log where this one lay; -1 for none.
+        private int HitOf(Actor a, Component prefab)
+        {
+            Transform root = prefab.transform.root;
+            PartTable.Objects(prefab, "%r", _objects);
+            int best = -1;
+            float at = HitReach * HitReach;
+            for (int i = 0; i < _run.Buildings.Count; i++)
+            {
+                RunBuilding b = _run.Buildings[i];
+                if (b.State != RunBuilding.Built || b.T > a.Track.From + 1f || (b.P - a.Track.P).sqrMagnitude > 1600f || Taken(i)) continue;
+                Quaternion turn = Quaternion.Euler(b.Euler) * Quaternion.Inverse(root.rotation);
+                for (int k = 0; k < _objects.Count; k++)
+                {
+                    float d = (turn * (_objects[k].transform.position - root.position) + b.P - a.Track.P).sqrMagnitude;
+                    if (d < at) { at = d; best = i; }
+                }
+            }
+            return best;
         }
 
         private bool Draws(GameObject g)
@@ -945,14 +1019,18 @@ namespace ForestOverlay.Game
             {
                 StandIn s = _standIns[i];
                 bool up = false;
-                bool gone = true;
+                bool gone = true, ends = false;
                 for (int k = 0; k < s.For.Count; k++)
                 {
                     PartTrack p = s.For[k].Track;
                     if (!p.Shown(t)) continue;
                     up = true;
-                    gone &= s.For[k].Kind.EndsGone && p.Steps != null && p.StepAt(t) == 0;
+                    // A burnt down fire has gone, whether it was hit before or not.
+                    if (!s.For[k].Kind.EndsGone) continue;
+                    ends = true;
+                    gone &= p.Steps != null && p.StepAt(t) == 0;
                 }
+                gone &= ends;
                 s.Gone = up && gone;
                 up &= !gone;
                 if (s.Holder != null && s.Holder.activeSelf != up) s.Holder.SetActive(up);
