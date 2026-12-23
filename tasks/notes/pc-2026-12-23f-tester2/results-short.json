@@ -1,0 +1,100 @@
+{
+ "when": "2026-12-23 16:05",
+ "version": "0.24.495",
+ "kinds": {
+  "FireStand": {
+   "t": {
+    "before": 42.2824,
+    "blueprint": 44.1727,
+    "built": 45.7557,
+    "used": 48.0589,
+    "after": 49.1048
+   },
+   "use": "used: Fire2.Action_LightFire BuildingHealth.LocalizedHit"
+  },
+  "LogHolder": {
+   "t": {
+    "before": 26.1038,
+    "blueprint": 27.9839,
+    "built": 29.5586,
+    "used": 31.866,
+    "after": 32.9144
+   },
+   "use": "used: ItemHolder.ItemsRender#0 BuildingHealth.LocalizedHit"
+  },
+  "WallEx": {
+   "t": {
+    "before": 50.3661,
+    "blueprint": 52.2592,
+    "built": 53.849,
+    "used": 56.1563,
+    "after": 57.202
+   },
+   "use": "used: BuildingHealth.LocalizedHit",
+   "fail": "nothing stands there: nothing left to finish"
+  },
+  "Floor": {
+   "t": {
+    "before": 9.9152,
+    "blueprint": 11.8093,
+    "built": 13.3934,
+    "used": 15.7028,
+    "after": 16.7604
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Bed": {
+   "t": {
+    "before": 34.1762,
+    "blueprint": 36.0668,
+    "built": 37.6502,
+    "used": 39.9528,
+    "after": 41.016
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "FloorHole": {
+   "t": {
+    "before": 18.0218,
+    "blueprint": 19.9044,
+    "built": 21.4887,
+    "used": 23.7972,
+    "after": 24.8438
+   },
+   "use": "nothing to use",
+   "fail": "nothing stands there: nothing left to finish"
+  },
+  "LogHolderLarge": {
+   "t": {
+    "before": 1.8056,
+    "blueprint": 3.7086,
+    "built": 5.2867,
+    "used": 7.6041,
+    "after": 8.6527
+   },
+   "use": "used: ItemHolder.ItemsRender#0 BuildingHealth.LocalizedHit"
+  },
+  "WallExH": {
+   "t": {
+    "before": 58.4745,
+    "blueprint": 60.3664,
+    "built": 61.9482,
+    "used": 64.2542,
+    "after": 65.31
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Swap_Floor": {
+   "t": {
+    "before": 66.5722,
+    "blueprint": 68.4562,
+    "built": 70.0325,
+    "used": 72.3464,
+    "after": 73.3911
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  }
+ },
+ "cost": "17 buildings, 4263 meshes; find 0.224 ms (worst 0.287), read 0.274 ms (worst 0.368) = 0.064 us a mesh, 100 meshes 0.006 ms; garbage 0 bytes a round (-6)",
+ "length": "01:13.818"
+}

@@ -1,0 +1,32 @@
+## A a heap of copies of the building
+  used: 5 kinds: TrapRope 140, DryingRackLite 54, BoneBasket 46, ArrowBasket 38, EffigyEx 36
+## B another mesh at the same place (log variant or detail level)
+  blueprint: 1 kinds: TrapRope 3
+## C the coarse detail level drawn as well
+  blueprint: 13 kinds: ArrowBasket 1, BoneBasket 1, CeilingSkullLight 1, Chair 1, ClimbingRope 1, Decoration_BoneChandelier 1, Decoration_StickFrame 1, Decoration_Trophy 1, Decoration_WallWeaponHolder 1, Decoration_skull 1, DryingRackLite 1, EffigyEx 1, StickMarker 1
+  built: 13 kinds: ArrowBasket 2, BoneBasket 1, CeilingSkullLight 1, Chair 1, ClimbingRope 1, Decoration_BoneChandelier 1, Decoration_StickFrame 1, Decoration_Trophy 1, Decoration_WallWeaponHolder 1, Decoration_skull 1, DryingRackLite 1, EffigyEx 1, StickMarker 1
+  used: 11 kinds: CeilingSkullLight 2, Chair 2, ClimbingRope 2, Decoration_BoneChandelier 2, Decoration_StickFrame 2, Decoration_Trophy 2, Decoration_WallWeaponHolder 2, Decoration_skull 2, DryingRackLite 2, EffigyEx 2, StickMarker 2
+## D material
+  blueprint: 10 kinds: Decoration_BoneChandelier 44, Decoration_WallPlantPot 25, Decoration_BoneFrame 5, Decoration_StickFrame 5, TreeSapCollector 5, CeilingSkullLight 2, Decoration_skull 2, Decoration_Trophy 1, Decoration_deerSkin 1, Decoration_rabbitSkin 1
+## E missing
+  blueprint: 4 kinds: TrapRope 5, EffigyEx 2, ClimbingRope 1, Decoration_GroundWeaponHolder 1
+  used: 2 kinds: TrapRope 4, BoneBasket 2
+## E moved
+  used: 1 kinds: TrapRope 2
+## E size
+  used: 1 kinds: TrapRope 4
+## E too much
+  blueprint: 4 kinds: TrapRope 10, ClimbingRope 2, StickMarker 2, Decoration_WallPlantPot 1
+  built: 1 kinds: StickMarker 2
+  used: 2 kinds: DryingRackLite 6, StickMarker 4
+## E turned
+  blueprint: 1 kinds: Decoration_BoneFrame 1
+## particles and lights missing
+  built: 4 kinds: EffigyEx 2, CeilingSkullLight 1, Decoration_BoneChandelier 1, Decoration_GroundWeaponHolder 1
+  used: 4 kinds: EffigyEx 4, CeilingSkullLight 2, Decoration_GroundWeaponHolder 2, Decoration_skull 2
+## z layer or shadow alone
+  blueprint: 21 kinds: Decoration_BoneChandelier 44, MomEffigySitting 40, Chair 32, BoneChair 31, ArrowBasket 25, Decoration_WallPlantPot 25, BoneBasket 21, StickMarker 7, TrapRope 6, Decoration_BoneFrame 5, Decoration_StickFrame 5, DryingRackLite 5, EffigyEx 5, TreeSapCollector 5, CeilingSkullLight 2, Decoration_WallWeaponHolder 2, Decoration_skull 2, ClimbingRope 1, Decoration_Trophy 1, Decoration_deerSkin 1, Decoration_rabbitSkin 1
+## z world round it (rocks, bushes, animals)
+  blueprint: 6 kinds: TrapRope 2, ArrowBasket 1, CeilingSkullLight 1, Chair 1, ClimbingRope 1, TreeSapCollector 1
+  built: 4 kinds: ArrowBasket 3, CeilingSkullLight 1, Decoration_Trophy 1, TreeSapCollector 1
+  used: 15 kinds: Decoration_WallPlantPot 6, BoneChair 4, Decoration_StickFrame 4, Decoration_rabbitSkin 4, Decoration_skull 4, ArrowBasket 3, BoneBasket 3, CeilingSkullLight 2, Chair 2, Decoration_BoneFrame 2, Decoration_GroundWeaponHolder 2, Decoration_Trophy 2, StickMarker 2, TrapRope 2, TreeSapCollector 2

@@ -1,0 +1,281 @@
+{
+ "when": "2026-12-23 16:10",
+ "version": "0.24.495",
+ "kinds": {
+  "Garden": {
+   "t": {
+    "before": 107.0382,
+    "blueprint": 108.9212,
+    "built": 110.5062,
+    "used": 112.8103,
+    "after": 113.8544
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallDefensive": {
+   "t": {
+    "before": 66.5454,
+    "blueprint": 68.4382,
+    "built": 70.0137,
+    "used": 72.3191,
+    "after": 73.3655
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallDefensiveGate": {
+   "t": {
+    "before": 18.0056,
+    "blueprint": 19.8939,
+    "built": 21.4794,
+    "used": 23.7849,
+    "after": 24.834
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "RockPathEx": {
+   "t": {
+    "before": 74.6418,
+    "blueprint": 76.5293,
+    "built": 78.1167,
+    "used": 80.4167,
+    "after": 81.4646
+   },
+   "use": "nothing to use"
+  },
+  "Foundation": {
+   "t": {
+    "before": 82.7258,
+    "blueprint": 84.6214,
+    "built": 86.2091,
+    "used": 88.5158,
+    "after": 89.5737
+   },
+   "use": "nothing to use"
+  },
+  "PlatformBridge": {
+   "t": {
+    "before": 90.8444,
+    "blueprint": 92.7365,
+    "built": 94.3179,
+    "used": 96.6243,
+    "after": 97.6789
+   },
+   "use": "nothing to use",
+   "fail": "FAIL Ghost_Ex_Bridge(Clone) NullReferenceException Object reference not set to an instance of an object; built"
+  },
+  "WallEx": {
+   "t": {
+    "before": 115.1143,
+    "blueprint": 116.9988,
+    "built": 118.5889,
+    "used": 120.8938,
+    "after": 121.9438
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "RoofOLD": {
+   "t": {
+    "before": 204.156,
+    "blueprint": 206.0459,
+    "built": 207.6208,
+    "used": 209.9341,
+    "after": 210.9821
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Roof": {
+   "t": {
+    "before": 196.0606,
+    "blueprint": 197.9549,
+    "built": 199.5347,
+    "used": 201.8435,
+    "after": 202.8916
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Stairs": {
+   "t": {
+    "before": 212.2588,
+    "blueprint": 214.1448,
+    "built": 215.7212,
+    "used": 218.0298,
+    "after": 219.0773
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Coaster": {
+   "t": {
+    "before": 179.8807,
+    "blueprint": 181.7712,
+    "built": 183.3505,
+    "used": 185.658,
+    "after": 186.7043
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "StickFence": {
+   "t": {
+    "before": 163.6802,
+    "blueprint": 165.5639,
+    "built": 167.1443,
+    "used": 169.4604,
+    "after": 170.5073
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "RockFence": {
+   "t": {
+    "before": 123.2091,
+    "blueprint": 125.0977,
+    "built": 126.675,
+    "used": 128.9842,
+    "after": 130.0329
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallDefensiveReinforcement": {
+   "t": {
+    "before": 147.5095,
+    "blueprint": 149.3991,
+    "built": 150.9791,
+    "used": 153.2801,
+    "after": 154.327
+   },
+   "use": "nothing to use",
+   "fail": "FAIL Ghost_Ex_WallDefensiveChunkReinforcement(Clone) NullReferenceException Object reference not set to an instance of an object; built"
+  },
+  "BoneFence": {
+   "t": {
+    "before": 9.9174,
+    "blueprint": 11.8017,
+    "built": 13.3814,
+    "used": 15.6858,
+    "after": 16.7362
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Dock": {
+   "t": {
+    "before": 98.9466,
+    "blueprint": 100.8365,
+    "built": 102.4184,
+    "used": 104.7215,
+    "after": 105.7709
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallExH": {
+   "t": {
+    "before": 1.8057,
+    "blueprint": 3.7166,
+    "built": 5.2932,
+    "used": 7.6065,
+    "after": 8.6557
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Crane": {
+   "t": {
+    "before": 42.2782,
+    "blueprint": 44.1666,
+    "built": 45.7456,
+    "used": 48.0489,
+    "after": 49.0954
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Zipline": {
+   "t": {
+    "before": 26.1048,
+    "blueprint": 27.9927,
+    "built": 29.5701,
+    "used": 31.8816,
+    "after": 32.9292
+   },
+   "use": "used: ItemHolder.ItemsRender#0 BuildingHealth.LocalizedHit"
+  },
+  "ZiplineTree": {
+   "t": {
+    "before": 58.4574,
+    "blueprint": 60.3488,
+    "built": 61.9261,
+    "used": 64.2336,
+    "after": 65.2816
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "GardenEx": {
+   "t": {
+    "before": 50.3568,
+    "blueprint": 52.2393,
+    "built": 53.8194,
+    "used": 56.1355,
+    "after": 57.1823
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallSmall": {
+   "t": {
+    "before": 171.7776,
+    "blueprint": 173.6602,
+    "built": 175.2481,
+    "used": 177.5636,
+    "after": 178.6129
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "UndergroundGardenEx": {
+   "t": {
+    "before": 34.1925,
+    "blueprint": 36.0761,
+    "built": 37.6529,
+    "used": 39.9567,
+    "after": 41.0036
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Swap_AnimalTrap": {
+   "t": {
+    "before": 131.3017,
+    "blueprint": 133.1933,
+    "built": 134.7697,
+    "used": 137.0819,
+    "after": 138.1307
+   },
+   "use": "used: trapTrigger.SprungTrap BuildingHealth.LocalizedHit"
+  },
+  "Swap_Floor": {
+   "t": {
+    "before": 155.5914,
+    "blueprint": 157.4785,
+    "built": 159.0595,
+    "used": 161.371,
+    "after": 162.4159
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Swap_Platform": {
+   "t": {
+    "before": 187.9666,
+    "blueprint": 189.8525,
+    "built": 191.4339,
+    "used": 193.7415,
+    "after": 194.7888
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Swap_WeaponHolderDecoration": {
+   "t": {
+    "before": 139.396,
+    "blueprint": 141.2854,
+    "built": 142.8776,
+    "used": 145.1856,
+    "after": 146.233
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  }
+ },
+ "cost": "36 buildings, 4107 meshes; find 0.247 ms (worst 0.266), read 0.198 ms (worst 0.229) = 0.048 us a mesh, 100 meshes 0.005 ms; garbage 0 bytes a round (7)",
+ "length": "03:39.501",
+ "size": "44 KB (20261223_161031_219.501.run.fpk)"
+}
