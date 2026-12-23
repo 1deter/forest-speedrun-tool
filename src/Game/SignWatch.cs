@@ -173,7 +173,7 @@ namespace ForestOverlay.Game
             {
                 _set = set;
                 _failed = false;
-                for (int i = 0; i < Icons.Count; i++) { Icons[i].Track = null; Icons[i].Placed = false; }
+                for (int i = 0; i < Icons.Count; i++) { Icons[i].Track = null; Icons[i].Placed = false; Icons[i].NextLook = 0f; }
             }
             if (_layer == null) _layer = UiWatch.MarkLayer();
             bool drawn = _layer == null || _layer.isActiveAndEnabled;
@@ -207,10 +207,11 @@ namespace ForestOverlay.Game
                 if (n.Track != null) set.Gone(n.Track, t);
                 n.Track = null;
                 n.Placed = false;
+                n.NextLook = 0f;
                 return;
             }
             if (!n.Placed) return;   // not ahead of the runner since it came
-            if (n.Track == null || t >= n.NextLook)
+            if (t >= n.NextLook)
             {
                 bool other = Looked(n);
                 n.NextLook = t + LookStep;
@@ -222,7 +223,7 @@ namespace ForestOverlay.Game
                     return;
                 }
             }
-            set.Move(n.Track, t, n.P, n.Far);
+            if (n.Track != null) set.Move(n.Track, t, n.P, n.Far);   // null: the run holds no more, or no picture
         }
 
         private static bool On(Icon n)
