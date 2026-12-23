@@ -34,7 +34,7 @@ namespace ForestOverlay.Game
     // (UiTrack.Extra on), so a kind nobody thought of is in the run too. A key that stands on a part of the
     // HUD that is none is said in the log, once each.
     //
-    // THE LINES AT THE BOTTOM LEFT (T-1603; game-notes *The bottom-left HUD messages*) are the last card:
+    // THE LINES AT THE BOTTOM LEFT (T-1603; game-notes *The bottom-left HUD messages*) are a card too:
     // what is switched on in HudGui.Grid, in every view and menu, since the grid itself is off with
     // the bag. The game takes them from a pool, so each that comes up is named by its kind and which of
     // that kind it is, not by its place in the grid.
@@ -601,7 +601,8 @@ namespace ForestOverlay.Game
             if (!up) { if (c.Up) Away(c, t); return; }
             bool look = !c.Up || t >= c.Next;
             c.Up = true;
-            if (!look && (t >= c.Lively || t < c.Last + LineStep)) return;
+            // A slide of an options page is a thousand states: they leave room for the rest of the run.
+            if (!look && (t >= c.Lively || t < c.Last + LineStep || set.States.Count > UiTrack.MaxStates / 2)) return;
             c.Last = t;
             if (look)
             {

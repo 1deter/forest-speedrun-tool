@@ -23,7 +23,7 @@ namespace ForestOverlay.Game
     // game has them. The watcher's own are hidden with their camera
     // (PromptStage.HideGame).
     //
-    // The game's lines at the bottom left (T-1603) are its last card, in every view, as the dial is:
+    // The game's lines at the bottom left (T-1603) are a card of it, in every view, as the dial is:
     // each a copy of the game's own of that kind, at the place the watcher's grid has when it is
     // not away (Game/GameHudLines). They fade out while the replay bar is up (T-1608).
     //
