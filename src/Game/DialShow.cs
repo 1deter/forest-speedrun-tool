@@ -93,6 +93,93 @@ namespace ForestOverlay.Game
             if (_lens != null && _lens.enabled != apart) _lens.enabled = apart;
         }
 
+        // --- where the dial stands on the screen (T-1609: the replay bar ends before it) ------
+
+        private static readonly int[] Body = { StatDial.Health, StatDial.Stamina, StatDial.Energy, StatDial.ColdArmour, StatDial.Armour, StatDial.Stomach, StatDial.Water };
+        private PropertyInfo _corners;
+        private Type _cornersOf;
+        private Rect _box;
+        private bool _boxOk, _boxLogged;
+        private int _boxWhy, _boxWhyLogged;        // why not measured: 1 no HUD, 2 the HUD is off, 3 no ring, 4 not at the lower right
+        private float _boxAt = -10f, _boxW, _boxH;
+
+        /// The dial's box in screen pixels, y down: its rings' corners (UIWidget.worldCorners)
+        /// through its camera. The run's copies when it shows them (the game's own are drawn at
+        /// no size then), else the game's own. False with SHOW HUD off, before a save is loaded,
+        /// or when what is measured is no dial at the lower right. Measured once a second.
+        public bool Box(out Rect box)
+        {
+            float now = Time.unscaledTime;
+            if (now - _boxAt >= 1f || _boxW != Screen.width || _boxH != Screen.height)
+            {
+                _boxAt = now;
+                _boxW = Screen.width;
+                _boxH = Screen.height;
+                _boxWhy = 0;
+                try { _boxOk = Measure(out _box); }
+                catch (Exception) { _boxOk = false; _boxWhy = 3; }
+                if (!_boxOk && _boxWhy > 1 && _boxWhy != _boxWhyLogged)
+                {
+                    _boxWhyLogged = _boxWhy;
+                    string why = _boxWhy == 2 ? "the game's HUD is off" : _boxWhy == 3 ? "its rings could not be read" : "what was read is not at the lower right";
+                    _log.LogInfo("Replay dial: not measured on the screen (" + why + ") - the replay bar keeps its full width.");
+                }
+                if (_boxOk && !_boxLogged)
+                {
+                    _boxLogged = true;
+                    _log.LogInfo("Replay dial: on the screen at " + _box.xMin.ToString("0") + ", " + _box.yMin.ToString("0") + " to " + _box.xMax.ToString("0") + ", " + _box.yMax.ToString("0") +
+                                 " of " + Screen.width + " x " + Screen.height + " - the replay bar ends before it.");
+                }
+            }
+            box = _box;
+            return _boxOk;
+        }
+
+        private bool Measure(out Rect box)
+        {
+            box = new Rect();
+            UnityEngine.Object hud = _hud != null ? _hud : DialParts.Hud();
+            if (hud == null) { _boxWhy = 1; return false; }
+            Camera cam = _camera != null ? _camera : DialParts.Piece(hud, StatDial.Shown) as Camera;
+            GameObject toggle = DialParts.Field(hud, DialParts.Switch) as GameObject;
+            if (cam == null || !cam.isActiveAndEnabled || (toggle != null && !toggle.activeInHierarchy)) { _boxWhy = 2; return false; }
+            float l = float.MaxValue, t = float.MaxValue, r = float.MinValue, b = float.MinValue;
+            int n = 0;
+            for (int i = 0; i < Body.Length; i++)
+            {
+                Component c = Ring(hud, Body[i]);
+                if (c == null || c.transform.lossyScale == Vector3.zero) continue;
+                if (_corners == null || _cornersOf != c.GetType())
+                {
+                    _cornersOf = c.GetType();
+                    _corners = _cornersOf.GetProperty("worldCorners", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                }
+                Vector3[] at = _corners != null ? _corners.GetValue(c, null) as Vector3[] : null;
+                if (at == null) continue;
+                for (int k = 0; k < at.Length; k++)
+                {
+                    Vector3 s = cam.WorldToScreenPoint(at[k]);
+                    float y = Screen.height - s.y;
+                    if (s.x < l) l = s.x;
+                    if (s.x > r) r = s.x;
+                    if (y < t) t = y;
+                    if (y > b) b = y;
+                    n++;
+                }
+            }
+            if (n == 0 || !ReplayBarLayout.DialPlausible(l, t, r, b, Screen.width, Screen.height)) { _boxWhy = n == 0 ? 3 : 4; return false; }
+            box = Rect.MinMaxRect(l, t, r, b);
+            return true;
+        }
+
+        // A ring of the dial: the run's copy while one stands in for it, else the game's own.
+        private Component Ring(UnityEngine.Object hud, int piece)
+        {
+            for (int i = 0; i < _parts.Count; i++)
+                if (_parts[i].Piece == piece && _parts[i].Copy != null) return _parts[i].Draws;
+            return DialParts.Piece(hud, piece) as Component;
+        }
+
         /// The replay is over: the game's own again.
         public void Clear()
         {
@@ -115,6 +202,7 @@ namespace ForestOverlay.Game
             _lens = _prompts = null;
             _camera = null;
             _hud = null;
+            _boxAt = -10f;   // measured again from what stands there now
         }
 
         private void ShowMark(Part p)

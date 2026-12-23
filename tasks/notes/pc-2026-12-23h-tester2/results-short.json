@@ -1,0 +1,241 @@
+{
+ "when": "2026-12-23 18:11",
+ "version": "0.24.496",
+ "kinds": {
+  "Fire": {
+   "t": {
+    "before": 107.8503,
+    "blueprint": 109.7465,
+    "built": 111.3329,
+    "used": 113.6564,
+    "after": 114.7064
+   },
+   "use": "used: Fire2.Action_LightFire BuildingHealth.LocalizedHit"
+  },
+  "FireRockPit": {
+   "t": {
+    "before": 148.9465,
+    "blueprint": 150.831,
+    "built": 152.4179,
+    "used": 154.7307,
+    "after": 155.7789
+   },
+   "use": "used: Fire2.Action_LightFire BuildingHealth.LocalizedHit"
+  },
+  "FireStand": {
+   "t": {
+    "before": 26.0899,
+    "blueprint": 27.9704,
+    "built": 29.5507,
+    "used": 31.8627,
+    "after": 32.9171
+   },
+   "use": "used: Fire2.Action_LightFire BuildingHealth.LocalizedHit"
+  },
+  "Raft": {
+   "t": {
+    "before": 140.8334,
+    "blueprint": 142.7327,
+    "built": 144.3162,
+    "used": 146.6257,
+    "after": 147.6769
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "TrapDeadfall": {
+   "t": {
+    "before": 66.6625,
+    "blueprint": 68.5541,
+    "built": 70.1365,
+    "used": 72.4499,
+    "after": 73.5001
+   },
+   "use": "used: trapTrigger.SprungTrap BuildingHealth.LocalizedHit"
+  },
+  "TrapSpikedWall": {
+   "t": {
+    "before": 74.9762,
+    "blueprint": 76.8871,
+    "built": 78.4689,
+    "used": 80.7886,
+    "after": 81.8373
+   },
+   "use": "used: trapTrigger.SprungTrap BuildingHealth.LocalizedHit"
+  },
+  "Wall": {
+   "t": {
+    "before": 99.7359,
+    "blueprint": 101.6295,
+    "built": 103.2123,
+    "used": 105.5245,
+    "after": 106.5854
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallDefensive": {
+   "t": {
+    "before": 9.9491,
+    "blueprint": 11.8436,
+    "built": 13.4223,
+    "used": 15.7375,
+    "after": 16.7842
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallDefensiveGate": {
+   "t": {
+    "before": 124.3992,
+    "blueprint": 126.294,
+    "built": 127.8825,
+    "used": 130.1975,
+    "after": 131.2527
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallDoorway": {
+   "t": {
+    "before": 34.1823,
+    "blueprint": 36.0725,
+    "built": 37.6557,
+    "used": 39.9684,
+    "after": 41.019
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallWindow": {
+   "t": {
+    "before": 50.4306,
+    "blueprint": 52.3202,
+    "built": 53.9033,
+    "used": 56.2127,
+    "after": 57.2582
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "BonFire": {
+   "t": {
+    "before": 42.2833,
+    "blueprint": 44.1739,
+    "built": 45.7915,
+    "used": 48.1097,
+    "after": 49.1625
+   },
+   "use": "used: ItemHolder.ItemsRender#0 BuildingHealth.LocalizedHit Fire2.Action_LightFire"
+  },
+  "WallEx": {
+   "t": {
+    "before": 83.106,
+    "blueprint": 85.0001,
+    "built": 86.5926,
+    "used": 88.9047,
+    "after": 89.956
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallDefensiveReinforcement": {
+   "t": {
+    "before": 91.4265,
+    "blueprint": 93.3164,
+    "built": 94.8962,
+    "used": 97.2112,
+    "after": 98.2628
+   },
+   "use": "nothing to use",
+   "fail": "FAIL Ghost_Ex_WallDefensiveChunkReinforcement(Clone) NullReferenceException Object reference not set to an instance of an object; built"
+  },
+  "Decoration_WallWeaponHolder": {
+   "t": {
+    "before": 1.8038,
+    "blueprint": 3.7266,
+    "built": 5.3182,
+    "used": 7.6286,
+    "after": 8.6767
+   },
+   "use": "nothing to use"
+  },
+  "Decoration_WallPlantPot": {
+   "t": {
+    "before": 116.1706,
+    "blueprint": 118.172,
+    "built": 119.7596,
+    "used": 122.0764,
+    "after": 123.1244
+   },
+   "use": "nothing to use"
+  },
+  "RaftEx": {
+   "t": {
+    "before": 58.542,
+    "blueprint": 60.434,
+    "built": 62.0207,
+    "used": 64.3394,
+    "after": 65.394
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "ArmorMannequin": {
+   "t": {
+    "before": 173.4009,
+    "blueprint": 175.2837,
+    "built": 176.8567,
+    "used": 179.1542,
+    "after": 180.2036
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "RaftOarEx": {
+   "t": {
+    "before": 165.3503,
+    "blueprint": 167.2272,
+    "built": 168.7979,
+    "used": 171.1003,
+    "after": 172.1422
+   },
+   "use": "nothing to use"
+  },
+  "WallExH": {
+   "t": {
+    "before": 132.725,
+    "blueprint": 134.6116,
+    "built": 136.1928,
+    "used": 138.5042,
+    "after": 139.5642
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "FirePlace": {
+   "t": {
+    "before": 157.2488,
+    "blueprint": 159.1383,
+    "built": 160.7251,
+    "used": 163.0414,
+    "after": 164.0878
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "WallSmall": {
+   "t": {
+    "before": 18.0427,
+    "blueprint": 19.9231,
+    "built": 21.4932,
+    "used": 23.7879,
+    "after": 24.8311
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Cross": {
+   "t": {
+    "before": 181.4695,
+    "blueprint": 183.3624,
+    "built": 184.9454,
+    "used": 187.2518,
+    "after": 188.3025
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  }
+ },
+ "cost": "29 buildings, 5364 meshes; find 0.261 ms (worst 0.323), read 0.291 ms (worst 0.385) = 0.054 us a mesh, 100 meshes 0.005 ms; garbage 81 bytes a round (0)",
+ "recorder": "30 buildings, 918 meshes; 5238 readings, 0.075 ms each, worst 4.869 ms, 4 over 0.5 ms; sweep 50 m",
+ "length": "03:09.138",
+ "size": "98 KB (20261223_181204_189.138.run.fpk)"
+}

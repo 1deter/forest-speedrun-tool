@@ -169,27 +169,36 @@ namespace ForestOverlay.Core
         /// A key cap: dark fill, a 1 px light edge, the key's name in white.
         public static void DrawCap(Rect r, GUIContent c) { DrawCap(r, c, Full); }
 
-        public static void DrawCap(Rect r, GUIContent c, KeyLook k)
+        public static void DrawCap(Rect r, GUIContent c, KeyLook k) { DrawCap(r, c, k, Color.white); }
+
+        /// The same with its name and edge in `tint`: a cap whose word is under the mouse is
+        /// yellow with it (docs/ux.md check 49). White is the cap as it always is.
+        public static void DrawCap(Rect r, GUIContent c, KeyLook k, Color tint)
         {
+            bool tinted = tint != Color.white;
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             Texture2D white = Texture2D.whiteTexture;
             Color old = GUI.color;
             GUI.color = Faded(CapFill, Fade);
             WinPx.DrawTexture(r, white);
-            GUI.color = Faded(CapEdge, Fade);
+            GUI.color = Faded(tinted ? tint : CapEdge, Fade);
             WinPx.Frame(r, 1f, white);   // each corner once, on the fill's own outline (T-0962)
-            GUI.color = old;
-            CapParts p = PartsOf(c, k);
-            if (p == null) { WinPx.Label(r, c, k.Cap); return; }
-            // the text runs and the arrows from the left, the whole centred in the cap
-            float x = Mathf.Round(r.x + (r.width - p.Width) * 0.5f);
-            for (int i = 0; i < p.Count; i++)
+            GUI.color = tinted ? Faded(tint, old.a) : old;
+            try
             {
-                if (p.Arrow[i] >= 0) DrawArrow(new Rect(x, r.y, p.W[i], r.height), p.Arrow[i], k);
-                else WinPx.Label(new Rect(x, r.y, p.W[i] + 2f, r.height), p.Run[i], k.Cap);
-                x += p.W[i];
+                CapParts p = PartsOf(c, k);
+                if (p == null) { WinPx.Label(r, c, k.Cap); return; }
+                // the text runs and the arrows from the left, the whole centred in the cap
+                float x = Mathf.Round(r.x + (r.width - p.Width) * 0.5f);
+                for (int i = 0; i < p.Count; i++)
+                {
+                    if (p.Arrow[i] >= 0) DrawArrow(new Rect(x, r.y, p.W[i], r.height), p.Arrow[i], k);
+                    else WinPx.Label(new Rect(x, r.y, p.W[i] + 2f, r.height), p.Run[i], k.Cap);
+                    x += p.W[i];
+                }
             }
+            finally { GUI.color = old; }
         }
 
         // --- a cap's arrows, drawn (ModeKeyText writes them as the arrow characters) -----------
@@ -277,10 +286,8 @@ namespace ForestOverlay.Core
             Texture2D t = ArrowTexture(dir, px, k.Arrows);
             float y = Mathf.Round(box.y + (box.height - px) * 0.5f);
             float x = Mathf.Round(box.x + (box.width - px) * 0.5f);
-            Color old = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, old.a);
+            // in the cap's own colour (white, or the tint of a cap under the mouse), as its text is
             WinPx.DrawTexture(new Rect(x, y, px, px), t);
-            GUI.color = old;
         }
 
         // A white arrow (shaft and head, soft edges) in a px-square texture, one per direction,

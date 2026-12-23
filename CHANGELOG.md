@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.498 - 2026-12-23
+
+- Changed: In a replay the bar's timeline and its keys end before the game's stat dial, and a key turns gold together with its word under the mouse.
+- Changed: The first-start box can no longer be dragged, and the game darkens behind it.
+- Changed: The actions on the Runs tab are white, and gold under the mouse, like on every other tab.
+- Fixed: CHECK NOW on the Runs tab says when a check failed, and keeps the time of the last one that worked.
+- Fixed: The finish screen keeps its place on every screen shape. One you dragged on a screen of another shape than the layout was made on may need to be dragged once more.
+- Fixed: The notes in Edit HUD use the same font as the rows.
+- Fixed: Updating no longer turns off the Run timer value when your HUD profile file has no line for it. If v0.24.497 turned yours off, tick it again in Edit HUD > VALUES.
+
 ## v0.24.497 - 2026-12-23
 
 - New: Replays show the game's lines at the bottom left (GATHER LOGS, items taken, tutorials) as the runner saw them, for runs recorded from this version on. Known: paused at exactly 0.000 they are missing.

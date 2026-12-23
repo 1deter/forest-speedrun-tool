@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1816 log calls.
+342 prefixes from 1819 log calls.
 
 ## `ActionRecorder`
 
@@ -1093,6 +1093,7 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
+- info `HUD profile: <name> - a setting it did not have yet keeps its value from before the update.`
 - info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
 - info `HUD profile: <name> read now.`
@@ -2396,12 +2397,14 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 
 ## `Replay dial`
 
-Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown.
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen, which the replay bar ends before (T-1609), or why that was not measured.
 Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
 - info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
 - warning `Replay dial: not found, left as they are:<missing>.`
+- info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
+- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
 ## `Replay inventory`
@@ -2826,7 +2829,7 @@ Meaning: The Runs tab's board for a category (T-0545): a board read from the web
 Written by CategoryBoardClient.cs; info / warning.
 
 - info `Runs board: <..> - <data.Runs.Count> run(s), <data.Runners> runner(s) on the board.`
-- warning `Runs board: <..> not read - <b.Error>.`
+- warning `Runs board: <..> not read - <b.Error><..>.`
 - info `Runs board: Check now - <..>.`
 
 ## `Runs tab`

@@ -1,0 +1,47 @@
+      ArrowBasket now.blueprint 1>0 now.built 2>0 now.used 19>0 now.after 19>0 fresh.blueprint 1>0 fresh.built 2>0 fresh.used 19>0 fresh.after 19>0 {}
+      BoneBasket now.blueprint 1>0 now.built 1>0 now.used 25>0 now.after 24>0 fresh.blueprint 1>0 fresh.built 1>0 fresh.used 25>0 fresh.after 24>0 {}
+      BoneChair now.blueprint 0>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 0>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      BoneFence now.blueprint 16>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 16>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      CeilingSkullLight now.blueprint 3>0 now.built 1>1 now.used 1>1 now.after 1>1 fresh.blueprint 3>0 fresh.built 1>1 fresh.used 1>1 fresh.after 1>1 {'now.built': {'fx': 2, 'too much': 1}, 'now.used': {'fx': 2, 'too much': 1}, 'now.after': {'fx': 2, 'too much': 1}, 'fresh.built': {'fx': 2, 'too much': 1}, 'fresh.used': {'fx': 2, 'too much': 1}, 'fresh.after': {'fx': 2, 'too much': 1}}
+      Chair now.blueprint 1>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 1>0 fresh.built 1>0 fresh.used 1>0 fresh.after 1>0 {}
+      ClimbingRope now.blueprint 4>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 4>0 fresh.built 1>0 fresh.used 1>0 fresh.after 1>0 {}
+      Coaster now.blueprint 81>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 81>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      Decoration_BoneChandelier now.blueprint 45>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 45>0 fresh.built 1>0 fresh.used 1>0 fresh.after 1>0 {}
+      Decoration_BoneFrame now.blueprint 6>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 6>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      Decoration_GroundWeaponHolder now.blueprint 1>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 1>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      Decoration_StickFrame now.blueprint 6>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 6>0 fresh.built 1>0 fresh.used 1>0 fresh.after 1>0 {}
+      Decoration_Trophy now.blueprint 2>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 2>0 fresh.built 1>0 fresh.used 1>0 fresh.after 1>0 {}
+      Decoration_WallPlantPot now.blueprint 26>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 26>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      Decoration_WallWeaponHolder now.blueprint 1>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 1>0 fresh.built 1>0 fresh.used 1>0 fresh.after 1>0 {}
+      Decoration_deerSkin now.blueprint 2>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 1>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      Decoration_rabbitSkin now.blueprint 2>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 1>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      Decoration_skull now.blueprint 3>0 now.built 1>1 now.used 1>1 now.after 1>1 fresh.blueprint 3>0 fresh.built 1>1 fresh.used 1>1 fresh.after 1>1 {'now.built': {'too much': 1}, 'now.used': {'too much': 1}, 'now.after': {'too much': 1}, 'fresh.built': {'too much': 1}, 'fresh.used': {'too much': 1}, 'fresh.after': {'too much': 1}}
+      Dock now.blueprint 17>0 now.built 6>0 now.used 6>0 now.after 6>0 fresh.blueprint 17>0 fresh.built 6>0 fresh.used 6>0 fresh.after 6>0 {}
+      DryingRackLite now.blueprint 1>0 now.built 1>0 now.used 25>2 now.after 25>2 fresh.blueprint 1>0 fresh.built 1>0 fresh.used 25>2 fresh.after 25>2 {'now.used': {'missing': 2}, 'now.after': {'missing': 2}, 'fresh.used': {'missing': 2}, 'fresh.after': {'missing': 2}}
+      EffigyEx now.blueprint 3>0 now.built 1>0 now.used 19>0 now.after 19>0 fresh.blueprint 3>0 fresh.built 1>0 fresh.used 19>0 fresh.after 19>0 {}
+WORSE FireStand now.blueprint None>0 now.built None>0 now.used None>14 now.after None>9 fresh.blueprint None>0 fresh.built None>0 fresh.used None>14 fresh.after None>9 {'now.used': {'layer': 15, 'size': 2, 'turned': 5, 'moved': 2, 'fx': 2, 'missing': 3, 'too much': 2}, 'now.after': {'layer': 14, 'size': 2, 'turned': 2, 'moved': 1, 'fx': 2, 'missing': 2, 'too much': 2}, 'fresh.used': {'layer': 15, 'size': 2, 'turned': 5, 'moved': 2, 'fx': 2, 'missing': 3, 'too much': 2}, 'fresh.after': {'layer': 14, 'size': 2, 'turned': 2, 'moved': 1, 'fx': 2, 'missing': 2, 'too much': 2}}
+WORSE Floor now.blueprint None>0 now.built None>0 now.used None>0 now.after None>0 fresh.blueprint None>0 fresh.built None>0 fresh.used None>0 fresh.after None>0 {}
+      Foundation now.blueprint 15>0 now.built 7>0 now.used 7>0 now.after 7>0 fresh.blueprint 15>0 fresh.built 7>0 fresh.used 7>0 fresh.after 7>0 {}
+      LogSled now.blueprint 27>0 now.built 5>3 now.used 3>3 now.after 3>3 fresh.blueprint 23>0 fresh.built 3>3 fresh.used 6>3 fresh.after 6>3 {'now.built': {'moved': 1, 'too much': 2}, 'now.used': {'moved': 1, 'too much': 2}, 'now.after': {'moved': 1, 'too much': 2}, 'fresh.built': {'moved': 1, 'too much': 2}, 'fresh.used': {'moved': 1, 'too much': 2}, 'fresh.after': {'moved': 1, 'too much': 2}}
+      MomEffigySitting now.blueprint 0>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 0>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      RockFence now.blueprint 20>0 now.built 1>0 now.used 1>0 now.after 1>0 fresh.blueprint 20>0 fresh.built 1>0 fresh.used 1>0 fresh.after 1>0 {}
+WORSE RockPathEx now.blueprint 24>0 now.built 8>16 now.used 8>16 now.after 8>16 fresh.blueprint 16>0 fresh.built 16>16 fresh.used 16>16 fresh.after 16>16 {'now.built': {'missing': 8, 'too much': 8}, 'now.used': {'missing': 8, 'too much': 8}, 'now.after': {'missing': 8, 'fx': 1, 'too much': 8}, 'fresh.built': {'missing': 8, 'too much': 8}, 'fresh.used': {'missing': 8, 'too much': 8}, 'fresh.after': {'missing': 8, 'fx': 1, 'too much': 8}}
+      Roof now.blueprint 0>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 0>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+WORSE RoofOLD now.blueprint 0>0 now.built 0>2 now.used 0>1 now.after 0>1 fresh.blueprint 0>0 fresh.built 0>2 fresh.used 0>1 fresh.after 0>1 {'now.built': {'turned': 1, 'moved': 1, 'fx': 2}, 'now.used': {'turned': 1, 'fx': 1}, 'now.after': {'turned': 1, 'fx': 2}, 'fresh.built': {'turned': 1, 'moved': 1, 'fx': 2}, 'fresh.used': {'turned': 1, 'fx': 1}, 'fresh.after': {'turned': 1, 'fx': 2}}
+      Stairs now.blueprint 17>0 now.built 8>0 now.used 8>0 now.after 8>0 fresh.blueprint 17>0 fresh.built 8>0 fresh.used 8>0 fresh.after 8>0 {}
+      StickFence now.blueprint 20>0 now.built 20>0 now.used 20>0 now.after 20>0 fresh.blueprint 20>0 fresh.built 20>0 fresh.used 20>0 fresh.after 20>0 {}
+      StickMarker now.blueprint 3>0 now.built 3>0 now.used 3>0 now.after 3>0 fresh.blueprint 3>0 fresh.built 3>0 fresh.used 3>0 fresh.after 3>0 {}
+      Swap_AnimalTrap now.blueprint 31>0 now.built 0>0 now.used 2>0 now.after 2>0 fresh.blueprint 31>0 fresh.built 0>0 fresh.used 2>0 fresh.after 2>0 {}
+      Swap_Floor now.blueprint 7>0 now.built 7>0 now.used 7>0 now.after 7>0 fresh.blueprint 7>0 fresh.built 7>0 fresh.used 7>0 fresh.after 7>0 {}
+      Swap_Platform now.blueprint 25>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 25>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      Swap_WeaponHolderDecoration now.blueprint 2>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 2>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      TimmyEffigySitting now.blueprint 0>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 0>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+WORSE TrapRope now.blueprint 35>0 now.built 16>3 now.used 101>4 now.after 101>4 fresh.blueprint 19>0 fresh.built 0>3 fresh.used 73>4 fresh.after 73>4 {'now.built': {'moved': 1, 'missing': 1, 'too much': 1}, 'now.used': {'moved': 2, 'missing': 1, 'too much': 1}, 'now.after': {'moved': 2, 'missing': 1, 'too much': 1}, 'fresh.built': {'moved': 1, 'missing': 1, 'too much': 1}, 'fresh.used': {'moved': 2, 'missing': 1, 'too much': 1}, 'fresh.after': {'moved': 2, 'missing': 1, 'too much': 1}}
+      TreeSapCollector now.blueprint 5>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 5>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      WallDefensive now.blueprint 8>0 now.built 2>0 now.used 2>0 now.after 2>0 fresh.blueprint 8>0 fresh.built 2>0 fresh.used 2>0 fresh.after 2>0 {}
+      WallDefensiveGate now.blueprint 6>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 6>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      WallEx now.blueprint 5>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 5>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      WallExH now.blueprint 6>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 6>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      WallSmall now.blueprint 0>0 now.built 0>0 now.used 0>0 now.after 0>0 fresh.blueprint 0>0 fresh.built 0>0 fresh.used 0>0 fresh.after 0>0 {}
+      ZiplineTree now.blueprint 6>6 now.built 4>0 now.used 4>0 now.after 4>0 fresh.blueprint 6>6 fresh.built 4>0 fresh.used 4>0 fresh.after 4>0 {'now.blueprint': {'moved': 1, 'layer': 1, 'missing': 1, 'too much': 4}, 'fresh.blueprint': {'moved': 1, 'layer': 1, 'missing': 1, 'too much': 4}}
+kinds 46 worse 5 visible differences old/new [2170, 176]

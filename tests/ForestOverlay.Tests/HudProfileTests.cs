@@ -141,7 +141,9 @@ namespace ForestOverlay.Tests
         public void TheDefaultLookHasNoSettingOfItsOwnAndLabelsEveryValue()
         {
             HudProfile look = HudProfile.Parse(HudProfile.DefaultLook().Format());
-            Assert.Equal(1, look.Count);   // only the list of labels given (T-0417)
+            Assert.Equal(1 + HudProfile.MovedDefaults.Length, look.Count);   // the list of labels given (T-0417) and the moved defaults (T-1620)
+            Assert.False(look.KeepMovedDefaults(delegate (string k) { return "true"; }));   // New and Reset stay the new look
+            Assert.Equal("false", look.Get("HUD.ShowRunTimer"));
             Assert.NotNull(look.Get(HudProfile.LabelsKey));
             Assert.False(look.GiveNewLabels());
             // T-0336: labels as the values' text, every value in the column.
@@ -162,6 +164,36 @@ namespace ForestOverlay.Tests
             a.Layout.SetText("ShowSpot", "", "");
             Assert.False(HudProfile.DefaultLook().Layout.IsFree("ShowSpeed"));
             Assert.Equal("Spot ", HudProfile.DefaultLook().Layout.Find("ShowSpot").Before);
+        }
+
+        [Fact]
+        public void AFileFromBeforeADefaultMovedKeepsWhatTheRunnerHad()
+        {
+            const string key = "HUD.ShowRunTimer";
+            // another profile, not on screen: the old default
+            HudProfile old = HudProfile.Parse("@HUD.X = 12\n");
+            Assert.True(old.KeepMovedDefaults(null));
+            Assert.Equal("true", old.Get(key));
+            Assert.Equal("12", old.Get("HUD.X"));
+            // the one on screen at the start: what the config holds, on or off
+            HudProfile on = HudProfile.Parse(""), off = HudProfile.Parse("");
+            on.KeepMovedDefaults(delegate (string k) { return k == key ? "true" : null; });
+            off.KeepMovedDefaults(delegate (string k) { return k == key ? "false" : null; });
+            Assert.Equal("true", on.Get(key));
+            Assert.Equal("false", off.Get(key));
+            // a line in the file wins, and once written nothing changes again
+            HudProfile said = HudProfile.Parse("@HUD.ShowRunTimer = false\n");
+            Assert.False(said.KeepMovedDefaults(delegate (string k) { return "true"; }));
+            Assert.Equal("false", said.Get(key));
+            Assert.False(HudProfile.Parse(old.Format()).KeepMovedDefaults(null));
+            // a file that cannot be read: nothing new goes into the config
+            HudProfile unread = HudProfile.UnreadLook();
+            Assert.Null(unread.Get(key));
+            Assert.True(unread.KeepMovedDefaults(delegate (string k) { return "true"; }));
+            Assert.Equal("true", unread.Get(key));
+            Assert.NotNull(unread.Get(HudProfile.LabelsKey));
+            // the row's new default is the value's own
+            Assert.False(HudLines.All[HudLines.IndexOfKey("ShowRunTimer")].DefaultOn);
         }
 
         [Fact]

@@ -971,7 +971,7 @@ namespace ForestOverlay.Modules
             if (_resResizing != 0) { x = _resResizeX; y = _resResizeY; }
             else
             {
-                float px = _resDragging ? _resDragX : HudUi.PosX(_resX.Value);
+                float px = _resDragging ? _resDragX : HudUi.PosX(_resX.Value, w);
                 float py = _resDragging ? _resDragY : HudUi.PosY(_resY.Value);
                 x = px < 0f && !_resDragging ? (HudUi.VW - w) * 0.5f : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
                 y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
@@ -1157,12 +1157,13 @@ namespace ForestOverlay.Modules
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
             c.SaveOnConfigSet = false;
-            _resX.Value = Mathf.Round(HudUi.ToRefX(_resResizeX));   // saved in reference pixels (T-0318)
-            _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));
+            _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));   // saved in reference pixels (T-0318)
             // the width only when a side moved; at the columns' own width (the panel widened
             // to them, T-0861) the saved width stays, so unticking columns brings it back
             if ((edges & 5) != 0) _resWidth.Value = TimerLayout.ResultWidthSaved(_resWidth.Value, _resLiveW, columnsMin);
             if ((edges & 10) != 0) _resRowsCfg.Value = _resLiveRows;
+            // last: the place is read back with the width the saved width and rows give, not the live one (T-1615)
+            _resX.Value = HudUi.ToRefX(_resResizeX, ResPanelW(_resWidth.Value, 360f));
             c.SaveOnConfigSet = saveEach;
             c.Save();
             _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
@@ -1213,8 +1214,8 @@ namespace ForestOverlay.Modules
         {
             _resDragging = false;
             if (HudEditing) Host.Hud.Widgets.EndSnap();
-            float w = ResPanelW(_resWidth.Value, 300f);
-            _resX.Value = HudUi.ToRefX(Mathf.Clamp(_resDragX, 0f, Mathf.Max(0f, HudUi.VW - w)));
+            float w = ResPanelW(_resWidth.Value, 360f);   // as drawn
+            _resX.Value = HudUi.ToRefX(Mathf.Clamp(_resDragX, 0f, Mathf.Max(0f, HudUi.VW - w)), w);
             _resY.Value = HudUi.ToRefY(Mathf.Max(0f, _resDragY));
             Ctx.Log.LogInfo("Results panel moved to (" + Mathf.RoundToInt(_resX.Value) + ", " + Mathf.RoundToInt(_resY.Value) + ").");
         }

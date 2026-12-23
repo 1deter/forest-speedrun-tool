@@ -28,7 +28,7 @@ namespace ForestOverlay.Modules
         private const float MsgRowH = 20f;    // a message's reserved row: it never changes the page's height
 
         // colours of St(): the indexes
-        private const int CWhite = 0, CGrey = 1, CDim = 2, CHover = 3, CAccent = 4, CGreen = 5, CRed = 6, CGold = 7, CSilver = 8, CBronze = 9;
+        private const int CWhite = 0, CGrey = 1, CDim = 2, CHover = 3, CAccent = 4, CGreen = 5, CRed = 6, CGold = 7, CSilver = 8, CBronze = 9, CAct = 10;
 
         private readonly Dropdown _ddDiff = new Dropdown(), _ddSpawn = new Dropdown(), _ddCmp = new Dropdown();
 
@@ -52,7 +52,8 @@ namespace ForestOverlay.Modules
             {
                 case CGrey: return new Color(1f, 1f, 1f, 0.45f);
                 case CDim: return UiKit.DimColour;
-                case CHover: return new Color(1f, 0.93f, 0.55f, 1f);
+                case CHover: return MenuRows.Hover;
+                case CAct: return MenuRows.White;   // an action at rest, as every tab's (docs/ux.md check 49)
                 case CAccent: return UiKit.Accent;
                 case CGreen: return new Color(0.31f, 0.86f, 0.43f, 1f);
                 case CRed: return new Color(0.94f, 0.31f, 0.27f, 1f);
@@ -142,11 +143,11 @@ namespace ForestOverlay.Modules
             return WinPx.CalcSize(s, Measure).x;
         }
 
-        // A text link: grey / hover-yellow label that is its own click target.
+        // An action: white, gold under the mouse; a grey one cannot act now and stays grey.
         private static bool Link(float x, float y, float w, float h, string text, int size, TextAnchor a, int colour)
         {
             Rect r = new Rect(x, y, w, h);
-            T(x, y, w, h, text, size, a, Hover(r) ? CHover : colour);
+            T(x, y, w, h, text, size, a, colour != CGrey && Hover(r) ? CHover : colour);
             return Click(r);
         }
 
@@ -497,7 +498,7 @@ namespace ForestOverlay.Modules
                 FrameLines(r, 1f, c);   // no corner drawn twice (T-0962)
                 if (hot) Fill(r, new Color(0.89f, 0.76f, 0f, 0.12f));
             }
-            T(x, y, w, h, label, 16, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CWhite) : CGrey);
+            T(x, y, w, h, label, 16, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CAct) : CGrey);
             if (Click(r) && enabled) PlayNow(label);   // through PLAY's warning box (T-0740)
         }
 
@@ -526,7 +527,7 @@ namespace ForestOverlay.Modules
                     if (rm.CheckNowOffered)
                     {
                         string c = fetching ? "CHECKING..." : "CHECK NOW";
-                        if (Link(tx, y, 100f, 20f, c, 12, TextAnchor.MiddleLeft, fetching ? CGrey : CWhite) && !fetching) rm.CheckCategoriesNow();
+                        if (Link(tx, y, 100f, 20f, c, 12, TextAnchor.MiddleLeft, fetching ? CGrey : CAct) && !fetching) rm.CheckCategoriesNow();
                         y += 22f;
                     }
                     y += 2f;
@@ -786,8 +787,8 @@ namespace ForestOverlay.Modules
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
                 // the link stays: the browser opening is the answer (T-1068)
-                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
-                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, Col(lhot ? CHover : CWhite));
+                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CAct);
+                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, Col(lhot ? CHover : CAct));
                 if (Click(lr)) OpenBoardPage(b, cat, diff);
                 if (ly > y) y += 24f;
             }
@@ -939,8 +940,8 @@ namespace ForestOverlay.Modules
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (d == null && b.NotAsked) { msg = "The board has not been checked yet."; offerCheck = true; }
             else if (d == null) msg = "Loading the board...";
+            else if (b.Error.Length > 0) { msg = CheckFailed(b.Error, d.Runs.Count == 0 && !emptyShown); col = CRed; offerCheck = true; }
             else if (d.Runs.Count == 0) { msg = emptyShown ? null : "NO RUNS YET."; offerCheck = !_ctxRefresh(); }
-            else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (!_ctxRefresh()) offerCheck = true;
             if (msg != null)
             {
@@ -951,7 +952,7 @@ namespace ForestOverlay.Modules
             if (offerCheck)
             {
                 string t = b.Asking ? "CHECKING..." : "CHECK NOW";
-                if (Link(0, y, 110f, 20f, t, 12, TextAnchor.MiddleLeft, b.Asking ? CGrey : CWhite) && !b.Asking) Boards.CheckNow(b);
+                if (Link(0, y, 110f, 20f, t, 12, TextAnchor.MiddleLeft, b.Asking ? CGrey : CAct) && !b.Asking) Boards.CheckNow(b);
                 if (d != null && !b.Asking)
                 {
                     int mins = (int)((Time.unscaledTime - b.FetchedAt) / 60f);
@@ -962,6 +963,19 @@ namespace ForestOverlay.Modules
             }
             else if (d == null) y += CheckRowH;   // the Check now row's place: it comes and goes with the board's state, nothing moves
             return y;
+        }
+
+        // The board stays as last read, so its age under this line is that read's.
+        private string _failedS = "", _failedFor;
+        private bool _failedEmpty;
+        private string CheckFailed(string error, bool sayEmpty)
+        {
+            if (!ReferenceEquals(error, _failedFor) || sayEmpty != _failedEmpty)
+            {
+                _failedFor = error; _failedEmpty = sayEmpty;
+                _failedS = RunsBoard.CheckFailed(error, sayEmpty);
+            }
+            return _failedS;
         }
 
         private bool _ctxRefresh() { return Ctx.Network.Refresh.Value; }
@@ -1055,7 +1069,7 @@ namespace ForestOverlay.Modules
                 float cwid = WidthOf(cl, St(15, TextAnchor.MiddleLeft, CWhite)) + 4f;
                 bool was = GUI.enabled;
                 GUI.enabled = was && !cmpLocked;
-                if (Link(ax, y, cwid, 24f, cl, 15, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CWhite)) ToggleCompare(run, comparing);
+                if (Link(ax, y, cwid, 24f, cl, 15, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CAct)) ToggleCompare(run, comparing);
                 GUI.enabled = was;
                 ax += cwid + 26f;
             }
@@ -1377,8 +1391,8 @@ namespace ForestOverlay.Modules
             float total = open ? lw + 14f : lw;
             Rect r = new Rect(ax, ay, total, 24f);
             bool hot = Hover(r);
-            T(ax, ay, lw, 24f, label, size, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
-            if (open && Repaint) ArrowUpRight(ax + lw + 2f, ay + 7f, hot ? Col(CHover) : Col(CWhite));
+            T(ax, ay, lw, 24f, label, size, TextAnchor.MiddleLeft, hot ? CHover : CAct);
+            if (open && Repaint) ArrowUpRight(ax + lw + 2f, ay + 7f, hot ? Col(CHover) : Col(CAct));
             if (Click(r))
             {
                 if (open) OpenSrc(run);

@@ -124,7 +124,7 @@ namespace ForestOverlay.Core
             catch (Exception) { return; }   // said once, when it was first not read
             CloseText();
             _dirty = false;
-            ApplyFile(name);
+            ApplyFile(name, true);   // the config has kept its open settings meanwhile (UnreadLook)
             if (!_unread && _log != null) _log.LogInfo("HUD profile: " + name + " read now.");
         }
 
@@ -149,7 +149,8 @@ namespace ForestOverlay.Core
             MigrateProfiles();   // before any profile is put in
             if (_names.Count == 0) MigrateToDefault();
             string name = _activeCfg.Value;
-            if (!HudProfileNames.Contains(_names, name))
+            bool active = HudProfileNames.Contains(_names, name);   // the config holds its values, as last shown
+            if (!active)
             {
                 string pick = HudProfileNames.Contains(_names, HudProfileNames.DefaultName) ? HudProfileNames.DefaultName
                             : _names.Count > 0 ? _names[0] : null;
@@ -158,7 +159,7 @@ namespace ForestOverlay.Core
             }
             _loaded = true;
             if (name == null) return;
-            ApplyFile(name);
+            ApplyFile(name, active);
             if (_log != null) _log.LogInfo("HUD profile: " + name + " (" + _names.Count + " in " + _dir + ").");
         }
 
@@ -334,7 +335,18 @@ namespace ForestOverlay.Core
         }
 
         /// Reads profile `name` and puts it in (Apply); an unreadable file is the default look.
-        private void ApplyFile(string name)
+        private void ApplyFile(string name) { ApplyFile(name, false); }
+
+        // The config's value of a setting of the profile, null for one that is none.
+        private string ConfigValue(string key)
+        {
+            for (int i = 0; i < _entries.Count; i++)
+                if (KeyOf(_entries[i]) == key) return _entries[i].GetSerializedValue();
+            return null;
+        }
+
+        // `shown`: the config still holds this profile's values (the start, a file read at last).
+        private void ApplyFile(string name, bool shown)
         {
             HudProfile p;
             _unread = false;
@@ -345,9 +357,15 @@ namespace ForestOverlay.Core
             catch (Exception ex)
             {
                 if (_log != null) _log.LogWarning("HUD profile '" + name + "' not read (" + ex.Message + ") - the default look until it can be read.");
-                p = HudProfile.DefaultLook();
+                p = HudProfile.UnreadLook();
                 _unread = true;
                 _readAgainAt = Time.unscaledTime + ReadAgainSeconds;
+            }
+            // A line an older file lacks keeps what the runner had, never the new default (T-1620).
+            if (p.KeepMovedDefaults(shown ? new Converter<string, string>(ConfigValue) : null))
+            {
+                _dirty = true;   // an unread one is not written (FlushProfile)
+                if (!_unread && _log != null) _log.LogInfo("HUD profile: " + name + " - a setting it did not have yet keeps its value from before the update.");
             }
             if (TimerLayout.MoveTransparentLook(p))
             {

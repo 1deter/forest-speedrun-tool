@@ -120,6 +120,21 @@ namespace ForestOverlay.Core
         /// The block's height in pixels (all its rows), after a Draw or Measure.
         public float Height { get { return KeyRowLayout.Height(_rows, _look != null ? _look.S : ModeHud.S); } }
 
+        private float _end;
+
+        /// Where the row ends, in pixels from the screen's left; 0 (the default) its own
+        /// margin from the right edge. The replay's row ends before the game's dial (T-1609).
+        public float End
+        {
+            get { return _end; }
+            set
+            {
+                if (_end == value) return;
+                _end = value;
+                _dirty = _refit = true;
+            }
+        }
+
         /// Measures and places when something changed (no allocation otherwise).
         public void Measure()
         {
@@ -138,7 +153,8 @@ namespace ForestOverlay.Core
             if (_refit || screen) { _look = _full; _wraps = false; }
             _refit = false;
             // the row starts at the mode's own left margin at every size
-            float left = Mathf.Round(KeyRowLayout.Left * ModeHud.S), room = Screen.width - left * 2f;
+            float left = Mathf.Round(KeyRowLayout.Left * ModeHud.S);
+            float end = _end > left ? Mathf.Min(_end, Screen.width - left) : Screen.width - left, room = end - left;
             MeasureItems();
             while (!_wraps && !KeyRowLayout.OneRow(_w, _shown, _n, room, _look.S))
             {
@@ -149,7 +165,7 @@ namespace ForestOverlay.Core
                 MeasureItems();
                 _wraps = least;
             }
-            _rows = KeyRowLayout.Place(_w, _shown, _n, left, Screen.width - left, _look.S, _x, _row);
+            _rows = KeyRowLayout.Place(_w, _shown, _n, left, end, _look.S, _x, _row);
             _left = Screen.width;
             _right = 0f;
             for (int i = 0; i < _n; i++)

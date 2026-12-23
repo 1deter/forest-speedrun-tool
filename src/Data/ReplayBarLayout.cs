@@ -86,6 +86,28 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// The least room left between the bar and the game's dial (1080 p).
+        public const float DialGap = 14f;
+
+        /// A measured box is the game's dial at the lower right (T-1609): whole, on the screen,
+        /// in its lower right quarter and no wider than a third of it. Anything else is not built on.
+        public static bool DialPlausible(float l, float t, float r, float b, float screenW, float screenH)
+        {
+            if (!(r > l) || !(b > t)) return false;   // also NaN
+            return l >= screenW * 0.5f && t >= screenH * 0.5f && r <= screenW + 1f && b <= screenH + 1f && r - l <= screenW / 3f;
+        }
+
+        /// Where a row of the bar ends (T-1609): `right`, or `gap` before the dial's left edge
+        /// when the row's band (top to bottom, y down) is level with the dial. Never less than
+        /// half the row: a dial that far left is no dial.
+        public static float RightBefore(float left, float right, float bandTop, float bandBottom, bool dial, float dialLeft, float dialTop, float dialBottom, float gap)
+        {
+            if (!dial || bandBottom < dialTop || bandTop > dialBottom) return right;
+            float x = (float)Math.Floor(dialLeft - gap);
+            if (x >= right) return right;
+            return x - left < (right - left) * 0.5f ? right : x;
+        }
+
         // The right group from the right edge and SPEED in the centre on one row: true when
         // nothing touches.
         private bool OneRow(bool caps)

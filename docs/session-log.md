@@ -2,6 +2,23 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 42)
+
+- **2026-12-23 (project mode: merge thread, batch 41; v0.24.497
+  pre-release, .442-.497 wait for the promote):** released water deaths
+  (T-1606, T-1602), the replay bar that hides itself and the runner's
+  bottom-left lines (T-1601, T-1603, T-1608), armour and hit buildings in
+  replays (T-1587, T-1589), the design answers (T-0922, T-0923, T-0928,
+  T-0936 to T-0938, T-1605). Passed in game at 67531306a.
+  Known: no lines at exactly 0.000 of a replay (I-0643); I-0640, I-0641.
+  Owed in game: T-0936 on the empty Practice page, Runs and the send box;
+  T-0923's finish screen at 1440x1080 and 1024x768; T-0928 with the old config
+  put back; T-1603 step 9; a cross hit with a real axe; a stew in T-1552, most
+  game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
+  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
+  T-1609, T-1610 (replay bar), T-1588 (the building recorder).
+  Parked: docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 41)
 
 - **2026-12-23 (project mode: merge thread, batch 40; v0.24.496
