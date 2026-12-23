@@ -267,7 +267,13 @@ namespace ForestOverlay.Modules
         /// mode ends the attempt at the death (author, 2026-12-04).
         public bool EndsAttempt { get; private set; }
 
-        public void ConsumeReload() { ReloadPending = false; }
+        /// The game has loaded, or a run start takes over: the title
+        /// screen's Continue is not pressed any more either.
+        public void ConsumeReload()
+        {
+            ReloadPending = false;
+            _pendingQuickLoad = false;
+        }
 
         private void OnHandled(DeathKind kind, DeathAction action)
         {

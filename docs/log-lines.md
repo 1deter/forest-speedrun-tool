@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1740 log calls.
+338 prefixes from 1741 log calls.
 
 ## `ActionRecorder`
 
@@ -2685,6 +2685,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: report not written: <ex.Message>`
 - warning `Run mode: the player's movement fields were not found - that watch is off.`
 - warning `Run mode: the player's run / swim speed fields were not found - that watch is off.`
+- info `Run mode: the reload on death gives way to the run start.`
 - warning `Run mode: the run spot's category '<s.RunCategory>' is not one of the site's <_categories.Count> - the defaults apply (everything locked).`
 - warning `Run mode: the run's spot '<s.Name>' did not load - no attempt: <error>`
 

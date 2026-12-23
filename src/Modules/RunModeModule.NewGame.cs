@@ -392,6 +392,7 @@ namespace ForestOverlay.Modules
             _newGameMode = true;
             _runSpot = null;
             _spotStarting = true;
+            DropDeathReload();
             CheckCategoriesSoon();
             Ctx.Log.LogInfo("Run mode: new game start (" + how + ") - " + cat.Name + " v" + cat.Version + ", " + preset.NewGameDifficulty + ", " +
                             NewGamePick.SpawnLabel(Array.FindIndex(PlaneSites.All, delegate(PlaneSites.Site s) { return s.Marker == preset.NewGameSpawn; })) +

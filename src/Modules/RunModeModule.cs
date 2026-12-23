@@ -213,6 +213,17 @@ namespace ForestOverlay.Modules
             Ctx.Run.End("a game was loaded outside the run's spot - Restart on a run spot starts the next run");
         }
 
+        // A run start takes over from a reload on death still under way (or
+        // one that failed): its load is the start's, so OnGameLoaded never
+        // clears the mark, and a mark left on ends the new attempt - and
+        // every later one - the moment it opens.
+        private void DropDeathReload()
+        {
+            if (Ctx.DeathReload == null || !Ctx.DeathReload.ReloadPending) return;
+            Ctx.DeathReload.ConsumeReload();
+            Ctx.Log.LogInfo("Run mode: the reload on death gives way to the run start.");
+        }
+
         /// Practice: Restart on a run spot is about to restore its start
         /// state. A running attempt ends here - a reset.
         public void SpotRunStarting(Segment s)
@@ -225,6 +236,7 @@ namespace ForestOverlay.Modules
             if (_attemptOpen) EndAttempt("reset - Restart on the run's spot", "reset");
             _spotStarting = true;
             _spotIsCategorys = false;
+            DropDeathReload();
             CheckCategoriesSoon();   // usually back before the restore ends
             Ctx.Log.LogInfo("Run mode: '" + s.Name + "' (" + s.RunCategory + ") - starting a run.");
         }
