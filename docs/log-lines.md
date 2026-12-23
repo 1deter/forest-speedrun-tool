@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1818 log calls.
+342 prefixes from 1819 log calls.
 
 ## `ActionRecorder`
 
@@ -1093,6 +1093,7 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
+- info `HUD profile: <name> - a setting it did not have yet keeps its value from before the update.`
 - info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
 - info `HUD profile: <name> read now.`

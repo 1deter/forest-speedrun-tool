@@ -4189,7 +4189,8 @@ is the thread's pick, for him to change after a look:
   in front stays, as every value has one (T-0336).
 - **A fresh install shows nothing under the title line** (T-0928): no HUD
   value is ticked by default. The last one that was, the run timer popped out
-  of the panel, is off now. A runner's saved ticks are untouched. With no
+  of the panel, is off now. A runner's saved ticks are untouched, and a HUD
+  profile file with no line for it keeps what it showed (T-1620). With no
   value to bring back, Edit HUD's Values tick opens their page. While the
   timer panel shows the clock, the Run timer value would draw nothing: its
   row is greyed with "Shown in the Timer" under it, it is not counted, and
