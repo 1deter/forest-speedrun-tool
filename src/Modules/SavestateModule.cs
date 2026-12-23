@@ -916,10 +916,13 @@ namespace ForestOverlay.Modules
             c.RunActive = Ctx.Run.Active;
             c.AtTitle = PlayerRef.AtTitleScreen;
             c.Busy = Busy;
-            string error = null;
-            string data = c.RunActive || c.AtTitle || c.Busy ? null : _bridge.ReadSlotData(out error);
+            string error = null, mode = null;
+            string data = c.RunActive || c.AtTitle || c.Busy ? null : _bridge.ReadSlotData(out mode, out error);
             c.SlotRead = data != null;
             c.ReadError = error;
+            c.SaveMode = mode;
+            c.LiveMode = _bridge.CurrentDifficulty;
+            c.LiveBase = _bridge.CurrentBaseDifficulty;
             bool inEndgame = false, inCaves = false;
             if (data != null) c.FlagsKnown = _bridge.ReadAreaFlags(data, out inEndgame, out inCaves);
             c.SaveInEndgame = inEndgame;

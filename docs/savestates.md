@@ -286,7 +286,8 @@ the Savestates test panel (author's call), not for a fault.
 - **The game's load instead** (`DeathPlan.InPlaceRefusal`, tested), with
   the reason on the `Quick-load: loading slot N from in game (no menu) -
   in place cannot apply: ...` line: run mode (docs/run-mode.md - a run's
-  reload is the game's own load), the save and the player on different
+  reload is the game's own load), a save of another difficulty or mode than
+  the game now (a Full load of a spot switched it), the save and the player on different
   sides of the vault door or the lab not loaded (game-notes *A save slot's
   data*), the save unreadable, a savestate action running; and when the
   in-place restore itself fails (`... - in place failed after N s: ...`,

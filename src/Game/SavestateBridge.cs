@@ -492,9 +492,11 @@ namespace ForestOverlay.Game
         public string CurrentDifficulty { get { return DifficultyName(); } }
 
         /// The level data in the current slot's save file (what
-        /// LevelSerializer.Resume loads), or null with `error` set.
-        public string ReadSlotData(out string error)
+        /// LevelSerializer.Resume loads), or null with `error` set. `name`
+        /// is its SaveEntry's (a difficulty or "Creative"), "" when unread.
+        public string ReadSlotData(out string name, out string error)
         {
+            name = "";
             error = null;
             if (!Resolve() || _prefsGetString == null || _deserializeEntry == null || _entryData == null)
             {
@@ -512,6 +514,7 @@ namespace ForestOverlay.Game
 
                 object entry = _deserializeEntry.Invoke(null, new object[] { Convert.FromBase64String(b64) });
                 string data = entry != null ? _entryData.GetValue(entry) as string : null;
+                if (entry != null && _entryName != null) name = _entryName.GetValue(entry) as string ?? "";
                 if (string.IsNullOrEmpty(data)) error = "the save entry held no data";
                 return data;
             }

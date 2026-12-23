@@ -80,6 +80,9 @@ namespace ForestOverlay.Data
         public bool Busy;              // a savestate action is running
         public bool SlotRead;          // the slot's save data was read
         public string ReadError;       // ... or why not
+        public string SaveMode;        // the save entry's name: a difficulty or "Creative"; null or "" unknown
+        public string LiveMode;        // the game now, named the same way
+        public string LiveBase;        // ... and the difficulty under it (GameSetup.Difficulty)
         public bool FlagsKnown;        // the save's area flags (Data/SlotSaveFlags)
         public bool SaveInEndgame;
         public bool LiveInEndgame;     // LocalPlayer.IsInEndgame now
@@ -296,11 +299,28 @@ namespace ForestOverlay.Data
             if (c.AtTitle) return "no game loaded";
             if (c.Busy) return "a savestate action is still running";
             if (!c.SlotRead) return string.IsNullOrEmpty(c.ReadError) ? "the slot's save could not be read" : c.ReadError;
+            string mode = InPlaceModeMismatch(c);
+            if (mode != null) return mode;
             if (!c.FlagsKnown) return "the save's area (endgame / cave) could not be read";
             if (c.SaveInEndgame && !c.LiveInEndgame) return "the save is in the endgame and you are not - the load brings the lab back";
             if (!c.SaveInEndgame && c.LiveInEndgame) return "you are in the endgame and the save is not - the load leaves it the game's way";
             if (c.SaveInEndgame && !c.EndgameLoaded) return "the save is in the endgame and the lab is not loaded";
             return null;
+        }
+
+        // The mode and the difficulty are set up as a game loads, not by a
+        // restore in place (SavestateFile.ModeMismatch): after a Full load
+        // of a spot captured in another difficulty, the slot's save would
+        // go on under the spot's. What the save loads at is the game's own
+        // rule (RunPreset.LoadDifficulty).
+        private static string InPlaceModeMismatch(InPlaceCheck c)
+        {
+            if (string.IsNullOrEmpty(c.SaveMode) || string.IsNullOrEmpty(c.LiveMode)) return null;
+            bool creative;
+            string want = RunPreset.LoadDifficulty(c.SaveMode, out creative);
+            if (creative == (c.LiveMode == "Creative") && (string.IsNullOrEmpty(c.LiveBase) || c.LiveBase == want)) return null;
+            return "the save is " + (creative ? "Creative" : want) + ", this game is " +
+                   (c.LiveMode == "Creative" && creative ? "Creative with " + c.LiveBase + " underneath" : c.LiveMode) + " - the load sets it";
         }
 
         private static DeathDecision Game(DeathSituation s, string why)
