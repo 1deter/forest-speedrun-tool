@@ -140,5 +140,42 @@ namespace ForestOverlay.Tests
             foreach (ReplayView v in System.Enum.GetValues(typeof(ReplayView)))
                 Assert.Equal(v == ReplayView.Free ? "FREE CAM" : "PLAYER", ReplayBar.ViewWords[ReplayBar.WordOf(v)]);
         }
+
+        // --- the game's dial (T-1609) ---
+
+        [Fact]
+        public void A_row_level_with_the_dial_ends_a_gap_before_it()
+        {
+            // 1080 p: the dial from x 1646, y 840 to 1018; the track's band 1008 to 1040
+            Assert.Equal(1632f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, true, 1646f, 840f, 1018f, 14f));
+        }
+
+        [Fact]
+        public void A_row_under_or_over_the_dial_keeps_its_end()
+        {
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1034f, 1062f, true, 1646f, 840f, 1018f, 14f));
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 700f, 800f, true, 1646f, 840f, 1018f, 14f));
+        }
+
+        [Fact]
+        public void No_dial_or_one_right_of_the_row_or_one_that_would_take_half_the_row_changes_nothing()
+        {
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, false, 1646f, 840f, 1018f, 14f));
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, true, 1900f, 840f, 1018f, 14f));
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, true, 900f, 840f, 1018f, 14f));
+        }
+
+        [Fact]
+        public void Only_a_box_at_the_lower_right_counts_as_the_dial()
+        {
+            Assert.True(ReplayBarLayout.DialPlausible(1646f, 840f, 1824f, 1018f, 1920f, 1080f));
+            Assert.True(ReplayBarLayout.DialPlausible(1170f, 600f, 1298f, 724f, 1366f, 768f));
+            Assert.False(ReplayBarLayout.DialPlausible(100f, 840f, 280f, 1018f, 1920f, 1080f));      // at the left
+            Assert.False(ReplayBarLayout.DialPlausible(1646f, 100f, 1824f, 280f, 1920f, 1080f));     // at the top
+            Assert.False(ReplayBarLayout.DialPlausible(1000f, 840f, 1824f, 1018f, 1920f, 1080f));    // too wide
+            Assert.False(ReplayBarLayout.DialPlausible(1646f, 840f, 2400f, 1018f, 1920f, 1080f));    // off the screen
+            Assert.False(ReplayBarLayout.DialPlausible(1824f, 840f, 1824f, 1018f, 1920f, 1080f));    // no size
+            Assert.False(ReplayBarLayout.DialPlausible(float.NaN, 840f, 1824f, 1018f, 1920f, 1080f));
+        }
     }
 }

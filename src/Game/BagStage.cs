@@ -404,7 +404,7 @@ namespace ForestOverlay.Game
             if (_root.activeSelf != open) _root.SetActive(open);
             HideMarks(open);
             _cursor.Show(_menus, t, open);
-            try { _cards.Show(t, open, null); }
+            try { _cards.Show(t, open, null, 1f); }
             catch (Exception e) { _cards.Clear(); e = e.InnerException ?? e; _log.LogWarning("Replay cards: off, a frame failed: " + e.GetType().Name + ": " + e.Message); }
         }
 

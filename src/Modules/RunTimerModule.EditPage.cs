@@ -179,7 +179,7 @@ namespace ForestOverlay.Modules
             bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
             GUI.enabled = wasEnabled;
             UiKit.Hint(new Rect(0f, ldY, w, y - ldY), LiveDeltaTip);
-            if (!fits) y += UiText.Draw(18f, y, w - 18f, LiveDeltaNeedsText) + 4f;
+            if (!fits) y += EditRows.Note(18f, y, w - 18f, LiveDeltaNeedsText, false) + 4f;
             if (ld != _liveDeltaCfg.Value)
             {
                 _liveDeltaCfg.Value = ld;

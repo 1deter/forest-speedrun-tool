@@ -376,5 +376,14 @@ namespace ForestOverlay.Tests
             Assert.Null(ReplayBar.TickTimes(s, 4));
             Assert.Null(ReplayBar.TickTimes(null, 3));
         }
+
+        [Fact]
+        public void The_view_key_and_its_cap_go_to_the_next_view_word_and_round()
+        {
+            Assert.Equal(1, ReplayBar.NextWord(0, ReplayBar.ViewWords.Length));
+            Assert.Equal(0, ReplayBar.NextWord(ReplayBar.ViewWords.Length - 1, ReplayBar.ViewWords.Length));
+            Assert.Equal(1, ReplayBar.NextWord(-1, 2));
+            Assert.Equal(0, ReplayBar.NextWord(0, 0));
+        }
     }
 }

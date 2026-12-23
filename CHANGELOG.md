@@ -9,6 +9,22 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.497 - 2026-12-23
+
+- New: Replays show the game's lines at the bottom left (GATHER LOGS, items taken, tutorials) as the runner saw them, for runs recorded from this version on. Known: paused at exactly 0.000 they are missing.
+- New: Replays show armour on a mannequin as it was in the run, for runs recorded from this version on.
+- Changed: The replay bar hides itself while the run plays and comes back with a pause, a key or a right click. Turn it off with Views > REPLAY > Auto-hide bar.
+- Changed: Times on the Practice page follow the timer's Decimals setting, and a difference that rounds to zero is grey without a sign.
+- Changed: Key hints are white, and gold only under the mouse. On narrower screens a row of them gets smaller before it wraps. Known: on the replay bar the key itself stays white under the mouse.
+- Changed: The Speed value shows the bare number, and a fresh install shows no HUD values until you tick them.
+- Changed: Edit HUD's headings and sliders look like the ones in Settings.
+- Fixed: Restarting a spot after a shark's kill or a drowning no longer ends at the title screen.
+- Fixed: One drowning counts as one death.
+- Fixed: In a replay a building that was hit is no longer a heap of copies of itself. Known: a raft that was hit and then steered shows unhit.
+- Fixed: A stick or a log put into an old blueprint during the run appears in the replay at its moment, also while it is still in there.
+- Fixed: In Edit HUD the Run timer value is greyed while the timer panel already shows the clock.
+- Fixed: The first-start box no longer covers the title menu on 16:10 screens.
+
 ## v0.24.496 - 2026-12-23
 
 - Fixed: Replays show bows on a weapon rack, food on a food holder, and meat or fish on a drying rack as they were in the run. Known: some buildings far from where you stand can be missing.

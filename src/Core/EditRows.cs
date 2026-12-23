@@ -113,6 +113,16 @@ namespace ForestOverlay.Core
         /// Where a Link row's words start, after its tick.
         public static float LinkTextX { get { return Link_.Pad + MenuRows.LeadText; } }
 
+        /// A wrapped sentence of an Edit HUD page (why a row is grey, a problem, a state), in the rows'
+        /// own font; returns the height used. Not UiText: that is the old skin's font (T-1612).
+        public static float Note(float x, float y, float w, GUIContent text, bool bright)
+        {
+            if (text == null || string.IsNullOrEmpty(text.text) || w <= 0f) return 0f;
+            float h = Mathf.Max(20f, WinPx.CalcHeight(MenuRows.Wrap(WordSize), text, w));
+            MenuRows.TextWrapped(new Rect(x, y, w, h), text, WordSize, bright ? MenuRows.White : UiKit.DimColour);
+            return h + 2f;
+        }
+
         /// A row of Edit HUD's first list (the mock's 40 px rows, taller than a Values row's 34).
         public static bool ListLink(ref float y, float w, int tick, GUIContent name, GUIContent summary, bool picked, out bool ticked)
         {

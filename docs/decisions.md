@@ -4161,6 +4161,13 @@ he has played with it:
 - **Telling the runner's from the watcher's** (the inventory decision of
   2026-12-22 named the replay bar for it): with the bar away the replay's
   title at the top, which stays, does that.
+- **The game's dial stays where the game draws it, and the bar ends before
+  it** (T-1609; seen in T-1601's check: the dial stood over the right end of
+  the timeline). The dial is measured on the screen (`Game/DialShow.Box`), and
+  each row of the bar that is level with it, the timeline first, ends 14 px
+  (1080 p) before its left edge, the same through the whole replay, also while
+  the runner's dial is off in a book or a menu. SHOW HUD off, or a dial that
+  cannot be measured: the full width as before.
 - The watcher's own lines go off screen for the replay (T-1130); the runner's
   are drawn at the game's own place, which this leaves free (T-1603, below).
 
@@ -4177,7 +4184,10 @@ is the thread's pick, for him to change after a look:
   the runner's screen and stand on nothing in the world.
 - **Gone when the runner did not see them**: the bag open, asleep, the game's
   HUD switched off. The watcher's own come back when the replay ends.
-- **While the bar is up it covers them**; it leaves by itself.
+- **They make way for the bar** (T-1608; the first look in game showed them
+  through it, both hard to read): gone while it is up, in as it fades out,
+  paused too. With Auto-hide bar off they stay away; where no bar is drawn
+  (the HUD hidden) they show.
 - **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
 - Runs recorded before have none. A quick load needs nothing.
 
@@ -4208,6 +4218,9 @@ is the thread's pick, for him to change after a look:
   the dim caps beside a yellow word (T-0983, T-0990). The yellow marked the
   main action of a line; its place at the right and ENTER say that already.
   On Settings > KEYS a changed key is white too, told by its reset mark.
+  The Runs tab's own pale yellow on words under the mouse, which no decision
+  asked for, is that gold too (T-1613); the plane map keeps it for the dot
+  under the mouse, as the picked dot is gold.
   Gold stays where it is a state, never a hint: docs/ux.md check 49. The
   small x, + and reset marks are no hints and stay grey (the coordinator's
   call, not the author's word; I-0635).
@@ -4218,4 +4231,7 @@ is the thread's pick, for him to change after a look:
   The author may redesign further after a look.
 - **The first-start box moves right only where it would cover the title's
   menu** (T-0938), 16:10 and narrower; at 16:9 it is centred, as the mock.
+  It cannot be dragged, as no other box can, and darkens the world behind it
+  also when it was opened at the title (T-1612; the coordinator asked for one
+  behaviour everywhere, the author has not said which).
 - **The HUD outline stays 2 px at 1080p** (I-0335), to be looked at again.
