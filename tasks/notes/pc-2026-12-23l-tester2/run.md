@@ -25,3 +25,31 @@ Not read live: a group, a cave, a flag, other resolutions.
 - **For `PlayerKeep`:** at Take, for each id and view index below the owned amount keep `view.Properties.Clone()` (virtual: meat keeps its decay state). In `RestoreItems`, after the last count pass, `view.Properties.Copy(kept)` by index, then `view.ActiveBonus = kept.ActiveBonus`: only that setter also calls `_bonusListener.ToggleItemViewMat` (the arrow material). Before the hands are filled. A removed food view is reset by `DecayingInventoryItemView.OnItemRemoved`, so counts must come first.
 - `PlayerInventory.SortInventoryViewsByBonus` reorders the list, so index is only good against the list as it is then; taken in list order and put back in list order gives the same bag, as the game's save does.
 - `Copy(null)` clears to -1 / 0: right for an owned view that had none.
+
+## T-1226, do the plant zones stay unchanged when their states are put back: YES, with one part not covered
+Way: load slot 5, a run recorded along z -693 on the ground at 25 m/s, the slot loaded again, every zone's `GZData._seed` and `_instancesState` copied (1,688 zones), WATCH from start to end with `PlayerLoc` = the replay camera every frame, `PlayerLoc` back to its own value, ESC, 6 s, then the copies written back (`Zp1.cs.txt`: `Keep`, `Loc`, `Back`).
+
+| run | watcher at | zones changed after ESC, `PlayerLoc` alone back | after the states are put back too | 5 s later |
+|---|---|---|---|---|
+| 300 m (x 250 to -50) | x 250 | 4: a seed for one without | 0 of 1,688 | 0 |
+| 700 m (x 650 to -50) | x 650 | 4: 3 new seeds, 1 with `FF-FF-FF` (taken) turned to `FD` (standing) | 0 of 1,688 | 0 |
+
+- **`PlayerLoc` back alone is not enough**, and it is more than seeds: three plants counted as taken stood again in the save's data.
+- **Putting back:** a zone that differs: `Despawn()`, `InstanceData = null`, then `_seed` and a copy of the bytes. None of the changed zones was showing at that time. As `GreebleKeeper` does for tree zones, without its `Spawn`.
+- **The same plants stand** at the middle of the run (x 250) after it: 164 of 164, same zone, slot and kind, 161 at the same centimetre; 3 loose cages differ by up to 0.3 m, and they do so too between two loads.
+- **After a game save and load** (300 m run): the saved zones are the ones after the put-back, but for 3 zones that were showing at the watcher (`FE` to `FF` in empty slots, seeds the same). `GreebleZonesManager.OnSerializing` writes `FF` for each empty slot of a showing zone, so that is the game's save itself (IL; no save without a replay was made to compare). Same 164 plants after the load.
+- **Not covered:** a zone never used (`FE`) that the replay turns to `FD` / `FC` (20 of the 23 on slot 4): slot 5 has none on this way. The put-back is the same bytes copy. Nor a game save made *during* the replay (it would hold the lent state: `OnSerializing` reads the same arrays), a cave, `Random.seed`.
+
+Slip: that one game save went to the account folder's Slot5 (the copy reads its slots there while Steam runs, `GetLocalSlotPath`), not `TheForest\0`. It was put back at once and is byte for byte the start's.
+
+## Also seen
+- At 22:12 both games were gone at once, mine while it went to the title screen (last log line: `TitleScene` loaded, no crash folder looked for). Cause unknown; perhaps the other session closed every TheForest.exe.
+- `TheForest\0\SinglePlayer\Slot1` was there at 22:05 and is not now. Nothing here touches Slot1; a copy is in `C:\ForestCopies\saves-backup-t50-start\0`.
+- No I-0667 exception in these logs' `Exception` lines.
+
+## Handover
+Stopped by the context cap. **Not started:** T-1588 steps 8 by eye, 11, 16, 4 on water, 14, 18 after a load; the next version's checks.
+- State: my game closed, locks free, copy 2 has the Dev build of 7a8b7d55b, its config, runs and the saves compared equal to the start (but for Slot1 above). `.forest-root` of checkout elegant-blackwell-12a766 names copy 2, slot 5.
+- Tools: `C:\ForestCopies\t50\tools` (tester2's of 23k with this checkout's path in `g.py`). `python cl.py launch|close`, `icon.py` 40 s, `zones2.py` about 2.5 min.
+- Saving over the bridge, for step 18 after a load: `call static:TheForest.Utils.LocalPlayer Stats.JustSave`, `wait 1.5`, then `call <SaveSlotSelectionScreen handle from type> SaveSlotSelectionScreen.OnSlotSelection Slot5`. It writes where `SaveSlotUtils.GetLocalSlotPath` points, so settle first how to get `TheForest\0` (without Steam it is likely that one, not tried).
+- A probe needs, after `Assembly.LoadFrom`, the bridge's type list emptied: the two lines in `zones.py`.
