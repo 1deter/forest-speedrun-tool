@@ -401,7 +401,7 @@ namespace ForestOverlay.Modules
         {
             int r = InputKeyList.Add(_keys, key);
             if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already added."); return; }
-            if (r == 2) { SetStatus(key + " cannot be added."); return; }
+            if (r == 2) { SetStatus(InputKeyList.CannotShow(key)); return; }
             if (r == 3) { SetStatus("No room for another key."); return; }
             CommitKeys();
             EnsureBuilt();
@@ -416,6 +416,14 @@ namespace ForestOverlay.Modules
             EnsureBuilt();
             SetStatus("");
             Ctx.Log.LogInfo("Inputs: key " + key + " removed.");
+        }
+
+        private readonly SecondClick _defaultArm = new SecondClick();
+
+        private bool DefaultsDiffer()
+        {
+            GameActions.Ensure(Ctx.Log);
+            return InputKeyList.DiffersFrom(_keys, InputKeyList.Defaults(GameActions.Ready ? GameActions.Table : null), _mouseCfg.Value);
         }
 
         private void DefaultKeys()
@@ -807,6 +815,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent AddText = new GUIContent("ADD KEY");
         private static readonly GUIContent AddTip = new GUIContent("Press a key: it lands where it sits on a keyboard.");
         private static readonly GUIContent DefaultText = new GUIContent("DEFAULT KEYS");
+        private static readonly GUIContent DefaultSureText = new GUIContent("SURE?");
         private static readonly GUIContent DefaultTip = new GUIContent("The keys the game's own bindings use for moving, jumping, sprinting and crouching, and the mouse.");
         private static readonly GUIContent WaitingText = new GUIContent("Press the key to add");
         private static readonly GUIContent CancelText = new GUIContent("ESC CANCELS");
@@ -863,6 +872,8 @@ namespace ForestOverlay.Modules
         }
         private bool NamesNow() { return _namesCfg.Value; }
         private void SetNames(bool names) { if (names != _namesCfg.Value) { _namesCfg.Value = names; Ctx.Log.LogInfo("Inputs: action names " + (names ? "on" : "off") + "."); } }
+        // I-0102: ticked before the game's actions can be read (the title screen), the tick changes nothing yet: say so
+        private string NamesNote() { return _namesCfg.Value && !GameActions.Ready ? "Names show once a game is loaded" : null; }
         private bool MouseNow() { return _mouseCfg.Value; }
         private void SetMouse(bool mouse) { if (mouse != _mouseCfg.Value) { _mouseCfg.Value = mouse; Ctx.Log.LogInfo("Inputs: mouse buttons " + (mouse ? "on" : "off") + "."); } }
         private bool OnlyNow() { return _onlyPressed.Value; }
@@ -876,7 +887,8 @@ namespace ForestOverlay.Modules
             s.Fraction(this, SettingGroups.InputsTop, 10, "edit.inputs.size", "Size", SizeNow, SizeShownNow, 50f, 200f, SetSize).Rows(MenuRows.SideRow);
             s.Fraction(this, SettingGroups.InputsTop, 20, "edit.inputs.opacity", "Opacity", OpacityNow, OpacityShownNow, MinOpacity * 100f, 100f, SetOpacity).Rows(MenuRows.SideRow);
             s.Part(this, SettingGroups.InputsTop, 30, "edit.inputs.colour", ColourPart);
-            s.Tick(this, SettingGroups.InputsTop, 40, "edit.inputs.names", "Action names", NamesNow, SetNames).Rows(MenuRows.SideRow).Tip(NamesTip).TipRect(0f, 4f);
+            s.Tick(this, SettingGroups.InputsTop, 40, "edit.inputs.names", "Action names", NamesNow, SetNames).Rows(MenuRows.SideRow).Tip(NamesTip).TipRect(0f, 4f)
+                    .NoteWhen(NamesNote);
             s.Tick(this, SettingGroups.InputsTop, 50, "edit.inputs.mouse", "Mouse buttons", MouseNow, SetMouse).Rows(MenuRows.SideRow);
             s.Tick(this, SettingGroups.InputsTop, 60, "edit.inputs.only", "Only while pressed", OnlyNow, SetOnly).Rows(MenuRows.SideRow).Tip(OnlyTip).TipRect(0f, 4f);
             s.Part(this, SettingGroups.InputsKeys, 10, "edit.inputs.keys", KeysPart);
@@ -902,7 +914,18 @@ namespace ForestOverlay.Modules
                     Host.Hotkeys.HoldCapture();
                     SetStatus("");
                 }
-                if (EditRows.Word(defR.xMax, y, DefaultText, true)) DefaultKeys();
+                // I-0100: the list is replaced on a second click (a yellow SURE?) when it is not the default one
+                float now = Time.unscaledTime;
+                if (_defaultArm.Armed(now))
+                {
+                    MenuRows.Text(defR, DefaultSureText, EditRows.WordSize, TextAnchor.MiddleRight, MenuRows.Yellow, true);
+                    if (MenuRows.Click(defR) && _defaultArm.Click(now)) DefaultKeys();
+                }
+                else if (EditRows.Word(defR.xMax, y, DefaultText, true))
+                {
+                    if (!DefaultsDiffer()) DefaultKeys();
+                    else _defaultArm.Click(now);
+                }
                 UiKit.Hint(addR, AddTip);
                 UiKit.Hint(defR, DefaultTip);
                 y += EditRows.RowH;
