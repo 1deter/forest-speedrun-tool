@@ -213,6 +213,7 @@ namespace ForestOverlay.Modules
             ShutdownActors();
             ShutdownWorld();
             Store.SwapReady();
+            RecordUnfinished("the game closed");
         }
 
         private float[] ReadState()
@@ -501,10 +502,20 @@ namespace ForestOverlay.Modules
             return true;
         }
 
+        /// The spot's files were deleted while its attempts are still in memory (they outlive a Go to
+        /// another place and the title screen): the next arming reads them again and builds new stats.
+        public void SavedTimesGone(string id)
+        {
+            if (LoadedSegmentId != id) return;
+            LoadedSegmentId = null;
+            _statsKey = "";
+        }
+
         /// Practice deleted a spot: if it is the armed one, the run, the
         /// splits, the lines and the "armed" HUD line go with it.
         public void SpotDeleted(Segment gone)
         {
+            if (gone != null) SavedTimesGone(gone.Id);
             if (gone == null || Segment == null || !ReferenceEquals(Segment, gone)) return;
             Ctx.Log.LogInfo("Run '" + gone.Id + "': " + (Run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
                             " - the spot was deleted.");
@@ -621,6 +632,17 @@ namespace ForestOverlay.Modules
             if (!Timing) { Run.SyncEvents(Ctx.Events.Count); return; }
 
             if (!Ctx.Player.Found || Segment == null) { Run.SyncEvents(Ctx.Events.Count); return; }
+
+            // TIMED unticked: a plain spot now, as after a Go to one - a running attempt
+            // kept as unfinished, no panel, and the free timer's keys free again.
+            if (Segment.Revision != _armedRevision && !Segment.IsTimed)
+            {
+                Ctx.Log.LogInfo("Run '" + Segment.Id + "': " + (Run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
+                                " - the spot is not timed any more.");
+                PlaceAtSpot(Segment, ArmSource.None, "not timed");
+                Run.SyncEvents(Ctx.Events.Count);
+                return;
+            }
 
             // The segment can be edited while armed. Re-arm against the
             // new geometry rather than keeping a run pointed at a zone
@@ -776,7 +798,7 @@ namespace ForestOverlay.Modules
             if (Segment != null && !_l.NotRunnersRun)
             {
                 Started = Mathf.Max(Started, Attempts.Count) + 1;
-                Store.SetStarted(Segment.Id, Started);
+                Started = Store.SetStarted(Segment.Id, Started);
             }
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
@@ -977,7 +999,8 @@ namespace ForestOverlay.Modules
             RunParts parts = null;
             LiveRunPack live = _livePack;
             _livePack = null;
-            if (live == null || !ReferenceEquals(live.Run, done) || !live.Begun || !Store.Save(live, out parts)) Store.Save(done, out text);
+            bool saved = live != null && ReferenceEquals(live.Run, done) && live.Begun && Store.Save(live, out parts);
+            if (!saved) saved = Store.Save(done, out text) || text == null;   // no text: there was nothing to save
             FinishStep("save");
             if (_upload != null && Segment != null && (text != null || parts != null))
                 _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
@@ -985,6 +1008,7 @@ namespace ForestOverlay.Modules
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
             ShowResults(done, outcome);
+            if (!saved) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotSaved, NoticeRules.RunNotSavedWhy);
             FinishStep("results");
 
             Attempt best = RunCompare.Best(Attempts);

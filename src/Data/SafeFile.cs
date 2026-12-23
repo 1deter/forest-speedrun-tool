@@ -31,7 +31,12 @@ namespace ForestOverlay.Data
             string tmp = path + TempSuffix;
             string bak = path + BackupSuffix;
 
-            File.WriteAllText(tmp, text, encoding);
+            try { File.WriteAllText(tmp, text, encoding); }
+            catch (Exception)
+            {
+                try { File.Delete(tmp); } catch (Exception) { }   // half a copy on a full disk helps nobody
+                throw;
+            }
 
             if (File.Exists(path))
             {
@@ -48,6 +53,14 @@ namespace ForestOverlay.Data
             }
 
             if (File.Exists(bak)) File.Delete(bak);
+        }
+
+        /// The file (ending in `extension`) that a leftover .tmp or .bak belongs to; null for any other file.
+        public static string TargetOf(string leftover, string extension)
+        {
+            string suffix = leftover.EndsWith(extension + TempSuffix, StringComparison.OrdinalIgnoreCase) ? TempSuffix
+                          : leftover.EndsWith(extension + BackupSuffix, StringComparison.OrdinalIgnoreCase) ? BackupSuffix : null;
+            return suffix == null ? null : leftover.Substring(0, leftover.Length - suffix.Length);
         }
 
         /// Tidies what a crash mid-write left beside `path`. Returns what

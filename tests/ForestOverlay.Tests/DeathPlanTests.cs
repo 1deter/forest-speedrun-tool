@@ -421,6 +421,28 @@ namespace ForestOverlay.Tests
             Assert.Contains("you are in the endgame and the save is not", DeathPlan.InPlaceRefusal(c));
         }
 
+        // A Full load of a Hard spot in a Normal slot's game: the slot's save
+        // in place would go on in a Hard game.
+        [Fact]
+        public void InPlaceRefusesASaveOfAnotherDifficultyOrMode()
+        {
+            InPlaceCheck c = InLab();
+            c.SaveMode = "Normal"; c.LiveMode = "Hard"; c.LiveBase = "Hard";
+            Assert.Equal("the save is Normal, this game is Hard - the load sets it", DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "Creative"; c.LiveMode = "Peaceful"; c.LiveBase = "Peaceful";
+            Assert.Contains("the save is Creative", DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "Peaceful"; c.LiveMode = "Creative";
+            Assert.Contains("this game is Creative", DeathPlan.InPlaceRefusal(c));
+            // The same one, Creative's Peaceful underneath, or unknown: in place.
+            c.SaveMode = "Creative";
+            Assert.Null(DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "Normal"; c.LiveMode = "Normal"; c.LiveBase = "Normal";
+            Assert.Null(DeathPlan.InPlaceRefusal(c));
+            c.SaveMode = "";
+            c.LiveMode = "Hard";
+            Assert.Null(DeathPlan.InPlaceRefusal(c));
+        }
+
         [Fact]
         public void InPlaceRefusesRunModeFirstThenWhatItCannotRead()
         {

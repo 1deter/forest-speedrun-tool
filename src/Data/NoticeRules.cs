@@ -111,6 +111,9 @@ namespace ForestOverlay.Data
         // ------------------------------------------------------------------
 
         public const string RunNotStarted = "RUN NOT STARTED";
+        /// A finished run whose file could not be written (a full disk): its time is gone when the game closes.
+        public const string RunNotSaved = "RUN NOT SAVED";
+        public const string RunNotSavedWhy = "its file could not be written, check the disk space";
         public const string AnotherStart = "another start is running";
         /// F7 with no spot picked (T-0822).
         public const string NotRestarted = "NOT RESTARTED";

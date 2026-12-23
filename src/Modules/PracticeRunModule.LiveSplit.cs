@@ -82,19 +82,31 @@ namespace ForestOverlay.Modules
         {
             if (_lssLinks != null) return;
             _lssLinks = new List<LssLink>();
+            ReadLinks();
+        }
+
+        private bool _linksUnread;   // the file is there but could not be read: read before it is written over
+
+        // The file's links into the list; one made since (the file could not be read then) stays.
+        private void ReadLinks()
+        {
+            _linksUnread = false;
             try
             {
-                if (File.Exists(LinksPath)) _lssLinks = LssLink.ParseAll(File.ReadAllText(LinksPath));
+                SafeFile.Recover(LinksPath);
+                if (!File.Exists(LinksPath)) return;
+                LssLink.AddMissing(_lssLinks, LssLink.ParseAll(File.ReadAllText(LinksPath)));
             }
-            catch (Exception ex) { Ctx.Log.LogWarning("LiveSplit links: could not read - " + ex.Message); }
+            catch (Exception ex) { _linksUnread = true; Ctx.Log.LogWarning("LiveSplit links: could not read - " + ex.Message); }
         }
 
         private void SaveLinks()
         {
+            if (_linksUnread) { ReadLinks(); if (_linksUnread) return; }
             try
             {
                 Directory.CreateDirectory(LssDir);
-                File.WriteAllText(LinksPath, LssLink.FormatAll(_lssLinks));
+                SafeFile.WriteAllText(LinksPath, LssLink.FormatAll(_lssLinks), new System.Text.UTF8Encoding(false));
             }
             catch (Exception ex) { Ctx.Log.LogWarning("LiveSplit links: could not write - " + ex.Message); }
         }

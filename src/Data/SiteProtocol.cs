@@ -69,6 +69,13 @@ namespace ForestOverlay.Data
             return UploadOutcome.RetryLater;
         }
 
+        /// The same for an attempt's log: 409 = another log of that attempt is in
+        /// (never replaced) or its id is someone else's, so no retry helps.
+        public static UploadOutcome ClassifyLog(long code)
+        {
+            return Classify(code == 409 ? 422 : code);
+        }
+
         /// Seconds to wait before retry n (1-based): 30 s doubling to 15 min.
         public static float RetryDelay(int failures)
         {

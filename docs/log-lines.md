@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1730 log calls.
+338 prefixes from 1752 log calls.
 
 ## `ActionRecorder`
 
@@ -280,12 +280,13 @@ Written by CollectiblesModule.cs; info.
 ## `Collection list`
 
 Meaning: The 100% collection checklist: loaded, and names that matched no item.
-Written by BepLog.cs, CollectionList.cs; info / warning.
+Written by BepLog.cs, CollectionList.cs, CollectiblesModule.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - info `Collection list: <Status>`
 - info `Collection list: <Unresolved> name(s) did not match an item.`
+- info `Collection list: <had> item(s) found in the last game forgotten - a new one began.`
 
 ## `Collection list failed`
 
@@ -414,13 +415,20 @@ Written by AttemptStore.cs; warning.
 
 - warning `Could not pack <..> (it stays as text): <ex.Message>` (x2)
 
+## `Could not put the new config file off to the next launch`
+
+Meaning: A new install stopped by ModAPI could not remove the config file it had just written; the next launch counts as an update.
+Written by Plugin.cs; warning.
+
+- warning `Could not put the new config file off to the next launch: <ex.Message>`
+
 ## `Could not read`
 
 Meaning: A data file (attempts, locations, segments) could not be read; the file is named.
 Written by AttemptStore.cs, SegmentLibrary.cs; warning.
 
-- warning `Could not read <..>: <ex.Message>`
-- warning `Could not read <..>: <ex.Message>`
+- warning `Could not read <..>: <ex.Message>` (x2)
+- warning `Could not read <fileName>: <ex.Message>`
 
 ## `Could not read attempts for export`
 
@@ -439,6 +447,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Could not read checkpoint practice segments: <ex.Message>`
+
+## `Could not read the attempt count`
+
+Meaning: A spot's started.txt is there but could not be read: ATTEMPTS shows the finished runs only, and the file is read again before the next start is written.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not read the attempt count: <ex.Message>`
 
 ## `Could not read the pinned attempts`
 
@@ -1043,17 +1058,20 @@ Meaning: The HUD profiles (T-0019, files in config/ForestOverlay/hud): which one
 Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 
 - warning `HUD profile '<..>': <..> not moved (<ex.Message>)`
-- warning `HUD profile '<name>' not read (<ex.Message>) - the default look.`
+- warning `HUD profile '<name>' not read (<ex.Message>) - the default look until it can be read.`
 - warning `HUD profile '<name>' not saved: <ex.Message>`
 - warning `HUD profile: '<name>' not found in <_dir> - using <..>.`
 - info `HUD profile: <..> - <..> moved to its new default.`
+- warning `HUD profile: <..>: <done>.`
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
 - info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
+- info `HUD profile: <name> read now.`
 - info `HUD profile: <name> was made at <fw>x<fh> - positions and sizes converted to <tw>x<th><..>`
 - info `HUD profile: Default made from the current HUD settings and layout.`
+- warning `HUD profile: could not tidy after an interrupted write: <ex.Message>` (x2)
 - warning `HUD profile: folder not read (<_dir>): <ex.Message>`
 - warning `HUD profile: hud-layout.txt left in place (<ex.Message>); it is no longer read.`
 - info `HUD profile: new profile <name> (the default look).`
@@ -1878,8 +1896,10 @@ Written by PickupKeeper.cs; info / warning.
 
 - warning `PickupKeeper: <Status>` (x2)
 - info `PickupKeeper: <Status>.`
+- info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
+- warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
 - warning `PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.`
 - warning `PickupKeeper: game type '<..>' not found; things thrown since a capture of that kind stay after a restore.`
@@ -2284,6 +2304,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - <error>.`
 - info `Replay camera: not started - <why> while the cave came in.`
 - info `Replay camera: not started - cancelled.` (x2)
 - warning `Replay camera: not started - still at the title screen (<..>).`
@@ -2535,6 +2556,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<..>': not armed after <cause> - an official run's clock has run; a new game starts the next run.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended.`
+- info `Run '<Segment.Id>': <..> - the spot is not timed any more.`
 - info `Run '<Segment.Id>': aborted - restarting the spot.`
 - info `Run '<Segment.Id>': armed after <cause> (start: <..>).`
 - info `Run '<Segment.Id>': autosplit on <why> at <..>.`
@@ -2650,7 +2672,9 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `<head><..>` *(declared)*
 - info `Run mode: <menu>.`
 - warning `Run mode: no run timer - the run spot's clock is not armed.`
+- info `Run mode: restart on death - <_spotCat.Name>, its run save.`
 - warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`
+- info `Run mode: run spot start (<how>) refused - <blocked>`
 - info `Run mode: run spot start - <cat.Name> not loaded: another start is already running.`
 - info `Run mode: run spot start refused - the practice pack is loaded.`
 - info `Run mode: the clock starts on the spot's start (<..>) and the run ends on the event <cat.EndEvent>.`
@@ -2670,6 +2694,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: report not written: <ex.Message>`
 - warning `Run mode: the player's movement fields were not found - that watch is off.`
 - warning `Run mode: the player's run / swim speed fields were not found - that watch is off.`
+- info `Run mode: the reload on death gives way to the run start.`
 - warning `Run mode: the run spot's category '<s.RunCategory>' is not one of the site's <_categories.Count> - the defaults apply (everything locked).`
 - warning `Run mode: the run's spot '<s.Name>' did not load - no attempt: <error>`
 
@@ -2802,12 +2827,15 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - info `Savestate <what>: captured <..> s into cutscene '<f.Cutscene>', but no cutscene began within <CutsceneWait> s of the restore - nothing fast-forwarded.`
 - info `Savestate <what>: cutscene '<..>' <..> in <..> s real time<..>.`
 - info `Savestate <what>: cutscene '<running>' began, not the captured '<f.Cutscene>' - left at normal speed.`
+- info `Savestate <what>: given up - the game was left before the restore was through.`
 - info `Savestate <what>: scene load started.`
+- info `Savestate: <..> - <done>.`
 - info `Savestate: <what> restores with a Full load - <why>.`
 - info `Savestate: <why>.`
 - warning `Savestate: an action never finished; buttons re-enabled.`
 - warning `Savestate: capture step '<..>' failed: <ex.Message>`
 - warning `Savestate: continuation failed: <ex.Message>` (x2)
+- warning `Savestate: could not tidy '<dir>': <ex.Message>`
 - info `Savestate: nearest cave panel after the restore: <near>`
 - info `Savestate: nearest cave panel at capture: <near>`
 - warning `Savestate: pickup restore failed: <ex.Message>`
@@ -2992,11 +3020,14 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
+- warning `Segments: '<s.Id>' not taken out of locations/<..>, it comes back at the next start: <ex.Message>`
 - warning `Segments: <..>: <done>.`
 - info `Segments: <Status> from <_folder>`
 - warning `Segments: <file>:<line> <message>`
+- info `Segments: <fileName> read now, before it is written.`
 - warning `Segments: <fileName>: duplicate segment id <s.Id> skipped.`
 - warning `Segments: <fileName>: segment (<..>) skipped - needs id, start and end.`
+- warning `Segments: could not look for '<s.Id>' in locations/: <ex.Message>`
 - warning `Segments: could not tidy after an interrupted write of <..>: <ex.Message>`
 
 ## `Settings`
@@ -3192,6 +3223,7 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: sending <_run.Category> <_run.Time> to speedrun.com.`
 - info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
 - info `SrcSend: the box not opened - <..>.`
+- info `SrcSend: the box not opened - this run is being sent.`
 - info `SrcSend: the key speedrun.com refused was removed from this PC.`
 - warning `SrcSend: the sent run not opened - <ex.Message>`
 - info `SrcSend: the sent run opened on speedrun.com.`

@@ -489,9 +489,10 @@ namespace ForestOverlay.Modules
                 b.PluginVersion = OverlayPlugin.PluginVersion;
                 Directory.CreateDirectory(_pendingDir);
                 string tail = SpotMark + Safe(segment.Id) + SegmentBundle.Extension;
-                foreach (string old in Directory.GetFiles(_pendingDir, "*" + tail)) TryDelete(old);
-                File.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
+                string[] older = Directory.GetFiles(_pendingDir, "*" + tail);
+                SafeFile.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
                                   b.Write(), new UTF8Encoding(false));
+                foreach (string old in older) TryDelete(old);   // once the new one is whole
                 _nextTry = 0f;
                 Ctx.Log.LogInfo("Upload: the changes to '" + segment.Id + "' queued for the website.");
                 return true;
@@ -539,7 +540,7 @@ namespace ForestOverlay.Modules
                     if (perf && PerfSummary.Has(t)) anyPerf = true;
                     b.Attempts.Add(t);
                 }
-                File.WriteAllText(NewPending(segment.Id), b.Write(), new UTF8Encoding(false));
+                SafeFile.WriteAllText(NewPending(segment.Id), b.Write(), new UTF8Encoding(false));   // a full disk queues no half run
                 _nextTry = 0f;
                 if (anyPerf) PerfQueued();
             }
@@ -857,7 +858,7 @@ namespace ForestOverlay.Modules
         {
             try
             {
-                if (parts == null) File.WriteAllText(NewPending(segmentId), again, new UTF8Encoding(false));
+                if (parts == null) SafeFile.WriteAllText(NewPending(segmentId), again, new UTF8Encoding(false));
                 else File.WriteAllBytes(NewPending(segmentId) + AttemptStore.PackedSuffix, parts.Packed());
                 _nextTry = 0f;
                 Ctx.Log.LogInfo("Upload: the site has no start state for '" + segmentId + "' - queued it.");
@@ -868,8 +869,16 @@ namespace ForestOverlay.Modules
             }
         }
 
+        private bool _registering;
+
         private IEnumerator Register(string baseUrl, string bundleText, Action<bool> done)
         {
+            // One at a time: a run, an attempt's start and its log each register when there is no token,
+            // and the website answers a second registration of the same id with 409.
+            while (_registering) yield return null;
+            if (!string.IsNullOrEmpty(_token.Value)) { done(true); yield break; }
+            if (_tokenBad) { done(false); yield break; }
+
             string id = RunnerIdNow != null ? RunnerIdNow() : _runnerId;
             string name = RunnerNameNow != null ? RunnerNameNow() : _runnerName;
             if (string.IsNullOrEmpty(id)) { id = _runnerId; name = _runnerName; }
@@ -886,9 +895,11 @@ namespace ForestOverlay.Modules
             }
 
             long code = 0; string body = null, error = null;
+            _registering = true;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/register",
                 Encoding.UTF8.GetBytes(SiteProtocol.RegisterBody(id, name)), "application/json", null, RequestTimeout,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _registering = false;
 
             string token = code == 200 ? SiteProtocol.Field(body, "token") : null;
             if (!string.IsNullOrEmpty(token))

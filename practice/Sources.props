@@ -189,6 +189,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/RibbonPath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpawnMark.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/TakenSpans.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedRamp.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsPreviewMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsLayout.cs" />

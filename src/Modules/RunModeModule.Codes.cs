@@ -169,7 +169,7 @@ namespace ForestOverlay.Modules
             if (_upload != null)
                 _upload.AttemptStart(id, category, spot, delegate(string nonce) { OnNonce(id, nonce); });
             Ctx.Log.LogInfo("Run mode: attempt " + Ctx.Run.Attempt + " is " + id + " (" +
-                            (_offline ? "not sent - sending attempts is off" : "asking the site for its start code") + ").");
+                            (_offline ? (_upload != null && _upload.AttemptsWanted ? "no start code - it waits in the queue" : "not sent - sending attempts is off") : "asking the site for its start code") + ").");
         }
 
         private void OnNonce(string id, string nonce)
@@ -305,7 +305,7 @@ namespace ForestOverlay.Modules
             o.AttemptId = _attemptId;
             o.Code = _chain.Code ?? "";
             o.Online = _online;
-            o.SendOn = _upload != null && _upload.AttemptsOn;
+            o.SendOn = _upload != null && _upload.AttemptsWanted;
             o.AntiSplice = Ctx.Run.Category == null || Ctx.Run.Category.AntiSplice;
             o.Report = _report != null ? _report.Summary() : "";
             RunCategory cat = Ctx.Run.Category;
@@ -351,7 +351,7 @@ namespace ForestOverlay.Modules
                 if (_upload != null)
                 {
                     _upload.ClearOpenAttempt(_attemptId);
-                    if (_upload.AttemptsOn) _upload.QueueAttemptLog(_attemptId, text);
+                    if (_upload.AttemptsWanted) _upload.QueueAttemptLog(_attemptId, text);
                 }
             }
             finally { CloseLogStreams(); }
@@ -371,7 +371,7 @@ namespace ForestOverlay.Modules
         private void SaveOpen()
         {
             WriteLocalSoFar();
-            if (_upload != null && _upload.AttemptsOn)
+            if (_upload != null && _upload.AttemptsWanted)
                 _upload.AppendOpenAttempt(_attemptId, _chain, _report != null ? _report.Format() : "");
         }
 

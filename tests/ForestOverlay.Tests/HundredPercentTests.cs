@@ -83,6 +83,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheLatchIsForOneGame_ANewRunOrANewGameStartsEmpty()
+        {
+            var scope = new SeenScope();
+            Assert.False(scope.Over(0, true, false, () => true));    // the launch's title screen
+            Assert.True(scope.Over(0, false, true, () => true));     // a new game
+            Assert.False(scope.Over(0, false, true, () => true));    // still it
+            Assert.True(scope.Over(1, false, true, () => true));     // an attempt starts in it
+            Assert.False(scope.Over(1, true, false, () => true));    // quit to the title: the list stays up
+            Assert.False(scope.Over(1, false, false, () => true));   // loading
+            Assert.False(scope.Over(1, false, true, () => false));   // a save continued
+            Assert.True(scope.Over(2, false, true, () => false));    // the next attempt, from a run save in game
+
+            var l = CollectionList.FromText(null, "[Tools]\nAxe = 5\nArm = 6 x2\n");
+            l.Entries[0].Held = 1; l.Entries[0].Seen = true;
+            l.Entries[1].Held = 1;
+            Assert.Equal(1, l.SeenCount);
+            l.ForgetSeen();
+            Assert.Equal(0, l.SeenCount);
+            Assert.Equal(0, l.Entries[1].Held);
+        }
+
+        [Fact]
         public void NatureGuide_AndPassengers_AreRequired_AFailedReadCannotCheck()
         {
             var entries = new List<CollectionEntry> { E("Tools", "Axe", 5) };

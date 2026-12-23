@@ -124,7 +124,14 @@ namespace ForestOverlay.Modules
             _generalShown = general;
             if (_edit != EditNone || _deleteOpen || _askOpen)
             {
-                if (!TabShowing) { CancelEdit(); _deleteOpen = false; _caret.Cancel(); if (_askOpen) CloseAsk(); }
+                if (!TabShowing)
+                {
+                    // Another tab or the window closed: a click elsewhere, so what was typed is kept (only ESC puts it back).
+                    if (_edit != EditNone) CommitEdit();
+                    _deleteOpen = false;
+                    _caret.Cancel();
+                    if (_askOpen) CloseAsk();
+                }
                 else Host.Hotkeys.HoldTyping();   // no hotkey fires on a typed letter
             }
             if (!TabShowing) return;

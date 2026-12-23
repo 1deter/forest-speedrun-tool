@@ -42,6 +42,10 @@ namespace ForestOverlay.Data
 
         private readonly List<Segment> _all = new List<Segment>();
 
+        // Files that could not be read (another program had them open): what is in
+        // them is not in memory, so they are read before anything is written over.
+        private readonly List<string> _unread = new List<string>();
+
         public IList<Segment> All { get { return _all; } }
         public string Folder { get { return _folder; } }
         public string Status { get; private set; }
@@ -56,6 +60,7 @@ namespace ForestOverlay.Data
         public void Reload()
         {
             _all.Clear();
+            _unread.Clear();
 
             try
             {
@@ -69,6 +74,19 @@ namespace ForestOverlay.Data
 
                 string[] files = Directory.GetFiles(_folder, "*.txt");
                 int fileCount = 0;
+
+                // The runner's own file first: an id in two files is kept from the
+                // one read first, and a copy beside it ("my-segments - Copy.txt", a
+                // friend's file with the spot in it) must not stand in for his own,
+                // which the next save would then write without it.
+                for (int i = 1; i < files.Length; i++)
+                    if (string.Equals(Path.GetFileName(files[i]), UserFileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        string own = files[i];
+                        Array.Copy(files, 0, files, 1, i);
+                        files[0] = own;
+                        break;
+                    }
 
                 for (int i = 0; i < files.Length; i++)
                 {
@@ -139,6 +157,7 @@ namespace ForestOverlay.Data
             {
                 string name = Path.GetFileName(path);
                 if (string.Equals(name, "README.txt", StringComparison.OrdinalIgnoreCase)) continue;
+                if (IsUnread(name)) continue;   // its newer copy in segments/ is held: the old lines must not stand in for it
 
                 string[] lines;
                 try { lines = File.ReadAllLines(path); }
@@ -244,14 +263,30 @@ namespace ForestOverlay.Data
         // ------------------------------------------------------------------
         /// Re-reads one file: its segments are dropped and loaded again,
         /// every other file's (and their unsaved edits) left alone - how
-        /// a community update lands under an open editor.
+        /// a community update lands under an open editor. A segment that reads
+        /// the same stays the object it was: the timer, the selection and the
+        /// auto-restart hold on to it, and another spot's update is not theirs.
         public void ReloadFile(string fileName)
         {
+            List<Segment> old = new List<Segment>();
             for (int i = _all.Count - 1; i >= 0; i--)
-                if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase)) _all.RemoveAt(i);
+                if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase)) { old.Add(_all[i]); _all.RemoveAt(i); }
             string path = Path.Combine(_folder, fileName);
             if (File.Exists(path)) LoadFile(path);
+            if (IsUnread(fileName) && File.Exists(path)) _all.AddRange(old);   // held just now: what was read before stands
+            for (int k = 0; k < old.Count; k++)
+                for (int i = 0; i < _all.Count; i++)
+                    if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase) && SameText(_all[i], old[k])) { _all[i] = old[k]; break; }
             _all.Sort(Compare);
+        }
+
+        private static bool SameText(Segment a, Segment b)
+        {
+            if (!string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase)) return false;
+            StringBuilder ta = new StringBuilder(), tb = new StringBuilder();
+            SegmentFormat.WriteSegment(ta, a, "\n");
+            SegmentFormat.WriteSegment(tb, b, "\n");
+            return string.Equals(ta.ToString(), tb.ToString(), StringComparison.Ordinal);
         }
 
         /// The community packs' segment file, retired (T-0563): an install
@@ -264,17 +299,20 @@ namespace ForestOverlay.Data
             return s != null && string.Equals(s.SourceFile, SiteSpots.SegmentFile, StringComparison.OrdinalIgnoreCase);
         }
 
-        private bool LoadFile(string path)
+        /// `own`: a spot of this file takes the place of the same spot read from another file (SaveFile's late read).
+        private bool LoadFile(string path, bool own = false)
         {
+            string fileName = Path.GetFileName(path);
+            _unread.RemoveAll(delegate(string f) { return string.Equals(f, fileName, StringComparison.OrdinalIgnoreCase); });
+
             string[] lines;
             try { lines = File.ReadAllLines(path); }
             catch (Exception ex)
             {
-                _log.LogWarning("Could not read " + Path.GetFileName(path) + ": " + ex.Message);
+                _unread.Add(fileName);
+                _log.LogWarning("Could not read " + fileName + ": " + ex.Message);
                 return false;
             }
-
-            string fileName = Path.GetFileName(path);
 
             List<Segment> parsed = SegmentFormat.ParseAll(lines,
                 delegate(int line, string message) { Warn(fileName, line, message); });
@@ -283,6 +321,8 @@ namespace ForestOverlay.Data
             for (int i = 0; i < parsed.Count; i++)
             {
                 parsed[i].SourceFile = fileName;
+                Segment other = own && parsed[i].IsValid ? ById(parsed[i].Id) : null;
+                if (other != null && !string.Equals(other.SourceFile, fileName, StringComparison.OrdinalIgnoreCase)) _all.Remove(other);
                 if (Commit(parsed[i], fileName)) added++;
             }
 
@@ -339,7 +379,54 @@ namespace ForestOverlay.Data
 
         public void Remove(Segment s)
         {
-            if (s != null) _all.Remove(s);
+            if (s == null) return;
+            _all.Remove(s);
+        }
+
+        /// A deleted spot of the old locations folder is still in its old file, and
+        /// came back at every start: its line is made a comment there, in every file
+        /// that has it. After the delete itself is written; false = it comes back.
+        public bool RemoveLegacy(Segment s)
+        {
+            if (s == null) return true;
+            string legacy = Path.Combine(Path.GetDirectoryName(_folder), "locations");
+            bool all = true;
+            try
+            {
+                if (!Directory.Exists(legacy)) return true;
+                foreach (string path in Directory.GetFiles(legacy, "*.txt")) all &= RemoveLegacyLine(path, s);
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Segments: could not look for '" + s.Id + "' in locations/: " + ex.Message);
+                return false;
+            }
+            return all;
+        }
+
+        private bool RemoveLegacyLine(string path, Segment s)
+        {
+            try
+            {
+                string[] lines = File.ReadAllLines(path);
+                bool found = false;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string line = lines[i].Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    Segment old = ParseLegacySpot(line);
+                    if (old == null || !string.Equals(old.Id, s.Id, StringComparison.OrdinalIgnoreCase)) continue;
+                    lines[i] = "# deleted: " + line;
+                    found = true;
+                }
+                if (found) SafeFile.WriteAllText(path, string.Join(Environment.NewLine, lines) + Environment.NewLine, Encoding.UTF8);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Segments: '" + s.Id + "' not taken out of locations/" + Path.GetFileName(path) + ", it comes back at the next start: " + ex.Message);
+                return false;
+            }
         }
 
         /// True when the id is free (or already belongs to `owner`).
@@ -366,6 +453,14 @@ namespace ForestOverlay.Data
             {
                 if (!Directory.Exists(_folder)) Directory.CreateDirectory(_folder);
                 string path = Path.Combine(_folder, fileName);
+
+                if (IsUnread(fileName) && File.Exists(path))
+                {
+                    LoadFile(path, true);
+                    if (IsUnread(fileName)) return false;   // still held: the caller says so and tries again
+                    _all.Sort(Compare);
+                    _log.LogInfo("Segments: " + fileName + " read now, before it is written.");
+                }
 
                 List<Segment> mine = new List<Segment>();
                 for (int i = 0; i < _all.Count; i++)
@@ -397,6 +492,13 @@ namespace ForestOverlay.Data
                 _log.LogWarning("Could not save segments: " + ex.Message);
                 return false;
             }
+        }
+
+        private bool IsUnread(string fileName)
+        {
+            for (int i = 0; i < _unread.Count; i++)
+                if (string.Equals(_unread[i], fileName, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         private void WriteReadme()

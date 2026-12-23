@@ -131,14 +131,31 @@ namespace ForestOverlay.Modules
         public bool IsShowing(OverlayModule module)
         {
             if (!PanelOpen) return false;
-            List<OverlayModule> tabs = Host.Tabs();
+            List<OverlayModule> tabs = _tabsSeen ?? Host.Tabs();   // the row _active counts in
             return _active < tabs.Count && ReferenceEquals(tabs[_active], module);
+        }
+
+        // The tab row _active (and the Panels look's open panels) count in. A feature ticked on or
+        // off adds or takes a tab: the places move with their tabs, so ticking Views on Settings
+        // leaves Settings open. Between draws only: a page being drawn keeps its row to its end.
+        private List<OverlayModule> _tabsSeen;
+
+        private void SyncTabs()
+        {
+            List<OverlayModule> now = Host.Tabs();
+            if (ReferenceEquals(now, _tabsSeen)) return;
+            List<OverlayModule> was = _tabsSeen;
+            _tabsSeen = now;
+            if (was == null) return;
+            _active = Mathf.Max(0, TabKeep.Place(was, _active, now));
+            SyncPanels(was, now);
         }
 
         /// Opens the window focused on a given module's tab. Used by the
         /// optional per-feature hotkeys.
         public void OpenAt(OverlayModule module)
         {
+            SyncTabs();
             List<OverlayModule> tabs = Host.Tabs();
 
             for (int i = 0; i < tabs.Count; i++)
@@ -153,6 +170,7 @@ namespace ForestOverlay.Modules
 
         public override void DrawPanel(int windowId)
         {
+            SyncTabs();
             // The screen in window units. A resolution change keeps the
             // rect's units, so the window keeps its look and its place
             // relative to the screen's height.
@@ -427,6 +445,7 @@ namespace ForestOverlay.Modules
 
         private void DrawContents(int id)
         {
+            SyncTabs();   // a key of the first-open box may have ticked a feature since DrawPanel
             if (_fullscreenNow) { DrawMenuContents(); return; }
             HudWidgets hudw = Host.Hud.Widgets;
             bool editing = hudw != null && hudw.Editing;

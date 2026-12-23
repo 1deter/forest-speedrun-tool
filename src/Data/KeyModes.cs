@@ -51,6 +51,14 @@ namespace ForestOverlay.Data
             return a == Fly || b == Fly;
         }
 
+        /// Does a bind of `bindMode` count while a key of `mode` is matched (Data/KeyChord.Fires)? One of
+        /// a feature that is off (`shown` false) never fires, so its pair holds no other key off either;
+        /// a mode's key works whenever its mode reads it.
+        public static bool Counts(int mode, int bindMode, bool shown)
+        {
+            return Together(mode, bindMode) && (shown || bindMode != Global);
+        }
+
         /// The clash marks of Settings > KEYS: `keys[i]` is row i's bind code
         /// (Data/KeyChord.ClashCode, 0 none), `modes[i]` its mode; true where
         /// another row read at the same time has the same bind.

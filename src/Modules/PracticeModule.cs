@@ -614,7 +614,7 @@ namespace ForestOverlay.Modules
             // spot with no run start): that refusal is said under the button, so the window stays.
             bool refused = runStart
                 ? Ctx.RunStart == null || Ctx.RunStart.Busy || _savestates.Busy
-                : _savestates != null && _savestates.Busy && _savestates.HasStartState(s);
+                : LoadUnderWay;
             if ((from == RestartFrom.Key || from == RestartFrom.Strip) && !refused && Host != null && Host.AnyPanelOpen())
             {
                 Host.CloseAllToGame();
@@ -627,7 +627,7 @@ namespace ForestOverlay.Modules
 
             if (_savestates != null && _savestates.HasStartState(s))
             {
-                if (_savestates.Busy) { _status = StillLoading; return; }
+                if (_savestates.Busy) { RefuseLoading(); return; }
                 if (s.KeepLoaded && RestartKept(s, false, cause)) return;
 
                 _current = s;
@@ -639,6 +639,7 @@ namespace ForestOverlay.Modules
                 else _keep.Drop("another spot was restored");
                 _savestates.RestoreStartState(s, delegate(string error)
                 {
+                    if (error == SavestateModule.GameLeft) { _keep.Drop(error); return; }   // no teleport in the next game
                     // Keep loaded: the player as the restore left it, before
                     // the teleport (T-0212).
                     if (s.KeepLoaded && error == null)
@@ -665,6 +666,7 @@ namespace ForestOverlay.Modules
                 return;
             }
 
+            if (LoadUnderWay) { RefuseLoading(); return; }
             if (_savestates != null) Ctx.Log.LogInfo("Restart '" + s.Id + "': no start state - teleport only.");
             PlaceCause.Set(cause ?? "F7 restart");
             PlaceAt(s, true);
@@ -827,6 +829,15 @@ namespace ForestOverlay.Modules
         /// A death: the next restart restores (author: a death reloads).
         public void DropKeptLoaded(string why) { _keep.Drop(why); }
 
+        /// A load or a restore holds the player and would move him back (a capture does not).
+        private bool LoadUnderWay { get { return _savestates != null && _savestates.Busy && !_savestates.Capturing; } }
+
+        private void RefuseLoading()
+        {
+            _status = StillLoading;
+            if (Host != null && !Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.LoadRunning);
+        }
+
         /// Go: a teleport and nothing else, start state or not (author,
         /// v0.22.0: one button, one job - restoring is Restart / F7).
         private void Teleport(Segment s)
@@ -835,7 +846,7 @@ namespace ForestOverlay.Modules
             if (s == null || !s.HasSpawn) { _status = NoSpawn; return; }
             // A restore under way (a Restart, a WATCH loading its start) would land after the teleport,
             // with its start's place and bag: refused as Restart and Go to are (I-0527).
-            if ((_savestates != null && _savestates.Busy) || (GoBlocked != null && GoBlocked()))
+            if (LoadUnderWay || (GoBlocked != null && GoBlocked()))
             {
                 _status = _refusedByRun = StillLoading;   // the bridge's go reports it as a refusal
                 return;
@@ -1827,6 +1838,7 @@ namespace ForestOverlay.Modules
         {
             if (on)
             {
+                if (!s.End.IsSet && !InPlay) { _status = NoGame; return; }   // the end is where you stand
                 // The clock starts on the first input (author, 2026-12-14 and
                 // 2026-12-22, T-1340: "rather than a zone"); the end is a zone
                 // where you stand, so a fresh segment is immediately coherent
@@ -2307,9 +2319,10 @@ namespace ForestOverlay.Modules
 
             // Written straight through: a delete that only existed in memory
             // would reappear on reload and look like a bug.
-            bool written = WriteFile(file);
-            // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs
-            int files = SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
+            bool written = WriteFile(file) && _library.RemoveLegacy(gone);
+            // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs.
+            // Not when the file was not written: the spot is back at the next start, and would be without its times.
+            int files = !written || SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
             // the row is gone; only what did not go is said (T-1068)
             _status = !written ? "Delete not saved."
                     : files < 0 ? "Some of its attempts could not be deleted." : "";
@@ -2535,6 +2548,9 @@ namespace ForestOverlay.Modules
         {
             if (string.IsNullOrEmpty(file)) file = SegmentLibrary.UserFileName;
             if (!_library.SaveFile(file)) return false;
+            // A file first read just now may have replaced the entry read from a copy of it.
+            if (_selected != null && !_library.All.Contains(_selected)) _selected = _library.ById(_selected.Id) ?? _selected;
+            if (_current != null && !_library.All.Contains(_current)) _current = _library.ById(_current.Id) ?? _current;
 
             for (int i = _unsaved.Count - 1; i >= 0; i--)
                 if (string.Equals(_unsaved[i].SourceFile, file, StringComparison.OrdinalIgnoreCase))
@@ -2598,6 +2614,8 @@ namespace ForestOverlay.Modules
         // box, T-0762 stage 2), then captures.
         private void CaptureStartState(Segment s)
         {
+            // The title screen's stand-in player is nowhere: the spawn would move to it (InPlay).
+            if (!InPlay) { StartStatus(NoGame); return; }
             if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
 
             // A capture over an existing start state replaces it (maks: one
@@ -2623,6 +2641,10 @@ namespace ForestOverlay.Modules
         private void CaptureStartNow(Segment s)
         {
             if (!ReferenceEquals(s, _selected) && !_library.All.Contains(s)) return;   // deleted since the ask
+            bool hadStart = s.HasSpawn && _savestates.HasStartState(s);   // a spot with no start keeps the new place
+            Vector3 at = s.SpawnPosition;
+            float yaw = s.SpawnYaw, pitch = s.SpawnPitch;
+            string cave = s.Cave;
             SetSpawnHere(s);
 
             // F7 restarts the CURRENT spot. Capturing on the editor's entry
@@ -2635,7 +2657,19 @@ namespace ForestOverlay.Modules
             _savestates.CaptureStartState(s, delegate(string error)
             {
                 RefreshStartStateLabel(s);
-                if (error != null) { StartStatus("Not saved: " + error); return; }
+                if (error != null && !hadStart) { StartStatus("Not saved: " + error); return; }
+                if (error != null)
+                {
+                    // The start is still the old one, so its place is too: a restart restores the
+                    // one and teleports to the other.
+                    s.SpawnPosition = at;
+                    s.SpawnYaw = yaw;
+                    s.SpawnPitch = pitch;
+                    s.Cave = cave;
+                    Touch(s);
+                    StartStatus("Not saved: " + error);
+                    return;
+                }
 
                 Touch(s);
                 StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1068)
@@ -2774,7 +2808,7 @@ namespace ForestOverlay.Modules
             s.SpawnPitch = Ctx.Bridge.GetLookPitch();
             s.HasSpawn = true;
             s.Cave = Ctx.Bridge.CurrentCaveId();
-            Touch();
+            Touch(s);
         }
 
         private Trigger ZoneHere()
@@ -2795,7 +2829,7 @@ namespace ForestOverlay.Modules
 
         private bool TryPlayerPosition(out Vector3 p)
         {
-            if (Ctx.Player.Found) { p = Ctx.Player.Transform.position; return true; }
+            if (InPlay) { p = Ctx.Player.Transform.position; return true; }   // the title screen's stand-in player is nowhere
             p = Vector3.zero;
             return false;
         }

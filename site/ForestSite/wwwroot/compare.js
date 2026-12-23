@@ -167,8 +167,10 @@ function cmpRead(params) {
     s.id = p[0];
     const fps = parseFloat(p[1]);
     if (fps >= 1 && fps <= 240) s.fps = fps;
-    s.start = cmpSnap(s, ms(p[2])); s.end = cmpSnap(s, ms(p[3]));
-    s.marks = p.slice(4, 4 + CMP_MAX_SPLITS).map(x => cmpSnap(s, ms(x)));
+    // The nearest frame: the address holds whole ms, so a frame's start can read a hair before it (frame 2 at 60 fps, 33 ms).
+    const at = x => { const t = ms(x); return t === null ? null : Math.round(t * s.fps) / s.fps; };
+    s.start = at(p[2]); s.end = at(p[3]);
+    s.marks = p.slice(4, 4 + CMP_MAX_SPLITS).map(at);
     return s;
   });
   const n = params.get("n");

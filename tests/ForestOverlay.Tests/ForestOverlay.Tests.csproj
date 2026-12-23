@@ -45,6 +45,7 @@
     <Compile Include="../../src/Game/LayerRocks.cs" Link="Linked/LayerRocks.cs" />
     <Compile Include="../../src/Game/ModApi.cs" Link="Linked/ModApi.cs" />
     <Compile Include="../../src/Game/LogStoreTables.cs" Link="Linked/LogStoreTables.cs" />
+    <Compile Include="../../src/Modules/OwnRunsReader.cs" Link="Linked/OwnRunsReader.cs" />
     <Compile Include="../../src/Core/ModuleProfile.cs" Link="Linked/ModuleProfile.cs" />
     <Compile Include="../../src/Core/PracticeState.cs" Link="Linked/PracticeState.cs" />
     <!-- The bridge MCP server's pure text side (a dev tool, not the plugin). -->

@@ -492,9 +492,11 @@ namespace ForestOverlay.Game
         public string CurrentDifficulty { get { return DifficultyName(); } }
 
         /// The level data in the current slot's save file (what
-        /// LevelSerializer.Resume loads), or null with `error` set.
-        public string ReadSlotData(out string error)
+        /// LevelSerializer.Resume loads), or null with `error` set. `name`
+        /// is its SaveEntry's (a difficulty or "Creative"), "" when unread.
+        public string ReadSlotData(out string name, out string error)
         {
+            name = "";
             error = null;
             if (!Resolve() || _prefsGetString == null || _deserializeEntry == null || _entryData == null)
             {
@@ -512,6 +514,7 @@ namespace ForestOverlay.Game
 
                 object entry = _deserializeEntry.Invoke(null, new object[] { Convert.FromBase64String(b64) });
                 string data = entry != null ? _entryData.GetValue(entry) as string : null;
+                if (entry != null && _entryName != null) name = _entryName.GetValue(entry) as string ?? "";
                 if (string.IsNullOrEmpty(data)) error = "the save entry held no data";
                 return data;
             }
@@ -1645,6 +1648,16 @@ namespace ForestOverlay.Game
         public int SpawnedThreshold = ForestOverlay.Data.SpawnMark.Unknown;
         /// T-0416: the capture's `dropped` line (Data/DroppedPoses), for the next in-place restore.
         public string DroppedAtCapture = "";
+
+        /// A Keep loaded restart's (no load runs): what the hands hold and
+        /// the player wears beside `wanted` goes into the bag, as before a
+        /// Quick load. The note; "" when nothing was to do.
+        public string EmptyChangedHands(List<int> wanted)
+        {
+            if (!Resolve()) return "";
+            DropDelayedEquip();
+            return StashChanged(wanted);
+        }
 
         // Empties each hand that holds something the capture did not. The
         // lighter's own routine still running: both, as nothing is settled.

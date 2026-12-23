@@ -268,6 +268,8 @@ namespace ForestOverlay.Modules
             // without a scene search (T-0184).
             ElevatorRides.Install(ctx.Log, OverlayPlugin.PluginGuid);
             _dir = Path.Combine(ctx.ConfigDirectory, "savestates");
+            RecoverWrites(_dir);
+            RecoverWrites(SegmentsDir);
             RefreshFiles();
 
 #if DEV
@@ -318,6 +320,11 @@ namespace ForestOverlay.Modules
             // A waiting greeble record never acts in another game.
             if (PlayerRef.AtTitleScreen && _greebles != null) _greebles.Clear();
             if (PlayerRef.AtTitleScreen && _breakables != null) _breakables.Clear();
+
+            // The hold on the game's family setup is for the world it was armed
+            // in: over a further load it swallowed the new world's one setup
+            // (0.7 s after "in game"), and no cannibals came.
+            if (SetupHold.Left() > 0f && !_bridge.GameLoadFinished) SetupHold.Release();
 
             if (_timingLoad) TimeLoad();
             if (_holdCheckAt > 0f && Time.realtimeSinceStartup >= _holdCheckAt)
@@ -386,7 +393,10 @@ namespace ForestOverlay.Modules
 
         private void WatchLoads()
         {
-            if (_loads.Tick())
+            bool wasLoading = _loads.InLoad;
+            bool loaded = _loads.Tick();
+            if (!wasLoading && _loads.InLoad) _inPlaceSeq++;   // any load ends what an older restore still had to do in that world
+            if (loaded)
             {
                 // Before the census, so its heap line shows the result.
                 if (_fixes == null) _fixes = Host.Find<GameFixesModule>();
@@ -816,7 +826,7 @@ namespace ForestOverlay.Modules
                 }
                 else
                 {
-                    File.WriteAllText(path, f.Write(), new UTF8Encoding(false));
+                    SafeFile.WriteAllText(path, f.Write(), new UTF8Encoding(false));   // a failed write keeps the old start
                     _lastCaptureHash = Segment.StateHash(f.Data);   // SHA-256 (T-0414 D4)
                 }
 
@@ -926,10 +936,13 @@ namespace ForestOverlay.Modules
             c.RunActive = Ctx.Run.Active;
             c.AtTitle = PlayerRef.AtTitleScreen;
             c.Busy = Busy;
-            string error = null;
-            string data = c.RunActive || c.AtTitle || c.Busy ? null : _bridge.ReadSlotData(out error);
+            string error = null, mode = null;
+            string data = c.RunActive || c.AtTitle || c.Busy ? null : _bridge.ReadSlotData(out mode, out error);
             c.SlotRead = data != null;
             c.ReadError = error;
+            c.SaveMode = mode;
+            c.LiveMode = _bridge.CurrentDifficulty;
+            c.LiveBase = _bridge.CurrentBaseDifficulty;
             bool inEndgame = false, inCaves = false;
             if (data != null) c.FlagsKnown = _bridge.ReadAreaFlags(data, out inEndgame, out inCaves);
             c.SaveInEndgame = inEndgame;
@@ -1374,14 +1387,13 @@ namespace ForestOverlay.Modules
                 // placed pickup taken before the capture, as in a Full load (T-0066).
                 SavestateFile otherWorld = r.Ok && file != null && file.Pickups != null && file.Pickups.Count > 0 &&
                                            !LitFires.SameWorld(file.Bushes, NatureKeeper.WorldKey()) ? file : null;
-                if (r.Ok && presentPickups != null) Ctx.Runner.StartCoroutine(LogNewPickups(presentPickups, what, OlderThanNewest(), otherWorld));
+                // Saplings cut again drop their sticks again (NatureKeeper.ApplyCuts):
+                // the ones taken before the capture go once the new ones have settled.
+                int droppedSticks = _nature.TakeDropped();   // read on every restore, so it never carries over
+                if (r.Ok && presentPickups != null) Ctx.Runner.StartCoroutine(LogNewPickups(presentPickups, what, OlderThanNewest(), otherWorld, droppedSticks > 0));
                 // Our streaming force-unload re-creates the story spots' pickups (T-0066).
                 if (r.Ok && file != null && unloadStreaming)
                     Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(file.Pickups, file.Areas, "restore " + what, OlderThanNewest(), true));
-                // Saplings cut again from another world drop their sticks again
-                // (NatureKeeper.ApplyCuts): the ones taken before the capture go
-                // once the new ones have settled.
-                int droppedSticks = _nature.TakeDropped();   // read on every restore, so it never carries over
                 if (r.Ok && presentPickups != null && droppedSticks > 0)
                     Ctx.Runner.StartCoroutine(StickPassLater(presentPickups, "restore " + what, OlderThanNewest()));
                 SetStatus(line);
@@ -1472,12 +1484,14 @@ namespace ForestOverlay.Modules
             while (Time.realtimeSinceStartup - start < 30f &&
                    (Time.realtimeSinceStartup - start < 1f || !EndgameLoader.Settled()))
             {
+                if (LeftGame) { _busy = false; GaveUp("restore " + what + " in place", after); yield break; }
                 if (Ctx.Player.Found && at != Vector3.zero) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
                 yield return null;
             }
             // The new scene's objects wake over the next frames.
             yield return null;
             yield return null;
+            if (LeftGame) { _busy = false; GaveUp("restore " + what + " in place", after); yield break; }
             bool loaded = EndgameLoader.Settled();
             Ctx.Log.LogInfo("Savestate restore " + what + " in place: " + note + " - " +
                             (loaded ? "loaded" : "still not loaded, restoring anyway") + " after " +
@@ -1485,11 +1499,27 @@ namespace ForestOverlay.Modules
             _busy = false;
             _endgameTried = true;
             RestoreInPlace(data, unloadStreaming, presentPickups, what, savedInCave, file, after);
+            _endgameTried = false;   // this restore's alone: one refused before it read this left it to the next
+        }
+
+        /// What `done` gets when the game the restore was for was left (the title, or another load) before it
+        /// was through: nothing of it may touch the next game, a teleport to the spot included.
+        public const string GameLeft = "the game was left before the restore was through";
+
+        // The flag goes down as the title or a level starts (docs/game-notes.md, Scene.FinishGameLoad).
+        private bool LeftGame { get { return PlayerRef.AtTitleScreen || !_bridge.GameLoadFinished; } }
+
+        private void GaveUp(string what, Action<string> after)
+        {
+            Ctx.Log.LogInfo("Savestate " + what + ": given up - " + GameLeft + ".");
+            if (after != null) after(GameLeft);
         }
 
         private IEnumerator ReplayCutscene(SavestateFile f, bool stand, Vector3 at, Starter start, string what, string of)
         {
+            Func<bool> stale = OlderThanNewest();
             yield return null;
+            if (stale()) yield break;   // another restore began: its world, not this ride's or door's
             if (stand && Ctx.Player.Found)
             {
                 Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
@@ -1497,6 +1527,7 @@ namespace ForestOverlay.Modules
             }
             float wait = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - wait < 0.2f) yield return null;
+            if (stale()) yield break;
             int starts = Ctx.Events != null ? Ctx.Events.CutsceneStarts : 0;
             string note = start();
             Ctx.Log.LogInfo("Savestate " + what + ": captured " + f.CutsceneAt.ToString("0.0") +
@@ -1526,7 +1557,7 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FastForwardCutscene(SavestateFile f, int startsBefore, string what)
         {
-            return Late(FastForwardCutsceneBody(f, startsBefore, what));
+            return Late(FastForwardCutsceneBody(f, startsBefore, what, OlderThanNewest()));
         }
 
         /// A job of a restore that goes on after Busy and needs game time to
@@ -1560,7 +1591,7 @@ namespace ForestOverlay.Modules
             while (_ran < until) yield return null;
         }
 
-        private IEnumerator FastForwardCutsceneBody(SavestateFile f, int startsBefore, string what)
+        private IEnumerator FastForwardCutsceneBody(SavestateFile f, int startsBefore, string what, Func<bool> stale)
         {
             GameEvents ev = Ctx.Events;
             if (ev == null) yield break;
@@ -1568,6 +1599,7 @@ namespace ForestOverlay.Modules
             float waitStart = Time.realtimeSinceStartup;
             while (ev.CutsceneStarts <= startsBefore)
             {
+                if (stale()) yield break;   // a cutscene of the next spot is not this one's to skip
                 if (Time.realtimeSinceStartup - waitStart > CutsceneWait)
                 {
                     Ctx.Log.LogInfo("Savestate " + what + ": captured " + f.CutsceneAt.ToString("0.0") + " s into cutscene '" +
@@ -1590,7 +1622,7 @@ namespace ForestOverlay.Modules
             // Its sounds play in real time: muted while it runs, then put
             // where a normal run would have them (maks: they ran on late).
             CutsceneAudio.Begin();
-            while (ev.CutsceneRunning != null)
+            while (ev.CutsceneRunning != null && !stale())
             {
                 // The replay memorized empty hands at its start; put back
                 // what the captured one memorized, so its end re-equips it
@@ -1792,7 +1824,7 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Savestate: searching the world's pickups failed: " + ex.Message); }
         }
 
-        private IEnumerator LogNewPickups(HashSet<string> present, string what, Func<bool> stale, SavestateFile otherWorld = null)
+        private IEnumerator LogNewPickups(HashSet<string> present, string what, Func<bool> stale, SavestateFile otherWorld = null, bool sticksLater = false)
         {
             bool early = PerfPatches.RestoreLessLateWork;
             int cleared = _planeClears;
@@ -1841,7 +1873,8 @@ namespace ForestOverlay.Modules
             int logs = 0, sticks = 0;
             try { logs = _keeper.Shared(delegate { return _keeper.RemoveExtra(present, IsLogItem, delegate(GameObject g) { return true; }, true); }); }
             catch (Exception ex) { Ctx.Log.LogWarning("Savestate: removing new logs failed: " + ex.Message); }
-            try { sticks = _keeper.Shared(delegate { return _keeper.RemoveExtra(present, IsStickItem, NatureKeeper.UnderACut, false); }); }
+            // Sticks still falling from a sapling cut again would be taken for new ones: StickPassLater has them.
+            if (!sticksLater) try { sticks = _keeper.Shared(delegate { return _keeper.RemoveExtra(present, IsStickItem, NatureKeeper.UnderACut, false); }); }
             catch (Exception ex) { Ctx.Log.LogWarning("Savestate: removing sapling sticks failed: " + ex.Message); }
             if (logs > 0 || sticks > 0)
                 Ctx.Log.LogInfo("Savestate restore " + what + ": removed " + logs + " log(s) and " + sticks +
@@ -2105,7 +2138,7 @@ namespace ForestOverlay.Modules
                         Ctx.Runner.StartCoroutine(Placing(EnemiesAfterLoad(f)));
                     if (RespawnEnemies && f.Families != null && f.Families.Count > 0 && f.InCave)
                         Ctx.Runner.StartCoroutine(Placing(CaveEnemiesAfterLoad(f)));
-                    Ctx.Runner.StartCoroutine(HoldUntilLoaded(f, after));
+                    Ctx.Runner.StartCoroutine(Holding(HoldUntilLoaded(f, after)));
                     return;
                 }
                 if (after != null) after(error);
@@ -2128,11 +2161,14 @@ namespace ForestOverlay.Modules
         /// Then the captured ones are put back as after a Quick load.
         private IEnumerator CaveEnemiesAfterLoad(SavestateFile f)
         {
+            Func<bool> stale = OlderThanNewest();
             float start = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(6f);
+            if (stale()) yield break;
             string note = null;
             yield return Ctx.Runner.StartCoroutine(_enemies.RestoreCave(f.Families, f.Enemies ?? new List<string>(), 6f,
-                                                                        delegate(string n) { note = n; }));
+                                                                        delegate(string n) { note = n; }, stale));
+            if (stale()) yield break;
             Ctx.Log.LogInfo("Savestate after the load: enemies (cave) " +
                             (Time.realtimeSinceStartup - start).ToString("F1") +
                             " s after in game | " + note + ".");
@@ -2146,6 +2182,7 @@ namespace ForestOverlay.Modules
             int cannibals = -1, families = -1;
             while (Time.realtimeSinceStartup - start < 30f)
             {
+                if (!_bridge.GameLoadFinished) yield break;   // another load began: not this world's families
                 if (held && SetupHold.Requested) break;
                 _bridge.CountEnemies(out cannibals, out families);
                 if (families > 0) break;
@@ -2221,6 +2258,7 @@ namespace ForestOverlay.Modules
         /// scene is still loading (at most 20 s), then carry on.
         private IEnumerator HoldUntilLoaded(SavestateFile f, Action<string> after)
         {
+            _holdingLoaded = true;   // Holding ends it, however this ends
             // v0.24.26 held only while a scene was mid-load, at wherever the
             // player was: the endgame's own trigger starts its load 0.5 s
             // after ForceLoad, so nothing was loading yet, the hold let go
@@ -2238,6 +2276,14 @@ namespace ForestOverlay.Modules
             string missing = "";
             while (Time.realtimeSinceStartup - start < 30f)
             {
+                if (LeftGame)
+                {
+                    FullCapacityWatch.RestoreEnded();
+                    RestoreClock.Ended();
+                    _holdingLoaded = false;
+                    GaveUp("after the load", after);
+                    yield break;
+                }
                 missing = "";
                 int loading = 0;
                 try
@@ -2327,9 +2373,20 @@ namespace ForestOverlay.Modules
                 string note = _elevators.Restore(f.Elevators, RideCutsceneAt(f), true, rides);
                 if (note.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + note + ".");
             }
+            _holdingLoaded = false;   // the load is through: what `after` starts may restore again
             if (after != null) after(null);
             if (rides.Count > 0) Ctx.Runner.StartCoroutine(Late(ReplayRides(f, rides, "'" + f.Name + "'")));
             else if (DoorCutscene(f)) Ctx.Runner.StartCoroutine(Late(ReplayDoor(f, "'" + f.Name + "'")));
+        }
+
+        // A Full load is not over until HoldUntilLoaded is: another restart
+        // meanwhile was pinned to this load's spot, then moved to its start.
+        private bool _holdingLoaded;
+
+        private IEnumerator Holding(IEnumerator hold)
+        {
+            try { while (hold.MoveNext()) yield return hold.Current; }
+            finally { _holdingLoaded = false; }
         }
 
         /// The captured blueprint back in the hands (Game/BuildMode), with
@@ -2522,7 +2579,9 @@ namespace ForestOverlay.Modules
         public bool Settling { get { return _settling > 0; } }
         private int _settling;
 
-        public bool Busy { get { return _busy || _timingLoad || (_gameSave != null && _gameSave.Busy); } }
+        /// A Full load's hold counts too, except at the title screen: a runner
+        /// who quit during it loads from there at once.
+        public bool Busy { get { return _busy || _timingLoad || (_holdingLoaded && !PlayerRef.AtTitleScreen) || (_gameSave != null && _gameSave.Busy); } }
 
         /// Busy only reading the player (a capture, a game save), not moving him: noclip waits in place.
         public bool Capturing { get { return !_timingLoad && ((_busy && _capturing) || (!_busy && _gameSave != null && _gameSave.Busy)); } }
@@ -2534,7 +2593,8 @@ namespace ForestOverlay.Modules
         /// not a capture - what makes a spot with a Run category a run spot
         /// (Data/RunPreset.IsRunSpot). Cached by id + start-state hash
         /// (every start-state change renames the hash), so a per-frame
-        /// caller reads the file once.
+        /// caller reads the file once. A missing or unreadable file is not
+        /// kept: a website spot's start can come after the spot, same hash.
         public bool HasGameSave(Segment s)
         {
             if (s == null || string.IsNullOrEmpty(s.Id)) return false;
@@ -2552,13 +2612,12 @@ namespace ForestOverlay.Modules
             catch (Exception) { return false; }
             bool known;
             if (_gameSaveKnown.TryGetValue(key, out known)) return known;
-            known = false;
             try
             {
-                if (File.Exists(path))
-                    using (StreamReader r = new StreamReader(path, Encoding.UTF8)) known = SavestateFile.HeaderIsPreset(r);
+                if (!File.Exists(path)) return false;
+                using (StreamReader r = new StreamReader(path, Encoding.UTF8)) known = SavestateFile.HeaderIsPreset(r);
             }
-            catch (Exception) { known = false; }
+            catch (Exception) { return false; }
             _gameSaveKnown[key] = known;
             return known;
         }
@@ -2604,7 +2663,7 @@ namespace ForestOverlay.Modules
             string path = StartStatePath(s);
             string dir = Path.GetDirectoryName(path);
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(path, text, Encoding.UTF8);
+            SafeFile.WriteAllText(path, text, Encoding.UTF8);
             return null;
         }
 
@@ -2682,7 +2741,7 @@ namespace ForestOverlay.Modules
                 string path = StartStatePath(s);
                 string dir = Path.GetDirectoryName(path);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(path, f.Write(), new UTF8Encoding(false));
+                SafeFile.WriteAllText(path, f.Write(), new UTF8Encoding(false));
             }
             catch (Exception ex) { return "not written: " + ex.Message; }
             s.StartState = f.StateHash();
@@ -3047,6 +3106,9 @@ namespace ForestOverlay.Modules
             if (anim.Length > 0) fall += (fall.Length > 0 ? ", " : "") + anim;
             string ride = RideTools.Leave(true);
             if (ride.Length > 0) fall += (fall.Length > 0 ? ", " : "") + ride;
+            // As a Quick load: a start saved with empty hands has them empty again.
+            string hands = f.Held != null ? _bridge.EmptyChangedHands(f.Held) : "";
+            if (hands.Length > 0) fall += (fall.Length > 0 ? ", " : "") + hands;
 
             string elevators = _elevators.Restore(f.Elevators, -1f, false, new List<Component>());
             string doors = _slidingDoors.Restore(f.SlidingDoors);
@@ -3133,6 +3195,25 @@ namespace ForestOverlay.Modules
                 SetStatus("could not read " + Path.GetFileName(path) + ": " + ex.Message);
                 return null;
             }
+        }
+
+        /// A write cut short by the game closing (Data/SafeFile): the newest
+        /// whole copy of each savestate goes back in its place.
+        private void RecoverWrites(string dir)
+        {
+            try
+            {
+                if (!Directory.Exists(dir)) return;
+                string[] left = Directory.GetFiles(dir, "*" + SavestateFile.Extension + ".*");
+                for (int i = 0; i < left.Length; i++)
+                {
+                    string path = SafeFile.TargetOf(left[i], SavestateFile.Extension);
+                    if (path == null) continue;
+                    string done = SafeFile.Recover(path);
+                    if (done.Length > 0) Ctx.Log.LogInfo("Savestate: " + Path.GetFileName(path) + " - " + done + ".");
+                }
+            }
+            catch (Exception ex) { Ctx.Log.LogWarning("Savestate: could not tidy '" + dir + "': " + ex.Message); }
         }
 
         private void RefreshFiles()

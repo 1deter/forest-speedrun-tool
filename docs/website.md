@@ -1286,7 +1286,8 @@ and the practice tools beside it, `ForestOverlay.Practice.dll` (T-0474; same
 URL form; asked "Also install the practice tools? (y/N)", default no - an
 install that already has the file updates it without asking; a failed
 download warns and the install goes on; author 2026-12-08);
-other `ForestOverlay*.dll` there (not the practice file) become `.old`.
+other `ForestOverlay*.dll` there (not the practice file) become `.old`, and both
+`.pending` files go, so an older download in the game does not undo it.
 It also puts `ForestOverlay.Updater.dll` into `BepInEx\patchers` (T-1280),
 read as bytes out of the downloaded `ForestOverlay.dll` (`Export-Updater`; no
 release asset, nothing loaded): the file the plugin would write on its first

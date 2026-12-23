@@ -695,9 +695,18 @@ namespace ForestOverlay.Core
             _renaming = false;
             _profileOpen = false;
             ResetPages();
+            // Closed in the middle of a drag: the value stays where it is on screen, so that is saved, as a release does.
+            int held = _dragWidget >= 0 ? _dragWidget : _resizeWidget;
             _dragWidget = -1;
             _resizeWidget = -1;
             _pullLine = -1;
+            if (held >= 0 && held < _layout.Widgets.Count)
+            {
+                HudWidgetLayout w = _layout.Widgets[held];
+                w.X = Mathf.Round(w.X);
+                w.Y = Mathf.Round(w.Y);
+                Save();
+            }
             DropOnColumn = false;
             EndSnap();
         }

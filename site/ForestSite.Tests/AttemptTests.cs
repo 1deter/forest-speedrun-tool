@@ -1987,6 +1987,33 @@ public sealed class AttemptTests : IDisposable
         Assert.Empty(Attempts.PathOf(""));
     }
 
+    // A step also carries the game clock (T-0530): the page's map lost every newer attempt's route.
+    [Fact]
+    public void PathOf_ReadsStepsWithTheGameClock()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "0.24.491", "Any%", "", "h", "seed", new DateTime(2026, 12, 4, 12, 0, 0, DateTimeKind.Utc));
+        c.Step(1000, 1000, true, 1.5f, 10f, -3f, 990);
+        c.Step(2000, 2000, false, 0, 0, 0, 1990);
+        c.Step(3000, 3000, true, 4.5f, 10f, -3f, 2990);
+        Assert.Null(AttemptChain.Read(c.Text).Error);
+        var path = Attempts.PathOf(c.Text);
+        Assert.Equal(2, path.Count);
+        Assert.Equal(new[] { 3.0, 4.5, 10.0, -3.0, 1.5 }, path[1]);
+    }
+
+    // A link preview's time is the page's, to the millisecond: a time a hair under in binary lost one.
+    [Fact]
+    public void LinkPreviews_ShowTheTimeThePagesShow()
+    {
+        for (long ms = 60_000; ms < 90_000; ms++)
+        {
+            string want = "1:" + ((ms - 60_000) / 1000).ToString("00") + "." + (ms % 1000).ToString("000");
+            var a = new System.Text.Json.Nodes.JsonObject { ["verdict"] = "green", ["finalTimerMs"] = ms };
+            Assert.StartsWith(want + ". ", Pages.AttemptSummary(a).description);
+        }
+    }
+
     // --- T-0536: the category's start and end --------------------------------------------
 
     private static readonly string Since = Attempts.StartEndSince.ToString();

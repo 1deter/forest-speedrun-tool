@@ -431,7 +431,9 @@ namespace ForestOverlay.Modules
             bool hot = MenuRows.Hot(add);
             MenuRows.Text(new Rect(Ind + 10f, y, cw - Ind - 10f, k.H), AddCheckpointText, k.Label, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Grey, false);
             y += k.H;
-            if (MenuRows.Click(add))
+            bool clicked = MenuRows.Click(add);
+            if (clicked && !InPlay) _status = NoGame;
+            else if (clicked)
             {
                 s.Checkpoints.Add(ZoneHere());
                 _edOpen = s.Checkpoints.Count - 1;

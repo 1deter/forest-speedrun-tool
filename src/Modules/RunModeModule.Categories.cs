@@ -64,6 +64,7 @@ namespace ForestOverlay.Modules
             try
             {
                 string path = Path.Combine(ctx.ConfigDirectory, CategoriesFile);
+                SafeFile.Recover(path);   // the game closed while it was saved
                 if (File.Exists(path))
                 {
                     _categories = RunCategory.Parse(File.ReadAllText(path, Encoding.UTF8));
@@ -153,7 +154,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run mode: " + RunsBoard.CategoryCount(list.Count) + " from the site" + (changed.Length > 0 ? " (changed: " + changed + ")" : "") + ".");
             if (changed.Length > 0 && Ctx.Run.Active)
                 Ctx.Notice.Show(NoticeKind.Happened, "CATEGORIES UPDATED", "from the next attempt");
-            try { File.WriteAllText(Path.Combine(Ctx.ConfigDirectory, CategoriesFile), body, new UTF8Encoding(false)); }
+            try { SafeFile.WriteAllText(Path.Combine(Ctx.ConfigDirectory, CategoriesFile), body, new UTF8Encoding(false)); }
             catch (Exception ex) { Ctx.Log.LogWarning("Run mode: categories not saved: " + ex.Message); }
         }
 
@@ -176,6 +177,9 @@ namespace ForestOverlay.Modules
         /// The category a run starts under: the run spot's, else the picked one.
         private RunCategory CategoryFor(Segment runSpot)
         {
+            // Play's own category: the list may have changed while its save loaded,
+            // and two categories can share a name.
+            if (runSpot != null && _spotIsCategorys && ReferenceEquals(runSpot, _spotSeg)) return _spotCat;
             if (runSpot != null) return RunCategory.Find(_categories, runSpot.RunCategory);
             return RunCategory.Find(_categories, _pickedCfg.Value);
         }

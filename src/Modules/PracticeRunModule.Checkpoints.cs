@@ -35,6 +35,8 @@ namespace ForestOverlay.Modules
 
         // The checkpoint restarted from last (the hotkey's).
         private int _cpLast = -1;
+        private string _cpLastFor = "";   // the spot it was: the key never takes it to another one
+        private int CpLast { get { return _timer.Segment != null && _timer.Segment.Id == _cpLastFor ? _cpLast : -1; } }
         private bool _cpRestoring;
         // Auto-restart after a resumed run: back to its checkpoint.
         private int _autoRestartCheckpoint = -1;
@@ -164,7 +166,7 @@ namespace ForestOverlay.Modules
             long timerMs = Ctx.Timer != null ? Ctx.Timer.TimerMs() : -1;
             if (timerMs < 0) return -1;
             if (_cpDirty) RefreshCheckpointRows();
-            int pick = CheckpointFiles.PickForHotkey(_cpUsable, _cpLast);
+            int pick = CheckpointFiles.PickForHotkey(_cpUsable, CpLast);
             if (pick < 0) return -1;
             string error;
             CheckpointState st = _savestates.ReadCheckpointState(_timer.Segment, pick, out error);
@@ -174,7 +176,7 @@ namespace ForestOverlay.Modules
         private void RestartFromCheckpointKey()
         {
             if (_cpDirty) RefreshCheckpointRows();
-            int pick = CheckpointFiles.PickForHotkey(_cpUsable, _cpLast);
+            int pick = CheckpointFiles.PickForHotkey(_cpUsable, CpLast);
             if (pick < 0)
             {
                 Ctx.Notice.Show(NoticeKind.NotDone, "NOT RESTARTED", NoticeRules.CheckpointWhy(_timer.Segment != null));
@@ -215,6 +217,7 @@ namespace ForestOverlay.Modules
             Segment seg = _timer.Segment;
             _cpRestoring = true;
             _cpLast = index;
+            _cpLastFor = seg.Id;
             _cpStatus.text = "";   // the load is on screen; only a failure is said (T-1068)
             Ctx.Log.LogInfo("Run '" + seg.Id + "': restoring checkpoint " + (index + 1) + "/" + seg.Checkpoints.Count + "'s state (captured " +
                             st.CapturedUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC, clock " + Format(st.ResumeAt) + ").");
@@ -329,7 +332,7 @@ namespace ForestOverlay.Modules
                 _cpUsable.Add(i);
                 string when = RunDates.WhenUtc(st.CapturedUtc, now);
                 _cpLines[i].text = name + ": " + Format(st.ResumeAt) + (when.Length > 0 ? ", " + when : "") +
-                                   (i == _cpLast ? "  (the hotkey's)" : "");
+                                   (i == CpLast ? "  (the hotkey's)" : "");
             }
             _cpHeader.text = _cpUsable.Count == 0 ? "No states yet." : _cpUsable.Count + " of " + cps + " states";
         }

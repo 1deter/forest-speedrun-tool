@@ -56,7 +56,8 @@ function num(x) { return x === null || x === undefined ? NaN : x; }
 function segAt(cum, i) { return num(cum[i]) - (i === 0 ? 0 : num(cum[i - 1])); }
 /// "27 Sep" this year, "27 Sep 2025" before.
 function date(iso) {
-  const d = new Date(iso);
+  // A day alone (speedrun.com's) is that day here, not midnight UTC: west of it that is the day before.
+  const d = new Date(/^\d{4}-\d\d-\d\d$/.test(iso) ? iso + "T00:00" : iso);
   if (isNaN(d)) return "";
   const opts = { month: "short", day: "numeric" };
   if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
@@ -91,7 +92,10 @@ let cleanup = null;
 /// warning (Discord's unsaved-changes bar); closing or reloading the tab asks the browser.
 let unsaved = null;
 let shownPath = location.pathname;
+/// Bumped by every page change: a page whose data comes after the viewer left it draws nothing.
+let visit = 0;
 function route() {
+  visit++;
   if (cleanup) { cleanup(); cleanup = null; }
   unsaved = null;
   shownPath = location.pathname;
@@ -145,11 +149,13 @@ function failed(e) { view.replaceChildren(el("p", { class: "error" }, "Could not
 async function homePage() {
   document.title = "Forest Practice Runs";
   loading();
+  const mine = visit;
   let spots;
   // The official runs (T-0223) never keep the spots from showing.
   const officialAsked = api("/official").catch(() => []);
-  try { spots = await api("/spots"); } catch (e) { return failed(e); }
+  try { spots = await api("/spots"); } catch (e) { return mine === visit ? failed(e) : undefined; }
   const official = await officialAsked;
+  if (mine !== visit) return;
 
   const list = el("div"), officialBox = el("div", { class: "official" });
   const search = el("input", { class: "search", type: "search", placeholder: "Search spots", "aria-label": "Search spots" });
@@ -388,8 +394,10 @@ function mapViews(canvas, map, hint, empty, hooks) {
 
 async function spotPage(id, routeId) {
   loading();
+  const mine = visit;
   let spot;
-  try { spot = await api("/spots/" + encodeURIComponent(id)); } catch (e) { return failed(e); }
+  try { spot = await api("/spots/" + encodeURIComponent(id)); } catch (e) { return mine === visit ? failed(e) : undefined; }
+  if (mine !== visit) return;
   document.title = spot.name + " · Forest Practice Runs";
   const r = spot.routes.find(x => x.route === routeId) || spot.routes[0];
 
@@ -778,6 +786,8 @@ async function signinPage() {
   const code = location.hash.length > 1 ? location.hash.slice(1) : "";
   if (code) history.replaceState(null, "", "/signin");   // the code is spent once; keep it out of the address bar
   loading();
+  const mine = visit;
+  const again = () => { if (mine === visit) signinPage(); };   // not over a page opened since
   let error = "";
   if (code) {
     try {
@@ -787,6 +797,7 @@ async function signinPage() {
     } catch (e) { error = e.message; }
   }
   await loadMe();
+  if (mine !== visit) return;
   if (me && me.runner) error = "";   // an old link while signed in: nothing to say
 
   // speedrun.com has no "sign in with" button for other sites: its key page shows the
@@ -825,7 +836,7 @@ async function signinPage() {
       out.disabled = true;
       await fetch("/api/signout", { method: "POST" }).catch(() => null);
       await loadMe();
-      signinPage();
+      again();
     } }, "Sign out");
     const who = me.src ? me.src.name + " (speedrun.com)" : (me.name || me.runner);
     let srcPart = null;
@@ -834,14 +845,14 @@ async function signinPage() {
         unlink.disabled = true;
         await fetch("/api/src/link", { method: "DELETE" }).catch(() => null);
         await loadMe();
-        signinPage();
+        again();
       } }, "Unlink speedrun.com");
       srcPart = [el("p", { class: "sub" }, "This game is linked to speedrun.com as " + me.src.name +
         ". On another browser, sign in with speedrun.com: no game needed."), el("p", null, unlink)];
     } else if (me.canLink) {
       srcPart = [el("h2", null, "Link speedrun.com"),
         el("p", null, "Link your speedrun.com account once, and any browser can sign in with it, without the game."),
-        ...keyBox("Link", "link", () => signinPage())];
+        ...keyBox("Link", "link", again)];
     }
     show(el("div", { class: "about" },
       el("h1", null, "Signed in"),
@@ -859,7 +870,7 @@ async function signinPage() {
     el("p", null, "Open the overlay: Settings > Network > Sign in on the website. It opens this page signed in, with nothing to type."),
     el("h2", null, "With speedrun.com"),
     el("p", { class: "sub" }, "Once your game is linked to your speedrun.com account (from the game's sign-in, once)."),
-    ...keyBox("Sign in", "signin", () => signinPage())));
+    ...keyBox("Sign in", "signin", again)));
 }
 
 function aboutPage() {

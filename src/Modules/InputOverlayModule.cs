@@ -239,6 +239,7 @@ namespace ForestOverlay.Modules
                 _capturing = false;
                 if (_status.text.Length > 0) _status.text = "";   // a closed Edit HUD forgets its message
             }
+            else if (_capturing && !Host.Hud.Widgets.IsPicked(this)) _capturing = false;   // its page was left: the next key is not for the block
             if (_capturing) Host.Hotkeys.HoldCapture();
             if (_namesCfg.Value) GameActions.Ensure(Ctx.Log);
             EnsureBuilt();
