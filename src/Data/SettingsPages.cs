@@ -42,12 +42,12 @@ namespace ForestOverlay.Data
     public static class KeyPage
     {
         public const int None = -1, Runs = 0, Timer = 1, Overlay = 2, Tabs = 3, PracticeRuns = 4, Paint = 5, Other = 6,
-                         ZoneEditor = 7, Replay = 8, Fly = 9;
+                         ZoneEditor = 7, Replay = 8, Fly = 9, Commands = 10;
 
         public static readonly string[] Headings =
         {
             "RUNS", "TIMER", "OVERLAY", "OVERLAY TABS", "PRACTICE AND RUNS", "PAINT", "OTHER",
-            "ZONE EDITOR", "REPLAY", "FLY",
+            "ZONE EDITOR", "REPLAY", "FLY", "COMMANDS",
         };
 
         /// The width a row's label may take: the row less the reset slot, the
@@ -61,13 +61,13 @@ namespace ForestOverlay.Data
 
         /// Top to bottom: the left column, then the right.
         public static readonly int[] LeftRunFile = { Runs, Timer };
-        public static readonly int[] RightRunFile = { Overlay, Tabs, Other };
+        public static readonly int[] RightRunFile = { Overlay, Commands, Tabs, Other };
         /// With the practice file the practice and run keys are one group
         /// (the author's direction: runs merge into practice); the modes' keys
         /// (T-0776: PAINT, ZONE EDITOR, REPLAY, FLY) take the right column
         /// (mock T-0712-settings screen PRACTICE FILE: SCROLLED). HOLD TO
         /// RESTART OR ABORT sits right under PRACTICE AND RUNS.
-        public static readonly int[] LeftPractice = { PracticeRuns, Timer, Overlay, Tabs, Other };
+        public static readonly int[] LeftPractice = { PracticeRuns, Timer, Overlay, Commands, Tabs, Other };
         public static readonly int[] RightPractice = { Paint, ZoneEditor, Replay, Fly };
 
         // A group's rows in the mock's order (T-0712-settings keys, audit r3 I-0264): a runner's
@@ -117,6 +117,7 @@ namespace ForestOverlay.Data
                 case KeyModes.Fly: return Fly;
                 case KeyModes.View: return Fly;   // read while flying freecam / noclip (T-1066)
             }
+            if (id.StartsWith("cmd.", StringComparison.Ordinal)) return Commands;   // the runner's own (bind, T-1442)
             if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
             if (id.StartsWith("timer.", StringComparison.Ordinal) || id == "run.showTimer") return Timer;
             if (id.StartsWith("run.", StringComparison.Ordinal) || id.StartsWith("practice.", StringComparison.Ordinal)

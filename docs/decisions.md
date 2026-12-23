@@ -3947,8 +3947,8 @@ waits*; the panels mode still waits (T-0713).
 
 - **`/` is the command line** in every mode; the old search view is left only
   in the hidden `[UI] Mode = Search`. Its bind keeps the id `panel.search`.
-- **The run file has open, set and run** (and bind / alias with stage 2): no
-  practice command and no game console command (rule 12).
+- **The run file has open, set, run, bind / unbind, alias / unalias and
+  help**: no practice command and no game console command (rule 12).
 
 The thread's own calls where the mock left it open, his to change:
 
@@ -3966,3 +3966,13 @@ The thread's own calls where the mock left it open, his to change:
 - What a command shows by itself (a tab, a load) gets no notice.
 - Shift + Enter stays only where there is something to stay over: a command
   that opens a tab, loads a spot or moves the player closes the bar.
+- `bind` takes only a free key: not one the overlay or the game uses, not a
+  left or right click, not a pad's button (hold a second key: `shift+f6`).
+  Its row is on Settings > KEYS under COMMANDS, where another key or none can
+  be given; RESET ALL KEYS leaves it alone. To put another line on the key,
+  `unbind` it first.
+- A line on a key does nothing over a menu, and waits as the bar does: not
+  while a replay shows, in a run only over the pause menu.
+- A named command is letters and digits and cannot take one of ours' names;
+  naming it again replaces it. Both kinds are kept in
+  `config/ForestOverlay/commands.txt`, as typed; RECENT lasts one session.

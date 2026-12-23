@@ -39,6 +39,8 @@ namespace ForestOverlay.Core
             /// with a held key (T-0777). A string since T-0777; the KeyCode values
             /// written before read as single keys.
             public ConfigEntry<string> Entry;
+            /// A command line's own bind (AddOwn), which has no config entry: its key was changed.
+            public Action Changed;
             public KeyCode Default;
             /// The default's held key (None: a single key).
             public KeyCode DefaultHeld;
@@ -94,7 +96,12 @@ namespace ForestOverlay.Core
             {
                 if (key == KeyCode.None) held = KeyCode.None;
                 if (Entry != null) Entry.Value = Text(held, key);
-                else { _parsed = true; _held = held; _key = key; _name = Name(held, key); }
+                else if (Changed == null || key != Key || held != Held)
+                {
+                    _parsed = true; _held = held; _key = key; _name = Name(held, key);
+                    // a line's key: the one it has is the one it was given, there is no default to go back to
+                    if (Changed != null) { Default = key; DefaultHeld = held; Changed(); }
+                }
             }
 
             public void SetDefault() { Set(DefaultHeld, Default); }
@@ -268,6 +275,27 @@ namespace ForestOverlay.Core
             }
 
             _bindings.Add(b);
+        }
+
+        /// The ids of the binds a runner makes on the command line (T-1442).
+        public const string OwnPrefix = "cmd.";
+
+        /// Goes up when an own bind comes or goes: a list of the binds is made again.
+        public int Version { get; private set; }
+
+        /// A bind the runner made: `description` is its line. Not kept in the config (its owner keeps it).
+        /// Never from inside Dispatch, which walks the list.
+        public Binding AddOwn(string id, KeyCode held, KeyCode key, string description, Action action)
+        {
+            Binding b = new Binding { Id = id, Description = description, Action = action, Default = key, DefaultHeld = held, Mode = KeyModes.Of(id) };
+            _bindings.Add(b);
+            Version++;
+            return b;
+        }
+
+        public void RemoveOwn(Binding b)
+        {
+            if (_bindings.Remove(b)) Version++;
         }
 
         /// Where the migrated binds are logged (ModuleHost sets it; null: not logged).

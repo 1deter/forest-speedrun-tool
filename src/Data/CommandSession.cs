@@ -221,6 +221,14 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Help from a key or a chain of commands ("" every command).
+        public void ShowHelp(string of)
+        {
+            _edit.Set("");
+            _help = string.IsNullOrEmpty(of) ? AllHelp : of;
+            Changed();
+        }
+
         /// The line ran. `what` stays under an open line (Shift + Enter).
         public void Ran(string line, bool ok, string what)
         {

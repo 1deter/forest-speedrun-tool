@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-337 prefixes from 1725 log calls.
+337 prefixes from 1729 log calls.
 
 ## `ActionRecorder`
 
@@ -297,11 +297,15 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 
 ## `Command line`
 
-Meaning: The typed command line (T-1441): opened, the line that ran or was not done with what it said, a command that threw and was dropped.
-Written by CommandSet.cs, CommandLineModule.cs; info / error.
+Meaning: The typed command line (T-1441): opened, the line that ran or was not done with what it said, a command that threw and was dropped; a line from its key, the names and keys read from commands.txt, a key changed on Settings > KEYS (T-1442).
+Written by CommandSet.cs, CommandLineModule.Own.cs, CommandLineModule.cs; info / warning / error.
 
 - error `Command line: '<e.Def.Name>' threw while <doing> and is off until restart: <ex>`
 - error `Command line: <e.Owner.Id>'s names threw and are off until restart: <ex>`
+- info `Command line: <..> for <b.Description> (Settings > KEYS).`
+- warning `Command line: <OwnCommands.FileName> not read: <ex.Message>`
+- warning `Command line: <OwnCommands.FileName> not written: <ex.Message>`
+- info `Command line: <_own.Names.Count> named, <_keys.Count> on keys<..>`
 - info `Command line: <..><line><..>`
 - info `Command line: opened.`
 

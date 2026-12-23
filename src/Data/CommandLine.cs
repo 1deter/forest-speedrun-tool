@@ -205,10 +205,14 @@ namespace ForestOverlay.Data
 
         public CommandReader(List<CommandDef> commands, Func<string, List<CommandRow>> found)
         {
-            _cmds = commands;
+            _cmds = new List<CommandDef>();
             _found = found;
             for (int i = 0; i < commands.Count; i++)
-                if (!_byName.ContainsKey(commands[i].Name)) _byName[commands[i].Name] = commands[i];   // the first keeps a shared name
+            {
+                if (_byName.ContainsKey(commands[i].Name)) continue;   // the first keeps a shared name
+                _byName[commands[i].Name] = commands[i];
+                _cmds.Add(commands[i]);
+            }
         }
 
         public List<CommandDef> Commands { get { return _cmds; } }

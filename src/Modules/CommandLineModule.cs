@@ -20,7 +20,7 @@ namespace ForestOverlay.Modules
     // This file reads the keys, draws, and has the two commands that belong
     // to no other module: open and set.
     // ------------------------------------------------------------------
-    public sealed class CommandLineModule : OverlayModule
+    public sealed partial class CommandLineModule : OverlayModule
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
         public override string Id { get { return "commandline"; } }
@@ -38,7 +38,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            _s = new CommandSession(ctx.Commands.Reader);
+            _s = new CommandSession(ctx.Commands.Reader) { KeyOf = KeyOf };
             _window = Host.Find<MainWindowModule>();
             ctx.Commands.Add(this, 10, new CommandDef
             {
@@ -51,6 +51,7 @@ namespace ForestOverlay.Modules
                 Name = "set", Does = "Change a setting", Keywords = "setting option config",
                 Args = SetArgs, Run = Set,
             });
+            DeclareOwn(ctx.Commands);
             ctx.Commands.AddFound(this, 30, delegate(string q) { return CommandReader.FoundRows("set", true, q, SettingValues(), 3); });
             ctx.Commands.AddFound(this, 40, delegate(string q) { return CommandReader.FoundRows("open", false, q, TabNames(), 2); });
         }
@@ -59,6 +60,7 @@ namespace ForestOverlay.Modules
         {
             // the id is the old search menu's, so a key a runner put on it stays
             map.Add("panel.search", KeyCode.Slash, "Open the command line", Toggle);
+            LoadOwn();
         }
 
         private void Toggle()
@@ -87,17 +89,27 @@ namespace ForestOverlay.Modules
                 Host.Hotkeys.HoldTyping();
                 MenuRows.NoteEscUsed();   // the game reads an Esc a frame later; it is this line's
             }
-            if (_run != null) RunNow();
+            if (_run != null)
+            {
+                string line = _run;
+                _run = null;
+                Execute(line, true);
+            }
+            // lines on keys, pressed since the last tick: run here, not in the middle of the keys' own list
+            for (int i = 0; i < _pressed.Count; i++) RunPressed(_pressed[i]);
+            _pressed.Clear();
+            if (_helpFor != null) ShowHelp();
         }
+
+        private readonly List<string> _pressed = new List<string>();
 
         // --- running a line -------------------------------------------------------------------
 
-        private void RunNow()
+        // `typed`: the runner entered it (and Enter twice for a wiping one); else it came from its key.
+        private void Execute(string line, bool typed)
         {
-            string line = _run;
-            _run = null;
             _outcomes.Clear();
-            bool ok = CommandRunner.Run(line, Ctx.Commands.Reader, true, _outcomes);
+            bool ok = CommandRunner.Run(line, Ctx.Commands.Reader, typed, _outcomes);
             string said = "";
             bool here = _stay && PanelOpen;   // a command that went to the game or to a tab closed the line
             for (int i = 0; i < _outcomes.Count; i++)
@@ -107,8 +119,8 @@ namespace ForestOverlay.Modules
                 said += (said.Length > 0 ? "  \u00b7  " : "") + o.What + (o.Why.Length > 0 ? ", " + o.Why : "");
                 if (!here) Ctx.Notice.Show(o.Ok ? NoticeKind.Happened : NoticeKind.NotDone, o.What, o.Why);
             }
-            Ctx.Log.LogInfo("Command line: " + (ok ? "ran " : "not done: ") + line + (said.Length > 0 ? " (" + said + ")" : ""));
-            _s.Ran(line, ok, said);
+            Ctx.Log.LogInfo("Command line: " + (ok ? "ran " : "not done: ") + (typed ? "" : "(its key) ") + line + (said.Length > 0 ? " (" + said + ")" : ""));
+            if (typed) _s.Ran(line, ok, said);
         }
 
         // --- open and set ---------------------------------------------------------------------

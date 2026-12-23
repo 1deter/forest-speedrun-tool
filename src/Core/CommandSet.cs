@@ -32,6 +32,9 @@ namespace ForestOverlay.Core
         private readonly ModuleContext _ctx;
         private readonly List<Entry> _all = new List<Entry>();
 
+        /// The runner's own named lines (alias), after every command declared; one whose name is taken is not there.
+        public Func<List<CommandDef>> Own;
+
         public CommandSet(ModuleContext ctx) { _ctx = ctx; }
 
         /// `order`: its place in the list, lower first.
@@ -90,6 +93,7 @@ namespace ForestOverlay.Core
         {
             List<CommandDef> l = new List<CommandDef>();
             for (int i = 0; i < _all.Count; i++) if (_all[i].Def != null && Shows(_all[i])) l.Add(_all[i].Def);
+            if (Own != null) l.AddRange(Own());
             return new CommandReader(l, Found);
         }
 
