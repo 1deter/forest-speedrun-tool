@@ -604,15 +604,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void WithoutArmedAtControl_AStartEventOnTheFirstLookOnlyPrimes()
+        public void WithoutArmedAtControl_AStartEventOnTheFirstLookStartsTheClock()
         {
-            // Why ArmedAtControl primes: the start trigger's first evaluation
-            // never starts a run (standing in a start zone after a teleport).
+            // The first look only primes a state (standing in a start zone after a teleport);
+            // an event in it came after the arming (T-1389: it was lost, or started a frame late).
             Rig r = new Rig(Event("first-input"), Event("end-button"));
             r.Arm();
             r.Feed.Fire("first-input");
             r.Step(Origin);
-            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
         }
 
         [Fact]

@@ -115,7 +115,9 @@ concept before changing its feature. Where the code lives:
   ground, T-0568; the pause menu keeps its mouse, T-0569) (`HoldsPlayerKeepInput`: the lock, but the
   game's input stays on so the reader works) and the clock gets dt 0,
   also on the input frame, so it resumes at exactly the restored time
-  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list);
+  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list), where the
+  clock waits for the first input only in the frame the clock starts, so he
+  is never free with it standing (T-1389, `HoldAndClockTests`);
   ended by a death, leaving the segment, no reader, or 2 s of a cursor
   with no window / pause menu. A toast says why you are held. Log:
   `Run '<id>': held after the restart` / `hold ended (<reason>)`.
