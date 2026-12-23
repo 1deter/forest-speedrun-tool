@@ -95,9 +95,10 @@ function show(...kids) { view.replaceChildren(...kids.flat().filter(k => k !== n
 function loading() { view.replaceChildren(el("div", { class: "loading" }, "Loading")); }
 /// name: what the page is called while it has nothing of its own to show.
 function failed(e, name) {
+  const y = backTo;
   pageTitle(name);
   show(el("div", { class: "headrow" }, el("h1", null, name)), el("p", { class: "error" }, "Could not load: " + e.message),
-    el("div", { class: "acts big" }, el("button", { class: "act", type: "button", onclick: () => route() }, "Try again")));
+    el("div", { class: "acts big" }, el("button", { class: "act", type: "button", onclick: () => route(y) }, "Try again")));
 }
 
 /// A band with facts under it: rows of [name, value], each text, a node or a list of them.
@@ -166,11 +167,13 @@ window.addEventListener("scroll", () => {
   clearTimeout(keepAt);
   keepAt = setTimeout(keepPlace, 150);
 }, { passive: true });
-new ResizeObserver(() => {
-  if (!backTo || document.documentElement.scrollHeight - innerHeight < backTo - 1) return;
-  window.scrollTo(0, backTo);
-  backTo = 0;
-}).observe(view);
+function toPlace() {
+  if (!backTo || view.querySelector(".loading")) return;
+  window.scrollTo(0, backTo);   // a page shorter than it was: its end, until more rows come
+  if (document.documentElement.scrollHeight - innerHeight >= backTo - 1) backTo = 0;
+}
+new ResizeObserver(toPlace).observe(view);
+new MutationObserver(toPlace).observe(view, { childList: true });   // a page as high as the one before it
 for (const own of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(own, () => { backTo = 0; }, { passive: true });
 
 function onHistory() {
@@ -186,6 +189,7 @@ document.addEventListener("click", e => {
   if (!a || a.hasAttribute("download") || a.target || a.getAttribute("href").startsWith("/api/")) return;
   e.preventDefault();
   if (leaveRefused()) return;
+  if (a.dataset.tab === "compare" && location.pathname === "/compare") return window.scrollTo(0, 0);   // it is open, whatever its address holds
   if (a.getAttribute("href") !== location.pathname + location.search) { if (!backTo) keepPlace(); history.pushState(null, "", a.getAttribute("href")); }
   route();
 });
