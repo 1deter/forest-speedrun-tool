@@ -960,7 +960,7 @@ shown as words from its own name.
 texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
 robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
 10 holdingaxe. Every pickup's `DrawingPickUp._id` N renders `TimmyPaper_N` (proven
-live, PC tester, 2026-12-22, `tasks/notes/pc-2026-12-22o-tester2`: all pickups with
+live, PC tester, 2026-12-22, pc-2026-12-22o-tester2 (tester notes, not in the repo): all pickups with
 cave scenes 15, 16, 19, 25 loaded; IL agrees, `TimmyDrawingsMats[_id]`). Ids with a
 pickup in the world: 1 2 3 5 6 8 9 10 (0 is only a prefab, 4 and 7 have none). Seen:
 2 is a wooden door with crosses in a cave, 3 is dad and Timmy with a plane above.
@@ -1055,7 +1055,7 @@ without touching the flag, and only `PlaceGhostRoutine` and
 `OpenBookSequence` clear it - so a blueprint pulled out without the book
 has to clear it too.
 
-**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
+**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, pc-2026-12-20d (tester notes, not in the repo), T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
 
 **The hands around a blueprint (IL + bridge, 2026-12-02, T-0487).**
 - Picking a page (`CreateGui.PollInput`) runs `CreateBuilding` and then
@@ -2132,7 +2132,7 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
 
 The PC's reads for the replay plan (decisions.md *Replays: enemies,
 animals, the boss and breakables*); the full notes with the numbers are
-`tasks/notes/pc-2026-12-22k-tester2/run.md` on the tester's branch
+pc-2026-12-22k-tester2 (tester notes, not in the repo)
 `claude/project-thread-tx728f` (8ae06012; on main once the tester notes
 branches are merged). Seen on skinny and regular
 cannibals only; pale, painted, leader and a moving female are not checked.

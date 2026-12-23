@@ -1,8 +1,10 @@
-// The spot page's 3D view (the map's "3D" button; loaded the first time it is
-// opened): the game's terrain as a mesh, the shown runs as lines in their
-// colours, a ghost per run at the scrub time and the spot's zones. Orbit
-// (drag / right-drag / wheel, one / two fingers) or Follow: the camera
-// moves with the focused run's ghost, turned and zoomed by the viewer alone.
+// The 3D view of a spot's and a run's page (the bar's "3D" word; loaded the
+// first time it is opened): the game's terrain as a mesh, the shown runs as
+// lines in their colours, a ghost per run at the scrub time and the spot's
+// zones. Orbit (drag / right-drag / wheel, one / two fingers) or Follow: the
+// camera moves with the focused run's ghost, turned and zoomed by the viewer
+// alone (author, 2026-12-22). One look for
+// everyone: no options on the map (author, 2026-12-19).
 //
 // World (Unity): x east, z north, y up. three.js is right-handed, so a world
 // point is drawn at (x, y, -z): north is -Z, and nothing is mirrored.
@@ -30,6 +32,7 @@ const UNDER = 3;                  // metres below the ground that count as under
 // Follow: the distance it opens at, and how far on the ghost's side of a wall
 // in the way the world is cut (metres).
 const FOLLOW_DIST = 12, FOLLOW_HEAD = 1.2, WALL_GAP = 0.4;
+const YAW = Math.PI, PITCH = 0.75;   // a view's first angle: from the north and above, south at the top
 const ORDER = { terrain: 0, sea: 1, zone: 2, line: 3, xray: 4, ghost: 5, label: 6 };
 
 const P = (x, y, z) => new THREE.Vector3(x, y, -z);
@@ -42,15 +45,14 @@ const LINE_DROP = 2.23;
 
 // --- fat lines -----------------------------------------------------------------
 // One quad per path segment, widened on screen (WebGL draws 1 px lines only).
-// Each end carries its run time: the part already run bright with a dark edge,
-// the rest dim and thinner - the cut is exact at the scrub time, per pixel.
+// The whole line with a dark edge, as map.js draws it.
 // Pulled toward the eye (screen position unchanged) so a line on the ground
 // is not buried in the mesh.
 
 const LINE_VERT = `
 uniform vec2 uRes; uniform float uWidth; uniform float uPull;
-attribute vec3 instanceStart; attribute vec3 instanceEnd; attribute vec2 instanceT;
-varying float vT; varying float vSide;
+attribute vec3 instanceStart; attribute vec3 instanceEnd;
+varying float vSide;
 void trimSegment(const in vec4 s, inout vec4 e) {
   float a = projectionMatrix[2][2], b = projectionMatrix[3][2];
   float nearZ = -0.5 * b / a;
@@ -75,44 +77,37 @@ void main() {
   vec4 c = position.x < 0.5 ? cs : ce;
   c.xy += off * uWidth / uRes.y * c.w;
   gl_Position = c;
-  vT = mix(instanceT.x, instanceT.y, position.x);
   vSide = position.y;
 }`;
 
 const LINE_FRAG = `
-uniform vec3 uColor; uniform float uTime; uniform float uDim; uniform float uAlpha;
-varying float vT; varying float vSide;
+uniform vec3 uColor; uniform float uAlpha;
+varying float vSide;
 void main() {
-  bool done = vT <= uTime;
-  float a = abs(vSide);
-  if (!done && a > 0.4) discard;
-  vec3 col = done && a > 0.6 ? uColor * 0.12 : uColor;
-  gl_FragColor = vec4(col, (done ? 1.0 : uDim) * uAlpha);
+  gl_FragColor = vec4(abs(vSide) > 0.6 ? uColor * 0.12 : uColor, uAlpha);
   #include <colorspace_fragment>
 }`;
 
 function lineMesh(path, color, xray) {
   const n = path.length - 1;
-  const data = new Float32Array(n * 8);
+  const data = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) {
-    const a = path[i], b = path[i + 1], o = i * 8;
+    const a = path[i], b = path[i + 1], o = i * 6;
     data[o] = a[1]; data[o + 1] = a[2] - LINE_DROP; data[o + 2] = -a[3];
     data[o + 3] = b[1]; data[o + 4] = b[2] - LINE_DROP; data[o + 5] = -b[3];
-    data[o + 6] = a[0]; data[o + 7] = b[0];
   }
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
-  const buf = new THREE.InstancedInterleavedBuffer(data, 8, 1);
+  const buf = new THREE.InstancedInterleavedBuffer(data, 6, 1);
   g.setAttribute("instanceStart", new THREE.InterleavedBufferAttribute(buf, 3, 0));
   g.setAttribute("instanceEnd", new THREE.InterleavedBufferAttribute(buf, 3, 3));
-  g.setAttribute("instanceT", new THREE.InterleavedBufferAttribute(buf, 2, 6));
   g.instanceCount = n;
   const m = new THREE.ShaderMaterial({
     vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthWrite: false, depthTest: !xray,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) }, uWidth: { value: xray ? 3 : 5 }, uPull: { value: 1.5 },
-      uColor: { value: new THREE.Color(color) }, uTime: { value: 0 }, uDim: { value: 0.3 }, uAlpha: { value: xray ? 0.22 : 1 },
+      uColor: { value: new THREE.Color(color) }, uAlpha: { value: xray ? 0.22 : 1 },
     },
   });
   const mesh = new THREE.Mesh(g, m);
@@ -217,19 +212,20 @@ function ball() {
   return ballTexture;
 }
 
-function label(text, color) {
+/// A zone's name: white capitals with a dark edge, as on the 2D map.
+function label(text) {
   const c = document.createElement("canvas"), x = c.getContext("2d"), dpr = 2;
-  const font = "600 " + 11 * dpr + "px Montserrat, sans-serif";
-  x.font = font;
-  const w = Math.ceil(x.measureText(text).width) + 10 * dpr, h = 18 * dpr;
+  text = text.toUpperCase();
+  x.font = RunMap.labelFont(dpr);
+  const w = Math.ceil(x.measureText(text).width) + 6 * dpr, h = 20 * dpr;
   c.width = w; c.height = h;
-  x.font = font; x.textBaseline = "middle";
-  x.fillStyle = "rgba(0,0,0,.72)"; x.fillRect(0, 0, w, h);
-  x.fillStyle = color; x.fillText(text, 5 * dpr, h / 2 + dpr);
+  x.font = RunMap.labelFont(dpr); x.textBaseline = "middle";
+  x.lineJoin = "round"; x.lineWidth = 3 * dpr; x.strokeStyle = "#000"; x.strokeText(text, 3 * dpr, h / 2);
+  x.fillStyle = "#fff"; x.fillText(text, 3 * dpr, h / 2);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false }));
-  s.center.set(0, 0);
+  s.center.set(0.5, 0);
   s.userData.px = [w / dpr, h / dpr];
   s.renderOrder = ORDER.label;
   return s;
@@ -237,18 +233,13 @@ function label(text, color) {
 
 // --- the view ------------------------------------------------------------------------
 
-const DETAIL_KEY = "forest.map3d.detail";
-
 class Map3D {
   constructor(canvas, hooks) {
     this.canvas = canvas;
     this.hooks = hooks || {};
-    // Fastest by default (author, 2026-10-02): one pixel per CSS pixel, no
-    // antialiasing. The Detail button (kept per browser) draws at the
-    // screen's density; its antialiasing needs a new context, so a reload.
-    try { this.sharp = localStorage.getItem(DETAIL_KEY) === "on"; } catch (e) { this.sharp = false; }
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.sharp, powerPreference: "high-performance" });
-    r.setPixelRatio(this.pixelRatio());
+    // One pixel per CSS pixel, no antialiasing: the fastest (author, 2026-10-02).
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+    r.setPixelRatio(1);
     r.setClearColor(0x050505);
     r.localClippingEnabled = true;     // the world's cutaway underground (world3d.js setCut)
     this.scene = new THREE.Scene();
@@ -261,7 +252,7 @@ class Map3D {
 
     this.runs = []; this.zones = []; this.time = 0; this.focus = null; this.layer = "canopy";
     this.mode = "orbit";
-    this.orbit = { target: new THREE.Vector3(0, 50, 0), yaw: 0, pitch: 0.75, dist: 3500 };
+    this.orbit = { target: new THREE.Vector3(0, 50, 0), yaw: YAW, pitch: PITCH, dist: 3500 };
     // Follow looks from the orbit's own yaw and pitch, at its own distance.
     // cut: how far from the ghost the world is drawn towards the camera (a wall
     // in the way, followCamera()); hitKey / hitAt / hit: the last wall test.
@@ -273,7 +264,6 @@ class Map3D {
     // The focused run's buildings and markers (setMarks): boxes, one Points.
     this.markGroup = new THREE.Group(); this.scene.add(this.markGroup);
     this.marks = null; this.boxes = []; this.points = null;
-    this.showBuildings = true; this.showMarkers = true;
     this.tipAt = null; this.tipPinned = false; this.tip = null;
     this.region = null;           // the detail patch, in samples: { i0, j0, i1, j1, step }
     this.islandGen = 0; this.detailGen = 0;   // texture generations: stale tile loads are dropped
@@ -283,25 +273,7 @@ class Map3D {
     // window.forest3d.lookFrom(x, y, z, yaw, pitch, dist) - Unity coordinates.
     window.forest3d = this;
 
-    this.note = document.createElement("div");
-    this.note.className = "map3dnote";
-    this.note.hidden = true;
-    this.note.textContent = "Underground";
-    canvas.insertAdjacentElement("afterend", this.note);
-    this.world = new World(this.scene, () => { this.dirty = true; }, canvas.parentElement);
-    const detail = document.createElement("button");
-    detail.type = "button"; detail.textContent = "Detail";
-    detail.title = "Sharper picture at your screen's density, smoothed edges after a reload (slower). Off = fastest";
-    const markDetail = () => { detail.classList.toggle("on", this.sharp); detail.setAttribute("aria-pressed", this.sharp); };
-    markDetail();
-    detail.onclick = () => {
-      this.sharp = !this.sharp;
-      markDetail();
-      try { localStorage.setItem(DETAIL_KEY, this.sharp ? "on" : "off"); } catch (e) { /* not kept: fine */ }
-      this.renderer.setPixelRatio(this.pixelRatio());
-      this.dirty = true;
-    };
-    this.world.box.insertBefore(detail, this.world.status);
+    this.world = new World(this.scene, () => { this.dirty = true; });
 
     this.bind();
     this.ro = new ResizeObserver(() => { this.dirty = true; });
@@ -315,8 +287,6 @@ class Map3D {
     RunMap.aerialReady.then(() => { if (!this.disposed && this.coarse) this.textures(); });
   }
 
-  pixelRatio() { return this.sharp ? Math.min(window.devicePixelRatio || 1, 2) : 1; }
-
   // --- data from the page ---
 
   setZones(zones) {
@@ -325,8 +295,8 @@ class Map3D {
     for (const l of this.labels) { this.scene.remove(l); dispose(l); }
     this.labels = [];
     for (const zn of zones) {
-      const col = zn.role === "check" ? 0x8a7a1c : 0xe5c501;
-      const fill = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+      const col = RunMap.ZONE_COLORS[zn.role];
+      const fill = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
       const edge = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9 });
       const at = P(zn.at[0], zn.at[1], zn.at[2]);
       let top;
@@ -357,7 +327,7 @@ class Map3D {
         for (const o of [s, ring]) { o.position.copy(at); o.renderOrder = ORDER.zone; this.zoneGroup.add(o); }
         top = zn.radius;
       }
-      const l = label(zn.label, zn.role === "check" ? "#8a7a1c" : "#e5c501");
+      const l = label(zn.label);
       l.position.copy(at).add(new THREE.Vector3(0, top + 0.5, 0));
       this.labels.push(l); this.scene.add(l);
     }
@@ -409,13 +379,6 @@ class Map3D {
     this.dirty = true;
   }
 
-  /// The Buildings / Markers switches.
-  setMarkOptions(buildings, markers) {
-    this.showBuildings = buildings; this.showMarkers = markers;
-    if (this.tipAt && !(this.tipAt.kind === "building" ? buildings : markers)) this.setTip(null, false);
-    this.dirty = true;
-  }
-
   /// The label beside a marker / building (null hides it); pinned = tapped,
   /// kept until the next tap (hover does not move it).
   setTip(mark, pinned) {
@@ -463,13 +426,13 @@ class Map3D {
     this.camera.updateMatrixWorld();
     let best = null, bestD = maxPx;
     const v = new THREE.Vector3();
-    if (this.showMarkers) this.marks.events.forEach((e, i) => {
+    this.marks.events.forEach((e, i) => {
       const s = this.screenOf(v.set(e[3], e[4] + 0.4, -e[5]));
       if (!s) return;
       const d = Math.hypot(s[0] - px, s[1] - py);
       if (d < bestD) { bestD = d; best = { kind: "event", item: e, index: i, world: v.clone() }; }
     });
-    if (best || !this.showBuildings) return best;
+    if (best) return best;
     for (const box of this.boxes) {
       if (!box.visible) continue;
       const s = this.screenOf(box.userData.centre);
@@ -482,26 +445,10 @@ class Map3D {
 
   setTime(t) { this.time = t; this.dirty = true; }
   setFocus(id) { this.focus = id; this.dirty = true; }
-  setLayer(layer) {
-    if (layer === this.layer) return;
-    this.layer = layer;
-    this.applyWater();
-    if (this.coarse) this.textures();
-  }
-
-  /// The Water button: a "-dry" layer hides the sea plane and the lakes'
-  /// surfaces too - the ground under them, as the 2D map's dry photo (before,
-  /// the button changed the terrain's photo only, under the sea: nothing to
-  /// see; author, 2026-10-01).
-  applyWater() {
-    const on = !/-dry$/.test(this.layer);
-    if (this.sea) this.sea.visible = on;
-    this.world.setWater(on);
-    this.dirty = true;
-  }
 
   /// "orbit" or "follow" (centred on the focused run's ghost). The angle stays the viewer's across both.
   setMode(mode) {
+    if (mode === this.mode) return;
     this.mode = mode;
     const f = this.follow;
     if (mode === "follow") { f.target = null; f.cut = Infinity; f.hitKey = ""; }
@@ -515,8 +462,6 @@ class Map3D {
 
   setVisible(on) {
     this.visible = on;
-    this.note.hidden = !on || this.fadeTo === 1;
-    this.world.box.classList.toggle("off", !on);
     if (on) { this.dirty = true; this.last = 0; this.raf = requestAnimationFrame(this.loop); }
     else cancelAnimationFrame(this.raf);
   }
@@ -536,7 +481,7 @@ class Map3D {
       const aspect = (c.clientWidth || 800) / (c.clientHeight || 500), tv = Math.tan(this.camera.fov * Math.PI / 360);
       o.dist = Math.max(40, size.length() / 2 / Math.min(tv, tv * aspect) * 0.9);
     }
-    if (this.mode !== "follow") { o.yaw = Math.PI; o.pitch = 0.75; }   // Follow's angle is the viewer's
+    if (this.mode !== "follow") { o.yaw = YAW; o.pitch = PITCH; }   // Follow's angle is the viewer's
     this.fitted = true;
     this.dirty = true;
   }
@@ -583,7 +528,6 @@ class Map3D {
     this.sea = sea;
     this.scene.add(sea);
     this.world.setGround(m, h, this.holes);
-    this.applyWater();
     this.textures();
   }
 
@@ -852,9 +796,8 @@ class Map3D {
       const ground = RunMap.groundAt(s[1], s[3]);
       under.push({ run: g.userData.run, under: ground !== null && s[2] < ground - UNDER });
     }
-    for (const l of this.lines) l.material.uniforms.uTime.value = this.time;
-    for (const box of this.boxes) box.visible = this.showBuildings && RunMap.buildingShown(box.userData.b, this.time);
-    if (this.points) { this.points.visible = this.showMarkers; this.points.material.uniforms.uTime.value = this.time; }
+    for (const box of this.boxes) box.visible = RunMap.buildingShown(box.userData.b, this.time);
+    if (this.points) this.points.material.uniforms.uTime.value = this.time;
     if (this.tipAt && this.tipAt.kind === "building" && !this.boxes.some(b => b.visible && b.userData.b === this.tipAt.item)) this.setTip(null, false);
 
     // Underground: every ghost (orbit) or the followed one (follow) below
@@ -868,7 +811,6 @@ class Map3D {
       if (Math.abs(this.fade - this.fadeTo) < 0.01) this.fade = this.fadeTo;
       moving = true;
     }
-    this.note.hidden = this.fadeTo === 1;
     for (const mesh of [this.coarse, this.detail]) if (mesh) {
       mesh.material.opacity = this.fade;
       mesh.material.depthWrite = this.fade > 0.99;
@@ -962,8 +904,13 @@ class Map3D {
     }
     // Sprites of a fixed pixel size: scale = 2 px / (P11 * height).
     const k = 2 / (this.camera.projectionMatrix.elements[5] * h);
-    for (const g of this.ghosts) g.scale.set(14 * k, 14 * k, 1);
-    for (const l of this.labels) l.scale.set(l.userData.px[0] * k, l.userData.px[1] * k, 1);
+    const names = RunMap.namesFit(this.canvas);
+    for (const g of this.ghosts) {
+      const picked = g.userData.run.id === this.focus, px = picked ? 18 : 14;   // as map.js: larger, over the others
+      g.renderOrder = ORDER.ghost + (picked ? 0.5 : 0);
+      g.scale.set(px * k, px * k, 1);
+    }
+    for (const l of this.labels) l.visible = names, l.scale.set(l.userData.px[0] * k, l.userData.px[1] * k, 1);
     if (this.points) this.points.material.uniforms.uSize.value = 11 * r.getPixelRatio();
     r.render(this.scene, this.camera);
     this.placeTip();
@@ -1077,7 +1024,6 @@ class Map3D {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
-    this.note.remove();
     if (this.tip) this.tip.remove();
     this.world.dispose();
     if (this.sea) this.sea.material.userData.mask.dispose();

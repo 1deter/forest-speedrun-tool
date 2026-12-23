@@ -50,6 +50,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void VersionLine_IsWrittenAndSkippedByTheParser()
+        {
+            string text = SiteSpots.Write(new List<SiteSpot>
+            {
+                new SiteSpot { Id = "s-1", Name = "Mine", Owner = "r-00000000000000aa", Version = "0123456789abcdef" },
+            });
+            Assert.Contains("\nversion|s-1|0123456789abcdef\n", text);
+            SiteSpot back = Assert.Single(SiteSpots.Parse(text));
+            Assert.Equal("Mine", back.Name);
+            Assert.Equal("r-00000000000000aa", back.Owner);
+        }
+
+        [Fact]
         public void IsOwner_OnlyTheSameRunnerId()
         {
             SiteSpot s = new SiteSpot { Id = "s-1", Owner = "r-00000000000000aa" };
