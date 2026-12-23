@@ -375,21 +375,15 @@ namespace ForestOverlay.Modules
             {
                 SiteSpot s = WebSpots[i].Spot;
                 WebSpots[i].Title.text = s.Name;
-                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : Format(s.Best);
+                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : SiteSpots.TimeText(s.Best);
                 StringBuilder sb = new StringBuilder(s.Name);
                 if (s.By.Length > 0) sb.Append("  by ").Append(s.By);
                 sb.Append("  -  ").Append(s.Runs).Append(s.Runs == 1 ? " run" : " runs");
-                if (!float.IsNaN(s.Best)) sb.Append(", best ").Append(Format(s.Best));
+                if (!float.IsNaN(s.Best)) sb.Append(", best ").Append(SiteSpots.TimeText(s.Best));
                 if (WebSpots[i].Added) sb.Append("  [added]");
                 else if (WebSpots[i].Mine) sb.Append("  [in the local list]");
                 WebSpots[i].Label.text = sb.ToString();
             }
-        }
-
-        private static string Format(float seconds)
-        {
-            int m = (int)(seconds / 60f);
-            return m + ":" + (seconds - m * 60f).ToString("00.00", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         private string WebPath { get { return Path.Combine(_segmentsDir, SiteSpots.SegmentFile); } }
