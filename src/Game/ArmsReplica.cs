@@ -42,6 +42,7 @@ namespace ForestOverlay.Game
         public HeldUpgradesCopy Upgrades;   // the runner's feathers and teeth on the weapons (T-1189)
         public BodyLookCopy Dress;  // the runner's clothes, armour and blood instead of the watcher's (T-1184)
         public HeldViewCopy View;   // the map's squares, the film, the held things' own animations (T-1218)
+        public HandBookCopy Book;   // the survival book while it opens and closes (T-1193)
         public HeldFxCopy Fx;       // the held things' flames and lights as the run had them (T-1183)
 
         /// False once a scene load took the copy (it lives in the active scene).
@@ -111,6 +112,7 @@ namespace ForestOverlay.Game
             r.Dress = new BodyLookCopy(r.Look, log);
             r.Upgrades = new HeldUpgradesCopy(r.Look, log);
             r.View = new HeldViewCopy(log);
+            r.Book = new HandBookCopy(src.transform, body.transform, r.Look, log);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -364,6 +366,12 @@ namespace ForestOverlay.Game
         public void UseView(ForestOverlay.Data.HeldViewTrack track)
         {
             if (View != null && Body != null) View.Use(track, _held);
+        }
+
+        /// The run whose book opens and closes in the hand (null = none).
+        public void UseBook(ForestOverlay.Data.MenuTrack track)
+        {
+            if (Book != null && Body != null) Book.Use(track);
         }
 
         public int HeldCount { get { return _held.Count; } }

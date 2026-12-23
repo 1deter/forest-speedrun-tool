@@ -27,12 +27,15 @@ namespace ForestOverlay.Game
     //
     // THE BOOK: which of its parts are drawn (the page, its ticks, what the
     // cursor is on), the texts on it, and where it is held from the eyes.
+    // While it opens and closes the game draws another one, in the runner's
+    // hand, with an animator of its own (live 2026-12-22, game-notes): that
+    // one's state, which goes on up to 0.4 s after the view is World again.
     // ------------------------------------------------------------------
     public static class MenuWatch
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private const float ReadEvery = 0.1f, WordsEvery = 0.5f;
+        private const float ReadEvery = 0.1f, WordsEvery = 0.5f, HandEvery = 0.05f, FindEvery = 1f;
 
         public static string Status = "not installed";
 
@@ -62,7 +65,7 @@ namespace ForestOverlay.Game
         private static readonly List<int> Mat = new List<int>();
 
         private static Type _controllerType;
-        private static FieldInfo _realBook, _realOpen;
+        private static FieldInfo _realBook, _realOpen, _handBook;
         private static Component _controller;
         private static GameObject _book;
         private static Renderer[] _parts = new Renderer[0];
@@ -70,7 +73,13 @@ namespace ForestOverlay.Game
         private static TextMesh[] _words = new TextMesh[0];
         private static string[] _wordsWere = new string[0];
         private static string _bitsWere;
-        private static bool _placed;
+        private static bool _placed, _reading;   // _reading: the open book is drawn in the run now
+        private static GameObject _hand;
+        private static Renderer _handLook;
+        private static Animator _handAnim;
+        private static bool _handOn;
+        private static int _handState, _handNext;
+        private static float _nextHand, _nextFind;
         private static Vector3 _p;
         private static Quaternion _q;
 
@@ -152,8 +161,10 @@ namespace ForestOverlay.Game
             {
                 _realBook = _controllerType.GetField("survivalBookReal", Inst);
                 _realOpen = _controllerType.GetField("realBookOpen", Inst);
+                _handBook = _controllerType.GetField("survivalBookAnimated", Inst);
             }
             if (_realBook == null || _realOpen == null) missing += " survivalBookController.survivalBookReal / realBookOpen";
+            if (_handBook == null) missing += " survivalBookController.survivalBookAnimated";
             return missing.Trim();
         }
 
@@ -175,6 +186,10 @@ namespace ForestOverlay.Game
             _set = null;
             _book = null;
             _controller = null;
+            _hand = null;
+            _handLook = null;
+            _handAnim = null;
+            _handOn = _reading = false;
         }
 
         // Read-only; never throws into the game.
@@ -193,7 +208,7 @@ namespace ForestOverlay.Game
             object inv = _inventory();
             if (inv as UnityEngine.Object == null) return;
             int view = _view(inv);
-            if (view == _world && !_open) return;
+            if (view == _world && !_open && !_handOn) return;
             MenuTrack set = run.Menus();
             if (set == null) return;
             if (!ReferenceEquals(set, _set))
@@ -201,7 +216,8 @@ namespace ForestOverlay.Game
                 // Another run: what is open now is in it from its first frame.
                 _set = set;
                 _next = _nextWords = 0f;
-                _placed = false;
+                _placed = _reading = _handOn = false;
+                _nextHand = _nextFind = 0f;
                 for (int i = 0; i < _wordsWere.Length; i++) _wordsWere[i] = null;
             }
             try
@@ -213,9 +229,12 @@ namespace ForestOverlay.Game
                 AnyOpen = view != _world;
                 ReadMouse(set, t, view != _world);
                 if (bag) ReadHover(set, t); else ClearBag(set, t);
+                if (view == _bookView || _handOn) ReadHand(set, t);
                 _open = view != _world;
                 if (!_open) { ClearBook(set, t); return; }
-                if (t < _next) return;
+                // The one in the hand and the open one change places in one frame.
+                bool swaps = view == _bookView && (_reading ? _book == null || !_book.activeInHierarchy : _controller != null);
+                if (t < _next && !swaps) return;
                 _next = t + ReadEvery;
                 if (bag) ReadBag(set, inv, t);
                 if (view == _bookView) ReadBook(set, t);
@@ -227,6 +246,8 @@ namespace ForestOverlay.Game
                 ReadMouse(set, t, false);
                 ClearBag(set, t);
                 ClearBook(set, t);
+                set.Set(t, MenuTrack.Hand, "");
+                _handOn = false;
                 if (_log != null) _log.LogWarning("Replay menus: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
             }
         }
@@ -299,12 +320,7 @@ namespace ForestOverlay.Game
         private static void ReadBook(MenuTrack set, float t)
         {
             if (_realBook == null || _realOpen == null) return;
-            if (_controller == null)
-            {
-                GameObject player = _player != null ? _player() as GameObject : null;
-                _controller = player != null ? player.GetComponentInChildren(_controllerType, true) : null;
-                if (_controller == null) return;
-            }
+            if (!FindController(t)) return;
             GameObject book = _realBook.GetValue(_controller) as GameObject;
             if (book == null || !book.activeInHierarchy || !(bool)_realOpen.GetValue(_controller)) { ClearBook(set, t); return; }
             if (!ReferenceEquals(book, _book))
@@ -320,6 +336,7 @@ namespace ForestOverlay.Game
             if (bits != _bitsWere) _nextWords = 0f;   // another page: its numbers with it
             _bitsWere = bits;
             set.Set(t, MenuTrack.Book, bits);
+            _reading = true;
             Camera eyes = Camera.main;
             if (eyes != null)
             {
@@ -358,7 +375,74 @@ namespace ForestOverlay.Game
         {
             set.Set(t, MenuTrack.Book, "");
             set.Set(t, MenuTrack.Place, "");
-            _placed = false;
+            _placed = _reading = false;
+        }
+
+        // The script both books hang on. Looked for when the book is first opened.
+        private static bool FindController(float t)
+        {
+            if (_controller != null) return true;
+            if (_controllerType == null || t < _nextFind) return false;
+            _nextFind = t + FindEvery;
+            _controller = Controller(_player != null ? _player() as GameObject : null);
+            _hand = _controller != null && _handBook != null ? _handBook.GetValue(_controller) as GameObject : null;
+            _handLook = _hand != null ? _hand.GetComponent<Renderer>() : null;
+            _handAnim = _controller != null ? _controller.GetComponent<Animator>() : null;
+            if (_controller != null && (_handLook == null || _handAnim == null) && _log != null)
+                _log.LogWarning("Replay menus: the book in the hand is not recorded, " + (_handLook == null ? "it" : "its animator") + " was not found.");
+            return _controller != null;
+        }
+
+        private static Component Controller(GameObject player)
+        {
+            return player != null && _controllerType != null ? player.GetComponentInChildren(_controllerType, true) : null;
+        }
+
+        /// The live player's two books, for the copy (Game/HandBookCopy): the
+        /// object the one in the hand moves by, its picture, and the open one.
+        public static bool Books(out Transform moves, out GameObject hand, out GameObject real)
+        {
+            moves = null;
+            hand = real = null;
+            Component c = Controller(_player != null ? _player() as GameObject : null);
+            if (c == null || _handBook == null || _realBook == null) return false;
+            moves = c.transform;
+            hand = _handBook.GetValue(c) as GameObject;
+            real = _realBook.GetValue(c) as GameObject;
+            return hand != null;
+        }
+
+        private static void ReadHand(MenuTrack set, float t)
+        {
+            bool on = FindController(t) && _handLook != null && _handAnim != null && _hand.activeInHierarchy && _handLook.enabled && _handAnim.isActiveAndEnabled;
+            if (!on)
+            {
+                if (_handOn) set.Set(t, MenuTrack.Hand, "");
+                _handOn = false;
+                return;
+            }
+            AnimatorStateInfo now = _handAnim.GetCurrentAnimatorStateInfo(0);
+            bool fades = _handAnim.IsInTransition(0);
+            AnimatorStateInfo next = fades ? _handAnim.GetNextAnimatorStateInfo(0) : now;
+            int to = fades ? next.fullPathHash : 0;
+            if (_handOn && t < _nextHand && now.fullPathHash == _handState && to == _handNext) return;
+            if (!_handOn)
+            {
+                Material page = _handLook.sharedMaterial;
+                if (page != null) set.Set(t, MenuTrack.HandPage, MenuTrack.PageName(page.name));
+            }
+            _handOn = true;
+            _nextHand = t + HandEvery;
+            AnimLayerState s = new AnimLayerState();
+            s.Hash = _handState = now.fullPathHash;
+            s.Time = now.normalizedTime;
+            s.Next = _handNext = to;
+            if (fades)
+            {
+                s.NextTime = next.normalizedTime;
+                s.P = _handAnim.GetAnimatorTransitionInfo(0).normalizedTime;
+            }
+            set.Set(t, MenuTrack.Hand, MenuTrack.HandText(s));
         }
     }
 }

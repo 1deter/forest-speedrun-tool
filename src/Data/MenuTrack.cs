@@ -27,6 +27,10 @@ namespace ForestOverlay.Data
     //   p  the cursor: x,y from the middle of the screen, up and right, in
     //      screen heights; between two of them it goes evenly; "" = none
     //   k  the mouse buttons held: 1 left, 2 right, 3 both
+    //   a  the book in the hand while it opens and closes, its animation:
+    //      <state>,<time>, and in a crossfade ,<next>,<its time>,<progress>;
+    //      nothing = it is not drawn
+    //   g  the page that one shows: its material's name
     //
     // s, h, c and r count only while the view is Inventory, b and o only
     // while it is Book.
@@ -39,8 +43,8 @@ namespace ForestOverlay.Data
             public string Value;
         }
 
-        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x', Cursor = 'p', Buttons = 'k';
-        private const string Known = "vshcrboxpk";
+        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x', Cursor = 'p', Buttons = 'k', Hand = 'a', HandPage = 'g';
+        private const string Known = "vshcrboxpkag";
         // A safety stop, far above two hours of play.
         public const int MaxChanges = 200000;
 
@@ -231,7 +235,70 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        // Read once, like the places.
+        private readonly List<AnimLayerState> _hand = new List<AnimLayerState>();
+
+        /// The animation of the book in the hand at t; evenly between two keys
+        /// of the same state. False when it is not drawn.
+        public bool HandAt(float t, out AnimLayerState s)
+        {
+            List<Change> c = Of(Hand);
+            for (int i = _hand.Count; i < c.Count; i++)
+            {
+                AnimLayerState one;
+                ReadHand(c[i].Value, out one);
+                _hand.Add(one);
+            }
+            int at = At(Hand, t);
+            s = at >= 0 ? _hand[at] : new AnimLayerState();
+            if (s.Hash == 0) return false;
+            if (at + 1 >= c.Count || c[at + 1].T <= c[at].T || c[at + 1].T - c[at].T > 0.25f) return true;
+            AnimLayerState n = _hand[at + 1];
+            if (n.Hash != s.Hash || n.Next != s.Next) return true;
+            float f = (t - c[at].T) / (c[at + 1].T - c[at].T);
+            s.Time += (n.Time - s.Time) * f;
+            s.NextTime += (n.NextTime - s.NextTime) * f;
+            s.P += (n.P - s.P) * f;
+            return true;
+        }
+
         // --- the values --------------------------------------------------------------
+
+        /// A material's name without what Unity adds to one of a renderer's own.
+        public static string PageName(string material)
+        {
+            const string own = " (Instance)";
+            string name = material ?? "";
+            while (name.EndsWith(own, StringComparison.Ordinal)) name = name.Substring(0, name.Length - own.Length);
+            return name;
+        }
+
+        public static string HandText(AnimLayerState s)
+        {
+            string text = s.Hash.ToString(CultureInfo.InvariantCulture) + "," + N(s.Time);
+            return s.Next == 0 ? text : text + "," + s.Next.ToString(CultureInfo.InvariantCulture) + "," + N(s.NextTime) + "," + N(s.P);
+        }
+
+        /// False, and a state 0, when the value is broken or empty.
+        public static bool ReadHand(string value, out AnimLayerState s)
+        {
+            s = new AnimLayerState();
+            string[] v = (value ?? "").Split(',');
+            AnimLayerState r = new AnimLayerState();
+            r.Weight = 1f;
+            if (v.Length != 2 && v.Length != 5) return false;
+            if (!Whole(v[0], out r.Hash) || !Finite(v[1], out r.Time)) return false;
+            if (v.Length == 5 && (!Whole(v[2], out r.Next) || !Finite(v[3], out r.NextTime) || !Finite(v[4], out r.P))) return false;
+            s = r;
+            return true;
+        }
+
+        private static bool Whole(string s, out int v) { return int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v); }
+
+        private static bool Finite(string s, out float v)
+        {
+            return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
+        }
 
         /// "<parts>:<hex>", the first part in the first digit's lowest bit.
         public static string Bits(bool[] on, int count)
@@ -312,7 +379,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "m"; }
 
-        internal const int Kinds = 10;
+        internal const int Kinds = 12;
 
         /// Writes the next change (Data/ReplayLines); `next`: how many of each kind are written. False when there is none.
         internal bool Line(RunText to, ref int at, int[] next)
