@@ -13,7 +13,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
 
     /// An ActorTrack look taken apart:
-    /// "2;<scale>;<renderer>=<material>[@rrggbb],..;<n>:<weight>,.."
+    /// "2;<scale>;<renderer>=<material>[@rrggbb][@d1d2d3d4],..;<n>:<weight>,.."
     /// (Game/ActorReader.Look). The first format, numbered renderers, was
     /// never released and reads as no look.
     public sealed class ActorLookParts

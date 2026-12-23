@@ -757,7 +757,8 @@ namespace ForestOverlay.Game
             return (clone > 0 ? name.Substring(0, clone) : name).Trim();
         }
 
-        // "2;<scale>;<renderer>=<material>[@rrggbb],..;<n>:<weight>,..": the
+        // "2;<scale>;<renderer>=<material>[@rrggbb][@d1d2d3d4],..;<n>:<weight>,.." ("@" for a
+        // property block: its tint, its four skin damage values when one is set): the
         // animator object's scale; each SHOWN renderer by name
         // (Data/ActorSet.RendererKeys: the name, "#k" for the k-th more of
         // the same name) with its material and, when its property block

@@ -42,6 +42,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void DamageWithoutATintAndABadDamagePart()
+        {
+            ActorLookParts p = ActorLookParts.Parse("2;1;skin=Skin@@00ff0000,arm=Skin@ffffff@xyz;");
+            Assert.NotNull(p);
+            Assert.True(p.Blocked[0]); Assert.False(p.Tinted[0]);
+            Assert.Equal(1f, p.Damage[1]);
+            Assert.True(p.Blocked[1]); Assert.True(p.Tinted[1]);
+            Assert.Equal(0f, p.Damage[4]);
+        }
+
+        [Fact]
         public void ALook_IsTakenApart()
         {
             ActorLookParts p = ActorLookParts.Parse("2;1.03;char_male_mesh=EnemySkin_MalePale@9cbacf,club=Club,Sphere#1=;0:0,100,37");
