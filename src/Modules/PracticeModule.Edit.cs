@@ -17,11 +17,11 @@ namespace ForestOverlay.Modules
     //   Name, Group (typed, TAB completes), Start (SAVE HERE asks before
     //   replacing), Compare to, Auto-restart, On the site
     //   TIMED (tick)  Clock (FIRST INPUT / ITEM / EVENT), the checkpoints
-    //   (ITEM / EVENT / KEY, a click opens one: its kind, its item or event,
+    //   (ITEM / EVENT, no KEY since T-1353; a click opens one: its kind, its item or event,
     //   its split name, order, hide), End, + Checkpoint, Checkpoint states,
     //   Zones (the world editor). T-1340 (author, 2026-12-22): a zone is
     //   drawn in the world editor and has no fields here, a new spot's clock
-    //   starts on the first input, a start on the key is the free timer's,
+    //   starts on the first input, timing on a key is the free timer's,
     //   and an item split is the item alone (Data/TriggerKinds).
     //   MORE  what the mock has no row for and no decision cuts (stage 3): the spawn
     //   coordinates, the cave, delete the start, how it loads (quick / full), keep
@@ -374,7 +374,8 @@ namespace ForestOverlay.Modules
 
             // the clock: the first input, an item or an event; a start zone is drawn in the world
             GUIContent clock = s.Start.IsFirstInput ? ClockFirstInput : KindOf(s.Start.Kind);
-            int click = SubRow(0, Ind, ref y, cw - Ind, k, ClockText, null, clock, null, _edOpen == -2, false, off);
+            // its kind small beside the name, as a checkpoint's (mock T-0712-practice; T-1359)
+            int click = SubRow(0, Ind, ref y, cw - Ind, k, ClockText, clock, null, null, _edOpen == -2, false, off);
             if (click == 1) _edOpen = _edOpen == -2 ? NoRow : -2;
             if (_edOpen == -2) y = DrawTriggerEditor(y, cw, k, s, ref s.Start, -2, -1);
 

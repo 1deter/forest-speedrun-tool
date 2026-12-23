@@ -1859,6 +1859,14 @@ namespace ForestOverlay.Modules
 
                 case TriggerKind.Event:
                     {
+                        // The clock on the first input: the Kind word above says it, so one
+                        // short line and no dropdown (its long event text was cut off, T-1359).
+                        if (slot == -2 && t.IsFirstInput)
+                        {
+                            y += UiText.DrawDim(x0, y, w - x0 - 6f, FirstInputNote) + 2f;
+                            break;
+                        }
+
                         // One dropdown of every known event under its group's
                         // heading, with a filter line (T-0512): the names are
                         // ids and a typo would never fire, so a name not in
@@ -1897,6 +1905,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _zoneRowNote = new GUIContent("");
         private int _zoneRowNoteSlot = int.MinValue;   // the row it was said under: another row shows none
         private static readonly GUIContent AnyChangeOf = new GUIContent("Any change of"), AnyChangeWord = new GUIContent("USE ANY CHANGE");
+        private static readonly GUIContent FirstInputNote = new GUIContent("Any key or movement, not the camera.");
         private static readonly GUIContent KeyStartNote = new GUIContent("Starts on the split key."),
                                            KeySplitNote = new GUIContent("Fires on the split key."),
                                            NotSetNote = new GUIContent("Not set: pick a kind."),
