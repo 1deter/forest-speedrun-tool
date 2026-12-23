@@ -34,6 +34,9 @@ namespace ForestOverlay.Game
     //                 else Dead = true -> FallDownDead -> ... KillPlayer.
     //                 Reached from Hit and Explosion; returns at once
     //                 under GodMode.
+    //   HitShark    - a shark's bite: at Health < 1 it calls DeathInWater
+    //                 itself, past CheckDeath (T-1598). DeathInWater(int) has
+    //                 these two callers only: CheckDeath hands it 0, a bite 55.
     //   Fell        - Health -= 200; if <= 0, Dead = true -> KillPlayer.
     //                 Sent by name (no IL callers), from fall triggers.
     //   KillPlayer  - DeadTimes++; SP: fighting the boss -> EndgameWakeUp;
@@ -41,7 +44,7 @@ namespace ForestOverlay.Game
     //                 else the capture (wake up in a cave).
     //   GameOver    - SceneManager.LoadScene("TitleScene").
     //
-    // A prefix on CheckDeath and Fell asks the module what to do, before
+    // A prefix on CheckDeath, Fell and DeathInWater (a shark's) asks the module what to do, before
     // any of the death sequence has run:
     //   Normal     - let the game die as usual.
     //   Revive     - practice only: health and blood reset, death skipped;
@@ -217,7 +220,8 @@ namespace ForestOverlay.Game
                 int n = 0;
                 n += Patch(stats, "CheckDeath", "CheckDeathPrefix");
                 n += Patch(stats, "Fell", "FellPrefix");
-                Status = n + "/2 death hooks" + (_gameOver == null ? ", no GameOver - quick-load off" : "");
+                n += Patch(stats, "DeathInWater", "DeathInWaterPrefix");
+                Status = n + "/3 death hooks" + (_gameOver == null ? ", no GameOver - quick-load off" : "");
             }
             catch (Exception ex)
             {
@@ -267,6 +271,20 @@ namespace ForestOverlay.Game
                 // Drowning is always a real death (DeathInWater ->
                 // KillMeFast -> GameOver), whatever DeadTimes says.
                 return Handle(__instance, IsSwimming() ? ClassifyRealOnly() : Classify(__instance));
+            }
+            catch (Exception) { return true; }
+        }
+
+        // __0: the bite's damage; 0 = from CheckDeath, whose prefix has asked already.
+        private static bool DeathInWaterPrefix(object __instance, int __0)
+        {
+            if (__0 == 0) return true;
+            try
+            {
+                // Dying in the water already (single player leaves Dead unset): the same death.
+                MonoBehaviour body = __instance as MonoBehaviour;
+                if (IsDead(__instance) || (body != null && body.IsInvoking("KillMeFast"))) return true;
+                return Handle(__instance, ClassifyRealOnly());
             }
             catch (Exception) { return true; }
         }

@@ -56,7 +56,7 @@ namespace ForestOverlay.Game
         }
 
         // PlayerStats.HitShark (IL, 2026-12-22, T-0451) takes 55 a bite and calls DeathInWater itself at no
-        // health: past CheckDeath, so past god mode and the death hooks.
+        // health: past CheckDeath, so past god mode (the death itself: DeathHooks, T-1598).
         private static void PatchShark()
         {
             Type stats = GameBridge.FindGameType("PlayerStats");
