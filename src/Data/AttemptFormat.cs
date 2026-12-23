@@ -79,7 +79,7 @@ namespace ForestOverlay.Data
     //   c / cn / cb / cl / cd / ce         the bodies near the runner (T-1191; Data/BodyTrack
     //                                       holds the lines). None = none recorded.
     //   wp / wk / we                       doors, lifts, what broke: the parts that moved (T-1211; Data/PartSet).
-    //   nm / nl / nt / ng / np / nk / nw / ne   every building near the runner as it was drawn (T-1588; Data/SceneSet).
+    //   nm / nl / nt / ng / np / nk / nw / ne / nf   every building near the runner as it was drawn (T-1588; Data/SceneSet).
     //   wc / ww                            the clock, weather and wind (T-1212; Data/SkyTrack).
     //   wm|<kind>|<name>|<state>|<t>|<x>|<y>|<z>   what the runner changed in the world: a
     //                                       pickup taken, a bush cut, a tree chopped (T-1210;
