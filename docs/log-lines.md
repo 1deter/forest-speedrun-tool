@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-340 prefixes from 1806 log calls.
+342 prefixes from 1808 log calls.
 
 ## `ActionRecorder`
 
@@ -1471,6 +1471,13 @@ Written by LogStore.cs; info / warning.
 - info `Logs in the inventory: stored <what> (<sb>).`
 - warning `Logs in the inventory: unpatch: <ex.Message>`
 
+## `Making the ground solid failed`
+
+Meaning: The player's terrain collision could not be switched back on for a teleport to the surface (T-1592).
+Written by PlayerTeleport.cs; warning.
+
+- warning `Making the ground solid failed: <..>`
+
 ## `Map`
 
 Meaning: The Map tab's terrain relief: being made, done, or why not.
@@ -1975,6 +1982,13 @@ Meaning: The player's numeric state channels found by reflection.
 Written by PlayerStateReader.cs; info.
 
 - info `PlayerStats bound: <_channels.Length> state channels.`
+
+## `PlayerStats.IgnoreCollisionWithTerrain not found`
+
+Meaning: The game call that makes the ground solid again after the sinkhole is missing (a game update?).
+Written by PlayerTeleport.cs; warning.
+
+- warning `PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.`
 
 ## `Practice`
 

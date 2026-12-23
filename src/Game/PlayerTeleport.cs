@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -486,20 +487,67 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return "setting the current cave failed: " + ex.Message; }
         }
 
-        /// How far under the terrain a place is in a cave, seen from the surface / from a cave.
-        private const float CaveDepthFromSurface = 6f, CaveDepthInCaves = 3f;
-
         /// `p` lies under the terrain as a cave floor does: the test SyncCaveState makes for a
         /// teleport from the surface.
         public static bool UnderGround(Vector3 p)
         {
             Terrain terrain = Terrain.activeTerrain;
-            return terrain != null && terrain.SampleHeight(p) - p.y > CaveDepthFromSurface;
+            return terrain != null && CaveRules.InCave(terrain.SampleHeight(p), p.y, false);
         }
 
         /// Call BEFORE moving the player to `destination`. Returns what was
         /// done, for the status line.
         public static string SyncCaveState(this GameBridge bridge, Vector3 destination)
+        {
+            string cave = bridge.SyncCaveFlag(destination);
+            return cave.Length > 0 ? cave : SolidGround(bridge, destination);
+        }
+
+        // The sinkhole's trigger (CaveTriggers with IsOutsideArea) only turns
+        // the player's terrain collision off; it never sends InACave (IL,
+        // tasks/notes/pc-2026-12-22j-tester2). So IsInCaves stays false, a
+        // teleport out to the surface had nothing to switch, and the player
+        // fell through the ground there (T-1592). Unity 5.6 cannot read an
+        // ignored pair back, so every move to the surface asks for solid
+        // ground, with the call NotInACave makes - not the message, which
+        // would set the enemy families up again at each restart.
+        private static MethodInfo _ignoreTerrain;    // PlayerStats.IgnoreCollisionWithTerrain(bool)
+        private static bool _ignoreTerrainResolved;
+
+        /// Says so only when the player comes out of the sinkhole or from under the terrain.
+        private static string SolidGround(GameBridge bridge, Vector3 destination)
+        {
+            Terrain terrain = Terrain.activeTerrain;
+            if (terrain == null || !CaveRules.NeedsSolidGround(terrain.SampleHeight(destination), destination.y, bridge.IsInCaves())) return "";
+            try
+            {
+                UnityEngine.Object stats = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Stats") as UnityEngine.Object;
+                if (stats == null) return "";
+                if (!_ignoreTerrainResolved)
+                {
+                    _ignoreTerrainResolved = true;
+                    _ignoreTerrain = stats.GetType().GetMethod("IgnoreCollisionWithTerrain", Inst, null, new[] { typeof(bool) }, null);
+                    if (_ignoreTerrain == null)
+                        bridge.Log.LogWarning("PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.");
+                }
+                if (_ignoreTerrain == null) return "";
+                _ignoreTerrain.Invoke(stats, new object[] { false });
+
+                Component fpc = bridge.Fpc;
+                if (fpc == null) return "";
+                Vector3 from = fpc.transform.position;
+                return CaveRules.NeedsSolidGround(terrain.SampleHeight(from), from.y, false) ? "" : "ground solid again";
+            }
+            catch (Exception ex)
+            {
+                bridge.Log.LogWarning("Making the ground solid failed: " + (ex.InnerException ?? ex).Message);
+                return "";
+            }
+        }
+
+        /// The cave state alone, as the game's own teleport switches it: for noclip's flight,
+        /// where nothing collides and the landing is a SyncCaveState.
+        public static string SyncCaveFlag(this GameBridge bridge, Vector3 destination)
         {
             ResolveCave(bridge.Log);
             if (_gotoCave == null) return "cave switch unavailable";
@@ -508,7 +556,7 @@ namespace ForestOverlay.Game
             if (terrain == null) return "";
 
             bool inCaves = bridge.IsInCaves();
-            bool destInCave = terrain.SampleHeight(destination) - destination.y > (inCaves ? CaveDepthInCaves : CaveDepthFromSurface);
+            bool destInCave = CaveRules.InCave(terrain.SampleHeight(destination), destination.y, inCaves);
             if (destInCave == inCaves) return "";
 
             // Found per call, never kept: a cached LocalPlayer outlived a

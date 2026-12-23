@@ -7193,7 +7193,11 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   52); the game draws no terrain there, and the pit's floor, cliffs and
   water are models down to y -304 (`Cave_SH_Streaming ... sinkhole_floor`,
   `Nature_Placed/SinkHole`, `SinkHoleCenter` -274). A teleport to (120, 90,
-  20) falls into it (a death). The only other height-0 samples inland of
+  20) falls into it (a death). Its trigger (`CaveTriggers`, `IsOutsideArea`
+  True) only turns the player's terrain collision off, it never sends
+  `InACave` (IL, `tasks/notes/pc-2026-12-22j-tester2`): `IsInCaves` stays
+  false down there, and a move out has to make the ground solid again
+  (`PlayerStats.IgnoreCollisionWithTerrain(false)`, T-1592). The only other height-0 samples inland of
   the coast are under the open sea (the yacht's cove).
 - **The yacht moves at run time** (2026-10-01): the scene's `Yacht` root
   (level2, at about (469, 71, 1315)) is reparented under a spawned
