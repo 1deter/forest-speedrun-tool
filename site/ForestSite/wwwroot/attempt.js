@@ -22,14 +22,9 @@ const DOTS = { ok: "ok", green: "ok", allowed: "ok", warn: "warn", amber: "warn"
 
 /// GET for this page, with the admin's token when this browser holds one: an
 /// unfinished run is only its runner's and the admins' to see (T-0650).
-async function runApi(path) {
+function runApi(path) {
   const token = adminToken();
-  if (!token) return api(path);
-  const asked = visit;
-  const r = await fetch("/api" + path, { headers: { "X-Admin-Token": token } });
-  if (asked !== visit) return new Promise(() => {});   // the reader left, as api() does
-  if (!r.ok) throw await apiError(r);
-  return r.json();
+  return api(path, token ? { headers: { "X-Admin-Token": token } } : undefined);
 }
 
 /// A dot in the check's colour and its words.

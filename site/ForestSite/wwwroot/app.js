@@ -37,10 +37,10 @@ async function apiError(r) {
 }
 /// GET /api<path> for the page being drawn. The reader left for another page
 /// meanwhile: it never answers, so the old page does not draw over the new one.
-async function api(path) {
+async function api(path, init) {
   const asked = visit, left = () => asked !== visit, never = () => new Promise(() => {});
   try {
-    const r = await fetch("/api" + path);
+    const r = await fetch("/api" + path, init);
     if (!r.ok) throw await apiError(r);
     const j = await r.json();
     return left() ? never() : j;
