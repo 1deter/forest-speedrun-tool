@@ -36,9 +36,9 @@ Way: load slot 5, a run recorded along z -693 on the ground at 25 m/s, the slot 
 
 - **`PlayerLoc` back alone is not enough**, and it is more than seeds: three plants counted as taken stood again in the save's data.
 - **Putting back:** a zone that differs: `Despawn()`, `InstanceData = null`, then `_seed` and a copy of the bytes. None of the changed zones was showing at that time. As `GreebleKeeper` does for tree zones, without its `Spawn`.
-- **The same plants stand** at the middle of the run (x 250) after it: 164 of 164, same zone, slot and kind, 161 at the same centimetre; 3 loose cages differ by up to 0.3 m, and they do so too between two loads.
+- **The same plants stand** at the middle of the run (x 250) after it: 164 of 164, same zone, slot and kind, 161 at the same centimetre; 3 loose cages lie 0.01 to 0.3 m off (the two looks were in different loads; a load without a replay was not compared).
 - **After a game save and load** (300 m run): the saved zones are the ones after the put-back, but for 3 zones that were showing at the watcher (`FE` to `FF` in empty slots, seeds the same). `GreebleZonesManager.OnSerializing` writes `FF` for each empty slot of a showing zone, so that is the game's save itself (IL; no save without a replay was made to compare). Same 164 plants after the load.
-- **Not covered:** a zone never used (`FE`) that the replay turns to `FD` / `FC` (20 of the 23 on slot 4): slot 5 has none on this way. The put-back is the same bytes copy. Nor a game save made *during* the replay (it would hold the lent state: `OnSerializing` reads the same arrays), a cave, `Random.seed`.
+- **Not covered:** a zone never used (`FE`) that the replay turns to `FD` / `FC` (as in the slot 4 test of ac30d53ba): slot 5 has none on this way. The put-back is the same bytes copy. Nor a game save made *during* the replay (it would hold the lent state: `OnSerializing` reads the same arrays), a cave, `Random.seed`.
 
 Slip: that one game save went to the account folder's Slot5 (the copy reads its slots there while Steam runs, `GetLocalSlotPath`), not `TheForest\0`. It was put back at once and is byte for byte the start's.
 
