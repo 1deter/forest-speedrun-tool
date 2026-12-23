@@ -512,6 +512,8 @@ capture A and put back by restoring an older capture B is taken again when A
 is restored (`Data/TakenSpans`, by the `spawned` mark; before, it lay in the
 world while the restored inventory held it too). A cave panel broken at A and
 rebuilt for B goes again the same way (`PanelKeeper`, no sound or pieces).
+A bush too (`NatureKeeper`, by the `bushes` numbers), and one a restore cut for
+a file of another world is kept, so the next spot's file gets it back.
 Not yet seen in game.
 
 A dropped copy gone since the capture is made again (T-0418; after a Full load too, T-0422). The game
