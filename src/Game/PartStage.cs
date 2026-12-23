@@ -243,6 +243,8 @@ namespace ForestOverlay.Game
                 a.Owner = a.Mine;
                 if (a.By != null && !_standIns.Contains(a.By)) a.By = null;   // none could be made: the live one is shown moving
                 if (a.By != null) continue;
+                // A hit log of no use: the run's building is seen as it is, never the live one beside it.
+                if (Hit(a)) { a.Owner = null; a.Failed = true; continue; }
                 // One with recorded logs is shown by those: this part is none of them.
                 for (int k = _puts.Count - 1; k >= 0; k--)
                     if (!OfLogs(_puts[k]) && a.Owner.transform.IsChildOf(_puts[k].Live.transform)) _puts.RemoveAt(k);
@@ -729,7 +731,9 @@ namespace ForestOverlay.Game
             Component prefab = live ? first.Owner : PrefabOf(first);
             if (prefab == null) return;
             // Of a building the run did not put up nobody knows here how it stood: a hit log alone does not say.
-            int hit = Hit(first) ? HitOf(first, prefab) : -1;
+            Vector3 stood = Vector3.zero;
+            Quaternion lay = Quaternion.identity;
+            int hit = Hit(first) ? HitOf(first, prefab, ref stood, ref lay) : -1;
             if (Hit(first) && hit < 0) return;
             StandIn s = new StandIn();
             GameObject root = prefab.transform.root.gameObject;
@@ -751,9 +755,9 @@ namespace ForestOverlay.Game
             // Turned and put so that the part the recording names stands where it stood; a hit one as the run put it up.
             GameObject known = hit >= 0 ? g : first.Kind.Each ? Named(first, owner) : owner.gameObject;
             if (known == null) { UnityEngine.Object.Destroy(s.Holder); return; }
-            Vector3 place = known.transform.position, to = hit >= 0 ? _run.Buildings[hit].P : first.Track.P;
+            Vector3 place = known.transform.position, to = hit >= 0 ? stood : first.Track.P;
             Turn r = first.Track.R;
-            Quaternion turn = (hit >= 0 ? Quaternion.Euler(_run.Buildings[hit].Euler) : new Quaternion(r.X, r.Y, r.Z, r.W)) * Quaternion.Inverse(known.transform.rotation);
+            Quaternion turn = (hit >= 0 ? lay : new Quaternion(r.X, r.Y, r.Z, r.W)) * Quaternion.Inverse(known.transform.rotation);
             // Everything the run says of this one, by whichever of its scripts.
             List<Component> owners = new List<Component>();
             List<GameObject> logs = new List<GameObject>();
@@ -776,6 +780,8 @@ namespace ForestOverlay.Game
                         Drawn d;
                         if (!drawn.TryGetValue(its[k], out d)) drawn[its[k]] = d = new Drawn(its[k], turn, place, to);
                         int n = LogMatch.Nearest(d.Places, d.Turns, d.Taken, a.Track.P, a.Track.R, HitReach);
+                        // Hit again when its number had changed: a second track of one log.
+                        if (n < 0) n = LogMatch.Nearest(d.Places, d.Turns, null, a.Track.P, a.Track.R, HitReach);
                         if (n < 0) continue;
                         d.Taken[n] = true;
                         log = d.Things[n];
@@ -867,8 +873,8 @@ namespace ForestOverlay.Game
             }
         }
 
-        // The run's building that has a log where this one lay; -1 for none.
-        private int HitOf(Actor a, Component prefab)
+        // The run's building that has a log where this one lay, and how it stood then; -1 for none.
+        private int HitOf(Actor a, Component prefab, ref Vector3 stood, ref Quaternion lay)
         {
             Transform root = prefab.transform.root;
             PartTable.Objects(prefab, "%r", _objects);
@@ -885,7 +891,72 @@ namespace ForestOverlay.Game
                     if (d < at) { at = d; best = i; }
                 }
             }
+            // A raft's logs lie alike: one of another log's place says nothing.
+            if (best < 0 || Floats(_run.Buildings[best]))
+            {
+                int settled = Settled(a, prefab, ref stood, ref lay);
+                if (settled >= 0 || best < 0) return settled;
+            }
+            stood = _run.Buildings[best].P;
+            lay = Quaternion.Euler(_run.Buildings[best].Euler);
             return best;
+        }
+
+        private const int SettledLogs = 24;
+
+        private static bool Floats(RunBuilding b) { return b.Kind != null && b.Kind.IndexOf("Raft", StringComparison.Ordinal) >= 0; }
+
+        // One that has sunk, slid or drifted since it was put up: how it stood fits
+        // the most of the logs one hit turned, and is the nearest to where it was put.
+        private int Settled(Actor a, Component prefab, ref Vector3 stood, ref Quaternion lay)
+        {
+            string why;
+            Dictionary<string, GameObject> prefabs = BuildingPrefabs.Read(out why);
+            if (prefabs == null) return -1;
+            Transform root = prefab.transform.root;
+            int near = -1;
+            float reach = 0f;
+            for (int i = 0; i < _run.Buildings.Count; i++)
+            {
+                RunBuilding b = _run.Buildings[i];
+                GameObject g;
+                if (b.State != RunBuilding.Built || b.T > a.Track.From + 1f || b.Kind == null || !prefabs.TryGetValue(b.Kind, out g) || g != root.gameObject || Taken(i)) continue;
+                float can = (Floats(b) ? 30f : 1f) + b.Center.magnitude + b.Size.magnitude;
+                float d = (b.P - a.Track.P).magnitude;
+                if (d < can && (near < 0 || d < reach)) { near = i; reach = d; }
+            }
+            if (near < 0) return -1;
+            RunBuilding of = _run.Buildings[near];
+            bool floats = Floats(of);
+            List<Vector3> logs = new List<Vector3>();
+            for (int i = 0; i < _actors.Count && logs.Count < SettledLogs; i++)
+            {
+                Actor o = _actors[i];
+                if (Hit(o) && o.Kind.Type == a.Kind.Type && o.By == null && o.Logs < 0 && o.Track.Path == a.Track.Path && Mathf.Abs(o.Track.From - a.Track.From) < 1f && (o.Track.P - a.Track.P).sqrMagnitude < 400f) logs.Add(o.Track.P);
+            }
+            Quaternion r = new Quaternion(a.Track.R.X, a.Track.R.Y, a.Track.R.Z, a.Track.R.W), put = Quaternion.Euler(of.Euler);
+            Vector3[] own = new Vector3[_objects.Count];
+            for (int k = 0; k < own.Length; k++) own[k] = _objects[k].transform.position - root.position;
+            int most = 0;
+            float off = 0f;
+            for (int k = 0; k < own.Length; k++)
+            {
+                Quaternion turn = r * Quaternion.Inverse(_objects[k].transform.rotation);
+                Vector3 p = a.Track.P - turn * own[k];
+                float away = (p - of.P).magnitude;
+                if (away > (floats ? 30f : 1f) || !floats && Quaternion.Angle(turn * root.rotation, put) > 15f) continue;
+                int fit = 0;
+                for (int l = 0; l < logs.Count; l++)
+                    for (int n = 0; n < own.Length; n++)
+                        if ((turn * own[n] + p - logs[l]).sqrMagnitude < HitReach * HitReach) { fit++; break; }
+                if (fit < most || fit == most && away >= off) continue;
+                most = fit;
+                off = away;
+                stood = p;
+                lay = turn * root.rotation;
+            }
+            // Fewer than half of them: nothing that stood there.
+            return most * 2 > logs.Count ? near : -1;
         }
 
         private bool Draws(GameObject g)

@@ -205,7 +205,7 @@ namespace ForestOverlay.Game
             GameObject under = PartTable.Read(wall, "_wallRoot") as GameObject;
             MethodInfo make = Up(t, "CreateEdge");
             if (edges == null || make == null) return "";
-            if (under == null) return " FAIL no _wallRoot";
+            if (under == null) return " no edge, no _wallRoot";
             FieldInfo pool = Field(t, "_newPool"), still = Field(t, "_autofillmode");
             if (pool != null) pool.SetValue(wall, Activator.CreateInstance(pool.FieldType));
             object edge = make.Invoke(wall, new object[] { points[0], points[1] });
