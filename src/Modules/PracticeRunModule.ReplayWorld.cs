@@ -53,6 +53,7 @@ namespace ForestOverlay.Modules
         private readonly PlayerKeep _statsInPlace = new PlayerKeep(); // the same for a replay that loaded no start
         private int _statsRestores;       // PlayerKeep.Restores when they were taken
         private PlayerKeep _itemsReturning;   // the watcher's items the last put-back gives back
+        private List<string> _rememberedReturning;   // ... and the hands' memory it writes back (T-1353)
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -151,15 +152,17 @@ namespace ForestOverlay.Modules
                 // you'd get your own inventory back"); the held items come back by Place.Hands.
                 string lost = _statsBefore.Take();
                 if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
-                // The replay before this one is still giving them back: what he has now is its start's (T-1349).
+                // Carrying logs puts the weapon away into this memory, not the hands (HandsNow misses it):
+                // written back once the logs are lifted again, so dropping them brings it out (T-1353).
+                _rememberedBefore = _practice.RememberedHands();
+                // The replay before this one is still giving them back: what he has now is its start's (T-1349),
+                // the hands' memory too.
                 if (BagReturningNow())
                 {
                     _before.Hands = _savestates.HandsReturning;
                     if (_itemsReturning != null) _statsBefore.ItemsOf(_itemsReturning);
+                    _rememberedBefore = _rememberedReturning;
                 }
-                // Carrying logs puts the weapon away into this memory, not the hands (HandsNow misses it):
-                // written back once the logs are lifted again, so dropping them brings it out (T-1353).
-                _rememberedBefore = _practice.RememberedHands();
             }
             else { _statsBefore.Forget(); _rememberedBefore = null; }
             _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
@@ -524,7 +527,7 @@ namespace ForestOverlay.Modules
         private void BagSteps(out Func<string> bag, out Func<string> logs)
         {
             PlayerKeep items = _itemsReturning = _statsBefore.ItemsOnly();
-            List<string> remembered = _rememberedBefore;
+            List<string> remembered = _rememberedReturning = _rememberedBefore;
             _rememberedBefore = null;
             bag = items == null ? null : (Func<string>)delegate
             {
