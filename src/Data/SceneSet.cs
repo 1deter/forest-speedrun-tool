@@ -277,6 +277,27 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft.
+        /// False when the building never moved.
+        public bool Carry(int thing, float from, float to, ref Vector3 p, ref Turn r)
+        {
+            Vector3 a, b;
+            Turn q, u;
+            if (!Things[thing].Way.At(from, out a, out q) || !Things[thing].Way.At(to, out b, out u)) return false;
+            Turn by = Turn.Of(u, q.Back());
+            p = b + by.Rotate(p - a);
+            r = Turn.Of(by, r).Unit();
+            return true;
+        }
+
+        /// It went further than a metre: no building that only settled.
+        public bool Sails(int thing)
+        {
+            KeyList<PathKey> keys = Things[thing].Way.Keys;
+            for (int i = 1; i < keys.Count; i++) if ((keys[i].P - keys[0].P).sqrMagnitude > 1f) return true;
+            return false;
+        }
+
         /// Which building of the run stood there when something of it was recorded: the nearest of
         /// that name whose middle is within `reach` of `p`, there at t or put up just then. -1: none.
         public int ThingAt(string name, Vector3 p, float t, float reach) { return ThingAt(name, p, t, reach, false); }

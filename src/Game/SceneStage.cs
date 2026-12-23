@@ -299,8 +299,21 @@ namespace ForestOverlay.Game
             if (_set == null || string.IsNullOrEmpty(track.Path)) return -1;
             int cut = track.Path.IndexOf('/');
             string root = HungState.Name(PropSet.KindOf(cut < 0 ? track.Path : track.Path.Substring(0, cut)));
-            return _set.ThingAt(root, track.P, track.From, 40f);
+            // Its script is on the building itself: nothing further off is meant.
+            return _set.ThingAt(root, track.P, track.From, cut < 0 ? 3f : 40f);
         }
+
+        /// Where what stood so at `from`, on that building, is at `to`; false when that building never moved.
+        public bool Carry(int thing, float from, float to, ref Vector3 p, ref Quaternion r)
+        {
+            if (_set == null || thing < 0) return false;
+            Turn q = new Turn(r.x, r.y, r.z, r.w);
+            if (!_set.Carry(thing, from, to, ref p, ref q)) return false;
+            r = QuaternionOf(q);
+            return true;
+        }
+
+        public bool Sails(int thing) { return _set != null && thing >= 0 && _set.Sails(thing); }
 
         /// That building stands at t, or `reach` from where it last did the one a load brought back.
         public bool Stands(int thing, float t, float reach) { return _set == null || thing < 0 || _set.Stands(thing, t, reach); }

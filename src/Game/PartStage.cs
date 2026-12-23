@@ -54,6 +54,9 @@ namespace ForestOverlay.Game
             public readonly List<Light> Dark = new List<Light>();
             public GameObject Live;
             public bool Gone;             // burnt down, taken, finished: nothing stands there any more
+            public bool Carried;          // it stands on something that can sail
+            public Vector3 P;             // how it was put, at the time of its first part
+            public Quaternion R;
             public readonly List<Actor> For = new List<Actor>();
         }
 
@@ -84,6 +87,7 @@ namespace ForestOverlay.Game
             public StandIn By;
             public int Logs = -1;         // the run's building of recorded logs it is, or is part of
             public int Thing = -1;        // the run's building it is part of (SceneStage)
+            public float Reach = 0.5f;    // how far from there the one a load brings back can stand
             public Vector3 Log;           // where the recorded log stands
             public List<Actor> Same;      // others that may move the same log: a gate used, hit and used again
             public BuildingModel Model;
@@ -231,6 +235,8 @@ namespace ForestOverlay.Game
                 if (t.Sort == PartTrack.Hung) { _hung.Add(t, kind.Type, a.Owner, a.Member); continue; }
                 _actors.Add(a);
                 a.Skins = PartTable.Materials(t.Owner, a.Member);
+                a.Thing = kind.Built ? _scene.ThingOf(t) : -1;
+                a.Reach = kind.Ridden || _scene.Sails(a.Thing) ? 30f : 0.5f;
             }
             Together();
             _hung.Make();
@@ -270,9 +276,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _actors.Count; i++)
             {
                 Actor a = _actors[i];
-                if (!a.Kind.Built || a.Track.Sort == PartTrack.Piece) continue;
-                a.Thing = _scene.ThingOf(a.Track);
-                if (a.Member == "." && a.Track.Sort == PartTrack.Switch) _broken.Add(a);
+                if (a.Kind.Built && Breaks(a)) _broken.Add(a);
             }
             Rest();
             _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in, " + _hung.Count + " rack(s) and garden(s) changed" +
@@ -810,7 +814,7 @@ namespace ForestOverlay.Game
                         log = n >= 0 ? d.Things[n] : Again(a, s.For, logs);
                         if (log == null) continue;
                     }
-                    else if (a != first && (turn * (PlaceOf(a, its[k]) - place) + to - a.Track.P).sqrMagnitude > 0.0025f) continue;
+                    else if (a != first && !Beside(first, a, turn * (PlaceOf(a, its[k]) - place) + to)) continue;
                     s.For.Add(a);
                     owners.Add(a == first && log == null ? owner : its[k]);
                     logs.Add(log);
@@ -858,6 +862,9 @@ namespace ForestOverlay.Game
             // The holder at the origin until here: now so that the owner stands as recorded.
             s.Holder.transform.rotation = turn;
             s.Holder.transform.position = to - turn * place;
+            s.P = s.Holder.transform.position;
+            s.R = turn;
+            s.Carried = !live && hit < 0 && !first.Kind.Each && !first.Kind.Ridden;
             if (live)
             {
                 Component from = PrefabOf(first);
@@ -869,7 +876,16 @@ namespace ForestOverlay.Game
             _standIns.Add(s);
         }
 
-        private const float HitReach = 0.05f;
+        // `a` is recorded where the same building's script stood as `first` was: there, or carried on by the raft both are on.
+        private bool Beside(Actor first, Actor a, Vector3 at)
+        {
+            if ((at - a.Track.P).sqrMagnitude <= 0.0025f) return true;
+            Vector3 p = a.Track.P;
+            Quaternion r = Quaternion.identity;
+            return a.Thing == first.Thing && _scene.Carry(a.Thing, a.Track.From, first.Track.From, ref p, ref r) && (at - p).sqrMagnitude <= OnRaft * OnRaft;
+        }
+
+        private const float HitReach = 0.05f, OnRaft = 0.3f;
 
         // A log a hit turned: known by where it lay, its number is another one in the prefab.
         private static bool Hit(Actor a) { return a.Kind.Each && a.Track.Sort == PartTrack.Move && a.Member.StartsWith("%r", StringComparison.Ordinal); }
@@ -1143,22 +1159,33 @@ namespace ForestOverlay.Game
             {
                 StandIn s = _standIns[i];
                 bool up = false;
-                bool gone = true, ends = false;
+                bool gone = true, ends = false, stands = false;
                 for (int k = 0; k < s.For.Count; k++)
                 {
                     PartTrack p = s.For[k].Track;
                     if (!p.Shown(t)) continue;
                     up = true;
+                    stands |= _scene.Stands(s.For[k].Thing, t, s.For[k].Reach);
                     // A burnt down fire has gone, whether it was hit before or not.
                     if (!s.For[k].Kind.EndsGone) continue;
                     ends = true;
                     gone &= p.Steps != null && p.StepAt(t) == 0;
                 }
                 gone &= ends;
-                gone |= up && !_scene.Stands(s.For[0].Thing, t, ReachOf(s.For[0]));
+                gone |= !stands;
                 s.Gone = up && gone;
                 up &= !gone;
                 if (s.Holder != null && s.Holder.activeSelf != up) s.Holder.SetActive(up);
+                if (up && s.Carried)
+                {
+                    Vector3 p = s.P;
+                    Quaternion r = s.R;
+                    if (_scene.Carry(s.For[0].Thing, s.For[0].Track.From, t, ref p, ref r))
+                    {
+                        s.Holder.transform.position = p;
+                        s.Holder.transform.rotation = r;
+                    }
+                }
                 if (s.Live == null) continue;
                 // What the run built is not there before either; its own model is, when it has one to see.
                 int built = s.Holder == null ? s.For[0].Logs : s.Building;
@@ -1389,12 +1416,15 @@ namespace ForestOverlay.Game
 
         private const float EmptyFor = 1f;   // from the call that breaks a building to the end of what is left of it (IL)
 
-        private static float ReachOf(Actor a) { return a.Kind.Ridden ? 30f : 0.5f; }
+        private static bool Breaks(Actor a) { return a.Member == "." && a.Track.Sort == PartTrack.Switch; }
+
+        // What it broke stands again: a load brought it back.
+        private bool Back(Actor a, float t) { return Breaks(a) && !_scene.Same(a.Thing, t) && _scene.Stands(a.Thing, t, a.Reach); }
 
         // What it hangs on is no more: a fire is broken while it burns, and nothing says that it went out.
         private bool Ended(Actor a, float t)
         {
-            if (!_scene.Stands(a.Thing, t, ReachOf(a))) return true;
+            if (!_scene.Stands(a.Thing, t, a.Reach)) return true;
             // One on a raft goes without the raft, and a run can be without its list of buildings.
             if (_broken.Count == 0 || !_scene.Same(a.Thing, t)) return false;
             for (int i = 0; i < _broken.Count; i++)
@@ -1473,7 +1503,7 @@ namespace ForestOverlay.Game
                     if (a.Skin != null) { a.Skin.sharedMaterial = a.SkinWas; a.Skin = null; }
                     if (a.CopySkin != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }   // made anew below
                 }
-                bool want = step > 0 && !Ended(a, t), live = a.Target.activeInHierarchy;
+                bool live = a.Target.activeInHierarchy, want = step > 0 ? !Ended(a, t) : live && Back(a, t);
                 // A piece put into a blueprint is on another layer too: a copy has it, the live one is left as it is.
                 bool put = step > 1 && a.Kind.Owner == PartTable.Blueprint;
                 // Put in here since: before its moment it is still a ghost.

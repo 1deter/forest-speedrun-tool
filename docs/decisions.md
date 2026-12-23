@@ -3628,6 +3628,8 @@ finish counts as a new best.
   stands (`SceneSet.Stands`; one that a load brings back counts), and for one on a raft, or
   in a run without the building lines, whether the call that broke it was over a second ago.
   A flame is no piece that comes off, and a piece begins when the game lets go of it.
+  What stands on a raft goes along with it (`SceneSet.Carry`), so a fire lit in one place and
+  broken in another is one fire.
 - **Bones are compared by turn too**, not by place alone: a stick that falls
   over about its end turns in its place (the deadfall trap).
 - **Buildings without a collider** (a skull, a skin, a path's stones) are found
