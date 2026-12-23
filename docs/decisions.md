@@ -3899,9 +3899,12 @@ autosplitter splits late: it sees an item only once it is in the bag.
   the world zone editor; its remove key on the start puts the first input
   back.
 - **No key start.** The clock's Kind list is FIRST INPUT / ITEM / EVENT.
-  Starting by hand is the free timer's. The thread's reading: KEY stays for
-  a checkpoint and the end (he named the start only), and ITEM / EVENT stay
-  for the clock; his to cut.
+  Starting by hand is the free timer's. **No KEY split either** (author,
+  2026-12-23, T-1353: "i don't really like the idea of key splits at all.
+  we have a manual timer for that functionality"): a checkpoint's and the
+  end's list is ITEM / EVENT; an old spot's key split keeps working and
+  its row lights no Kind. ITEM / EVENT stay for the clock (the thread's
+  reading; his to cut).
 - **No ZONE in a Kind list**, and none of the typed zone fields
   (coordinates, Here, radius, box size, polygon points): a zone row shows
   ZONE and EDIT IN THE WORLD, which opens the editor on that zone.

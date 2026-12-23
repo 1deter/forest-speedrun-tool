@@ -178,8 +178,9 @@ concept before changing its feature. Where the code lives:
   USE ANY CHANGE. A timed spot's clock starts on the **first input**
   unless a start zone is drawn in the world editor (its remove key puts the
   first input back); Practice > EDIT's Kind lists are FIRST INPUT / ITEM /
-  EVENT for the clock and ITEM / EVENT / KEY for a split - no ZONE, no key
-  start (`Data/TriggerKinds`); a zone row has EDIT IN THE WORLD, no fields.
+  EVENT for the clock and ITEM / EVENT for a split - no ZONE, no KEY (an
+  old spot's key start or key split keeps working, T-1353;
+  `Data/TriggerKinds`); a zone row has EDIT IN THE WORLD, no fields.
   A new end / checkpoint is a 3 m **box** facing the player's look;
   the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
   are read only: an existing one keeps working and drawing, nothing makes

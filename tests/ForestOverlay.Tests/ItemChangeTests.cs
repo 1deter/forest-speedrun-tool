@@ -506,18 +506,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ASplitsKindsAreItemEventKey()
+        public void ASplitsKindsAreItemAndEvent()
         {
             Trigger manual, zone;
             TriggerParser.Parse("manual", out manual);
             TriggerParser.Parse("box 1 2 3 4 5 6", out zone);
-            Assert.Equal(TriggerKinds.SplitKey, TriggerKinds.Index(manual, false));
+            Assert.Equal(-1, TriggerKinds.Index(manual, false));       // an old key split lights none (T-1353)
             Assert.Equal(-1, TriggerKinds.Index(zone, false));
             Assert.Equal(TriggerKinds.SplitEvent, TriggerKinds.Index(TriggerKinds.FirstInput(), false));
 
             Assert.True(TriggerKinds.Picked(zone, false, TriggerKinds.SplitItem).IsItemChange);
             Assert.Equal(TriggerKind.Event, TriggerKinds.Picked(zone, false, TriggerKinds.SplitEvent).Kind);
-            Assert.Equal(TriggerKind.Manual, TriggerKinds.Picked(zone, false, TriggerKinds.SplitKey).Kind);
+            Assert.Equal(TriggerKind.Zone, TriggerKinds.Picked(zone, false, 2).Kind);     // no third word
+            Assert.Equal(TriggerKind.Manual, TriggerKinds.Picked(manual, false, 2).Kind);
+            // an old key split reads and writes as it did
+            Assert.Equal("manual", TriggerParser.Write(manual));
         }
 
         [Fact]
