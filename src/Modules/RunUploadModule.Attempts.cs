@@ -311,7 +311,7 @@ namespace ForestOverlay.Modules
                 Encoding.UTF8.GetBytes(text), "text/plain; charset=utf-8", _token.Value, RequestTimeout,
                 delegate(long c, string b, string e) { code = c; answer = b; error = e; }));
 
-            switch (SiteProtocol.Classify(code))
+            switch (SiteProtocol.ClassifyLog(code))
             {
                 case UploadOutcome.Done:
                     string verdict = SiteProtocol.Field(answer, "verdict") ?? "?";
