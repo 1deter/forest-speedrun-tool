@@ -2856,14 +2856,14 @@ his to overturn.
     block with neither; a copy whose live renderer had a block gets the
     four, 0 where none was written, so older recordings come out clean
     too. Known: each change of them writes that actor's look again, and
-    an actor keeps 1000 looks (after that the 31st shows until the last).
+    an actor keeps 1000 looks (32 until T-1233).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
   - The look is read at every 5 Hz pass for every actor, not once: one
     first seen far off was recorded with its far model
     (`char_male_mutant_LOW`), and a burning one changes skin later. Each
-    change is an `xl` line, at most 32 an actor.
+    change is an `xl` line, at most 1000 an actor.
   The first format (numbered renderers) was never released; it reads as
   no look. Right on the PC before this: the main skin of seven kinds, the
   leaders' and fireman's props and weapons, scale, blend shapes.
