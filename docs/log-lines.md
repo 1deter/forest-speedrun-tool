@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1724 log calls.
+336 prefixes from 1725 log calls.
 
 ## `ActionRecorder`
 
@@ -420,7 +420,7 @@ Written by AttemptStore.cs; warning.
 Meaning: A data file (attempts, locations, segments) could not be read; the file is named.
 Written by AttemptStore.cs, SegmentLibrary.cs; warning.
 
-- warning `Could not read <..>: <ex.Message>`
+- warning `Could not read <..>: <ex.Message>` (x2)
 - warning `Could not read <..>: <ex.Message>`
 
 ## `Could not read attempts for export`

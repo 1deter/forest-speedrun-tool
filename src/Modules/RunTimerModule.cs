@@ -212,6 +212,7 @@ namespace ForestOverlay.Modules
             ShutdownActors();
             ShutdownWorld();
             Store.SwapReady();
+            RecordUnfinished("the game closed");
         }
 
         private float[] ReadState()
