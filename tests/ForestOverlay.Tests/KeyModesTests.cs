@@ -26,6 +26,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APairOfASwitchedOffFeatureHoldsNoKeyOff()
+        {
+            const int f7 = 288, shift = KeyChord.LeftShift;
+            int[] modes = { KeyModes.Global, KeyModes.Global };
+            for (int on = 0; on < 2; on++)
+            {
+                bool[] shown = { true, on == 1 };   // F7 alone; Shift + F7 of a feature on or off
+                int[] keys = { f7, f7 }, helds = { 0, shift };
+                for (int i = 0; i < 2; i++)
+                    if (!KeyModes.Counts(KeyModes.Global, modes[i], shown[i])) { keys[i] = 0; helds[i] = 0; }
+                Assert.Equal(on == 0, KeyChord.Fires(0, keys, helds, 2, k => k == f7 || k == shift));
+            }
+            Assert.True(KeyModes.Counts(KeyModes.Fly, KeyModes.Fly, false));   // a mode's key works whenever its mode reads it
+        }
+
+        [Fact]
         public void ModesReadTogetherAreTheSameModeOrFlyingInsideOne()
         {
             Assert.True(KeyModes.Together(KeyModes.Global, KeyModes.Global));

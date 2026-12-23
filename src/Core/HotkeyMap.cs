@@ -317,7 +317,7 @@ namespace ForestOverlay.Core
                 Binding b = _bindings[i];
                 _modes[i] = b.Mode;
                 _allKeys[i] = (int)b.Key;
-                bool with = KeyModes.Together(mode, b.Mode);
+                bool with = KeyModes.Counts(mode, b.Mode, Shown(b));
                 _keys[i] = with ? _allKeys[i] : 0;
                 _helds[i] = with ? (int)b.Held : 0;
             }
