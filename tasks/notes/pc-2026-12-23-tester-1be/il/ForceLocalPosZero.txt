@@ -1,0 +1,415 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : ForceLocalPosZero::
+
+=== ForceLocalPosZero::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldstr "death"
+    IL_0006: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_000b: stfld System.Int32 ForceLocalPosZero::deathTag
+    IL_0010: ldarg.0
+    IL_0011: ldstr "getup"
+    IL_0016: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_001b: stfld System.Int32 ForceLocalPosZero::getupTag
+    IL_0020: ldarg.0
+    IL_0021: ldstr "shellRide"
+    IL_0026: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_002b: stfld System.Int32 ForceLocalPosZero::shellRideHash
+    IL_0030: ldarg.0
+    IL_0031: ldc.r4 0.65
+    IL_0036: stfld System.Single ForceLocalPosZero::VRBodyDeadZone
+    IL_003b: ldarg.0
+    IL_003c: ldc.r4 0.06
+    IL_0041: stfld System.Single ForceLocalPosZero::smoothTime
+    IL_0046: ldarg.0
+    IL_0047: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_004c: ret
+
+=== ForceLocalPosZero::Start ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0007: stfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_000c: ldarg.0
+    IL_000d: ldarg.0
+    IL_000e: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0013: callvirt !!0 UnityEngine.Component::GetComponent<UnityEngine.Animator>()
+    IL_0018: stfld UnityEngine.Animator ForceLocalPosZero::animator
+    IL_001d: ldarg.0
+    IL_001e: ldarg.0
+    IL_001f: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0024: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localPosition()
+    IL_0029: stfld UnityEngine.Vector3 ForceLocalPosZero::localPos
+    IL_002e: ldarg.0
+    IL_002f: ldarg.0
+    IL_0030: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0035: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_003a: stfld UnityEngine.Vector3 ForceLocalPosZero::storeCurrPos
+    IL_003f: ldarg.0
+    IL_0040: ldarg.0
+    IL_0041: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0046: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_004b: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0050: ldarg.0
+    IL_0051: ldc.i4 69345280
+    IL_0056: stfld System.Int32 ForceLocalPosZero::layerMask
+    IL_005b: ldarg.0
+    IL_005c: ldc.i4.0
+    IL_005d: stfld System.Boolean ForceLocalPosZero::useOffsetVrSetup
+    IL_0062: ldarg.0
+    IL_0063: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0068: stfld UnityEngine.Vector3 ForceLocalPosZero::velRef
+    IL_006d: ret
+
+=== ForceLocalPosZero::OnEnable ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_0021
+    IL_0010: ldarg.0
+    IL_0011: ldarg.0
+    IL_0012: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_0017: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_001c: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0021: ldarg.0
+    IL_0022: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0027: stfld UnityEngine.Vector3 ForceLocalPosZero::velRef
+    IL_002c: ret
+
+=== ForceLocalPosZero::OnDisable ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_0021
+    IL_0010: ldarg.0
+    IL_0011: ldarg.0
+    IL_0012: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_0017: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_001c: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0021: ret
+
+=== ForceLocalPosZero::LateUpdate ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: ldfld UnityEngine.Animator ForceLocalPosZero::animator
+    IL_0007: ldc.i4.2
+    IL_0008: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_000d: stfld UnityEngine.AnimatorStateInfo ForceLocalPosZero::s2
+    IL_0012: ldarg.0
+    IL_0013: ldfld System.Boolean ForceLocalPosZero::net
+    IL_0018: brfalse IL_02a7
+    IL_001d: ldarg.0
+    IL_001e: ldarg.0
+    IL_001f: ldfld UnityEngine.Animator ForceLocalPosZero::animator
+    IL_0024: ldc.i4.0
+    IL_0025: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_002a: stfld UnityEngine.AnimatorStateInfo ForceLocalPosZero::s0
+    IL_002f: ldarg.0
+    IL_0030: ldflda UnityEngine.AnimatorStateInfo ForceLocalPosZero::s2
+    IL_0035: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_003a: ldarg.0
+    IL_003b: ldfld System.Int32 ForceLocalPosZero::deathTag
+    IL_0040: bne.un IL_0113
+    IL_0045: ldarg.0
+    IL_0046: ldarg.0
+    IL_0047: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_004c: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0051: stloc.0
+    IL_0052: ldloca.s V_0
+    IL_0054: ldfld System.Single UnityEngine.Vector3::x
+    IL_0059: ldarg.0
+    IL_005a: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_005f: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0064: stloc.1
+    IL_0065: ldloca.s V_1
+    IL_0067: ldfld System.Single UnityEngine.Vector3::y
+    IL_006c: ldc.r4 5
+    IL_0071: add
+    IL_0072: ldarg.0
+    IL_0073: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_0078: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_007d: stloc.2
+    IL_007e: ldloca.s V_2
+    IL_0080: ldfld System.Single UnityEngine.Vector3::z
+    IL_0085: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_008a: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_008f: ldarg.0
+    IL_0090: ldfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0095: call UnityEngine.Vector3 UnityEngine.Vector3::get_down()
+    IL_009a: ldarg.0
+    IL_009b: ldflda UnityEngine.RaycastHit ForceLocalPosZero::hit
+    IL_00a0: ldc.r4 20
+    IL_00a5: ldarg.0
+    IL_00a6: ldfld System.Int32 ForceLocalPosZero::layerMask
+    IL_00ab: ldc.i4.1
+    IL_00ac: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32,UnityEngine.QueryTriggerInteraction)
+    IL_00b1: brfalse IL_010e
+    IL_00b6: ldarg.0
+    IL_00b7: ldarg.0
+    IL_00b8: ldflda UnityEngine.RaycastHit ForceLocalPosZero::hit
+    IL_00bd: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_00c2: stfld UnityEngine.Vector3 ForceLocalPosZero::nv
+    IL_00c7: ldarg.0
+    IL_00c8: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_00cd: ldarg.0
+    IL_00ce: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_00d3: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_00d8: ldarg.0
+    IL_00d9: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_00de: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_right()
+    IL_00e3: ldarg.0
+    IL_00e4: ldfld UnityEngine.Vector3 ForceLocalPosZero::nv
+    IL_00e9: call UnityEngine.Vector3 UnityEngine.Vector3::Cross(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_00ee: ldarg.0
+    IL_00ef: ldfld UnityEngine.Vector3 ForceLocalPosZero::nv
+    IL_00f4: call UnityEngine.Quaternion UnityEngine.Quaternion::LookRotation(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_00f9: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_00fe: ldc.r4 2.5
+    IL_0103: mul
+    IL_0104: call UnityEngine.Quaternion UnityEngine.Quaternion::Lerp(UnityEngine.Quaternion,UnityEngine.Quaternion,System.Single)
+    IL_0109: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_010e: br IL_0259
+    IL_0113: ldarg.0
+    IL_0114: ldflda UnityEngine.AnimatorStateInfo ForceLocalPosZero::s0
+    IL_0119: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_011e: ldarg.0
+    IL_011f: ldfld System.Int32 ForceLocalPosZero::shellRideHash
+    IL_0124: bne.un IL_0208
+    IL_0129: ldarg.0
+    IL_012a: ldarg.0
+    IL_012b: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_0130: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0135: stloc.3
+    IL_0136: ldloca.s V_3
+    IL_0138: ldfld System.Single UnityEngine.Vector3::x
+    IL_013d: ldarg.0
+    IL_013e: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_0143: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0148: stloc.s V_4
+    IL_014a: ldloca.s V_4
+    IL_014c: ldfld System.Single UnityEngine.Vector3::y
+    IL_0151: ldc.r4 1
+    IL_0156: add
+    IL_0157: ldarg.0
+    IL_0158: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_015d: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0162: stloc.s V_5
+    IL_0164: ldloca.s V_5
+    IL_0166: ldfld System.Single UnityEngine.Vector3::z
+    IL_016b: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0170: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0175: call UnityEngine.Vector3 UnityEngine.Vector3::get_up()
+    IL_017a: call UnityEngine.Vector2 UnityEngine.Vector2::op_Implicit(UnityEngine.Vector3)
+    IL_017f: stloc.s V_6
+    IL_0181: ldarg.0
+    IL_0182: ldfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0187: call UnityEngine.Vector3 UnityEngine.Vector3::get_down()
+    IL_018c: ldarg.0
+    IL_018d: ldflda UnityEngine.RaycastHit ForceLocalPosZero::hit
+    IL_0192: ldc.r4 2
+    IL_0197: ldarg.0
+    IL_0198: ldfld System.Int32 ForceLocalPosZero::layerMask
+    IL_019d: ldc.i4.1
+    IL_019e: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32,UnityEngine.QueryTriggerInteraction)
+    IL_01a3: brfalse IL_01ba
+    IL_01a8: ldarg.0
+    IL_01a9: ldflda UnityEngine.RaycastHit ForceLocalPosZero::hit
+    IL_01ae: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_01b3: call UnityEngine.Vector2 UnityEngine.Vector2::op_Implicit(UnityEngine.Vector3)
+    IL_01b8: stloc.s V_6
+    IL_01ba: ldarg.0
+    IL_01bb: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_01c0: ldarg.0
+    IL_01c1: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_01c6: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_01cb: ldarg.0
+    IL_01cc: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_01d1: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_right()
+    IL_01d6: ldloc.s V_6
+    IL_01d8: call UnityEngine.Vector3 UnityEngine.Vector2::op_Implicit(UnityEngine.Vector2)
+    IL_01dd: call UnityEngine.Vector3 UnityEngine.Vector3::Cross(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_01e2: ldloc.s V_6
+    IL_01e4: call UnityEngine.Vector3 UnityEngine.Vector2::op_Implicit(UnityEngine.Vector2)
+    IL_01e9: call UnityEngine.Quaternion UnityEngine.Quaternion::LookRotation(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_01ee: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_01f3: ldc.r4 6
+    IL_01f8: mul
+    IL_01f9: call UnityEngine.Quaternion UnityEngine.Quaternion::Lerp(UnityEngine.Quaternion,UnityEngine.Quaternion,System.Single)
+    IL_01fe: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_0203: br IL_0259
+    IL_0208: ldarg.0
+    IL_0209: ldflda UnityEngine.AnimatorStateInfo ForceLocalPosZero::s2
+    IL_020e: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0213: ldarg.0
+    IL_0214: ldfld System.Int32 ForceLocalPosZero::getupTag
+    IL_0219: bne.un IL_0259
+    IL_021e: ldarg.0
+    IL_021f: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_0224: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0229: ldarg.0
+    IL_022a: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_022f: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_0234: ldarg.0
+    IL_0235: ldfld UnityEngine.Transform ForceLocalPosZero::tr
+    IL_023a: callvirt UnityEngine.Transform UnityEngine.Transform::get_parent()
+    IL_023f: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_0244: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0249: ldc.r4 2.5
+    IL_024e: mul
+    IL_024f: call UnityEngine.Quaternion UnityEngine.Quaternion::Lerp(UnityEngine.Quaternion,UnityEngine.Quaternion,System.Single)
+    IL_0254: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_0259: ldarg.0
+    IL_025a: ldflda UnityEngine.AnimatorStateInfo ForceLocalPosZero::s2
+    IL_025f: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0264: ldarg.0
+    IL_0265: ldfld System.Int32 ForceLocalPosZero::deathTag
+    IL_026a: beq IL_0295
+    IL_026f: ldarg.0
+    IL_0270: ldflda UnityEngine.AnimatorStateInfo ForceLocalPosZero::s2
+    IL_0275: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_027a: ldarg.0
+    IL_027b: ldfld System.Int32 ForceLocalPosZero::getupTag
+    IL_0280: beq IL_0295
+    IL_0285: ldarg.0
+    IL_0286: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_028b: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0290: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_0295: ldarg.0
+    IL_0296: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_029b: ldarg.0
+    IL_029c: ldfld UnityEngine.Vector3 ForceLocalPosZero::localPos
+    IL_02a1: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_02a6: ret
+    IL_02a7: ldarg.0
+    IL_02a8: ldfld System.Boolean ForceLocalPosZero::net
+    IL_02ad: brtrue IL_02d4
+    IL_02b2: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_02b7: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_02bc: ldc.i4.m1
+    IL_02bd: bne.un IL_02d4
+    IL_02c2: ldarg.0
+    IL_02c3: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_02c8: ldarg.0
+    IL_02c9: ldfld UnityEngine.Vector3 ForceLocalPosZero::storeCurrPos
+    IL_02ce: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_02d3: ret
+    IL_02d4: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_02d9: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_02de: brtrue IL_02fd
+    IL_02e3: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_02e8: ldfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_02ed: brtrue IL_02fd
+    IL_02f2: ldarg.0
+    IL_02f3: ldfld System.Boolean ForceLocalPosZero::forcePositionUpdate
+    IL_02f8: brfalse IL_031e
+    IL_02fd: ldarg.0
+    IL_02fe: ldarg.0
+    IL_02ff: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_0304: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0309: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_030e: ldarg.0
+    IL_030f: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0314: stfld UnityEngine.Vector3 ForceLocalPosZero::velRef
+    IL_0319: br IL_0346
+    IL_031e: ldarg.0
+    IL_031f: ldarg.0
+    IL_0320: ldfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0325: ldarg.0
+    IL_0326: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_032b: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0330: ldarg.0
+    IL_0331: ldflda UnityEngine.Vector3 ForceLocalPosZero::velRef
+    IL_0336: ldarg.0
+    IL_0337: ldfld System.Single ForceLocalPosZero::smoothTime
+    IL_033c: call UnityEngine.Vector3 UnityEngine.Vector3::SmoothDamp(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.Vector3&,System.Single)
+    IL_0341: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0346: ldarg.0
+    IL_0347: ldfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_034c: stloc.s V_7
+    IL_034e: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0353: stloc.s V_8
+    IL_0355: ldarg.0
+    IL_0356: ldarg.0
+    IL_0357: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_035c: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0361: ldarg.0
+    IL_0362: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_0367: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_036c: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0371: stfld System.Single ForceLocalPosZero::offsetDistance
+    IL_0376: call System.Boolean ForestVR::get_Enabled()
+    IL_037b: brfalse IL_03ba
+    IL_0380: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0385: ldfld System.Boolean FirstPersonCharacter::SailingRaft
+    IL_038a: brfalse IL_03ba
+    IL_038f: ldarg.0
+    IL_0390: ldfld System.Single ForceLocalPosZero::offsetDistance
+    IL_0395: ldc.r4 0.01
+    IL_039a: ble.un IL_03ba
+    IL_039f: ldarg.0
+    IL_03a0: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_03a5: ldarg.0
+    IL_03a6: ldfld UnityEngine.Transform ForceLocalPosZero::VRtarget
+    IL_03ab: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_03b0: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_03b5: br IL_03ff
+    IL_03ba: call System.Boolean ForestVR::get_Enabled()
+    IL_03bf: brfalse IL_03d6
+    IL_03c4: ldarg.0
+    IL_03c5: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_03ca: ldloc.s V_7
+    IL_03cc: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_03d1: br IL_03ff
+    IL_03d6: ldarg.0
+    IL_03d7: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_03dc: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_03e1: ldloc.s V_7
+    IL_03e3: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_03e8: ldc.r4 0.01
+    IL_03ed: ble.un IL_03ff
+    IL_03f2: ldarg.0
+    IL_03f3: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_03f8: ldloc.s V_7
+    IL_03fa: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_03ff: ldarg.0
+    IL_0400: ldflda UnityEngine.AnimatorStateInfo ForceLocalPosZero::s2
+    IL_0405: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_040a: ldarg.0
+    IL_040b: ldfld System.Int32 ForceLocalPosZero::deathTag
+    IL_0410: beq IL_0464
+    IL_0415: ldarg.0
+    IL_0416: ldflda UnityEngine.AnimatorStateInfo ForceLocalPosZero::s2
+    IL_041b: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0420: ldarg.0
+    IL_0421: ldfld System.Int32 ForceLocalPosZero::getupTag
+    IL_0426: beq IL_0464
+    IL_042b: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0430: ldfld System.Boolean playerAnimatorControl::doShellRideMode
+    IL_0435: brtrue IL_0464
+    IL_043a: ldarg.0
+    IL_043b: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0440: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localEulerAngles()
+    IL_0445: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_044a: call System.Boolean UnityEngine.Vector3::op_Inequality(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_044f: brfalse IL_0464
+    IL_0454: ldarg.0
+    IL_0455: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_045a: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_045f: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_0464: ret
+
+=== ForceLocalPosZero::ForcedUpdate ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: ldfld UnityEngine.Transform ForceLocalPosZero::target
+    IL_0007: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_000c: stfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_0011: ldarg.0
+    IL_0012: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0017: ldarg.0
+    IL_0018: ldfld UnityEngine.Vector3 ForceLocalPosZero::pos
+    IL_001d: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_0022: ret
+
+
+# 6 match(es)

@@ -2,6 +2,23 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 36)
+
+- **2026-12-22 (project mode: merge thread, batch 35; v0.24.491
+  pre-release, .442-.491 wait for the promote):** released PRs 137 to 139
+  and 141 to 146, and PR 119's first-move wait (T-1271): bombs, bodies,
+  sounds, held lights, the clock and weather in replays, the world standing
+  with a paused replay, three views, lines at the feet, packed runs, feature
+  switches. The combined build passed in game. Known: a hitch of 0.1 to
+  0.3 s after the finish of runs with several cannibals, replayed nights are
+  darker, a lit lighter shows late after a Full load, a cave run watched from
+  the surface can lack the cave's walls (spot with no start state),
+  multi-thrower bombs do not show in a replay. Next batch is joined and tested on
+  `claude/project-thread-fkgxi3` after this merge (T-1291, T-1292). PR 148
+  waits for its PC check. Still owed in game: T-1038 with a real Esc key and
+  at the title, T-1042 at night, the site's Follow view at a cave spot.
+  Parked: docs/tasks.md.
+
 ## Moved out 2026-12-22 (merge thread, batch 35)
 
 - **2026-12-22 (project mode: merge thread, batch 34; v0.24.490

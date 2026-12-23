@@ -1,0 +1,28 @@
+rt 740.765 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 740.925 run Armed 0.000 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 743.428 run Armed 0.000 HELD flame False sparks 0 burning False
+rt 743.920 run Armed 0.000 START event:/player/actions/lighter_on
+rt 743.924 run Armed 0.000 HELD flame False sparks 1 burning False
+rt 743.924 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 744.417 run Armed 0.000 START event:/player/actions/lighter_on
+rt 744.421 run Armed 0.000 HELD flame False sparks 2 burning False
+rt 744.421 run Armed 0.000 PLAYING 1 -> 2 event:/player/actions/lighter_on
+rt 744.914 run Armed 0.000 START event:/player/actions/lighter_on
+rt 744.914 run Armed 0.000 NOTE watch
+rt 744.918 run Armed 0.000 HELD flame False sparks 3 burning False
+rt 744.918 run Armed 0.000 PLAYING 2 -> 3 event:/player/actions/lighter_on
+rt 745.058 REPLAY 0.017 START event:/combat/weapon_fire
+rt 745.064 REPLAY 0.017 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 745.421 REPLAY 0.364 START event:/player/actions/lighter_on
+rt 745.425 REPLAY 0.381 HELD flame True sparks 0 burning False
+rt 745.425 REPLAY 0.381 PLAYING 3 -> 4 event:/player/actions/lighter_on
+rt 745.442 REPLAY 0.398 PLAYING 4 -> 3 event:/player/actions/lighter_on
+rt 745.922 REPLAY 0.878 PLAYING 3 -> 2 event:/player/actions/lighter_on
+rt 746.419 REPLAY 1.375 PLAYING 2 -> 1 event:/player/actions/lighter_on
+rt 746.933 REPLAY 1.889 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 748.621 REPLAY 3.578 NOTE esc
+rt 748.692 run Armed 0.000 PLAYING 1 -> 0 event:/combat/weapon_fire
+rt 751.703 run Armed 0.000 NOTE stash
+rt 751.719 run Armed 0.000 START event:/player/foley/new_pickups/pickup_flare
+rt 751.723 run Armed 0.000 PLAYING 0 -> 1 event:/player/foley/new_pickups/pickup_flare
+rt 752.716 run Armed 0.000 PLAYING 1 -> 0 event:/player/foley/new_pickups/pickup_flare
