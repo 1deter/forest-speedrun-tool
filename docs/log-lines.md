@@ -76,7 +76,7 @@ Written by AreaKeeper.cs; warning.
 
 ## `Arms replica`
 
-Meaning: The first-person replay's copy of the player's body (T-0387): built (time, components stripped, renderers, held models mapped, the head joint found), or not built because a component could not be stripped (a script left on would wake as a second player).
+Meaning: The first-person replay's copy of the player's body (T-0387): built (time, components stripped, renderers, held models mapped, the head joint found), or not built because a component could not be stripped (a script left on would wake as a second player). "one for several items: 169 = 196" names items of the watcher's hands and body that share one model (T-1225).
 Written by ArmsReplica.cs; info / warning.
 
 - info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models<..>, head <..>.`
