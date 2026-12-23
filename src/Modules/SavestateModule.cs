@@ -1489,7 +1489,9 @@ namespace ForestOverlay.Modules
 
         private IEnumerator ReplayCutscene(SavestateFile f, bool stand, Vector3 at, Starter start, string what, string of)
         {
+            Func<bool> stale = OlderThanNewest();
             yield return null;
+            if (stale()) yield break;   // another restore began: its world, not this ride's or door's
             if (stand && Ctx.Player.Found)
             {
                 Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
@@ -1497,6 +1499,7 @@ namespace ForestOverlay.Modules
             }
             float wait = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - wait < 0.2f) yield return null;
+            if (stale()) yield break;
             int starts = Ctx.Events != null ? Ctx.Events.CutsceneStarts : 0;
             string note = start();
             Ctx.Log.LogInfo("Savestate " + what + ": captured " + f.CutsceneAt.ToString("0.0") +
@@ -1526,7 +1529,7 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FastForwardCutscene(SavestateFile f, int startsBefore, string what)
         {
-            return Late(FastForwardCutsceneBody(f, startsBefore, what));
+            return Late(FastForwardCutsceneBody(f, startsBefore, what, OlderThanNewest()));
         }
 
         /// A job of a restore that goes on after Busy and needs game time to
@@ -1560,7 +1563,7 @@ namespace ForestOverlay.Modules
             while (_ran < until) yield return null;
         }
 
-        private IEnumerator FastForwardCutsceneBody(SavestateFile f, int startsBefore, string what)
+        private IEnumerator FastForwardCutsceneBody(SavestateFile f, int startsBefore, string what, Func<bool> stale)
         {
             GameEvents ev = Ctx.Events;
             if (ev == null) yield break;
@@ -1568,6 +1571,7 @@ namespace ForestOverlay.Modules
             float waitStart = Time.realtimeSinceStartup;
             while (ev.CutsceneStarts <= startsBefore)
             {
+                if (stale()) yield break;   // a cutscene of the next spot is not this one's to skip
                 if (Time.realtimeSinceStartup - waitStart > CutsceneWait)
                 {
                     Ctx.Log.LogInfo("Savestate " + what + ": captured " + f.CutsceneAt.ToString("0.0") + " s into cutscene '" +
@@ -1590,7 +1594,7 @@ namespace ForestOverlay.Modules
             // Its sounds play in real time: muted while it runs, then put
             // where a normal run would have them (maks: they ran on late).
             CutsceneAudio.Begin();
-            while (ev.CutsceneRunning != null)
+            while (ev.CutsceneRunning != null && !stale())
             {
                 // The replay memorized empty hands at its start; put back
                 // what the captured one memorized, so its end re-equips it
