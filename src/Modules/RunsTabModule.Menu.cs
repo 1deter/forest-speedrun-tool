@@ -708,7 +708,7 @@ namespace ForestOverlay.Modules
                         Source = cat.Source ?? "",
                         CategoryId = cat.Id ?? "",
                         Category = cat.Name ?? "",
-                        Difficulty = RunReport.DifficultyWord(cat.Difficulty, cat.Difficulty == "any" && _runMode != null ? _runMode.ReportOf(run.AttemptId, run.SetMs) : null),
+                        Difficulty = RunReportFiles.DifficultyWord(cat.Difficulty, cat.Difficulty == "any" && _runMode != null ? _runMode.ReportOf(run.AttemptId, run.SetMs) : null),
                         TimerMs = run.TimerMs,
                         Time = RunsBoard.Time(run.TimerMs),
                         Day = run.SetDay,

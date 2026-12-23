@@ -300,7 +300,7 @@ namespace ForestOverlay.Modules
         /// `endedMs`: when the attempt was set, unix ms. Reads files: on a click only.
         public RunReport ReportOf(string attemptId, long endedMs)
         {
-            try { return RunReport.Find(Path.Combine(Ctx.ConfigDirectory, "run-reports"), attemptId, endedMs); }
+            try { return RunReportFiles.Find(Path.Combine(Ctx.ConfigDirectory, "run-reports"), attemptId, endedMs); }
             catch (Exception ex) { Ctx.Log.LogWarning("Run mode: an attempt's report not read: " + ex.Message); return null; }
         }
 
@@ -319,7 +319,7 @@ namespace ForestOverlay.Modules
             RunCategory cat = Ctx.Run.Category;
             o.Source = cat != null ? cat.Source ?? "" : "";
             o.CategoryId = cat != null ? cat.Id ?? "" : "";
-            o.Difficulty = RunReport.DifficultyWord(cat != null ? cat.Difficulty : "", _report);
+            o.Difficulty = RunReportFiles.DifficultyWord(cat != null ? cat.Difficulty : "", _report);
             // Every reason and when it came (T-0740): the results panel's NOT VALID list.
             // The report's own findings that are no flag first (the game's code: from the start).
             System.Collections.Generic.List<string> report = NotValidWords.FromReport(NotOkFindings());

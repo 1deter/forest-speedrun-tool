@@ -34,14 +34,14 @@ namespace ForestOverlay.Tests
             r.Difficulty = played;
             r.NewGameDifficulty = newGame;
             r.Creative = creative;
-            Assert.Equal(shown, RunReport.DifficultyWord(category, r));
+            Assert.Equal(shown, RunReportFiles.DifficultyWord(category, r));
         }
 
         [Fact]
         public void NoReportShowsOnlyTheCategorysDifficulty()
         {
-            Assert.Equal("Hard", RunReport.DifficultyWord("hard", null));
-            Assert.Equal("", RunReport.DifficultyWord("any", null));
+            Assert.Equal("Hard", RunReportFiles.DifficultyWord("hard", null));
+            Assert.Equal("", RunReportFiles.DifficultyWord("any", null));
         }
 
         [Fact]
@@ -49,18 +49,18 @@ namespace ForestOverlay.Tests
         {
             string dir = Path.Combine(Path.GetTempPath(), "fo-reports-" + Guid.NewGuid().ToString("N"));
             long ended = (long)(new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc) - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-            Assert.Null(RunReport.Find(dir, "aaaa", ended));   // no folder yet
+            Assert.Null(RunReportFiles.Find(dir, "aaaa", ended));   // no folder yet
             Directory.CreateDirectory(dir);
             try
             {
                 Save(dir, "20261219_100000", "aaaa", "Hard");
                 Save(dir, "20261220_110000", "aaaabbbb", "Normal");   // an id that only starts the same
                 Save(dir, "20261225_110000", "cccc", "Normal");       // started long after the run ended
-                Assert.Equal("Hard", RunReport.Find(dir, "aaaa", ended).Difficulty);
-                Assert.Equal("Normal", RunReport.Find(dir, "aaaabbbb", ended).Difficulty);
-                Assert.Null(RunReport.Find(dir, "cccc", ended));
-                Assert.Null(RunReport.Find(dir, "dddd", ended));
-                Assert.Null(RunReport.Find(dir, "", ended));
+                Assert.Equal("Hard", RunReportFiles.Find(dir, "aaaa", ended).Difficulty);
+                Assert.Equal("Normal", RunReportFiles.Find(dir, "aaaabbbb", ended).Difficulty);
+                Assert.Null(RunReportFiles.Find(dir, "cccc", ended));
+                Assert.Null(RunReportFiles.Find(dir, "dddd", ended));
+                Assert.Null(RunReportFiles.Find(dir, "", ended));
             }
             finally { Directory.Delete(dir, true); }
         }
