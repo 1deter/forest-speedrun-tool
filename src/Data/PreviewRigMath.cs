@@ -239,7 +239,7 @@ namespace ForestOverlay.Data
     {
         public const int FirstPerson = (int)ReplayView.FirstPerson, ThirdPerson = (int)ReplayView.ThirdPerson, Free = (int)ReplayView.Free;
         public int View;                        // ReplayView as an int
-        public bool Figure, Buildings, Events;
+        public bool Figure, Buildings, Events, Line;
         public float Opacity = 0.8f;
     }
 }

@@ -182,7 +182,7 @@ namespace ForestOverlay.Modules
             Quaternion look = Quaternion.Euler(pitch, yaw, screen.Roll);
             _arms.PlaceLamp(_arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake), look, screen, false);
             // Its torch lights a replay as it did the run, never the runner's own world.
-            _arms.Look.Set(true, opacity, _camOn);
+            _arms.Look.Set(true, _camOn);
             return true;
         }
 
@@ -215,7 +215,7 @@ namespace ForestOverlay.Modules
             if (src == null || src.Anim == null || !src.Anim.HasPose || !EnsureArms(src)) { HideFigure(); return false; }
             _arms.Show(true);
             if (!PoseArms(src, _clock.T, g.P)) { HideFigure(); return false; }
-            _arms.Look.Set(false, 1f, true);
+            _arms.Look.Set(false, true);
             Quaternion look = Quaternion.Euler(target.Pitch, target.Yaw, screen.Roll);
             target.Position = src.Screen != null ? _arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake) : _arms.EyeAt(look);
             _arms.PlaceLamp(target.Position, look, screen, true);

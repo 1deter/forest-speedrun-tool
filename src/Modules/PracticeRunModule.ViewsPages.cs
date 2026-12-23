@@ -459,7 +459,7 @@ namespace ForestOverlay.Modules
         {
             ReplayLook l = _replayLook;
             l.View = (int)_camView; l.Figure = FigureLook; l.Buildings = _replayBuildingsCfg.Value;
-            l.Events = _replayMarkersCfg.Value; l.Opacity = ReplayOpacity;
+            l.Events = _replayMarkersCfg.Value; l.Line = _showLines; l.Opacity = ReplayOpacity;
             ViewsPreview.Replay(frame, l);
         }
     }

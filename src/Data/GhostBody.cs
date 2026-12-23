@@ -62,18 +62,7 @@ namespace ForestOverlay.Data
             return d > (shown ? NearGone : NearWhole);
         }
 
-        /// From here up the figure has the game's own look; below, a tint.
-        public const float SolidFrom = 0.995f;
         /// Below this it is not drawn at all.
         public const float GoneBelow = 0.01f;
-
-        /// What the ghost's colours are multiplied by at an opacity (linear
-        /// light): nothing changed at 1, a cold blue towards 0. It stays solid:
-        /// see-through cannot be drawn against the game's sky.
-        public static Vector3 Tint(float opacity)
-        {
-            float k = opacity >= SolidFrom ? 0f : 1f - Math.Max(0f, opacity);
-            return new Vector3(1f - 0.8f * k, 1f - 0.25f * k, 1f + 0.8f * k);
-        }
     }
 }
