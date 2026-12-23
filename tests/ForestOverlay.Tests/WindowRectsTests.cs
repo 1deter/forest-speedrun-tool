@@ -93,6 +93,12 @@ namespace ForestOverlay.Tests
             Assert.Equal(moved, r);
         }
 
+        [Fact]
+        public void InPlayTheQuestionIsCentred()
+        {
+            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(1024f, 300f, 440f, 150f, 0f));
+        }
+
         // T-0938: the first-start box at the title, in 1080 p pixels (the menu ends at 509)
         [Theory]
         [InlineData(1920f, 580f)]    // 16:9: centred, as the mock

@@ -191,9 +191,8 @@ namespace ForestOverlay.Modules
                 _windowPlaced = true;
             }
 
-            // Keep at least the title bar on screen: a resolution change or
-            // a drag past the edge would otherwise leave an open window
-            // nobody can see.
+            // Keep at least the title bar on screen: a resolution change
+            // would otherwise leave an open window nobody can see.
             _windowRect.x = Mathf.Clamp(_windowRect.x, 40f - _windowRect.width, sw - 40f);
             _windowRect.y = Mathf.Clamp(_windowRect.y, 0f, sh - 30f);
 
