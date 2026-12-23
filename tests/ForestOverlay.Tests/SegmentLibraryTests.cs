@@ -117,6 +117,40 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, Load().All.Count);
         }
 
+        // A crash while a deleted spot's old line was taken out of locations/.
+        [Fact]
+        public void OldSpotsLeftInABackupComeBack()
+        {
+            string old = Path.Combine(_dir, "locations");
+            Directory.CreateDirectory(old);
+            string file = Path.Combine(old, "my-spots.txt");
+            File.WriteAllText(file + ".bak", "Cat | One | 1 | 2 | 3\nCat | Two | 1 | 2 | 3\n");
+            File.WriteAllText(file + ".tmp", "# deleted: Cat | One | 1 | 2 | 3\nCat | Two | 1 | 2 | 3\n");
+            SegmentLibrary l = Load();
+            Assert.Single(l.All);
+            Assert.Equal("Two", l.All[0].Name);
+            Assert.Equal(new[] { file }, Directory.GetFiles(old));
+        }
+
+        [Fact]
+        public void ADeleteIsRefusedWhileAnOldLineIsOnlyInABackup()
+        {
+            string old = Path.Combine(_dir, "locations");
+            Directory.CreateDirectory(old);
+            string file = Path.Combine(old, "my-spots.txt");
+            File.WriteAllText(file + ".bak", "Cat | One | 1 | 2 | 3\n");
+            Directory.CreateDirectory(file);   // the move back is refused
+            File.WriteAllText(Own, Spot("spot.cat.one", "One"));
+            SegmentLibrary l = Load();
+            Segment gone = l.ById("spot.cat.one");
+            l.Remove(gone);
+            Assert.True(l.SaveFile(SegmentLibrary.UserFileName));   // the same name in segments/ is not held up
+            Assert.False(l.RemoveLegacy(gone));
+            Directory.Delete(file);
+            Assert.True(l.RemoveLegacy(gone));
+            Assert.Empty(Load().All);
+        }
+
         [Fact]
         public void AFileReadAgainFinishesItsWriteFirst()
         {
