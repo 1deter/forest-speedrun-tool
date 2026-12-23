@@ -115,7 +115,7 @@ namespace ForestOverlay.Modules
             // restore runs several physics steps (0.26 m of fall when the
             // first hold tick did it, bridge 2026-12-09). A hold still on
             // from before lets go first: this one holds where he is now.
-            if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+            if (_bodyHeld || _farHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             HoldBodyStill();
             Ctx.Bridge.SnapView();
             _holdFrom = Time.frameCount;
@@ -175,7 +175,7 @@ namespace ForestOverlay.Modules
             if (WatchHasTheGame) { ReleaseWorld(); return; }
             Core.PackPace.SomeoneWaits();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
-            bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
+            bool restoring = Time.frameCount - _holdFrom < 2 || NearViewsComing || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             // Co-op: the others play on, as under the game's own pause and in a replay (Game/WorldPace); he is still held unharmed.
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld && !MenuClose.Multiplayer(), restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }

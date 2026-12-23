@@ -152,6 +152,7 @@ namespace ForestOverlay.Modules
             DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
             _fromTitle = atTitle;
+            _stoodBefore = atTitle || Ctx.Bridge.StandsOnGround();
             _titleSpot = null;
             if (!atTitle)
             {
@@ -699,7 +700,7 @@ namespace ForestOverlay.Modules
         /// world, and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
-            PutBack("far views", _farViews.BackNow);   // also right after a replay, while its last zones go back
+            PutBack("far views", _farViews.Return);   // before the restore touches the world
             // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
             bool loading = !_wallsWait && ReplayWorld.DropsLoad(WatchLoading, _ownRestore, RestoresBegun(), _watchRestores);
             if (!_camOn && !_wallsWait && !loading) return;

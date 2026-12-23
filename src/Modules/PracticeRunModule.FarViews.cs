@@ -5,20 +5,30 @@ namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
     // Far things in a replay as they were beside the runner (T-1226,
-    // Game/FarViews). With the game looking from the replay camera, what
-    // the watcher stands on (a rock, a cave's floor) can lose its collider
-    // with its near look: once the camera is far off, the body is held
-    // still, and after the replay until there is ground under it again.
+    // Game/FarViews).
+    //
+    // Near views come in on the game's time, half a second to a second of
+    // it. So a replay that stands gets a moment of it after a jump, once
+    // the camera rests (WorldPace.Settle, as a cave switch does), and a
+    // spot that waits for the first input lets the world run that long
+    // before it stops it.
+    //
+    // What the watcher stands on (a rock, a cave's floor) can lose its
+    // collider with its near look: once the camera is far off, the body is
+    // held still, and after the replay until there is ground under it.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
-        private const float HoldFrom = 30f;     // metres from the body to the camera
-        private const float GroundWait = 1.5f;  // seconds at most until the ground is back
+        private const float FarFrom = 30f;      // metres the camera goes before near views are missed
+        private const float ComeIn = 1.5f;      // seconds for them to come in
+        private const float RestsFor = 0.3f;    // seconds: the camera has stopped
 
         private BepInEx.Configuration.ConfigEntry<bool> _farViewsCfg;
         private FarViews _farViews;
-        private bool _farHeld, _farStood;
-        private float _farUntil;
+        private bool _farHeld, _farStood, _stoodBefore;   // held for this; stood on something then, at WATCH
+        private float _farUntil, _comingUntil;            // unscaled; game time
+        private Vector3 _nearAt, _restsAt;                // the near views are in there; the camera's last place
+        private float _restsFrom;
 
         private void InitFarViews(Core.ModuleContext ctx)
         {
@@ -33,20 +43,39 @@ namespace ForestOverlay.Modules
         {
             if (!_farViewsCfg.Value || !_replayWorldCfg.Value || GameLoading.Now || MenuClose.Multiplayer() || _replayCam.Camera == null) return;
             Vector3 at = _replayCam.Camera.transform.position;
+            bool began = _farViews.Lent;
             _farViews.Lend(at);
             if (!_farViews.Lent) return;
-            if (!_farHeld && (at - PlayerPosition()).sqrMagnitude < HoldFrom * HoldFrom) return;
+            if (!began) { _nearAt = _restsAt = at; _farStood = Ctx.Bridge.StandsOnGround(); }
+            if ((at - _restsAt).sqrMagnitude > 0.25f) { _restsAt = at; _restsFrom = Time.unscaledTime; }
+            if (!_clock.Paused && !_barScrub) _nearAt = at;
+            else if (!_barScrub && Time.unscaledTime - _restsFrom > RestsFor && (at - _nearAt).sqrMagnitude > FarFrom * FarFrom)
+            {
+                _nearAt = at;
+                WorldPace.Settle();
+            }
+            if (!_farHeld && (at - PlayerPosition()).sqrMagnitude < FarFrom * FarFrom) return;
             _farHeld = true;
             _farUntil = 0f;
             Ctx.Bridge.HoldBody();
-            _farStood = PlayerTeleport.HeldOnGround;
         }
+
+        private void EndFarViews()
+        {
+            // Put back where they stood at WATCH, not where the start had them.
+            if (_placeKept) _farStood = _stoodBefore;
+            if (_farHeld) _comingUntil = Time.time + ComeIn;
+            _farViews.Return();
+        }
+
+        // The world by the watcher is still coming back from a replay.
+        private bool NearViewsComing { get { return Time.time < _comingUntil; } }
 
         /// `wait`: the watcher is back where they stood, whose ground may still be on its way.
         private void LetBodyGo(bool wait)
         {
             if (!_farHeld) return;
-            _farUntil = wait ? Time.unscaledTime + GroundWait : 0f;
+            _farUntil = wait ? Time.unscaledTime + ComeIn : 0f;
             if (!wait) FreeBody();
         }
 
@@ -61,7 +90,7 @@ namespace ForestOverlay.Modules
         {
             _farViews.Tick();
             if (!_farHeld || _camOn) return;
-            if (_bodyHeld || !Ctx.Player.Found || Time.unscaledTime >= _farUntil || !Ctx.Bridge.GroundMissing(_farStood)) FreeBody();
+            if (!_farStood || !Ctx.Player.Found || Time.unscaledTime >= _farUntil || Ctx.Bridge.StandsOnGround()) FreeBody();
             else Ctx.Bridge.HoldBody();
         }
     }

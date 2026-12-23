@@ -18,7 +18,7 @@ namespace ForestOverlay.Data
             public byte[] States;
             public object Plants;   // the zone's own list of them, for the caller
             public bool Unread;     // it showed: read as it hides
-            public bool Written;    // the save's side was put right while the zone went on showing
+            public bool Written;    // the save's side was put right while the replay went on
         }
 
         private readonly Zone[] _zones;
@@ -53,7 +53,7 @@ namespace ForestOverlay.Data
         }
 
         /// A save is being written: this zone must hold what was kept. The zone itself is put right
-        /// once it is away.
+        /// after the replay.
         public bool Writes(int i, int seed, byte[] states)
         {
             Zone z = _zones[i];
@@ -62,11 +62,11 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        /// After the replay: it is away and not as it was.
-        public bool Returns(int i, bool showing, int seed, byte[] states)
+        /// After the replay: it is not as it was.
+        public bool Returns(int i, int seed, byte[] states)
         {
             Zone z = _zones[i];
-            if (z == null || z.Unread || showing || !z.Written && Same(z, seed, states)) return false;
+            if (z == null || z.Unread || !z.Written && Same(z, seed, states)) return false;
             z.Written = false;
             return true;
         }

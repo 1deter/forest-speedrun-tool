@@ -238,7 +238,7 @@ namespace ForestOverlay.Modules
             // Each by itself (PutBack): nothing tries again once the camera is off, so one that fails must not
             // keep the enemies, the body or his health from coming back (T-1360).
             PutBack("camera", _replayCam.End);
-            PutBack("far views", delegate { _farViews.Return(loaded); });
+            PutBack("far views", EndFarViews);
             PutBack("runner's body", PlayerBodyHide.Show);   // every way out, before a frame of play
             PutBack("runner's lights", _lightsHide.Show);    // and before a new copy is made of him (WATCH pressed again, in OnGUI)
             _runnerHidLogged = false;

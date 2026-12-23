@@ -2433,9 +2433,9 @@ Written by FarViews.cs; info / warning.
 
 - warning `Replay far views: <Status>, far things look as they do from where the watcher stands.`
 - warning `Replay far views: <Status>.`
-- info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were, a restore begins.`
-- info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were.`
-- info `Replay far views: a save during or right after a replay, <set> plant zone(s) written as they were before it.`
+- info `Replay far views: <_back> far plant zone(s) put back on the second look.`
+- info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were, and the sticks around <trees> tree(s).`
+- info `Replay far views: a save during a replay, <set> plant zone(s) written as they were before it.`
 - warning `Replay far views: plant zones not all kept, <..>: <e.Message>`
 
 ## `Replay inventory`

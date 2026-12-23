@@ -148,16 +148,12 @@ namespace ForestOverlay.Game
             }
         }
 
-        /// He was held standing on something, and that is not there now: its collider went away with its near
-        /// look (T-1226) and is not back yet.
-        public static bool GroundMissing(this GameBridge bridge, bool stood)
+        /// There is ground right under him.
+        public static bool StandsOnGround(this GameBridge bridge)
         {
             Component fpc = bridge.Fpc;
-            return stood && fpc != null && !RopeClimb.IsOnRope() && !GroundUnder(bridge, fpc);
+            return fpc != null && !RopeClimb.IsOnRope() && GroundUnder(bridge, fpc);
         }
-
-        /// The held body has ground right under it, or had when it was last held.
-        public static bool HeldOnGround { get { return _bodyHeld && _onGround; } }
 
         /// The hold is over: the body as the game moves it again, at rest.
         public static void ReleaseBody(this GameBridge bridge)
