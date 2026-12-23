@@ -1,0 +1,27 @@
+# PC tester-2, 2026-12-23 from 22:05 UTC, v0.24.499 (7a8b7d55b, Dev), copy 2, slot 5
+
+Uploads off, speedrun.com key and site token empty, `RecordActors = true`. Tester-1's game was open beside it.
+
+## T-1551, the white house icon over a building: DONE (`house-icon.jpg`: 5, 9 and 40 m)
+**How it works (IL, and the numbers read live at a new `Shelter`):**
+- **Parts.** `HomeIcon` on `<building>/HomeIconTrigger` has `_iconGo` = `<building>/LastBuiltLocation`: a `GUITexture` `Home_Outer` (white, alpha 0.196) and an `OverlayIcon`; its child `LastBuiltLocation` is the `GUITexture` `Home_Inner` (`HomeIcon._guiTex`), at the parent's place with z +0.02.
+- **Size.** `pixelInset` (-29, -29, 58, 58) for both, the same at every distance. Read at 1920x1080 only; no writer of it was looked for, so other screen heights are open.
+- **Colour.** Outer: white, 0.196, constant in all reads. Inner: `HomeIcon.get_CurrentColor` = the colour of `HudGui.OverlayIconWidgets[_type]._rotationItems[_color]._icon`, alpha set to 0.4. New hut: `_color` 1, RGBA(1, 0.815, 0.164, 0.4). `_color` 0 means no icon at all; the runner changes it with "Rotate" while at the building.
+- **Place.** `OverlayIconManager.LateUpdate` -> `OverlayIconType.Update` -> `OverlayIcon.DoUpdate`: `MainCamTr.InverseTransformPoint(target)`, z not under 0.1, plus `_offset` (0, 0, 0), back to the world, then `MainCam.WorldToViewportPoint` into `transform.position`. The target is `HomeIconTrigger`'s place, taken when the icon registers (`TargetPosition`). Behind the camera z is held at 0.1, which throws the point off the screen.
+- **Fade, scale with distance:** none. Read the same at 9, 15 and 40 m; the IL has no distance test for one icon by itself.
+- **On and off, near:** `HomeIcon.GrabEnter` / `GrabExit` (the trigger's own collider). Inside, `_iconGo` is inactive and `HomeIcon` enabled, which shows the colour chooser (`ItemListWidget.ShowList`) at the building instead. Live: inside at 2 and 5 m, outside at 9 m. That is by trigger, so it differs per building.
+- **On and off, all:** `PlayerPreferences.ShowOverlayIcons`, the inventory's view is World, `Scene.Atmosphere` exists, and the icon's `IsInCaves` equals the player's (`IgnoreInCaveStatus` in the sinkhole skips that). `DoUpdate` also needs `MainCam`.
+- **Grouping** (`PlayerPreferences.OverlayIconsGrouping`, on here): icons of the same `Type` (kind, colour and cave) within 70 m become one, those within 400 m a second level. The one with the most neighbours in range stays and stands at the mean place, on the ground + 5 m; the others go off. A group opens when the player is nearer than 25 m + the group's own reach (`GroupMinBreakRange`), the second level at 75 m + its reach; opening slides from the mean to the own place in 0.25 s (`EaseInQuart`). Blueprints' hammers (`_dynamicIcons`) are never grouped. Registered icons on something with a `Rigidbody` above take another branch, not read further.
+- **Others with an `OverlayIcon`:** `OverlayIconTypes` Home, Flag, Hammer. In this world: buildings (Home) and blueprints (`Ghost_*/LastBuiltLocation`). `GuiTextureColor` follows a `HomeIcon`'s colour on other things. No flag was in the world.
+
+**For the build:** reading `GUITexture.enabled`, active, the inner colour and `OverlayIcon`'s shown place (`_relativePosition` through the camera, or group / own target) per icon is enough; size is constant.
+Not read live: a group, a cave, a flag, other resolutions.
+
+## I-0616, a bomb's `ActiveBonus` (IL; nothing written live)
+- **Where it lives:** `InventoryItemView.Properties` (`ItemProperties._activeBonus`, `_activeBonusValue`), one per *view*, not in `_possessedItems`. The views: `PlayerInventory._inventoryItemViewsCache` (property `InventoryItemViewsCache`), `Dictionary<int, List<InventoryItemView>>`; the first `AmountOf(id)` views of the list are the ones owned (`ToggleInventoryItemView`). -1 = none; 8 `StickyProjectile`, 10 `BurningAmmo`, 21 `PoisonnedAmmo`, 26 `BoneAmmo`, 29 `ModernAmmo`.
+- **Why it stays the WATCHed start's:** `AddItem` / `RemoveItem` with no properties pass null, and `ItemProperties.Any` *is* null; `ToggleInventoryItemView` then skips the copy. So counts put back never touch a bonus.
+- **Writers:** crafting (`CraftingCog.ApplyWeaponStatsUpgrades`, all views of a multi-view item by `SetMultiviewsBonus`), a throw (`PlayerInventory.ThrowProjectile` sets the thrown view to -1), the bow, lighting a cloth, and on load `ActiveBonusMassSaver.OnDeserialized`.
+- **The game's own way, to copy** (`ActiveBonusMassSaver`): save = every view that is active with a bonus above -1, grouped by item id; load = `view.Properties.Copy(saved)` on the first views of the item's list.
+- **For `PlayerKeep`:** at Take, for each id and view index below the owned amount keep `view.Properties.Clone()` (virtual: meat keeps its decay state). In `RestoreItems`, after the last count pass, `view.Properties.Copy(kept)` by index, then `view.ActiveBonus = kept.ActiveBonus`: only that setter also calls `_bonusListener.ToggleItemViewMat` (the arrow material). Before the hands are filled. A removed food view is reset by `DecayingInventoryItemView.OnItemRemoved`, so counts must come first.
+- `PlayerInventory.SortInventoryViewsByBonus` reorders the list, so index is only good against the list as it is then; taken in list order and put back in list order gives the same bag, as the game's save does.
+- `Copy(null)` clears to -1 / 0: right for an owned view that had none.
