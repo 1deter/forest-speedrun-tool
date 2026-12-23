@@ -159,3 +159,11 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 ## T-1596 A replay does not mark the session as modded
 
 - Practice file on, uploads off: WATCH any run to its end, ESC, wait 10 s. No "Mods: other code is running" line in the log, no "Mods:" on the HUD. Finish a spot run: its saved .run file has no "Mods Detected" line.
+
+## T-1598 A shark's kill ends the run's time
+
+- Uploads off. The log says `DeathHooks: 3/3 death hooks`. `Stats.HitShark 55` twice stands in for a real shark (the call `Fish` sends); a real one if there is one near.
+- Run file alone, in a run, On death = the game's own death: at the second bite the timer stops and the log says `Death (Real, ...)` once. With Restart run on death: the next attempt starts, no dead camera 7 s later. With Reload save: it reloads, the same.
+- Practice file, at a spot, On death = restart the spot: back at the spot with full health, no dead camera within 15 s.
+- A third bite within the 7 s: still one death in the log. Noclip and a spot waiting for the first move: two bites do nothing, as before.
+- A real drowning in a run (stay under until dead): the timer stops at the death.
