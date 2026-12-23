@@ -1,0 +1,2 @@
+$sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value; $k="$sid\Software\SKS\TheForest"; $r=[wmiclass]'root\default:StdRegProv'; $h=[uint32]2147483651; $v=$r.EnumValues($h,$k)
+for($i=0;$i -lt $v.sNames.Count;$i++){ $n=$v.sNames[$i]; if($v.Types[$i] -eq 4){ $n+"`t"+('dword:{0:x8}' -f $r.GetDWORDValue($h,$k,$n).uValue) } elseif($v.Types[$i] -eq 3){ $n+"`t"+'hex:'+(($r.GetBinaryValue($h,$k,$n).uValue|%{'{0:x2}' -f $_}) -join ',') } else { $n+"`ttype"+$v.Types[$i] } }
