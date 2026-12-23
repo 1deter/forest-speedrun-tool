@@ -3,7 +3,7 @@ using Xunit;
 
 namespace ForestOverlay.Tests
 {
-    // The mouse after a flown view ends (T-1293).
+    // The mouse after a flown view (T-1293) or a window (T-1016) ends.
     public class CursorHandbackTests
     {
         [Theory]

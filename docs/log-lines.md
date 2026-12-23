@@ -558,7 +558,7 @@ Meaning: The game's mouse-lock members found by reflection (startup); a mouse we
 Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
-- info `Cursor: the mouse is the game menu's again after a flown view.`
+- info `Cursor: the mouse is the game menu's again.`
 
 ## `CursorShield`
 
