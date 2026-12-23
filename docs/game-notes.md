@@ -607,6 +607,19 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   coroutine; plus `CoopSharableStorageProxy.RefreshStorage` (co-op
   storage, not the player). `Game/ItemCounter` postfixes all but the last
   to know when to re-read.
+- **Bag upgrades** (IL, PC code read 2026-12-23, T-1354; not yet proved
+  live): `InventoryItem.MaxAmount = _maxAmount + _maxAmountBonus`; a
+  pouch's bonus sits on the item it makes room for. Only
+  `SetMaxAmountBonus` / `AddMaxAmountBonus` / `FixMaxAmountBonuses` write
+  `_maxAmountBonus`. `PlayerInventory.SetMaxAmountBonus(itemId, bonus)`
+  *sets* one item's bonus; with no `_possessedItemCache` entry it makes one
+  (`_amount` 0, cache and `_possessedItems`); it never changes an existing
+  `_amount`; it skips the log item (and does nothing there without Logs).
+  `FixMaxAmountBonuses()` zeroes every positive bonus and re-applies every
+  owned item's `_ownedStatEffect` (other effects could apply twice):
+  avoid. `RemoveItem` of a pouch subtracts its bonus by itself.
+  `_upgradeCounters` is the save form of `ItemsUpgradeCounters` (the
+  crafting cog's upgrades), not the bag.
 
 ### The backpack's 1-4 quick-select slots (IL + bridge, 2026-10-19, T-0344)
 

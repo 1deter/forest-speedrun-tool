@@ -62,6 +62,28 @@ namespace ForestOverlay.Data
             if (a.Route.Length > 0 && a.Route != route) return false;
             return isOwn != null && isOwn(a.RunnerId);
         }
+
+        /// The spot's unfinished runs (unfinished.txt: aborted, restarted, left - always the runner's
+        /// own) as attempts for TIMES' ALL list, which folds a run of them into one grey line (mock
+        /// T-0712-practice "fast"; PC tester 2026-12-22: an aborted run showed "No attempts"). Not
+        /// finished, no recording; on the spot's current route as Shown has it.
+        public static void AddUnfinished(IList<UnfinishedAttempt> unfinished, string route, List<Attempt> into)
+        {
+            if (unfinished == null || into == null) return;
+            for (int i = 0; i < unfinished.Count; i++)
+            {
+                UnfinishedAttempt u = unfinished[i];
+                if (u == null) continue;
+                if ((u.Route ?? "").Length > 0 && u.Route != (route ?? "")) continue;
+                Attempt a = new Attempt();
+                a.Completed = false;
+                a.RecordedUtc = u.StartedUtc;
+                a.Duration = u.Duration;
+                a.Route = u.Route ?? "";
+                a.Splits = u.Splits != null ? (float[])u.Splits.Clone() : new float[0];
+                into.Add(a);
+            }
+        }
     }
 
     public static class AttemptDays
