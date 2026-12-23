@@ -9,6 +9,32 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.493 - 2026-12-23
+
+- New: Replays show the icons at buildings: how many logs are in, a building's progress, what a holder or a trap takes, and its keys. Known: the house over a building the run itself built is missing, and so are the icons at drying racks and other racks.
+- New: Replays show the survival book opening and closing in the runner's hand.
+- New: Replays use the field of view the run was played with.
+- New: A spot's ALL list shows its unfinished runs, folded into one line.
+- Changed: Checkpoints and the end no longer offer a key as their trigger. Old spots with one keep working, and the free timer keeps its split key.
+- Changed: Views > RUN LINES off hides the watched run's line too, and the runner's figure keeps its own colours at any opacity.
+- Changed: Recording a run asks for less memory.
+- Changed: The replay key says why it can't play, and a replay that ends by itself says so.
+- Fixed: After a replay you have your carried logs and bag upgrades back, also after a Go or a savestate taken right after it.
+- Fixed: Dynamite in a replayed inventory has its own colour, and the runner's dive lamp shines.
+- Fixed: Replays should now show a defensive wall's gate moving, a clean cannibal without blood, and the runner's map while you hold your own. These three have not been checked in the game yet.
+- Fixed: After a Full load the lit lighter shows at once while the spot waits for the first move.
+- Fixed: Pressing the start key while a death's reload is running no longer leaves you unable to walk. The run waits for the load.
+- Fixed: A run that ends in a death or a reset stops its clock there, not after the next load.
+- Fixed: A restart soon after a load ends at the right spot and difficulty.
+- Fixed: Spots, times and HUD profiles survive a busy, read-only or damaged file. A delete that can't be saved changes nothing.
+- Fixed: The restart key takes the spot you picked while another one was loading.
+- Fixed: Cleared times stay cleared, and a spot you untick as timed stops at once.
+- Fixed: Runs count for their own category, and a category this version can't read says so instead of starting.
+- Fixed: The Updates tab no longer stays at CHECKING, a slow download finishes, and the restart is offered once both files are in.
+- Fixed: The pause menu is no longer empty after SAVE HERE, F2 and BACK.
+- Fixed: Settings > KEYS labels fit at small window sizes, and typed values and HUD changes are kept when you switch page or profile.
+- Fixed: A click while you fly the freecam at the title no longer presses the game's buttons.
+
 ## v0.24.492 - 2026-12-23
 
 - New: Replays show the game's own inventory, survival book and key prompts as the runner had them, with their mouse.
