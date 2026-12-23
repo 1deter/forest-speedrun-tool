@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Reflection;
 using System.Text;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Core
@@ -18,6 +19,8 @@ namespace ForestOverlay.Core
     // ------------------------------------------------------------------
     public static class WebRequest
     {
+        private const double UnpackMs = 3;   // a frame: someone waits for the run
+
         public delegate void Done(long code, string body, string error);
 
         /// Done with one response header's value (null: not sent).
@@ -90,6 +93,7 @@ namespace ForestOverlay.Core
 
             long code = 0;
             string text = null, error = null, header = null;
+            byte[] data = null;
             try
             {
                 PropertyInfo errorProp = requestType.GetProperty("error");
@@ -97,8 +101,8 @@ namespace ForestOverlay.Core
                 PropertyInfo codeProp = requestType.GetProperty("responseCode");
                 if (codeProp != null) code = Convert.ToInt64(codeProp.GetValue(request, null));
                 object handler = requestType.GetProperty("downloadHandler").GetValue(request, null);
-                byte[] data = handler != null ? handler.GetType().GetProperty("data").GetValue(handler, null) as byte[] : null;
-                if (data != null) text = Encoding.UTF8.GetString(data);
+                data = handler != null ? handler.GetType().GetProperty("data").GetValue(handler, null) as byte[] : null;
+                if (data != null && !RunPack.Is(data)) text = Encoding.UTF8.GetString(data);
                 if (readHeader != null)
                 {
                     MethodInfo get = requestType.GetMethod("GetResponseHeader", new[] { typeof(string) });
@@ -107,6 +111,15 @@ namespace ForestOverlay.Core
             }
             catch (Exception ex) { error = ex.Message; }
             Dispose(requestType, request);
+
+            // A packed run (Data/RunPack): unpacked a little each frame, a long one takes a tenth of a second.
+            if (RunPack.Is(data))
+            {
+                RunPack work = RunPack.Unpacking(data, RunPack.MaxText);
+                while (!work.Go(UnpackMs)) yield return null;
+                if (work.Error == null) text = Encoding.UTF8.GetString(work.Result);
+                else { code = 0; error = "the answer could not be unpacked: " + work.Error; }
+            }
 
             // An answer with a status is not a network error, whatever
             // Unity's error string says about it.

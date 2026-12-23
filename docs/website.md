@@ -24,7 +24,8 @@ go to decisions.md; feature detail goes here.
 - Checked locally with the author's real `s-splitstest01` attempts: all 6
   accepted (route fingerprints match the plugin's).
 - API: `GET /api/spots`, `/api/spots/{id}`, `/api/spots/{id}/{route}/runner/{runner}`,
-  `/api/runs/{id}` (path `[t,x,y,z,speed]`), `/api/runs/{id}/file`,
+  `/api/runs/{id}` (path `[t,x,y,z,speed]`), `/api/runs/{id}/file`
+  (`?packed=1`: packed by `Data/RunPack`, what the plugin asks for),
   `/api/spots/{id}/{route}/board.txt` (each runner's best as text for the
   plugin, `Data/SiteBoard`; runs under review left out);
   `/api/spots.txt` (the plugin's Website spots, `Data/SiteSpots`: a
@@ -32,7 +33,8 @@ go to decisions.md; feature detail goes here.
   runner who first uploaded on it, so the plugin adds a runner's own spot
   back into their own list, T-0265; `/api/spots` has `owner` too);
   `POST /api/register` `{runner, name}` -> `{token}`, `POST /api/runs`
-  (a `.foseg` with `[attempt]`s, Bearer token; answers `startstate:
+  (a `.foseg` with `[attempt]`s, as text up to 16 MB or packed by
+  `Data/RunPack` up to 32 MB of text, Bearer token; answers `startstate:
   "wanted"` when the route has a `startstate` hash and the site no data -
   the plugin re-sends the bundle with its `[startstate]`, kept per route
   in `<data>/startstates/` only from the route's owner and when its data
@@ -680,7 +682,10 @@ instance sphere, then triangles in groups of 32 with a box each (made once
 per mesh): ~0.2 ms a test (all triangles: ~13 ms). The cut plane alone
 left the 4 m in front of the ghost. Checked headless on 1st logboost's runs
 (live API proxied to a local site): a clear passage instead of sliced
-rock; seen by the author 2026-10-03 ("works great now"). Caves not drawn on the 2D map:
+rock; seen by the author 2026-10-03 ("works great now"). **Since T-1182
+(2026-12-22) Follow never moves by itself**: it keeps the viewer's angle and
+zoom, centred on the ghost, and the same wall test cuts the world away in front of
+the wall (`setCut`'s `wall`) instead of pulling the camera in. Caves not drawn on the 2D map:
 **fixed 2026-10-02** (*Caves on the 2D map* below); the photo map's
 "overlook's shadow" with no overlook: **fixed and recaptured
 (v0.24.221-222)** (*The photo map*, step 1); the south
@@ -1272,7 +1277,13 @@ and the practice tools beside it, `ForestOverlay.Practice.dll` (T-0474; same
 URL form; asked "Also install the practice tools? (y/N)", default no - an
 install that already has the file updates it without asking; a failed
 download warns and the install goes on; author 2026-12-08);
-other `ForestOverlay*.dll` there (not the practice file) become `.old`. A BepInEx bump changes the
+other `ForestOverlay*.dll` there (not the practice file) become `.old`.
+It also puts `ForestOverlay.Updater.dll` into `BepInEx\patchers` (T-1280),
+read as bytes out of the downloaded `ForestOverlay.dll` (`Export-Updater`; no
+release asset, nothing loaded): the file the plugin would write on its first
+launch, there in time to repair ModAPI's game code, so no restart is needed.
+If that fails it warns and the plugin writes it as before. Tests, the whole
+script on a throwaway game folder: `scripts/tests/test_installer.py`. A BepInEx bump changes the
 version, the URL and the hash together. Decisions: decisions.md *One-command install*.
 
 ## Problem reports (2026-12-11, T-0549)
@@ -1376,7 +1387,7 @@ Tests: `site/ForestSite.Tests/ProblemReportTests.cs` (fake Discord).
    a coarse island mesh + a full-resolution patch around the runs, the
    relief or aerial tiles (level <= 5) on it, run lines bright up to the
    scrub time, ghosts, zones (spheres, turned boxes); orbit, or *Follow*
-   behind the focused run's ghost; the terrain fades when the ghost is
+   centred on the focused run's ghost (only the viewer turns or zooms it); the terrain fades when the ghost is
    underground. Checked in headless Chromium (desktop, phone touch, fake
    aerial tiles); not yet on a real GPU / phone. Left:
    caves / endgame sections / overlook (not in the terrain - a mesh dump),

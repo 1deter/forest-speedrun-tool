@@ -21,8 +21,8 @@ namespace ForestOverlay.Modules
     // Saved by AttemptStore under `runs/recordings/` (never uploaded, never
     // a run mode attempt), listed in the Runs tab by file - the date and
     // length come from the file name, a file is read only when it is
-    // watched (one kept in memory) - to watch (the replay camera: chase /
-    // first person / trajectory / free, the bar) or remove. Refused while a
+    // watched (one kept in memory) - to watch (the replay camera: first
+    // person / third person / free cam, the bar) or remove. Refused while a
     // timed run is running. Practice labelled and locked in run mode as the
     // replay camera is (its feature `replaycam`, mark "replay camera:
     // recording"; rule 12: no other gate).
@@ -44,6 +44,7 @@ namespace ForestOverlay.Modules
         private string _recLoadedFile;
         private Attempt _watchRun;      // the recording the replay camera plays
         private bool _watchTake;        // the replay camera plays _watchRun (only while _camOn)
+        private Segment _watchSpot;     // the spot _watchRun was WATCHed from (null: a recording of no spot)
         private bool _camAskedTake;     // the camera's messages go under the recordings' buttons
         private int _takeEventsSeen;
         private int _takeShownState = -1;
@@ -82,7 +83,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextRecord = new GUIContent("Record");
         private static readonly GUIContent RecordingsHelp = new GUIContent(
             "Record anything you play - no spot or timed segment needed: Record, play, Done. Watch a recording back with the replay camera " +
-            "(chase, first person, trajectory or free - fly around it). The bar under it shows the keys you pressed and the values " +
+            "(first person, third person or free cam - fly around it). The bar under it shows the keys you pressed and the values " +
             "picked in Ghost and replay.");
         private static readonly GUIContent ValuesHeading = new GUIContent(
             "Replay bar values - what the bar under any replay shows at each moment (Basic = the website's list, the speed and the 1-4 hotkey items):");
@@ -92,8 +93,20 @@ namespace ForestOverlay.Modules
         /// The run the replay camera plays: a recording while one is watched, else the comparison run.
         private Attempt Watched { get { return _watchTake ? _watchRun : _timer.ReferenceAttempt; } }
 
-        /// The replay camera plays the comparison run (its splits drive the panel).
-        private bool WatchingComparison { get { return _camOn && !_watchTake && _timer.ReferenceAttempt != null; } }
+        /// The run whose splits drive the panel while the camera plays: the
+        /// comparison, or a run WATCHed from the timer's own spot (its time
+        /// and splits, not the last finished run's); null otherwise (a
+        /// recording of no spot or of another spot leaves the panel alone).
+        private Attempt WatchedRun
+        {
+            get
+            {
+                if (!_camOn) return null;
+                if (!_watchTake) return _timer.ReferenceAttempt;
+                Segment s = _timer.Segment;
+                return _watchRun != null && _watchSpot != null && s != null && s.Id == _watchSpot.Id ? _watchRun : null;
+            }
+        }
 
         /// A recording is being made (the bridge reads this).
         public bool Recording { get { return _take.State == RunRecorder.RunState.Running; } }
@@ -221,8 +234,9 @@ namespace ForestOverlay.Modules
         {
             if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }   // the one on its way stays picked
             _watchRun = a;
+            _watchSpot = spot;
             bool going = RequestReplay(true, spot, name);
-            if (!going) _watchRun = null;
+            if (!going) { _watchRun = null; _watchSpot = null; }
             return going;
         }
 

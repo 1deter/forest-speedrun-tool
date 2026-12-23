@@ -22,6 +22,7 @@ namespace ForestOverlay.Tests
         {
             "Core/StallWatch.cs thread",
             "Core/UnityErrorLog.cs threaded-log",
+            "Data/AttemptStore.cs pool",
             "Game/MapRelief.cs thread",
             "Game/RunIntegrity.cs pool",
             "Modules/OwnRunsReader.cs pool",

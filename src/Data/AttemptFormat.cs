@@ -53,6 +53,8 @@ namespace ForestOverlay.Data
     //   af|<t>|<index>=<value>:<rate>|...   float parameters from t on
     //   ay|<t>|<yaw>|<rate>                 the body's yaw from t on
     //   ah|<t>|<id>|<id>|...                the equipment slot ids when they changed
+    //   hp|<index>|<item id>/<path>         a part of a held thing (T-1183, Data/HeldFxTrack)
+    //   hs|<t>|<index>=<state>[:<level>]|... its switches from t on: on, drawn, lit, burning
     //   keys|<end>|<end>|...                the game's action ends (T-0344, Data/InputTracks):
     //   kc|<t>|<i>=<0|1>|...                the ends that went down (1) / up (0) at t
     //   qs|<t>|<id1>|<id2>|<id3>|<id4>      the backpack's 1-4 hotkey items when they changed
@@ -60,6 +62,12 @@ namespace ForestOverlay.Data
     //                                       holds the lines): the cannibals near the runner and
     //                                       the boss, as changes. None = none recorded.
     //   w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>   a breakable broke (a cave panel)
+    //   o / op / oe / ob                   what was thrown and what blew up (T-1190; Data/PropTrack
+    //                                       holds the lines). None = none recorded.
+    //   yn / y / yp / ye                   the sounds near the runner (T-1196; Data/SoundTrack
+    //                                       holds the lines). None = none recorded.
+    //   c / cn / cb / cl / cd / ce         the bodies near the runner (T-1191; Data/BodyTrack
+    //                                       holds the lines). None = none recorded.
     //   perf|1|<ms> ...                    the run's performance summary (T-0953; Data/PerfSummary
     //                                       holds the lines: perf, perf.sys, perf.set, perf.area,
     //                                       perf.split, perf.hist, perf.hitch, perf.lost, perf.load,
@@ -256,11 +264,16 @@ namespace ForestOverlay.Data
                         sb.Append('|').Append(an.HeldChanges[i].Ids[j].ToString(CultureInfo.InvariantCulture));
                     sb.Append(NL);
                 }
+                if (an.Fx != null) an.Fx.Write(sb, NL.ToString());
             }
 
             if (attempt.Keys != null) attempt.Keys.Write(sb, NL);
             if (attempt.QuickSlots != null) attempt.QuickSlots.Write(sb, NL);
             if (attempt.Actors != null && !attempt.Actors.Empty) attempt.Actors.Write(sb, NL);
+            if (attempt.Props != null && !attempt.Props.Empty) attempt.Props.Write(sb, NL);
+            if (attempt.Sky != null && !attempt.Sky.Empty) attempt.Sky.Write(sb, NL);
+            if (attempt.Sounds != null && !attempt.Sounds.Empty) attempt.Sounds.Write(sb, NL);
+            if (attempt.Bodies != null && !attempt.Bodies.Empty) attempt.Bodies.Write(sb, NL);
             if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
 
             return sb.ToString();
@@ -520,6 +533,11 @@ namespace ForestOverlay.Data
                     }
                     a.Anim.AddHeld(P(p[1]), ids);
                 }
+                else if (HeldFxTrack.IsLine(p[0]) && a.Anim != null)
+                {
+                    if (a.Anim.Fx == null) a.Anim.Fx = new HeldFxTrack();
+                    a.Anim.Fx.Read(p);
+                }
                 else if (p[0] == KeyTrack.HeaderPrefix) a.Keys = KeyTrack.FromHeader(p);
                 else if (p[0] == KeyTrack.ChangePrefix && a.Keys != null) a.Keys.ParseChange(p);
                 else if (p[0] == QuickSlotTrack.Prefix)
@@ -531,6 +549,26 @@ namespace ForestOverlay.Data
                 {
                     if (a.Actors == null) a.Actors = new ActorSet();
                     a.Actors.Parse(p);
+                }
+                else if (PropSet.IsLine(p[0]))
+                {
+                    if (a.Props == null) a.Props = new PropSet();
+                    a.Props.Parse(p);
+                }
+                else if (SkyTrack.IsLine(p[0]))
+                {
+                    if (a.Sky == null) a.Sky = new SkyTrack();
+                    a.Sky.Parse(p);
+                }
+                else if (SoundSet.IsLine(p[0]))
+                {
+                    if (a.Sounds == null) a.Sounds = new SoundSet();
+                    a.Sounds.Parse(p);
+                }
+                else if (BodySet.IsLine(p[0]))
+                {
+                    if (a.Bodies == null) a.Bodies = new BodySet();
+                    a.Bodies.Parse(p);
                 }
                 else if (p[0] == "s" && p.Length >= 6)
                 {
@@ -576,6 +614,7 @@ namespace ForestOverlay.Data
                                    StartsAt(runText, s, "l|") || StartsAt(runText, s, "anim") ||
                                    StartsAt(runText, s, "ak|") || StartsAt(runText, s, "af|") ||
                                    StartsAt(runText, s, "ay|") || StartsAt(runText, s, "ah|") ||
+                                   StartsAt(runText, s, "hp|") || StartsAt(runText, s, "hs|") ||
                                    StartsAt(runText, s, "keys|") || StartsAt(runText, s, "kc|") ||
                                    StartsAt(runText, s, "qs|")))
                     insert = at;
@@ -626,11 +665,37 @@ namespace ForestOverlay.Data
             return v.ToString("F2", CultureInfo.InvariantCulture);
         }
 
-        private static float P(string s)
+        /// A number of a line, as float.TryParse reads it (0 for none). The plain "-12.345" the files are
+        /// full of is read here, several times faster: its digits as a whole number over a power of ten is
+        /// one exact step in a double, and with this few digits rounding that to a float gives the same float
+        /// (tested against TryParse). Anything else goes to TryParse.
+        public static float P(string s)
         {
+            int n = s != null ? s.Length : 0;
+            int i = n > 0 && s[0] == '-' ? 1 : 0;
+            if (n > i && n - i <= 13)
+            {
+                long digits = 0;
+                int dot = -1, k = i;
+                for (; k < n; k++)
+                {
+                    char c = s[k];
+                    if (c >= '0' && c <= '9') digits = digits * 10 + (c - '0');
+                    else if (c == '.' && dot < 0 && k > i) dot = k;
+                    else break;
+                }
+                int dec = dot < 0 ? 0 : n - dot - 1;
+                if (k == n && dec < Tens.Length && (dot < 0 || dec > 0))
+                {
+                    float f = (float)(digits / Tens[dec]);
+                    return i == 1 ? -f : f;
+                }
+            }
             float v;
             float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
             return v;
         }
+
+        private static readonly double[] Tens = { 1d, 10d, 100d, 1000d, 10000d, 100000d, 1000000d };
     }
 }

@@ -13,7 +13,8 @@ namespace ForestOverlay.Modules
     // plays, the cave state is switched from the run's recorded cave events
     // (not by the hidden player riding along: that does not trigger the
     // cave doors) and an endgame entry loads the lab. When it ends the
-    // runner is put back where they stood, and armed again if they were. A
+    // runner is put back where they stood, with the health and other stats
+    // they had (Game/PlayerKeep), and armed again if they were. A
     // run with no spot, or a spot with no start state, plays in the world as
     // it is, as before. Refused while a timed run is going.
     //
@@ -37,6 +38,7 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
+        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats they had
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -46,6 +48,7 @@ namespace ForestOverlay.Modules
         private bool _watchPending;
         private bool _watchCancelled;     // Esc while the start loads: no camera when it lands (T-1143)
         private float _watchPendingUntil;
+        private bool _replayOfComparison; // asked for as the comparison run's; a Full load plays that one as a recording
         private int _watchSeq;
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
@@ -63,6 +66,7 @@ namespace ForestOverlay.Modules
         {
             _camAskedTake = take;
             if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }
+            _replayOfComparison = !take;
             if (_watchPending) { _watchPending = false; _placeKept = false; }   // that load never finished: its place is stale
 
             string why = _practice == null ? "no spot" : _practice.NoReplayStart(spot);
@@ -94,7 +98,14 @@ namespace ForestOverlay.Modules
                 // At the title the player is the menu's own stand-in: no place to keep.
                 _fromTitle = atTitle;
                 _titleSpot = null;
-                if (!atTitle) { _before = _practice.HerePlace("a replay"); _before.Hands = hands; }
+                if (!atTitle)
+                {
+                    _before = _practice.HerePlace("a replay");
+                    _before.Hands = hands;
+                    string lost = _statsBefore.TakeStats();
+                    if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
+                }
+                else _statsBefore.Forget();
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;
@@ -167,11 +178,20 @@ namespace ForestOverlay.Modules
         /// before the window's own Esc, so an Esc that closes the overlay is not taken here.
         private void TickWatchPending()
         {
+            // The restart keys are off from the click on, as in the replay itself.
+            if (WatchOnItsWay && !_watchCancelled && Host != null) Host.Hotkeys.HoldRestarts();
             if (!WatchOnItsWay || _watchCancelled || Host == null || Host.AnyPanelOpen() || MenuClose.PauseMenuOpen()) return;
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            CancelWatch("Esc");
+        }
+
+        /// A WATCH whose start still loads plays nothing when it lands (Esc, or its feature switched off).
+        private void CancelWatch(string why)
+        {
+            if (!WatchLoading || _watchCancelled) return;
             _watchCancelled = true;
             SetCamStatus("Replay cancelled.");
-            Ctx.Log.LogInfo("Replay camera: cancelled by Esc while the start loads.");
+            Ctx.Log.LogInfo("Replay camera: cancelled while the start loads - " + why + ".");
         }
 
         private void StartAfterRestore(int seq, bool take, Attempt compared, Segment spot, string logName, string error)
@@ -208,12 +228,12 @@ namespace ForestOverlay.Modules
             {
                 _watchCancelled = false;
                 _worldFollows = false;
-                Ctx.Log.LogInfo("Replay camera: not started - cancelled by Esc.");
+                Ctx.Log.LogInfo("Replay camera: not started - cancelled.");
                 PutRunnerBack();
                 return;
             }
             // A Full load leaves the level, and the timer lets its spot go: the compared run plays on its own.
-            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; }
+            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; _watchSpot = null; }
             StartReplayCamera(take);
             if (_camOn) LogWatching(logName);
             else
@@ -239,12 +259,14 @@ namespace ForestOverlay.Modules
             if (!want.Same(_appliedCave))
             {
                 _appliedCave = want;
+                WorldPace.Settle();
                 Ctx.Log.LogInfo("Replay camera: cave switch at " + _clock.T.ToString("0.00") + " s to " + want.Describe() + " - " +
                                 _practice.SwitchCave(want) + ".");
             }
             if (!_labAsked && _world.LabNeeded)
             {
                 _labAsked = true;
+                WorldPace.Settle();
                 string note = EndgameLoader.EnsureLoaded(ReplayWorld.LabAreas);
                 Ctx.Log.LogInfo("Replay camera: endgame at " + _clock.T.ToString("0.00") + " s - " +
                                 (note.Length > 0 ? note : "the lab is loaded") + ".");
@@ -265,6 +287,8 @@ namespace ForestOverlay.Modules
             _quietUntil = Time.frameCount + 2;
             if (_fromTitle) { StayAtStart(); return; }
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before) + ".");
+            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.Restore() + ".");
+            _statsBefore.Forget();
             ArmAgain();
         }
 

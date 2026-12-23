@@ -43,10 +43,12 @@ namespace ForestOverlay.Core
         bool PracticeOn { get; }
         /// The run being played is a TAS replay's: shown, never the runner's.
         bool NotRunnersRun { get; }
-        /// The replay camera plays the comparison: no triggers are read.
+        /// The replay camera plays a run: no triggers are read.
         bool SuspendTriggers { get; }
-        /// A comparison run is being watched (replay camera / bar) and its clock.
-        bool WatchingComparison { get; }
+        /// The run the replay camera plays when the panel shows its splits:
+        /// the comparison, or another run of the timer's spot (null when
+        /// none is watched); and its clock.
+        Attempt WatchedRun { get; }
         float WatchClock { get; }
         /// The replay camera plays a comparison (the results panel hides).
         bool ReplayCameraOn { get; }
@@ -137,7 +139,7 @@ namespace ForestOverlay.Core
         public bool PracticeOn { get { if (Off("PracticeOn")) return false; try { return _l.PracticeOn; } catch (Exception e) { Fail("PracticeOn", e); return false; } } }
         public bool NotRunnersRun { get { if (Off("NotRunnersRun")) return false; try { return _l.NotRunnersRun; } catch (Exception e) { Fail("NotRunnersRun", e); return false; } } }
         public bool SuspendTriggers { get { if (Off("SuspendTriggers")) return false; try { return _l.SuspendTriggers; } catch (Exception e) { Fail("SuspendTriggers", e); return false; } } }
-        public bool WatchingComparison { get { if (Off("WatchingComparison")) return false; try { return _l.WatchingComparison; } catch (Exception e) { Fail("WatchingComparison", e); return false; } } }
+        public Attempt WatchedRun { get { if (Off("WatchedRun")) return null; try { return _l.WatchedRun; } catch (Exception e) { Fail("WatchedRun", e); return null; } } }
         public float WatchClock { get { if (Off("WatchClock")) return 0f; try { return _l.WatchClock; } catch (Exception e) { Fail("WatchClock", e); return 0f; } } }
         public bool ReplayCameraOn { get { if (Off("ReplayCameraOn")) return false; try { return _l.ReplayCameraOn; } catch (Exception e) { Fail("ReplayCameraOn", e); return false; } } }
         public bool CanRestartSpot { get { if (Off("CanRestartSpot")) return false; try { return _l.CanRestartSpot; } catch (Exception e) { Fail("CanRestartSpot", e); return false; } } }

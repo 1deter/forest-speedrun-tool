@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // What a run threw and what blew up, on stage in its replay (T-1190):
+    // hands each recorded thing and blast a copy (Game/PropReplica) while
+    // it is there and moves it on with the replay's clock (Data/PropPlay).
+    // The copies a replay needs are made at its start; a kind the game has
+    // no prefab for is said once and left out.
+    // ------------------------------------------------------------------
+    public sealed class PropStage
+    {
+        /// The game takes an explosion away after this long (Explode.CleanUp).
+        private const float BlastLife = 7f;
+        private const int MaxCopies = 16;   // of one kind
+
+        private readonly List<PropReplica> _things = new List<PropReplica>();
+        private readonly List<PropReplica> _blasts = new List<PropReplica>();
+        private readonly List<string> _failed = new List<string>();
+        private PropSet _set;
+        private ManualLogSource _log;
+        private float _prev;
+
+        public void Set(PropSet set, ManualLogSource log)
+        {
+            Clear();
+            if (set == null || set.Empty) return;
+            _set = set;
+            _log = log;
+            _prev = -1f;
+            int things = 0, blasts = 0;
+            for (int i = 0; i < set.Props.Count; i++)
+            {
+                string kind = set.Props[i].Kind;
+                if (First(set.Props, i)) things += Make(_things, kind, false, PropPlay.Most(set.Props, kind));
+            }
+            for (int i = 0; i < set.Blasts.Count; i++)
+            {
+                string kind = set.Blasts[i].Kind;
+                int most = PropPlay.MostBlasts(set.Blasts, kind, BlastLife);
+                if (Count(_blasts, kind) == 0) blasts += Make(_blasts, kind, true, most);
+            }
+            log.LogInfo("Replay props: " + set.Props.Count + " thrown thing(s) and " + set.Blasts.Count + " explosion(s) recorded; made " +
+                        things + " and " + blasts + " copies.");
+        }
+
+        private static bool First(List<PropTrack> props, int at)
+        {
+            for (int i = 0; i < at; i++) if (props[i].Kind == props[at].Kind) return false;
+            return true;
+        }
+
+        private static int Count(List<PropReplica> pool, string kind)
+        {
+            int n = 0;
+            for (int i = 0; i < pool.Count; i++) if (pool[i].Kind == kind) n++;
+            return n;
+        }
+
+        private int Make(List<PropReplica> pool, string kind, bool blast, int most)
+        {
+            string key = (blast ? "b" : "o") + kind;
+            if (_failed.Contains(key)) return 0;
+            int made = 0;
+            for (int i = 0; i < most && i < MaxCopies; i++)
+            {
+                string why;
+                PropReplica r = PropReplica.Build(kind, blast, out why);
+                if (r == null)
+                {
+                    _failed.Add(key);
+                    _log.LogWarning("Replay props: " + (blast ? "the explosion of '" : "'") + kind + "' is not shown, " + why + ".");
+                    break;
+                }
+                if (made == 0) _log.LogInfo("Replay props: copy made, " + r.Report + ".");
+                pool.Add(r);
+                made++;
+            }
+            return made;
+        }
+
+        /// Everything as it was at t; `played`: how far the clock ran by itself this frame.
+        public void Show(float t, float played)
+        {
+            if (_set == null) return;
+            float prev = _prev;
+            _prev = t;
+            for (int i = 0; i < _set.Props.Count; i++)
+            {
+                PropTrack o = _set.Props[i];
+                PropReplica r = Of(_things, o.Kind, i, o.ShownAt(t));
+                if (r == null) continue;
+                Vector3 p;
+                Turn q;
+                float by;
+                EffectMove move = o.Path.At(t, out p, out q) ? PropPlay.Effect(o.From, o.Until - o.From, r.On, prev, t, played, out by) : Off(out by);
+                if (move != EffectMove.Off) r.Place(p, new Quaternion(q.X, q.Y, q.Z, q.W), true);
+                r.Show(move, by, t - o.From, false);
+                // A fuse is silent while the replay stands still or jumps.
+                r.Sound(move == EffectMove.Advance);
+                if (move == EffectMove.Off) r.User = -1;
+            }
+            for (int i = 0; i < _set.Blasts.Count; i++)
+            {
+                RunBlast b = _set.Blasts[i];
+                float by;
+                PropReplica r = Of(_blasts, b.Kind, i, t >= b.T && t < b.T + BlastLife);
+                if (r == null) continue;
+                EffectMove move = PropPlay.Effect(b.T, BlastLife, r.On, prev, t, played, out by);
+                if (move != EffectMove.Off) r.Place(b.P, Quaternion.identity, false);
+                r.Show(move, by, t - b.T, true);
+                // Heard only when the replay plays over its start; then to its end, through a pause.
+                if (PropPlay.Crossed(b.T, prev, t, played)) r.Sound(true);
+                else if (move == EffectMove.Jump) r.Sound(false);
+                if (move == EffectMove.Off) r.User = -1;
+            }
+        }
+
+        /// One of the copies has this sound on itself.
+        public bool Plays(string path)
+        {
+            for (int i = 0; i < _things.Count; i++) if (_things[i].Plays(path)) return true;
+            for (int i = 0; i < _blasts.Count; i++) if (_blasts[i].Plays(path)) return true;
+            return false;
+        }
+
+        private static EffectMove Off(out float by)
+        {
+            by = 0f;
+            return EffectMove.Off;
+        }
+
+        /// The copy that shows entry `user`; a free one when it is due and has none.
+        private static PropReplica Of(List<PropReplica> pool, string kind, int user, bool due)
+        {
+            PropReplica free = null;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                PropReplica r = pool[i];
+                if (!r.Alive || r.Kind != kind) continue;
+                if (r.User == user) return r;
+                if (r.User < 0 && free == null) free = r;
+            }
+            if (!due || free == null) return null;
+            free.User = user;
+            return free;
+        }
+
+        public void Clear()
+        {
+            for (int i = 0; i < _things.Count; i++) _things[i].Destroy();
+            for (int i = 0; i < _blasts.Count; i++) _blasts[i].Destroy();
+            _things.Clear();
+            _blasts.Clear();
+            _failed.Clear();
+            _set = null;
+            PropReplica.Forget();
+        }
+    }
+}

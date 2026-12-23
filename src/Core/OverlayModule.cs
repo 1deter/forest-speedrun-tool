@@ -214,5 +214,10 @@ namespace ForestOverlay.Core
         public virtual float MenuBodyTop { get { return 0f; } }
 
         public virtual void Shutdown() { }
+
+        /// The host switched this module off after it threw (no Shutdown
+        /// follows): let go of what it holds in the game (T-1179: the time
+        /// scale of the first-move hold).
+        public virtual void Failed() { }
     }
 }

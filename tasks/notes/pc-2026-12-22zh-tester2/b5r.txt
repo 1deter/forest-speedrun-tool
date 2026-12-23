@@ -1,0 +1,61 @@
+==== empty t 331.8
+root = Trap_RabbitBuilt(Clone)/trigger active True
+root comps = Transform BoxCollider trapTrigger StoreInformation
+PLACE . = pos (650.28, 92.96, -688.84) euler (0, 180, 0) local (0.28, 0.26, 0.31) localEuler (0, 180, 0) scale (0.87, 0.87, 0.87)
+COL . BoxCollider = on trigger layer Blocker tag Untagged
+MB . trapTrigger = on
+F trapTrigger.anim = Trap_RabbitBuilt(Clone)#-482754
+F trapTrigger.hitbox = null
+F trapTrigger.noosePivot = null
+F trapTrigger.nooseParent = null
+F trapTrigger.nooseRope1 = null
+F trapTrigger.nooseRope2 = null
+F trapTrigger.nooseFootPivot = null
+F trapTrigger.cutRope = null
+F trapTrigger.cutTrigger = null
+F trapTrigger.resetTrigger = resetTrigger#-482814
+F trapTrigger.dummyGo = null
+F trapTrigger.spikeTrapBlockerGo = null
+F trapTrigger.swingingRock = null
+F trapTrigger.navBlockerGo = null
+F trapTrigger.animator = null
+F trapTrigger.mutantSetup = null
+F trapTrigger.triggerCollider = trigger#-482808
+F trapTrigger.trappedMutants = [0]
+F trapTrigger.trappedMutantMasks = [0]
+F trapTrigger.nooseTrapDeathHash = -1304795766
+F trapTrigger.runToTrapNooseHash = 1298559344
+F trapTrigger.trappedGo = null
+F trapTrigger.loaded = False
+F trapTrigger.local = False
+F trapTrigger.fishTrapStart = True
+F trapTrigger.fishTrapForce = False
+F trapTrigger.largeSpike = False
+F trapTrigger.largeDeadfall = False
+F trapTrigger.largeNoose = False
+F trapTrigger.largeSwingingRock = False
+F trapTrigger.rabbitTrap = True
+F trapTrigger.fishTrap = False
+F trapTrigger.sfxPosition = null
+F trapTrigger.triggerSFX = event:/traps/animal_trap
+F trapTrigger.hit = null
+F trapTrigger.sprung = False
+F trapTrigger.WsToken = 154
+F trapTrigger.TrappedName = null
+F trapTrigger.TrappedMutantNames = [0]
+F trapTrigger.TrappedMutantPositions = [0]
+F trapTrigger.isNotCreepy = True
+F trapTrigger.spawnZone = False
+F trapTrigger._entity = Trap_RabbitBuilt(Clone)#-482764
+MB . StoreInformation = on
+F StoreInformation.StoreAllComponents = False
+F StoreInformation.Components = [2] UnityEngine.BoxCollider trapTrigger
+F StoreInformation.IsDeserializing = False
+F StoreInformation._id = 17080436-99f6-4a21-b69b-c818d45d2cbc
+F StoreInformation.classId = 241f303a-1f61-48b6-9581-c2cf337ecfc0
+---- caught t 335.7
+~ F trapTrigger.trappedGo: null -> rabbitGo(Clone)002#-428658
+~ F trapTrigger.sfxPosition: null -> trigger#-482806
+~ F trapTrigger.sprung: False -> True
+~ F trapTrigger.TrappedName: null -> rabbitGo(Clone)001
+~ F trapTrigger.spawnZone: False -> True

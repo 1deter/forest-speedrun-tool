@@ -43,10 +43,10 @@ concept before changing its feature. Where the code lives:
   is kinematic and moved every frame, no collider is switched off, so cave
   mouths, water and story triggers still notice him; the cave state follows
   the position four times a second. His air under water does not drain
-  (`Noclip.HoldsAir`, one constant), and he is in the game's god mode for the
-  flight (`DeathModule.HoldGodMode`: health full, his own setting back when it
-  ends, never in a run). A shark's bite and a fall trigger do not ask god mode,
-  so `DeathHooks.Unharmed` stops those two. Taking off ends a timed attempt as Go to
+  (`Noclip.HoldsAir`, one constant), and nothing takes health or gives any for
+  the flight (`DeathModule.HoldUnharmed` -> `DeathHooks.Unharmed`, T-1181: damage,
+  hits, bites and fall triggers are skipped; not the game's god mode, which
+  refills health; never in a run). Taking off ends a timed attempt as Go to
   does; the restart key goes back to the spot. It is refused, with a notice
   that says why, on a rope, a cliff, the raft, the sled or the glider, in the
   plane, a cutscene or a death; when one of those, a teleport or a load takes
@@ -88,10 +88,23 @@ concept before changing its feature. Where the code lives:
   Settings > GENERAL. The box is modal (shade, no page, dead tabs, no BACK; Enter and A
   only while it shows). A feature off has no tab, page, keys or HUD piece and does
   nothing: Timing = the timer / splits HUD and keys, timed spots time nothing, the
-  editor's timed rows (the practice file has no Runs tab since T-0762 stage 3); Views = colliders, run lines, replays (the Views
-  tab's RUN LINES and REPLAY pages, in the Dev build the Developer tab's speed graph and recordings, replay keys, HUD and bar); ticked back on, its
-  settings are as left. The run file has no such ticks and hides nothing. No Map tab
+  editor's timed rows (the practice file has no Runs tab since T-0762 stage 3), zones, the finish screen; Views = colliders, run lines, freecam (the Views
+  tab, in the Dev build the Developer tab's speed graph and recordings); ticked back on, its
+  settings are as left. A replay needs no Views: it is whole wherever WATCH is, on TIMES
+  (Timing) and ONLINE (Online), and only its look page is in Views (T-1251). What a
+  feature applies stops with it too: Game off = no god mode (T-1252). The run file has no such ticks and hides nothing. No Map tab
   in 1.0 (author: dropped in the UI pass; `MapModule` stays, tab and key not offered).
+- **While a spot waits for the first move the world waits too** (author,
+  2026-12-22, T-1179; `PracticeRunModule.RestartHold.cs`): once the
+  restore has placed its enemies the game's time scale is 0 until the hold
+  ends, as under the pause menu, so cannibals and animals stand visible
+  and every timer of theirs waits; all of it starts in the clock's first
+  frame. `[Runs] HoldFreezesWorld` (config only) turns it off. Not in run
+  mode (the hold is the practice file's). Seen in game 2026-12-22
+  (decisions.md). In the 1.5 s before the world stops the held runner
+  keeps his health and cannot die (T-1271: what a hit took is put back
+  each frame, `CheckDeath` / `Fell` / a shark's bite do nothing; not god
+  mode, the spot's own health stays); the hit's reaction still plays.
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that
@@ -484,9 +497,10 @@ concept before changing its feature. Where the code lives:
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
   rebreather, the warm suit; T-1135, T-1141), equipped from the restored
-  bag; the inventory, stats and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
-  (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
-  runner is held in god mode, as in noclip (T-1100). A recording with no
+  bag; health, stamina, energy, food and water
+  are the runner's from WATCH again (T-1181); the inventory and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
+  (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
+  no healing: damage is skipped, as in noclip (T-1100, T-1181). A recording with no
   spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is.
   At the title screen there is no world (T-0974): WATCH of a spot with a start
@@ -507,7 +521,9 @@ concept before changing its feature. Where the code lives:
   (four at most); the input overlay lights the keys whose game action the
   run held and draws only those the run pressed.
   While a replay plays the game's own actions do nothing (`Game/ReplayButtons`,
-  T-1102); Esc and the pause menu are left to the game.
+  T-1102); Esc and the pause menu are left to the game. The game's time runs
+  at the replay's speed and stands while it is paused, at its end or dragged,
+  its sounds too (`Game/WorldPace`, T-1216).
   Timing is untouched. While the HUD editor is open the HUD draws
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review

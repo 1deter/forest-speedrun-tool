@@ -50,6 +50,40 @@ namespace ForestOverlay.Data
         /// the lock), and a hold nobody can release would trap the runner.
         public const float BlindLimit = 2f;
 
+        /// What a hold frame does to the game's time scale (T-1179: the world
+        /// waits with the player). `still`: we hold it at 0 now.
+        public enum World { Leave, Stop, Release }
+
+        /// `restoring`: a restore is still placing things (its waits are game
+        /// time, so time must run); `pauseMenu`: the menu writes its own 0 and
+        /// 1; a scale that is neither ours nor 1 is someone else's (a
+        /// cutscene's fast-forward) and is left.
+        public static World WorldStep(bool wanted, bool restoring, bool pauseMenu, bool still, float scale)
+        {
+            if (!wanted) return still ? World.Release : World.Leave;
+            if (restoring) return still ? World.Release : World.Leave;
+            if (pauseMenu) return World.Leave;
+            if (still) return scale != 0f ? World.Stop : World.Leave;
+            return scale == 1f ? World.Stop : World.Leave;
+        }
+
+        /// The health a held runner keeps (T-1271): the highest seen since the restore gave him
+        /// his own back; nothing is kept (-1) while the restore still runs, whose health it is to
+        /// set. A reading at or under 0 is a hit that would have killed, never his own: not kept.
+        public static float KeptHealth(float kept, float now, bool restoring)
+        {
+            if (restoring) return -1f;
+            if (now <= 0f) return kept;
+            return now > kept ? now : kept;
+        }
+
+        /// The scale to write when the world is let go, or -1 for none: under
+        /// the pause menu the 0 is the menu's, and closing it writes 1.
+        public static float ReleaseScale(bool pauseMenu, float scale)
+        {
+            return scale == 0f && !pauseMenu ? 1f : -1f;
+        }
+
         private float _blind;
         private bool _waiting;
         private bool _releasedThisFrame;

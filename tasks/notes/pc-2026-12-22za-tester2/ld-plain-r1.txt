@@ -1,0 +1,30 @@
+### plain
+0.011 f66 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 3 |
+1.063 f130 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 |
+2.913 f131 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.034 f137 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.134 f139 Now True op RUNNING Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+5.472 f820 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 3 | RenderOptimization/FadeIntoDark (5) caveNarrowEntrance_c8/BlockCaveInsideViewFade RenderOptimization/FadeIntoDark (8) caveNarrowEntrance (2)/BlockCaveInsideViewFade caveNarrowEntrance (2)/FadeIntoDark (1) caveNarrowEntrance (2)/BlockCaveInsideViewFade LoadCam/LoadingProgress caveNarrowEntrance_Cave9B/BlockCaveInsideVi ...
+5.877 f821 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 2 | RenderOptimization/FadeIntoDark (5) caveNarrowEntrance_c8/BlockCaveInsideViewFade RenderOptimization/FadeIntoDark (8) caveNarrowEntrance (2)/BlockCaveInsideViewFade caveNarrowEntrance (2)/FadeIntoDark (1) caveNarrowEntrance (2)/BlockCaveInsideViewFade LoadCam/LoadingProgress caveNarrowEntrance_Cave9B/BlockCaveInsideVi ...
+6.351 f822 Now True op null Finish False scene ForestMain_v08 player True locked False scale 0.1 cams 3 | RenderOptimization/FadeIntoDark (5) caveNarrowEntrance_c8/BlockCaveInsideViewFade RenderOptimization/FadeIntoDark (8) caveNarrowEntrance (2)/BlockCaveInsideViewFade caveNarrowEntrance (2)/FadeIntoDark (1) caveNarrowEntrance (2)/BlockCaveInsideViewFade LoadCam/LoadingProgress caveNarrowEntrance_Cave9B/BlockCaveIns ...
+9.140 f927 Now True op null Finish False scene ForestMain_v08 player True locked False scale 0.1 cams 3 | RenderOptimization/FadeIntoDark (5) caveNarrowEntrance_c8/BlockCaveInsideViewFade RenderOptimization/FadeIntoDark (8) caveNarrowEntrance (2)/BlockCaveInsideViewFade caveNarrowEntrance (2)/FadeIntoDark (1) caveNarrowEntrance (2)/BlockCaveInsideViewFade LoadCam/LoadingProgress caveNarrowEntrance_Cave9B/BlockCaveIns ...
+12.748 f1429 Now True op null Finish False scene ForestMain_v08 player True locked False scale 1 cams 3 | RenderOptimization/FadeIntoDark (5) caveNarrowEntrance_c8/BlockCaveInsideViewFade RenderOptimization/FadeIntoDark (8) caveNarrowEntrance (2)/BlockCaveInsideViewFade caveNarrowEntrance (2)/FadeIntoDark (1) caveNarrowEntrance (2)/BlockCaveInsideViewFade LoadCam/LoadingProgress caveNarrowEntrance_Cave9B/BlockCaveIns ...
+13.263 f1505 Now True op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 | RenderOptimization/FadeIntoDark (5) caveNarrowEntrance_c8/BlockCaveInsideViewFade RenderOptimization/FadeIntoDark (8) caveNarrowEntrance (2)/BlockCaveInsideViewFade caveNarrowEntrance (2)/FadeIntoDark (1) caveNarrowEntrance (2)/BlockCaveInsideViewFade LoadCam/LoadingProgress caveNarrowEntrance_Cave9B/BlockCaveInsi ...
+13.348 f1506 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+### r1
+0.011 f137 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 3 |
+1.064 f201 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 |
+2.965 f202 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.084 f208 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.186 f210 Now True op RUNNING Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+5.551 f878 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+5.976 f879 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 2 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+6.461 f880 Now True op null Finish False scene ForestMain_v08 player True locked False scale 0.1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+8.195 f919 NOTE restart
+11.143 f1160 Now True op null Finish False scene ForestMain_v08 player True locked False scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+12.394 f1165 Now True op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+12.472 f1166 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+21.891 f1997 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 2 |
+21.965 f1999 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+22.121 f2001 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 2 |
+22.135 f2003 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |

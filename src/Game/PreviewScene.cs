@@ -377,7 +377,7 @@ namespace ForestOverlay.Game
             _lines.enabled = run || rep;
             if (_figure.Root != null) _figure.Root.SetActive(false);   // PutGhost shows it
             if (_hands.Root != null) _hands.Root.SetActive(false);     // the first-person view shows them
-            bool eye = rep && _replayLook != null && _replayLook.View == 1;
+            bool eye = rep && _replayLook != null && _replayLook.View == ReplayLook.FirstPerson;
             Rig.Camera.fieldOfView = eye ? PreviewRigMath.FirstPersonFov : PreviewRigMath.Fov;
             Rig.Camera.nearClipPlane = eye ? PreviewRigMath.FirstPersonNear : PreviewRigMath.Near;
             _replay.enabled = rep;
@@ -444,7 +444,6 @@ namespace ForestOverlay.Game
             r.CurrentCount = ViewsPreviewMath.OwnShown(l.LiveLine, l.KeepDone);
             r.FailedCount = l.KeepFailed ? ViewsPreviewMath.FailPoints : 0;
             r.ExtraN = l.Extras < RunLineBehaviour.ExtraColours.Length ? l.Extras : RunLineBehaviour.ExtraColours.Length;
-            r.PathCount = 0;
             PutGhost(r, l.Ghost, l.Figure);
         }
 
@@ -457,8 +456,8 @@ namespace ForestOverlay.Game
             r.ScaleOverride = PreviewRigMath.LineScale(_h, _frameH);
             r.Width = 3f; r.Behind = RunLineBehaviour.BehindHidden; r.BySpeed = false;
             r.ReferenceStart = 0; r.ReferenceCount = ViewsPreviewMath.PathPoints;
-            r.CurrentCount = 0; r.FailedCount = 0; r.ExtraN = 0; r.PathCount = 0;
-            PutGhost(r, l.View != 1, l.Figure);     // first person: the camera is the ghost
+            r.CurrentCount = 0; r.FailedCount = 0; r.ExtraN = 0;
+            PutGhost(r, l.View != ReplayLook.FirstPerson, l.Figure);     // first person: the camera is the ghost
             ReplayBehaviour b = _replay;
             if (l.Buildings) _houses.Show(_scene.transform, op, b.Modelled);
             b.ShowBuildings = l.Buildings; b.ShowMarkers = l.Events; b.Opacity = op;

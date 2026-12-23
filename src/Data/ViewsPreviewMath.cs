@@ -183,16 +183,15 @@ namespace ForestOverlay.Data
         // --- REPLAY's sample figure ---------------------------------------------------------
 
         /// Where the ghost sits in the sample and how big it is, by the camera (ReplayView as
-        /// an int: 0 chase, 1 first person, 2 trajectory, 3 free). First person has no figure
+        /// an int: 0 first person, 1 third person, 2 free cam). First person has no figure
         /// (the camera is inside it).
         public static void ReplayFigure(int view, out float x, out float y, out float scale, out bool shown)
         {
             shown = true;
             switch (view)
             {
-                case 1: x = 0.5f; y = 0.9f; scale = 0f; shown = false; break;
-                case 2: x = 0.34f; y = 0.62f; scale = 0.55f; break;
-                case 3: x = 0.62f; y = 0.70f; scale = 0.9f; break;
+                case ReplayLook.FirstPerson: x = 0.5f; y = 0.9f; scale = 0f; shown = false; break;
+                case ReplayLook.Free: x = 0.62f; y = 0.70f; scale = 0.9f; break;
                 default: x = 0.45f; y = 0.93f; scale = 1.9f; break;
             }
         }
