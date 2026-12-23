@@ -189,10 +189,53 @@ namespace ForestOverlay.Game
                 {
                     points.Add(On(x - half, z) + (climbs ? Vector3.up * 4f : Vector3.zero));
                     points.Add(On(x + half, z));
+                    did += Edge(all[i], points);
                 }
                 did += " " + name + " " + points.Count + " points";
             }
             return did.Length > 0 ? "aimed:" + did : "nothing to aim";
+        }
+
+        // A wall or fence is made of its edges, not its points (WallArchitect.OnPlaced): the one between
+        // these two, as LockCurrentPoint makes it. Then it stands still, or the next frame clears it.
+        private static string Edge(MonoBehaviour wall, IList points)
+        {
+            Type t = wall.GetType();
+            IList edges = PartTable.Read(wall, "_edges") as IList;
+            GameObject under = PartTable.Read(wall, "_wallRoot") as GameObject;
+            MethodInfo make = Up(t, "CreateEdge");
+            if (edges == null || make == null) return "";
+            if (under == null) return " no edge, no _wallRoot";
+            FieldInfo pool = Field(t, "_newPool"), still = Field(t, "_autofillmode");
+            if (pool != null) pool.SetValue(wall, Activator.CreateInstance(pool.FieldType));
+            object edge = make.Invoke(wall, new object[] { points[0], points[1] });
+            Transform root = PartTable.Read(edge, "_root") as Transform;
+            if (root != null) root.parent = under.transform;
+            edges.Add(edge);
+            // Filling by itself: no more of the wall is added from its last point to the hands.
+            if (still != null) still.SetValue(wall, true);
+            wall.enabled = false;
+            return " edge";
+        }
+
+        private static MethodInfo Up(Type t, string name)
+        {
+            for (; t != null; t = t.BaseType)
+            {
+                MethodInfo m = t.GetMethod(name, Any | BindingFlags.DeclaredOnly);
+                if (m != null) return m;
+            }
+            return null;
+        }
+
+        private static FieldInfo Field(Type t, string name)
+        {
+            for (; t != null; t = t.BaseType)
+            {
+                FieldInfo f = t.GetField(name, Any | BindingFlags.DeclaredOnly);
+                if (f != null) return f;
+            }
+            return null;
         }
 
         private static Vector3 On(float x, float z) { return new Vector3(x, Ground(x, z), z); }

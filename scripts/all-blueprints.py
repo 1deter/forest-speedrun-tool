@@ -360,7 +360,7 @@ split    = Finish
         bad = [b.error or said(b) for b in r if b.cmd.startswith("call ") and (b.error or said(b).startswith("FAIL"))]
         run = {s: things(self.file(name, "run", s).read_text(encoding="utf-8")) for s in ("before", "built")}
         if not bad and not stands(run["before"], run["built"]):
-            bad = ["nothing stands there: " + said([b for b in r if " Build " in b.cmd][0])]
+            bad = ["nothing stands there: " + "; ".join(said(b) for b in r if re.search(r" (Aim|Place|Build)( |$)", b.cmd))]
         if bad:
             k["fail"] = "; ".join(bad)
         print("  %-28s %s" % (name, k.get("fail") or k["use"]), flush=True)
@@ -388,7 +388,7 @@ split    = Finish
         m = t.log.wait(r"Run '%s': finished in (\S+)" % SPOT, mark, 20, "the finish")
         self.data["length"] = m.group(1)
         g.run(probe("Stand", self.centre[0], self.centre[1], 0), "wait 3")
-        files = sorted((e2e.CONFIG / "runs").rglob(SPOT + "*"), key=lambda p: p.stat().st_size)
+        files = sorted((e2e.CONFIG / "runs").glob("*%s*/*" % SPOT), key=lambda p: p.stat().st_size)
         files = [p for p in files if p.is_file()]
         if files:
             self.data["size"] = "%.0f KB (%s)" % (files[-1].stat().st_size / 1024, files[-1].name)

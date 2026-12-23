@@ -1,0 +1,33 @@
+## A a heap of copies of the building
+  used: 2 kinds: FireStand 1737, LogHolderLarge 918
+## B another mesh at the same place (log variant or detail level)
+  blueprint: 1 kinds: LogHolder 32
+  used: 1 kinds: FireStand 4
+## C the coarse detail level drawn as well
+  blueprint: 3 kinds: FireStand 2, Bed 1, LogHolder 1
+  built: 3 kinds: FireStand 2, Bed 1, LogHolder 1
+  used: 3 kinds: Bed 2, FireStand 2, LogHolder 2
+## D material
+  blueprint: 2 kinds: Floor 7, Swap_Floor 7
+  built: 2 kinds: Floor 7, Swap_Floor 7
+  used: 2 kinds: Floor 14, Swap_Floor 14
+## E missing
+  used: 3 kinds: Bed 4, LogHolder 2, LogHolderLarge 2
+## E moved
+  blueprint: 1 kinds: WallExH 5
+  used: 1 kinds: FireStand 8
+## E size
+  used: 1 kinds: FireStand 8
+## E too much
+  blueprint: 1 kinds: FireStand 24
+  used: 2 kinds: FireStand 26, LogHolderLarge 8
+## E turned
+  used: 1 kinds: FireStand 1
+## particles and lights missing
+  used: 1 kinds: FireStand 4
+## z layer or shadow alone
+  blueprint: 6 kinds: LogHolderLarge 26, Bed 21, FireStand 7, Floor 7, Swap_Floor 7, WallExH 5
+  built: 3 kinds: Floor 7, Swap_Floor 7, WallExH 5
+  used: 4 kinds: FireStand 43, Floor 14, Swap_Floor 14, WallExH 10
+## z world round it (rocks, bushes, animals)
+  used: 2 kinds: LogHolder 4, Bed 2

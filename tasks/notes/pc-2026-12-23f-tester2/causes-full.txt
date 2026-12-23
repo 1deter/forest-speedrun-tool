@@ -1,0 +1,47 @@
+## A a heap of copies of the building
+  used: 31 kinds: Cross 10150, FirePlace 8350, EffigyLarge 2562, ArmorMannequin 2420, Couch 1614, LogCabinMed 1350, LogHolderLarge 966, Dogeffigy 880, Shelter 866, SkinRack 610, RockHolderLarge 600, LeafShelter 560, EffigySmall 418, EffigyRain 362, Cage 302, TVeffigy 276, TrapSpikedWall 182, ExplosiveHolder 168, FireRockPit 166, TrapSwingingRock 158, WeaponRack 150, Staircase 146, SnackHolder 100, BonFire 98, Target 96, TableSmall 82, MedicineCabinet 66, StickHolderLarge 52, TrapDeadfall 46, DryingRackLite 42, Birdhouse 38
+## B another mesh at the same place (log variant or detail level)
+  blueprint: 9 kinds: Gazeebo 48, TrapLeafPile 37, LogHolder 32, RockThrower 19, RockHolder 12, StickHolder 12, Platform 10, LogCabin 4, RabbitTrap 2
+  built: 1 kinds: LogCabin 20
+  used: 1 kinds: LogCabin 40
+## C the coarse detail level drawn as well
+  blueprint: 49 kinds: Crane 63, TreeHouse 2, TreeHouseAnchor 2, Bed 1, Birdhouse 1, BonFire 1, Cage 1, Church 1, Couch 1, Cross 1, Decoration_BoneChandelier 1, DefensiveSpikes 1, DryingRackLite 1, EffigyLarge 1, EffigyRain 1, EffigySmall 1, ExplosiveHolder 1, Fire 1, FirePlace 1, FireRockPit 1, HangGlider 1, LeafShelter 1, LogCabinMed 1, LogHolder 1, MedicineCabinet 1, RockHolder 1, RockSidePlatform 1, Shelter 1, SkinRack 1, SkullLight 1, SnackHolder 1, Staircase 1, StickHolder 1, StickHolderLarge 1, Table 1, TableSmall 1, Target 1, Tower 1, TrapTripWireExplosive 1, TrapTripWireMolotov 1, TreeHouseChatel 1, TreeHouseChatelAnchor 1, Wall 1, WallDoorway 1, WallWindow 1, Wardrobe 1, WaterCollector 1, WeaponRack 1, WorkBench 1
+  built: 47 kinds: TreeHouse 2, TreeHouseAnchor 2, Bed 1, Birdhouse 1, BonFire 1, Cage 1, Church 1, Couch 1, Cross 1, Decoration_BoneChandelier 1, DefensiveSpikes 1, DryingRackLite 1, EffigyLarge 1, EffigyRain 1, EffigySmall 1, ExplosiveHolder 1, Fire 1, FirePlace 1, FireRockPit 1, HangGlider 1, LeafShelter 1, LogCabinMed 1, LogHolder 1, MedicineCabinet 1, RockHolder 1, RockSidePlatform 1, Shelter 1, SkinRack 1, SkullLight 1, SnackHolder 1, Staircase 1, StickHolderLarge 1, Table 1, TableSmall 1, Target 1, Tower 1, TrapTripWireExplosive 1, TrapTripWireMolotov 1, TreeHouseChatel 1, TreeHouseChatelAnchor 1, Wall 1, WallDoorway 1, WallWindow 1, Wardrobe 1, WaterCollector 1, WeaponRack 1, WorkBench 1
+  used: 34 kinds: Fire 4, TreeHouse 4, TreeHouseAnchor 4, WaterCollector 4, Bed 2, Church 2, Decoration_BoneChandelier 2, DefensiveSpikes 2, DryingRackLite 2, ExplosiveHolder 2, HangGlider 2, LogCabinMed 2, LogHolder 2, RockHolder 2, RockSidePlatform 2, Shelter 2, SkinRack 2, SkullLight 2, SnackHolder 2, Staircase 2, Table 2, Target 2, Tower 2, TrapTripWireExplosive 2, TrapTripWireMolotov 2, TreeHouseChatel 2, TreeHouseChatelAnchor 2, TreePlatform 2, Wall 2, WallDoorway 2, WallWindow 2, Wardrobe 2, WeaponRack 2, WorkBench 2
+## D material
+  blueprint: 18 kinds: Church 368, RaftEx 147, HouseBoat 82, TreeHouseChatel 76, TreeHouseChatelAnchor 75, TreeHouse 66, TreeHouseAnchor 65, Decoration_BoneChandelier 44, MomEffigy 39, FishTrap 28, TrapSwingingRock 28, Raft 19, Birdhouse 17, TreePlatform 14, TVeffigy 13, TreePlatformAnchor 13, Decoration_deerSkin 1, LeafShelter 1
+  built: 4 kinds: Crane 77, Gazeebo 33, GardenEx 5, UndergroundGardenEx 5
+  used: 4 kinds: Crane 154, Gazeebo 66, GardenEx 10, UndergroundGardenEx 10
+## E missing
+  blueprint: 16 kinds: Church 65, RabbitTrap 30, LogCabin 26, LogSled 21, TrapSpikedWall 20, Gazeebo 19, Tower 19, RockThrower 7, Fire 4, FireRockPit 4, Crane 2, GardenEx 2, RockHolder 2, UndergroundGardenEx 2, Zipline 2, StickHolderLarge 1
+  built: 8 kinds: RaftEx 157, HouseBoat 62, Church 50, Tower 19, Crane 1, LogSled 1, StickHolderLarge 1, Table 1
+  used: 15 kinds: Church 100, Tower 44, LogSled 8, TrapTripWireMolotov 8, RaftEx 3, Crane 2, Fire 2, LogHolder 2, LogHolderLarge 2, RockHolder 2, StickHolderLarge 2, Table 2, TrapSwingingRock 2, TreePlatform 2, FireRockPit 1
+## E moved
+  blueprint: 8 kinds: Wardrobe 44, Crane 15, Church 3, LogCabinMed 3, Zipline 3, GardenEx 2, UndergroundGardenEx 2, TreePlatform 1
+  built: 8 kinds: HangGlider 91, HouseBoat 23, Raft 18, LogSled 2, RockThrower 2, TrapDeadfall 2, TrapSwingingRock 2, LeafShelter 1
+  used: 13 kinds: RaftEx 311, HangGlider 182, Cross 120, Dogeffigy 34, ArmorMannequin 10, Couch 10, LogSled 4, MedicineCabinet 4, RockThrower 4, TrapDeadfall 4, FireRockPit 3, Fire 2, TableSmall 2
+## E size
+  blueprint: 3 kinds: Tower 60, ArmorMannequin 7, Crane 5
+  used: 17 kinds: Cross 76, ArmorMannequin 40, LeafShelter 14, LogCabinMed 8, Couch 6, ExplosiveHolder 6, MedicineCabinet 4, RockHolderLarge 4, SkinRack 4, TVeffigy 4, Cage 2, Dogeffigy 2, FirePlace 2, LogHolderLarge 2, SnackHolder 2, Staircase 2, WeaponRack 2
+## E too much
+  blueprint: 24 kinds: LogCabin 41, TrapSwingingRock 12, Gazeebo 10, RaftEx 10, Zipline 10, RaftOarEx 5, TrapDeadfall 3, Fire 2, FireRockPit 2, GardenEx 2, LogSled 2, RockHolder 2, RockThrower 2, SkullLight 2, TrapSpikedWall 2, TreeHouse 2, TreeHouseChatel 2, TreePlatform 2, UndergroundGardenEx 2, ArmorMannequin 1, Crane 1, RabbitTrap 1, Target 1, WaterCollector 1
+  built: 8 kinds: RaftEx 157, HouseBoat 62, TreePlatform 16, StickHolder 6, ArmorMannequin 1, Raft 1, SkullLight 1, TrapDeadfall 1
+  used: 22 kinds: RaftEx 317, HouseBoat 164, LogCabinMed 20, TrapTripWireExplosive 20, LogHolderLarge 16, Shelter 14, StickHolder 12, TrapTripWireMolotov 12, WaterCollector 12, FireRockPit 11, EffigyHead 10, TVeffigy 10, ExplosiveHolder 8, SnackHolder 8, Staircase 8, DryingRackLite 6, Fire 6, SkinRack 6, RabbitTrap 4, WeaponRack 4, SkullLight 2, Tower 1
+## E turned
+  blueprint: 4 kinds: TrapTripWireMolotov 3, Shelter 2, TreeHouse 1, TreeHouseChatel 1
+  built: 2 kinds: HouseBoat 1, LogCabin 1
+  used: 7 kinds: Cross 4, Couch 2, Dogeffigy 2, LeafShelter 2, LogCabin 2, FireRockPit 1, TrapSwingingRock 1
+## particles and lights missing
+  blueprint: 4 kinds: RockHolderLarge 6, Crane 1, Garden 1, UndergroundGardenEx 1
+  built: 9 kinds: HouseBoat 10, RockHolderLarge 5, Decoration_BoneChandelier 1, EffigyHead 1, FishTrap 1, SkullLight 1, TableSmall 1, TrapTripWireExplosive 1, UndergroundGardenEx 1
+  used: 23 kinds: TrapTripWireMolotov 26, HouseBoat 18, EffigyHead 6, TrapLeafPile 6, BonFire 4, EffigyLarge 4, EffigyRain 4, EffigySmall 4, Fire 4, FireRockPit 4, TreeHouseChatel 4, CarEffigy 3, LogCabin 3, FishTrap 2, Garden 2, MedicineCabinet 2, RockHolderLarge 2, TableSmall 2, UndergroundGardenEx 2, Crane 1, LeafShelter 1, Platform 1, TrapTripWireExplosive 1
+## particles and lights too much
+  used: 2 kinds: EffigyHead 2, TrapTripWireExplosive 2
+## z layer or shadow alone
+  blueprint: 75 kinds: Tower 471, Church 368, CarEffigy 173, RaftEx 147, Cross 108, Gazeebo 102, LogCabin 102, HangGlider 91, HouseBoat 82, TreeHouseChatel 76, TreeHouseChatelAnchor 75, FirePlace 71, TreeHouse 66, TreeHouseAnchor 65, BonFire 47, Decoration_BoneChandelier 44, TimmyEffigySitting 40, MomEffigy 39, TimmyEffigy 39, ArmorMannequin 38, Crane 32, Signal 32, Couch 30, EffigyLarge 30, LogCabinMed 30, FishTrap 28, TrapSwingingRock 28, LogHolderLarge 26, StickHolderLarge 24, Dogeffigy 22, Bed 21, Shelter 21, RockHolderLarge 20, SkinRack 20, LeafShelter 19, Raft 19, Birdhouse 17, RockThrower 15, Cage 14, EffigyRain 14, TreePlatform 14, Coffin 13, TVeffigy 13, TreePlatformAnchor 13, WallDoorway 12, TrapSpikedWall 11, ExplosiveHolder 10, Staircase 10, TrapTripWireExplosive 10, WeaponRack 10, DefensiveSpikes 9, TrapDeadfall 9, RockSidePlatform 8, SnackHolder 8, Table 8, EffigySmall 7, FireRockPit 7, MedicineCabinet 7, TableSmall 7, WallWindow 7, Target 6, TrapTripWireMolotov 6, Walkway 6, DryingRackLite 5, EffigyHead 5, Garden 5, SkullLight 5, Wall 5, WaterCollector 5, Platform 3, WorkBench 3, Zipline 3, GardenEx 2, UndergroundGardenEx 2, Decoration_deerSkin 1
+  built: 7 kinds: Gazeebo 136, LogCabin 135, Crane 83, Zipline 11, Platform 8, GardenEx 4, UndergroundGardenEx 4
+  used: 11 kinds: Gazeebo 272, LogCabin 270, Crane 166, Zipline 22, Platform 16, FireRockPit 13, GardenEx 8, UndergroundGardenEx 8, Cross 2, Fire 2, LeafShelter 2
+## z world round it (rocks, bushes, animals)
+  blueprint: 9 kinds: Church 15, Tower 3, TrapDeadfall 3, Couch 1, Crane 1, LeafShelter 1, LogSled 1, StickHolderLarge 1, TableSmall 1
+  built: 13 kinds: Church 4, Tower 4, LogCabin 3, TrapDeadfall 3, TrapSpikedWall 2, Couch 1, Crane 1, EffigyRain 1, LogSled 1, StickHolderLarge 1, Table 1, TableSmall 1, WorkBench 1
+  used: 24 kinds: StickHolderLarge 34, Tower 13, Church 12, LeafShelter 10, TreeHouseChatel 8, CarEffigy 6, LogSled 6, TrapSpikedWall 6, TrapDeadfall 5, Bed 4, Couch 4, Cross 4, SkinRack 4, Birdhouse 2, Crane 2, EffigyRain 2, Garden 2, HangGlider 2, Platform 2, Raft 2, TableSmall 2, WorkBench 2, LogCabin 1, Table 1
