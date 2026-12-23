@@ -1,0 +1,8 @@
+[segment]
+id       = zzit
+name     = zz item start
+category = zz
+spawn    = 867.22 129.37 -845.21 300.00 0.00
+start    = item 123 >= +1
+end      = zone 900.00 90.00 900.00 3.00
+split    = Finish
