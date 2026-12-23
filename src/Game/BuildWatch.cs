@@ -352,6 +352,7 @@ namespace ForestOverlay.Game
                         _again.Add(w);
                     }
                     if (ReadPieces(t, w)) DropBlueprint(w);
+                    if (_pieces.Contains(c.GetType())) PartWatch.Built(w.P, t);   // gates and doors are walls
                     return;
                 }
                 // A piece of the wall placed just now.
@@ -429,6 +430,7 @@ namespace ForestOverlay.Game
                 else if (ReadPieces(ghost.transform, w)) _drawn.Add(w);
             }
             Pending.Add(b);
+            if (state == RunBuilding.Built && w == null) PartWatch.Built(b.P, null);
             if (_log != null)
                 _log.LogInfo("Replay: " + kind + " " + state + " at " + b.P.ToString("F1") + ", yaw " + b.Euler.y.ToString("F0") +
                              ", box " + b.Size.ToString("F1") + (measured ? " from " + meshes + " mesh(es)" : " (default size)") + (logs ? ", " + b.Pieces.Items.Count + " logs" : "") + ".");

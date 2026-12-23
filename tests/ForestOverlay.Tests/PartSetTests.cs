@@ -110,6 +110,26 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void An_animation_that_runs_backwards_ends_at_its_start_and_the_next_one_plays()
+        {
+            // A spike trap set at 0 s and sprung at 5 s.
+            PartTrack trap = new PartTrack(PartTrack.Clip);
+            for (int i = 0; i <= 15; i++) trap.AddClip(i / 30f, "trapSet", 1f - i / 15f, 1f);
+            trap.HoldClip(16 / 30f);
+            for (int i = 0; i <= 15; i++) trap.AddClip(5f + i / 30f, "trapSpring", i / 15f, 1f);
+            string state;
+            float at;
+            trap.ClipAt(0.25f, out state, out at);
+            Assert.InRange(at, 0.4f, 0.6f);
+            trap.ClipAt(4f, out state, out at);
+            Assert.Equal("trapSet", state);
+            Assert.InRange(at, 0f, 0.06f);
+            trap.ClipAt(5.25f, out state, out at);
+            Assert.Equal("trapSpring", state);
+            Assert.InRange(at, 0.4f, 0.6f);
+        }
+
+        [Fact]
         public void An_animation_that_stops_stays_there()
         {
             PartTrack lid = new PartTrack(PartTrack.Clip);
