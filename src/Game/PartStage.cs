@@ -780,11 +780,9 @@ namespace ForestOverlay.Game
                         Drawn d;
                         if (!drawn.TryGetValue(its[k], out d)) drawn[its[k]] = d = new Drawn(its[k], turn, place, to);
                         int n = LogMatch.Nearest(d.Places, d.Turns, d.Taken, a.Track.P, a.Track.R, HitReach);
-                        // Hit again when its number had changed: a second track of one log.
-                        if (n < 0) n = LogMatch.Nearest(d.Places, d.Turns, null, a.Track.P, a.Track.R, HitReach);
-                        if (n < 0) continue;
-                        d.Taken[n] = true;
-                        log = d.Things[n];
+                        if (n >= 0) d.Taken[n] = true;
+                        log = n >= 0 ? d.Things[n] : Again(a, s.For, logs);
+                        if (log == null) continue;
                     }
                     else if (a != first && (turn * (PlaceOf(a, its[k]) - place) + to - a.Track.P).sqrMagnitude > 0.0025f) continue;
                     s.For.Add(a);
@@ -894,6 +892,7 @@ namespace ForestOverlay.Game
             // A raft's logs lie alike: one of another log's place says nothing.
             if (best < 0 || Floats(_run.Buildings[best]))
             {
+                if (Rowed(a)) return -1;
                 int settled = Settled(a, prefab, ref stood, ref lay);
                 if (settled >= 0 || best < 0) return settled;
             }
@@ -902,9 +901,35 @@ namespace ForestOverlay.Game
             return best;
         }
 
+        // Hit again when its number had changed: a second track of one log begins at the same place, turned the same.
+        private static GameObject Again(Actor a, List<Actor> before, List<GameObject> logs)
+        {
+            GameObject log = null;
+            for (int i = 0; i < before.Count; i++)
+            {
+                Actor b = before[i];
+                if (logs[i] == null || (b.Track.P - a.Track.P).sqrMagnitude > 1e-6f || Mathf.Abs(Turn.Dot(b.Track.R, a.Track.R)) < 0.99999f) continue;
+                if (a.Same == null) a.Same = new List<Actor>();
+                if (b.Same == null) b.Same = new List<Actor>();
+                a.Same.Add(b);
+                b.Same.Add(a);
+                log = logs[i];
+            }
+            return log;
+        }
+
+        // One of these was steered in the run: its own stand-in shows where it goes, a hit one beside it would be a second.
+        private bool Rowed(Actor hit)
+        {
+            string top = Plain(hit.Track.Path).Split('/')[0];
+            for (int i = 0; i < _actors.Count; i++)
+                if (_actors[i].Kind.Ridden && Plain(_actors[i].Track.Path).Split('/')[0] == top) return true;
+            return false;
+        }
+
         private const int SettledLogs = 24;
 
-        private static bool Floats(RunBuilding b) { return b.Kind != null && b.Kind.IndexOf("Raft", StringComparison.Ordinal) >= 0; }
+        private static bool Floats(RunBuilding b) { return b.Kind != null && (b.Kind.IndexOf("Raft", StringComparison.Ordinal) >= 0 || b.Kind.IndexOf("HouseBoat", StringComparison.Ordinal) >= 0); }
 
         // One that has sunk, slid or drifted since it was put up: how it stood fits
         // the most of the logs one hit turned, and is the nearest to where it was put.
