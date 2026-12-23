@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; python m.py game '{"action":"close"}' | tail -1; [ -n "$1" ] && python testcfg.py "$1"; shift; [ -n "$1" ] && python cfg.py set "$@"; bash stlaunch.sh; [ -z "$NOLOAD" ] && python load.py 1 | tail -1
