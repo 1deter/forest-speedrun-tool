@@ -3293,8 +3293,8 @@ only near the runner. **Build choices of the thread, open to change:**
   like the inventory's cards, so their keys are the runner's own bindings. The
   count is kept by its place in the world and put on the screen as the game
   does it. All of the icons' part of the HUD is read, not only the ones known,
-  so none is left out. The lines bottom left stay away: the replay bar is
-  there (T-1130).
+  so none is left out. The lines bottom left stay away (T-1130) until the
+  runner's are recorded (I-0611); the replay bar leaves their place free (T-1601).
   A holder has a card of its own (`UiTrack.Holder` on), pieces the game makes
   while playing are found later, and the small pictures in the world at a key
   (a shelter's disk) are in the prompt's own lines with their corners, because

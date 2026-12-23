@@ -38,7 +38,7 @@ namespace ForestOverlay.Modules
 
         private static readonly string[] GhostWords = { "MARKER", "FIGURE" };
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
-        private static readonly GUIContent TipAutoHide = new GUIContent("Hidden while the run plays; any replay key or RIGHT CLICK brings it back.");
+        private static readonly GUIContent TipAutoHide = new GUIContent("Hides after a few seconds, paused too; any replay key or the freed cursor brings it back.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
 
         // --- shared pieces ------------------------------------------------------------------

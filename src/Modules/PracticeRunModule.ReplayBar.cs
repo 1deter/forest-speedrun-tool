@@ -25,8 +25,8 @@ namespace ForestOverlay.Modules
     // row is placed from measured widths (Data/ReplayBarLayout): on a narrow
     // screen the caps go, then the right group takes its own row; ACTIONS
     // greys while it cannot list (SPLITS off, a recording) and the clock line
-    // keeps the last action; the input overlay sits above it all at the left
-    // (ReplayShow.ClearBottom).
+    // keeps the last action; the input overlay keeps its own place, lifted clear
+    // of it all (ReplayShow.ClearBottom).
     //
     // The bar and the key row step aside while the run plays (T-1601,
     // Data/ReplayBarTuck; author 2026-12-23: the game's bottom-left lines keep
@@ -356,8 +356,9 @@ namespace ForestOverlay.Modules
 
             Color whole = GUI.color;
             GUI.color = ModeHud.Faded(whole, alpha);
+            ModeHud.Fade = alpha;
             try { DrawBarPieces(e, src, L, track, rowY, clockY, rowH, keyBottom, hints, actionsBlocked, inputsBlocked, splitsBlocked); }
-            finally { GUI.color = whole; }
+            finally { GUI.color = whole; ModeHud.Fade = 1f; }
         }
 
         private void DrawBarPieces(Event e, Attempt src, ReplayBarLayout L, Rect track, float rowY, float clockY, float rowH, float keyBottom,
@@ -563,9 +564,9 @@ namespace ForestOverlay.Modules
 
             Texture2D white = Texture2D.whiteTexture;
             Color before = GUI.color;
-            GUI.color = ModeHud.Faded(BarTrack, before.a);
+            GUI.color = ModeHud.Faded(BarTrack, ModeHud.Fade);
             WinPx.DrawTexture(r, white);
-            GUI.color = ModeHud.Faded(BarEdge, before.a);   // a thin edge round the track
+            GUI.color = ModeHud.Faded(BarEdge, ModeHud.Fade);   // a thin edge round the track
             WinPx.DrawTexture(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, 1f), white);
             WinPx.DrawTexture(new Rect(r.x - 1f, r.yMax, r.width + 2f, 1f), white);
             WinPx.DrawTexture(new Rect(r.x - 1f, r.y, 1f, r.height), white);

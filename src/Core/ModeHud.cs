@@ -133,9 +133,9 @@ namespace ForestOverlay.Core
             if (e == null || e.type != EventType.Repaint) return;
             Texture2D white = Texture2D.whiteTexture;
             Color old = GUI.color;
-            GUI.color = Faded(CapFill, old.a);
+            GUI.color = Faded(CapFill, Fade);
             WinPx.DrawTexture(r, white);
-            GUI.color = Faded(CapEdge, old.a);
+            GUI.color = Faded(CapEdge, Fade);
             WinPx.Frame(r, 1f, white);   // each corner once, on the fill's own outline (T-0962)
             GUI.color = old;
             CapParts p = PartsOf(c);
@@ -303,15 +303,19 @@ namespace ForestOverlay.Core
         {
             Texture2D white = Texture2D.whiteTexture;
             Color old = GUI.color;
-            GUI.color = Faded(Color.black, old.a);
+            GUI.color = Faded(Color.black, Fade);
             WinPx.DrawTexture(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, r.height + 2f), white);
-            GUI.color = Faded(c, old.a);
+            GUI.color = Faded(c, Fade);
             WinPx.DrawTexture(r, white);
             GUI.color = old;
         }
 
-        /// `c` at the caller's GUI.color alpha: a piece fades with the block it is in (the
-        /// replay bar stepping aside, T-1601); alpha 1 leaves it as it is.
+        /// How much of a block's caps and bars shows while it fades as a whole (the replay bar
+        /// stepping aside, T-1601): the block's drawer sets it for its own draw and puts 1 back.
+        /// Not GUI.color's alpha: a dimmed key dims its words with that, never its cap.
+        public static float Fade = 1f;
+
+        /// `c` at `alpha` of its own alpha.
         public static Color Faded(Color c, float alpha)
         {
             c.a *= alpha;
