@@ -1265,7 +1265,7 @@ known). A fresh launch has both. Its buttons still work on it
 looks it up by path (T-0247).
 
 The plugin's quick-load and practice revive (`Game/DeathHooks.cs`,
-`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath` and `Fell`, so nothing of the
+`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath`, `Fell` and `DeathInWater`, so nothing of the
 death sequence has run when they act.
 
 **The death chain and a restore in place** (decompiled `PlayerStats` +

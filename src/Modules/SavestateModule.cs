@@ -185,6 +185,7 @@ namespace ForestOverlay.Modules
         public static float FamiliesAfter;
         private string _lastCaptureHash = "";
         private float _busySince;
+        private bool _deathEnded;   // the restore under way called a death off
 
         // The bridge's named files (savestates), rebuilt on each listing.
         private readonly List<string> _files = new List<string>();
@@ -322,6 +323,13 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RanClock.Tick();
+            // The restore that ended a death takes frames, the player still where he died (under
+            // water, a shark beside him): no new one starts before it is through (T-1601).
+            if (_deathEnded)
+            {
+                if (_busy) DeathHooks.HeldFrame = Time.frameCount;
+                else _deathEnded = false;
+            }
             // A waiting greeble record never acts in another game.
             if (PlayerRef.AtTitleScreen && _greebles != null) _greebles.Clear();
             if (PlayerRef.AtTitleScreen && _breakables != null) _breakables.Clear();
@@ -1018,7 +1026,12 @@ namespace ForestOverlay.Modules
                 FullLoad(file, what + " with load", after);
                 return;
             }
-            if (death.Length > 0) Ctx.Log.LogInfo("Savestate restore " + what + ": " + death + ".");
+            if (death.Length > 0)
+            {
+                Ctx.Log.LogInfo("Savestate restore " + what + ": " + death + ".");
+                _deathEnded = true;
+                DeathHooks.HeldFrame = Time.frameCount;
+            }
             // A spot past the vault door on a save that has not opened it:
             // the endgame first, as a Full load does (EndgameLoader).
             bool tried = _endgameTried;

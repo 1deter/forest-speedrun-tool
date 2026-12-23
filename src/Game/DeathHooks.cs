@@ -100,6 +100,7 @@ namespace ForestOverlay.Game
         /// stamps the frame while it does; it lapses by itself two frames after the last stamp):
         /// no way to die counts: CheckDeath, Fell and (Game/DeathTools) a shark's bite do nothing. Not the game's god mode, which
         /// puts health to 100 every Update: a spot captured at 40 health must start at 40.
+        /// A restore that ended a death stamps it too, until it is through (SavestateModule).
         public static int HeldFrame = -1000;
         public static bool Held() { return Time.frameCount - HeldFrame <= 2; }
 

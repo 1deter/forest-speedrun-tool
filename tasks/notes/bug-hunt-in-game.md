@@ -166,15 +166,16 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 - Run file alone, in a New game run, On death = the game's own death (a run from a category's run save ends at the title, as for every death): at the second bite the timer stops and the log says `Death (Real, ...)` once. With Restart run on death: the next attempt starts, no dead camera 7 s later. With Reload save: it reloads, the same.
 - Practice file, at a spot, On death = restart the spot: back at the spot with full health, no dead camera within 15 s.
 - A third bite within the 7 s: still one death in the log. Noclip and a spot waiting for the first move: two bites do nothing, as before.
-- A real drowning in a run (stay under until dead): the timer stops at the death. Count the `Death (` lines until the title: more than one is I-0632, not this task.
+- A real drowning in a run (stay under until dead): the timer stops at the death. One `Death (` line until the title is T-1602.
 
 ## T-1601 A spot restarted after a death in the water stays
 
 Uploads off, practice file, On death = the game's own death. `Stats.HitShark 55` twice stands in for a shark.
 - At a spot with a saved start: two bites, RESTART 3 s later. The log says `ended the game's death (KillMeFast pending)`; full health, the player walks, looks, jumps and opens the inventory; no dead camera and no title for 20 s.
 - The same with the restart 9 s after the bites (dead camera on): `GameOver pending`, the same result.
-- The same after a real drowning (stay under until dead), 3 s and 9 s after the death. Swim again afterwards: air drains and comes back as always.
-- A spot with no saved start, and a Go: two bites, then the key 3 s later: moved there, no dead camera, no title for 20 s.
+- The same after a real drowning (stay under until dead), 3 s and 9 s after the death: the HUD (health, messages) is back both times, and nothing kills for 20 s. Swim again afterwards: air drains and comes back as always.
+- A spot with no saved start, and a Go: two bites, then the key 3 s later: moved there, health 100, no dead camera, no title for 20 s.
+- Open the book, two bites, restart 9 s later: the HUD is back, and stays right after opening and closing the book.
 - Die again at the spot after each: it counts as a new death.
 
 ## T-1602 One drowning is one death

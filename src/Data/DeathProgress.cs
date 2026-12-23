@@ -30,6 +30,16 @@ namespace ForestOverlay.Data
             "resetInjuredBool", "disablePlayerControl", "EnableGhostMode",
         };
 
+        /// How often HudGui.ShowHud(true) is due to end a death. ShowHud is a counter
+        /// (each hide needs its own show) and a drowning queues one KillMeFast per hit,
+        /// each hiding the HUD again: from `now` back to what it was `before` the death.
+        /// Either unknown (-1): once, as the game's own wake-up.
+        public static int HudShows(int before, int now)
+        {
+            if (before < 0 || now < 0) return 1;
+            return now > before ? now - before : 0;
+        }
+
         /// What shows the death still playing, for the log; "" when nothing
         /// does. `pending` is the first sign Invoke still queued, or null.
         public static string Reason(bool dead, bool hanging, bool dragAway, bool deathView, string pending, bool deadCam)

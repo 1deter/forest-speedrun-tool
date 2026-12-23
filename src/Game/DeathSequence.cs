@@ -63,11 +63,15 @@ namespace ForestOverlay.Game
         private static int _cullingMask;
         private static float _near, _far;
 
+        // HudGui's count of hides when the death started; -1 = not known.
+        private static int _hudBefore = -1;
+
         /// DeathHooks: the game's own death is about to play.
         public static void Started()
         {
             try
             {
+                _hudBefore = HudHides(Static(SceneType(), "HudGui"));
                 Camera cam = Static(LocalPlayer(), "MainCam") as Camera;
                 if (cam == null) return;
                 _cullingMask = InventoryCamHold.Mask(cam);
@@ -81,6 +85,7 @@ namespace ForestOverlay.Game
         /// A load finished: a new player, nothing of an earlier death.
         public static void Forget()
         {
+            _hudBefore = -1;
             _haveCam = false;
         }
 
@@ -138,6 +143,9 @@ namespace ForestOverlay.Game
                 Cameras(local);
                 Hud(local, stats);
                 DeathTools.ClearBlood();
+                // Left at 0, the next hit kills: under water before the restore has put the save's back, after a Go at any time.
+                object health = Get(stats, "Health");
+                if (health is float && (float)health < 1f) DeathHooks.RestoreHealth(stats);
 
                 // Whatever still shows the death means a step did not take:
                 // the caller loads instead.
@@ -353,9 +361,18 @@ namespace ForestOverlay.Game
         private static void Hud(Type local, object stats)
         {
             object hud = Static(SceneType(), "HudGui");
-            if (hud != null) Call(hud, "ShowHud", true);
+            if (hud != null)
+                for (int n = DeathProgress.HudShows(_hudBefore, HudHides(hud)); n > 0; n--) Call(hud, "ShowHud", true);
+            _hudBefore = -1;
             object scene = Get(stats, "sceneInfo");
             if (scene != null) Call(scene, "EnableMusic");
+        }
+
+        // HudGui's private counter (IL: ShowHud(false) adds one, true takes one off); -1 = not there.
+        private static int HudHides(object hud)
+        {
+            object n = hud != null ? Get(hud, "_hudCameraOffCounter") : null;
+            return n is int ? (int)n : -1;
         }
 
         // ------------------------------------------------------------------
