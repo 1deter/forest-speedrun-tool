@@ -48,7 +48,7 @@ namespace ForestOverlay.Modules
             });
             ctx.Commands.Add(this, 20, new CommandDef
             {
-                Name = "set", Does = "Change a setting", Keywords = "setting option config", Examples = new[] { "set timer opacity 80" },
+                Name = "set", Does = "Change a setting", Keywords = "setting option config", Examples = new[] { "set timer backdrop 80" },
                 Args = SetArgs, Run = Set,
             });
             DeclareOwn(ctx.Commands);

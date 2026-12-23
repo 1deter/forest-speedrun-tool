@@ -5,7 +5,7 @@ namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
     // What the command line's `set` calls a setting (T-1441): its label in
-    // small letters, Edit HUD's with their piece in front ("timer opacity"),
+    // small letters, Edit HUD's with their piece in front ("timer backdrop"),
     // and two that would read the same with their group's heading. Pure.
     // ------------------------------------------------------------------
     public static class SettingNames
