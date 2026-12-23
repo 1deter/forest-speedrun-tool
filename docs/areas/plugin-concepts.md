@@ -544,7 +544,10 @@ concept before changing its feature. Where the code lives:
   (T-1181). A Go to any spot, a Go to, or a restart to a spot with no start
   state, during a replay (or its wait for a cave's walls) leaves them where it
   puts them, with that same bag, hands, logs and upgrades (T-1357); a restart
-  to a spot with a start state loads that start's. The time of day,
+  to a spot with a start state loads that start's, and when that start fails
+  to restore ("teleported only") their own bag comes back (I-0526). A Go is
+  refused while a restore runs, a WATCH loading its start too (I-0527). The
+  time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
   move as recorded, in the picture alone; at the end
