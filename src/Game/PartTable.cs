@@ -92,7 +92,7 @@ namespace ForestOverlay.Game
         public const string Cams = "CamController";
         /// Its pieces are switched to the finished look one by one.
         public const string Blueprint = "Craft_Structure";
-        /// `BuildIngredients.SetBuilt` puts a finished piece on this layer; a blueprint's own gets no sun.
+        /// `BuildIngredients.SetBuilt` puts a finished piece on this layer; a blueprint's own gets no sun (IL, and a picture of 2026-12-23; the sun's mask was not read).
         public const int BuiltLayer = 21;
         public const string CamsField = "Cams";
         /// How a thing made from a resource is named in a key.
