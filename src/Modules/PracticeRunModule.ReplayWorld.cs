@@ -64,6 +64,7 @@ namespace ForestOverlay.Modules
         private float _watchPendingUntil;
         private bool _replayOfComparison; // asked for as the comparison run's; a Full load plays that one as a recording
         private int _watchSeq;
+        private int _watchRestores;       // RestoresBegun once the WATCH had asked for its start (I-0379)
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
         private CaveState _startCave, _appliedCave;
@@ -133,7 +134,14 @@ namespace ForestOverlay.Modules
                 _practice.RestoreForReplay(spot, delegate(string error) { StartAfterRestore(seq, take, compared, spot, logName, error); });
             }
             finally { _ownRestore = false; }
+            _watchRestores = RestoresBegun();
             return _camOn || _watchPending;
+        }
+
+        private int RestoresBegun()
+        {
+            if (_savestates == null) _savestates = Host.Find<SavestateModule>();
+            return _savestates != null ? _savestates.RestoresBegun : 0;
         }
 
         /// Where the runner stands, kept once for the put-back (a replay that follows another keeps the first's).
@@ -595,13 +603,19 @@ namespace ForestOverlay.Modules
         private void OnRestartDuringReplay() { LeaveReplayToTheRunner("a restart"); }
 
         /// A quick load, a checkpoint or a savestate loaded under a replay that is on, or one waiting for
-        /// its cave's walls (its own start is restored before the camera is): the replay ends before the restore touches the world,
-        /// and the runner stays where the load puts them (I-0375, I-0352).
+        /// its cave's walls (its own start is restored before the camera is) or for its start to load (a
+        /// savestate or a death's reload over it, I-0379): the replay ends before the restore touches the
+        /// world, and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
             // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
-            if (!_camOn && !_wallsWait) return;
-            try { LeaveReplayToTheRunner("a state is restored"); }
+            bool loading = !_wallsWait && ReplayWorld.DropsLoad(WatchLoading, _ownRestore, RestoresBegun(), _watchRestores);
+            if (!_camOn && !_wallsWait && !loading) return;
+            try
+            {
+                if (loading && !_watchCancelled) CamRefused("A state was loaded.", "a state was loaded");
+                LeaveReplayToTheRunner("a state is restored");
+            }
             catch (System.Exception e)
             {
                 // Never into the restore that called this. The WATCH place is the load's now.

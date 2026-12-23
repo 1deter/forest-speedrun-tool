@@ -104,6 +104,14 @@ namespace ForestOverlay.Data
             return start.InCave && !string.IsNullOrEmpty(start.Cave) && !start.Same(now);
         }
 
+        /// A restore begins while a WATCH's start is still loading: the WATCH is dropped when the
+        /// restore is not its own (I-0379). `begun`: the restores begun now; `asked`: that count
+        /// once the WATCH had asked for its own; `own`: it is asking right now.
+        public static bool DropsLoad(bool loading, bool own, int begun, int asked)
+        {
+            return loading && !own && begun != asked;
+        }
+
         /// The run has entered the endgame by the time last asked for: the
         /// lab is needed.
         public bool LabNeeded { get { return _lab; } }

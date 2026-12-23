@@ -99,6 +99,16 @@ namespace ForestOverlay.Modules
             return delegate { return mine != _inPlaceSeq; };
         }
 
+        /// Counts the restores begun (a restore going on after its endgame came in is the same one):
+        /// a WATCH loading its start tells another restore from its own (I-0379).
+        public int RestoresBegun { get; private set; }
+
+        private void RestoreBegins(bool goingOn)
+        {
+            if (!goingOn) RestoresBegun++;
+            ReplayEnemies.StateRestored();   // a replay ends, and its hold on the enemies, before the restore rebuilds them
+        }
+
         private int _handsSeq;   // a newer put-back, or a restart that equips its own
 
         /// What the hands hold and what is worn (the rebreather, the warm suit:
@@ -858,7 +868,7 @@ namespace ForestOverlay.Modules
         private void FullLoad(SavestateFile f, string what, Action<string> done)
         {
             Ctx.Practice.Mark("savestate restore (load)");
-            ReplayEnemies.StateRestored();   // a replay's hold on the enemies ends before the restore rebuilds them
+            RestoreBegins(false);
             PickupKeeper.Armed = true;
             CloseMenuBeforeLoad();
             _greebles.Restore(f.Greebles, false);
@@ -993,7 +1003,7 @@ namespace ForestOverlay.Modules
                 _busySince = Time.realtimeSinceStartup;
                 // The restore begins here, not when the endgame is in (1 to 30 s later): a
                 // replay ends now, before its caves switch or Esc moves the runner (T-1172).
-                ReplayEnemies.StateRestored();
+                RestoreBegins(false);
                 Ctx.Runner.StartCoroutine(EndgameFirst(data, unloadStreaming, presentPickups, what, savedInCave, file, after));
                 return;
             }
@@ -1003,7 +1013,7 @@ namespace ForestOverlay.Modules
             bool transformRunning = Ctx.Events != null && Ctx.Events.CutsceneRunning == MeganKeeper.TransformEvent;
             bool meganSeated = file != null && _megan.LiveSeated();
             Ctx.Practice.Mark("savestate restore (in place)");
-            ReplayEnemies.StateRestored();   // a replay's hold on the enemies ends before the restore rebuilds them
+            RestoreBegins(tried);
             PickupKeeper.Armed = true;
             BossHold.Arm();
             CaveMapRedraw.Arm();
@@ -2859,7 +2869,7 @@ namespace ForestOverlay.Modules
             if (MustLoad(f, what))
             {
                 Ctx.Practice.Mark("savestate restore (load)");
-                ReplayEnemies.StateRestored();   // as FullLoad: before the load spawns anything
+                RestoreBegins(false);   // as FullLoad: before the load spawns anything
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);
@@ -2987,7 +2997,7 @@ namespace ForestOverlay.Modules
             if (s.StartRestoreWithLoad || MustLoad(f, what))
             {
                 Ctx.Practice.Mark("savestate restore (load)");
-                ReplayEnemies.StateRestored();   // as FullLoad: before the load spawns anything
+                RestoreBegins(false);   // as FullLoad: before the load spawns anything
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);
