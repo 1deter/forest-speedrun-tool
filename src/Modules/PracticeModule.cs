@@ -2601,7 +2601,7 @@ namespace ForestOverlay.Modules
         private void CaptureStartNow(Segment s)
         {
             if (!ReferenceEquals(s, _selected) && !_library.All.Contains(s)) return;   // deleted since the ask
-            bool hadSpawn = s.HasSpawn;
+            bool hadStart = s.HasSpawn && _savestates.HasStartState(s);   // a spot with no start keeps the new place
             Vector3 at = s.SpawnPosition;
             float yaw = s.SpawnYaw, pitch = s.SpawnPitch;
             string cave = s.Cave;
@@ -2617,11 +2617,11 @@ namespace ForestOverlay.Modules
             _savestates.CaptureStartState(s, delegate(string error)
             {
                 RefreshStartStateLabel(s);
+                if (error != null && !hadStart) { StartStatus("Not saved: " + error); return; }
                 if (error != null)
                 {
                     // The start is still the old one, so its place is too: a restart restores the
                     // one and teleports to the other.
-                    s.HasSpawn = hadSpawn;
                     s.SpawnPosition = at;
                     s.SpawnYaw = yaw;
                     s.SpawnPitch = pitch;
