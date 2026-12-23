@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1768 log calls.
+338 prefixes from 1773 log calls.
 
 ## `ActionRecorder`
 
@@ -2791,8 +2791,10 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: category page opened - <c.Name>.`
 - info `Runs tab: not-valid warning closed, no run.` (x2)
 - info `Runs tab: not-valid warning shown - <..>.`
+- info `Runs tab: opened on the sent run (<cat.Name>).`
 - info `Runs tab: rules closed.` (x2)
 - info `Runs tab: rules opened - <cat.Name>.`
+- info `Runs tab: the sent run not opened - <..>.`
 - warning `Runs tab: no spawn map picture in the DLL (shipped/island-map.jpg).`
 - warning `Runs tab: the spawn map picture did not load - <ex.Message>`
 - warning `Runs tab: the spawn map picture did not load.`
@@ -3220,8 +3222,11 @@ Written by RunTimerModule.Panel.cs; info.
 ## `SrcSend`
 
 Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send, delete and send again with speedrun.com's answer, a sent run's state read later, and in the Dev build the stand-in in use.
-Written by SrcSendModule.Box.cs, SrcSendModule.Edit.cs, SrcSendModule.cs; info / warning.
+Written by SrcSendModule.Alerts.cs, SrcSendModule.Box.cs, SrcSendModule.Edit.cs, SrcSendModule.cs; info / warning.
 
+- info `SrcSend: asking speedrun.com how <ask.Count> sent run<..>`
+- info `SrcSend: notice - <no.What> <no.Why>`
+- info `SrcSend: notice - <ok.What> <ok.Why>`
 - info `SrcSend: CTRL V - <..>.`
 - info `SrcSend: box closed (<by>)<..>`
 - info `SrcSend: box closed - the window could not open here.`

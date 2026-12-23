@@ -5,7 +5,8 @@ namespace ForestOverlay.Data
     // link (T-1033, T-1037; docs/mocks/T-1033.html rev 2). speedrun.com's
     // API has no edit for a runner, so an edit is a delete and a new send.
     //
-    // The order, so that a run is never lost:
+    // The order, so that a run or its link is never lost (the new link is in the
+    // sent-runs file before any of it, SentRuns.KeepLink):
     //   1 a send again first reads what the new send needs (SrcSend.Resolve):
     //     what can fail without deleting anything fails here;
     //   2 GET /runs/{id}: how the run stands now (the game's own read can be

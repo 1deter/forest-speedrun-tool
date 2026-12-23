@@ -395,6 +395,8 @@ namespace ForestOverlay.Data
             Verdict = r.Reason ?? "";
             SentVideo = Video;
             RunId = r.SrcRunId ?? ""; Weblink = r.Weblink ?? "";
+            string next = SrcSend.VideoLink(r.Next);   // a send again that did not go through: its link is still in
+            if (next != null && next != SentVideo) { Video = next; State = SrcBoxState.Link; return; }
             State = Status != SrcSend.Rejected ? SrcBoxState.Sent : Video.Length > 0 ? SrcBoxState.Link : SrcBoxState.NoLink;
         }
 
@@ -554,6 +556,10 @@ namespace ForestOverlay.Data
         public string Status = SrcSend.Waiting;   // new / verified / rejected / deleted
         public string Reason = "";
         public string Video = "";
+        /// The link of a send again that has not gone through ("" none): the box opens with it.
+        public string Next = "";
+        /// The link the next send starts with.
+        public string LinkNext { get { return Next.Length > 0 ? Next : Video; } }
         public long CheckedMs;                     // unix ms of the last status read
         /// What a notice names and its key opens (T-1034): the website's category id, its name, the time.
         public string CategoryId = "", Category = "";
@@ -562,7 +568,7 @@ namespace ForestOverlay.Data
         public bool Told;
     }
 
-    /// The sent runs' file (one line each, tab-separated, "forest-src-sent 1" first). The last four fields came
+    /// The sent runs' file (one line each, tab-separated, "forest-src-sent 1" first). The last five fields came
     /// with T-1033; a line without them is a run whose end the runner has seen in the Runs tab.
     public static class SentRuns
     {
@@ -586,6 +592,7 @@ namespace ForestOverlay.Data
                 r.CategoryId = f[7]; r.Category = f[8];
                 long.TryParse(f[9], NumberStyles.Integer, CultureInfo.InvariantCulture, out r.TimerMs);
                 r.Told = f[10] == "1";
+                r.Next = f.Length > 11 ? f[11] : "";
             }
             return list;
         }
@@ -598,7 +605,7 @@ namespace ForestOverlay.Data
                   .Append(Clean(r.Status)).Append('\t').Append(Esc(r.Reason)).Append('\t').Append(Clean(r.Video)).Append('\t')
                   .Append(r.CheckedMs.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(Clean(r.CategoryId)).Append('\t')
                   .Append(Clean(r.Category)).Append('\t').Append(r.TimerMs.ToString(CultureInfo.InvariantCulture)).Append('\t')
-                  .Append(r.Told ? '1' : '0').Append('\n');
+                  .Append(r.Told ? '1' : '0').Append('\t').Append(Clean(r.Next)).Append('\n');
             return sb.ToString();
         }
 
@@ -614,7 +621,19 @@ namespace ForestOverlay.Data
         public static string LinkFor(List<SentRun> runs, string attemptId)
         {
             SentRun r = Last(runs, attemptId);
-            return r != null ? r.Video : "";
+            return r != null ? r.LinkNext : "";
+        }
+
+        /// A send of an attempt sent before starts with `video`: noted, so however it ends the link is there
+        /// (a first send has no line yet). "": back to the link it has. False: nothing to write.
+        public static bool KeepLink(List<SentRun> runs, string attemptId, string video)
+        {
+            SentRun r = Last(runs, attemptId);
+            if (r == null) return false;
+            string next = video == r.Video ? "" : video ?? "";
+            if (next == r.Next) return false;
+            r.Next = next;
+            return true;
         }
 
         private static SentRun Last(List<SentRun> runs, string attemptId)

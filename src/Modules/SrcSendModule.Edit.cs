@@ -37,7 +37,7 @@ namespace ForestOverlay.Modules
             SentRun old = SentOf(run.AttemptId);
             SrcSend.Answer a = new SrcSend.Answer { Kind = SrcSend.Outcome.Deleted };   // no record: a status read found it gone
             if (old != null)
-                yield return Ctx.Runner.StartCoroutine(TakeDown(old, old.Video, key, delegate(SrcSend.Answer d) { a = d; }));
+                yield return Ctx.Runner.StartCoroutine(TakeDown(old, old.LinkNext, key, delegate(SrcSend.Answer d) { a = d; }));
             _sending.Remove(run.AttemptId);
             if (ReferenceEquals(run, _run)) _box.DeleteAnswered(a);
             if (a.Kind != SrcSend.Outcome.Deleted) Ctx.Log.LogWarning("SrcSend: not deleted - " + a.Reason + ".");
@@ -53,7 +53,7 @@ namespace ForestOverlay.Modules
                 delegate(long c, string b, string e) { code = c; body = b; }));
             string status, reason;
             SrcSend.Answer a = SrcEdit.Before(old.SrcRunId, code, body, out status, out reason);
-            if (a == null || a.Kind == SrcSend.Outcome.Verified) Stands(old, status, reason);
+            if (a == null || a.Kind == SrcSend.Outcome.Verified) Stands(old, status, reason, body, true);
             if (a == null)
             {
                 code = 0; body = null;
@@ -71,17 +71,26 @@ namespace ForestOverlay.Modules
             r.Status = SrcSend.Deleted;
             r.Reason = "";
             r.Video = next;
+            r.Next = "";
             SaveSent();
             Ctx.Log.LogInfo("SrcSend: run " + r.SrcRunId + " is no longer on speedrun.com; it can be sent again.");
         }
 
-        // A run's state as just read.
-        private void Stands(SentRun r, string status, string reason)
+        // A run's state as just read (`body`). `shown`: where the runner sees it, so VERIFIED needs no notice
+        // (a rejected run is known once it is opened, Opened).
+        private void Stands(SentRun r, string status, string reason, string body, bool shown)
         {
             r.CheckedMs = NowMs();
             bool changed = status != r.Status || reason != r.Reason;
             r.Status = status;
             r.Reason = reason;
+            if (status == SrcSend.Verified)
+            {
+                long listed = SrcAlerts.ListedMs(body);   // a moderator may have retimed it
+                if (listed > 0) r.TimerMs = listed;
+                if (shown) r.Told = true;
+            }
+            else if (changed) r.Told = false;
             SaveSent();
             if (changed) Ctx.Log.LogInfo("SrcSend: run " + r.SrcRunId + " on speedrun.com is now " + status + (reason.Length > 0 ? " - " + reason : "") + ".");
         }

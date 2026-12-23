@@ -509,7 +509,7 @@ namespace ForestOverlay.Modules
 
             // one band: #rank NAME, the date (and the rank when set) grey at its right; a sent run's state beside it (T-1010)
             SentRun sent = ranked == null && v.IsOwn && _src != null ? _src.SentOf(run.AttemptId) : null;
-            if (sent != null) _src.WantStatus(run.AttemptId);
+            if (sent != null) { _src.WantStatus(run.AttemptId); _src.Opened(sent); }
             GUIContent state = sent == null || run.SrcUrl.Length > 0 ? null : sent.Status == SrcSend.Rejected ? RejectedWord
                              : sent.Status == SrcSend.Waiting ? AwaitingWord : null;
             DrawPickBand(rw, v.Band, v.BandAside, v.H1W, state, state == RejectedWord ? MenuRows.Red : MenuRows.Yellow);

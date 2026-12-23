@@ -121,6 +121,7 @@ namespace ForestOverlay.Modules
             }
             TickLink();
             TickStatus();
+            TickAlerts();
         }
 
         // --- the sent runs -----------------------------------------------------------
@@ -171,10 +172,11 @@ namespace ForestOverlay.Modules
             if (r == null) return;
             _statusBusy = true;
             r.CheckedMs = NowMs();
-            Ctx.Runner.StartCoroutine(ReadStatus(r));
+            Ctx.Runner.StartCoroutine(ReadStatus(r, true));
         }
 
-        private IEnumerator ReadStatus(SentRun r)
+        // `shown`: for the Runs tab, which says how the run stands, so no notice about it is owed.
+        private IEnumerator ReadStatus(SentRun r, bool shown)
         {
             long code = 0; string body = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SrcSend.RunUrl(r.SrcRunId), null, null, null, Timeout,
@@ -182,13 +184,13 @@ namespace ForestOverlay.Modules
             _statusBusy = false;
             string status, reason;
             if (r.Status == SrcSend.Deleted || _sending.Contains(r.AttemptId)) yield break;   // deleted while this was read
-            if (SrcEdit.Gone(code, body)) { Forget(r, r.Video); yield break; }
+            if (SrcEdit.Gone(code, body)) { Forget(r, r.LinkNext); yield break; }
             if (code != 200 || !SrcSend.ReadStatus(body, out status, out reason))
             {
                 Ctx.Log.LogWarning("SrcSend: run " + r.SrcRunId + "'s state on speedrun.com not read (HTTP " + code + ").");
                 yield break;
             }
-            Stands(r, status, reason);
+            Stands(r, status, reason, body, shown);
         }
 
         private static long NowMs() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }

@@ -81,6 +81,8 @@ namespace ForestOverlay.Modules
             if (_box.StepBack()) { Ctx.Log.LogInfo("SrcSend: the delete left (" + by + "), nothing deleted."); return false; }   // the question first
             if (!_box.CanLeave) return false;   // BACK waits while sending or deleting (mock SENDING, DELETING)
             _boxOpen = false;
+            // left with the sent run's own link: one that did not go through before is given up
+            if (_box.State == SrcBoxState.Sent && _run != null && SentRuns.KeepLink(_sent, _run.AttemptId, "")) SaveSent();
             Ctx.Log.LogInfo("SrcSend: box closed (" + by + ")" + (_box.OnSrc || _box.State == SrcBoxState.Deleted ? "." : ", nothing sent."));
             return true;
         }
@@ -165,6 +167,7 @@ namespace ForestOverlay.Modules
             if (_run == null) return;
             if (!KeySaved) { ToSettings(); return; }   // the key went while the box was open
             if (!_box.Begin()) return;
+            if (SentRuns.KeepLink(_sent, _run.AttemptId, _box.Video)) SaveSent();
             Ctx.Log.LogInfo("SrcSend: sending " + _run.Category + " " + _run.Time + " to speedrun.com.");
             _sending.Add(_run.AttemptId);
             Ctx.Runner.StartCoroutine(SendNow(_run, _box.Video, _key.Value));

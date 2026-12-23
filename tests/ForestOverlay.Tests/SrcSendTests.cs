@@ -374,6 +374,69 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheStartSaysWhatCameOfSentRuns()
+        {
+            Func<string, string, string, bool, SentRun> run = (a, id, st, told) =>
+                new SentRun { AttemptId = a, SrcRunId = id, Status = st, Told = told, Category = "Any%", TimerMs = 668500 };
+            List<SentRun> runs = new List<SentRun>
+            {
+                run("a1", "r1", SrcSend.Rejected, false), run("a1", "r2", SrcSend.Waiting, false),   // sent again: the last counts
+                run("a2", "r3", SrcSend.Verified, true), run("a3", "r4", SrcSend.Deleted, false),
+                run("a4", "r5", SrcSend.Rejected, true),
+            };
+            Assert.Equal("r2", Assert.Single(SrcAlerts.ToRead(runs)).SrcRunId);
+            Assert.Null(SrcAlerts.Of(runs, SrcSend.Verified));
+            Assert.Null(SrcAlerts.Of(runs, SrcSend.Rejected));
+
+            runs.Add(run("a5", "r6", SrcSend.Verified, false));
+            SrcAlerts.Alert ok = SrcAlerts.Of(runs, SrcSend.Verified);
+            Assert.Equal("RUN VERIFIED", ok.What);
+            Assert.Equal("Any% 11:08.500", ok.Why);
+            runs.Add(run("a6", "r7", SrcSend.Rejected, false));
+            Assert.Equal(2, SrcAlerts.ToRead(runs).Count);   // not opened yet: asked again
+            runs.Add(run("a7", "r8", SrcSend.Rejected, false));
+            SrcAlerts.Alert no = SrcAlerts.Of(runs, SrcSend.Rejected);
+            Assert.Equal("2 RUNS REJECTED", no.What);
+            Assert.Equal("", no.Why);
+            Assert.Equal("r8", no.Runs[1].SrcRunId);
+
+            for (int i = 0; i < 30; i++) runs.Add(run("w" + i, "x" + i, SrcSend.Waiting, false));
+            Assert.Equal(SrcAlerts.MaxReads, SrcAlerts.ToRead(runs).Count);
+            Assert.Equal("x29", SrcAlerts.ToRead(runs)[19].SrcRunId);
+
+            Assert.Equal(670100, SrcAlerts.ListedMs("{\"data\":{\"times\":{\"primary\":\"PT11M10.1S\",\"primary_t\":670.1}}}"));
+            Assert.Equal(0, SrcAlerts.ListedMs("{\"data\":{}}"));
+            Assert.Equal(0, SrcAlerts.ListedMs(null));
+        }
+
+        [Fact]
+        public void TheLinkOfASendThatDidNotGoThroughIsStillThere()
+        {
+            // still on speedrun.com: the box opens with the new link, ready to go again
+            List<SentRun> runs = new List<SentRun> { Sent(SrcSend.Waiting, "") };
+            Assert.True(SentRuns.KeepLink(runs, "a1", "https://youtu.be/two"));
+            Assert.False(SentRuns.KeepLink(runs, "a1", "https://youtu.be/two"));   // nothing to write
+            Assert.False(SentRuns.KeepLink(runs, "a9", "https://youtu.be/two"));   // a first send has no line
+            List<SentRun> back = SentRuns.Parse(SentRuns.Write(runs));
+            Assert.Equal("https://youtu.be/one", back[0].Video);
+            SrcBox b = new SrcBox();
+            b.ResetSent(back[0]);
+            Assert.Equal("https://youtu.be/two", b.Video);
+            Assert.Equal("https://youtu.be/one", b.SentVideo);
+            Assert.True(b.CanSend);
+            Assert.True(SentRuns.KeepLink(back, "a1", "https://youtu.be/one"));    // its own link back: given up
+            b.ResetSent(back[0]);
+            Assert.Equal(SrcBoxState.Sent, b.State);
+
+            // deleted, the send failed twice, another link the second time: the last one is kept
+            back[0].Status = SrcSend.Deleted;
+            Assert.True(SentRuns.KeepLink(back, "a1", "https://youtu.be/three"));
+            back = SentRuns.Parse(SentRuns.Write(back));
+            Assert.Null(SentRuns.Find(back, "a1"));
+            Assert.Equal("https://youtu.be/three", SentRuns.LinkFor(back, "a1"));
+        }
+
+        [Fact]
         public void ADeletedRunCountsAsNotSentAndKeepsItsLink()
         {
             List<SentRun> runs = new List<SentRun>

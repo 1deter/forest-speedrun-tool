@@ -71,6 +71,31 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Runs tab: category page opened - " + c.Name + ".");
         }
 
+        private string _goAttempt;
+
+        /// A notice's key (a rejected run, T-1034): `row` is the attempt; the tab opens on its category, on MINE, with it picked.
+        public override void ShowTarget(int page, string row) { if (!string.IsNullOrEmpty(row)) _goAttempt = row; }
+
+        private void GoToSentRun()
+        {
+            string id = _goAttempt;
+            _goAttempt = null;
+            SentRun sent = _src != null ? _src.SentOf(id) : null;
+            if (sent == null || _runMode == null) return;
+            RunCategory cat = null;
+            List<RunCategory> all = _runMode.Categories;
+            for (int i = 0; i < all.Count; i++) if (all[i].Id == sent.CategoryId) { cat = all[i]; break; }
+            if (cat == null || (!ReferenceEquals(cat, _runMode.PickedCategory) && !_runMode.PickCategory(cat)))
+            {
+                Ctx.Log.LogInfo("Runs tab: the sent run not opened - " + (cat == null ? "its category is not in the list" : "a run is on") + ".");
+                return;
+            }
+            _nav.OpenPage();
+            SetView(CategoryBoard.Mine, cat);
+            _pickedId = id;
+            Ctx.Log.LogInfo("Runs tab: opened on the sent run (" + cat.Name + ").");
+        }
+
         private void GoToList()
         {
             _nav.OnList = true;
