@@ -139,6 +139,7 @@ namespace ForestOverlay.Modules
             if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); ForgetHeldHeights(); TabOpenedNav(); }   // a stale line from last time is not shown again
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
+            if (showing && _goAttempt != null) GoToSentRun();   // after the tab opened its own way
             _wasShowing = showing;
             if (_own != null) _own.Poll();   // once a frame, outside OnGUI: a read's answer never lands between the Layout and Repaint passes
             if (showing && _upload != null) _upload.RefreshText();

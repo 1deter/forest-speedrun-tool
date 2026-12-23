@@ -1859,6 +1859,29 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   time stays real time*), on PC, with the category's subcategory value
   and no comment; a runner who sends nothing to the website yet is
   linked once its first send makes the account.
+  **Changing a sent run** (T-1033, T-1037; mock `docs/mocks/T-1033.html`
+  rev 2; author, 2026-12-20: "the cleanest solution is to delete the
+  submission and re-upload it"; 2026-12-23: "speedrun.com follow-ups seem
+  fine too - i'll work deeper through everything again later once it's
+  built"): a run that waits for verification has EDIT on the Runs tab. It
+  opens the sent box: DEL asks once and deletes the run from speedrun.com
+  (it stays in the game), another link and ENTER deletes it and sends it
+  again. A verified run is never touched from the game. **Only the video
+  link can be edited, not the time** (the mock's own pick, not the
+  author's word yet: category, difficulty, time and date are what the game
+  recorded). Built (Claude's picks): what the new send needs is read before
+  the old run is deleted, so most failures happen with nothing lost; the
+  file says "deleted", with the new link, before the new send goes out; a
+  rejected run speedrun.com will not delete is left there and the new one
+  sent, as before. **Notices** (T-1034, same mock): with a key saved the
+  game asks at its start how the waiting runs stand and says so on the
+  title screen only, never in a run: RUN VERIFIED once, with the time
+  speedrun.com lists; RUN REJECTED with the key to the run, at each start
+  until it was opened. Several at once are one line with their number and
+  names. Where the Runs tab cannot show the run (the practice file, uploads
+  off, a run sent before the file kept its category) there is no key: the
+  line gives the moderator's reason, once. The newest 20 waiting runs are
+  asked about.
 - **The id move goes out even with sending off** (author, 2026-12-12,
   I-0059): a runner who uploaded before T-0478 and has both sends off
   still makes the one rekey request (it carries only the new random id),

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-340 prefixes from 1785 log calls.
+340 prefixes from 1799 log calls.
 
 ## `ActionRecorder`
 
@@ -2828,8 +2828,11 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: category page opened - <c.Name>.`
 - info `Runs tab: not-valid warning closed, no run.` (x2)
 - info `Runs tab: not-valid warning shown - <..>.`
+- info `Runs tab: opened on the sent run (<cat.Name>).`
 - info `Runs tab: rules closed.` (x2)
 - info `Runs tab: rules opened - <cat.Name>.`
+- info `Runs tab: the sent run is not among the runs shown.`
+- info `Runs tab: the sent run not opened - <..>.`
 - warning `Runs tab: no spawn map picture in the DLL (shipped/island-map.jpg).`
 - warning `Runs tab: the spawn map picture did not load - <ex.Message>`
 - warning `Runs tab: the spawn map picture did not load.`
@@ -3256,9 +3259,12 @@ Written by RunTimerModule.Panel.cs; info.
 
 ## `SrcSend`
 
-Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send and speedrun.com's answer, a sent run's state read later.
-Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
+Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send, delete and send again with speedrun.com's answer, a sent run's state read later, and in the Dev build the stand-in in use.
+Written by SrcSendModule.Alerts.cs, SrcSendModule.Box.cs, SrcSendModule.Edit.cs, SrcSendModule.cs; info / warning.
 
+- info `SrcSend: asking speedrun.com how <ask.Count> sent run<..>`
+- info `SrcSend: notice - <no.What> <no.Why>`
+- info `SrcSend: notice - <ok.What> <ok.Why>`
 - info `SrcSend: CTRL V - <..>.`
 - info `SrcSend: box closed (<by>)<..>`
 - info `SrcSend: box closed - the window could not open here.`
@@ -3269,9 +3275,18 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
 - info `SrcSend: the box not opened - <..>.`
 - info `SrcSend: the box not opened - this run is being sent.`
-- info `SrcSend: the key speedrun.com refused was removed from this PC.`
+- info `SrcSend: the delete left (<by>), nothing deleted.`
+- warning `SrcSend: the rejected run <old.SrcRunId> stays on speedrun.com - <down.Reason>.`
 - warning `SrcSend: the sent run not opened - <ex.Message>`
 - info `SrcSend: the sent run opened on speedrun.com.`
+- info `SrcSend: DEL - asking before the delete.`
+- info `SrcSend: Dev override - speedrun.com requests go to <SrcSend.Api> (Network.DevSrcApiUrl).`
+- warning `SrcSend: Network.DevSrcApiUrl ignored (<why>) - speedrun.com used.`
+- info `SrcSend: deleting <_run.Category> <_run.Time> from speedrun.com.`
+- warning `SrcSend: not deleted - <a.Reason>.`
+- info `SrcSend: run <r.SrcRunId> is no longer on speedrun.com; it can be sent again.`
+- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
+- info `SrcSend: the key speedrun.com refused was removed from this PC.`
 - info `SrcSend: GET KEY - speedrun.com's key page opened in the browser.`
 - warning `SrcSend: GET KEY - the browser did not open: <ex.Message>`
 - info `SrcSend: PASTE - checking the key with speedrun.com.`
@@ -3282,7 +3297,6 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: finish key - this run was sent already (the Runs tab sends again).`
 - info `SrcSend: key removed from this PC (the account link on the website stays).`
 - info `SrcSend: key saved, speedrun.com account <name>.`
-- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
 - warning `SrcSend: run <r.SrcRunId>'s state on speedrun.com not read (HTTP <code>).`
 - info `SrcSend: sending finished runs to speedrun.com <..>.`
 - warning `SrcSend: the key was not saved - <..>.`

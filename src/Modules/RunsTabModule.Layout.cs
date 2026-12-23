@@ -895,6 +895,7 @@ namespace ForestOverlay.Modules
         {
             _view = view;
             _pickedId = "";
+            _soughtSent = null;
             _pickMsg = "";
             _showTool = false;
             Ctx.Log.LogInfo("Runs tab: board filter - " + view + " (" + cat.Id + ").");

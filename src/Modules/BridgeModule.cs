@@ -784,7 +784,7 @@ namespace ForestOverlay.Modules
             };
             Mark("speedrun.com send box with a made-up run");
             src.Open(run, true);
-            o.Add(src.BoxOpen ? "send box open: " + run.Source + " " + run.Time + " (ENTER sends to speedrun.com for real)"
+            o.Add(src.BoxOpen ? "send box open: " + run.Source + " " + run.Time + " (ENTER sends to " + (SrcSend.Api == SrcSend.RealApi ? "speedrun.com for real" : "the stand-in " + SrcSend.Api) + ")"
                               : "the box did not open (key, Finished runs tick or source; see the SrcSend log line)");
             return null;
         }
