@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1771 log calls.
+340 prefixes from 1806 log calls.
 
 ## `ActionRecorder`
 
@@ -296,6 +296,20 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Collection list failed: <ex.Message>`
+
+## `Command line`
+
+Meaning: The typed command line (T-1441): opened, the line that ran or was not done with what it said, a command that threw and was dropped; a line from its key, the names and keys read from commands.txt, a key changed on Settings > KEYS (T-1442).
+Written by CommandSet.cs, CommandLineModule.Own.cs, CommandLineModule.cs; info / warning / error.
+
+- error `Command line: '<e.Def.Name>' threw while <doing> and is off until restart: <ex>`
+- error `Command line: <e.Owner.Id>'s names threw and are off until restart: <ex>`
+- info `Command line: <..> for <b.Description> (Settings > KEYS).`
+- warning `Command line: <OwnCommands.FileName> not read: <ex.Message>`
+- warning `Command line: <OwnCommands.FileName> not written: <ex.Message>`
+- info `Command line: <_own.Names.Count> named, <_keys.Count> on keys<..>`
+- info `Command line: <..><line><..>`
+- info `Command line: opened.`
 
 ## `Community`
 
@@ -862,6 +876,18 @@ Written by FullCapacityWatch.cs; warning.
 
 - warning `FullCapacityWatch: <ex.Message>`
 - warning `FullCapacityWatch: HudGui.ToggleFullCapacityHud not found - "can't carry any more" is not logged.`
+
+## `Game console`
+
+Meaning: The game's own console commands on the command line (T-1443): once a start, how many are offered and which are left out and why; then what each one run printed, and one that threw.
+Written by GameConsole.cs; info / warning.
+
+- warning `Game console: <_code.Trouble>.`
+- info `Game console: <_methods.Count> commands offered, <_left.Count> left out: <..>.`
+- warning `Game console: <name> threw: <..>`
+- warning `Game console: <name> threw: <ex>`
+- info `Game console: <name>: <..>`
+- warning `Game console: TheForest.DebugConsole not found, none of the game's commands are offered.`
 
 ## `Game controls`
 
@@ -1971,7 +1997,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: <..> the attempt of <..> on '<s.Id>'.`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
 - warning `Practice: could not clear all the times of '<s.Id>'.`
-- warning `Practice: '<gone.Id>' not deleted (the file was not written); it stays in the list.`
+- warning `Practice: '<gone.Id>' not deleted (<..>); it stays in the list.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
 - info `Practice: '<s.Name>' had the id '<old>' of another entry - now '<s.Id>'.`
 - warning `Practice: <..> not saved after re-hashing start states.`
@@ -2339,9 +2365,11 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: not shown, not found in the game: its interface.`
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
+- info `Replay cards: HudGui's fields on no card: <s>.`
+- info `Replay cards: a key on the HUD is not recorded, it stands on <..>.`
 - warning `Replay cards: off for this run, a reading failed: <..>: <e.Message>`
 - info `Replay cards: off, not found: <_none>.`
-- info `Replay cards: watching <_pieces> piece(s)<..>.`
+- info `Replay cards: watching <_pieces> piece(s), <Extra.Count> part(s) of the HUD found by what they stand on<..>.`
 - warning `Replay cards: a building's count and keys are not shown, <what>: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
@@ -2389,6 +2417,7 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 Meaning: Doors, lifts, what breaks, fires, traps, rides and cutscene props in a replay (T-1211 to T-1215): which kinds the recording watches, how many parts of a run are found here, or which one is not shown and why.
 Written by PartStage.cs, PartWatch.cs; info / warning.
 
+- info `Replay parts: <_puts.Count> building(s) of the run still stand here, not drawn before the run built them.`
 - warning `Replay parts: <what>.`
 - info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in<..>.`
 - info `Replay parts: <Status>.`
@@ -2662,6 +2691,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: no site address set (Settings) - categories not checked.`
 - info `Run mode: <_attemptId> ended (<reason>) after <_chain.Steps> step(s), <..>; last code <_chain.Code>.`
 - info `Run mode: <id> got the site's start code after <_clock.ElapsedMilliseconds> ms.`
+- warning `Run mode: an attempt's report not read: <ex.Message>`
 - info `Run mode: attempt <Ctx.Run.Attempt> is <id> (<..>).`
 - warning `Run mode: attempt log not written: <ex.Message>` (x2)
 - warning `Run mode: attempt not closed on shutdown: <ex.Message>`
@@ -2802,8 +2832,11 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: category page opened - <c.Name>.`
 - info `Runs tab: not-valid warning closed, no run.` (x2)
 - info `Runs tab: not-valid warning shown - <..>.`
+- info `Runs tab: opened on the sent run (<cat.Name>).`
 - info `Runs tab: rules closed.` (x2)
 - info `Runs tab: rules opened - <cat.Name>.`
+- info `Runs tab: the sent run is not among the runs shown.`
+- info `Runs tab: the sent run not opened - <..>.`
 - warning `Runs tab: no spawn map picture in the DLL (shipped/island-map.jpg).`
 - warning `Runs tab: the spawn map picture did not load - <ex.Message>`
 - warning `Runs tab: the spawn map picture did not load.`
@@ -3039,14 +3072,16 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Segments: '<s.Id>' not taken out of locations/<..>, it comes back at the next start: <ex.Message>`
-- warning `Segments: <..>: <done>.`
 - info `Segments: <Status> from <_folder>`
 - warning `Segments: <file>:<line> <message>`
 - info `Segments: <fileName> read now, before it is written.`
+- warning `Segments: <fileName>: <done>.`
 - warning `Segments: <fileName>: duplicate segment id <s.Id> skipped.`
 - warning `Segments: <fileName>: segment (<..>) skipped - needs id, start and end.`
+- warning `Segments: <name>: <done>.`
 - warning `Segments: could not look for '<s.Id>' in locations/: <ex.Message>`
-- warning `Segments: could not tidy after an interrupted write of <..>: <ex.Message>`
+- warning `Segments: could not tidy after an interrupted write of <fileName>: <ex.Message>`
+- warning `Segments: could not tidy after an interrupted write of <name>: <ex.Message>`
 
 ## `Settings`
 
@@ -3230,9 +3265,12 @@ Written by RunTimerModule.Panel.cs; info.
 
 ## `SrcSend`
 
-Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send and speedrun.com's answer, a sent run's state read later.
-Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
+Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send, delete and send again with speedrun.com's answer, a sent run's state read later, and in the Dev build the stand-in in use.
+Written by SrcSendModule.Alerts.cs, SrcSendModule.Box.cs, SrcSendModule.Edit.cs, SrcSendModule.cs; info / warning.
 
+- info `SrcSend: asking speedrun.com how <ask.Count> sent run<..>`
+- info `SrcSend: notice - <no.What> <no.Why>`
+- info `SrcSend: notice - <ok.What> <ok.Why>`
 - info `SrcSend: CTRL V - <..>.`
 - info `SrcSend: box closed (<by>)<..>`
 - info `SrcSend: box closed - the window could not open here.`
@@ -3243,9 +3281,18 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
 - info `SrcSend: the box not opened - <..>.`
 - info `SrcSend: the box not opened - this run is being sent.`
-- info `SrcSend: the key speedrun.com refused was removed from this PC.`
+- info `SrcSend: the delete left (<by>), nothing deleted.`
+- warning `SrcSend: the rejected run <old.SrcRunId> stays on speedrun.com - <down.Reason>.`
 - warning `SrcSend: the sent run not opened - <ex.Message>`
 - info `SrcSend: the sent run opened on speedrun.com.`
+- info `SrcSend: DEL - asking before the delete.`
+- info `SrcSend: Dev override - speedrun.com requests go to <SrcSend.Api> (Network.DevSrcApiUrl).`
+- warning `SrcSend: Network.DevSrcApiUrl ignored (<why>) - speedrun.com used.`
+- info `SrcSend: deleting <_run.Category> <_run.Time> from speedrun.com.`
+- warning `SrcSend: not deleted - <a.Reason>.`
+- info `SrcSend: run <r.SrcRunId> is no longer on speedrun.com; it can be sent again.`
+- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
+- info `SrcSend: the key speedrun.com refused was removed from this PC.`
 - info `SrcSend: GET KEY - speedrun.com's key page opened in the browser.`
 - warning `SrcSend: GET KEY - the browser did not open: <ex.Message>`
 - info `SrcSend: PASTE - checking the key with speedrun.com.`
@@ -3256,7 +3303,6 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: finish key - this run was sent already (the Runs tab sends again).`
 - info `SrcSend: key removed from this PC (the account link on the website stays).`
 - info `SrcSend: key saved, speedrun.com account <name>.`
-- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
 - warning `SrcSend: run <r.SrcRunId>'s state on speedrun.com not read (HTTP <code>).`
 - info `SrcSend: sending finished runs to speedrun.com <..>.`
 - warning `SrcSend: the key was not saved - <..>.`
@@ -3481,6 +3527,7 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
+- info `UiMode: Esc closed the search`
 - info `UiMode: Esc left Edit HUD`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..> opened`

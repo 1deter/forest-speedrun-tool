@@ -536,7 +536,7 @@ namespace ForestOverlay.Core
             CloseText();
             _renaming = false;
             string name = _activeCfg.Value;
-            try { File.Delete(PathOf(name)); DropLeftovers(PathOf(name)); }
+            try { SafeFile.Delete(PathOf(name)); }
             catch (Exception ex)
             {
                 ProfileStatus("Not deleted: " + ex.Message);

@@ -27,8 +27,8 @@ namespace ForestOverlay.Game
     // the key. Its mesh is made by the game and nameless, so the run holds its
     // corners, once for all that look alike.
     //
-    // A PICTURE WITHOUT A KEY (the skull at a set trap, guessed to be one from
-    // how it looks, not read) at something built is a prompt with no key
+    // A PICTURE WITHOUT A KEY (the skull at a set trap, BillBoardDangerZone)
+    // at something built is a prompt with no key
     // (PromptSet.NoKey): known from SheenBillboard.OnEnable. Only at
     // buildings: a pickup's glint is in the watcher's own world.
     // ------------------------------------------------------------------
@@ -383,6 +383,33 @@ namespace ForestOverlay.Game
                 catch (Exception) { }
             }
             return _followType != null && _target != null && part != null ? part.GetComponent(_followType) : null;
+        }
+
+        /// Every part below `root`, on or off, that stands on something in the world by itself: none of the key
+        /// icons, and none that stands on the HUD, the book or the bag.
+        public static List<Component> Followers(Transform root)
+        {
+            List<Component> found = new List<Component>();
+            FollowOn(root.gameObject);   // binds
+            if (_followType == null || _target == null) return found;
+            Type icon = _action.DeclaringType;
+            Component[] all = root.GetComponentsInChildren(_followType, true);
+            for (int i = 0; i < all.Length; i++)
+                if (all[i].GetComponent(icon) == null && !Is(_inHud, all[i]) && !Is(_inBook, all[i]) && !Is(_inBag, all[i])) found.Add(all[i]);
+            return found;
+        }
+
+        /// The keys the game shows on its own HUD now, and what each stands on.
+        public static void OnHud(List<Component> icons, List<Transform> on)
+        {
+            for (int i = 0; i < Icons.Count; i++)
+            {
+                Icon n = Icons[i];
+                object follow = n.Shown != null && n.Target != null && n.Shown.gameObject.activeInHierarchy ? _follow(n.Shown) : null;
+                if (follow as UnityEngine.Object == null || !Is(_inHud, follow)) continue;
+                icons.Add(n.Shown);
+                on.Add(n.Target);
+            }
         }
 
         /// The place in the world it stands on now. False when it has none.

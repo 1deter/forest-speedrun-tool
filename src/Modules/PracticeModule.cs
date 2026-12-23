@@ -241,6 +241,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows (T-0957)
+            DeclareCommands(ctx.Commands);
             _eventItems = ctx.Inventory;
 
             _library = new SegmentLibrary(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
@@ -2354,7 +2355,7 @@ namespace ForestOverlay.Modules
             // Here only (author, 2026-10-09, T-0265): the website copy stays
             // until Share -> Delete from the website; the owner can add it
             // back from Import -> Website spots.
-            if (!written) { Ctx.Log.LogWarning("Practice: '" + gone.Id + "' not deleted (the file was not written); it stays in the list."); return; }
+            if (!written) { Ctx.Log.LogWarning("Practice: '" + gone.Id + "' not deleted (" + (inFile ? "the file was not written" : "its old line in locations/ could not be taken out") + "); it stays in the list."); return; }
             Ctx.Log.LogInfo("Practice: deleted '" + gone.Id + "' here" +
                             (files > 0 ? ", " + files + " saved file(s) removed" : files < 0 ? ", its saved files not all removed" : "") +
                             "; any website copy stays.");

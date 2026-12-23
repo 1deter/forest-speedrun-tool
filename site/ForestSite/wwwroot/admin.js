@@ -67,7 +67,7 @@ async function adminPage(tab) {
   let subs, flagged, runners, spots;
   try {
     [subs, flagged, runners, spots] = await Promise.all([adminCall("GET", "/submissions"), adminCall("GET", "/flagged"),
-      adminCall("GET", "/runners"), api("/spots")]);
+      adminCall("GET", "/runners"), adminCall("GET", "/spots")]);
   } catch (e) { return failed(e, "Admin"); }
 
   const tabs = [

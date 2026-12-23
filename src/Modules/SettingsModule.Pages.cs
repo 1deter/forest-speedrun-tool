@@ -334,10 +334,11 @@ namespace ForestOverlay.Modules
             IList<HotkeyMap.Binding> binds = map.Bindings;
             bool practice = map.Find("practice.goToSpot") != null;
             int fv = Ctx.Features != null ? Ctx.Features.Set.Version : 0;
-            if (_kBind.Length != binds.Count || practice != _kPractice || fv != _kFeat)
+            if (_kBind.Length != binds.Count || practice != _kPractice || fv != _kFeat || map.Version != _kOwn)
             {
                 _kPractice = practice;
                 _kFeat = fv;
+                _kOwn = map.Version;
                 _kBind = new HotkeyMap.Binding[binds.Count];
                 _kGroup = new int[binds.Count];
                 _kLabel = new GUIContent[binds.Count];
@@ -368,6 +369,7 @@ namespace ForestOverlay.Modules
             if (changed) _kClash = KeyModes.Flags(_kKeys, _kModes);
         }
 
+        private int _kOwn = -1;    // and the command line's own binds (T-1442)
         private int _kFeat = -1;   // the overlay features' version the key rows were built for (T-0786)
         private float _colW, _rightX;
 

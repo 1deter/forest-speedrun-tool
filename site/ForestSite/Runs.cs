@@ -454,8 +454,9 @@ public sealed class Runs
 
     /// Every community spot, and every other spot with a run: its current
     /// route's numbers. A route the owner just sent has no runs yet (T-1321):
-    /// the spot stays, for the runs on its earlier ones.
-    public JsonArray Spots()
+    /// the spot stays, for the runs on its earlier ones. `newGame`: with the
+    /// ones only the tool uses (IsNewGame), for /admin.
+    public JsonArray Spots(bool newGame = false)
     {
         var bySpot = new Dictionary<string, RouteRow>();
         var ran = new HashSet<string>();
@@ -469,6 +470,7 @@ public sealed class Runs
         var list = new JsonArray();
         foreach (RouteRow r in bySpot.Values.OrderByDescending(x => x.Community).ThenBy(x => x.Category).ThenBy(x => x.Name))
         {
+            if (!newGame && IsNewGame(r.Segment)) continue;
             if (!r.Community && r.Runs == 0 && (r.Sent.Length == 0 || !ran.Contains(r.Segment))) continue;
             list.Add(new JsonObject
             {
@@ -481,6 +483,11 @@ public sealed class Runs
         }
         return list;
     }
+
+    /// The spot the tool saves a new-game category's runs under: no place to
+    /// practise, and its times know nothing of a run's verdict. The runs are
+    /// on the category's board, so no list of spots shows it.
+    private static bool IsNewGame(string segmentId) => segmentId.StartsWith(OwnRunData.SegmentId(""), StringComparison.Ordinal);
 
     /// Who holds the best run of every route, under the name the spot's
     /// board shows (Spot: the person's newest run's, over their installs).
@@ -669,8 +676,10 @@ public sealed class Runs
     }
 
     /// A runner's best on every spot's current route (all their linked
-    /// installs) with its place on the spot's board, for the account page.
-    public IEnumerable<BestRun> BestOf(string runnerId)
+    /// installs) with its place on the spot's board, for the account page. A
+    /// new-game category's spot is left out: Attempts.BestOf has its board.
+    /// `spot`: that one alone, whichever it is, for its own page.
+    public IEnumerable<BestRun> BestOf(string runnerId, string spot = null)
     {
         var persons = _store.Persons();
         string who = Store.PersonOf(persons, runnerId);
@@ -689,7 +698,7 @@ public sealed class Runs
         var current = new Dictionary<string, RouteRow>();
         foreach (RouteRow r in Routes(null))
             if (!current.TryGetValue(r.Segment, out RouteRow cur) || Newer(r, cur)) current[r.Segment] = r;
-        foreach (RouteRow r in current.Values.Where(x => theirs.Contains((x.Segment, x.Route))).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Segment, StringComparer.Ordinal))
+        foreach (RouteRow r in current.Values.Where(x => theirs.Contains((x.Segment, x.Route)) && (spot == null ? !IsNewGame(x.Segment) : x.Segment == spot)).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Segment, StringComparer.Ordinal))
         {
             // The board's own order (Spot): each person's best, fastest first.
             var board = RunsOn(r.Segment, r.Route).GroupBy(x => Store.PersonOf(persons, x.Runner))

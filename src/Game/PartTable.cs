@@ -22,6 +22,8 @@ namespace ForestOverlay.Game
         public float Settle = 3f;
         /// Read while the runner is beside it: it is used by hand, or pushed.
         public bool Near;
+        /// Just built it moves by itself, with no call to hear (a gate opens): read from then on.
+        public bool New;
         /// A building: it stands where the run put it up, so the watcher's world may not have it.
         public bool Built;
         /// Once the game takes it away it stays away (a fire burnt down). Else
@@ -57,7 +59,8 @@ namespace ForestOverlay.Game
     // A part is `<sort>:<member of the owner>`. A member may be an object,
     // one of its components, or a list of either; `a/b` is member b of each
     // of a. `.` is the owner itself, `%parent` what it hangs on, `%root` the top of its tree, `%r` each
-    // thing drawn below it, `a/%r` each thing drawn below member a.
+    // thing drawn below it, `a/%r` each thing drawn below member a,
+    // `@name/%r` below the child of that name of the owner or of the nearest thing above it.
     //   share   the owner's own number 0 to 1 (a sliding door)
     //   move    the object goes: its place and turn
     //   swing   the same for each body in it
@@ -98,9 +101,10 @@ namespace ForestOverlay.Game
             Of("ElevatorSystem", "GotoRemotePoint", "move:_rb,on:_movingGos,on:_idleGos", 45f),
             Of("activateKeypadDoor", "DoEnvironmentAnimation,DoLateCompletion,CloseDoor", "clip:doorAnimator", 15f),
             Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
-            // The script sits on the trigger beside the leaves; a gate has one leaf or two. Log by log, as a gate built in the run is only known by its logs.
-            Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f),
-            Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "move:_target,move:_targetRb", 3f))),
+            // The script sits on the trigger beside the leaves; a gate has one leaf or two. Log by log, as a gate or door built in the run is only known by its logs.
+            New(Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f)),
+            // Its body (`_targetRb`) has no picture: the planks and the bar hang under an object beside it that follows it.
+            New(Swings(Each(Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "tilt:@rendersConstraint/%r", 3f)))), 6f)),
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
             Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
@@ -131,8 +135,8 @@ namespace ForestOverlay.Game
             // --- fires, traps, buildings (T-1213)
             Gone(Built(Of("Fire2", "On,Off", "on:ModelUnlit,on:ModelLit>MaterialAlight>MaterialBurnt,on:FlamesAll", 3f))),
             Gone(Built(Of("enableEffigy", "receiveLightFire", "on:fires", -1f))),
-            Built(Of("trapTrigger", "TriggerRabbitTrap,TriggerLargeTrap,releaseNooseTrap",
-                     "clip:anim,on:spikeTrapBlockerGo,on:cutRope,on:looseRope,on:straightRope,on:nooseRope1,on:nooseRope2,move:nooseParent,swing:swingingRock", 8f)),
+            New(Built(Of("trapTrigger", "TriggerRabbitTrap,TriggerLargeTrap,SprungTrap,releaseNooseTrap",
+                     "clip:anim,on:spikeTrapBlockerGo,on:cutRope,on:looseRope,on:straightRope,on:nooseRope1,on:nooseRope2,move:nooseParent,swing:swingingRock", 8f))),
             Each(Built(Of("BuildingHealth", "LocalizedHitReal", "tilt:%r", 1f))),
             Each(Built(Of("BuildingHealthChunk", "LocalizedHitReal", "tilt:%r", 1f))),
             Each(Built(Of("FoundationHealth", "LocalizedTierHit", "tilt:%r", 2f))),
@@ -186,6 +190,7 @@ namespace ForestOverlay.Game
         }
 
         private static PartKind Built(PartKind k) { k.Built = true; return k; }
+        private static PartKind New(PartKind k) { k.New = true; return k; }
         private static PartKind Ridden(PartKind k) { k.Built = k.Ridden = true; return k; }
         private static PartKind Each(PartKind k) { k.Each = true; return k; }
         private static PartKind Swings(PartKind k, float arc) { k.Arc = arc; return k; }
@@ -324,6 +329,13 @@ namespace ForestOverlay.Game
             else if (member == "%parent") into.Add((owner.transform.parent != null ? owner.transform.parent : owner.transform).gameObject);
             else if (member == "%root") into.Add(owner.transform.root.gameObject);
             else if (member == "%r") Drawn(owner.gameObject, into);
+            else if (member[0] == '@' && member.EndsWith("/%r", StringComparison.Ordinal))
+            {
+                string name = member.Substring(1, member.Length - 4);
+                Transform child = null;
+                for (Transform up = owner.transform; up != null && child == null; up = up.parent) child = up.Find(name);
+                if (child != null) Drawn(child.gameObject, into);
+            }
             else if (member.EndsWith("/%r", StringComparison.Ordinal))
             {
                 Above.Clear();

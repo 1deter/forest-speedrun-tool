@@ -142,3 +142,8 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 ## T-1564 The restart key takes the spot picked during a load
 
 - zlab with a load, restart it; pick zsur while the load or its hold still runs; once in game press the restart key: zsur restarts. With nothing picked meanwhile the key restarts zlab. A Go to a row and then the key still restarts that row's spot.
+
+## T-1565 Spots in a leftover .bak are not lost (the version after)
+
+- Game closed: rename my-segments.txt to my-segments.txt.bak and hold it open in PowerShell (`$f=[IO.File]::Open(path,'Open','ReadWrite','None')`). Start the game: the spots are missing from the list. Add a spot: not saved. `$f.Close()`, change the new spot: all the old spots are back in the list and in the file.
+- locations/my-spots.txt read-only with a line of a spot that was edited since: delete that spot: "Delete not saved."; restart the game: it is there with its edits.

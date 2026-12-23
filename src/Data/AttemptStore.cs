@@ -165,7 +165,7 @@ namespace ForestOverlay.Data
             try
             {
                 string path = Path.Combine(FolderFor(anchorLabel), "pinned.txt");
-                SafeFile.Recover(path);
+                SafeFile.RecoverToRead(path);
                 if (File.Exists(path)) PinFile.Parse(File.ReadAllText(path), pins);
             }
             catch (Exception ex)
@@ -186,7 +186,7 @@ namespace ForestOverlay.Data
                 if (!TryLoadPins(anchorLabel, out pins)) return false;
                 if (pinned) pins.Add(fileName); else pins.Remove(fileName);
                 string path = Path.Combine(dir, "pinned.txt");
-                if (pins.Count == 0) { if (File.Exists(path)) File.Delete(path); return true; }
+                if (pins.Count == 0) { SafeFile.Delete(path); return true; }
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 SafeFile.WriteAllText(path, PinFile.Write(pins), new UTF8Encoding(false));
                 return true;
@@ -226,8 +226,7 @@ namespace ForestOverlay.Data
         {
             try
             {
-                string path = Path.Combine(FolderFor(anchorLabel), "pinned.txt");
-                if (File.Exists(path)) File.Delete(path);
+                SafeFile.Delete(Path.Combine(FolderFor(anchorLabel), "pinned.txt"));
             }
             catch (Exception ex) { _log.LogWarning("Could not clear the pinned attempts of " + anchorLabel + ": " + ex.Message); }
         }

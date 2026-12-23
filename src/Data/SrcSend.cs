@@ -24,7 +24,8 @@ namespace ForestOverlay.Data
     // POST /runs with X-API-Key. The time goes as real time (decisions.md
     // *Ranked time stays real time*) when the game takes real time, else
     // as its default timing. Answers: 201 with the run; 400 with a list of
-    // problems in words; 401 / 403 when the key is not taken.
+    // problems in words; 401 / 403 when the key is not taken. Deleting a sent
+    // run and sending it again with another link: Data/SrcEdit (T-1033, T-1037).
     //
     // Everything here is pure (no Unity), so tested: the URLs, the key's
     // shape, the video link, the request body, the answers, the box's
@@ -34,7 +35,23 @@ namespace ForestOverlay.Data
     public static class SrcSend
     {
         public const string Game = "w6j5341j";   // The Forest on speedrun.com (site Categories.SpeedrunGame)
-        public const string Api = "https://www.speedrun.com/api/v1";
+        public const string RealApi = "https://www.speedrun.com/api/v1";
+        private static string _api = RealApi;
+        public static string Api { get { return _api; } }
+
+        /// Every request to a stand-in on this PC instead of speedrun.com (the Dev build's
+        /// [Network] DevSrcApiUrl; scripts/fake-src.py), so a test sends and deletes nothing real. Only a
+        /// loopback address: the key goes with the requests. Null or empty: speedrun.com. False with `why`.
+        public static bool UseStandIn(string url, out string why)
+        {
+            string s = UpdateUrls.Normalize(url, out why);
+            if (s == null) { _api = RealApi; return why == null; }
+            Uri u;
+            if (!Uri.TryCreate(s, UriKind.Absolute, out u) || !u.IsLoopback) { _api = RealApi; why = "not an address on this PC"; return false; }
+            _api = s;
+            return true;
+        }
+
         /// speedrun.com's page where a signed-in user sees their API key (GET KEY). /api/auth answers 404
         /// now; settings/api lands on the signed-in user's own key page (the author, 2026-12-20).
         public const string KeyPage = "https://www.speedrun.com/settings/api";
@@ -224,7 +241,8 @@ namespace ForestOverlay.Data
 
         // --- the answers ---------------------------------------------------------
 
-        public enum Outcome { Sent, Refused, KeyBad, NoAnswer }
+        /// Deleted, Verified: Data/SrcEdit's (the run is off speedrun.com; it is verified and left alone).
+        public enum Outcome { Sent, Refused, KeyBad, NoAnswer, Deleted, Verified }
 
         public sealed class Answer
         {
@@ -232,6 +250,8 @@ namespace ForestOverlay.Data
             public string RunId = "", Weblink = "";
             /// Why it was not sent, in speedrun.com's words (at most MaxReason characters).
             public string Reason = "";
+            /// The run on speedrun.com may have changed all the same (a delete with no answer).
+            public bool Unsure;
         }
 
         public const int MaxReason = 140;
@@ -240,6 +260,8 @@ namespace ForestOverlay.Data
 
         // "Invalid API key", "X-API-Key", "apikey", "api_key"; not "keyboard" or "monkey"
         private static readonly Regex NamesKey = new Regex(@"(?<![a-z])(api)?keys?(?![a-z])", RegexOptions.IgnoreCase);
+
+        public static bool WordsNameKey(string words) { return NamesKey.IsMatch(words ?? ""); }
 
         /// speedrun.com itself answered 401, or 403 in its own JSON: the key may be the reason.
         public static bool KeyRefused(long code, string body)
@@ -311,6 +333,8 @@ namespace ForestOverlay.Data
         }
 
         public const string Waiting = "new", Verified = "verified", Rejected = "rejected";
+        /// The sent-runs file's own: the run is no longer on speedrun.com (T-1033); its link is kept for the next send.
+        public const string Deleted = "deleted";
 
         /// Whether the finish panel and the Runs tab offer the send.
         /// Asked on every draw of the finish panel and the Runs tab, so no string is made.
@@ -333,10 +357,11 @@ namespace ForestOverlay.Data
         }
     }
 
-    /// The send box (mock rev 2): a link pasted or not, the send under way, its answer.
-    public enum SrcBoxState { NoLink, Link, NotLink, Sending, Sent, NotSent, KeyBad }
+    /// The send box (mock T-1010 rev 2): a link pasted or not, the send under way, its answer; and once a
+    /// run is on speedrun.com (mock T-1033 rev 2) its delete: asked, under way, done or not.
+    public enum SrcBoxState { NoLink, Link, NotLink, Sending, Sent, NotSent, KeyBad, Asking, Deleting, Deleted, NotDeleted }
 
-    /// The box's state, tested: what CTRL V, ENTER and an answer do.
+    /// The box's state, tested: what CTRL V, DEL, ENTER, ESC and an answer do.
     public sealed class SrcBox
     {
         public SrcBoxState State = SrcBoxState.NoLink;
@@ -346,26 +371,63 @@ namespace ForestOverlay.Data
         public string Pasted = "";
         public string Reason = "";
         public string RunId = "", Weblink = "";
+        /// The run is on speedrun.com now: how it stands there, the moderator's reason, the link it has.
+        public bool OnSrc;
+        public string Status = "", Verdict = "", SentVideo = "";
+        /// The last thing asked for was the delete (KeyBad reads NOT DELETED then).
+        public bool AboutDelete;
         /// Bumped on every change, so a draw rebuilds its texts only then.
         public int Version;
 
+        private SrcBoxState _before;   // Asking: where ESC goes back to
+
         public void Reset(string video)
+        {
+            Clear(video);
+            State = Video.Length > 0 ? SrcBoxState.Link : SrcBoxState.NoLink;
+        }
+
+        /// The sent box (EDIT, SEND AGAIN): the run `r` as speedrun.com has it. A rejected run can go again
+        /// at once, with the same link too (the reason may have been something else).
+        public void ResetSent(SentRun r)
+        {
+            Clear(r.Video);
+            OnSrc = true;
+            Status = r.Status ?? "";
+            Verdict = r.Reason ?? "";
+            SentVideo = Video;
+            RunId = r.SrcRunId ?? ""; Weblink = r.Weblink ?? "";
+            string next = SrcSend.VideoLink(r.Next);   // a send again that did not go through: its link is still in
+            if (next != null && next != SentVideo) { Video = next; State = SrcBoxState.Link; return; }
+            State = Status != SrcSend.Rejected ? SrcBoxState.Sent : Video.Length > 0 ? SrcBoxState.Link : SrcBoxState.NoLink;
+        }
+
+        private void Clear(string video)
         {
             Video = SrcSend.VideoLink(video) ?? "";
             Pasted = "";
             Reason = "";
             RunId = ""; Weblink = "";
-            State = Video.Length > 0 ? SrcBoxState.Link : SrcBoxState.NoLink;
+            OnSrc = false; AboutDelete = false;
+            Status = ""; Verdict = ""; SentVideo = "";
             Version++;
         }
 
-        /// CTRL V: a link replaces the one there; anything else is NOT A LINK. Not while sending or once sent.
+        /// A verified run is left alone: sent again it would lose its place on the board (mock VERIFIED).
+        public bool Locked { get { return OnSrc && Status == SrcSend.Verified; } }
+
+        /// CTRL V: a link replaces the one there; anything else is NOT A LINK. Not while something is under
+        /// way, asked or deleted, nor on a verified run. The link the sent run has already is no change.
         public bool Paste(string text)
         {
-            if (State == SrcBoxState.Sending || State == SrcBoxState.Sent) return false;
+            if (!CanPaste) return false;
             string link = SrcSend.VideoLink(text);
             Reason = "";
-            if (link != null) { Video = link; Pasted = ""; State = SrcBoxState.Link; }
+            if (link != null)
+            {
+                Video = link; Pasted = "";
+                State = OnSrc && Status != SrcSend.Rejected && link == SentVideo ? SrcBoxState.Sent : SrcBoxState.Link;
+            }
             else
             {
                 Pasted = (text ?? "").Trim().Replace('\n', ' ').Replace('\r', ' ');
@@ -377,33 +439,115 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        /// SEND is yellow: a link, and nothing under way.
-        public bool CanSend { get { return Video.Length > 0 && (State == SrcBoxState.Link || State == SrcBoxState.NotSent); } }
+        public bool CanPaste
+        {
+            get
+            {
+                return !Locked && (State == SrcBoxState.NoLink || State == SrcBoxState.Link || State == SrcBoxState.NotLink ||
+                                   State == SrcBoxState.Sent || State == SrcBoxState.NotSent || State == SrcBoxState.KeyBad);
+            }
+        }
 
-        /// BACK waits while sending, so the answer is never lost.
-        public bool CanLeave { get { return State != SrcBoxState.Sending; } }
+        /// SEND is yellow: a link, and nothing under way.
+        public bool CanSend { get { return Video.Length > 0 && !Locked && (State == SrcBoxState.Link || State == SrcBoxState.NotSent); } }
+
+        /// DEL: the run is on speedrun.com, not verified, and nothing is under way.
+        public bool CanDelete
+        {
+            get
+            {
+                return OnSrc && !Locked && (State == SrcBoxState.Sent || State == SrcBoxState.Link || State == SrcBoxState.NoLink ||
+                                            State == SrcBoxState.NotLink || State == SrcBoxState.NotSent);
+            }
+        }
+
+        /// A request to speedrun.com is out.
+        public bool Busy { get { return State == SrcBoxState.Sending || State == SrcBoxState.Deleting; } }
+
+        /// BACK waits while sending or deleting, so the answer is never lost; the question is left first (StepBack).
+        public bool CanLeave { get { return !Busy && State != SrcBoxState.Asking; } }
 
         public bool Begin()
         {
             if (!CanSend) return false;
             State = SrcBoxState.Sending;
+            AboutDelete = false;
             Reason = "";
             Version++;
             return true;
         }
 
-        public void Answered(SrcSend.Answer a)
+        /// DEL: asks once, where the keys are.
+        public bool AskDelete()
+        {
+            if (!CanDelete) return false;
+            _before = State;
+            State = SrcBoxState.Asking;
+            Version++;
+            return true;
+        }
+
+        /// ESC on the question: the box as it was.
+        public bool StepBack()
+        {
+            if (State != SrcBoxState.Asking) return false;
+            State = _before;
+            Version++;
+            return true;
+        }
+
+        /// ENTER on the question, or TRY AGAIN after one that failed.
+        public bool BeginDelete()
+        {
+            if (Locked || (State != SrcBoxState.Asking && State != SrcBoxState.NotDeleted)) return false;
+            State = SrcBoxState.Deleting;
+            AboutDelete = true;
+            Reason = "";
+            Version++;
+            return true;
+        }
+
+        public void Answered(SrcSend.Answer a) { Answered(a, false); }
+
+        /// The send's answer; `oldDeleted`: the run it replaces went first, so a send that failed leaves
+        /// nothing on speedrun.com: the plain send box again, the reason saying so, the link kept.
+        public void Answered(SrcSend.Answer a, bool oldDeleted)
         {
             if (State != SrcBoxState.Sending) return;
             Reason = a.Reason ?? "";
+            if (oldDeleted) Gone();
             switch (a.Kind)
             {
-                case SrcSend.Outcome.Sent: State = SrcBoxState.Sent; RunId = a.RunId; Weblink = a.Weblink; break;
+                case SrcSend.Outcome.Sent:
+                    State = SrcBoxState.Sent;
+                    RunId = a.RunId; Weblink = a.Weblink;
+                    OnSrc = true; Status = SrcSend.Waiting; Verdict = ""; SentVideo = Video;
+                    break;
                 case SrcSend.Outcome.KeyBad: State = SrcBoxState.KeyBad; break;
+                case SrcSend.Outcome.Verified: Status = SrcSend.Verified; State = SrcBoxState.NotSent; break;
                 default: State = SrcBoxState.NotSent; break;
+            }
+            if (oldDeleted && a.Kind != SrcSend.Outcome.Sent) Reason = SrcEdit.OldDeleted(Reason);
+            else if (OnSrc && !a.Unsure && State == SrcBoxState.NotSent && !Locked) Reason = SrcEdit.OldStays(Reason);
+            Version++;
+        }
+
+        /// The delete's answer.
+        public void DeleteAnswered(SrcSend.Answer a)
+        {
+            if (State != SrcBoxState.Deleting) return;
+            Reason = a.Reason ?? "";
+            switch (a.Kind)
+            {
+                case SrcSend.Outcome.Deleted: State = SrcBoxState.Deleted; Gone(); break;
+                case SrcSend.Outcome.KeyBad: State = SrcBoxState.KeyBad; break;
+                case SrcSend.Outcome.Verified: Status = SrcSend.Verified; State = SrcBoxState.NotDeleted; break;
+                default: State = SrcBoxState.NotDeleted; break;
             }
             Version++;
         }
+
+        private void Gone() { OnSrc = false; Status = ""; Verdict = ""; RunId = ""; Weblink = ""; }
     }
 
     /// One run sent to speedrun.com, kept so the finish panel and the Runs tab say how it stands.
@@ -412,13 +556,23 @@ namespace ForestOverlay.Data
         public string AttemptId = "";
         public string SrcRunId = "";
         public string Weblink = "";
-        public string Status = SrcSend.Waiting;   // new / verified / rejected
+        public string Status = SrcSend.Waiting;   // new / verified / rejected / deleted
         public string Reason = "";
         public string Video = "";
+        /// The link of a send again that has not gone through ("" none): the box opens with it.
+        public string Next = "";
+        /// The link the next send starts with.
+        public string LinkNext { get { return Next.Length > 0 ? Next : Video; } }
         public long CheckedMs;                     // unix ms of the last status read
+        /// What a notice names and its key opens (T-1034): the website's category id, its name, the time.
+        public string CategoryId = "", Category = "";
+        public long TimerMs;
+        /// The runner knows how it ended: VERIFIED was shown, or the rejected run was opened.
+        public bool Told;
     }
 
-    /// The sent runs' file (one line each, tab-separated, "forest-src-sent 1" first).
+    /// The sent runs' file (one line each, tab-separated, "forest-src-sent 1" first). The last five fields came
+    /// with T-1033; a line without them is a run whose end the runner has seen in the Runs tab.
     public static class SentRuns
     {
         public const string Header = "forest-src-sent 1";
@@ -436,6 +590,12 @@ namespace ForestOverlay.Data
                 long checkedMs;
                 long.TryParse(f[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out checkedMs);
                 list.Add(new SentRun { AttemptId = f[0], SrcRunId = f[1], Weblink = f[2], Status = f[3], Reason = Un(f[4]), Video = f[5], CheckedMs = checkedMs });
+                SentRun r = list[list.Count - 1];
+                if (f.Length < 11) { r.Told = r.Status != SrcSend.Waiting; continue; }
+                r.CategoryId = f[7]; r.Category = f[8];
+                long.TryParse(f[9], NumberStyles.Integer, CultureInfo.InvariantCulture, out r.TimerMs);
+                r.Told = f[10] == "1";
+                r.Next = f.Length > 11 ? f[11] : "";
             }
             return list;
         }
@@ -446,12 +606,40 @@ namespace ForestOverlay.Data
             foreach (SentRun r in runs)
                 sb.Append(Clean(r.AttemptId)).Append('\t').Append(Clean(r.SrcRunId)).Append('\t').Append(Clean(r.Weblink)).Append('\t')
                   .Append(Clean(r.Status)).Append('\t').Append(Esc(r.Reason)).Append('\t').Append(Clean(r.Video)).Append('\t')
-                  .Append(r.CheckedMs.ToString(CultureInfo.InvariantCulture)).Append('\n');
+                  .Append(r.CheckedMs.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(Clean(r.CategoryId)).Append('\t')
+                  .Append(Clean(r.Category)).Append('\t').Append(r.TimerMs.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                  .Append(r.Told ? '1' : '0').Append('\t').Append(Clean(r.Next)).Append('\n');
             return sb.ToString();
         }
 
-        /// The last send of an attempt (a SEND AGAIN replaces nothing: the newest wins), or null.
+        /// The last send of an attempt while it is on speedrun.com, or null (none, or deleted since: an
+        /// older send of it does not come back).
         public static SentRun Find(List<SentRun> runs, string attemptId)
+        {
+            SentRun r = Last(runs, attemptId);
+            return r != null && r.Status != SrcSend.Deleted ? r : null;
+        }
+
+        /// The link the next send starts with: the last send's, a deleted one's too ("" none).
+        public static string LinkFor(List<SentRun> runs, string attemptId)
+        {
+            SentRun r = Last(runs, attemptId);
+            return r != null ? r.LinkNext : "";
+        }
+
+        /// A send of an attempt sent before starts with `video`: noted, so however it ends the link is there
+        /// (a first send has no line yet). "": back to the link it has. False: nothing to write.
+        public static bool KeepLink(List<SentRun> runs, string attemptId, string video)
+        {
+            SentRun r = Last(runs, attemptId);
+            if (r == null) return false;
+            string next = video == r.Video ? "" : video ?? "";
+            if (next == r.Next) return false;
+            r.Next = next;
+            return true;
+        }
+
+        private static SentRun Last(List<SentRun> runs, string attemptId)
         {
             if (string.IsNullOrEmpty(attemptId)) return null;
             for (int i = runs.Count - 1; i >= 0; i--) if (runs[i].AttemptId == attemptId) return runs[i];

@@ -214,7 +214,7 @@ async function spotPage(id, routeId) {
   own = board.find(b => b.runner === who.runner) || null;
   if (!own && route === spot.routes[0]) {
     // Their best came from another install linked to them: the account page's list knows its place.
-    const mine = (await api("/me/best").catch(() => [])).find(x => x.kind === "spot" && x.href === "/spot/" + encodeURIComponent(spot.id));
+    const [mine] = await api("/me/best?spot=" + encodeURIComponent(spot.id)).catch(() => []);
     own = mine && board[mine.place - 1] || null;
   }
   if (own) { markRows(); drawSplits(); drawRuns(false); }

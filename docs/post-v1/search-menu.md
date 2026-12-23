@@ -10,8 +10,9 @@ decided.
 ## What is built (T-0482, fixes T-0576 / 0577 / 0582 / 0585)
 
 - `[UI] Mode = Search` (no picker in 1.0; the cfg still takes it) shows the
-  search menu instead of the window; **`/` opens it in every mode**
-  (`panel.search`), so it is live in 1.0 through that key.
+  search menu instead of the window. `/` (`panel.search`) opens the typed
+  command line since T-1441 (decisions.md *The command line*), the search
+  menu's redesign: what is below is the hidden mode's old view.
 - Rows: one per tab, Edit HUD, Help, every hotkey (but tab keys), every
   setting not hidden (`SearchLabels.IsHidden`), HUD values by Edit HUD's
   names. Enter acts: a tab opens, a key runs, a HUD value toggles, a setting

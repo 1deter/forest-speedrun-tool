@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using ForestOverlay.Data;
 using Xunit;
 
@@ -16,6 +18,59 @@ namespace ForestOverlay.Tests
             r.Started = "Normal";
             r.GameHash = RunReport.KnownGameHashes[0];
             return r;
+        }
+
+        [Theory]   // the speedrun.com box's Difficulty row (T-1033)
+        [InlineData("hard", "Normal", "", false, "Hard")]          // the category's own wins
+        [InlineData("any", "Normal", "", false, "Normal")]
+        [InlineData("any", "HardSurvival", "", false, "Hard Survival")]
+        [InlineData("any", "Peaceful", "Creative", true, "Creative")]
+        [InlineData("any", "Peaceful", "", true, "Creative")]
+        [InlineData("any", "", "", false, "")]
+        [InlineData("", "Hard", "", false, "Hard")]
+        public void DifficultyOfARun(string category, string played, string newGame, bool creative, string shown)
+        {
+            RunReport r = Clean();
+            r.Difficulty = played;
+            r.NewGameDifficulty = newGame;
+            r.Creative = creative;
+            Assert.Equal(shown, RunReportFiles.DifficultyWord(category, r));
+        }
+
+        [Fact]
+        public void NoReportShowsOnlyTheCategorysDifficulty()
+        {
+            Assert.Equal("Hard", RunReportFiles.DifficultyWord("hard", null));
+            Assert.Equal("", RunReportFiles.DifficultyWord("any", null));
+        }
+
+        [Fact]
+        public void AnAttemptsReportIsFoundByItsId()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "fo-reports-" + Guid.NewGuid().ToString("N"));
+            long ended = (long)(new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc) - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+            Assert.Null(RunReportFiles.Find(dir, "aaaa", ended));   // no folder yet
+            Directory.CreateDirectory(dir);
+            try
+            {
+                Save(dir, "20261219_100000", "aaaa", "Hard");
+                Save(dir, "20261220_110000", "aaaabbbb", "Normal");   // an id that only starts the same
+                Save(dir, "20261225_110000", "cccc", "Normal");       // started long after the run ended
+                Assert.Equal("Hard", RunReportFiles.Find(dir, "aaaa", ended).Difficulty);
+                Assert.Equal("Normal", RunReportFiles.Find(dir, "aaaabbbb", ended).Difficulty);
+                Assert.Null(RunReportFiles.Find(dir, "cccc", ended));
+                Assert.Null(RunReportFiles.Find(dir, "dddd", ended));
+                Assert.Null(RunReportFiles.Find(dir, "", ended));
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        private static void Save(string dir, string stamp, string id, string difficulty)
+        {
+            RunReport r = Clean();
+            r.AttemptId = id;
+            r.Difficulty = difficulty;
+            File.WriteAllText(Path.Combine(dir, "attempt-" + stamp + ".txt"), r.Format());
         }
 
         [Fact]

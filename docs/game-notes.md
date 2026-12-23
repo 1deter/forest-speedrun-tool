@@ -3664,8 +3664,13 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   `ExLog_WallDefensiveGateTrigger(Clone)`, which draws only its icons, the leaves
   (`GateChunk1`) hang beside it under `WallChunk`, `_target2` is null on a gate
   with one leaf, and calling the method alone turns nothing (live 2026-12-23,
-  pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); **built door**
-  `WallDoor._targetRb` is pushed open by the body and calls nothing.
+  pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); one just built opens
+  itself once, without a `ToggleDoorStatusAction` our hook hears (live 2026-12-23,
+  pc-2026-12-23-tester-1bt on claude/project-thread-v44hlz); **built door**
+  `WallDoor._targetRb` (`CabinDoor`) is pushed open by the body and calls nothing;
+  it draws nothing: the planks and the bar hang under
+  `ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers` (live 2026-12-23,
+  pc-2026-12-23-tester-1bw on claude/project-thread-et3d2t).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
@@ -3676,7 +3681,8 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   `MaterialBurnt`, `FlamesAll`; destroyed after going out twice. **Effigy**
   `enableEffigy.receiveLightFire`, `fires[]`. **Trap** `trapTrigger`, one type for
   all: `TriggerRabbitTrap` / `TriggerLargeTrap`, `anim`, the ropes; the swinging
-  rock is physics.
+  rock is physics. A deadfall also drops by `SprungTrap` alone (live over the
+  bridge, pc-2026-12-23-tester-1bj). A spike trap set up plays `trapSet` backwards.
 - **Damage** turns the drawn pieces near a hit at random
   (`LocalizedHitReal`, `LocalizedTierHit`); **collapse**
   (`BuildingHealth.Collapse`) lets them go as bodies for 5 s.
@@ -5129,8 +5135,11 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   and `BillBoardSleep`, a MeshRenderer with `SheenBillboard` and a nameless mesh, on
   the object their key stands on; they come and go with it. Live lists:
   tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
-- The white skull at a set trap (seen 2026-12-23) has no key at it; what draws it
-  is not read, taken for another `SheenBillboard` in the building.
+- The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
+  in the building, with no key at it (seen in game 2026-12-23).
+- A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`
+  (`ItemListWidget`; seen live 2026-12-23, its object not read). `HudGui` has more of
+  the kind (`RackWidgets`, `GardenWidgets`, `StewWidget`, `FireWidget`, `Multi*Widget`).
 - The tally bottom left is made when needed:
   `HudGui.Grid/30 BuildMissionWidget(Clone)001`, carried / still needed.
 
@@ -7242,10 +7251,12 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   alpha is smoothness, not a cut-out. Foliage uses AFS shaders (alpha
   cut-out).
 
-## The game ships a debug console — 256 methods
+## The game ships a debug console — 185 commands
 
 `TheForest.DebugConsole` (static `Instance`, `_availableConsoleMethods`) is a
-full developer console in the retail build. Methods are instance methods named
+full developer console in the retail build (185 commands: the class has 256
+methods, 185 of them start with `_`; IL, 2026-12-22, the table with each
+command's words: `tasks/notes/console-commands-2026-12-22.tsv`). Methods are instance methods named
 `_<command>` taking a `String` or `Object`, invokable by reflection without the
 console UI.
 
@@ -7254,8 +7265,13 @@ view), `_speedyrun`, `_timescale`, `GotoPosition(Vector3)` (typed),
 `_additem` / `_spawnitem` / `_removeitem`, `_setDrawDistance`,
 `_eval(sCSCode)` (runtime C#).
 
-There is a `CheatsAllowedSet` gate on the console UI; reflection should
-sidestep it but that is **untested**.
+**It runs without the cheat** (bridge, 2026-12-22, `Cheats.DebugConsole` off):
+added to a GameObject that is not active, its `Awake` never runs, so it does
+not destroy itself, and its private commands can be invoked. `_caveLight`
+and `_checkDay` worked so; `_caveLight` leaves an inactive `CaveLight` under
+the player. By rule of the engine such a console starts no coroutine, and the
+fields `Awake` or the scene fills are empty: `Game/ConsoleCode` reads from
+each command's IL which ones need neither (T-1443).
 
 **No wireframe, trigger or collider view, and no freecam** — those are drawn by
 the plugin (`Game/DebugDraw.cs`, `Game/ZonePreview.cs`) with `GL` lines and

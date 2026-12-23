@@ -94,7 +94,7 @@ namespace ForestOverlay.Tests
             plain.Samples.Add(new RunSample());
             Assert.Equal(file, AttemptFormat.Write(AttemptFormat.Parse(file.Split('\n'))));
             Assert.Equal(AttemptFormat.Write(plain), ActorSet.StripActors(file));
-            foreach (string n in new[] { "u", "uw", "us", "up" })
+            foreach (string n in new[] { "u", "uc", "uw", "us", "up" })
             {
                 Assert.True(UiTrack.IsLine(n));
                 Assert.False(ActorSet.IsLine(n) || PropSet.IsLine(n) || SoundSet.IsLine(n) || BodySet.IsLine(n) || PromptSet.IsLine(n) || MenuTrack.IsLine(n) || BagTrack.IsLine(n));
@@ -144,6 +144,32 @@ namespace ForestOverlay.Tests
             Assert.True(back.FollowAt(UiTrack.Holder + 2, 2f, out p));
             Assert.Equal(6f, p.y);
             Assert.True(back.StateAt(log, 2f) >= 0);
+        }
+
+        [Fact]
+        public void AnotherPartOfTheHudIsKnownByItsPlaceInIt()
+        {
+            UiTrack u = new UiTrack();
+            u.Tell(UiTrack.Extra + 1, "/AlwaysOnHud#0/Buildings#0/a|b#1");
+            u.Tell(UiTrack.Extra + 1, "/other#0");            // the first word counts
+            u.Tell(UiTrack.Holder, "/x#0");                   // known by its number
+            int meat = u.Add(UiTrack.Extra + 1, 5u);
+            u.Follow(1f, UiTrack.Extra + 1, new Vector3(1f, 2f, 3f), true);
+            u.Draw(1f, meat, new UiState { Text = "3", W = 1, H = 1, Sx = 1f, Sy = 1f });
+            Attempt a = new Attempt { AnchorLabel = "x", Ui = u };
+            a.Samples.Add(new RunSample());
+            UiTrack back = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n')).Ui;
+            Assert.Equal("/AlwaysOnHud#0/Buildings#0/a|b#1", back.WhereOf(UiTrack.Extra + 1));
+            Assert.Null(back.WhereOf(UiTrack.Extra));
+            Assert.Null(back.WhereOf(UiTrack.Holder));
+            Assert.True(back.HasAny(true) && UiTrack.Follows(UiTrack.Extra + 1));
+            Vector3 p;
+            Assert.True(back.FollowAt(UiTrack.Extra + 1, 2f, out p));
+            Assert.Equal(3f, p.z);
+            back.Parse("uc|999|/x#0".Split('|'));
+            back.Parse("uc|27".Split('|'));
+            Assert.Equal(AttemptFormat.Write(a), AttemptFormat.Write(AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n'))));
+            Assert.Null(back.WhereOf(UiTrack.Extra + 2));
         }
     }
 }

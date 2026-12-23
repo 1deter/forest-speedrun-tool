@@ -118,23 +118,60 @@ namespace ForestOverlay.Data
             string[] files = Directory.GetFiles(_folder);
             for (int i = 0; i < files.Length; i++)
             {
-                string target = null;
-                if (files[i].EndsWith(".txt" + SafeFile.TempSuffix, StringComparison.OrdinalIgnoreCase))
-                    target = files[i].Substring(0, files[i].Length - SafeFile.TempSuffix.Length);
-                else if (files[i].EndsWith(".txt" + SafeFile.BackupSuffix, StringComparison.OrdinalIgnoreCase))
-                    target = files[i].Substring(0, files[i].Length - SafeFile.BackupSuffix.Length);
-                if (target == null) continue;
+                string target = SafeFile.TargetOf(files[i], ".txt");
+                if (target != null) Tidy(target);
+            }
+        }
 
+        // The same in locations/ (RemoveLegacyLine writes there). Never marked
+        // unread: _unread holds names of segments/, where one may be the same.
+        // False when an old file is still only in its .bak.
+        private bool RecoverLegacy(string legacy)
+        {
+            bool whole = true;
+            string[] files = Directory.GetFiles(legacy);
+            for (int i = 0; i < files.Length; i++)
+            {
+                string target = SafeFile.TargetOf(files[i], ".txt");
+                if (target == null) continue;
+                string name = "locations/" + Path.GetFileName(target);
                 try
                 {
                     string done = SafeFile.Recover(target);
-                    if (done.Length > 0) _log.LogWarning("Segments: " + Path.GetFileName(target) + ": " + done + ".");
+                    if (done.Length > 0) _log.LogWarning("Segments: " + name + ": " + done + ".");
                 }
                 catch (Exception ex)
                 {
-                    _log.LogWarning("Segments: could not tidy after an interrupted write of " + Path.GetFileName(target) + ": " + ex.Message);
+                    _log.LogWarning("Segments: could not tidy after an interrupted write of " + name + ": " + ex.Message);
+                    if (SafeFile.Unfinished(target)) whole = false;
                 }
             }
+            return whole;
+        }
+
+        // False when the file's spots are still only in its .bak: it is unread
+        // then, so nothing is written over it before they are back (T-1565).
+        private bool Tidy(string path)
+        {
+            string fileName = Path.GetFileName(path);
+            try
+            {
+                string done = SafeFile.Recover(path);
+                if (done.Length > 0) _log.LogWarning("Segments: " + fileName + ": " + done + ".");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Segments: could not tidy after an interrupted write of " + fileName + ": " + ex.Message);
+                if (!SafeFile.Unfinished(path)) return true;
+                if (!IsUnread(fileName)) _unread.Add(fileName);
+                return false;
+            }
+        }
+
+        private void ForgetUnread(string fileName)
+        {
+            _unread.RemoveAll(delegate(string f) { return string.Equals(f, fileName, StringComparison.OrdinalIgnoreCase); });
         }
 
         // ------------------------------------------------------------------
@@ -152,6 +189,7 @@ namespace ForestOverlay.Data
             if (!Directory.Exists(legacy)) return 0;
 
             int files = 0;
+            RecoverLegacy(legacy);
 
             foreach (string path in Directory.GetFiles(legacy, "*.txt"))
             {
@@ -272,8 +310,10 @@ namespace ForestOverlay.Data
             for (int i = _all.Count - 1; i >= 0; i--)
                 if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase)) { old.Add(_all[i]); _all.RemoveAt(i); }
             string path = Path.Combine(_folder, fileName);
-            if (File.Exists(path)) LoadFile(path);
-            if (IsUnread(fileName) && File.Exists(path)) _all.AddRange(old);   // held just now: what was read before stands
+            bool whole = Tidy(path);
+            if (!File.Exists(path)) { if (whole) ForgetUnread(fileName); }
+            else LoadFile(path);
+            if (IsUnread(fileName)) _all.AddRange(old);   // held just now: what was read before stands
             for (int k = 0; k < old.Count; k++)
                 for (int i = 0; i < _all.Count; i++)
                     if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase) && SameText(_all[i], old[k])) { _all[i] = old[k]; break; }
@@ -303,7 +343,7 @@ namespace ForestOverlay.Data
         private bool LoadFile(string path, bool own = false)
         {
             string fileName = Path.GetFileName(path);
-            _unread.RemoveAll(delegate(string f) { return string.Equals(f, fileName, StringComparison.OrdinalIgnoreCase); });
+            ForgetUnread(fileName);
 
             string[] lines;
             try { lines = File.ReadAllLines(path); }
@@ -401,6 +441,7 @@ namespace ForestOverlay.Data
             try
             {
                 if (!Directory.Exists(legacy)) return true;
+                all = RecoverLegacy(legacy);   // a line still in a .bak would come back with it
                 foreach (string path in Directory.GetFiles(legacy, "*.txt")) all &= RemoveLegacyLine(path, s);
             }
             catch (Exception ex)
@@ -461,12 +502,17 @@ namespace ForestOverlay.Data
                 if (!Directory.Exists(_folder)) Directory.CreateDirectory(_folder);
                 string path = Path.Combine(_folder, fileName);
 
-                if (IsUnread(fileName) && File.Exists(path))
+                if (IsUnread(fileName))
                 {
-                    LoadFile(path, true);
-                    if (IsUnread(fileName)) return false;   // still held: the caller says so and tries again
-                    _all.Sort(Compare);
-                    _log.LogInfo("Segments: " + fileName + " read now, before it is written.");
+                    if (!Tidy(path)) return false;   // still held: the caller says so and tries again
+                    if (File.Exists(path))
+                    {
+                        LoadFile(path, true);
+                        if (IsUnread(fileName)) return false;
+                        _all.Sort(Compare);
+                        _log.LogInfo("Segments: " + fileName + " read now, before it is written.");
+                    }
+                    else ForgetUnread(fileName);
                 }
 
                 List<Segment> mine = new List<Segment>();

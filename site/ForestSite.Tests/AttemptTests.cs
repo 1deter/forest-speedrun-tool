@@ -1095,6 +1095,13 @@ public sealed class AttemptTests : IDisposable
         Assert.False((await GameSrc(stranger))["linked"].GetValue<bool>());
         Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().GetAsync("/api/runner/src")).StatusCode);
 
+        // "Sign in as X?" names the linked account, as the account page does.
+        var codeReq = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        codeReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        string code = (await (await Bare().SendAsync(codeReq)).Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+        var who = await (await Bare().PostAsJsonAsync("/api/signin/who", new { code })).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("Denis", who["name"].GetValue<string>());
+
         // Another browser, no game: the key signs it in and the runner's private attempt opens.
         Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "badkey" })).StatusCode);
         var signed = await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" });
@@ -1226,6 +1233,30 @@ public sealed class AttemptTests : IDisposable
         var res = await Bare().SendAsync(req);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         return await res.Content.ReadFromJsonAsync<JsonObject>();
+    }
+
+    [Fact]
+    public async Task SignInWho_NamesTheCodesRunner_WithoutSpendingIt()
+    {
+        string token = await Register(Runner);
+        var codeReq = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        codeReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        string code = (await (await Bare().SendAsync(codeReq)).Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+
+        for (int i = 0; i < 2; i++)   // asked twice: still good
+        {
+            var res = await Bare().PostAsJsonAsync("/api/signin/who", new { code });
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.False(res.Headers.Contains("Set-Cookie"));   // a question is no sign-in
+            var who = await res.Content.ReadFromJsonAsync<JsonObject>();
+            Assert.Equal(Runner, who["runner"].GetValue<string>());
+            Assert.False(string.IsNullOrEmpty(who["name"].GetValue<string>()));
+        }
+        Assert.Equal(HttpStatusCode.OK, (await Bare().PostAsJsonAsync("/api/signin", new { code })).StatusCode);
+
+        // Spent, made up, too long or missing: refused as /api/signin refuses it.
+        foreach (string bad in new[] { code, "fs_madeup", new string('a', 65), null })
+            Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/signin/who", new { code = bad })).StatusCode);
     }
 
     /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").
@@ -1436,7 +1467,7 @@ public sealed class AttemptTests : IDisposable
     /// site's start code folded at `nonceMs` when there is one (none:
     /// offline).
     private static string FinishedLog(string id, string category, long timerMs, string reason = "finished", string runner = Runner, string report = null,
-                                      string nonce = null, long nonceMs = 300, long endMs = 3100, bool marks = false)
+                                      string nonce = null, long nonceMs = 300, long endMs = 3100, bool marks = false, string flag = null)
     {
         var c = new AttemptChain();
         c.Header(id, runner, "Runner", "test", category, "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
@@ -1447,6 +1478,7 @@ public sealed class AttemptTests : IDisposable
         }
         if (nonce != null) c.Nonce(nonceMs, nonce);
         if (marks) { c.Mark(3010, 2400, "cave-enter-cave06", 1); c.Mark(3020, 2800, "cave-exit-cave06", 1); c.Mark(3030, 2900, "cave-enter-cave06", 2); }
+        if (flag != null) c.Flag(3050, flag);
         c.End(endMs, reason, timerMs);
         return c.Text + AttemptChain.ReportMarker + "\n" + (report ?? Report());   // a clean report unless given one
     }
@@ -1480,18 +1512,18 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync("/api/me/best")).StatusCode);
         string token = await Register(Runner), token2 = await Register(Runner2);
         string mine = await SignIn(token), theirs = await SignIn(token2);
-        async Task<List<string>> Best(string cookie)
+        async Task<List<string>> Best(string cookie, string query = "")
         {
-            var r = await GetWithCookie("/api/me/best", cookie);
+            var r = await GetWithCookie("/api/me/best" + query, cookie);
             Assert.Equal(HttpStatusCode.OK, r.StatusCode);
             return (await r.Content.ReadFromJsonAsync<JsonArray>())!.Select(b =>
                 (string)b!["kind"] + "|" + (string)b["href"] + "|" + (string)b["name"] + "|" + (string)b["difficulty"] + "|" + (long)b["ms"] + "|" + (int)b["place"]).ToList();
         }
         Assert.Empty(await Best(mine));
 
-        async Task Up(string t, int n, string category, long timerMs, string runner, string reason = "finished", string report = null) =>
+        async Task Up(string t, int n, string category, long timerMs, string runner, string reason = "finished", string flag = null) =>
             Assert.Equal(HttpStatusCode.OK, (await Post(t, "/api/attempts/" + AId(n) + "/log",
-                new StringContent(FinishedLog(AId(n), category, timerMs, reason, runner, report, await StartOnline(t, AId(n), category)), Encoding.UTF8, "text/plain"))).StatusCode);
+                new StringContent(FinishedLog(AId(n), category, timerMs, reason, runner, null, await StartOnline(t, AId(n), category), flag: flag), Encoding.UTF8, "text/plain"))).StatusCode);
         await Up(token, 1, "any-normal", 2_900, Runner);
         await Up(token, 2, "any-normal", 2_600, Runner);
         await Up(token, 3, "any-normal", 1_000, Runner, "reset");
@@ -1503,6 +1535,31 @@ public sealed class AttemptTests : IDisposable
         // The best finished run and its place; a reset and a draft category are nowhere.
         Assert.Equal(new[] { "run|/attempt/" + AId(2) + "|Any% - Normal||2600|2" }, await Best(mine));
         Assert.Equal(new[] { "run|/attempt/" + AId(5) + "|Any% - Normal||2000|1" }, await Best(theirs));
+
+        // The game sends a new-game run as a spot's run too: the category stands once, and one with
+        // only a run that is NOT VALID (the bridge was on) nowhere. A spot of the runner's own stays.
+        await Up(token, 6, "bridge-only", 1_200, Runner, flag: "the test bridge is on");
+        await PutCategory("bridge-only", "Bridge Only", "published");
+        foreach (string id in new[] { OwnRunData.SegmentId("any-normal"), OwnRunData.SegmentId("bridge-only"), "s-0123456789ab" })
+        {
+            var seg = new Segment { Id = id, Name = id, Category = "Test" };
+            seg.Start = new Trigger { Kind = TriggerKind.Zone, Position = new UnityEngine.Vector3(0, 0, 0), Radius = 3 };
+            seg.End = new Trigger { Kind = TriggerKind.Zone, Position = new UnityEngine.Vector3(0, 0, 40), Radius = 3 };
+            var run = new Attempt { AnchorLabel = id, Route = seg.RouteFingerprint(), Duration = 1.2f, Completed = true, RunnerId = Runner, RunnerName = "Runner",
+                                    RecordedUtc = new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc) };
+            for (int i = 0; i <= 10; i++) run.Samples.Add(new RunSample { T = 0.12f * i, P = new UnityEngine.Vector3(0, 0, 4 * i), Speed = 6 });
+            var b = new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test" };
+            b.Attempts.Add(AttemptFormat.Write(run));
+            var sent = await Post(token, "/api/runs", new StringContent(b.Write(), Encoding.UTF8, "text/plain"));
+            Assert.Single((await sent.Content.ReadFromJsonAsync<JsonObject>())!["added"]!.AsArray());
+        }
+        Assert.Equal(new[] { "run|/attempt/" + AId(2) + "|Any% - Normal||2600|2", "spot|/spot/s-0123456789ab|s-0123456789ab||1200|1" }, await Best(mine));
+        // A spot's own page asks for that spot alone, a new-game one's too.
+        foreach (string id in new[] { OwnRunData.SegmentId("any-normal"), "s-0123456789ab" })
+        {
+            Assert.Equal(new[] { "spot|/spot/" + id + "|" + id + "||1200|1" }, await Best(mine, "?spot=" + id));
+            Assert.Empty(await Best(theirs, "?spot=" + id));
+        }
     }
 
     [Fact]

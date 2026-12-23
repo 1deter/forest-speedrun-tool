@@ -29,6 +29,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <!-- patcher/DefaultRepair (T-0246) works on Cecil assemblies. -->
     <PackageReference Include="Mono.Cecil" Version="0.11.5" />
+    <!-- Game/ConsoleCode (T-1443) reads method bodies with the plugin's HarmonyX. -->
+    <PackageReference Include="HarmonyX" Version="2.7.0" />
   </ItemGroup>
 
   <!-- The pure data files: one project (T-0477); the UnityEngine shim compiles into it. -->
@@ -43,6 +45,7 @@
     <Compile Include="../../src/Game/FastOut.cs" Link="Linked/FastOut.cs" />
     <Compile Include="../../patcher/PendingSwap.cs" Link="Linked/PendingSwap.cs" />
     <Compile Include="../../patcher/DefaultRepair.cs" Link="Linked/DefaultRepair.cs" />
+    <Compile Include="../../src/Game/ConsoleCode.cs" Link="Linked/ConsoleCode.cs" />
     <Compile Include="../../src/Game/LayerRocks.cs" Link="Linked/LayerRocks.cs" />
     <Compile Include="../../src/Game/ModApi.cs" Link="Linked/ModApi.cs" />
     <Compile Include="../../src/Game/LogStoreTables.cs" Link="Linked/LogStoreTables.cs" />

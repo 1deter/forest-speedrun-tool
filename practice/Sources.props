@@ -35,6 +35,7 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/ViewsPreview.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ZoneEditorModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/InventoryToolsModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/GameConsoleModule.cs" />
 
     <!-- Their keepers and readers in Game/. -->
     <PracticeSources Include="$(RepoRoot)src/Game/ActionRecorder.cs" />
@@ -83,6 +84,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/EnemyKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FireKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FullCapacityWatch.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/GameConsole.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ConsoleCode.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameHudLines.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameSave.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GreebleKeeper.cs" />
@@ -145,6 +148,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ColdNote.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ConsoleCommands.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/DepthMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/EditDebounce.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/GreebleRecord.cs" />

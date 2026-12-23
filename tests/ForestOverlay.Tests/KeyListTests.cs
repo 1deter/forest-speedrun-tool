@@ -87,7 +87,7 @@ namespace ForestOverlay.Tests
             "ActorSet.Shapes", "BagTrack.Names", "BodyLookTrack.Names", "BodyLookTrack.Parts", "BodyLookTrack._materials", "BodyLookTrack._mesh",
             "BodyLookTrack._shown", "BodyLookTrack._skin", "HeldFxTrack.Parts", "HeldFxTrack._level", "HeldFxTrack._state", "HeldUpgradeTrack.Holders",
             "PromptSet.Pictures", "PromptSet.PictureLines",
-            "SoundSet.Names", "SoundSet._first", "SoundSet._runs", "UiTrack.StateLines",
+            "SoundSet.Names", "SoundSet._first", "SoundSet._runs", "UiTrack.StateLines", "UiTrack.Told",
             "Attempt.Marks",   // capped (RunMarkLog.Cap)
             // Scratch, used again: a body's moved bones, a path's readings since its last key.
             "BodySet._movedBones", "MovePath._open",

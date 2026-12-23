@@ -29,6 +29,9 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// Every coordinate inside the limit.
+        public static bool Within(Vector3 p) { return Inside(p.x) && Inside(p.y) && Inside(p.z); }
+
         // NaN is not inside either
         private static bool Inside(float v) { return v >= -Limit && v <= Limit; }
 
