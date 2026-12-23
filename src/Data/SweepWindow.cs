@@ -45,8 +45,8 @@ namespace ForestOverlay.Data
         }
 
         /// A cave entry's sweep (T-1712): asked for by the surface scenes'
-        /// unload with the player already in the cave. The surface's own
-        /// (a game save, a restore) runs as the game made it.
+        /// unload with the player already in the cave (also one a load or
+        /// a restore put there). On the surface it runs as the game made it.
         public static bool SkipsEntry(bool switchedOn, bool inCaves)
         {
             return switchedOn && inCaves;

@@ -8,8 +8,9 @@ namespace ForestOverlay.Data
     // the last Copy goes to the end of `target` (Core/LogKeeper).
     //
     // Both files are opened once and stay open (T-1710). WHY: opened and
-    // closed at every look they were scanned each time by a virus scanner
-    // that reads a changed file as it is opened, on the main thread. A look
+    // closed at every look, a virus scanner that reads a changed file as it
+    // is opened would do so each time, on the main thread (suspected of the
+    // 10 ms every 2 s of T-0966, not measured). A look
     // that finds nothing new asks for the length and no more. The target
     // is shared, so a report or an editor reads it meanwhile, and what was
     // copied is handed to the system at once: a crash loses none of it.
