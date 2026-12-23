@@ -259,7 +259,7 @@ namespace ForestOverlay.Data
         public static bool EndsAt(SceneThing n, float t) { return System.Math.Abs(n.Until - t) <= AtOnce; }
 
         /// It stands at t: until its end, and again once a load has put up another in its place,
-        /// within `reach` of where it last was.
+        /// within `reach` of where it last was, or anywhere on the way it went: a load puts it back where it was saved.
         public bool Stands(int thing, float t, float reach) { return Standing(thing, t, reach) >= 0; }
 
         /// The one that stands there then: itself, or the one a load has put up in its place; -1 for none.
@@ -270,19 +270,42 @@ namespace ForestOverlay.Data
             Vector3 last, p;
             Turn r;
             int best = -1;
-            float near = reach * reach;
+            float near = float.MaxValue;
             if (!n.Way.At(n.Until, out last, out r)) last = n.P;
             for (int i = 0; i < Things.Count; i++)
             {
                 SceneThing o = Things[i];
                 if (i == thing || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
                 if (!o.Way.At(o.From, out p, out r)) p = o.P;
-                float d = (p - last).sqrMagnitude;
-                if (d > near) continue;
+                float d = (p - last).sqrMagnitude, way = OffWay(thing, i, p);
+                if (way <= OnWay * OnWay && way < d) d = way;
+                else if (d > reach * reach) continue;
+                if (d >= near) continue;
                 near = d;
                 best = i;
             }
             return best;
+        }
+
+        private const float OnWay = 0.5f;
+        private readonly Dictionary<long, float> _offWay = new Dictionary<long, float>();   // asked every frame of a replay
+
+        // How far p, where building `other` was met, is from the way of `thing`, squared.
+        private float OffWay(int thing, int other, Vector3 p)
+        {
+            long key = ((long)thing << 32) + other;
+            float d;
+            if (_offWay.TryGetValue(key, out d)) return d;
+            d = float.MaxValue;
+            KeyList<PathKey> keys = Things[thing].Way.Keys;
+            for (int i = 0; i < keys.Count; i++)
+            {
+                Vector3 a = keys[i].P, along = keys[System.Math.Min(i + 1, keys.Count - 1)].P - a;
+                float l = along.sqrMagnitude, f = l > 0f ? Vector3.Dot(p - a, along) / l : 0f;
+                d = System.Math.Min(d, (a + along * System.Math.Max(0f, System.Math.Min(1f, f)) - p).sqrMagnitude);
+            }
+            _offWay[key] = d;
+            return d;
         }
 
         /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft,

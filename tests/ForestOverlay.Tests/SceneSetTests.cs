@@ -85,7 +85,7 @@ namespace ForestOverlay.Tests
             raft.Way.Add(1f, Vector3.zero, Turn.None);
             raft.Way.Add(5f, new Vector3(100, 0, 0), Turn.None);
             s.Gone(raft, 6f);
-            s.Begin("RaftBuilt", 6f, false, new Vector3(90, 0, 0), Turn.None);
+            s.Begin("RaftBuilt", 6f, false, new Vector3(90, 0, 5), Turn.None);
             Assert.True(s.Stands(raft.Id, 7f, 30f));
             Assert.False(s.Stands(raft.Id, 7f, 0.5f));
         }
@@ -152,6 +152,27 @@ namespace ForestOverlay.Tests
             p = new Vector3(20, 0, 1);
             Assert.True(s.Carry(raft.Id, 10f, back.Id, 55f, 30f, ref p, ref r));
             Assert.Equal(1f, p.z, 2);
+            // Rowed far away before the load: saved on its way.
+            SceneSet far = new SceneSet();
+            SceneThing gone = far.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            gone.Way.Add(1f, Vector3.zero, Turn.None);
+            gone.Way.Add(5f, new Vector3(100, 0, 0), Turn.None);
+            gone.Way.End();
+            far.Gone(gone, 30f);
+            far.Begin("RaftBuilt", 32f, false, new Vector3(20, 0, 0.1f), Turn.None);
+            Assert.True(far.Stands(gone.Id, 40f, 30f));
+            Assert.False(far.Stands(gone.Id, 31f, 30f));
+            p = new Vector3(0, 0, 1);
+            Assert.True(far.Carry(gone.Id, 0.5f, gone.Id, 40f, 30f, ref p, ref r));
+            Assert.Equal(20f, p.x, 2);
+            far = new SceneSet();
+            gone = far.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            gone.Way.Add(1f, Vector3.zero, Turn.None);
+            gone.Way.Add(5f, new Vector3(100, 0, 0), Turn.None);
+            gone.Way.End();
+            far.Gone(gone, 30f);
+            far.Begin("RaftBuilt", 32f, false, new Vector3(20, 0, 9), Turn.None);
+            Assert.False(far.Stands(gone.Id, 40f, 30f));   // another one, off its way
             // Another of that kind, nearer to the list's start but further off, is not taken for it.
             SceneSet two = new SceneSet();
             SceneThing old = two.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
