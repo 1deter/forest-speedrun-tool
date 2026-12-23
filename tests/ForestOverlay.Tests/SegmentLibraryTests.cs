@@ -46,5 +46,22 @@ namespace ForestOverlay.Tests
             Assert.Contains("mine", File.ReadAllText(Own));
         }
 
+        [Fact]
+        public void AFileThatCouldNotBeReadIsNotWrittenOver()
+        {
+            File.WriteAllText(Own, Spot("a", "mine"));
+            SegmentLibrary l;
+            using (new FileStream(Own, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                l = Load();
+                Assert.Empty(l.All);
+                l.Add(new Segment { Id = "b", Name = "new", HasSpawn = true });
+                Assert.False(l.SaveFile(SegmentLibrary.UserFileName));
+            }
+            Assert.True(l.SaveFile(SegmentLibrary.UserFileName));
+            Assert.Equal("mine", l.ById("a").Name);
+            Assert.Equal(2, Load().All.Count);
+        }
+
     }
 }

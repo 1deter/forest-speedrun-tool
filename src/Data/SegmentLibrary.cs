@@ -42,6 +42,10 @@ namespace ForestOverlay.Data
 
         private readonly List<Segment> _all = new List<Segment>();
 
+        // Files that could not be read (another program had them open): what is in
+        // them is not in memory, so they are read before anything is written over.
+        private readonly List<string> _unread = new List<string>();
+
         public IList<Segment> All { get { return _all; } }
         public string Folder { get { return _folder; } }
         public string Status { get; private set; }
@@ -56,6 +60,7 @@ namespace ForestOverlay.Data
         public void Reload()
         {
             _all.Clear();
+            _unread.Clear();
 
             try
             {
@@ -279,15 +284,17 @@ namespace ForestOverlay.Data
 
         private bool LoadFile(string path)
         {
+            string fileName = Path.GetFileName(path);
+            _unread.RemoveAll(delegate(string f) { return string.Equals(f, fileName, StringComparison.OrdinalIgnoreCase); });
+
             string[] lines;
             try { lines = File.ReadAllLines(path); }
             catch (Exception ex)
             {
-                _log.LogWarning("Could not read " + Path.GetFileName(path) + ": " + ex.Message);
+                _unread.Add(fileName);
+                _log.LogWarning("Could not read " + fileName + ": " + ex.Message);
                 return false;
             }
-
-            string fileName = Path.GetFileName(path);
 
             List<Segment> parsed = SegmentFormat.ParseAll(lines,
                 delegate(int line, string message) { Warn(fileName, line, message); });
@@ -380,6 +387,14 @@ namespace ForestOverlay.Data
                 if (!Directory.Exists(_folder)) Directory.CreateDirectory(_folder);
                 string path = Path.Combine(_folder, fileName);
 
+                if (IsUnread(fileName) && File.Exists(path))
+                {
+                    LoadFile(path);
+                    if (IsUnread(fileName)) return false;   // still held: the caller says so and tries again
+                    _all.Sort(Compare);
+                    _log.LogInfo("Segments: " + fileName + " read now, before it is written.");
+                }
+
                 List<Segment> mine = new List<Segment>();
                 for (int i = 0; i < _all.Count; i++)
                     if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase))
@@ -410,6 +425,13 @@ namespace ForestOverlay.Data
                 _log.LogWarning("Could not save segments: " + ex.Message);
                 return false;
             }
+        }
+
+        private bool IsUnread(string fileName)
+        {
+            for (int i = 0; i < _unread.Count; i++)
+                if (string.Equals(_unread[i], fileName, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         private void WriteReadme()
