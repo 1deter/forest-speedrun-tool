@@ -177,7 +177,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   the website's PRs 174 and 175. Passed in game at b3065355 and 74a183ad.
   Known: a gate built and used in the run shows too early and stands still
   when watched while it stands; a door from before the run, open at WATCH,
-  shows open until its first use; I-0622 to I-0624. Owed in game: T-1552, most
+  shows open until its first use; I-0622 to I-0624. Owed in game: a stew in T-1552, most
   game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
   T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387, smoke
   T-1572 steps 3 to 5. Next: T-1395, exact time on long runs. Parked:

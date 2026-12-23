@@ -16,7 +16,7 @@ covering every pre-release since the last stable one.
 - New: Put a command on a key with "bind", or give it a name with "alias". Both are kept, and the keys are listed in Settings > KEYS.
 - New: A run you sent to speedrun.com can be deleted from the game, or sent again with another video link, until a moderator has checked it.
 - New: The title screen tells you when a run you sent was verified or rejected on speedrun.com.
-- New: Replays should show the icons at drying racks and other racks, gardens, stews and fires. Not checked in the game yet.
+- New: Replays show the icons at drying racks, weapon racks, gardens, stews and fires. Known: the ones at a stew have not been checked in the game yet.
 - Changed: The speedrun.com box shows the difficulty a run was played on.
 - Changed: The website asks "Sign in as" with your name before a sign-in link from the game signs you in.
 - Fixed: Gates, doors and traps built during a run look and move in a replay as they did in the run, and no longer show before they were built. Known: a gate built and used in the run shows too early and stands still if you watch while it is still there; after a load it is right.
