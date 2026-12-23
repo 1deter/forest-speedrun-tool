@@ -102,7 +102,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent KindFirstInput = new GUIContent("FIRST INPUT"), ZoneText = new GUIContent("Zone");
         // in TriggerKinds' order
         private static readonly GUIContent[] ClockKindWords = { KindFirstInput, KindItem, KindEvent };
-        private static readonly GUIContent[] SplitKindWords = { KindItem, KindEvent, KindKey };
+        private static readonly GUIContent[] SplitKindWords = { KindItem, KindEvent };   // no KEY: T-1356
 
         private int _edOpen = int.MinValue;      // the open row: -2 clock, -3 end, 0.. a checkpoint, MinValue none
         private Segment _edFor;
@@ -532,7 +532,7 @@ namespace ForestOverlay.Modules
             const float Ind = 24f;
             bool clock = slot == -2;
             GUIContent[] words = clock ? ClockKindWords : SplitKindWords;
-            int at = TriggerKinds.Index(t, clock);   // a zone, an old spot's key start: none lit
+            int at = TriggerKinds.Index(t, clock);   // a zone, an old spot's key start or key split: none lit
             int pick = MenuRows.Choice(Ind, ref y, cw - Ind, k, KindText, words, at, false);
             if (pick >= 0 && pick != at)
             {
