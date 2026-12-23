@@ -3062,6 +3062,9 @@ namespace ForestOverlay.Modules
             if (anim.Length > 0) fall += (fall.Length > 0 ? ", " : "") + anim;
             string ride = RideTools.Leave(true);
             if (ride.Length > 0) fall += (fall.Length > 0 ? ", " : "") + ride;
+            // As a Quick load: a start saved with empty hands has them empty again.
+            string hands = f.Held != null ? _bridge.EmptyChangedHands(f.Held) : "";
+            if (hands.Length > 0) fall += (fall.Length > 0 ? ", " : "") + hands;
 
             string elevators = _elevators.Restore(f.Elevators, -1f, false, new List<Component>());
             string doors = _slidingDoors.Restore(f.SlidingDoors);

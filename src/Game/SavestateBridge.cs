@@ -1649,6 +1649,16 @@ namespace ForestOverlay.Game
         /// T-0416: the capture's `dropped` line (Data/DroppedPoses), for the next in-place restore.
         public string DroppedAtCapture = "";
 
+        /// A Keep loaded restart's (no load runs): what the hands hold and
+        /// the player wears beside `wanted` goes into the bag, as before a
+        /// Quick load. The note; "" when nothing was to do.
+        public string EmptyChangedHands(List<int> wanted)
+        {
+            if (!Resolve()) return "";
+            DropDelayedEquip();
+            return StashChanged(wanted);
+        }
+
         // Empties each hand that holds something the capture did not. The
         // lighter's own routine still running: both, as nothing is settled.
         private string StashChanged(List<int> wanted)
