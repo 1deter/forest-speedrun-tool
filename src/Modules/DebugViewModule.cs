@@ -808,7 +808,7 @@ namespace ForestOverlay.Modules
             // back at its next step if it is remembered by its place: by its object, this session
             // (PC check 2026-12-22: a creepy's pushCollider took 7 clicks and left 7 dead rows).
             // The same for a path the saved field cannot hold (a comma or @ in it).
-            bool asObject = key == null || c.attachedRigidbody != null;
+            bool asObject = key == null || Moves(c);
             if (asObject)
             {
                 int id = c.GetInstanceID();
@@ -824,7 +824,7 @@ namespace ForestOverlay.Modules
             else
             {
                 _excludeText = VolumeFilter.AddToExclude(_excludeText, key);
-                _objHides.HidPlace();
+                _objHides.HidPlace(key);
             }
             SetAimed(null);
             _aimStep = 0;
@@ -834,6 +834,15 @@ namespace ForestOverlay.Modules
             CountHiddenShapes();
             Ctx.Log.LogInfo("Views filter: hid " + label + (asObject ? " (its object, until the game closes: it moves or its path cannot be saved), " : " (" + key + "), ") + _shapesHidden + " shape(s) hidden.");
             return "hid " + label;
+        }
+
+        // Whether a shape is one that moves: on a rigidbody, a character controller (it is its own
+        // collider, with no rigidbody), or under an animator (a creature's bones carry colliders
+        // that the animation moves). Read on a click, never per frame. From Unity's types, not
+        // run: which of these a given creature's shape is, the PC check reads over the bridge.
+        private static bool Moves(Collider c)
+        {
+            return c.attachedRigidbody != null || c is CharacterController || c.GetComponentInParent<Animator>() != null;
         }
 
         // An object row shown again (its x, UNDO, or its object is gone: `quiet`).
@@ -856,15 +865,24 @@ namespace ForestOverlay.Modules
         /// Brings back the shape hidden last (the view.undo key; the bridge calls this).
         public string UndoHide()
         {
-            int kind = _objHides.Undo(VolumeFilter.ShapeKeyCount(_excludeText));
+            int at;
+            string undoKey;
+            int kind = _objHides.Undo(VolumeFilter.ShapeKeyCount(_excludeText), out at, out undoKey);
             if (kind < 0) return "nothing to bring back";
             if (kind == 1)
             {
-                string was = _objHides.Labels[_objHides.Count - 1];
-                ShowObject(_objHides.Count - 1, false);
+                string was = _objHides.Labels[at];
+                ShowObject(at, false);
                 return "shown again " + was;
             }
-            int i = VolumeFilter.LastShapeKey(_excludeText);
+            // this session's newest place, else (hidden in an earlier session) the newest saved one
+            int i = -1;
+            if (undoKey != null)
+            {
+                string[] all = VolumeFilter.ParseExclude(_excludeText);
+                for (int j = all.Length - 1; j >= 0 && i < 0; j--) if (string.Equals(all[j], undoKey, System.StringComparison.OrdinalIgnoreCase)) i = j;
+            }
+            if (i < 0) i = VolumeFilter.LastShapeKey(_excludeText);
             if (i < 0) return "nothing to bring back";
             string label = VolumeFilter.Label(VolumeFilter.ParseExclude(_excludeText)[i]);
             _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
@@ -985,6 +1003,11 @@ namespace ForestOverlay.Modules
                 _largestSizes[i] = l.Sizes[i].ToString("F0") + " m";
             }
             SetReasons();
+            // An object that is gone takes its row with it, panel or not (the count beside the title
+            // and UNDO follow): destroyed, or switched off - the game pools its creatures, and a
+            // reused one must not start hidden.
+            for (int i = _objCols.Count - 1; i >= 0; i--)
+                if (_objCols[i] == null || !_objCols[i].gameObject.activeInHierarchy) ShowObject(i, true);
             if (_panelShown) BuildPanelRows();
         }
 
@@ -1039,9 +1062,6 @@ namespace ForestOverlay.Modules
             }
             for (int i = n; i < ShapeRows; i++) { _shapeCol[i] = null; _shapeKey[i] = null; }
             _shapeCount = n;
-
-            // an object that is gone (a creature despawned, a level load) takes its row with it
-            for (int i = _objCols.Count - 1; i >= 0; i--) if (_objCols[i] == null) ShowObject(i, true);
 
             for (int i = 0; i < _hiddenCols.Length; i++) _hiddenCols[i] = null;
             List<Collider> hid = _draw.HiddenShapes;
@@ -1210,6 +1230,7 @@ namespace ForestOverlay.Modules
         private static readonly Color PanelFill = new Color(0f, 0f, 0f, 0.82f);
         private static readonly GUIContent FilterHead = new GUIContent("FILTER"), ShadeText = new GUIContent("Shading");
         private static readonly GUIContent ClearWord = new GUIContent("CLEAR ALL");
+        private static readonly GUIContent NothingNear = new GUIContent("Nothing drawn near here.");
         private float _panelH = 300f;
 
         private void DrawFilterPanel()
@@ -1283,7 +1304,8 @@ namespace ForestOverlay.Modules
 
             // --- LARGEST DRAWN: a row per shape ---------------------------------------------
             y = MenuRows.Band(0f, y, cw, LargestHead, MenuRows.BandGap);
-            if (_shapeCount == 0) y += UiText.DrawDim(pad, y + 6f, rw, _largestReason) + 10f;
+            // the list is empty though something is drawn: only the player's own shapes, which it leaves out
+            if (_shapeCount == 0) y += UiText.DrawDim(pad, y + 6f, rw, _largestReason.text.Length > 0 ? _largestReason : NothingNear) + 10f;
             else
             {
                 int shown = Mathf.Min(_shapeCount, LargeRows);
@@ -1348,6 +1370,7 @@ namespace ForestOverlay.Modules
                         else
                         {
                             string label = _hiddenOwner[i].text + _hiddenRows[i].text;
+                            if (i < _hiddenFrags.Length) _objHides.PlaceShown(_hiddenFrags[i]);
                             _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
                             FiltersChanged();
                             CountHiddenShapes();

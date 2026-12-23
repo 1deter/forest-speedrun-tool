@@ -332,39 +332,63 @@ namespace ForestOverlay.Data
     {
         public readonly System.Collections.Generic.List<int> Ids = new System.Collections.Generic.List<int>();
         public readonly System.Collections.Generic.List<string> Labels = new System.Collections.Generic.List<string>();
-        private readonly System.Collections.Generic.List<bool> _order = new System.Collections.Generic.List<bool>();
+        // every hide of this session in order: an object's id, or 0 with the place's fragment
+        private readonly System.Collections.Generic.List<int> _orderId = new System.Collections.Generic.List<int>();
+        private readonly System.Collections.Generic.List<string> _orderKey = new System.Collections.Generic.List<string>();
 
         public int Count { get { return Ids.Count; } }
 
         /// False when it is hidden already.
         public bool Hide(int id, string label)
         {
-            if (Ids.Contains(id)) return false;
+            if (id == 0 || Ids.Contains(id)) return false;
             Ids.Add(id);
             Labels.Add(label ?? "");
-            _order.Add(true);
+            _orderId.Add(id);
+            _orderKey.Add(null);
             return true;
         }
 
         /// A shape was hidden by its place (a saved fragment): kept for UNDO's order.
-        public void HidPlace() { _order.Add(false); }
+        public void HidPlace(string key) { if (key == null) return; PlaceShown(key); _orderId.Add(0); _orderKey.Add(key); }
 
-        public void RemoveAt(int i) { if (i >= 0 && i < Ids.Count) { Ids.RemoveAt(i); Labels.RemoveAt(i); } }
-
-        public void Clear() { Ids.Clear(); Labels.Clear(); _order.Clear(); }
-
-        /// What UNDO brings back: 1 the newest object, 0 the newest place, -1 nothing. Rows
-        /// taken away since by their x are skipped (`places`: saved one-shape fragments left).
-        public int Undo(int places)
+        /// A place's row was taken away (its x): UNDO no longer stops at it.
+        public void PlaceShown(string key)
         {
-            while (_order.Count > 0)
+            for (int i = _orderKey.Count - 1; i >= 0; i--)
+                if (_orderId[i] == 0 && string.Equals(_orderKey[i], key, StringComparison.OrdinalIgnoreCase)) { _orderId.RemoveAt(i); _orderKey.RemoveAt(i); }
+        }
+
+        /// An object's row goes (its x, UNDO, its object is gone), its place in the order with it.
+        public void RemoveAt(int i)
+        {
+            if (i < 0 || i >= Ids.Count) return;
+            int at = _orderId.LastIndexOf(Ids[i]);
+            if (at >= 0) { _orderId.RemoveAt(at); _orderKey.RemoveAt(at); }
+            Ids.RemoveAt(i);
+            Labels.RemoveAt(i);
+        }
+
+        public void Clear() { Ids.Clear(); Labels.Clear(); _orderId.Clear(); _orderKey.Clear(); }
+
+        /// What UNDO brings back, the newest hide of this session: 1 an object (`index` in Ids;
+        /// the caller removes it with RemoveAt), 0 a place (`key` its fragment, taken out of the
+        /// order here; null = the newest saved one, hidden in an earlier session, while `places`
+        /// one-shape fragments are left), -1 nothing.
+        public int Undo(int places, out int index, out string key)
+        {
+            index = -1;
+            key = null;
+            if (_orderId.Count > 0)
             {
-                bool obj = _order[_order.Count - 1];
-                _order.RemoveAt(_order.Count - 1);
-                if (obj && Ids.Count > 0) return 1;
-                if (!obj && places > 0) return 0;
+                int last = _orderId.Count - 1;
+                if (_orderId[last] != 0) { index = Ids.IndexOf(_orderId[last]); return 1; }
+                key = _orderKey[last];
+                _orderId.RemoveAt(last);
+                _orderKey.RemoveAt(last);
+                return 0;
             }
-            return places > 0 ? 0 : Ids.Count > 0 ? 1 : -1;   // hidden in an earlier session, or the order ran out
+            return places > 0 ? 0 : -1;
         }
     }
 
