@@ -142,7 +142,6 @@ namespace ForestOverlay.Game
         private static readonly int TintId = Shader.PropertyToID("_TintColor");
 
         private readonly Dictionary<Material, Material> _plain = new Dictionary<Material, Material>();
-        private readonly Dictionary<Material, Color> _colours = new Dictionary<Material, Color>();   // each plain one's, untinted
         private Material _blueprint;
         private Material[][] _blueprints = new Material[0][];   // [n]: n of them, for a renderer with n materials
         private bool _gameBlueprint;
@@ -234,9 +233,8 @@ namespace ForestOverlay.Game
 
         public void Destroy()
         {
-            foreach (KeyValuePair<Material, Color> kv in _colours) if (kv.Key != null) UnityEngine.Object.Destroy(kv.Key);
+            foreach (KeyValuePair<Material, Material> kv in _plain) if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
             _plain.Clear();
-            _colours.Clear();
             if (_blueprint != null) UnityEngine.Object.Destroy(_blueprint);
             _blueprint = null;
             _blueprints = new Material[0][];
