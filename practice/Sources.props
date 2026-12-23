@@ -147,6 +147,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/CaveRules.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ColdNote.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ConsoleCommands.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/DepthMath.cs" />

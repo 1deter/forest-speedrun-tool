@@ -24,7 +24,7 @@ namespace ForestOverlay.Game
     //  - isKinematic is re-asserted: the game's UnLockView and every special
     //    action write it.
     //  - The cave state follows the position four times a second, by the
-    //    game's own rule (PlayerTeleport.SyncCaveState): a cave has no
+    //    game's own rule (PlayerTeleport.SyncCaveFlag): a cave has no
     //    ground until the game is told the player is in one.
     //  - Where an animation or a cutscene owns the player (a rope, a cliff,
     //    the raft, the plane ...) it is refused, and ends if one starts.
@@ -114,7 +114,7 @@ namespace ForestOverlay.Game
             if (Time.unscaledTime >= _caveAt)
             {
                 _caveAt = Time.unscaledTime + CaveEvery;
-                string cave = _bridge.SyncCaveState(_pos);
+                string cave = _bridge.SyncCaveFlag(_pos);
                 if (cave.Length > 0) _log.LogInfo("Noclip: " + cave + ".");
             }
             AirHold();
@@ -366,7 +366,7 @@ namespace ForestOverlay.Game
             Physics.queriesHitBackfaces = false;   // the inside test tells a face's sides apart
             try
             {
-                string cave = _bridge.SyncCaveState(at);
+                string cave = _bridge.SyncCaveFlag(at);
                 if (cave.Length > 0) said.Append(cave).Append(", ");
                 _cave = _bridge.IsInCaves();
                 _capsule = _bridge.Fpc != null ? _bridge.Fpc.GetComponent<CapsuleCollider>() : null;
