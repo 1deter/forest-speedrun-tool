@@ -3679,8 +3679,8 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   where it is. `MultiItemRack` (`ArmorMannequinBuilt`, `FoodHolderLarge_Built new`,
   script on `Trigger`): `_slots` (`SlotInfo[]`), each with `_slotTr`, and by IL
   `_items[]._renderers`; `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
-  gets `Cook` objects by IL (the rest live 2026-12-23, pc-2026-12-23-tester-1ca on
-  claude/project-thread-v4zqdo; read on empty racks).
+  gets `Cook` objects by IL (the rest live 2026-12-23,
+  tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
