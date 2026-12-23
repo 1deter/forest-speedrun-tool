@@ -3616,6 +3616,14 @@ finish counts as a new best.
   rack's things, a gate's or wall door's swinging logs, a splinter until it comes off. It takes over the moment a
   piece leaves its building. Kept on purpose: the logs of a finished wall or
   floor (`RunBuilding.Pieces`), as the ghosts of a live run are drawn from them.
+- **What comes off a building says how it looks** (T-1624): mesh, materials and
+  size from the run's own lists, in the piece's key (`Data/PieceLook`). Its number
+  among the building's pieces is another one in the prefab as soon as something
+  was lit, added or taken, so a leaf flew as a whole stand. The game's own piece
+  of that number is copied only for its light or flame, and only when its mesh is
+  the same. Runs from before this still go by the number.
+- **Bones are compared by turn too**, not by place alone: a stick that falls
+  over about its end turns in its place (the deadfall trap).
 - **Buildings without a collider** (a skull, a skin, a path's stones) are found
   by the names of the scene's roots, forty at each reading of a run's first seconds and again
   after a load, and among the last roots just after something was put up.

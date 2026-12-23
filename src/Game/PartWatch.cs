@@ -48,6 +48,7 @@ namespace ForestOverlay.Game
             public Renderer[] Drawn;          // all of it, when it is nothing but meshes
             public PartTrack Track;
             public bool Done;
+            public bool Off;                  // comes off a building: its key says how it looks
             // Hung: where its things stood when the picture was made, and at the last look.
             public int Where, Seen, Still;
             public bool Met;
@@ -335,7 +336,7 @@ namespace ForestOverlay.Game
                 if (sort == "cut" || sort == "swing")
                 {
                     PartTable.Bodies(g, Bodies);
-                    for (int b = 0; b < Bodies.Count; b++) Add(f, sort == "cut" ? PartTrack.Piece : PartTrack.Move, PartTable.Key(key, null, b), Bodies[b]);
+                    for (int b = 0; b < Bodies.Count; b++) Add(f, sort == "cut" ? PartTrack.Piece : PartTrack.Move, PartTable.Key(key, null, b), Bodies[b]).Off = sort == "cut" && f.Kind.Built;
                     continue;
                 }
                 if (sort == "held") key = PartTable.Key(key, null, -1);   // whole, whatever bodies are in it
@@ -491,6 +492,14 @@ namespace ForestOverlay.Game
                 Pose first;
                 int id = s.At.GetInstanceID();
                 if (First.TryGetValue(id, out first)) at = first; else First[id] = at;
+            }
+            if (s.Off && s.At != null)
+            {
+                s.Off = false;
+                string look = SceneWatch.LookOff(s.At), member, none;
+                int n;
+                PartTable.Split(s.Key, out member, out none, out n);
+                if (look != null) s.Key = PartTable.Key(member, look, n);
             }
             Vector3 p = at.P;
             PartTrack found = set.Find(sort, f.Kind.Owner, s.Key, p);

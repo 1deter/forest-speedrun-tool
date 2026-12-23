@@ -80,6 +80,7 @@ namespace ForestOverlay.Game
             public SkinnedMeshRenderer Skin;
             public Transform[] Bones;
             public HungBone[] LastBones;
+            public Quaternion[] Turns;    // of its bones, with LastBones
             public Thing In;
             public Group Group;
             public int Level, Piece, Mesh, Material, Look, Keys, Moves, Mark, Shift;   // Moves: its keys since it last lay still
@@ -91,7 +92,7 @@ namespace ForestOverlay.Game
 
             public void Clear()
             {
-                R = null; Go = null; At = null; Filter = null; Skin = null; Bones = null; LastBones = null; In = null; Group = null;
+                R = null; Go = null; At = null; Filter = null; Skin = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
                 Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false;
             }
         }
@@ -109,6 +110,7 @@ namespace ForestOverlay.Game
         private static Type _toggle, _simple, _board;
         private static FieldInfo _ghostField;
 
+        private static SceneSet _into;    // the running run's
         private static readonly List<Thing> Things = new List<Thing>();
         private static readonly Dictionary<int, One> Ones = new Dictionary<int, One>();
         private static readonly Stack<One> Spare = new Stack<One>();
@@ -171,6 +173,7 @@ namespace ForestOverlay.Game
             _topAt = -1;
             Tops.Clear();
             Named.Clear();
+            _into = null;
         }
 
         /// Something is being put up at `p` just now; `root` when it is there already.
@@ -212,6 +215,7 @@ namespace ForestOverlay.Game
             {
                 SceneSet set = run.Scene();
                 if (set == null) return;
+                _into = set;
                 if (set.Full)
                 {
                     _failed = true;
@@ -465,6 +469,23 @@ namespace ForestOverlay.Game
             if (!Goes || r == null || !Ones.TryGetValue(r.GetInstanceID(), out one) || one.In == null || !one.In.Kept.Whole) return false;
             // Off it: from here on it is a thing of its own.
             return one.In.Root != null && ReferenceEquals(one.At.root, one.In.Root);
+        }
+
+        /// How a piece that comes off looks, in this run's own lists; null when nothing is written down here.
+        public static string LookOff(Transform piece)
+        {
+            if (!Goes || _into == null) return null;
+            PieceLook l = PieceLook.None;
+            Renderer r = piece.GetComponent<Renderer>();
+            SkinnedMeshRenderer skin = r as SkinnedMeshRenderer;
+            MeshFilter filter = r is MeshRenderer ? piece.GetComponent<MeshFilter>() : null;
+            Mesh mesh = skin != null ? skin.sharedMesh : filter != null ? filter.sharedMesh : null;
+            if (mesh == null) return l.Write();
+            l.Mesh = Listed(_into, mesh, mesh.GetInstanceID());
+            l.Look = Worn(_into, r, piece.gameObject);
+            l.Boned = skin != null;
+            l.Size = piece.lossyScale;
+            return l.Write();
         }
 
         /// The same of a whole building, by anything in it.
@@ -890,7 +911,7 @@ namespace ForestOverlay.Game
             int look = one.Look;
             if (first || material != one.Material)
             {
-                int now = Worn(set, one);
+                int now = Worn(set, one.R, one.Go);
                 changed |= now != look;
                 look = now;
                 one.Material = material;
@@ -944,6 +965,7 @@ namespace ForestOverlay.Game
             one.P = p;
             one.S = s;
             one.Turn = turn;
+            if (!ReferenceEquals(bones, one.LastBones)) KeepTurns(one);
             one.LastBones = bones;
             one.Look = look;
             one.Still = !moved;
@@ -975,10 +997,16 @@ namespace ForestOverlay.Game
             return true;
         }
 
-        private static int PieceOf(SceneSet set, One one, Mesh mesh, int id)
+        private static int Listed(SceneSet set, Mesh mesh, int id)
         {
             int m;
             if (!MeshOf.TryGetValue(id, out m)) MeshOf[id] = m = set.Mesh(mesh.name, mesh.vertexCount, mesh.bounds.size);
+            return m;
+        }
+
+        private static int PieceOf(SceneSet set, One one, Mesh mesh, int id)
+        {
+            int m = Listed(set, mesh, id);
             if (m < 0) return -1;
             int group = -1;
             if (one.Group != null)
@@ -989,11 +1017,11 @@ namespace ForestOverlay.Game
             return set.Piece(one.In.Kept.Id, m, group, group < 0 ? 0 : one.Level);
         }
 
-        private static int Worn(SceneSet set, One one)
+        private static int Worn(SceneSet set, Renderer r, GameObject go)
         {
-            Material[] all = one.R.sharedMaterials;
-            int layer = one.Go.layer, shadow = (int)one.R.shadowCastingMode;
-            bool takes = one.R.receiveShadows;
+            Material[] all = r.sharedMaterials;
+            int layer = go.layer, shadow = (int)r.shadowCastingMode;
+            bool takes = r.receiveShadows;
             long key = layer * 8 + shadow * 2 + (takes ? 1 : 0);
             unchecked { for (int i = 0; i < all.Length; i++) key = key * 1000003L + (all[i] != null ? all[i].GetInstanceID() : 0) + (key >> 41); }
             int look;
@@ -1017,12 +1045,22 @@ namespace ForestOverlay.Game
         {
             if (one.LastBones == null) return true;
             Matrix4x4 to = one.In.ToLocal;
+            Quaternion back = Quaternion.Inverse(one.In.R);
             for (int i = 0; i < one.Bones.Length; i++)
             {
                 if (one.Bones[i] == null) return false;
                 if ((to.MultiplyPoint3x4(one.Bones[i].position) - one.LastBones[i].P).sqrMagnitude > BoneTol * BoneTol) return true;
+                // A stick that falls over about its end turns in its place.
+                if (Mathf.Abs(Quaternion.Dot(back * one.Bones[i].rotation, one.Turns[i])) < TurnDot) return true;
             }
             return false;
+        }
+
+        private static void KeepTurns(One one)
+        {
+            if (one.Turns == null || one.Turns.Length != one.Bones.Length) one.Turns = new Quaternion[one.Bones.Length];
+            Quaternion back = Quaternion.Inverse(one.In.R);
+            for (int i = 0; i < one.Bones.Length; i++) one.Turns[i] = back * one.Bones[i].rotation;
         }
 
         private static bool BonesNow(One one, out HungBone[] bones)

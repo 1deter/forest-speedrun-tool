@@ -96,6 +96,8 @@ namespace ForestOverlay.Game
             public PartKind Kind;
             public string Member, Prefab;
             public int Index;
+            public bool Loose;             // came off a building, and the run says how it looks
+            public PieceLook Look;
             public bool On, Failed;
             public bool Rests;            // stands as the run found it until its first moment
             public Put Under;             // the run's building it is seen on, there from that one's time on
@@ -204,6 +206,12 @@ namespace ForestOverlay.Game
                 a.Track = t;
                 a.Kind = kind;
                 PartTable.Split(t.Key, out a.Member, out a.Prefab, out a.Index);
+                if (PieceLook.Is(a.Prefab))
+                {
+                    a.Look = PieceLook.Parse(a.Prefab);
+                    a.Loose = _scene.Knows;
+                    a.Prefab = null;
+                }
                 List<Component> all;
                 if (!_owners.TryGetValue(kind.Owner, out all))
                 {
@@ -485,7 +493,7 @@ namespace ForestOverlay.Game
         private bool Resolve(Actor a)
         {
             if (a.Logs >= 0) return true;
-            if (a.Track.Sort == PartTrack.Piece) return a.Target != null || Source(a);
+            if (a.Track.Sort == PartTrack.Piece) return a.Target != null || Source(a) || a.Loose;
             if (a.By != null) return a.Target != null;
             a.Reads = a.Owner;
             a.Target = a.Owner != null ? Named(a, a.Owner) : null;
@@ -1091,7 +1099,7 @@ namespace ForestOverlay.Game
                 if (_lookAt[which] >= _actors.Count) _lookAt[which] = 0;
                 Actor a = _actors[_lookAt[which]++];
                 if (t < a.Track.From != (which == 1)) continue;
-                if (a.Target != null || a.By != null || a.Logs >= 0 || a.Kind.Ridden || a.Kind.Built && t < a.Track.From || a.Failed || a.Member == PartTable.Scene || (a.Track.P - eye).sqrMagnitude > Near * Near) continue;
+                if (a.Target != null || a.By != null || a.Logs >= 0 || a.Kind.Ridden || a.Kind.Built && t < a.Track.From || a.Failed || a.Loose || a.Member == PartTable.Scene || (a.Track.P - eye).sqrMagnitude > Near * Near) continue;
                 int hits = Physics.OverlapSphereNonAlloc(a.Track.P, 2.5f, _hits, ~0, QueryTriggerInteraction.Collide);
                 for (int i = 0; i < hits && a.Owner == null && !a.Kind.OnPlayer; i++)
                 {
@@ -1161,14 +1169,14 @@ namespace ForestOverlay.Game
             try
             {
                 if (over) { Release(a); return; }
-                if (a.Target == null && a.Logs >= 0)
+                if (a.Target == null && a.Logs >= 0 && !(a.Loose && a.Copy != null))
                 {
                     // Its model was made anew: found again as it is now.
                     if (a.On) Forget(a);
                     Bind(a);
                 }
                 // A piece flies on when what it was copied from has gone.
-                if (a.Target == null && !(a.Track.Sort == PartTrack.Piece && a.Copy != null)) { if (a.On) Forget(a); return; }
+                if (a.Target == null && !(a.Track.Sort == PartTrack.Piece && (a.Copy != null || a.Loose))) { if (a.On) Forget(a); return; }
                 if (!a.On) { Hold(a); a.On = true; }
                 if (a.Track.Sort == PartTrack.Clip && a.Track.Clips[0].T > a.Track.From && t < a.Track.Clips[0].T)
                 {
@@ -1387,8 +1395,9 @@ namespace ForestOverlay.Game
                 if (!a.Track.Way.At(t, out p, out q)) return;
                 if (a.Copy == null)
                 {
-                    a.Copy = CopyOf(a.Target, a.Index >= 0);
-                    _scene.Dress(a.Target, a.Copy);
+                    a.Copy = a.Loose ? OffCopy(a) : CopyOf(a.Target, a.Index >= 0);
+                    if (a.Copy == null) { a.Failed = true; return; }
+                    if (a.Target != null) _scene.Dress(a.Target, a.Copy);
                     a.Plays = a.Reel != null ? a.Copy.GetComponentInChildren<Animator>() : null;
                     if (a.Plays != null) { a.Plays.fireEvents = false; a.Plays.speed = 0f; }
                 }
@@ -1603,6 +1612,18 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; i < _actors.Count; i++) if (_actors[i].Hidden && _actors[i].Off.Contains(r)) return true;
             return false;
+        }
+
+        // As the run had it. The game's own of that number only when it is the same thing and has a light or
+        // a flame on it, or bones: its number in the live building can be another one here (T-1624).
+        private GameObject OffCopy(Actor a)
+        {
+            GameObject of = a.Target;
+            if (of != null && !_scene.Same(a.Look, of)) of = null;
+            bool more = of != null && (a.Look.Boned || a.Look.Mesh < 0 || of.GetComponentInChildren<Light>(true) != null || of.GetComponentInChildren<ParticleSystem>(true) != null);
+            if (more) return CopyOf(of, true);
+            GameObject copy = _scene.Off(a.Look);
+            return copy != null || of == null ? copy : CopyOf(of, true);
         }
 
         // A piece's own children that are bodies too are pieces of their own.

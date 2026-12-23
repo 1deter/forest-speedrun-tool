@@ -60,6 +60,7 @@ namespace ForestOverlay.Game
         private int[][] _members = new int[0][];
         private bool[][] _has = new bool[0][];
         private Material[][] _worn = new Material[0][];
+        private Mesh[] _meshes = new Mesh[0];
         private bool[] _covered = new bool[0], _modelled = new bool[0];
         private readonly List<Transform> _own = new List<Transform>();   // the watcher's buildings that are not drawn
         private readonly Dictionary<SkinnedMeshRenderer, Skin> _skinWas = new Dictionary<SkinnedMeshRenderer, Skin>();
@@ -86,7 +87,7 @@ namespace ForestOverlay.Game
             AssetIndex assets = new AssetIndex();
             _worn = new Material[_set.Looks.Count][];
             for (int i = 0; i < _worn.Length; i++) _worn[i] = assets.Worn(_set.Looks[i].Materials);
-            Mesh[] meshes = new Mesh[_set.Meshes.Count];
+            Mesh[] meshes = _meshes = new Mesh[_set.Meshes.Count];
             for (int i = 0; i < meshes.Length; i++) meshes[i] = assets.MeshOf(_set.Meshes[i].Name, _set.Meshes[i].Vertices, _set.Meshes[i].Size);
             _things = new Holder[_set.Things.Count];
             List<int>[] of = new List<int>[_things.Length], levels = new List<int>[_set.Groups.Count];
@@ -272,6 +273,7 @@ namespace ForestOverlay.Game
             _has = new bool[0][];
             _level = new int[0];
             _worn = new Material[0][];
+            _meshes = new Mesh[0];
             _covered = new bool[0];
             _start = _order = null;
             _set = null;
@@ -310,6 +312,41 @@ namespace ForestOverlay.Game
             for (int i = 0; i < all.Length; i++) all[i].sharedMesh = null;
             SkinnedMeshRenderer[] skins = copy.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             for (int i = 0; i < skins.Length; i++) UnityEngine.Object.DestroyImmediate(skins[i]);
+        }
+
+        /// These buildings are shown here, so a piece's own look (PieceLook) can be found.
+        public bool Knows { get { return _set != null; } }
+
+        /// A piece that came off, as the run had it; null for one drawn from bones, and for a mesh this game has not.
+        public GameObject Off(PieceLook of)
+        {
+            if (of.Boned || of.Mesh < 0 || of.Mesh >= _meshes.Length || _meshes[of.Mesh] == null || of.Look >= _worn.Length || _worn[of.Look] == null) return null;
+            GameObject holder = new GameObject("ForestOverlay_Part"), g = new GameObject(_meshes[of.Mesh].name);
+            g.transform.SetParent(holder.transform, false);
+            g.transform.localScale = of.Size;
+            g.AddComponent<MeshFilter>().sharedMesh = _meshes[of.Mesh];
+            MeshRenderer r = g.AddComponent<MeshRenderer>();
+            SceneLook l = _set.Looks[of.Look];
+            r.sharedMaterials = _worn[of.Look];
+            g.layer = l.Layer;
+            r.shadowCastingMode = (UnityEngine.Rendering.ShadowCastingMode)l.Shadow;
+            r.receiveShadows = l.Receives;
+            return holder;
+        }
+
+        /// This thing of the game's is drawn with the piece's own mesh, or with none like it.
+        public bool Same(PieceLook of, GameObject thing)
+        {
+            Mesh mesh = null;
+            MeshFilter f = thing.GetComponent<MeshFilter>();
+            SkinnedMeshRenderer s = thing.GetComponent<SkinnedMeshRenderer>();
+            Skin was;
+            if (f != null && (mesh = f.sharedMesh) == null) _was.TryGetValue(f, out mesh);
+            if (s != null && (mesh = s.sharedMesh) == null && _skinWas.TryGetValue(s, out was)) mesh = was.Mesh;
+            if (of.Mesh < 0 || mesh == null) return of.Mesh < 0 && mesh == null;
+            if (of.Mesh >= _set.Meshes.Count) return false;
+            SceneMesh m = _set.Meshes[of.Mesh];
+            return HungState.Name(mesh.name) == m.Name && mesh.vertexCount == m.Vertices && (mesh.bounds.size - m.Size).sqrMagnitude < 0.0001f;
         }
 
         /// The copy of a piece that comes off a building not drawn meanwhile gets the meshes that one had.
