@@ -1,0 +1,24 @@
+Rigidbody.isKinematic: False -> True / #-21276 'player' at (650, 95.05, -688.52), yaw 0, pitch 0 / in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+15:25:18 start run 1.138 bracket 0.000 fps 244
+15:26:18 run 61.477 clock 61.476 diff +0.001 (bracket 0.000) fps 244
+15:30:19 run 302.556 clock 302.558 diff -0.002 (bracket 0.000) fps 244
+15:35:20 run 603.248 clock 603.246 diff +0.001 (bracket 0.000) fps 244
+15:40:21 run 903.875 clock 903.873 diff +0.001 (bracket 0.000) fps 244
+15:45:21 run 1204.473 clock 1204.474 diff -0.001 (bracket 0.000) fps 244
+15:50:22 run 1505.201 clock 1505.202 diff -0.001 (bracket 0.000) fps 244
+15:55:22 run 1805.684 clock 1805.685 diff -0.001 (bracket 0.000) fps 244
+16:00:23 run 2106.387 clock 2106.386 diff +0.001 (bracket 0.000) fps 244
+16:05:24 run 2407.079 clock 2407.078 diff +0.001 (bracket 0.000) fps 244
+16:10:24 run 2707.629 clock 2707.629 diff +0.000 (bracket 0.000) fps 244
+16:15:25 run 3008.271 clock 3008.269 diff +0.002 (bracket 0.000) fps 244
+16:20:26 run 3308.963 clock 3308.964 diff -0.001 (bracket 0.000) fps 244
+16:25:26 run 3609.529 clock 3609.528 diff +0.001 (bracket 0.000) fps 250
+16:30:17 run 3900.114 clock 3900.114 diff +0.000 (bracket 0.000) fps 244
+16:35:17 run 4200.719 clock 4200.719 diff -0.000 (bracket 0.000) fps 250
+4271.58 axe
+4274.50 walk
+4283.16 swings
+4288.17 bomb
+4300.64 run
+end: run 4304.270 clock 4304.270 diff +0.000 (bracket 0.000)
+ns\s-28a0000000c1\20261223_152517_4305.797.run.fpk 528554
