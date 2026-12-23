@@ -26,6 +26,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TwoLinesOnOneKeyAreBothKept()   // Settings > KEYS allows it, both in red
+        {
+            string text = "bind F6 help\nbind F6 restart\n";
+            int bad;
+            OwnCommands o = OwnCommands.Parse(text, out bad);
+            Assert.Equal(2, o.Keys.Count);
+            Assert.EndsWith(text, o.Format());
+        }
+
+        [Fact]
         public void ALineItCannotReadIsCountedAndKept()
         {
             int bad;

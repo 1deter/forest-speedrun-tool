@@ -40,7 +40,7 @@ namespace ForestOverlay.Modules
             set.Add(this, 50, new CommandDef
             {
                 Name = "unbind", Does = "Take a command off its key", Keywords = "key remove",
-                Args = delegate { return new List<CommandArg> { new CommandArg("key", ArgKind.Pick) { Values = BoundKeys, Check = delegate(string k) { return BoundTo(k) == null ? "No command on that key" : null; } } }; },
+                Args = delegate { return new List<CommandArg> { new CommandArg("key", ArgKind.Pick) { Hint = _keys.Count == 0 ? "No command is on a key" : "", Values = BoundKeys, Check = delegate(string k) { return BoundTo(k) == null ? "No command on that key" : null; } } }; },
                 Run = UnbindKey,
             });
             set.Add(this, 60, new CommandDef
@@ -52,7 +52,7 @@ namespace ForestOverlay.Modules
             set.Add(this, 70, new CommandDef
             {
                 Name = "unalias", Does = "Remove a named command", Keywords = "delete",
-                Args = delegate { return new List<CommandArg> { new CommandArg("name", ArgKind.Pick) { Values = OwnNames, NoMatch = "No command of yours by that name" } }; },
+                Args = delegate { return new List<CommandArg> { new CommandArg("name", ArgKind.Pick) { Hint = _own.Names.Count == 0 ? "No named command yet" : "", Values = OwnNames, NoMatch = "No command of yours by that name" } }; },
                 Run = Unname,
             });
             set.Add(this, 900, new CommandDef
@@ -111,19 +111,20 @@ namespace ForestOverlay.Modules
         private CommandOutcome NameLine(IList<string> a)
         {
             string name = a[0].ToLowerInvariant();
+            bool had = OwnCommands.IndexOf(_own.Names, name) >= 0;
             OwnCommands.Put(_own.Names, name, a[1]);
-            return Saved("NEW COMMAND " + name.ToUpperInvariant());
+            return Saved(had ? "COMMAND " + name.ToUpperInvariant() + " CHANGED" : "NEW COMMAND " + name.ToUpperInvariant(), a[1]);
         }
 
         private CommandOutcome Unname(IList<string> a)
         {
             OwnCommands.Drop(_own.Names, a[0]);
-            return Saved("COMMAND " + a[0].ToUpperInvariant() + " REMOVED");
+            return Saved("COMMAND " + a[0].ToUpperInvariant() + " REMOVED", "");
         }
 
         // --- lines on keys --------------------------------------------------------------------
 
-        // Unity's keys once each, but the ones that cannot carry a command: left and right click, Esc, a pad's.
+        // Unity's keys once each, but a pad's.
         private void ReadKeys()
         {
             if (_keyWords != null) return;
@@ -132,7 +133,7 @@ namespace ForestOverlay.Modules
             List<KeyCode> keys = new List<KeyCode>();
             foreach (KeyCode k in Enum.GetValues(typeof(KeyCode)))
             {
-                if (k == KeyCode.None || k == KeyCode.Escape || k == KeyCode.Mouse0 || k == KeyCode.Mouse1 || k >= KeyCode.JoystickButton0 || keys.Contains(k)) continue;
+                if (k == KeyCode.None || k >= KeyCode.JoystickButton0 || keys.Contains(k)) continue;
                 keys.Add(k);
                 names.Add(k.ToString());
                 codes.Add((int)k);
@@ -146,11 +147,13 @@ namespace ForestOverlay.Modules
             ReadKeys();
             int held, key;
             if (!_keyWords.TryRead(text, out held, out key)) return "A key name, like F6";
+            GameActions.Ensure(Ctx.Log);
             return Unfree((KeyCode)held, (KeyCode)key);
         }
 
         private string Unfree(KeyCode held, KeyCode key)
         {
+            if (key == KeyCode.Escape || key == KeyCode.Mouse0 || key == KeyCode.Mouse1) return HotkeyMap.KeyName(key) + " cannot be bound";
             HotkeyMap.Binding has = Host.Hotkeys.Conflict(held, key, null);
             if (has != null) return HotkeyMap.Name(held, key) + " has " + KeyPage.Label(has.Id, has.Description);
             return held == KeyCode.None && GameUses(key) ? HotkeyMap.Name(held, key) + " is a game key" : null;
@@ -195,7 +198,7 @@ namespace ForestOverlay.Modules
             ReadKeys();
             if (!_keyWords.TryRead(a[0], out held, out key)) return CommandOutcome.Not("KEY NOT SET", "no such key");
             HotkeyMap.Binding b = PutOnKey((KeyCode)held, (KeyCode)key, a[1]);
-            return Saved(b.Name.ToUpperInvariant() + "  " + a[1].ToUpperInvariant());
+            return Saved(b.Name.ToUpperInvariant() + " BOUND", a[1]);
         }
 
         private HotkeyMap.Binding PutOnKey(KeyCode held, KeyCode key, string line)
@@ -233,8 +236,8 @@ namespace ForestOverlay.Modules
             HotkeyMap.Binding b = BoundTo(a[0]);
             if (b == null) return CommandOutcome.Not("KEY NOT FREED", "no command on it");
             string name = b.Name.ToUpperInvariant();
-            Release(b);
-            return Saved(name + " FREE");
+            while (b != null) { Release(b); b = BoundTo(a[0]); }   // Settings > KEYS lets two share it
+            return Saved(name + " FREE", "");
         }
 
         // The runner's bind on the key typed as `text`; null: none.
@@ -251,13 +254,17 @@ namespace ForestOverlay.Modules
 
         private string OwnPath { get { return Path.Combine(Ctx.ConfigDirectory, OwnCommands.FileName); } }
 
-        private CommandOutcome Saved(string what) { return Save() ? CommandOutcome.Done(what) : CommandOutcome.Done(what, "for this session, commands.txt not written"); }
+        private CommandOutcome Saved(string what, string why)
+        {
+            if (!Save()) why += (why.Length > 0 ? ", " : "") + "for this session, commands.txt not written";
+            return CommandOutcome.Done(what, why);
+        }
 
         private bool Save()
         {
             if (_unread) return false;
             _own.Keys.Clear();
-            for (int i = 0; i < _keys.Count; i++) OwnCommands.Put(_own.Keys, HotkeyMap.Text(_keys[i].Held, _keys[i].Key), _keys[i].Description);
+            for (int i = 0; i < _keys.Count; i++) _own.Keys.Add(new OwnCommands.Pair { Key = HotkeyMap.Text(_keys[i].Held, _keys[i].Key), Line = _keys[i].Description });   // two may be on one key
             try { SafeFile.WriteAllText(OwnPath, _own.Format(), Encoding.UTF8); return true; }
             catch (Exception ex) { Ctx.Log.LogWarning("Command line: " + OwnCommands.FileName + " not written: " + ex.Message); return false; }
         }

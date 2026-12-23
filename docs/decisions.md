@@ -3969,7 +3969,7 @@ The thread's own calls where the mock left it open, his to change:
 - `bind` takes only a free key: not one the overlay or the game uses, not a
   left or right click, not a pad's button (hold a second key: `shift+f6`).
   Its row is on Settings > KEYS under COMMANDS, where another key or none can
-  be given; RESET ALL KEYS leaves it alone. To put another line on the key,
+  be given (none is `unbind`: the line is gone); RESET ALL KEYS leaves it alone. To put another line on the key,
   `unbind` it first.
 - A line on a key does nothing over a menu, and waits as the bar does: not
   while a replay shows, in a run only over the pause menu.

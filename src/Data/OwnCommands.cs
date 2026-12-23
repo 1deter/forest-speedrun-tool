@@ -67,7 +67,7 @@ namespace ForestOverlay.Data
                 if (l[0] == '#') { o.Kept.Add(l); continue; }
                 List<CommandWord> w = CommandReader.Words(l);
                 if (w.Count > 2 && Is(w[0].Text, "alias") && NameFault(w[1].Text) == null) Put(o.Names, w[1].Text, l.Substring(w[2].Start));
-                else if (w.Count > 2 && Is(w[0].Text, "bind")) Put(o.Keys, w[1].Text, l.Substring(w[2].Start));
+                else if (w.Count > 2 && Is(w[0].Text, "bind")) o.Keys.Add(new Pair { Key = w[1].Text, Line = l.Substring(w[2].Start) });
                 else { bad++; o.Kept.Add(l); }
             }
             return o;

@@ -323,7 +323,7 @@ namespace ForestOverlay.Modules
         private int _laidFor = -1, _laidW;
         private float _laidK;
         private GUI.WindowFunction _draw;
-        private Func<string, float> _sideWide;
+        private Func<string, float> _sideWide, _rowWide;
         private readonly GUIContent _probe = new GUIContent("");
 
         // spaces at the end count too, whatever the font's own measure does with them
@@ -363,12 +363,21 @@ namespace ForestOverlay.Modules
             return MenuRows.Width(t, size, bold);
         }
 
+        private void Measure(ref Func<string, float> wide, int size) { if (wide == null) wide = delegate(string s) { return Wide(s, size); }; }
+
+        // A line of the runner's own can be longer than the bar.
+        private string Cut(string text, float x, ref Func<string, float> wide, int size)
+        {
+            Measure(ref wide, size);
+            return TextCut.EllipsisOr(text, BarW - PadX - x, wide, "");
+        }
+
         // Grey words at the right edge, cut to the room left of them.
         private void PutRight(float used, float y, float h, string text, Color c)
         {
             if (string.IsNullOrEmpty(text)) return;
-            if (_sideWide == null) _sideWide = delegate(string s) { return Wide(s, SideSize); };
             float room = BarW - PadX * 2f - used - Gap;
+            Measure(ref _sideWide, SideSize);
             _cells.Add(new Cell { R = new Rect(BarW - PadX - room, y, room, h), Text = new GUIContent(TextCut.EllipsisOr(text, room, _sideWide, "")), Size = SideSize, At = TextAnchor.MiddleRight, Col = c });
         }
 
@@ -415,7 +424,7 @@ namespace ForestOverlay.Modules
             }
 
             float y = InputH, x = PadX;
-            for (int i = 0; i < _s.Hint.Count; i++) x += Put(x, y, 0f, HintH, _s.Hint[i].Text, SideSize, Shade(_s.Hint[i].Look), false);
+            for (int i = 0; i < _s.Hint.Count; i++) x += Put(x, y, 0f, HintH, Cut(_s.Hint[i].Text, x, ref _sideWide, SideSize), SideSize, Shade(_s.Hint[i].Look), false);
             PutRight(x - PadX, y, HintH, _s.HintRight, _s.HintRightWhite ? Color.white : Grey);
             y += HintH;
             y = LayList(y);
@@ -443,7 +452,7 @@ namespace ForestOverlay.Modules
                     Put(PadX, y + 2f, 0f, HeadH, HeadOf(r.Group, rows.Count), SmallSize, Grey, true);
                     y += HeadH;
                 }
-                float w = Put(PadX, y, 0f, RowH, r.Label, RowSize, i == _s.Sel ? MenuRows.Yellow : Dim, false);
+                float w = Put(PadX, y, 0f, RowH, Cut(r.Label, PadX, ref _rowWide, RowSize), RowSize, i == _s.Sel ? MenuRows.Yellow : Dim, false);
                 if (r.Args.Length > 0) w += 12f + Put(PadX + w + 12f, y, 0f, RowH, r.Args, SideSize, Grey, false);
                 PutRight(w, y, RowH, r.Info, Grey);
                 _hits.Add(new Hit { Y = Top + y, Row = i });
