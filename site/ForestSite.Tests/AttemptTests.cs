@@ -2002,6 +2002,18 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(new[] { 3.0, 4.5, 10.0, -3.0, 1.5 }, path[1]);
     }
 
+    // A link preview's time is the page's, to the millisecond: a time a hair under in binary lost one.
+    [Fact]
+    public void LinkPreviews_ShowTheTimeThePagesShow()
+    {
+        for (long ms = 60_000; ms < 90_000; ms++)
+        {
+            string want = "1:" + ((ms - 60_000) / 1000).ToString("00") + "." + (ms % 1000).ToString("000");
+            var a = new System.Text.Json.Nodes.JsonObject { ["verdict"] = "green", ["finalTimerMs"] = ms };
+            Assert.StartsWith(want + ". ", Pages.AttemptSummary(a).description);
+        }
+    }
+
     // --- T-0536: the category's start and end --------------------------------------------
 
     private static readonly string Since = Attempts.StartEndSince.ToString();
