@@ -2573,6 +2573,8 @@ namespace ForestOverlay.Modules
         // box, T-0762 stage 2), then captures.
         private void CaptureStartState(Segment s)
         {
+            // The title screen's stand-in player is nowhere: the spawn would move to it (InPlay).
+            if (!InPlay) { StartStatus(NoGame); return; }
             if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
 
             // A capture over an existing start state replaces it (maks: one
@@ -2598,6 +2600,10 @@ namespace ForestOverlay.Modules
         private void CaptureStartNow(Segment s)
         {
             if (!ReferenceEquals(s, _selected) && !_library.All.Contains(s)) return;   // deleted since the ask
+            bool hadSpawn = s.HasSpawn;
+            Vector3 at = s.SpawnPosition;
+            float yaw = s.SpawnYaw, pitch = s.SpawnPitch;
+            string cave = s.Cave;
             SetSpawnHere(s);
 
             // F7 restarts the CURRENT spot. Capturing on the editor's entry
@@ -2610,7 +2616,19 @@ namespace ForestOverlay.Modules
             _savestates.CaptureStartState(s, delegate(string error)
             {
                 RefreshStartStateLabel(s);
-                if (error != null) { StartStatus("Not saved: " + error); return; }
+                if (error != null)
+                {
+                    // The start is still the old one, so its place is too: a restart restores the
+                    // one and teleports to the other.
+                    s.HasSpawn = hadSpawn;
+                    s.SpawnPosition = at;
+                    s.SpawnYaw = yaw;
+                    s.SpawnPitch = pitch;
+                    s.Cave = cave;
+                    Touch(s);
+                    StartStatus("Not saved: " + error);
+                    return;
+                }
 
                 Touch(s);
                 StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1068)
@@ -2749,7 +2767,7 @@ namespace ForestOverlay.Modules
             s.SpawnPitch = Ctx.Bridge.GetLookPitch();
             s.HasSpawn = true;
             s.Cave = Ctx.Bridge.CurrentCaveId();
-            Touch();
+            Touch(s);
         }
 
         private Trigger ZoneHere()
