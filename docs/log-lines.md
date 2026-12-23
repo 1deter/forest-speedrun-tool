@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-344 prefixes from 1840 log calls.
+345 prefixes from 1846 log calls.
 
 ## `ActionRecorder`
 
@@ -2425,6 +2425,18 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 - info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
 - info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
+
+## `Replay far views`
+
+Meaning: Far things in a replay (T-1226): why they are not shown near, and after a replay how many zones of small plants were put back as the watcher's save had them (0 is fine).
+Written by FarViews.cs; info / warning.
+
+- warning `Replay far views: <Status>, far things look as they do from where the watcher stands.`
+- warning `Replay far views: <Status>.`
+- info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were, a restore begins.`
+- info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were.`
+- info `Replay far views: a save during or right after a replay, <set> plant zone(s) written as they were before it.`
+- warning `Replay far views: plant zones not all kept, <..>: <e.Message>`
 
 ## `Replay inventory`
 
