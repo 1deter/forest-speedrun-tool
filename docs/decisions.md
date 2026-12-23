@@ -3964,3 +3964,5 @@ The thread's own calls where the mock left it open, his to change:
   "East" and "North" hints are left out: the game's axes are not those.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.
 - What a command shows by itself (a tab, a load) gets no notice.
+- Shift + Enter stays only where there is something to stay over: a command
+  that opens a tab, loads a spot or moves the player closes the bar.

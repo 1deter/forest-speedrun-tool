@@ -189,6 +189,7 @@ namespace ForestOverlay.Data
                 }
                 if (missing == null && reads[i].Missing != null) { missing = reads[i].Missing; needs = reads[i].Cmd; }
             }
+            if (!CanRun && AllEmpty(reads)) return null;
             if (missing != null)
             {
                 _needs = (needs != null ? needs.Name + " needs " : "") + "<" + missing.Name + ">";
@@ -212,6 +213,12 @@ namespace ForestOverlay.Data
                 return null;
             }
             return line;
+        }
+
+        private static bool AllEmpty(List<CommandRead> reads)
+        {
+            for (int i = 0; i < reads.Count; i++) if (!reads[i].Empty) return false;
+            return true;
         }
 
         /// The line ran. `what` stays under an open line (Shift + Enter).
@@ -283,8 +290,10 @@ namespace ForestOverlay.Data
             CanRun = Sel >= 0;
             if (!CanRun && v.Trim().Length > 0 && Faults.Count == 0)
             {
-                CanRun = true;
-                for (int i = 0; i < _reads.Count; i++) if (_reads[i].Empty || _reads[i].Missing != null) CanRun = false;
+                // a `;` with nothing after it is no harm, a line of nothing but them does nothing
+                bool missing = false;
+                for (int i = 0; i < _reads.Count; i++) { if (!_reads[i].Empty) CanRun = true; if (_reads[i].Missing != null) missing = true; }
+                if (missing) CanRun = false;
             }
         }
 

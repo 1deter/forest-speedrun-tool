@@ -270,6 +270,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnEndingSemicolonStillRuns()
+        {
+            CommandSession s = Typed(Open(), "god on;");
+            Assert.True(s.CanRun);
+            Assert.Equal("god on;", s.Enter());
+            s = Typed(Open(), ";");
+            Assert.False(s.CanRun);
+            Assert.Null(s.Enter());
+        }
+
+        [Fact]
         public void EscapeClearsThenCloses()
         {
             CommandSession s = Typed(Open(), "give");

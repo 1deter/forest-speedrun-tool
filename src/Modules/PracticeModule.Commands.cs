@@ -60,6 +60,13 @@ namespace ForestOverlay.Modules
 
         private CommandOutcome StartSpot(Segment s)
         {
+            // what a restart says only under its button
+            bool run = _runMode != null && _savestates != null && IsRunSpot(s);
+            string not = null;
+            if (run && Ctx.RunStart == null) not = "restart the game";
+            else if (Ctx.RunStart != null && Ctx.RunStart.Busy) not = NoticeRules.LoadRunning;
+            else if (!run && !InPlay && !(_savestates != null && _savestates.HasStartState(s))) not = NoticeRules.LoadGameFirst;
+            if (not != null) return CommandOutcome.Not("SPOT NOT LOADED", not);
             string why = BridgeRestart(s.Id);
             if (why == null) return CommandOutcome.Quiet;   // the load is on screen
             return Ctx.Run.Active ? CommandOutcome.Refused : CommandOutcome.Not("SPOT NOT LOADED", why);   // a run's refusal has its own notice

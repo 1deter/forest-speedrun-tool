@@ -99,12 +99,13 @@ namespace ForestOverlay.Modules
             _outcomes.Clear();
             bool ok = CommandRunner.Run(line, Ctx.Commands.Reader, true, _outcomes);
             string said = "";
+            bool here = _stay && PanelOpen;   // a command that went to the game or to a tab closed the line
             for (int i = 0; i < _outcomes.Count; i++)
             {
                 CommandOutcome o = _outcomes[i];
                 if (o.Silent) continue;
                 said += (said.Length > 0 ? "  \u00b7  " : "") + o.What + (o.Why.Length > 0 ? ", " + o.Why : "");
-                if (!_stay) Ctx.Notice.Show(o.Ok ? NoticeKind.Happened : NoticeKind.NotDone, o.What, o.Why);
+                if (!here) Ctx.Notice.Show(o.Ok ? NoticeKind.Happened : NoticeKind.NotDone, o.What, o.Why);
             }
             Ctx.Log.LogInfo("Command line: " + (ok ? "ran " : "not done: ") + line + (said.Length > 0 ? " (" + said + ")" : ""));
             _s.Ran(line, ok, said);
@@ -306,7 +307,7 @@ namespace ForestOverlay.Modules
         private readonly List<Rect> _marks = new List<Rect>();   // the red lines under wrong words, in the text's own x
         private readonly GUIContent _text = new GUIContent(""), _ghost = new GUIContent("");
         private float _x, _h, _keysY, _scroll, _caretX, _textW, _blinkFrom;
-        private int _laidFor = -1;
+        private int _laidFor = -1, _laidW;
         private float _laidK;
         private GUI.WindowFunction _draw;
         private Func<string, float> _sideWide;
@@ -330,7 +331,7 @@ namespace ForestOverlay.Modules
             Rect px;
             try
             {
-                if (e.type == EventType.Repaint || e.type == EventType.Layout) { if (_s.Version != _laidFor || k != _laidK) LayOut(k); }
+                if (e.type == EventType.Repaint || e.type == EventType.Layout) { if (_s.Version != _laidFor || k != _laidK || Screen.width != _laidW) LayOut(k); }
                 else { Keys(e); if (PanelOpen) Mouse(e); }
                 if (!PanelOpen) return;
                 px = WinPx.Px(new Rect(_x, Top, BarW, _h));
@@ -376,6 +377,7 @@ namespace ForestOverlay.Modules
         {
             _laidFor = _s.Version;
             _laidK = k;
+            _laidW = Screen.width;
             _cells.Clear();
             _hits.Clear();
             _marks.Clear();
