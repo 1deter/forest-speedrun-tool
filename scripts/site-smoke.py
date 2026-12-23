@@ -10,7 +10,8 @@ token) - then opens each page in
 headless Chromium (Python Playwright): every page in PAGES below. A page passes when it renders its content (no
 "Loading", no .error) with no console error, no page exception (CSP
 violations are console errors) and no failed same-origin request. The API
-is checked too, and /compare plays two stand-in videos (check_compare).
+is checked too, pages left while they load draw nothing over the next (check_leaving),
+and /compare plays two stand-in videos (check_compare).
 Exit 0 = all passed; the report names each failure.
 
 CI: .github/workflows/site.yml runs it before Publish, so a broken page
@@ -270,6 +271,45 @@ def check_pages(base, attempt, headed):
     return results
 
 
+def check_leaving(base, attempt, headed):
+    """A page left before its answer came must not draw over the next one, a
+    map page left must keep nothing, and a refusal without words says so."""
+    from playwright.sync_api import sync_playwright
+    problems, errors = [], []
+    with sync_playwright() as p:
+        browser = launch(p, headed)
+        page = browser.new_page()
+        page.add_init_script("localStorage.setItem('forest-admin-token', %s)" % json.dumps(ADMIN))
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        try:
+            for path, slow in (("/attempt/" + attempt, "**/api/attempts/*"), ("/admin/bot", "**/api/admin/bot")):
+                held = []
+                page.route(slow, lambda r: held.append(r))
+                page.goto(base + path, timeout=WAIT_PAGE * 1000)
+                end = time.time() + WAIT_PAGE
+                while not held and time.time() < end:
+                    page.wait_for_timeout(50)
+                page.locator(".tabs a[data-tab=install]").click()
+                for r in held:
+                    r.abort() if "attempts" in slow else r.continue_()
+                page.wait_for_timeout(500)
+                page.unroute(slow)
+                if not held or "Open PowerShell and paste" not in page.text_content("#view"):
+                    problems.append("%s, left while it loaded, drew over INSTALL" % path)
+            page.goto(base + "/spot/" + SPOT, timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".spotgrid")
+            page.locator(".tabs a[data-tab=install]").click()
+            kept = page.evaluate("RunMap.terrain.maps.size")
+            if kept:
+                problems.append("%d map(s) kept after leaving a spot" % kept)
+            if not page.evaluate("apiError(new Response(null, { status: 429 })).then(e => e.message)"):
+                problems.append("a refusal without words shows nothing")
+        except Exception as e:
+            problems.append("did not run: " + str(e).splitlines()[0])
+        browser.close()
+    return problems + ["exception: " + e for e in errors]
+
+
 def compare_problems(before, after, marked):
     """The failures of /compare's two videos: `before` / `after` = per video
     { time, state, seen } when both had started and seconds later, one of them
@@ -423,6 +463,7 @@ def main(argv=None):
                     fails += check_api(base, attempt)
                     fails += publish_board(base)
                     results = check_pages(base, attempt, a.headed)
+                    results.append(("pages left early", check_leaving(base, attempt, a.headed)))
                     results.append(("/compare, playing", check_compare(base, a.headed)))
         finally:
             proc.terminate()
