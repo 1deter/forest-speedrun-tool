@@ -7,7 +7,7 @@
 // and links there, with the runner's slower tool run under it.
 "use strict";
 
-pages.category = { tab: "runs", open: parts => parts[1] ? categoryPage(parts[1]) : notFound() };
+pages.category = { tab: "runs", deep: 2, open: parts => parts[1] ? categoryPage(parts[1]) : notFound() };
 
 const BOARD_ORDERS = [["top", "Top times"], ["recent", "Recent"]];
 let rulesOpen = "";   // the category whose RULES the reader opened: they stay open when a pick draws the board again

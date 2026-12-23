@@ -857,6 +857,8 @@ public sealed class Runs
     {
         if (a.Community != b.Community) return a.Community;
         if (a.Sent != b.Sent) return string.CompareOrdinal(a.Sent, b.Sent) > 0;
+        // A route whose runs are all held back, hidden or deleted is not current over one that shows some.
+        if ((a.Runs > 0) != (b.Runs > 0)) return a.Runs > 0;
         return string.CompareOrdinal(a.LastRun ?? a.FirstSeen, b.LastRun ?? b.FirstSeen) > 0;
     }
 

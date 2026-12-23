@@ -41,6 +41,8 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _replayPromptsCfg;
         private readonly PromptStage _prompts = new PromptStage();
         private Attempt _promptsFor;
+        private readonly UiStage _hud = new UiStage();   // the count over a blueprint, the HUD's icons (T-1520)
+        private Attempt _hudFor;
         private ConfigEntry<bool> _replayBookCfg;
         private readonly BookStage _book = new BookStage();
         private Attempt _bookFor;
@@ -55,9 +57,9 @@ namespace ForestOverlay.Modules
             _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
                 "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
             _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
-                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, in first person.");
+                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, and what the HUD showed at a building (counts, keys), in first person.");
             _replayBookCfg = ctx.Config.Bind("Runs", "ReplayBook", true,
-                "Replays: WATCH shows the survival book as the runner had it open, in first person.");
+                "Replays: WATCH shows the survival book as the runner had it: open in first person, opening and closing in the hand in every view.");
             _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
                 "Replays: WATCH shows the inventory as the runner had it open, in first person. The watcher's own is not touched.");
         }
@@ -84,6 +86,12 @@ namespace ForestOverlay.Modules
                 _promptsFor = src;
                 try { _prompts.Set(src.Prompts, Ctx.Log); }
                 catch (System.Exception e) { StopReplayPrompts("setting them up failed", e); }
+            }
+            if (_replayPromptsCfg.Value && src.Ui != null && src.Ui.HasAny(true))
+            {
+                _hudFor = src;
+                try { _hud.Set(src.Ui, true, Ctx.Log); }
+                catch (System.Exception e) { StopReplayHud("setting it up failed", e); }
             }
             if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
             {
@@ -124,6 +132,11 @@ namespace ForestOverlay.Modules
                 try { _prompts.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
                 catch (System.Exception e) { StopReplayPrompts("a frame failed", e); }
             }
+            if (ReferenceEquals(_hudFor, src))
+            {
+                try { _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
+                catch (System.Exception e) { StopReplayHud("a frame failed", e); }
+            }
             if (ReferenceEquals(_bookFor, src))
             {
                 try { _book.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
@@ -157,6 +170,7 @@ namespace ForestOverlay.Modules
             EndReplaySounds();
             EndReplayBodies();
             EndReplayPrompts();
+            EndReplayHud();
             EndReplayBook();
             EndReplayBag();
             LoosePrefabs.Forget();
@@ -189,6 +203,20 @@ namespace ForestOverlay.Modules
             if (_promptsFor == null) return;
             _promptsFor = null;
             _prompts.Clear();
+        }
+
+        private void StopReplayHud(string what, System.Exception e)
+        {
+            e = e.InnerException ?? e;
+            Ctx.Log.LogWarning("Replay cards: a building's count and keys are not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayHud();
+        }
+
+        private void EndReplayHud()
+        {
+            if (_hudFor == null) return;
+            _hudFor = null;
+            _hud.Clear();
         }
 
         private void StopReplayBook(string what, System.Exception e)

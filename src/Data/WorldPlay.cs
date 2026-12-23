@@ -25,7 +25,7 @@ namespace ForestOverlay.Data
     {
         public readonly List<WorldThing> Things = new List<WorldThing>();
 
-        private readonly List<WorldMark> _marks;
+        private readonly KeyList<WorldMark> _marks;
         private readonly int[] _thing;    // per mark: its thing
         private readonly int[] _before;   // per mark: the same thing's mark before it, -1 = none
         private readonly bool[] _told;    // per thing: already in this Go's list
@@ -33,7 +33,7 @@ namespace ForestOverlay.Data
 
         public WorldPlay(WorldSet set)
         {
-            _marks = set != null ? set.Marks : new List<WorldMark>();
+            _marks = set != null ? set.Marks : new KeyList<WorldMark>();
             _thing = new int[_marks.Count];
             _before = new int[_marks.Count];
             Dictionary<string, int> known = new Dictionary<string, int>();

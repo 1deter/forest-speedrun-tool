@@ -22,7 +22,9 @@ namespace ForestOverlay.Core
 
         /// A reload on death (the save's, or a spot's) ends the open timed
         /// attempt: kept as an unfinished one, the spot armed again
-        /// (T-0558, author 2026-12-12). False when no attempt was running.
+        /// (T-0558, author 2026-12-12). Also an official attempt's death,
+        /// reset or title screen (T-1561), whose clock is not armed again.
+        /// False when no attempt was running.
         bool EndAttemptForReload(string cause);
 
         /// The Runs tab's picked category changed: a comparison from the

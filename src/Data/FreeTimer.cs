@@ -15,13 +15,16 @@ namespace ForestOverlay.Data
         public const int MaxSplits = 8;
 
         public State Now { get; private set; }
-        public float Elapsed { get; private set; }
+        public float Elapsed { get { return (float)_elapsed; } }
         public int SplitCount { get; private set; }
         /// Grows on every change of the splits, so a view rebuilds its text only then.
         public int Revision { get; private set; }
         /// The number the first kept split had (1 until splits dropped off).
         public int FirstNumber { get; private set; }
 
+        /// Summed as a double: a float rounds every frame's time, and past half
+        /// an hour that alone puts the clock seconds to minutes off.
+        private double _elapsed;
         private readonly float[] _splits = new float[MaxSplits];
 
         public FreeTimer() { FirstNumber = 1; }
@@ -31,7 +34,7 @@ namespace ForestOverlay.Data
 
         public void Tick(float seconds)
         {
-            if (Now == State.Running && seconds > 0f) Elapsed += seconds;
+            if (Now == State.Running && seconds > 0f) _elapsed += seconds;
         }
 
         /// The show / hide key: hidden -> running from 0 -> stopped -> hidden.
@@ -53,7 +56,7 @@ namespace ForestOverlay.Data
         public void Reset()
         {
             Now = State.Hidden;
-            Elapsed = 0f;
+            _elapsed = 0;
             if (SplitCount > 0 || FirstNumber != 1) Revision++;
             SplitCount = 0;
             FirstNumber = 1;

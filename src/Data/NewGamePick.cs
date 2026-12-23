@@ -86,6 +86,17 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// The category a restart on death runs under: the site's current
+        /// version of the one played, while it still takes the same start;
+        /// else the one played.
+        public static RunCategory ForRestart(IList<RunCategory> now, RunCategory played, string difficulty, string spawn)
+        {
+            if (now == null || played == null) return played;
+            for (int i = 0; i < now.Count; i++)
+                if (now[i].Id == played.Id) return BlockedReason(now[i], difficulty, spawn) == null ? now[i] : played;
+            return played;
+        }
+
         /// Why Start is greyed, null when it can start.
         public static string BlockedReason(RunCategory cat, string difficulty, string spawn)
         {

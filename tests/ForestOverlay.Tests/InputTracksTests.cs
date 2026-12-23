@@ -216,7 +216,7 @@ namespace ForestOverlay.Tests
             r.Arm(Vector3.zero, "x");
             r.ForceStart(Vector3.zero);
             for (frame = 0; frame < 6; frame++) r.Tick(Vector3.zero, 0f, 0.01f);
-            List<KeyChange> c = r.Current.Keys.Changes;
+            IList<KeyChange> c = r.Current.Keys.Changes;
             Assert.Equal(3, c.Count);                        // Run on, Jump on, Jump off: changes only
             Assert.Equal(1, c[0].Index);
             Assert.True(c[1].Down && c[1].Index == 0);

@@ -54,6 +54,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void DefaultKeysAsksOnlyWhenItWouldChangeSomething()
+        {
+            string[] def = { "W", "A" };
+            Assert.False(InputKeyList.DiffersFrom(new[] { "A", "W" }, def, true));
+            Assert.True(InputKeyList.DiffersFrom(new[] { "A", "W" }, def, false));   // it turns the mouse on
+            Assert.True(InputKeyList.DiffersFrom(new[] { "A" }, def, true));
+            Assert.True(InputKeyList.DiffersFrom(new[] { "A", "E" }, def, true));
+        }
+
+        [Fact]
+        public void AKeyWithNoPlaceIsNamedAsARunnerSaysIt()
+        {
+            Assert.Equal("Keypad + cannot be shown: the block has the main keys, the arrows and the mouse.", InputKeyList.CannotShow("KeypadPlus"));
+        }
+
+        [Fact]
         public void AnOffOverlaysPageStillReadsItsKeys()
         {
             // T-0837: the Show tick left the page, so an off overlay's page must still list and add keys

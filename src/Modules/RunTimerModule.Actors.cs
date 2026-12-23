@@ -154,7 +154,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay sounds: the run recorded " + done.Sounds.Sounds.Count + " sound(s) of " + done.Sounds.Names.Count +
                                 " kinds.");
             if (done.Prompts != null && !done.Prompts.Empty)
-                Ctx.Log.LogInfo("Replay prompts: the run recorded " + done.Prompts.Prompts.Count + " key prompt(s) and " + done.Prompts.HoldCount + " hold(s).");
+                Ctx.Log.LogInfo("Replay prompts: the run recorded " + done.Prompts.Prompts.Count + " key prompt(s) and picture(s) without a key, and " + done.Prompts.HoldCount + " hold(s).");
             if (done.Menus != null && !done.Menus.Empty)
                 Ctx.Log.LogInfo("Replay menus: the run recorded " + done.Menus.Count + " change(s): " + done.Menus.Of(MenuTrack.View).Count + " of the view, " +
                                 done.Menus.Of(MenuTrack.Hover).Count + " under the cursor, " + done.Menus.Of(MenuTrack.Mat).Count + " on the mat, " +

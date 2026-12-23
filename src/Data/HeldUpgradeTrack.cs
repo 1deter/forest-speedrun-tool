@@ -77,7 +77,7 @@ namespace ForestOverlay.Data
         }
 
         /// In the order of their times.
-        public readonly List<Entry> Entries = new List<Entry>();
+        public readonly KeyList<Entry> Entries = new KeyList<Entry>(4);
         /// The holders the run names, in the order it saw them.
         public readonly List<string> Holders = new List<string>();
         private readonly Dictionary<string, UpgradePiece[]> _last = new Dictionary<string, UpgradePiece[]>();

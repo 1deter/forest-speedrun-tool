@@ -158,7 +158,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   in-game save asks for a slot). The run start owns the one timeout
   (180 s); until it ends, a Resume read the preset does not answer gets
   nothing, never the runner's slot (`Data/PresetServe`, tested; log
-  `TitleLoad: ... the runner's slot is not read; nothing loads.`).
+  `TitleLoad: ... the runner's slot is not read; nothing loads.`). A
+  start asked while another load runs (a death's reload, Continue) waits
+  for its end first (T-1560, gotcha 141); with the practice file, F7 on
+  a run spot is refused meanwhile, as any Restart is.
 - **A new-game run spot** (T-0595; author 2026-12-09, T-0547 option A:
   standard categories start as the game's own new game). The spot file's
   `newgame = <difficulty> <plane spawn>` (`Normal planecrashPos14`;
@@ -435,7 +438,8 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   attempt, and F7 starts the next - with *Automatically restart attempt on
   death* on, any death it covers ends the attempt as a death and starts
   the same new game at once (T-0617; log `Run mode: restart on death`,
-  `new game start (death)`); the title screen is a reset as today;
+  `new game start (death)`), and an attempt from a category's run save loads
+  that save again the same way; the title screen is a reset as today;
   a game loaded any other way ends run mode. A category without `start =
   newgame` cannot be started (T-0574: no start by hand; START RUN is blocked with
   "This category has no new game to start, so it can't be run here yet.");
@@ -1029,7 +1033,7 @@ naming the method. The build plan for the gaps: `tasks/notes/T-0414.md`.
 | Foreign Harmony patch mid-attempt | yes | "another mod patched the game during the attempt: ItemDatabase.ItemIdByName (by redteam.cheat)" | - |
 | Harmony patch whose id starts with our GUID (`com.deter.forestoverlay.cheat`) | **built, live check pending** (F5) | not in `ForeignPatches` | ours = owner prefix **and** the patch method in our assembly (every one of ours is, live) |
 | MonoMod `Hook` on a game method (not Harmony) | **built, live check pending** (F6) | not listed; it is in MonoMod's `Detour._DetourMap` | list map entries Harmony does not own |
-| Code loaded from memory (`Assembly.Load(bytes)`, what an injector does) | **built** (F7); a one-shot load seen since v0.24.399; a load under a name already loaded missed live on .399 (the count stays) and .400 (Mono keeps the same Assembly object, only its Location goes to "") - the watch's signature now folds each assembly's identity, Location and module version id; **confirmed live v0.24.401**: `LoadBytes` once gave "RedTeamProbe (loaded from memory)" in the flag and OtherCode within 5 s plus a "Run mode: other code loaded during the attempt" line | `OtherCode` empty; the assembly's `Location` is "" | list non-dynamic assemblies with no file, but the four known ones |
+| Code loaded from memory (`Assembly.Load(bytes)`, what an injector does) | **built** (F7); a one-shot load seen since v0.24.399; a load under a name already loaded missed live on .399 (the count stays) and .400 (Mono keeps the same Assembly object, only its Location goes to "") - the watch's signature now folds each assembly's identity, Location and module version id (the ids of those whose object and file are the same are read again every ten seconds and at the attempt's end, T-1358); **confirmed live v0.24.401**: `LoadBytes` once gave "RedTeamProbe (loaded from memory)" in the flag and OtherCode within 5 s plus a "Run mode: other code loaded during the attempt" line | `OtherCode` empty; the assembly's `Location` is "" | list non-dynamic assemblies with no file, but the four known ones |
 | A DLL in `TheForest_Data/Managed` loaded by a mod | **built, live check pending** (F8) | `OtherCode` empty (the folder is trusted) | list a Managed / BepInEx core file not in a clean install |
 | Patcher in `BepInEx/patchers` | yes | "Another BepInEx patcher is installed: RedTeamPatcher.dll" | - |
 | Patcher named `ForestOverlay.Updater.dll` in a subfolder | **built, live check pending** (F9) | not listed (skipped by file name, anywhere) | skip only our own path |
@@ -1128,7 +1132,7 @@ target is `Hook<...>` in a dynamic method; every patch owned by a
      other BepInEx plugins and patchers, code loaded from outside the game,
      Harmony patches with a foreign owner, and the game's `Cheats` statics
      (GodMode, InfiniteEnergy, NoSurvival, UnlimitedHairspray, DebugConsole).
-     Re-read every second.
+     Re-read every second (a loaded file's module id every ten, and at the end).
 2. **Codes and receipts, built in v0.24.216** (see *Codes and receipts*
    below).
    - A server nonce when the attempt starts, and a hash chain over the nonce,

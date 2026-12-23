@@ -44,6 +44,7 @@ ADMIN = secrets.token_hex(16)   # this run's owner token (the temp site's only a
 BOARD = "smoke-board"      # a category published after the API checks (its board page)
 
 # (path, text the rendered page must show); {spot} / {attempt} filled in.
+NO_PAGE = "/practice/no-such-page"
 PAGES = [
     ("/", "Smoke board"),
     ("/practice", "Test dash"),
@@ -51,7 +52,7 @@ PAGES = [
     ("/install", "Open PowerShell and paste"),
     ("/about", "Open PowerShell and paste"),   # INSTALL's old name: redirected
     ("/signin", "Paste the key"),
-    ("/no-such-page", "Nothing at this address."),
+    (NO_PAGE, "Nothing at this address."),   # answers 404
     ("/admin", "Submissions"),
     ("/compare", "Paste a YouTube link"),
     ("/spot/{spot}", "Test dash"),
@@ -246,7 +247,7 @@ def check_pages(base, attempt, headed):
             problems = []
             try:
                 resp = page.goto(url, wait_until="networkidle", timeout=WAIT_PAGE * 1000)
-                if resp is None or resp.status != 200:
+                if resp is None or resp.status != (404 if path == NO_PAGE else 200):
                     problems.append("status %s" % (resp.status if resp else "none"))
                 page.wait_for_function(
                     "() => { const v = document.getElementById('view');"
@@ -264,6 +265,9 @@ def check_pages(base, attempt, headed):
                     problems.append("no %r on the page" % want)
             except Exception as e:  # a timeout names the page, the run goes on
                 problems.append("did not render: " + str(e).splitlines()[0])
+            if path == NO_PAGE:   # its own 404, which Chromium also writes to the console
+                bad_status = [(u, st) for u, st in bad_status if u != url]
+                console = [m for m in console if not (m.startswith("Failed to load resource") and "404" in m)]
             problems += page_problems(console, errors, failed, bad_status, answered, base)
             results.append((path, problems))
             page.close()

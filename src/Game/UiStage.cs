@@ -12,16 +12,21 @@ namespace ForestOverlay.Game
     // The cards the runner saw over the inventory, in FIRST PERSON of their
     // replay (T-1281; Data/UiTrack, Game/UiWatch): copies of the game's own
     // with nothing on them but texts and pictures, each before a camera of
-    // its own far below the world, filled piece by piece as the run says.
+    // its own out of the world, filled piece by piece as the run says.
     // The game's cards, which hold the watcher's numbers, are not touched.
     // The keys on them are copies of the game's key icons, put where the run
     // says one stood (UiWatch.WalkIcon).
+    //
+    // A second one shows what the HUD showed at a building (T-1520): the
+    // count over a blueprint, put on the screen from its place in the world as
+    // the game's UiFollowTarget does it, and the HUD's own icons, where the
+    // game has them. The watcher's own are hidden with their camera
+    // (PromptStage.HideGame).
     // ------------------------------------------------------------------
     public sealed class UiStage
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Any = Inst | BindingFlags.Static;
-        private const float Below = -2400f, Apart = 200f;   // the prompts' copies are at -2000, the cursor at -2200
 
         private sealed class Piece
         {
@@ -29,6 +34,8 @@ namespace ForestOverlay.Game
             public Component C;
             public Behaviour On;
             public int State = -1;
+            public Quaternion Own;       // as the game has it turned
+            public bool Turned;
         }
 
         private sealed class Card
@@ -37,6 +44,8 @@ namespace ForestOverlay.Game
             public GameObject Root;      // off = the card is not up
             public Transform Body;
             public Camera Cam;
+            public PromptTrack Follow;   // how it follows; null = it does not
+            public bool Moved;           // pieces changed and are not put in their places yet
             public readonly List<Piece> Pieces = new List<Piece>();   // parents first
         }
 
@@ -52,11 +61,11 @@ namespace ForestOverlay.Game
         private ManualLogSource _log;
         private bool _saidPicture;
 
-        /// Nothing said when the run holds no card.
-        public void Set(UiTrack set, ManualLogSource log)
+        /// The cards over the inventory, or with `world` those at a building. Nothing said when the run holds none.
+        public void Set(UiTrack set, bool world, ManualLogSource log)
         {
             Clear();
-            if (set == null || set.Empty) return;
+            if (set == null || !set.HasAny(world)) return;
             _log = log;
             Bind();
             object hud = UiWatch.Hud();
@@ -68,12 +77,14 @@ namespace ForestOverlay.Game
             string said = "";
             for (int i = 0; i < UiTrack.Cards; i++)
             {
-                if (i == UiTrack.Cursor || !set.Has(i)) continue;
+                if (i == UiTrack.Cursor || UiTrack.InWorld(i) != world || !set.Has(i)) continue;
                 GameObject root = UiWatch.RootOf(hud, i);
                 Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
+                Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
+                if (UiTrack.Follows(i) && follow == null) { said += " card " + i + " does not follow anything;"; continue; }
                 int missing;
-                Card c = Make(set, i, root, eye, out missing);
+                Card c = Make(set, i, root, eye, follow, out missing);
                 said += " card " + i + " with " + c.Pieces.Count + " piece(s)" + (missing > 0 ? ", " + missing + " not in the game" : "") + ", by " + eye.name + ";";
             }
             Pictures(hud);
@@ -81,7 +92,7 @@ namespace ForestOverlay.Game
             log.LogInfo("Replay cards:" + said + " " + _pictures.Count + " item picture(s), " + set.States.Count + " state(s) in " + set.Count + " change(s).");
         }
 
-        private Card Make(UiTrack set, int of, GameObject model, Camera eye, out int missing)
+        private Card Make(UiTrack set, int of, GameObject model, Camera eye, Component follow, out int missing)
         {
             Card c = new Card();
             c.Of = of;
@@ -89,14 +100,14 @@ namespace ForestOverlay.Game
             _cards.Add(c);   // so that Clear takes it when the rest fails
             c.Root.SetActive(false);
             c.Root.layer = model.layer;
-            c.Root.transform.position = new Vector3(0f, Below - Apart * of, 0f);
+            GameHud.StandCopy(c.Root.transform, of < UiTrack.Holder ? 2 + of : UiTrack.Holder - 1 - of);   // 0 and 1 are the prompts and the cursor
             // Under the switched-off root nothing of it runs before it is bare.
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
             go.name = "ForestOverlay_CardCopy";
             Bare(go);
             c.Root.AddComponent(_panel);
             c.Body = go.transform;
-            c.Body.localRotation = Quaternion.identity;
+            c.Body.localRotation = Quaternion.Inverse(eye.transform.rotation) * model.transform.rotation;   // the mat's cog stands turned
             c.Body.localScale = model.transform.lossyScale;
 
             List<Component> found = new List<Component>();
@@ -105,6 +116,7 @@ namespace ForestOverlay.Game
             Dictionary<uint, int> widgets = new Dictionary<uint, int>();
             for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
             Take(c, found, paths, widgets);
+            if (widgets.Count > 0) Made(c, widgets, found);
             if (widgets.Count > 0) Keys(c, widgets);
             missing = widgets.Count;
 
@@ -114,8 +126,14 @@ namespace ForestOverlay.Game
             c.Cam.CopyFrom(eye);
             c.Cam.transform.localPosition = Vector3.zero;
             c.Cam.transform.localRotation = Quaternion.identity;
-            if (of != UiTrack.Item && of != UiTrack.Clothes) c.Cam.depth -= 0.5f;   // the cursor's copy has the same camera and lies over it
+            if (of != UiTrack.Item && of != UiTrack.Clothes && !UiTrack.InWorld(of)) c.Cam.depth -= 0.5f;   // the cursor's copy has the same camera and lies over it
             c.Cam.enabled = true;   // with its object
+            if (follow != null)
+            {
+                c.Follow = new PromptTrack();
+                PromptWatch.FollowScreen(follow, c.Follow);
+            }
+            else if (UiTrack.InWorld(of)) c.Body.localPosition = Quaternion.Inverse(eye.transform.rotation) * (model.transform.position - eye.transform.position);
             return c;
         }
 
@@ -131,6 +149,42 @@ namespace ForestOverlay.Game
             Collider[] solid = go.GetComponentsInChildren<Collider>(true);
             for (int i = 0; i < solid.Length; i++) UnityEngine.Object.DestroyImmediate(solid[i]);
         }
+
+        // The pieces the game made while playing (the ring of a repair): copies of another piece of the card, hung on
+        // something above that one (UiWatch names them "<its name>(Clone)"). The watcher's own game may not have made them yet.
+        private static void Made(Card c, Dictionary<uint, int> widgets, List<Component> pieces)
+        {
+            Dictionary<Transform, string> names = new Dictionary<Transform, string>();
+            int had = pieces.Count;
+            for (int i = 0; i < had && widgets.Count > 0; i++)
+            {
+                Transform of = pieces[i].transform;
+                if (of == c.Body || of.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0) continue;
+                for (Transform on = of.parent; on != null; on = on.parent)
+                {
+                    string at;
+                    if (!names.TryGetValue(on, out at)) names[on] = at = UiWatch.PathTo(c.Body, on);
+                    at += "/" + of.name + "(Clone)#";
+                    bool any = false;
+                    for (int n = 0; n < 4 && !any; n++) any = widgets.ContainsKey(BagTrack.PathHash(at + n));
+                    for (int n = 0; any && n < MaxMade && widgets.Count > 0; n++)
+                    {
+                        uint path = BagTrack.PathHash(at + n);
+                        if (!widgets.ContainsKey(path)) continue;
+                        GameObject go = (GameObject)UnityEngine.Object.Instantiate(of.gameObject, on);
+                        go.name = "ForestOverlay_Made";
+                        List<Component> one = new List<Component>();
+                        one.Add(go.GetComponent(UiWatch.WidgetType));
+                        List<uint> its = new List<uint>();
+                        its.Add(path);
+                        Take(c, one, its, widgets);
+                    }
+                    if (on == c.Body) break;
+                }
+            }
+        }
+
+        private const int MaxMade = 32;
 
         // The key icons the run says stood on a place of the card: of every place and every kind
         // of icon, the ones whose pieces the run has.
@@ -153,6 +207,7 @@ namespace ForestOverlay.Game
                     if (!any) continue;
                     GameObject go = (GameObject)UnityEngine.Object.Instantiate(models[m].gameObject, c.Body);
                     go.name = "ForestOverlay_Key";
+                    go.transform.localRotation = Quaternion.Inverse(c.Body.localRotation);   // upright on a turned card
                     Bare(go);
                     found.Clear();
                     UiWatch.Walk(go.transform, found, new List<uint>());   // in the same order
@@ -182,22 +237,23 @@ namespace ForestOverlay.Game
                 p.Widget = n;
                 p.C = found[i];
                 p.On = on;
+                p.Own = found[i].transform.localRotation;
                 c.Pieces.Add(p);
                 widgets.Remove(paths[i]);
             }
         }
 
-        /// The cards at t; `shown` false = none.
-        public void Show(float t, bool shown)
+        /// The cards at t; `shown` false = none. `view`: the eyes, for a card that stands in the world.
+        public void Show(float t, bool shown, Camera view)
         {
             if (_set == null) return;
-            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown);
+            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown, view);
         }
 
-        private void Show(Card c, float t, bool shown)
+        private void Show(Card c, float t, bool shown, Camera view)
         {
             if (c.Root == null) return;
-            bool any = false, changed = false;
+            bool any = false;
             for (int i = 0; shown && i < c.Pieces.Count; i++)
             {
                 Piece p = c.Pieces[i];
@@ -205,17 +261,20 @@ namespace ForestOverlay.Game
                 any |= state >= 0;
                 if (state == p.State) continue;
                 p.State = state;
-                changed = true;
+                c.Moved = true;   // kept while the card is not up: its place may be behind the eyes
                 if (p.On.enabled != state >= 0) p.On.enabled = state >= 0;
                 if (state >= 0) Fill(p, _set.States[state]);
             }
             Vector3 v = Vector3.zero;
-            any = any && _set.PlaceAt(c.Of, t, out v);
+            bool still = UiTrack.InWorld(c.Of) && c.Follow == null;   // stands where it was put
+            if (c.Follow != null) any = any && view != null && _set.FollowAt(c.Of, t, out v) && GameHud.OnScreen(view, v, c.Follow, out v);
+            else any = any && (still || _set.PlaceAt(c.Of, t, out v));
             if (any)
             {
-                c.Body.position = c.Cam.ViewportToWorldPoint(new Vector3(0.5f + v.x * Screen.height / Screen.width, 0.5f + v.y, v.z));
+                if (!still) c.Body.localPosition = GameHud.Before(c.Cam, v.x, v.y, v.z);
                 // All of them again: one that moves takes those below it along.
-                if (changed) for (int i = 0; i < c.Pieces.Count; i++) if (c.Pieces[i].State >= 0) Put(c, c.Pieces[i], _set.States[c.Pieces[i].State]);
+                if (c.Moved) for (int i = 0; i < c.Pieces.Count; i++) if (c.Pieces[i].State >= 0) Put(c, c.Pieces[i], _set.States[c.Pieces[i].State]);
+                c.Moved = false;
             }
             if (c.Root.activeSelf != any) c.Root.SetActive(any);
         }
@@ -257,6 +316,8 @@ namespace ForestOverlay.Game
         {
             Transform t = p.C.transform;
             if (t == c.Body) return;   // it is the card
+            if (s.Turned) { t.rotation = c.Body.rotation * Quaternion.Euler(0f, 0f, s.Turn); p.Turned = true; }
+            else if (p.Turned) { t.localRotation = p.Own; p.Turned = false; }
             Vector3 whole = c.Body.lossyScale, up = t.parent.lossyScale;
             t.position = c.Body.TransformPoint(s.P);
             t.localScale = new Vector3(Over(s.Sx * whole.x, up.x), Over(s.Sy * whole.y, up.y), 1f);

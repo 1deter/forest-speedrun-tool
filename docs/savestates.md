@@ -286,7 +286,8 @@ the Savestates test panel (author's call), not for a fault.
 - **The game's load instead** (`DeathPlan.InPlaceRefusal`, tested), with
   the reason on the `Quick-load: loading slot N from in game (no menu) -
   in place cannot apply: ...` line: run mode (docs/run-mode.md - a run's
-  reload is the game's own load), the save and the player on different
+  reload is the game's own load), a save of another difficulty or mode than
+  the game now (a Full load of a spot switched it), the save and the player on different
   sides of the vault door or the lab not loaded (game-notes *A save slot's
   data*), the save unreadable, a savestate action running; and when the
   in-place restore itself fails (`... - in place failed after N s: ...`,
@@ -303,7 +304,7 @@ the Savestates test panel (author's call), not for a fault.
 `Data/CheckpointStates` (pure, tested), `Modules/PracticeRunModule.Checkpoints`,
 `SavestateModule.CaptureCheckpointState` / `RestoreCheckpointState`.
 
-- **Capture at checkpoints** (Runs tab, `[Runs] CaptureAtCheckpoints`,
+- **Checkpoint states** (the tick on Practice > EDIT, `[Runs] CaptureAtCheckpoints`,
   **off** by default): each checkpoint a practice run fires by its trigger
   (not an F12 split) is captured to
   `savestates/segments/<safe id>.cp<N>.fosave` + `.cp<N>.meta` (N = 1 for
@@ -506,6 +507,15 @@ blast). If the pools cannot be read, none are removed. The done line gains
 `, removed N thing(s) thrown since the capture (bomb x1, flare x2)` and
 `, moved N copy(ies) back to where they lay at the capture`.
 
+Going back and forth between captures of one world: a pickup taken before
+capture A and put back by restoring an older capture B is taken again when A
+is restored (`Data/TakenSpans`, by the `spawned` mark; before, it lay in the
+world while the restored inventory held it too). A cave panel broken at A and
+rebuilt for B goes again the same way (`PanelKeeper`, no sound or pieces).
+A bush too (`NatureKeeper`, by the `bushes` numbers), and one a restore cut for
+a file of another world is kept, so the next spot's file gets it back.
+Not yet seen in game.
+
 A dropped copy gone since the capture is made again (T-0418; after a Full load too, T-0422). The game
 despawns a `_Dynamic` copy on its own timer (`destroyAfter`: 60 s, then
 every 10 s while the player is 20 m+ away; game-notes *A dropped copy's
@@ -627,7 +637,7 @@ frame or the two after it:
 | +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s); they spawn the frame after, ~20 ms for 18, the old ones go 1 s on |
 | +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
 | 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
-| 3.5 s | only when saplings were cut again from another world: their sticks, once they lie (one search) |
+| 3.5 s | only when a restore cut saplings again (another world's file, or an older restore had put them back): their sticks, once they lie (one search) |
 | ~1 s after the story scene is back | its taken pickups go, from the same search plus that scene's own |
 
 Gone from play: the "not at capture" listing, the body candidates and the

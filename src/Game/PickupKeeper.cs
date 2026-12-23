@@ -39,7 +39,30 @@ namespace ForestOverlay.Game
             public Component Pickup;
             public GameObject Target;
             public string Key;
+            public int At;              // Now() when it was taken
         }
+
+        // A pickup a restore put back, and when it was gone: a capture made
+        // while it was gone has it in the inventory, so going back to that
+        // capture takes it out of the world again.
+        private sealed class PutBackPickup
+        {
+            public Component Pickup;
+            public GameObject Target;
+            public string Key;
+            public Vector3 Position;
+            public TakenSpans Gone;
+        }
+        private static readonly Dictionary<int, PutBackPickup> PutBacks = new Dictionary<int, PutBackPickup>();
+
+        // The mark of the capture being restored (its `spawned` line, this
+        // world only): MirrorRoots reads it before the load, ResumeTimers
+        // ends it for the pickups and hands it to PanelKeeper.
+        private static int _captureMark = -1;
+
+        /// The capture an in-place restore is putting back, in Now()'s
+        /// numbers; -1 when its file is of another world or has no mark.
+        public static int RestoredMark { get; private set; }
 
         public static bool Armed;
 
@@ -203,6 +226,7 @@ namespace ForestOverlay.Game
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             TakenList.Clear();
+            PutBacks.Clear();
             TimerStarts.Clear();
             RemadeFrom.Clear();
             TimerCopies.Clear();
@@ -250,6 +274,7 @@ namespace ForestOverlay.Game
                 t.Pickup = pickup;
                 t.Target = target;
                 t.Key = KeyFor(pickup, target);
+                t.At = Now();
                 TakenList.Add(t);
             }
             catch (Exception) { }
@@ -275,6 +300,7 @@ namespace ForestOverlay.Game
                 t.Pickup = pickup;
                 t.Target = target;
                 t.Key = key;
+                t.At = Now();
                 TakenList.Add(t);
             }
             catch (Exception) { }
@@ -345,6 +371,61 @@ namespace ForestOverlay.Game
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); n++; }
             }
+            PrunePutBacks();
+            return n;
+        }
+
+        private static void PrunePutBacks()
+        {
+            List<int> dead = null;
+            foreach (KeyValuePair<int, PutBackPickup> kv in PutBacks)
+                if (kv.Value.Pickup == null || kv.Value.Target == null) (dead ?? (dead = new List<int>())).Add(kv.Key);
+            if (dead != null) for (int i = 0; i < dead.Count; i++) PutBacks.Remove(dead[i]);
+        }
+
+        /// This moment as a number a capture's `spawned` mark compares with
+        /// (Data/TakenSpans); -1 when it cannot be read.
+        public static int Now()
+        {
+            GameObject probe = new GameObject("ForestOverlay spawn mark");
+            int id = probe.GetInstanceID();
+            UnityEngine.Object.DestroyImmediate(probe);
+            return TakenSpans.OfInstanceId(id);
+        }
+
+        // Takes again, the game's way (its own hide branch), each pickup an
+        // earlier restore put back that was gone at this capture. One that
+        // moved off since (a pool's object used elsewhere) is left alone.
+        private static int TakeAgain(HashSet<string> present, int mark)
+        {
+            if (mark < 0 || present == null || _clearOut == null || !Armed) return 0;
+            PrunePutBacks();
+            List<PutBackPickup> again = new List<PutBackPickup>();
+            foreach (KeyValuePair<int, PutBackPickup> kv in PutBacks)
+            {
+                PutBackPickup b = kv.Value;
+                if (!b.Gone.Covers(mark) || present.Contains(b.Key) || !b.Target.activeInHierarchy) continue;
+                if ((b.Target.transform.position - b.Position).sqrMagnitude > MatchNear * MatchNear) continue;
+                // Listed where it lies now: there at the capture.
+                if (present.Contains(KeyFor(b.Pickup, b.Target))) continue;
+                again.Add(b);
+            }
+            int n = 0;
+            for (int i = 0; i < again.Count; i++)
+            {
+                try
+                {
+                    int before = TakenList.Count;
+                    _clearOut.Invoke(again[i].Pickup, new object[] { false });   // ClearOutPrefix keeps it
+                    if (TakenList.Count > before) TakenList[TakenList.Count - 1].Key = again[i].Key;
+                    n++;
+                }
+                catch (Exception ex)
+                {
+                    _log.LogWarning("PickupKeeper: could not restore " + again[i].Key + ": " + (ex.InnerException ?? ex).Message);
+                }
+            }
+            if (n > 0) _log.LogInfo("PickupKeeper: " + n + " pickup(s) taken again (an earlier restore had put them back; gone at this capture).");
             return n;
         }
 
@@ -354,7 +435,7 @@ namespace ForestOverlay.Game
         /// Returns how many came back.
         public int Restore(HashSet<string> present)
         {
-            int restored = 0;
+            int restored = 0, now = TakenList.Count > 0 ? Now() : -1;
             for (int i = TakenList.Count - 1; i >= 0; i--)
             {
                 Taken t = TakenList[i];
@@ -367,6 +448,14 @@ namespace ForestOverlay.Game
                     _disable.SetValue(t.Pickup, false);
                     t.Target.SetActive(true);
                     restored++;
+                    PutBackPickup b;
+                    int id = t.Pickup.GetInstanceID();
+                    if (!PutBacks.TryGetValue(id, out b)) PutBacks[id] = b = new PutBackPickup { Gone = new TakenSpans() };
+                    b.Pickup = t.Pickup;
+                    b.Target = t.Target;
+                    b.Key = t.Key;
+                    b.Position = t.Target.transform.position;
+                    if (t.At >= 0) b.Gone.Add(t.At, now);
                 }
                 catch (Exception ex)
                 {
@@ -374,6 +463,7 @@ namespace ForestOverlay.Game
                 }
                 TakenList.RemoveAt(i);
             }
+            TakeAgain(present, _captureMark);
             return restored;
         }
 
@@ -816,6 +906,8 @@ namespace ForestOverlay.Game
         public static int ResumeTimers(bool apply)
         {
             int n = 0;
+            RestoredMark = apply ? _captureMark : -1;
+            _captureMark = -1;
             try
             {
                 if (!apply || _destroyAfterType == null || _destroyTime == null || _destroyDistance == null || _useUnscaled == null) return 0;
@@ -968,6 +1060,7 @@ namespace ForestOverlay.Game
         public static MirrorResult MirrorRoots(int threshold, Transform player, string dropped)
         {
             MirrorResult res = new MirrorResult();
+            _captureMark = TakenSpans.OfInstanceId(threshold);
             TimerCopies.Clear();
             TimerPoses.Clear();
             TimerReshown.Clear();

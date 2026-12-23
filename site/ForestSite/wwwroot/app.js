@@ -1,6 +1,6 @@
 // forest.deter.cloud: the parts every page uses - helpers, the router, the
 // header, not found. Each page is its own file and registers itself:
-//   pages.<first path part> = { tab, wide, old, open(parts) }
+//   pages.<first path part> = { tab, wide, old, deep, open(parts) }
 //     tab   the header tab that is lit: "runs" / "practice" / "compare" / "install"
 //     wide  the page holds a map or videos (1560 px wide in place of 1080)
 //     old   not redesigned yet (T-0961): drawn with old.css, not style.css
@@ -136,7 +136,7 @@ function route(y) {
   try { parts = location.pathname.replace(/^\/+|\/+$/g, "").split("/").map(decodeURIComponent); }
   catch (e) { return notFound(); }   // a broken %-escape
   const page = pages[parts[0]];
-  if (!page) return notFound();
+  if (!page || parts.length > (page.deep || 1)) return notFound();   // deep: how many path parts it takes (the server's MapPage)
   frame(page);
   return page.open(parts);
 }

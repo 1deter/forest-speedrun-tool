@@ -1098,14 +1098,22 @@ admin.MapPost("/runners/{id}/merge/{to}", (string id, string to) =>
 admin.MapPost("/runners/{id}/ban", (string id) => store.Ban(id, true) ? Results.Ok() : Problem(404, "no such runner"));
 admin.MapPost("/runners/{id}/unban", (string id) => store.Ban(id, false) ? Results.Ok() : Problem(404, "no such runner"));
 
-// Pages are paths the script routes (/spot/<id>, /practice, /admin); any
-// other path is the app too, except under /api, which answers 404 as JSON.
-// The page routes are mapped by name as well: the fallback skips paths that
-// look like files, and old segment ids have dots (spot.my.new-spot-3).
+// Pages are paths the script routes (/spot/<id>, /practice, /admin), each
+// mapped here by name; any other path is the NOT FOUND page as a 404 (NoPage),
+// except under /api, which answers 404 as JSON. HEAD is mapped with GET: a
+// link checker asks that way, and the fallback would call every page missing.
+RouteHandlerBuilder MapPage(string path, Delegate page) => app.MapMethods(path, new[] { "GET", "HEAD" }, page);
 IResult Page(HttpContext c)
 {
     c.Response.Headers.CacheControl = "no-cache";
     return Results.Content(indexHtml, "text/html; charset=utf-8");
+}
+// An address with nothing at it: the same page, whose script says NOT FOUND, as a 404 (a search
+// engine or a link checker reads only the status).
+IResult NoPage(HttpContext c)
+{
+    c.Response.Headers.CacheControl = "no-cache";
+    return Results.Content(indexHtml, "text/html; charset=utf-8", statusCode: 404);
 }
 // A spot's page carries its name and best time as OpenGraph tags, so a link
 // pasted in Discord shows a preview (author, QA 2026-09-27). The script
@@ -1115,7 +1123,7 @@ IResult SpotPage(HttpContext c, string rest)
     c.Response.Headers.CacheControl = "no-cache";
     string id = (rest ?? "").Split('/')[0];
     JsonObject s = id.Length > 0 && id.Length <= 80 ? runs.Spot(id) : null;
-    if (s == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
+    if (s == null) return NoPage(c);
     var (title, description) = Pages.SpotSummary(s);
     string url = siteUrl + "/spot/" + Uri.EscapeDataString(id);
     return Results.Content(Pages.WithMeta(indexHtml, title, description, url), "text/html; charset=utf-8");
@@ -1124,34 +1132,36 @@ IResult SpotPage(HttpContext c, string rest)
 IResult AttemptPage(HttpContext c, string id)
 {
     c.Response.Headers.CacheControl = "no-cache";
+    if (!ForestOverlay.Data.AttemptChain.IsAttemptId(id)) return NoPage(c);
     // A private one (T-0650): the plain page, no preview - its script asks with the admin's token if there is one.
-    var a = ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.MaySee(id, null, false) ? attempts.View(id) : null;
+    // A missing one answers the same 200: a 404 for it alone would tell which private runs exist.
+    var a = attempts.MaySee(id, null, false) ? attempts.View(id) : null;
     if (a == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
     var j = System.Text.Json.JsonSerializer.SerializeToNode(a)!.AsObject();
     var (title, description) = Pages.AttemptSummary(j);
     string url = siteUrl + "/attempt/" + id;
     return Results.Content(Pages.WithMeta(indexHtml, title, description, url), "text/html; charset=utf-8");
 }
-app.MapGet("/", Page);
-app.MapGet("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
-app.MapGet("/admin/{**rest}", Page);
-app.MapGet("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
-app.MapGet("/practice", Page);
-app.MapGet("/install", Page);
-app.MapGet("/signin", Page);
-app.MapGet("/about", () => Results.Redirect("/install", permanent: true));   // INSTALL's old name (T-1283)
+MapPage("/", Page);
+MapPage("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
+MapPage("/admin/{**rest}", Page);
+MapPage("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
+MapPage("/practice", Page);
+MapPage("/install", Page);
+MapPage("/signin", Page);
+MapPage("/about", () => Results.Redirect("/install", permanent: true));   // INSTALL's old name (T-1283)
 // A published category's full board (category.js; the Runs tab's website link).
-app.MapGet("/category/{id}", (HttpContext c, string id) =>
+MapPage("/category/{id}", (HttpContext c, string id) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     var cat = categories.Published().FirstOrDefault(x => x.Id == id);
-    if (cat == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
+    if (cat == null) return NoPage(c);
     return Results.Content(Pages.WithMeta(indexHtml, cat.Name + " · Forest Overlay",
         "The " + cat.Name + " board: every verified run, fastest first.", siteUrl + "/category/" + id), "text/html; charset=utf-8");
 }).RequireRateLimiting("read");
 // Two YouTube runs side by side (compare.js): the whole comparison is in
 // the query, nothing stored - the link preview says what the page is.
-app.MapGet("/compare", (HttpContext c) =>
+MapPage("/compare", (HttpContext c) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     string url = siteUrl + "/compare";
@@ -1235,7 +1245,7 @@ liveAdmin.MapPost("/{code}/close", (string code) =>
     live.CloseByAdmin(code) ? Results.NoContent() : Problem(404, "no such live session"));
 
 api.MapFallback(() => Problem(404, "no such endpoint"));
-app.MapFallback(Page);
+app.MapFallback(NoPage);
 
 app.Run();
 
@@ -1304,7 +1314,8 @@ public static class Pages
 
     private static string Time(double seconds)
     {
-        var t = TimeSpan.FromSeconds(Math.Min(seconds, 1e9));   // a made-up log's timer can be past what a TimeSpan holds
+        // Whole milliseconds first: 64.064 s is a hair under in binary, and the format cuts. A made-up log's timer can be past what a TimeSpan holds.
+        var t = TimeSpan.FromMilliseconds(Math.Round(Math.Min(seconds, 1e9) * 1000.0));
         return t.TotalHours >= 1 ? ((int)t.TotalHours) + ":" + t.ToString(@"mm\:ss\.fff") : ((int)t.TotalMinutes) + ":" + t.ToString(@"ss\.fff");
     }
 

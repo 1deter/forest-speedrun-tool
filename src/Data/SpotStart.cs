@@ -27,6 +27,15 @@ namespace ForestOverlay.Data
             return c != null && !c.StartsAsNewGame && c.Spot.Length > 0 && c.StartHash.Length > 0;
         }
 
+        /// Why its start is refused, null when it can start: as a new game's
+        /// (NewGamePick.BlockedReason), a category whose end or requirement
+        /// this version cannot read would end by the wrong rule.
+        public static string BlockedReason(RunCategory c)
+        {
+            if (!HasRunSpot(c)) return "the category has no official run spot";
+            return c.Refused.Count > 0 ? NewGamePick.NeedsUpdate : null;
+        }
+
         /// The cache file's name for a category's spot (under run-starts/).
         public static string CacheName(RunCategory c)
         {

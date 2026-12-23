@@ -2849,14 +2849,21 @@ his to overturn.
     `Female_Mutant_Hair` on the prefab): the material is per renderer now,
     found among the loaded materials by name.
   - The pale kinds are a tint in the block (`_Color` 0.61, 0.73, 0.81):
-    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) are not.
+    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) were not,
+    and that made a clean cannibal's copy red: the skin material alone is
+    bloody and the live block sets the four to 0 (PC 2026-12-22, T-1352).
+    The entry is now `material[@rrggbb][@d1d2d3d4]`, "@" alone for a
+    block with neither; a copy whose live renderer had a block gets the
+    four, 0 where none was written, so older recordings come out clean
+    too. Known: each change of them writes that actor's look again, and
+    an actor keeps 1000 looks (32 until T-1233).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
   - The look is read at every 5 Hz pass for every actor, not once: one
     first seen far off was recorded with its far model
     (`char_male_mutant_LOW`), and a burning one changes skin later. Each
-    change is an `xl` line, at most 32 an actor.
+    change is an `xl` line, at most 1000 an actor.
   The first format (numbered renderers) was never released; it reads as
   no look. Right on the PC before this: the main skin of seven kinds, the
   leaders' and fireman's props and weapons, scale, blend shapes.
@@ -3145,6 +3152,17 @@ savings will be huge").
   cause is not proved in game yet. At the finish the packed parts are written
   to disk and into the upload queue one by one, not joined in one more block
   (sending, later, still joins them).
+- **A run's keys stand in blocks of 32 that never move** (`Data/KeyList`,
+  T-1424): a `List<T>` doubles, copies and leaves the old block as garbage, in
+  sizes the game's heap has no gap for. Every list a run has is one, but for
+  those a test names with their reason (the things themselves, names, scratch,
+  what the playback or the finish makes) and a body's bones, which move for
+  seconds; a new one fails that test. Storing tester 1's fights (Mono 6.8, the
+  storing alone; those recordings hold runner, enemies, keys and stats): 31 s 45 to 19 KB/s, the 72
+  and 79 s ones 30 to 12, without enemies 7 to 3; nearly all of the rest is the
+  recording itself. Ten made-up minutes of 30 sounds and 30 screen changes a
+  second: 7.6 to 3.4 KB/s, the most asked for in one frame 1.8 MB to 18 KB. The blocks are
+  not kept for the next run: a saved run, a ghost or a line may still read them.
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as
@@ -3167,13 +3185,18 @@ savings will be huge").
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
 the mock does not say was chosen while building, all open to change:
 
-- **Solid at every opacity.** At 100 the game's own materials, untinted;
-  lower, tinted towards a cold blue, stronger the lower, never see-through:
+- **Solid at every opacity, in its own colours.** Never see-through:
   the game draws its sky and water over anything see-through, so by day a
   ghost lost its head and its hair (PC tester, 2026-12-22; two materials
-  tried). The same for a replay's finished buildings.
+  tried). The same for a replay's finished buildings. Below 100 they were
+  tinted blue until the author read that as a fault (2026-12-23); the
+  opacity is now the marker's, the line's, the blueprints' and the event markers'.
   A new install's Replay opacity starts at 100 (it took the run lines' 90),
   so the first look is the real one; a stored value stays.
+- **LINES off is off in a replay too** (author, 2026-12-23: "run lines
+  disabled doesn't hide the run lines when watching a replay?"): no line of
+  the watched run, no dots or labels on it, no extra lines. The figure and
+  the event markers stay.
 - **Dark where the runner is dark.** No glow or light of its own in a cave.
   A light for the spectator is theirs to choose (*Replay world restore*) and
   has no place in the mock: filed.
@@ -3231,10 +3254,27 @@ only near the runner. **Build choices of the thread, open to change:**
   only its pictures and text, seen by a camera of its own; the run keeps the
   action, so the watcher reads their own key. Icons inside the game's HUD,
   the book and the bag are not in it.
+- **What the HUD shows at a building** (T-1520, the author's finding of
+  2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
+  trap's, and every icon of the HUD's own are kept piece by piece as drawn,
+  like the inventory's cards, so their keys are the runner's own bindings. The
+  count is kept by its place in the world and put on the screen as the game
+  does it. All of the icons' part of the HUD is read, not only the ones known,
+  so none is left out. The lines bottom left stay away: the replay bar is
+  there (T-1130).
+  A holder has a card of its own (`UiTrack.Holder` on), pieces the game makes
+  while playing are found later, and the small pictures in the world at a key
+  (a shelter's disk) are in the prompt's own lines with their corners, because
+  their mesh is made by the game: any key's, not only a building's. One without a
+  key (a trap's skull) only at buildings, because a pickup's glint is in the
+  watcher's own world; none is drawn where the watcher's game shows its own.
 - **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
   run keeps which of the open book's parts are drawn, its texts and where it
   is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON
-  only. Opening and closing it shows no book yet, and a page's bars and the
+  only. Opening and closing (2026-12-23) is the other book, the one in the
+  hand of the runner's copy (`Game/HandBookCopy`): the run keeps its own
+  animation's state and its page, not a time to play it by. It shows in
+  every view and on a live run's ghost. A page's bars and the
   map's cells are the watcher's.
 - **The inventory is recorded as changes** (T-1194): open, the item under the
   cursor each frame, the mat, whether its recipe can be made, the storage.
@@ -3245,7 +3285,8 @@ only near the runner. **Build choices of the thread, open to change:**
   models before a camera of its own (T-1291, `Data/BagTrack`, `Game/BagStage`):
   the run keeps what was drawn, in which materials and where, not why, so
   upgrades, rot and shine need no rule of their own; the watcher's own
-  inventory, view and time are never used. The cards over it (T-1281,
+  inventory, view and time are never used. Several of the game's materials share
+  a name, so a part takes its own of that name first (T-1522). The cards over it (T-1281,
   `Data/UiTrack`) are kept the same way, piece by piece with their finished
   texts, in the runner's language: the game makes them from its own amounts
   and wear, which in a replay are the watcher's.
@@ -3348,10 +3389,16 @@ a lake's water and the camera's shake and lean, when they change.
 - **FIRST PERSON** shows them as they were. **THIRD PERSON and FREE CAM** show a clear
   screen (builder's choice: they are nobody's eyes).
 - The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
-- The lamp a dive switches on is the runner's too: in first person if it hangs on the
-  camera, in every view if it hangs on the body (prefab data, not known). The watcher's own, still
+- The lamp a dive switches on is the runner's too, at their eyes in every view, and the rebreather's
+  mouthpiece it hangs on is seen in first person, as in the run. The watcher's own, still
   fading after a dive, is out of every view (tester, 2026-12-22: a whole replay went cyan).
 - An older run shows a clear screen and a camera that does not lean.
+
+**The run's field of view** (T-1344; the coordinator's ask, 2026-12-22, not reviewed by the
+author): in first person a replay zooms as the run did. The watcher's own setting
+stays and the runner's zoom goes on top of it (twice as large there is twice as
+large here); only an open book is shown at the run's own degrees, since the game has one view for
+it and the recorded cursor fits its page nowhere else.
 
 **What is stuck on the runner's weapons** (T-1189, the same words of the author's): a
 new run records each feather, tooth, coin and so on with its place, as it comes on, and the
@@ -3653,7 +3700,11 @@ finish counts as a new best.
   were not in the hands through the wait and came back 3 s into the run:
   `RefreshHeld` ended when Equip was accepted, and taking an item out is
   animated in game time; it now ends half a second of running time
-  later, once the hands are free. (3) Small, open: the red blur of a hit
+  later, once the hands are free. That was enough for the axe; the lit
+  lighter was held and burning but below the picture, the animator's
+  `leftArm` layer stopped at 0.61 of its raising state (tester-3's read,
+  2026-12-23). The job now also waits until that layer has left the
+  raising state (hash 425455377) and is in no transition, 3 s at most. (3) Small, open: the red blur of a hit
   just before RESTART stays for the wait (it fades in game time):
   needs the blur's members read first.
 - Still to prove on the PC: the first-input
@@ -3910,9 +3961,12 @@ autosplitter splits late: it sees an item only once it is in the bag.
   the world zone editor; its remove key on the start puts the first input
   back.
 - **No key start.** The clock's Kind list is FIRST INPUT / ITEM / EVENT.
-  Starting by hand is the free timer's. The thread's reading: KEY stays for
-  a checkpoint and the end (he named the start only), and ITEM / EVENT stay
-  for the clock; his to cut.
+  Starting by hand is the free timer's. **No KEY split either** (author,
+  2026-12-23, T-1356: "i don't really like the idea of key splits at all.
+  we have a manual timer for that functionality"): a checkpoint's and the
+  end's list is ITEM / EVENT; an old spot's key split keeps working and
+  its row lights no Kind. ITEM / EVENT stay for the clock (the thread's
+  reading; his to cut).
 - **No ZONE in a Kind list**, and none of the typed zone fields
   (coordinates, Here, radius, box size, polygon points): a zone row shows
   ZONE and EDIT IN THE WORLD, which opens the editor on that zone.

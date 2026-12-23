@@ -113,15 +113,14 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   their parts do (`hp|` / `hs|`, T-1183, `Data/HeldFxTrack`): the lighter's
   flame, the flashlight, fire on a weapon, a lit molotov or flare, logs on the
   shoulder, as switches when they change; and how the runner looked (`la|` to `ls|`,
-  T-1184, `Data/BodyLookTrack`): the body's visible meshes and materials by
+  T-1184, `Data/BodyLookTrack`): the body's visible meshes (not the book in the hand) and materials by
   name, wounds and skin colour, when they change; what is stuck on the held weapons
   (`hc|` / `hu|`, T-1189, `Data/HeldUpgradeTrack`): each piece's kind and place as it
   comes on; what a held thing shows (`ha|` / `hm|` / `hv|`, T-1218,
   `Data/HeldViewTrack`): its own animation, the map's drawn squares, the
   camcorder's film; and the effects on their screen
   (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, a dive's lamp,
-  the camera's
-  lean and shake, when they change. About
+  the camera's lean and shake, and its field of view (T-1344), when they change. About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
   the live arms: tasks/notes/T-0387.md. Playback in game: a copy of the

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Linq;
 using ForestOverlay.Data;
 using UnityEngine;
 using Xunit;
@@ -33,6 +34,25 @@ namespace ForestOverlay.Tests
                 Add(fx, t, t >= 1.5f && t < 12f ? On : 0, t < 0.5f ? 0 : t < 1f ? 1 : t < 1.5f ? 2 : 0);
             }
             return fx;
+        }
+
+        [Fact]
+        public void AJumpingLightIsTheSameAtTheSameTime()
+        {
+            System.Collections.Generic.HashSet<float> seen = new System.Collections.Generic.HashSet<float>();
+            for (int i = 0; i < 400; i++)
+            {
+                float t = i * 0.05f, v = HeldFxTrack.Jump(17.3f, t, 0.1f, 0f, 10f, true);
+                Assert.Equal(v, HeldFxTrack.Jump(17.3f, t, 0.1f, 0f, 10f, true));
+                Assert.InRange(v, 0f, 9f);
+                Assert.Equal((float)System.Math.Floor(v), v);
+                if (i % 2 == 0) Assert.Equal(v, HeldFxTrack.Jump(17.3f, t + 0.05f, 0.1f, 0f, 10f, true));   // holds for its step
+                seen.Add(v);
+            }
+            Assert.Equal(10, seen.Count);
+            Assert.NotEqual(HeldFxTrack.Seed("bomb/Point light"), HeldFxTrack.Seed("lighter/Point light"));
+            Assert.InRange(HeldFxTrack.Seed(new string('z', 300)), 0.3f, 199.4f);
+            Assert.InRange(HeldFxTrack.Jump(1f, 3f, 0f, 2f, 4f, false), 2f, 4f);
         }
 
         [Fact]
@@ -87,7 +107,7 @@ namespace ForestOverlay.Tests
                 s.Add(Beam, On | Lit, level);
                 fx.Add(fx.Keys.Count, s);
             }
-            Assert.Equal(new[] { 0.35f, 0.2f, 0.04f, 0f }, fx.Keys.ConvertAll(k => k.Level).ToArray());
+            Assert.Equal(new[] { 0.35f, 0.2f, 0.04f, 0f }, fx.Keys.Select(k => k.Level).ToArray());
         }
 
         [Fact]

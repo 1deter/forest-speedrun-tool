@@ -69,7 +69,14 @@ namespace ForestOverlay.Game
             public long Pos;              // Key as Data/PositionKey
             public GameObject[] Pieces;
             public Untouched Look;
+            public int At;                // PickupKeeper.Now() when it broke
+            public TakenSpans Gone;       // its earlier breaks a restore undid; null = none
         }
+
+        // Panels a restore put back (instance id of the copy standing now) ->
+        // when they were broken: a restore of a capture made in between
+        // breaks them again.
+        private static readonly Dictionary<int, TakenSpans> PutBacks = new Dictionary<int, TakenSpans>();
 
         /// A panel before its first hit: health and every board's rotation,
         /// by path under the panel (so a copy can be straightened too).
@@ -176,6 +183,7 @@ namespace ForestOverlay.Game
             KeptList.Clear();
             Looks.Clear();
             Copied.Clear();
+            PutBacks.Clear();
         }
 
         // Before the first hit changes anything. Never throws into the game.
@@ -266,6 +274,9 @@ namespace ForestOverlay.Game
                 k.Pos = PositionKey.Of(t.position.x, t.position.y, t.position.z);
                 Looks.TryGetValue(wood.GetInstanceID(), out k.Look);
                 Looks.Remove(wood.GetInstanceID());
+                k.At = PickupKeeper.Now();
+                PutBacks.TryGetValue(wood.GetInstanceID(), out k.Gone);
+                PutBacks.Remove(wood.GetInstanceID());
                 k.Pieces = new GameObject[_cuts.Length];
                 for (int i = 0; i < _cuts.Length; i++)
                     if (_cuts[i] != null) k.Pieces[i] = _cuts[i].GetValue(__instance) as GameObject;
@@ -508,7 +519,7 @@ namespace ForestOverlay.Game
                 if (PositionKey.TryParseEntry(captured[i], out h, out pos)) want[pos] = h;
             }
 
-            int healed = 0, rebuilt = 0, straightened = 0, dropped = 0;
+            int healed = 0, rebuilt = 0, straightened = 0, dropped = 0, again = 0;
             HashSet<long> seen = new HashSet<long>();
 
             List<Component> unlisted = Unlisted(planks);
@@ -521,7 +532,13 @@ namespace ForestOverlay.Game
                 seen.Add(key);
 
                 int h;
-                if (!want.TryGetValue(key, out h)) continue;
+                if (!want.TryGetValue(key, out h))
+                {
+                    TakenSpans gone;
+                    if (rebuild && PutBacks.TryGetValue(p.GetInstanceID(), out gone) &&
+                        gone.Covers(PickupKeeper.RestoredMark) && BreakAgain(p)) again++;
+                    continue;
+                }
                 Untouched u;
                 if (Looks.TryGetValue(p.GetInstanceID(), out u) && u.Health == h && Straighten(p.transform, u))
                     straightened++;
@@ -574,6 +591,12 @@ namespace ForestOverlay.Game
                         k.Look.Panel = wood;
                         Looks[wood.GetInstanceID()] = k.Look;
                     }
+                    if (wood != null && k.At >= 0)
+                    {
+                        if (k.Gone == null) k.Gone = new TakenSpans();
+                        k.Gone.Add(k.At, PickupKeeper.Now());
+                        PutBacks[wood.GetInstanceID()] = k.Gone;
+                    }
 
                     seen.Add(k.Pos);
                     KeptList.RemoveAt(i);
@@ -585,10 +608,23 @@ namespace ForestOverlay.Game
             foreach (long key in want.Keys)
                 if (!seen.Contains(key)) missing++;
 
-            if (healed == 0 && rebuilt == 0 && missing == 0 && straightened == 0 && dropped == 0) return "";
+            if (healed == 0 && rebuilt == 0 && missing == 0 && straightened == 0 && dropped == 0 && again == 0) return "";
             return "panels: " + healed + " healed, " + rebuilt + " rebuilt, " + straightened + " straightened" +
+                   (again > 0 ? ", " + again + " broken again (broken at capture)" : "") +
                    (dropped > 0 ? ", " + dropped + " spare cop" + (dropped == 1 ? "y" : "ies") + " dropped" : "") +
                    (missing > 0 ? ", " + missing + " broken and not kept" : "");
+        }
+
+        // A panel an earlier restore put back that was broken at this capture:
+        // gone, as the game's CutDown leaves it, with a copy kept - without
+        // its sound and flying pieces.
+        private static bool BreakAgain(Component panel)
+        {
+            int kept = KeptList.Count;
+            CutDownPrefix(panel);
+            if (KeptList.Count == kept) return false;   // no copy: it stays
+            UnityEngine.Object.Destroy(panel.gameObject);
+            return true;
         }
 
         /// Whether a copy still has its three pieces under it (a copy made
@@ -617,6 +653,7 @@ namespace ForestOverlay.Game
                 if (kv.Value.Panel == null) dead.Add(kv.Key);
             for (int i = 0; i < dead.Count; i++) Looks.Remove(dead[i]);
             Copied.Clear();
+            PutBacks.Clear();
             // A load: the scene's panels are new ones, look again.
             UnlistedPanels.Clear();
             _unlistedScanned = false;

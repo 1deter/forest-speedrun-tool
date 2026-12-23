@@ -39,6 +39,17 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
+        [InlineData("", false)]
+        [InlineData("1,5", false)]
+        [InlineData("9999", false)]
+        [InlineData("abc", true)]
+        [InlineData("-1", true)]
+        public void ATypedHoldNumberThatCannotBeKeptIsBad(string typed, bool bad)
+        {
+            Assert.Equal(bad, HoldNumbers.Bad(typed));
+        }
+
+        [Theory]
         [InlineData("0.5", 10f, 0.5f)]
         [InlineData("0,75", 10f, 0.75f)]
         [InlineData(" 30 ", 3600f, 30f)]

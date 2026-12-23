@@ -80,6 +80,9 @@ namespace ForestOverlay.Data
         public bool Busy;              // a savestate action is running
         public bool SlotRead;          // the slot's save data was read
         public string ReadError;       // ... or why not
+        public string SaveMode;        // the save entry's name: a difficulty or "Creative"; null or "" unknown
+        public string LiveMode;        // the game now, named the same way
+        public string LiveBase;        // ... and the difficulty under it (GameSetup.Difficulty)
         public bool FlagsKnown;        // the save's area flags (Data/SlotSaveFlags)
         public bool SaveInEndgame;
         public bool LiveInEndgame;     // LocalPlayer.IsInEndgame now
@@ -245,6 +248,17 @@ namespace ForestOverlay.Data
             return practiceTools && !runActive && timerRunning;
         }
 
+        /// An official attempt that ends by a death, a reset or the title
+        /// screen stops the run's clock then ("you die, run is dead"): it
+        /// ran on through the next load, and the unfinished run was kept
+        /// with the load in its time (T-1561). At the title screen the timer
+        /// has usually stopped already (it left the level). A finish, the runner's abort
+        /// and the game closing stop it themselves.
+        public static bool AttemptEndStopsClock(string reason)
+        {
+            return reason == "death" || reason == "reset" || reason == "title screen";
+        }
+
         /// Run mode, each tick: end the open attempt now - a reset's reload
         /// is under way (Modules/RunModeModule).
         public static bool EndAttemptAtDeath(bool reloadPending, bool endsAttempt, bool attemptOpen)
@@ -296,11 +310,28 @@ namespace ForestOverlay.Data
             if (c.AtTitle) return "no game loaded";
             if (c.Busy) return "a savestate action is still running";
             if (!c.SlotRead) return string.IsNullOrEmpty(c.ReadError) ? "the slot's save could not be read" : c.ReadError;
+            string mode = InPlaceModeMismatch(c);
+            if (mode != null) return mode;
             if (!c.FlagsKnown) return "the save's area (endgame / cave) could not be read";
             if (c.SaveInEndgame && !c.LiveInEndgame) return "the save is in the endgame and you are not - the load brings the lab back";
             if (!c.SaveInEndgame && c.LiveInEndgame) return "you are in the endgame and the save is not - the load leaves it the game's way";
             if (c.SaveInEndgame && !c.EndgameLoaded) return "the save is in the endgame and the lab is not loaded";
             return null;
+        }
+
+        // The mode and the difficulty are set up as a game loads, not by a
+        // restore in place (SavestateFile.ModeMismatch): after a Full load
+        // of a spot captured in another difficulty, the slot's save would
+        // go on under the spot's. What the save loads at is the game's own
+        // rule (RunPreset.LoadDifficulty).
+        private static string InPlaceModeMismatch(InPlaceCheck c)
+        {
+            if (string.IsNullOrEmpty(c.SaveMode) || string.IsNullOrEmpty(c.LiveMode)) return null;
+            bool creative;
+            string want = RunPreset.LoadDifficulty(c.SaveMode, out creative);
+            if (creative == (c.LiveMode == "Creative") && (string.IsNullOrEmpty(c.LiveBase) || c.LiveBase == want)) return null;
+            return "the save is " + (creative ? "Creative" : want) + ", this game is " +
+                   (c.LiveMode == "Creative" && creative ? "Creative with " + c.LiveBase + " underneath" : c.LiveMode) + " - the load sets it";
         }
 
         private static DeathDecision Game(DeathSituation s, string why)
@@ -339,6 +370,44 @@ namespace ForestOverlay.Data
         public static string LogText(DeathDecision d)
         {
             return d.Detail == null ? d.Text : d.Text + " [" + d.Detail + "]";
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // A notice that has to be read after a load (I-0166: a death reload
+    // asked in place that used a load says why). Held while the load runs
+    // and given out once when the player is back. Pure: the caller says
+    // whether the game is loading or at the title.
+    // ------------------------------------------------------------------
+    public sealed class AfterLoadNotice
+    {
+        /// No load seen for this long: the words go out anyway.
+        public const float NoLoadSeconds = 10f;
+
+        private string _why;
+        private float _askedAt;
+        private bool _sawLoad;
+
+        public bool Waiting { get { return _why != null; } }
+
+        public void Set(string why, float now)
+        {
+            _why = why;
+            _askedAt = now;
+            _sawLoad = false;
+        }
+
+        public void Drop() { _why = null; }
+
+        /// The words, once, when they are due; else null. `away`: loading or at the title.
+        public string Due(bool away, float now)
+        {
+            if (_why == null) return null;
+            if (away) { _sawLoad = true; return null; }
+            if (!_sawLoad && now - _askedAt < NoLoadSeconds) return null;
+            string why = _why;
+            _why = null;
+            return why;
         }
     }
 }

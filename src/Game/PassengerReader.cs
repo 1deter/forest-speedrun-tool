@@ -45,6 +45,11 @@ namespace ForestOverlay.Game
         private MethodInfo _owns;
         private bool _resolved;
         private Component _manifest;
+        // Read twice a second while a game runs: nothing is made again that stays the same (T-1358).
+        private object[] _ownsArgs;   // the manifest's item id is the prefab's, one for every player
+        private string _said;
+        private int _saidFound = -1, _saidSeats = -1;
+        private static readonly Comparison<PassengerSeat> BySeat = CompareSeats;
 
         public IList<PassengerSeat> Seats { get { return _seats; } }
         public int FoundCount { get; private set; }
@@ -81,7 +86,7 @@ namespace ForestOverlay.Game
 
                 string[] names = _names.GetValue(_manifest) as string[];
                 Array gos = _gos.GetValue(_manifest) as Array;
-                IList found = _found.GetValue(_manifest) as IList;
+                List<int> found = _found.GetValue(_manifest) as List<int>;   // typed: no box for each id
                 int seats = gos != null ? gos.Length : 0;
                 if (names == null || seats == 0) { Status = "passengers: manifest has no seats"; return; }
 
@@ -96,7 +101,7 @@ namespace ForestOverlay.Game
                 {
                     for (int i = 0; i < found.Count; i++)
                     {
-                        int index = (int)found[i] - 1;
+                        int index = found[i] - 1;
                         if (index < 0 || index >= _seats.Count || _seats[index].Found) continue;
                         PassengerSeat s = _seats[index];
                         s.Found = true;
@@ -106,11 +111,17 @@ namespace ForestOverlay.Game
                 }
 
                 // The game's order is arbitrary ("8C", "1A", "7B"...); row then letter.
-                _seats.Sort(CompareSeats);
+                _seats.Sort(BySeat);
 
-                int item = (int)_itemId.GetValue(_manifest);
-                HasManifest = _owns != null && (bool)_owns.Invoke(inv, new object[] { item, true });
-                Status = FoundCount + "/" + seats + " found";
+                if (_ownsArgs == null) _ownsArgs = new object[] { _itemId.GetValue(_manifest), true };
+                HasManifest = _owns != null && (bool)_owns.Invoke(inv, _ownsArgs);
+                if (_saidFound != FoundCount || _saidSeats != seats)
+                {
+                    _saidFound = FoundCount;
+                    _saidSeats = seats;
+                    _said = FoundCount + "/" + seats + " found";
+                }
+                Status = _said;
             }
             catch (Exception ex)
             {

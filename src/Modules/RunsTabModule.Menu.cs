@@ -127,6 +127,7 @@ namespace ForestOverlay.Modules
 
         private BoardState _mRowsFor;
         private int _mRowsVersion = -1, _mRowsDec = -1;
+        private double _mRowsYou;         // as _rowsYou
         private bool _mRowsNarrow;
         private string[] _mRank = new string[0], _mName = new string[0], _mTime = new string[0], _mDelta = new string[0];
         private int[] _mDeltaCol = new int[0];
@@ -153,8 +154,9 @@ namespace ForestOverlay.Modules
         private void SyncMenuRows(BoardState b, bool narrow)
         {
             int dec = Decimals;
-            if (ReferenceEquals(_mRowsFor, b) && _mRowsVersion == b.Version && _mRowsDec == dec && _mRowsNarrow == narrow) return;
-            _mRowsFor = b; _mRowsVersion = b.Version; _mRowsDec = dec; _mRowsNarrow = narrow;
+            double you = YourSeconds(b);
+            if (ReferenceEquals(_mRowsFor, b) && _mRowsVersion == b.Version && _mRowsDec == dec && _mRowsNarrow == narrow && _mRowsYou.Equals(you)) return;
+            _mRowsFor = b; _mRowsVersion = b.Version; _mRowsDec = dec; _mRowsNarrow = narrow; _mRowsYou = you;
             CategoryBoardData d = b.Data;
             int n = d != null ? d.Runs.Count : 0;
             CategoryRun youRun = YouOf(b);
@@ -172,7 +174,6 @@ namespace ForestOverlay.Modules
             _mCount = m;
             _mRank = new string[m]; _mName = new string[m]; _mTime = new string[m]; _mDelta = new string[m];
             _mDeltaCol = new int[m]; _mRun = new CategoryRun[m];
-            double you = YourSeconds(b);
             for (int i = 0; i < m; i++)
             {
                 CategoryRun r = extra && i == n ? youRun : d.Runs[i];

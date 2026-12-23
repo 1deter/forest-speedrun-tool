@@ -52,6 +52,7 @@ namespace ForestOverlay.Modules
             EndReplayActors();
             if (_replayActorsCfg == null || !_replayActorsCfg.Value) return;
             if (src == null || src.Actors == null || src.Actors.Empty) return;
+            if (MenuClose.Multiplayer()) return;   // the enemies and the panels are the others' too, as the sky (T-1363)
             _actorsFor = src;
             try { SetUpReplayActors(src); }
             catch (System.Exception e)
@@ -115,7 +116,7 @@ namespace ForestOverlay.Modules
             }
             if (_panelsBefore == null) return;
 
-            List<WorldBreak> breaks = src.Actors.Breaks;
+            IList<WorldBreak> breaks = src.Actors.Breaks;
             int due = ActorPlay.BreaksUpTo(breaks, t);
             if (due < _breaksDone)
             {
@@ -159,11 +160,11 @@ namespace ForestOverlay.Modules
         {
             if (_actorsFor == null) return;
             _actorsFor = null;
-            _cast.Clear();
+            PutBack("enemy copies", _cast.Clear);   // the live ones come back below whatever fails here
             // Also when a restore ends the replay: this runs as the restore begins, so the panels
             // the replay broke are whole before the state sets its own (one the state does not
             // list would stay broken otherwise).
-            PutPanelsBack("the replay ended");
+            PutBack("panels", delegate { PutPanelsBack("the replay ended"); });
             _panelsBefore = null;
             _breaksDone = 0;
             int hidden = ReplayEnemies.Back();

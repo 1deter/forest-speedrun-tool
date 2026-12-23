@@ -85,10 +85,8 @@ namespace ForestOverlay.Modules
         private bool _replayRowWords;
         private string _rFlyF, _rFlyL, _rFlyB, _rFlyR;
 
-        // The Runs tab's help names the bound keys (T-0776): rebuilt when a bind's name changes.
+        // The bound keys' names as last seen: the bar's caps are rebuilt when one changes.
         private readonly string[] _hintReplay = new string[ReplayBar.KeyCount];
-        private readonly string[] _hintFly = new string[7];
-        private static readonly int[] HintFlyKeys = { FlyKeys.Forward, FlyKeys.Left, FlyKeys.Back, FlyKeys.Right, FlyKeys.Down, FlyKeys.Up, FlyKeys.Fast };
 
         private static GUIContent[] MakeWords(string[] words)
         {
@@ -106,19 +104,11 @@ namespace ForestOverlay.Modules
 
         private void SyncBarHint()
         {
-            bool changed = _cameraHelp.text.Length == 0;
             for (int i = 0; i < ReplayBar.KeyCount; i++)
             {
                 string n = _replayKeys.Name(i);
-                if (!ReferenceEquals(n, _hintReplay[i])) { _hintReplay[i] = n; changed = true; _capsDirty = true; }
+                if (!ReferenceEquals(n, _hintReplay[i])) { _hintReplay[i] = n; _capsDirty = true; }
             }
-            for (int i = 0; i < HintFlyKeys.Length; i++)
-            {
-                string n = _replayFly.Name(HintFlyKeys[i]);
-                if (!ReferenceEquals(n, _hintFly[i])) { _hintFly[i] = n; changed = true; }
-            }
-            if (!changed) return;
-            _cameraHelp.text = ReplayBar.Help(_hintReplay, _hintFly);   // the Runs tab's help
         }
 
         /// The bar shows while the replay camera plays and no F2 window is open (the

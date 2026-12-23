@@ -58,7 +58,7 @@ namespace ForestOverlay.Tests
                     a.Anim.View.Add(t, shows);
                 }
                 if (a.Screen == null) a.Screen = new ScreenFxTrack();
-                a.Screen.Add(t, new ScreenFxState { Blood = f < 50 ? f / 50f : 0f, InWater = f > 100 && f < 150, WaterLevel = 41.5f, Shake = f > 200 && f < 220 ? new Vector3(n(1), n(1), 0) : Vector3.zero });
+                a.Screen.Add(t, new ScreenFxState { View = f > 160 && f < 190 ? 70f : 95f, Blood = f < 50 ? f / 50f : 0f, InWater = f > 100 && f < 150, WaterLevel = 41.5f, Shake = f > 200 && f < 220 ? new Vector3(n(1), n(1), 0) : Vector3.zero });
                 if (frame > 200)
                 {
                     if (a.Sky == null) a.Sky = new SkyTrack();

@@ -37,7 +37,8 @@ namespace ForestOverlay.Game
             return found;
         }
 
-        /// What of the live body is not its look: the held models, HeldFx's own parts, the cameras.
+        /// What of the live body is not its look: the held models, HeldFx's own parts, the cameras, and the
+        /// survival book in the hand (Game/HandBookCopy shows it to the frame; this reader sees a change up to 0.3 s late).
         internal static HashSet<Transform> NotTheBody(Transform body, IEnumerable<GameObject> held)
         {
             HashSet<Transform> except = new HashSet<Transform>();
@@ -48,6 +49,9 @@ namespace ForestOverlay.Game
                 GameObject go = HeldFx.Special(special[i]);
                 if (go != null) except.Add(go.transform);
             }
+            Transform moves;
+            GameObject book, open;
+            if (MenuWatch.Books(out moves, out book, out open)) except.Add(book.transform);
             Camera[] cams = body.GetComponentsInChildren<Camera>(true);
             for (int i = 0; i < cams.Length; i++) if (cams[i].transform != body) except.Add(cams[i].transform);
             return except;

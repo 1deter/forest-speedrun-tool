@@ -50,6 +50,23 @@ namespace ForestOverlay.Modules
         // The other runners as one dropdown (T-0512): "#rank NAME", the time (and FILE for an imported one) in grey.
         private DropdownItem[] _runnerItems = new DropdownItem[0];
 
+        /// Overlay features > Online (T-0786): off, no board is read and no other runner is offered (I-0461).
+        private bool OnlineOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Online); } }
+        private bool _onlineWas = true;
+
+        /// The tick changed: the runners leave Compare to, or are read again. Not during a run,
+        /// whose comparison must not change under it: once it is over.
+        private void TickOnlineSwitch()
+        {
+            bool on = OnlineOn;
+            if (on == _onlineWas || _timer == null) return;
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) return;
+            _onlineWas = on;
+            _boardState = "";
+            MergeOthers();
+            if (on) MaybeFetchBoard();
+        }
+
         private const string BoardNotAsked = "Other runners: not checked yet.";
         private string SiteUrl { get { return _upload != null ? _upload.SiteUrl : null; } }
 
@@ -73,6 +90,7 @@ namespace ForestOverlay.Modules
             string key = _timer.Segment.Id + "|" + _timer.ArmedRoute;
             if (key != _boardKey) ClearBoard(key);
             else if (Time.unscaledTime < _boardFetchedAt + BoardMaxAge) return;
+            if (!OnlineOn) { _boardFetchedAt = -999f; return; }   // read when it is ticked again
             // Automatic refresh off (Settings > Network, T-0326): the Runs
             // tab's Check now asks instead.
             if (!Ctx.Network.Refresh.Value)
@@ -85,7 +103,7 @@ namespace ForestOverlay.Modules
 
         private void FetchBoard()
         {
-            if (_timer.Segment == null || _boardFetching == _boardKey) return;
+            if (!OnlineOn || _timer.Segment == null || _boardFetching == _boardKey) return;
             if (string.IsNullOrEmpty(SiteUrl)) { _boardState = "No website address."; return; }
             _boardFetching = _boardKey;
             _boardFetchedAt = Time.unscaledTime;
@@ -137,7 +155,7 @@ namespace ForestOverlay.Modules
         private void MergeOthers()
         {
             _others.Clear();
-            _others.AddRange(AttemptOwners.Merge(_siteOthers, _localOthers));
+            _others.AddRange(SiteBoard.Offered(OnlineOn, _siteOthers, _localOthers));
             for (int i = 0; i < _localOthers.Count && i < _localRuns.Count; i++) _runnerRuns[_localOthers[i].RunId] = _localRuns[i];
 
             _runnerPick = -1;
@@ -161,7 +179,7 @@ namespace ForestOverlay.Modules
         /// stats can be built before its board is asked for, with the last spot's still here.
         private BoardEntry SiteOwnNow()
         {
-            return _siteOwn != null && _timer.Segment != null && _boardKey == _timer.Segment.Id + "|" + _timer.ArmedRoute ? _siteOwn : null;
+            return OnlineOn && _siteOwn != null && _timer.Segment != null && _boardKey == _timer.Segment.Id + "|" + _timer.ArmedRoute ? _siteOwn : null;
         }
 
         /// The board landed with the stats already built: they take the own best now, unless a
@@ -223,7 +241,7 @@ namespace ForestOverlay.Modules
 
         private void FetchRunnerRun(BoardEntry e)
         {
-            if (e.RunId <= 0 || _runnerRunFetching == e.RunId || string.IsNullOrEmpty(SiteUrl)) return;
+            if (!OnlineOn || e.RunId <= 0 || _runnerRunFetching == e.RunId || string.IsNullOrEmpty(SiteUrl)) return;
             _runnerRunFetching = e.RunId;
             Ctx.Runner.StartCoroutine(FetchRunRoutine(_boardKey, e));
         }
@@ -279,6 +297,7 @@ namespace ForestOverlay.Modules
             if (_onlineFetching != 0) return;
             if (string.IsNullOrEmpty(SiteUrl)) { say("No website address."); return; }
             _onlineFetching = id;
+            _runAtFetch = GoingRun;
             say("Fetching the run...");
             Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, spot, say, stillPicked));
         }
@@ -300,8 +319,19 @@ namespace ForestOverlay.Modules
             OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
             Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
             if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
+            // The overlay was closed meanwhile, or a run began: he plays, and a WATCH now would end his run
+            // and take the screen from him (T-1361). It is cached: the next WATCH plays at once.
+            if (!Host.AnyPanelOpen() || (GoingRun != null && !ReferenceEquals(GoingRun, _runAtFetch)))
+            {
+                say("Fetched. Click WATCH.");
+                Ctx.Log.LogInfo("Site run " + id + ": not played, the overlay was closed or a run began while it was fetched.");
+                yield break;
+            }
             say(WatchAttempt(a, SiteName(id, runner), spot));
         }
+
+        private Attempt _runAtFetch;
+        private Attempt GoingRun { get { return _timer.Run.Recorder.State == RunRecorder.RunState.Running ? _timer.Run.Recorder.Current : null; } }
 
         private static string SiteName(long id, string runner) { return "site run " + id + " (" + runner + ")"; }
 

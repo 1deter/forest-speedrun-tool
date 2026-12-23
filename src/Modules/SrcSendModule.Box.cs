@@ -44,9 +44,19 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("SrcSend: the box not opened - " + (!KeySaved ? "no key saved" : !_send.Value ? "sending is off" : "not a speedrun.com category") + ".");
                 return;
             }
-            _run = run;
-            SentRun before = SentOf(run.AttemptId);
-            _box.Reset(before != null ? before.Video : "");   // SEND AGAIN: the old link in it
+            // F2 closed the box with this run's send under way: it opens on that send, not to make a second one
+            bool sending = _sending.Contains(run.AttemptId);
+            if (sending && (_run == null || _run.AttemptId != run.AttemptId))
+            {
+                Ctx.Log.LogInfo("SrcSend: the box not opened - this run is being sent.");
+                return;
+            }
+            if (!sending)
+            {
+                _run = run;
+                SentRun before = SentOf(run.AttemptId);
+                _box.Reset(before != null ? before.Video : "");   // SEND AGAIN: the old link in it
+            }
             _boxOpen = true;
             _boxAlone = alone;
             _built = -1;
@@ -136,6 +146,7 @@ namespace ForestOverlay.Modules
 
         // --- the send: the game, the category's variables, then POST /runs ---
 
+        private readonly List<string> _sending = new List<string>();   // the attempts whose send has no answer yet
         private string _gameAnswer;
         private readonly Dictionary<string, string> _varAnswers = new Dictionary<string, string>();
 
@@ -143,6 +154,7 @@ namespace ForestOverlay.Modules
         {
             if (_run == null || !KeySaved || !_box.Begin()) return;
             Ctx.Log.LogInfo("SrcSend: sending " + _run.Category + " " + _run.Time + " to speedrun.com.");
+            _sending.Add(_run.AttemptId);
             Ctx.Runner.StartCoroutine(SendNow(_run, _box.Video, _key.Value));
         }
 
@@ -183,6 +195,7 @@ namespace ForestOverlay.Modules
 
         private void Done(RunToSend run, string video, SrcSend.Answer a)
         {
+            _sending.Remove(run.AttemptId);
             if (ReferenceEquals(run, _run)) _box.Answered(a);
             if (a.Kind == SrcSend.Outcome.Sent)
             {

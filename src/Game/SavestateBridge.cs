@@ -492,9 +492,11 @@ namespace ForestOverlay.Game
         public string CurrentDifficulty { get { return DifficultyName(); } }
 
         /// The level data in the current slot's save file (what
-        /// LevelSerializer.Resume loads), or null with `error` set.
-        public string ReadSlotData(out string error)
+        /// LevelSerializer.Resume loads), or null with `error` set. `name`
+        /// is its SaveEntry's (a difficulty or "Creative"), "" when unread.
+        public string ReadSlotData(out string name, out string error)
         {
+            name = "";
             error = null;
             if (!Resolve() || _prefsGetString == null || _deserializeEntry == null || _entryData == null)
             {
@@ -512,6 +514,7 @@ namespace ForestOverlay.Game
 
                 object entry = _deserializeEntry.Invoke(null, new object[] { Convert.FromBase64String(b64) });
                 string data = entry != null ? _entryData.GetValue(entry) as string : null;
+                if (entry != null && _entryName != null) name = _entryName.GetValue(entry) as string ?? "";
                 if (string.IsNullOrEmpty(data)) error = "the save entry held no data";
                 return data;
             }
@@ -1053,7 +1056,8 @@ namespace ForestOverlay.Game
         public string RestoreWithLoad(string data, string difficulty, string baseDifficulty)
         {
             if (!Resolve() || _loadSavedLevel == null) return "LevelSerializer.LoadSavedLevel not found";
-            if (IsDeserializing) return "the game is already loading";
+            // A load inside a load leaves the physics step at the load's 9 s (T-1560).
+            if (IsDeserializing || GameLoading.UnderWay) return "the game is already loading";
             SlotReload.CountRestore();
 
             string prep = PrepareContinue(difficulty, baseDifficulty);
@@ -1646,6 +1650,16 @@ namespace ForestOverlay.Game
         /// T-0416: the capture's `dropped` line (Data/DroppedPoses), for the next in-place restore.
         public string DroppedAtCapture = "";
 
+        /// A Keep loaded restart's (no load runs): what the hands hold and
+        /// the player wears beside `wanted` goes into the bag, as before a
+        /// Quick load. The note; "" when nothing was to do.
+        public string EmptyChangedHands(List<int> wanted)
+        {
+            if (!Resolve()) return "";
+            DropDelayedEquip();
+            return StashChanged(wanted);
+        }
+
         // Empties each hand that holds something the capture did not. The
         // lighter's own routine still running: both, as nothing is settled.
         private string StashChanged(List<int> wanted)
@@ -1779,7 +1793,9 @@ namespace ForestOverlay.Game
         /// added. `done` gets the log note; never called once `stale`.
         /// `beforeEquip` (may be null): run once the hands are emptied, before they are filled - the
         /// replay sets the watcher's item counts back there (T-1350); its note goes into `done`'s.
-        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done, Func<string> beforeEquip = null)
+        /// `afterEquip` (may be null): run once the hands are filled and free (the watcher's carried
+        /// logs are lifted there, T-1351); not run when the put-away failed, as `beforeEquip`.
+        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done, Func<string> beforeEquip = null, Func<string> afterEquip = null)
         {
             yield return new WaitForSecondsRealtime(0.3f);
             // the restore's own equip first: it ends within a few seconds of the start (T-1142)
@@ -1839,6 +1855,14 @@ namespace ForestOverlay.Game
             if (worn.Length > 0) sb.Append(", ").Append(worn);
             if (bag.Length > 0) sb.Append(", ").Append(bag);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
+            if (afterEquip != null && error == null)
+            {
+                start = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
+                if (stale()) yield break;
+                string after = afterEquip();
+                if (after.Length > 0) sb.Append(", ").Append(after);
+            }
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
         }
@@ -2578,14 +2602,48 @@ namespace ForestOverlay.Game
             // game time. Whoever waits for this job to stop time (the first-move wait,
             // T-1179: PC 2026-12-22, lighter and axe not in the hands through the wait after
             // a surface Full load, back 3 s into the run) gets it only once that has run:
-            // half a second in which time ran, then until the hands are free (3 s at most).
+            // half a second in which time ran, then until the hands are free and the left arm
+            // has finished raising what it holds (3 s at most). The arm: the lighter was held
+            // and lit but below the picture for the whole wait, the animator's `leftArm` layer
+            // stopped at 0.61 of its raising state (PC 2026-12-22, T-1271 d).
             float landFrom = Core.RanClock.Now;
-            while (Core.RanClock.Now - landFrom < 0.5f || (HandsBusy() && Core.RanClock.Now - landFrom < 3f))
+            Animator arms = null;
+            int leftArm = -1;
+            try
             {
+                arms = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Animator") as Animator;
+                if (arms != null) leftArm = arms.GetLayerIndex("leftArm");
+            }
+            catch (Exception) { arms = null; }
+            float raised = 0f;
+            while (Core.RanClock.Now - landFrom < 0.5f ||
+                   ((HandsBusy() || ArmRaising(arms, leftArm)) && Core.RanClock.Now - landFrom < 3f))
+            {
+                if (Core.RanClock.Now - landFrom >= 0.5f) raised = Core.RanClock.Now - landFrom - 0.5f;
                 yield return null;
                 if (stale()) yield break;
             }
+            if (Core.RanClock.Now - landFrom >= 3f) sb.Append(" - the hands were still coming up after 3 s, not waited for");
+            else if (raised >= 0.05f) sb.Append(" - the hands came up ").Append(raised.ToString("0.0")).Append(" s later");
             done(sb.ToString());
+        }
+
+        // The player animator's `leftArm` layer while it raises the left hand's item: the state
+        // read live (hash 425455377; it ends into 574543410, where the hand is in view), or any
+        // transition on that layer. By the hash of their names (matched offline, not read
+        // live) the two are leftArm.idleToLighterIdle and leftArm.lighterIgnite. False when the animator or the layer is not there.
+        private const int LeftArmRaisingState = 425455377;
+
+        private static bool ArmRaising(Animator arms, int layer)
+        {
+            try
+            {
+                if (arms == null || layer < 0 || !arms.isActiveAndEnabled) return false;
+                if (arms.IsInTransition(layer)) return true;
+                AnimatorStateInfo st = arms.GetCurrentAnimatorStateInfo(layer);
+                return st.fullPathHash == LeftArmRaisingState || st.shortNameHash == LeftArmRaisingState;
+            }
+            catch (Exception) { return false; }
         }
 
         // After an in-place restore, enemies as after a load (game-notes

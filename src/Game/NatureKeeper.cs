@@ -46,8 +46,8 @@ namespace ForestOverlay.Game
     //   scene path and place; capture writes the ones still cut
     //   (`cutbushes`), and after a Full load - or a Quick load from another
     //   world - ApplyCuts cuts them again: the view despawned, the LOD
-    //   object destroyed, as the game's cut leaves it. Their sticks are not
-    //   put back.
+    //   object laid aside for the next restore (destroyed, as the game's cut
+    //   does, when none is armed), a sapling's sticks dropped again.
     // ------------------------------------------------------------------
     public sealed class NatureKeeper
     {
@@ -60,7 +60,19 @@ namespace ForestOverlay.Game
             public Quaternion LocalRotation;
             public Vector3 LocalScale;
             public int Seq;
+            public string Key;          // KeyOf the original
+            public TakenSpans Gone;     // its earlier cuts older restores undid; null = none
+            public bool ForFile;        // cut by a restore, for the file's `cutbushes`
         }
+
+        // A bush a restore put back that was cut at some capture: going back
+        // to that capture cuts it again (instance id of the bush standing).
+        private sealed class PutBackBush
+        {
+            public GameObject Bush;
+            public TakenSpans Gone;
+        }
+        private static readonly Dictionary<int, PutBackBush> PutBacks = new Dictionary<int, PutBackBush>();
 
         // This launch; a mark from another one never matches.
         private static readonly string Launch = Guid.NewGuid().ToString("N").Substring(0, 8);
@@ -225,6 +237,7 @@ namespace ForestOverlay.Game
             KeptList.Clear();
             KeptIds.Clear();
             Trunks.Clear();
+            PutBacks.Clear();
             LitList.Clear();
             LitIds.Clear();
         }
@@ -303,37 +316,26 @@ namespace ForestOverlay.Game
                 }
                 if (!PickupKeeper.Armed) return;
 
-                if (_holder == null)
-                {
-                    _holder = new GameObject("ForestOverlay_NatureSpares");
-                    _holder.SetActive(false);
-                }
-
                 Transform tr = go.transform;
                 Kept k = new Kept();
                 k.Original = go;
-                k.Spare = UnityEngine.Object.Instantiate(go, _holder.transform) as GameObject;
+                k.Spare = UnityEngine.Object.Instantiate(go, Holder().transform) as GameObject;
                 if (k.Spare == null) return;
                 // Off, so it wakes only once it is back in place (OnEnable
                 // registers its position with the LOD scheduler).
                 k.Spare.SetActive(false);
                 k.Spare.name = go.name;
-                // As OnDisable leaves a LOD: the copy took the cut view's
-                // state, and a "spawned" LOD with no view destroys itself on
-                // its first refresh (RefreshLODs, lodWasDestroyed).
+                // The copy took the cut view's state.
                 Component copy = k.Spare.GetComponent(lod.GetType());
-                if (copy != null)
-                {
-                    if (_isSpawned != null) _isSpawned.SetValue(copy, false);
-                    if (_lodTransform != null) _lodTransform.SetValue(copy, null);
-                    if (_lodDestroyed != null) _lodDestroyed.SetValue(copy, false);
-                    if (_currentLod != null) _currentLod.SetValue(copy, -1);
-                }
+                if (copy != null) ResetLod(copy);
                 k.Parent = tr.parent;
                 k.LocalPosition = tr.localPosition;
                 k.LocalRotation = tr.localRotation;
                 k.LocalScale = tr.localScale;
                 k.Seq = seq;
+                k.Key = KeyOf(go);
+                PutBackBush was;
+                if (PutBacks.TryGetValue(id, out was)) { k.Gone = was.Gone; PutBacks.Remove(id); }
                 KeptList.Add(k);
                 KeptIds.Add(id);
                 if (lit != null) lit.Copy = k;
@@ -364,6 +366,12 @@ namespace ForestOverlay.Game
             if (w != _cutsWorld) { Cuts.Clear(); _cutsWorld = w; }
             for (int i = 0; i < Cuts.Count; i++) if (Cuts[i].Key == key) return;
             Cuts.Add(new KeyValuePair<string, int>(key, seq));
+        }
+
+        private static bool IsCut(string key)
+        {
+            for (int i = 0; i < Cuts.Count; i++) if (Cuts[i].Key == key) return true;
+            return false;
         }
 
         private static void Unrecord(string key)
@@ -412,9 +420,17 @@ namespace ForestOverlay.Game
             LitIds.Remove(l.Id);
         }
 
+        // The copy goes, the bush stands (a fire put out): its past stays with it.
+        private static void StillStands(Kept k)
+        {
+            if (k.Gone != null && k.Original != null)
+                PutBacks[k.Original.GetInstanceID()] = new PutBackBush { Bush = k.Original, Gone = k.Gone };
+        }
+
         private static void DropCopy(Kept k)
         {
             if (k == null) return;
+            StillStands(k);
             KeptList.Remove(k);
             if (k.Original != null) KeptIds.Remove(k.Original.GetInstanceID());
             if (k.Spare != null) UnityEngine.Object.Destroy(k.Spare);
@@ -444,25 +460,8 @@ namespace ForestOverlay.Game
                 {
                     GameObject go = FindCut(keys[i]);
                     if (go == null) { Record(keys[i], ++_seq); absent++; continue; }
-                    Component lod = _lodBase != null ? go.GetComponent(_lodBase) : null;
-                    // A sapling's cut model drops its two sticks (T-0067): its
-                    // pose is read before the view goes.
-                    GameObject myCut = null;
-                    Vector3 burstPos = Vector3.zero;
-                    Quaternion burstRot = Quaternion.identity;
-                    bool saplingCut = false;
-                    if (lod != null) saplingCut = BurstPose(lod, out myCut, out burstPos, out burstRot);
-                    if (lod != null && _lodTransform != null && _lodTransform.GetValue(lod) != null && _despawn != null)
-                        _despawn.Invoke(lod, null);
-                    Record(go, ++_seq);
-                    UnityEngine.Object.Destroy(go);
+                    if (CutAgain(go)) sticks++;
                     cut++;
-                    if (saplingCut)
-                    {
-                        UnityEngine.Object.Instantiate(myCut, burstPos, burstRot);
-                        CutNames.Add(myCut.name + "(Clone)");
-                        sticks++;
-                    }
                 }
                 _dropped += sticks;
             }
@@ -473,6 +472,127 @@ namespace ForestOverlay.Game
             }
             return "bushes: " + cut + " cut again (cut at capture)" + (absent > 0 ? ", " + absent + " already gone" : "") +
                    (sticks > 0 ? ", " + sticks + " sapling(s) dropped their sticks again" : "");
+        }
+
+        // Cuts one standing bush / sapling as the game's cut leaves it, itself
+        // kept for a restore that has it standing. True when it was a sapling
+        // that dropped its sticks.
+        private bool CutAgain(GameObject go)
+        {
+            Component lod = _lodBase != null ? go.GetComponent(_lodBase) : null;
+            // A sapling's cut model drops its two sticks (T-0067): its
+            // pose is read before the view goes.
+            GameObject myCut = null;
+            Vector3 burstPos = Vector3.zero;
+            Quaternion burstRot = Quaternion.identity;
+            bool saplingCut = false;
+            if (lod != null) saplingCut = BurstPose(lod, out myCut, out burstPos, out burstRot);
+            if (lod != null && _lodTransform != null && _lodTransform.GetValue(lod) != null && _despawn != null)
+                _despawn.Invoke(lod, null);
+            // The object itself is laid aside, not a copy of it: a copy taken
+            // here did not stand again after the next restore (T-1563).
+            int seq = ++_seq;
+            Record(go, seq);
+            if (!LayAside(lod, seq)) UnityEngine.Object.Destroy(go);
+            if (!saplingCut) return false;
+            UnityEngine.Object.Instantiate(myCut, burstPos, burstRot);
+            CutNames.Add(myCut.name + "(Clone)");
+            return true;
+        }
+
+        // A bush a restore cuts: the object, its view gone, under the inactive
+        // holder as its own spare. False when it is not one a restore puts back
+        // (KeepLod's rules); then it is destroyed as the game's cut does.
+        private static bool LayAside(Component lod, int seq)
+        {
+            if (!PickupKeeper.Armed || lod == null) return false;
+            GameObject go = lod.gameObject;
+            int id = go.GetInstanceID();
+            if (KeptIds.Contains(id) || go.transform.root.name == "Pooling") return false;
+            if (_destroyInstead == null || !(bool)_destroyInstead.GetValue(lod, null)) return false;
+            Transform tr = go.transform;
+            Kept k = new Kept();   // Original stays null: gone, as after a cut
+            k.Spare = go;
+            k.Key = KeyOf(go);
+            k.Seq = seq;
+            k.ForFile = true;
+            k.Parent = tr.parent;
+            k.LocalPosition = tr.localPosition;
+            k.LocalRotation = tr.localRotation;
+            k.LocalScale = tr.localScale;
+            PutBackBush was;
+            if (PutBacks.TryGetValue(id, out was)) { k.Gone = was.Gone; PutBacks.Remove(id); }
+            go.SetActive(false);   // leaves the LOD scheduler (OnDisable)
+            tr.SetParent(Holder().transform, false);
+            ResetLod(lod);
+            KeptList.Add(k);
+            return true;
+        }
+
+        private static GameObject Holder()
+        {
+            if (_holder == null)
+            {
+                _holder = new GameObject("ForestOverlay_NatureSpares");
+                _holder.SetActive(false);
+            }
+            return _holder;
+        }
+
+        // As OnDisable leaves a LOD: a "spawned" one with no view destroys
+        // itself on its first refresh (RefreshLODs, lodWasDestroyed).
+        private static void ResetLod(Component lod)
+        {
+            if (_isSpawned != null) _isSpawned.SetValue(lod, false);
+            if (_lodTransform != null) _lodTransform.SetValue(lod, null);
+            if (_lodDestroyed != null) _lodDestroyed.SetValue(lod, false);
+            if (_currentLod != null) _currentLod.SetValue(lod, -1);
+        }
+
+        // The bushes the last restore put back, looked at once a little later:
+        // one gone by then is said in the log (T-1563).
+        private static readonly List<KeyValuePair<string, GameObject>> JustBack = new List<KeyValuePair<string, GameObject>>();
+        private static float _lookAt;
+        private static string _lookWorld = "";
+
+        private static void LookAtBacks()
+        {
+            if (JustBack.Count == 0 || Time.realtimeSinceStartup < _lookAt) return;
+            int lost = 0, unseen = 0;
+            string first = "";
+            Camera cam = Camera.main;
+            if (World() == _lookWorld)
+                for (int i = 0; i < JustBack.Count; i++)
+                    if (JustBack[i].Value != null) { if (cam != null && NoViewNear(JustBack[i].Value, cam.transform.position) && unseen++ == 0 && lost == 0) first = JustBack[i].Key; }
+                    else if (!IsCut(JustBack[i].Key)) { if (lost++ == 0) first = JustBack[i].Key; }
+            int all = JustBack.Count;
+            JustBack.Clear();
+            if (lost > 0 || unseen > 0)
+                _log.LogWarning("NatureKeeper: of " + all + " bush(es) a restore put back " + lost + " are gone again, " + unseen + " near stand with no view (" + first + ").");
+        }
+
+        // Within 15 m a bush always has its view (its near range is 20 m).
+        private static bool NoViewNear(GameObject go, Vector3 eye)
+        {
+            if (_lodTransform == null || (go.transform.position - eye).sqrMagnitude > 225f) return false;
+            Component lod = go.GetComponent(_lodTransform.DeclaringType);
+            return lod != null && (_lodTransform.GetValue(lod) as Transform) == null;
+        }
+
+        // A file of this world: the bushes an older restore put back that
+        // were cut at this capture are cut again. The log note ("" for none).
+        private string CutPutBacks(int since)
+        {
+            List<GameObject> again = new List<GameObject>();
+            List<int> dead = new List<int>();
+            foreach (KeyValuePair<int, PutBackBush> kv in PutBacks)
+            {
+                if (kv.Value.Bush == null) dead.Add(kv.Key);
+                else if (kv.Value.Gone.Covers(since)) again.Add(kv.Value.Bush);
+            }
+            for (int i = 0; i < dead.Count; i++) PutBacks.Remove(dead[i]);
+            for (int i = 0; i < again.Count; i++) if (CutAgain(again[i])) _dropped++;
+            return again.Count == 0 ? "" : "bushes: " + again.Count + " cut again (cut at capture)";
         }
 
         /// How many saplings ApplyCuts dropped sticks for since the last call:
@@ -606,10 +726,12 @@ namespace ForestOverlay.Game
             int since = -1;
             try { since = LitFires.SinceOf(mark, World()); }
             catch (Exception) { }
-            try { bushes = PutBushesBack(since); }
+            try { bushes = PutBushesBack(since, cutAtCapture); }
             catch (Exception ex) { bushes = "bushes: putting back failed (" + ex.Message + ")"; }
             // A file from another world: its cuts (every copy came back).
-            string again = since < 0 ? ApplyCuts(cutAtCapture) : "";
+            string again;
+            try { again = since < 0 ? ApplyCuts(cutAtCapture) : CutPutBacks(since); }
+            catch (Exception ex) { again = "bushes: cutting again failed (" + ex.Message + ")"; }
             if (again.Length > 0) bushes += (bushes.Length > 0 ? ", " : "") + again;
             return trees + (trees.Length > 0 && bushes.Length > 0 ? ", " : "") + bushes;
         }
@@ -793,6 +915,7 @@ namespace ForestOverlay.Game
         /// looked at twice a second; dropped on a new world.
         public void Tick()
         {
+            LookAtBacks();
             if (Pending.Count == 0) return;
             float now = Time.realtimeSinceStartup;
             if (now < _nextChop) return;
@@ -827,7 +950,9 @@ namespace ForestOverlay.Game
                 Component th = view.GetComponent(_treeHealthType);
                 if (th == null) continue;
                 if ((bool)_thSpawnedCut.GetValue(th)) { Pending.RemoveAt(i); continue; }   // already a cut model
-                _thDoCut.Invoke(th, null);
+                WorldWatch.Muted = true;
+                try { _thDoCut.Invoke(th, null); }
+                finally { WorldWatch.Muted = false; }
                 Component cutView = (_currentView.GetValue(lod, null) as Component);
                 Component cth = cutView != null ? cutView.GetComponent(_treeHealthType) : null;
                 if (cutView == null || cth == null || !(bool)_thSpawnedCut.GetValue(cth)) { Pending.RemoveAt(i); continue; }
@@ -870,6 +995,7 @@ namespace ForestOverlay.Game
         {
             _lodsFor = null;
             _lods = null;
+            PutBacks.Clear();
             LitList.Clear();
             LitIds.Clear();
         }
@@ -891,9 +1017,10 @@ namespace ForestOverlay.Game
         /// Puts back the copies of cuts after number `since` (-1: all), and
         /// of fire-lit bushes the game deleted after the capture (T-0419,
         /// Data/KeptBush).
-        private static string PutBushesBack(int since)
+        private static string PutBushesBack(int since, List<string> cutAtCapture)
         {
             int back = 0, gone = 0, stay = 0;
+            JustBack.Clear();
             List<Kept> left = new List<Kept>();
             for (int i = 0; i < KeptList.Count; i++)
             {
@@ -902,12 +1029,14 @@ namespace ForestOverlay.Game
                 if (k.Parent == null) { UnityEngine.Object.Destroy(k.Spare); gone++; continue; }
                 bool isGone = k.Original == null;
                 bool burning = !isGone && k.Seq == KeptBush.Standing && Burning(k.Original);
-                KeptBush.Fate f = KeptBush.AtRestore(k.Seq, since, isGone, burning);
+                KeptBush.Fate f = KeptBush.AtRestore(k.Seq, since, isGone, burning, k.Gone,
+                    since < 0 && k.ForFile && cutAtCapture != null && cutAtCapture.Contains(k.Key));
                 if (f == KeptBush.Fate.Wait) { left.Add(k); continue; }   // lit before the capture, still burning
                 if (f == KeptBush.Fate.Drop)
                 {
                     // Still standing (a bush put out mid-burn): not cut.
                     Unrecord(KeyOf(k.Original));
+                    StillStands(k);
                     ForgetLit(k);
                     UnityEngine.Object.Destroy(k.Spare);
                     gone++;
@@ -922,8 +1051,18 @@ namespace ForestOverlay.Game
                 t.localScale = k.LocalScale;
                 k.Spare.SetActive(true);
                 Unrecord(KeyOf(k.Spare));   // no longer cut
+                if (k.Seq != KeptBush.Standing)
+                {
+                    if (k.Gone == null) k.Gone = new TakenSpans();
+                    k.Gone.Add(k.Seq, ++_seq);
+                }
+                if (k.Gone != null)
+                    PutBacks[k.Spare.GetInstanceID()] = new PutBackBush { Bush = k.Spare, Gone = k.Gone };
+                JustBack.Add(new KeyValuePair<string, GameObject>(k.Key, k.Spare));
                 back++;
             }
+            _lookAt = Time.realtimeSinceStartup + 3f;
+            _lookWorld = World();
             KeptList.Clear();
             KeptIds.Clear();
             KeptList.AddRange(left);

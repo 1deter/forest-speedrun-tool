@@ -18,6 +18,12 @@ namespace ForestOverlay.Game
     // as the game has them, only drawn at no size, and a copy of each hangs
     // beside it. Nothing of the watcher's is written, and the end is: the
     // copies go, the sizes come back.
+    //
+    // The crouch eye hangs under the camera of the key prompts, which a
+    // replay holds off (Game/PromptStage; seen in game: the eye's copy was
+    // there and undrawn, T-1224). What hangs there gets a camera of its own,
+    // as that stage's prompts do: the same place before it, far from the
+    // game's icons.
     // ------------------------------------------------------------------
     public sealed class DialShow
     {
@@ -30,6 +36,7 @@ namespace ForestOverlay.Game
             public Action<float> SetFill;
             public Action<Color> SetColour;
             public int Piece = -1, Mark = -1;
+            public bool Apart;                     // under the prompts' camera: drawn by _lens
             public Part Inside;                    // the part this one hangs in, copied with it
         }
 
@@ -42,6 +49,8 @@ namespace ForestOverlay.Game
         private int _mask;
         private bool _hidden;
         private int _marks;
+        private static readonly Vector3 Place = new Vector3(0f, -1800f, 0f);   // PromptStage -2000, CursorStage -2200, UiStage from -2400 down: those draw this layer too
+        private Camera _prompts, _lens;            // the game's for its prompts, and what stands in for it
 
         public DialShow(ManualLogSource log) { _log = log; }
 
@@ -64,16 +73,24 @@ namespace ForestOverlay.Game
                 if (_hud == null) return;
                 Build();
             }
+            bool shown = _play.Has(StatDial.Shown), apart = false;
             for (int i = 0; i < _parts.Count; i++)
             {
                 Part p = _parts[i];
                 if (p.Copy == null) continue;
+                if (p.Apart && !shown) { Switch(p, false); continue; }
+                if (p.Apart && _play.Has(p.Piece))
+                {
+                    apart = true;
+                    SetBefore(p);                  // the game moves its icons with the screen's shape
+                }
                 if (p.Mark >= 0) { ShowMark(p); continue; }
                 Switch(p, _play.Has(p.Piece));
                 float fill = _play.Fill[p.Piece];
                 if (p.SetFill != null && !float.IsNaN(fill)) p.SetFill(fill);
             }
-            Hide(!_play.Has(StatDial.Shown));
+            Hide(!shown);
+            if (_lens != null && _lens.enabled != apart) _lens.enabled = apart;
         }
 
         /// The replay is over: the game's own again.
@@ -94,6 +111,8 @@ namespace ForestOverlay.Game
                 if (p.Copy != null) UnityEngine.Object.Destroy(p.Copy);
             }
             _parts.Clear();
+            if (_lens != null) UnityEngine.Object.Destroy(_lens.gameObject);
+            _lens = _prompts = null;
             _camera = null;
             _hud = null;
         }
@@ -145,6 +164,7 @@ namespace ForestOverlay.Game
                 _parts.Add(p);
                 own.Add(piece);
             }
+            _prompts = GameHud.PromptCamera();
             Array marks = DialParts.Field(_hud, DialParts.Marks) as Array;
             _marks = marks != null ? marks.Length : 0;
             if (_marks == 0) missing += " " + DialParts.Marks;
@@ -174,7 +194,7 @@ namespace ForestOverlay.Game
             }
             Colours();
             if (missing.Length > 0) _log.LogWarning("Replay dial: not found, left as they are:" + missing + ".");
-            _log.LogInfo("Replay dial: " + _parts.Count + " pieces show the run's values.");
+            _log.LogInfo("Replay dial: " + _parts.Count + " pieces show the run's values" + (_lens != null ? ", the crouch eye on a camera of its own" : "") + ".");
         }
 
         // The copy's sprite, where the piece is one.
@@ -187,7 +207,7 @@ namespace ForestOverlay.Game
             if (p.Mark >= 0) p.SetColour = DialParts.SetColourOf(p.Draws);
         }
 
-        private static void CopyOf(Part p)
+        private void CopyOf(Part p)
         {
             if (p.Copy != null) return;
             if (p.Inside != null)
@@ -204,11 +224,45 @@ namespace ForestOverlay.Game
                     GameObject g = (GameObject)UnityEngine.Object.Instantiate(p.Own.gameObject, holder.transform);
                     Strip(g);
                     g.SetActive(false);
-                    g.transform.SetParent(p.Own.parent, false);
+                    p.Apart = _prompts != null && p.Own.IsChildOf(_prompts.transform) && Lens(g.layer);
+                    g.transform.SetParent(p.Apart ? _lens.transform : p.Own.parent, false);
+                    if (p.Apart)
+                    {
+                        g.transform.localScale = p.Own.lossyScale;
+                        p.Copy = g;
+                        SetBefore(p);
+                    }
                     p.Copy = g;
                 }
                 finally { UnityEngine.Object.Destroy(holder); }
             }
+        }
+
+        private bool Lens(int layer)
+        {
+            if (_lens != null) return true;
+            Type panel = GameBridge.FindGameType("UIPanel");   // draws the sprites below it
+            if (panel == null) return false;
+            GameObject g = new GameObject("ForestOverlay_DialCamera");
+            UnityEngine.Object.DontDestroyOnLoad(g);
+            g.layer = layer;
+            g.AddComponent(panel);
+            _lens = g.AddComponent<Camera>();
+            _lens.CopyFrom(_prompts);
+            _lens.enabled = false;
+            g.transform.position = Place;              // CopyFrom takes the place too
+            g.transform.rotation = Quaternion.identity;
+            g.transform.localScale = Vector3.one;
+            return true;
+        }
+
+        // As the game's piece stands before the prompts' camera, so its copy before the other.
+        private void SetBefore(Part p)
+        {
+            if (_prompts == null || p.Own == null) return;
+            Quaternion back = Quaternion.Inverse(_prompts.transform.rotation);
+            p.Copy.transform.localPosition = back * (p.Own.position - _prompts.transform.position);
+            p.Copy.transform.localRotation = back * p.Own.rotation;
         }
 
         private static Transform Same(Transform own, Transform top, Transform copy)

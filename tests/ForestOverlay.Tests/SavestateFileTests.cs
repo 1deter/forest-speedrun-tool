@@ -646,6 +646,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(Sample().Data, back.Data);
         }
 
+        // What the game closing mid-write leaves beside a start state.
+        [Theory]
+        [InlineData("a/lab.fosave.tmp", "a/lab.fosave")]
+        [InlineData("a/lab.cp2.fosave.BAK", "a/lab.cp2.fosave")]
+        [InlineData("a/lab.fosave", null)]
+        [InlineData("a/lab.cp2.txt.tmp", null)]
+        public void AnInterruptedWriteNamesItsSavestate(string file, string expected)
+        {
+            Assert.Equal(expected, SafeFile.TargetOf(file, SavestateFile.Extension));
+        }
+
         [Theory]
         [InlineData("Plane crash start", "Plane-crash-start")]
         [InlineData("cave 5: keycard?", "cave-5-keycard")]

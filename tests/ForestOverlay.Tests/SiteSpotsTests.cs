@@ -158,6 +158,18 @@ namespace ForestOverlay.Tests
             Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, false));          // local state unreadable
         }
 
+        [Theory]
+        [InlineData(59.996f, "1:00.00")]
+        [InlineData(119.997f, "2:00.00")]
+        [InlineData(59.99f, "0:59.99")]
+        [InlineData(62.35f, "1:02.35")]
+        [InlineData(5.004f, "0:05.00")]
+        [InlineData(4512f, "75:12.00")]
+        public void ABestTimeNeverReadsSixtySeconds(float seconds, string text)
+        {
+            Assert.Equal(text, SiteSpots.TimeText(seconds));
+        }
+
         [Fact]
         public void UnknownBest_ReadsAsNaN()
         {

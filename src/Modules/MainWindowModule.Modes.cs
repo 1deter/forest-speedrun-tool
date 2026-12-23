@@ -143,6 +143,26 @@ namespace ForestOverlay.Modules
             if (_layoutDirty && Event.current.type == EventType.Repaint && GUIUtility.hotControl == 0) SaveLayout(tabs);
         }
 
+        // The tab row changed: each panel stays its own tab's, and the list's names are made again.
+        private void SyncPanels(List<OverlayModule> was, List<OverlayModule> now)
+        {
+            _launchLabels.Clear();
+            if (_panelOpen.Count == 0) return;
+            bool[] open = new bool[now.Count];
+            Rect[] rects = new Rect[now.Count];
+            for (int i = 0; i < _panelOpen.Count; i++)
+            {
+                int at = TabKeep.Place(was, i, now);
+                if (at < 0) continue;
+                open[at] = _panelOpen[i];
+                rects[at] = _panelRects[i];
+            }
+            _panelOpen.Clear();
+            _panelRects.Clear();
+            _panelOpen.AddRange(open);
+            _panelRects.AddRange(rects);
+        }
+
         // --- the places across sessions (T-0772; Data/PanelLayout, panels.txt) ---
         private bool _layoutLoaded, _layoutDirty, _layoutWarned;
 
@@ -488,6 +508,7 @@ namespace ForestOverlay.Modules
             {
                 // The tab rows above already open every tab; the search key is this menu.
                 if (keys[i].Id.StartsWith("tab.") || keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
+                if (SearchLabels.IsHoldKey(keys[i].Id)) continue;   // ENTER would do nothing (I-0460)
                 if (!Host.Hotkeys.Shown(keys[i])) continue;   // its feature is off: nothing it starts could be used (T-1250)
                 string keyName = keys[i].Name;   // "" unbound, "Shift + \" a pair (T-0777)
                 if (keyName.Length == 0 && KeyPage.IsCut(keys[i].Id)) continue;   // cut from the 1.0 UI, shown only while bound (T-0782)

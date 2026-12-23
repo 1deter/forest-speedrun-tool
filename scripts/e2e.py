@@ -25,7 +25,7 @@ driven through the forest MCP server's own code: `forest-bridge-mcp --call
 server locks). Every wait has a timeout; nothing waits on a person.
 
 Test hygiene is code (10b): before the first journey the save slot is copied
-to SlotN.e2e-backup, uploads are turned off and the config, git status, god
+to SlotN.e2e-backup in every account's folder, uploads are turned off and the config, git status, god
 mode and the main window are noted; after the last one - pass or fail - all
 of it is put back and compared, the journeys' own files (segments/e2e.txt,
 e2e-* savestates, runs/e2e-*) are deleted, and every run mode attempt the
@@ -302,6 +302,19 @@ def in_game(g):
     return s.get("player") is not None and s.get("scene", "").startswith("ForestMain")
 
 
+def check_save_read(lines, slot):
+    """The bridge's answer to GetLocalSlotPath: the folder the game reads the slot from must hold a save.
+    Without one the game starts a new game and says nothing (Steam not running: it reads another folder, T-1239)."""
+    m = re.search(r' returned "?([^"]*)"?$', lines[-1] if lines else "")
+    if not m or not m.group(1):
+        raise Fail("the game did not say where it reads slot %d from: %s" % (slot, lines))
+    folder = Path(m.group(1))
+    if not any(folder.glob("*__RESUME__")):
+        raise Fail("no save in slot %d where the game reads it (%s): it starts a new game instead. "
+                   "Without Steam running the game reads the saves in the folder 0, not your account's: start Steam, "
+                   "then the game again" % (slot, folder))
+
+
 def load_slot(t, slot=SLOT, timeout=150):
     """Title screen -> the slot's save (docs/bridge.md *Loading a save*)."""
     g = t.game
@@ -313,7 +326,9 @@ def load_slot(t, slot=SLOT, timeout=150):
     if not m:
         raise Fail("no TitleScreen on screen: %s" % lines)
     h = "#" + m.group(1)
-    g.run("call %s TitleScreen.OnLoad" % h, "wait 1", "call %s TitleScreen.OnSlotSelection %d" % (h, slot))
+    asked = g.run("call %s TitleScreen.OnLoad" % h, "wait 1", "call %s TitleScreen.OnSlotSelection %d" % (h, slot),
+                  "call static:TheForest.Utils.SaveSlotUtils GetLocalSlotPath")[-1]
+    check_save_read(asked.lines, slot)
     # With the practice file loaded its SavestateModule logs "Load n finished"; the run file alone
     # never does, so there only the scene and the player count (T-0694).
     if g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
@@ -449,12 +464,13 @@ def changed_files(before, after):
     return sorted(k for k in set(a) | set(b) if k not in a or k not in b or a[k].read_bytes() != b[k].read_bytes())
 
 
-def slot_dir():
-    for profile in sorted(SAVES.glob("*")):
-        d = profile / "SinglePlayer" / ("Slot%d" % SLOT)
-        if d.is_dir():
-            return d
-    return None
+def slot_dirs():
+    """The slot in every account's folder: which one the game reads depends on whether Steam runs (T-1239)."""
+    return [d for d in sorted(p / "SinglePlayer" / ("Slot%d" % SLOT) for p in SAVES.glob("*")) if d.is_dir()]
+
+
+def slot_name(slot):
+    return "%s/%s" % (slot.parent.parent.name, slot.name)
 
 
 # The task file other agents write while a suite runs (the pipelined loop, author 2026-10-21; T-0448).
@@ -511,10 +527,34 @@ def remove(paths):
                 pass
 
 
+def config_values(text):
+    """The `key = value` lines of a config file."""
+    return set(l.strip() for l in text.splitlines() if "=" in l and not l.lstrip().startswith("#"))
+
+
+# Config values that act for the runner: never shown, not even in part (T-1239).
+SECRET = re.compile(r"(token|speedrunkey|api_?key|secret|password)$", re.I)
+
+
+def config_changes(before, after):
+    """What differs between two config texts, "-" was and "+" is; of a secret only empty, set or changed."""
+    was, now = config_values(before), config_values(after)
+    out = []
+    for sign, lines, others in (("-", was - now, now - was), ("+", now - was, was - now)):
+        for line in sorted(lines):
+            key, value = [x.strip() for x in line.split("=", 1)]
+            if SECRET.search(key):
+                other = [o.split("=", 1)[1].strip() for o in others if o.split("=", 1)[0].strip() == key]
+                word = "empty" if not value else "changed" if sign == "+" and any(other) else "set"
+                line = "%s = (%s)" % (key, word)
+            out.append(sign + line)
+    return out
+
+
 class Hygiene:
     def __init__(self, game):
         self.g, self.problems, self.lines = game, [], []
-        self.slot = self.backup = None
+        self.slots = []  # (folder, its copy, its digest)
 
     def before(self):
         self.git = git_status()
@@ -523,15 +563,7 @@ class Hygiene:
         remove(own_files())  # left by a run that was killed
         for old in BRIDGE.glob(PREFIX + "*.png"):
             remove([old])
-        self.slot = slot_dir()
-        if self.slot:
-            self.backup = self.slot.with_name(self.slot.name + ".e2e-backup")
-            if self.backup.exists():
-                raise Abort("%s exists - an earlier e2e run did not finish: compare it with %s, put it back "
-                            "if the slot changed, delete it, then run again" % (self.backup, self.slot.name))
-            shutil.copytree(self.slot, self.backup)
-            self.slot_digest = tree_digest(self.slot)
-            self.lines.append("slot %s backed up (%d bytes)" % (self.slot.name, self.slot_digest[1]))
+        self.back_up_slots()
         up = self.g.mod("upload")
         self.uploads = self.g.get(PLUGIN, up + "._enabled.Value")
         self.g.run("set %s %s._enabled.Value false" % (PLUGIN, up))
@@ -543,6 +575,35 @@ class Hygiene:
         self.panel = self.g.get(PLUGIN, self.g.mod("mainwindow") + ".PanelOpen")
         self.lines.append("uploads were %s - off for the suite; god mode %s, infinite energy %s, window open %s"
                           % (self.uploads, self.god, self.energy, self.panel))
+
+    def back_up_slots(self):
+        found = [(slot, slot.with_name(slot.name + ".e2e-backup")) for slot in slot_dirs()]
+        for slot, backup in found:   # before the first copy: a refusal leaves none behind
+            if backup.exists():
+                raise Abort("%s exists - an earlier e2e run did not finish: compare it with %s, put it back "
+                            "if the slot changed, delete it, then run again" % (backup, slot.name))
+        for slot, backup in found:
+            shutil.copytree(slot, backup)
+            digest = tree_digest(slot)
+            self.slots.append((slot, backup, digest))
+            self.lines.append("slot %s backed up (%d bytes)" % (slot_name(slot), digest[1]))
+
+    def put_slots_back(self):
+        for slot, backup, digest in self.slots:
+            now = tree_digest(slot)
+            if now == digest:
+                remove([backup])
+                self.lines.append("slot %s unchanged (%d bytes); backup removed" % (slot_name(slot), now[1]))
+                continue
+            changed = changed_files(backup, slot)
+            remove([slot])
+            shutil.copytree(backup, slot)
+            ok = tree_digest(slot) == digest
+            if ok:
+                remove([backup])
+            self.problems.append("slot %s changed during the suite (%d -> %d bytes; %s) - %s" % (
+                slot_name(slot), digest[1], now[1], ", ".join(changed) or "no file differs",
+                "put back from the backup" if ok else "put back, but it still differs: the backup is kept"))
 
     def after(self, attempts):
         g = self.g
@@ -570,29 +631,13 @@ class Hygiene:
             else:
                 self.problems.append("could not put the game settings back: %s" % e)
 
-        if self.slot:
-            now = tree_digest(self.slot)
-            if now == self.slot_digest:
-                remove([self.backup])
-                self.lines.append("slot %s unchanged (%d bytes); backup removed" % (self.slot.name, now[1]))
-            else:
-                changed = changed_files(self.backup, self.slot)
-                remove([self.slot])
-                shutil.copytree(self.backup, self.slot)
-                ok = tree_digest(self.slot) == self.slot_digest
-                if ok:
-                    remove([self.backup])
-                self.problems.append("slot %s changed during the suite (%d -> %d bytes; %s) - %s" % (
-                    self.slot.name, self.slot_digest[1], now[1], ", ".join(changed) or "no file differs",
-                    "put back from the backup" if ok else "put back, but it still differs: the backup is kept"))
+        self.put_slots_back()
 
         cfg = CFG.read_text(encoding="utf-8-sig") if CFG.exists() else ""
         # The values, not the text: BepInEx rewrites the file (order, comments) when it saves.
-        a = set(l.strip() for l in self.cfg.splitlines() if "=" in l and not l.lstrip().startswith("#"))
-        b = set(l.strip() for l in cfg.splitlines() if "=" in l and not l.lstrip().startswith("#"))
-        if a != b:
-            self.problems.append("the plugin's config changed: %s" % "; ".join(
-                ["-" + x for x in sorted(a - b)] + ["+" + x for x in sorted(b - a)]))
+        changes = config_changes(self.cfg, cfg)
+        if changes:
+            self.problems.append("the plugin's config changed: %s" % "; ".join(changes))
         else:
             self.lines.append("config values unchanged" + (" (the file was rewritten)" if cfg != self.cfg else ""))
 

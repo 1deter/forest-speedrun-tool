@@ -7,7 +7,7 @@
 // Uses el / time / date / show / loading from app.js.
 "use strict";
 
-pages.admin = { old: true, open: parts => adminPage(parts[1]) };
+pages.admin = { old: true, deep: Infinity, open: parts => adminPage(parts[1]) };
 
 const ADMIN_KEY = "forest-admin-token";
 function adminToken() { try { return localStorage.getItem(ADMIN_KEY) || ""; } catch { return ""; } }

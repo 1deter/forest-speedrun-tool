@@ -33,7 +33,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Armour pieces breaking off | no | ? | ? | *Model* |
 | Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (*Model*) |
 | Wet, cold, shivering, burning body | partly | partly | partly | the shiver is in the animation; frost and fire on the body are not. A load sets warm and not burning, whatever was captured (**nobody**) |
-| Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, not yet seen in game); its red flash at a hunger or thirst hit is not shown |
+| Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, seen in game at 45c5a6e9); the crouch eye beside it was missing (T-1224, the fix is not yet seen in game); its red flash at a hunger or thirst hit is not shown |
 | Air under water, rebreather air | yes (dial, T-1219) | ? | ? | worn or not is right (T-1081); the air left is not checked (**nobody**) |
 | Poison, infection, sickness | as numbers | ? | ? | **nobody** |
 | Hanging in a cave, waking up, the drag by cannibals | partly | ended | ended | the cannibal and rope of those scenes are not in a replay (**nobody**) |
@@ -66,10 +66,11 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) are not recorded (**nobody**); *Bombs* (T-1192) |
-| The survival book: open, page | in first person with the runner's cursor, not seen in game yet; opening and closing it shows no book | closed, page kept | closed, page kept | *Bombs* (T-1193) |
+| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | *Bombs* (T-1192) |
+| At a building: a blueprint's count and what is missing, a trap's, the keys to place, turn, add, remove, repair, holders (logs, sticks, a cage), the ring of a repair, the pictures at a shelter's keys, a trap's skull, and the HUD's other icons in the middle of the screen | in first person, new runs only, not seen in game yet | n/a | n/a | *Bombs* (T-1520) |
+| The survival book: open, page | in first person with the runner's cursor; opening and closing it in the hand, on the runner's page, in first and third person, not seen in game yet; from outside no book while it is read | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
-| Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; the models match in game, the card not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
+| Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; models, card, hints and cursor match in game; the card's exact height and the cog's turn fixed after it, not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
 | Notes, pictures, tapes looked at | yes, not seen in game yet | ? | ? | which picture or drawing, the film from its start (T-1218); after a jump on the bar the film stands still |
 | Pause menu | a marker; the cursor and clicks are recorded, not shown | closed | closed | |
 | The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
@@ -95,12 +96,12 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 |---|---|---|---|---|
 | Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
-| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), the cut pieces fly (T-1220), neither seen in game yet; leaf bursts and splinters missing (I-0423) |
-| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
+| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
 | Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
-| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211, not yet seen in game |
+| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211; a defensive wall's gate stood still in the replay until T-1227, not yet seen in game |
 | Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
 | The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); slide shows and card readers' lamps (T-1220, the same); the artifact's colour and light switches missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
@@ -122,7 +123,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Shake and blur of a blast | no | ended | ended | *Model*: `playerHitReactions.enableExplodeShake` plays `explodeShake` on the camera's animation, 1.2 s |
 | Frost, water on the view, under-water look | no | ended | ended | *Model* |
 | Blur and dark of the inventory and the book | no | n/a | n/a | *Bombs* |
-| Camera sway, field of view | partly | yes | yes | the look is recorded, tilt and field of view are not (*Model*) |
+| Camera sway, field of view | yes, first person; the field of view not seen yet | yes | yes | sway T-1185 (*Model*), field of view T-1344 |
 
 ## Sounds
 

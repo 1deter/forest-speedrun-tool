@@ -17,7 +17,7 @@ namespace ForestOverlay.Data
         /// When a running one ended; float.MaxValue while it ran to the run's end.
         public float Until = float.MaxValue;
         /// A running one's places after the first; null = it stayed.
-        public List<PathKey> Way;
+        public KeyList<PathKey> Way;
 
         /// Where a running one is at t: evenly from place to place.
         public Vector3 At(float t)
@@ -69,7 +69,7 @@ namespace ForestOverlay.Data
         private const float WayStep = 1f;
 
         public readonly List<string> Names = new List<string>();
-        public readonly List<RunSound> Sounds = new List<RunSound>();
+        public readonly KeyList<RunSound> Sounds = new KeyList<RunSound>();
         private readonly List<bool> _runs = new List<bool>();
         private readonly Dictionary<string, int> _index = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private int _mutant, _way;
@@ -167,7 +167,7 @@ namespace ForestOverlay.Data
 
         private void Key(RunSound s, float t, Vector3 p)
         {
-            if (s.Way == null) s.Way = new List<PathKey>();
+            if (s.Way == null) s.Way = new KeyList<PathKey>(4);
             PathKey k;
             k.T = t;
             k.P = p;
@@ -238,7 +238,7 @@ namespace ForestOverlay.Data
             if (p.Length < 3 || _mis > 0 || !I(p[1], out n) || n < 0 || n >= Sounds.Count || !N(p[2], out t) || t < Sounds[n].T) return;
             if (p[0] == "ye") { Sounds[n].Until = t; return; }
             if (p[0] != "yp" || p.Length < 6 || _way >= MaxWay || !V(p, 3, out v)) return;
-            List<PathKey> way = Sounds[n].Way;
+            KeyList<PathKey> way = Sounds[n].Way;
             if (way == null || t >= way[way.Count - 1].T) Key(Sounds[n], t, v);
         }
 

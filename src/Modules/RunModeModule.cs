@@ -33,7 +33,7 @@ namespace ForestOverlay.Modules
     // re-read during the attempt (a mod can patch late, the console can
     // switch a cheat on).
     //
-    // No tab of its own: the Runs tab draws its section (DrawSection).
+    // No tab of its own: the Runs tab draws what a runner sees of it.
     // ------------------------------------------------------------------
     public sealed partial class RunModeModule : OverlayModule, IRunRestart
     {
@@ -119,7 +119,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Active && _attemptOpen && _report != null && loaded && Time.unscaledTime >= _nextCheck)
             {
                 _nextCheck = Time.unscaledTime + 1f;
-                Watch();
+                Watch(false);
             }
             // Every frame, not in Watch(): a menu close sets 1 again, so a
             // short cheat would slip between the once-a-second checks. Not
@@ -213,6 +213,17 @@ namespace ForestOverlay.Modules
             Ctx.Run.End("a game was loaded outside the run's spot - Restart on a run spot starts the next run");
         }
 
+        // A run start takes over from a reload on death still under way (or
+        // one that failed): its load is the start's, so OnGameLoaded never
+        // clears the mark, and a mark left on ends the new attempt - and
+        // every later one - the moment it opens.
+        private void DropDeathReload()
+        {
+            if (Ctx.DeathReload == null || !Ctx.DeathReload.ReloadPending) return;
+            Ctx.DeathReload.ConsumeReload();
+            Ctx.Log.LogInfo("Run mode: the reload on death gives way to the run start.");
+        }
+
         /// Practice: Restart on a run spot is about to restore its start
         /// state. A running attempt ends here - a reset.
         public void SpotRunStarting(Segment s)
@@ -225,6 +236,7 @@ namespace ForestOverlay.Modules
             if (_attemptOpen) EndAttempt("reset - Restart on the run's spot", "reset");
             _spotStarting = true;
             _spotIsCategorys = false;
+            DropDeathReload();
             CheckCategoriesSoon();   // usually back before the restore ends
             Ctx.Log.LogInfo("Run mode: '" + s.Name + "' (" + s.RunCategory + ") - starting a run.");
         }
@@ -296,10 +308,10 @@ namespace ForestOverlay.Modules
             _report.Multiplayer = RunIntegrity.IsMultiplayer();
             RunIntegrity.Gather(_report, OverlayPlugin.PluginGuid, Ctx.PluginPath);
             _modCounts = new ModCounts();
-            _modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(), false);
+            _modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(true), false);
             _reportPath = Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-reports"),
                                        "attempt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
-            Watch();
+            Watch(false);
             WriteReport();
             BeginChain(label);
 
@@ -324,15 +336,18 @@ namespace ForestOverlay.Modules
             CheckCategoriesSoon();   // a new version is ready for the next attempt
             if (_report != null)
             {
-                Watch();   // the last flags into the report and the chain
+                Watch(true);   // the last flags into the report and the chain
                 WriteReport();
                 EndChain(reason);
                 Ctx.Log.LogInfo("Run mode: attempt " + _report.Attempt + " ended - " + why + "; " + _report.Summary() + ".");
             }
+            // After the chain's end line, which reads the clock.
+            if (Ctx.Timer != null && DeathPlan.AttemptEndStopsClock(reason)) Ctx.Timer.EndAttemptForReload(reason);
         }
 
         // Once a second during an attempt: what can change while it runs.
-        private void Watch()
+        // `last`: the attempt ends with this look.
+        private void Watch(bool last)
         {
             if (Ctx.TestBridge != null && Ctx.TestBridge.Enabled)
             {
@@ -371,7 +386,7 @@ namespace ForestOverlay.Modules
             // Patches, MonoMod detours (T-0414 F6) and loaded code: the
             // report's lists themselves follow, not only the session's flag
             // (live, v0.24.398: OtherCode stayed empty mid-attempt).
-            if (_modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(), false))
+            if (_modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(last), false))
             {
                 List<string> patchesBefore = new List<string>(_report.ForeignPatches);
                 List<string> codeBefore = new List<string>(_report.OtherCode);
@@ -463,26 +478,6 @@ namespace ForestOverlay.Modules
             "START RUN begins a new game for the picked category; the practice file loaded means practice, with no official run.");
         private static readonly GUIContent TipOn = new GUIContent(
             "Practice features are locked until the run ends. During a run the window opens over the pause menu (ESC) only.");
-
-        /// The Runs tab's section; returns the new y.
-        public float DrawSection(float y, float w)
-        {
-            // With the practice file loaded run mode never runs (T-0574): its
-            // "Run mode: off" line says nothing a runner can act on (I-0049);
-            // the dim line below says where official runs start.
-            if (Ctx.Run.Active || OfficialRunsAllowed)
-            {
-                float h = UiText.Draw(0, y, w, _stateText);
-                UiKit.Hint(new Rect(0, y, w, h), Ctx.Run.Active ? TipOn : TipOff);
-                y += h;
-            }
-            // How to start one with the practice file loaded, on the page, not only in a tooltip (T-0583).
-            if (!Ctx.Run.Active && !OfficialRunsAllowed) y += UiText.DrawDim(0, y, w, PackBlockedText) + 2f;
-            y = DrawCategories(y + 2f, w);
-            bool newGame = OfficialRunsAllowed && Picked != null && Picked.StartsAsNewGame;
-            if (newGame) y = DrawNewGameStart(y, w);
-            return DrawFindings(y, w);
-        }
 
         // Under the start / end button: the attempt's findings, the audit, the uploads.
         private float DrawFindings(float y, float w)
