@@ -79,6 +79,7 @@ public sealed class Runs
             return res;
         }
         if (!seg.IsTimed) { res.Error = "not a timed segment (no start or end)"; return res; }
+        if (!Placed(seg)) { res.Error = "a zone or the spawn has a position or size that is not a number"; return res; }
         if (b.Attempts.Count == 0) { res.Error = "no [attempt] sections"; return res; }
 
         string route = seg.RouteFingerprint();
@@ -625,7 +626,7 @@ public sealed class Runs
         var path = new JsonArray();
         if (a != null)
             foreach (RunSample s in a.Samples)
-                path.Add(new JsonArray(R(s.T), R(s.P.x), R(s.P.y), R(s.P.z), R(s.Speed)));
+                if (float.IsFinite(s.T) && Finite(s.P)) path.Add(new JsonArray(R(s.T), R(s.P.x), R(s.P.y), R(s.P.z), R(s.Speed)));
         JsonObject o = RunJson(r, r.Splits.Length + 1, r.Name, 0);
         o["segment"] = r.SegmentId;
         o["route"] = r.Route;
@@ -855,7 +856,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         for (int i = 0; i < list.Count; i++)
         {
             RunBuilding b = list[i];
-            JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : JsonValue.Create(R(ends[i]));
+            JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : R(ends[i]);
             buildings.Add(new JsonArray(R(b.T), b.State, b.Kind, R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
                                         R(b.Size.x), R(b.Size.y), R(b.Size.z), R(b.Center.x), R(b.Center.y), R(b.Center.z),
                                         R(b.Euler.x), R(b.Euler.z), until));
@@ -871,9 +872,21 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
     }
 
     /// NaN (unknown) as null.
-    private static JsonNode Num(float f) => float.IsNaN(f) || float.IsInfinity(f) ? null : JsonValue.Create(R(f));
+    private static JsonNode Num(float f) => float.IsNaN(f) || float.IsInfinity(f) ? null : JsonValue.Create(Math.Round((double)f, 3));
 
-    private static double R(float f) => Math.Round((double)f, 3);
+    /// A number for the pages; null for NaN / infinity, which JSON cannot hold:
+    /// one in a stored run or zone made its whole page a 500 (I-0590).
+    private static JsonNode R(float f) => Num(f);
+
+    private static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+
+    /// Every zone and the spawn are real places.
+    private static bool Placed(Segment seg)
+    {
+        bool Real(Trigger t) => Finite(t.Position) && Finite(t.Extents) && float.IsFinite(t.Radius) && float.IsFinite(t.Yaw) &&
+                                (t.Points ?? new Vector2[0]).All(p => float.IsFinite(p.x) && float.IsFinite(p.y));
+        return Real(seg.Start) && Real(seg.End) && seg.Checkpoints.All(Real) && (!seg.HasSpawn || Finite(seg.SpawnPosition));
+    }
 
     public static Segment ParseBlock(string block)
     {
