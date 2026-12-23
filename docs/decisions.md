@@ -2250,7 +2250,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **F6 NEW SPOT HERE works with the menu open** (author, 2026-12-18, T-0940,
   decision card after the PC tester found the line inert on PR 73): in play,
   Practice LOCAL's F6 NEW SPOT HERE is an action, yellow like the other footer
-  actions; F6 and a click make a spot where the runner stands. At the title it
+  actions (white since 2026-12-23); F6 and a click make a spot where the runner stands. At the title it
   stays grey and does nothing. This replaces the T-0712 practice mock's note
   "F6 does the same in play, with the menu closed" for the Practice tab only;
   other tabs keep the HotkeyGate rule (no game key while the window is open).
@@ -4107,3 +4107,35 @@ frame was added to a float, which rounds: a simulated even 144 fps was 20.9 s
 short after an hour, and how much depended on the frame rate. Runs over about
 30 minutes now read slightly differently from before and the same on every PC.
 Times already saved stay as they are; nothing recomputes them.
+
+## Seven open design choices answered (author, 2026-12-23, project chat)
+
+- **Practice times follow the timer's Decimals setting** (T-0922), lists and
+  tables, LOCAL and ONLINE alike, minutes always (`0:06.77`). A delta that
+  rounds to zero is a plain grey `0.00`: no sign, no green or red.
+- **Key hints shrink, they do not wrap** (T-0923: "wrapping is honestly ugly
+  when it happens"). At 16:10 and narrower the key row alone gets smaller, by
+  whole pixels, down to 11 px; the mode's title, bar and labels keep the
+  height's size (this replaces T-0902's one smaller scale for the whole
+  mode). A row too wide even at 11 px wraps at its full size. The finish
+  screen's keys and the search menu's key list do the same.
+- **Speed is the bare number** (T-0928): no unit after it. Its label "Speed"
+  in front stays, as every value has one (T-0336).
+- **A fresh install shows nothing under the title line** (T-0928): no HUD
+  value is ticked by default. The last one that was, the run timer popped out
+  of the panel, is off now. A runner's saved ticks are untouched. With no
+  value to bring back, Edit HUD's Values tick opens their page.
+- **Key hints are white, gold only under the mouse** (T-0936), cap and word
+  alike, everywhere: footers, boxes, Updates, the send box. It replaces
+  "yellow like the other footer actions" (T-0940), PLAY's yellow (T-0594) and
+  the dim caps beside a yellow word (T-0983, T-0990). The yellow marked the
+  main action of a line; its place at the right and ENTER say that already.
+  Gold stays where it is a state, never a hint: docs/ux.md check 49.
+- **F6 NEW SPOT HERE stays on the empty Practice page** (T-0936), against the
+  mock's bare BACK.
+- **Edit HUD's headings and sliders are Settings'** (T-0937): dark bands and
+  hairline sliders, as the closing review built them, not the Edit HUD mock's.
+  The author may redesign further after a look.
+- **The first-start box moves right only where it would cover the title's
+  menu** (T-0938), 16:10 and narrower; at 16:9 it is centred, as the mock.
+- **The HUD outline stays 2 px at 1080p** (I-0335), to be looked at again.

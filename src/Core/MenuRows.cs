@@ -22,6 +22,9 @@ namespace ForestOverlay.Core
         /// active tab. Every other copy reads this one (UiKit.MenuYellow, the palette's Accent).
         public static readonly Color Yellow = new Color(227f / 255f, 195f / 255f, 0f, 1f);
         public static readonly Color Hover = new Color(227f / 255f, 195f / 255f, 0f, 0.86f);
+        /// A key hint's or an action's colour, its cap and its word alike: white, yellow only under the mouse,
+        /// faint while it cannot act (docs/ux.md check 49; author, 2026-12-23).
+        public static Color Hint(bool can, bool hot) { return !can ? Faint : hot ? Hover : White; }
         public static readonly Color Red = new Color(0.92f, 0.31f, 0.24f, 1f);
         public static readonly Color Line = new Color(0.149f, 0.149f, 0.149f, 1f);
         public static readonly Color BoxBg = new Color(0.067f, 0.067f, 0.067f, 1f);

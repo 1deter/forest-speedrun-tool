@@ -273,7 +273,7 @@ namespace ForestOverlay.Core
         private float DrawValuesRow(float y, float w, HudSettings settings)
         {
             // A tick for the values: on while any is ticked; off hides them
-            // all, on brings them back (the defaults when none were kept).
+            // all, on brings them back (with none kept it opens their page to pick from).
             int n = 0;
             for (int i = 0; i < HudLines.All.Length; i++)
                 if (Toggled(settings, i) && LineShown(i) && settings.Shows(i)) n++;   // what is on screen; the tick switches the rest along
@@ -289,8 +289,7 @@ namespace ForestOverlay.Core
             if (ticked != n > 0)
             {
                 // Off keeps the set the runner had (in the profile, so it
-                // survives a restart); on brings it back, or the title line
-                // when there is none.
+                // survives a restart); on brings it back.
                 string kept = _valuesOffCfg.Value ?? "";
                 bool any = false;
                 if (!ticked)
@@ -304,16 +303,17 @@ namespace ForestOverlay.Core
                 {
                     for (int i = 0; i < HudLines.All.Length; i++)
                         if (Toggled(settings, i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
+                    // nothing kept: a new profile starts with no value (T-0928), so there is nothing to bring back
+                    if (!any) { GoTo(Page.Values); return y; }
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
-                    if (!Toggled(settings, i) || (ticked && !any && !LineShown(i))) continue;   // the defaults: not over a hidden value's own tick
-                    // nothing kept: the lines a new profile starts with (the title is fixed, no row, T-0782)
-                    bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].DefaultOn);
+                    if (!Toggled(settings, i)) continue;
+                    bool on = ticked && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey);
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
                 _valuesOffCfg.Value = ticked ? "" : kept;
-                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (any ? "on again (the ones shown before)" : "on (the default ones)") : "off") + ".");
+                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? "on again (the ones shown before)" : "off") + ".");
             }
             return y;
         }

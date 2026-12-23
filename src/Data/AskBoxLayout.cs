@@ -18,6 +18,17 @@ namespace ForestOverlay.Data
         /// The pad at the sides, the foot's gap above it, its height, and the frame and padding under it (1 + 24 px).
         public const float PadX = 32f / U, FootGap = 26f / U, FootH = 22f / U, Bottom = 25f / U;
 
+        /// The least left between the box and the screen's edge.
+        public const float EdgeGap = 8f;
+
+        /// Where the title's SINGLE PLAYER / MULTIPLAYER end, with 24 px of room, at 1080 p. The game
+        /// places its menu from the left by the screen's height (one unit = height / 912, docs/game-notes.md),
+        /// so at 16:9 the centred box (left at 580) clears it and at 16:10 (484) it does not (T-0938).
+        private const float TitleMenuEnd = 509f + 24f;
+
+        /// The same in window units on a screen `screenH` units high.
+        public static float TitleMenuRight(float screenH) { return screenH * TitleMenuEnd / 1080f; }
+
         public static float Height(int rows)
         {
             return TitleTop + TitleH + TitleGap + rows * RowH + FootGap + FootH + Bottom;

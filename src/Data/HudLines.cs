@@ -144,8 +144,10 @@ namespace ForestOverlay.Data
             Off("practice", "Prac", "ShowPracticeStatus", "Practice messages",
               "The last practice action's result (teleport, restart, save)."),
             // The clock only (author, 2026-10-14, T-0336): it sits in the
-            // splits panel by default and shows here when popped out.
-            L("runtimer", "Run", "ShowRunTimer", "Run timer",
+            // splits panel by default and shows here when popped out. Off on a
+            // fresh install: nothing stands under the title line until the
+            // runner ticks it (author, 2026-12-23, T-0928).
+            Off("runtimer", "Run", "ShowRunTimer", "Run timer",
               "The run's clock, when the splits panel is off (it holds the clock while on)."),
             Off("runtimer", "Delta", "ShowRunDelta", "Live delta",
               "Ahead (-) or behind (+) right now. A dash off the comparison's path."),

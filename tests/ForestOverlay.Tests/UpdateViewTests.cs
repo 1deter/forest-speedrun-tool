@@ -11,23 +11,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void UpToDateOffersTheCheckInWhite()
+        public void UpToDateOffersTheCheck()
         {
             UpdateLine l = Of(UpdatePhase.UpToDate);
             Assert.Equal(UpdateView.UpToDate, l.Tag);
             Assert.Equal(UpdateAction.Check, l.Action);
-            Assert.False(l.ActionYellow);
             Assert.False(l.ShowLatest);
         }
 
         [Fact]
-        public void AnUpdateIsTheHeadlineWithAYellowAction()
+        public void AnUpdateIsTheHeadlineWithItsAction()
         {
             UpdateLine l = Of(UpdatePhase.Available, newer: true);
             Assert.True(l.ShowLatest);
             Assert.Equal(UpdateView.Available, l.Tag);
             Assert.Equal(UpdateAction.Update, l.Action);
-            Assert.True(l.ActionYellow);
             Assert.False(l.ReasonFromMessage);
         }
 

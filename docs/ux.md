@@ -200,6 +200,13 @@ no sideways scroll), plus:
 
 46. A mode piece drawn with no block behind it (word, cap, bar, mark, dot): does each part have its own dark edge or fill, so it reads over snow, sky and a dark cave, in every state (a dimmed key, a played stretch, a small count)? Is it clear of the other pieces at 1366 x 768 and 1024 x 768 (key row, bar, input block, title)? [T-0783 review; WCAG 1.4.11]
 
+49. Is every key hint and action white at rest, its cap and its word alike, yellow only under
+    the mouse, and faint while it cannot act (`MenuRows.Hint`)? Yellow at rest is a state only: the
+    picked tab, page, row or word, a tick that is on, a row or field being typed in or waiting for a
+    key, an armed SURE?, a best time or a gold, PRACTICE. A removal's red stays. [author, 2026-12-23]
+50. Do key hints stay on one row at 16:10 and 4:3 by getting smaller, never under 11 px, before
+    they wrap? [author, 2026-12-23]
+
 ### I. The bot's Discord messages
 
 36. Does the answer lead with the answer, then the detail? A runner

@@ -760,51 +760,112 @@ namespace ForestOverlay.Modules
 
         /// The keys, as the mock has them: a finished spot's RESTART first (author's note, 2026-12-21), WATCH
         /// (T-1295), HIDE, SCROLL while it scrolls; at the right VIEW ON THE WEBSITE when the run has a page, then
-        /// the send. Caps with the cursor free too: they work in the pause menu (author, 2026-12-22). What does
-        /// not fit goes on the next row. Returns the new y; draws only when `draw`.
+        /// the send. Caps with the cursor free too: they work in the pause menu (author, 2026-12-22). A row
+        /// too long for the panel shrinks to stay one row (T-0923); one that cannot goes on at its full size
+        /// on the next row. Returns the new y; draws only when `draw`.
         private float DrawKeys(float x, float y, float w, bool scrolls, bool draw)
         {
-            float fx = x;
-            if (_timer.CanRestartSpot) LeftKey(ref fx, ref y, x, w, _restartKey, null, RestartText, draw);
-            if (WatchOffered) LeftKey(ref fx, ref y, x, w, _watchKey, null, WatchText, draw);
-            LeftKey(ref fx, ref y, x, w, _hideKey, null, HideText, draw);
-            if (scrolls) LeftKey(ref fx, ref y, x, w, _upKey, _downKey, ScrollText, draw);
+            int size = KeyWordsFit(w, scrolls);
+            _resKeyWords.fontSize = size;
+            try { return DrawKeysAt(x, y, w, scrolls, draw, size / (float)KeyWordPx); }
+            finally { _resKeyWords.fontSize = KeyWordPx; }
+        }
+
+        /// The key words' size, and the least they shrink to: 12, and never under 11 px on the screen.
+        private const int KeyWordPx = 16, KeyWordMin = 12, KeyScreenMin = 11;
+        private const float RightKeyRoom = 16f;   // the least between the left keys and the right ones
+
+        private int _keyFit = KeyWordPx, _keyFitSig;
+        private float _keyFitW = -1f, _keyFitF = -1f;
+
+        // The largest size at which every key is on one row of `w`; the full size when none is. Measured
+        // again only when a key, its word or the width changes.
+        private int KeyWordsFit(float w, bool scrolls)
+        {
+            int src = SrcFooter();
+            bool web = _resLink.Length > 0 && _webKey.text.Length > 0;
+            int sig = (_timer.CanRestartSpot ? 1 : 0) + (WatchOffered ? 2 : 0) + (scrolls ? 4 : 0) + (web ? 8 : 0) + src * 16;
+            sig = sig * 31 + _restartKey.text.GetHashCode();
+            sig = sig * 31 + _watchKey.text.GetHashCode();
+            sig = sig * 31 + _hideKey.text.GetHashCode();
+            sig = sig * 31 + _upKey.text.GetHashCode();
+            sig = sig * 31 + _downKey.text.GetHashCode();
+            sig = sig * 31 + _webKey.text.GetHashCode();
+            sig = sig * 31 + _srcKey.text.GetHashCode();
+            float f = HudUi.F;
+            if (sig == _keyFitSig && w == _keyFitW && f == _keyFitF) return _keyFit;
+            _keyFitSig = sig; _keyFitW = w; _keyFitF = f;
+            _keyFit = KeyWordPx;
+            for (int size = KeyWordPx; size >= KeyWordMin && size * f >= KeyScreenMin; size--)
+            {
+                _resKeyWords.fontSize = size;
+                bool fits = KeysWidth(scrolls, src, web, size / (float)KeyWordPx) <= w;
+                _resKeyWords.fontSize = KeyWordPx;
+                if (fits) { _keyFit = size; break; }
+            }
+            return _keyFit;
+        }
+
+        private float KeysWidth(bool scrolls, int src, bool web, float k)
+        {
+            float gap = Mathf.Round(KeyGap * k), w = 0f;
+            if (_timer.CanRestartSpot && _restartKey.text.Length > 0) w += KeyHintWidth(_restartKey, null, RestartText) + gap;
+            if (WatchOffered && _watchKey.text.Length > 0) w += KeyHintWidth(_watchKey, null, WatchText) + gap;
+            if (_hideKey.text.Length > 0) w += KeyHintWidth(_hideKey, null, HideText) + gap;
+            if (scrolls && _upKey.text.Length > 0) w += KeyHintWidth(_upKey, _downKey, ScrollText) + gap;
+            if (w > 0f) w -= gap;
+            float right = src == 1 ? KeyHintWidth(_srcKey, null, SrcText) : src == 2 ? CrispText.CalcSize(SentStyle(), SrcSentText).x + 4f : 0f;
+            if (web) right += KeyHintWidth(_webKey, null, WebText) + (right > 0f ? Mathf.Round(RightKeyGap * k) : 0f);
+            return right > 0f ? w + (w > 0f ? RightKeyRoom : 0f) + right : w;
+        }
+
+        private GUIStyle SentStyle()
+        {
+            if (_resSentStyle != null) return _resSentStyle;
+            _resSentStyle = UiKit.Style(_resKeyWords);
+            _resSentStyle.fontSize = 13;
+            _resSentStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+            return _resSentStyle;
+        }
+
+        // `k`: the keys' size against the full one; their gaps shrink with the words.
+        private float DrawKeysAt(float x, float y, float w, bool scrolls, bool draw, float k)
+        {
+            float fx = x, gap = Mathf.Round(KeyGap * k), rightGap = Mathf.Round(RightKeyGap * k);
+            if (_timer.CanRestartSpot) LeftKey(ref fx, ref y, x, w, gap, _restartKey, null, RestartText, draw);
+            if (WatchOffered) LeftKey(ref fx, ref y, x, w, gap, _watchKey, null, WatchText, draw);
+            LeftKey(ref fx, ref y, x, w, gap, _hideKey, null, HideText, draw);
+            if (scrolls) LeftKey(ref fx, ref y, x, w, gap, _upKey, _downKey, ScrollText, draw);
 
             // the right-hand keys (mock T-1010 FINISHED: 34 px apart)
             int src = SrcFooter();
-            if (src == 2 && _resSentStyle == null)
-            {
-                _resSentStyle = UiKit.Style(_resKeyWords);
-                _resSentStyle.fontSize = 13;
-                _resSentStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
-            }
-            float srcW = src == 1 ? KeyHintWidth(_srcKey, null, SrcText) : src == 2 ? CrispText.CalcSize(_resSentStyle, SrcSentText).x + 4f : 0f;
+            float srcW = src == 1 ? KeyHintWidth(_srcKey, null, SrcText) : src == 2 ? CrispText.CalcSize(SentStyle(), SrcSentText).x + 4f : 0f;
             bool web = _resLink.Length > 0 && _webKey.text.Length > 0;
             float webW = web ? KeyHintWidth(_webKey, null, WebText) : 0f;
-            float rightW = srcW + webW + (srcW > 0f && webW > 0f ? RightKeyGap : 0f);
-            if (rightW > 0f && fx > x && fx - KeyGap + 16f + rightW > x + w) { fx = x; y += KeyRowH; }
+            float rightW = srcW + webW + (srcW > 0f && webW > 0f ? rightGap : 0f);
+            if (rightW > 0f && fx > x && fx - gap + RightKeyRoom + rightW > x + w + 0.5f) { fx = x; y += KeyRowH; }
             if (draw && rightW > 0f)
             {
                 float rx = Mathf.Max(x, x + w - rightW);
                 if (web)
                 {
                     KeyHint(rx, y, _webKey, null, WebText);
-                    rx += webW + RightKeyGap;
+                    rx += webW + rightGap;
                 }
                 if (src == 1) KeyHint(rx, y, _srcKey, null, SrcText);
-                else if (src == 2) CrispText.Label(new Rect(rx, y, srcW, 24f), SrcSentText, _resSentStyle);
+                else if (src == 2) CrispText.Label(new Rect(rx, y, srcW, 24f), SrcSentText, SentStyle());
             }
             return y + KeyRowH;
         }
 
         // One key at the left, on the next row when this one is full; an unbound key has none.
-        private void LeftKey(ref float fx, ref float y, float x, float w, GUIContent key, GUIContent key2, GUIContent words, bool draw)
+        private void LeftKey(ref float fx, ref float y, float x, float w, float gap, GUIContent key, GUIContent key2, GUIContent words, bool draw)
         {
             if (key.text.Length == 0) return;
             float kw = KeyHintWidth(key, key2, words);
-            if (fx > x && fx + kw > x + w) { fx = x; y += KeyRowH; }
+            if (fx > x && fx + kw > x + w + 0.5f) { fx = x; y += KeyRowH; }
             if (draw) KeyHint(fx, y, key, key2, words);
-            fx += kw + KeyGap;
+            fx += kw + gap;
         }
 
         private void DrawDeltaLine(float x, float y, float w)

@@ -404,14 +404,14 @@ namespace ForestOverlay.Modules
             float by = MenuFrame.BackTop;
             Rect back = new Rect(L, by, _mEscW + 12f + 12f + _mBackW + 4f, 26f);
             bool hot = back.Contains(WinPx.Mouse) && !Dropdown.AnyOpen;
-            Color keyTint = hot ? MHover : MDim;
+            Color keyTint = MenuRows.Hint(true, hot);
             Rect key = new Rect(L, by + 3f, _mEscW + 12f, 20f);
             Color was = GUI.color;
             GUI.color = new Color(keyTint.r, keyTint.g, keyTint.b, hot ? 0.86f : 0.28f);
             MFrameRect(key, GUI.color);
             GUI.color = was;
             MLabel(key, MEsc, 11, TextAnchor.MiddleCenter, keyTint);
-            MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, hot ? MHover : Color.white);
+            MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, keyTint);
             if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack("BACK");
             if (tabs.Count > 0) tabs[_active].DrawMenuFooter(new Rect(L, by, cw, 26f));
             }

@@ -89,9 +89,24 @@ namespace ForestOverlay.Tests
         public void TheQuestionIsCentredOnANewScreenAndKeepsItsPlaceWhenARowGoes()
         {
             WinRect dragged = new WinRect(350f, 210f, 440f, 150f);
-            Assert.Equal(new WinRect(350f, 210f, 440f, 120f), WindowRects.Question(dragged, false, false, 1024f, 300f, 440f, 120f));
-            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(dragged, false, true, 1024f, 300f, 440f, 150f));
-            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(new WinRect(0f, 0f, 0f, 0f), true, false, 1024f, 300f, 440f, 150f));
+            Assert.Equal(new WinRect(350f, 210f, 440f, 120f), WindowRects.Question(dragged, false, false, 1024f, 300f, 440f, 120f, 900f));
+            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(dragged, false, true, 1024f, 300f, 440f, 150f, 0f));
+            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(new WinRect(0f, 0f, 0f, 0f), true, false, 1024f, 300f, 440f, 150f, 0f));
+        }
+
+        // T-0938: the first-start box at the title, in 1080 p pixels (the menu ends at 509)
+        [Theory]
+        [InlineData(1920f, 580f)]    // 16:9: centred, as the mock
+        [InlineData(2560f, 900f)]    // wider: centred
+        [InlineData(1728f, 533f)]    // 16:10: 484 centred, so just clear of the menu
+        [InlineData(1440f, 533f)]    // 4:3: still on screen
+        [InlineData(1200f, 428.75f)]    // too narrow to clear it: as far right as the screen lets it
+        public void TheQuestionMovesRightOnlyWhereItCoversTheTitleMenu(float screenW, float x)
+        {
+            float u = EditHudLayout.Unit1080, h = 1080f / u;
+            WinRect r = WindowRects.Question(default(WinRect), true, false, screenW / u, 300f, AskBoxLayout.Width, 150f, AskBoxLayout.TitleMenuRight(h));
+            Assert.InRange(r.X * u, x - 0.1f, x + 0.1f);
+            Assert.True(r.X + r.W <= screenW / u);
         }
     }
 }

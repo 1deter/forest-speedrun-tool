@@ -20,7 +20,7 @@ namespace ForestOverlay.Modules
     // Settings mock): band headings, sentence-case labels, capital values
     // and actions, 640 px columns.
     // KEYS: two columns of groups, 36 px rows, the key at the right, a line
-    // for none; a changed key is yellow with a reset mark in its own slot; a
+    // for none; a changed key has a reset mark in its own slot; a
     // clicked row turns yellow and waits for the press (Esc leaves,
     // Backspace clears); two rows on one key both turn red (it still binds).
     // HOLD TO RESTART OR ABORT: a hairline slider and its number, which is
@@ -480,7 +480,7 @@ namespace ForestOverlay.Modules
                 // moment (I-0176) with the menu's one light (Core/LitRow, T-0784).
                 LitRow.Band(new Rect(bandX, y, bandW, RowH), Ctx.Lit.Alpha(b.Id, Time.unscaledTime));
                 Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
-                Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
+                Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;   // a changed key is told by its reset mark
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
                 Rect keyR = new Rect(x + w - KeyEnd - 252f, y, 252f, RowH);   // ends where the mock's 34 px .slot starts (712)
                 // The label stops before its key (T-0808): cut with "..." to the room the key leaves.

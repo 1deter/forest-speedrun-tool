@@ -493,11 +493,11 @@ namespace ForestOverlay.Modules
             bool hot = enabled && Hover(r);
             if (Repaint)
             {
-                Color c = enabled ? (hot ? UiKit.AccentHover : UiKit.Accent) : Col(CGrey);
+                Color c = enabled ? (hot ? UiKit.AccentHover : Col(CWhite)) : Col(CGrey);
                 FrameLines(r, 1f, c);   // no corner drawn twice (T-0962)
                 if (hot) Fill(r, new Color(0.89f, 0.76f, 0f, 0.12f));
             }
-            T(x, y, w, h, label, 16, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CAccent) : CGrey);
+            T(x, y, w, h, label, 16, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CWhite) : CGrey);
             if (Click(r) && enabled) PlayNow(label);   // through PLAY's warning box (T-0740)
         }
 

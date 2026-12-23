@@ -121,13 +121,58 @@ namespace ForestOverlay.Tests
             Assert.Equal(324f, x[1]);
         }
 
-        [Fact]
-        public void ScaleHoldsToTheStageWidthOnANarrowScreen()
+        // The zone editor's row (T-0902): 1640 px of caps and words at 1080 p, eleven items. The row's own size
+        // on a screen, found as Core/KeyRow does; 0 when it wraps at the smallest text.
+        private static float RowScale(float screenW, float screenH)
         {
-            Assert.Equal(1f, KeyRowLayout.Scale(1080f, 1920f));
-            Assert.Equal(1f, KeyRowLayout.Scale(1080f, 2560f));   // wider than 16:9: the height's scale
-            Assert.Equal(2560f / 1920f, KeyRowLayout.Scale(1664f, 2560f), 4);   // 16:10: the width's
-            Assert.Equal(1280f / 1920f, KeyRowLayout.Scale(1024f, 1280f), 4);   // 5:4
+            const int Min = 11;
+            float full = KeyRowLayout.Scale(screenH), s = full, room = screenW - 80f * full;
+            float[] w = new float[11];
+            for (;;)
+            {
+                for (int i = 0; i < 11; i++) w[i] = 1640f / 11f * KeyRowLayout.TextPx(KeyRowLayout.WordPx, s, Min) / 15f;
+                if (KeyRowLayout.OneRow(w, null, 11, room, s)) return s;
+                float less = KeyRowLayout.Smaller(s, Min);
+                if (less >= s) return 0f;
+                s = less;
+            }
+        }
+
+        [Fact]
+        public void ARowTooWideForItsScreenShrinksAloneAndStaysOneRow()
+        {
+            Assert.Equal(1f, RowScale(1920f, 1080f));       // 16:9: the gaps squeeze, the text is whole
+            Assert.Equal(1f, RowScale(2560f, 1080f));
+            Assert.InRange(RowScale(1728f, 1080f), 0.8f, 0.99f);    // 16:10
+            Assert.InRange(RowScale(2560f, 1664f), 1.2f, 1.5f);     // the author's window: 1.54 is the mode's size
+            Assert.InRange(RowScale(1440f, 1080f), 0.7f, 0.85f);    // 4:3
+            Assert.Equal(0f, RowScale(1024f, 768f));        // the text would go under 11 px: it wraps
+        }
+
+        [Fact]
+        public void ARowShrinksByWholePixelsOfItsWordsDownToTheSmallestThatReads()
+        {
+            float s = KeyRowLayout.Scale(1080f);
+            for (int px = 14; px >= 11; px--)
+            {
+                s = KeyRowLayout.Smaller(s, 11);
+                Assert.Equal(px, KeyRowLayout.TextPx(KeyRowLayout.WordPx, s, 11));
+            }
+            Assert.Equal(s, KeyRowLayout.Smaller(s, 11));
+            Assert.Equal(0.5f, KeyRowLayout.Smaller(0.5f, 11));   // at the smallest already
+        }
+
+        [Fact]
+        public void ARowThatFitsWithItsGapsSqueezedIsOneRowForPlaceToo()
+        {
+            float[] w = { 300f, 300f, 300f };
+            float[] x = new float[3];
+            int[] row = new int[3];
+            Assert.True(KeyRowLayout.OneRow(w, null, 3, 924f, 1f));
+            Assert.Equal(1, KeyRowLayout.Place(w, null, 3, 0f, 924f, 1f, x, row));
+            Assert.False(KeyRowLayout.OneRow(w, null, 3, 920f, 1f));
+            Assert.Equal(2, KeyRowLayout.Place(w, null, 3, 0f, 920f, 1f, x, row));
+            Assert.True(KeyRowLayout.OneRow(w, new[] { true, false, true }, 3, 700f, 1f));
         }
 
         [Fact]

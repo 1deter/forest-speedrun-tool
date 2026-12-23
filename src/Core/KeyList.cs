@@ -6,8 +6,9 @@ namespace ForestOverlay.Core
     // ------------------------------------------------------------------
     // A mode's compact key list (docs/ux.md check 42; T-0582 the search
     // menu; Edit HUD's keys are a Core/KeyRow since T-0813): each item a key cap (thin white frame, as in
-    // docs/mocks/T-0482.html's .keys) and one or two words, wrapped to the
-    // width given (Data/KeyListLayout). Built once; drawing allocates
+    // docs/mocks/T-0482.html's .keys) and one or two words, shrunk to stay on
+    // one row of the width given (T-0923); when even the smallest text is too
+    // wide, wrapped at the full size (Data/KeyListLayout). Built once; drawing allocates
     // nothing (widths are measured again only when the font size or the UI scale changes).
     // ------------------------------------------------------------------
     public sealed class KeyList
@@ -22,6 +23,7 @@ namespace ForestOverlay.Core
         private GUIStyle _style;
         private int _measuredSize = -1;
         private float _measuredK = -1f;
+        private const int FullSize = 12, MinSize = 10, MinScreenPx = 11;
         private float _placedFor = -1f;
         private int _rowCount;
 
@@ -47,7 +49,7 @@ namespace ForestOverlay.Core
             if (_style == null)
             {
                 _style = UiKit.Style(GUI.skin.label);
-                _style.fontSize = 12;
+                _style.fontSize = FullSize;
                 _style.alignment = TextAnchor.MiddleLeft;
                 _style.padding = new RectOffset(0, 0, 0, 0);
                 _style.wordWrap = false;
@@ -101,8 +103,15 @@ namespace ForestOverlay.Core
         private void Place(float w)
         {
             if (_placedFor == w) return;
+            for (int size = FullSize; ; size--)
+            {
+                bool least = size < MinSize || size * WinPx.K < MinScreenPx;
+                _style.fontSize = least ? FullSize : size;
+                Ensure();
+                _rowCount = KeyListLayout.Place(_itemW, _itemW.Length, w, ItemGap, _xs, _rows);
+                if (_rowCount <= 1 || least) break;
+            }
             _placedFor = w;
-            _rowCount = KeyListLayout.Place(_itemW, _itemW.Length, w, ItemGap, _xs, _rows);
         }
     }
 }
