@@ -625,9 +625,12 @@ namespace ForestOverlay.Game
         private static void FindPause(Card c, float t)
         {
             if (c.Known == null) c.Known = new Dictionary<Component, Piece>();
-            Component[] on = c.Root.GetComponentsInChildren(_widget, false);
-            List<Piece> now = new List<Piece>(on.Length);
-            for (int k = 0; k < on.Length; k++)
+            Found.Clear();
+            Found.AddRange(c.Root.GetComponentsInChildren(_widget, false));
+            OptionMenus.Numbers(Found);   // off in the game, ours is drawn there
+            List<Component> on = Found;
+            List<Piece> now = new List<Piece>(on.Count);
+            for (int k = 0; k < on.Count; k++)
             {
                 Piece p;
                 if (!c.Known.TryGetValue(on[k], out p))
@@ -653,11 +656,22 @@ namespace ForestOverlay.Game
             for (int k = 0; k < c.Pieces.Length; k++) c.Pieces[k].Seen = false;
         }
 
+        private static readonly List<Component> Found = new List<Component>();
+
         // Whether the player sees a piece of the pause menu, and in which colour, its panel's fade in it.
-        private static bool InPause(Piece p, out Color tint)
+        private static bool InPause(Piece p, out Color tint, out string number, out Vector3 away)
         {
             tint = Color.clear;
-            if (p.C == null || !p.C.gameObject.activeInHierarchy) return false;
+            number = null;
+            away = Vector3.zero;
+            if (p.C == null) return false;
+            if (!p.C.gameObject.activeInHierarchy)
+            {
+                if (!p.Label || !OptionMenus.Number(p.C, out number, out away)) return false;
+                tint = _color(p.C);
+                if (p.Panel != null && _panelWhole != null) tint.a *= _panelWhole(p.Panel);
+                return tint.a > 0.001f;
+            }
             bool ours = OptionMenus.Cleared(p.C, out tint) || (!p.On.enabled && OptionMenus.Covers(p.On));
             if (!ours && (!p.On.enabled || (_visible != null && !_visible(p.C)))) return false;
             if (tint.a <= 0f) tint = _color(p.C);
@@ -951,7 +965,8 @@ namespace ForestOverlay.Game
         private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t, Vector3 late)
         {
             Color seen = Color.clear;
-            if (card == UiTrack.Pause ? !InPause(p, out seen) : !Drawn(p))
+            string number = null;
+            if (card == UiTrack.Pause ? !InPause(p, out seen, out number, out late) : !Drawn(p))
             {
                 if (p.Drawn) set.Hide(t, p.Track);
                 p.Drawn = false;
@@ -965,7 +980,7 @@ namespace ForestOverlay.Game
                 s.W = _width(p.C);
                 s.H = _height(p.C);
                 tint = card == UiTrack.Pause ? seen : _color(p.C);
-                if (p.Label) s.Text = _text(p.C);
+                if (p.Label) s.Text = number ?? (card == UiTrack.Pause ? OptionMenus.Shown(p.C, _text(p.C)) : _text(p.C));
                 if (p.Sprite) { s.Pic = _spriteName(p.C); s.Fill = _fill(p.C); }
                 if (p.Texture)
                 {

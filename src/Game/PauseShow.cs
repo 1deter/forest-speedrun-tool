@@ -15,12 +15,13 @@ namespace ForestOverlay.Game
     // it off with its menu; here it is on while the runner's menu was up. With the watcher's own
     // pause menu open it is the game's.
     //
-    // THE CURSOR: in this menu the player has the system's arrow (the game's own picture is only
-    // for the bag and the book, IL), of which no copy can be made: the game's arrow stands for it.
+    // THE CURSOR: in this menu the player has the system's, a small pointing hand (Game/HandPointer);
+    // without its picture the game's arrow of the bag stands for it.
     // ------------------------------------------------------------------
     public sealed class PauseShow
     {
-        private readonly CursorStage _cursor = new CursorStage();
+        private readonly HandPointer _hand = new HandPointer();
+        private readonly CursorStage _cursor = new CursorStage();   // when there is no hand
         private readonly HudMarks _marks = new HudMarks();
         private List<Behaviour> _blurs = new List<Behaviour>();
         private MenuTrack _menus;
@@ -52,11 +53,14 @@ namespace ForestOverlay.Game
             if (hud as UnityEngine.Object == null) return;
             Camera eye = UiWatch.EyeOf(hud, UiTrack.Pause);
             if (eye == null) return;   // the cards have said so
-            string none;
-            try { none = _cursor.Set("GuiCamC", 1f, null); if (none == null) _cursor.Only("Texture InventoryArrowOnly", eye); }
+            string none, hand;
+            try { hand = _hand.Set(hud, eye); }
+            catch (Exception e) { _hand.Clear(); hand = e.GetType().Name + ": " + e.Message; }
+            if (hand != null) log.LogWarning("Replay pause menu: the arrow for the pointing hand, " + hand + ".");
+            try { none = hand == null ? null : _cursor.Set("GuiCamC", 1f, null); if (hand != null && none == null) _cursor.Only("Texture InventoryArrowOnly", eye); }
             catch (Exception e) { _cursor.Clear(); none = e.GetType().Name + ": " + e.Message; }
             if (none != null) log.LogWarning("Replay pause menu: no cursor, " + none + ".");
-            _blurs = PauseBlur.OfPause(hud, view);
+            _blurs = PauseBlur.OfPause(view);
             log.LogInfo("Replay pause menu: ready, " + _blurs.Count + " blur(s).");
         }
 
@@ -73,6 +77,7 @@ namespace ForestOverlay.Game
         private void Frame(float t, bool on)
         {
             _marks.Hide(on, _log);
+            _hand.Show(_menus, t, on);
             _cursor.Show(_menus, t, on);
             if (!on) { Sharp(); return; }
             _blurred = true;
@@ -92,6 +97,7 @@ namespace ForestOverlay.Game
             Sharp();
             _blurs.Clear();
             _marks.Hide(false, _log);
+            _hand.Clear();
             _cursor.Clear();
             _failed = false;
             _menus = null;

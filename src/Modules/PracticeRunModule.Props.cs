@@ -151,7 +151,9 @@ namespace ForestOverlay.Modules
             {
                 try
                 {
-                    _pauseShow.Show(t, _camView == ReplayView.FirstPerson && _hud.Has(UiTrack.Pause));
+                    bool menu = _camView == ReplayView.FirstPerson && _hud.Has(UiTrack.Pause);
+                    if (menu && _pauseShow.At(t)) DrawTarget.CoveredFrame = Time.frameCount;
+                    _pauseShow.Show(t, menu);
                     _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow(), _pauseShow.At(t));
                 }
                 catch (System.Exception e) { StopReplayHud("a frame failed", e); }

@@ -24,11 +24,17 @@ namespace ForestOverlay.Game
         /// Set by FreeCamBehaviour while it is active.
         public static Camera FreeCam;
 
+        /// Set in each frame in which a replay shows the runner's pause menu: nothing of ours is drawn into the
+        /// world then, it would lie over the menu's backing and the blur (I-0873). Over by itself.
+        public static int CoveredFrame = -100;
+        public static bool Covered { get { return Time.frameCount - CoveredFrame <= 1; } }
+
         private static int _frame = -1;
         private static Camera _main;
 
         public static bool ShouldDraw()
         {
+            if (Covered) return false;
             Camera current = Camera.current;
             if (current == null) return false;
 

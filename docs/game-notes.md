@@ -4099,7 +4099,9 @@ section.
   `player/player_BASE/LookObject/MainCamNew` (iterations 3, blurSpread 0.5;
   its child `ParticleCam` has its own); `enabled = false` removes it live,
   and the unpause turns it off. Edit HUD switches it off while it shows
-  (`Game/PauseBlur`, T-0818).
+  (`Game/PauseBlur`, T-0818). Live, 2026-12-23: `TogglePauseMenu` switches the two
+  statics `LocalPlayer.PauseMenuBlur` and `PauseMenuBlurPsCam`; the cursor is the
+  system's with `VirtualCursor._mouseIcon` (`NewHUD_pointhand`, points at 45, 24).
 - **`Panel - Main`** (`UIPanel` depth 3, `MenuMain`, `TweenTransform` +
   `TweenAlpha`): `Title_Classic` (a `UITexture`, `TheForest_oldie2`, 440
   x 220), `BackingContainer/Title_Backing` (texture `cover` tinted
@@ -8323,7 +8325,7 @@ windowed, DX11, no VR); **IL** = read from the IL only.
 `TitleSceneMain/TitleScreen/Menu/Panel - Options` and on `HudGui/PauseMenu/
 LeftScreenAnchor/Panel - Options`. Its `Awake` (the first time OPTIONS is
 clicked - before that no `MenuOptions` exists in the scene) instantiates
-`_optionMenuPrefab` (`Option Panel_Graphics`; `_optionMenuPrefabPS4` is
+`_optionMenuPrefab` (a `Transform`: `Option Panel_Graphics`; `_optionMenuPrefabPS4` is
 the console one) as its child `Option Panel_Graphics(Clone)`: `UIPanel`,
 `MenuOptions`, `OptionMenuTweens`. Both instances hold the same 61
 `UIPopupList`s with the same `items` and 118 arrows (compared item by

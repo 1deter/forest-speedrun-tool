@@ -313,7 +313,7 @@ namespace ForestOverlay.Modules
         /// only; text cached in UpdateReplay.
         private void DrawReplayLabels()
         {
-            if (_labelCount == 0) return;
+            if (_labelCount == 0 || DrawTarget.Covered) return;
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             Camera cam = DrawTarget.View();
