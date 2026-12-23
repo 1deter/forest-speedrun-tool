@@ -547,7 +547,7 @@ concept before changing its feature. Where the code lives:
   the watcher's own world is back (T-1212, T-1210,
   T-1211, T-1213 to T-1215). For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
-  no healing: damage is skipped, as in noclip (T-1100, T-1181). Before the run's
+  no healing: damage is skipped and the breath held, as in noclip (T-1100, T-1181, T-1367). Before the run's
   first reading (one frame in) it shows that reading (T-1364). A recording with no
   spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is,

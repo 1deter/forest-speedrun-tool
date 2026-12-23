@@ -232,6 +232,8 @@ namespace ForestOverlay.Modules
             Attempt src = Watched;
             _camOn = true;
             KeepStatsInPlace();
+            if (_air == null) _air = new Noclip(Ctx.Bridge, Ctx.Log);
+            _air.KeepAir(true);
             _camRestores = ReplayEnemies.Restores;
             _camSource = src;
             _clock.Start(ReplayCamera.EndOf(src), 0f);
@@ -470,6 +472,7 @@ namespace ForestOverlay.Modules
         }
 
         private DeathModule _deaths;
+        private Noclip _air;   // its hold on the breath alone, never a flight
 
         /// Nobody watching gets hurt (T-1100): noclip's hold, asked every frame the camera is on. No
         /// god mode, whose Update refills health; it lapses when the asking stops, however the replay ended.
@@ -477,6 +480,7 @@ namespace ForestOverlay.Modules
         {
             if (_deaths == null && Host != null) _deaths = Host.Find<DeathModule>();
             if (_deaths != null) _deaths.HoldUnharmed();
+            if (_air != null) _air.KeepAir(false);
         }
 
         private bool _runnerHidLogged;
