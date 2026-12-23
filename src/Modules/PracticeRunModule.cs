@@ -119,7 +119,7 @@ namespace ForestOverlay.Modules
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
                 _practice.OnRestartStarting += OnRestartDuringReplay;
-                _practice.GoBlocked = delegate { return WatchLoading && !_wallsWait; };   // a Full load's hold is not Busy (I-0527); the walls wait takes a Go (T-1357)
+                _practice.GoBlocked = delegate { return WatchLoading && !_wallsWait; };   // a Full load's hold is not Busy (I-0615); the walls wait takes a Go (T-1357)
                 ReplayEnemies.Restoring = OnRestoreDuringReplay;
                 _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
@@ -271,7 +271,7 @@ namespace ForestOverlay.Modules
             // A Go or a restart during a replay (T-0975): a move that loaded nothing, so the watcher's
             // own bag comes back (T-1357), also for a Go to a spot with a start state (a Go only
             // teleports). A restart that restores left the replay before its restore already.
-            HeldBagAtPlacement();   // after a restart whose start failed to restore (I-0526)
+            HeldBagAtPlacement();   // after a restart whose start failed to restore (I-0614)
             LeaveReplayToTheRunner("moved to a spot", true);
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
             // A run spot's run start is timed whatever practice mode says (run mode).

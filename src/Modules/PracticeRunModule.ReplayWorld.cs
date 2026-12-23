@@ -651,7 +651,7 @@ namespace ForestOverlay.Modules
         }
 
         // A restart that restores a start leaves the replay before its restore: the watcher's own bag
-        // is held until its placement, given back there if the restore failed (I-0526).
+        // is held until its placement, given back there if the restore failed (I-0614).
         private PlayerKeep _heldItems;
         private List<int> _heldHands;
         private List<string> _heldRemembered;

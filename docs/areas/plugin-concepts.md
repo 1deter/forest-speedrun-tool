@@ -550,8 +550,8 @@ concept before changing its feature. Where the code lives:
   state, during a replay (or its wait for a cave's walls) leaves them where it
   puts them, with that same bag, hands, logs and upgrades (T-1357); a restart
   to a spot with a start state loads that start's, and when that start fails
-  to restore ("teleported only") their own bag comes back (I-0526). A Go is
-  refused while a restore runs, a WATCH loading its start too (I-0527). The
+  to restore ("teleported only") their own bag comes back (I-0614). A Go is
+  refused while a restore runs, a WATCH loading its start too (I-0615). The
   time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
