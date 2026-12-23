@@ -501,10 +501,20 @@ namespace ForestOverlay.Modules
             return true;
         }
 
+        /// The spot's files were deleted while its attempts are still in memory (they outlive a Go to
+        /// another place and the title screen): the next arming reads them again and builds new stats.
+        public void SavedTimesGone(string id)
+        {
+            if (LoadedSegmentId != id) return;
+            LoadedSegmentId = null;
+            _statsKey = "";
+        }
+
         /// Practice deleted a spot: if it is the armed one, the run, the
         /// splits, the lines and the "armed" HUD line go with it.
         public void SpotDeleted(Segment gone)
         {
+            if (gone != null) SavedTimesGone(gone.Id);
             if (gone == null || Segment == null || !ReferenceEquals(Segment, gone)) return;
             Ctx.Log.LogInfo("Run '" + gone.Id + "': " + (Run.Recorder.State == RunRecorder.RunState.Running ? "aborted" : "disarmed") +
                             " - the spot was deleted.");
