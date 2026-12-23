@@ -125,5 +125,66 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, g.LevelAt(20));
             Assert.Equal(1, g.LevelAt(900));
         }
+
+        /// The game's switch comes 5 m late, either way: inside that nothing that is off is believed.
+        [Theory]
+        [InlineData(5, 0)]
+        [InlineData(13.9, 0)]
+        [InlineData(14.1, -1)]
+        [InlineData(25.9, -1)]
+        [InlineData(26.1, 1)]
+        [InlineData(65, -1)]
+        [InlineData(80, 2)]
+        public void ALevelIsSureOnlyAwayFromItsBorder(double distance, int level)
+        {
+            Assert.Equal(level, new SceneGroup { Far = new[] { 20f, 70f } }.Sure((float)distance, 6f));
+        }
+
+        [Fact]
+        public void ALevelTheRunNeverSawIsTheNextFinerOne()
+        {
+            Assert.Equal(1, SceneGroup.Known(1, new[] { true, true }));
+            Assert.Equal(0, SceneGroup.Known(1, new[] { true, false }));
+            Assert.Equal(2, SceneGroup.Known(0, new[] { false, false, true }));
+            Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
+        }
+
+        /// A trap beside a church where something moves too is read whole each time.
+        [Fact]
+        public void ASmallBuildingIsNotKeptWaitingByALargeOne()
+        {
+            Assert.Equal(2, SceneSet.Share(350, 2, 2));
+            Assert.Equal(174, SceneSet.Share(348, 2, 433));
+            Assert.Equal(348, SceneSet.Share(348, 1, 433));
+            Assert.Equal(1, SceneSet.Share(3, 9, 40));
+        }
+
+        [Fact]
+        public void WhatNeverRestsCostsLessAndLess()
+        {
+            Assert.Equal(0f, SceneSet.Apart(10, false));
+            Assert.Equal(0.05f, SceneSet.Apart(10, true));
+            Assert.True(SceneSet.Apart(3000, false) > SceneSet.Apart(700, false));
+        }
+
+        /// A raft that rocks where it lies: its end 4 m out stays within 3 cm.
+        [Fact]
+        public void ARockingRaftKeepsItsRocking()
+        {
+            SceneThing n = new SceneSet().Begin("Raft", 0f, false, new Vector3(0, 0, 0), Turn.None);
+            System.Func<float, double> lean = t => 2.5 * System.Math.PI / 180 * System.Math.Sin(t * System.Math.PI / 2);
+            for (int i = 0; i < 1800; i++) n.Way.Add(i / 30f, new Vector3(0, 0, 0), new Turn((float)System.Math.Sin(lean(i / 30f) / 2), 0, 0, (float)System.Math.Cos(lean(i / 30f) / 2)));
+            n.Way.End();
+            double worst = 0;
+            for (int i = 0; i < 1790; i++)
+            {
+                Vector3 p;
+                Turn r;
+                n.Way.At(i / 30f, out p, out r);
+                worst = System.Math.Max(worst, System.Math.Abs(2 * System.Math.Asin(r.X) - lean(i / 30f)) * 4);
+            }
+            Assert.True(worst < 0.03, worst + " m");
+            Assert.True(n.Way.Keys.Count < 60 * 8, n.Way.Keys.Count + " keys");
+        }
     }
 }

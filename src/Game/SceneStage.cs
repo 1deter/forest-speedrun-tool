@@ -16,8 +16,7 @@ namespace ForestOverlay.Game
     // The watcher's own building in the same place is not drawn meanwhile: its
     // mesh filters let go of their meshes and get them back at the end.
     // Its renderers' switches are not touched, the game goes on setting
-    // those by distance. A mesh drawn from bones has no such filter and is
-    // switched off instead.
+    // those by distance.
     //
     // Flames, lights, smoke and what flies about are Game/PartStage's; of a
     // building shown here it draws no mesh (Covers, Bare).
@@ -48,11 +47,8 @@ namespace ForestOverlay.Game
             public bool Up;
         }
 
-        private sealed class Own
-        {
-            public Transform Root;
-            public readonly List<Renderer> Off = new List<Renderer>();
-        }
+        // A skin as it was found: what Unity works out anew from a mesh is kept too.
+        private struct Skin { public Mesh Mesh; public Bounds Box; public Transform[] Bones; public Transform Root; }
 
         private readonly ManualLogSource _log;
         private Attempt _run;
@@ -64,7 +60,10 @@ namespace ForestOverlay.Game
         private bool[][] _has = new bool[0][];
         private Material[][] _worn = new Material[0][];
         private bool[] _covered = new bool[0], _modelled = new bool[0];
-        private readonly List<Own> _own = new List<Own>();
+        private readonly List<Transform> _own = new List<Transform>();   // the watcher's buildings that are not drawn
+        private readonly Dictionary<SkinnedMeshRenderer, Skin> _skinWas = new Dictionary<SkinnedMeshRenderer, Skin>();
+        private Transform _player;
+        private Type _board;
         private readonly Dictionary<MeshFilter, Mesh> _was = new Dictionary<MeshFilter, Mesh>();
         private readonly List<MeshFilter> _filters = new List<MeshFilter>();
         private readonly List<SkinnedMeshRenderer> _skins = new List<SkinnedMeshRenderer>();
@@ -94,8 +93,8 @@ namespace ForestOverlay.Game
             {
                 SceneThing n = _set.Things[i];
                 of[i] = new List<int>();
-                // One the run left before it was read: the watcher's own says more.
-                if (!n.New && !n.Whole) continue;
+                // One the run left before it was read: the watcher's own, or the model, says more.
+                if (!n.Whole) continue;
                 Holder h = _things[i] = new Holder();
                 h.Of = n;
                 h.Go = new GameObject("ForestOverlay_Building");
@@ -103,6 +102,7 @@ namespace ForestOverlay.Game
                 h.Go.transform.position = n.P;
                 h.Go.transform.rotation = QuaternionOf(n.R);
             }
+            Drop(meshes);
             _shown = new Shown[_set.Pieces.Count];
             _has = new bool[levels.Length][];
             _level = new int[levels.Length];
@@ -135,12 +135,52 @@ namespace ForestOverlay.Game
             }
             _covered = new bool[run.Buildings.Count];
             _modelled = new bool[run.Buildings.Count];
-            for (int i = 0; i < _covered.Length; i++) _covered[i] = Covered(_set.ThingAt(null, run.Buildings[i].P, run.Buildings[i].T, SamePlace));
+            for (int i = 0; i < _covered.Length; i++) _covered[i] = Covered(_set.ThingAt(null, run.Buildings[i].P, run.Buildings[i].T, SamePlace)) || CameThere(run.Buildings[i]);
             FindOwn();
             _last = float.MinValue;
             _log.LogInfo("Replay buildings: " + things + " of the run's " + _things.Length + " building(s) with " + _shown.Length + " mesh(es) made in " +
                          ((Time.realtimeSinceStartup - began) * 1000f).ToString("0") + " ms, " + _own.Count + " that stand here are not drawn meanwhile.");
             if (assets.Missing.Count > 0) _log.LogWarning("Replay buildings: not shown, not in this game: " + assets.Names() + ".");
+        }
+
+        // One with hardly a mesh in this game (made anew by a script each time) is not shown here either.
+        private void Drop(Mesh[] meshes)
+        {
+            int[] all = new int[_things.Length], here = new int[_things.Length];
+            for (int i = 0; i < _set.Pieces.Count; i++)
+            {
+                if (_start[i] == _start[i + 1]) continue;
+                ScenePiece p = _set.Pieces[i];
+                all[p.Thing]++;
+                bool worn = false;
+                for (int k = _start[i]; k < _start[i + 1] && !worn; k++) { int look = _set.Keys[_order[k]].Look; worn = look >= 0 && _worn[look] != null; }
+                if (worn && meshes[p.Mesh] != null) here[p.Thing]++;
+            }
+            for (int i = 0; i < _things.Length; i++)
+            {
+                if (_things[i] == null || here[i] > 0 && here[i] * 2 >= all[i]) continue;
+                UnityEngine.Object.Destroy(_things[i].Go);
+                _things[i] = null;
+            }
+        }
+
+        // A building put on another (a raft's shelter) is part of that one's list: meshes that came there and then.
+        private bool CameThere(RunBuilding b)
+        {
+            Vector3 middle = b.P + Quaternion.Euler(b.Euler) * b.Center;
+            float reach = b.Size.magnitude * 0.5f + 0.5f;
+            for (int i = 0; i < _set.Pieces.Count; i++)
+            {
+                if (_start[i] == _start[i + 1] || !Covered(_set.Pieces[i].Thing)) continue;
+                SceneKey k = _set.Keys[_order[_start[i]]];
+                if (k.T < b.T - 0.2f || k.T > b.T + 2f || _set.Found(k)) continue;
+                Vector3 p;
+                Turn r;
+                SceneThing n = _set.Things[_set.Pieces[i].Thing];
+                if (!n.Way.At(k.T, out p, out r)) { p = n.P; r = n.R; }
+                if ((p + QuaternionOf(r) * k.P - middle).sqrMagnitude < reach * reach) return true;
+            }
+            return false;
         }
 
         private void Make(ref Shown s, Transform holder, int piece, Mesh mesh)
@@ -173,8 +213,15 @@ namespace ForestOverlay.Game
         {
             foreach (KeyValuePair<MeshFilter, Mesh> one in _was) if (one.Key != null && one.Key.sharedMesh == null) one.Key.sharedMesh = one.Value;
             _was.Clear();
-            for (int i = 0; i < _own.Count; i++)
-                for (int k = 0; k < _own[i].Off.Count; k++) if (_own[i].Off[k] != null) _own[i].Off[k].enabled = true;
+            foreach (KeyValuePair<SkinnedMeshRenderer, Skin> one in _skinWas)
+            {
+                if (one.Key == null || one.Key.sharedMesh != null) continue;
+                one.Key.sharedMesh = one.Value.Mesh;
+                one.Key.bones = one.Value.Bones;
+                one.Key.rootBone = one.Value.Root;
+                one.Key.localBounds = one.Value.Box;
+            }
+            _skinWas.Clear();
             _own.Clear();
             for (int i = 0; i < _things.Length; i++) if (_things[i] != null && _things[i].Go != null) UnityEngine.Object.Destroy(_things[i].Go);
             _things = new Holder[0];
@@ -226,17 +273,23 @@ namespace ForestOverlay.Game
         /// The copy of a piece that comes off a building not drawn meanwhile gets the meshes that one had.
         public void Dress(GameObject of, GameObject copy)
         {
-            if (_was.Count == 0) return;
+            if (_was.Count + _skinWas.Count == 0) return;
             MeshFilter[] a = of.GetComponentsInChildren<MeshFilter>(true), b = copy.GetComponentsInChildren<MeshFilter>(true);
             Mesh mesh;
             for (int i = 0; i < a.Length && a.Length == b.Length; i++)
                 if (b[i].sharedMesh == null && _was.TryGetValue(a[i], out mesh)) b[i].sharedMesh = mesh;
+            SkinnedMeshRenderer[] c = of.GetComponentsInChildren<SkinnedMeshRenderer>(true), d = copy.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Skin skin;
+            for (int i = 0; i < c.Length && c.Length == d.Length; i++)
+                if (d[i].sharedMesh == null && _skinWas.TryGetValue(c[i], out skin)) { d[i].sharedMesh = skin.Mesh; d[i].localBounds = skin.Box; }
         }
 
         // --- the watcher's own ------------------------------------------------------------------
 
         private void FindOwn()
         {
+            _player = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Transform") as Transform;
+            _board = GameBridge.FindGameType("SheenBillboard");
             List<GameObject> roots = new List<GameObject>();
             for (int s = 0; s < SceneManager.sceneCount; s++)
             {
@@ -247,10 +300,8 @@ namespace ForestOverlay.Game
                 {
                     string name = roots[i].name;
                     if (!SceneWatch.IsBuilding(name) || !InRun(HungState.Name(PropSet.KindOf(name)), roots[i].transform.position)) continue;
-                    Own o = new Own();
-                    o.Root = roots[i].transform;
-                    _own.Add(o);
-                    Hide(o);
+                    _own.Add(roots[i].transform);
+                    Hide(roots[i].transform);
                 }
             }
         }
@@ -269,26 +320,37 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        private void Hide(Own o)
+        private void Hide(Transform root)
         {
-            if (o.Root == null) return;
-            o.Root.GetComponentsInChildren<MeshFilter>(true, _filters);
+            if (root == null) return;
+            root.GetComponentsInChildren<MeshFilter>(true, _filters);
             for (int i = 0; i < _filters.Count; i++)
             {
                 Mesh m = _filters[i].sharedMesh;
-                if (m == null) continue;
+                if (m == null || NotItsOwn(_filters[i])) continue;
                 _was[_filters[i]] = m;
                 _filters[i].sharedMesh = null;
             }
             _filters.Clear();
-            o.Root.GetComponentsInChildren<SkinnedMeshRenderer>(true, _skins);
+            root.GetComponentsInChildren<SkinnedMeshRenderer>(true, _skins);
             for (int i = 0; i < _skins.Count; i++)
-                if (_skins[i].enabled)
-                {
-                    _skins[i].enabled = false;
-                    if (!o.Off.Contains(_skins[i])) o.Off.Add(_skins[i]);
-                }
+            {
+                if (_skins[i].sharedMesh == null || NotItsOwn(_skins[i])) continue;
+                Skin was;
+                was.Mesh = _skins[i].sharedMesh;
+                was.Box = _skins[i].localBounds;
+                was.Bones = _skins[i].bones;
+                was.Root = _skins[i].rootBone;
+                _skinWas[_skins[i]] = was;
+                _skins[i].sharedMesh = null;
+            }
             _skins.Clear();
+        }
+
+        // The runner on it with what they hold, and the pictures at its keys (Game/PromptStage).
+        private bool NotItsOwn(Component c)
+        {
+            return _player != null && c.transform.IsChildOf(_player) || _board != null && c.GetComponent(_board) != null;
         }
 
         // --- playing -----------------------------------------------------------------------------
@@ -329,11 +391,7 @@ namespace ForestOverlay.Game
             if (h == null || !h.Up) return;
             Vector3 to = h.Go.transform.TransformPoint(of.P) - eye;
             int level = of.LevelAt(Mathf.Sqrt(to.x * to.x + to.z * to.z));
-            bool[] has = _has[g];
-            // Never near enough in the run for that one: the nearest it knows, the finer first.
-            int best = level;
-            while (best >= 0 && !has[best]) best--;
-            if (best < 0) for (best = level; best < has.Length - 1 && !has[best]; ) best++;
+            int best = SceneGroup.Known(level, _has[g]);
             if (best == _level[g]) return;
             _level[g] = best;
             int[] all = _members[g];

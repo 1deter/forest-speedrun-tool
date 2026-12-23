@@ -33,7 +33,7 @@ namespace ForestOverlay.Data
         public bool Whole;            // all it had when it was met was read
         public Vector3 P;
         public Turn R = Turn.None;
-        public readonly MovePath Way = new MovePath();   // once it moves (a raft)
+        public readonly MovePath Way = new MovePath(0.01f, 0.999996f);   // once it moves (a raft)
 
         public bool ShownAt(float t) { return (t >= From || !New) && t < Until; }
     }
@@ -44,6 +44,28 @@ namespace ForestOverlay.Data
         public int Thing;
         public Vector3 P;
         public float[] Far;
+
+        /// The level the game surely draws at that distance: Far.Length beyond the last, -1 within
+        /// `edge` of a border, where it can still be the one before (the game's switch comes late).
+        public int Sure(float distance, float edge)
+        {
+            int level = Far.Length;
+            for (int i = Far.Length - 1; i >= 0; i--)
+            {
+                if (System.Math.Abs(distance - Far[i]) < edge) return -1;
+                if (distance < Far[i]) level = i;
+            }
+            return level;
+        }
+
+        /// Of the levels the run has meshes of, the one for `level`: the finer first, it was never near enough
+        /// for the other. `level` itself when it has none at all.
+        public static int Known(int level, bool[] has)
+        {
+            for (int i = System.Math.Min(level, has.Length - 1); i >= 0; i--) if (has[i]) return i;
+            for (int i = level + 1; i < has.Length; i++) if (has[i]) return i;
+            return level;
+        }
 
         /// The level drawn from there; the last one however far: a base does not vanish.
         public int LevelAt(float distance)
@@ -176,6 +198,19 @@ namespace ForestOverlay.Data
             k.T = ActorSet.KeyTime(k.T);
             Keys.Add(k);
             return true;
+        }
+
+        public bool Full { get { return Keys.Count >= MaxKeys - 1000; } }
+
+        /// Of `left` readings, how many go to one of `waiting` buildings that has `has` meshes: a small
+        /// one is read whole, what it leaves goes to the others.
+        public static int Share(int left, int waiting, int has) { return System.Math.Min(has, System.Math.Max(1, left / System.Math.Max(1, waiting))); }
+
+        /// The least time between two keys of a piece with that many: what never rests costs less and less.
+        public static float Apart(int keys, bool bones)
+        {
+            float apart = keys < 150 ? 0f : keys < 600 ? 0.1f : keys < 2000 ? 0.5f : 5f;
+            return bones ? System.Math.Max(apart * 4f, 0.05f) : apart;
         }
 
         public void Gone(SceneThing thing, float t)

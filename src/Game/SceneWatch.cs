@@ -35,13 +35,13 @@ namespace ForestOverlay.Game
         private const int MaxBones = 60, MaxSpare = 10000;
         private const float PosTol = 0.004f, TurnDot = 0.999996f, SizeTol = 0.004f, BoneTol = 0.01f;
         private const float Snap = 1.5f;          // further than this between two readings is no movement
-        private const float LevelEdge = 1.5f;     // this near to a level's distance it can be either
+        private const float LevelEdge = 6f;       // the game's switch comes 5 m late (game-notes, LOD_GroupToggle)
         private const float MadeFor = 1f, SameSpot = 0.0025f, ReloadFor = 60f;
 
         private sealed class Group
         {
             public Transform At;
-            public float[] Far;
+            public readonly SceneGroup Of = new SceneGroup();
             public int Id = -1;
             public int Asked = -1, Level;         // -1: just between two
         }
@@ -52,10 +52,10 @@ namespace ForestOverlay.Game
             public SceneThing Kept;
             public readonly List<One> Ones = new List<One>();
             public readonly Dictionary<int, Group> Groups = new Dictionary<int, Group>();   // by their script
-            public Vector3 P;
-            public Quaternion R;
+            public Vector3 P, WayP;              // now; where its way last had it
+            public Quaternion R, WayR;
             public Matrix4x4 ToLocal;
-            public int Posed = -1, Listed, At;   // Listed: how many renderers it had; 0 none asked, -1 not all of them yet
+            public int Posed = -1, Listed = -1, At;   // Listed: how many renderers it had; -1: not all looked at yet
             public int Waiting;                  // of those it had when it was found, not read yet
             public float Hot, ListNext, StillT;
             public bool Moving, Known;           // Known: its first list is whole
@@ -96,7 +96,7 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static PlayerRef _player;
         private static bool _said, _failed;
-        private static Type _toggle, _simple;
+        private static Type _toggle, _simple, _board;
         private static FieldInfo _ghostField;
 
         private static readonly List<Thing> Things = new List<Thing>();
@@ -113,6 +113,8 @@ namespace ForestOverlay.Game
         private static int _swept, _sweepAt, _tick, _next, _nextList, _first;
         private static int _hand;                 // the blueprint in the runner's hands, as last asked
         private static float _handNext;
+        private static int _filled;
+        private static bool _cut;                 // the sweep found more than it can hold
         private static float _sweepNext, _reach = SweepReach, _lastT;
         private static Vector3 _sweepFrom, _knownFrom;
         private static float _knownReach;         // what stands this near to _knownFrom was found by the last whole sweep
@@ -122,6 +124,7 @@ namespace ForestOverlay.Game
             _log = log;
             _player = player;
             _toggle = GameBridge.FindGameType("LOD_GroupToggle");
+            _board = GameBridge.FindGameType("SheenBillboard");
             _simple = GameBridge.FindGameType("LOD_SimpleToggle");
             log.LogInfo("Replay buildings: every building near the runner goes into the run" + (_toggle == null ? "; NOT the levels by distance (LOD_GroupToggle is missing)" : "") + ".");
         }
@@ -180,6 +183,12 @@ namespace ForestOverlay.Game
             {
                 SceneSet set = run.Scene();
                 if (set == null) return;
+                if (set.Full)
+                {
+                    _failed = true;
+                    if (_log != null) _log.LogWarning("Replay buildings: the run holds no more changes of them, from " + t.ToString("0") + " s on they stand as they were.");
+                    return;
+                }
                 _tick++;
                 _first = FirstATick;
                 _lastT = t;
@@ -255,7 +264,13 @@ namespace ForestOverlay.Game
                 if (m.Until < 0f) continue;       // looked for long enough; kept for the sweep
                 if (!ReferenceEquals(m.Root, null))
                 {
-                    if (m.Root != null) Found(set, m.Root.root, t, true);
+                    if (m.Root != null)
+                    {
+                        // Put on something (a raft): that one was there before, and has a new part.
+                        Transform top = m.Root.root;
+                        Found(set, top, t, (top.position - m.P).sqrMagnitude <= SameSpot);
+                        Stir(top);
+                    }
                     MadeNow.RemoveAt(i);
                     continue;
                 }
@@ -278,14 +293,17 @@ namespace ForestOverlay.Game
                     Array.Clear(Sweep, 0, _swept);
                     _swept = _sweepAt = 0;
                     _knownFrom = _sweepFrom;
-                    _knownReach = _reach - 5f;
+                    _knownReach = _cut ? 0f : _reach - 5f;
+                    if (!_cut && _filled < MaxSweep / 2) _reach = Mathf.Min(SweepReach, _reach * 1.25f);
                 }
                 if (Time.unscaledTime < _sweepNext) return;
                 _sweepNext = Time.unscaledTime + SweepEvery;
                 _sweepFrom = _player.Transform.position;
                 _swept = Physics.OverlapSphereNonAlloc(_sweepFrom, _reach, Sweep, ~0, QueryTriggerInteraction.Collide);
-                // A thicket fills it before the buildings are in: nearer then.
-                if (_swept == MaxSweep && _reach > 20f) { _reach *= 0.8f; Array.Clear(Sweep, 0, _swept); _swept = 0; _sweepNext = 0f; }
+                _filled = _swept;
+                _cut = _swept == MaxSweep;
+                // A thicket fills it before the buildings are in: nearer then, and wider again once it is thinner.
+                if (_cut && _reach > 20f) { _reach *= 0.8f; Array.Clear(Sweep, 0, _swept); _swept = 0; _sweepNext = 0f; }
                 return;
             }
             for (int n = 0; n < SweepATick && _sweepAt < _swept; n++)
@@ -324,8 +342,8 @@ namespace ForestOverlay.Game
             if (!made) made = (p - _knownFrom).sqrMagnitude < _knownReach * _knownReach && _knownReach > 0f;
             Thing n = new Thing();
             n.Root = root;
-            n.P = p;
-            n.R = root.rotation;
+            n.P = n.WayP = p;
+            n.R = n.WayR = root.rotation;
             n.Kept = set.Begin(kind, from, made, p, TurnOf(n.R));
             if (n.Kept == null) return;
             n.Hot = t + HotFor;
@@ -352,8 +370,8 @@ namespace ForestOverlay.Game
             {
                 Thing n = Things[i];
                 if (n.Root == null) { Gone(set, i, t); continue; }
-                if (n.Listed <= 0) due = n;
-                else if ((due == null || due.Listed > 0) && n.Hot > t && n.ListNext <= t) due = n;
+                if (n.Listed < 0) due = n;
+                else if ((due == null || due.Listed >= 0) && n.Hot > t && n.ListNext <= t) due = n;
             }
             if (due == null)
             {
@@ -463,6 +481,8 @@ namespace ForestOverlay.Game
             SkinnedMeshRenderer s = r as SkinnedMeshRenderer;
             if (s == null && !(r is MeshRenderer)) return false;
             if (s != null && s.bones.Length > MaxBones) return false;
+            // The pictures at its keys: Game/PromptWatch has them.
+            if (_board != null && r.GetComponent(_board) != null) return false;
             return !r.transform.IsChildOf(_player.Transform);
         }
 
@@ -478,7 +498,7 @@ namespace ForestOverlay.Game
                 for (int l = 0; l < levels.Length; l++)
                 {
                     object level = levels.GetValue(l), far = level != null ? PartTable.Read(level, "VisibleDistance") : null;
-                    g.Far[l] = far is float ? (float)far : 0f;
+                    g.Of.Far[l] = far is float ? (float)far : 0f;
                     if (level == null) continue;
                     FieldInfo[] fields = level.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                     for (int f = 0; f < fields.Length; f++)
@@ -496,7 +516,7 @@ namespace ForestOverlay.Game
                 IEnumerable held = PartTable.Read(all[i], "Renderers") as IEnumerable;
                 if (held == null || !(far is float)) continue;
                 Group g = GroupOf(n, all[i], 1);
-                g.Far[0] = (float)far;
+                g.Of.Far[0] = (float)far;
                 foreach (object o in held) TakeLevel(o, g, 0);
             }
             // Unity's own: its levels are all switched on, only the finest is one to draw.
@@ -516,10 +536,10 @@ namespace ForestOverlay.Game
         private static Group GroupOf(Thing n, Component toggle, int levels)
         {
             Group g;
-            if (n.Groups.TryGetValue(toggle.GetInstanceID(), out g) && g.Far.Length == levels) return g;
+            if (n.Groups.TryGetValue(toggle.GetInstanceID(), out g) && g.Of.Far.Length == levels) return g;
             n.Groups[toggle.GetInstanceID()] = g = new Group();
             g.At = toggle.transform;
-            g.Far = new float[levels];
+            g.Of.Far = new float[levels];
             return g;
         }
 
@@ -539,12 +559,13 @@ namespace ForestOverlay.Game
 
         private static void Pieces(SceneSet set, float t)
         {
-            int left = ReadATick, hot = HotATick;
-            for (int i = 0; i < Things.Count && hot > 0; i++)
+            int left = ReadATick, hot = HotATick, waiting = 0;
+            for (int i = 0; i < Things.Count; i++) if (IsHot(Things[i], t)) waiting++;
+            for (int i = 0; waiting > 0 && hot > 0 && i < Things.Count; i++)
             {
                 Thing n = Things[(i + _tick) % Things.Count];
-                if (n.Hot <= t || n.Ones.Count == 0 || n.Root == null) continue;
-                int share = Math.Min(n.Ones.Count, hot);
+                if (!IsHot(n, t)) continue;
+                int share = SceneSet.Share(hot, waiting--, n.Ones.Count);
                 hot -= share;
                 left -= share;
                 Some(set, n, share, t);
@@ -560,6 +581,8 @@ namespace ForestOverlay.Game
                 if (n.At % n.Ones.Count == 0) _next++;
             }
         }
+
+        private static bool IsHot(Thing n, float t) { return n.Hot > t && n.Ones.Count > 0 && n.Root != null; }
 
         private static void Some(SceneSet set, Thing n, int count, float t)
         {
@@ -585,15 +608,19 @@ namespace ForestOverlay.Game
             if (n.Posed == _tick) return;
             Vector3 p = n.Root.position;
             Quaternion r = n.Root.rotation;
-            bool moved = n.Posed < 0 || (p - n.P).sqrMagnitude > 0.000004f || Mathf.Abs(Quaternion.Dot(r, n.R)) < 0.9999995f;
-            if (moved && n.Posed >= 0)
+            if ((p - n.WayP).sqrMagnitude > 0.000004f || Mathf.Abs(Quaternion.Dot(r, n.WayR)) < 0.9999995f)
             {
-                if (!n.Moving) n.Kept.Way.Add(n.StillT, n.P, TurnOf(n.R));
+                if (!n.Moving) n.Kept.Way.Add(n.StillT, n.WayP, TurnOf(n.WayR));
                 n.Moving = true;
                 n.Hot = t + HotFor;
+                n.WayP = p;
+                n.WayR = r;
             }
-            if (moved) { n.P = p; n.R = r; n.ToLocal = Matrix4x4.TRS(p, r, Vector3.one).inverse; }
-            if (n.Moving) n.Kept.Way.Add(t, n.P, TurnOf(n.R));
+            // Its pieces are measured from where it is to the last bit: what little it rocks is none of theirs.
+            if (n.Posed < 0 || p != n.P || r.x != n.R.x || r.y != n.R.y || r.z != n.R.z || r.w != n.R.w) n.ToLocal = Matrix4x4.TRS(p, r, Vector3.one).inverse;
+            n.P = p;
+            n.R = r;
+            if (n.Moving) n.Kept.Way.Add(t, p, TurnOf(r));
             n.StillT = t;
             n.Posed = _tick;
         }
@@ -603,14 +630,7 @@ namespace ForestOverlay.Game
             if (g.Asked == _tick) return g.Level;
             g.Asked = _tick;
             Vector3 to = g.At.position - _player.Transform.position;
-            float d = Mathf.Sqrt(to.x * to.x + to.z * to.z);
-            g.Level = g.Far.Length;               // too far for any
-            for (int i = g.Far.Length - 1; i >= 0; i--)
-            {
-                if (Mathf.Abs(d - g.Far[i]) < LevelEdge) return g.Level = -1;
-                if (d < g.Far[i]) g.Level = i;
-            }
-            return g.Level;
+            return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
         }
 
         // True when something of it changed.
@@ -670,10 +690,7 @@ namespace ForestOverlay.Game
             }
             changed |= moved;
             if (!changed) { one.Still = true; one.ReadT = t; return false; }
-            // What never rests costs less and less.
-            float apart = one.Keys < 150 ? 0f : one.Keys < 600 ? 0.1f : one.Keys < 2000 ? 0.5f : 5f;
-            if (one.Bones != null) apart = Mathf.Max(apart * 4f, 0.05f);
-            if (!first && look == one.Look && t - one.KeyT < apart) { one.Still = false; one.World = default(Matrix4x4); return true; }
+            if (!first && look == one.Look && t - one.KeyT < SceneSet.Apart(one.Keys, one.Bones != null)) { one.Still = false; one.World = default(Matrix4x4); return true; }
             SceneKey k = new SceneKey();
             k.Piece = one.Piece;
             // It lay still until the last reading: from there it moves, not from its last change.
@@ -732,7 +749,7 @@ namespace ForestOverlay.Game
             int group = -1;
             if (one.Group != null)
             {
-                if (one.Group.Id < 0) one.Group.Id = set.Group(one.In.Kept.Id, one.In.ToLocal.MultiplyPoint3x4(one.Group.At.position), one.Group.Far);
+                if (one.Group.Id < 0) one.Group.Id = set.Group(one.In.Kept.Id, one.In.ToLocal.MultiplyPoint3x4(one.Group.At.position), one.Group.Of.Far);
                 group = one.Group.Id;
             }
             return set.Piece(one.In.Kept.Id, m, group, group < 0 ? 0 : one.Level);
