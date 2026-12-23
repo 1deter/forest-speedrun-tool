@@ -251,10 +251,10 @@ def check_pages(base, attempt, headed):
                     "() => { const v = document.getElementById('view');"
                     " return v && v.children.length > 0 && !v.querySelector('.loading'); }",
                     timeout=WAIT_PAGE * 1000)
-                errors = [e.inner_text().strip() for e in page.query_selector_all("#view .error")]
-                errors = [e for e in errors if e]   # a form keeps its empty message line
-                if errors:
-                    problems.append("shows an error: " + errors[0][:200])
+                said = [e.inner_text().strip() for e in page.query_selector_all("#view .error")]
+                said = [e for e in said if e]   # a form keeps its empty message line
+                if said:
+                    problems.append("shows an error: " + said[0][:200])
                 # text_content: inner_text follows CSS text-transform (the h1s are upper case)
                 # the frame: the header with who is signed in, on every page
                 if not page.locator(".top .acct").inner_text():
