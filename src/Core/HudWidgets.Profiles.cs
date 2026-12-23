@@ -124,6 +124,7 @@ namespace ForestOverlay.Core
         public void LoadProfiles()
         {
             if (_dir == null) { MigrateProfiles(); _loaded = true; return; }
+            RecoverWrites();
             ScanNames();
             MigrateProfiles();   // before any profile is put in
             if (_names.Count == 0) MigrateToDefault();
@@ -204,6 +205,27 @@ namespace ForestOverlay.Core
             if (_log != null) _log.LogInfo("HUD profile: Default made from the current HUD settings and layout.");
         }
 
+        // A crash mid-write (Data/SafeFile) left a .tmp or .bak beside a profile: the newest whole copy goes back.
+        private void RecoverWrites()
+        {
+            try
+            {
+                if (!Directory.Exists(_dir)) return;
+                string[] files = Directory.GetFiles(_dir);
+                for (int i = 0; i < files.Length; i++)
+                {
+                    string target = SafeFile.TargetOf(files[i], HudProfileNames.Extension);
+                    if (target == null) continue;
+                    string done = SafeFile.Recover(target);
+                    if (done.Length > 0 && _log != null) _log.LogWarning("HUD profile: " + Path.GetFileName(target) + ": " + done + ".");
+                }
+            }
+            catch (Exception ex)
+            {
+                if (_log != null) _log.LogWarning("HUD profile: could not tidy after an interrupted write: " + ex.Message);
+            }
+        }
+
         private void ScanNames()
         {
             _names.Clear();
@@ -260,7 +282,7 @@ namespace ForestOverlay.Core
             try
             {
                 Directory.CreateDirectory(_dir);
-                File.WriteAllText(PathOf(name), p.Format());
+                SafeFile.WriteAllText(PathOf(name), p.Format(), new System.Text.UTF8Encoding(false));   // a crash mid-write leaves the old copy
                 return true;
             }
             catch (Exception ex)
