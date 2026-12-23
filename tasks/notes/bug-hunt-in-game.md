@@ -124,5 +124,5 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 
 ## T-1561 An aborted run's time counted the next load
 
-- Run save category, automatic restart on death: start, move, die after 2 to 3 s. The log's `unfinished after` is the time at the death, not about 10 s, and names `death`. The same for F7 during a run (`reset`), Esc > quit to the title (`title screen`) and a new-game category's death: the clock stops and reads ABORTED until the next start.
+- Run save category, automatic restart on death: start, move, die after 2 to 3 s. The log's `unfinished after` is the time at the death, not about 10 s, and names `death`. The same for F7 during a run (`reset`) and a new-game category's death: the clock stops and reads ABORTED until the next start. Esc > quit to the title also stops it, by the older way: the log says `left the level` and ABORTED does not show.
 - A finished run is still kept as finished, with its time.

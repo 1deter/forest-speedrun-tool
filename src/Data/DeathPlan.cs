@@ -251,7 +251,8 @@ namespace ForestOverlay.Data
         /// An official attempt that ends by a death, a reset or the title
         /// screen stops the run's clock then ("you die, run is dead"): it
         /// ran on through the next load, and the unfinished run was kept
-        /// with the load in its time (T-1561). A finish, the runner's abort
+        /// with the load in its time (T-1561). At the title screen the timer
+        /// has usually stopped already (it left the level). A finish, the runner's abort
         /// and the game closing stop it themselves.
         public static bool AttemptEndStopsClock(string reason)
         {
