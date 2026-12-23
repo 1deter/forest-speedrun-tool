@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1827 log calls.
+343 prefixes from 1832 log calls.
 
 ## `ActionRecorder`
 
@@ -2389,9 +2389,11 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 
 - warning `Replay cards: not shown, <..>: <e.Message>`
 - warning `Replay cards: off, a frame failed: <..>: <e.Message>`
+- warning `Replay cards: <..> not shown, a copy failed: <..>: <e.Message>`
 - warning `Replay cards: not shown, not found in the game: its interface.`
 - warning `Replay cards: the game has no '<kind>' here, the runner's are not shown.`
-- warning `Replay cards: the lines at the bottom left are not shown, a copy failed: <..>: <e.Message>`
+- info `Replay cards: the pause menu's options pages were not found.`
+- warning `Replay cards: the pause menu's panels may lie in the wrong order.`
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
 - info `Replay cards: HudGui's fields on no card: <s>.`
@@ -2399,6 +2401,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: off for this run, a reading failed: <..>: <e.Message>`
 - info `Replay cards: off, not found: <_none>.`
 - warning `Replay cards: the lines at the bottom left are off until the next load, a reading failed: <..>: <e.Message>`
+- warning `Replay cards: the pause menu is off until the next load, a reading failed: <..>: <e.Message>`
 - info `Replay cards: watching <_pieces> piece(s), <Extra.Count> part(s) of the HUD found by what they stand on<..>.`
 - warning `Replay cards: a building's count and keys and the lines at the bottom left are not shown, <what>: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
@@ -2418,7 +2421,7 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 ## `Replay inventory`
 
 Meaning: The inventory screen a run recorded and a replay shows (T-1291): how much was recorded, the copy a replay made of it (milliseconds, camera, parts and materials this game has not got), or why it is not shown.
-Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+Written by BagStage.cs, BagWatch.cs, HudMarks.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay inventory: <n> material(s) of the run are not loaded here (<missing>); those parts show in their own.`
 - info `Replay inventory: <two> material name(s) of the run belong to several in the game (<twins>); the inventory's own is taken<..>.`
@@ -2428,9 +2431,9 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the looks its items can have were not all read, <..>: <e.Message>`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
-- warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
+- warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
 
@@ -2455,6 +2458,14 @@ Written by HungStage.cs, PartStage.cs, PartWatch.cs; info / warning.
 - info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in, <_hung.Count> rack(s) and garden(s) changed<..>.`
 - info `Replay parts: <Status>.`
 - warning `Replay parts: something is missing from the recording, <..>: <e.Message>`
+
+## `Replay pause menu`
+
+Meaning: What goes with the runner's pause menu in a replay (T-1670): how many of the game's blurs are switched with it, or why it has no cursor. The menu itself is said by `Replay cards` (card 91).
+Written by PauseShow.cs; info / warning.
+
+- warning `Replay pause menu: no cursor, <none>.`
+- info `Replay pause menu: ready, <_blurs.Count> blur(s).`
 
 ## `Replay prompts`
 

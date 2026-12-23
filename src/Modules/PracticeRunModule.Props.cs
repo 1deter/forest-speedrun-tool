@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _replayPromptsCfg;
         private readonly PromptStage _prompts = new PromptStage();
         private Attempt _promptsFor;
+        private readonly PauseShow _pauseShow = new PauseShow();   // the blur and the cursor of the pause menu (T-1670)
         private readonly UiStage _hud = new UiStage();   // the count over a blueprint, the HUD's icons (T-1520)
         private Attempt _hudFor;
         private ConfigEntry<bool> _replayBookCfg;
@@ -57,7 +58,7 @@ namespace ForestOverlay.Modules
             _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
                 "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
             _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
-                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, and what the HUD showed at a building (counts, keys), in first person; and the game's lines at the bottom left (what to gather, items taken) in every view.");
+                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, and what the HUD showed at a building (counts, keys), in first person; and the game's lines at the bottom left (what to gather, items taken) in every view. Also the runner's pause menu, in first person.");
             _replayBookCfg = ctx.Config.Bind("Runs", "ReplayBook", true,
                 "Replays: WATCH shows the survival book as the runner had it: open in first person, opening and closing in the hand in every view.");
             _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
@@ -90,7 +91,11 @@ namespace ForestOverlay.Modules
             if (_replayPromptsCfg.Value && src.Ui != null && src.Ui.HasAny(true))
             {
                 _hudFor = src;
-                try { _hud.Set(src.Ui, true, Ctx.Log); }
+                try
+                {
+                    _hud.Set(src.Ui, true, Ctx.Log);
+                    if (src.Menus != null && src.Ui.Has(UiTrack.Pause)) _pauseShow.Set(src.Menus, _replayCam.Camera, Ctx.Log);
+                }
                 catch (System.Exception e) { StopReplayHud("setting it up failed", e); }
             }
             if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
@@ -134,7 +139,11 @@ namespace ForestOverlay.Modules
             }
             if (ReferenceEquals(_hudFor, src))
             {
-                try { _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow()); }
+                try
+                {
+                    _pauseShow.Show(t, _camView == ReplayView.FirstPerson);
+                    _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow(), _pauseShow.At(t));
+                }
                 catch (System.Exception e) { StopReplayHud("a frame failed", e); }
             }
             if (ReferenceEquals(_bookFor, src))
@@ -216,6 +225,7 @@ namespace ForestOverlay.Modules
         {
             if (_hudFor == null) return;
             _hudFor = null;
+            _pauseShow.Clear();
             _hud.Clear();
         }
 

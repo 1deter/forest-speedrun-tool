@@ -4217,6 +4217,26 @@ is the thread's pick, for him to change after a look:
 - **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
 - Runs recorded before have none. A quick load needs nothing.
 
+## The runner's pause menu in a replay (T-1670, 2026-12-23)
+
+The author, 2026-12-22: "i'd want the true menu to be recorded alongside the
+mouse navigation and interaction ... same with the book and menus". The run's
+clock goes on under the pause menu, so a replay has those seconds. How is the
+thread's pick, for him to change after a look:
+
+- **The game's own menu, piece by piece**: the list with what is lit up, the
+  options pages with the runner's settings, slides and fades, over the blurred
+  world, with a cursor on the runner's way. First person only, as the bag.
+- **Option rows look as the game has them**, arrows and bars, not as the
+  overlay's own dropdowns and sliders, which are not the game's to copy.
+- **The cursor is the game's arrow of the bag**: in the pause menu the player
+  has the system's own, which cannot be copied.
+- **What was opened of the overlay itself is not in it**: then only the blurred
+  world and the cursor show. The ghost tint's swatches and a save's picture are
+  not either.
+- **Nothing is paused for the watcher**, and no new switch: it goes with the
+  prompts and counts (`[Runs] ReplayPrompts`). Older runs have none.
+
 ## Seven open design choices answered (author, 2026-12-23, project chat)
 
 - **Practice times follow the timer's Decimals setting** (T-0922), lists and

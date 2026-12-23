@@ -82,6 +82,19 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        /// Only the picture `name` of it, drawn over the camera `under` (the pause menu, where the player has the
+        /// system's arrow, which no picture can be taken of).
+        public void Only(string name, Camera under)
+        {
+            if (_root == null) return;
+            _cam.depth = under.depth + 0.5f;
+            Transform one = _sprite.Find(name);
+            if (one == null) return;
+            for (int i = 0; i < _sprite.childCount; i++) _sprite.GetChild(i).gameObject.SetActive(_sprite.GetChild(i) == one);
+            Behaviour picture = one.GetComponent(UiWatch.WidgetType) as Behaviour;
+            if (picture != null) picture.enabled = true;
+        }
+
         public void Show(MenuTrack menus, float t, bool shown)
         {
             if (_root == null) return;

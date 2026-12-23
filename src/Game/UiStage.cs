@@ -26,6 +26,10 @@ namespace ForestOverlay.Game
     // The game's lines at the bottom left (T-1603) are its last card, in every view, as the dial is:
     // each a copy of the game's own of that kind, at the place the watcher's grid has when it is
     // not away (Game/GameHudLines). They fade out while the replay bar is up (T-1608).
+    //
+    // The game's pause menu (T-1670) is a card too. A copy of it has no panels to say what lies over what,
+    // so their order goes into the pieces' own depth, and every piece hangs on the card alone, with
+    // the colour it was seen in.
     // ------------------------------------------------------------------
     public sealed class UiStage
     {
@@ -95,14 +99,14 @@ namespace ForestOverlay.Game
                 try { c = Make(set, i, root, eye, follow, out missing); }
                 catch (Exception e)
                 {
-                    if (i != UiTrack.Lines) throw;
+                    if (i < UiTrack.Lines) throw;
                     // The others are shown without them.
                     while (_cards.Count > had)
                     {
                         if (_cards[had].Root != null) UnityEngine.Object.Destroy(_cards[had].Root);
                         _cards.RemoveAt(had);
                     }
-                    log.LogWarning("Replay cards: the lines at the bottom left are not shown, a copy failed: " + e.GetType().Name + ": " + e.Message);
+                    log.LogWarning("Replay cards: " + (i == UiTrack.Lines ? "the lines at the bottom left are" : "the pause menu is") + " not shown, a copy failed: " + e.GetType().Name + ": " + e.Message);
                     continue;
                 }
                 said += " card " + i + " with " + c.Pieces.Count + " piece(s)" + (missing > 0 ? ", " + missing + " not in the game" : "") + ", by " + eye.name + ";";
@@ -132,6 +136,7 @@ namespace ForestOverlay.Game
             else
             {
                 go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
+                if (of == UiTrack.Pause) Whole(go, set);
                 Bare(go);
             }
             go.name = "ForestOverlay_CardCopy";
@@ -146,9 +151,10 @@ namespace ForestOverlay.Game
             Dictionary<uint, int> widgets = new Dictionary<uint, int>();
             for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
             if (of == UiTrack.Lines) TakeLines(c, set, widgets);
+            if (of == UiTrack.Pause) for (int i = 0; i < found.Count; i++) if (found[i].transform != c.Body) found[i].transform.SetParent(c.Body, true);
             Take(c, found, paths, widgets);
-            if (widgets.Count > 0 && of != UiTrack.Lines) Made(c, widgets, found);
-            if (widgets.Count > 0) Keys(c, widgets);
+            if (widgets.Count > 0 && of < UiTrack.Lines) Made(c, widgets, found);
+            if (widgets.Count > 0 && of != UiTrack.Pause) Keys(c, widgets);
             missing = widgets.Count;
 
             GameObject look = new GameObject("ForestOverlay_CardCamera");
@@ -202,6 +208,61 @@ namespace ForestOverlay.Game
                     Take(c, found, paths, widgets);
                 }
             }
+        }
+
+        // A copy of the pause menu with all the run saw of it, while its scripts and panels are still on it.
+        private void Whole(GameObject menu, UiTrack set)
+        {
+            Transform[] all = menu.GetComponentsInChildren<Transform>(true);
+            Transform list = null, options = null;
+            for (int i = 0; i < all.Length; i++)
+                if (all[i].name == PauseMenuLayout.Options && list == null) { options = all[i]; list = options.parent; }
+            // The overlay's entry is put into the menu when it is first opened (Game/PauseMenuEntry).
+            if (list != null && list.Find(PauseMenuLayout.EntryName) == null)
+                ((GameObject)UnityEngine.Object.Instantiate(options.gameObject, list)).name = PauseMenuLayout.EntryName;
+            // The game makes the options pages at the first click on OPTIONS (OptionMenuLoader.Awake).
+            Type loads = GameBridge.FindGameType("TheForest.UI.OptionMenuLoader");
+            Component loader = loads != null ? menu.GetComponentInChildren(loads, true) : null;
+            FieldInfo f = loader != null ? loads.GetField("_optionMenuPrefab", Inst) : null;
+            GameObject prefab = f != null ? f.GetValue(loader) as GameObject : null;
+            if (prefab != null)
+            {
+                string name = prefab.name + "(Clone)";
+                Transform pages = loader.transform.Find(name);
+                if (!Drew(set, pages ?? prefab.transform, UiWatch.PathTo(menu.transform, loader.transform) + "/" + name + "#0"))
+                {
+                    if (pages != null) UnityEngine.Object.DestroyImmediate(pages.gameObject);   // a thousand pieces for nothing
+                }
+                else if (pages == null) ((GameObject)UnityEngine.Object.Instantiate(prefab, loader.transform)).name = name;
+            }
+            else _log.LogInfo("Replay cards: the pause menu's options pages were not found.");
+
+            PropertyInfo order = _panel.GetProperty("depth", Inst);
+            if (order == null || order.PropertyType != typeof(int)) order = null;
+            if (order == null || _depth == null) _log.LogWarning("Replay cards: the pause menu's panels may lie in the wrong order.");
+            Component[] pieces = menu.GetComponentsInChildren(UiWatch.WidgetType, true);
+            for (int i = 0; order != null && _depth != null && i < pieces.Length; i++)
+            {
+                Component panel = null;
+                for (Transform t = pieces[i].transform; panel == null && t != null && t != menu.transform.parent; t = t.parent) panel = t.GetComponent(_panel);
+                if (panel != null) _depth.SetValue(pieces[i], (int)_depth.GetValue(pieces[i], null) + 1000 * (int)order.GetValue(panel, null), null);
+            }
+            // Its cameras, sounds and the ghost tint's swatches are not pieces.
+            Behaviour[] others = menu.GetComponentsInChildren<Behaviour>(true);
+            for (int i = 0; i < others.Length; i++) if (others[i] != null && !(others[i] is MonoBehaviour)) others[i].enabled = false;
+            Renderer[] meshes = menu.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < meshes.Length; i++) meshes[i].enabled = false;
+        }
+
+        // The run has a piece of the pause menu at or below `t`, which is at `path` in it.
+        private static bool Drew(UiTrack set, Transform t, string path)
+        {
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            UiWatch.WalkLine(t, path, found, paths);
+            HashSet<uint> have = new HashSet<uint>(paths);
+            for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == UiTrack.Pause && have.Contains(set.Widgets[i].Path)) return true;
+            return false;
         }
 
         private const int MaxLines = 32;
@@ -314,11 +375,11 @@ namespace ForestOverlay.Game
         }
 
         /// The cards at t; `shown` false = none. `view`: the eyes, for a card that stands in the world.
-        /// `lines`: how much of the lines at the bottom left shows, 0 to 1.
-        public void Show(float t, bool shown, Camera view, float lines)
+        /// `lines`: how much of the lines at the bottom left shows, 0 to 1. `paused`: the runner's pause menu is up.
+        public void Show(float t, bool shown, Camera view, float lines, bool paused)
         {
             if (_set == null) return;
-            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown, view, _cards[i].Of == UiTrack.Lines ? lines : 1f);
+            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown && (paused || _cards[i].Of != UiTrack.Pause), view, _cards[i].Of == UiTrack.Lines ? lines : 1f);
         }
 
         private void Show(Card c, float t, bool shown, Camera view, float alpha)

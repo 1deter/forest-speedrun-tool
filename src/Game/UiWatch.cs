@@ -39,6 +39,13 @@ namespace ForestOverlay.Game
     // the bag. The game takes them from a pool, so each that comes up is named by its kind and which of
     // that kind it is, not by its place in the grid.
     //
+    // THE PAUSE MENU (T-1670; game-notes *How the pause menu is built*) is the last card, read only while the
+    // game's view is Pause: every text and picture of it that is switched on, looked for ten times a second,
+    // since the game makes the options pages at the first click on OPTIONS. Its panels fade and cut off by
+    // themselves, so what counts is whether the game shows a piece (UIWidget.isVisible) and how strongly
+    // (finalAlpha). The option rows our own dropdowns and sliders are drawn over (Game/OptionMenus) are in it
+    // as the game has them.
+    //
     // PIECES MADE LATER (the ring of a repair: clones made at the first one, IL
     // and live): a drawn piece on which, or beside which, more hangs than when it was
     // listed has that part listed again.
@@ -78,6 +85,8 @@ namespace ForestOverlay.Game
             public int Kids, OverKids;  // how many hung on them when they were listed
             public bool Made;           // by the game while playing
             public Transform Base;      // of a line: the piece it hangs on; null = its place is from the card
+            public Component Panel;     // of the pause menu: the panel it is drawn in
+            public bool Seen;
         }
 
         private sealed class Card
@@ -93,6 +102,8 @@ namespace ForestOverlay.Game
             public int From;     // where the look at the pieces that are off goes on
             public readonly List<Key> Keys = new List<Key>();
             public readonly List<Line> Lines = new List<Line>();
+            public Dictionary<Component, Piece> Known;   // of the pause menu: all it ever showed; Pieces = those on now
+            public float Last;
         }
 
         // One of the lines at the bottom left. The game uses them again, so it is kept.
@@ -126,7 +137,9 @@ namespace ForestOverlay.Game
         private static bool _bound, _off;
         private static UiTrack _offFor;   // the run whose reading failed; the next one is tried again (T-1365)
         private static string _missing = "";
-        private static Type _widget, _label, _sprite, _texture;
+        private static Type _widget, _label, _sprite, _texture, _panel;
+        private static Func<object, bool> _visible;             // of a widget; null = not found, as the next two
+        private static Func<object, float> _whole, _panelWhole;  // finalAlpha of a widget, of a panel
         private static Func<object, int> _width, _height;
         private static Func<object, Color> _color;
         private static Func<object, string> _text, _spriteName;
@@ -162,6 +175,7 @@ namespace ForestOverlay.Game
                 Component grid = Field(hud, "Grid") as Component;
                 return grid != null ? grid.gameObject : null;
             }
+            if (card == UiTrack.Pause) return Field(hud, "PauseMenu") as GameObject;
             if (card >= UiTrack.Extra) return card - UiTrack.Extra < Extra.Count ? RootAt(hud, Extra[card - UiTrack.Extra]) : null;
             if (card >= UiTrack.Holder)
             {
@@ -255,6 +269,12 @@ namespace ForestOverlay.Game
         /// before it: the hovered item's card is placed for the key icons' camera (IL), the rest is the HUD's.
         public static Camera EyeOf(object hud, int card)
         {
+            if (card == UiTrack.Pause)   // it has its own; another in it draws the ghost tint's swatches
+            {
+                GameObject menu = RootOf(hud, card);
+                Transform eye = menu != null ? menu.transform.Find("Camera") : null;
+                return eye != null ? eye.GetComponent<Camera>() : null;
+            }
             return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes || (UiTrack.InWorld(card) && card != UiTrack.Lines) ? "ActionIconCams" : "GuiCamC") as Camera;
         }
 
@@ -393,6 +413,17 @@ namespace ForestOverlay.Game
             _spriteName = Get<string>(_sprite, "spriteName");
             _fill = Get<float>(_sprite, "fillAmount");
             _picture = Get<Texture>(_texture, "mainTexture");
+            _panel = GameBridge.FindGameType("UIPanel");
+            _visible = _widget != null ? FastField.InstanceProperty<bool>(_widget.GetProperty("isVisible", Inst)) : null;
+            _whole = Alpha(_widget);
+            _panelWhole = Alpha(_panel);
+        }
+
+        private static Func<object, float> Alpha(Type type)
+        {
+            if (type == null) return null;
+            FieldInfo f = type.GetField("finalAlpha", Inst);
+            return f != null ? FastField.Instance<float>(f) : FastField.InstanceProperty<float>(type.GetProperty("finalAlpha", Inst));
         }
 
         private static Func<object, T> Get<T>(Type type, string property)
@@ -453,6 +484,17 @@ namespace ForestOverlay.Game
                         All[i] = null;
                         Away(c, t);
                         if (_log != null) _log.LogWarning("Replay cards: the lines at the bottom left are off until the next load, a reading failed: " + e.GetType().Name + ": " + e.Message);
+                    }
+                    continue;
+                }
+                if (i == UiTrack.Pause)
+                {
+                    try { ReadPause(set, c, t); }
+                    catch (Exception e)
+                    {
+                        All[i] = null;
+                        Away(c, t);
+                        if (_log != null) _log.LogWarning("Replay cards: the pause menu is off until the next load, a reading failed: " + e.GetType().Name + ": " + e.Message);
                     }
                     continue;
                 }
@@ -552,6 +594,69 @@ namespace ForestOverlay.Game
             if (_log != null) _log.LogInfo("Replay cards: HudGui's fields on no card: " + s + ".");
         }
 #endif
+
+        private static void ReadPause(UiTrack set, Card c, float t)
+        {
+            bool up = MenuWatch.PauseOpen && c.Root != null && c.Root.activeInHierarchy;
+            if (!up) { if (c.Up) Away(c, t); return; }
+            bool look = !c.Up || t >= c.Next;
+            c.Up = true;
+            if (!look && (t >= c.Lively || t < c.Last + LineStep)) return;
+            c.Last = t;
+            if (look)
+            {
+                c.Next = t + ReadEvery;
+                FindPause(c, t);
+            }
+            int before = set.Count;
+            for (int k = 0; k < c.Pieces.Length; k++) ReadPiece(set, c, UiTrack.Pause, c.Pieces[k], t, Vector3.zero);
+            if (set.Count != before) c.Lively = t + LivelyFor;   // it slides, fades, lights up
+        }
+
+        // What is switched on in it now. What went is hidden first: a list the game makes anew has the same names.
+        private static void FindPause(Card c, float t)
+        {
+            if (c.Known == null) c.Known = new Dictionary<Component, Piece>();
+            Component[] on = c.Root.GetComponentsInChildren(_widget, false);
+            List<Piece> now = new List<Piece>(on.Length);
+            for (int k = 0; k < on.Length; k++)
+            {
+                Piece p;
+                if (!c.Known.TryGetValue(on[k], out p))
+                {
+                    p = Pieces(new List<Component> { on[k] }, new List<uint> { BagTrack.PathHash(PathTo(c.Root.transform, on[k].transform)) })[0];
+                    for (Transform at = on[k].transform; _panel != null && at != null && p.Panel == null; at = at.parent) p.Panel = at.GetComponent(_panel);
+                    c.Known[on[k]] = p;
+                }
+                if (!p.Label && !p.Sprite && !p.Texture) continue;   // it draws nothing
+                p.Seen = true;
+                now.Add(p);
+            }
+            for (int k = 0; k < c.Pieces.Length; k++)
+            {
+                Piece p = c.Pieces[k];
+                if (p.Seen) continue;
+                if (p.Drawn) _set.Hide(t, p.Track);
+                p.Drawn = false;
+                p.Track = -1;
+                if (p.C == null) c.Known.Remove(p.C);
+            }
+            c.Pieces = now.ToArray();
+            for (int k = 0; k < c.Pieces.Length; k++) c.Pieces[k].Seen = false;
+        }
+
+        // Whether the player sees a piece of the pause menu, and in which colour, its panel's fade in it.
+        private static bool InPause(Piece p, out Color tint)
+        {
+            tint = Color.clear;
+            if (p.C == null || !p.C.gameObject.activeInHierarchy) return false;
+            bool ours = OptionMenus.Cleared(p.C, out tint) || (!p.On.enabled && OptionMenus.Covers(p.On));
+            if (!ours && (!p.On.enabled || (_visible != null && !_visible(p.C)))) return false;
+            if (tint.a <= 0f) tint = _color(p.C);
+            if (!ours) { if (_whole != null) tint.a = _whole(p.C); }
+            else if (p.Panel != null && _panelWhole != null) tint.a *= _panelWhole(p.Panel);   // off, so the game keeps no count of its own
+            return tint.a > 0.001f;
+        }
 
         private const float LineStep = 1f / 30f;   // of a line that moves
         private static readonly List<Transform> On = new List<Transform>();
@@ -798,7 +903,7 @@ namespace ForestOverlay.Game
             c.Eye = eye;
             c.Follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
             if (UiTrack.Follows(i) && c.Follow == null) { NotFound("what " + NameOf(i) + " stands on"); return null; }
-            if (i == UiTrack.Lines) return c;   // each is listed as it comes up
+            if (i == UiTrack.Lines || i == UiTrack.Pause) return c;   // each is listed as it comes up
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
             Walk(root.transform, found, paths);
@@ -807,7 +912,7 @@ namespace ForestOverlay.Game
             return c;
         }
 
-        private static string NameOf(int card) { return card < Fields.Length ? Fields[card] : card < UiTrack.Extra ? "HolderWidgets " + (card - UiTrack.Holder) : card < UiTrack.Lines ? Extra[card - UiTrack.Extra] : "Grid"; }
+        private static string NameOf(int card) { return card < Fields.Length ? Fields[card] : card < UiTrack.Extra ? "HolderWidgets " + (card - UiTrack.Holder) : card < UiTrack.Lines ? Extra[card - UiTrack.Extra] : card == UiTrack.Lines ? "Grid" : "PauseMenu"; }
 
         private static void NotFound(string what) { _none += (_none.Length > 0 ? ", " : "") + what; }
 
@@ -837,7 +942,8 @@ namespace ForestOverlay.Game
 
         private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t, Vector3 late)
         {
-            if (!Drawn(p))
+            Color seen = Color.clear;
+            if (card == UiTrack.Pause ? !InPause(p, out seen) : !Drawn(p))
             {
                 if (p.Drawn) set.Hide(t, p.Track);
                 p.Drawn = false;
@@ -850,7 +956,7 @@ namespace ForestOverlay.Game
             {
                 s.W = _width(p.C);
                 s.H = _height(p.C);
-                tint = _color(p.C);
+                tint = card == UiTrack.Pause ? seen : _color(p.C);
                 if (p.Label) s.Text = _text(p.C);
                 if (p.Sprite) { s.Pic = _spriteName(p.C); s.Fill = _fill(p.C); }
                 if (p.Texture)

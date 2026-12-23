@@ -60,7 +60,9 @@ namespace ForestOverlay.Tests
             u.Hide(3f, name);
             Assert.True(UiTrack.InWorld(UiTrack.Lines));     // with the HUD's others, not the bag's
             Assert.False(UiTrack.Follows(UiTrack.Lines));    // on nothing in the world
-            Assert.Equal(UiTrack.Lines, UiTrack.Cards - 1);
+            Assert.Equal(UiTrack.Pause, UiTrack.Cards - 1);
+            Assert.True(UiTrack.InWorld(UiTrack.Pause));     // by the same stage as the HUD's
+            Assert.False(UiTrack.Follows(UiTrack.Pause));
             u.Tell(UiTrack.Lines, "/x#0");
             Assert.Null(u.WhereOf(UiTrack.Lines));
 
