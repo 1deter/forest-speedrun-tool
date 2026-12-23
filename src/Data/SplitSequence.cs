@@ -59,6 +59,10 @@ namespace ForestOverlay.Data
         // Entering ends in this evaluation: his middle arrived, or he only
         // brushed the start zone and let go of it.
         private bool _arrived, _brushed;
+        // The end watched while a checkpoint is outstanding (EndBlocked) waits
+        // by itself: a loop's end lies about the start zone, so it is still
+        // touched after the next checkpoint's wait is over.
+        private bool _endWaits;
         // His middle was in the first zone to watch as the clock started.
         private bool _startedInNext;
         private TriggerState[] _states = new TriggerState[0];
@@ -104,7 +108,7 @@ namespace ForestOverlay.Data
         /// Call when the clock starts.
         public void Begin(IList<Trigger> checkpoints, Trigger end)
         {
-            _entering = false;
+            _entering = _endWaits = false;
             _checkpoints = checkpoints;
             _end = end;
             Next = 0;
@@ -125,7 +129,7 @@ namespace ForestOverlay.Data
         /// run that captured the state saw at that moment.
         public void Resume(IList<Trigger> checkpoints, Trigger end, int fired)
         {
-            _entering = false;
+            _entering = _endWaits = false;
             _checkpoints = checkpoints;
             _end = end;
 
@@ -158,6 +162,7 @@ namespace ForestOverlay.Data
             _start = start;
             _entering = entered && start.Kind == TriggerKind.Zone && !body.MiddleIn(ref start, false);
             _stood = false;
+            _endWaits = _entering && _end.Kind == TriggerKind.Zone;
             Trigger next = Next < Count ? _checkpoints[Next] : _end;
             _startedInNext = next.Kind == TriggerKind.Zone && body.MiddleIn(ref next, false);
             if (Next < Count) { if (_checkpoints[Next].Kind == TriggerKind.Zone) TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], body, null, null, null); }
@@ -185,6 +190,7 @@ namespace ForestOverlay.Data
                 }
 
                 // Watched only to say why the run did not finish.
+                if (_endWaits) WaitForEnd(body);
                 if (Fires(_end, ref _endWatch, body, items, firedEvent, baseline))
                     return SplitEvent.EndBlocked;
                 return SplitEvent.None;
@@ -216,6 +222,15 @@ namespace ForestOverlay.Data
                 if (next.Kind == TriggerKind.Zone && !body.Touches(ref next)) _entering = false;
             }
             else if (_stood) _entering = false;   // walked out over a low one
+        }
+
+        // The end he came into with the start zone is one he must leave first:
+        // primed anew while he touches both, until his middle is in the start.
+        private void WaitForEnd(PlayerBody body)
+        {
+            bool arrived = body.MiddleIn(ref _start, false);
+            if (arrived || !body.Touches(ref _start) || !body.Touches(ref _end)) _endWaits = false;
+            if (arrived || _endWaits) TriggerEvaluator.Reset(ref _endWatch);
         }
 
         // The clock started at the first touch of the start zone, a moment
