@@ -70,6 +70,19 @@ namespace ForestOverlay.Data
                 string[] files = Directory.GetFiles(_folder, "*.txt");
                 int fileCount = 0;
 
+                // The runner's own file first: an id in two files is kept from the
+                // one read first, and a copy beside it ("my-segments - Copy.txt", a
+                // friend's file with the spot in it) must not stand in for his own,
+                // which the next save would then write without it.
+                for (int i = 1; i < files.Length; i++)
+                    if (string.Equals(Path.GetFileName(files[i]), UserFileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        string own = files[i];
+                        Array.Copy(files, 0, files, 1, i);
+                        files[0] = own;
+                        break;
+                    }
+
                 for (int i = 0; i < files.Length; i++)
                 {
                     // Our own README sits in this folder and is not data.
