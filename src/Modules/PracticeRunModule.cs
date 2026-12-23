@@ -215,7 +215,7 @@ namespace ForestOverlay.Modules
             map.Registering = ForestOverlay.Data.Feature.Timing;
             map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
             map.Add("run.resultsWatch", KeyCode.F9, "Finish screen: watch the run", WatchFinishedRun);
-            map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
+            map.Add("run.replayCamera", KeyCode.None, "Replay camera", ToggleReplayCamera);
             map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
             map.Registering = ForestOverlay.Data.Feature.Timing;

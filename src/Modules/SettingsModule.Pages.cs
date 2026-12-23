@@ -315,7 +315,10 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _kHeads = new GUIContent[KeyPage.Headings.Length];
         private static readonly GUIContent HoldHead = new GUIContent("HOLD TO RESTART OR ABORT");
         private static readonly GUIContent HoldForText = new GUIContent("Seconds to hold");
-        private static readonly GUIContent HoldAfterText = new GUIContent("Only once a run is past, seconds");
+        private static readonly GUIContent HoldAfterText = new GUIContent("Only once a run is past, seconds");   // the mock's
+        // a narrow column (1024x768) says it shorter, so it never meets its slider (I-0134)
+        private static readonly GUIContent HoldAfterShort = new GUIContent("Only after, seconds");
+        private const float HoldSliderRoom = 200f;   // the slider, its number, the reset slot and the gaps
         private static readonly GUIContent DotsText = new GUIContent("...");
 
         // The rows by group, labels and clashes: worked out when the bindings or a key change, not per draw.
@@ -652,7 +655,7 @@ namespace ForestOverlay.Modules
             int band;
             y = DrawBandHead(x, y, w, HoldHead, -1, out band);
             y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, HoldForText, map.HoldSeconds, EditHold, HoldNumbers.HoldSlider, HoldNumbers.HoldStep, "hold length") : y + RowH;
-            y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, HoldAfterText, map.HoldAfterSeconds, EditAfter, HoldNumbers.AfterSlider, HoldNumbers.AfterStep, "start after") : y + RowH;
+            y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, MenuRows.Width(HoldAfterText, MenuRows.DenseLabelSize, false) + HoldSliderRoom <= w ? HoldAfterText : HoldAfterShort, map.HoldAfterSeconds, EditAfter, HoldNumbers.AfterSlider, HoldNumbers.AfterStep, "start after") : y + RowH;
             _blocks.EndBand(band, y + _off);
             return y;
         }

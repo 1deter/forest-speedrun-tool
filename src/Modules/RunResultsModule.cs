@@ -237,9 +237,9 @@ namespace ForestOverlay.Modules
             // bindings*: no F-key in its maps) and in ours (no F-key of ours on F3 / F4);
             // the game's maps bind no arrow key either.
             map.Add("run.resultsToggle", KeyCode.F3, "Hide / show the finish screen", ToggleKey);
-            map.Add("run.resultsWebsite", KeyCode.F4, "Finish screen: view the run on the website", WebsiteKey);
-            map.Add("run.resultsUp", KeyCode.UpArrow, "Finish screen: scroll up (hold to keep scrolling)", ScrollUpKey);
-            map.Add("run.resultsDown", KeyCode.DownArrow, "Finish screen: scroll down (hold to keep scrolling)", ScrollDownKey);
+            map.Add("run.resultsWebsite", KeyCode.F4, "View the run on the website", WebsiteKey);
+            map.Add("run.resultsUp", KeyCode.UpArrow, "Finish screen: scroll up", ScrollUpKey);
+            map.Add("run.resultsDown", KeyCode.DownArrow, "Finish screen: scroll down", ScrollDownKey);
             _hideBinding = map.Find("run.resultsToggle");
             _webBinding = map.Find("run.resultsWebsite");
             _upBinding = map.Find("run.resultsUp");
