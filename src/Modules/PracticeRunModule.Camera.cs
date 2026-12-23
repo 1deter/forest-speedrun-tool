@@ -273,19 +273,21 @@ namespace ForestOverlay.Modules
             _replayCam.InputEnabled = false;
             _replayCam.LookOff = false;
             _cursorFree = false;
-            _replayCam.End();
-            PlayerBodyHide.Show();   // every way out, before a frame of play
-            _lightsHide.Show();      // and before a new copy is made of him (WATCH pressed again, in OnGUI)
+            // Each by itself (PutBack): nothing tries again once the camera is off, so one that fails must not
+            // keep the enemies, the body or his health from coming back (T-1360).
+            PutBack("camera", _replayCam.End);
+            PutBack("runner's body", PlayerBodyHide.Show);   // every way out, before a frame of play
+            PutBack("runner's lights", _lightsHide.Show);    // and before a new copy is made of him (WATCH pressed again, in OnGUI)
             _runnerHidLogged = false;
-            GameHudLines.Show();
-            PromptStage.ShowGame();
-            HeldSounds.Release();
+            PutBack("bottom-left lines", GameHudLines.Show);
+            PutBack("key prompts", PromptStage.ShowGame);
+            PutBack("held sounds", HeldSounds.Release);
             if (Ctx.Replay != null) Ctx.Replay.On = false;
-            HideFigure();   // kept for the next run while it is wanted (WarmFigure)
-            EndReplayActors();
+            PutBack("figure", HideFigure);   // kept for the next run while it is wanted (WarmFigure)
+            PutBack("enemies", EndReplayActors);
             EndReplaySky();
-            EndReplayProps();
-            ActorReplica.Forget();   // materials can unload with a scene, also after a run with bodies alone
+            PutBack("props", EndReplayProps);
+            PutBack("copies", ActorReplica.Forget);   // materials can unload with a scene, also after a run with bodies alone
             _orbit.Forget();
             if (_camView == ReplayView.ThirdPerson) _camView = PlayerView;   // as the next one opens: Views > REPLAY's preview
             _camSource = null;
@@ -293,8 +295,8 @@ namespace ForestOverlay.Modules
             string unasked = NoticeRules.ReplayEndedWhy(why);
             if (unasked != null) Ctx.Notice.Show(NoticeKind.Happened, "REPLAY ENDED", unasked);
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
-            StatsBack(end, loaded);
-            if (end == ReplayEnd.PutBack) { PutRunnerBack(); PrimeAgain(); }
+            PutBack("runner's health", delegate { StatsBack(end, loaded); });
+            if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBack); PutBack("armed spot", PrimeAgain); }
             else if (end == ReplayEnd.Stay) _placeKept = false;
         }
 
@@ -349,7 +351,7 @@ namespace ForestOverlay.Modules
             {
                 // Compare to changed: the new run, from the same time.
                 _camSource = src;
-                _clock.Start(ReplayCamera.EndOf(src), _clock.T);
+                _clock.Switch(ReplayCamera.EndOf(src));
                 _clockRunsFrom = Time.frameCount + 2;   // new copies: the same long frame as at the start
                 _camSnap = true;
                 StartReplayKeys(src);
@@ -464,6 +466,8 @@ namespace ForestOverlay.Modules
         }
 
         private DeathModule _deaths;
+        private Noclip _air;   // its hold on the breath alone, never a flight
+        private int _airFrame = -1000;
 
         /// Nobody watching gets hurt (T-1100): noclip's hold, asked every frame the camera is on. No
         /// god mode, whose Update refills health; it lapses when the asking stops, however the replay ended.
@@ -471,6 +475,11 @@ namespace ForestOverlay.Modules
         {
             if (_deaths == null && Host != null) _deaths = Host.Find<DeathModule>();
             if (_deaths != null) _deaths.HoldUnharmed();
+            // From what he has in the first frame asked, the wait for a cave's walls included: like the
+            // hold above it lapses when the asking stops, and the next replay reads his air afresh.
+            if (_air == null) _air = new Noclip(Ctx.Bridge, Ctx.Log);
+            _air.KeepAir(Time.frameCount - _airFrame > 1);
+            _airFrame = Time.frameCount;
         }
 
         private bool _runnerHidLogged;

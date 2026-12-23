@@ -308,6 +308,14 @@ namespace ForestOverlay.Game
             else missing.Append(" CurrentRebreatherAir");
         }
 
+        /// A replay holds the breath too (T-1367): his body stands in the water while he watches.
+        /// `begin`: from what he has now; then every frame.
+        public void KeepAir(bool begin)
+        {
+            if (begin) { Resolve(); AirBegin(); }
+            AirHold();
+        }
+
         private void AirBegin()
         {
             _air = null;

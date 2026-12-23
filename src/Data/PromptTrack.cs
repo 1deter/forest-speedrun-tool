@@ -145,7 +145,9 @@ namespace ForestOverlay.Data
         public void Hold(PromptTrack q, float from, float to, float v)
         {
             PromptTrack.HoldKey h;
-            h.From = ActorSet.KeyTime(from);
+            // Never before the prompt: a rounded time rounded again can be 1 ms less, and the file's
+            // reader drops a hold from before its prompt (T-1366).
+            h.From = Math.Max(q.From, ActorSet.KeyTime(from));
             h.To = ActorSet.KeyTime(to);
             h.V = ActorSet.Q(Math.Min(1f, v), 100f);
             if (h.To <= h.From || h.V <= 0f) return;
@@ -238,7 +240,10 @@ namespace ForestOverlay.Data
                 return;
             }
             if (p[0] == "qz") { if (n < Prompts.Count) Prompts[n].Size = t; return; }
-            if (n >= Prompts.Count || t < Prompts[n].From) return;
+            if (n >= Prompts.Count) return;
+            // Runs from before T-1366 hold that 1 ms.
+            if (p[0] == "qf" && t < Prompts[n].From && t > Prompts[n].From - 0.0025f) t = Prompts[n].From;
+            if (t < Prompts[n].From) return;
             PromptTrack to = Prompts[n];
             if (p[0] == "qe") { to.Until = t; return; }
             if (p[0] == "qf")

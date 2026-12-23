@@ -162,6 +162,19 @@ namespace ForestOverlay.Data
             for (int i = 0; i < _lastFloatKey.Length; i++) _lastFloatKey[i] = -1;
         }
 
+        /// A run is read for the first time one frame after its clock began. Until then the replay
+        /// shows that first reading (T-1364: nothing held and no body for as long as it stood at 0.000).
+        public const float FirstReading = 0.5f;
+
+        /// `t`, or the first reading's time when that comes later. A track that starts later than a
+        /// first frame does (FirstReading) has nothing to show before it, as before.
+        public float FromFirst(float t)
+        {
+            float first = LayerKeys.Count > 0 ? LayerKeys[0].T : 0f;
+            // + 0.001: the keys beside it carry the same reading's time, rounded or not.
+            return t < first + 0.001f && first > 0f && first <= FirstReading ? first + 0.001f : t;
+        }
+
         /// True when there is a pose to show.
         public bool HasPose { get { return LayerKeys.Count > 0; } }
 

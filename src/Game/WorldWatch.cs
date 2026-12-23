@@ -64,6 +64,9 @@ namespace ForestOverlay.Game
         /// Set while a timed run records. Off, every prefix returns at once.
         public static bool Recording;
 
+        /// Set around the savestates' own chopping (Game/NatureKeeper), which is no hit of the runner's.
+        public static bool Muted;
+
         /// Seen since the module last took them (main thread).
         public static readonly List<Change> Pending = new List<Change>();
 
@@ -180,6 +183,20 @@ namespace ForestOverlay.Game
             TrunkNames.Clear();
         }
 
+        /// While a spot is armed, and as its run starts: only what happened in the last `seconds`
+        /// stays. The pickup that starts the clock is taken before the clock runs (T-1369).
+        public static void KeepRecent(float seconds)
+        {
+            float from = Time.unscaledTime - seconds;
+            for (int i = Pending.Count - 1; i >= 0; i--) if (Pending[i].At < from) Pending.RemoveAt(i);
+            for (int i = LeavingNow.Count - 1; i >= 0; i--) if (LeavingNow[i].C.At < from) LeavingNow.RemoveAt(i);
+            // Older ones may have been put back by a restore since, and are news again.
+            if (Pending.Count == 0) { CutSeen.Clear(); Felled.Clear(); }
+            Trunks.Clear();
+            TrunkKeys.Clear();
+            TrunkNames.Clear();
+        }
+
         /// RunRecorder.PropSource: where the falling trunks are.
         public static void Read(RunRecorder run, float t, bool full)
         {
@@ -271,7 +288,7 @@ namespace ForestOverlay.Game
         // The standing tree became the chopped model, every chunk still whole.
         private static void FirstHitPostfix(object __instance)
         {
-            if (!Recording || Pending.Count >= MaxPending) return;
+            if (!Recording || Muted || Pending.Count >= MaxPending) return;
             try
             {
                 int id;

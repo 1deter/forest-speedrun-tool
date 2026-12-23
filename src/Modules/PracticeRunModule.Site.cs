@@ -297,6 +297,7 @@ namespace ForestOverlay.Modules
             if (_onlineFetching != 0) return;
             if (string.IsNullOrEmpty(SiteUrl)) { say("No website address."); return; }
             _onlineFetching = id;
+            _runAtFetch = GoingRun;
             say("Fetching the run...");
             Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, spot, say, stillPicked));
         }
@@ -318,8 +319,19 @@ namespace ForestOverlay.Modules
             OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
             Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
             if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
+            // The overlay was closed meanwhile, or a run began: he plays, and a WATCH now would end his run
+            // and take the screen from him (T-1361). It is cached: the next WATCH plays at once.
+            if (!Host.AnyPanelOpen() || (GoingRun != null && !ReferenceEquals(GoingRun, _runAtFetch)))
+            {
+                say("Fetched. Click WATCH.");
+                Ctx.Log.LogInfo("Site run " + id + ": not played, the overlay was closed or a run began while it was fetched.");
+                yield break;
+            }
             say(WatchAttempt(a, SiteName(id, runner), spot));
         }
+
+        private Attempt _runAtFetch;
+        private Attempt GoingRun { get { return _timer.Run.Recorder.State == RunRecorder.RunState.Running ? _timer.Run.Recorder.Current : null; } }
 
         private static string SiteName(long id, string runner) { return "site run " + id + " (" + runner + ")"; }
 

@@ -195,6 +195,7 @@ namespace ForestOverlay.Modules
         {
             AnimTrack an = src.Anim;
             float yaw;
+            if (an != null) t = an.FromFirst(t);
             if (an == null || !an.HasPose || !an.PoseAt(t, _poseLayers, _poseFloats, out yaw)) return false;
             _arms.Place(position, yaw);
             _arms.PoseLayers(_poseLayers, _armsHashes, _poseFloats);

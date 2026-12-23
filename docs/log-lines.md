@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1752 log calls.
+338 prefixes from 1757 log calls.
 
 ## `ActionRecorder`
 
@@ -2272,7 +2272,7 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: <..>.`
@@ -2285,6 +2285,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
 - warning `Replay camera: no copy of the player - <why>.`
+- warning `Replay camera: a frame failed: <..>: <e.Message> <e.StackTrace>`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
@@ -2323,6 +2324,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the start was not restored, the bag from WATCH back where they stand<..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
+- warning `Replay camera: ending it failed: <..>: <e.Message>`
 - info `Replay camera: hands put back - <note>.`
 
 ## `Replay cards`
@@ -2336,7 +2338,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, RunTimerModule.Actors.cs; info /
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
 - info `Replay cards: <..>.`
-- warning `Replay cards: off, a reading failed: <..>: <e.Message>`
+- warning `Replay cards: off for this run, a reading failed: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
 ## `Replay dial`
@@ -2361,8 +2363,8 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
-- warning `Replay inventory: off, a reading failed: <..>: <e.Message>`
-- warning `Replay inventory: off, a run held <BagTrack.MaxParts> parts.`
+- warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
+- warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
 
@@ -2372,7 +2374,7 @@ Meaning: The book and the inventory of a run (T-1193, T-1194): what is watched, 
 Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay menus: <Status>.`
-- warning `Replay menus: off, a reading failed: <..>: <e.Message>`
+- warning `Replay menus: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay menus: the book in the hand is not recorded, <..> was not found.`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
 
@@ -2463,6 +2465,7 @@ Meaning: The world in a replay: the game's own time follows it and is let go at 
 Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
+- warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
@@ -2470,6 +2473,7 @@ Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs,
 - warning `Replay world: a chopped tree is shown as gone, <why>.`
 - info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now (<placed> pickup(s) by their scene object), <_trunks.Count> trunk(s) fall.<missing>`
 - info `Replay world: <Status>.`
+- warning `Replay world: putting the <what> back failed: <..>: <e.Message>`
 - warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
 - info `Replay world: the run recorded <changes> change(s) and <parts> moving part(s) of the world.`
@@ -3127,6 +3131,7 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Site.cs; info / wa
 - info `Site run <e.RunId> (<e.Name>, <..>): <a.Samples.Count> samples - the reference for '<key>'.`
 - warning `Site run <id> (<runner>): <why>`
 - info `Site run <id> (<runner>, <..>): <a.Samples.Count> samples - to watch.`
+- info `Site run <id>: not played, the overlay was closed or a run began while it was fetched.`
 
 ## `SlidingDoorKeeper`
 

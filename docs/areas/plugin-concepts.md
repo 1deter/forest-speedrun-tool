@@ -106,6 +106,9 @@ concept before changing its feature. Where the code lives:
   keeps his health and cannot die (T-1271: what a hit took is put back
   each frame, `CheckDeath` / `Fell` / a shark's bite do nothing; not god
   mode, the spot's own health stays); the hit's reaction still plays.
+  A replay watched meanwhile does not count for that health, and in co-op the
+  world does not wait (a replay there shows no recorded enemies and leaves the live
+  ones and the panels alone; T-1363).
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that
@@ -521,7 +524,8 @@ concept before changing its feature. Where the code lives:
   refuses, and if the start then fails to restore or Esc cancels it, that run
   stays aborted; the replay key still refuses while a run is going. While a
   WATCHed attempt of another spot plays, the timer panel shows that spot from
-  your own attempts of it, your spot and run untouched (T-1284); after a Full
+  your own attempts of it, your spot and run untouched (T-1284); an online run still being fetched as the overlay closes or a run begins is
+  kept, not played (T-1361); after a Full
   load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
   pause menu; the runner is put back once the restore lands, T-1143; the
@@ -539,7 +543,8 @@ concept before changing its feature. Where the code lives:
   before the hands are filled (author, 2026-12-22, T-1350), and the carried
   logs (the game's own PutDown before the hands are filled, Lift after, one log
   at a time, then the weapon the logs had put away is remembered again;
-  T-1351), and the bag upgrades (the game's SetMaxAmountBonus, T-1354);
+  T-1351), and the bag upgrades (the game's SetMaxAmountBonus, T-1354); until they
+  are back a savestate capture is refused (T-1362);
   health, stamina, energy, food and water are the runner's from WATCH again
   (T-1181). A Go to any spot, a Go to, or a restart to a spot with no start
   state, during a replay (or its wait for a cave's walls) leaves them where it
@@ -550,11 +555,13 @@ concept before changing its feature. Where the code lives:
   time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
-  move as recorded, in the picture alone; at the end
+  move as recorded (what happened up to 0.25 s before the clock started, the pickup that
+  started it, is there from 0.000: T-1369), in the picture alone; at the end
   the watcher's own world is back (T-1212, T-1210,
   T-1211, T-1213 to T-1215). For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
-  no healing: damage is skipped, as in noclip (T-1100, T-1181). A recording with no
+  no healing: damage is skipped and the breath held, as in noclip (T-1100, T-1181, T-1367). Before the run's
+  first reading (one frame in) it shows that reading (T-1364). A recording with no
   spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is,
   but in the cave state the run began in: when that is not the runner's, the

@@ -79,7 +79,12 @@ namespace ForestOverlay.Data
 
         private void Add(float t, char what, string value)
         {
-            if (_order.Count >= MaxChanges) return;
+            // Full: what is open still closes (T-1365), nothing opens any more.
+            if (_order.Count >= MaxChanges)
+            {
+                List<Change> c = Of(what);
+                if (value.Length > 0 || c.Count == 0 || c[c.Count - 1].Value.Length == 0) return;
+            }
             Change n;
             n.T = t;
             n.Value = value;

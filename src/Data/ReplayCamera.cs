@@ -287,6 +287,14 @@ namespace ForestOverlay.Data
             Paused = false;
         }
 
+        /// Another run from the same time: a replay that stood stays standing (T-1368).
+        public void Switch(float duration)
+        {
+            bool paused = Paused;
+            Start(duration, T);
+            Paused = paused;
+        }
+
         public void Advance(float realDt)
         {
             if (Paused || realDt <= 0f) return;
