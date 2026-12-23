@@ -440,6 +440,21 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   author does not mind what happens to the slots (2026-12-22, decisions.md
   *Saves*).
 
+## Every blueprint against its replay (`scripts/all-blueprints.py`, T-1586)
+
+Builds each kind of the game's own list in one timed run, uses each once and
+compares the run with its replay, from everything drawn round each building
+(`Game/BuildProbe.Drawn`, Dev build), not from what the recorder wrote. About
+25 minutes for all, hands off; `--only Wall Fire` for some, `--compare
+<folder>` for the report again. It looks at the replay with everything still
+standing, after the save was loaded again, and after jumps back. The report
+names per blueprint what is missing, too much, moved, turned, of another size,
+material or layer; what was wrong there before the blueprint came is left
+out. Also in it: which kinds could not be built, which showed no change when
+used (those need a try by hand), and what reading every building's meshes
+costs. Not covered: sound, animation between two looks, a single stick put
+into a blueprint, racks and gardens filled by hand.
+
 ## The e2e suite (`scripts/e2e.py`, T-0010)
 
 The golden journeys as code (docs/harness.md 8a): launch + Slot 1 +

@@ -66,6 +66,7 @@
       src/Game/LoadWaitSpeed.cs;
       src/Game/TitlePrefabs.cs;
       src/Game/MemoryCensus.cs;
+      src/Game/BuildProbe.cs;
       src/Game/ObjectProbe.cs;
       src/Game/RenderProbe.cs;
       src/Game/SoundProbe.cs;
