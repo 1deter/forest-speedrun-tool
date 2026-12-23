@@ -97,7 +97,7 @@ namespace ForestOverlay.Tests
 
         private static CommandReader Names()
         {
-            string[] tabs = { "Runs", "Views", "Edit HUD" }, items = { "Axe Plane", "AxeRusty", "Stick", "StickBag", "Rope" }, sets = { "god mode", "timer opacity", "opacity" };
+            string[] tabs = { "Runs", "Views", "Edit HUD" }, items = { "Axe Plane", "AxeRusty", "Stick", "StickBag", "Rope" }, sets = { "god mode", "timer backdrop", "opacity" };
             CommandArg count = CommandArg.Num("count", 1f, 99f, true);
             count.Optional = true;
             return new CommandReader(new List<CommandDef>
@@ -120,7 +120,7 @@ namespace ForestOverlay.Tests
         [InlineData("give stick bag 3", "StickBag,3")]
         [InlineData("give stick 3", "Stick,3")]
         [InlineData("set god mode on", "god mode,on")]
-        [InlineData("set timer opacity 80", "timer opacity,80")]
+        [InlineData("set timer backdrop 80", "timer backdrop,80")]
         [InlineData("set opacity 80", "opacity,80")]
         [InlineData("alias hud open edit hud", "hud,open edit hud")]
         public void ANameOfSeveralWordsNeedsNoQuotes(string line, string args)
@@ -478,7 +478,7 @@ namespace ForestOverlay.Tests
         public void SettingNamesAreTheirLabels()
         {
             Assert.Equal("god mode", SettingNames.Of(SettingsPages.Game, "God mode"));
-            Assert.Equal("timer opacity", SettingNames.Of(SettingsPages.EditTimer, "Opacity"));
+            Assert.Equal("timer backdrop", SettingNames.Of(SettingsPages.EditTimer, "Backdrop"));
             Assert.False(SettingNames.Offers(SettingsPages.PracticeEditLeft));
             string[] names = { "size", "size", "fov" };
             Assert.Equal("paint size", SettingNames.Apart(names, 0, "PAINT"));

@@ -4047,7 +4047,7 @@ The thread's own calls where the mock left it open, his to change:
 - `show` has colliders and triggers, not zones: the Zones row itself is held
   off the Views page (T-0916).
 - `set` offers what the pages offer: a tick, a choice, a slider, by its label
-  ("timer opacity" for Edit HUD's); not action rows, nor the picked value's
+  ("timer backdrop" for Edit HUD's); not action rows, nor the picked value's
   or spot's own pages. A greyed row refuses.
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
