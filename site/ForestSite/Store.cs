@@ -274,6 +274,16 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return had;
     }
 
+    /// Drops every link to a speedrun.com account (its owner, signed in with
+    /// the key); returns how many. Sessions opened by it then name no runner.
+    public int UnlinkAccount(string srcId)
+    {
+        if (string.IsNullOrEmpty(srcId)) return 0;
+        int had = Update("DELETE FROM src_links WHERE src_id = $s", ("$s", srcId));
+        Update("UPDATE runner_sessions SET src_id = '' WHERE src_id = $s", ("$s", srcId));
+        return had;
+    }
+
     /// The speedrun.com account a runner id is linked to; null when none.
     public (string id, string name)? SrcOf(string runner)
     {
@@ -774,6 +784,21 @@ ON CONFLICT DO NOTHING RETURNING id";
         return File.Exists(path) ? ReadGz(path) : null;
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Ticks, long Length, string Hash)> _stateHashes = new();
+
+    /// A route's kept start state as a hash, "" for none. Read again only when
+    /// the file changes: the spot list asks for every spot's (I-0330).
+    public string StartStateHash(string segmentId, string route)
+    {
+        var file = new FileInfo(StartStatePath(segmentId, route));
+        if (!file.Exists) return "";
+        long ticks = file.LastWriteTimeUtc.Ticks, length = file.Length;
+        if (_stateHashes.TryGetValue(file.FullName, out var kept) && kept.Ticks == ticks && kept.Length == length) return kept.Hash;
+        string hash = Hash(ReadGz(file.FullName));
+        _stateHashes[file.FullName] = (ticks, length, hash);
+        return hash;
+    }
+
     public void SaveStartState(string segmentId, string route, string text) =>
         WriteGz(StartStatePath(segmentId, route), text);
 
@@ -915,7 +940,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         return r.ReadToEnd();
     }
 
-    private static string Hash(string token) =>
+    internal static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
     private static string Now() => DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);

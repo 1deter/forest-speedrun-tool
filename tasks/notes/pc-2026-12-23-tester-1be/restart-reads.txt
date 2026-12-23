@@ -1,0 +1,78 @@
+
+== waiting: RESTART clicked in Practice > LOCAL
+Transform.position = (428, 78.48, -4)  (Vector3)
+Transform.name = "player"  (String)
+Rigidbody.position = (428, 78.48, -4)  (Vector3)
+Rigidbody.interpolation = None  (RigidbodyInterpolation)
+Rigidbody.isKinematic = True  (Boolean)
+CamFollowHead.enabled = True  (Boolean)
+CamFollowHead.headJnt.position = (428.06, 80.21, -16.65)  (Vector3)
+CamFollowHead.transform.position = (428.06, 80.21, -16.65)  (Vector3)
+CamFollowHead.transform.name = "LookObject"  (String)
+MainCamTr.position = (428.06, 80.21, -16.6)  (Vector3)
+MainCamTr.name = "MainCamNew"  (String)
+Animator.transform.position = (428.04, 75.91, -16.41)  (Vector3)
+Animator.transform.name = "player_BASE"  (String)
+Animator.updateMode = Normal  (AnimatorUpdateMode)
+Animator.enabled = True  (Boolean)
+Animator.cullingMode = AlwaysAnimate  (AnimatorCullingMode)
+ScriptSetup.playerBase.transform.position = (428.04, 75.91, -16.41)  (Vector3)
+FpCharacter.Locked = True  (Boolean)
+timeScale = 0  (Single)
+0 object(s), nearest first
+0 object(s), nearest first
+0 object(s), nearest first
+
+== off + scale 1
+Transform.position = (428, 78.48, -4)  (Vector3)
+Transform.name = "player"  (String)
+Rigidbody.position = (428, 78.48, -4)  (Vector3)
+Rigidbody.interpolation = None  (RigidbodyInterpolation)
+Rigidbody.isKinematic = True  (Boolean)
+CamFollowHead.enabled = True  (Boolean)
+CamFollowHead.headJnt.position = (428.03, 80.43, -4.23)  (Vector3)
+CamFollowHead.transform.position = (428.03, 80.43, -4.23)  (Vector3)
+CamFollowHead.transform.name = "LookObject"  (String)
+MainCamTr.position = (428.03, 80.43, -4.18)  (Vector3)
+MainCamTr.name = "MainCamNew"  (String)
+Animator.transform.position = (428, 76.14, -4)  (Vector3)
+Animator.transform.name = "player_BASE"  (String)
+Animator.updateMode = Normal  (AnimatorUpdateMode)
+Animator.enabled = True  (Boolean)
+Animator.cullingMode = AlwaysAnimate  (AnimatorCullingMode)
+ScriptSetup.playerBase.transform.position = (428, 76.14, -4)  (Vector3)
+FpCharacter.Locked = True  (Boolean)
+timeScale = 1  (Single)
+#-38648  player/player_BASE/LookObject  (428.03, 80.43, -4.23)  2.0 m
+1 object(s), nearest first
+#-38534  player/player_BASE  (428, 76.14, -4)  2.3 m
+1 object(s), nearest first
+#-38658  player/player_BASE/LookObject/MainCamNew  (428.03, 80.43, -4.18)  2.0 m
+1 object(s), nearest first
+
+== option off from the start
+Transform.position = (428, 78.48, -4)  (Vector3)
+Transform.name = "player"  (String)
+Rigidbody.position = (428, 78.48, -4)  (Vector3)
+Rigidbody.interpolation = None  (RigidbodyInterpolation)
+Rigidbody.isKinematic = True  (Boolean)
+CamFollowHead.enabled = True  (Boolean)
+CamFollowHead.headJnt.position = (428.02, 80.43, -4.24)  (Vector3)
+CamFollowHead.transform.position = (428.02, 80.43, -4.24)  (Vector3)
+CamFollowHead.transform.name = "LookObject"  (String)
+MainCamTr.position = (428.02, 80.43, -4.19)  (Vector3)
+MainCamTr.name = "MainCamNew"  (String)
+Animator.transform.position = (428, 76.14, -4.01)  (Vector3)
+Animator.transform.name = "player_BASE"  (String)
+Animator.updateMode = Normal  (AnimatorUpdateMode)
+Animator.enabled = True  (Boolean)
+Animator.cullingMode = AlwaysAnimate  (AnimatorCullingMode)
+ScriptSetup.playerBase.transform.position = (428, 76.14, -4.01)  (Vector3)
+FpCharacter.Locked = True  (Boolean)
+timeScale = 1  (Single)
+#-38648  player/player_BASE/LookObject  (428.02, 80.43, -4.24)  2.0 m
+1 object(s), nearest first
+#-38534  player/player_BASE  (428, 76.14, -4.01)  2.3 m
+1 object(s), nearest first
+#-38658  player/player_BASE/LookObject/MainCamNew  (428.02, 80.43, -4.18)  2.0 m
+1 object(s), nearest first

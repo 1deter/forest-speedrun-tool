@@ -1,276 +1,259 @@
-// forest.deter.cloud: a run mode attempt's page, /attempt/<id> (run mode
-// phase 3, docs/run-mode.md). The link the game copies (Runs tab, Copy
-// link). The verdict in plain words, the two halves it comes from - what
-// the site saw during the run (the codes' chain and its checkpoints) and
-// what ran in the game (the report) - and a "check a code" box for a
-// verifier with the video open. Public: reports are never editable.
-// Uses el / api / time / show / loading / failed from app.js.
+// forest.deter.cloud: a run's page, /attempt/<id> (docs/run-mode.md phase 3; the
+// game's Copy link opens it). The replay first, beside it the run's facts, its
+// check and its splits; what a moderator reads with the video open sits behind
+// MODERATOR DETAILS. Every time on the page is the run's timer, the clock the
+// video shows. Public once the run finished: nothing here can be edited.
+// Mock: docs/mocks/T-0961-site.html, A RUN. Uses app.js and replaymap.js.
 "use strict";
 
-const VERDICTS = {
-  // What green means (T-0479; REVIEW.md: the tool never decides a run): the log matches what the site received, on time.
-  green: ["Checked", "The log matches what the site received, on time, and nothing else ran in the game."],
-  amber: ["Partly checked", "Nothing contradicts it, but some of it can only be checked against the codes in the video."],
-  // Amber from the site's checks of the log (T-0476; forest-ux 2026-12-01): it wins over the codes' amber.
-  amberLog: ["Needs a look", "The log disagrees with itself, see below."],
-  red: ["Problems found", "Something below contradicts the run, or something ran that a run does not allow."],
-  running: ["In progress", "The attempt is still running, or its log has not reached the site yet."],
+pages.attempt = { tab: "runs", wide: true, open: parts => parts[1] ? runPage(parts[1]) : notFound() };
+
+const RULED = " A moderator still rules on a record, from the video.";
+// The check's word and what it means (T-0479: the tool never decides a run).
+const CHECKS = {
+  green: ["ok", "Checked", "The log matches what the site received, on time, and nothing else ran in the game." + RULED],
+  amber: ["warn", "Partly checked", "Nothing contradicts it; the rest needs the video's codes." + RULED],
+  disagrees: ["warn", "Needs a look", "The log disagrees with itself." + RULED],   // the site's own checks of the log (T-0476)
+  red: ["bad", "Problems found", "Something contradicts the run, or something ran that a run does not allow." + RULED],
+  running: ["", "In progress", "The run is still going, or its log has not arrived yet."],
 };
-const MARKS = { ok: "✓", bad: "✗", pending: "…", warn: "!", allowed: "✓", note: "i", green: "✓", amber: "…", red: "✗" };
+/// The server's finding levels as the dot's colour.
+const DOTS = { ok: "ok", green: "ok", allowed: "ok", warn: "warn", amber: "warn", pending: "warn", bad: "bad", red: "bad", note: "" };
 
-/// ms -> "1:23" (the attempt's real time, as the log's lines say it).
-function clock(ms) {
-  const s = Math.floor(ms / 1000);
-  return s >= 3600 ? Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")
-                   : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+/// GET for this page, with the admin's token when this browser holds one: an
+/// unfinished run is only its runner's and the admins' to see (T-0650).
+function runApi(path) {
+  const token = adminToken();
+  return api(path, token ? { headers: { "X-Admin-Token": token } } : undefined);
 }
 
-/// [level, text, details?]: details (internal names) behind a fold.
-function lineList(items) {
-  return el("ul", { class: "findings" }, items.map(([level, text, details]) =>
-    el("li", { class: "f-" + level }, el("span", { class: "mark", "aria-hidden": "true" }, MARKS[level] || "·"),
-      el("div", null, text, details && details.length ? el("details", { class: "raw" }, el("summary", null, "Which parts (the game's own names)"),
-        el("ul", { class: "partlist" }, details.map(d => el("li", null, d)))) : null))));
+/// A dot in the check's colour and its words.
+function finding(level, text, cls) {
+  return el("div", { class: ["ln", DOTS[level] || "", cls || ""].filter(Boolean).join(" ") }, el("i", { "aria-hidden": "true" }), el("span", null, capital(text)));
 }
-
-/// api(), with the admin's token when this browser holds one (admin.js).
-async function attemptApi(path) {
-  const t = typeof adminToken === "function" ? adminToken() : "";
-  if (!t) return api(path);
-  const r = await fetch("/api" + path, { headers: { "X-Admin-Token": t } });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
-  return r.json();
+/// An action that opens `target` in place; onOpen(open) after each press.
+function opener(word, cls, target, id) {
+  target.id = id;
+  const b = el("button", { type: "button", class: cls, "aria-expanded": "false", "aria-controls": id, onclick: () => set(target.hidden) }, word);
+  function set(open) { target.hidden = !open; b.classList.toggle("on", open); b.setAttribute("aria-expanded", String(open)); }
+  target.hidden = true;
+  b.close = () => set(false);
+  return b;
 }
+const chevron = () => el("i", { class: "cv", "aria-hidden": "true" });
+const capital = s => s ? s[0].toUpperCase() + s.slice(1) : "";
 
-async function attemptPage(id) {
-  document.title = "Run attempt · Forest Practice Runs";
+async function runPage(id) {
   loading();
   let a;
-  // A reset or unfinished attempt is private (T-0650): its runner sees it signed in from the game
-  // (the session cookie, T-0652), an admin signed in on /admin with their token.
-  try { a = await attemptApi("/attempts/" + encodeURIComponent(id)); }
-  catch (e) {
-    if (e.message !== "no such attempt") return failed(e);
-    return show(el("div", { class: "about" },
-      el("h1", null, "Run attempt"),
-      el("p", { class: "error" }, "No such attempt, or it is private."),
-      el("p", null, "A reset or unfinished attempt is seen only by its runner. If it is yours, ",
-        el("a", { href: "/signin" }, "sign in"), " (from the game, or with speedrun.com) and open this link again.")));
-  }
-  const [head, says] = VERDICTS[a.verdict === "amber" && a.checks && a.checks.length ? "amberLog" : a.verdict] || VERDICTS.running;
-  const catName = a.rules ? a.rules.name : a.category;
-  document.title = (catName || "Run") + " attempt" + (a.runnerName ? " by " + a.runnerName : "") + " · Forest Practice Runs";
+  try { a = await runApi("/attempts/" + encodeURIComponent(id)); }
+  catch (e) { return e.status === 404 ? notFound() : failed(e, "Run"); }   // a private one answers as a missing one
 
-  const when = a.issued || a.received;
-  const cat = a.rules;   // the category version the report names (phase 4)
-  const facts = [
-    ["Category", cat ? cat.name + " (version " + cat.version + ")" : a.category || "-"],
-    ["Runner", a.runnerName || a.runner],
-    // A new-game start has no spot page: its Start row below says where it began.
-    ...(a.start ? [] : [["Spot", a.spot ? el("a", { href: "/spot/" + encodeURIComponent(a.spot) }, a.spot) : "none (started by hand)"]]),
-    ["Game", a.mode || "-"],
-    ...(a.start ? [["Start", "New game, " + a.start.difficulty + ", " + a.start.spawn + " spawn"]] : []),
-    ["Started", a.startedAt ? a.startedAt + " (the runner's clock)" : a.started || (when ? new Date(when).toLocaleString() : "-")],
-    ["Timer", a.finalTimerMs > 0 ? time(a.finalTimerMs / 1000) : "-"],
-    // Load-removed time: the timer without the game's loads (logs with load lines).
-    ...(a.loads && a.finalTimerMs > 0 ? [["Load-removed", time(a.loads.lrtMs / 1000) + " (" + a.loads.count +
-      (a.loads.count === 1 ? " load, " : " loads, ") + time(a.loads.timedMs / 1000) + " on the timer)"]] : []),
-    ["Length", a.durationMs > 0 ? clock(a.durationMs) + " real time" : "-"],
-    ["Ended", a.ended ? a.endReason || "-" : "not yet"],
-    ["Online", a.online ? "yes - " + a.checkpoints + " checkpoint(s) reached the site during the run" : "no - started offline"],
-    ["Plugin", a.plugin || "-"],
-  ];
+  const category = a.rules ? a.rules.name : a.categoryName || a.category || "Run", runner = a.runnerName || a.runner;
+  pageTitle(category + " · " + runner);
+  const finished = a.ended && a.endReason === "finished" && a.finalTimerMs > 0;
+  const splits = finished ? runSplits(a) : [];
+  const rules = a.rules ? rulesBand("RULES WHEN THIS RAN", a.rules, { end: a.rulesEnd }) : null;   // category.js
+  if (rules) rules.classList.add("open");   // the opener hides and shows it
 
-  // Check a code: the box a verifier types a code from the video into.
-  // Six characters; four on an attempt from before T-0479 (the log's own length, codeLength).
-  const codeLen = a.codeLength || 6;
-  const codeWord = codeLen === 4 ? "four" : "six";
-  const input = el("input", { class: "search code", maxlength: codeLen + 2, placeholder: "Code", "aria-label": "Code from the video",
-    autocomplete: "off", spellcheck: "false" });
-  const result = el("div", { class: "coderesult", "aria-live": "polite" });
-  async function check() {
-    const code = input.value.replace(/[\s-]/g, "");
-    if (code.length !== codeLen) { result.replaceChildren(el("p", { class: "sub" }, "A code on this attempt is " + codeWord + " characters.")); return; }
-    result.replaceChildren(el("p", { class: "sub" }, "Checking…"));
-    let f;
-    try { f = await attemptApi("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
-    catch (e) { result.replaceChildren(el("p", { class: "error" }, "Could not check: " + e.message)); return; }
-    if (!a.ended) { result.replaceChildren(el("p", { class: "sub" }, "The attempt's log has not reached the site yet, so there is nothing to check against.")); return; }
-    if (!f.matches.length) {
-      result.replaceChildren(el("p", { class: "f-bad" }, "“" + f.code + "” is not in this attempt's log. Check you read it right " +
-        "(O and 0 count as the same, and so do I, L and 1). A video showing codes that are not here is not this attempt."));
-      return;
-    }
-    result.replaceChildren(el("p", { class: "f-ok" }, "“" + f.code + "” shows " + f.matches.map(m =>
-      "at " + clock(m.realMs) + " into the attempt" + (m.timerMs >= 0 ? " (timer " + time(m.timerMs / 1000) + ")" : "")).join(", ") + "."));
-  }
-  input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-
-  // The category's rules as they were for this attempt: what the overlay
-  // allowed, the banned moves (checked by eye for now) and the rules.
-  // The numbers a forced feature ran with (a manhunt's log / item caps).
-  function forcedNumbers(c) {
-    const parts = [];
-    if (c.features.some(f => f.key === "logs" && f.policy === "forced")) parts.push("logs held " + (c.logcap > 0 ? c.logcap : 5));
-    if (c.features.some(f => f.key === "itemcaps" && f.policy === "forced"))
-      parts.push((c.caps || []).length ? "item caps " + c.caps.map(k => k.name + " " + k.cap).join(", ") : "no item caps set");
-    return parts.length ? el("p", null, "Set for everyone: " + parts.join("; ") + ".") : null;
-  }
-  let rules = null;
-  if (cat) {
-    const special = cat.features.filter(f => f.policy !== "locked");
-    rules = el("section", null,
-      el("h2", null, "The category's rules"),
-      el("p", { class: "note" }, cat.name + ", version " + cat.version + " - as the moderators had it when this attempt ran." +
-        (cat.antisplice ? "" : " This category does not use the anti-splice codes.")),
-      special.length ? el("p", null, "Overlay features: " + special.map(f => f.label + " (" + (f.policy === "forced" ? "on for everyone" : "runner's choice") + ")").join(", ") +
-        ". Everything else is locked.") : el("p", null, "Every overlay feature that changes the game is locked."),
-      forcedNumbers(cat),
-      cat.banned.length ? el("div", null, el("h3", null, "Banned moves (check the video)"), el("ul", null, cat.banned.map(b => el("li", null, b)))) : null,
-      cat.rules.length ? el("details", { class: "raw" }, el("summary", null, "Rules"), el("ul", null, cat.rules.map(r => el("li", null, r)))) : null);
-  }
-
-  // Moves the game saw (the plugin's detection): leads for the verifier,
-  // never part of the verdict.
-  const moves = a.moves && a.moves.length ? el("section", null,
-    el("h2", null, "Moves the game saw"),
-    el("p", { class: "note" }, "The game noticed these during the attempt. They are not a verdict: check them on the video " +
-      "at the time shown, against the category's banned moves."),
-    lineList(a.moves.map(m => [m.maybeBanned ? "warn" : "note",
-      clock(m.realMs) + " - " + m.label + ": " + m.detail +
-        (m.pos ? " (at " + m.pos.map(v => Math.round(v)).join(", ") + ")" : "") + "." +
-        (m.maybeBanned ? " The category bans “" + m.maybeBanned + "” - this may be it." : "")]))) : null;
-
-  // What happened in the run (the audit log, src/Data/RunAudit): the
-  // rundown to skim first, the timeline behind it, filtered by kind. Like
-  // the moves, what the game saw - never part of the verdict.
-  let audit = null;
-  if (a.events && a.events.length) {
-    const rows = a.events.map(e => el("tr", { "data-group": e.group },
-      el("td", { class: "r" }, clock(e.realMs)),
-      el("td", { class: "r" }, e.timerMs >= 0 ? time(e.timerMs / 1000, 1) : ""),
-      el("td", null, e.label),
-      el("td", { class: "name" }, e.detail || "",
-        e.pos ? el("span", { class: "sub" }, " (at " + e.pos.map(v => Math.round(v)).join(", ") + ")") : null)));
-    const groups = [["", "All", a.events.length]].concat((a.eventGroups || []).map(g => [g.id, g.label, g.count]));
-    const chips = groups.map(([id, label, n]) => el("button", {
-      class: "chip" + (id === "" ? " on" : ""), type: "button", "aria-pressed": id === "" ? "true" : "false",
-      onclick: ev => pick(id, ev.currentTarget) }, label + " (" + n + ")"));
-    function pick(id, btn) {
-      for (const c of chips) { const yes = c === btn; c.classList.toggle("on", yes); c.setAttribute("aria-pressed", yes ? "true" : "false"); }
-      for (const r of rows) r.hidden = id !== "" && r.dataset.group !== id;
-    }
-    audit = el("section", null,
-      el("h2", null, "What happened in the run"),
-      el("p", { class: "note" }, "What the game saw during the attempt, as it happened. Times are real time from the attempt's start, " +
-        "the same clock as the codes, so a line can be found on the video. Not a verdict."),
-      a.rundown && a.rundown.length ? lineList(a.rundown.map(t => ["note", t])) : null,
-      el("details", { class: "raw", open: a.events.length <= 150 ? "" : null },
-        el("summary", null, "Timeline (" + a.events.length + " line" + (a.events.length === 1 ? "" : "s") + ")"),
-        el("div", { class: "chips", role: "group", "aria-label": "Show only" }, chips),
-        el("div", { class: "tablewrap" }, el("table", { class: "timeline" },
-          el("thead", null, el("tr", null, el("th", { class: "r" }, "Time"), el("th", { class: "r" }, "Timer"),
-            el("th", null, "What"), el("th", null, "Detail"))),
-          el("tbody", null, rows)))));
-  }
-
-  // The route on the map (the log's 1 Hz positions): the spot page's map,
-  // line and ghost dot, with a play / scrub bar. Not for a log with no
-  // positions (still running, or from before they were kept).
-  let replay = null;
-  const path = a.path || [];
-  if (path.length >= 2) {
-    const canvas = el("canvas", { "aria-label": "Map of the attempt's route" });
-    const map = new RunMap(canvas);
-    const layers = mapLayers(map, null);
-    const end = path[path.length - 1][0];
-    const clk = el("span", { class: "clock" }, clock(0));
-    const slider = el("input", { type: "range", min: 0, max: 1000, value: 0, step: 1, "aria-label": "Time" });
-    const play = el("button", { type: "button", title: "Play / pause", "aria-label": "Play" }, "▶");
-    const speed = el("select", { "aria-label": "Playback speed" }, [1, 2, 4, 8].map(s => el("option", { value: s, selected: s === 2 }, s + "×")));
-    let t = 0, playing = false, raf = 0, last = 0;
-    const setTime = v => {
-      t = Math.max(0, Math.min(end, v));
-      clk.textContent = clock(t * 1000);
-      slider.value = Math.round(t / end * 1000);
-      map.setTime(t);
-    };
-    const tick = now => {
-      if (!playing) return;
-      if (last) setTime(t + (now - last) / 1000 * Number(speed.value));
-      last = now;
-      if (t >= end) { playing = false; play.textContent = "▶"; play.setAttribute("aria-label", "Play"); return; }
-      raf = requestAnimationFrame(tick);
-    };
-    play.addEventListener("click", () => {
-      playing = !playing;
-      play.textContent = playing ? "❚❚" : "▶";
-      play.setAttribute("aria-label", playing ? "Pause" : "Play");
-      if (playing) { if (t >= end) setTime(0); last = 0; raf = requestAnimationFrame(tick); }
-    });
-    slider.addEventListener("input", () => { playing = false; play.textContent = "▶"; setTime(slider.value / 1000 * end); });
-    cleanup = () => { playing = false; cancelAnimationFrame(raf); };
-    map.setRuns([{ color: "#e5c501", path }], true);
-    replay = el("section", null,
-      el("h2", null, "The route"),
-      el("p", { class: "note" }, "Where the runner was each second of the attempt (real time, the same clock as the codes). Drag to pan, scroll to zoom."),
-      el("div", { class: "mapwrap" }, canvas, el("div", { class: "maptools" }, layers),
-        el("div", { class: "scrub" }, play, slider, clk, speed)));
-  }
-
-  const recording = a.recording && a.recording.judged === false && a.recording.verdict !== "red"
-    ? el("p", { class: "sub" }, "Not judged: " + (cat ? cat.name : "this category") + " does not use the anti-splice codes. A log that contradicts the site would still show here.")
-    : a.recording ? lineList(a.recording.why.map(t => [a.recording.verdict, t]))
-    : el("p", { class: "sub" }, a.online ? a.checkpoints + " checkpoint(s) so far. The verdict comes when the log arrives." : "Nothing yet.");
-  // The site's own checks of the log against itself (T-0476):
-  // amber, with the time; no category or client turns them off.
-  const checks = !a.checks ? null : el("section", null,
-    el("h2", null, "Checks on the log"),
-    el("p", { class: "note" }, "The site compares the log with itself: the splits in route order, and the final timer against the log's real time."),
-    lineList(a.checks.length ? a.checks.map(c => ["warn", c.text])
-      : [["ok", "Nothing in the log contradicts itself."]]));
-  const findings = a.findings ? lineList(a.findings.map(f => [f.level, f.text, f.details]))
-    : el("p", { class: "sub" }, "The game's report comes with the log, at the attempt's end.");
+  const replay = runReplay(a, category, runner, splits);
+  cleanup = () => replay.dispose();
 
   show(
-    // Played with ModAPI loaded (T-0295; the author's words).
-    el("h1", null, "Run attempt", a.modApi ? el("span", { class: "tag bad" }, "ModAPI Detected") : null,
-      a.mods ? el("span", { class: "tag bad", title: "Other mods loaded: " + a.mods }, "Mods Detected: " + a.mods) : null,
-      a.held ? el("span", { class: "tag" }, "Held back") : null),
-    el("p", { class: "sub" }, [catName, a.runnerName || a.runner, when ? date(when) : null].filter(Boolean).join(" · ")),
-    // Held back by the runner (T-0292; the author's words): not in any list until they show it.
-    a.held ? el("p", { class: "note" }, "The runner has not shown this run yet: it is not in the lists.")
-      : a.heldUntil ? el("p", { class: "note" }, "Held back by the runner until " + date(a.heldUntil) + ".") : null,
-    el("section", { class: "verdict v-" + (VERDICTS[a.verdict] ? a.verdict : "running") },
-      el("div", { class: "vhead" }, el("span", { class: "mark", "aria-hidden": "true" }, MARKS[a.verdict] || "…"), head),
-      el("p", null, says),
-      // The category's rules the attempt broke (wrong spot or start state, where the clock started or
-      // stopped; T-0872): the reason the box is red when the codes and the report are fine.
-      a.offRule && a.offRule.length ? lineList(a.offRule.map(t => ["red", t])) : null,
-      // Whatever the colour: the tool does not rule on a run (T-0479).
-      el("p", { class: "note" }, "This is not a ruling on the run. For a record, a moderator compares this attempt's path and events with the video.")),
-    el("div", { class: "tablewrap" }, el("table", { class: "facts" }, el("tbody", null,
-      facts.map(([k, v]) => el("tr", null, el("th", null, k), el("td", null, v)))))),
-    replay,
+    el("div", { class: "headrow" },
+      el("h1", null, a.categoryId ? el("a", { class: "hl", href: boardHref(a.board || { id: a.categoryId }) }, category) : category, " · " + runner),
+      rules ? el("div", { class: "acts" }, opener("Rules", "act", rules, "rules")) : null),
     rules,
-    moves,
-    audit,
-    cat && !cat.antisplice ? null : el("section", null,
-      el("h2", null, "Check a code"),
-      el("p", { class: "note" }, "In run mode the game shows a " + codeWord + "-character code at the top of the screen that changes every second. " +
-        "Pause the video at a few moments, type the code you see, and compare where it shows: the moments should be as far apart here " +
-        "as in the video. A spliced-in piece shows codes from another attempt, which are not in this log."),
-      el("div", { class: "signin" }, input, el("button", { class: "chip", onclick: check }, "Check")),
-      result),
-    el("section", null,
-      el("h2", null, "What the site saw during the run"),
-      recording),
-    checks,
-    el("section", null,
-      el("h2", null, "What ran in the game"),
-      findings,
-      a.report ? el("details", { class: "raw" }, el("summary", null, "The report as the game wrote it"), el("pre", null, a.report)) : null),
-    el("p", { class: "btnrow" },
-      a.ended ? el("a", { class: "btn", href: "/api/attempts/" + encodeURIComponent(id) + "/log", download: id + ".log" }, "Download the log") : null,
-      el("span", { class: "sub" }, "Attempt " + id)));
+    el("div", { class: "spotgrid" }, el("section", { class: "mapcol" }, replay.el),
+      el("section", { class: "datacol" },
+        factsBlock(a, finished),
+        checkBlock(a),
+        a.ended ? null : el("div", { class: "empty" }, "Splits and the route show when the run ends."),
+        finished ? splitsTable(a, splits) : null,
+        a.ended ? moderatorBlock(a, id) : null)));
+  // A click with the mouse leaves no focus on a button: SPACE stays play / pause (the spot page too).
+  for (const part of view.querySelectorAll(".headrow, .datacol"))
+    part.addEventListener("click", e => { if (e.detail && document.activeElement.matches("button")) document.activeElement.blur(); });
+  // Shown first: the map fits the route to its size on the page.
+  replay.setRuns(replay.runs, true);
+}
+
+function boardHref(board) {
+  return "/category/" + encodeURIComponent(board.id) + (board.difficulty ? "?difficulty=" + encodeURIComponent(board.difficulty) : "");
+}
+
+// --- the replay --------------------------------------------------------------------------
+
+/// The rows of the splits table: the run's own splits, then its end. t, seg: ms.
+function runSplits(a) {
+  let before = 0;
+  return [...(a.splits || []).map((s, i) => [s.name || "Split " + (i + 1), s.timerMs]), ["End", a.finalTimerMs]].map(([name, t]) => {
+    const seg = t > before ? t - before : null;   // a split out of order has none
+    before = Math.max(before, t);
+    return { name, t, seg };
+  });
+}
+
+/// The route on the run's timer: the log has a position a second.
+function runReplay(a, category, runner, splits) {
+  const path = (a.path || []).filter(p => p[5] >= 0).map(p => [p[5], p[1], p[2], p[3], p[4]]);
+  const last = path.length ? path[path.length - 1][0] : 0;
+  const zones = [];
+  const mark = (t, role, label) => { const p = RunMap.at(path, t); zones.push({ kind: "zone", role, label, at: [p[1], p[2], p[3]], radius: 15 }); };   // wide enough to see with the whole route in view
+  if (path.length > 1) {
+    mark(0, "start", "Start");
+    splits.forEach((s, i) => mark(s.t / 1000, i === splits.length - 1 ? "end" : "check", s.name));
+  }
+  const replay = new ReplayMap({ title: category, zones });
+  replay.runs = path.length > 1 ? [{ id: a.id, color: "#5fb3ff", path, name: runner, time: a.finalTimerMs > 0 ? a.finalTimerMs / 1000 : last }] : [];
+  replay.setFocus(a.id);
+  if (path.length > 1) replay.bar.setLength(Math.max(last, a.finalTimerMs / 1000), splits.map(s => s.t / 1000));
+  else {
+    replay.bar.el.classList.add("still");   // nothing to play
+    if (a.ended) replay.setNote("No route in this run's log");
+  }
+  return replay;
+}
+
+// --- the run, its check ------------------------------------------------------------------
+
+function factsBlock(a, finished) {
+  const rows = [], add = (k, v, cls) => rows.push(el("dt", null, k), el("dd", { class: cls }, v));
+  if (finished) {
+    add("Time", runTime(a.finalTimerMs / 1000), "w");
+    if (a.loads) add("Load-removed", runTime(a.loads.lrtMs / 1000));
+    add("Place", placeOf(a));
+  } else if (a.ended) add("Ended", (capital(a.endReason) || "Unknown") + (a.finalTimerMs > 0 ? " at " + runTime(a.finalTimerMs / 1000) : ""));
+  add("Date", date(a.issued || a.received) || "Unknown");
+  if (a.ended) add("Start", a.start ? ["New game", a.start.difficulty, a.start.spawn + " spawn"].join(", ")
+    : a.spot ? el("a", { class: "lnk", href: "/spot/" + encodeURIComponent(a.spot) }, "From a spot") : "By hand");
+  return el("div", { class: "rules open runfacts" }, el("div", { class: "bhead" }, "RUN"), el("dl", null, rows));
+}
+
+/// Its place on the board now; a run the runner has beaten names the better one.
+function placeOf(a) {
+  if (a.held) return "Not listed, held back by the runner";
+  const b = a.board;
+  if (!b || !b.listed) return "Not listed";
+  if (b.place) return String(b.place);
+  if (!b.best) return "Not listed";
+  const t = runTime(b.best.timerMs / 1000);
+  return ["Best run ", b.best.id ? el("a", { class: "lnk", href: "/attempt/" + encodeURIComponent(b.best.id) }, t)
+    : el("a", { class: "lnk", href: srcHref(b.best.srcUrl), rel: "noopener", target: "_blank" }, t)];
+}
+
+function checkBlock(a) {
+  const state = !CHECKS[a.verdict] ? "running" : a.verdict === "amber" && a.checks && a.checks.length ? "disagrees" : a.verdict;
+  const [dot, word, says] = CHECKS[state];
+  return el("div", { class: "rules open chk" }, el("div", { class: "bhead" }, "CHECK"),
+    el("div", { class: "verdict" }, finding(dot, word), el("p", null, says), reasonsOf(a).map(([level, text]) => finding(level, text, "why"))));
+}
+
+/// Why the check is not green: the lines that made it so.
+function reasonsOf(a) {
+  const why = [], flagged = t => t.replace(/^Run mode flagged the attempt: /, "");
+  const from = (list, levels) => (list || []).filter(f => levels.includes(f.level)).forEach(f => why.push([f.level, f.text]));
+  if (a.verdict === "red") {
+    if (a.recording && a.recording.verdict === "red") a.recording.why.forEach(t => why.push(["red", flagged(t)]));
+    (a.offRule || []).forEach(t => why.push(["red", t]));
+    from(a.findings, ["bad"]);
+    if (!why.length) why.push(["red", "The category does not accept a run checked by the video's codes only."]);
+  } else if (a.verdict === "amber") {
+    (a.checks || []).forEach(c => why.push(["warn", c.text]));
+    if (a.recording && a.recording.judged && a.recording.verdict === "amber") a.recording.why.forEach(t => why.push(["warn", t]));
+    from(a.findings, ["warn", "pending"]);
+    if (a.approved) why.push(["ok", "Approved by a moderator"]);
+  }
+  return why;
+}
+
+// --- the splits ----------------------------------------------------------------------------
+
+/// The run's splits against another run's (the record, the reader's own best) or the
+/// best segments: the time ahead or behind at each. Gold: the best segment of the board.
+function splitsTable(a, rows) {
+  const against = a.board ? a.board.compare : [], gold = a.board ? a.board.gold : [];
+  const word = c => "VS " + (c.id ? c.name : "best segments").toUpperCase();
+  // On the band a long name is cut, and a phone drops SEGMENTS (the spot page's markup).
+  const short = c => ["VS ", c.id ? el("span", { class: "who", title: c.name }, c.name.toUpperCase()) : ["BEST", el("span", { class: "seg" }, " SEGMENTS")]].flat();
+  const table = el("div", { class: "board splits" });
+  let picked = against[0] || null;
+  function draw(focus) {
+    const list = el("div", { class: "inl" }, against.filter(c => c !== picked).map(c =>
+      el("button", { type: "button", onclick: e => { picked = c; draw(!e.detail); } }, word(c))));
+    const head = !picked ? null : against.length > 1 ? opener([...short(picked), chevron()], "vs", list, "vslist") : el("span", { class: "vs" }, short(picked));
+    table.replaceChildren(...[
+      el("div", { class: "bhead" }, el("span", null, "SPLIT"), el("span", { class: "dl" }, head), el("span", { class: "sg" }, "SEGMENT"), el("span", { class: "tm" }, "TIME")),
+      against.length > 1 ? list : null,
+      ...rows.map((r, i) => {
+        const c = picked ? picked.timesMs[i] : -1, d = c >= 0 ? r.t - c : null;
+        return el("div", { class: "brow" }, el("span", { class: "nm" }, r.name),
+          el("span", { class: "dl" + (d === null ? "" : gold[i] ? " gold" : d < 0 ? " g" : d > 0 ? " r" : "") }, d === null ? "" : delta(d / 1000)),
+          el("span", { class: "sg" }, r.seg === null ? "" : runTime(r.seg / 1000)), el("span", { class: "tm" }, runTime(r.t / 1000)));
+      })].filter(Boolean));
+    if (focus) head.focus({ preventScroll: true });
+  }
+  draw(false);
+  return table;
+}
+
+// --- for a moderator with the video open -------------------------------------------------------
+
+function moderatorBlock(a, id) {
+  const band = (name, cls, ...kids) => [el("div", { class: "bhead" }, name), el("div", { class: "modb" + (cls ? " " + cls : "") }, kids.flat(Infinity))];
+  const rec = a.recording, codes = !a.rules || a.rules.antisplice;
+  const saw = rec && !rec.judged && rec.verdict !== "red" ? [finding("note", "Not judged: the category does not use the codes")]
+    : rec ? rec.why.map(t => finding(rec.verdict, t)) : [];
+  const log = a.checks && a.checks.length ? a.checks.map(c => finding("warn", c.text))
+    : [a.splits && a.splits.length ? finding("ok", "Splits in route order") : null, a.finalTimerMs > 0 ? finding("ok", "Final timer fits the log's real time") : null];
+  const ran = [finding("note", "Forest Overlay " + (a.plugin || "(version unknown)")), (a.findings || []).map(f => [finding(f.level, f.text),
+    f.details && f.details.length ? el("div", { class: "quiet" }, f.details.map(d => el("div", null, d))) : null])];
+  if (a.report) {
+    const text = el("pre", { class: "report", tabindex: "0" }, a.report);
+    text.addEventListener("keydown", e => { if (e.key.startsWith("Arrow")) e.stopPropagation(); });   // they scroll it, not the replay
+    ran.push(opener("The game's report", "act lite sm", text, "report"), text);
+  }
+  const mod = el("div", { class: "mod" }, [
+    codes ? band("CHECK A CODE", "", codeBox(a, id)) : null,
+    band("THE SITE SAW", "", saw),
+    log.some(Boolean) ? band("THE LOG", "", log) : null,   // a reset before its first split has nothing to compare
+    band("RAN IN THE GAME", "", ran),
+    a.moves && a.moves.length ? band("MOVES THE GAME SAW", "", a.moves.map(m => finding(m.maybeBanned ? "warn" : "note",
+      clockShort(m.timerMs) + " " + m.label + (m.detail ? ": " + m.detail : "") + "." +
+        (m.maybeBanned ? " The category may not allow it: " + m.maybeBanned : "")))) : null,
+    band("EVENTS", "ev", eventRows(a))].flat());
+  return [el("div", { class: "under-acts" }, opener(["Moderator details", chevron()], "act lite", mod, "mod")), mod];
+}
+
+/// "6:02.4"; a moment off the timer (before it started) is a dash.
+function clockShort(ms) { return ms >= 0 ? (ms < 60000 ? "0:" + time(ms / 1000, 1).padStart(4, "0") : time(ms / 1000, 1)) : "-"; }
+
+/// The run's log in order: what the game saw, its loads, the end. The moves have their own band.
+function eventRows(a) {
+  const rows = (a.events || []).filter(e => e.group !== "moves").map(e => [e.realMs, e.timerMs, e.label + (e.detail ? ": " + e.detail : "")]);
+  for (const l of a.loads ? a.loads.list : []) rows.push([l.realMs, l.timerMs, "Load, " + (l.lengthMs / 1000).toFixed(3) + " s"]);
+  rows.sort((x, y) => x[0] - y[0]);
+  if (a.finalTimerMs > 0) rows.push([0, a.finalTimerMs, a.endReason === "finished" ? "Run ended" : "Run ended: " + a.endReason]);
+  return rows.length ? rows.map(([, t, text]) => el("div", null, el("span", null, t >= 0 ? runTime(t / 1000) : "-"), el("b", null, text)))
+    : [el("div", null, "None in this log")];
+}
+
+/// Where a code read off the video shows in the log: the moments should be as far
+/// apart as in the video; a spliced-in piece shows codes this log does not have.
+function codeBox(a, id) {
+  const length = a.codeLength || 6;   // four on a run from before T-0479
+  const input = el("input", { type: "text", placeholder: "Code from the video", "aria-label": "Code from the video", maxlength: length + 2, autocomplete: "off", spellcheck: "false" });
+  const answer = el("div", { "aria-live": "polite" });
+  const say = (level, text) => answer.replaceChildren(finding(level, text));
+  async function check() {
+    const code = input.value.replace(/[\s-]/g, "");
+    if (code.length !== length) return say("note", "A code has " + length + " characters");
+    let f;
+    try { f = await runApi("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
+    catch (e) { return say("bad", e.status === 429 ? "Too many checks. Try again in a minute." : "Could not check. Try again."); }
+    if (!f.matches.length) return say("bad", f.code + " is not in this run's log");
+    say("ok", f.code + " shows at " + f.matches.map(m => m.timerMs >= 0 ? runTime(m.timerMs / 1000) : "the start, before the timer").join(", "));
+  }
+  input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  return [el("label", { class: "find code" }, input), el("button", { type: "button", class: "act", onclick: check }, "Check"), answer];
 }

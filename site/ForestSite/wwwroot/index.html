@@ -3,27 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forest Practice Runs</title>
-  <meta name="description" content="Shared practice runs for The Forest: lines, ghosts and splits from ForestOverlay.">
+  <title>Forest Overlay</title>
+  <meta name="description" content="The Forest speedruns: boards, practice spots and replays from Forest Overlay.">
   <meta name="theme-color" content="#000000">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 3 9h3l-3 5h10l-3-5h3z' fill='%23e5c501'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 3 9h3l-3 5h10l-3-5h3z' fill='%23e3c300'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/old.css">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="/">THE FOREST <span>practice runs</span></a>
-    <nav><a href="/">Spots</a><a href="/compare">Compare</a><a href="/about">About</a></nav>
-  </header>
-  <main id="view" aria-live="polite"></main>
-  <footer class="foot">A community tool, not affiliated with or endorsed by Endnight Games. The Forest is a trademark of Endnight Games Ltd.</footer>
+  <header class="top"><div class="page"><div class="line">
+    <a class="brand" href="/">FOREST OVERLAY</a>
+    <nav class="tabs"><a data-tab="runs" href="/">RUNS</a><a data-tab="practice" href="/practice">PRACTICE</a><a data-tab="compare" href="/compare">COMPARE</a><a data-tab="install" href="/install">INSTALL</a></nav>
+    <a class="act acct" href="/signin" hidden></a>
+  </div></div></header>
+  <main id="view" class="page" aria-live="polite"></main>
+  <footer><div class="page">
+    <span>A community tool, not affiliated with or endorsed by Endnight Games. The Forest is a trademark of Endnight Games Ltd.</span>
+    <nav><a class="act" href="https://github.com/1deter/forest-speedrun-tool">GitHub</a><a class="act" href="https://discord.gg/kCVSq5nXRE">Discord</a></nav>
+  </div></footer>
+  <script src="/app.js"></script>
+  <script src="/replay.js"></script>
   <script src="/map.js" data-map3d-src="/map3d.js" data-world3d-src="/world3d.js"></script>
-  <script src="/admin.js"></script>
+  <script src="/replaymap.js"></script>
+  <script src="/home.js"></script>
+  <script src="/practice.js"></script>
+  <script src="/spot.js"></script>
+  <script src="/category.js"></script>
   <script src="/attempt.js"></script>
   <script src="/compare.js"></script>
-  <script src="/category.js"></script>
-  <script src="/app.js"></script>
+  <script src="/install.js"></script>
+  <script src="/account.js"></script>
+  <script src="/admin.js"></script>
 </body>
 </html>

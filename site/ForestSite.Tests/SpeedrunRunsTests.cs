@@ -119,6 +119,9 @@ public sealed class SpeedrunRunsTests : IDisposable
         Assert.Contains(fake.Urls, u => u.Contains("/leaderboards/" + Categories.SpeedrunGame + "/category/cat1?embed=players") && u.Contains("&var-var1=val1"));
         Assert.Equal(1, fake.Urls.Count(u => u.Contains("/leaderboards/")));   // "mine" has no source: not read
         Assert.Equal(new[] { "run1", "run2", "run3", "run4" }, src.Runs("any-normal").Select(r => r.Id));
+        // The board's address on speedrun.com is the one its answer gave (T-1300).
+        Assert.Equal("https://www.speedrun.com/the_forest", src.BoardUrl(categories.Current("any-normal")));
+        Assert.Equal("", src.BoardUrl(categories.Current("mine")));
         Assert.Equal(new[] { "Bravo", "Charlie" }, src.Runs("any-normal")[3].Players.Select(p => p.Name));
 
         // The network fails: logged by the caller (it throws), the stored runs stay.
@@ -256,11 +259,28 @@ public sealed class SpeedrunRunsTests : IDisposable
         Assert.All(runs, r => Assert.Equal(("speedrun.com", ""), ((string)r!["source"]!, (string)r["id"]!)));
         Assert.Equal("https://www.speedrun.com/the_forest/run/run1", (string)runs[0]!["srcUrl"]!);
         Assert.Equal("", (string)runs[0]!["verdict"]!);
-        // One difficulty's board of several: speedrun.com's runs (the whole category's) are not ranked in.
-        Assert.True(with["difficulties"]!.AsArray().Count > 1);
-        string one = (string)with["difficulties"]!.AsArray()[0]!;
-        var oneBoard = JsonNode.Parse(await http.GetStringAsync("/api/categories/any-normal/board?speedrun=1&difficulty=" + one))!;
-        Assert.DoesNotContain("speedrun.com", oneBoard.ToJsonString());
+        // It follows speedrun.com, which does not split it: one board on the site, whatever difficulty a link names (T-0738, T-1300).
+        const string one = "Peaceful";
+        foreach (string pick in new[] { one, "default" })
+        {
+            var board = JsonNode.Parse(await http.GetStringAsync("/api/categories/any-normal/board?speedrun=1&difficulty=" + pick))!;
+            Assert.Equal(("", 0, 4), ((string)board["difficulty"]!, board["difficulties"]!.AsArray().Count, board["runs"]!.AsArray().Count));
+            Assert.Equal("https://www.speedrun.com/the_forest?x=cat1", (string)board["srcUrl"]!);
+        }
+        // Recent: the same rows with their places, by day.
+        var recent = JsonNode.Parse(await http.GetStringAsync("/api/categories/any-normal/board?speedrun=1&view=recent"))!;
+        Assert.Equal("recent", (string)recent["view"]!);
+        Assert.Equal(new[] { ("Bravo", "2026-03-02"), ("Charlie", "2026-03-02"), ("Wanderer", "2026-02-01"), ("Alpha", "2026-01-05") }.Select(x => x.Item1 + x.Item2),
+            recent["runs"]!.AsArray().Select(r => (string)r!["name"]! + (string)r["at"]!));
+        Assert.Equal(1, (int)recent["runs"]![3]!["rank"]!);
+        // A category of the moderators' own keeps a board per difficulty and has no speedrun.com page.
+        var mine = JsonNode.Parse(await http.GetStringAsync("/api/categories/mine/board?speedrun=1&difficulty=default"))!;
+        Assert.Equal(("Normal", 3, ""), ((string)mine["difficulty"]!, mine["difficulties"]!.AsArray().Count, (string)mine["srcUrl"]!));
+        // The RUNS list: speedrun.com's record, holder and latest day; no runs, no record.
+        var list = JsonNode.Parse(await http.GetStringAsync("/api/categories"))!.AsArray();
+        Assert.Equal(new[] { "any-normal", "mine" }, list.Select(c => (string)c!["id"]!));
+        Assert.Equal((1_201_500L, "Alpha", 4, "2026-03-02"), ((long)list[0]!["record"]!["ms"]!, (string)list[0]!["record"]!["by"]!, (int)list[0]!["runners"]!, (string)list[0]!["latest"]!));
+        Assert.Equal((null, "", 0), (list[1]!["record"], (string)list[1]!["latest"]!, (int)list[1]!["runners"]!));
         // The run file's text board carries them only when asked (speedrun=1), as src lines in board order.
         var asked = CategoryBoard.Parse(await http.GetStringAsync("/api/categories/any-normal/board.txt?speedrun=1"));
         Assert.Equal(new[] { "Alpha", "Wanderer", "Bravo", "Charlie" }, asked.Runs.Select(r => r.Name));

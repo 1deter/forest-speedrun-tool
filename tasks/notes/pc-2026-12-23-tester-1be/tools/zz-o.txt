@@ -1,0 +1,8 @@
+[segment]
+id       = zzo
+name     = zz online
+category = zz
+spawn    = 428.00 78.48 -4.00 180 0
+start    = event first-input
+end      = zone 428.00 78.40 -14.00 2.50
+split    = Finish

@@ -117,6 +117,7 @@ public sealed class Runs
             return res;
         }
         if (!seg.IsTimed) { res.Error = "not a timed segment (no start or end)"; return res; }
+        if (!Placed(seg)) { res.Error = NotPlaced; return res; }
         if (b.Attempts.Count == 0) { SendSpot(b, runnerId, res); return res; }
 
         string route = seg.RouteFingerprint();
@@ -418,6 +419,7 @@ public sealed class Runs
         if (b == null) return (0, false, error);
         string why = SiteProtocol.SubmitRefusal(b.Segment.Id, b.Attempts.Count > 0);
         if (why != null) return (0, false, why);
+        if (!Placed(b.Segment)) return (0, false, NotPlaced);
         // Each waiting submission keeps its file: a cap per runner, so one
         // token cannot fill the disk. A re-submit of a waiting spot replaces.
         if (_store.OpenSubmissions(runnerId, b.Segment.Id) >= MaxOpenSubmissions)
@@ -463,6 +465,7 @@ public sealed class Runs
             if (!bySpot.TryGetValue(r.Segment, out RouteRow cur) || Newer(r, cur)) bySpot[r.Segment] = r;
         }
 
+        var holders = BestHolders();
         var list = new JsonArray();
         foreach (RouteRow r in bySpot.Values.OrderByDescending(x => x.Community).ThenBy(x => x.Category).ThenBy(x => x.Name))
         {
@@ -470,12 +473,44 @@ public sealed class Runs
             list.Add(new JsonObject
             {
                 ["id"] = r.Segment, ["name"] = r.Name, ["category"] = r.Category, ["community"] = r.Community,
-                ["by"] = r.Community ? "" : r.By, ["owner"] = r.Community ? "" : r.Owner, ["runs"] = r.Runs, ["runners"] = r.Runners, ["best"] = Num(r.Best), ["lastRun"] = r.LastRun,
+                ["by"] = r.Community ? "" : r.By, ["owner"] = r.Community ? "" : r.Owner, ["runs"] = r.Runs, ["runners"] = r.Runners, ["best"] = Num(r.Best),
+                ["bestBy"] = holders.GetValueOrDefault((r.Segment, r.Route), ""), ["lastRun"] = r.LastRun,
                 // A community spot can be a plain teleport (no start / end).
                 ["timed"] = !r.Community || ParseBlock(r.Block).IsTimed,
             });
         }
         return list;
+    }
+
+    /// Who holds the best run of every route, under the name the spot's
+    /// board shows (Spot: the person's newest run's, over their installs).
+    private Dictionary<(string, string), string> BestHolders()
+    {
+        var persons = _store.Persons();
+        using var c = _store.Open();
+        // Beside MAX(), SQLite's plain columns are that row's: the newest run's name.
+        var names = new Dictionary<(string, string, string), (string name, string recorded)>();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT segment_id, route, runner_id, runner_name, MAX(recorded) FROM runs WHERE hidden = 0 AND held = 0 GROUP BY segment_id, route, runner_id";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                var key = (r.GetString(0), r.GetString(1), Store.PersonOf(persons, r.GetString(2)));
+                if (!names.TryGetValue(key, out var n) || string.CompareOrdinal(r.GetString(4), n.recorded) > 0) names[key] = (r.GetString(3), r.GetString(4));
+            }
+        }
+        var holders = new Dictionary<(string, string), string>();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = @"SELECT segment_id, route, runner_id FROM
+                (SELECT segment_id, route, runner_id, ROW_NUMBER() OVER (PARTITION BY segment_id, route ORDER BY duration, id) AS place FROM runs WHERE hidden = 0 AND held = 0)
+                WHERE place = 1";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+                if (names.TryGetValue((r.GetString(0), r.GetString(1), Store.PersonOf(persons, r.GetString(2))), out var n)) holders[(r.GetString(0), r.GetString(1))] = n.name;
+        }
+        return holders;
     }
 
     /// One spot: every route (current first), each with its zones, split
@@ -547,6 +582,7 @@ public sealed class Runs
                 Id = s["id"].GetValue<string>(), Name = s["name"].GetValue<string>(), By = s["by"]?.GetValue<string>() ?? "",
                 Owner = s["owner"]?.GetValue<string>() is { } o ? (me != null && Store.PersonOf(persons, o) == me ? asker : o) : "",
                 Runs = s["runs"].GetValue<int>(), Best = s["best"] is null ? float.NaN : (float)s["best"].GetValue<double>(),
+                Version = SpotVersion(s["id"].GetValue<string>()),
             });
         }
         return SiteSpots.Write(list);
@@ -562,6 +598,27 @@ public sealed class Runs
     /// still carries the save when the current route is such a run's. None
     /// such: the current route, as before.
     public string SpotFoseg(string segmentId, string state = null)
+    {
+        if (SpotPick(segmentId, state) is not var (seg, route)) return null;
+        return new SegmentBundle
+        {
+            Segment = seg, StartState = _store.StartStateText(segmentId, route),
+            Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"), PluginVersion = "website",
+        }.Write();
+    }
+
+    /// The list's `version` of a spot (I-0330): 16 hex digits over what
+    /// SpotFoseg gives with no `state`, the `exported` time left out. Null
+    /// for a spot with no route.
+    private string SpotVersion(string segmentId)
+    {
+        if (SpotPick(segmentId, null) is not var (seg, route)) return null;
+        string text = new SegmentBundle { Segment = seg, Exported = "", PluginVersion = "website" }.Write();
+        return Store.Hash(text + "\n" + _store.StartStateHash(segmentId, route)).Substring(0, 16).ToLowerInvariant();
+    }
+
+    /// The route a .foseg is made from, as its segment; null for no spot.
+    private (Segment, string)? SpotPick(string segmentId, string state)
     {
         List<RouteRow> routes = Routes(segmentId);
         if (routes.Count == 0) return null;
@@ -582,11 +639,7 @@ public sealed class Runs
         Segment seg = ParseBlock(pick.Block);
         seg.Name = pick.Name;
         seg.Category = pick.Category;
-        return new SegmentBundle
-        {
-            Segment = seg, StartState = _store.StartStateText(segmentId, pick.Route),
-            Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"), PluginVersion = "website",
-        }.Write();
+        return (seg, pick.Route);
     }
 
     /// Each runner's best on one route, fastest first, for the plugin's
@@ -613,6 +666,38 @@ public sealed class Runs
         }
         entries.Sort((a, b) => a.Duration.CompareTo(b.Duration));
         return SiteBoard.Write(entries);
+    }
+
+    /// A runner's best on every spot's current route (all their linked
+    /// installs) with its place on the spot's board, for the account page.
+    public IEnumerable<BestRun> BestOf(string runnerId)
+    {
+        var persons = _store.Persons();
+        string who = Store.PersonOf(persons, runnerId);
+        var theirs = new HashSet<(string, string)>();
+        using (var c = _store.Open())
+            foreach (string id in persons.Where(p => p.Value == who).Select(p => p.Key).Append(who).Distinct())
+            {
+                using var cmd = c.CreateCommand();
+                cmd.CommandText = "SELECT DISTINCT segment_id, route FROM runs WHERE runner_id = $r AND hidden = 0 AND held = 0";
+                cmd.Parameters.AddWithValue("$r", id);
+                using var rd = cmd.ExecuteReader();
+                while (rd.Read()) theirs.Add((rd.GetString(0), rd.GetString(1)));
+            }
+        if (theirs.Count == 0) yield break;
+
+        var current = new Dictionary<string, RouteRow>();
+        foreach (RouteRow r in Routes(null))
+            if (!current.TryGetValue(r.Segment, out RouteRow cur) || Newer(r, cur)) current[r.Segment] = r;
+        foreach (RouteRow r in current.Values.Where(x => theirs.Contains((x.Segment, x.Route))).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Segment, StringComparer.Ordinal))
+        {
+            // The board's own order (Spot): each person's best, fastest first.
+            var board = RunsOn(r.Segment, r.Route).GroupBy(x => Store.PersonOf(persons, x.Runner))
+                .Select(g => (Who: g.Key, Best: g.OrderBy(x => x.Duration).First())).OrderBy(x => x.Best.Duration).ToList();
+            int i = board.FindIndex(x => x.Who == who);
+            if (i < 0) continue;
+            yield return new BestRun("spot", "/spot/" + Uri.EscapeDataString(r.Segment), r.Name, "", (long)Math.Round(board[i].Best.Duration * 1000.0), i + 1, board[i].Best.Flagged);
+        }
     }
 
     /// One runner's runs on one route (all their linked installs), fastest first.
@@ -656,7 +741,7 @@ public sealed class Runs
             for (int i = 0; i < a.Samples.Count; i = i + every < a.Samples.Count || i == a.Samples.Count - 1 ? i + every : a.Samples.Count - 1)
             {
                 RunSample s = a.Samples[i];
-                path.Add(new JsonArray(R(s.T), R(s.P.x), R(s.P.y), R(s.P.z), R(s.Speed)));
+                if (float.IsFinite(s.T) && Finite(s.P) && float.IsFinite(s.Speed)) path.Add(new JsonArray(R(s.T), R(s.P.x), R(s.P.y), R(s.P.z), R(s.Speed)));
             }
         JsonObject o = RunJson(r, r.Splits.Length + 1, r.Name, 0);
         o["segment"] = r.SegmentId;
@@ -898,7 +983,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         for (int i = 0; i < list.Count; i++)
         {
             RunBuilding b = list[i];
-            JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : JsonValue.Create(R(ends[i]));
+            JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : R(ends[i]);
             buildings.Add(new JsonArray(R(b.T), b.State, b.Kind, R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
                                         R(b.Size.x), R(b.Size.y), R(b.Size.z), R(b.Center.x), R(b.Center.y), R(b.Center.z),
                                         R(b.Euler.x), R(b.Euler.z), until));
@@ -914,9 +999,23 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
     }
 
     /// NaN (unknown) as null.
-    private static JsonNode Num(float f) => float.IsNaN(f) || float.IsInfinity(f) ? null : JsonValue.Create(R(f));
+    private static JsonNode Num(float f) => float.IsNaN(f) || float.IsInfinity(f) ? null : JsonValue.Create(Math.Round((double)f, 3));
 
-    private static double R(float f) => Math.Round((double)f, 3);
+    /// A number for the pages; null for NaN / infinity, which JSON cannot hold:
+    /// one in a stored run or zone made its whole page a 500 (I-0590).
+    private static JsonNode R(float f) => Num(f);
+
+    private static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+
+    private const string NotPlaced = "a zone or the spawn has a position or size that is not a number";
+
+    /// Every zone and the spawn are real places.
+    private static bool Placed(Segment seg)
+    {
+        bool Real(Trigger t) => Finite(t.Position) && Finite(t.Extents) && float.IsFinite(t.Radius) && float.IsFinite(t.Yaw) &&
+                                (t.Points ?? new Vector2[0]).All(p => float.IsFinite(p.x) && float.IsFinite(p.y));
+        return Real(seg.Start) && Real(seg.End) && seg.Checkpoints.All(Real) && (!seg.HasSpawn || Finite(seg.SpawnPosition));
+    }
 
     public static Segment ParseBlock(string block)
     {
@@ -937,6 +1036,10 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         return s.Length > n ? s.Substring(0, n) : s;
     }
 }
+
+/// One line of the account page's BEST RUNS: Kind "run" (a category's board)
+/// or "spot"; Href the page it opens.
+public sealed record BestRun(string Kind, string Href, string Name, string Difficulty, long Ms, int Place, bool Flagged);
 
 public static class Json
 {
