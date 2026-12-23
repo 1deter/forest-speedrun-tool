@@ -155,3 +155,7 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 ## T-1595 A slowed-down replay late in a long run
 
 - Watch a run longer than 70 minutes (the 40-minute stopwatch run of T-1395 left to go on will do), uploads off. Seek past 1:10:00, speed 0.1x: over 60 s on a stopwatch the replay's clock moves on 6 s (it was off before, most at a high frame rate). The same at 0.25x: 15 s. The body and the camera move evenly, sounds do not cut.
+
+## T-1596 A replay does not mark the session as modded
+
+- Practice file on, uploads off: WATCH any run to its end, ESC, wait 10 s. No "Mods: other code is running" line in the log, no "Mods:" on the HUD. Finish a spot run: its saved .run file has no "Mods Detected" line.

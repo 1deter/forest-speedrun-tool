@@ -783,6 +783,35 @@ def check_web_requests(hits):
             for path, n in hits]
 
 
+# ---------------------------------------------------------------- our Harmony ids
+
+HARMONY_NEW = re.compile(r"\bnew\s+Harmony\s*\(\s*([^)\n]*)")
+HARMONY_ID_SET = re.compile(r"\b(_?harmonyId)\s*=(?!=)\s*([^;\n]*)")
+HARMONY_ID_OK = re.compile(r"^(_?harmonyId|(OverlayPlugin\.)?PluginGuid)\b")
+HARMONY_NO_ID = re.compile(r"\bHarmony\s*\.\s*CreateAndPatchAll\s*\(")
+
+
+def harmony_id_hits(path, text):
+    """[(path, line, code)] of every Harmony made with an id that does not start with the plugin's GUID, or with none."""
+    out = []
+    for n, l in enumerate(strip_block_comments(text).splitlines(), 1):
+        c = strip_comment(l)
+        ids = [m.group(1) for m in HARMONY_NEW.finditer(c)] + [m.group(2) for m in HARMONY_ID_SET.finditer(c)]
+        if HARMONY_NO_ID.search(c) or any(not HARMONY_ID_OK.match(i.strip()) for i in ids):
+            out.append((path, n, c.strip()))
+    return out
+
+
+def check_harmony_ids(hits):
+    return [Problem("%s:%d makes a Harmony whose id is not the plugin's: %s" % (path, n, code),
+                    "the session check takes a patch for ours only when its owner starts with OverlayPlugin.PluginGuid "
+                    "(PlatformPatches.IsOurs); any other id is named as another mod, on the HUD and on every run "
+                    "recorded after it (forestoverlay.nightswap, v0.24.492 to v0.24.494)",
+                    "start the id with OverlayPlugin.PluginGuid or the harmonyId handed to Install: "
+                    "new Harmony(harmonyId + \".name\")")
+            for path, n, code in hits]
+
+
 # ---------------------------------------------------------------- bot globalization
 
 BOT_CSPROJ = "bot/ForestBot/ForestBot.csproj"
@@ -1373,6 +1402,7 @@ def main(argv=None):
     probs += check_lifecycle(lifecycle_hits())
     probs += check_bot_globalization(read(BOT_CSPROJ))
     probs += check_web_requests([h for p, t in src_texts() for h in web_request_hits(p, t)])
+    probs += check_harmony_ids([h for p, t in src_texts() for h in harmony_id_hits(p, t)])
     probs += check_render([h for p, t in src_texts() for h in render_hits(p, t)])
     probs += check_raw_gui([h for p, t in src_texts() for h in raw_gui_hits(p, t)])
     probs += check_mojibake(tracked_text())

@@ -65,7 +65,7 @@ namespace ForestOverlay.Game
             _get3D = ev.GetMethod("get3DAttributes", inst);
             _getPath = desc.GetMethod("getPath", inst);
             _isOneshot = desc.GetMethod("isOneshot", inst);
-            _harmony = new Harmony("forestoverlay.soundprobe");
+            _harmony = new Harmony(OverlayPlugin.PluginGuid + ".soundprobe");
             _harmony.Patch(start, Own("StartPrefix"));
             Way(0, GameBridge.FindGameType("FMOD_StudioEventEmitter"), "StartEvent", 0);
             Way(1, GameBridge.FindGameType("FMOD_AnimationEventHandler"), "playFMODEvent", 1);
