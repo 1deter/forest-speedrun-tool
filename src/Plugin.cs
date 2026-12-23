@@ -108,6 +108,7 @@ namespace ForestOverlay
                 {
                     Logger.LogWarning("ModAPI: its Assembly-CSharp is not repaired this launch (the patcher was just installed) - overlay off until the game is restarted.");
                     _notice.Show(NoticeKind.Waits, ModApiWhat, ModApiWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
                 if (modApi == ModApi.Repair.Failed)
@@ -207,6 +208,16 @@ namespace ForestOverlay
             {
                 Logger.LogError("Awake() threw - overlay will be inert: " + ex);
             }
+        }
+
+        // A new install that stopped before its modules (ModAPI) wrote only a
+        // default config: gone again, so the restart is still its first launch
+        // and not an update (no "NEW LOOK", no practice file fetched unasked).
+        private void ForgetNewInstall()
+        {
+            if (PracticePack.InstallExisted) return;
+            try { File.Delete(Config.ConfigFilePath); }
+            catch (Exception ex) { Logger.LogWarning("Could not put the new config file off to the next launch: " + ex.Message); }
         }
 
         // ------------------------------------------------------------------

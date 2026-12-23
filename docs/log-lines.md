@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1734 log calls.
+337 prefixes from 1735 log calls.
 
 ## `ActionRecorder`
 
@@ -414,6 +414,13 @@ Meaning: A saved run's packed copy (T-1231) could not be made or did not read ba
 Written by AttemptStore.cs; warning.
 
 - warning `Could not pack <..> (it stays as text): <ex.Message>` (x2)
+
+## `Could not put the new config file off to the next launch`
+
+Meaning: A new install stopped by ModAPI could not remove the config file it had just written; the next launch counts as an update.
+Written by Plugin.cs; warning.
+
+- warning `Could not put the new config file off to the next launch: <ex.Message>`
 
 ## `Could not read`
 
