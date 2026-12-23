@@ -8239,6 +8239,25 @@ Why the tool switch's relaunch first came back without ForestOverlay
   the `.vbs` cannot be written. The `Update: relaunch route - ...` line says
   which route ran and why not the hidden one. Still to prove: no console window, the game back with
   BepInEx, `Running` going `0x0`.
+- **Steam can go on counting a game that has ended** (PC tester,
+  2026-12-23, v0.24.499; one PC, cause not proved): the process gone,
+  `Running` still `0x1`, every start refused ("Game already running",
+  `AppError_16`) until Steam is restarted. What an exe start does then:
+  without a `steam_appid.txt` in the folder the game asks Steam itself, is
+  refused and ends after about 10 s; with `SteamAppId` and `SteamGameId` =
+  242760 in its environment it stays up with Steam (build id 20229486, two
+  of two). With the file, right after a refused start: `SteamAPI_Init()
+  failed`, the title keeps the placeholder 12345678 and the game reads the
+  saves folder `0`, so the slots look empty.
+- **What the restart script does with that (T-1750, not yet proved
+  live)**: `Running` still `0x1` 15 s after the game ended and steam.exe
+  there -> Steam is not asked, the exe starts at once with the two
+  variables. Steam not running at all -> the exe without them, so that the
+  game starts Steam. After an exe start it watches for 60 s: not up for
+  20 s in a row -> a console window says to restart Steam and start the game
+  there. A game the script started itself carries `FORESTOVERLAY_RELAUNCH`
+  and logs at the title whether it has Steam (`SteamManager.Initialized`);
+  without it the notice STARTED WITHOUT STEAM says what to do.
 
 ## The Options display mode row (IL, 2026-12-12, T-0587)
 
