@@ -43,16 +43,17 @@ namespace ForestOverlay.Modules
         {
             if (!_farViewsCfg.Value || !_replayWorldCfg.Value || GameLoading.Now || MenuClose.Multiplayer() || _replayCam.Camera == null) return;
             Vector3 at = _replayCam.Camera.transform.position;
-            bool began = _farViews.Lent;
+            bool on = _farViews.Lent;
             _farViews.Lend(at);
             if (!_farViews.Lent) return;
-            if (!began) { _nearAt = _restsAt = at; _farStood = Ctx.Bridge.StandsOnGround(); }
+            if (!on) { _nearAt = _restsAt = at; _farStood = Ctx.Bridge.StandsOnGround(); }
             if ((at - _restsAt).sqrMagnitude > 0.25f) { _restsAt = at; _restsFrom = Time.unscaledTime; }
-            if (!_clock.Paused && !_barScrub) _nearAt = at;
-            else if (!_barScrub && Time.unscaledTime - _restsFrom > RestsFor && (at - _nearAt).sqrMagnitude > FarFrom * FarFrom)
+            // While it plays the views follow the camera, and only a jump is further than that in one frame.
+            bool far = (at - _nearAt).sqrMagnitude > FarFrom * FarFrom;
+            if (!_barScrub && (!_clock.Paused || far && Time.unscaledTime - _restsFrom > RestsFor))
             {
                 _nearAt = at;
-                WorldPace.Settle();
+                if (far) WorldPace.Settle();
             }
             if (!_farHeld && (at - PlayerPosition()).sqrMagnitude < FarFrom * FarFrom) return;
             _farHeld = true;

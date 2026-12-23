@@ -162,6 +162,7 @@ namespace ForestOverlay.Game
                 Take();
                 GreebleKeeper.Lend();
                 _own = _place();
+                _restores = ReplayEnemies.Restores;   // here, not at the end: a restore that ends the replay has counted by then
                 _lent = true;
             }
             _look(camera);
@@ -191,7 +192,6 @@ namespace ForestOverlay.Game
                 catch (Exception e) { Say(e); }
             }
             _log.LogInfo("Replay far views: " + _back + " of " + _loan.Count + " plant zone(s) put back as they were, and the sticks around " + trees + " tree(s).");
-            _restores = ReplayEnemies.Restores;
             _until = Time.time + LookAgain;
         }
 
@@ -366,7 +366,7 @@ namespace ForestOverlay.Game
                         int at = f._managers[m].First + i;
                         if (data == null) continue;
                         // In view since the replay began: these marks are what was taken before it.
-                        if (f._loan.Unread(at)) f._loan.Read(at, f._seed(data), f.StatesOf(data), f.PlantsOf(f._zoneOf(data) as Component));
+                        if (f._loan.Unread(at)) f._loan.Read(at, f._seed(data), f.StatesOf(data), null);   // its own list doesn't know them yet: made anew
                         if (!f._loan.Writes(at, f._seed(data), f._states(data))) continue;
                         f._setSeed(data, f._loan.Seed(at));
                         f._setStates(data, f._loan.States(at));

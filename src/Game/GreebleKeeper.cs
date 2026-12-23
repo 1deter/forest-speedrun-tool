@@ -224,8 +224,13 @@ namespace ForestOverlay.Game
             foreach (KeyValuePair<int, LentZone> one in _lent) if (one.Value.Read) Pending.Add(one.Value.Record);
             int read = Pending.Count, matched;
             _lent = null;
+            // One still waiting for a restore wins: its zone has drawn nothing since, what was read is the pool's.
             for (int i = 0; i < Aside.Count; i++)
-                if (GreebleRecord.IndexAt(Pending, Aside[i].X, Aside[i].Y, Aside[i].Z) < 0) Pending.Add(Aside[i]);
+            {
+                int at = GreebleRecord.IndexAt(Pending, Aside[i].X, Aside[i].Y, Aside[i].Z);
+                if (at < 0) Pending.Add(Aside[i]);
+                else Pending[at] = Aside[i];
+            }
             Aside.Clear();
             GiveLive(out matched);
             return read;
