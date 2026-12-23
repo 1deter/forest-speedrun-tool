@@ -180,6 +180,14 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return code;
     }
 
+    /// Whose sign-in code this is, without spending it (the page asks "Sign in
+    /// as X?" first); null for what UseSignInCode refuses.
+    public string SignInCodeRunner(string code) =>
+        string.IsNullOrEmpty(code) || code.Length > 64 ? null
+            : Scalar("SELECT c.runner_id FROM sign_in_codes c JOIN runners r ON r.id = c.runner_id " +
+                     "WHERE c.code_hash = $h AND c.expires >= $now AND r.banned = 0",
+                     ("$h", Hash(code)), ("$now", Now())) as string;
+
     /// Spends a sign-in code: a new session token and its runner, or null
     /// for an unknown, used or expired code, or a banned runner.
     public (string token, string runner)? UseSignInCode(string code)

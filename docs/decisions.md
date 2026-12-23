@@ -1830,6 +1830,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   private attempts in a browser signed in as them. Claude's pick of the
   how: the game's Settings > Network > *Sign in on the website* opens a
   one-time link (2 minutes), no password.
+  **The link asks "Sign in as X?" first** (author, 2026-12-23: "Sign in as X
+  is okay I guess, but people shouldn't be sharing the links in the first
+  place"): a link somebody else sent signed its reader in as the sender with
+  no question. Not asked when the browser is that runner's already.
   **Plus an optional speedrun.com key** (author, 2026-12-12, T-0653, after
   weighing that the key acts for the runner on speedrun.com's API and that
   speedrun.com has no OAuth): a game-signed-in browser links the account
