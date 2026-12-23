@@ -92,7 +92,10 @@ let cleanup = null;
 /// warning (Discord's unsaved-changes bar); closing or reloading the tab asks the browser.
 let unsaved = null;
 let shownPath = location.pathname;
+/// Bumped by every page change: a page whose data comes after the viewer left it draws nothing.
+let visit = 0;
 function route() {
+  visit++;
   if (cleanup) { cleanup(); cleanup = null; }
   unsaved = null;
   shownPath = location.pathname;
@@ -146,11 +149,13 @@ function failed(e) { view.replaceChildren(el("p", { class: "error" }, "Could not
 async function homePage() {
   document.title = "Forest Practice Runs";
   loading();
+  const mine = visit;
   let spots;
   // The official runs (T-0223) never keep the spots from showing.
   const officialAsked = api("/official").catch(() => []);
-  try { spots = await api("/spots"); } catch (e) { return failed(e); }
+  try { spots = await api("/spots"); } catch (e) { return mine === visit ? failed(e) : undefined; }
   const official = await officialAsked;
+  if (mine !== visit) return;
 
   const list = el("div"), officialBox = el("div", { class: "official" });
   const search = el("input", { class: "search", type: "search", placeholder: "Search spots", "aria-label": "Search spots" });
@@ -389,8 +394,10 @@ function mapViews(canvas, map, hint, empty, hooks) {
 
 async function spotPage(id, routeId) {
   loading();
+  const mine = visit;
   let spot;
-  try { spot = await api("/spots/" + encodeURIComponent(id)); } catch (e) { return failed(e); }
+  try { spot = await api("/spots/" + encodeURIComponent(id)); } catch (e) { return mine === visit ? failed(e) : undefined; }
+  if (mine !== visit) return;
   document.title = spot.name + " · Forest Practice Runs";
   const r = spot.routes.find(x => x.route === routeId) || spot.routes[0];
 

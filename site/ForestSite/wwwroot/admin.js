@@ -45,15 +45,17 @@ async function adminPage(tab) {
   document.title = "Admin · Forest Practice Runs";
   if (!adminToken()) return adminSignIn("");
   loading();
+  const mine = visit;
   let me;
   try { me = await adminCall("GET", "/check"); }
-  catch (e) { return adminSignIn(e.denied ? "That token was refused." : "Could not reach the site: " + e.message); }
+  catch (e) { if (mine !== visit) return; return adminSignIn(e.denied ? "That token was refused." : "Could not reach the site: " + e.message); }
 
   let subs, flagged, runners, spots;
   try {
     [subs, flagged, runners, spots] = await Promise.all([adminCall("GET", "/submissions"), adminCall("GET", "/flagged"),
       adminCall("GET", "/runners"), api("/spots")]);
-  } catch (e) { return failed(e); }
+  } catch (e) { return mine === visit ? failed(e) : undefined; }
+  if (mine !== visit) return;   // before a tab's view, which may guard its unsaved changes
 
   const tabs = [
     ["submissions", "Submissions", subs.filter(s => s.status === "open").length],
@@ -79,7 +81,8 @@ async function adminPage(tab) {
       : tab === "perf" ? perfView(await adminCall("GET", "/perf" + perfQuery()))
       : tab === "allowed" ? allowedView(await adminCall("GET", "/allowed"))
       : tab === "categories" ? categoriesView(await adminCall("GET", "/categories"), spots) : submissionsView(subs);
-  } catch (e) { return failed(e); }
+  } catch (e) { return mine === visit ? failed(e) : undefined; }
+  if (mine !== visit) return;
 
   show(
     el("div", { class: "adminbar" },
