@@ -631,6 +631,7 @@ namespace ForestOverlay.Modules
                 else _keep.Drop("another spot was restored");
                 _savestates.RestoreStartState(s, delegate(string error)
                 {
+                    if (error == SavestateModule.GameLeft) { _keep.Drop(error); return; }   // no teleport in the next game
                     // Keep loaded: the player as the restore left it, before
                     // the teleport (T-0212).
                     if (s.KeepLoaded && error == null)

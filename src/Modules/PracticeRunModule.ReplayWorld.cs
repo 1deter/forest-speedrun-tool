@@ -379,6 +379,12 @@ namespace ForestOverlay.Modules
         {
             if (seq != _watchSeq || !_watchPending) return;   // a restart or a Go since
             _watchPending = false;
+            if (error == SavestateModule.GameLeft)
+            {
+                _placeKept = false;
+                Ctx.Log.LogInfo("Replay camera: not started - " + error + ".");
+                return;
+            }
             if (PlayerRef.AtTitleScreen)
             {
                 // The load from the title did not happen: never a camera over the title's scene.

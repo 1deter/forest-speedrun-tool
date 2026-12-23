@@ -1472,12 +1472,14 @@ namespace ForestOverlay.Modules
             while (Time.realtimeSinceStartup - start < 30f &&
                    (Time.realtimeSinceStartup - start < 1f || !EndgameLoader.Settled()))
             {
+                if (LeftGame) { _busy = false; GaveUp("restore " + what + " in place", after); yield break; }
                 if (Ctx.Player.Found && at != Vector3.zero) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
                 yield return null;
             }
             // The new scene's objects wake over the next frames.
             yield return null;
             yield return null;
+            if (LeftGame) { _busy = false; GaveUp("restore " + what + " in place", after); yield break; }
             bool loaded = EndgameLoader.Settled();
             Ctx.Log.LogInfo("Savestate restore " + what + " in place: " + note + " - " +
                             (loaded ? "loaded" : "still not loaded, restoring anyway") + " after " +
@@ -1485,6 +1487,19 @@ namespace ForestOverlay.Modules
             _busy = false;
             _endgameTried = true;
             RestoreInPlace(data, unloadStreaming, presentPickups, what, savedInCave, file, after);
+        }
+
+        /// What `done` gets when the game the restore was for was left (the title, or another load) before it
+        /// was through: nothing of it may touch the next game, a teleport to the spot included.
+        public const string GameLeft = "the game was left before the restore was through";
+
+        // The flag goes down as the title or a level starts (docs/game-notes.md, Scene.FinishGameLoad).
+        private bool LeftGame { get { return PlayerRef.AtTitleScreen || !_bridge.GameLoadFinished; } }
+
+        private void GaveUp(string what, Action<string> after)
+        {
+            Ctx.Log.LogInfo("Savestate " + what + ": given up - " + GameLeft + ".");
+            if (after != null) after(GameLeft);
         }
 
         private IEnumerator ReplayCutscene(SavestateFile f, bool stand, Vector3 at, Starter start, string what, string of)
@@ -2244,6 +2259,14 @@ namespace ForestOverlay.Modules
             string missing = "";
             while (Time.realtimeSinceStartup - start < 30f)
             {
+                if (LeftGame)
+                {
+                    FullCapacityWatch.RestoreEnded();
+                    RestoreClock.Ended();
+                    _holdingLoaded = false;
+                    GaveUp("after the load", after);
+                    yield break;
+                }
                 missing = "";
                 int loading = 0;
                 try
