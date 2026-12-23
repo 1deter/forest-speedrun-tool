@@ -3618,6 +3618,14 @@ finish counts as a new best.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.
+- **The picture and the finish card** (T-1355, tester-1 2026-12-23): the
+  wait begins with the body and camera put where the player is, and again
+  as the world stops, because the game only eases them there in game time.
+  The last run's finish card closes as the wait after a restart begins, as
+  it would lie over the spot he asked for (the thread's choice). Not after
+  the auto-restart, which comes on its own 1.2 s after the finish: there it
+  stays until the next clock starts. The splits panel keeps the last times
+  until then in both, as before.
 - `[Runs] HoldFreezesWorld`, config only, on. No row (a row needs a mock).
 - The coordinator (2026-12-22 11:49 UTC) agreed to time scale 0 if the PC
   shows: looking around and whatever the hold allows today still work,

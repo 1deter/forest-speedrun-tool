@@ -126,7 +126,8 @@ concept before changing its feature. Where the code lives:
   (T-1346, `Data/FirstInputGate`, `InputGuard`). At a spot on the ground he
   stands through the wait: no fall, no landing (T-1347).
 - **A finish shows the results panel** (`Data/RunResults`), auto-restart
-  or not; it closes when the next run's clock starts. A run resumed from
+  or not; it closes when the next run's clock starts, or as he restarts
+  into the wait for the first input (T-1355; not the auto-restart). A run resumed from
   a checkpoint gets one too: only the rows it ran, golds among them, "from
   checkpoint N - practice, not a PB" (author, 2026-10-15, T-0036). The
   auto-restart's 1.2 s toast shows only with `[Splits] ResultsPanel` off.

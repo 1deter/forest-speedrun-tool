@@ -31,6 +31,14 @@ namespace ForestOverlay.Data
                    cause == "keep loaded restart" || cause == "auto-restart";
         }
 
+        /// The last run's finish card goes as the wait begins (T-1355): it would lie over
+        /// the spot he asked for. Not after the auto-restart, which comes on its own
+        /// 1.2 s after the finish: there the card stays until the next clock starts.
+        public static bool ClosesCard(string cause)
+        {
+            return IsRestartCause(cause) && cause != "auto-restart";
+        }
+
         /// Whether a restart holds (T-0570, author 2026-12-09): only when
         /// the clock is running already (`clockRunning`: a checkpoint
         /// restore resumes it) or the segment's start is the first-input

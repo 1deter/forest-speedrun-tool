@@ -260,7 +260,9 @@ namespace ForestOverlay.Modules
             if (!_timer.PlaceAtSpot(_practice.CurrentSegment, source, cause)) return;
             // A restart holds when the clock starts on the first input
             // (T-0570); a Go (a plain teleport) never does.
-            if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start", false);
+            if (!RestartHold.IsRestartCause(cause)) return;
+            BeginRestartHold("start", false);
+            if (_restartHold.Holding && RestartHold.ClosesCard(cause)) _timer.CloseResults();
         }
 
         /// Go to (T-0451): the timer as after a Go to a plain spot - a running attempt kept as

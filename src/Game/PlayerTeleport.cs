@@ -269,6 +269,47 @@ namespace ForestOverlay.Game
             if (_allowJumpField != null) _allowJumpField.SetValue(fpc, true);
         }
 
+        // The body, which carries the camera, is no plain child of the player:
+        // ForceLocalPosZero.LateUpdate keeps its own world position and eases it
+        // to the player's (SmoothDamp, 0.06 s), so at time scale 0 it never
+        // comes along (T-1355, IL and live). ForcedUpdate puts it there at once;
+        // the speed it had goes to zero too, as in the game's own snap branch.
+        private static Type _bodyFollowType;
+        private static MethodInfo _bodySnap;
+        private static FieldInfo _bodySpeed;
+        private static bool _snapFailed;
+
+        /// The body and the camera where the player is, now.
+        public static void SnapView(this GameBridge bridge)
+        {
+            try
+            {
+                Component fpc = bridge.Fpc;
+                if (fpc == null) return;
+                ResolveFall(fpc.GetType());
+                Animator a = _playerAnimator != null ? _playerAnimator.GetValue(null) as Animator : null;
+                // Switched off (a cutscene, a ride): then the body is a plain child.
+                Behaviour follow = a != null ? a.GetComponent("ForceLocalPosZero") as Behaviour : null;
+                if (follow == null || !follow.enabled) return;
+                if (_bodyFollowType != follow.GetType())
+                {
+                    _bodyFollowType = follow.GetType();
+                    _bodySnap = _bodyFollowType.GetMethod("ForcedUpdate", Inst, null, Type.EmptyTypes, null);
+                    _bodySpeed = _bodyFollowType.GetField("velRef", Inst);
+                    if (_bodySnap == null) bridge.Log.LogWarning("Hold: the body's snap was not found - the picture may stay behind while a spot waits.");
+                }
+                if (_bodySnap == null) return;
+                _bodySnap.Invoke(follow, null);
+                if (_bodySpeed != null) _bodySpeed.SetValue(follow, Vector3.zero);
+            }
+            catch (Exception ex)
+            {
+                if (_snapFailed) return;
+                _snapFailed = true;
+                bridge.Log.LogWarning("Hold: moving the picture to the player failed: " + (ex.InnerException ?? ex).Message);
+            }
+        }
+
         private static Component FindHeadBob(Component fpc)
         {
             Type t = GameBridge.FindGameType("FirstPersonHeadBob");
