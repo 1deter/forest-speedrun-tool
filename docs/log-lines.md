@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-337 prefixes from 1735 log calls.
+338 prefixes from 1739 log calls.
 
 ## `ActionRecorder`
 
@@ -447,6 +447,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Could not read checkpoint practice segments: <ex.Message>`
+
+## `Could not read the attempt count`
+
+Meaning: A spot's started.txt is there but could not be read: ATTEMPTS shows the finished runs only, and the file is read again before the next start is written.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not read the attempt count: <ex.Message>`
 
 ## `Could not read the pinned attempts`
 
@@ -1049,7 +1056,7 @@ Meaning: The HUD profiles (T-0019, files in config/ForestOverlay/hud): which one
 Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 
 - warning `HUD profile '<..>': <..> not moved (<ex.Message>)`
-- warning `HUD profile '<name>' not read (<ex.Message>) - the default look.`
+- warning `HUD profile '<name>' not read (<ex.Message>) - the default look until it can be read.`
 - warning `HUD profile '<name>' not saved: <ex.Message>`
 - warning `HUD profile: '<name>' not found in <_dir> - using <..>.`
 - info `HUD profile: <..> - <..> moved to its new default.`
@@ -1059,6 +1066,7 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
 - info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
+- info `HUD profile: <name> read now.`
 - info `HUD profile: <name> was made at <fw>x<fh> - positions and sizes converted to <tw>x<th><..>`
 - info `HUD profile: Default made from the current HUD settings and layout.`
 - warning `HUD profile: could not tidy after an interrupted write: <ex.Message>`
@@ -2291,6 +2299,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - <error>.`
 - info `Replay camera: not started - <why> while the cave came in.`
 - info `Replay camera: not started - cancelled.` (x2)
 - warning `Replay camera: not started - still at the title screen (<..>).`
@@ -2807,6 +2816,7 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - info `Savestate <what>: captured <..> s into cutscene '<f.Cutscene>', but no cutscene began within <CutsceneWait> s of the restore - nothing fast-forwarded.`
 - info `Savestate <what>: cutscene '<..>' <..> in <..> s real time<..>.`
 - info `Savestate <what>: cutscene '<running>' began, not the captured '<f.Cutscene>' - left at normal speed.`
+- info `Savestate <what>: given up - the game was left before the restore was through.`
 - info `Savestate <what>: scene load started.`
 - info `Savestate: <..> - <done>.`
 - info `Savestate: <what> restores with a Full load - <why>.`
