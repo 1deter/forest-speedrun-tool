@@ -119,6 +119,10 @@ namespace ForestOverlay.Modules
         /// changes: a run in progress is void from here (author, v0.24.11:
         /// the clock ran on through a load restore until it finished).
         public Action OnRestartStarting;
+
+        /// Restarts whose start state failed to restore ("teleported only"), counted: a replay left at
+        /// OnRestartStarting reads it at the placement that follows (I-0526).
+        public int StartsNotRestored { get; private set; }
         /// Raised before a Go to moves the player off to typed coordinates (T-0451): a timed
         /// attempt ends as unfinished, nothing is armed until the next Go or restart.
         public Action OnLeavingSpot;
@@ -639,6 +643,7 @@ namespace ForestOverlay.Modules
                         if (took.Length > 0) { _keep.Drop(took); Ctx.Log.LogWarning("Restart '" + s.Id + "': keep loaded off for now - " + took + "."); }
                     }
                     else if (error != null) _keep.Drop("the last restore failed");
+                    if (error != null) StartsNotRestored++;
                     // A restored state has set the cave state from its file;
                     // the terrain guess below can be wrong at a cave mouth.
                     PlaceAt(s, error != null);
@@ -824,6 +829,9 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.Run.Refuse("go", "Go (teleport)")) { _status = _refusedByRun = Ctx.Run.RefusedText("Go"); return; }
             if (s == null || !s.HasSpawn) { _status = NoSpawn; return; }
+            // A restore under way (a Restart, a WATCH loading its start) would land after the teleport,
+            // with its start's place and bag: refused as Restart and Go to are (I-0527).
+            if (_savestates != null && _savestates.Busy) { _status = StillLoading; return; }
             PlaceCause.Set("Go");
             PlaceAt(s, true);
         }

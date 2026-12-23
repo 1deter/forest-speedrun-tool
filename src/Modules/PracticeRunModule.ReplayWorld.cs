@@ -141,6 +141,7 @@ namespace ForestOverlay.Modules
         private void KeepPlace(bool atTitle, List<int> hands)
         {
             if (_placeKept) return;
+            DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
             _fromTitle = atTitle;
             _titleSpot = null;
@@ -483,7 +484,7 @@ namespace ForestOverlay.Modules
                 {
                     List<int> hands = _before.Hands;
                     Func<string> bag, logs;
-                    BagSteps(out bag, out logs);
+                    BagSteps(TakeItems(), TakeRemembered(), out bag, out logs);
                     if (bag != null || hands != null)
                     {
                         string now = _practice.HandsBack(hands, bag, logs);
@@ -513,7 +514,7 @@ namespace ForestOverlay.Modules
             // there too (Equip reads HasLogs), the watcher's lifted once the hands are filled, then the
             // weapon the logs had put away is remembered again (T-1351).
             Func<string> bag, logs;
-            BagSteps(out bag, out logs);
+            BagSteps(TakeItems(), TakeRemembered(), out bag, out logs);
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
@@ -524,11 +525,10 @@ namespace ForestOverlay.Modules
         /// The two steps of giving the watcher's bag back around HandsBack (null when no items were
         /// taken): the counts, upgrades and the start's extra logs before the hands are filled, the
         /// watcher's logs and the hands' memory after.
-        private void BagSteps(out Func<string> bag, out Func<string> logs)
+        private void BagSteps(PlayerKeep items, List<string> remembered, out Func<string> bag, out Func<string> logs)
         {
-            PlayerKeep items = _itemsReturning = _statsBefore.ItemsOnly();
-            List<string> remembered = _rememberedReturning = _rememberedBefore;
-            _rememberedBefore = null;
+            _itemsReturning = items;
+            _rememberedReturning = remembered;
             bag = items == null ? null : (Func<string>)delegate
             {
                 string down = items.LogsDown();
@@ -628,7 +628,57 @@ namespace ForestOverlay.Modules
             _placeKept = false;
         }
 
-        private void OnRestartDuringReplay() { LeaveReplayToTheRunner("a restart"); }
+        private PlayerKeep TakeItems() { return _statsBefore.ItemsOnly(); }
+
+        private List<string> TakeRemembered()
+        {
+            List<string> r = _rememberedBefore;
+            _rememberedBefore = null;
+            return r;
+        }
+
+        // A restart that restores a start leaves the replay before its restore: the watcher's own bag
+        // is held until its placement, given back there if the restore failed (I-0526).
+        private PlayerKeep _heldItems;
+        private List<int> _heldHands;
+        private List<string> _heldRemembered;
+        private int _heldFailures;
+        private bool _bagHeld;
+
+        private void OnRestartDuringReplay()
+        {
+            DropHeldBag();
+            if (!_ownRestore && _placeKept && !_fromTitle && (_camOn || _wallsWait))
+            {
+                _heldItems = TakeItems();
+                _heldHands = _before.Hands;
+                _heldRemembered = TakeRemembered();
+                _heldFailures = _practice.StartsNotRestored;
+                _bagHeld = true;
+            }
+            LeaveReplayToTheRunner("a restart");
+        }
+
+        /// At the placement after such a restart: the held bag back where they stand when its start
+        /// was not restored ("teleported only"), else dropped (the start's bag is the restart's).
+        private void DropHeldBag() { _bagHeld = false; _heldItems = null; _heldHands = null; _heldRemembered = null; }
+
+        private void HeldBagAtPlacement()
+        {
+            if (!_bagHeld) return;
+            _bagHeld = false;
+            PlayerKeep items = _heldItems;
+            List<int> hands = _heldHands;
+            List<string> remembered = _heldRemembered;
+            DropHeldBag();
+            if (_practice.StartsNotRestored == _heldFailures) return;
+            if (!Ctx.Player.Found || PlayerRef.AtTitleScreen || Ctx.Run.Active) return;
+            if (items == null && hands == null) return;
+            Func<string> bag, logs;
+            BagSteps(items, remembered, out bag, out logs);
+            string now = _practice.HandsBack(hands, bag, logs);
+            Ctx.Log.LogInfo("Replay camera: the start was not restored, the bag from WATCH back where they stand" + (now.Length > 0 ? " - " + now : "") + ".");
+        }
 
         /// A quick load, a checkpoint or a savestate loaded under a replay that is on, or one waiting for
         /// its cave's walls (its own start is restored before the camera is): the replay ends before the restore touches the world,
