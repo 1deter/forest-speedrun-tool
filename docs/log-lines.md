@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1773 log calls.
+338 prefixes from 1774 log calls.
 
 ## `ActionRecorder`
 
@@ -2794,6 +2794,7 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: opened on the sent run (<cat.Name>).`
 - info `Runs tab: rules closed.` (x2)
 - info `Runs tab: rules opened - <cat.Name>.`
+- info `Runs tab: the sent run is not among the runs shown.`
 - info `Runs tab: the sent run not opened - <..>.`
 - warning `Runs tab: no spawn map picture in the DLL (shipped/island-map.jpg).`
 - warning `Runs tab: the spawn map picture did not load - <ex.Message>`

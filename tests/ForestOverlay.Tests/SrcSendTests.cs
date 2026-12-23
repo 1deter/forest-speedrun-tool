@@ -296,6 +296,9 @@ namespace ForestOverlay.Tests
             Assert.True(b.OnSrc);
             Assert.True(b.CanSend);
             Assert.True(b.CanDelete);
+            Assert.Equal("the sent run is unchanged; no answer from speedrun.com", b.Reason);
+            Assert.True(b.Begin());
+            b.Answered(SrcEdit.ReadDelete(0, null), false);   // the delete itself had no answer: nothing is claimed
             Assert.Equal(SrcEdit.NoAnswer, b.Reason);
         }
 
@@ -385,19 +388,27 @@ namespace ForestOverlay.Tests
                 run("a4", "r5", SrcSend.Rejected, true),
             };
             Assert.Equal("r2", Assert.Single(SrcAlerts.ToRead(runs)).SrcRunId);
-            Assert.Null(SrcAlerts.Of(runs, SrcSend.Verified));
-            Assert.Null(SrcAlerts.Of(runs, SrcSend.Rejected));
+            Assert.Null(SrcAlerts.Of(runs, SrcSend.Verified, null, false));
+            Assert.Null(SrcAlerts.Of(runs, SrcSend.Rejected, null, false));
 
             runs.Add(run("a5", "r6", SrcSend.Verified, false));
-            SrcAlerts.Alert ok = SrcAlerts.Of(runs, SrcSend.Verified);
+            SrcAlerts.Alert ok = SrcAlerts.Of(runs, SrcSend.Verified, null, false);
             Assert.Equal("RUN VERIFIED", ok.What);
             Assert.Equal("Any% 11:08.500", ok.Why);
             runs.Add(run("a6", "r7", SrcSend.Rejected, false));
             Assert.Equal(2, SrcAlerts.ToRead(runs).Count);   // not opened yet: asked again
             runs.Add(run("a7", "r8", SrcSend.Rejected, false));
-            SrcAlerts.Alert no = SrcAlerts.Of(runs, SrcSend.Rejected);
+            runs[runs.Count - 1].Category = "100%";
+            SrcAlerts.Alert no = SrcAlerts.Of(runs, SrcSend.Rejected, null, true);
             Assert.Equal("2 RUNS REJECTED", no.What);
-            Assert.Equal("", no.Why);
+            Assert.Equal("100% 11:08.500, Any% 11:08.500", no.Why);
+            // no key leads to it: one run's line has the moderator's reason; a line from before T-1034 has only that
+            runs[runs.Count - 1].Reason = "too dark";
+            Assert.Equal("100% 11:08.500: too dark", SrcAlerts.Of(runs, SrcSend.Rejected, x => x.SrcRunId == "r8", true).Why);
+            Assert.Null(SrcAlerts.Of(runs, SrcSend.Rejected, x => false, false));
+            List<SentRun> old = SentRuns.Parse(SentRuns.Header + "\na1\tr1\t\tnew\t\tv\t5\n");
+            old[0].Status = SrcSend.Rejected; old[0].Reason = "too dark";
+            Assert.Equal("too dark", SrcAlerts.Of(old, SrcSend.Rejected, null, true).Why);
             Assert.Equal("r8", no.Runs[1].SrcRunId);
 
             for (int i = 0; i < 30; i++) runs.Add(run("w" + i, "x" + i, SrcSend.Waiting, false));

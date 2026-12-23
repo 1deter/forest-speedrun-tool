@@ -15,7 +15,8 @@ namespace ForestOverlay.Data
     //   3 DELETE /runs/{id} with the key: 200 with the run;
     //   4 the sent-runs file says deleted, with the link for the next send,
     //     before POST /runs goes out: whatever happens then, the run is in the
-    //     game, unsent, and the box opens with its link.
+    //     game and the box opens with its link (a POST stored without an answer
+    //     still reads as not sent: I-0554).
     // Pure (no Unity), so tested; the requests are SrcSendModule.Edit's.
     // ------------------------------------------------------------------
     public static class SrcEdit
@@ -48,7 +49,7 @@ namespace ForestOverlay.Data
             // a 403 that does not name the key is about this run (not this account's), not a bad key
             if (code == 401 || (code == 403 && v != null && SrcSend.WordsNameKey(SrcSend.Problems(v))))
                 return new SrcSend.Answer { Kind = SrcSend.Outcome.KeyBad, Reason = SrcSend.KeyNotAccepted };
-            if (v == null) return new SrcSend.Answer { Kind = SrcSend.Outcome.NoAnswer, Reason = NoAnswer };
+            if (v == null) return new SrcSend.Answer { Kind = SrcSend.Outcome.NoAnswer, Reason = NoAnswer, Unsure = true };
             string why = SrcSend.Problems(v);
             return new SrcSend.Answer { Kind = SrcSend.Outcome.Refused, Reason = why.Length > 0 ? why : "speedrun.com answered " + code };
         }
@@ -63,10 +64,18 @@ namespace ForestOverlay.Data
         /// The reason of a send that failed after the old run was deleted (mock SEND AGAIN FAILED).
         public static string OldDeleted(string reason)
         {
-            if (string.IsNullOrEmpty(reason)) return "the old run is deleted";
+            return After("the old run is deleted", reason);
+        }
+
+        /// The reason of a send again that failed with the sent run still there, as it was.
+        public static string OldStays(string reason) { return After("the sent run is unchanged", reason); }
+
+        private static string After(string first, string reason)
+        {
+            if (string.IsNullOrEmpty(reason)) return first;
             if (reason == SrcSend.NoAnswerWords) reason = NoAnswer;
             else if (reason == SrcSend.KeyNotAccepted) reason = "key not accepted";
-            return "the old run is deleted; " + reason;
+            return first + "; " + reason;
         }
     }
 }

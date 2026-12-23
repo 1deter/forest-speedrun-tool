@@ -85,6 +85,7 @@ namespace ForestOverlay.Modules
                     if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _boardFirst = 0; }
                     YouOf(b);
                     _pickedRun = PickedRunOf(b);
+                    SaySoughtSent(b);
                     float lw = narrow ? Mathf.Round(w * 0.47f) : Mathf.Round((w - 40f) / 2f);
                     float rw = w - lw - 40f;
                     DrawMenuBoard(lw, colTop, rows, narrow, b, cat, diff);

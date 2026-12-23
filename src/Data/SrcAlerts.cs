@@ -7,7 +7,8 @@ namespace ForestOverlay.Data
     // What the game says at its start about the runs sent to speedrun.com
     // (T-1034; docs/mocks/T-1033.html rev 2, ALERTS): VERIFIED once, plain,
     // with the time speedrun.com lists; REJECTED at every start until the
-    // run was opened in the Runs tab. Pure, tested; the reads and the
+    // run was opened in the Runs tab, or once with the moderator's reason
+    // when the Runs tab cannot show it. Pure, tested; the reads and the
     // notices are SrcSendModule.Alerts's.
     // ------------------------------------------------------------------
     public static class SrcAlerts
@@ -32,18 +33,33 @@ namespace ForestOverlay.Data
             return list;
         }
 
-        /// The alert about runs with this status the runner does not know of yet, or null.
-        public static Alert Of(List<SentRun> runs, string status)
+        public const int MaxNamed = 3;
+
+        /// The alert about runs with this status the runner does not know of yet, or null. `only`: of those,
+        /// the ones to speak of (null: all). `reasons`: one run's says why it was rejected.
+        public static Alert Of(List<SentRun> runs, string status, Predicate<SentRun> only, bool reasons)
         {
             Alert a = new Alert();
             for (int i = 0; i < runs.Count; i++)
-                if (runs[i].Status == status && !runs[i].Told && IsLast(runs, i)) a.Runs.Add(runs[i]);
+                if (runs[i].Status == status && !runs[i].Told && IsLast(runs, i) && (only == null || only(runs[i]))) a.Runs.Add(runs[i]);
             if (a.Runs.Count == 0) return null;
             string word = status == SrcSend.Verified ? "VERIFIED" : "REJECTED";
-            if (a.Runs.Count > 1) { a.What = a.Runs.Count + " RUNS " + word; return a; }
-            a.What = "RUN " + word;
-            a.Why = (a.Runs[0].Category + (a.Runs[0].TimerMs > 0 ? " " + RunsBoard.Time(a.Runs[0].TimerMs) : "")).Trim();
+            a.What = a.Runs.Count > 1 ? a.Runs.Count + " RUNS " + word : "RUN " + word;
+            // newest first, as the key opens the newest
+            for (int i = 0; i < a.Runs.Count && i < MaxNamed; i++)
+            {
+                string name = Name(a.Runs[a.Runs.Count - 1 - i]);
+                if (name.Length > 0) a.Why += (a.Why.Length > 0 ? ", " : "") + name;
+            }
+            if (a.Runs.Count > MaxNamed && a.Why.Length > 0) a.Why += " and " + (a.Runs.Count - MaxNamed) + " more";
+            if (reasons && a.Runs.Count == 1 && a.Runs[0].Reason.Length > 0) a.Why += (a.Why.Length > 0 ? ": " : "") + a.Runs[0].Reason;
             return a;
+        }
+
+        /// "Any% 11:08.500", as much of it as is known (a run sent before T-1034 has neither: "").
+        public static string Name(SentRun r)
+        {
+            return (r.Category + (r.TimerMs > 0 ? " " + RunsBoard.Time(r.TimerMs) : "")).Trim();
         }
 
         private static bool IsLast(List<SentRun> runs, int i)

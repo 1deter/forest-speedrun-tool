@@ -250,6 +250,8 @@ namespace ForestOverlay.Data
             public string RunId = "", Weblink = "";
             /// Why it was not sent, in speedrun.com's words (at most MaxReason characters).
             public string Reason = "";
+            /// The run on speedrun.com may have changed all the same (a delete with no answer).
+            public bool Unsure;
         }
 
         public const int MaxReason = 140;
@@ -526,6 +528,7 @@ namespace ForestOverlay.Data
                 default: State = SrcBoxState.NotSent; break;
             }
             if (oldDeleted && a.Kind != SrcSend.Outcome.Sent) Reason = SrcEdit.OldDeleted(Reason);
+            else if (OnSrc && !a.Unsure && State == SrcBoxState.NotSent && !Locked) Reason = SrcEdit.OldStays(Reason);
             Version++;
         }
 

@@ -117,6 +117,7 @@ namespace ForestOverlay.Modules
             if (_boxOpen && _main != null && !_main.PanelOpen)
             {
                 _boxOpen = false;
+                GiveUpLink();
                 Ctx.Log.LogInfo("SrcSend: box closed with the window.");
             }
             TickLink();
@@ -159,7 +160,7 @@ namespace ForestOverlay.Modules
         public void WantStatus(string attemptId)
         {
             SentRun r = SentOf(attemptId);
-            if (r == null || r.Status != SrcSend.Waiting) return;
+            if (r == null || (r.Status != SrcSend.Waiting && r.Status != SrcSend.Rejected)) return;   // a moderator can change a rejection too
             if (NowMs() - r.CheckedMs < StatusEveryMs) return;
             _statusWanted = attemptId;
         }

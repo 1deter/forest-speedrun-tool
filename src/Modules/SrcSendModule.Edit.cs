@@ -27,6 +27,7 @@ namespace ForestOverlay.Modules
             if (_run == null) return;
             if (!KeySaved) { ToSettings(); return; }
             if (!_box.BeginDelete()) return;
+            if (_box.Video.Length > 0 && SentRuns.KeepLink(_sent, _run.AttemptId, _box.Video)) SaveSent();   // the link in the box is the next send's
             Ctx.Log.LogInfo("SrcSend: deleting " + _run.Category + " " + _run.Time + " from speedrun.com.");
             _sending.Add(_run.AttemptId);
             Ctx.Runner.StartCoroutine(DeleteNow(_run, _key.Value));

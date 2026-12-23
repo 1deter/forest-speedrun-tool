@@ -46,7 +46,7 @@ namespace ForestOverlay.Modules
 
         private void ShowAlerts()
         {
-            SrcAlerts.Alert ok = SrcAlerts.Of(_sent, SrcSend.Verified), no = SrcAlerts.Of(_sent, SrcSend.Rejected);
+            SrcAlerts.Alert ok = SrcAlerts.Of(_sent, SrcSend.Verified, null, false);
             if (ok != null)
             {
                 Ctx.Notice.Show(NoticeKind.Happened, ok.What, ok.Why);
@@ -54,18 +54,23 @@ namespace ForestOverlay.Modules
                 SaveSent();
                 Ctx.Log.LogInfo("SrcSend: notice - " + ok.What + " " + ok.Why);
             }
+            // the key opens the Runs tab on the run, and the notice comes back until it was opened there
+            RunsTabModule tab = Host.Find<RunsTabModule>();
+            bool hasTab = tab != null && Host.Tabs().Contains(tab);
+            SrcAlerts.Alert no = hasTab ? SrcAlerts.Of(_sent, SrcSend.Rejected, tab.CanShowSent, false) : null;
+            bool key = no != null;
+            // no Runs tab (the practice file), uploads off, or a run whose category is not known: no key that leads
+            // nowhere, the moderator's reason instead, once
+            if (!key) no = SrcAlerts.Of(_sent, SrcSend.Rejected, null, true);
             if (no == null) return;
-            // the key opens the Runs tab on the run; the practice file has no Runs tab, so no key there
-            if (HasRunsTab()) Ctx.Notice.ShowAt(NoticeKind.Waits, no.What, no.Why, RunsTabModule.TabId, "Runs", -1, no.Runs[no.Runs.Count - 1].AttemptId);
-            else Ctx.Notice.Show(NoticeKind.Waits, no.What, no.Why);
+            if (key) Ctx.Notice.ShowAt(NoticeKind.Waits, no.What, no.Why, RunsTabModule.TabId, "Runs", -1, no.Runs[no.Runs.Count - 1].AttemptId);
+            else
+            {
+                Ctx.Notice.Show(NoticeKind.Waits, no.What, no.Why);
+                for (int i = 0; i < no.Runs.Count; i++) no.Runs[i].Told = true;
+                SaveSent();
+            }
             Ctx.Log.LogInfo("SrcSend: notice - " + no.What + " " + no.Why);
-        }
-
-        private bool HasRunsTab()
-        {
-            List<OverlayModule> tabs = Host.Tabs();
-            for (int i = 0; i < tabs.Count; i++) if (tabs[i].Id == RunsTabModule.TabId) return true;
-            return false;
         }
 
         /// The Runs tab shows this sent run picked: a rejected one is known now, its notice does not come back.

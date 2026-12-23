@@ -81,10 +81,15 @@ namespace ForestOverlay.Modules
             if (_box.StepBack()) { Ctx.Log.LogInfo("SrcSend: the delete left (" + by + "), nothing deleted."); return false; }   // the question first
             if (!_box.CanLeave) return false;   // BACK waits while sending or deleting (mock SENDING, DELETING)
             _boxOpen = false;
-            // left with the sent run's own link: one that did not go through before is given up
-            if (_box.State == SrcBoxState.Sent && _run != null && SentRuns.KeepLink(_sent, _run.AttemptId, "")) SaveSent();
+            GiveUpLink();
             Ctx.Log.LogInfo("SrcSend: box closed (" + by + ")" + (_box.OnSrc || _box.State == SrcBoxState.Deleted ? "." : ", nothing sent."));
             return true;
+        }
+
+        // The box left with the sent run's own link in it: one that did not go through before is given up.
+        private void GiveUpLink()
+        {
+            if (_box.State == SrcBoxState.Sent && _run != null && SentRuns.KeepLink(_sent, _run.AttemptId, "")) SaveSent();
         }
 
         // BACK's click: as ESC; alone, the window goes with it (and the pause F2's open made).
@@ -224,6 +229,9 @@ namespace ForestOverlay.Modules
         private void Done(RunToSend run, string video, SrcSend.Answer a, bool oldDeleted)
         {
             _sending.Remove(run.AttemptId);
+            // the box went (F2) while the old run was deleted, and the new send failed: say so, nothing else would
+            if (oldDeleted && a.Kind != SrcSend.Outcome.Sent && !_boxOpen && Ctx.Notice != null && !Ctx.Run.AttemptOpen)
+                Ctx.Notice.Show(NoticeKind.NotDone, "RUN NOT SENT", SrcEdit.OldDeleted(a.Reason));
             if (ReferenceEquals(run, _run)) _box.Answered(a, oldDeleted);
             if (a.Kind == SrcSend.Outcome.Sent)
             {
@@ -315,8 +323,8 @@ namespace ForestOverlay.Modules
             _diff.text = _run != null ? _run.Difficulty.ToUpperInvariant() : "";
             _time.text = _run != null ? _run.Time : "";
             _day.text = _run != null ? _run.Day : "";
-            // about a delete: the link the run on speedrun.com has, not one pasted since
-            bool sentLink = _box.State == SrcBoxState.Asking || _box.State == SrcBoxState.Deleting || _box.State == SrcBoxState.Deleted || _box.State == SrcBoxState.NotDeleted;
+            // about a delete, or verified meanwhile: the link the run on speedrun.com has, not one pasted since
+            bool sentLink = _box.Locked || _box.State == SrcBoxState.Asking || _box.State == SrcBoxState.Deleting || _box.State == SrcBoxState.Deleted || _box.State == SrcBoxState.NotDeleted;
             string shown = _box.State == SrcBoxState.NotLink ? _box.Pasted : SrcSend.ShownLink(sentLink ? _box.SentVideo : _box.Video);
             _link.text = SrcSend.CutStart(shown, linkRoom, LinkWidth);
             // the reason cut to the two lines it may take beside its capitals
