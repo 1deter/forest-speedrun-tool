@@ -111,6 +111,9 @@ namespace ForestOverlay.Game
             public bool TrackClear;
             public BoxCollider Grip;             // the slider's own collider (what NGUI's click hits)
             public Vector3 GripCenter, GripSize; // as the game made it, put back by RestoreSliders
+            public Component Number;             // the game's own number of a row that shows none (switched off by the game); null = it shows one
+            public float NumberFor;
+            public string NumberText;
         }
 
         private static readonly List<SliderRow> Sliders = new List<SliderRow>();
@@ -410,6 +413,8 @@ namespace ForestOverlay.Game
                 if (s.Box != null) pieces.Add(s.Box);
                 Component[] v = ValueTexts(holder);
                 for (int k = 0; k < v.Length; k++) pieces.Add(v[k]);
+                for (int k = 0; k < v.Length; k++) if (s.Number == null && !v[k].gameObject.activeSelf) s.Number = v[k];
+                for (int k = 0; k < v.Length; k++) if (v[k].gameObject.activeSelf) s.Number = null;
                 s.Pieces = pieces.ToArray();
                 s.Grip = all[a].GetComponent<BoxCollider>();
                 if (s.Grip != null) { s.GripCenter = s.Grip.center; s.GripSize = s.Grip.size; }
@@ -718,6 +723,51 @@ namespace ForestOverlay.Game
                 if (Sliders[i].TrackClear && ReferenceEquals(Sliders[i].Track, piece)) { own = Sliders[i].TrackColor; return true; }
             own = Color.clear;
             return false;
+        }
+
+        /// Also for the recording: the numbers we draw where the game shows none (contrast, brightness), each as the
+        /// game's own switched-off label for it. Those on screen now.
+        public static void Numbers(List<Component> into)
+        {
+            for (int i = 0; i < Sliders.Count; i++) if (Sliders[i].Number != null && NumberDrawn(i)) into.Add(Sliders[i].Number);
+        }
+
+        private static bool NumberDrawn(int i) { return GameSliders.ShowNumber && SliderShown(i) && _hidden.Contains(Sliders[i].Bar as Behaviour); }
+
+        /// One of those: its text and how far it stands from the label's place, right of the row's box (the game's bar
+        /// goes to the box's end there). False for any other piece, and while it is not drawn.
+        public static bool Number(Component piece, out string text, out Vector3 away)
+        {
+            text = null;
+            away = Vector3.zero;
+            for (int i = 0; i < Sliders.Count; i++)
+            {
+                SliderRow s = Sliders[i];
+                if (s.Number == null || !ReferenceEquals(s.Number, piece)) continue;
+                if (!NumberDrawn(i)) return false;
+                float v = _getSlider(s.Slider);
+                if (s.NumberText == null || s.NumberFor != v) { s.NumberFor = v; s.NumberText = GameSliders.Text(s.Spec, v); }
+                text = s.NumberText;
+                Vector3[] label = _getCorners(piece), row = _getCorners(s.Box != null ? s.Box : s.Bar);   // bottom left, top left, top right, bottom right
+                if (label == null || row == null || label.Length < 4 || row.Length < 4) return true;
+                Vector3 along = row[3] - row[0];
+                if (along.sqrMagnitude < 1e-12f) return true;
+                away = along * (1.02f + Vector3.Dot(row[0] - label[0], along) / along.sqrMagnitude);
+                return true;
+            }
+            return false;
+        }
+
+        /// What a row's value is called in our drawing of it, where that is not the game's word (WINDOW MODE); else `game`.
+        public static string Shown(Component label, string game)
+        {
+            for (int i = 0; i < Rows.Count; i++)
+            {
+                Row r = Rows[i];
+                if (r.Title == null || r.ValueLabels == null || r.ValueLabels.Length == 0 || !ReferenceEquals(r.ValueLabels[0], label)) continue;
+                return Covers(label as Behaviour) ? OptionRows.DisplayText(r.Name, Index(i), game) : game;
+            }
+            return game;
         }
 
         private static bool _backOnSaid;

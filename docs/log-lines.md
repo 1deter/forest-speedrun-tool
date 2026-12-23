@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-346 prefixes from 1854 log calls.
+346 prefixes from 1855 log calls.
 
 ## `ActionRecorder`
 
@@ -2490,6 +2490,7 @@ Written by PauseShow.cs; info / warning.
 - warning `Replay pause menu: no blur and no cursor, <what> failed: <..>: <e.Message>`
 - warning `Replay pause menu: no cursor, <none>.`
 - info `Replay pause menu: ready, <_blurs.Count> blur(s).`
+- warning `Replay pause menu: the arrow for the pointing hand, <hand>.`
 
 ## `Replay prompts`
 

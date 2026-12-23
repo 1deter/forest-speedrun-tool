@@ -74,19 +74,19 @@ namespace ForestOverlay.Game
             if (log != null) log.LogInfo("PauseBlur: " + n + " blur(s) under " + root.name + " off while Edit HUD shows.");
         }
 
-        /// Those the game itself switches with its pause menu, for a replay (Game/PauseShow): HudGui's own
-        /// references to them (IL: TogglePauseMenu), else the view camera's.
-        public static List<Behaviour> OfPause(object hud, Camera view)
+        /// Those the game itself switches with its pause menu, for a replay (Game/PauseShow): LocalPlayer's
+        /// PauseMenuBlur and PauseMenuBlurPsCam (HudGui.TogglePauseMenu; on the player's camera and on its
+        /// ParticleCam, live 2026-12-23), else all on the view's camera and below it.
+        public static List<Behaviour> OfPause(Camera view)
         {
             List<Behaviour> found = new List<Behaviour>();
-            foreach (FieldInfo f in hud.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+            foreach (string name in new[] { "PauseMenuBlur", "PauseMenuBlurPsCam" })
             {
-                if (!typeof(Component).IsAssignableFrom(f.FieldType)) continue;
-                Behaviour b = f.GetValue(hud) as Behaviour;
+                Behaviour b = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", name) as Behaviour;
                 if (b != null && b.GetType().FullName == BlurType) found.Add(b);
             }
             if (found.Count > 0 || view == null) return found;
-            Behaviour[] all = view.GetComponents<Behaviour>();
+            Behaviour[] all = view.GetComponentsInChildren<Behaviour>(true);
             for (int i = 0; i < all.Length; i++) if (all[i] != null && all[i].GetType().FullName == BlurType) found.Add(all[i]);
             return found;
         }
