@@ -109,9 +109,29 @@ namespace ForestOverlay.Core
             if (_entries.Contains(args.ChangedSetting)) _dirty = true;
         }
 
+        // The active profile's file is there but could not be read (another program had it open): what is on
+        // screen is not it, so it is never written over; it is read again until it can be.
+        private bool _unread;
+        private float _readAgainAt;
+        private const float ReadAgainSeconds = 2f;
+
+        private void ReadAgain()
+        {
+            if (Time.unscaledTime < _readAgainAt || _dragWidget >= 0 || _resizeWidget >= 0 || _pullLine >= 0) return;
+            _readAgainAt = Time.unscaledTime + ReadAgainSeconds;
+            string name = _activeCfg.Value;
+            try { if (File.Exists(PathOf(name))) File.ReadAllText(PathOf(name)); }
+            catch (Exception) { return; }   // said once, when it was first not read
+            CloseText();
+            _dirty = false;
+            ApplyFile(name);
+            if (!_unread && _log != null) _log.LogInfo("HUD profile: " + name + " read now.");
+        }
+
         /// From the host's Tick: writes the active profile after a settings change.
         public void FlushProfile()
         {
+            if (_unread) { ReadAgain(); return; }
             if (!_dirty) return;
             _dirty = false;
             SaveProfile();
@@ -295,7 +315,7 @@ namespace ForestOverlay.Core
         /// The active profile's file, as the HUD is now.
         private void SaveProfile()
         {
-            if (!_loaded || _dir == null || string.IsNullOrEmpty(_activeCfg.Value)) return;
+            if (!_loaded || _unread || _dir == null || string.IsNullOrEmpty(_activeCfg.Value)) return;
             Write(_activeCfg.Value, Capture());
         }
 
@@ -303,14 +323,17 @@ namespace ForestOverlay.Core
         private void ApplyFile(string name)
         {
             HudProfile p;
+            _unread = false;
             try
             {
                 p = HudProfile.Parse(File.Exists(PathOf(name)) ? File.ReadAllText(PathOf(name)) : "");
             }
             catch (Exception ex)
             {
-                if (_log != null) _log.LogWarning("HUD profile '" + name + "' not read (" + ex.Message + ") - the default look.");
+                if (_log != null) _log.LogWarning("HUD profile '" + name + "' not read (" + ex.Message + ") - the default look until it can be read.");
                 p = HudProfile.DefaultLook();
+                _unread = true;
+                _readAgainAt = Time.unscaledTime + ReadAgainSeconds;
             }
             if (TimerLayout.MoveTransparentLook(p))
             {
@@ -479,6 +502,7 @@ namespace ForestOverlay.Core
             string name = _activeCfg.Value;
             Apply(HudProfile.DefaultLook(), name);
             _dirty = false;
+            _unread = false;   // asked for: written over whatever the file holds
             SaveProfile();
             ProfileStatus("");
             if (_log != null) _log.LogInfo("HUD layout reset: profile " + name + " back to the default look (values, labels, column, panels, Compact, Text size).");
