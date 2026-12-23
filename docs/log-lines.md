@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-343 prefixes from 1833 log calls.
+344 prefixes from 1840 log calls.
 
 ## `ActionRecorder`
 
@@ -2418,10 +2418,24 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 - info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
+## `Replay icons`
+
+Meaning: The game's icons over buildings and blueprints for replays (T-1551: white house, hammer, flag): at the start whether they can be recorded, after a run how many it saw (a look = one set of pictures, colours and sizes), at a WATCH how many it has to show and whether the game has their pictures in memory yet.
+Written by HudMarks.cs, SignStage.cs, SignWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay icons: the watcher's own over their buildings may show too, the HUD's camera has no layer for them.`
+- warning `Replay icons: not shown, drawing them failed: <..>: <e.Message>`
+- info `Replay icons: ready, <set.Signs.Count> icon(s) over buildings, <_pictures.Count> picture(s), <_missing> not in the game yet.`
+- warning `Replay icons: some are not shown, pictures not in the game:<names>.`
+- info `Replay icons: <Status>.`
+- warning `Replay icons: one could not be read: <..>: <e.Message>`
+- warning `Replay icons: not shown, <what>: <..>: <e.Message>`
+- info `Replay icons: the run recorded <done.Signs.Signs.Count> icon(s) over buildings in <done.Signs.Looks.Count> look(s), <done.Signs.WayCount> place(s) on their way.`
+
 ## `Replay inventory`
 
 Meaning: The inventory screen a run recorded and a replay shows (T-1291): how much was recorded, the copy a replay made of it (milliseconds, camera, parts and materials this game has not got), or why it is not shown.
-Written by BagStage.cs, BagWatch.cs, HudMarks.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay inventory: <n> material(s) of the run are not loaded here (<missing>); those parts show in their own.`
 - info `Replay inventory: <two> material name(s) of the run belong to several in the game (<twins>); the inventory's own is taken<..>.`
@@ -2433,7 +2447,6 @@ Written by BagStage.cs, BagWatch.cs, HudMarks.cs, PracticeRunModule.Props.cs, Ru
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
-- warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
 

@@ -167,6 +167,13 @@ namespace ForestOverlay.Game
         /// The camera that draws the game's HUD; null when it is not there.
         public static Camera HudCamera() { return Field(Hud(), "GuiCamC") as Camera; }
 
+        /// What draws the game's icons over places in the world; null when the game has none.
+        public static Behaviour MarkLayer()
+        {
+            Camera hud = HudCamera();
+            return hud != null ? hud.GetComponent("GUILayer") as Behaviour : null;
+        }
+
         /// The card's object in the game's interface; null when it is not there.
         public static GameObject RootOf(object hud, int card)
         {

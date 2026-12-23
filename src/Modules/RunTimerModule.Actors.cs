@@ -59,6 +59,8 @@ namespace ForestOverlay.Modules
             Run.Recorder.PropSource += Counted("inventory", BagWatch.Read);   // after MenuWatch: it says whether it is open
             UiWatch.Install(ctx.Log);
             Run.Recorder.PropSource += Counted("item cards", UiWatch.Read);
+            SignWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Run.Recorder.PropSource += Counted("icons over buildings", SignWatch.Read);
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
@@ -99,6 +101,7 @@ namespace ForestOverlay.Modules
                 MenuWatch.Uninstall();
                 BagWatch.Uninstall();
                 UiWatch.Uninstall();
+                SignWatch.Uninstall();
             }
             _breakWatch = false;
         }
@@ -132,6 +135,7 @@ namespace ForestOverlay.Modules
             PropWatch.Recording = running;
             SoundWatch.Recording = running;
             BodyWatch.Recording = running;
+            SignWatch.Recording = running;
             if (!running || BreakWatch.Pending.Count == 0) return;
             for (int i = 0; i < BreakWatch.Pending.Count; i++)
             {
@@ -163,6 +167,8 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay inventory: the run recorded " + done.Bag.Parts.Count + " part(s) in " + done.Bag.Names.Count + " material(s), " + done.Bag.Count + " change(s).");
             if (done.Ui != null && !done.Ui.Empty)
                 Ctx.Log.LogInfo("Replay cards: the run recorded " + done.Ui.States.Count + " state(s) of " + done.Ui.Widgets.Count + " piece(s), " + done.Ui.Count + " change(s).");
+            if (done.Signs != null)
+                Ctx.Log.LogInfo("Replay icons: the run recorded " + done.Signs.Signs.Count + " icon(s) over buildings in " + done.Signs.Looks.Count + " look(s), " + done.Signs.WayCount + " place(s) on their way.");
             if (done.Bodies != null && !done.Bodies.Empty)
                 Ctx.Log.LogInfo("Replay bodies: the run recorded " + done.Bodies.Bodies.Count + " dead body(ies) in " + done.Bodies.Keys + " bone key(s).");
             if (done.Actors == null || done.Actors.Empty) return;

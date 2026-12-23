@@ -5,7 +5,7 @@ namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
     // The game's marks in the world (the watcher's shelter) out of the way of
-    // what a replay draws over it all (Game/BagStage, Game/PauseShow): old-style
+    // what a replay draws over it all (Game/BagStage, Game/PauseShow, and the runner's own marks, Game/SignStage): old-style
     // screen pictures, drawn by a layer of the HUD's camera, which is held off.
     // The marks themselves are the game's: it switches them on again in every
     // frame (seen on the PC). The bag and the pause menu can change places in one
@@ -30,9 +30,8 @@ namespace ForestOverlay.Game
                 _marks = null;
                 return;
             }
-            Camera hud = UiWatch.HudCamera();
-            Behaviour marks = hud != null ? hud.GetComponent("GUILayer") as Behaviour : null;
-            if (marks == null) log.LogWarning("Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.");
+            Behaviour marks = UiWatch.MarkLayer();
+            if (marks == null) log.LogWarning("Replay icons: the watcher's own over their buildings may show too, the HUD's camera has no layer for them.");
             if (marks == null || !marks.enabled) return;
             marks.enabled = false;
             _marks = marks;

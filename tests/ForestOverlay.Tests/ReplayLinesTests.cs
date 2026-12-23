@@ -23,6 +23,8 @@ namespace ForestOverlay.Tests
             MenuTrack menus = a.Menus = new MenuTrack();
             BagTrack bag = a.Bag = new BagTrack();
             UiTrack ui = a.Ui = new UiTrack();
+            SignSet signs = a.Signs = new SignSet();
+            SignTrack house = null;
             int title = -1;
             BodyTrack body = null;
             PromptTrack prompt = null;
@@ -64,6 +66,9 @@ namespace ForestOverlay.Tests
                 if (f == 113) { if (title < 0 || key % 2 == 0) title = ui.Add(UiTrack.Item, (uint)key); ui.Place(t, UiTrack.Item, new Vector3(n(1), n(1), 2)); }
                 if (f >= 113 && f < 160 && f % 9 == 0) ui.Draw(t, title, new UiState { Text = "Stick | " + frame / 9 % 4 + "\nof", Pic = "a", W = f, H = 20, Sx = 1, Sy = 1, Color = 0xff00ff80 });
                 if (f == 160) ui.Hide(t, title);
+                if (f == 60) house = signs.Add(t, signs.Look(new[] { new SignPiece { Texture = "Home" + key % 3, W = 0.05f, H = 0.05f, Color = 0xffffff32u } }), p);
+                if (house != null && f > 60 && f < 180) signs.Move(house, t, f < 120 ? p : p + new Vector3(0, f * 0.5f, 0), 10f);
+                if (house != null && f == 180 && key % 5 != 0) { signs.Gone(house, t); house = null; }
                 each(a);
             }
             props.End();

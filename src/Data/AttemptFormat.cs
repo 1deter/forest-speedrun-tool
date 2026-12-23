@@ -540,6 +540,11 @@ namespace ForestOverlay.Data
                 if (a.Anim.View == null) a.Anim.View = new HeldViewTrack();
                 a.Anim.View.Read(p);
             }
+            else if (SignSet.IsLine(p[0]))
+            {
+                if (a.Signs == null) a.Signs = new SignSet();
+                a.Signs.Parse(p);
+            }
             else if (UiTrack.IsLine(p[0]))
             {
                 if (a.Ui == null) a.Ui = new UiTrack();

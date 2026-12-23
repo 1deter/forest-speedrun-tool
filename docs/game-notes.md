@@ -5233,6 +5233,30 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
 - `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a
   run's clock is unscaled and goes on.
 
+### The icons over buildings (IL and live, PC tester, 2026-12-23, T-1551)
+
+- `HomeIcon` on `<building>/HomeIconTrigger`; its `_iconGo` =
+  `<building>/LastBuiltLocation`: a `GUITexture` `Home_Outer` (white, alpha
+  0.196) with an `OverlayIcon`; its child of the same name is `Home_Inner`
+  (`HomeIcon._guiTex`), z +0.02. `pixelInset` (-29, -29, 58, 58) at every
+  distance (read at 1920x1080 only); no fade.
+- The inner colour is `HomeIcon.CurrentColor` with alpha 0.4 (a new hut: 1,
+  0.815, 0.164). `_color` 0 = no icon; the player turns it at the building.
+- Place: `TheForest.Buildings.World.OverlayIconManager.LateUpdate` ->
+  `OverlayIconType.Update` -> `OverlayIcon.DoUpdate`: the target in
+  `LocalPlayer.MainCam`'s own frame, z not under 0.1, back to the world, then
+  `WorldToViewportPoint` into `transform.position`. The target is the
+  trigger's place, taken when the icon registers.
+- Off: inside the building's own trigger (`GrabEnter` / `GrabExit`), with
+  `PlayerPreferences.ShowOverlayIcons` off, when the view is not World, and
+  when the icon's `IsInCaves` is not the player's.
+- Grouping (`PlayerPreferences.OverlayIconsGrouping`): those of one `Type`
+  within 70 m become one at the mean place, on the ground + 5 m; a second
+  level at 400 m. A group opens nearer than 25 m (75 m) + its reach, sliding
+  for 0.25 s. Not read live.
+- `OverlayIconTypes`: Home, Flag, Hammer (blueprints,
+  `Ghost_*/LastBuiltLocation`, never grouped).
+
 ### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
 
 - `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every
