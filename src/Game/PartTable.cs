@@ -158,7 +158,7 @@ namespace ForestOverlay.Game
             Beside(Of("Garden", "SpawnDirtPile", "hung:GrowSpots", 2f)),
             Beside(Of("WeaponRackSlot", "", "hung:_storedItemGO", 2f)),
             // Armour and food: a slot's own renderers switched on, or a copy put under it. Drying food is a thing of its own on the rack.
-            Beside(Of("MultiItemRack", "", "hung:_slots/_slotTr&_slots/_items/_renderers", 2f)),
+            Beside(Of("MultiItemRack", "", "hung:_slots/_slotTr&_slots/_items/_renderers/_renderer", 2f)),
             Beside(Of("DryingRack", "", "hung:%Cook", 2f)),
             Built(Beside(Of("rockThrowerItemHolder", "", "on:ItemsRender", 2f))),
             Built(Beside(Of("rockThrowerAnimEvents", "throwRocks", "clip:.,on:rockAmmo", 4f))),

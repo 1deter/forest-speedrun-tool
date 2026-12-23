@@ -293,7 +293,7 @@ exports, the offline IL scanner.
 
 ### Bridge, e2e and QA
 
-Paths: `scripts/fake-src.py` `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeChoice,BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,check-no-bridge,e2e,game-copy,game_root,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
+Paths: `scripts/{all-blueprints,fake-src}.py` `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{BuildProbe,InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeChoice,BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,check-no-bridge,e2e,game-copy,game_root,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
 
 - Verification **A**: BridgeCommand, BridgeMcp, GpuFault, InjectedInputs, QaList,
   ZipWriter, LogArchive tests; the bridge drives every in-game test and the

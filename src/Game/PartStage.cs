@@ -86,6 +86,7 @@ namespace ForestOverlay.Game
             public Component Reads;       // whose fields name the materials: the owner, or the prefab's
             public string[] Skins;
             public Renderer Skin, CopySkin;
+            public bool Ghost;            // the copy is of a piece not put in yet
             public Material SkinWas, Worn;
             public string Wears, SlideName;
             public int Slide = -1;
@@ -133,6 +134,7 @@ namespace ForestOverlay.Game
         private readonly List<StandIn> _standIns = new List<StandIn>();
         private readonly Dictionary<Type, UnityEngine.Object[]> _loaded = new Dictionary<Type, UnityEngine.Object[]>();
         private readonly List<Transform> _bodies = new List<Transform>();
+        private BuildingMaterials _ghosts;   // the look of a piece not put in yet
         private readonly List<Renderer> _read = new List<Renderer>();
         private readonly List<Light> _lights = new List<Light>();
         private readonly Collider[] _hits = new Collider[64];
@@ -274,6 +276,7 @@ namespace ForestOverlay.Game
         public void Clear()
         {
             _hung.Clear();
+            if (_ghosts != null) { _ghosts.Destroy(); _ghosts = null; }
             // The newest first: of two that hold one thing, the first one knows how it was.
             for (int i = _actors.Count - 1; i >= 0; i--)
             {
@@ -1245,12 +1248,17 @@ namespace ForestOverlay.Game
                 bool want = step > 0, live = a.Target.activeInHierarchy;
                 // A piece put into a blueprint is on another layer too: a copy has it, the live one is left as it is.
                 bool put = step > 1 && a.Kind.Owner == PartTable.Blueprint;
-                bool copy = want && (!live || put);
-                if (live && (!want || put)) Hide(a);
+                // Put in here since: before its moment it is still a ghost.
+                bool ghost = step == 1 && a.Kind.Owner == PartTable.Blueprint && a.Target.layer == PartTable.BuiltLayer;
+                bool copy = want && (!live || put || ghost);
+                if (a.Copy != null && a.Ghost != ghost) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }
+                a.Ghost = ghost;
+                if (live && (!want || put || ghost)) Hide(a);
                 else if (a.Hidden) Draw(a);
                 if (copy && a.Copy == null)
                 {
                     a.Copy = CopyOf(a.Target, false);
+                    if (ghost) AsGhost(a.Copy);
                     if (put) foreach (Transform one in a.Copy.GetComponentsInChildren<Transform>(true)) one.gameObject.layer = PartTable.BuiltLayer;
                 }
                 if (copy)
@@ -1276,6 +1284,26 @@ namespace ForestOverlay.Game
                 a.SlideName = a.Skins[0] + n.ToString(CultureInfo.InvariantCulture);
             }
             return a.SlideName;
+        }
+
+        private void AsGhost(GameObject copy)
+        {
+            if (_ghosts == null)
+            {
+                _ghosts = new BuildingMaterials();
+                _ghosts.SetBlueprint(true);
+            }
+            copy.GetComponentsInChildren<Renderer>(true, _read);
+            for (int i = 0; i < _read.Count; i++)
+            {
+                Material[] m = _ghosts.Blueprints(_read[i].sharedMaterials.Length);
+                if (m == null) continue;
+                _read[i].sharedMaterials = m;
+                _read[i].SetPropertyBlock(null);
+                _read[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _read[i].receiveShadows = false;
+            }
+            _read.Clear();
         }
 
         private static void Wear(Actor a, string material, bool copy)
