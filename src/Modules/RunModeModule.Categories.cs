@@ -176,6 +176,9 @@ namespace ForestOverlay.Modules
         /// The category a run starts under: the run spot's, else the picked one.
         private RunCategory CategoryFor(Segment runSpot)
         {
+            // Play's own category: the list may have changed while its save loaded,
+            // and two categories can share a name.
+            if (runSpot != null && _spotIsCategorys && ReferenceEquals(runSpot, _spotSeg)) return _spotCat;
             if (runSpot != null) return RunCategory.Find(_categories, runSpot.RunCategory);
             return RunCategory.Find(_categories, _pickedCfg.Value);
         }
