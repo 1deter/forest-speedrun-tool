@@ -60,14 +60,5 @@ namespace ForestOverlay.Data
         {
             return count > rows && rows > 1 ? rows - 1 : rows;
         }
-
-        /// Whether the `/` key opens the search menu (T-0576): not while
-        /// the search is open, and not while a text box really has the keys.
-        /// A keyboard control id left over from a closed window is no box.
-        public static bool SlashOpens(bool searching, bool windowOpen, bool boxFocused)
-        {
-            if (searching) return false;
-            return !(windowOpen && boxFocused);
-        }
     }
 }

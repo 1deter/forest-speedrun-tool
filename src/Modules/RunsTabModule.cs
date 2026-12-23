@@ -49,6 +49,7 @@ namespace ForestOverlay.Modules
                 delegate { return _upload != null ? _upload.SiteUrl : null; },
                 delegate { return _timer != null ? _timer.SiteRunnerIdNow() : ""; },
                 delegate { return _upload != null && _upload.SendOn; });
+            if (_runMode != null && _runMode.OfficialRunsAllowed) DeclareCommands(ctx.Commands);
         }
 
         // ------------------------------------------------------------------

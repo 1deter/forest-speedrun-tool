@@ -456,15 +456,6 @@ namespace ForestOverlay.Modules
         private int _belowShown = -1;
         private string _belowText = "";
 
-        /// The `/` key (any mode): a slash typed into a text box stays there.
-        private void SlashPressed()
-        {
-            // T-0576: a stale id with the window closed is no box; an open dropdown takes the slash as a letter (T-0512)
-            if (!SearchRank.SlashOpens(_search, PanelOpen, GUIUtility.keyboardControl != 0 || (PanelOpen && Dropdown.AnyOpen))) return;
-            if (!PanelOpen) OpenWindow();   // opening resets the search view, so the search starts after
-            BeginSearch();
-        }
-
         private void ResetSearch()
         {
             _search = false;

@@ -46,10 +46,12 @@ namespace ForestOverlay.Data
 
         // The keys that restart a spot or start a run: off while a replay shows, whatever they are
         // bound to (author, 2026-12-22: who watches a replay does not want a run started). Esc leaves it first.
+        // A runner's own command on a key may do either, so it waits too.
         private static readonly string[] RestartIds = { "practice.goToSpot", "run.restartCheckpoint", "run.startNewGame" };
 
         public static bool Restarts(string id)
         {
+            if (id != null && id.StartsWith("cmd.", StringComparison.Ordinal)) return true;
             for (int i = 0; i < RestartIds.Length; i++)
                 if (string.Equals(id, RestartIds[i], StringComparison.Ordinal)) return true;
             return false;

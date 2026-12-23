@@ -63,6 +63,7 @@ namespace ForestOverlay.Modules
         // group, worked out once; the developer group is drawn by the
         // Developer tab (DrawDeveloperKeys).
         private int[] _groupOf = new int[0];
+        private int _groupsFor = -1;   // the bind list's version (a command line's binds come and go)
         private readonly int[] _groupCount = new int[KeyGroups.Headings.Length];
         // The frame each list's rows were last drawn (0 Settings, 1 Developer,
         // 2 a key beside its switch - DrawKeyRow, T-0322).
@@ -161,7 +162,8 @@ namespace ForestOverlay.Modules
         private void EnsureGroups(HotkeyMap map)
         {
             IList<HotkeyMap.Binding> binds = map.Bindings;
-            if (_groupOf.Length == binds.Count) return;
+            if (_groupOf.Length == binds.Count && map.Version == _groupsFor) return;
+            _groupsFor = map.Version;
             _groupOf = new int[binds.Count];
             for (int g = 0; g < _groupCount.Length; g++) _groupCount[g] = 0;
             for (int i = 0; i < binds.Count; i++)

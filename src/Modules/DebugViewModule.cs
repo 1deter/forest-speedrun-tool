@@ -195,6 +195,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             ctx.SettingsParts.Register("settings.perf", DrawPerformance);   // T-0470
+            DeclareCommands(ctx.Commands);
 
             // One hidden host object carries the behaviours. DontDestroyOnLoad
             // so a level change does not silently drop them.
@@ -477,6 +478,55 @@ namespace ForestOverlay.Modules
                 Ctx.Practice.Mark("freecam");
                 _status = "freecam on - close the window to fly";
             }
+        }
+
+        // --- the command line's words for this page (T-1441) ----------------------------------
+        private void DeclareCommands(CommandSet set)
+        {
+            SwitchCommand(set, 160, "noclip", "Fly through walls", "fly clip", () => NoclipOn, ToggleNoclip);
+            SwitchCommand(set, 170, "freecam", "Fly the camera, the player stays", "camera fly spectate", () => _freeCamOn, ToggleFreeCam);
+            SwitchCommand(set, 180, "fullbright", "Light dark places", "light cave dark brightness", () => _brightOn, ToggleFullbright);
+            set.Add(this, 190, new CommandDef
+            {
+                Name = "show", Does = "Draw colliders or triggers", Keywords = "views debug hitbox collision", Examples = new[] { "show colliders on" },
+                Args = words => new List<CommandArg>
+                {
+                    CommandArg.Words("what", ShownShapes, null),
+                    CommandArg.Switch(ShapesOn(words.Count > 1 ? words[1] : ""), true),
+                },
+                Run = a =>
+                {
+                    bool on = CommandArg.Wanted(a, 1, ShapesOn(a[0]));
+                    if (a[0] == ShownShapes[0]) _draw.ShowColliders = on; else _draw.ShowTriggers = on;
+                    _draw.RefreshSoon();
+                    return CommandOutcome.Done(a[0].ToUpperInvariant() + (on ? " ON" : " OFF"));
+                },
+            });
+        }
+
+        private static readonly string[] ShownShapes = { "colliders", "triggers" };
+
+        private bool ShapesOn(string which)
+        {
+            return string.Equals(which, ShownShapes[0], System.StringComparison.OrdinalIgnoreCase) ? _draw.ShowColliders : _draw.ShowTriggers;
+        }
+
+        private void SwitchCommand(CommandSet set, int order, string name, string does, string keywords, System.Func<bool> on, System.Action toggle)
+        {
+            set.Add(this, order, new CommandDef
+            {
+                Name = name, Does = does, Keywords = keywords, Examples = new[] { name, name + " off" },
+                Args = words => new List<CommandArg> { CommandArg.Switch(on(), true) },
+                Run = a =>
+                {
+                    bool want = CommandArg.Wanted(a, 0, on());
+                    if (on() != want) toggle();
+                    if (on() == want) return CommandOutcome.Done(name.ToUpperInvariant() + (want ? " ON" : " OFF"));
+                    // noclip and a run's refusal have said it themselves
+                    if (_statusOn != OnFreecam || Ctx.Run.Active) return CommandOutcome.Refused;
+                    return CommandOutcome.Not(name.ToUpperInvariant() + (want ? " NOT ON" : " NOT OFF"), _status);
+                },
+            });
         }
 
         // --- noclip (T-0451, mock docs/mocks/T-0451.html NOCLIP) ------------------------------

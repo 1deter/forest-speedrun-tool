@@ -68,15 +68,6 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void SlashIgnoresAStaleBoxWhenTheWindowIsClosed()
-        {
-            Assert.True(SearchRank.SlashOpens(false, false, true));
-            Assert.False(SearchRank.SlashOpens(false, true, true));
-            Assert.False(SearchRank.SlashOpens(true, true, false));
-            Assert.True(SearchRank.SlashOpens(false, true, false));
-        }
-
-        [Fact]
         public void ModesCycle()
         {
             Assert.Equal(UiMode.Panels, UiModes.Next(UiMode.Window));

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1771 log calls.
+340 prefixes from 1785 log calls.
 
 ## `ActionRecorder`
 
@@ -296,6 +296,20 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Collection list failed: <ex.Message>`
+
+## `Command line`
+
+Meaning: The typed command line (T-1441): opened, the line that ran or was not done with what it said, a command that threw and was dropped; a line from its key, the names and keys read from commands.txt, a key changed on Settings > KEYS (T-1442).
+Written by CommandSet.cs, CommandLineModule.Own.cs, CommandLineModule.cs; info / warning / error.
+
+- error `Command line: '<e.Def.Name>' threw while <doing> and is off until restart: <ex>`
+- error `Command line: <e.Owner.Id>'s names threw and are off until restart: <ex>`
+- info `Command line: <..> for <b.Description> (Settings > KEYS).`
+- warning `Command line: <OwnCommands.FileName> not read: <ex.Message>`
+- warning `Command line: <OwnCommands.FileName> not written: <ex.Message>`
+- info `Command line: <_own.Names.Count> named, <_keys.Count> on keys<..>`
+- info `Command line: <..><line><..>`
+- info `Command line: opened.`
 
 ## `Community`
 
@@ -862,6 +876,18 @@ Written by FullCapacityWatch.cs; warning.
 
 - warning `FullCapacityWatch: <ex.Message>`
 - warning `FullCapacityWatch: HudGui.ToggleFullCapacityHud not found - "can't carry any more" is not logged.`
+
+## `Game console`
+
+Meaning: The game's own console commands on the command line (T-1443): once a start, how many are offered and which are left out and why; then what each one run printed, and one that threw.
+Written by GameConsole.cs; info / warning.
+
+- warning `Game console: <_code.Trouble>.`
+- info `Game console: <_methods.Count> commands offered, <_left.Count> left out: <..>.`
+- warning `Game console: <name> threw: <..>`
+- warning `Game console: <name> threw: <ex>`
+- info `Game console: <name>: <..>`
+- warning `Game console: TheForest.DebugConsole not found, none of the game's commands are offered.`
 
 ## `Game controls`
 

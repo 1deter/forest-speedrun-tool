@@ -61,7 +61,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             UiFont.Resolve(ctx.Log);
             _modeCfg = ctx.Config.Bind("UI", "Mode", UiMode.Window,
-                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu; / opens it in any mode).");
+                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu).");
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
@@ -94,9 +94,14 @@ namespace ForestOverlay.Modules
         private void CloseFromPause() { ResetSearch(); if (PanelOpen) TogglePanel(); }
         private bool WindowShown() { return PanelOpen; }
 
+        /// A question, a box or Edit HUD has the screen: the command line does not open over it.
+        public bool HoldsTheScreen
+        {
+            get { return PanelOpen && (Asking || ModalOn || (Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)); }
+        }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("panel.search", KeyCode.Slash, "Search every setting, tab and key", SlashPressed);
             map.Add("panel.main", KeyCode.F2, "Open Forest Overlay", F2Pressed);
         }
 
