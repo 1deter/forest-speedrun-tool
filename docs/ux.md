@@ -175,6 +175,7 @@ no sideways scroll), plus:
     1, 3]
 35. Do loading and empty states say what is coming / why it is empty?
 47. At 375 wide, do the states the test data does not show (a 32-character name, a failed load, a refused write) keep the page from scrolling sideways, and does a sign-in link opened in an already open tab still work?
+48. A list page with one long value (a 32-character name in one column) and a board with 30 rows, at 900-1100 wide: does the name column stay whole, and is what a row press changes still on screen? Does leaving a tool page by a header tab and coming back keep what was entered? [T-1304 read]
 
 ### K. Modes and in-world controls (editors, replay, freecam)
 
@@ -375,3 +376,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-12-22 - T-1283 review (site frame, INSTALL / sign in / account / not found, replay bar, old pages inside the frame; local build at 1440 / 1000 / 375 beside the mock): 5 inbox items (I-0510..I-0514, 1 design choice), check 47 added. First visit, clicks: install command 2 (INSTALL, Copy), sign in from the home page 1. Method: draw the mock's DOCS and the built page with Playwright and join each pair side by side; long names, linked state and failures through page.route on /api/me and /api/me/best.
 - 2026-12-22 - T-1180 review (cloud, code of 2f4694d5; no game, no bridge): replay views FIRST PERSON / THIRD PERSON / FREE, SCROLL ZOOM, Views > REPLAY Camera, KEYS rows, website Follow; 3 inbox items (I-0480..I-0482, 2 design choices: silent restart keys, third person inside walls). Screen part pending (Camera row on one line, bar caps at 1366x768, third person in a cave). Method: when a control changes what a drag or double-click does, read the page's hint line for that mode.
 - 2026-12-22 - T-1320 review (site /compare, built vs mock T-0961 COMPARE, stand-in player, 1366 / 375 / 320): 12 findings, returned to the caller, not filed. Method: a phone rule that hides by tag name (`.rw .lf i`) also hid the status line - read status lines at 375, not only at desktop width; empty an input that holds work (cut, delete) to test check 15.
+- 2026-12-23 - T-1304 full read (every redesigned page beside the mock, faked long data, 1440 / 1000 / 375 / 320, Back / Forward, empty / loading / failed): 5 inbox items (I-0523..I-0527, 2 design choices), check 48 added.

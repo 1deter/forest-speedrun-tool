@@ -21,7 +21,7 @@ async function homePage() {
   const visitor = visit, who = me || await loadMe();
   if (visitor !== visit) return;
   let rows;
-  try { rows = await runRows(); } catch (e) { return failed(e); }
+  try { rows = await runRows(); } catch (e) { return failed(e, "Runs"); }
   const cell = (cls, ...kids) => el("span", { class: cls || null }, ...kids);
   const out = !who.runner;   // signed out: no PB column
   const list = !rows.length ? el("div", { class: "empty" }, "No categories yet.")
@@ -30,7 +30,7 @@ async function homePage() {
         cell("g", "RUNNERS"), cell("g lt", "LATEST RUN"), out ? null : cell("pb", "PB")),
       rows.map(r => el("div", { class: "crow" },
         cell("cn", el("a", { href: r.href }, r.name)),
-        cell("rec", r.record || cell("norun", "No runs yet")), cell("by", r.by),
+        cell("rec", r.record || cell("norun", "No runs yet")), el("span", { class: "by", title: r.by }, r.by),
         cell("g", r.runners), cell("g lt", r.latest), out ? null : cell("pb", r.pb))));
   show(el("h1", { class: "vh" }, "Runs"), listSearch(list));
 }

@@ -23,7 +23,7 @@ async function categoryPage(id) {
   try {
     b = await api("/categories/" + encodeURIComponent(id) + "/board?" + new URLSearchParams(
       { speedrun: "1", view: order, difficulty: asked || "default", ...(who.runner ? { runner: who.runner } : {}) }));
-  } catch (e) { return e.status === 404 ? notFound() : failed(e); }   // also a category not published
+  } catch (e) { return e.status === 404 ? notFound() : failed(e, "Board"); }   // also a category not published
   pageTitle(b.name);
 
   /// The page's own address for another pick.

@@ -93,7 +93,12 @@ function pageTitle(name) { document.title = (name ? name + " · " : "") + "Fores
 /// replaceChildren without the nulls (it would print them).
 function show(...kids) { view.replaceChildren(...kids.flat().filter(k => k !== null && k !== undefined)); }
 function loading() { view.replaceChildren(el("div", { class: "loading" }, "Loading")); }
-function failed(e) { view.replaceChildren(el("p", { class: "error" }, "Could not load: " + e.message)); }
+/// name: what the page is called while it has nothing of its own to show.
+function failed(e, name) {
+  pageTitle(name);
+  show(el("div", { class: "headrow" }, el("h1", null, name)), el("p", { class: "error" }, "Could not load: " + e.message),
+    el("div", { class: "acts big" }, el("button", { class: "act", type: "button", onclick: () => route() }, "Try again")));
+}
 
 /// A band with facts under it: rows of [name, value], each text, a node or a list of them.
 function band(name, rows, cls) {

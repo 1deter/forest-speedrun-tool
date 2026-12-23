@@ -55,7 +55,7 @@ async function adminPage(tab) {
   try {
     [subs, flagged, runners, spots] = await Promise.all([adminCall("GET", "/submissions"), adminCall("GET", "/flagged"),
       adminCall("GET", "/runners"), api("/spots")]);
-  } catch (e) { return failed(e); }
+  } catch (e) { return failed(e, "Admin"); }
 
   const tabs = [
     ["submissions", "Submissions", subs.filter(s => s.status === "open").length],
@@ -81,7 +81,7 @@ async function adminPage(tab) {
       : tab === "perf" ? perfView(await adminCall("GET", "/perf" + perfQuery()))
       : tab === "allowed" ? allowedView(await adminCall("GET", "/allowed"))
       : tab === "categories" ? categoriesView(await adminCall("GET", "/categories"), spots) : submissionsView(subs);
-  } catch (e) { return failed(e); }
+  } catch (e) { return failed(e, "Admin"); }
 
   show(
     el("div", { class: "adminbar" },

@@ -13,7 +13,7 @@ const RUN_COLORS = ["#5fb3ff", "#d58cff", "#46d9d0", "#ff9a5a", "#eaeaea", "#ff8
 async function spotPage(id, routeId) {
   loading();
   let spot;
-  try { spot = await api("/spots/" + encodeURIComponent(id)); } catch (e) { return e.status === 404 ? notFound() : failed(e); }
+  try { spot = await api("/spots/" + encodeURIComponent(id)); } catch (e) { return e.status === 404 ? notFound() : failed(e, "Spot"); }
   pageTitle(spot.name);
   const route = spot.routes.find(x => x.route === routeId) || spot.routes[0], board = route.board;
   const nameOf = b => b.name || b.runner;
@@ -98,9 +98,16 @@ async function spotPage(id, routeId) {
     row.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === row) pick(b); });
     rows.set(b.id, { row, dot });
   });
+  // A long list would push the splits off the screen: the first rows, and any that is picked, on the map or the reader's.
+  const FIRST = 10;
+  let all = board.length <= FIRST + 2;
+  const more = all ? null : el("button", { class: "act lite", type: "button", "aria-expanded": "false",
+    onclick: () => { all = !all; more.setAttribute("aria-expanded", String(all)); markRows(); } });
   function markRows() {
-    for (const b of board) {
+    if (more) more.textContent = all ? "Show the first " + FIRST : "Show all " + board.length;
+    for (const [i, b] of board.entries()) {
       const { row, dot } = rows.get(b.id), on = shown.has(b.id);
+      row.hidden = !all && i >= FIRST && b !== picked && b !== own && !on;
       row.classList.toggle("pk", b === picked);
       if (b === picked) row.setAttribute("aria-current", "true"); else row.removeAttribute("aria-current");
       row.classList.toggle("own", b === own);
@@ -187,6 +194,7 @@ async function spotPage(id, routeId) {
         timed ? el("div", { class: "board runs" },
           el("div", { class: "bhead" }, el("span", { class: "rk" }, "#"), el("span"), el("span", null, "RUNNER"), el("span", { class: "tm" }, "TIME"), el("span", { class: "dt" }, "DATE")),
           board.map(b => rows.get(b.id).row)) : null,
+        more ? el("div", { class: "older" }, more) : null,
         board.length ? null : el("div", { class: "empty" }, timed ? "No runs yet. A run finished in the game shows here." : "No timer: a place to teleport to."),
         splits,
         others.map(x => el("div", { class: "older" }, routeLink(x))))));

@@ -36,6 +36,10 @@ packs).
   Back, Forward and reload return to the place the reader left (kept as `y`
   in the history entry, gone to once the rows are there); a page does nothing
   for it.
+- A page that cannot load calls `failed(e, name)`: its name, the reason, TRY AGAIN.
+- COMPARE's tab returns to the comparison of this visit (`cmpLast`), CLEAR
+  starts anew; a spot with over 12 runners shows 10 and SHOW ALL, so the splits
+  stay in view (T-1304's picks, the author's to overturn).
 - `style.css` is the accepted mock's stylesheet with the mock's class names
   (tokens, bands, **one table standard**: decisions.md *The site's tables, one
   standard*). Draw a page with the mock's own markup; a new rule only when

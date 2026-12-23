@@ -318,7 +318,10 @@ function cmpTime(s, t) { return t === null ? null : cmpFrame(s, t) / s.fps; }
 
 // --- the page ----------------------------------------------------------------------------
 
+let cmpLast = "";   // the last comparison of this visit: the COMPARE tab returns to it
+
 function comparePage() {
+  if (!location.search && cmpLast) history.replaceState(history.state, "", cmpLast);
   pageTitle("Compare");
   const c = cmpRead(new URLSearchParams(location.search));
   const S = c.sides, sync = new PairSync();
@@ -335,7 +338,9 @@ function comparePage() {
   const base = s => s.start === null ? 0 : cmpTime(s, s.start);   // no start yet: the video's own time
   const signed = t => (t < 0 ? "-" : "") + runTime(Math.abs(t));
 
+  const clear = el("button", { class: "act lite", type: "button", onclick: () => { cmpLast = null; history.replaceState(null, "", "/compare"); route(); } }, "Clear");
   function keep() {
+    clear.hidden = cmpWrite(c) === "/compare";
     clearTimeout(urlTimer);
     urlTimer = setTimeout(() => history.replaceState(history.state, "", cmpWrite(c)), 300);
   }
@@ -694,7 +699,8 @@ function comparePage() {
     setTimeout(() => { copy.textContent = "Copy link"; copy.classList.remove("on"); }, 1400);
   });
 
-  show(el("div", { class: "headrow" }, el("h1", null, "Compare"), el("div", { class: "acts" }, copy)),
+  clear.hidden = cmpWrite(c) === "/compare";
+  show(el("div", { class: "headrow" }, el("h1", null, "Compare"), el("div", { class: "acts" }, clear, copy)),
     el("div", { class: "cgrid" }, panes.map(p => p.top)), bar,
     el("div", { class: "cgrid f" }, panes.map(p => p.facts)), table,
     el("div", { class: "under-acts" }, add));
@@ -773,6 +779,7 @@ function comparePage() {
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", onClick);
   cleanup = () => {
+    if (cmpLast !== null) cmpLast = cmpWrite(c); else cmpLast = "";
     cancelAnimationFrame(raf); clearInterval(syncTimer); clearTimeout(urlTimer);
     window.removeEventListener("message", onMessage);
     document.removeEventListener("keydown", onKey);

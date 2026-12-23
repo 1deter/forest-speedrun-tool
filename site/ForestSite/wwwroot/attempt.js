@@ -34,7 +34,7 @@ async function runApi(path) {
 
 /// A dot in the check's colour and its words.
 function finding(level, text, cls) {
-  return el("div", { class: ["ln", DOTS[level] || "", cls || ""].filter(Boolean).join(" ") }, el("i", { "aria-hidden": "true" }), el("span", null, text));
+  return el("div", { class: ["ln", DOTS[level] || "", cls || ""].filter(Boolean).join(" ") }, el("i", { "aria-hidden": "true" }), el("span", null, capital(text)));
 }
 /// An action that opens `target` in place; onOpen(open) after each press.
 function opener(word, cls, target, id) {
@@ -52,7 +52,7 @@ async function runPage(id) {
   loading();
   let a;
   try { a = await runApi("/attempts/" + encodeURIComponent(id)); }
-  catch (e) { return e.status === 404 ? notFound() : failed(e); }   // a private one answers as a missing one
+  catch (e) { return e.status === 404 ? notFound() : failed(e, "Run"); }   // a private one answers as a missing one
 
   const category = a.rules ? a.rules.name : a.categoryName || a.category || "Run", runner = a.runnerName || a.runner;
   pageTitle(category + " · " + runner);

@@ -181,7 +181,7 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .cats.spots .bhead > span:first-child, .cats.spots .sn .tag, .cats.spots .crow .by { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cats.spots .sn .tag { flex: 0 1 auto; }
 .cats.spots .sn .e:not(:last-child) { flex: 0 0 auto; max-width: 70%; }
-.cats.spots .crow .by { max-width: 220px; }
+.cats .crow .by { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 
 /* a spot's runners: the dot puts a run on the map, the row picks whose splits show */
 .board.runs > * > span.dc { align-self: start; padding: 14px 12px 0 0; }
@@ -409,6 +409,7 @@ body.fs > :not(.fsview) { display: none; }
 
 /* --- narrower ------------------------------------------------------------------- */
 
+@media (max-width: 980px) { .cats .crow .by { max-width: 130px; } }   /* the category is read whole before its record holder */
 @media (max-width: 900px) {
   .cats .by, .cats .lt { display: none; }
   .cats { grid-template-columns: 1fr repeat(3, max-content); }

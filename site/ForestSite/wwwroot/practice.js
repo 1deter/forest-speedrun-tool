@@ -44,7 +44,7 @@ async function practicePage() {
   loading();
   const asked = visit;
   let rows;
-  try { rows = await spotRows(); } catch (e) { return asked === visit ? failed(e) : undefined; }
+  try { rows = await spotRows(); } catch (e) { return asked === visit ? failed(e, "Practice") : undefined; }
   if (asked !== visit) return;
   if (!rows.length) return show(listSearch(el("div", { class: "empty" }, "No spots yet. A run uploaded from the game brings its spot here.")));
   // The column names stand once, on the first band.
