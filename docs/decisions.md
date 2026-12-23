@@ -2498,13 +2498,9 @@ or a setting a runner sees.
 - `Game/PanelKeeper` already copies a panel before the game breaks it and
   can put it back. The replay's break uses that; the recording needs only
   the moment of `BreakWoodSimple.CutDown`.
-- **The look and the animator are recorded by the practice file**
-  (`PracticeRunModule.InitCamera` sets `LookSource` / `AnimSource`), so a
-  run made with the run file alone, which every official run is, has
-  neither. Glitchless runs are official runs, so this recorder is wired in
-  `RunTimerModule` (run file). Reading is not a practice tool (rule 12).
-  Moving the look and the player's animator the same way is the player
-  model thread's call (T-0979); it was told.
+- **In the run file**: glitchless runs are official runs, made with it
+  alone. Reading is not a practice tool (rule 12). The runner's own look and
+  animation follow the same way since T-1079 (*The runner in an official run*).
 - The site reads a run with the same `AttemptFormat.Parse` (a project
   reference to `src/Data`): an else-if chain on the line's first field, no
   error for an unknown one. So new line kinds cost old readers nothing,
@@ -3253,6 +3249,35 @@ the mock does not say was chosen while building, all open to change:
   behind, not 4.5: the body is 4.7 high and only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
+
+## The runner in an official run (T-1079, project thread, 2026-12-23)
+
+The author wants every look, sound and animation in a replay (2026-12-22). Until
+now only the practice file recorded the runner's, so an official run's figure
+stood, walked and ran. Build choices of the thread, open to change:
+
+- **The readers are in the run file, what shows them is not.**
+  `Game/RunnerReader` holds them, `RunTimerModule.Runner` sets them; RECORD in
+  the practice file reads through the same one. They only read: what writes to
+  the screen's effects stands alone in `Game/ScreenFxShow` (practice file).
+- **`[Runs] RecordRunner`**, on, no row in a menu, as `RecordActors` and
+  `RecordWorld`: off is for comparing the frame time.
+- **A new player is looked over before the clock starts**, once per load, two
+  seconds after they are there: listing the body's meshes and the held models
+  in a run's first frame would be a hitch in it. An item's own parts are still
+  listed as it first comes to the hand. After a load in the middle of a run it
+  is done in the first frame read.
+- **A reading that fails is left out until the next load.** The timer's module
+  is switched off by an exception, and no recording is worth a run's time.
+- **Nothing is rounded or left out for size**, as only the enemies' `xf` lines
+  may be. Measured on 18 runs of the PC testers, packed with and without the
+  runner's lines: 3 KB a minute of quiet play, 7 to 12 of normal play, 14 to
+  19 of a fight; the body's look is about 1 KB once. So 20 minutes are 0.1 to
+  0.4 MB more, two hours 0.4 to 1.4, 2.2 if all of it were a fight. The
+  testers hardly turned the view; a person's mouse adds to that, by an
+  estimate up to 5 KB a minute. Packed as it is played, like the rest.
+- **Not in an official run yet:** the keys and the quick slots, deaths and
+  pauses as marks (T-1690).
 
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 

@@ -120,7 +120,7 @@ namespace ForestOverlay.Game
 
             // The head the game's camera follows (camFollowHead.headJnt),
             // found by its path under player_BASE in the copy.
-            Transform liveHead = HeadJoint();
+            Transform liveHead = ScreenFx.HeadJoint();
             if (liveHead != null)
             {
                 string rel = RelativePath(src.transform, liveHead);
@@ -588,21 +588,6 @@ namespace ForestOverlay.Game
         }
 
         // ------------------------------------------------------------------
-
-        /// The live player's; null when it is not found.
-        internal static Transform HeadJoint()
-        {
-            try
-            {
-                Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
-                if (local == null) return null;
-                object follow = local.GetField("CamFollowHead").GetValue(null);
-                if (follow == null) return null;
-                object head = follow.GetType().GetField("headJnt").GetValue(follow);
-                return head as Transform;
-            }
-            catch (Exception) { return null; }
-        }
 
         private static string RelativePath(Transform root, Transform t)
         {

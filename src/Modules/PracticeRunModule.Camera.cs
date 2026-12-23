@@ -81,7 +81,6 @@ namespace ForestOverlay.Modules
             });
         private readonly ModeKeys _replayFly = FlyKeys.Make();
         private FreeCamBehaviour _replayCam;
-        private ScreenFxReader _screenReader;
         private ScreenFxShow _screenFx;
         private PlayerLightsHide _lightsHide;
         private bool _camOn;
@@ -121,46 +120,8 @@ namespace ForestOverlay.Modules
             _replayCam.Owner = "the replay camera";
             _replayCam.InputEnabled = false;
             InitReplayBar(ctx);
-            _timer.Run.Recorder.LookSource = ReadLook;
-            _screenReader = new ScreenFxReader(ctx.Log);
-            _timer.Run.Recorder.ScreenSource = ReadScreen;
             _screenFx = _lineHost.AddComponent<ScreenFxShow>();
             _screenFx.Log = ctx.Log;
-            _animReader = new AnimReader(ctx.Inventory, ctx.Log);
-            _timer.Run.Recorder.AnimSource = ReadAnim;
-        }
-
-        /// The arms' animator state read while a run records (the `ak|` /
-        /// `af|` / `ay|` / `ah|` track): the layers every frame, the rest
-        /// with the position (`floats`).
-        private bool ReadAnim(AnimSnapshot snap, bool floats)
-        {
-            if (!Ctx.Player.Found) return false;
-            return _animReader.Read(snap, Ctx.Player.Transform, floats);
-        }
-
-        /// The look sampled with each position (the run's `l|` track): the
-        /// view camera's angles and height above the player. None while the
-        /// view is flown away (freecam, the replay camera).
-        private bool ReadLook(out float yaw, out float pitch, out float eye)
-        {
-            yaw = 0f; pitch = 0f; eye = 0f;
-            if (DrawTarget.FreeCam != null || !Ctx.Player.Found) return false;
-            Camera cam = DrawTarget.View();
-            if (cam == null) return false;
-            Transform t = cam.transform;
-            Vector3 e = t.eulerAngles;
-            yaw = ReplayCamera.Wrap180(e.y);
-            pitch = ReplayCamera.Wrap180(e.x);
-            eye = t.position.y - Ctx.Player.Transform.position.y;
-            return true;
-        }
-
-        /// What the player's screen shows (the run's `sx|` track); none while the view is flown away.
-        private bool ReadScreen(out ScreenFxState s)
-        {
-            s = default(ScreenFxState);
-            return DrawTarget.FreeCam == null && Ctx.Player.Found && _screenReader.Read(DrawTarget.View(), out s);
         }
 
         // --- on / off ----------------------------------------------------------------

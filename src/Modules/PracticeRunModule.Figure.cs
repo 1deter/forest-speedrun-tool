@@ -24,7 +24,6 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
-        private AnimReader _animReader;
         private ArmsReplica _arms;
         private Attempt _armsFor;
         private bool _armsFailed;      // no copy until the next placement or replay

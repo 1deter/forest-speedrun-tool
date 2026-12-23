@@ -164,7 +164,7 @@ namespace ForestOverlay.Modules
             InitCheckpoints(ctx);
             InitReplay(ctx);
             InitCamera(ctx);
-            InitRecorder(ctx);   // after the camera: it shares the look and arms readers
+            InitRecorder(ctx);
         }
 
         private RunUploadModule _upload;

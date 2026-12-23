@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1827 log calls.
+343 prefixes from 1835 log calls.
 
 ## `ActionRecorder`
 
@@ -1018,6 +1018,7 @@ Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
 - warning `Held lights: not recorded until the next load (<..> <ex.Message>).`
 - warning `Held lights: <..> not set up (<..> <ex.Message>).`
 - info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
+- warning `Held lights: FMOD_StudioEventEmitter.CreateStartOnAwakeEmitter not found, so burning things are silent.`
 - warning `Held lights: FlickerRedLight's fields not found, so <..> does not flicker.`
 - warning `Held lights: no fire to show on <live.name>.`
 - warning `Held lights: the sound <path> did not start (<..>).`
@@ -2491,6 +2492,17 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - warning `Replay props: not shown, <what>: <..>: <e.Message>`
 - info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
 
+## `Replay runner`
+
+Meaning: The runner in a run's recording (T-1079; [Runs] RecordRunner): that a new player's body and held things were listed and how long that took (once per load, before a run), per finished run what was recorded and what reading it cost a frame (mean and longest), or that it is off or a reading failed and is left out until the next load (the timer goes on).
+Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
+
+- info `Replay runner: ready to record this player, listed in <..> ms before a run.`
+- warning `Replay runner: the animation is not recorded until the next load (<..> <ex.Message>).` (x2)
+- warning `Replay runner: the look is not recorded until the next load (<..> <ex.Message>).`
+- info `Replay runner: recording is off ([Runs] RecordRunner = false in the config file).`
+- info `Replay runner: the run recorded <done.Looks.Count> look(s), <..> animation key(s), <..> part(s) of the body, <..> screen change(s); reading them took <..> us a frame, <..> ms at the most, over <frames> frames.`
+
 ## `Replay sky`
 
 Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
@@ -3081,11 +3093,12 @@ Written by MemoryCensus.cs; info.
 ## `Screen effects`
 
 Meaning: The blood, frost, grey, water and shake on the runner's screen (T-1185): what a game update renamed, so a run no longer records or a replay shows it.
-Written by ScreenFx.cs; warning.
+Written by ScreenFx.cs, ScreenFxShow.cs; warning.
 
 - warning `Screen effects: <name> (<..> <ex.Message>).`
 - warning `Screen effects: not found after a game update, so neither recorded nor shown:<missing>`
-- warning `Screen effects: not recorded this session (<..> <ex.Message>).`
+- warning `Screen effects: not recorded until the next load (<..> <ex.Message>).`
+- warning `Screen effects: cannot be set after a game update, so not shown:<missing>`
 - warning `Screen effects: the game set the field of view after the replay did (<..>, not <..>); it may not show as in the run.`
 
 ## `Segment load failed`

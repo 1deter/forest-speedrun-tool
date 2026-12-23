@@ -203,6 +203,7 @@ namespace ForestOverlay.Modules
 
             InitSounds(ctx);   // before InitSplits: its Edit HUD rows include the sounds row
             InitSplits(ctx);
+            InitRunner(ctx);
             InitActors(ctx);
             InitWorld(ctx);
         }
@@ -601,6 +602,7 @@ namespace ForestOverlay.Modules
 #if DEV
             RunMemory.Tick(Run.Recorder.State == RunRecorder.RunState.Running ? Run.Recorder.Current : null, Run.Recorder.Elapsed, Ctx.Log);
 #endif
+            TickRunner();
             TickActors();
             TickSounds();
             TickWorld();
@@ -990,6 +992,7 @@ namespace ForestOverlay.Modules
             FinishStep("end the recording");
             StampAttempt(done);
             AttachPerf(done);
+            LogRunner(done);
             LogActors(done);
             LogWorld(done);
             FinishStep("header and performance");

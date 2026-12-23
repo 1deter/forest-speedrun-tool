@@ -121,7 +121,8 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   camcorder's film; and the effects on their screen
   (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, a dive's lamp,
   the camera's lean and shake, and its field of view (T-1344), when they change. About
-  48-64 KB a minute (a run file is ~250-320 KB a minute without it).
+  48-64 KB a minute (a run file is ~250-320 KB a minute without it); 3-19 KB packed
+  (decisions.md *The runner in an official run*). Recorded by the run file since T-1079.
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
   the live arms: tasks/notes/T-0387.md. Playback in game: a copy of the
   player's body (`Game/ArmsReplica`) posed per frame with a crossfade

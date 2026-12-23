@@ -20,6 +20,23 @@ namespace ForestOverlay.Tests
             Assert.Equal(PackState.NotInstalled, PracticePackRules.Decide(false, null, V, true));
         }
 
+        /// An official run is made with the run file alone, so what records the runner is in it
+        /// (T-1079); what shows a replay, and writes to the game for it, is not.
+        [Fact]
+        public void TheRunFileRecordsTheRunnerAndShowsNothing()
+        {
+            string root = AppContext.BaseDirectory;
+            while (root != null && !System.IO.File.Exists(System.IO.Path.Combine(root, "practice", "Sources.props"))) root = System.IO.Path.GetDirectoryName(root);
+            Assert.NotNull(root);
+            string practice = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "practice", "Sources.props"));
+            foreach (string name in new[] { "RunnerReader", "AnimReader", "HeldFx", "BodyLook", "HeldUpgrades", "HeldView", "ScreenFx" })
+                Assert.DoesNotContain("src/Game/" + name + ".cs", practice);
+            foreach (string name in new[] { "ScreenFxShow", "ArmsReplica", "HeldFxCopy", "BodyLookCopy", "HeldUpgradesCopy", "HeldViewCopy", "HeldSound" })
+                Assert.Contains("src/Game/" + name + ".cs", practice);
+            string sets = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "src", "Modules", "RunTimerModule.Runner.cs"));
+            foreach (string source in new[] { "LookSource = ", "ScreenSource = ", "AnimSource = " }) Assert.Contains("Run.Recorder." + source, sets);
+        }
+
         [Fact]
         public void RaceProfileNeverLoadsIt()
         {

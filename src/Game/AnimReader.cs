@@ -14,6 +14,7 @@ namespace ForestOverlay.Game
     // (the parameter list is read once per animator instance).
     // Unlike the look, it is read while freecam flies the view: the
     // animator is the player's either way.
+    // In the run file (T-1079): official runs record it too. It only reads.
     // ------------------------------------------------------------------
     public sealed class AnimReader
     {
@@ -27,6 +28,13 @@ namespace ForestOverlay.Game
         private readonly BodyLookReader _look;
         private readonly HeldUpgradesReader _upgrades;
         private readonly HeldViewReader _view;
+
+        // What the hands and the body look like is listed once per player. Right after a load
+        // the inventory may have no models yet, and a list made then would stay empty.
+        private const float GiveUpAfter = 5f, AskEvery = 0.25f;
+        private readonly Dictionary<int, GameObject> _models = new Dictionary<int, GameObject>();
+        private float _since, _askAt;
+        private bool _listed, _prepared;
 
         public AnimReader(InventoryReader inventory, BepInEx.Logging.ManualLogSource log)
         {
@@ -113,16 +121,48 @@ namespace ForestOverlay.Game
             int n = _inventory != null ? _inventory.EquipmentIds(_held) : 0;
             if (s.Held.Length != n) s.Held = new int[n];   // once: the slot count is fixed
             Array.Copy(_held, s.Held, n);
-            s.Fx = player != null ? _fx.Read(player, _held, n) : null;
-            s.Look = _look.Read(an.transform, _held, n);
-            s.Upgrades = _upgrades.Read(an.transform, _held, n);
-            s.View = _view.Read(an.transform, _held, n);
+            bool listed = Listed();
+            s.Fx = listed && player != null ? _fx.Read(player, _held, n) : null;
+            s.Look = listed ? _look.Read(an.transform, _held, n) : null;
+            s.Upgrades = listed ? _upgrades.Read(an.transform, _held, n) : null;
+            s.View = listed ? _view.Read(an.transform, _held, n) : null;
+            return true;
+        }
+
+        private bool Listed()
+        {
+            if (_listed) return true;
+            float now = UnityEngine.Time.unscaledTime;
+            if (now < _askAt) return false;
+            _askAt = now + AskEvery;
+            HeldFx.LiveModels(_models);
+            _listed = _models.Count > 0 || now - _since > GiveUpAfter;
+            _models.Clear();
+            return _listed;
+        }
+
+        /// Lists a new player's parts before a run needs them, `after` seconds from when they
+        /// were first seen; true in the one call that did it. Not while a run is recorded.
+        public bool Prepare(Transform player, float after)
+        {
+            Animator an = PlayerAnimator();
+            if (an == null || player == null) return false;
+            if (!ReferenceEquals(an, _animator)) Bind(an);
+            if (_prepared || UnityEngine.Time.unscaledTime - _since < after || !Listed()) return false;
+            _prepared = true;
+            _fx.Read(player, _held, 0);
+            _look.Read(an.transform, _held, 0);
+            _upgrades.Read(an.transform, _held, 0);
+            _view.Read(an.transform, _held, 0);
             return true;
         }
 
         private void Bind(Animator an)
         {
             _animator = an;
+            _since = UnityEngine.Time.unscaledTime;
+            _askAt = 0f;
+            _listed = _prepared = false;
             List<string> names = new List<string>();
             List<int> hashes = new List<int>();
             AnimatorControllerParameter[] ps = an.parameters;
