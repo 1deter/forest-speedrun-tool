@@ -25,6 +25,21 @@ namespace ForestOverlay.Data
             return new Turn(a.X * g + b.X * s, a.Y * g + b.Y * s, a.Z * g + b.Z * s, a.W * g + b.W * s).Unit();
         }
 
+        /// First b, then a. Both of unit length.
+        public static Turn Of(Turn a, Turn b)
+        {
+            return new Turn(a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y, a.W * b.Y - a.X * b.Z + a.Y * b.W + a.Z * b.X,
+                            a.W * b.Z + a.X * b.Y - a.Y * b.X + a.Z * b.W, a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z);
+        }
+
+        public Turn Back() { return new Turn(-X, -Y, -Z, W); }
+
+        public Vector3 Rotate(Vector3 v)
+        {
+            Turn r = Of(Of(this, new Turn(v.x, v.y, v.z, 0f)), Back());
+            return new Vector3(r.X, r.Y, r.Z);
+        }
+
         /// The identity when it has no length.
         public Turn Unit()
         {

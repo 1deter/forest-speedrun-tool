@@ -3659,6 +3659,13 @@ finish counts as a new best.
   of that number is copied only for its light, flame or bones, or when the run's mesh
   is not found, and only when its mesh is the same. Runs from before this, and ones
   recorded with `RecordBuildings` off, still go by the number.
+- **What burns or shines on a building ends with it** (T-1630): the game breaks a
+  fire without putting it out, so the replay asks whether the run's building still
+  stands (`SceneSet.Stands`; one that a load brings back counts), and for one on a raft, or
+  in a run without the building lines, whether the call that broke it was over a second ago.
+  A flame is no piece that comes off, and a piece begins when the game lets go of it.
+  What stands on a raft goes along with it (`SceneSet.Carry`), so a fire lit in one place and
+  broken in another is one fire.
 - **Bones are compared by turn too**, not by place alone: a stick that falls
   over about its end turns in its place (the deadfall trap).
 - **Buildings without a collider** (a skull, a skin, a path's stones) are found
