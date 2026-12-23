@@ -119,7 +119,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Active && _attemptOpen && _report != null && loaded && Time.unscaledTime >= _nextCheck)
             {
                 _nextCheck = Time.unscaledTime + 1f;
-                Watch();
+                Watch(false);
             }
             // Every frame, not in Watch(): a menu close sets 1 again, so a
             // short cheat would slip between the once-a-second checks. Not
@@ -308,10 +308,10 @@ namespace ForestOverlay.Modules
             _report.Multiplayer = RunIntegrity.IsMultiplayer();
             RunIntegrity.Gather(_report, OverlayPlugin.PluginGuid, Ctx.PluginPath);
             _modCounts = new ModCounts();
-            _modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(), false);
+            _modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(true), false);
             _reportPath = Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-reports"),
                                        "attempt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
-            Watch();
+            Watch(false);
             WriteReport();
             BeginChain(label);
 
@@ -336,7 +336,7 @@ namespace ForestOverlay.Modules
             CheckCategoriesSoon();   // a new version is ready for the next attempt
             if (_report != null)
             {
-                Watch();   // the last flags into the report and the chain
+                Watch(true);   // the last flags into the report and the chain
                 WriteReport();
                 EndChain(reason);
                 Ctx.Log.LogInfo("Run mode: attempt " + _report.Attempt + " ended - " + why + "; " + _report.Summary() + ".");
@@ -344,7 +344,8 @@ namespace ForestOverlay.Modules
         }
 
         // Once a second during an attempt: what can change while it runs.
-        private void Watch()
+        // `last`: the attempt ends with this look.
+        private void Watch(bool last)
         {
             if (Ctx.TestBridge != null && Ctx.TestBridge.Enabled)
             {
@@ -383,7 +384,7 @@ namespace ForestOverlay.Modules
             // Patches, MonoMod detours (T-0414 F6) and loaded code: the
             // report's lists themselves follow, not only the session's flag
             // (live, v0.24.398: OtherCode stayed empty mid-attempt).
-            if (_modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(), false))
+            if (_modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(last), false))
             {
                 List<string> patchesBefore = new List<string>(_report.ForeignPatches);
                 List<string> codeBefore = new List<string>(_report.OtherCode);

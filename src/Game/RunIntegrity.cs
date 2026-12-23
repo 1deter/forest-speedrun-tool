@@ -536,12 +536,39 @@ namespace ForestOverlay.Game
         /// name already loaded it leaves the count (v0.24.399) and the object
         /// (v0.24.400: only Location went from the file to "") as they were
         /// (T-0414). One array and a string per assembly, every second or
-        /// few, never a frame; 0 when unreadable.
-        public static ulong AssemblySignature()
+        /// few, never a frame; 0 when unreadable. The module ids are read
+        /// again when the object or the file is another, and all of them every
+        /// ten seconds: each costs a text and its parsing (T-1358). The two
+        /// who ask within a second share one reading. `fresh`: everything is
+        /// read now (an attempt's last look: no later one finds what it missed).
+        public static ulong AssemblySignature(bool fresh)
+        {
+            float now = UnityEngine.Time.realtimeSinceStartup;
+            if (!fresh && _signature != 0UL && now >= _signedAt && now - _signedAt < 0.9f) return _signature;
+            bool whole = fresh || _signature == 0UL || now - _wholeAt >= 9.5f;
+            if (whole) _wholeAt = now;
+            _signature = ReadSignature(whole);
+            _signedAt = now;
+            return _signature;
+        }
+
+        private static ulong _signature;
+        private static float _signedAt, _wholeAt;
+        private static Assembly[] _signed = new Assembly[0];
+        private static string[] _signedFile = new string[0];
+        private static int[] _signedModule = new int[0];
+
+        private static ulong ReadSignature(bool whole)
         {
             try
             {
                 Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
+                if (all.Length > _signed.Length)
+                {
+                    _signed = new Assembly[all.Length + 8];
+                    _signedFile = new string[all.Length + 8];
+                    _signedModule = new int[all.Length + 8];
+                }
                 ulong sig = Data.ModCounts.EmptySignature;
                 for (int i = 0; i < all.Length; i++)
                 {
@@ -551,7 +578,11 @@ namespace ForestOverlay.Game
                     if (!(a is System.Reflection.Emit.AssemblyBuilder))
                     {
                         try { loc = a.Location ?? ""; } catch (Exception) { loc = "?"; }
-                        try { module = a.ManifestModule.ModuleVersionId.GetHashCode(); } catch (Exception) { module = 0; }
+                        if (!whole && ReferenceEquals(_signed[i], a) && string.Equals(_signedFile[i], loc)) module = _signedModule[i];
+                        else { try { module = a.ManifestModule.ModuleVersionId.GetHashCode(); } catch (Exception) { module = 0; } }
+                        _signed[i] = a;
+                        _signedFile[i] = loc;
+                        _signedModule[i] = module;
                     }
                     sig = Data.ModCounts.FoldAssembly(sig, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(a), loc, module);
                 }

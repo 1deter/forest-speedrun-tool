@@ -161,19 +161,19 @@ namespace ForestOverlay.Data
         public bool HasPlane;
         public Vector3 Plane;
         public float PlaneYaw;
-        public readonly List<RunSample> Samples = new List<RunSample>();
+        public readonly KeyList<RunSample> Samples = new KeyList<RunSample>();
 
         /// Names of the state channels, index-aligned with every
         /// StateSample.Values. Empty when state was not captured.
         public string[] Channels = new string[0];
-        public readonly List<StateSample> States = new List<StateSample>();
+        public readonly KeyList<StateSample> States = new KeyList<StateSample>();
 
         /// Inventory count changes, in time order (see ItemChange).
-        public readonly List<ItemChange> Items = new List<ItemChange>();
+        public readonly KeyList<ItemChange> Items = new KeyList<ItemChange>(4);
 
         /// What the runner did, in time order (see RunEvent). Empty for
         /// runs recorded before the replay track.
-        public readonly List<RunEvent> Events = new List<RunEvent>();
+        public readonly KeyList<RunEvent> Events = new KeyList<RunEvent>(4);
 
         /// Run marks (T-0644, Data/RunMarks): an official run's named game
         /// events with the run timer at each. Empty for every other attempt
@@ -185,7 +185,7 @@ namespace ForestOverlay.Data
 
         /// Where the runner looked, in time order (see LookSample). Empty
         /// for runs recorded before the look track.
-        public readonly List<LookSample> Looks = new List<LookSample>();
+        public readonly KeyList<LookSample> Looks = new KeyList<LookSample>();
 
         /// The effects on the runner's screen (T-1185; see ScreenFxTrack). Null or empty when the
         /// screen stayed clear, or for runs recorded before it.

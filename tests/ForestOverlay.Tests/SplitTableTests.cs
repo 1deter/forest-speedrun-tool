@@ -201,6 +201,10 @@ namespace ForestOverlay.Tests
             Assert.Equal("+0.057", SplitTable.Delta(0.0571f, 3));
             Assert.Equal("-1:02", SplitTable.Delta(-62.3f, 0));
             Assert.Equal("9.457", SplitTable.Time(9.457f, 7));       // clamped to 3
+            Assert.Equal("-0.00", SplitTable.Delta(-0.001f, 2));
+            Assert.Equal("0.05", SplitTable.Time(0.05f, 2));
+            Assert.Equal("1:00:00", SplitTable.Time(3600f, 0));
+            Assert.Equal("-12:03:04.5", SplitTable.Time(-43384.5f, 1));
         }
     }
 

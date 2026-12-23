@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
             }
             if (_panelsBefore == null) return;
 
-            List<WorldBreak> breaks = src.Actors.Breaks;
+            IList<WorldBreak> breaks = src.Actors.Breaks;
             int due = ActorPlay.BreaksUpTo(breaks, t);
             if (due < _breaksDone)
             {

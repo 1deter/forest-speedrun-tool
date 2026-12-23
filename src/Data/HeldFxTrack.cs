@@ -79,7 +79,7 @@ namespace ForestOverlay.Data
         public const int MaxParts = 512;
 
         public readonly List<string> Parts = new List<string>();
-        public readonly List<HeldFxKey> Keys = new List<HeldFxKey>();
+        public readonly KeyList<HeldFxKey> Keys = new KeyList<HeldFxKey>(4);
 
         private readonly Dictionary<string, int> _index = new Dictionary<string, int>();
         private readonly List<int> _state = new List<int>();

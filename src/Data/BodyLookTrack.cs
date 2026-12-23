@@ -86,8 +86,8 @@ namespace ForestOverlay.Data
 
         public readonly List<string> Names = new List<string>();
         public readonly List<string> Parts = new List<string>();
-        public readonly List<BodyLookKey> Keys = new List<BodyLookKey>();
-        public readonly List<SkinKey> Skin = new List<SkinKey>();
+        public readonly KeyList<BodyLookKey> Keys = new KeyList<BodyLookKey>(4);
+        public readonly KeyList<SkinKey> Skin = new KeyList<SkinKey>(4);
 
         private readonly Dictionary<string, int> _nameIndex = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _partIndex = new Dictionary<string, int>();

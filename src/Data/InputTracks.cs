@@ -94,7 +94,7 @@ namespace ForestOverlay.Data
         public const string ChangePrefix = "kc";
 
         public readonly string[] Names;
-        public readonly List<KeyChange> Changes = new List<KeyChange>();
+        public readonly KeyList<KeyChange> Changes = new KeyList<KeyChange>();
         private readonly bool[] _isDown;   // after the last change
 
         public KeyTrack(string[] names)
@@ -285,7 +285,7 @@ namespace ForestOverlay.Data
         public const string Prefix = "qs";
         public const int Slots = 4;
 
-        public readonly List<QuickSlotSample> Samples = new List<QuickSlotSample>();
+        public readonly KeyList<QuickSlotSample> Samples = new KeyList<QuickSlotSample>(4);
 
         /// Kept only when it differs from the last; false otherwise.
         public bool Add(float t, int[] ids)

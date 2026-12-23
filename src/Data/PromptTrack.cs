@@ -19,7 +19,7 @@ namespace ForestOverlay.Data
         public float Until = float.MaxValue;
         public Vector3 P;
         /// Its places after the first; null = it stayed.
-        public List<PathKey> Way;
+        public KeyList<PathKey> Way;
         /// How the game puts it on the screen: this far down along the
         /// camera's up, and no nearer / farther from the camera than this.
         public float Drop, Near = 1.45f, Far = 1000f;
@@ -27,7 +27,7 @@ namespace ForestOverlay.Data
         public Vector3 Screen;
         public float Size;         // of the icon in the prompt camera's world
         internal float LastRead;
-        public readonly List<HoldKey> Holds = new List<HoldKey>();
+        public readonly KeyList<HoldKey> Holds = new KeyList<HoldKey>(4);
 
         /// The bar went evenly from nothing at From to V at To, then was gone.
         public struct HoldKey
@@ -91,7 +91,7 @@ namespace ForestOverlay.Data
 
         private const float WayStep = 0.03f;
 
-        public readonly List<PromptTrack> Prompts = new List<PromptTrack>();
+        public readonly KeyList<PromptTrack> Prompts = new KeyList<PromptTrack>(4);
         private int _way, _holds;
 
         public bool Empty { get { return Prompts.Count == 0; } }
@@ -131,7 +131,7 @@ namespace ForestOverlay.Data
 
         private void Key(PromptTrack q, float t, Vector3 p)
         {
-            if (q.Way == null) q.Way = new List<PathKey>();
+            if (q.Way == null) q.Way = new KeyList<PathKey>(4);
             PathKey k;
             k.T = t;
             k.P = p;

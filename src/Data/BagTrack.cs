@@ -30,9 +30,9 @@ namespace ForestOverlay.Data
         public uint Path;
         /// Its mesh's name and corner count: what a made one is built from.
         public string Mesh = "";
-        public readonly List<Look> Looks = new List<Look>();
+        public readonly KeyList<Look> Looks = new KeyList<Look>(4);
         /// From the inventory's root. None = it stayed where it belongs.
-        public readonly List<Pose> Poses = new List<Pose>();
+        public readonly KeyList<Pose> Poses = new KeyList<Pose>(4);
 
         /// "" = not drawn at t.
         public string MatsAt(float t)

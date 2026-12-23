@@ -64,7 +64,7 @@ namespace ForestOverlay.Data
         /// its own frame (camFollowHead.offsetZ; measured live, T-0387).
         public static readonly Vector3 Rest = new Vector3(0f, 0f, -0.05f);
 
-        public readonly List<ScreenFxKey> Keys = new List<ScreenFxKey>();
+        public readonly KeyList<ScreenFxKey> Keys = new KeyList<ScreenFxKey>();
 
         private ScreenFxState _last;      // as written
         private float _lastRead = -1f;

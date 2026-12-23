@@ -288,7 +288,7 @@ namespace ForestOverlay.Data
             }
             else if (w.Floats < a.Anim.FloatKeys.Count)
             {
-                List<AnimFloatKey> keys = a.Anim.FloatKeys;
+                KeyList<AnimFloatKey> keys = a.Anim.FloatKeys;
                 float t = keys[w.Floats].T;
                 Of(to, "xf|", a, t);
                 for (; w.Floats < keys.Count && keys[w.Floats].T == t; w.Floats++) MixKey(to, keys[w.Floats], w.Size);
