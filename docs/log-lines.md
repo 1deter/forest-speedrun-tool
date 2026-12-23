@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-333 prefixes from 1702 log calls.
+333 prefixes from 1705 log calls.
 
 ## `ActionRecorder`
 
@@ -2196,13 +2196,15 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 ## `Replay book`
 
 Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
-Written by BookStage.cs, PracticeRunModule.Props.cs; info / warning.
+Written by BookStage.cs, HandBookCopy.cs, PracticeRunModule.Props.cs; info / warning.
 
 - info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
 - warning `Replay book: not shown, <left> component(s) could not be removed.`
 - warning `Replay book: not shown, <why>.`
 - warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
 - warning `Replay book: the runner's cursor is not shown, <none>.`
+- warning `Replay book: it does not open and close in the hand, <why>.`
+- info `Replay book: the page <name> was not found, the book in the hand shows the watcher's.`
 - warning `Replay book: not shown, <what>: <..>: <e.Message>`
 
 ## `Replay breaks`
@@ -2320,6 +2322,7 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay menus: <Status>.`
 - warning `Replay menus: off, a reading failed: <..>: <e.Message>`
+- warning `Replay menus: the book in the hand is not recorded, <..> was not found.`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
 
 ## `Replay parts`

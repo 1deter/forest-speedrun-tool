@@ -180,6 +180,60 @@ namespace ForestOverlay.Tests
             Assert.False(m.PlaceAt(6f, out p, out r));
         }
 
+        private static AnimLayerState Clip(int hash, float time, int next, float nextTime, float p)
+        {
+            AnimLayerState s = new AnimLayerState();
+            s.Hash = hash; s.Time = time; s.Next = next; s.NextTime = nextTime; s.P = p;
+            return s;
+        }
+
+        [Fact]
+        public void TheBookInTheHandComesBackThroughTheFile()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.HandPage, MenuTrack.PageName("Page 3 (Instance) (Instance)"));
+            m.Set(1f, MenuTrack.Hand, MenuTrack.HandText(Clip(-1012480871, 0.1f, 0, 0f, 0f)));
+            m.Set(1.05f, MenuTrack.Hand, MenuTrack.HandText(Clip(-1012480871, 0.2f, 0, 0f, 0f)));
+            m.Set(1.1f, MenuTrack.Hand, MenuTrack.HandText(Clip(-1012480871, 0.3f, 77, 0.1f, 0.25f)));
+            m.Set(1.15f, MenuTrack.Hand, MenuTrack.HandText(Clip(-1012480871, 0.4f, 77, 0.2f, 0.75f)));
+            m.Set(1.2f, MenuTrack.Hand, MenuTrack.HandText(Clip(77, 0.3f, 0, 0f, 0f)));
+            m.Set(2f, MenuTrack.Hand, "");
+            MenuTrack b = AttemptFormat.Parse(AttemptFormat.Write(Run(m)).Split('\n')).Menus;
+            Assert.Equal("Page 3", b.ValueAt(MenuTrack.HandPage, 1.5f));
+            AnimLayerState s;
+            Assert.False(b.HandAt(0.9f, out s));
+            Assert.True(b.HandAt(1.025f, out s));
+            Assert.Equal(-1012480871, s.Hash);
+            Assert.Equal(0.15f, s.Time, 3);
+            Assert.Equal(1f, s.Weight);
+            Assert.True(b.HandAt(1.075f, out s));     // the next key fades: as it was
+            Assert.Equal(0.2f, s.Time, 3);
+            Assert.Equal(0, s.Next);
+            Assert.True(b.HandAt(1.125f, out s));
+            Assert.Equal(77, s.Next);
+            Assert.Equal(0.15f, s.NextTime, 3);
+            Assert.Equal(0.5f, s.P, 3);
+            Assert.True(b.HandAt(1.9f, out s));       // a long way to the next: it stands
+            Assert.Equal(77, s.Hash);
+            Assert.Equal(0.3f, s.Time, 3);
+            Assert.False(b.HandAt(2f, out s));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData(null)]
+        [InlineData("5")]
+        [InlineData("x,1")]
+        [InlineData("5,NaN")]
+        [InlineData("5,1,6")]
+        [InlineData("5,1,6,0.1,x")]
+        public void ABrokenBookInTheHandIsNotDrawn(string value)
+        {
+            AnimLayerState s;
+            Assert.False(MenuTrack.ReadHand(value, out s));
+            Assert.Equal(0, s.Hash);
+        }
+
         [Fact]
         public void BrokenLinesAreSkipped()
         {
