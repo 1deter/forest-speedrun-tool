@@ -102,5 +102,45 @@ namespace ForestOverlay.Tests
             m.Set(5002f, MenuTrack.View, "Book");
             Assert.Equal("", m.ValueAt(MenuTrack.View, 6000f));
         }
+
+        private static Attempt Run(PromptSet set)
+        {
+            Attempt a = new Attempt();
+            a.AnchorLabel = "x";
+            a.Duration = 4000f;
+            RunSample s;
+            s.T = 0f; s.P = Vector3.zero; s.Speed = 0f;
+            a.Samples.Add(s);
+            a.Prompts = set;
+            return a;
+        }
+
+        [Fact]
+        public void AHoldFromItsPromptsFirstFrameIsInTheFile()
+        {
+            PromptSet set = new PromptSet();
+            for (int i = 0; i < 2000; i++)
+            {
+                float t = 1f + i * 1.7137f;
+                PromptTrack q = set.Add(t, "Take", "TextIcon", PromptSet.FillShown, Vector3.zero, 0.1f, 1.45f, 3f, Vector3.zero, 0.001f);
+                set.Hold(q, q.From, t + 0.5f, 0.5f);
+                set.Hold(q, q.From, t + 1f, 1f);
+                set.Gone(q, t + 1.2f);
+            }
+            PromptSet back = AttemptFormat.Parse(AttemptFormat.Write(Run(set)).Split('\n')).Prompts;
+            Assert.Equal(2000, set.HoldCount);
+            Assert.Equal(2000, back.HoldCount);
+        }
+
+        [Fact]
+        public void AHoldAMillisecondBeforeItsPromptIsReadFromAnOlderFile()
+        {
+            PromptSet set = new PromptSet();
+            set.Parse("q|0|26.966|Take|TextIcon|1|0|0|0|0.1|1.45|3|0.001|0|0|0".Split('|'));
+            set.Parse("qf|0|26.965|27.950|0.980".Split('|'));
+            set.Parse("qf|0|20.000|20.500|0.980".Split('|'));   // a broken one still is
+            Assert.Equal(1, set.HoldCount);
+            Assert.Equal(set.Prompts[0].From, set.Prompts[0].Holds[0].From);
+        }
     }
 }
