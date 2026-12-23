@@ -7161,10 +7161,12 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   alpha is smoothness, not a cut-out. Foliage uses AFS shaders (alpha
   cut-out).
 
-## The game ships a debug console — 256 methods
+## The game ships a debug console — 185 commands
 
 `TheForest.DebugConsole` (static `Instance`, `_availableConsoleMethods`) is a
-full developer console in the retail build. Methods are instance methods named
+full developer console in the retail build (185 commands: the class has 256
+methods, 185 of them start with `_`; IL, 2026-12-22, the table with each
+command's words: `tasks/notes/console-commands-2026-12-22.tsv`). Methods are instance methods named
 `_<command>` taking a `String` or `Object`, invokable by reflection without the
 console UI.
 
@@ -7173,8 +7175,13 @@ view), `_speedyrun`, `_timescale`, `GotoPosition(Vector3)` (typed),
 `_additem` / `_spawnitem` / `_removeitem`, `_setDrawDistance`,
 `_eval(sCSCode)` (runtime C#).
 
-There is a `CheatsAllowedSet` gate on the console UI; reflection should
-sidestep it but that is **untested**.
+**It runs without the cheat** (bridge, 2026-12-22, `Cheats.DebugConsole` off):
+added to a GameObject that is not active, its `Awake` never runs, so it does
+not destroy itself, and its private commands can be invoked. `_caveLight`
+and `_checkDay` worked so; `_caveLight` leaves an inactive `CaveLight` under
+the player. By rule of the engine such a console starts no coroutine, and the
+fields `Awake` or the scene fills are empty: `Game/GameConsole` reads from
+each command's IL which ones need neither (T-1443).
 
 **No wireframe, trigger or collider view, and no freecam** — those are drawn by
 the plugin (`Game/DebugDraw.cs`, `Game/ZonePreview.cs`) with `GL` lines and

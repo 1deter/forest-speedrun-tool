@@ -3973,6 +3973,22 @@ The thread's own calls where the mock left it open, his to change:
   `unbind` it first.
 - A line on a key does nothing over a menu, and waits as the bar does: not
   while a replay shows, in a run only over the pause menu.
+- **The game's console** (stage 3): of its 185 commands, 15 are never
+  offered (`Data/ConsoleCommands.Never`: they run code, send something out,
+  load a level under the player, fill the memory, or belong to the console's
+  window). Of the rest a command is offered when its code shows that it can
+  run without the console being awake (no coroutine, no field its start
+  fills); the log names each one left out and why. The game's own cheat
+  switch stays off.
+- `game <name>` is there for goto and enemies only, the names both have.
+- They need a loaded game, no load running and no run on. The four that
+  destroy something (`save`, `clearsaveslot`, `clearallsettings`,
+  `resetstatsandachievements`) ask for Enter twice and never run from a key.
+- `give` / `remove` and `time` do not go through the console: its `additem`
+  takes no count, and its time command moves the light only. `time` sets the
+  clock (morning 8, evening 17, night 22), and no day is counted for it.
+- `speed` is until the pause menu or the inventory closes: the game sets 1.
+- All of it goes with OVERLAY FEATURES' GAME tick, as `god` does.
 - A named command is letters and digits and cannot take one of ours' names;
   naming it again replaces it. Both kinds are kept in
   `config/ForestOverlay/commands.txt`, as typed; RECENT lasts one session.
