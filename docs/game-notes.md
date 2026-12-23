@@ -3671,6 +3671,10 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   it draws nothing: the planks and the bar hang under
   `ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers` (live 2026-12-23,
   pc-2026-12-23-tester-1bw on claude/project-thread-et3d2t).
+- **Racks and gardens hold copies made in that moment:** `WeaponRackSlot._storedItemGO`
+  (a stripped copy of the held or inventory item, with a random jitter),
+  `Garden.SpawnDirtPile` puts a pooled `GardenDirtPile` under one of `GrowSpots[]`
+  (IL, tasks/notes/pc-2026-12-22-il/world-1-trees-pickups.md).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),

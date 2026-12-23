@@ -54,34 +54,16 @@ namespace ForestOverlay.Game
                 if (!rs[i].enabled || far.Contains(rs[i])) continue;
                 MeshFilter f = rs[i].GetComponent<MeshFilter>();
                 if (f == null || f.sharedMesh == null || Marker(rs[i].transform, root)) continue;
-                Matrix4x4 m = toLocal * rs[i].transform.localToWorldMatrix;
-                Vector3 x = m.GetColumn(0), y = m.GetColumn(1), z = m.GetColumn(2);
-                Vector3 s = new Vector3(x.magnitude, y.magnitude, z.magnitude);
-                if (s.x < 0.0001f || s.y < 0.0001f || s.z < 0.0001f) continue;
-                if (Vector3.Dot(Vector3.Cross(y, z), x) < 0f) s.x = -s.x;   // mirrored
-                if (into.Add(f.sharedMesh.name, m.GetColumn(3), Quaternion.LookRotation(z, y).eulerAngles, s)) continue;
+                Vector3 at, euler, s;
+                if (!HungReader.Local(toLocal * rs[i].transform.localToWorldMatrix, out at, out euler, out s)) continue;
+                if (into.Add(f.sharedMesh.name, at, euler, s)) continue;
                 if (into.Items.Count >= BuildingPieces.Max) { into.Clear(); return false; }
             }
             return into.Items.Count > 0;
         }
 
-        /// What a LODGroup shows from afar only: a copy keeps the full detail.
-        public static HashSet<Renderer> FarLevels(GameObject go)
-        {
-            HashSet<Renderer> far = new HashSet<Renderer>();
-            LODGroup[] groups = go.GetComponentsInChildren<LODGroup>(true);
-            for (int g = 0; g < groups.Length; g++)
-            {
-                LOD[] lods = groups[g].GetLODs();
-                for (int l = 1; l < lods.Length; l++)
-                    for (int r = 0; r < lods[l].renderers.Length; r++)
-                    {
-                        Renderer one = lods[l].renderers[r];
-                        if (one != null && Array.IndexOf(lods[0].renderers, one) < 0) far.Add(one);
-                    }
-            }
-            return far;
-        }
+        /// What a LODGroup shows from afar only (the run file's Game/HungReader needs it too).
+        public static HashSet<Renderer> FarLevels(GameObject go) { return HungReader.FarLevels(go); }
 
         // A blueprint's own markers: the ring to build at, "last built here".
         private static bool Marker(Transform t, Transform root)
