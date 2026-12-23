@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1725 log calls.
+336 prefixes from 1726 log calls.
 
 ## `ActionRecorder`
 
@@ -2302,7 +2302,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 ## `Replay cards`
 
 Meaning: The game's cards over the inventory in a run and its replay (T-1281): which pieces the recorder found, how much was recorded, what the replay's copies have, or why they are not shown.
-Written by BagStage.cs, UiStage.cs, UiWatch.cs, RunTimerModule.Actors.cs; info / warning.
+Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay cards: not shown, <..>: <e.Message>`
 - warning `Replay cards: off, a frame failed: <..>: <e.Message>`
@@ -2311,6 +2311,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, RunTimerModule.Actors.cs; info /
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
 - info `Replay cards: <..>.`
 - warning `Replay cards: off, a reading failed: <..>: <e.Message>`
+- warning `Replay cards: a building's count and keys are not shown, <what>: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
 ## `Replay dial`

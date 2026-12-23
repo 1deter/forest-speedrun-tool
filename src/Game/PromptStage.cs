@@ -149,13 +149,11 @@ namespace ForestOverlay.Game
                 Dress(c, q);
             }
             // As the game's UiFollowTarget does it: the place on the view's screen, no nearer and no farther than its limits.
-            Vector3 p = view.WorldToViewportPoint(q.At(t) - view.transform.up * q.Drop);
-            bool ahead = p.z > 0f;
-            p += q.Screen;
+            Vector3 p;
+            bool ahead = GameHud.OnScreen(view, q.At(t), q, out p);
             if (c.Go.activeSelf != ahead) c.Go.SetActive(ahead);
             if (!ahead) return;
-            p.z = Mathf.Clamp(p.z, q.Near, Mathf.Max(q.Near, q.Far));
-            c.Go.transform.localPosition = GameHud.Before(_cam, (p.x - 0.5f) * view.aspect, p.y - 0.5f, p.z);
+            c.Go.transform.localPosition = GameHud.Before(_cam, p.x, p.y, p.z);
             if (c.Fill != null && c.Fill.gameObject.activeSelf) SetFill(c, q.FillAt(t));
         }
 

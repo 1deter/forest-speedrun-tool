@@ -83,11 +83,21 @@ namespace ForestOverlay.Data
     //   u|<t>|<piece>|<state>         it is drawn so from t on, nothing = not drawn
     //   up|<t>|<card>|<x>|<y>|<z>     the card is there: from the middle of
     //                                 the screen in screen heights, z = depth
+    //
+    // Out of the menus (T-1520) the same for what the HUD shows at a
+    // building: the count over a blueprint and a trap's stand on something in
+    // the world, so their `up` is that place in it, and goes evenly between two
+    // close in time; the HUD's own icons stand still on the screen, no `up`.
     // ------------------------------------------------------------------
     public sealed class UiTrack
     {
         /// The cards; Game/UiWatch says what they are in the game.
-        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Cards = 7;
+        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Cards = 10;
+
+        /// Shown while no menu is open; the others belong to the inventory.
+        public static bool InWorld(int card) { return card >= Blueprint; }
+        /// Stands on a place in the world.
+        public static bool Follows(int card) { return card == Blueprint || card == Trap; }
 
         // Safety stops, far above two hours of play.
         public const int MaxWidgets = 2000;
@@ -166,6 +176,26 @@ namespace ForestOverlay.Data
             AddPlace(ActorSet.KeyTime(t), card, p);
         }
 
+        private const float FollowStep = 0.03f;
+        private const float FollowGap = 0.25f;
+        private readonly float[] _followed = new float[Cards];   // when it was last read
+
+        /// A card that stands on something in the world is there now; `came`: it was not up before.
+        public void Follow(float t, int card, Vector3 p, bool came)
+        {
+            t = ActorSet.KeyTime(t);
+            List<Change> own = _places[card];
+            float before = _followed[card];
+            _followed[card] = t;
+            if (own.Count > 0)
+            {
+                Change last = own[own.Count - 1];
+                if ((p - last.P).sqrMagnitude < FollowStep * FollowStep) return;
+                if (!came && before > last.T && Moves.Count < MaxChanges) AddPlace(before, card, last.P);   // it stayed until then
+            }
+            if (Moves.Count < MaxChanges) AddPlace(t, card, new Vector3(ActorSet.Q(p.x, 100f), ActorSet.Q(p.y, 100f), ActorSet.Q(p.z, 100f)));
+        }
+
         private int AddState(string line, UiState s)
         {
             States.Add(s);
@@ -212,6 +242,25 @@ namespace ForestOverlay.Data
             int at = Last(_places[card], t);
             p = at >= 0 ? _places[card][at].P : Vector3.zero;
             return at >= 0;
+        }
+
+        /// Where in the world a card stood at t.
+        public bool FollowAt(int card, float t, out Vector3 p)
+        {
+            List<Change> own = _places[card];
+            int at = Last(own, t);
+            p = at >= 0 ? own[at].P : Vector3.zero;
+            if (at < 0 || at + 1 >= own.Count) return at >= 0;
+            float span = own[at + 1].T - own[at].T;
+            if (span > 0f && span <= FollowGap) p += (own[at + 1].P - p) * ((t - own[at].T) / span);
+            return true;
+        }
+
+        /// It has pieces of the cards out of the menus (`world`), or of those in them.
+        public bool HasAny(bool world)
+        {
+            for (int i = 0; i < Widgets.Count; i++) if (Widgets[i].Card < Cards && InWorld(Widgets[i].Card) == world) return true;
+            return false;
         }
 
         public bool Has(int card)

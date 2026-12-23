@@ -66,7 +66,8 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) and a blueprint's log count are not recorded yet: *Bombs* (T-1419); *Bombs* (T-1192) |
+| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | *Bombs* (T-1192) |
+| At a building: a blueprint's count and what is missing, a trap's, the keys to place, turn, add, remove, repair, and the HUD's other icons in the middle of the screen | in first person, new runs only, not seen in game yet | n/a | n/a | *Bombs* (T-1520) |
 | The survival book: open, page | in first person with the runner's cursor; opening and closing it in the hand, on the runner's page, in first and third person, not seen in game yet; from outside no book while it is read | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
 | Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; models, card, hints and cursor match in game; the card's exact height and the cog's turn fixed after it, not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |

@@ -3231,6 +3231,14 @@ only near the runner. **Build choices of the thread, open to change:**
   only its pictures and text, seen by a camera of its own; the run keeps the
   action, so the watcher reads their own key. Icons inside the game's HUD,
   the book and the bag are not in it.
+- **What the HUD shows at a building** (T-1520, the author's finding of
+  2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
+  trap's, and every icon of the HUD's own are kept piece by piece as drawn,
+  like the inventory's cards, so their keys are the runner's own bindings. The
+  count is kept by its place in the world and put on the screen as the game
+  does it. All of the icons' part of the HUD is read, not only the ones known,
+  so none is left out. The lines bottom left stay away: the replay bar is
+  there (T-1130).
 - **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
   run keeps which of the open book's parts are drawn, its texts and where it
   is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON
