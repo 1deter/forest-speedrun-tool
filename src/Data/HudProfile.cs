@@ -17,7 +17,8 @@ namespace ForestOverlay.Data
     //   @Splits.PanelX = -1
     //   ShowSpeed: free, x=24, y=80, scale=2.5
     //
-    // A setting missing from the file takes its default. Pure and
+    // A setting missing from the file takes its default, one whose default
+    // moved since the old one (MovedDefaults). Pure and
     // forgiving like HudLayout; linked into the tests.
     // ------------------------------------------------------------------
     public sealed class HudProfile
@@ -29,7 +30,7 @@ namespace ForestOverlay.Data
         public HudLayout Layout = new HudLayout();
 
         /// The default look: no setting of its own (each takes its default:
-        /// the lean set, T-0336) and every value in the column with its label
+        /// the lean set, T-0336) but those of MovedDefaults, and every value in the column with its label
         /// (HudLines.DefaultText) - what New makes, what Reset profile puts
         /// back (T-0303, author 2026-10-11: "Everything in the profile") and
         /// what a first Default is on a fresh install.
@@ -38,7 +39,45 @@ namespace ForestOverlay.Data
             HudProfile p = new HudProfile();
             p.Layout = DefaultLayout();
             p.Set(LabelsKey, AllLabelKeys());
+            for (int i = 0; i < MovedDefaults.Length; i++) p.Set(MovedDefaults[i][0], MovedDefaults[i][2]);
             return p;
+        }
+
+        /// Settings of the profile whose default moved: key, old default, new default. A file
+        /// without the line is from before the move, so the default look says the new one in words
+        /// (T-1620). A default that moves later gets a row here, or a file migration (T-0893).
+        public static readonly string[][] MovedDefaults =
+        {
+            new[] { "HUD.ShowRunTimer", "true", "false" },   // v0.24.497 (T-0928)
+        };
+
+        /// The look while a profile's file cannot be read: the default one, its moved defaults left
+        /// open for KeepMovedDefaults. What it shows goes into the config, which the next start reads.
+        public static HudProfile UnreadLook()
+        {
+            HudProfile p = DefaultLook();
+            for (int i = 0; i < MovedDefaults.Length; i++)
+            {
+                int at = p.IndexOf(MovedDefaults[i][0]);
+                if (at >= 0) { p._keys.RemoveAt(at); p._values.RemoveAt(at); }
+            }
+            return p;
+        }
+
+        /// Puts the lines of MovedDefaults this file lacks in: with what `current` gives for the key
+        /// (the config's value, when this profile is the one on screen; null: not known), else the old
+        /// default. True when the profile changed (so it is saved).
+        public bool KeepMovedDefaults(Converter<string, string> current)
+        {
+            bool changed = false;
+            for (int i = 0; i < MovedDefaults.Length; i++)
+            {
+                if (IndexOf(MovedDefaults[i][0]) >= 0) continue;
+                string now = current == null ? null : current(MovedDefaults[i][0]);
+                Set(MovedDefaults[i][0], string.IsNullOrEmpty(now) ? MovedDefaults[i][1] : now);
+                changed = true;
+            }
+            return changed;
         }
 
         /// The setting that lists the values whose default label the profile
