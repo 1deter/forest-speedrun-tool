@@ -30,6 +30,9 @@ namespace ForestOverlay.Modules
         public override int TabOrder { get { return TabOrders.Updates; } }
 
         private UpdateChecker _checker;
+        // The practice file's own fetches: at startup one runs beside the update check, and
+        // on the same checker each wrote over the other's state (the tab stood at CHECKING).
+        private UpdateChecker _packFetch;
         private bool _autoOpened;
 
         // The tab's view (T-0760, docs/mocks/T-0712-updates.html rev 5): built
@@ -65,6 +68,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
 
             _checker = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
+            _packFetch = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
 #if DEV
             // The T-0612 rig's arm U (T-0864): every update request to a
             // local server laid out like GitHub's (Data/UpdateUrls,
@@ -78,7 +82,7 @@ namespace ForestOverlay.Modules
                 ctx.Log.LogWarning("Update check: Network.DevUpdateBaseUrl ignored (" + devWhy + ") - GitHub used.");
             else if (devUrl != null)
             {
-                _checker.BaseOverride = devUrl;
+                _checker.BaseOverride = _packFetch.BaseOverride = devUrl;
                 ctx.Log.LogInfo("Update check: Dev override - update requests go to " + devUrl + " (Network.DevUpdateBaseUrl).");
             }
 #endif
@@ -119,7 +123,7 @@ namespace ForestOverlay.Modules
                                 (ctx.Runner == null ? "no coroutine runner" : "startup network checks are off") + "; tried again at the next launch.");
                 return;
             }
-            ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(ctx.PluginPath, delegate(string error)
+            ctx.Runner.StartCoroutine(_packFetch.FetchPracticeFile(ctx.PluginPath, delegate(string error)
             {
                 if (error != null) return;   // FetchPracticeFile logged why; due again at the next launch
                 checkedCfg.Value = true;
@@ -498,7 +502,7 @@ namespace ForestOverlay.Modules
                 _switching = true;
                 _downloading = true;
                 _percentShown = -1;
-                Ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(Ctx.PluginPath, delegate(string error)
+                Ctx.Runner.StartCoroutine(_packFetch.FetchPracticeFile(Ctx.PluginPath, delegate(string error)
                 {
                     _downloading = false;
                     _percentShown = -1;
@@ -787,7 +791,7 @@ namespace ForestOverlay.Modules
             if (_switching)
             {
                 // the box stays while the practice file downloads, then the game restarts
-                int pct = (int)(_checker.Progress * 100f);
+                int pct = (int)(_packFetch.Progress * 100f);
                 if (pct != _percentShown)
                 {
                     _percentShown = pct;

@@ -300,7 +300,8 @@ namespace ForestOverlay.Core
         /// the run file (it is not loaded, so it can be written): an install
         /// updating from a one-file version, or a practice file left at
         /// another version (Data/PracticePackRules.ShouldFetch). `done` gets
-        /// null when it is in place, else why not.
+        /// null when it is in place, else why not. Runs on its own checker
+        /// (Modules/UpdateModule), never the one whose check may be running.
         public IEnumerator FetchPracticeFile(string pluginDllPath, Action<string> done)
         {
             string url = UpdateUrls.Asset(Repo, BaseOverride, _currentVersion, UpdateStaging.PracticeFile);
@@ -325,7 +326,7 @@ namespace ForestOverlay.Core
                         error = "refused: " + refused;
                 }
             }
-            // The update check's own state is not this fetch's.
+            // A failure must not stand for the next fetch.
             State = before;
             Message = message;
             if (error == null)
