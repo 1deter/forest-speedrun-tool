@@ -2,6 +2,23 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 37)
+
+- **2026-12-23 (project mode: merge thread, batch 36; v0.24.492
+  pre-release, .442-.492 wait for the promote):** released PRs 119, 139,
+  141, 142, 145, 147, 148 (installer next to ModAPI), 150 to 153, 158, 159,
+  161, 162, 165, 169: replays with the inventory, book, prompts, trees,
+  doors, fish and birds; one PLAYER view; first-input start, item change
+  splits, zones by the body, ONLINE's own spots. Passed in game at febe9378.
+  Known: a defensive wall's gate, a clean cannibal and the dive lamp are
+  wrong in replays, a map stays hidden while the watcher holds one, logs and
+  bag upgrades are not given back, a lit lighter shows late after a Full
+  load. All are fixed in the next version, already
+  joined; it comes to `claude/project-thread-fkgxi3` after this merge.
+  Website redesign: PR 156, on its own. Owed in game: a cut bush through a
+  chain of restores (T-0555 stops the e2e), a checkpoint restart, Esc out of
+  WATCH with a key down (T-1389), T-1343 linked. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 36)
 
 - **2026-12-22 (project mode: merge thread, batch 35; v0.24.491
