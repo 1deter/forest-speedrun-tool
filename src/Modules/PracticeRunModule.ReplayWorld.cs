@@ -92,7 +92,7 @@ namespace ForestOverlay.Modules
         private bool RequestReplay(bool take, Segment spot, string logName)
         {
             _camAskedTake = take;
-            if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }
+            if (WatchLoading) { CamRefused("Still loading the spot's start.", "still loading the spot's start"); return true; }
             _replayOfComparison = !take;
             if (_watchPending) { _watchPending = false; _placeKept = false; }   // that load never finished: its place is stale
 
@@ -310,24 +310,24 @@ namespace ForestOverlay.Modules
         private bool CanRestoreFor(bool take)
         {
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return false; }
-            if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return false; }
+            if (_take.State == RunRecorder.RunState.Running) { CamRefused("Recording - press Done first.", "recording, press Done first"); return false; }
             if (take)
             {
-                if (_watchRun == null || _watchRun.Samples.Count < 2) { SetCamStatus("That recording has no path to play."); return false; }
+                if (_watchRun == null || _watchRun.Samples.Count < 2) { CamRefused("That recording has no path to play.", "that recording has no path"); return false; }
             }
             else
             {
                 // It would end at once ("practice mode off") with the world already reloaded.
                 if (!Enabled) { CamRefused("Practice mode is off.", "practice mode is off"); return false; }
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return false; }
-                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return false; }
+                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", NoComparisonRun); return false; }
             }
-            if (DrawTarget.FreeCam != null) { SetCamStatus("Switch the freecam off first."); return false; }
-            if (_practice.ReplayStartBusy) { SetCamStatus("A savestate action is still running."); return false; }
+            if (DrawTarget.FreeCam != null) { CamRefused("Switch the freecam off first.", "switch the freecam off first"); return false; }
+            if (_practice.ReplayStartBusy) { CamRefused("A savestate action is still running.", "a savestate action is still running"); return false; }
             // Before the camera is asked for: the inventory switches the game's off (I-0349).
             CloseGameViews();
             // At the title both are the menu's and say nothing; the load brings the real ones.
-            if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { SetCamStatus("No player yet."); return false; }
+            if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { CamRefused("No player yet.", "no player yet"); return false; }
             // Last, once nothing else refuses: a run going is ended rather than refused (T-1285).
             if (!EndRunForWatch()) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             return true;
@@ -384,8 +384,7 @@ namespace ForestOverlay.Modules
                 // The load from the title did not happen: never a camera over the title's scene.
                 _placeKept = false;
                 Ctx.Log.LogWarning("Replay camera: not started - still at the title screen (" + (error ?? "no load") + ").");
-                SetCamStatus("Load a game first.");
-                Ctx.Notice.Show(NoticeKind.NotDone, "REPLAY NOT STARTED", "load a game first");
+                CamRefused("Load a game first.", "load a game first");
                 return;
             }
             if (_fromTitle)
