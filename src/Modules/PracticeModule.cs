@@ -1654,19 +1654,18 @@ namespace ForestOverlay.Modules
             if (s.AutoSplit.Count == 0 && !UsesAutoSplit(s)) return y;
             if (!ReferenceEquals(_autoFor, s)) { _autoFor = s; _autoText = SegmentFormat.AutoSplitText(s); }
 
-            WinPx.Label(new Rect(0, y, 74, 20), "Autosplit");
-            string edited = WinPx.TextField(new Rect(80, y - 2, cw - 90, 22), _autoText);
-            if (edited != _autoText)
+            // a kit row with a typed value, as the split names (was a skin label and box: a left-over)
+            string edited;
+            if (MenuRows.TextRow(0f, ref y, cw, EditSubLook, AutoSplitText, _autoText, 200, false, out edited) && edited != _autoText)
             {
-                _autoText = edited;
                 SegmentFormat.SetAutoSplit(s, edited);
+                _autoText = SegmentFormat.AutoSplitText(s);
                 Touch();
             }
-            y += 26f;
 
             string key = SegmentFormat.AutoSplitText(s);
             if (key != _autoDescFor) { _autoDescFor = key; _autoDesc.text = AutoSplitDescription(s); }
-            y += UiText.DrawDim(80, y, cw - 90, _autoDesc) + 6f;
+            y += UiText.DrawDim(10f, y + 2f, cw - 20f, _autoDesc) + 8f;
             return y;
         }
 
@@ -1812,9 +1811,11 @@ namespace ForestOverlay.Modules
         {
             if (on)
             {
-                // Both ends default to where you stand, so a fresh segment is
-                // immediately coherent rather than pointing at world origin.
-                if (!s.Start.IsSet) s.Start = ZoneHere();
+                // The clock starts on the first input (author, 2026-12-14 and
+                // 2026-12-22, T-1340: "rather than a zone"); the end is a zone
+                // where you stand, so a fresh segment is immediately coherent
+                // rather than pointing at world origin.
+                if (!s.Start.IsSet) s.Start = TriggerKinds.FirstInput();
                 if (!s.End.IsSet) s.End = ZoneHere();
             }
             else
@@ -1831,42 +1832,25 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        /// What a trigger's kind says, under its editor row: its fields (the zone's place, the item's
-        /// list and amount, the event's list). Rows from x0; returns the new y.
-        private float DrawTriggerBody(float y, float w, float x0, ref Trigger t, int slot)
+        /// What a trigger's kind says, under its editor row: the item's list, the event's list; a zone
+        /// has the way to the world editor, opened on it, and no fields (T-1340). Rows from x0; returns the new y.
+        private float DrawTriggerBody(float y, float w, float x0, ref Trigger t, int slot, Segment s)
         {
             switch (t.Kind)
             {
                 case TriggerKind.Zone:
                     {
-                        // A polygon's position is its middle: typing one or
-                        // Here moves the whole outline (and sets its height).
-                        bool poly = t.Shape == ZoneShape.Polygon;
-                        Vector3 typed;
-                        if (CoordsField(new Rect(x0, y - 1, w - x0 - 70f, 20), slot, 0, t.Position, true, out typed))
+                        if (!ZoneEditorShown) break;
+                        if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+                        if (_zoneEditor != null && MenuRows.ActionRow(x0, ref y, w - x0, EditSubLook, ZoneText, EditInWorldWord, true))
                         {
-                            if (poly) MovePolygon(ref t, typed);
-                            else t.Position = typed;
-                            Touch();
+                            // the editor's target: -1 the start, a checkpoint's place, count + 1 the end
+                            string why = _zoneEditor.Enter(s, slot == -2 ? -1 : slot == -3 ? s.Checkpoints.Count + 1 : slot);
+                            _zoneRowNote.text = why ?? "";   // said under this row, where the click was
+                            _zoneRowNoteSlot = slot;
                         }
-
-                        if (WinPx.Button(new Rect(w - 64f, y - 2f, 58f, 22f), "Here"))
-                        {
-                            Vector3 p;
-                            if (TryPlayerPosition(out p))
-                            {
-                                if (poly) MovePolygon(ref t, p);
-                                else t.Position = p;
-                                if (t.Shape == ZoneShape.Box) t.Yaw = PlayerYaw();
-                                Touch();
-                            }
-                        }
-                        y += 24f;
-
-                        if (poly) y = PolygonFields(y, w, x0, ref t, slot);
-                        else if (t.Shape == ZoneShape.Box) y = BoxFields(y, w, x0, ref t, slot);
-                        else y = SphereFields(y, w, x0, ref t, slot);
-                        break;
+                        if (_zoneRowNoteSlot == slot && _zoneRowNote.text.Length > 0) y += UiText.Draw(x0, y + 2f, w - x0 - 6f, _zoneRowNote) + 4f;
+                        return y;
                     }
 
                 case TriggerKind.Item:
@@ -1894,25 +1878,29 @@ namespace ForestOverlay.Modules
                         }
                         y += dd.Height + 4f;
                         if (at < 0) y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
-                        // The clock from the first input (maks): already an event.
-                        if (slot == -2 && !string.Equals(t.EventName, WorldEvents.FirstInput, StringComparison.OrdinalIgnoreCase))
-                            y += UiText.Note(x0, y, w - x0 - 6f, FirstInputHint) + 2f;
                         break;
                     }
 
+                // said in the menu's own text (the old grey skin labels were left-overs, author 2026-12-22)
                 case TriggerKind.Manual:
-                    WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), "only fires on the hotkey", _dimStyle);
-                    y += 22f;
+                    y += UiText.DrawDim(x0, y, w - x0 - 6f, slot == -2 ? KeyStartNote : KeySplitNote) + 2f;
                     break;
 
                 default:
-                    WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), "not set - pick a kind above", _dimStyle);
-                    y += 22f;
+                    y += UiText.DrawDim(x0, y, w - x0 - 6f, NotSetNote) + 2f;
                     break;
             }
 
             return y + 6f;
         }
+
+        private readonly GUIContent _zoneRowNote = new GUIContent("");
+        private int _zoneRowNoteSlot = int.MinValue;   // the row it was said under: another row shows none
+        private static readonly GUIContent AnyChangeOf = new GUIContent("Any change of"), AnyChangeWord = new GUIContent("USE ANY CHANGE");
+        private static readonly GUIContent KeyStartNote = new GUIContent("Starts on the split key."),
+                                           KeySplitNote = new GUIContent("Fires on the split key."),
+                                           NotSetNote = new GUIContent("Not set: pick a kind."),
+                                           AutoSplitText = new GUIContent("Autosplit");
 
         // The event picker's groups. Built once; a group that reads the
         // game (clothing, structures, items, story) is rebuilt every few
@@ -2068,8 +2056,6 @@ namespace ForestOverlay.Modules
         // LabelFor builds a string for keycard-door-<id>.
         private readonly Dictionary<string, GUIContent> _eventLabels = new Dictionary<string, GUIContent>();
         private static readonly GUIContent PickEventLabel = new GUIContent("pick an event from the list");
-        private static readonly GUIContent FirstInputHint = new GUIContent(
-            "Tip: Starts -> first-input starts the clock on the first button or move after a restart.");
 
         private GUIContent EventLabel(string name)
         {
@@ -2098,147 +2084,6 @@ namespace ForestOverlay.Modules
             return sb.ToString();
         }
 
-        private float SphereFields(float y, float w, float x0, ref Trigger t, int slot)
-        {
-            WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, 1, "radius", t.Radius));
-
-            // Written only when dragged: the slider shows a default for a
-            // zero size and clamps to its range, and writing that back
-            // marked an entry edited just for being looked at.
-            float sliderX = x0 + 114f;
-            float shown = Mathf.Clamp(t.Radius <= 0f ? DefaultRadius : t.Radius, 0.5f, 25f);
-            float r = WinPx.HorizontalSlider(new Rect(sliderX, y + 6f, w - sliderX - 6f, 18f), shown, 0.5f, 25f);
-            if (!Mathf.Approximately(r, shown)) { t.Radius = r; Touch(); }
-
-            return y + 26f;
-        }
-
-        private float BoxFields(float y, float w, float x0, ref Trigger t, int slot)
-        {
-            Vector3 e = t.Extents;
-            if (e.x <= 0f && e.y <= 0f && e.z <= 0f) e = new Vector3(3f, 3f, 3f);
-
-            // Written only when dragged (see SphereFields).
-            Vector3 shown = new Vector3(Mathf.Clamp(e.x, 0.5f, 30f), Mathf.Clamp(e.y, 0.5f, 30f), Mathf.Clamp(e.z, 0.5f, 30f));
-            e = shown;
-
-            // Shown as full size because "width 6m" is what a player can
-            // pace out; extents are the half-size the maths wants.
-            e.x = ExtentSlider(y, w, x0, slot, 2, "width", e.x);
-            y += 24f;
-            e.y = ExtentSlider(y, w, x0, slot, 3, "height", e.y);
-            y += 24f;
-            e.z = ExtentSlider(y, w, x0, slot, 4, "depth", e.z);
-            y += 24f;
-
-            if (e != shown) { t.Extents = e; Touch(); }
-
-            // The turn: Here / switching to box set it from your facing;
-            // this fine-tunes. Depth runs along it.
-            WinPx.Label(new Rect(x0, y, 110f, 20), DegreesLabel(slot, 6, "turn", t.Yaw));
-            float sliderX = x0 + 114f;
-            float yaw = WinPx.HorizontalSlider(new Rect(sliderX, y + 6f, w - sliderX - 6f, 18f), t.Yaw, 0f, 359f);
-            if (Mathf.Abs(yaw - t.Yaw) > 0.01f) { t.Yaw = TriggerParser.NormalizeYaw(Mathf.Round(yaw)); Touch(); }
-            y += 26f;
-            return y;
-        }
-
-        // --- polygon zones ----------------------------------------------------
-        private static readonly GUIContent PolygonHint = new GUIContent(
-            "Fires inside the outline, within the height around the middle (the position above; " +
-            "Here there moves the whole shape). Add a point at each corner, in order around the area.");
-
-        private float PolygonFields(float y, float w, float x0, ref Trigger t, int slot)
-        {
-            // Height, as a box's: the full size shown, the half kept.
-            // Written only when dragged (see SphereFields).
-            float shown = Mathf.Clamp(t.Extents.y <= 0f ? 3f : t.Extents.y, 0.5f, 30f);
-            float h = ExtentSlider(y, w, x0, slot, 3, "height", shown);
-            if (!Mathf.Approximately(h, shown)) { t.Extents = new Vector3(t.Extents.x, h, t.Extents.z); Touch(); }
-            y += 26f;
-
-            Vector2[] pts = t.Points;
-            int n = pts != null ? pts.Length : 0;
-            for (int i = 0; i < n; i++)
-            {
-                WinPx.Label(new Rect(x0, y, 34f, 20), PointName(i));
-
-                Vector2 typed;
-                if (PointField(new Rect(x0 + 36f, y - 1, w - x0 - 36f - 100f, 20), slot, i, pts[i], out typed))
-                {
-                    t.Points = ZonePolygon.WithPoint(pts, i, typed);
-                    ZonePolygon.Recentre(ref t);
-                    Touch();
-                }
-
-                if (WinPx.Button(new Rect(w - 92f, y - 2f, 54f, 22f), "Here"))
-                {
-                    Vector3 p;
-                    if (TryPlayerPosition(out p))
-                    {
-                        t.Points = ZonePolygon.WithPoint(pts, i, new Vector2(p.x, p.z));
-                        ZonePolygon.Recentre(ref t);
-                        Touch();
-                    }
-                }
-
-                // Three points is the least an outline can have.
-                bool was = GUI.enabled;
-                GUI.enabled = was && n > 3;
-                bool remove = WinPx.Button(new Rect(w - 34f, y - 2f, 26f, 22f), "x");
-                GUI.enabled = was;
-                y += 24f;
-                if (remove)
-                {
-                    t.Points = ZonePolygon.Removed(pts, i);
-                    ZonePolygon.Recentre(ref t);
-                    Touch();
-                    break;
-                }
-            }
-
-            if (WinPx.Button(new Rect(x0, y - 2f, 130f, 22f), "Add point here"))
-            {
-                Vector3 p;
-                if (TryPlayerPosition(out p))
-                {
-                    t.Points = ZonePolygon.Added(t.Points, new Vector2(p.x, p.z));
-                    ZonePolygon.Recentre(ref t);
-                    Touch();
-                }
-            }
-            y += 26f;
-
-            y += UiText.Note(x0, y, w - x0 - 6f, PolygonHint) + 2f;
-            return y;
-        }
-
-        /// Moves a polygon so its middle is at `to` (x / z), its height
-        /// centred on to.y - the outline's shape kept.
-        private static void MovePolygon(ref Trigger t, Vector3 to)
-        {
-            t.Points = ZonePolygon.Translated(t.Points, to.x - t.Position.x, to.z - t.Position.z);
-            t.Position = new Vector3(t.Position.x, to.y, t.Position.z);
-            ZonePolygon.Recentre(ref t);
-        }
-
-        private readonly List<string> _pointNames = new List<string>();
-
-        private string PointName(int i)
-        {
-            while (_pointNames.Count <= i) _pointNames.Add("p" + (_pointNames.Count + 1));
-            return _pointNames[i];
-        }
-
-        private float ExtentSlider(float y, float w, float x0, int slot, int field, string label, float value)
-        {
-            WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, field, label, value * 2f));
-
-            float sliderX = x0 + 114f;
-            return WinPx.HorizontalSlider(new Rect(sliderX, y + 6f, w - sliderX - 6f, 18f),
-                                        value, 0.5f, 30f);
-        }
-
         // Item triggers search by NAME, because nobody knows item ids.
         private float ItemFields(float y, float w, float x0, ref Trigger t, int slot)
         {
@@ -2246,10 +2091,15 @@ namespace ForestOverlay.Modules
             _itemChoices.Refresh(Ctx.Inventory);
             Dropdown dd = ItemDropdown(slot);
             int at = _itemChoices.IndexOf(t.ItemId);
+            // what the pick means, said once at the list (gained, lost, the first one: T-1340)
+            if (t.ItemId <= 0 || t.IsItemChange)
+                MenuRows.Text(new Rect(x0, y - 2f, (w - x0) * 0.4f, 24f), AnyChangeOf, EditSubLook.Label, TextAnchor.MiddleLeft, dd.LabelTint(MenuRows.White), false);
             int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, t.ItemId > 0 ? ItemLabel(slot, t.ItemId).text : "pick an item");
-            if (p >= 0 && p < _itemChoices.Ids.Length && _itemChoices.Ids[p] != t.ItemId)
+            // A pick is the whole rule: any change of that item (T-1340). An older trigger's
+            // amount rule stays until another item is picked or its row's action is clicked.
+            if (p >= 0 && p < _itemChoices.Ids.Length && (_itemChoices.Ids[p] != t.ItemId || !t.IsItemChange))
             {
-                t.ItemId = _itemChoices.Ids[p];
+                TriggerKinds.PickItem(ref t, _itemChoices.Ids[p]);
                 Ctx.Log.LogInfo("Practice: item picked - " + t.ItemId + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ")" +
                                 (_selected != null ? " on '" + _selected.Name + "'" : "") + ".");
                 Touch();
@@ -2262,32 +2112,25 @@ namespace ForestOverlay.Modules
                 if (!ReferenceEquals(st, _catalogStatusFor)) { _catalogStatusFor = st; _noMatchesLabel.text = "The item list is not read yet (" + st + ")."; }
                 y += UiText.DrawDim(x0, y, w - x0 - 6f, _noMatchesLabel) + 2f;
             }
-
-            if (WinPx.Button(new Rect(x0, y - 2f, 44f, 22f), Trigger.OpText(t.Compare)))
+            // an older spot's amount rule: shown, with the one click that makes it any change
+            // (the list does not offer the picked item again)
+            if (t.ItemId > 0 && !t.IsItemChange && MenuRows.ActionRow(x0, ref y, w - x0, EditSubLook, OldItemRule(slot, t), AnyChangeWord, true))
             {
-                t.Compare = (Comparison)(((int)t.Compare + 1) % 3);
+                Ctx.Log.LogInfo("Practice: item " + t.ItemId + " fires on any change now (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ")" +
+                                (_selected != null ? " on '" + _selected.Name + "'" : "") + ".");
+                TriggerKinds.PickItem(ref t, t.ItemId);
                 Touch();
             }
-
-            string amtText = WinPx.TextField(new Rect(x0 + 50f, y - 2f, 50f, 22f), AmountText(slot, t.Amount));
-            if (!ReferenceEquals(amtText, AmountText(slot, t.Amount)))
-            {
-                _amountText[slot] = amtText;
-                int parsedAmt;
-                if (int.TryParse(amtText, out parsedAmt) && parsedAmt != t.Amount) { t.Amount = parsedAmt; Touch(); }
-            }
-
-            bool rel = UiKit.Toggle(new Rect(x0 + 108f, y, 100f, 20), t.Relative, " relative");
-            if (rel != t.Relative) { t.Relative = rel; Touch(); }
-            y += 24f;
-
-            WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20),
-                      t.Relative
-                          ? "fires after gaining this many MORE than at the start"
-                          : "fires when the total held crosses this",
-                      _dimStyle);
-            y += 22f;
             return y + 4f;
+        }
+
+        // An older spot's item rule, the label of its row under the item (built when it changes).
+        private GUIContent OldItemRule(int slot, Trigger t)
+        {
+            bool changed;
+            NumLabel l = Num(slot, 7, new Vector3((int)t.Compare, t.Amount, t.Relative ? 1f : 0f), out changed);
+            if (changed) l.Content.text = "Fires at " + TriggerKinds.OldItemRule(t);
+            return l.Content;
         }
 
         // The item lists, one per trigger slot (-2 start, -3 end, else a checkpoint).
@@ -2301,46 +2144,6 @@ namespace ForestOverlay.Modules
             if (!_itemDds.TryGetValue(slot, out dd)) { dd = new Dropdown(); dd.Configure(false); dd.Tight = true; _itemDds[slot] = dd; }   // the game's items (T-0863)
             dd.SetItems(_itemChoices.Items);
             return dd;
-        }
-
-        /// Changes a trigger's kind (a zone's shape too): a zone keeps its place and facing when only the
-        /// shape changes, a trigger that was not a zone has no place yet (author, 2026-11-28, T-0486).
-        private void ChangeKind(ref Trigger t, TriggerKind kind, ZoneShape shape)
-        {
-            // Zone -> box -> poly changes the shape only: the place
-            // and facing stay, Here moves it (author, 2026-11-28,
-            // T-0486). A trigger that was not a zone has no place yet.
-            bool wasZone = t.Kind == TriggerKind.Zone;
-            t.Kind = kind;
-
-            if (kind == TriggerKind.Zone)
-            {
-                t.Shape = shape;
-
-                Vector3 p;
-                if (!wasZone && TryPlayerPosition(out p)) t.Position = p;
-
-                if (shape == ZoneShape.Sphere && t.Radius <= 0f) t.Radius = DefaultRadius;
-                if (shape == ZoneShape.Box && t.Extents.x <= 0f)
-                    t.Extents = new Vector3(3f, 3f, 3f);
-                // A new box faces the way you look (runners).
-                if (shape == ZoneShape.Box && !wasZone) t.Yaw = PlayerYaw();
-                if (shape == ZoneShape.Polygon)
-                {
-                    if (t.Extents.y <= 0f) t.Extents = new Vector3(t.Extents.x, 3f, t.Extents.z);
-                    // An outline kept from before moves here whole;
-                    // a new one starts as a 6 m square facing your way,
-                    // or the zone's own way when it was one (T-0486).
-                    if (t.Points != null && t.Points.Length >= 3)
-                    {
-                        Vector2 c = ZonePolygon.Centre(t.Points);
-                        t.Points = ZonePolygon.Translated(t.Points, t.Position.x - c.x, t.Position.z - c.y);
-                    }
-                    else t.Points = ZonePolygon.Square(t.Position.x, t.Position.z, 3f, wasZone ? t.Yaw : PlayerYaw());
-                    ZonePolygon.Recentre(ref t);
-                }
-            }
-            Touch();
         }
 
         // ------------------------------------------------------------------
@@ -2987,7 +2790,6 @@ namespace ForestOverlay.Modules
         }
 
         private readonly Dictionary<int, NumLabel> _numLabels = new Dictionary<int, NumLabel>();
-        private readonly Dictionary<int, string> _amountText = new Dictionary<int, string>();
         private readonly GUIContent _noMatchesLabel = new GUIContent("");
 
         private NumLabel Num(int slot, int field, Vector3 value, out bool changed)
@@ -3057,46 +2859,6 @@ namespace ForestOverlay.Modules
             return true;
         }
 
-        // A polygon point's "x z" text, cached as CoordsField's is: keyed by
-        // trigger slot and point index.
-        private readonly Dictionary<int, CoordField> _pointFields = new Dictionary<int, CoordField>();
-
-        /// True, with the value in `typed`, when the runner typed a new
-        /// valid point.
-        private bool PointField(Rect r, int slot, int index, Vector2 v, out Vector2 typed)
-        {
-            typed = v;
-            int key = (slot + 8) * 1024 + index;
-            Vector3 v3 = new Vector3(v.x, 0f, v.y);
-            CoordField f;
-            if (!_pointFields.TryGetValue(key, out f)) _pointFields[key] = f = new CoordField();
-            if (!f.Set || f.Value != v3)
-            {
-                f.Set = true;
-                f.Value = v3;
-                f.Text = TriggerParser.Num(v.x) + " " + TriggerParser.Num(v.y);
-                f.Bad = false;
-            }
-
-            Color before = GUI.color;
-            if (f.Bad) GUI.color = new Color(1f, 0.55f, 0.55f);
-            string text = WinPx.TextField(r, f.Text);
-            GUI.color = before;
-            if (ReferenceEquals(text, f.Text) || text == f.Text) return false;
-
-            text = TriggerParser.TidyPoint(TriggerParser.FilterCoords(text));
-            if (text == f.Text) return false;
-            f.Text = text;
-            Vector2 p;
-            if (!TriggerParser.ParsePoint(text, out p)) { f.Bad = true; return false; }
-            f.Bad = false;
-            Vector3 p3 = new Vector3(p.x, 0f, p.y);
-            if (p3 == f.Value) return false;
-            f.Value = p3;
-            typed = p;
-            return true;
-        }
-
         /// "x y z", two decimals - as the segment file and the bridge's tp
         /// write it, so a copied value pastes into either.
         private static string CoordsText(Vector3 v)
@@ -3104,28 +2866,10 @@ namespace ForestOverlay.Modules
             return TriggerParser.Num(v.x) + " " + TriggerParser.Num(v.y) + " " + TriggerParser.Num(v.z);
         }
 
-        /// `name` must be the same text every call for a given slot/field.
-        private GUIContent DegreesLabel(int slot, int field, string name, float degrees)
-        {
-            bool changed;
-            NumLabel l = Num(slot, field, new Vector3(degrees, 0f, 0f), out changed);
-            if (changed) l.Content.text = name + " " + degrees.ToString("F0") + " deg";
-            return l.Content;
-        }
-
         /// The player's heading, as a box's Yaw.
         private float PlayerYaw()
         {
             return Ctx.Player.Found ? TriggerParser.NormalizeYaw(Mathf.Round(Ctx.Player.Transform.eulerAngles.y)) : 0f;
-        }
-
-        /// `name` must be the same text every call for a given slot/field.
-        private GUIContent MetresLabel(int slot, int field, string name, float metres)
-        {
-            bool changed;
-            NumLabel l = Num(slot, field, new Vector3(metres, 0f, 0f), out changed);
-            if (changed) l.Content.text = name + " " + metres.ToString("F1") + "m";
-            return l.Content;
         }
 
         // The item's name arrives once the catalogue loads, so it is part
@@ -3137,17 +2881,6 @@ namespace ForestOverlay.Modules
             NumLabel l = Num(slot, 5, new Vector3(itemId, name != null ? 1f : 0f, 0f), out changed);
             if (changed) l.Content.text = "item " + itemId + (name != null ? "  -  " + ItemWords.Say(name) : "");   // runner words (T-0863)
             return l.Content;
-        }
-
-        private string AmountText(int slot, int amount)
-        {
-            string text;
-            int parsed;
-            if (_amountText.TryGetValue(slot, out text) &&
-                (!int.TryParse(text, out parsed) || parsed == amount))
-                return text;   // what was typed, even half-typed
-            _amountText[slot] = text = amount.ToString();
-            return text;
         }
 
         private float Field(float y, float w, string label, ref string value)

@@ -71,6 +71,29 @@ namespace ForestOverlay.Game
         private MaterialPropertyBlock[] _ownBlock;              // each one's block as the prefab has it (null = none)
         private static readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+
+        /// The block's _Color as the shader reads it, which is how the look was read (GetVector).
+        /// In this Unity a slot the game filled with SetColor stays a colour: SetVector on it
+        /// turns the value linear once more (live 2026-12-22 on the player's skin: 0.67 read
+        /// back as 0.406, the copy too dark), on a new slot it does not. A copy is a fresh
+        /// instance of the prefab and Instantiate copies no property block, so its slot
+        /// should be new and the plain SetVector right: this is a GUARD, not a proved fault
+        /// (a pale copy was never measured). The value is read back and only if it is off
+        /// written as a colour; the replay's end logs how often that happened.
+        /// The same as FigureLook.SetShaderColour of the player model work (T-1184): one of
+        /// the two goes once both are merged.
+        private static void SetShaderColour(MaterialPropertyBlock block, Vector4 v)
+        {
+            block.SetVector(ColorId, v);
+            Vector4 got = block.GetVector(ColorId);
+            if (Mathf.Abs(got.x - v.x) <= 0.005f && Mathf.Abs(got.y - v.y) <= 0.005f && Mathf.Abs(got.z - v.z) <= 0.005f) return;
+            Color c = new Color(v.x, v.y, v.z, v.w);
+            block.SetColor(ColorId, QualitySettings.activeColorSpace == ColorSpace.Linear ? c.gamma : c);
+            TintsRewritten++;
+        }
+
+        /// Tints that read back off and were written as a colour (the replay's end logs it once, then it is 0 again).
+        public static int TintsRewritten;
         private string _dressed;            // the look it wears (by reference: a track's string)
         private bool _plain = true;         // as the prefab is
 
@@ -480,8 +503,7 @@ namespace ForestOverlay.Game
                 if (look.Tinted[e])
                 {
                     r.GetPropertyBlock(Block);
-                    // SetVector, as it was read: SetColor would convert the value to linear.
-                    Block.SetVector(ColorId, new Vector4(look.R[e], look.G[e], look.B[e], 1f));
+                    SetShaderColour(Block, new Vector4(look.R[e], look.G[e], look.B[e], 1f));
                     r.SetPropertyBlock(Block);
                     _tinted.Add(i);
                 }

@@ -14,7 +14,12 @@ namespace ForestOverlay.Data
         Manual    // fired by hotkey
     }
 
-    public enum Comparison { AtLeast, AtMost, Exactly }
+    /// Changed (T-1340, author 2026-12-22: "keep it simple and just look for any
+    /// change in relation to that item") is what the editor writes since then: the
+    /// count is another than at the item's mark (ItemMarks). The three older ones
+    /// stay for the spots that have them. Appended last so the old values keep
+    /// their numbers.
+    public enum Comparison { AtLeast, AtMost, Exactly, Changed }
 
     /// A zone is a sphere by default. Boxes exist because doorways,
     /// ledges and corridors are not round, and forcing a sphere onto
@@ -84,6 +89,7 @@ namespace ForestOverlay.Data
                            Position.y.ToString("F0") + ", " +
                            Position.z.ToString("F0") + ")";
                 case TriggerKind.Item:
+                    if (Compare == Comparison.Changed) return "item " + ItemId + " " + TriggerParser.ItemChange;
                     return "item " + ItemId + " " + OpText(Compare) +
                            (Relative ? " +" : " ") + Amount;
                 case TriggerKind.Event:
@@ -93,6 +99,15 @@ namespace ForestOverlay.Data
                 default:
                     return "none";
             }
+        }
+
+        /// An item trigger that fires on any change of its item's count.
+        public bool IsItemChange { get { return Kind == TriggerKind.Item && Compare == Comparison.Changed; } }
+
+        /// The clock starts on the first input and nothing else (the default start).
+        public bool IsFirstInput
+        {
+            get { return Kind == TriggerKind.Event && string.Equals(EventName, TriggerParser.FirstInput, StringComparison.OrdinalIgnoreCase); }
         }
 
         public static string OpText(Comparison c)
@@ -111,6 +126,21 @@ namespace ForestOverlay.Data
         int AmountOf(int itemId);
     }
 
+    /// The count each item-change trigger measures from (T-1340): what the player
+    /// held when the clock started, moved to the count of the moment each time a
+    /// split counts a change of that item. So two checkpoints on the same item
+    /// take two changes, and an item taken before its checkpoint came up splits
+    /// the moment the checkpoint does (as an item already in the bag always did,
+    /// SplitSequence) - also when it was used up again by then: a change seen
+    /// since the mark stays one until a split counts it. The run's baseline
+    /// snapshot carries them (ItemSnapshot).
+    public interface IItemMarks
+    {
+        /// The item's count moved since its mark, or is not `have`'s.
+        bool ChangedSinceMark(int itemId, int have);
+        void Mark(int itemId, int count);
+    }
+
     /// Per-trigger edge state. Kept beside the trigger rather than inside
     /// it so a Segment definition stays immutable data that can be shared
     /// between attempts.
@@ -119,6 +149,14 @@ namespace ForestOverlay.Data
         public bool Satisfied;
         public bool Primed;      // false until the first evaluation
         public bool InitialValue; // what it read when primed
+
+        /// Primed touching the zone with the middle of the body outside it
+        /// (T-1348): fires when the middle goes in, and is an ordinary zone
+        /// he is outside of once he lets go of it.
+        public bool Beside;
+        /// By the zone's outline on the ground, whatever his height: he was
+        /// beside it (Fired), or stands in a zone lower than his middle (Crossed).
+        public bool Flat;
     }
 
     // ------------------------------------------------------------------
@@ -128,44 +166,27 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class TriggerEvaluator
     {
-        /// True while the condition holds (level, not edge).
+        /// True while the condition holds (level, not edge). A zone holds while
+        /// any part of the body touches it (T-1348, Data/PlayerBody; a plain
+        /// position is a body of no size).
         ///
         /// `baseline` supplies the counts held when the run started, for
         /// relative item triggers. Null means no baseline is known, in
         /// which case a relative trigger treats the baseline as zero.
-        public static bool IsSatisfied(Trigger t, Vector3 position, IItemCounts items,
+        public static bool IsSatisfied(Trigger t, PlayerBody body, IItemCounts items,
                                        string firedEvent, IItemCounts baseline)
         {
             switch (t.Kind)
             {
                 case TriggerKind.Zone:
-                    if (t.Shape == ZoneShape.Polygon)
-                        return Mathf.Abs(position.y - t.Position.y) <= t.Extents.y &&
-                               ZonePolygon.Contains(t.Points, position.x, position.z);
-                    if (t.Shape == ZoneShape.Box)
-                    {
-                        Vector3 d = position - t.Position;
-                        float lx = d.x, lz = d.z;
-                        if (t.Yaw != 0f)
-                        {
-                            // Into the box's frame: the inverse of a turn
-                            // by Yaw about +Y (Unity's Euler(0, yaw, 0)).
-                            double a = t.Yaw * Math.PI / 180.0;
-                            float c = (float)Math.Cos(a), s = (float)Math.Sin(a);
-                            lx = d.x * c - d.z * s;
-                            lz = d.x * s + d.z * c;
-                        }
-                        return Mathf.Abs(lx) <= t.Extents.x &&
-                               Mathf.Abs(d.y) <= t.Extents.y &&
-                               Mathf.Abs(lz) <= t.Extents.z;
-                    }
-                    return (position - t.Position).sqrMagnitude <= t.Radius * t.Radius;
+                    return body.Touches(ref t);
 
                 case TriggerKind.Item:
                     {
                         if (items == null) return false;
 
                         int have = items.AmountOf(t.ItemId);
+                        if (t.Compare == Comparison.Changed) return t.ItemId > 0 && Changed(baseline, t.ItemId, have);   // no item picked yet: never
                         int target = t.Amount;
 
                         if (t.Relative)
@@ -187,21 +208,65 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// An item-change trigger's answer: by the item's mark; with a baseline
+        /// that keeps no marks, another count than at the run's start; with no
+        /// baseline, any at all.
+        public static bool Changed(IItemCounts baseline, int itemId, int have)
+        {
+            IItemMarks marks = baseline as IItemMarks;
+            if (marks != null) return marks.ChangedSinceMark(itemId, have);
+            return have != (baseline != null ? baseline.AmountOf(itemId) : 0);
+        }
+
+        /// A split (or the start, or the end) counted `t`: an item-change trigger's
+        /// item is measured from the count held now, so the next trigger on the same
+        /// item waits for another change. Anything else: nothing.
+        public static void Counted(Trigger t, IItemCounts items, IItemCounts baseline)
+        {
+            if (!t.IsItemChange || items == null) return;
+            IItemMarks marks = baseline as IItemMarks;
+            if (marks != null) marks.Mark(t.ItemId, items.AmountOf(t.ItemId));
+        }
+
         /// True on the rising edge only.
         ///
         /// The first evaluation primes the state instead of firing. That
         /// matters: teleporting INTO a start zone would otherwise fire the
         /// start trigger immediately, before you have moved.
-        public static bool Fired(Trigger t, ref TriggerState state, Vector3 position,
+        public static bool Fired(Trigger t, ref TriggerState state, PlayerBody body,
                                  IItemCounts items, string firedEvent, IItemCounts baseline)
         {
-            bool now = IsSatisfied(t, position, items, firedEvent, baseline);
+            if (items == null && t.Kind == TriggerKind.Item) return false;   // no bag to judge by: not primed either
+            bool now = IsSatisfied(t, body, items, firedEvent, baseline);
 
             if (!state.Primed)
             {
                 state.Primed = true;
                 state.Satisfied = now;
-                state.InitialValue = now;
+                state.Beside = now && t.Kind == TriggerKind.Zone && !body.MiddleIn(ref t, false);
+                state.Flat = state.Beside && !body.MiddleIn(ref t, true);
+                state.InitialValue = now && !state.Beside;
+                return false;
+            }
+
+            if (state.Beside)
+            {
+                // Let go of: outside it, the next touch fires. Else his middle
+                // must go in (over a zone lower than that, once it is over it).
+                if (now && !body.MiddleIn(ref t, state.Flat)) return false;
+                state.Beside = false;
+                state.Satisfied = now;
+                return now;
+            }
+
+            // Primed with his middle in it: he has left it once that is out,
+            // though he may still touch it.
+            if (state.InitialValue && t.Kind == TriggerKind.Zone && !body.MiddleIn(ref t, false))
+            {
+                state.InitialValue = false;
+                state.Beside = now;
+                state.Flat = now && !body.MiddleIn(ref t, true);
+                state.Satisfied = now;
                 return false;
             }
 
@@ -222,22 +287,47 @@ namespace ForestOverlay.Data
         /// Crossing handles both authoring styles without a setting:
         /// spawn inside the zone and it fires when you leave; approach
         /// from outside and it fires when you enter.
-        public static bool Crossed(Trigger t, ref TriggerState state, Vector3 position,
+        ///
+        /// Entering is any touch of the body; leaving is the middle of the
+        /// body going out, as it always was (T-1348): waiting for all of him
+        /// to be out would start the clock with him already in, or past, a
+        /// zone set close behind.
+        public static bool Crossed(Trigger t, ref TriggerState state, PlayerBody body,
                                    IItemCounts items, string firedEvent, IItemCounts baseline)
         {
-            bool now = IsSatisfied(t, position, items, firedEvent, baseline);
+            if (items == null && t.Kind == TriggerKind.Item) return false;   // no bag to judge by: not primed either
+            bool now = IsSatisfied(t, body, items, firedEvent, baseline);
+            bool zone = t.Kind == TriggerKind.Zone;
 
             if (!state.Primed)
             {
                 state.Primed = true;
                 state.Satisfied = now;
-                state.InitialValue = now;
+                state.InitialValue = zone ? StandsIn(t, body) : now;
+                state.Beside = zone && now && !state.InitialValue;
+                state.Flat = state.InitialValue && zone && !body.MiddleIn(ref t, false);
                 return false;
             }
 
-            bool changed = now != state.InitialValue;
             state.Satisfied = now;
-            return changed;
+            if (!zone) return now != state.InitialValue;
+            // Lower than his middle (Flat): out of its outline, or his middle
+            // goes in after all (he was dropping into it).
+            if (state.InitialValue) return !body.MiddleIn(ref t, state.Flat) || (state.Flat && body.MiddleIn(ref t, false));
+            if (!state.Beside) return now;
+            if (StandsIn(t, body)) return true;
+            if (!now) state.Beside = false;
+            return false;
+        }
+
+        /// He stands in a start zone: leaving it starts the clock. In a zone
+        /// lower than his middle too, or on ground that slopes out of its top
+        /// (his feet are in it); touching it from outside, or with the head from
+        /// under it, is not in it.
+        public static bool StandsIn(Trigger t, PlayerBody body)
+        {
+            return t.Kind == TriggerKind.Zone && body.Touches(ref t) &&
+                   (body.MiddleIn(ref t, false) || (body.At.y > t.Position.y && body.MiddleIn(ref t, true)));
         }
 
         /// An event trigger's name is one event or several separated by '|'
@@ -265,23 +355,21 @@ namespace ForestOverlay.Data
         }
 
         /// Convenience overloads for callers with no relative triggers.
-        public static bool IsSatisfied(Trigger t, Vector3 position, IItemCounts items,
+        public static bool IsSatisfied(Trigger t, PlayerBody body, IItemCounts items,
                                        string firedEvent)
         {
-            return IsSatisfied(t, position, items, firedEvent, null);
+            return IsSatisfied(t, body, items, firedEvent, null);
         }
 
-        public static bool Fired(Trigger t, ref TriggerState state, Vector3 position,
+        public static bool Fired(Trigger t, ref TriggerState state, PlayerBody body,
                                  IItemCounts items, string firedEvent)
         {
-            return Fired(t, ref state, position, items, firedEvent, null);
+            return Fired(t, ref state, body, items, firedEvent, null);
         }
 
         public static void Reset(ref TriggerState state)
         {
-            state.Satisfied = false;
-            state.Primed = false;
-            state.InitialValue = false;
+            state = new TriggerState();
         }
 
         /// Primed as "not satisfied", so the next Fired() fires if the
@@ -289,9 +377,8 @@ namespace ForestOverlay.Data
         /// watch because an earlier one fired (SplitSequence).
         public static void ArmAsNext(ref TriggerState state)
         {
-            state.Satisfied = false;
+            state = new TriggerState();
             state.Primed = true;
-            state.InitialValue = false;
         }
     }
 
@@ -679,10 +766,18 @@ namespace ForestOverlay.Data
 
             if (kind == "item")
             {
-                if (p.Length < 4) return false;
-
                 int id, amount;
-                if (!I(p[1], out id)) return false;
+                if (p.Length < 3 || !I(p[1], out id)) return false;
+
+                // item <id> change: any change of the item's count (T-1340).
+                if (p.Length == 3 && string.Equals(p[2], ItemChange, StringComparison.OrdinalIgnoreCase))
+                {
+                    t.Kind = TriggerKind.Item;
+                    t.ItemId = id;
+                    t.Compare = Comparison.Changed;
+                    return true;
+                }
+                if (p.Length < 4) return false;
 
                 // A leading + marks a relative amount: "3 more than at
                 // the start" rather than "a total of 3".
@@ -715,6 +810,8 @@ namespace ForestOverlay.Data
         /// the route fingerprint does and old times retire - the start moved
         /// (author's call).
         public const string LegacyMoving = "moving";
+        /// The word after the id in an item-change trigger: `item 37 change`.
+        public const string ItemChange = "change";
         public const string FirstInput = "first-input";
 
         public static string MigrateEventName(string name)
@@ -771,6 +868,7 @@ namespace ForestOverlay.Data
                     return "zone " + Num(t.Position.x) + " " + Num(t.Position.y) + " " +
                            Num(t.Position.z) + " " + Num(t.Radius);
                 case TriggerKind.Item:
+                    if (t.Compare == Comparison.Changed) return "item " + t.ItemId + " " + ItemChange;
                     return "item " + t.ItemId + " " + Trigger.OpText(t.Compare) + " " +
                            (t.Relative ? "+" : "") + t.Amount;
                 case TriggerKind.Event:

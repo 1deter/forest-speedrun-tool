@@ -1,3 +1,4 @@
+using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
 using UnityEngine;
@@ -52,7 +53,43 @@ namespace ForestOverlay.Modules
 
         public override bool HoldsPlayerKeepInput { get { return _restartHold.Holding; } }
 
+        /// A replay shows, or WATCH waits for its cave's walls (T-1302): the keys are the replay's and
+        /// the game's time runs.
+        private bool WatchHasTheGame { get { return _camOn || _wallsWait; } }
+
         private bool InputReaderReady { get { return Ctx.WorldEvents != null && Ctx.WorldEvents.InputReaderReady; } }
+
+        /// The spot is armed (T-1346, author 2026-12-22: a movement key held
+        /// through the restart moved him with no clock): the first input down
+        /// from here starts a clock that waits for one, a held key included.
+        /// Not the restart key's own press, nor the click on GO. Not run
+        /// mode's start, which arms its own (RunModeModule.NewGame).
+        private void AwaitFirstInput()
+        {
+            if (Ctx.WorldEvents == null || _timer.ArmSource != ArmSource.Practice) return;
+            Ctx.WorldEvents.SpotPlaced(RestartKeyDown());
+            if (WaitsForFirstInput) Ctx.WorldEvents.AwaitFirstInput();
+        }
+
+        /// The clock is armed and starts on the first input.
+        private bool WaitsForFirstInput
+        {
+            get
+            {
+                return _timer.Segment != null && _timer.Run.Recorder.State == RunRecorder.RunState.Armed &&
+                       RestartHold.Wanted(false, _timer.Segment.Start);
+            }
+        }
+
+        // The restart key that is down now, None when the restart came another way.
+        private KeyCode RestartKeyDown()
+        {
+            if (Host == null) return KeyCode.None;
+            HotkeyMap.Binding spot = Host.Hotkeys.Find("practice.goToSpot"), checkpoint = Host.Hotkeys.Find("run.restartCheckpoint");
+            if (spot != null && spot.Key != KeyCode.None && Input.GetKey(spot.Key)) return spot.Key;
+            if (checkpoint != null && checkpoint.Key != KeyCode.None && Input.GetKey(checkpoint.Key)) return checkpoint.Key;
+            return KeyCode.None;
+        }
 
         /// After a restart's placement (`why`: "start" or "checkpoint N";
         /// `clockRunning`: a checkpoint restore resumed the clock). Held
@@ -61,6 +98,7 @@ namespace ForestOverlay.Modules
         {
             if (_timer.Segment == null || _timer.ArmSource != ArmSource.Practice || !Enabled) return;
             if (!RestartHold.Wanted(clockRunning, _timer.Segment.Start)) return;
+            AwaitFirstInput();
             if (!_restartHold.Begin(InputReaderReady))
             {
                 Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': not held after the restart (" + why + ") - the first-input reader is not available.");
@@ -129,8 +167,9 @@ namespace ForestOverlay.Modules
         private void HoldWorldStill()
         {
             HoldHealth();
-            // A WATCH that restores nothing leaves the wait on: the replay has the game's time (Game/WorldPace).
-            if (_camOn) { ReleaseWorld(); return; }
+            // A WATCH that restores nothing leaves the wait on: the replay has the game's time (Game/WorldPace),
+            // and so has its wait for a cave's walls, which come in on game time (I-0495).
+            if (WatchHasTheGame) { ReleaseWorld(); return; }
             Core.PackPace.SomeoneWaits();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
             bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
@@ -184,16 +223,17 @@ namespace ForestOverlay.Modules
             bool died = DeathHooks.Deaths != _holdDeaths;
             bool ready = InputReaderReady;
             // While a replay shows, the keys and the cursor are the replay's: neither is the first move.
-            bool input = !left && !died && ready && !_camOn && Ctx.WorldEvents.AnyInputNow();
+            // Nor while the timer drops events (a replay's put-back): the start would be dropped with them.
+            bool input = !left && !died && ready && !WatchHasTheGame && Time.frameCount > _quietUntil && Ctx.WorldEvents.AnyInputNow();
             // A cursor with no window and no pause menu to explain it: the
             // reader is blind (failsafe, ends the hold after BlindLimit).
-            bool blind = ready && !_camOn && Cursor.visible && !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
+            bool blind = ready && !WatchHasTheGame && Cursor.visible && !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
             bool ended = _restartHold.Update(input, died, left, ready, blind, Time.unscaledDeltaTime);
             if (!ended)
             {
                 HoldBodyStill();
                 HoldWorldStill();
-                if (_camOn) { if (Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Clear(HoldLine); }
+                if (WatchHasTheGame) { if (Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Clear(HoldLine); }
                 else if (!Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Pin(HoldLine);
                 return;
             }
@@ -204,6 +244,10 @@ namespace ForestOverlay.Modules
             ReleaseWorld();
             Ctx.Notice.Clear(HoldLine);
             Ctx.Log.LogInfo("Run '" + _holdId + "': hold ended (" + _restartHold.LastEnd + ").");
+            // The event starts the clock in this same frame, before this. It did not come (a placement
+            // in this frame, spent while a replay showed): the next frame's reading fires it, and that
+            // frame is the clock's first, as it would have been.
+            if (_restartHold.LastEnd != RestartHold.EndReason.Left && WaitsForFirstInput && Ctx.WorldEvents != null) Ctx.WorldEvents.AwaitFirstInput();
             if (_restartHold.LastEnd == RestartHold.EndReason.Input && _timer.Segment != null)
                 _timer.Status = _timer.Run.Recorder.State == RunRecorder.RunState.Running ? "running" : "armed: " + _timer.Segment.Name;
         }

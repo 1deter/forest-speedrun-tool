@@ -121,17 +121,36 @@ namespace ForestOverlay.Modules
         }
 
         /// Puts `hands` (HandsNow) back in the hands, what else they hold away.
-        public void PutHandsBack(List<int> hands)
+        /// `beforeEquip`: see SavestateBridge.HandsBack.
+        public void PutHandsBack(List<int> hands, Func<string> beforeEquip = null)
         {
             if (hands == null) return;
             Func<bool> older = OlderThanNewest();
             int seq = ++_handsSeq;
             Func<bool> stale = delegate { return older() || seq != _handsSeq || _busy || Ctx.Run.Active; };
-            Ctx.Runner.StartCoroutine(Late(_bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
+            _handsBackStale = stale;
+            _handsReturning = hands;
+            Ctx.Runner.StartCoroutine(Late(HandsBackUntilDone(stale, _bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
             {
                 Ctx.Log.LogInfo("Replay camera: hands put back - " + note + ".");
-            })));
+            }, beforeEquip))));
         }
+
+        // The put-back under way, by its own "no longer wanted"; null = none.
+        private Func<bool> _handsBackStale;
+        private List<int> _handsReturning;
+
+        private IEnumerator HandsBackUntilDone(Func<bool> mine, IEnumerator body)
+        {
+            try { while (body.MoveNext()) yield return body.Current; }
+            finally { if (_handsBackStale == mine) _handsBackStale = null; }
+        }
+
+        /// A replay's end is still putting the watcher's bag and hands back.
+        public bool PuttingHandsBack { get { return _handsBackStale != null && !_handsBackStale(); } }
+
+        /// What it puts in the hands; null when none is under way.
+        public List<int> HandsReturning { get { return PuttingHandsBack ? _handsReturning : null; } }
 
         /// List what an in-place restore leaves beside the capture: world
         /// pickups not at capture, body candidates, the nearest cave panel.

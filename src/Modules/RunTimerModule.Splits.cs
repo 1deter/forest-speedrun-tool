@@ -496,6 +496,7 @@ namespace ForestOverlay.Modules
         /// Once per attempt, whichever path gets there first.
         public void RecordUnfinished(string why)
         {
+            AskedEnds();   // before anything is read or loaded for what comes next
             Attempt cur = Run.Recorder.Current;
             if (Run.Recorder.State != RunRecorder.RunState.Running || cur == null || ReferenceEquals(cur, _recordedUnfinished)) return;
             if (Run.ResumedFrom >= 0) return;   // from a checkpoint: practice, not a run that started

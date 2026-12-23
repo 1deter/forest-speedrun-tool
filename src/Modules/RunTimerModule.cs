@@ -341,7 +341,7 @@ namespace ForestOverlay.Modules
         public bool ArmRunStart(Segment s, string cause, bool startNow)
         {
             if (!PlaceAtSpot(s, ArmSource.RunMode, cause)) return false;
-            Run.ArmedAtControl(PlayerPosition(), Live, Time.frameCount, startNow);
+            Run.ArmedAtControl(Ctx.Player.Body, Live, Time.frameCount, startNow);
             if (startNow && Run.Recorder.State == RunRecorder.RunState.Running)
             {
                 ClockStarted();
@@ -581,17 +581,25 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         public override void Tick()
         {
+#if DEV
+            FinishMemory.Tick(Ctx.Log);
+#endif
             RefreshSplits();
             TickFree();
+#if DEV
+            RunMemory.Tick(Run.Recorder.State == RunRecorder.RunState.Running ? Run.Recorder.Current : null, Run.Recorder.Elapsed, Ctx.Log);
+#endif
             TickActors();
             TickSounds();
             TickWorld();
+            Asked("what happened");
             PackLive();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
                 if (packMs > 0) Store.PackSome(packMs, PackPace.Free);
             }
+            Asked("packing");
             // A run that ended without a finish (aborted, left): nothing to keep.
             if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
@@ -600,7 +608,12 @@ namespace ForestOverlay.Modules
 
             // The replay camera plays the comparison back: no triggers are
             // read meanwhile (the player is held; no run arms or starts).
-            if (_l.SuspendTriggers) { Run.SyncEvents(Ctx.Events.Count); return; }
+            if (_l.SuspendTriggers)
+            {
+                Run.SyncEvents(Ctx.Events.Count);
+                if (BagReturning != null && BagReturning()) Run.BagReturningUnseen();
+                return;
+            }
 
             // Events that arrive while nothing is armed are not ours to
             // act on later.
@@ -644,8 +657,12 @@ namespace ForestOverlay.Modules
             // The triggers, then the clock (Data/RunTimer.Frame); what a start,
             // a split or the end does comes back through the ITimerSink members
             // below. Load-removed time reads the game's load state this frame.
-            Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
+            Run.BagReturning = BagReturning != null && Run.ReferencedItemIds.Count > 0 && BagReturning();
+            Run.ItemsSettling = Run.BagReturning || (HandsSettling != null && Run.ReferencedItemIds.Count > 0 && HandsSettling());
+            Asked(AskedByTheRest);
+            Run.Frame(Ctx.Player.Body, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
+            Asked("the runner");
 
             // Only against the run the splits compare to (a times-only
             // comparison has no recording of its own: no live delta).
@@ -668,6 +685,14 @@ namespace ForestOverlay.Modules
         private const float InventoryRefreshEvery = 0.25f;
         private int _invVersion = -1, _invGeneration = -1;
         private float _invAt = -10f;
+
+        /// Set by the practice file (PracticeRunModule): a restore is still putting
+        /// its captured items back in the hands. Null in the run file alone, where
+        /// nothing restores (T-1340).
+        public Func<bool> HandsSettling;
+
+        /// The same for a replay's end that still has the watcher's own bag and hands to put back (T-1349).
+        public Func<bool> BagReturning;
 
         private void RefreshTriggerInventory()
         {
@@ -862,8 +887,62 @@ namespace ForestOverlay.Modules
             return button ? "The run ends at the end button." : "The run ends by itself.";
         }
 
+        // The Dev build logs what a finish asks of the memory (Game/FinishMemory, T-1237); a release build has no calls.
+        [System.Diagnostics.Conditional("DEV")]
+        private void FinishStep(string step)
+        {
+#if DEV
+            if (step == null) { RunMemory.End(Ctx.Log); FinishMemory.Begin(); }
+            else FinishMemory.Mark(step);
+#endif
+        }
+
+        // The same for the run itself (Game/RunMemory, T-1238): what was asked for since the last mark was this part's.
+        private const string AskedByTheRest = "the game and the rest";
+
+        [System.Diagnostics.Conditional("DEV")]
+        private static void Asked(string part)
+        {
+#if DEV
+            RunMemory.Mark(part);
+#endif
+        }
+
+        /// The reader itself; in the Dev build what it asks for is counted as `part`'s.
+        private static PropSource Counted(string part, PropSource read)
+        {
+#if DEV
+            return delegate(RunRecorder run, float t, bool full)
+            {
+                RunMemory.Mark("the runner");
+                read(run, t, full);
+                RunMemory.Mark(part);
+            };
+#else
+            return read;
+#endif
+        }
+
+        // The run was left: what follows (a restore) is not its own.
+        [System.Diagnostics.Conditional("DEV")]
+        private void AskedEnds()
+        {
+#if DEV
+            RunMemory.End(Ctx.Log);
+#endif
+        }
+
+        [System.Diagnostics.Conditional("DEV")]
+        private void FinishStepsEnd()
+        {
+#if DEV
+            FinishMemory.End(Ctx.Log);
+#endif
+        }
+
         private void FinishRun()
         {
+            FinishStep(null);
             if (_beforeFinish != null && Run.Recorder.State == RunRecorder.RunState.Running)
             {
                 try { _beforeFinish(); }
@@ -885,10 +964,12 @@ namespace ForestOverlay.Modules
             // From a checkpoint state: practice, never a saved run.
             if (Run.ResumedFrom >= 0) { FinishSound(UiSound.Finish); _l.ResumedFinished(done); return; }
 
+            FinishStep("end the recording");
             StampAttempt(done);
             AttachPerf(done);
             LogActors(done);
             LogWorld(done);
+            FinishStep("header and performance");
             Attempts.Add(done);
             PlayedFinished += done.Duration;
             string text = null;
@@ -896,11 +977,14 @@ namespace ForestOverlay.Modules
             LiveRunPack live = _livePack;
             _livePack = null;
             if (live == null || !ReferenceEquals(live.Run, done) || !live.Begun || !Store.Save(live, out parts)) Store.Save(done, out text);
+            FinishStep("save");
             if (_upload != null && Segment != null && (text != null || parts != null))
                 _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
+            FinishStep("queue the upload");
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
             ShowResults(done, outcome);
+            FinishStep("results");
 
             Attempt best = RunCompare.Best(Attempts);
             // the stats are the ones from before this run, the runner's best on the website among them (T-1320)
@@ -913,7 +997,9 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + (isPb ? " (best)" : "") +
                             " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +
                             "; load-removed " + Format(LoadClock.LrtOf(done)) + " (" + LoadClock.Describe(done.Loads, done.LoadTime) + ").");
+            FinishStep("compare and log");
             _l.RunFinished(done, isPb);
+            FinishStepsEnd();
         }
 
         // The run's performance summary onto the attempt (so its .run text and the upload carry it).

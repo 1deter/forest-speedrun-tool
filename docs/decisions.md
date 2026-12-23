@@ -1264,6 +1264,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   **No screenshots until the UI refactor is done** (author, 2026-12-16:
   "the UI is dated and is still a WIP"): the README ships as text, and
   the shots (T-0765, held) go in once the UI pass has finished.
+- **No restart with ModAPI** (author, 2026-12-22, T-1280: "if it could
+  somehow automate that, that would be great because that would cut out an
+  extra step"): the installer places the update patcher, taken out of the
+  `ForestOverlay.dll` it downloaded. How is the thread's choice, not the
+  author's: no separate release asset, since these bytes always
+  match the plugin and it works with the releases already out.
 
 ## Answers 2026-12-01
 
@@ -3306,8 +3312,10 @@ The game's own models instead of wire boxes; all open to change:
   leaves the replay first. The menu's RESTART still works.
 - **Noclip and replays never refill health** (T-1181): "noclip + replay shouldn't refill your
   health". The game's god mode did it: its update writes 100 every frame. Now
-  damage is skipped and health left alone; after a WATCH that loaded the spot's start the runner
-  gets back the health, stamina, energy, food and water they had.
+  damage is skipped and health left alone; after a replay the runner gets back the health,
+  stamina, energy, food and water they had at WATCH, also when no start was loaded (the game's
+  own healing, 0.5 a second, runs on during it: tester, 2026-12-22). After it they heal as ever. A load
+  or a restore during the replay sets its own.
 
 **The lighter and other lights in the hand** (T-1183): "that it accurately
 captures the lighter state ... since we want accurate replays" (author,
@@ -3340,6 +3348,9 @@ a lake's water and the camera's shake and lean, when they change.
 - **FIRST PERSON** shows them as they were. **THIRD PERSON and FREE CAM** show a clear
   screen (builder's choice: they are nobody's eyes).
 - The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
+- The lamp a dive switches on is the runner's too: in first person if it hangs on the
+  camera, in every view if it hangs on the body (prefab data, not known). The watcher's own, still
+  fading after a dive, is out of every view (tester, 2026-12-22: a whole replay went cyan).
 - An older run shows a clear screen and a camera that does not lean.
 
 **What is stuck on the runner's weapons** (T-1189, the same words of the author's): a
@@ -3654,6 +3665,84 @@ finish counts as a new best.
   the key caps stay with the pause menu open, where the keys work. Copy link
   went with them; F4 opens the run's page.
 
+## The first input and the wait (author, 2026-12-22, project chat; T-1346, T-1347)
+
+- **The author:** "if you hold a movement input through the restart, you can
+  move freely without triggering the clock, and only trigger it once all
+  movement keys are released together and then a movement key is pressed
+  again". The wait ended on any key that was down, the start event wanted a
+  new press after 0.25 s without one. Now the start is primed by the
+  placement and the first reading with an input down fires it, held or new.
+- The thread's choices: what is down from the restart itself is not a first
+  input (Restart bound to a key of the game's, the click on GO, Enter in the
+  search), until it is released; movement counts even then, because it moves
+  him. A Go is primed the same way, as nothing holds him there. Looking
+  around and Esc stay out, as before. Run mode's own start is unchanged. An abort
+  or an edit does not prime it (a spot that waits stays primed): there he is on the
+  move, and a held key would start the next attempt at once.
+- **The author:** the wait "puts the player incorrectly into a free-fall
+  state, which raises the viewmodel and plays a ground hitting noise when the
+  spot was not captured that way". Cause (IL, and seen live by tester-3: the fall
+  state one frame after the body is held, the jump pose 0.2 s later, the
+  landing sound 0.07 s after the first input; the height never changes): one
+  physics step without ground contact after the placement starts the game's
+  fall, and a held body never lands. With ground within 0.15 m under him the
+  hold ends that fall by the game's own soft landing and lets him go standing;
+  with none (captured in the air) his fall stays as it was. The wait counts
+  as no air time for the landing sound in either case.
+
+## Zones and the body (author, 2026-12-22, project chat; T-1348)
+
+- **The author:** "any touch of the character's playermodel or hitbox should
+  be enough to trigger it (probably the playermodel, because the collision
+  hitbox seems to trail ahead a little?)". Until now one point fired it: the
+  middle of the body.
+- **What touches: a fixed upright cylinder at the model's root**, feet to
+  head (4.7 m, 3 m crouched), radius 0.66 m (`GhostBody.TouchRadius`). Measured
+  on the PC (tester-3, 2026-12-22): the capsule's own radius is 0.66, and that
+  is where the model ends in front too - at a sprint the toe joint reaches
+  0.53 m ahead of the root, the hands 0.13, the head stays 0.1 to 0.5 behind.
+  Outside it: hands hanging at the sides (0.9) and the back leg of a sprint
+  (up to 2.2 m behind). Not the hitbox:
+  the game moves it 0.4 m forward when the runner looks down (game-notes), so
+  a time would depend on the view; that also fits what he noticed. Not the model's bones: hands
+  and feet swing with the step and the held item, so the same crossing would
+  split at different moments, and the run file does not read them. Cost: one
+  position, two collider numbers and a few multiplications a frame, nothing
+  allocated.
+- **Leaving a start zone he spawns in is unchanged** (the thread's choice,
+  his to overturn; it departs from T-1348's first contract, "stops when no
+  part does"): the clock starts when the middle of the body goes out. Waiting for all of him to be out was
+  built first and taken back: it started the clock with him already in, or
+  past, a zone set close behind, and gave shorter times for no gain (the
+  checker's rounds 2 to 4).
+- **What it does to times.** An end or a checkpoint comes earlier by the
+  radius: 0.05 s at a sprint (13.5 m/s), 0.10 s at a walk (6.5 m/s). A start
+  by leaving a zone or on first input does not move, so such a segment gets
+  that much shorter; a start by walking into a zone comes earlier too, and
+  the total stays about the same. A zone entered from above or below fires
+  up to 2.35 m sooner.
+- **Old times are kept** (the thread's choice, his to overturn): the route
+  fingerprint does not change, so old and new times share a board and the new
+  rule is slightly favoured. Nothing is published yet, and retiring every
+  zone spot's times for less than 0.2 s would cost more. Official
+  runs start and end on game events and do not change. Recorded paths and
+  run files do not change.
+- **A zone he already touches from outside** (the spawn just beside the start
+  zone, the end zone a step past the start or right under it) fires as before
+  the change: when the middle of the body goes in, or at the next touch once
+  he has let go of it. Firing at that first touch would start or finish the
+  run standing still; waiting for him to leave first would never fire (the
+  checker found that one). A start zone lower than his middle counts by its
+  outline on the ground: with his feet in it he is in it, and leaving the
+  outline starts the clock. Walking into the start
+  zone starts the clock at the touch, but the zones after it wait until his
+  middle is in the start zone too: with his middle in both then (a loop,
+  whose end lies about the start zone) he must leave the end first, exactly
+  where he had to with a point. He has left it once his middle is out.
+  His middle never reaches a start zone lower than it: there the zones after
+  it stop waiting as soon as he stands in it clear of them.
+
 ## Run lines at the feet (author, 2026-12-22, project chat)
 
 "Run lines should be drawn at the feet rather than the middle of the
@@ -3758,6 +3847,7 @@ Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accep
 - **Directions on the site are paths and lists, not sentences:** where something is in the game reads as key, tab, row; features are bullets; no text that assumes the runner already knows (author, 2026-12-22: the sentence form "reads AI coded").
 - **INSTALL** has no ModAPI restart step: the installer is to place the patcher (T-1280). No big heading over a band of the same name, no link the footer already has (author, 2026-12-22).
 - **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
+- **A runner signs in on the website from the game with or without a speedrun.com account** (author, 2026-12-22, decision card "Yes, straight from the game"): Settings > General shows Runs on the website > OPEN to everyone who uploads; it was for linked accounts only since T-1010, so the others could not open their own private runs (T-1343).
 - **The site's tables, one standard** (author, 2026-12-22: "we should have a standardized ruling on tabulated data ... apply it everywhere"; the pass's reading of it, on top of *One spacing rule for table columns*): columns as that rule says (32 px gap, 16 on a phone); every column name in the band white at one size; every cell on the first line's baseline with the same space above and below; the name white, numbers (times, places, counts) white, words about the row (who, when) light grey, all data at one size; colour only with a meaning (yellow own, gold the best, green / red a delta, grey a rank number or a tag). In `tasks/notes/T-0961-tools/new.css` under *ONE TABLE STANDARD*.
 - **The site mock is accepted for the build** (author, 2026-12-22: "the frames are more or less fine ... we could go through a redesign again later"); not drawn: admin, COMPARE's detection (waits for T-1279).
 
@@ -3791,3 +3881,46 @@ find a way to view my last 5 attempts on this online spot." As built
 - **ATTEMPTS beside TOP TIMES** for a spot that is here: LOCAL's TIMES page.
 - Answers to a click stand at the pane's foot and never move the tables;
   what worked and shows is not said.
+
+## Spot editing: first input, item change, no ZONE kind (author, 2026-12-22, project chat; T-1340)
+
+The author, on editing a spot: "we need to simplify the event system and make
+starting on first input the default start trigger rather than a zone", "get
+rid of the start on key trigger, and just keep that functionality for the
+manual timer", the item split "should keep it simple and just look for any
+change in relation to that item (gained, lost, acquired) - but not something
+that detects a change where for example an item is detected as changed by -1,
+but it was actually just equipped", "get rid of the zone kind entirely, as
+that's what the zone editor is for". Runners had said the LiveSplit
+autosplitter splits late: it sees an item only once it is in the bag.
+
+- **A timed spot's clock starts on the first input**: ticking TIMED sets it
+  (the end stays a zone where the runner stands). A start zone is drawn in
+  the world zone editor; its remove key on the start puts the first input
+  back.
+- **No key start.** The clock's Kind list is FIRST INPUT / ITEM / EVENT.
+  Starting by hand is the free timer's. The thread's reading: KEY stays for
+  a checkpoint and the end (he named the start only), and ITEM / EVENT stay
+  for the clock; his to cut.
+- **No ZONE in a Kind list**, and none of the typed zone fields
+  (coordinates, Here, radius, box size, polygon points): a zone row shows
+  ZONE and EDIT IN THE WORLD, which opens the editor on that zone.
+  + Checkpoint still makes a zone where the runner stands (the thread's
+  call: the quickest way to a checkpoint, and it needs no field).
+- **An item split is the item alone**: any change of its count, written
+  `item <id> change`. It counts from the clock's start, then from each split
+  that counted the item, so two checkpoints on one item take two changes and
+  an item taken early splits when its checkpoint comes up (as an item
+  already in the bag always did). The >= / <= / == button, the amount and
+  the relative tick are gone from the editor.
+- **Counts are the game's own, the held item included**, read every frame:
+  an equip is no change, and a pickup counts at the E press, not when it
+  reaches the bag (game-notes *Counting an item*). The in-tool autosplit
+  list reads the same counts.
+- **Old spots are untouched**: manual and zone starts, sphere / box /
+  polygon zones and `item id >= +n` rules load, write, fingerprint and fire
+  as before; an old item rule has a row under the item ("Fires at 3 or
+  more") whose USE ANY CHANGE makes it the new kind. A Kind word clicked on
+  a zone row asks first ("Replace this zone?"): the zone is gone with it. A build before this one does not read `item <id> change`
+  (it warns and drops that checkpoint), so a spot made here and fetched by
+  an older build loses its item splits until that build updates.

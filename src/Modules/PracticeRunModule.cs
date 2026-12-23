@@ -88,6 +88,14 @@ namespace ForestOverlay.Modules
         private int _ghostHint;
 
         // ------------------------------------------------------------------
+        private static bool HandsSettlingNow() { return SavestateBridge.HandsSettling || LoadStep.HandsPending; }
+
+        private bool BagReturningNow()
+        {
+            if (_savestates == null) _savestates = Host.Find<SavestateModule>();
+            return _savestates != null && _savestates.PuttingHandsBack;
+        }
+
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
@@ -96,6 +104,10 @@ namespace ForestOverlay.Modules
             DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows that are this module's (T-0957)
 
             _timer = Host.Find<RunTimerModule>();
+            // an item coming back to the hands after a restore is no item-change split (T-1340)
+            if (_timer != null) _timer.HandsSettling = HandsSettlingNow;
+            // nor is the watcher's own bag, back a moment after the replay's end armed the spot (T-1349)
+            if (_timer != null) _timer.BagReturning = BagReturningNow;
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
             _timer.SetListener(this);
             _results = Host.Find<RunResultsModule>();
@@ -696,8 +708,9 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment.Start.Kind == TriggerKind.Event)
                     return "armed - waiting for game event '" + _timer.Segment.Start.EventName + "'";
 
-                Vector3 p = Ctx.Player.Transform.position;
-                bool inside = TriggerEvaluator.IsSatisfied(_timer.Segment.Start, p, _timer.Live, null, _timer.Run.Baseline);
+                bool inside = _timer.Segment.Start.Kind == TriggerKind.Zone
+                    ? TriggerEvaluator.StandsIn(_timer.Segment.Start, Ctx.Player.Body)
+                    : TriggerEvaluator.IsSatisfied(_timer.Segment.Start, Ctx.Player.Body, _timer.Live, null, _timer.Run.Baseline);
 
                 return "armed - start is " + _timer.Segment.Start.Describe() +
                        (inside ? ", you are INSIDE it (leave to start)"

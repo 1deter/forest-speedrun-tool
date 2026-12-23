@@ -195,8 +195,24 @@ namespace ForestOverlay.Game
             if (_scratch == null) _scratch = new MaterialPropertyBlock();
             _scratch.Clear();
             if (own != null) r.GetPropertyBlock(_scratch);
-            _scratch.SetVector(ColourId, Tinted(colour, opacity));
+            SetShaderColour(_scratch, Tinted(colour, opacity));
             r.SetPropertyBlock(_scratch);
+        }
+
+        /// The block's _Color, as the shader reads it. In this Unity a slot the game filled with
+        /// SetColor stays a colour: SetVector on it turns the value linear once more (live
+        /// 2026-12-22: 0.67 read back as 0.406), on a new one it does not. So it is read back.
+        public static void SetShaderColour(MaterialPropertyBlock block, Vector4 v)
+        {
+            block.SetVector(ColourId, v);
+            if (!Off(block.GetVector(ColourId), v)) return;
+            Color c = new Color(v.x, v.y, v.z, v.w);
+            block.SetColor(ColourId, QualitySettings.activeColorSpace == ColorSpace.Linear ? c.gamma : c);
+        }
+
+        private static bool Off(Vector4 a, Vector4 b)
+        {
+            return Mathf.Abs(a.x - b.x) > 0.005f || Mathf.Abs(a.y - b.y) > 0.005f || Mathf.Abs(a.z - b.z) > 0.005f;
         }
 
         private static Vector4 Tinted(Vector4 c, float opacity)

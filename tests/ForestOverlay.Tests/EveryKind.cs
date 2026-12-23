@@ -88,7 +88,7 @@ namespace ForestOverlay.Tests
                 for (int i = 0; i < seconds * 2; i++) sb.Append("wc|" + name + "|" + F(i / 2.0) + "|" + F(name == "time" ? 123456 + i / 2.0 : r.NextDouble() * 300 - 20) + "\n");
             sb.Append("ww|Raining|Light|0.000\nww|None|Sunny|" + F(seconds / 2.0) + "\n");
 
-            for (int i = 0; i < seconds * 2; i++) sb.Append("sx|" + F(i / 2.0) + "|" + i % 4 + "|0." + (1 + i % 9) + "00|0.250\n");
+            for (int i = 0; i < seconds * 2; i++) sb.Append("sx|" + F(i / 2.0) + "|" + i % 4 + "|0." + (1 + i % 9) + "00|0.250|0.000|0.000|0.000|0.000|0.000|0." + (1 + i % 9) + "00\n");
             sb.Append("la|0|shirt_mat\nla|1|mud\nlp|0|Tops/shirt\nlk|0.000|0=1,0,1\nlk|2.500|0=-\nls|1.500|0|0.10|0.20|0.30|0.40|0.50|0.60|0.70\n");
             sb.Append("hc|0.000|axe\nhu|1.000|axe|feather|1,2,3,0,0,0,1,1,1,1\nhc|2.000|axe\n");
             sb.Append("ha|1|196/|1087174470|0.25|1.50000\nhm|1|-1708|0.1|0.2|-0.3|00000001ffff0000\nhv|1.3|Films/tape 1\nhv|2|\n");

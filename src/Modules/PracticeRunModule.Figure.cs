@@ -82,6 +82,7 @@ namespace ForestOverlay.Modules
             _arms.UseFx(null);
             _arms.UseLook(null);
             _arms.UseUpgrades(null);
+            _arms.ShowLamp(0f);
             AnimTrack an = src.Anim;
             if (an == null || !an.HasPose) return;
             _armsHashes = new int[an.Floats.Length];
@@ -202,6 +203,7 @@ namespace ForestOverlay.Modules
             _arms.Dress.Show(t);
             _arms.Upgrades.Show(t);
             _arms.View.Show(t, position, _camOn, _clock.Paused);
+            _arms.ShowLamp(src.Screen != null ? src.Screen.At(t).Lamp : 0f);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }

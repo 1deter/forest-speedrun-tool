@@ -18,6 +18,16 @@ namespace ForestOverlay.Data
         public const float Height = 4.7f;
         public const float FeetBelow = Height * 0.5f;
 
+        /// The body's top over the recorded position crouched (the 3 m
+        /// capsule, centre -0.85); standing it is FeetBelow.
+        public const float CrouchedTop = 0.65f;
+
+        /// How far round its middle the body touches a zone (T-1348,
+        /// Data/PlayerBody): the game's own capsule radius, which is where the
+        /// model ends in front as well (measured 2026-12-22: at a sprint the
+        /// toe joint reaches 0.53, the hands 0.13, the head stays behind).
+        public const float TouchRadius = 0.66f;
+
         /// The run lines are drawn at the feet, LineAbove over them (the
         /// author, 2026-12-22: at the capsule's centre they sat by the
         /// camera and got in the way). Crouched the feet stay at FeetBelow

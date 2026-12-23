@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -46,7 +47,10 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
-        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats they had
+        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats and inventory they had
+        private readonly PlayerKeep _statsInPlace = new PlayerKeep(); // the same for a replay that loaded no start
+        private int _statsRestores;       // PlayerKeep.Restores when they were taken
+        private PlayerKeep _itemsReturning;   // the watcher's items the last put-back gives back
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -72,6 +76,7 @@ namespace ForestOverlay.Modules
         private const float WallsRadius = 50f;      // the cave LODs' nearest range (game-notes *Cave collision*)
         private const float WallsSteady = 0.5f;     // the count unchanged this long: they are in
         private const float WallsWaitMax = 10f;     // then it plays all the same
+        private const string WallsLine = "Loading the cave";
         private bool _wallsWait;
         private bool _wallsTake, _wallsRestored;
         private string _wallsLog;
@@ -140,8 +145,16 @@ namespace ForestOverlay.Modules
             {
                 _before = _practice.HerePlace("a replay");
                 _before.Hands = hands;
-                string lost = _statsBefore.TakeStats();
+                // The inventory too: the restored start's is not theirs (author, 2026-12-22: "of course
+                // you'd get your own inventory back"); the held items come back by Place.Hands.
+                string lost = _statsBefore.Take();
                 if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
+                // The replay before this one is still giving them back: what he has now is its start's (T-1349).
+                if (BagReturningNow())
+                {
+                    _before.Hands = _savestates.HandsReturning;
+                    if (_itemsReturning != null) _statsBefore.ItemsOf(_itemsReturning);
+                }
             }
             else _statsBefore.Forget();
             _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
@@ -177,6 +190,10 @@ namespace ForestOverlay.Modules
                 _labAsked = false;
                 _startCave = _appliedCave = want;
             }
+            // Every refusal before the wait closes the window, or its reason lands in a closed window
+            // after up to 10 s of nothing (checker).
+            // Only then: a WATCH on the surface plays at once, its refusals as before.
+            else if (WallsWaitWanted() && !CanRestoreFor(take)) return false;
             ++_watchSeq;
             PlayWhenWallsIn(take, logName, false);
             return _camOn || _watchPending;
@@ -187,12 +204,23 @@ namespace ForestOverlay.Modules
         private void PlayWhenWallsIn(bool take, string logName, bool restored)
         {
             int n = WallsNear();
-            if (n < 0 || !Ctx.Bridge.IsInCaves() || AreaReport.InEndgame())
+            if (!WallsWaitWanted())
             {
                 PlayNow(take, logName, restored);
                 return;
             }
+            // A click in the overlay is made over the paused game: time stands there and no wall comes
+            // in (PC tester, 2026-12-22: 0 pieces after 10 s; with time running, 83 in 6.1 s). The
+            // window and the pause menu close now, as the camera closes them when it goes on.
+            if (Host != null && Host.AnyPanelOpen())
+            {
+                Host.CloseAllToGame();
+                Ctx.Log.LogInfo("Replay camera: the overlay closed to the game.");
+            }
+            string menu = MenuClose.IfOpen();
+            if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
             _wallsWait = true;
+            _statsRestores = PlayerKeep.Restores;
             _wallsRestored = restored;
             _wallsTake = take;
             _wallsLog = logName;
@@ -203,8 +231,12 @@ namespace ForestOverlay.Modules
             _watchCancelled = false;
             _watchPendingUntil = Time.realtimeSinceStartup + WallsWaitMax + 5f;
             SetCamStatus("Loading the cave...");
+            Ctx.Notice.Pin(WallsLine);   // the window is closed: said on screen
             Ctx.Log.LogInfo("Replay camera: waiting for the cave's walls (" + n + " piece(s) near the runner).");
         }
+
+        /// In a cave with its pieces' pool found, not in the endgame: the camera waits for the walls.
+        private bool WallsWaitWanted() { return WallsNear() >= 0 && Ctx.Bridge.IsInCaves() && !AreaReport.InEndgame(); }
 
         private int WallsNear() { return Ctx.Player.Found ? AreaReport.CavePiecesNear(Ctx.Player.Transform.position, WallsRadius) : -1; }
 
@@ -212,7 +244,7 @@ namespace ForestOverlay.Modules
         private void TickWallsWait()
         {
             if (!_wallsWait) return;
-            if (!_watchPending) { _wallsWait = false; return; }   // a restart, a Go or a new WATCH took over
+            if (!_watchPending) { _wallsWait = false; Ctx.Notice.Clear(WallsLine); return; }   // a restart, a Go or a new WATCH took over
             HoldUnharmed();   // held (HoldsPlayer) and unharmed as under the camera
             float now = Time.realtimeSinceStartup;
             int n = WallsNear();
@@ -222,6 +254,7 @@ namespace ForestOverlay.Modules
             bool late = now - _wallsFrom >= WallsWaitMax;
             if (!cancelled && !steady && !late && n >= 0) return;
             _wallsWait = false;
+            Ctx.Notice.Clear(WallsLine);
             _watchPending = false;
             _watchCancelled = false;
             if (cancelled)
@@ -229,6 +262,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = false;
                 Ctx.Log.LogInfo("Replay camera: not started - cancelled.");
                 PutRunnerBack();
+                PrimeAgain();
                 return;
             }
             Ctx.Log.LogInfo("Replay camera: " + (steady ? "the cave's walls are in" : late ? "the cave's walls did not settle" : "the cave's pieces are not found") +
@@ -408,6 +442,33 @@ namespace ForestOverlay.Modules
             }
         }
 
+        /// The game goes on healing them during a replay (0.5 a second up to HealthTarget, IL), and a
+        /// replay must not (author, T-1181). With a start loaded, _statsBefore has them from before
+        /// the load; in the world as it is they are taken here, from the title the start's.
+        private void KeepStatsInPlace()
+        {
+            _statsInPlace.Forget();
+            _statsRestores = PlayerKeep.Restores;
+            if (_placeKept && !_fromTitle) return;
+            if (!_placeKept && _practice != null && _practice.ReplayStartBusy) return;   // a load is still setting them
+            string lost = _statsInPlace.TakeStats();
+            if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
+        }
+
+        /// `loaded`: a load or a restore has set them since. A Go or a restart that only moves the
+        /// runner has not, and one that restores a start does so after this; but a Keep loaded one
+        /// has put its own back by now (PlayerKeep.Restores).
+        private void StatsBack(ReplayEnd end, bool loaded)
+        {
+            // Put back in their place, PutRunnerBack gives _statsBefore back; a switch keeps them for later.
+            PlayerKeep keep = _statsInPlace.Has ? _statsInPlace : end == ReplayEnd.Stay && _placeKept && !_fromTitle ? _statsBefore : null;
+            if (keep == null) return;
+            // The stats alone: with the hands not put back, the items from before would come without them (T-1350).
+            if (!loaded && PlayerKeep.Restores == _statsRestores && keep.Has && Ctx.Player.Found && !PlayerRef.AtTitleScreen && !Ctx.Run.Active)
+                Ctx.Log.LogInfo("Replay camera: stats as before - " + keep.RestoreStats() + ".");
+            keep.Forget();
+        }
+
         private void PutRunnerBack()
         {
             if (!_placeKept) return;
@@ -421,8 +482,12 @@ namespace ForestOverlay.Modules
             // off: the timer drops events a little longer.
             _quietUntil = Time.frameCount + 2;
             if (_fromTitle) { StayAtStart(); return; }
-            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before) + ".");
-            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.Restore() + ".");
+            // The watcher's item counts go back between the start's hands put away and theirs filled
+            // (an item in the hand reads 0 in the bag's list; T-1350).
+            PlayerKeep items = _itemsReturning = _statsBefore.ItemsOnly();
+            Func<string> bag = items == null ? null : (Func<string>)delegate { return items.RestoreItems(); };
+            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag) + ".");
+            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
             ArmAgain();
             ShowSpotAgain();
@@ -463,6 +528,13 @@ namespace ForestOverlay.Modules
             finally { _ownRestore = false; }
         }
 
+        /// The spot stayed armed on the first input while a replay was watched: its keys spent that
+        /// input with the triggers off, so the next one counts again, a key held now too (T-1349).
+        private void PrimeAgain()
+        {
+            if (Ctx.WorldEvents != null && _timer.ArmSource == ArmSource.Practice && WaitsForFirstInput) Ctx.WorldEvents.AwaitFirstInput();
+        }
+
         /// Armed before WATCH: armed again as RESTART arms (PlaceAtSpot, and the
         /// wait for the first input where the start is that), without its
         /// teleport. Wherever they stood: an armed runner has not crossed the
@@ -484,18 +556,28 @@ namespace ForestOverlay.Modules
             _watchSeq++;
             _watchPending = false;
             _watchCancelled = false;
+            if (_wallsWait)
+            {
+                _wallsWait = false;   // no camera when the cave comes in
+                _worldFollows = false;
+                Ctx.Notice.Clear(WallsLine);
+                SetCamStatus("");
+                Ctx.Log.LogInfo("Replay camera: not started - " + why + " while the cave came in.");
+                StatsBack(ReplayEnd.Stay, false);   // the loaded start's stats, as with the camera on (T-1349)
+            }
             EndReplayCamera(why, ReplayEnd.Stay);
             _placeKept = false;
         }
 
         private void OnRestartDuringReplay() { LeaveReplayToTheRunner("a restart"); }
 
-        /// A quick load, a checkpoint or a savestate loaded under a replay that is on (its own start
-        /// is restored before the camera is): the replay ends before the restore touches the world,
+        /// A quick load, a checkpoint or a savestate loaded under a replay that is on, or one waiting for
+        /// its cave's walls (its own start is restored before the camera is): the replay ends before the restore touches the world,
         /// and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
-            if (!_camOn) return;
+            // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
+            if (!_camOn && !_wallsWait) return;
             try { LeaveReplayToTheRunner("a state is restored"); }
             catch (System.Exception e)
             {
