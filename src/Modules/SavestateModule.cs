@@ -2098,7 +2098,7 @@ namespace ForestOverlay.Modules
                         Ctx.Runner.StartCoroutine(Placing(EnemiesAfterLoad(f)));
                     if (RespawnEnemies && f.Families != null && f.Families.Count > 0 && f.InCave)
                         Ctx.Runner.StartCoroutine(Placing(CaveEnemiesAfterLoad(f)));
-                    Ctx.Runner.StartCoroutine(HoldUntilLoaded(f, after));
+                    Ctx.Runner.StartCoroutine(Holding(HoldUntilLoaded(f, after)));
                     return;
                 }
                 if (after != null) after(error);
@@ -2214,6 +2214,7 @@ namespace ForestOverlay.Modules
         /// scene is still loading (at most 20 s), then carry on.
         private IEnumerator HoldUntilLoaded(SavestateFile f, Action<string> after)
         {
+            _holdingLoaded = true;   // Holding ends it, however this ends
             // v0.24.26 held only while a scene was mid-load, at wherever the
             // player was: the endgame's own trigger starts its load 0.5 s
             // after ForceLoad, so nothing was loading yet, the hold let go
@@ -2320,9 +2321,20 @@ namespace ForestOverlay.Modules
                 string note = _elevators.Restore(f.Elevators, RideCutsceneAt(f), true, rides);
                 if (note.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + note + ".");
             }
+            _holdingLoaded = false;   // the load is through: what `after` starts may restore again
             if (after != null) after(null);
             if (rides.Count > 0) Ctx.Runner.StartCoroutine(Late(ReplayRides(f, rides, "'" + f.Name + "'")));
             else if (DoorCutscene(f)) Ctx.Runner.StartCoroutine(Late(ReplayDoor(f, "'" + f.Name + "'")));
+        }
+
+        // A Full load is not over until HoldUntilLoaded is: another restart
+        // meanwhile was pinned to this load's spot, then moved to its start.
+        private bool _holdingLoaded;
+
+        private IEnumerator Holding(IEnumerator hold)
+        {
+            try { while (hold.MoveNext()) yield return hold.Current; }
+            finally { _holdingLoaded = false; }
         }
 
         /// The captured blueprint back in the hands (Game/BuildMode), with
@@ -2515,7 +2527,9 @@ namespace ForestOverlay.Modules
         public bool Settling { get { return _settling > 0; } }
         private int _settling;
 
-        public bool Busy { get { return _busy || _timingLoad || (_gameSave != null && _gameSave.Busy); } }
+        /// A Full load's hold counts too, except at the title screen: a runner
+        /// who quit during it loads from there at once.
+        public bool Busy { get { return _busy || _timingLoad || (_holdingLoaded && !PlayerRef.AtTitleScreen) || (_gameSave != null && _gameSave.Busy); } }
 
         /// Busy only reading the player (a capture, a game save), not moving him: noclip waits in place.
         public bool Capturing { get { return !_timingLoad && ((_busy && _capturing) || (!_busy && _gameSave != null && _gameSave.Busy)); } }
