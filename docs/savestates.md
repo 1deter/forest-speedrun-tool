@@ -303,7 +303,7 @@ the Savestates test panel (author's call), not for a fault.
 `Data/CheckpointStates` (pure, tested), `Modules/PracticeRunModule.Checkpoints`,
 `SavestateModule.CaptureCheckpointState` / `RestoreCheckpointState`.
 
-- **Capture at checkpoints** (Runs tab, `[Runs] CaptureAtCheckpoints`,
+- **Checkpoint states** (the tick on Practice > EDIT, `[Runs] CaptureAtCheckpoints`,
   **off** by default): each checkpoint a practice run fires by its trigger
   (not an F12 split) is captured to
   `savestates/segments/<safe id>.cp<N>.fosave` + `.cp<N>.meta` (N = 1 for

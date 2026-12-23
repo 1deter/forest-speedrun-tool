@@ -139,7 +139,14 @@ namespace ForestOverlay.Data
         /// or a timed one with no checkpoint state captured yet.
         public static string CheckpointWhy(bool inTimedSpot)
         {
-            return inTimedSpot ? "no checkpoint state yet, tick Capture at checkpoints" : "go to a timed spot first";
+            return inTimedSpot ? "no checkpoint state yet, tick Checkpoint states in EDIT" : "go to a timed spot first";
+        }
+
+        /// A checkpoint restart that did not go: which one and why, the same words whether the
+        /// state could not be read or could not be restored (I-0239).
+        public static string CheckpointFailed(int index, string why)
+        {
+            return "Checkpoint " + (index + 1) + ": " + why + ".";
         }
 
         /// The run spot's read found no save: why, short, and what to do

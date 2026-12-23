@@ -192,14 +192,14 @@ namespace ForestOverlay.Modules
         private void RestartFromCheckpoint(int index)
         {
             if (Ctx.Run.Refuse("savestates", "restart from checkpoint")) { CheckpointMessage(Ctx.Run.RefusedText("Restart from checkpoint")); return; }
-            if (_timer.Segment == null) { CheckpointMessage("Pick a timed spot first."); return; }
+            if (_timer.Segment == null) { CheckpointMessage(NoticeRules.CheckpointWhy(false)); return; }
             if (_savestates == null) { CheckpointMessage("Savestates not available."); return; }
             if (_cpRestoring || _savestates.Busy) { CheckpointMessage("Still busy."); return; }
 
             string error;
             CheckpointState st = _savestates.ReadCheckpointState(_timer.Segment, index, out error);
             string why = st == null ? error : st.Check(_timer.Segment.RouteFingerprint(), _timer.Segment.Checkpoints.Count);
-            if (why != null) { CheckpointMessage("Checkpoint " + (index + 1) + ": " + why + "."); _cpDirty = true; return; }
+            if (why != null) { CheckpointMessage(NoticeRules.CheckpointFailed(index, why)); _cpDirty = true; return; }
 
             // The run in progress ends here, as a restart's does.
             _autoRestartAt = 0f;
@@ -225,7 +225,7 @@ namespace ForestOverlay.Modules
                 if (err != null)
                 {
                     Ctx.Log.LogWarning("Run '" + seg.Id + "': checkpoint " + (index + 1) + " not restored - " + err + ".");
-                    CheckpointMessage("Checkpoint " + (index + 1) + " not restored: " + err + ".");
+                    CheckpointMessage(NoticeRules.CheckpointFailed(index, err));
                     _timer.ArmRun("checkpoint restore failed");
                     return;
                 }
