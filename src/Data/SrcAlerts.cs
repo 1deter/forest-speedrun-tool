@@ -36,7 +36,7 @@ namespace ForestOverlay.Data
         public const int MaxNamed = 3;
 
         /// The alert about runs with this status the runner does not know of yet, or null. `only`: of those,
-        /// the ones to speak of (null: all). `reasons`: one run's says why it was rejected.
+        /// the ones to speak of (null: all). `reasons`: each with why it was rejected.
         public static Alert Of(List<SentRun> runs, string status, Predicate<SentRun> only, bool reasons)
         {
             Alert a = new Alert();
@@ -48,11 +48,12 @@ namespace ForestOverlay.Data
             // newest first, as the key opens the newest
             for (int i = 0; i < a.Runs.Count && i < MaxNamed; i++)
             {
-                string name = Name(a.Runs[a.Runs.Count - 1 - i]);
-                if (name.Length > 0) a.Why += (a.Why.Length > 0 ? ", " : "") + name;
+                SentRun r = a.Runs[a.Runs.Count - 1 - i];
+                string name = Name(r);
+                if (reasons && r.Reason.Length > 0) name += (name.Length > 0 ? ": " : "") + r.Reason;
+                if (name.Length > 0) a.Why += (a.Why.Length == 0 ? "" : reasons ? "; " : ", ") + name;
             }
             if (a.Runs.Count > MaxNamed && a.Why.Length > 0) a.Why += " and " + (a.Runs.Count - MaxNamed) + " more";
-            if (reasons && a.Runs.Count == 1 && a.Runs[0].Reason.Length > 0) a.Why += (a.Why.Length > 0 ? ": " : "") + a.Runs[0].Reason;
             return a;
         }
 

@@ -399,12 +399,14 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, SrcAlerts.ToRead(runs).Count);   // not opened yet: asked again
             runs.Add(run("a7", "r8", SrcSend.Rejected, false));
             runs[runs.Count - 1].Category = "100%";
-            SrcAlerts.Alert no = SrcAlerts.Of(runs, SrcSend.Rejected, null, true);
+            SrcAlerts.Alert no = SrcAlerts.Of(runs, SrcSend.Rejected, null, false);
             Assert.Equal("2 RUNS REJECTED", no.What);
             Assert.Equal("100% 11:08.500, Any% 11:08.500", no.Why);
-            // no key leads to it: one run's line has the moderator's reason; a line from before T-1034 has only that
+            // no key leads to them: each with the moderator's reason; a line from before T-1034 has only that
             runs[runs.Count - 1].Reason = "too dark";
             Assert.Equal("100% 11:08.500: too dark", SrcAlerts.Of(runs, SrcSend.Rejected, x => x.SrcRunId == "r8", true).Why);
+            runs[runs.Count - 2].Reason = "no sound";
+            Assert.Equal("100% 11:08.500: too dark; Any% 11:08.500: no sound", SrcAlerts.Of(runs, SrcSend.Rejected, null, true).Why);
             Assert.Null(SrcAlerts.Of(runs, SrcSend.Rejected, x => false, false));
             List<SentRun> old = SentRuns.Parse(SentRuns.Header + "\na1\tr1\t\tnew\t\tv\t5\n");
             old[0].Status = SrcSend.Rejected; old[0].Reason = "too dark";

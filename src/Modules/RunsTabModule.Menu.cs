@@ -485,7 +485,8 @@ namespace ForestOverlay.Modules
             if (run == null)
             {
                 MenuRows.PaintBand(new Rect(0f, HeadBandY, rw, MenuRows.BandH), PickedHead, -1, false);
-                DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
+                float after = 40f + DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
+                if (_pickMsg.Length > 0) DimText(0, after + 6f, rw, _pickMsg);   // a rejected run the notice named (T-1034)
                 WinPx.EndGroup();
                 return;
             }
