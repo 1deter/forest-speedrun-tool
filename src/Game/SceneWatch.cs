@@ -249,6 +249,9 @@ namespace ForestOverlay.Game
 
         private static readonly string[] OtherNames = { "HouseBoat_Small(Clone)", "EffigyHead(Clone)", "BridgeRootGhost", "Gate1", "Gate2" };
 
+        /// Of a name as the run keeps it (SceneThing.Name).
+        public static bool IsBlueprint(string name) { return name.StartsWith("Ghost_", StringComparison.Ordinal) || name == "BridgeRootGhost"; }
+
         public static bool IsBuilding(string name)
         {
             if (Array.IndexOf(OtherNames, name) >= 0) return true;
@@ -385,7 +388,7 @@ namespace ForestOverlay.Game
             ListOf(set, due, t);
         }
 
-        private static bool Far(Thing n) { return (n.P - _player.Transform.position).sqrMagnitude > Followed * Followed; }
+        private static bool Far(Thing n) { return (n.Root.position - _player.Transform.position).sqrMagnitude > Followed * Followed; }
 
         private static void Gone(SceneSet set, int at, float t)
         {

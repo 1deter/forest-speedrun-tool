@@ -150,6 +150,9 @@ namespace ForestOverlay.Tests
             s.Gone(blueprint, 20.03f);
             Assert.Equal(0, s.ThingAt(null, p, 5f, 0.3f, false));
             Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));      // the finished one is not in the run
+            blueprint.From = 19.8f;                                      // placed and finished at once
+            Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));
+            blueprint.From = 5f;
             blueprint.Until = float.MaxValue;
             Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));      // nor when the recording stopped before
             s.Gone(blueprint, 20.03f);

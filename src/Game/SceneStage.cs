@@ -144,7 +144,7 @@ namespace ForestOverlay.Game
                 _covered[i] = Covered(_set.ThingAt(null, b.P, b.T, SamePlace, built)) || CameThere(b);
                 // The recording can have stopped before the blueprint went: the finished one's model takes its place.
                 for (int k = 0; built && !_covered[i] && k < _things.Length; k++)
-                    if (_things[k] != null && _things[k].Of.From <= b.T && _things[k].Until > b.T && (_things[k].Of.P - b.P).sqrMagnitude <= AnyKind * AnyKind) _things[k].Until = b.T;
+                    if (_things[k] != null && SceneWatch.IsBlueprint(_things[k].Of.Name) && _things[k].Of.From <= b.T && _things[k].Until > b.T && (_things[k].Of.P - b.P).sqrMagnitude <= AnyKind * AnyKind) _things[k].Until = b.T;
             }
             FindOwn();
             _last = float.MinValue;
