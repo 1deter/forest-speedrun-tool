@@ -136,9 +136,19 @@ namespace ForestOverlay.Modules
             widgets.RegisterProfileEntry(_pitchCfg, delegate (object v) { _pitchPending = false; _pitchNow = -1f; _pitchCfg.Value = (float)v; }, ProfileUnit.Size);
             widgets.RegisterProfileEntry(_opacityCfg, delegate (object v) { _opacityPending = false; _opacityNow = -1f; _opacityCfg.Value = (float)v; });
             widgets.RegisterProfileEntry(_colourCfg, null);
-            widgets.RegisterProfileEntry(_xCfg, null, ProfileUnit.X);
+            widgets.RegisterProfileX(_xCfg, StoredWidth);
             widgets.RegisterProfileEntry(_yCfg, null, ProfileUnit.Y);
             widgets.RegisterProfileEntry(_layoutCfg, null, ProfileUnit.InputTiles);
+        }
+
+        // The block's width in a profile file, by the keys and the size stored there.
+        private float StoredWidth(HudProfile p)
+        {
+            float pitch;
+            if (!float.TryParse(p.Get("Inputs.KeySize"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pitch)) pitch = KeyBlock.Pitch;
+            string keys = p.Get("Inputs.Keys");
+            KeyBlock block = InputKeyList.IsUnset(keys) ? _block : KeyBlock.Build(InputKeyList.Parse(keys), p.Get("Inputs.MouseButtons") != "false");
+            return block.IsEmpty ? 0f : block.WidthAt(KeyBlock.ClampPitch(pitch));
         }
 
         private bool Editing { get { return Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing; } }
@@ -534,12 +544,12 @@ namespace ForestOverlay.Modules
         private Rect BlockRect(UiScale ui, float pitch)
         {
             float scale = pitch / KeyBlock.Pitch;
-            float w = _block.PixelWidth(pitch, KeyBlock.Gap * scale), h = _block.PixelHeight(pitch, KeyBlock.Gap * scale);
+            float w = _block.WidthAt(pitch), h = _block.PixelHeight(pitch, KeyBlock.Gap * scale);
             float x, y;
             if (_resizing != 0) { x = _resizeX; y = _resizeY; }
             else if (_dragging) { x = _dragX; y = _dragY; }
             else if (_xCfg.Value < 0f || _yCfg.Value < 0f) KeyBlock.DefaultOrigin(ui.VW, ui.VH, w, h, out x, out y);
-            else { x = ui.PosX(_xCfg.Value); y = ui.PosY(_yCfg.Value); }
+            else { x = ui.PosX(_xCfg.Value, w); y = ui.PosY(_yCfg.Value); }
             if (_resizing == 0 && !_dragging) y = ReplayLift(ui, h, y);
             // Kept ScreenMargin in from every edge, so the dashed frame (drawn
             // outside the block) stays whole: an old layout's origin near the
@@ -781,7 +791,7 @@ namespace ForestOverlay.Modules
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
             c.SaveOnConfigSet = false;
-            _xCfg.Value = Mathf.Round(ui.ToRefX(_dragX));
+            _xCfg.Value = Mathf.Round(ui.ToRefX(_dragX, _blockRect.width));
             _yCfg.Value = Mathf.Round(ui.ToRefY(_dragY));
             c.SaveOnConfigSet = saveEach;
             c.Save();
@@ -798,7 +808,7 @@ namespace ForestOverlay.Modules
             _pitchCfg.Value = _resizePitch;
             _pitchNow = -1f;
             _pitchPending = false;
-            _xCfg.Value = Mathf.Round(ui.ToRefX(_resizeX));
+            _xCfg.Value = Mathf.Round(ui.ToRefX(_resizeX, _block.WidthAt(_resizePitch)));
             _yCfg.Value = Mathf.Round(ui.ToRefY(_resizeY));
             c.SaveOnConfigSet = saveEach;
             c.Save();

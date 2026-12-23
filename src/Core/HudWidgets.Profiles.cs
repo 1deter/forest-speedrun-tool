@@ -34,6 +34,7 @@ namespace ForestOverlay.Core
         private readonly List<ConfigEntryBase> _entries = new List<ConfigEntryBase>();
         private readonly List<Action<object>> _appliers = new List<Action<object>>();
         private readonly List<ProfileUnit> _units = new List<ProfileUnit>();
+        private readonly List<Converter<HudProfile, float>> _widths = new List<Converter<HudProfile, float>>();   // an X entry's piece's width in a profile, or null
         private readonly List<string> _names = new List<string>();
         private GUIContent[] _nameTexts = new GUIContent[0];
         private bool _loaded, _applying, _dirty;
@@ -55,6 +56,27 @@ namespace ForestOverlay.Core
             _entries.Add(entry);
             _appliers.Add(apply);
             _units.Add(unit);
+            _widths.Add(null);
+        }
+
+        /// A piece's left edge; `width` reads how wide the piece is in the profile it comes from,
+        /// so its side or middle holds on a screen of another shape (T-1619).
+        public void RegisterProfileX(ConfigEntry<float> x, Converter<HudProfile, float> width)
+        {
+            if (x == null || _entries.Contains(x)) return;
+            RegisterProfileEntry(x, null, ProfileUnit.X);
+            _widths[_widths.Count - 1] = width;
+        }
+
+        /// As above, for a piece with a width setting of its own, drawn never narrower than `least`.
+        public void RegisterProfileX(ConfigEntry<float> x, ConfigEntry<float> width, float least)
+        {
+            RegisterProfileX(x, delegate (HudProfile p)
+            {
+                float w;
+                if (!float.TryParse(p.Get(KeyOf(width)), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out w)) w = (float)width.DefaultValue;
+                return Mathf.Max(least, w);
+            });
         }
 
         private readonly List<KeyValuePair<string, Converter<string, string>>> _migrations = new List<KeyValuePair<string, Converter<string, string>>>();
@@ -386,7 +408,9 @@ namespace ForestOverlay.Core
                         catch (Exception) { want = e.DefaultValue; }
                         if (convert && _units[i] != ProfileUnit.None && want is float)
                         {
-                            float cv = ProfileUnits.Convert((float)want, _units[i], fw, fh, tw, th);
+                            float pw = _widths[i] != null ? _widths[i](p) : 0f;
+                            float cv = pw > 0f ? ProfileUnits.ConvertX((float)want, pw, ProfileUnits.Convert(pw, ProfileUnit.Size, fw, fh, tw, th), fw, fh, tw, th)
+                                               : ProfileUnits.Convert((float)want, _units[i], fw, fh, tw, th);
                             if (cv != (float)want) { want = cv; converted = true; }
                         }
                         else if (convert && _units[i] == ProfileUnit.InputTiles && want is string)
@@ -419,7 +443,9 @@ namespace ForestOverlay.Core
                 {
                     HudWidgetLayout w = _layout.Widgets[i];
                     if (!w.Free) continue;
-                    w.X = ProfileUnits.Convert(w.X, ProfileUnit.X, fw, fh, tw, th);
+                    // its scale is not converted, so it is as wide here as there
+                    float vw = LeastWidth(w.Scale);
+                    w.X = ProfileUnits.ConvertX(w.X, vw, vw, fw, fh, tw, th);
                     w.Y = ProfileUnits.Convert(w.Y, ProfileUnit.Y, fw, fh, tw, th);
                     converted = true;
                 }

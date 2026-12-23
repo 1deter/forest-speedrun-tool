@@ -274,6 +274,8 @@ namespace ForestOverlay.Data
         }
 
         /// The block's pixel size at `pitch` (the last gap is not drawn).
+        /// The block's width at this pitch, the gap in step with it.
+        public float WidthAt(float pitch) { return PixelWidth(pitch, Gap * pitch / Pitch); }
         public float PixelWidth(float pitch, float gap) { return Width * pitch - gap; }
         public float PixelHeight(float pitch, float gap) { return Height * pitch - gap; }
 

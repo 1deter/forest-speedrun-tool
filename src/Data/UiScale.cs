@@ -18,8 +18,10 @@ namespace ForestOverlay.Data
     //   - sizes in pixels (option): F = 1, VW x VH is the screen itself.
     // A position keeps its place relative to the frame either way:
     // PosX(r) = r * VW / RefW (and Y), ToRefX / ToRefY go back for saving.
-    // The finish screen goes by the room beside it instead, so its middle and
-    // right side hold on a screen of another shape: PosX(r, w), ToRefX(v, w) (T-1615).
+    // The finish screen, the timer panel, the input overlay and the placed values
+    // go by the room beside them instead, so the middle and the right side hold on
+    // a screen of another shape: PosX(r, w), ToRefX(v, w) (T-1615, T-1619). Save x
+    // last, with the width it will be read back with.
     // A negative value is a sentinel (-1: centred / docked) and stays as is.
     // Pure and allocation free; linked into the tests.
     // ------------------------------------------------------------------

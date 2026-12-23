@@ -53,6 +53,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APieceKeepsItsMiddleAndItsSideOnAnotherShape()
+        {
+            // 340 wide at 1920x1080, a profile taken to 1440x1080 and to 2560x1440
+            Assert.Equal(550f, ProfileUnits.ConvertX(790f, 340f, 340f, 1920, 1080, 1440, 1080));
+            Assert.Equal(1100f, ProfileUnits.ConvertX(1580f, 340f, 340f, 1920, 1080, 1440, 1080));
+            Assert.Equal(0f, ProfileUnits.ConvertX(0f, 340f, 340f, 1920, 1080, 1440, 1080));
+            Assert.Equal(2107f, ProfileUnits.ConvertX(1580f, 340f, 453f, 1920, 1080, 2560, 1440));
+            // docked, the same screen, no width known
+            Assert.Equal(-1f, ProfileUnits.ConvertX(-1f, 340f, 340f, 1920, 1080, 1440, 1080));
+            Assert.Equal(790f, ProfileUnits.ConvertX(790f, 340f, 340f, 1920, 1080, 1920, 1080));
+            Assert.Equal(75f, ProfileUnits.ConvertX(100f, 0f, 0f, 1920, 1080, 1440, 1080));
+        }
+
+        [Fact]
         public void ParseDimIsForgiving()
         {
             Assert.Equal(1920, ProfileUnits.ParseDim(" 1920 "));

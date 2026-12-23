@@ -270,6 +270,12 @@ namespace ForestOverlay.Core
             if (_log != null) _log.LogInfo("HUD widget '" + HudLines.All[lineIndex].Name + "' placed on its own at (" + Mathf.RoundToInt(x) + ", " + Mathf.RoundToInt(y) + ").");
         }
 
+        /// As above, at (x, y) in the drawn screen.
+        public void DetachAt(int lineIndex, float x, float y, float scale)
+        {
+            Detach(lineIndex, _settings.Ui.ToRefX(x, LeastWidth(scale)), _settings.Ui.ToRefY(y), scale);
+        }
+
         /// A run value ticked on while in the column (HudSettings.TurnedOn):
         /// placed on its own at bottom centre at PlacedRow.NewScale, at the
         /// end of the row of run values already there, the row centred
@@ -288,7 +294,7 @@ namespace ForestOverlay.Core
             // A value of the row as drawn: heading, number, card padding
             // (DrawWidget's sizes at NewScale).
             float valueSize = ValueBase * PlacedRow.NewScale;
-            float itemW = Mathf.Round(valueSize * PlacedRow.MinWidthRatio) + CardPad * 2f;
+            float itemW = LeastWidth(PlacedRow.NewScale);
             float itemH = Mathf.Max(9f, Mathf.Round(valueSize * PlacedRow.HeadRatio)) + 4f + valueSize + 7f + CardPad * 2f - 2f;
             float rowY = PlacedRow.RowY(ui.VH, itemH);
             float rowRef = Mathf.Round(ui.ToRefY(rowY));
@@ -306,13 +312,16 @@ namespace ForestOverlay.Core
             float[] xs = PlacedRow.Lefts(row.Count, ui.VW, itemW, PlacedRow.Gap);
             for (int k = 0; k < row.Count; k++)
             {
-                row[k].X = Mathf.Round(ui.ToRefX(xs[k]));
+                row[k].X = Mathf.Round(ui.ToRefX(xs[k], itemW));
                 row[k].Y = rowRef;
             }
             Rebuild();
             Save();
             if (_log != null) _log.LogInfo("HUD widget '" + HudLines.All[lineIndex].Name + "' placed on its own at bottom centre (" + Mathf.RoundToInt(added.X) + ", " + Mathf.RoundToInt(added.Y) + "), " + row.Count + " in the row.");
         }
+
+        /// A value's width before it is measured (DrawWidget): its narrowest, which most have.
+        private static float LeastWidth(float scale) { return Mathf.Round(ValueBase * scale * PlacedRow.MinWidthRatio) + CardPad * 2f; }
 
         /// The value becomes a row of the splits panel (T-0338).
         public void Dock(int lineIndex)
@@ -462,7 +471,7 @@ namespace ForestOverlay.Core
                     int line = _pullLine;
                     _pullLine = -1;
                     Vector2 at = e.mousePosition - _pullOffset;
-                    Detach(line, _settings.Ui.ToRefX(Mathf.Max(0f, at.x - CardPad)), _settings.Ui.ToRefY(Mathf.Max(0f, at.y - CardPad)));   // saved in reference pixels (T-0318)
+                    Detach(line, _settings.Ui.ToRefX(Mathf.Max(0f, at.x - CardPad), LeastWidth(1f)), _settings.Ui.ToRefY(Mathf.Max(0f, at.y - CardPad)));   // saved in reference pixels (T-0318)
                     for (int i = 0; i < _layout.Widgets.Count; i++)
                         if (_widgetLine[i] == line) _dragWidget = i;
                     _dragOffset = _pullOffset + new Vector2(CardPad, CardPad);
@@ -526,7 +535,7 @@ namespace ForestOverlay.Core
             height += CardPad * 2f - 2f;
 
             UiScale ui = _settings.Ui;
-            float x = Mathf.Clamp(ui.PosX(w.X), 0f, Mathf.Max(0f, ui.VW - width));
+            float x = Mathf.Clamp(ui.PosX(w.X, width), 0f, Mathf.Max(0f, ui.VW - width));
             float y = Mathf.Clamp(ui.PosY(w.Y), 0f, Mathf.Max(0f, ui.VH - height));
             Rect rect = new Rect(x, y, width, height);
 
@@ -539,7 +548,7 @@ namespace ForestOverlay.Core
             // A drag moved it during the handler: draw where it is now.
             if (_dragWidget == i || _resizeWidget == i)
             {
-                x = Mathf.Clamp(ui.PosX(w.X), 0f, Mathf.Max(0f, ui.VW - width));
+                x = Mathf.Clamp(ui.PosX(w.X, width), 0f, Mathf.Max(0f, ui.VW - width));
                 y = Mathf.Clamp(ui.PosY(w.Y), 0f, Mathf.Max(0f, ui.VH - height));
                 rect = new Rect(x, y, width, height);
             }
@@ -635,7 +644,7 @@ namespace ForestOverlay.Core
                         float dx = Mathf.Clamp(e.mousePosition.x - _dragOffset.x, 0f, Mathf.Max(0f, ui.VW - width));
                         float dy = Mathf.Clamp(e.mousePosition.y - _dragOffset.y, 0f, Mathf.Max(0f, ui.VH - rect.height));
                         Vector2 at = Snap(new Rect(dx, dy, width, rect.height), null, i);
-                        w.X = ui.ToRefX(at.x);
+                        w.X = ui.ToRefX(at.x, width);
                         w.Y = ui.ToRefY(at.y);
                         DropOnColumn = OverColumn(e.mousePosition);
                         e.Use();
@@ -648,11 +657,12 @@ namespace ForestOverlay.Core
                                    : ((_resizeEdges & 2) != 0 ? d.y : -d.y) * _resizeAspect;
                         w.Scale = HudLayout.ScaleFromDrag(_resizeStartScale, _resizeStartW, _resizeStartW + grow);
                         // The left or top edge follows the mouse: the opposite edge stays put.
-                        if ((_resizeEdges & 12) != 0 && _resizeStartScale > 0f)
+                        if (_resizeStartScale > 0f)
                         {
                             UiScale ui = _settings.Ui;
-                            float k = w.Scale / _resizeStartScale;
-                            if ((_resizeEdges & 4) != 0) w.X = ui.ToRefX(Mathf.Max(0f, _resizeStartRect.xMax - _resizeStartRect.width * k));
+                            float k = w.Scale / _resizeStartScale, now = _resizeStartRect.width * k;
+                            // Saved again at every size: the place goes by the width too (UiScale.PosX).
+                            w.X = ui.ToRefX((_resizeEdges & 4) != 0 ? Mathf.Max(0f, _resizeStartRect.xMax - now) : _resizeStartRect.x, now);
                             if ((_resizeEdges & 8) != 0) w.Y = ui.ToRefY(Mathf.Max(0f, _resizeStartRect.yMax - _resizeStartRect.height * k));
                         }
                         e.Use();

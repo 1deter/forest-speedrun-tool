@@ -339,11 +339,12 @@ namespace ForestOverlay.Modules
             L.ViewCapW = _viewCapW;
             L.Hints = hints;
             L.Place();
-            float extra = L.TwoRows ? rowH + rowGap : 0f;   // the right group's own row lifts the bar
+            float lift = ReplayBarLayout.CountLift(s, ModeHud.Small.fontSize, CountLine(s), ModeHud.Ring);
+            float extra = lift + (L.TwoRows ? rowH + rowGap : 0f);   // the right group's own row lifts the bar
 
             float trackH = Mathf.Round(8f * s);
             float barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
-            float rowY = barTop + trackH + Mathf.Round(10f * s);
+            float rowY = barTop + trackH + Mathf.Round(10f * s) + lift;
             float clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
 
             // The game's dial stays where it is: what of the bar is level with it ends before it (T-1609).
@@ -355,9 +356,9 @@ namespace ForestOverlay.Modules
             {
                 L.Right = wordsRight;
                 L.Place();
-                extra = L.TwoRows ? rowH + rowGap : 0f;
+                extra = lift + (L.TwoRows ? rowH + rowGap : 0f);
                 barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
-                rowY = barTop + trackH + Mathf.Round(10f * s);
+                rowY = barTop + trackH + Mathf.Round(10f * s) + lift;
                 clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
             }
             // the track with its playhead and ticks above, its marks below
@@ -378,6 +379,7 @@ namespace ForestOverlay.Modules
                 _replayRow.End = rowEnd < right ? rowEnd : 0f;
                 _replayRow.Measure();
                 clear = keyBottom + _replayRow.Height + Mathf.Round(10f * s);
+                if (MarksShow) clear += Mathf.Round(24f * s);   // and a mark's label over the key row (T-1617)
             }
             if (Ctx.Replay != null) Ctx.Replay.ClearBottom = clear;   // the input overlay keeps above it (I-0215)
             if (alpha <= 0f) return;   // away: the corner is the game's lines'
@@ -396,7 +398,7 @@ namespace ForestOverlay.Modules
             float x;
             if (hints) _replayRow.Draw(keyBottom);
 
-            DrawTimeline(track, e, src);
+            DrawTimeline(track, e, src, hints ? Screen.height - keyBottom - _replayRow.Height : float.NaN);
 
             // the clock, the run's length, the last action (not while ACTIONS lists them)
             x = left;
@@ -589,7 +591,13 @@ namespace ForestOverlay.Modules
         private static readonly Color BarTrack = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color BarEdge = new Color(1f, 1f, 1f, 0.35f);
 
-        private void DrawTimeline(Rect r, Event e, Attempt src)
+        private bool MarksShow { get { return _replayMarkersCfg == null || _replayMarkersCfg.Value; } }
+
+        // The line a mark's count is drawn in.
+        private static float CountLine(float s) { return Mathf.Max(Mathf.Round(12f * s), ModeHud.Small.fontSize + 2f); }
+
+        // `keyTop`: the key row's top; NaN with the hints off.
+        private void DrawTimeline(Rect r, Event e, Attempt src, float keyTop)
         {
             float duration = Mathf.Max(0.01f, _clock.Duration);
             float s = ModeHud.S;
@@ -645,7 +653,7 @@ namespace ForestOverlay.Modules
 
             // The actions: a white mark under the track each, a merged one with its count.
             int hover = -1;
-            if (_replayMarkersCfg == null || _replayMarkersCfg.Value)
+            if (MarksShow)
             {
                 float my = r.yMax + Mathf.Round(2f * s), mh = Mathf.Round(7f * s);
                 float lastCol = float.NaN;
@@ -660,7 +668,7 @@ namespace ForestOverlay.Modules
                     if (g.Count > 1)
                     {
                         _actionCountText.text = g.CountText;   // a string kept in the group: no allocation
-                        ModeHud.Outlined(new Rect(col + Mathf.Round(4f * s), my - Mathf.Round(2f * s), Mathf.Max(60f * s, 40f), Mathf.Max(Mathf.Round(12f * s), ModeHud.Small.fontSize + 2f)), _actionCountText, ModeHud.Small);
+                        ModeHud.Outlined(new Rect(col + Mathf.Round(4f * s), my - Mathf.Round(2f * s), Mathf.Max(60f * s, 40f), CountLine(s)), _actionCountText, ModeHud.Small);
                     }
                 }
             }
@@ -680,7 +688,10 @@ namespace ForestOverlay.Modules
                 float col = Mathf.Round(ReplayBar.PixelOf(_actions[hover].T, duration, r.x, r.width));
                 // kept over the track: never past its ends (the dial stands after the right one, T-1609)
                 float hx = Mathf.Max(r.x, Mathf.Min(col - w * 0.5f, r.xMax - w));
-                ModeHud.Outlined(new Rect(Mathf.Round(hx), r.y - Mathf.Round(40f * s), w + 4f, Mathf.Round(24f * s)), _hoverText, ModeHud.Label);
+                float labelH = Mathf.Round(24f * s), ly = r.y - Mathf.Round(40f * s);
+                // above the key row where that stands in its place (T-1617)
+                if (!float.IsNaN(keyTop) && ReplayBarLayout.LabelMeetsRow(hx, w, _replayRow.Left, _replayRow.Right, Mathf.Round(16f * s))) ly = keyTop - labelH - Mathf.Round(2f * s);
+                ModeHud.Outlined(new Rect(Mathf.Round(hx), ly, w + 4f, labelH), _hoverText, ModeHud.Label);
             }
         }
 

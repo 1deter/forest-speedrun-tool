@@ -468,7 +468,7 @@ namespace ForestOverlay.Core
             float x = c.width > 0f ? c.xMax + 24f : 200f;
             float y = c.width > 0f ? c.y : 60f;
             if (x > ui.VW - 120f) x = Mathf.Max(0f, c.x - 160f);
-            Detach(line, Mathf.Round(ui.ToRefX(x)), Mathf.Round(ui.ToRefY(y)));
+            Detach(line, Mathf.Round(ui.ToRefX(x, LeastWidth(1f))), Mathf.Round(ui.ToRefY(y)));
         }
 
         private void SetScale(HudWidgetLayout wl, float scale)

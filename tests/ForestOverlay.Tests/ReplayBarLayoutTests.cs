@@ -165,6 +165,35 @@ namespace ForestOverlay.Tests
             Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, true, 900f, 840f, 1018f, 14f));
         }
 
+        [Theory]
+        [InlineData(1080f, 12f, 1f, 2f)]
+        [InlineData(960f, 11f, 1f, 2f)]
+        [InlineData(768f, 11f, 1f, 5f)]
+        public void A_marks_count_keeps_clear_of_the_cap_below_it(float screenH, float font, float ring, float lift)
+        {
+            float s = screenH / 1080f, line = System.Math.Max((float)System.Math.Round(12f * s), font + 2f);
+            Assert.Equal(lift, ReplayBarLayout.CountLift(s, font, line, ring));
+        }
+
+        [Fact]
+        public void A_marks_label_goes_over_the_key_row_only_where_the_row_reaches()
+        {
+            Assert.True(ReplayBarLayout.LabelMeetsRow(1300f, 330f, 46f, 1630f, 16f));    // FREE CAM at 1920
+            Assert.True(ReplayBarLayout.LabelMeetsRow(1310f, 330f, 46f, 1300f, 16f));    // too close
+            Assert.False(ReplayBarLayout.LabelMeetsRow(1400f, 230f, 46f, 1300f, 16f));   // PLAYER's shorter row
+            Assert.False(ReplayBarLayout.LabelMeetsRow(100f, 330f, 0f, 0f, 16f));        // no keys shown
+        }
+
+        [Fact]
+        public void The_dial_line_waits_for_a_second_reading_after_a_size_change()
+        {
+            Assert.False(ReplayBarLayout.DialLineDue(4, 0, true, 0f));
+            Assert.True(ReplayBarLayout.DialLineDue(4, 0, true, 1f));
+            Assert.False(ReplayBarLayout.DialLineDue(4, 4, true, 1f));    // once
+            Assert.True(ReplayBarLayout.DialLineDue(2, 0, false, 0f));    // the HUD is off: at once
+            Assert.False(ReplayBarLayout.DialLineDue(1, 0, false, 5f));
+        }
+
         [Fact]
         public void Only_a_box_at_the_lower_right_counts_as_the_dial()
         {
