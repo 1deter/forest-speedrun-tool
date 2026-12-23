@@ -48,7 +48,8 @@ namespace ForestOverlay.Game
             public PartTrack Track;
             public bool Done;
             // Hung: where its things stood when the picture was made, and at the last look.
-            public int Where, Seen;
+            public int Where, Seen, Still;
+            public bool Met;
             public float LookNext;
             // The last reading that counted, and when it still held (the run's time).
             public Vector3 P;
@@ -107,6 +108,7 @@ namespace ForestOverlay.Game
         private const int MaxFollowed = 256;
         private const float NearEvery = 0.5f, NearReach = 3f;
         private const float HungEvery = 0.1f;
+        private const int HungStill = 5;           // looks at one place before a rack that moved stands again
         private const float NewFor = 0.25f;        // seconds until a new building's colliders are surely there: a few physics steps
         private const int RootLooks = 3;
         private const int NewANear = 16;           // colliders asked for the first time, each look
@@ -589,11 +591,29 @@ namespace ForestOverlay.Game
             s.LookNext = Time.unscaledTime + HungEvery;
             int what, where;
             HungReader.Stamp(f.Owner, s.Key, out what, out where);
-            bool still = where == s.Seen;
+            if (!s.Met)
+            {
+                // Met before in this run, perhaps as another object (a load): what it held then is
+                // what the run knows, and what grew or went since comes in now.
+                s.Met = true;
+                if (s.Track == null && (s.Track = set.Find(s.Sort, f.Kind.Owner, s.Key, s.P)) != null)
+                {
+                    Turn r = s.Track.R;
+                    s.P = s.Track.P;
+                    s.R = new Quaternion(r.X, r.Y, r.Z, r.W);
+                    HungOn[f.Owner.GetInstanceID()] = s.Track;
+                }
+                if (s.Track != null && s.Track.Clips.Count > 0)
+                {
+                    s.State = s.Track.Clips[s.Track.Clips.Count - 1].State;
+                    s.Hash = ~what;
+                }
+            }
+            s.Still = where == s.Seen ? s.Still + 1 : 0;
             s.Seen = where;
             if (what == s.Hash && where == s.Where) { s.LastT = t; return false; }
-            // Under way with its rack (a raft): one picture when it stands again.
-            if (what == s.Hash && !still) return true;
+            // Under way with its rack (a raft): one picture when it stands again, and never so many that a change finds no place.
+            if (what == s.Hash && (s.Still < HungStill || s.Track != null && s.Track.Clips.Count >= PartTrack.MaxHung / 2)) return s.Still < HungStill;
             string state = HungReader.State(f.Owner, s.Key, s.P, s.R);
             s.Hash = what;
             s.Where = where;

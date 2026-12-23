@@ -62,7 +62,7 @@ namespace ForestOverlay.Game
             public GameObject Live;
             public float LookNext;
             public bool Before;           // hidden as not built yet: then nothing of it is seen
-            public List<GameObject> Keep; // shown moving themselves: no stand-in has them (plants in a garden)
+            public List<GameObject> Keep; // shown moving themselves: no stand-in has them
             public readonly List<Renderer> Off = new List<Renderer>();
             public readonly List<Light> Dark = new List<Light>();
         }
@@ -209,7 +209,7 @@ namespace ForestOverlay.Game
                     if (a.Member == PartTable.Scene) a.Reel = ReelOf(set, t);
                 }
                 else a.Owner = OwnerOf(a, all);
-                if (t.Sort == PartTrack.Hung) { _hung.Add(t, a.Owner, a.Member); continue; }
+                if (t.Sort == PartTrack.Hung) { _hung.Add(t, kind.Type, a.Owner, a.Member); continue; }
                 _actors.Add(a);
                 a.Skins = PartTable.Materials(t.Owner, a.Member);
             }
@@ -933,7 +933,7 @@ namespace ForestOverlay.Game
             for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !Due(_actors[i], t)) Guard(_actors[i], t, true);
             for (int i = 0; i < _puts.Count; i++) HidePut(_puts[i], t);
             for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && Due(_actors[i], t)) Guard(_actors[i], t, false);
-            _hung.Show(t);
+            _hung.Show(t, eye);
             HideAgain();
         }
 

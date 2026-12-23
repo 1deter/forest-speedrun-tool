@@ -8,8 +8,8 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // What hangs on a rack or grows in a garden (T-1583): everything drawn
     // below the objects a member holds, read into a run (Data/HungState).
-    // Stamp is asked ten times a second and makes no garbage of its own;
-    // the text is made when it says something else.
+    // Stamp is asked ten times a second beside one (the member's look-up makes a
+    // little garbage each time); the text is made when it says something else.
     // ------------------------------------------------------------------
     public static class HungReader
     {

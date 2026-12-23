@@ -15,15 +15,19 @@ namespace ForestOverlay.Game
     internal sealed class HungStage
     {
         private const float LookEvery = 0.5f;
+        private const float Reach = 0.3f, Near = 80f;   // as PartStage finds an owner again
 
         private sealed class Hung
         {
             public PartTrack Track;
             public Component Owner;        // the watcher's; null when it is not here
+            public Type Kind;
+            public string Name;            // the owner's
             public string Member;
             public readonly List<Renderer> Off = new List<Renderer>();
             public readonly Dictionary<string, GameObject> Models = new Dictionary<string, GameObject>();
             public GameObject Shown;
+            public bool Again;             // one stood there before it in the run: nothing of it is known until its first moment
             public float LookNext;
         }
 
@@ -32,6 +36,8 @@ namespace ForestOverlay.Game
         private readonly List<GameObject> _holds = new List<GameObject>();
         private readonly List<Renderer> _drawn = new List<Renderer>();
         private readonly List<HungPiece> _pieces = new List<HungPiece>();
+        private readonly Collider[] _hits = new Collider[64];
+        private float _last;
         private Dictionary<string, Mesh> _meshes;
         private Dictionary<string, Material> _materials;
 
@@ -39,16 +45,21 @@ namespace ForestOverlay.Game
 
         public int Count { get { return _all.Count; } }
 
-        public void Add(PartTrack track, Component owner, string member)
+        public void Add(PartTrack track, Type kind, Component owner, string member)
         {
             Hung h = new Hung();
             h.Track = track;
             h.Owner = owner;
+            h.Kind = kind;
+            h.Name = PropSet.KindOf(track.Path.Substring(track.Path.LastIndexOf('/') + 1));
             h.Member = member;
+            for (int i = 0; i < _all.Count; i++)
+                h.Again |= _all[i].Track.Owner == track.Owner && _all[i].Track.Key == track.Key && (_all[i].Track.P - track.P).sqrMagnitude < 0.0025f;
             _all.Add(h);
         }
 
-        /// Every model of the run, made before it plays.
+        /// Every model of the run, made before it plays. The watcher's own are hidden from here on:
+        /// a stand-in copied from a live raft must not have them.
         public void Make()
         {
             if (_all.Count == 0) return;
@@ -62,6 +73,7 @@ namespace ForestOverlay.Game
             }
             _meshes = null;
             _materials = null;
+            for (int i = 0; i < _all.Count; i++) HideLive(_all[i]);
             if (missing.Count == 0) return;
             string[] names = new string[missing.Count];
             missing.CopyTo(names);
@@ -120,22 +132,44 @@ namespace ForestOverlay.Game
             return holder;
         }
 
-        public void Show(float t)
+        public void Show(float t, Vector3 eye)
         {
+            // After a jump others have drawn again what they had hidden.
+            bool jump = t < _last || t > _last + 1f;
+            _last = t;
             for (int i = 0; i < _all.Count; i++)
             {
                 Hung h = _all[i];
+                if (jump) h.LookNext = 0f;
+                if (h.Owner == null) Find(h, eye);
                 HideLive(h);
                 GameObject now = null;
                 string state;
                 float at;
                 // Before its first moment it was as that moment found it; once its rack is gone there is nothing.
-                if (t < h.Track.Until && h.Track.ClipAt(Mathf.Max(t, h.Track.Clips[0].T), out state, out at) && state.Length > 0) h.Models.TryGetValue(state, out now);
+                if (t < h.Track.Until && (!h.Again || t >= h.Track.From) && h.Track.ClipAt(Mathf.Max(t, h.Track.Clips[0].T), out state, out at) && state.Length > 0) h.Models.TryGetValue(state, out now);
                 if (ReferenceEquals(now, h.Shown)) continue;
                 if (h.Shown != null) h.Shown.SetActive(false);
                 if (now != null) now.SetActive(true);
                 h.Shown = now;
             }
+        }
+
+        // Its cave came in since, or came in anew.
+        private void Find(Hung h, Vector3 eye)
+        {
+            if (Time.realtimeSinceStartup < h.LookNext || (h.Track.P - eye).sqrMagnitude > Near * Near) return;
+            h.LookNext = Time.realtimeSinceStartup + LookEvery;
+            int hits = Physics.OverlapSphereNonAlloc(h.Track.P, 2.5f, _hits, ~0, QueryTriggerInteraction.Collide);
+            float best = Reach * Reach;
+            for (int i = 0; i < hits; i++)
+            {
+                Component c = _hits[i].GetComponentInParent(h.Kind);
+                if (c == null || PropSet.KindOf(c.name) != h.Name) continue;
+                float d = (c.transform.position - h.Track.P).sqrMagnitude;
+                if (d < best) { best = d; h.Owner = c; }
+            }
+            if (h.Owner != null) h.LookNext = 0f;
         }
 
         private void HideLive(Hung h)
