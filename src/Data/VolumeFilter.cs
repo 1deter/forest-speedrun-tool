@@ -324,6 +324,50 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// Shapes hidden as objects (T-1066, PC check 2026-12-22): a shape that moves (a creature's,
+    /// anything on a rigidbody) cannot be remembered by its place, so it is remembered by its
+    /// object for this session, newest last, with its row's label; and which kind each hide was,
+    /// so UNDO walks both kinds back in order. Pure.
+    public sealed class ObjectHides
+    {
+        public readonly System.Collections.Generic.List<int> Ids = new System.Collections.Generic.List<int>();
+        public readonly System.Collections.Generic.List<string> Labels = new System.Collections.Generic.List<string>();
+        private readonly System.Collections.Generic.List<bool> _order = new System.Collections.Generic.List<bool>();
+
+        public int Count { get { return Ids.Count; } }
+
+        /// False when it is hidden already.
+        public bool Hide(int id, string label)
+        {
+            if (Ids.Contains(id)) return false;
+            Ids.Add(id);
+            Labels.Add(label ?? "");
+            _order.Add(true);
+            return true;
+        }
+
+        /// A shape was hidden by its place (a saved fragment): kept for UNDO's order.
+        public void HidPlace() { _order.Add(false); }
+
+        public void RemoveAt(int i) { if (i >= 0 && i < Ids.Count) { Ids.RemoveAt(i); Labels.RemoveAt(i); } }
+
+        public void Clear() { Ids.Clear(); Labels.Clear(); _order.Clear(); }
+
+        /// What UNDO brings back: 1 the newest object, 0 the newest place, -1 nothing. Rows
+        /// taken away since by their x are skipped (`places`: saved one-shape fragments left).
+        public int Undo(int places)
+        {
+            while (_order.Count > 0)
+            {
+                bool obj = _order[_order.Count - 1];
+                _order.RemoveAt(_order.Count - 1);
+                if (obj && Ids.Count > 0) return 1;
+                if (!obj && places > 0) return 0;
+            }
+            return places > 0 ? 0 : Ids.Count > 0 ? 1 : -1;   // hidden in an earlier session, or the order ran out
+        }
+    }
+
     /// The largest drawn shapes, one row each (T-1066: LargestList keeps one row per name, and the
     /// game's collision objects share theirs). Slots index the caller's own list. Pure, no allocation.
     public sealed class LargestShapes

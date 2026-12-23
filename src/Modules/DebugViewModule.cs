@@ -396,6 +396,7 @@ namespace ForestOverlay.Modules
                 // a route drew only what was near the held player (T-0389).
                 Camera flown = DrawTarget.FreeCam;
                 _draw.Origin = flown != null ? flown.transform : Ctx.Player.Transform;
+                _draw.Self = Ctx.Player.Transform;   // his own shapes: drawn, never aimed at, listed or filled
                 _draw.Radius = _radius;
             }
 
@@ -784,7 +785,7 @@ namespace ForestOverlay.Modules
 
         private void CountHiddenShapes()
         {
-            int n = VolumeFilter.ShapeKeyCount(_excludeText);
+            int n = VolumeFilter.ShapeKeyCount(_excludeText) + _objHides.Count;
             if (n == _shapesHidden) return;
             _shapesHidden = n;
             _shapesHiddenText.text = n > 0 ? n + " HIDDEN" : "";   // shapes alone (what UNDO walks back); Views' Filter row counts names too
@@ -803,26 +804,66 @@ namespace ForestOverlay.Modules
         private string HideShape(Collider c, string label)
         {
             string key = DebugDrawBehaviour.ShapeKeyOf(c);
-            if (key == null)
+            // A shape that moves (on a rigidbody: a creature's, the player's, a carried thing's) is
+            // back at its next step if it is remembered by its place: by its object, this session
+            // (PC check 2026-12-22: a creepy's pushCollider took 7 clicks and left 7 dead rows).
+            // The same for a path the saved field cannot hold (a comma or @ in it).
+            bool asObject = key == null || c.attachedRigidbody != null;
+            if (asObject)
             {
-                // a comma or @ in its path: the saved field could not hold it
-                Ctx.Notice.Show(NoticeKind.NotDone, "NOT HIDDEN", "its name cannot be saved");
-                Ctx.Log.LogWarning("Views filter: " + label + " not hidden, its path cannot be a fragment.");
-                return "not hidden";
+                int id = c.GetInstanceID();
+                if (_objHides.Hide(id, label))
+                {
+                    _objCols.Add(c);
+                    int cut = label.LastIndexOf(" / ", System.StringComparison.Ordinal);
+                    _objOwner.Add(new GUIContent(cut < 0 ? "" : label.Substring(0, cut + 3)));
+                    _objName.Add(new GUIContent(cut < 0 ? label : label.Substring(cut + 3)));
+                    _draw.HiddenObjects[id] = true;
+                }
             }
-            _excludeText = VolumeFilter.AddToExclude(_excludeText, key);
+            else
+            {
+                _excludeText = VolumeFilter.AddToExclude(_excludeText, key);
+                _objHides.HidPlace();
+            }
             SetAimed(null);
             _aimStep = 0;
             _nextAim = 0f;
+            _hiddenFor = null;   // the rows and their counts are built again
             FiltersChanged();
             CountHiddenShapes();
-            Ctx.Log.LogInfo("Views filter: hid " + label + " (" + key + "), " + _shapesHidden + " shape(s) hidden.");
+            Ctx.Log.LogInfo("Views filter: hid " + label + (asObject ? " (its object, until the game closes: it moves or its path cannot be saved), " : " (" + key + "), ") + _shapesHidden + " shape(s) hidden.");
             return "hid " + label;
+        }
+
+        // An object row shown again (its x, UNDO, or its object is gone: `quiet`).
+        private void ShowObject(int i, bool quiet)
+        {
+            if (i < 0 || i >= _objHides.Count) return;
+            string label = _objHides.Labels[i];
+            _draw.HiddenObjects.Remove(_objHides.Ids[i]);
+            _objHides.RemoveAt(i);
+            _objCols.RemoveAt(i);
+            _objOwner.RemoveAt(i);
+            _objName.RemoveAt(i);
+            _hiddenFor = null;
+            _nextAim = 0f;
+            FiltersChanged();
+            CountHiddenShapes();
+            if (!quiet) Ctx.Log.LogInfo("Views filter: " + label + " shown again, " + _shapesHidden + " shape(s) hidden.");
         }
 
         /// Brings back the shape hidden last (the view.undo key; the bridge calls this).
         public string UndoHide()
         {
+            int kind = _objHides.Undo(VolumeFilter.ShapeKeyCount(_excludeText));
+            if (kind < 0) return "nothing to bring back";
+            if (kind == 1)
+            {
+                string was = _objHides.Labels[_objHides.Count - 1];
+                ShowObject(_objHides.Count - 1, false);
+                return "shown again " + was;
+            }
             int i = VolumeFilter.LastShapeKey(_excludeText);
             if (i < 0) return "nothing to bring back";
             string label = VolumeFilter.Label(VolumeFilter.ParseExclude(_excludeText)[i]);
@@ -837,9 +878,15 @@ namespace ForestOverlay.Modules
         /// CLEAR ALL: every hidden shape and name is drawn again (the bridge calls this).
         public string ClearHidden()
         {
-            int n = VolumeFilter.ParseExclude(_excludeText).Length;
+            int n = VolumeFilter.ParseExclude(_excludeText).Length + _objHides.Count;
             if (n == 0) return "nothing hidden";
             _excludeText = "";
+            _objHides.Clear();
+            _objCols.Clear();
+            _objOwner.Clear();
+            _objName.Clear();
+            _draw.HiddenObjects.Clear();
+            _hiddenFor = null;
             _hidFirst = 0;
             FiltersChanged();
             CountHiddenShapes();
@@ -895,8 +942,9 @@ namespace ForestOverlay.Modules
                     if (cut >= 0) _hiddenRows[i].text = label.Substring(cut + 3);
                     _hiddenSize[i] = "";
                 }
-                _hiddenCountText.text = f.Length > 0 ? f.Length.ToString() : "";
-                _hiddenAllText.text = f.Length > 0 ? f.Length + " HIDDEN" : "";
+                int all = f.Length + _objHides.Count;
+                _hiddenCountText.text = all > 0 ? all.ToString() : "";
+                _hiddenAllText.text = all > 0 ? all + " HIDDEN" : "";
                 _nextLabelBuild = 0f;   // the reason line follows the list at once
             }
 
@@ -956,6 +1004,10 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _hiddenAllText = new GUIContent("");   // Views' Filter row: a filter left on says so there
         private readonly GUIContent _hiddenCountText = new GUIContent("");
         private int _largeFirst, _hidFirst;   // the first row shown of each list
+        // Shapes hidden as objects (one that moves): this session's, on top of HIDDEN, parallel lists.
+        private readonly ObjectHides _objHides = new ObjectHides();
+        private readonly List<Collider> _objCols = new List<Collider>();
+        private readonly List<GUIContent> _objOwner = new List<GUIContent>(), _objName = new List<GUIContent>();
 
         private static GUIContent[] NewContents(int n)
         {
@@ -988,6 +1040,9 @@ namespace ForestOverlay.Modules
             for (int i = n; i < ShapeRows; i++) { _shapeCol[i] = null; _shapeKey[i] = null; }
             _shapeCount = n;
 
+            // an object that is gone (a creature despawned, a level load) takes its row with it
+            for (int i = _objCols.Count - 1; i >= 0; i--) if (_objCols[i] == null) ShowObject(i, true);
+
             for (int i = 0; i < _hiddenCols.Length; i++) _hiddenCols[i] = null;
             List<Collider> hid = _draw.HiddenShapes;
             for (int h = 0; h < hid.Count; h++)
@@ -1014,7 +1069,7 @@ namespace ForestOverlay.Modules
         {
             string a = ViewsPages.LargestReason(_draw.ShowColliders, _draw.ShowTriggers, _largestCount, _draw.HiddenBySize, _draw.HiddenByName);
             if (_largestReason.text != a) _largestReason.text = a;
-            string b = ViewsPages.HiddenReason(_draw.ShowColliders, _draw.ShowTriggers, _hiddenRows.Length);
+            string b = ViewsPages.HiddenReason(_draw.ShowColliders, _draw.ShowTriggers, _hiddenRows.Length + _objHides.Count);
             if (_hiddenReason.text != b) _hiddenReason.text = b;
         }
 
@@ -1207,7 +1262,7 @@ namespace ForestOverlay.Modules
             }
             float set;
             bool ticked;
-            if (SliderTick(ref y, cw, k, ShadeText, _shade, 5f, 100f, null, _shadeOn, out set, out ticked))
+            if (SliderTick(ref y, cw, k, ShadeText, _shade, 5f, 100f, null, _shadeOn, false, out set, out ticked))   // white while off, as the mock draws it
             {
                 _shade = set;
                 _saveAt = Time.unscaledTime + SaveDelay;
@@ -1259,13 +1314,13 @@ namespace ForestOverlay.Modules
             y += MenuRows.BandGap;
             Rect band = new Rect(0f, y, cw, MenuRows.BandH);
             y = MenuRows.Band(0f, y, cw, HiddenHead, 0f);
-            int hn = _hiddenRows.Length;
+            int on = _objHides.Count, hn = _hiddenRows.Length + on;
             if (hn > 0)
             {
                 float hw = MenuRows.Width(HiddenHead, MenuRows.BandSize, true);
                 MenuRows.Text(new Rect(MenuRows.BandPad + hw + 10f, band.y, 60f, band.height), _hiddenCountText, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
                 float aw = MenuRows.ActionWidth(ClearWord, MenuRows.BandSize);
-                if (MenuRows.Action(new Rect(cw - MenuRows.BandPad - aw, band.y, aw, band.height), ClearWord, MenuRows.BandSize, true, TextAnchor.MiddleRight)) { ClearHidden(); hn = 0; }
+                if (MenuRows.Action(new Rect(cw - MenuRows.BandPad - aw, band.y, aw, band.height), ClearWord, MenuRows.BandSize, true, TextAnchor.MiddleRight)) { ClearHidden(); hn = 0; on = 0; }
             }
             if (hn == 0) y += UiText.DrawDim(pad, y + 6f, rw, _hiddenReason) + 10f;
             else
@@ -1275,21 +1330,29 @@ namespace ForestOverlay.Modules
                 float top = y;
                 for (int slot = 0; slot < shown; slot++)
                 {
-                    int i = hn - 1 - (_hidFirst + slot);   // the newest on top
-                    Collider c = i < _hiddenCols.Length ? _hiddenCols[i] : null;
+                    // the newest on top: this session's objects (they move), then the saved rows
+                    int r = _hidFirst + slot;
+                    bool obj = r < on;
+                    int i = obj ? on - 1 - r : _hiddenRows.Length - 1 - (r - on);
+                    Collider c = obj ? _objCols[i] : i < _hiddenCols.Length ? _hiddenCols[i] : null;
                     Rect row = new Rect(0f, y, cw, k.H);
                     if (MenuRows.Hot(row)) { if (c != null) lit = c; if (paint) MenuRows.Fill(row, HoverFill); }
                     MenuRows.RowLine(pad, y, rw);
                     if (c != null) MenuRows.Fill(new Rect(pad, y + (k.H - MenuRows.SwatchSq) * 0.5f, MenuRows.SwatchSq, MenuRows.SwatchSq), c.isTrigger ? TriggerSwatch : SolidSwatch);
                     float x = pad + MenuRows.SwatchSq + MenuRows.SwatchGap;
-                    ShapeName(x, y, rw - (x - pad) - 28f, k, _hiddenOwner[i], _hiddenRows[i], _hiddenSize[i]);
+                    if (obj) ShapeName(x, y, rw - (x - pad) - 28f, k, _objOwner[i], _objName[i], "");
+                    else ShapeName(x, y, rw - (x - pad) - 28f, k, _hiddenOwner[i], _hiddenRows[i], _hiddenSize[i]);
                     if (MenuRows.Action(new Rect(pad + rw - 20f, y, 20f, k.H), RemoveMark, k.Label, true, TextAnchor.MiddleRight))
                     {
-                        string label = _hiddenOwner[i].text + _hiddenRows[i].text;
-                        _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
-                        FiltersChanged();
-                        CountHiddenShapes();
-                        Ctx.Log.LogInfo("Views filter: " + label + " shown again, " + _shapesHidden + " shape(s) hidden.");
+                        if (obj) ShowObject(i, false);
+                        else
+                        {
+                            string label = _hiddenOwner[i].text + _hiddenRows[i].text;
+                            _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
+                            FiltersChanged();
+                            CountHiddenShapes();
+                            Ctx.Log.LogInfo("Views filter: " + label + " shown again, " + _shapesHidden + " shape(s) hidden.");
+                        }
                         y += k.H;
                         break;   // the list changed under the loop
                     }
@@ -1523,8 +1586,15 @@ namespace ForestOverlay.Modules
         private static bool SliderTick(ref float y, float cw, RowLook k, GUIContent label, float value, float min, float max,
                                        string unit, bool on, out float set, out bool ticked)
         {
+            return SliderTick(ref y, cw, k, label, value, min, max, unit, on, true, out set, out ticked);
+        }
+
+        // `greyOff` false: the row stays white while its tick is off (the filter panel's Shading, mock rev 4).
+        private static bool SliderTick(ref float y, float cw, RowLook k, GUIContent label, float value, float min, float max,
+                                       string unit, bool on, bool greyOff, out float set, out bool ticked)
+        {
             float ry = y, slot = MenuRows.TickSide + 12f;   // the tick, and the gap before the number
-            bool moved = MenuRows.SliderRow(0f, ref y, cw - slot, k, label, value, min, max, max, 1f, 0, unit, !on, out set);
+            bool moved = MenuRows.SliderRow(0f, ref y, cw - slot, k, label, value, min, max, max, 1f, 0, unit, greyOff && !on, out set);
             Rect tr = new Rect(cw - k.Pad - slot, ry, slot, k.H);
             MenuRows.RowLine(tr.x, ry, slot);
             MenuRows.Tick(cw - k.Pad, ry + k.H * 0.5f, on, MenuRows.Hot(tr));

@@ -278,6 +278,25 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, ShapePick.Step(rest, 0, 30, 2, true));
         }
 
+        // T-1066 after the PC check: a moving shape is hidden as an object; UNDO walks objects and places back in order.
+        [Fact]
+        public void UndoWalksObjectsAndPlacesInOrder()
+        {
+            ObjectHides h = new ObjectHides();
+            Assert.True(h.Hide(7, "creepy / pushCollider"));
+            Assert.False(h.Hide(7, "creepy / pushCollider"));   // one row, however often it is clicked
+            h.HidPlace();
+            Assert.True(h.Hide(9, "deer / body"));
+            Assert.Equal(1, h.Undo(1)); h.RemoveAt(h.Count - 1);
+            Assert.Equal(new[] { 7 }, h.Ids.ToArray());
+            Assert.Equal(0, h.Undo(1));
+            Assert.Equal(1, h.Undo(0)); h.RemoveAt(h.Count - 1);
+            Assert.Equal(-1, h.Undo(0));
+            Assert.Equal(0, h.Undo(2));                          // places saved in an earlier session
+            h.Hide(3, "a"); h.RemoveAt(0);                       // its row's x took it away
+            Assert.Equal(-1, h.Undo(0));
+        }
+
         [Fact]
         public void LargestShapesKeepsARowPerShape()
         {
