@@ -484,6 +484,8 @@ namespace ForestOverlay.Game
 
         /// Another copy stands at a building's place, with its parts moving (Game/PartStage).
         public Func<Attempt, int, bool> StandIn;
+        /// The run has every mesh of it (Game/SceneStage): no model at all.
+        public Func<Attempt, int, bool> Covered;
 
         /// What draws a building of that run, once it is made; null for a box.
         public BuildingModel ModelOf(Attempt run, int building)
@@ -665,7 +667,7 @@ namespace ForestOverlay.Game
             for (int m = 0; m < _now.Length; m++)
             {
                 int i = _now[m];
-                if (i < 0 || opacity < GhostBody.GoneBelow) { _models[m].Show(BuildingLook.None, _mats); continue; }
+                if (i < 0 || opacity < GhostBody.GoneBelow || watched && Covered != null && Covered(_source, i)) { _models[m].Show(BuildingLook.None, _mats); continue; }
                 RunBuilding b = _source.Buildings[i];
                 if (_at[m] != i) { _at[m] = i; if (_models[m].Holder != null) _models[m].Place(b.P, Quaternion.Euler(b.Euler)); }
                 if (StandIn != null && watched && _models[m].Kind != null && StandIn(_source, i)) { _models[m].Show(BuildingLook.None, _mats); continue; }

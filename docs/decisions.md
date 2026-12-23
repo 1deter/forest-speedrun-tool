@@ -3594,6 +3594,36 @@ finish counts as a new best.
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.
+- **Buildings are recorded by one method** (author, 2026-12-23: "surely one
+  good capture method would encompass all of them"; T-1588): every mesh of
+  every building near the runner, once, then what changes on it (comes, goes,
+  moves, wears something else), whatever did it. A kind nobody thought of is in
+  it like any other. Conditions the coordinator set for it: it only reads,
+  costs about 0.1 ms a frame, adds no hitches (smoothness before
+  completeness), and no row of the older table goes before
+  `scripts/all-blueprints.py` shows no more differences than without it.
+- **The table stays beside it** for what is no mesh of a building: flames,
+  smoke, lights, what flies about, doors, lifts and crates of the world,
+  rides, cutscenes. In a replay it draws no mesh of a building recorded whole.
+- **A replay chooses a building's level of detail itself**, by its own camera,
+  and draws the coarsest one however far: the game's switches follow the
+  watcher's body. A level the run never saw switched on is recorded as it hangs there.
+- **The watcher's own building in the same place lets go of its meshes** and
+  gets them back at the end; its renderers' switches are the game's, which goes
+  on setting them by distance. One the run did not meet stays in sight.
+- **What the new recorder has, the older table no longer writes down** (T-1622,
+  after the all-blueprints test of 2026-12-23): a hit log, a stick put in, a
+  rack's things, a gate's or wall door's swinging logs, a splinter until it comes off. It takes over the moment a
+  piece leaves its building. Kept on purpose: the logs of a finished wall or
+  floor (`RunBuilding.Pieces`), as the ghosts of a live run are drawn from them.
+- **Buildings without a collider** (a skull, a skin, a path's stones) are found
+  by the names of the scene's roots, forty at each reading of a run's first seconds and again
+  after a load, and among the last roots just after something was put up.
+- **The first reading's work is done before the run** (`SceneWatch.Prepare`):
+  the methods are compiled and gone through once as the player is first there.
+- **Loose stones and bones gone after a replay are the game's doing**
+  (game-notes *A dropped copy's despawn timer*: a minute old and the player
+  over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 

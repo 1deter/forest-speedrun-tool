@@ -53,11 +53,21 @@ namespace ForestOverlay.Data
     {
         public const float PosTol = 0.03f;       // metres
         public const float TurnTolDot = 0.9986f; // cos(half of 6 degrees)
+        private readonly float _pos = PosTol, _dot = TurnTolDot;
         private const float MaxOpenSeconds = 1f; // readings held between two keys
         private const int MaxOpen = 240;         // the same at any frame rate
 
         public readonly KeyList<PathKey> Keys = new KeyList<PathKey>(4);
         private List<PathKey> _open;             // readings since the last key
+
+        public MovePath() { }
+
+        /// For something large, where the thrown one's tolerances would be seen at its ends.
+        public MovePath(float pos, float dot)
+        {
+            _pos = pos;
+            _dot = dot;
+        }
 
         /// One reading; times go up.
         public void Add(float t, Vector3 p, Turn r)
@@ -96,13 +106,13 @@ namespace ForestOverlay.Data
         private bool Fits(PathKey from, PathKey to)
         {
             for (int i = 0; i < _open.Count; i++)
-                if (!Near(Between(from, to, _open[i].T), _open[i], PosTol, TurnTolDot)) return false;
+                if (!Near(Between(from, to, _open[i].T), _open[i], _pos, _dot)) return false;
             return true;
         }
 
         private bool Still(PathKey at)
         {
-            for (int i = 0; i < _open.Count; i++) if (!Near(at, _open[i], PosTol, TurnTolDot)) return false;
+            for (int i = 0; i < _open.Count; i++) if (!Near(at, _open[i], _pos, _dot)) return false;
             return true;
         }
 

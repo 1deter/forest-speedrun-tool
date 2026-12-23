@@ -20,7 +20,7 @@ namespace ForestOverlay.Modules
         private SkyReader _sky;
         private float _skyNext, _skyLast;
         private bool _skyFailed;
-        private bool _worldWere, _worldWatched;
+        private bool _worldWere, _worldWatched, _recordBuildings;
 
         private void InitWorld(Core.ModuleContext ctx)
         {
@@ -37,6 +37,13 @@ namespace ForestOverlay.Modules
             Run.Recorder.PropSource += Counted("trees", WorldWatch.Read);
             PartWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, ctx.Player);
             Run.Recorder.PropSource += Counted("moving parts", PartWatch.Read);
+            _recordBuildings = ctx.Config.Bind("Runs", "RecordBuildings", true,
+                "A run also records every building near you as it is drawn, so a replay shows it as it was. Only reads the game. Needs RecordWorld.").Value;
+            if (_recordBuildings)
+            {
+                SceneWatch.Install(ctx.Log, ctx.Player);
+                Run.Recorder.PropSource += Counted("buildings", SceneWatch.Read);
+            }
             _worldWatched = true;
         }
 
@@ -46,6 +53,8 @@ namespace ForestOverlay.Modules
             {
                 WorldWatch.Uninstall();
                 PartWatch.Uninstall();
+                SceneWatch.Recording = false;
+                SceneWatch.Reset();
             }
             _worldWatched = false;
         }
@@ -61,12 +70,15 @@ namespace ForestOverlay.Modules
                 _worldWere = running;
                 if (running) WorldWatch.KeepRecent(StartedBy); else WorldWatch.Reset();
                 PartWatch.Reset();
+                SceneWatch.Reset();
             }
             // An armed spot listens too: the pickup that starts the clock comes first (T-1369).
             bool armed = Run.Recorder.State == RunRecorder.RunState.Armed;
             WorldWatch.Recording = running || armed;
             PartWatch.Recording = running;
+            SceneWatch.Recording = running && _recordBuildings;
             if (armed) { WorldWatch.Tick(); WorldWatch.KeepRecent(StartedBy); }
+            if (!running && _recordBuildings) SceneWatch.Prepare();
             if (!running) return;
             WorldWatch.Tick();
             PartWatch.Tick();
@@ -84,6 +96,7 @@ namespace ForestOverlay.Modules
             if (done == null) return;
             int changes = done.World != null ? done.World.Marks.Count : 0, parts = done.Parts != null ? done.Parts.Parts.Count : 0;
             if (changes + parts > 0) Ctx.Log.LogInfo("Replay world: the run recorded " + changes + " change(s) and " + parts + " moving part(s) of the world.");
+            if (done.Scene != null) Ctx.Log.LogInfo("Replay buildings: the run recorded " + done.Scene.Things.Count + " building(s), " + done.Scene.Pieces.Count + " mesh(es), " + done.Scene.Keys.Count + " change(s).");
         }
 
         private void ReadSky(RunRecorder run, float t, bool full)

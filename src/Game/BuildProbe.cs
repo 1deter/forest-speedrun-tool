@@ -27,6 +27,7 @@ namespace ForestOverlay.Game
     //   ... Use <x> <z> <radius> <file>
     //   ... Drawn <x> <z> <radius> <file>
     //   ... Cost <x> <z> <radius> <rounds> <file>
+    //   ... Sizes <run> <file>           what a kept run's bytes are
     //
     // Each writes into the world as it stands: a test save only.
     // ------------------------------------------------------------------
@@ -247,6 +248,9 @@ namespace ForestOverlay.Game
             if (g == null) return "FAIL no blueprint in the hands";
             MethodInfo m = create.GetType().GetMethod("PlaceGhost", Any, null, new[] { typeof(bool) }, null);
             if (m == null) return "FAIL no Create.PlaceGhost";
+            // Put down so, the game hangs (tasks/notes/pc-2026-12-23h-tester2).
+            Vector3 p = g.transform.position;
+            if (float.IsNaN(p.x + p.y + p.z) || float.IsInfinity(p.x + p.y + p.z)) return "FAIL " + g.name + " is nowhere; " + Away();
             m.Invoke(create, new object[] { false });
             return "placed " + g.name + " at " + F(g.transform.position.x) + "," + F(g.transform.position.z);
         }
@@ -275,6 +279,31 @@ namespace ForestOverlay.Game
             }
             if (did.Length == 0 && failed.Length == 0) return "nothing left to finish";
             return (failed.Length > 0 ? "FAIL" + failed + ";" : "") + " built" + did;
+        }
+
+        /// Each kind of line of a run's file: how many, how long, and how many bytes they are packed by themselves.
+        public static string Sizes(string run, string file)
+        {
+            byte[] kept = File.ReadAllBytes(run), text = ForestOverlay.Data.RunPack.Is(kept) ? ForestOverlay.Data.RunPack.Unpack(kept, ForestOverlay.Data.RunPack.MaxRun) : kept;
+            Dictionary<string, MemoryStream> kinds = new Dictionary<string, MemoryStream>();
+            Dictionary<string, int> lines = new Dictionary<string, int>();
+            for (int from = 0; from < text.Length; )
+            {
+                int end = Array.IndexOf(text, (byte)'\n', from), cut = from;
+                if (end < 0) end = text.Length - 1;
+                while (cut < end && text[cut] != '|' && text[cut] != '=' && text[cut] != ' ') cut++;
+                string kind = Encoding.ASCII.GetString(text, from, cut - from);
+                MemoryStream into;
+                if (!kinds.TryGetValue(kind, out into)) { kinds[kind] = into = new MemoryStream(); lines[kind] = 0; }
+                into.Write(text, from, end + 1 - from);
+                lines[kind]++;
+                from = end + 1;
+            }
+            StringBuilder sb = new StringBuilder();
+            foreach (KeyValuePair<string, MemoryStream> one in kinds)
+                sb.Append(one.Key).Append('|').Append(lines[one.Key]).Append('|').Append(one.Value.Length).Append('|').Append(ForestOverlay.Data.RunPack.Packed(one.Value.ToArray()).Length).Append('\n');
+            File.WriteAllText(file, sb.ToString());
+            return kinds.Count + " kinds of line, " + kept.Length + " bytes kept, " + text.Length + " as text";
         }
 
         private static string Why(Exception e)

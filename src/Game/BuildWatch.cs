@@ -430,6 +430,7 @@ namespace ForestOverlay.Game
                 else if (ReadPieces(ghost.transform, w)) _drawn.Add(w);
             }
             Pending.Add(b);
+            SceneWatch.MadeAt(b.P, state == RunBuilding.Placed ? t : null);
             if (state == RunBuilding.Built && w == null) PartWatch.Built(b.P, null);
             if (_log != null)
                 _log.LogInfo("Replay: " + kind + " " + state + " at " + b.P.ToString("F1") + ", yaw " + b.Euler.y.ToString("F0") +

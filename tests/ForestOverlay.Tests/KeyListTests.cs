@@ -81,13 +81,13 @@ namespace ForestOverlay.Tests
         private static readonly string[] Few =
         {
             // The things themselves, a reference each: actors, bodies, props, parts, buildings, widgets.
-            "ActorSet.Actors", "ActorSet._open", "ActorSet._openKeys", "BagTrack.Parts", "BodySet.Bodies", "PartSet.Parts", "PropSet.Props", "PropSet.Blasts",
+            "ActorSet.Actors", "ActorSet._open", "ActorSet._openKeys", "BagTrack.Parts", "BodySet.Bodies", "PartSet.Parts", "SceneSet.Things", "SceneSet.Groups", "PropSet.Props", "PropSet.Blasts",
             "SkyTrack.Lines", "UiTrack.Widgets", "Attempt.Buildings", "BuildingPieces.Items", "BuildingPieces.Meshes",
             // Names and kinds, each once, and what is kept for each.
             "ActorSet.Shapes", "BagTrack.Names", "BodyLookTrack.Names", "BodyLookTrack.Parts", "BodyLookTrack._materials", "BodyLookTrack._mesh",
             "BodyLookTrack._shown", "BodyLookTrack._skin", "HeldFxTrack.Parts", "HeldFxTrack._level", "HeldFxTrack._state", "HeldUpgradeTrack.Holders",
             "PromptSet.Pictures", "PromptSet.PictureLines",
-            "SoundSet.Names", "SoundSet._first", "SoundSet._runs", "UiTrack.StateLines", "UiTrack.Told", "UiTrack.Kinds",
+            "SceneSet.Meshes", "SceneSet.Looks", "SoundSet.Names", "SoundSet._first", "SoundSet._runs", "UiTrack.StateLines", "UiTrack.Told", "UiTrack.Kinds",
             "Attempt.Marks",   // capped (RunMarkLog.Cap)
             // Scratch, used again: a body's moved bones, a path's readings since its last key.
             "BodySet._movedBones", "MovePath._open",

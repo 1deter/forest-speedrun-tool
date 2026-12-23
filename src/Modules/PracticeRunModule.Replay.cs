@@ -284,6 +284,7 @@ namespace ForestOverlay.Modules
                 }
             }
             _replay.Modelled = ready ? _buildings.Modelled : null;
+            if (_camOn && _sceneStage.IsFor(src)) _replay.Modelled = _sceneStage.Modelled(_replay.Modelled);
             if (ready) _buildings.Show(upTo, ReplayOpacity, _camOn); else _buildings.Hide();
         }
 

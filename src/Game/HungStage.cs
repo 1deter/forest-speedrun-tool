@@ -38,8 +38,6 @@ namespace ForestOverlay.Game
         private readonly List<HungPiece> _pieces = new List<HungPiece>();
         private readonly Collider[] _hits = new Collider[64];
         private float _last;
-        private Dictionary<string, Mesh> _meshes;
-        private Dictionary<string, Material> _materials;
 
         public HungStage(ManualLogSource log) { _log = log; }
 
@@ -63,47 +61,19 @@ namespace ForestOverlay.Game
         public void Make()
         {
             if (_all.Count == 0) return;
-            HashSet<string> missing = new HashSet<string>();
-            Look();
+            AssetIndex assets = new AssetIndex();
             for (int i = 0; i < _all.Count; i++)
             {
                 KeyList<ClipKey> keys = _all[i].Track.Clips;
                 for (int k = 0; k < keys.Count; k++)
-                    if (keys[k].State.Length > 0 && !_all[i].Models.ContainsKey(keys[k].State)) _all[i].Models[keys[k].State] = ModelOf(_all[i].Track, keys[k].State, missing);
+                    if (keys[k].State.Length > 0 && !_all[i].Models.ContainsKey(keys[k].State)) _all[i].Models[keys[k].State] = ModelOf(_all[i].Track, keys[k].State, assets);
             }
-            _meshes = null;
-            _materials = null;
             for (int i = 0; i < _all.Count; i++) HideLive(_all[i]);
-            if (missing.Count == 0) return;
-            string[] names = new string[missing.Count];
-            missing.CopyTo(names);
-            _log.LogWarning("Replay parts: not shown on a rack or in a garden, not in this game: " + string.Join(", ", names) + ".");
+            if (assets.Missing.Count == 0) return;
+            _log.LogWarning("Replay parts: not shown on a rack or in a garden, not in this game: " + assets.Names() + ".");
         }
 
-        // One search each a replay, before it plays.
-        private void Look()
-        {
-            _meshes = new Dictionary<string, Mesh>();
-            _materials = new Dictionary<string, Material>();
-            UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Mesh));
-            for (int i = 0; i < all.Length; i++)
-            {
-                Mesh m = (Mesh)all[i];
-                string key = KeyOf(HungState.Name(m.name), m.vertexCount);
-                if (!_meshes.ContainsKey(key)) _meshes[key] = m;
-            }
-            all = Resources.FindObjectsOfTypeAll(typeof(Material));
-            for (int i = 0; i < all.Length; i++)
-            {
-                string full = all[i].name, name = HungState.Name(full);
-                // The game's own before a script's copy of it.
-                if (!_materials.ContainsKey(name) || full == name) _materials[name] = (Material)all[i];
-            }
-        }
-
-        private static string KeyOf(string mesh, int vertices) { return mesh + "," + vertices.ToString(System.Globalization.CultureInfo.InvariantCulture); }
-
-        private GameObject ModelOf(PartTrack track, string state, HashSet<string> missing)
+        private GameObject ModelOf(PartTrack track, string state, AssetIndex assets)
         {
             HungState.Read(state, _pieces);
             GameObject holder = new GameObject("ForestOverlay_Hung");
@@ -111,13 +81,9 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _pieces.Count; i++)
             {
                 HungPiece p = _pieces[i];
-                Mesh mesh;
-                if (!_meshes.TryGetValue(KeyOf(p.Mesh, p.Vertices), out mesh)) { missing.Add(p.Mesh); continue; }
-                Material[] worn = new Material[p.Materials.Length];
-                bool dressed = worn.Length > 0;
-                for (int k = 0; k < worn.Length; k++)
-                    if (!_materials.TryGetValue(p.Materials[k], out worn[k])) { missing.Add(p.Materials[k]); dressed = false; }
-                if (!dressed) continue;
+                Mesh mesh = assets.MeshOf(p.Mesh, p.Vertices);
+                Material[] worn = mesh != null ? assets.Worn(p.Materials) : null;
+                if (worn == null) continue;
                 GameObject g = new GameObject(p.Mesh);
                 g.transform.SetParent(holder.transform, false);
                 g.transform.localPosition = p.P;
@@ -138,7 +104,7 @@ namespace ForestOverlay.Game
         }
 
         // Drawn from its bones, each where the run had it.
-        private static Renderer Boned(GameObject g, Transform holder, Mesh mesh, HungBone[] bones)
+        public static SkinnedMeshRenderer Boned(GameObject g, Transform holder, Mesh mesh, HungBone[] bones)
         {
             Transform[] all = new Transform[bones.Length];
             for (int i = 0; i < all.Length; i++)

@@ -33,6 +33,9 @@ namespace ForestOverlay.Game
     // A wall, a floor, a big raft has no prefab with its logs: the model
     // Game/ReplayBuildings put together from the recorded ones is posed itself.
     //
+    // A BUILDING RECORDED WHOLE (T-1588, Game/SceneStage) is drawn there, however
+    // it moved; of what stands for one here only flames and lights are seen.
+    //
     // WHAT IS RIDDEN goes with a copy, of the live one when it is here: its
     // scripts would carry the watcher along (DynamicFloor) or fight the pose.
     // ------------------------------------------------------------------
@@ -146,14 +149,16 @@ namespace ForestOverlay.Game
         private Vector3[][] _logs = new Vector3[0][];
         private readonly ReplayBuildings _models;
         private readonly HungStage _hung;
+        private readonly SceneStage _scene;
         private string _said = "";
 
         private static bool _bound;
         private static FieldInfo _alpha, _locked, _state;
         private static MethodInfo _update;
 
-        public PartStage(ManualLogSource log, ReplayBuildings models)
+        public PartStage(ManualLogSource log, ReplayBuildings models, SceneStage scene)
         {
+            _scene = scene;
             _log = log;
             _models = models;
             _hung = new HungStage(log);
@@ -206,6 +211,7 @@ namespace ForestOverlay.Game
                     UnityEngine.Object[] found = UnityEngine.Object.FindObjectsOfType(kind.Type);
                     for (int k = 0; k < found.Length; k++) all.Add(found[k] as Component);
                 }
+                if (t.Sort == PartTrack.Hung && _scene.Covers(t)) continue;
                 if (kind.OnPlayer)
                 {
                     a.Owner = all.Count > 0 ? all[0] : null;
@@ -839,6 +845,8 @@ namespace ForestOverlay.Game
                 Component from = PrefabOf(first);
                 root = from != null ? from.transform.root.gameObject : null;
             }
+            // A building shown as the run drew it: its flames and lights are what is wanted of this one.
+            if (_scene.Covers(first.Track)) SceneStage.Bare(g);
             if (Draws(g)) s.Building = hit >= 0 ? hit : BuildingOf(first, root, g.transform.position, live ? 5f : 30f);
             _standIns.Add(s);
         }
@@ -1380,6 +1388,7 @@ namespace ForestOverlay.Game
                 if (a.Copy == null)
                 {
                     a.Copy = CopyOf(a.Target, a.Index >= 0);
+                    _scene.Dress(a.Target, a.Copy);
                     a.Plays = a.Reel != null ? a.Copy.GetComponentInChildren<Animator>() : null;
                     if (a.Plays != null) { a.Plays.fireEvents = false; a.Plays.speed = 0f; }
                 }
@@ -1434,6 +1443,7 @@ namespace ForestOverlay.Game
                 if (copy && a.Copy == null)
                 {
                     a.Copy = CopyOf(a.Target, false);
+                    if (_scene.Covers(a.Track)) SceneStage.Bare(a.Copy);
                     if (ghost) AsGhost(a.Copy);
                     if (put) foreach (Transform one in a.Copy.GetComponentsInChildren<Transform>(true)) one.gameObject.layer = PartTable.BuiltLayer;
                 }

@@ -3,6 +3,7 @@ replay from what is drawn (T-1586). On the PC, with the Dev build deployed and a
 
     python scripts/all-blueprints.py --slot 1                 # everything, about 40 minutes, hands off
     python scripts/all-blueprints.py --slot 1 --only Wall Fire   # the kinds whose name contains one of these
+    python scripts/all-blueprints.py --slot 1 --frames        # a base, and the frame times with the recorder on and off, about 6 minutes
     python scripts/all-blueprints.py --compare <folder>       # the report again from the files, no game needed
 
 At each building everything drawn round it is written down five times in the run (before, blueprint, built,
@@ -44,6 +45,13 @@ PLACE, TURN, SIZE = 0.05, 3.0, 0.03   # metres, degrees, share: under this it is
 
 # ---------------------------------------------------------------------------
 # Where each goes
+
+
+# For --frames: about 1900 meshes that stood still on the ground in every test (tasks/notes/pc-2026-12-23h-tester2).
+# Nothing that floats, hangs on a tree, burns, springs or flies: a houseboat and a tree house hung the game there.
+BASE = ("Tower", "Church", "LogCabin", "Gazeebo", "Cross", "FirePlace", "Wardrobe", "TimmyEffigySitting", "TimmyEffigy", "MomEffigy", "StickHolderLarge",
+        "ArmorMannequin", "Signal", "LogCabinMed", "Couch", "LogHolderLarge", "Bed", "Shelter", "RockHolderLarge", "LeafShelter", "SkinRack", "Coffin",
+        "WeaponRack", "Table", "Platform", "Wall")
 
 
 def kinds_of(text):
@@ -102,6 +110,27 @@ def angle(a, b):
     return math.degrees(2 * math.acos(min(1.0, dot)))
 
 
+def shape(q, s):
+    """Turn times size, as three columns: mirrored and turned half round is the same shape."""
+    x, y, z, w = q
+    m = ((1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)),
+         (2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)),
+         (2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)))
+    return [tuple(c * k for c in col) for col, k in zip(m, s)]
+
+
+def turned(a, b):
+    """Degrees between two things of the same size, whichever way their mirrored sides are written down."""
+    if all(abs(abs(x) - abs(y)) <= SIZE * max(abs(x), 0.05) for x, y in zip(a.s, b.s)) and (min(a.s) < 0 or min(b.s) < 0):
+        worst = 0.0
+        for p, q in zip(shape(a.q, a.s), shape(b.q, b.s)):
+            length = math.sqrt(sum(c * c for c in p)) * math.sqrt(sum(c * c for c in q))
+            if length > 0:
+                worst = max(worst, math.degrees(math.acos(max(-1.0, min(1.0, sum(c * d for c, d in zip(p, q)) / length)))))
+        return worst
+    return angle(a.q, b.q)
+
+
 def differences(run, replay):
     """[(what, thing, detail)]: each thing of the run paired with the nearest like it in the replay."""
     out = []
@@ -115,7 +144,7 @@ def differences(run, replay):
             d = e2e.dist(t.p, o.p)
             if d <= NEAR_MOVE:
                 # Of two at one place the one that looks the same.
-                pairs.append((round(d, 3), t.mats != o.mats, t.layer != o.layer, angle(t.q, o.q), i, k))
+                pairs.append((round(d, 3), t.mats != o.mats, t.layer != o.layer, turned(t, o), i, k))
     mine, theirs = set(), set()
     for d, _m, _l, turn, i, k in sorted(pairs):
         if i in mine or k in theirs:
@@ -127,7 +156,7 @@ def differences(run, replay):
             out.append(("moved", t, "%.2f m off" % d))
         elif t.sort == "mesh" and turn > TURN:
             out.append(("turned", t, "%.0f degrees off" % turn))
-        elif t.sort == "mesh" and any(abs(a - b) > SIZE * max(abs(a), 0.05) for a, b in zip(t.s, o.s)):
+        elif t.sort == "mesh" and any(abs(abs(a) - abs(b)) > SIZE * max(abs(a), 0.05) for a, b in zip(t.s, o.s)):
             out.append(("size", t, "%s, replay %s" % (e2e.fmt(t.s), e2e.fmt(o.s))))
         if t.mats != o.mats:
             out.append(("material", t, "%s, replay %s" % (t.mats, o.mats)))
@@ -174,6 +203,11 @@ def stands(before, now):
     return any(t.root not in roots and "Ghost" not in t.root for t in now)
 
 
+def cleared(d):
+    """A loose stone or bone that went: the game's own `destroyAfter` takes them, a minute old and 20 m from the player."""
+    return d[0] == "missing" and re.search(r"(_Dynamic|_PickUp)\(Clone\)", d[1].root) is not None
+
+
 def changed(a, b):
     """How many things came, went or look otherwise from one list to the next."""
     return len(differences(a, b))
@@ -202,6 +236,10 @@ def compare(folder):
             found[who] = {s: news(known, differences(lists["run", s], lists[who, s]))
                           for s in STAGES[1:] if ("run", s) in lists and (who, s) in lists}
             found[who]["before"] = early
+        if ("own", "before") in lists and ("own", "after") in lists:
+            left = differences(lists["own", "before"], lists["own", "after"])
+            k["left"] = line_of([d for d in left if not cleared(d)])
+            k["cleared"] = sum(1 for d in left if cleared(d))
         k["did"] = {s: changed(lists["run", a], lists["run", s]) for a, s in zip(STAGES, STAGES[1:])
                     if ("run", a) in lists and ("run", s) in lists}
         out[name] = found
@@ -223,6 +261,16 @@ def line_of(ds):
 WHO = {"now": "all still standing", "fresh": "save loaded again", "back": "after a jump back"}
 
 
+def sizes(folder):
+    """What the run's file is made of, from BuildProbe Sizes."""
+    path = folder / "sizes.txt"
+    if not path.exists():
+        return []
+    rows = sorted((l.split("|") for l in path.read_text(encoding="utf-8").splitlines() if l.count("|") == 3), key=lambda f: -int(f[3]))
+    return ["| Line | How many | KB as text | KB packed by itself |", "|---|---|---|---|"] + [
+        "| %s | %s | %.0f | %.1f |" % (f[0] or "(none)", f[1], int(f[2]) / 1024, int(f[3]) / 1024) for f in rows[:14]] + [""]
+
+
 def report(folder):
     data, found = compare(folder)
     lines, same, odd = [], [], []
@@ -240,15 +288,22 @@ def report(folder):
             (same if found[name] else odd).append(name if found[name] else "| %s | not looked at in a replay |" % name)
         for text, where in rows.items():
             lines.append("| %s | %s | %s |" % (name, "<br>".join(where), text))
+    left = ["| %s | %s |" % (n, k["left"]) for n, k in sorted(data["kinds"].items()) if k.get("left")]
     unused = sorted(n for n, k in data["kinds"].items() if not k.get("fail") and not k.get("did", {}).get("used"))
     out = ["# Every blueprint, run against replay", "",
            "%s, %s. %d kinds, %d the same in every look, %d differ, %d not built." % (
                data["when"], data["version"], len(found), len(same), len({x.split("|")[1] for x in lines}),
                sum(1 for n in found if data["kinds"][n].get("fail"))),
            "", "Run of %s s, file %s. Reading every building's meshes: %s" % (data.get("length", "?"), data.get("size", "?"), data.get("cost", "not measured")), "",
+           "The recorder in the run: %s" % data.get("recorder", "not measured"), ""] + sizes(folder) + [
            "| Blueprint | Seen | Differences |", "|---|---|---|"] + lines
     if odd:
         out += ["", "| Not built or not looked at | Why |", "|---|---|"] + odd
+    gone = ["%s %d" % (n, k["cleared"]) for n, k in sorted(data["kinds"].items()) if k.get("cleared")]
+    if gone:
+        out += ["", "Loose stones and bones gone since, as the game itself clears them: " + ", ".join(gone) + "."]
+    if left:
+        out += ["", "| The replay left it otherwise | |", "|---|---|"] + left
     out += ["", "The same: " + (", ".join(same) or "none") + ".",
             "", "Nothing on it changed when it was used (try by hand): " + (", ".join(unused) or "none") + "."]
     wrong = ["| %s | %s |" % (n, k["use"].replace("|", "/")) for n, k in sorted(data["kinds"].items())
@@ -296,7 +351,9 @@ class Test:
         if not f.exists():
             raise e2e.Fail("the game gave no list of blueprints")
         kinds = kinds_of(f.read_text(encoding="utf-8"))
-        if self.a.only:
+        if self.a.frames:
+            kinds = [k for k in kinds if k[0] in BASE]
+        elif self.a.only:
             kinds = [k for k in kinds if any(o.lower() in k[0].lower() for o in self.a.only)]
         x, _y, z = self.g.pos()
         self.centre = tuple(round(c) for c in (self.a.at or (x, z)))
@@ -383,6 +440,7 @@ split    = Finish
             f = self.folder / "cost.txt"
             said_of = self.ask("Cost", x, z, self.a.reach * 1.5, 50, f)
             self.data["cost"] = f.read_text(encoding="utf-8").strip() if f.exists() else said_of
+            self.data["recorder"] = said(g.run("call static:ForestOverlay.Game.SceneWatch Spent", errors_ok=True)[0])
             self.save()
         g.run("tp %.2f %.2f %.2f 0" % self.end, "wait 0.5")
         m = t.log.wait(r"Run '%s': finished in (\S+)" % SPOT, mark, 20, "the finish")
@@ -392,7 +450,49 @@ split    = Finish
         files = [p for p in files if p.is_file()]
         if files:
             self.data["size"] = "%.0f KB (%s)" % (files[-1].stat().st_size / 1024, files[-1].name)
+            print("  " + self.ask("Sizes", files[-1], self.folder / "sizes.txt"), flush=True)
         self.save()
+
+    def frames(self):
+        """A base put up at the pace of one(), then the same walk past it with the recorder on and off by turns."""
+        g = self.g
+        for name in self.order:
+            x, z = self.plots[name]
+            back = max(8.0, self.width[name] / 2 + 5)
+            r = g.run(probe("Stand", x, z - back, 0), "wait 1", probe("Stand", x, z - 4, 0), probe("Make", name), "wait 0.5", probe("Aim", x, z, 4), "wait 0.2",
+                      probe("Place"), probe("Stand", x, z - back, 0), "wait 1.1", probe("Build", x, z, max(9.0, self.width[name] / 2 + 3)), "wait 1.5", probe("Away"),
+                      errors_ok=True, timeout=60)
+            bad = [b.error or said(b) for b in r if b.cmd.startswith("call ") and (b.error or said(b).startswith("FAIL"))]
+            print("  %-28s %s" % (name, "; ".join(bad) or "stands"), flush=True)
+        g.run("tab close", "select " + SPOT, "go " + SPOT, "wait 2", "tp %.2f %.2f %.2f 0" % self.start, "wait 0.5")
+        status = g.get(e2e.PLUGIN, self.run_module + "._timer.Status")
+        if status != "running":
+            raise e2e.Fail("the clock did not start: %s" % status)
+        timer, now = "static:ForestOverlay.Game.FrameTimer", "static:UnityEngine.Time"
+        spent = "call static:ForestOverlay.Game.SceneWatch Spent"
+        x, z = self.centre
+        was = g.get(timer, "SpikeMs")
+
+        def record(on):
+            return "set %s %s._timer._recordBuildings %s" % (e2e.PLUGIN, self.run_module, "true" if on else "false")
+        out = {True: [], False: []}
+        try:
+            g.run(record(True), probe("Stand", x - 25, z - 5, 60), "wait 8", spent, "set %s SpikeMs 20" % timer)
+            for k in range(8):
+                on = k % 4 in (0, 3)       # on off off on: what drifts falls on both alike
+                r = g.run(record(on), probe("Stand", x - 25, z - 5, 60), "wait 1.5", "call %s Spikes" % timer, "get %s frameCount" % now, "get %s realtimeSinceStartup" % now,
+                          "axis Vertical 1 6", "wait 6", "get %s frameCount" % now, "get %s realtimeSinceStartup" % now, "call %s Spikes" % timer, "release all", timeout=40)
+                v = [float(e2e.parse_value(b.lines[0]).split()[0].replace(",", "")) for b in r if b.cmd.startswith("get ")]
+                long = said([b for b in r if b.cmd.endswith(" Spikes")][-1])
+                out[on].append(((v[2] - v[0]) / (v[3] - v[1]), int(re.match(r"\d+", long).group(0)), max([0] + [int(m) for m in re.findall(r"(\d+) ms \(frame", long)])))
+                print("  recorder %s: %.1f fps, %d frame(s) of 20 ms or more, longest %d ms" % (("on" if on else "off",) + out[on][-1]), flush=True)
+            self.data["recorder"] = said(g.run(record(True), spent)[-1])
+        finally:
+            g.run(record(True), "set %s SpikeMs %s" % (timer, was), "release all", errors_ok=True)
+        self.data["frames"] = {("on" if on else "off"): out[on] for on in out}
+        ms = {on: 1000 * sum(1 / f[0] for f in out[on]) / len(out[on]) for on in out}
+        print("  %d buildings; mean frame %.3f ms with the recorder, %.3f ms without: %+.3f ms. %s" %
+              (len(self.order), ms[True], ms[False], ms[True] - ms[False], self.data["recorder"]), flush=True)
 
     def watch(self, who, names):
         """The replay, paused at each moment of the run."""
@@ -421,6 +521,12 @@ split    = Finish
             g.run(*lines, timeout=60)
         print("  %s: %d looked at" % (WHO[who], len(names)), flush=True)
 
+    def own(self, stage, names):
+        """The world itself, before a replay and once it is over: nothing may be left changed."""
+        self.g.run(probe("Stand", self.centre[0], self.centre[1], 0), "wait 3")
+        for name in names:
+            self.g.run(self.look(name, "own", stage), timeout=60)
+
     def stop(self):
         if self.g.get(e2e.PLUGIN, self.run_module + "._camOn") == "True":
             self.g.run("call %s %s.ToggleReplayCamera" % (e2e.PLUGIN, self.run_module), "wait 1")
@@ -438,11 +544,16 @@ split    = Finish
             g.run("call %s %s._timer.SelectComparison Best" % (e2e.PLUGIN, self.run_module))
             self.spread()
             self.spot()
+            if self.a.frames:
+                self.frames()
+                return
             self.run()
             good = [n for n in self.order if not self.data["kinds"][n].get("fail")]
+            self.own("before", good)
             self.watch("now", good)
             self.watch("back", list(reversed(good[::10])))
             self.stop()
+            self.own("after", good)
             e2e.to_title(t)
             e2e.load_slot(t, self.a.slot)
             g.run("set static:Cheats GodMode true", "set static:Cheats NoEnemies true", probe("Stand", self.centre[0], self.centre[1], 0), "wait 3")
@@ -459,6 +570,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--slot", type=int, default=e2e.SLOT, help="the save it loads and builds in")
     ap.add_argument("--only", nargs="*", help="the kinds whose name contains one of these")
+    ap.add_argument("--frames", action="store_true", help="only a base and the frame times by it")
     ap.add_argument("--at", nargs=2, type=float, metavar=("X", "Z"), help="the middle of the field (default: where the save stands)")
     ap.add_argument("--reach", type=int, default=240, help="how far from the middle, metres")
     ap.add_argument("--compare", metavar="FOLDER", help="only the report, from an earlier run's folder")
@@ -498,7 +610,7 @@ def main(argv=None):
     finally:
         if took:
             locks.release_lock(lock, a.by)
-    if (folder / "results.json").exists():
+    if (folder / "results.json").exists() and not a.frames:
         print(report(folder))
     print("all-blueprints: %s after %.0f min - %s" % ("STOPPED: " + why if why else "done", (time.time() - started) / 60, folder))
     if hygiene is not None and hygiene.problems:
