@@ -19,6 +19,8 @@ save, so what it brings back is mostly the game's doing.
 prompts and menus in replays" (T-1190 to T-1196). *World* = "Show world
 changes in replays" (T-1210 on). **nobody** = open.
 
+Teammates in a co-op run (after 1.0): [`co-op-replays.md`](co-op-replays.md).
+
 Where it comes from: `savestates.md`, `run-audit-and-replays.md`, the
 keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 `AttemptFormat.cs`), the replay (`src/Modules/PracticeRunModule.*`).
