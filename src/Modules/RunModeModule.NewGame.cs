@@ -510,6 +510,13 @@ namespace ForestOverlay.Modules
             _ngDeathsSeen = DeathHooks.Deaths;   // this death is the restart's, not TickNewGame's
             if (_attemptOpen) EndAttempt("death - the next attempt starts", "death");
             if (again == null || cat == null) { Ctx.Log.LogWarning("Run mode: restart on death - no new game to restart; F7 starts the next."); return; }
+            RunCategory latest = NewGamePick.ForRestart(_categories, cat, again.NewGameDifficulty, again.NewGameSpawn);
+            if (!ReferenceEquals(latest, cat))
+            {
+                // A version the site published meanwhile applies from this attempt, as with F7.
+                cat = latest;
+                again = RunPreset.NewGame(cat.Name, again.NewGameDifficulty, again.NewGameSpawn);
+            }
             Ctx.Log.LogInfo("Run mode: restart on death - " + cat.Name + ", " + again.NewGameDifficulty + ", " + again.NewGameSpawn + ".");
             StartPreset(again, cat, "death");
         }

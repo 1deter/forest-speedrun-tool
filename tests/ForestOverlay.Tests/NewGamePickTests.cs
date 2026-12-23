@@ -48,6 +48,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ForRestart_TakesTheSitesNewVersion_WhileTheSameStartFits()
+        {
+            const string head = "[category]\nid = any\nname = Any%\nstart = newgame\n";
+            RunCategory played = RunCategory.Parse(head + "version = 1\n")[0];
+            System.Collections.Generic.List<RunCategory> now = RunCategory.Parse(
+                "[category]\nid = other\nname = Any%\nversion = 9\nstart = newgame\n\n" + head + "version = 2\n");
+            Assert.Equal(2, NewGamePick.ForRestart(now, played, "Normal", "planecrashPos1").Version);
+            // The new version does not take this difficulty, cannot be read, or the category is gone: the one played.
+            Assert.Same(played, NewGamePick.ForRestart(RunCategory.Parse(head + "version = 2\ndifficulty = hard\n"), played, "Normal", "planecrashPos1"));
+            Assert.Same(played, NewGamePick.ForRestart(RunCategory.Parse(head + "version = 2\nend = event nope\n"), played, "Normal", "planecrashPos1"));
+            Assert.Same(played, NewGamePick.ForRestart(RunCategory.Parse(""), played, "Normal", "planecrashPos1"));
+        }
+
+        [Fact]
         public void ACategoryThisVersionCannotRead_IsBlocked_UntilAnUpdate()
         {
             // A newer site names an end event this version does not record
