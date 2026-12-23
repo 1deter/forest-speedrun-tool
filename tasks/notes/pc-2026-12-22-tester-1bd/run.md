@@ -43,4 +43,4 @@ PR 159 and the website sign-in: NOT STARTED.
 - The plugin itself adds a line per site address to `%APPDATA%\ForestOverlay\runner.txt`: mine added `127.0.0.1:8791`. The other lines were not edited by hand.
 
 ## End
-Game closed, local site stopped, `game` lock free. The main install has the released v0.24.491 (hashes equal SHA256SUMS, updater the one inside it). Config, `LogOutput.log`, save slots and the game's settings are as at the start (only Unity's session values differ). My Slot 1 copy is out of `0\SinglePlayer`; Slot5 there is another tester's. A game of tester-3 was open.
+Game closed, local site stopped, `game` lock free. The main install has the released v0.24.491 (hashes equal SHA256SUMS). Its start did not replace the updater the candidate build had written, so I wrote the one embedded in the release DLL by hand (6757f51f...). Config, `LogOutput.log`, save slots and the game's settings are as at the start (only Unity's session values differ). My Slot 1 copy is out of `0\SinglePlayer`; Slot5 there is another tester's. A game of tester-3 was open.
