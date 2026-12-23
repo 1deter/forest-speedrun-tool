@@ -3680,6 +3680,22 @@ finish counts as a new best.
 - **Loose stones and bones gone after a replay are the game's doing**
   (game-notes *A dropped copy's despawn timer*: a minute old and the player
   over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
+- **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
+  `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
+  place each frame. The watcher's body does not go along (each step cost 81 to
+  136 ms), so loose stones and what follows the body beyond about 480 m stay out.
+  The plant zones' seeds and taken plants are in the watcher's save: they are kept
+  as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
+  hides it) and all given back in the frame it ends, before a restore too: one
+  longer frame rather than a wait in which the watcher takes a plant that is then
+  undone. A save written meanwhile gets what was kept. The sticks and rocks around
+  trees hang on the pool, not on the save: `GreebleKeeper` keeps them the same way.
+  `Random.seed` is not kept: every zone sets it wherever a player walks.
+  Near views come in on the game's time: a paused replay lets the world run 1.5 s
+  once the camera rests 30 m or more from where it last did, and a spot that waits
+  for the first input stops the world that much later after a far replay.
+  Once the camera is 30 m off the body is held still, and until there is ground
+  under it again (1.5 s at most): a rock's collider can go with its near look.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 

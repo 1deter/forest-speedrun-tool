@@ -148,6 +148,13 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// There is ground right under him.
+        public static bool StandsOnGround(this GameBridge bridge)
+        {
+            Component fpc = bridge.Fpc;
+            return fpc != null && !RopeClimb.IsOnRope() && GroundUnder(bridge, fpc);
+        }
+
         /// The hold is over: the body as the game moves it again, at rest.
         public static void ReleaseBody(this GameBridge bridge)
         {

@@ -244,7 +244,10 @@ namespace ForestOverlay.Modules
                 PlayerBodyHide.Show();
                 ReplayEnemies.Back();
             }
-            if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+            _farUntil = 0f;
+            _farHeld = false;
+            if (_bodyHeld) _bodyHeld = false;
+            Ctx.Bridge.ReleaseBody();   // nothing when it is not held
             ReleaseWorld();
             WorldPace.Release();
             EndReplayProps();   // a sound that runs on would play for good
@@ -254,6 +257,7 @@ namespace ForestOverlay.Modules
         public override void Shutdown()
         {
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
+            _farViews.Uninstall();
             DestroyArms();
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
@@ -332,6 +336,7 @@ namespace ForestOverlay.Modules
             }
 
             TickRestartHold();
+            TickFarViews();
             TickReplayRecording();
             TickTake();
 

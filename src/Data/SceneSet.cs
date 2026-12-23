@@ -309,7 +309,7 @@ namespace ForestOverlay.Data
         }
 
         /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft,
-        /// and with the one a load has put in its place, within `reach`. `onto`: the one of that name it is
+        /// and with the one a load has put in its place (Stands). `onto`: the one of that name it is
         /// known to stand on by then, met yet or not; else the same. False when the building never moved.
         public bool Carry(int thing, float from, int onto, float to, float reach, ref Vector3 p, ref Turn r)
         {
