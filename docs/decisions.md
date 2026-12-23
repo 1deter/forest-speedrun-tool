@@ -3932,3 +3932,35 @@ autosplitter splits late: it sees an item only once it is in the bag.
   a zone row asks first ("Replace this zone?"): the zone is gone with it. A build before this one does not read `item <id> change`
   (it warns and drops that checkpoint), so a spot made here and fetched by
   an older build loses its item splits until that build updates.
+
+## The command line (author, 2026-12-22 / 23, project chat; T-1441 to T-1443)
+
+The author, on the search menu's redesign: after Roblox's Cmdr bar, "not
+1:1", "an enhanced, more user friendly and powerful version of the game's
+built-in terminal". On mock rev 1: the centre placement; Enter runs and
+closes (Shift + Enter stays); the game never pauses while it is open; the
+list scrolls by the wheel; no `game` in front of the game's commands. On
+rev 2 (`docs/mocks/T-0713-command-line.html`), 2026-12-23: "command line is
+fine for now - i'll give more design feedback later as i use it. just get it
+built for now". So it is in before 1.0, an exception to *the search menu
+waits*; the panels mode still waits (T-0713).
+
+- **`/` is the command line** in every mode; the old search view is left only
+  in the hidden `[UI] Mode = Search`. Its bind keeps the id `panel.search`.
+- **The run file has open, set and run** (and bind / alias with stage 2): no
+  practice command and no game console command (rule 12).
+
+The thread's own calls where the mock left it open, his to change:
+
+- Ours win a name the game also has; the game's version is `game <name>`.
+- `run` is not in the practice file: no run can be started there, and a word
+  that never works must not be offered (T-1250). The mock lists it there.
+- `show` has colliders and triggers, not zones: the Zones row itself is held
+  off the Views page (T-0916).
+- `set` offers what the pages offer: a tick, a choice, a slider, by its label
+  ("timer opacity" for Edit HUD's); not action rows, nor the picked value's
+  or spot's own pages. A greyed row refuses.
+- `goto` knows the runner's spots and the twelve crash sites. The mock's
+  "East" and "North" hints are left out: the game's axes are not those.
+- A click on a row takes it, as Tab does; a click beside the bar closes it.
+- What a command shows by itself (a tab, a load) gets no notice.

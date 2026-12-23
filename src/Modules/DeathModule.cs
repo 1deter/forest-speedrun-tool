@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -82,6 +83,19 @@ namespace ForestOverlay.Modules
             _runs = Host.Find<PracticeRunModule>();
             _savestates = Host.Find<SavestateModule>();
             DeclareSettings(ctx.Settings);
+            // Settings > GAME's God mode row as a command (T-1441); GAME is that page's feature
+            ctx.Commands.Add(this, 150, Feature.Game, new CommandDef
+            {
+                Name = "god", Does = "Take no damage", Keywords = "godmode invincible", Examples = new[] { "god", "god off" },
+                Args = words => new List<CommandArg> { CommandArg.Switch(GodMode, true) },
+                Run = a =>
+                {
+                    if (RunHolds()) return CommandOutcome.Not("GOD MODE NOT CHANGED", "set by the run's category");
+                    bool on = CommandArg.Wanted(a, 0, GodMode);
+                    if (GodMode != on) SetGodMode(on);
+                    return CommandOutcome.Done(on ? "GOD MODE ON" : "GOD MODE OFF");
+                },
+            });
         }
 
         // Settings > GAME's PLAYER (T-0781; T-0955: declared here, the toggles' owner). In a run

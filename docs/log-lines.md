@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1721 log calls.
+337 prefixes from 1725 log calls.
 
 ## `ActionRecorder`
 
@@ -294,6 +294,16 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Collection list failed: <ex.Message>`
+
+## `Command line`
+
+Meaning: The typed command line (T-1441): opened, the line that ran or was not done with what it said, a command that threw and was dropped.
+Written by CommandSet.cs, CommandLineModule.cs; info / error.
+
+- error `Command line: '<e.Def.Name>' threw while <doing> and is off until restart: <ex>`
+- error `Command line: <e.Owner.Id>'s names threw and are off until restart: <ex>`
+- info `Command line: <..><line><..>`
+- info `Command line: opened.`
 
 ## `Community`
 

@@ -162,7 +162,7 @@ namespace ForestOverlay.Data
             "Start / stop", "Reset", "Split", "Undo split",
             "Restart", "Save spot here", "Record / done", "Freecam", "Noclip", "Fullbright",
             "Paint", "Erase", "Undo",
-            "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
+            "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Command line",
             "Place", "Undo click", "Turn grid left", "Turn grid right", "Next zone", "Previous zone", "Grid size", "Remove zone", "Done",
             "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
             "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor",

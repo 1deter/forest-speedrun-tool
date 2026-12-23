@@ -158,6 +158,10 @@ namespace ForestOverlay.Core
         private int _typingFrame = -10;
 
         public void HoldTyping() { _typingFrame = Time.frameCount; }
+        private bool TypingNow { get { return Time.frameCount - _typingFrame <= 1; } }
+
+        /// Its letter is going into a text line now (HoldTyping): a key a module reads itself is not down.
+        private bool TypedAway(Binding b) { return TypingNow && Data.HotkeyGate.TypesText((int)b.Key); }
         public void ReleaseCapture() { _captureFrame = -10; }
 
         // A replay showing re-asserts this every frame: the restart keys do nothing
@@ -359,14 +363,14 @@ namespace ForestOverlay.Core
         /// it: whatever opened the mode, no tick can leave it open with dead keys (T-1251).
         public bool IsHeld(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKey(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKey(b.Key) || TypedAway(b)) return false;
             return HeldFits(b);
         }
 
         /// The bind was pressed this frame (as IsHeld).
         public bool IsPressed(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKeyDown(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKeyDown(b.Key) || TypedAway(b)) return false;
             return HeldFits(b);
         }
 
@@ -377,7 +381,7 @@ namespace ForestOverlay.Core
         /// its held key down, and wins over a single key on its key (Data/KeyChord).
         public void Dispatch(bool windowOpen, bool typing)
         {
-            typing = typing || Time.frameCount - _typingFrame <= 1;
+            typing = typing || TypingNow;
             if (_swallowed != KeyCode.None && !Input.GetKey(_swallowed))
                 _swallowed = KeyCode.None;
 
