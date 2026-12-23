@@ -19,3 +19,9 @@ Not part of the site. The author decides after seeing the numbers.
 
 Tab sharing needs Chromium (Chrome, Edge); Firefox and phones cannot share
 their own tab.
+
+**Parked until after 1.0** (author, 2026-12-23). Never run on a real YouTube
+video; no start / end / load / split detection written yet. The next step is
+in task T-1279. `kit.js` and `sim.js` load the player class out of
+`compare.js` as it was on 2026-12-22: after the COMPARE rebuild (T-1320), run
+`node kit.js <out> --self` first.
