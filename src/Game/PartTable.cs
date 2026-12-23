@@ -60,7 +60,7 @@ namespace ForestOverlay.Game
     // one of its components, or a list of either; `a/b` is member b of each
     // of a. `.` is the owner itself, `%parent` what it hangs on, `%root` the top of its tree, `%r` each
     // thing drawn below it, `a/%r` each thing drawn below member a,
-    // `@name/%r` below the owner's child of that name.
+    // `@name/%r` below the child of that name of the owner or of the nearest thing above it.
     //   share   the owner's own number 0 to 1 (a sliding door)
     //   move    the object goes: its place and turn
     //   swing   the same for each body in it
@@ -103,7 +103,7 @@ namespace ForestOverlay.Game
             Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
             // The script sits on the trigger beside the leaves; a gate has one leaf or two. Log by log, as a gate or door built in the run is only known by its logs.
             New(Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f)),
-            // Its body (`_targetRb`) has no picture: the planks and the bar hang under a child that follows it.
+            // Its body (`_targetRb`) has no picture: the planks and the bar hang under an object beside it that follows it.
             New(Swings(Each(Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "tilt:@rendersConstraint/%r", 3f)))), 6f)),
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
@@ -331,7 +331,9 @@ namespace ForestOverlay.Game
             else if (member == "%r") Drawn(owner.gameObject, into);
             else if (member[0] == '@' && member.EndsWith("/%r", StringComparison.Ordinal))
             {
-                Transform child = owner.transform.Find(member.Substring(1, member.Length - 4));
+                string name = member.Substring(1, member.Length - 4);
+                Transform child = null;
+                for (Transform up = owner.transform; up != null && child == null; up = up.parent) child = up.Find(name);
                 if (child != null) Drawn(child.gameObject, into);
             }
             else if (member.EndsWith("/%r", StringComparison.Ordinal))

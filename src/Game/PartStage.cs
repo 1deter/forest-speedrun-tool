@@ -58,6 +58,8 @@ namespace ForestOverlay.Game
             public int Building;
             public GameObject Live;
             public float LookNext;
+            public bool Before;           // hidden as not built yet: then nothing of it is seen
+            public List<GameObject> Keep; // shown moving themselves: no stand-in has them (plants in a garden)
             public readonly List<Renderer> Off = new List<Renderer>();
             public readonly List<Light> Dark = new List<Light>();
         }
@@ -229,6 +231,7 @@ namespace ForestOverlay.Game
                 for (int k = _puts.Count - 1; k >= 0; k--) if (a.Owner.transform.IsChildOf(_puts[k].Live.transform)) _puts.RemoveAt(k);
             }
             for (int i = 0; i < _actors.Count; i++) if (Resolve(_actors[i])) here++;
+            for (int i = 0; i < _actors.Count; i++) KeepSeen(_actors[i]);
             _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in" +
                          (unknown > 0 ? ", " + unknown + " this version does not show" : "") + ".");
         }
@@ -514,17 +517,45 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        private void KeepSeen(Actor a)
+        {
+            if (a.Owner == null || a.Target == null || a.By != null || a.Logs >= 0 || a.Track.Sort == PartTrack.Piece) return;
+            for (int i = 0; i < _puts.Count; i++)
+            {
+                if (!a.Target.transform.IsChildOf(_puts[i].Live.transform)) continue;
+                if (_puts[i].Keep == null) _puts[i].Keep = new List<GameObject>();
+                _puts[i].Keep.Add(a.Target);
+            }
+        }
+
         private void HidePut(Put p, float t)
         {
             if (p.Live == null) return;
             // One the run has no model of (a box) is seen itself from then on.
-            bool hide = t < _run.Buildings[p.Building].T || _models.ModelOf(_run, p.Building) != null || StandsFor(_run, p.Building);
+            bool before = t < _run.Buildings[p.Building].T;
+            if (before != p.Before && p.Keep != null)
+            {
+                Draw(p.Off, p.Dark);
+                p.LookNext = 0f;
+            }
+            p.Before = before;
+            bool hide = before || _models.ModelOf(_run, p.Building) != null || StandsFor(_run, p.Building);
             if (!hide) { if (p.Off.Count > 0 || p.Dark.Count > 0) Draw(p.Off, p.Dark); return; }
             for (int k = 0; k < p.Off.Count; k++) if (p.Off[k] != null && p.Off[k].enabled) p.Off[k].enabled = false;
             if (Time.realtimeSinceStartup < p.LookNext) return;
             // Parts of it come and go with the distance.
             p.LookNext = Time.realtimeSinceStartup + LookEvery;
-            Hide(p.Live, p.Off, p.Dark);
+            if (before || p.Keep == null) { Hide(p.Live, p.Off, p.Dark); return; }
+            p.Live.GetComponentsInChildren<Renderer>(false, _read);
+            for (int i = 0; i < _read.Count; i++)
+            {
+                bool keep = !_read[i].enabled;
+                for (int k = 0; k < p.Keep.Count && !keep; k++) keep = p.Keep[k] != null && _read[i].transform.IsChildOf(p.Keep[k].transform);
+                if (keep) continue;
+                _read[i].enabled = false;
+                p.Off.Add(_read[i]);
+            }
+            _read.Clear();
         }
 
         // This owner is part of a building the run put up; false for one from before it.
@@ -534,7 +565,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _run.Buildings.Count; i++)
             {
                 RunBuilding b = _run.Buildings[i];
-                if (b.State != RunBuilding.Built || b.Pieces != null && b.Pieces.Items.Count > 0 || b.T > a.Track.From + 1f) continue;
+                if (b.State != RunBuilding.Built || b.T > a.Track.From + 1f) continue;
                 GameObject top = TopAt(a.Owner.transform, b.P);
                 if (top == null) continue;
                 Stands(i, top);
@@ -596,6 +627,8 @@ namespace ForestOverlay.Game
 
         private void Stand(Actor first)
         {
+            // An older recording's door, known by its script's place: the run's logs show it.
+            if (first.Kind.Arc > 0f && first.Member.IndexOf("%r", StringComparison.Ordinal) < 0) return;
             bool live = first.Owner != null;
             Component prefab = live ? first.Owner : PrefabOf(first);
             if (prefab == null) return;
@@ -825,9 +858,9 @@ namespace ForestOverlay.Game
                 else if (s.Off.Count == 0) Hide(s.Live, s.Off, s.Dark);
                 else for (int k = 0; k < s.Off.Count; k++) if (s.Off[k] != null && s.Off[k].enabled) s.Off[k].enabled = false;
             }
-            for (int i = 0; i < _puts.Count; i++) HidePut(_puts[i], t);
             // The newest first, as in Clear: two can hold one log.
             for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !_actors[i].Track.Shown(t)) Guard(_actors[i], t, true);
+            for (int i = 0; i < _puts.Count; i++) HidePut(_puts[i], t);
             for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && _actors[i].Track.Shown(t)) Guard(_actors[i], t, false);
             HideAgain();
         }
