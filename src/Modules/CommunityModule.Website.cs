@@ -396,6 +396,7 @@ namespace ForestOverlay.Modules
             _webUnread = null;
             try
             {
+                SafeFile.RecoverToRead(WebPath);
                 if (File.Exists(WebPath))
                     list.AddRange(SegmentFormat.ParseAll(File.ReadAllLines(WebPath, Encoding.UTF8), null));
             }
@@ -422,7 +423,7 @@ namespace ForestOverlay.Modules
             if (_webUnread != null) return _webUnread;
             try
             {
-                if (all.Count == 0) { if (File.Exists(WebPath)) File.Delete(WebPath); }
+                if (all.Count == 0) SafeFile.Delete(WebPath);
                 else
                 {
                     if (!Directory.Exists(_segmentsDir)) Directory.CreateDirectory(_segmentsDir);

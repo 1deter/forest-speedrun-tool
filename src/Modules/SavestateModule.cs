@@ -2767,8 +2767,7 @@ namespace ForestOverlay.Modules
         {
             try
             {
-                string path = StartStatePath(s);
-                if (File.Exists(path)) File.Delete(path);
+                SafeFile.Delete(StartStatePath(s));
                 s.StartState = "";
                 Ctx.Log.LogInfo("Savestate: start state of '" + s.Id + "' deleted.");
                 return null;

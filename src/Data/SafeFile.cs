@@ -73,7 +73,8 @@ namespace ForestOverlay.Data
         }
 
         /// Deletes the file with what a write left beside it: a .bak still there
-        /// would be put back as the file by the next Recover.
+        /// would be put back as the file by the next Recover. For a caller that
+        /// has read the file: on an Unfinished one the .bak is the content.
         public static void Delete(string path)
         {
             RefuseReadOnly(path);
@@ -103,6 +104,26 @@ namespace ForestOverlay.Data
             string suffix = leftover.EndsWith(extension + TempSuffix, StringComparison.OrdinalIgnoreCase) ? TempSuffix
                           : leftover.EndsWith(extension + BackupSuffix, StringComparison.OrdinalIgnoreCase) ? BackupSuffix : null;
             return suffix == null ? null : leftover.Substring(0, leftover.Length - suffix.Length);
+        }
+
+        /// The file is missing and its only whole copy is the .bak: Recover has
+        /// to go through before it is read, or its content is written over.
+        public static bool Unfinished(string path)
+        {
+            return !File.Exists(path) && File.Exists(path + BackupSuffix);
+        }
+
+        /// Recover for a caller about to read the file: a leftover that cannot
+        /// be removed beside a whole file does not stop it; a file still in
+        /// pieces does (the exception goes on).
+        public static string RecoverToRead(string path)
+        {
+            try { return Recover(path); }
+            catch (Exception)
+            {
+                if (Unfinished(path)) throw;
+                return "";
+            }
         }
 
         /// Tidies what a crash mid-write left beside `path`. Returns what

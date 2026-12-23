@@ -63,6 +63,111 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, Load().All.Count);
         }
 
+        // A crash between the write's two moves, and the .bak held at the next start (T-1565).
+        private SegmentLibrary LoadWithTheBackupHeld(FileStream held)
+        {
+            Assert.False(File.Exists(Own));
+            SegmentLibrary l = Load();
+            Assert.Null(l.ById("a"));
+            l.Add(new Segment { Id = "c", Name = "new", HasSpawn = true });
+            Assert.False(l.SaveFile(SegmentLibrary.UserFileName));
+            Assert.True(File.Exists(Own + ".bak"));
+            held.Dispose();
+            return l;
+        }
+
+        // Moving a held file works on Linux, so a folder stands in the way of the move instead.
+        private FileStream HoldBackup()
+        {
+            File.WriteAllText(Own + ".bak", Spot("a", "one") + "\n" + Spot("b", "two"));
+            return new FileStream(Own + ".bak", FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+
+        [Fact]
+        public void SpotsLeftInABackupAreNotWrittenOver()
+        {
+            FileStream held = HoldBackup();
+            SegmentLibrary l;
+            if (Environment.OSVersion.Platform == PlatformID.Win32NT) l = LoadWithTheBackupHeld(held);
+            else
+            {
+                held.Dispose();
+                Directory.CreateDirectory(Own);
+                l = LoadWithTheBackupHeld(held);
+                Directory.Delete(Own);
+            }
+            Assert.True(l.SaveFile(SegmentLibrary.UserFileName));
+            Assert.Equal(3, Load().All.Count);
+        }
+
+        [Fact]
+        public void ADeleteAfterABackupWasHeldTakesOnlyItsOwnSpot()
+        {
+            FileStream held = HoldBackup();
+            held.Dispose();
+            Directory.CreateDirectory(Own);
+            SegmentLibrary l = Load();
+            Segment c = new Segment { Id = "c", Name = "new", HasSpawn = true };
+            l.Add(c);
+            l.Remove(c);
+            Assert.False(l.SaveFile(SegmentLibrary.UserFileName));
+            Assert.True(File.Exists(Own + ".bak"));
+            Directory.Delete(Own);
+            Assert.True(l.SaveFile(SegmentLibrary.UserFileName));
+            Assert.Equal(2, Load().All.Count);
+        }
+
+        // A crash while a deleted spot's old line was taken out of locations/.
+        [Fact]
+        public void OldSpotsLeftInABackupComeBack()
+        {
+            string old = Path.Combine(_dir, "locations");
+            Directory.CreateDirectory(old);
+            string file = Path.Combine(old, "my-spots.txt");
+            File.WriteAllText(file + ".bak", "Cat | One | 1 | 2 | 3\nCat | Two | 1 | 2 | 3\n");
+            File.WriteAllText(file + ".tmp", "# deleted: Cat | One | 1 | 2 | 3\nCat | Two | 1 | 2 | 3\n");
+            SegmentLibrary l = Load();
+            Assert.Single(l.All);
+            Assert.Equal("Two", l.All[0].Name);
+            Assert.Equal(new[] { file }, Directory.GetFiles(old));
+        }
+
+        [Fact]
+        public void ADeleteIsRefusedWhileAnOldLineIsOnlyInABackup()
+        {
+            string old = Path.Combine(_dir, "locations");
+            Directory.CreateDirectory(old);
+            string file = Path.Combine(old, "my-spots.txt");
+            File.WriteAllText(file + ".bak", "Cat | One | 1 | 2 | 3\n");
+            Directory.CreateDirectory(file);   // the move back is refused
+            File.WriteAllText(Own, Spot("spot.cat.one", "One"));
+            SegmentLibrary l = Load();
+            Segment gone = l.ById("spot.cat.one");
+            l.Remove(gone);
+            Assert.True(l.SaveFile(SegmentLibrary.UserFileName));   // the same name in segments/ is not held up
+            Assert.False(l.RemoveLegacy(gone));
+            Directory.Delete(file);
+            Assert.True(l.RemoveLegacy(gone));
+            Assert.Empty(Load().All);
+        }
+
+        [Fact]
+        public void AFileReadAgainFinishesItsWriteFirst()
+        {
+            File.WriteAllText(Own, Spot("a", "one"));
+            SegmentLibrary l = Load();
+            File.Move(Own, Own + ".bak");
+            l.ReloadFile(SegmentLibrary.UserFileName);
+            Assert.Equal("one", l.ById("a").Name);
+            Assert.True(File.Exists(Own));
+
+            File.Move(Own, Own + ".bak");
+            Directory.CreateDirectory(Own);
+            l.ReloadFile(SegmentLibrary.UserFileName);
+            Assert.Equal("one", l.ById("a").Name);   // what was read before stands
+            Directory.Delete(Own);
+        }
+
         [Fact]
         public void ARefusedDeleteLeavesTheFileAndTheSpotInItsPlace()
         {

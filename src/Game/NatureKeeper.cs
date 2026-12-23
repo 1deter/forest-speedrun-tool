@@ -563,15 +563,24 @@ namespace ForestOverlay.Game
             Camera cam = Camera.main;
             if (World() == _lookWorld)
                 for (int i = 0; i < JustBack.Count; i++)
-                    if (JustBack[i].Value != null) { if (cam != null && NoViewNear(JustBack[i].Value, cam.transform.position) && unseen++ == 0 && lost == 0) first = JustBack[i].Key; }
-                    else if (!IsCut(JustBack[i].Key)) { if (lost++ == 0) first = JustBack[i].Key; }
+                {
+                    GameObject bush = JustBack[i].Value;
+                    if (bush == null)
+                    {
+                        if (IsCut(JustBack[i].Key)) continue;   // cut again by hand meanwhile
+                        lost++;
+                    }
+                    else if (cam != null && NoViewNear(bush, cam.transform.position)) unseen++;
+                    else continue;
+                    if (first.Length == 0) first = JustBack[i].Key;
+                }
             int all = JustBack.Count;
             JustBack.Clear();
             if (lost > 0 || unseen > 0)
                 _log.LogWarning("NatureKeeper: of " + all + " bush(es) a restore put back " + lost + " are gone again, " + unseen + " near stand with no view (" + first + ").");
         }
 
-        // Within 15 m a bush always has its view (its near range is 20 m).
+        // Within 15 m a bush has a view (game-notes *LOD ranges*: bushes to 132 m, small ones to 60).
         private static bool NoViewNear(GameObject go, Vector3 eye)
         {
             if (_lodTransform == null || (go.transform.position - eye).sqrMagnitude > 225f) return false;

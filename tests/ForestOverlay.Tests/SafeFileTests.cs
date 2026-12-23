@@ -132,6 +132,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void OnlyAFileStillInPiecesStopsARead()
+        {
+            File.WriteAllText(Bak, "old");
+            Assert.True(SafeFile.Unfinished(_file));
+            Directory.CreateDirectory(_file);   // the move back is refused
+            Assert.ThrowsAny<IOException>(() => SafeFile.RecoverToRead(_file));
+            Directory.Delete(_file);
+            Assert.Equal("put the previous copy back", SafeFile.RecoverToRead(_file));
+            Assert.False(SafeFile.Unfinished(_file));
+
+            File.WriteAllText(Bak, "older");
+            using (new FileStream(Bak, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                SafeFile.RecoverToRead(_file);   // held or not, the whole file can be read
+            Assert.Equal("old", File.ReadAllText(_file));
+        }
+
+        [Fact]
         public void AReadOnlyBackupLeftBeforeDoesNotStopAWrite()
         {
             File.WriteAllText(_file, "old");

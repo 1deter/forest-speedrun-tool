@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-340 prefixes from 1801 log calls.
+340 prefixes from 1803 log calls.
 
 ## `ActionRecorder`
 
@@ -1997,7 +1997,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: <..> the attempt of <..> on '<s.Id>'.`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
 - warning `Practice: could not clear all the times of '<s.Id>'.`
-- warning `Practice: '<gone.Id>' not deleted (the file was not written); it stays in the list.`
+- warning `Practice: '<gone.Id>' not deleted (<..>); it stays in the list.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
 - info `Practice: '<s.Name>' had the id '<old>' of another entry - now '<s.Id>'.`
 - warning `Practice: <..> not saved after re-hashing start states.`
@@ -3070,14 +3070,16 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Segments: '<s.Id>' not taken out of locations/<..>, it comes back at the next start: <ex.Message>`
-- warning `Segments: <..>: <done>.`
 - info `Segments: <Status> from <_folder>`
 - warning `Segments: <file>:<line> <message>`
 - info `Segments: <fileName> read now, before it is written.`
+- warning `Segments: <fileName>: <done>.`
 - warning `Segments: <fileName>: duplicate segment id <s.Id> skipped.`
 - warning `Segments: <fileName>: segment (<..>) skipped - needs id, start and end.`
+- warning `Segments: <name>: <done>.`
 - warning `Segments: could not look for '<s.Id>' in locations/: <ex.Message>`
-- warning `Segments: could not tidy after an interrupted write of <..>: <ex.Message>`
+- warning `Segments: could not tidy after an interrupted write of <fileName>: <ex.Message>`
+- warning `Segments: could not tidy after an interrupted write of <name>: <ex.Message>`
 
 ## `Settings`
 
