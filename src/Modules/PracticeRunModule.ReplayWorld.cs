@@ -47,12 +47,13 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
+        private bool _bagBackOnStay;   // this Stay end loads nothing: the bag goes back too (T-1357)
         private List<string> _rememberedBefore;   // the hands' put-away memory at WATCH (T-1351)
         private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats and inventory they had
         private readonly PlayerKeep _statsInPlace = new PlayerKeep(); // the same for a replay that loaded no start
         private int _statsRestores;       // PlayerKeep.Restores when they were taken
         private PlayerKeep _itemsReturning;   // the watcher's items the last put-back gives back
-        private List<string> _rememberedReturning;   // and the hands' memory it writes back
+        private List<string> _rememberedReturning;   // ... and the hands' memory it writes back (T-1351)
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -154,12 +155,13 @@ namespace ForestOverlay.Modules
                 // Carrying logs puts the weapon away into this memory, not the hands (HandsNow misses it):
                 // written back once the logs are lifted again, so dropping them brings it out (T-1351).
                 _rememberedBefore = _practice.RememberedHands();
-                // The replay before this one is still giving them back: what he has now is its start's (T-1349).
+                // The replay before this one is still giving them back: what he has now is its start's (T-1349),
+                // the hands' memory too.
                 if (BagReturningNow())
                 {
                     _before.Hands = _savestates.HandsReturning;
-                    _rememberedBefore = _rememberedReturning;
                     if (_itemsReturning != null) _statsBefore.ItemsOf(_itemsReturning);
+                    _rememberedBefore = _rememberedReturning;
                 }
             }
             else { _statsBefore.Forget(); _rememberedBefore = null; }
@@ -469,9 +471,27 @@ namespace ForestOverlay.Modules
             // Put back in their place, PutRunnerBack gives _statsBefore back; a switch keeps them for later.
             PlayerKeep keep = _statsInPlace.Has ? _statsInPlace : end == ReplayEnd.Stay && _placeKept && !_fromTitle ? _statsBefore : null;
             if (keep == null) return;
-            // The stats alone: with the hands not put back, the items from before would come without them (T-1350).
+            bool bagBack = _bagBackOnStay;
+            _bagBackOnStay = false;
             if (!loaded && PlayerKeep.Restores == _statsRestores && keep.Has && Ctx.Player.Found && !PlayerRef.AtTitleScreen && !Ctx.Run.Active)
+            {
+                // A Go or a restart to a spot with no start state, or a Go to, loads nothing: the
+                // watcher's own bag, logs, upgrades and hands come back where they now stand (T-1357,
+                // the author's "of course you'd get your own inventory back"). Otherwise the stats
+                // alone: with the hands not put back, the items would come without them (T-1350).
+                if (bagBack && keep == _statsBefore)
+                {
+                    List<int> hands = _before.Hands;
+                    Func<string> bag, logs;
+                    BagSteps(out bag, out logs);
+                    if (bag != null || hands != null)
+                    {
+                        string now = _practice.HandsBack(hands, bag, logs);
+                        Ctx.Log.LogInfo("Replay camera: the bag from WATCH back where they stand" + (now.Length > 0 ? " - " + now : "") + ".");
+                    }
+                }
                 Ctx.Log.LogInfo("Replay camera: stats as before - " + keep.RestoreStats() + ".");
+            }
             keep.Forget();
         }
 
@@ -492,16 +512,30 @@ namespace ForestOverlay.Modules
             // (an item in the hand reads 0 in the bag's list; T-1350). The start's logs are dropped
             // there too (Equip reads HasLogs), the watcher's lifted once the hands are filled, then the
             // weapon the logs had put away is remembered again (T-1351).
+            Func<string> bag, logs;
+            BagSteps(out bag, out logs);
+            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
+            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
+            _statsBefore.Forget();
+            ArmAgain();
+            ShowSpotAgain();
+        }
+
+        /// The two steps of giving the watcher's bag back around HandsBack (null when no items were
+        /// taken): the counts, upgrades and the start's extra logs before the hands are filled, the
+        /// watcher's logs and the hands' memory after.
+        private void BagSteps(out Func<string> bag, out Func<string> logs)
+        {
             PlayerKeep items = _itemsReturning = _statsBefore.ItemsOnly();
             List<string> remembered = _rememberedReturning = _rememberedBefore;
             _rememberedBefore = null;
-            Func<string> bag = items == null ? null : (Func<string>)delegate
+            bag = items == null ? null : (Func<string>)delegate
             {
                 string down = items.LogsDown();
                 string counts = items.RestoreItems();
                 return down.Length > 0 ? counts + ", " + down : counts;
             };
-            Func<string> logs = items == null ? null : (Func<string>)delegate
+            logs = items == null ? null : (Func<string>)delegate
             {
                 string up = items.LogsUp();
                 // Whenever logs are carried again, lifted now or kept from the start: never with every
@@ -510,11 +544,6 @@ namespace ForestOverlay.Modules
                 string set = _practice.RememberHands(remembered) + " remembered hand(s) set back";
                 return up.Length > 0 ? up + ", " + set : set;
             };
-            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
-            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
-            _statsBefore.Forget();
-            ArmAgain();
-            ShowSpotAgain();
         }
 
         /// A Full load start left the level and the timer let its spot go (LeaveLevel): the runner
@@ -574,9 +603,14 @@ namespace ForestOverlay.Modules
 
         /// A restart, a Go or a run start moves the runner itself: the replay ends where it is and a
         /// load on its way is dropped.
-        private void LeaveReplayToTheRunner(string why)
+        private void LeaveReplayToTheRunner(string why) { LeaveReplayToTheRunner(why, false); }
+
+        /// `bagBack`: the move loads nothing (a Go or a restart to a spot with no start state, a Go
+        /// to), so a start WATCH loaded leaves the watcher's own bag to give back (T-1357).
+        private void LeaveReplayToTheRunner(string why, bool bagBack)
         {
             if (_ownRestore) return;
+            _bagBackOnStay = bagBack;
             _watchSeq++;
             _watchPending = false;
             _watchCancelled = false;
@@ -590,6 +624,7 @@ namespace ForestOverlay.Modules
                 StatsBack(ReplayEnd.Stay, false);   // the loaded start's stats, as with the camera on (T-1349)
             }
             EndReplayCamera(why, ReplayEnd.Stay);
+            _bagBackOnStay = false;
             _placeKept = false;
         }
 
