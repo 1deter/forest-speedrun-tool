@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-343 prefixes from 1829 log calls.
+343 prefixes from 1830 log calls.
 
 ## `ActionRecorder`
 
@@ -1852,6 +1852,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: back` (x2)
 - warning `PauseEntry: could not build the entry: <ex.Message>`
 - warning `PauseEntry: could not patch Esc: <ex.Message>`
+- info `PauseEntry: gamepad B, one level back (the lines after it say Esc).`
 - info `PauseEntry: menu closed with the overlay open - the list comes back.`
 - info `PauseEntry: opened`
 - info `PauseEntry: opened by F2 over the pause menu`

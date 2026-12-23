@@ -240,7 +240,9 @@ namespace ForestOverlay.Game
         public void PadBack()
         {
             if (Time.frameCount - _handledFrame <= 1) return;
-            if (StepBack("B")) _padFrame = Time.frameCount;
+            if (!StepBack("B")) return;
+            _padFrame = Time.frameCount;
+            _log.LogInfo("PauseEntry: gamepad B, one level back (the lines after it say Esc).");
         }
         private int _padFrame = -100;
 
