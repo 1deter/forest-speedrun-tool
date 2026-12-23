@@ -25,7 +25,8 @@ namespace ForestOverlay.Data
         public const float SameSpot = 1.5f;
         /// Lines in one label; the rest are counted ("+3 more").
         public const int MaxLines = 4;
-        /// Screen sizes for the stacking (13 px text).
+        /// The text at 1080p, and the sizes for the stacking at that size.
+        public const int TextPx = 13;
         public const float LineHeight = 16f;
         public const float CharWidth = 7f;
         public const float Padding = 8f;
@@ -109,6 +110,10 @@ namespace ForestOverlay.Data
             }
             return sb.ToString();
         }
+
+        /// How much larger the labels are on a higher screen, as the lines and dots they stand on
+        /// (T-1651); never smaller than at 1080p, 13 px is the least that reads.
+        public static float Scale(int screenH) { return screenH <= 1080 ? 1f : screenH / 1080f; }
 
         /// Box size for a label of `lines` lines, the longest `longest`
         /// characters.

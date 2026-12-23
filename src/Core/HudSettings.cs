@@ -57,7 +57,7 @@ namespace ForestOverlay.Core
             _x = config.Bind("HUD", "X", DefaultX, "The column of values: position from the left, in pixels (drag it with Edit HUD on).");
             _y = config.Bind("HUD", "Y", DefaultY, "The column of values: position from the top, in pixels.");
             // The screen the saved positions and sizes were made at (T-0318). Set
-            // once, on the first draw, to the screen then; never changed after.
+            // once, on the first draw (Scale); never changed after.
             _refW = config.Bind("HUD", "ReferenceWidth", 0, "Screen width the saved HUD positions and sizes were made at (set once, 0 = not yet; leave it).");
             _refH = config.Bind("HUD", "ReferenceHeight", 0, "Screen height the saved HUD positions and sizes were made at (set once, 0 = not yet; leave it).");
             _sizesFollow = config.Bind("HUD", "SizesFollowScreen", true,
@@ -80,7 +80,8 @@ namespace ForestOverlay.Core
         public BepInEx.Logging.ManualLogSource Log;
 
         /// Call at the top of any piece's draw: brings the scale up to the
-        /// screen. The first call records the screen as the reference - an
+        /// screen. The first call records the reference: on a new install 1080p in
+        /// this screen's shape, what the defaults were drawn at (T-1652), else the screen - an
         /// old config's pixel numbers were made at the screen it runs on,
         /// so they mean the same and nothing jumps (author, 2026-10-11).
         /// Cheap when nothing changed; allocates only when the screen does.
@@ -88,11 +89,13 @@ namespace ForestOverlay.Core
         {
             if (!Ui.HasReference && Screen.width > 0 && Screen.height > 0)
             {
-                Ui.SetReference(Screen.width, Screen.height);
+                bool made = PracticePack.InstallExisted;   // the numbers are the runner's, not the defaults
+                int w = made ? Screen.width : UiScale.NewInstallRefW(Screen.width, Screen.height), h = made ? Screen.height : UiScale.DefaultRefH;
+                Ui.SetReference(w, h);
                 bool saveEach = _config.SaveOnConfigSet;
                 _config.SaveOnConfigSet = false;
-                _refW.Value = Screen.width;
-                _refH.Value = Screen.height;
+                _refW.Value = w;
+                _refH.Value = h;
                 _config.SaveOnConfigSet = saveEach;
                 _config.Save();
             }
