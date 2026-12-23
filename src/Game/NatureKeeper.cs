@@ -827,7 +827,9 @@ namespace ForestOverlay.Game
                 Component th = view.GetComponent(_treeHealthType);
                 if (th == null) continue;
                 if ((bool)_thSpawnedCut.GetValue(th)) { Pending.RemoveAt(i); continue; }   // already a cut model
-                _thDoCut.Invoke(th, null);
+                WorldWatch.Muted = true;
+                try { _thDoCut.Invoke(th, null); }
+                finally { WorldWatch.Muted = false; }
                 Component cutView = (_currentView.GetValue(lod, null) as Component);
                 Component cth = cutView != null ? cutView.GetComponent(_treeHealthType) : null;
                 if (cutView == null || cth == null || !(bool)_thSpawnedCut.GetValue(cth)) { Pending.RemoveAt(i); continue; }

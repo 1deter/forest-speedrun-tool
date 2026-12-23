@@ -543,7 +543,8 @@ concept before changing its feature. Where the code lives:
   health, stamina, energy, food and water are the runner's from WATCH again (T-1181). The time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
-  move as recorded, in the picture alone; at the end
+  move as recorded (what happened up to 0.25 s before the clock started, the pickup that
+  started it, is there from 0.000: T-1369), in the picture alone; at the end
   the watcher's own world is back (T-1212, T-1210,
   T-1211, T-1213 to T-1215). For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
