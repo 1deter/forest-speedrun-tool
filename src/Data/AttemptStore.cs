@@ -26,7 +26,8 @@ namespace ForestOverlay.Data
     // puts the packed copy in its place over the next seconds.
     // Everything outside this class names a run by its `.run` path. An
     // older plugin does not see the packed ones; tools/RunUnpack turns one
-    // back into text.
+    // back into text. A longer run is packed while it is played
+    // (Data/LiveRunPack) and never stands as text (T-1234).
     // ------------------------------------------------------------------
     public sealed class AttemptStore
     {
@@ -184,6 +185,8 @@ namespace ForestOverlay.Data
         }
 
         /// Rewrites one attempt's file without its recording (RecordingDrop.Strip, T-0915): the times stay.
+        /// Written from the attempt, never read from its file: this runs in the frame of a finish, and
+        /// unpacking an old run there froze it, the longer the run the longer (T-1236).
         /// False (logged) when the file is missing or could not be rewritten.
         public bool DropRecording(Attempt attempt)
         {
@@ -191,7 +194,7 @@ namespace ForestOverlay.Data
             try
             {
                 if (!Exists(path)) return false;
-                string text = RecordingDrop.Strip(Lines(ReadText(path)));
+                string text = RecordingDrop.Strip(attempt);
                 if (text == null) return false;
                 SafeFile.WriteAllText(path, text, Encoding.UTF8);
                 if (File.Exists(path + PackedSuffix)) File.Delete(path + PackedSuffix);
@@ -252,14 +255,42 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// Saves a run that was packed while it was played: its last seconds are packed here and the file is
+        /// written. The parts are what the upload sends (null with false: then Save writes the text).
+        public bool Save(LiveRunPack live, out RunParts parts)
+        {
+            parts = null;
+            Attempt attempt = live.Run;
+            try
+            {
+                RunParts made = live.Finish();
+                List<byte[]> packed = made.Pieces();
+                string dir = FolderFor(attempt.AnchorLabel);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                string path = FileFor(attempt);
+                WritePacked(path, packed);
+                _toPack.Enqueue(new Packing { Path = path, Pieces = packed, Run = attempt });
+                parts = made;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                live.Drop();
+                _log.LogWarning("Could not save " + AttemptFormat.FileName(attempt) + " packed, writing its text: " + ex.Message);
+                return false;
+            }
+        }
+
         // --- packed files (T-1231) ------------------------------------------------
 
         private sealed class Packing
         {
+            public Attempt Run;         // packed while it was played: only the reading back is left
             public string Path;
             public byte[] Text;         // the text file's, as it was written
             public RunPack Work;        // null = not begun
             public byte[] Packed;       // done, and then read back
+            public List<byte[]> Pieces; // Run's, as they were written
         }
 
         private readonly Queue<Packing> _toPack = new Queue<Packing>();
@@ -288,8 +319,14 @@ namespace ForestOverlay.Data
             Packing p = _toPack.Peek();
             try
             {
-                if (p.Work == null) p.Work = RunPack.Packing(p.Text);
+                if (p.Work == null) p.Work = p.Run != null ? RunPack.Reading(p.Pieces, delegate { }) : RunPack.Packing(p.Text);
                 if (!p.Work.Go(ms)) return true;
+                if (p.Run != null)
+                {
+                    _toPack.Dequeue();
+                    if (p.Work.Error != null) TextInstead(p);
+                    return true;
+                }
                 if (p.Packed == null)
                 {
                     // Read back before the text goes: over the text itself, its checksum is in the packed one.
@@ -307,6 +344,14 @@ namespace ForestOverlay.Data
                 _log.LogWarning("Could not pack " + Path.GetFileName(p.Path) + " (it stays as text): " + ex.Message);
             }
             return true;
+        }
+
+        /// The packed file does not read back: the run, still in memory, is written as text.
+        private void TextInstead(Packing p)
+        {
+            _log.LogWarning("The packed copy of " + Path.GetFileName(p.Path) + " does not read back (" + p.Work.Error + "): written as text.");
+            string text;
+            if (File.Exists(p.Path + PackedSuffix) && Save(p.Run, out text)) File.Delete(p.Path + PackedSuffix);
         }
 
         /// Notes the runs that still stand as text (saved before T-1231, or the game ended first).
@@ -341,11 +386,29 @@ namespace ForestOverlay.Data
         {
             FileInfo now = new FileInfo(p.Path);
             if (!now.Exists || now.Length != p.Text.Length) return;   // deleted, or its recording dropped, meanwhile
-            string to = p.Path + PackedSuffix, tmp = to + SafeFile.TempSuffix;
-            File.WriteAllBytes(tmp, p.Packed);
+            WritePacked(p.Path, p.Packed);
+            File.Delete(p.Path);   // refused while someone reads it: then both stand, and are one run
+        }
+
+        private static void WritePacked(string path, byte[] packed)
+        {
+            string tmp = path + PackedSuffix + SafeFile.TempSuffix;
+            File.WriteAllBytes(tmp, packed);
+            PutPacked(path, tmp);
+        }
+
+        private static void WritePacked(string path, List<byte[]> pieces)
+        {
+            string tmp = path + PackedSuffix + SafeFile.TempSuffix;
+            RunParts.WriteFile(tmp, pieces);
+            PutPacked(path, tmp);
+        }
+
+        private static void PutPacked(string path, string tmp)
+        {
+            string to = path + PackedSuffix;
             if (File.Exists(to)) File.Delete(to);
             File.Move(tmp, to);
-            File.Delete(p.Path);   // refused while someone reads it: then both stand, and are one run
         }
 
         /// The runs in a folder by their `.run` paths, packed or not, each once.
@@ -368,6 +431,18 @@ namespace ForestOverlay.Data
         {
             if (File.Exists(path + PackedSuffix)) File.Delete(path + PackedSuffix);
             if (File.Exists(path)) File.Delete(path);
+        }
+
+        /// The file as it stands, text or packed. The text first: when they are swapped (OwnRunsReader reads
+        /// on a pool thread) it goes only after the packed copy stands.
+        private static byte[] ReadBytes(string path)
+        {
+            if (File.Exists(path))
+            {
+                try { return File.ReadAllBytes(path); }
+                catch (FileNotFoundException) { }
+            }
+            return File.ReadAllBytes(path + PackedSuffix);
         }
 
         /// A run's text, or at least its first `head` bytes (0 = all).
@@ -394,8 +469,6 @@ namespace ForestOverlay.Data
         }
 
         private static string ReadText(string path) { return ReadText(path, 0); }
-
-        private static string[] Lines(string text) { return text.Split('\n'); }
 
         /// How many runs of this anchor were started (finished or not),
         /// kept in its folder as started.txt (v0.24.196; runners: failed
@@ -651,7 +724,7 @@ namespace ForestOverlay.Data
         {
             try
             {
-                return AttemptFormat.Parse(Lines(ReadText(path)));
+                return AttemptReader.Read(ReadBytes(path), int.MaxValue);
             }
             catch (Exception ex)
             {

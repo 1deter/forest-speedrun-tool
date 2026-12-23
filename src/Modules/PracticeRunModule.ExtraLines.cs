@@ -99,14 +99,14 @@ namespace ForestOverlay.Modules
 
         // --- which runs the extras are, worked out a few times a second ---
 
-        private Attempt ExtraBestSegments(Attempt pb)
+        private Attempt ExtraBestSegments()
         {
             int n = _timer.Attempts.Count;
             Attempt last = n > 0 ? _timer.Attempts[n - 1] : null;
             if (n != _xBestCount || !ReferenceEquals(last, _xBestLast) || _xBestSeg != _timer.LoadedSegmentId)
             {
                 _xBestCount = n; _xBestLast = last; _xBestSeg = _timer.LoadedSegmentId;
-                _xBest = pb == null || pb.Splits == null ? null : BestSegmentsRun.Build(_timer.Attempts, pb.Splits.Length);
+                _xBest = _timer.Segment == null ? null : BestSegmentsRun.Build(_timer.Attempts, _timer.Segment.Checkpoints.Count);
             }
             return _xBest;
         }
@@ -122,7 +122,7 @@ namespace ForestOverlay.Modules
             _xDirty = false;
             if (!string.Equals(_xBoardKey, _boardKey)) { _xBoardKey = _boardKey; _xFailed.Clear(); _xFetching.Clear(); }
 
-            Attempt pb = _xPicks.Count > 0 ? RunCompare.Best(_timer.Attempts) : null;
+            Attempt pb = _xPicks.Count > 0 ? _timer.OwnBest() : null;
             int sig = 0;
             for (int i = 0; i < XN; i++)
             {
@@ -133,7 +133,7 @@ namespace ForestOverlay.Modules
                 int state = XOk;
                 if (tok == ExtraPicks.Pb) { run = pb; name = "Personal best"; }
                 else if (tok == ExtraPicks.Last) { run = _timer.Attempts.Count > 0 ? _timer.Attempts[_timer.Attempts.Count - 1] : null; name = "Last run"; }
-                else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(pb); name = "Best segments"; }
+                else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(); name = "Best segments"; }
                 else if (tok.StartsWith(ExtraPicks.RunnerPrefix))
                 {
                     string id = tok.Substring(ExtraPicks.RunnerPrefix.Length);
@@ -208,17 +208,15 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FetchExtraRunRoutine(string key, BoardEntry e)
         {
-            long code = 0;
-            string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.RunFileUrl(SiteUrl, e.RunId), null, null, null, 30f,
-                delegate(long c, string b, string err) { code = c; body = b; error = err; }));
+            Attempt a = null;
+            string why = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, e.RunId), 30f,
+                delegate(long c, Attempt run, string err) { a = run; why = err; }));
             _xFetching.Remove(e.RunId);
             if (key != _boardKey) yield break;
 
-            Attempt a = code == 200 && body != null ? AttemptFormat.Parse(body.Replace("\r\n", "\n").Split('\n')) : null;
-            if (a == null || a.Samples.Count == 0)
+            if (a == null)
             {
-                string why = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
                 _xFailed.Add(e.RunId);
                 _xDirty = true;
                 Ctx.Log.LogWarning("Site run " + e.RunId + " (" + e.Name + "): " + why + " (as an extra line).");

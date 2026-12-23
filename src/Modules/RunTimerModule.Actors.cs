@@ -29,7 +29,7 @@ namespace ForestOverlay.Modules
         private void InitActors(Core.ModuleContext ctx)
         {
             _recordActors = ctx.Config.Bind("Runs", "RecordActors", true,
-                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, the bombs, the explosions and the sounds, " +
+                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, what is thrown, shot and dropped, the explosions, the sounds, the key prompts, the book and the inventory, " +
                 "so a replay can show them. Only reads the game. Off: runs record none of them, and their replays show none.");
             if (!_recordActors.Value)
             {
@@ -45,11 +45,20 @@ namespace ForestOverlay.Modules
             ctx.Runner.StartCoroutine(ActorsAtFrameEnd());
             BreakWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PropWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            Run.Recorder.PropSource += PropWatch.Read;
+            Run.Recorder.PropSource += Counted("thrown things", PropWatch.Read);
             SoundWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            Run.Recorder.PropSource += SoundWatch.Read;
+            Run.Recorder.PropSource += Counted("sounds", SoundWatch.Read);
             BodyWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, _actors, ctx.Player);
-            Run.Recorder.PropSource += BodyWatch.Read;
+            Run.Recorder.PropSource += Counted("bodies", BodyWatch.Read);
+            ThrowWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            PromptWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Run.Recorder.PropSource += Counted("prompts", PromptWatch.Read);
+            MenuWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Run.Recorder.PropSource += Counted("menus", MenuWatch.Read);
+            BagWatch.Install(ctx.Log);
+            Run.Recorder.PropSource += Counted("inventory", BagWatch.Read);   // after MenuWatch: it says whether it is open
+            UiWatch.Install(ctx.Log);
+            Run.Recorder.PropSource += Counted("item cards", UiWatch.Read);
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
@@ -62,6 +71,7 @@ namespace ForestOverlay.Modules
             while (_actorsLoop)
             {
                 yield return end;
+                Asked(AskedByTheRest);
                 try { Run.Recorder.ActorsNow(); }
                 catch (System.Exception e)
                 {
@@ -69,6 +79,7 @@ namespace ForestOverlay.Modules
                     if (!_actorsLoopSaid) Ctx.Log.LogWarning("Replay actors: a frame's reading failed: " + e.GetType().Name + ": " + e.Message);
                     _actorsLoopSaid = true;
                 }
+                Asked("enemies, kept");
             }
         }
 
@@ -82,7 +93,12 @@ namespace ForestOverlay.Modules
                 BreakWatch.Uninstall();
                 PropWatch.Uninstall();
                 SoundWatch.Uninstall();
+                ThrowWatch.Uninstall();
                 BodyWatch.Uninstall();
+                PromptWatch.Uninstall();
+                MenuWatch.Uninstall();
+                BagWatch.Uninstall();
+                UiWatch.Uninstall();
             }
             _breakWatch = false;
         }
@@ -90,7 +106,9 @@ namespace ForestOverlay.Modules
         private int ReadActors(bool full, out ActorSample[] samples)
         {
             if (!Ctx.Player.Found) { samples = null; return 0; }
-            return _actors.Read(Ctx.Player.Transform.position, full, out samples);
+            int n = _actors.Read(Ctx.Player.Transform.position, full, out samples);
+            Asked("enemies, read");
+            return n;
         }
 
         /// Each frame, before the recorder's own tick: the panels that broke
@@ -135,6 +153,16 @@ namespace ForestOverlay.Modules
             if (done.Sounds != null && !done.Sounds.Empty)
                 Ctx.Log.LogInfo("Replay sounds: the run recorded " + done.Sounds.Sounds.Count + " sound(s) of " + done.Sounds.Names.Count +
                                 " kinds.");
+            if (done.Prompts != null && !done.Prompts.Empty)
+                Ctx.Log.LogInfo("Replay prompts: the run recorded " + done.Prompts.Prompts.Count + " key prompt(s) and " + done.Prompts.HoldCount + " hold(s).");
+            if (done.Menus != null && !done.Menus.Empty)
+                Ctx.Log.LogInfo("Replay menus: the run recorded " + done.Menus.Count + " change(s): " + done.Menus.Of(MenuTrack.View).Count + " of the view, " +
+                                done.Menus.Of(MenuTrack.Hover).Count + " under the cursor, " + done.Menus.Of(MenuTrack.Mat).Count + " on the mat, " +
+                                done.Menus.Of(MenuTrack.Book).Count + " in the book.");
+            if (done.Bag != null && !done.Bag.Empty)
+                Ctx.Log.LogInfo("Replay inventory: the run recorded " + done.Bag.Parts.Count + " part(s) in " + done.Bag.Names.Count + " material(s), " + done.Bag.Count + " change(s).");
+            if (done.Ui != null && !done.Ui.Empty)
+                Ctx.Log.LogInfo("Replay cards: the run recorded " + done.Ui.States.Count + " state(s) of " + done.Ui.Widgets.Count + " piece(s), " + done.Ui.Count + " change(s).");
             if (done.Bodies != null && !done.Bodies.Empty)
                 Ctx.Log.LogInfo("Replay bodies: the run recorded " + done.Bodies.Bodies.Count + " dead body(ies) in " + done.Bodies.Keys + " bone key(s).");
             if (done.Actors == null || done.Actors.Empty) return;

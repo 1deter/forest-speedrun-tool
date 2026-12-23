@@ -23,7 +23,8 @@ concept before changing its feature. Where the code lives:
   next load). There is no Save or Reload button. A failed write says
   "Autosave failed (n unsaved). Retrying." and tries again; an
   entry that is not valid (no spawn, or no start and end) stays unsaved and
-  is reported once (`Data/HeldReport`). Nothing is uploaded by an edit.
+  is reported once (`Data/HeldReport`). Only a spot already on the website
+  and the runner's own is sent there, later (T-1321, *website spots* below).
 - **One button, one job** (author, v0.22.0: "buttons shouldn't have
   double-purposes"). **Go only teleports**, start state or not. Restoring
   is **Restart**: F7, the bottom line's RESTART, a death revive, the
@@ -114,12 +115,21 @@ concept before changing its feature. Where the code lives:
   ground, T-0568; the pause menu keeps its mouse, T-0569) (`HoldsPlayerKeepInput`: the lock, but the
   game's input stays on so the reader works) and the clock gets dt 0,
   also on the input frame, so it resumes at exactly the restored time
-  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list);
+  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list), where the
+  clock waits for the first input only in the frame the clock starts, so he
+  is never free with it standing (T-1389, `HoldAndClockTests`);
   ended by a death, leaving the segment, no reader, or 2 s of a cursor
   with no window / pause menu. A toast says why you are held. Log:
   `Run '<id>': held after the restart` / `hold ended (<reason>)`.
+  A key held through the restart counts: the first-input event stays primed
+  from the placement (a Go too) until it has fired, so he never moves with
+  the clock standing. The restart key's own press and a click or key still
+  down from a menu count only once released; movement always counts
+  (T-1346, `Data/FirstInputGate`, `InputGuard`). At a spot on the ground he
+  stands through the wait: no fall, no landing (T-1347).
 - **A finish shows the results panel** (`Data/RunResults`), auto-restart
-  or not; it closes when the next run's clock starts. A run resumed from
+  or not; it closes when the next run's clock starts, or as he restarts
+  into the wait for the first input (T-1355; not the auto-restart). A run resumed from
   a checkpoint gets one too: only the rows it ran, golds among them, "from
   checkpoint N - practice, not a PB" (author, 2026-10-15, T-0036). The
   auto-restart's 1.2 s toast shows only with `[Splits] ResultsPanel` off.
@@ -154,14 +164,30 @@ concept before changing its feature. Where the code lives:
   jump clips an edge (T-0088).
 - **Triggers** (`zone`, `box`, `item`, `event`, `manual`) are the spine —
   splits, segment bounds and eventually autosplits are all "a trigger fired".
-  Item triggers can be **relative** (`+3` = three more than at the start).
-  A new start / end / checkpoint is a 3 m **box** facing the player's look;
+  An item trigger is **any change** of that item's count (`item 37 change`,
+  T-1340; decisions.md *Spot editing: first input, item change*): gained,
+  lost, the first one. It counts from what was held when the clock started,
+  then from each split that counted the item; an item taken before its
+  checkpoint came up splits as the checkpoint does, used up again or not
+  (a change is remembered until a split counts it). While a restore is
+  still putting its items back in the hands (`SavestateBridge.HandsSettling`,
+  `LoadStep.HandsPending`) no item change is judged and the held item coming
+  back is none (`ItemSnapshot.Track`); a pickup in that moment is not seen
+  either. Counts are the game's
+  `AmountOf(id, false)` plus an item on its way to a hand, asked every frame
+  (`Game/ItemCounts`): an equip is no change and a pickup counts at the E
+  press. Older spots' amount rules (`>= 3`, relative `+3` = three more than
+  at the start) still load and fire; the editor shows the rule in a row with
+  USE ANY CHANGE. A timed spot's clock starts on the **first input**
+  unless a start zone is drawn in the world editor (its remove key puts the
+  first input back); Practice > EDIT's Kind lists are FIRST INPUT / ITEM /
+  EVENT for the clock and ITEM / EVENT / KEY for a split - no ZONE, no key
+  start (`Data/TriggerKinds`); a zone row has EDIT IN THE WORLD, no fields.
+  A new end / checkpoint is a 3 m **box** facing the player's look;
   the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
-  are read only: an existing one keeps working, drawing and its own button
-  and fields, nothing makes a new one (author, 2026-12-16, T-0782); a shape
-  button changes only the shape of a zone (place and facing stay, **Here**
-  moves it) - a trigger that was item / event / manual takes the player's
-  place (author, 2026-11-28, T-0486). Which zones are drawn (ALL / NEXT
+  are read only: an existing one keeps working and drawing, nothing makes
+  a new one (author, 2026-12-16, T-0782) and, since T-1340, nothing types
+  one's fields either: redrawn in the world editor it becomes a box. Which zones are drawn (ALL / NEXT
   ONLY - during a run the trigger that fires next - / OFF) is a row on
   Views > WORLD (T-0782).
   **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in
@@ -191,6 +217,11 @@ concept before changing its feature. Where the code lives:
   Practice only, refused in run mode.
   `event` triggers fire from `Game/GameEvents`; the segment editor steps
   through the known names with `<` `>`.
+- **A zone holds while any part of the body touches it** (author,
+  2026-12-22, T-1348; `Data/PlayerBody`, tested): an upright cylinder round
+  the player object, feet to head, lower when crouched, 0.66 m round
+  him. Entering fires at the first touch; a start zone he spawns in
+  starts the clock when the middle of the body leaves it. Why not the hitbox or the bones: decisions.md.
 - **Split order** (`Data/SplitSequence`, v0.22.7, tested): the start fires
   on *crossing*; checkpoints fire **in order**, and **the end only once all
   have fired** (reached early, it says which checkpoint is missing; F12
@@ -353,15 +384,16 @@ concept before changing its feature. Where the code lives:
   runner id; T-0265) goes into their own list instead - editable, same
   id, its uploads change the site's copy - with the website's start
   state (`Website spots: own '<id>' added back, ...`). One already in
-  their list: the same says so; a different one asks *Replace your spot?* in the shared
-  confirm box (T-0827), keeping the runner's start state and attempts
-  (T-0218). Each row's answer shows under it. Practice's **Delete** is
+  their list has nothing to take: its edits go the other way by themselves
+  (T-1321, `CommunityModule.OwnSend`: Practice's `Touch` marks the id, kept
+  in `uploads/changed-spots.txt`; `Data/SpotEdits.Step` sends it, asks the
+  list or drops the mark; `RunUploadModule.EnqueueSpot` queues a `.foseg`
+  with no attempts, `Upload: ... -> the website has the spot's changes`).
+  A click's answer shows at the pane's foot. Practice's **Delete** is
   local only (the site copy stays until *Delete from the website*); the
   old retry queue `uploads/deletes.txt` (v0.24.248-267) is removed once at
   startup, never sent (`Delete: removed the old retry queue ...`). Pending
-  uploads of a locally deleted spot are still sent. A take-back / Replace?
-  / Import's Replace? tells the armed run to let go of the old spot object
-  (`OnSpotDeleted`), so a run finished after it uploads the new route.
+  uploads of a locally deleted spot are still sent.
   A spot whose creator has not uploaded since keeps restarting as a
   teleport (`Restart '<id>': no start state - teleport only.`); before
   T-0194 that was every website spot ('Elevator Boost', s-9cdb6a6808ad,
@@ -483,8 +515,13 @@ concept before changing its feature. Where the code lives:
   leaves it. Paint is no mode: the crosshair is a dot in the paint colour
   while its key is held; PAINT FULL is a notice whose key opens Settings.
   **A replay restores the world it ran in** (T-0975; decisions.md *Replay
-  world restore*): WATCH and the replay key are refused while a timed run is
-  going. WATCH of a spot with a start state restores it first, as RESTART
+  world restore*): the WATCH click ends a timed practice run that is going
+  (aborted as the abort key does, re-armed after; T-1285) once nothing else
+  refuses, and if the start then fails to restore or Esc cancels it, that run
+  stays aborted; the replay key still refuses while a run is going. While a
+  WATCHed attempt of another spot plays, the timer panel shows that spot from
+  your own attempts of it, your spot and run untouched (T-1284); after a Full
+  load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
   pause menu; the runner is put back once the restore lands, T-1143; the
   HUD column hides from the click, as in the replay). While it plays, the world follows the ghost
@@ -496,13 +533,25 @@ concept before changing its feature. Where the code lives:
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
-  rebreather, the warm suit; T-1135, T-1141), equipped from the restored
-  bag; health, stamina, energy, food and water
-  are the runner's from WATCH again (T-1181); the inventory and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
+  rebreather, the warm suit; T-1135, T-1141), equipped from their own bag:
+  the inventory is the runner's from WATCH again, item counts set back
+  before the hands are filled (author, 2026-12-22, T-1350; logs are not an
+  inventory item and stay the start's); health, stamina, energy, food and
+  water are the runner's from WATCH again (T-1181). The time of day,
+  weather and wind are the run's while it plays, and what the run took, cut
+  or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
+  move as recorded, in the picture alone; at the end
+  the watcher's own world is back (T-1212, T-1210,
+  T-1211, T-1213 to T-1215). For the whole replay the game's bottom-left lines go off screen
   (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
   no healing: damage is skipped, as in noclip (T-1100, T-1181). A recording with no
   spot, a spot with no start state and a run
-  spot (its start loads the game's save; T-1099) play in the world as it is.
+  spot (its start loads the game's save; T-1099) play in the world as it is,
+  but in the cave state the run began in: when that is not the runner's, the
+  held runner goes to the run's first place in it, the caves follow the run
+  and the runner is put back after (T-1302). In a cave the camera waits up to
+  10 s for the cave's walls around the held runner (`AreaReport.CavePiecesNear`,
+  the count steady for 0.5 s), after a restore too (T-1302).
   At the title screen there is no world (T-0974): WATCH of a spot with a start
   state loads the game through it, as a restart from the title does, and the
   camera comes on once in game; any of those three is refused there ("load a

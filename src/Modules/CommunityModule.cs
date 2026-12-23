@@ -19,11 +19,19 @@ namespace ForestOverlay.Modules
         public override string DisplayName { get { return "Website spots"; } }
 
         private string _segmentsDir;
+        private RunUploadModule _upload;
 
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
             _segmentsDir = Path.Combine(ctx.ConfigDirectory, "segments");
+            _upload = Host.Find<RunUploadModule>();
+            if (_upload != null)
+            {
+                _uploadsSeen = _upload.SentCount;
+                _upload.SpotGone += WebGone;
+            }
+            LoadEdits();
         }
 
         /// The Practice tab's Import view came into view (T-0254): the

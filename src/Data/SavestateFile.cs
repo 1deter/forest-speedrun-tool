@@ -68,7 +68,8 @@ namespace ForestOverlay.Data
     // before v0.24.35. `elevators` the loaded endgame elevators' cars and
     // use counts (Game/ElevatorKeeper); absent before v0.24.40. `doors` the
     // endgame's sliding doors (Game/SlidingDoorKeeper: path|open 0-1|state|
-    // locked); absent before v0.24.226. `activearea`
+    // locked); absent before v0.24.226. `rafts` where rafts and log sleds
+    // stood (DriftState); absent without one and before T-1214. `activearea`
     // the endgame's active area (Game/AreaKeeper: a path or `none`); absent
     // outside the endgame and before v0.24.41. `bushes` marks which bush /
     // sapling cuts came before the capture (Game/NatureKeeper: world, then
@@ -177,6 +178,8 @@ namespace ForestOverlay.Data
 
         /// Game/SlidingDoorKeeper's value at capture; "" when absent.
         public string SlidingDoors = "";
+        /// Where rafts and log sleds stood (DriftState); "" when there were none.
+        public string Rafts = "";
 
         /// Game/AreaKeeper's value at capture; "" when absent.
         public string ActiveArea = "";
@@ -369,6 +372,7 @@ namespace ForestOverlay.Data
             if (Megan.Length > 0) Line(sb, "megan", Megan);
             if (Elevators.Length > 0) Line(sb, "elevators", Elevators);
             if (SlidingDoors.Length > 0) Line(sb, "doors", SlidingDoors);
+            if (Rafts.Length > 0) Line(sb, "rafts", Rafts);
             if (ActiveArea.Length > 0) Line(sb, "activearea", ActiveArea);
             if (KeypadDoor.Length > 0) Line(sb, "keypaddoor", KeypadDoor);
             if (Blueprint.Length > 0) Line(sb, "blueprint", Blueprint);
@@ -461,6 +465,7 @@ namespace ForestOverlay.Data
                     case "megan": s.Megan = value; break;
                     case "elevators": s.Elevators = value; break;
                     case "doors": s.SlidingDoors = value; break;
+                    case "rafts": s.Rafts = value; break;
                     case "activearea": s.ActiveArea = value; break;
                     case "keypaddoor": s.KeypadDoor = value; break;
                     case "blueprint": s.Blueprint = value; break;

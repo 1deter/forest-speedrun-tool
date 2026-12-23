@@ -18,6 +18,11 @@ namespace ForestOverlay.Game
     // in the part of the day the replay began in (Data/SkyClock), and the
     // game's own light override shows the run's time beyond it.
     //
+    // THE NIGHT (Game/NightSwap): the moon stands where TimeOfDay says, and
+    // the picture's brightness goes by Clock.Dark, so each of those two
+    // scripts is shown the run's time while it works, and nothing else is.
+    // How bright the moon is, is rolled by the game and recorded.
+    //
     // THE WEATHER: the rolls are stopped (they are Invokes), each value is
     // written with nothing left to ease to, and rain comes and goes by the
     // game's TurnOn / AllOff, which know caves and snow. The states between
@@ -55,6 +60,9 @@ namespace ForestOverlay.Game
         private object _rainWas;
         private object _atmOf, _weatherOf;   // the level's own objects: a load's new ones never get these values
         private int _change;
+        private float _moonWas = float.NaN, _moonToWas;
+        private FieldInfo _moonTo;
+        private readonly NightSwap _night;
         private GameObject _flash;   // the lightning's lights, while we have them on
         private readonly float[] _swayWas = new float[SkyReader.SwayCount];
         private bool _swayHeld;
@@ -64,6 +72,7 @@ namespace ForestOverlay.Game
             _log = log;
             _sky = new SkyReader(log);
             _keeper = new WeatherKeeper(log);
+            _night = new NightSwap(log);
         }
 
         public bool On { get { return _on; } }
@@ -81,8 +90,10 @@ namespace ForestOverlay.Game
                 _force = Of(atm, "ForceSunRotationUpdate", typeof(bool));
                 _lightOn = Of(atm, "OverrideLightingTimeOfDay", typeof(bool));
                 _lightAt = Of(atm, "LightingTimeOfDayOverrideValue", typeof(float));
+                _moonTo = Of(atm, "MoonBrightness", typeof(float));
                 _debugWind = Of(atm, "debugWind", typeof(bool));
                 _debugWindAt = Of(atm, "debugWindIntensity", typeof(float));
+                if (_moonTo == null) _log.LogWarning("Replay sky: the moon keeps its own strength, TheForestAtmosphere.MoonBrightness not found.");
             }
             if (w == null) return;
             _lastRain = w.GetField("LastRainTime", SkyReader.Any);
@@ -127,6 +138,7 @@ namespace ForestOverlay.Game
                     _lightAtWas = (float)_lightAt.GetValue(atm);
                 }
                 _clockHeld = true;
+                _night.Begin(_sky.TimeField);
             }
             if (track != null && track.Line(SkyTrack.Wind) != null && _debugWind != null && _debugWindAt != null)
             {
@@ -134,6 +146,8 @@ namespace ForestOverlay.Game
                 _windAtWas = (float)_debugWindAt.GetValue(atm);
                 _windHeld = true;
             }
+            _moonWas = track != null && track.Line(SkyTrack.Moon) != null && _moonTo != null ? SkyReader.Get(_sky.MoonField, atm) : float.NaN;
+            if (!float.IsNaN(_moonWas)) _moonToWas = SkyReader.Get(_moonTo, atm);
             _fogWas = track != null && track.Line(SkyTrack.Fog) != null ? SkyReader.Get(_sky.FogField, atm) : float.NaN;
             object afs = _sky.Foliage(atm);
             if (track != null && afs != null && track.Line(SkyTrack.SwayBend) != null && HasSway())
@@ -179,6 +193,11 @@ namespace ForestOverlay.Game
                 Put(_debugWindAt, atm, track.At(SkyTrack.Wind, t));
             }
             Put(_sky.FogField, atm, track.At(SkyTrack.Fog, t));
+            if (!float.IsNaN(_moonWas))
+            {
+                Put(_sky.MoonField, atm, track.At(SkyTrack.Moon, t));
+                Put(_moonTo, atm, track.At(SkyTrack.Moon, t));   // what it goes on to
+            }
             if (_swayHeld) ShowSway(atm, track, t);
             object w = _weatherHeld ? _sky.Weather() : null;
             if (w != null && ReferenceEquals(w, _weatherOf)) ShowWeather(w, track, t);
@@ -191,6 +210,7 @@ namespace ForestOverlay.Game
             _gameScale.SetValue(atm, 0f);
             _sky.TimeField.SetValue(atm, SkyClock.Safe(_began, want));
             _force.SetValue(atm, true);   // the game clears it after each use
+            _night.Show(SkyClock.Face(want));
             if (_lightOn == null || _lightAt == null) return;
             _lightOn.SetValue(atm, true);
             _lightAt.SetValue(atm, SkyClock.Face(want));
@@ -250,6 +270,7 @@ namespace ForestOverlay.Game
         {
             if (on == (_flash != null)) return;
             if (!on) { _flash.SetActive(false); _flash = null; return; }
+            if (_sky.NoLightningHere()) return;
             object clock = GameBridge.ReadStaticField("TheForest.Utils.Scene", "Clock");
             if (clock == null) return;
             FieldInfo f = clock.GetType().GetField("LightningFlashGroup", SkyReader.Any);
@@ -272,6 +293,8 @@ namespace ForestOverlay.Game
             if (!ReferenceEquals(atm, _atmOf)) atm = null;
             if (!ReferenceEquals(w, _weatherOf)) w = null;
             _atmOf = _weatherOf = null;
+            try { _night.End(); }
+            catch (Exception e) { failed += " night: " + e.Message; }
             try
             {
                 if (_clockHeld)
@@ -299,6 +322,11 @@ namespace ForestOverlay.Game
                     _debugWindAt.SetValue(atm, _windAtWas);
                 }
                 if (atm != null) Put(_sky.FogField, atm, _fogWas);
+                if (atm != null && !float.IsNaN(_moonWas))
+                {
+                    Put(_sky.MoonField, atm, _moonWas);
+                    Put(_moonTo, atm, _moonToWas);
+                }
                 object afs = _swayHeld && atm != null ? _sky.Foliage(atm) : null;
                 if (afs != null) for (int i = 0; i < SkyReader.SwayCount; i++) Put(_sky.SwayField(i), afs, _swayWas[i]);
             }

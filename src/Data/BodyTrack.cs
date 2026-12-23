@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using UnityEngine;
 
 namespace ForestOverlay.Data
@@ -271,48 +270,6 @@ namespace ForestOverlay.Data
             return false;
         }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            for (int i = 0; i < Bodies.Count; i++)
-            {
-                BodyTrack b = Bodies[i];
-                string id = b.Id.ToString(inv);
-                sb.Append("c|").Append(id).Append('|').Append(F(b.From)).Append('|').Append(AttemptFormat.Clean(b.Kind)).Append(nl);
-                sb.Append("cn|").Append(id).Append('|');
-                for (int k = 0; k < b.Bones.Length; k++) sb.Append(k > 0 ? "," : "").Append(b.Bones[k]);
-                sb.Append(nl);
-                Vector3[] placed = new Vector3[b.Bones.Length];
-                bool[] seen = new bool[b.Bones.Length];
-                for (int k = 0; k < b.Times.Count; k++)
-                {
-                    sb.Append("cb|").Append(id).Append('|').Append(F(b.Times[k]));
-                    int[] moved = b.Moved[k];
-                    for (int m = 0; m < moved.Length; m++)
-                    {
-                        int bone = moved[m];
-                        PathKey key = b.KeyAt(bone, b.Times[k]);
-                        sb.Append('|').Append(bone.ToString(inv)).Append('=').Append(F(key.R.X)).Append(':').Append(F(key.R.Y)).Append(':')
-                          .Append(F(key.R.Z)).Append(':').Append(F(key.R.W));
-                        if (!seen[bone] || (placed[bone] - key.P).sqrMagnitude > 0f)
-                            sb.Append(':').Append(F(key.P.x)).Append(':').Append(F(key.P.y)).Append(':').Append(F(key.P.z));
-                        seen[bone] = true;
-                        placed[bone] = key.P;
-                    }
-                    sb.Append(nl);
-                }
-                for (int k = 0; k < b.Looks.Count; k++)
-                    sb.Append("cl|").Append(id).Append('|').Append(F(b.Looks[k].T)).Append('|').Append(AttemptFormat.Clean(b.Looks[k].Look)).Append(nl);
-                for (int k = 0; k < b.Blood.Count; k++)
-                {
-                    Turn d = b.Blood[k].Damage;
-                    sb.Append("cd|").Append(id).Append('|').Append(F(b.Blood[k].T)).Append('|').Append(F(d.X)).Append('|').Append(F(d.Y))
-                      .Append('|').Append(F(d.Z)).Append('|').Append(F(d.W)).Append(nl);
-                }
-                if (b.Until < float.MaxValue) sb.Append("ce|").Append(id).Append('|').Append(F(b.Until)).Append(nl);
-            }
-        }
-
         /// One line of a file; a broken one, or one past the caps, is skipped.
         public void Parse(string[] p)
         {
@@ -376,8 +333,6 @@ namespace ForestOverlay.Data
             b.Pose(t, bones.ToArray(), places.ToArray(), turns.ToArray());
             _keys += bones.Count;
         }
-
-        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
 
         private static bool I(string s, out int v)
         {

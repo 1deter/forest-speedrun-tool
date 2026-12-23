@@ -1,0 +1,43 @@
+rt 718.399 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 718.399 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 718.495 run Armed 0.000 HELD flame False sparks 0 burning False
+rt 719.802 run Armed 0.000 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 721.538 run Armed 0.000 START event:/player/actions/lighter_on
+rt 721.542 run Armed 0.000 HELD flame False sparks 1 burning False
+rt 721.542 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/lighter_on
+rt 722.035 run Armed 0.000 START event:/player/actions/lighter_on
+rt 722.039 run Armed 0.000 HELD flame False sparks 2 burning False
+rt 722.039 run Armed 0.000 PLAYING 1 -> 2 event:/player/actions/lighter_on
+rt 722.532 run Armed 0.000 START event:/player/actions/lighter_on
+rt 722.535 run Armed 0.000 HELD flame False sparks 3 burning False
+rt 722.536 run Armed 0.000 PLAYING 2 -> 3 event:/player/actions/lighter_on
+rt 722.814 run Armed 0.000 NOTE watch
+rt 723.155 REPLAY 0.000 PLAYING 3 -> 2 event:/player/actions/lighter_on
+rt 723.165 REPLAY 0.000 START event:/player/actions/lighter_on
+rt 723.186 REPLAY 0.000 HELD flame True sparks 0 burning False
+rt 723.186 REPLAY 0.000 PLAYING 2 -> 3 event:/player/actions/lighter_on
+rt 723.193 REPLAY 0.030 START event:/combat/weapon_fire
+rt 723.199 REPLAY 0.030 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 723.560 REPLAY 0.395 PLAYING 3 -> 2 event:/player/actions/lighter_on
+rt 724.040 REPLAY 0.875 PLAYING 2 -> 1 event:/player/actions/lighter_on
+rt 724.073 REPLAY 0.908 START event:/combat/weapon_fire
+rt 724.073 REPLAY 0.908 START event:/fire/fire_built_start
+rt 724.074 REPLAY 0.908 HELD flame True sparks 0 burning True
+rt 724.074 REPLAY 0.908 PLAYING 1 -> 2 event:/combat/weapon_fire
+rt 724.074 REPLAY 0.908 PLAYING 0 -> 1 event:/fire/fire_built_start
+rt 724.156 REPLAY 0.991 PLAYING 2 -> 1 event:/combat/weapon_fire
+rt 724.703 REPLAY 1.538 PLAYING 1 -> 0 event:/player/actions/lighter_on
+rt 725.729 REPLAY 2.565 NOTE pause
+rt 725.796 REPLAY 2.582 PLAYING 1 -> 0 event:/combat/weapon_fire
+rt 727.286 REPLAY 2.582 NOTE play
+rt 727.318 REPLAY 2.599 START event:/combat/weapon_fire
+rt 727.322 REPLAY 2.599 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 728.001 REPLAY 3.278 PLAYING 1 -> 0 event:/fire/fire_built_start
+rt 729.606 REPLAY 4.839 PLAYING 1 -> 0 event:/combat/weapon_fire
+rt 731.378 REPLAY 4.839 NOTE esc
+rt 731.402 run Armed 0.000 PLAYING 0 -> 1 event:/combat/weapon_fire
+rt 734.956 run Armed 0.000 NOTE stash
+rt 734.972 run Armed 0.000 START event:/player/actions/molotov_quench
+rt 734.977 run Armed 0.000 HELD flame True sparks 0 burning False
+rt 734.977 run Armed 0.000 PLAYING 0 -> 1 event:/player/actions/molotov_quench
+rt 735.009 run Armed 0.000 PLAYING 1 -> 0 event:/combat/weapon_fire

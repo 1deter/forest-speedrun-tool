@@ -133,7 +133,21 @@ namespace ForestOverlay.Game
         {
             try
             {
-                if (_passing || !Holding()) return true;
+                if (_passing) return true;
+                if (!Holding())
+                {
+                    // A setup goes through (the game's own, or the restore's direct calls in
+                    // SavestateBridge, which a 'respawn' line of the restore names): it builds the families anew, and
+                    // what a restore placed before it is thrown away. One line each time
+                    // (a load, the way out of a cave, the pause menu's restart: rare), so a
+                    // log shows whether enemies that vanished did so right after it (I-0382:
+                    // 17 of 18 gone within 3 s of a cave to surface load, seen once).
+                    if (_log != null)
+                        _log.LogInfo("SetupHold: a family setup went through (the game's, or a restore's own call)" +
+                                     (_armedAt > -999f ? ", " + (Core.RanClock.Now - _armedAt).ToString("0.0") + " s after a restore last armed the hold" : "") +
+                                     (EnemyKeeper.Restoring ? ", while a restore was placing enemies" : "") + ".");
+                    return true;
+                }
                 float now = Core.RanClock.Now;
                 if (_requestedAt < 0f) _requestedAt = now;
                 _skipped++;

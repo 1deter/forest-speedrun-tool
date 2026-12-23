@@ -1,0 +1,120 @@
+NOTE n1_run0_17 rt 40.71 heap 295.3
+STATE  -> Idle GC x1 since note 0.16 s, run Idle 0.00 s, frame before 16.6 ms, heap 282.0 MB
+STATE Idle -> Armed LONG since note 0.34 s, run Armed 0.00 s, frame before 170.5 ms, heap 322.9 MB
+LONG since note 0.57 s, run Armed 0.00 s, frame before 324.0 ms, heap 329.4 MB
+LONG since note 0.65 s, run Armed 0.00 s, frame before 132.3 ms, heap 329.8 MB
+LONG since note 0.66 s, run Armed 0.00 s, frame before 29.9 ms, heap 329.9 MB
+GC x1 since note 1.40 s, run Armed 0.00 s, frame before 16.1 ms, heap 299.9 MB
+LONG since note 1.41 s, run Armed 0.00 s, frame before 135.3 ms, heap 299.9 MB
+STATE Armed -> Running LONG since note 1.80 s, run Running 0.03 s, frame before 28.8 ms, heap 300.4 MB
+LONG since note 1.85 s, run Running 0.11 s, frame before 77.4 ms, heap 300.6 MB
+LONG since note 2.50 s, run Running 0.76 s, frame before 41.8 ms, heap 300.8 MB
+LONG since note 4.56 s, run Running 2.82 s, frame before 37.0 ms, heap 301.1 MB
+LONG since note 6.55 s, run Running 4.81 s, frame before 89.1 ms, heap 313.6 MB
+LONG since note 21.62 s, run Running 19.88 s, frame before 38.9 ms, heap 316.3 MB
+STATE Running -> Idle since note 24.03 s, run Idle 0.00 s, frame before 16.6 ms, heap 318.5 MB
+LONG since note 24.04 s, run Idle 0.00 s, frame before 37.5 ms, heap 318.6 MB
+NOTE n1_run1_26 rt 69.75 heap 320.9
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 16.6 ms, heap 320.9 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.6 ms, heap 321.0 MB
+STATE Armed -> Running since note 1.18 s, run Running 0.02 s, frame before 16.7 ms, heap 321.5 MB
+LONG since note 1.78 s, run Running 0.62 s, frame before 38.1 ms, heap 321.9 MB
+LONG since note 3.84 s, run Running 2.67 s, frame before 33.9 ms, heap 322.5 MB
+GC x1 since note 5.95 s, run Running 4.58 s, frame before 16.3 ms, heap 315.5 MB
+LONG since note 5.97 s, run Running 4.80 s, frame before 219.1 ms, heap 315.7 MB
+LONG since note 29.90 s, run Running 28.74 s, frame before 35.7 ms, heap 317.9 MB
+STATE Running -> Idle since note 32.29 s, run Idle 0.00 s, frame before 17.0 ms, heap 318.9 MB
+LONG since note 32.30 s, run Idle 0.00 s, frame before 25.9 ms, heap 319.0 MB
+NOTE n1_run2_35 rt 107.07 heap 319.8
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 16.6 ms, heap 319.9 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.6 ms, heap 319.9 MB
+STATE Armed -> Running since note 1.18 s, run Running 0.02 s, frame before 16.5 ms, heap 320.4 MB
+LONG since note 1.79 s, run Running 0.63 s, frame before 45.5 ms, heap 320.7 MB
+LONG since note 3.84 s, run Running 2.68 s, frame before 35.6 ms, heap 321.1 MB
+GC x1 since note 5.92 s, run Running 4.57 s, frame before 16.6 ms, heap 322.3 MB
+LONG since note 5.94 s, run Running 4.77 s, frame before 200.2 ms, heap 322.6 MB
+LONG since note 38.90 s, run Running 37.74 s, frame before 33.9 ms, heap 326.2 MB
+STATE Running -> Idle since note 41.29 s, run Idle 0.00 s, frame before 16.9 ms, heap 326.9 MB
+NOTE n2_run0_17 rt 153.83 heap 328.6
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 16.6 ms, heap 328.6 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.6 ms, heap 328.7 MB
+STATE Armed -> Running since note 1.18 s, run Running 0.02 s, frame before 16.6 ms, heap 329.2 MB
+LONG since note 1.79 s, run Running 0.62 s, frame before 39.5 ms, heap 329.5 MB
+LONG since note 3.84 s, run Running 2.67 s, frame before 31.1 ms, heap 329.9 MB
+GC x1 since note 5.92 s, run Running 4.58 s, frame before 16.5 ms, heap 330.0 MB
+LONG since note 5.94 s, run Running 4.77 s, frame before 192.8 ms, heap 330.5 MB
+LONG since note 20.89 s, run Running 19.73 s, frame before 30.7 ms, heap 333.1 MB
+STATE Running -> Idle since note 23.27 s, run Idle 0.00 s, frame before 16.6 ms, heap 335.8 MB
+NOTE n2_run1_26 rt 182.14 heap 337.2
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 16.6 ms, heap 337.3 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.6 ms, heap 337.3 MB
+STATE Armed -> Running since note 1.18 s, run Running 0.02 s, frame before 16.5 ms, heap 337.9 MB
+LONG since note 1.77 s, run Running 0.61 s, frame before 31.7 ms, heap 338.3 MB
+LONG since note 3.83 s, run Running 2.67 s, frame before 34.7 ms, heap 338.9 MB
+GC x1 since note 5.93 s, run Running 4.59 s, frame before 16.6 ms, heap 333.2 MB
+LONG since note 5.95 s, run Running 4.78 s, frame before 191.9 ms, heap 333.6 MB
+LONG since note 29.89 s, run Running 28.72 s, frame before 37.3 ms, heap 337.3 MB
+STATE Running -> Idle since note 32.27 s, run Idle 0.00 s, frame before 16.6 ms, heap 338.5 MB
+LONG since note 32.28 s, run Idle 0.00 s, frame before 25.2 ms, heap 338.6 MB
+NOTE n2_run2_35 rt 219.45 heap 340.0
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 16.6 ms, heap 340.0 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.6 ms, heap 340.1 MB
+STATE Armed -> Running since note 1.18 s, run Running 0.02 s, frame before 16.7 ms, heap 340.7 MB
+LONG since note 1.79 s, run Running 0.62 s, frame before 43.3 ms, heap 341.1 MB
+LONG since note 3.85 s, run Running 2.68 s, frame before 38.4 ms, heap 341.6 MB
+GC x1 since note 5.94 s, run Running 4.57 s, frame before 16.9 ms, heap 340.7 MB
+LONG since note 5.96 s, run Running 4.79 s, frame before 214.6 ms, heap 341.1 MB
+GC x1 LONG since note 28.74 s, run Running 27.57 s, frame before 132.0 ms, heap 339.9 MB
+LONG since note 38.91 s, run Running 37.75 s, frame before 36.2 ms, heap 341.2 MB
+STATE Running -> Idle since note 41.30 s, run Idle 0.00 s, frame before 17.4 ms, heap 341.9 MB
+NOTE n3_run0_17 rt 266.00 heap 343.4
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 16.6 ms, heap 343.4 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.6 ms, heap 343.5 MB
+STATE Armed -> Running since note 1.18 s, run Running 0.02 s, frame before 16.6 ms, heap 344.0 MB
+LONG since note 1.78 s, run Running 0.61 s, frame before 33.4 ms, heap 344.2 MB
+LONG since note 3.83 s, run Running 2.67 s, frame before 36.0 ms, heap 344.6 MB
+LONG since note 5.80 s, run Running 4.63 s, frame before 57.4 ms, heap 352.8 MB
+LONG since note 20.89 s, run Running 19.73 s, frame before 37.4 ms, heap 356.8 MB
+STATE Running -> Idle since note 23.28 s, run Idle 0.00 s, frame before 16.8 ms, heap 360.2 MB
+NOTE n3_run1_26 rt 294.31 heap 362.2
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 16.5 ms, heap 362.3 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.4 ms, heap 362.3 MB
+GC x1 since note 0.36 s, run Armed 0.00 s, frame before 16.6 ms, heap 346.3 MB
+LONG since note 0.38 s, run Armed 0.00 s, frame before 240.5 ms, heap 346.4 MB
+STATE Armed -> Running since note 1.42 s, run Running 0.02 s, frame before 16.6 ms, heap 346.6 MB
+LONG since note 2.00 s, run Running 0.60 s, frame before 32.2 ms, heap 346.9 MB
+LONG since note 4.05 s, run Running 2.65 s, frame before 31.4 ms, heap 347.3 MB
+LONG since note 6.03 s, run Running 4.63 s, frame before 74.6 ms, heap 357.2 MB
+GC x1 since note 24.95 s, run Running 23.41 s, frame before 16.6 ms, heap 352.6 MB
+LONG since note 24.96 s, run Running 23.56 s, frame before 141.6 ms, heap 352.6 MB
+LONG since note 30.11 s, run Running 28.71 s, frame before 32.8 ms, heap 353.4 MB
+STATE Running -> Idle since note 32.49 s, run Idle 0.00 s, frame before 16.6 ms, heap 354.3 MB
+LONG since note 32.51 s, run Idle 0.00 s, frame before 25.6 ms, heap 354.4 MB
+NOTE n3_run2_35 rt 331.85 heap 355.5
+STATE  -> Idle since note 0.00 s, run Idle 0.00 s, frame before 17.0 ms, heap 355.6 MB
+STATE Idle -> Armed since note 0.02 s, run Armed 0.00 s, frame before 16.2 ms, heap 355.6 MB
+STATE Armed -> Running since note 1.20 s, run Running 0.02 s, frame before 16.6 ms, heap 356.2 MB
+LONG since note 1.78 s, run Running 0.60 s, frame before 35.8 ms, heap 356.5 MB
+LONG since note 3.86 s, run Running 2.64 s, frame before 27.4 ms, heap 356.9 MB
+LONG since note 3.87 s, run Running 2.69 s, frame before 52.9 ms, heap 356.9 MB
+LONG since note 4.00 s, run Running 2.82 s, frame before 29.6 ms, heap 356.9 MB
+LONG since note 4.19 s, run Running 3.00 s, frame before 39.0 ms, heap 357.0 MB
+LONG since note 4.26 s, run Running 3.08 s, frame before 38.0 ms, heap 357.0 MB
+LONG since note 4.53 s, run Running 3.35 s, frame before 32.1 ms, heap 357.1 MB
+LONG since note 4.68 s, run Running 3.48 s, frame before 48.3 ms, heap 357.1 MB
+LONG since note 4.70 s, run Running 3.51 s, frame before 33.5 ms, heap 357.1 MB
+LONG since note 4.87 s, run Running 3.69 s, frame before 25.7 ms, heap 357.1 MB
+LONG since note 4.91 s, run Running 3.73 s, frame before 25.5 ms, heap 357.1 MB
+LONG since note 5.29 s, run Running 4.11 s, frame before 37.2 ms, heap 357.2 MB
+LONG since note 5.43 s, run Running 4.25 s, frame before 31.3 ms, heap 357.2 MB
+LONG since note 5.50 s, run Running 4.31 s, frame before 29.9 ms, heap 357.2 MB
+LONG since note 5.60 s, run Running 4.42 s, frame before 24.4 ms, heap 357.2 MB
+LONG since note 5.67 s, run Running 4.49 s, frame before 25.4 ms, heap 357.2 MB
+LONG since note 5.91 s, run Running 4.72 s, frame before 162.0 ms, heap 368.8 MB
+LONG since note 6.07 s, run Running 4.89 s, frame before 25.9 ms, heap 368.9 MB
+GC x1 since note 33.35 s, run Running 32.03 s, frame before 16.9 ms, heap 361.5 MB
+LONG since note 33.36 s, run Running 32.18 s, frame before 149.1 ms, heap 361.5 MB
+LONG since note 38.94 s, run Running 37.76 s, frame before 42.2 ms, heap 362.4 MB
+STATE Running -> Idle since note 41.31 s, run Idle 0.00 s, frame before 16.5 ms, heap 363.4 MB
+LONG since note 42.10 s, run Idle 0.00 s, frame before 24.1 ms, heap 363.6 MB
+LONG since note 42.12 s, run Idle 0.00 s, frame before 29.3 ms, heap 363.6 MB

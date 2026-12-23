@@ -102,7 +102,7 @@ namespace ForestOverlay.Game
             if (log != null) log.LogInfo("Replay sounds: " + Status + ".");
         }
 
-        private static OutCall Call(Type t, string name)
+        public static OutCall Call(Type t, string name)
         {
             foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
                 if (m.Name == name && m.GetParameters().Length == 1 && m.GetParameters()[0].IsOut) return new OutCall(m);
@@ -196,6 +196,9 @@ namespace ForestOverlay.Game
         private static void StartPrefix(object __instance)
         {
             if (!Recording || Own || Pending.Count >= MaxPending) return;
+#if DEV
+            RunMemory.Mark(RunMemory.Rest);
+#endif
             try
             {
                 object d = _description.On(__instance);
@@ -223,6 +226,9 @@ namespace ForestOverlay.Game
                 Pending.Add(s);
             }
             catch (Exception e) { Fail(e); }
+#if DEV
+            finally { RunMemory.Mark("sounds, as they start"); }
+#endif
         }
 
         private static void Fail(Exception e)

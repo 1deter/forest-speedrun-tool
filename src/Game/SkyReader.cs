@@ -27,7 +27,7 @@ namespace ForestOverlay.Game
 
         private readonly ManualLogSource _log;
         private bool _bound;
-        private FieldInfo _instance, _time, _fog, _afs, _state, _type, _dim, _mat, _vClouds;
+        private FieldInfo _instance, _time, _fog, _moon, _afs, _state, _type, _dim, _mat, _vClouds;
         private MemberInfo _wind;
         private readonly FieldInfo[] _sway = new FieldInfo[3];
         private static readonly string[] SwayFields = { "domainTime_Wind", "domainTime_2ndBending", "domainTime_Grass" };
@@ -50,6 +50,7 @@ namespace ForestOverlay.Game
                 _instance = atm.GetField("Instance", Any);
                 _time = Float(atm, "TimeOfDay");
                 _fog = Float(atm, "Visibility");
+                _moon = Float(atm, "MoonLightIntensity");
                 _wind = Member(atm, "WindIntensity");
                 _afs = atm.GetField("afs", Any);
                 for (int i = 0; i < _sway.Length && _afs != null; i++) _sway[i] = Float(_afs.FieldType, SwayFields[i]);
@@ -65,6 +66,7 @@ namespace ForestOverlay.Game
             string missing = "";
             if (_time == null) missing += " TimeOfDay";
             if (_fog == null) missing += " Visibility";
+            if (_moon == null) missing += " MoonLightIntensity";
             if (_wind == null) missing += " WindIntensity";
             for (int i = 0; i < _sway.Length; i++) if (_sway[i] == null) missing += " " + SwayFields[i];
             if (_state == null || _type == null) missing += " WeatherSystem.State";
@@ -96,6 +98,7 @@ namespace ForestOverlay.Game
             {
                 track.Read(t, SkyTrack.Clock, Get(_time, atm));
                 track.Read(t, SkyTrack.Fog, Get(_fog, atm));
+                track.Read(t, SkyTrack.Moon, Get(_moon, atm));
                 track.Read(t, SkyTrack.Wind, Wind(atm));
                 object afs = Foliage(atm);
                 for (int i = 0; i < _sway.Length && afs != null; i++) track.Read(t, SwayNames[i], Get(_sway[i], afs));
@@ -129,6 +132,27 @@ namespace ForestOverlay.Game
             if (Equals(now, was)) return;
             was = now;
             text = Convert.ToString(now);
+        }
+
+        private PropertyInfo _inCaves;
+        private FieldInfo _stats;
+        private MethodInfo _cold;
+        private bool _placeBound;
+
+        /// In a cave or the snow the game makes no lightning (IL, WeatherSystem.Lightning).
+        public bool NoLightningHere()
+        {
+            if (!_placeBound)
+            {
+                _placeBound = true;
+                Type player = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                _inCaves = player != null ? player.GetProperty("IsInCaves", Any) : null;
+                _stats = player != null ? player.GetField("Stats", Any) : null;
+                _cold = _stats != null ? _stats.FieldType.GetMethod("IsInNorthColdArea", Any, null, Type.EmptyTypes, null) : null;
+            }
+            if (_inCaves != null && (bool)_inCaves.GetValue(null, null)) return true;
+            object stats = _cold != null ? Alive(_stats.GetValue(null)) : null;
+            return stats != null && (bool)_cold.Invoke(stats, null);
         }
 
         // --- the live objects (Game/SkyStage too) ---------------------------------
@@ -180,6 +204,7 @@ namespace ForestOverlay.Game
 
         public FieldInfo TimeField { get { Bind(); return _time; } }
         public FieldInfo FogField { get { Bind(); return _fog; } }
+        public FieldInfo MoonField { get { Bind(); return _moon; } }
         public FieldInfo StateField { get { Bind(); return _state; } }
         public FieldInfo TypeField { get { Bind(); return _type; } }
         public FieldInfo SwayField(int i) { Bind(); return _sway[i]; }

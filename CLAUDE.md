@@ -169,20 +169,20 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-22 (project mode: merge thread, batch 35; v0.24.491
-  pre-release, .442-.491 wait for the promote):** released PRs 137 to 139
-  and 141 to 146, and PR 119's first-move wait (T-1271): bombs, bodies,
-  sounds, held lights, the clock and weather in replays, the world standing
-  with a paused replay, three views, lines at the feet, packed runs, feature
-  switches. The combined build passed in game. Known: a hitch of 0.1 to
-  0.3 s after the finish of runs with several cannibals, replayed nights are
-  darker, a lit lighter shows late after a Full load, a cave run watched from
-  the surface can lack the cave's walls (spot with no start state),
-  multi-thrower bombs do not show in a replay. Next batch is joined and tested on
-  `claude/project-thread-fkgxi3` after this merge (T-1291, T-1292). PR 148
-  waits for its PC check. Still owed in game: T-1038 with a real Esc key and
-  at the title, T-1042 at night, the site's Follow view at a cave spot.
-  Parked: docs/tasks.md.
+- **2026-12-23 (project mode: merge thread, batch 36; v0.24.492
+  pre-release, .442-.492 wait for the promote):** released PRs 119, 139,
+  141, 142, 145, 147, 148 (installer next to ModAPI), 150 to 153, 158, 159,
+  161, 162, 165, 169: replays with the inventory, book, prompts, trees,
+  doors, fish and birds; one PLAYER view; first-input start, item change
+  splits, zones by the body, ONLINE's own spots. Passed in game at febe9378.
+  Known: a defensive wall's gate, a clean cannibal and the dive lamp are
+  wrong in replays, a map stays hidden while the watcher holds one, logs and
+  bag upgrades are not given back, a lit lighter shows late after a Full
+  load. All are fixed in the next version, already
+  joined; it comes to `claude/project-thread-fkgxi3` after this merge.
+  Website redesign: PR 156, on its own. Owed in game: a cut bush through a
+  chain of restores (T-0555 stops the e2e), a checkpoint restart, Esc out of
+  WATCH with a key down (T-1389), T-1343 linked. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

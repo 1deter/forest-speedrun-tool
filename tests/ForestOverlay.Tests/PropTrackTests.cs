@@ -45,6 +45,79 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheSeenPartsAreKeptOnChangeAndComeBack()
+        {
+            Attempt a = Run();
+            PropSet set = a.Props = new PropSet();
+            set.State(1f, 5, 3, 1);   // not followed: nothing
+            for (int i = 0; i < 40; i++)
+            {
+                float t = 1f + i * 0.1f;
+                Assert.True(set.Read(t, 5, "Molotov", new Vector3(i, 0f, 0f), Turn.None));
+                set.State(t, 5, 64, t < 3f ? 0x8000000000000001UL : 6UL);
+            }
+            set.State(4.95f, 5, 3, 7);   // another count of parts is another thing
+            set.Leave(5f, 5, PropTrack.Gone);
+            Assert.Equal(2, set.Props[0].States.Count);
+
+            string text = AttemptFormat.Write(a);
+            Attempt b = AttemptFormat.Parse(text.Split('\n'));
+            PropTrack o = b.Props.Props[0];
+            ulong seen;
+            Assert.Equal(64, o.Parts);
+            Assert.True(o.SeenAt(0f, out seen));
+            Assert.Equal(0x8000000000000001UL, seen);
+            Assert.True(o.SeenAt(2.9f, out seen));
+            Assert.Equal(0x8000000000000001UL, seen);
+            Assert.True(o.SeenAt(4.9f, out seen));
+            Assert.Equal(6UL, seen);
+            Assert.Equal(text, AttemptFormat.Write(b));
+            Assert.DoesNotContain("\nos|", ActorSet.StripActors(text));
+        }
+
+        [Fact]
+        public void APartsAgeCountsFromWhenItCameOn()
+        {
+            PropSet set = new PropSet();
+            set.Read(1f, 5, "Molotov", Vector3.zero, Turn.None);
+            set.State(1f, 5, 2, 1);
+            set.State(2.6f, 5, 2, 2);
+            set.State(4f, 5, 2, 3);
+            PropTrack o = set.Props[0];
+            Assert.Equal(1f, o.SeenSince(2f, 0));
+            Assert.Equal(2.6f, o.SeenSince(2.7f, 1), 3);
+            Assert.Equal(2.6f, o.SeenSince(5f, 1), 3);
+            Assert.Equal(4f, o.SeenSince(5f, 0));
+        }
+
+        [Fact]
+        public void TheStatesStopAtTheirCapAndTheKeysAreCounted()
+        {
+            PropSet set = new PropSet();
+            set.Read(0f, 5, "Flare", Vector3.zero, Turn.None);
+            for (int i = 0; i < PropSet.MaxStates + 10; i++) set.State(i, 5, 1, (ulong)(i & 1));
+            Assert.Equal(PropSet.MaxStates, set.Props[0].States.Count);
+            for (int i = 1; i < 60; i++) set.Read(i / 10f, 6, "Arrow", new Vector3(i, (i % 7) * 0.5f, 0f), Turn.None);
+            set.LeaveAll(6f);
+            Assert.Equal(6f, set.Props[1].Until);
+            Assert.Equal(set.Props[0].Path.Keys.Count + set.Props[1].Path.Keys.Count, set.Keys);
+        }
+
+        [Fact]
+        public void ABrokenStateLineIsSkippedAndARunWithoutStatesSaysSo()
+        {
+            PropSet set = new PropSet();
+            set.Parse("o|0|1.000|Arrow".Split('|'));
+            foreach (string l in new[] { "os|0|1|0|1", "os|0|1|65|1", "os|0|1|2|zz", "os|0|x|2|1", "os|0|1|2", "os|7|1|2|1" }) set.Parse(l.Split('|'));
+            ulong seen;
+            Assert.False(set.Props[0].SeenAt(2f, out seen));
+            set.Parse("os|0|2|2|3".Split('|'));
+            set.Parse("os|0|1|2|1".Split('|'));   // back in time
+            set.Parse("os|0|3|4|1".Split('|'));   // other parts
+            Assert.Single(set.Props[0].States);
+        }
+
+        [Fact]
         public void AThrowIsKeptWithinTheToleranceInFewKeys()
         {
             PropSet set = new PropSet();
@@ -141,7 +214,7 @@ namespace ForestOverlay.Tests
             foreach (string line in text.Split('\n'))
                 if (line.Length > 0 && !PropSet.IsLine(line.Split('|')[0])) kept.Append(line).Append('\n');
             Assert.Equal(old, kept.ToString());
-            foreach (string n in new[] { "o", "op", "oe", "ob" })
+            foreach (string n in new[] { "o", "op", "os", "oe", "ob" })
             {
                 Assert.False(ActorSet.IsLine(n));
                 Assert.False(PerfSummary.IsPerfLine(n + "|1|2"));
