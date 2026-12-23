@@ -33,6 +33,16 @@ namespace ForestOverlay.Data
         /// True: sizes follow the screen height. False: sizes stay pixels.
         public bool SizesFollow = true;
 
+        /// The screen the default look was drawn at (the HUD mock, 1080 high).
+        public const int DefaultRefH = 1080;
+
+        /// The reference of a new install (T-1652): the defaults are 1080p pixels, so they are kept as made
+        /// on a 1080-high screen of this one's shape. An install that was there keeps the screen's own size.
+        public static int NewInstallRefW(int sw, int sh)
+        {
+            return sw < 1 || sh < 1 ? 1920 : Math.Max(1, (int)Math.Round((double)sw * DefaultRefH / sh));
+        }
+
         /// The GUI scale (1 when sizes are pixels or no reference yet).
         public float F = 1f;
         /// The screen the pieces are drawn in (screen / F).
