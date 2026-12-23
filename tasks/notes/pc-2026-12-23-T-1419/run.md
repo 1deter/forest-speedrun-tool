@@ -27,7 +27,7 @@ Paths below: `~` = `HudGui/HUD_Ngui/Camera_HUD`, `ICONS` = `~/AlwaysOnHud/Action
      `Ingredients/Construction AddBuildingIngredientIcon` comes on: key E and the yellow
      `Sprite SideIconDownArrow`.
    - One log in: the label reads `1/93`, nothing else changes. Logs dropped: red again, E gone.
-   - Walking backwards: up at 6.7, 8.8 and 10.8 m from the trigger's origin, off at 12.9 m, from one reading
+   - Walking backwards: up at 7.0, 8.9 and 10.9 m from the trigger's origin, off at 12.9 m, from one reading
      to the next. Turning round and walking off: off at the first reading. No fade was seen (readings 0.5 s
      or more apart).
 3. **Three kinds** (Shelter): `Log`, `Stick`, `Rock` side by side, each its own object with the same three
@@ -58,7 +58,7 @@ Paths below: `~` = `HudGui/HUD_Ngui/Camera_HUD`, `ICONS` = `~/AlwaysOnHud/Action
 7. **Keys:** each is `ICONS/LabelAction(Clone)`, a pooled `UiFollowTarget2`, `_inHud` true. `_target`:
    - E, place (`Build`): `PlaceIcon_new/ActionIconSprite`; R (`Rotate`): `RotateIcon_new/ActionIconSprite`
    - C, remove (`Craft`): `Ingredients/Grid Functions/DestroyIcon/Construction ActionIcon`
-   - E, add: below `Ingredients/Construction AddBuildingIngredientIcon`; the exact child was not written down
+   - E, add (`Build`): `Ingredients/Construction AddBuildingIngredientIcon` itself
    - **A hold fills C:** its `SpriteFill` (`Circle_Hold_Progress`, Filled) read 0.07 and 0.40 with C down, 0
      after. Its `SpriteBackground` ring is there all the time. E has no ring here: one press puts one log in.
 8. **Number of widgets** below `ToggleableHud`: 632 to 659 in all, 24 to 51 active (it grows with the lines
