@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-333 prefixes from 1705 log calls.
+336 prefixes from 1725 log calls.
 
 ## `ActionRecorder`
 
@@ -748,6 +748,13 @@ Written by TypeExplorer.cs; error.
 
 - error `Filtered dump failed: <ex>`
 
+## `Finish memory`
+
+Meaning: Dev build only (T-1237). What a saved finish asked of the memory: the heap before and after (used of its size, MB), each step's time, and `GC xN` at the step in which a garbage collection ran; the second line covers the two seconds after. With the allocation tracker counting also each step's KB and, in brackets, every block of 32 KB or more by type and KB. `the rest` is the practice file's part.
+Written by FinishMemory.cs; info.
+
+- info `<..>` *(declared)* (x2)
+
 ## `FireKeeper`
 
 Meaning: Fire across a Quick load (T-0419): at startup, how many of its 7 game hooks were found; a warning when cancelling the effigies' pending self-destroy before a load failed. What a restore put out is in the `Savestate restore` line (`fire: N put out (...)`).
@@ -989,6 +996,16 @@ Written by DebugViewModule.cs; info.
 
 - info `<..>` *(declared)*
 
+## `Hold`
+
+Meaning: a practice restart waits for the first input at a spot on the ground, and the game had started a fall (no contact for one physics step): ended with its own soft landing (T-1347).
+Written by PlayerTeleport.cs; info / warning.
+
+- info `Hold: a fall had begun at a spot on the ground - ended, he stands.`
+- warning `Hold: moving the picture to the player failed: <..>`
+- warning `Hold: standing him on the ground failed: <..>`
+- warning `Hold: the body's snap was not found - the picture may stay behind while a spot waits.`
+
 ## `Holding the body failed`
 
 Meaning: Holding the player's body still during the restart hold (kinematic, no speed) failed; he may fall while held.
@@ -1136,10 +1153,11 @@ Written by TypeExplorer.cs; info.
 ## `Inventory`
 
 Meaning: The live equipment slots could not be read (a game update renamed them): replays record no held items.
-Written by InventoryReader.cs; warning.
+Written by InventoryReader.cs; info / warning.
 
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
+- info `Inventory: items on their way to a hand <..>`
 
 ## `Inventory camera`
 
@@ -1653,7 +1671,9 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- warning `OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.`
 - info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
+- warning `OptionMenus: could not clear <s.Spec.Key>'s track: <ex.Message>`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
@@ -1898,7 +1918,7 @@ Written by GameDumper.cs; warning.
 Meaning: The player inventory's members found by reflection (startup).
 Written by InventoryReader.cs; info.
 
-- info `PlayerInventory bound. items:<..> count:<..> db:<..>`
+- info `PlayerInventory bound. items:<..> count:<..> db:<..> amountOf:<..>`
 
 ## `PlayerStats bound`
 
@@ -1914,7 +1934,8 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 
 - info `Practice: '<s.Id>' renamed to '<set>'.`
 - info `Practice: '<title>' answered BACK, nothing changed.`
-- info `Practice: <..> is <..> on '<s.Name>'.`
+- info `Practice: <row> is <..> on '<s.Name>'.`
+- info `Practice: <row> is <word> on '<ask.Name>', its zone replaced.`
 - info `Practice: asked '<title>' (<what>).`
 - info `Practice: asked '<title>' while '<_confirm.Title>' is open, ignored.`
 - info `Practice: checkpoint <..> moved to <..> on '<s.Name>'.`
@@ -1936,6 +1957,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
+- info `Practice: item <t.ItemId> fires on any change now (<..>)<..>.`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<ask.Id>' deleted.`
@@ -2170,6 +2192,7 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- info `Replay actors: <ActorReplica.TintsRewritten> copy tint(s) read back off after SetVector and were written as a colour (T-1342's guard acted).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
 - info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
 - warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
@@ -2248,7 +2271,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: splits not shown (Timing is off).`
 - info `Replay camera: <..> after <..> s (<n> piece(s) near the runner).`
 - info `Replay camera: <book>.`
-- info `Replay camera: <menu>.`
+- info `Replay camera: <menu>.` (x2)
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
 - info `Replay camera: cancelled while the start loads - <why>.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
@@ -2258,6 +2281,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - <why> while the cave came in.`
 - info `Replay camera: not started - cancelled.` (x2)
 - warning `Replay camera: not started - still at the title screen (<..>).`
 - info `Replay camera: not started at the title screen - <why>; load a game first.`
@@ -2266,8 +2290,9 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
-- info `Replay camera: stats as before - <..>.`
-- warning `Replay camera: stats not kept - <lost>.`
+- info `Replay camera: stats as before - <..>.` (x2)
+- warning `Replay camera: stats not kept - <lost>.` (x2)
+- info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the run began <..>, the runner is <..> - held at its start <..>.`
 - info `Replay camera: the run of '<id>' <..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
@@ -2566,6 +2591,13 @@ Written by PracticeRunModule.Lines.cs, PracticeRunModule.ViewsPages.cs, Practice
 - info `Run lines: keep the finished run's line set to <..>.`
 - info `Run lines: your own line while running set to <..>.`
 - info `Run lines: drawn <..>.`
+
+## `Run memory`
+
+Meaning: Dev build only (T-1238). A run of a second or more, finished or left: when in it each garbage collection came, the heap in use at both ends. With the allocation tracker counting from before the run also the main thread's KB/s, the MB before each collection, and the MB of each part of the recording, biggest first; `the game and the rest` is everything else, the recording's hooks in the game's calls too but for the sounds'.
+Written by RunMemory.cs; info.
+
+- info `Run memory: <..> s, heap <..> to <..> of <..> MB, GC x<_count><Collections><..>.`
 
 ## `Run mode`
 
@@ -3581,6 +3613,7 @@ Written by DebugViewModule.cs; info / warning.
 - info `Views filter: hid <label> (<key>), <_shapesHidden> shape(s) hidden.`
 - info `Views filter: left (<why>)<..>`
 - info `Views filter: opened from Views<..>`
+- info `Views filter: panel closed (<..>).`
 - info `Views filter: panel closed (the UI is hidden).`
 - info `Views filter: shading <..>`
 
@@ -3702,3 +3735,4 @@ Written by ZoneEditorModule.cs; info.
 - info `Zone editor: picked <name> (not a drawn zone, the view stays).`
 - info `Zone editor: picked <name>, the view faces it from <..> m.`
 - info `Zone editor: removed checkpoint <..> of '<_segment.Name>'.`
+- info `Zone editor: removed the start zone of '<_segment.Name>', the clock starts on the first input.`

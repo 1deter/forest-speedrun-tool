@@ -23,10 +23,6 @@ namespace ForestOverlay.Game
     // The arrows' colliders stay on (no collider member of theirs is
     // confirmed): a press where a switched-off arrow is, is taken and
     // does nothing (OnHiddenArrow).
-    // Its collider is about half as high as the bar and ends 5% short of it
-    // (189.66 x 20.62 under 200 x 40): WidenGrip makes it the bar's length
-    // (and 4% left of it) by the row's height, so a press anywhere there is the game's own
-    // click and drag (T-1294, author: hard to grab).
     // NOT YET PROVED LIVE (forest-tester): that a disabled NGUI widget
     // stops drawing and the game re-enables none of them.
     // SLIDERS (T-0996): the game's 11 UISlider rows keep the game's slider
@@ -36,6 +32,13 @@ namespace ForestOverlay.Game
     // UISlider.value. A typed number sets UISlider.value on the shown page
     // (it stores through MenuOptions.OnChange; a hidden page's set does
     // not). Facts: docs/game-notes.md *The game's option menus*.
+    // The slider's collider is about half as high as the bar and ends 5%
+    // short of it (189.66 x 20.62 under 200 x 40): WidenGrip makes it the
+    // bar's length (and 4% left of it) by the row's height (T-1294).
+    // ONE SPRITE STAYS ON (T-1341): NGUI takes a collider's depth from the
+    // enabled widgets under it. With all of the slider's off it is int.Max
+    // (live) and the pause menu's pointer hits nothing, so the track
+    // (Slider/Background) is made clear instead of switched off.
     //
     // WHICH ROWS: every UIPopupList that a TheForest.UI.ToggleUIPopupList-
     // Selection (the arrows) targets, under the MenuOptions instance that
@@ -103,14 +106,19 @@ namespace ForestOverlay.Game
             public GameSliders.Spec Spec;
             public float Default = float.NaN;    // the game's default tick across the bar, once read
             public bool DefaultRead;
+            public Component Track;              // Slider/Background: clear, not off, while we draw (T-1341)
+            public Color TrackColor;             // the game's own, put back by RestoreSliders
+            public bool TrackClear;
             public BoxCollider Grip;             // the slider's own collider (what NGUI's click hits)
-            public Vector3 GripCenter, GripSize; // as the game made it, put back on Uninstall
+            public Vector3 GripCenter, GripSize; // as the game made it, put back by RestoreSliders
         }
 
         private static readonly List<SliderRow> Sliders = new List<SliderRow>();
         private static Type _sliderType;
         private static PropertyInfo _sliderValue;
         private static Func<object, float> _getSlider;
+        private static Func<object, Color> _getColor;      // UISprite.color
+        private static Action<object, Color> _setColor;
         private static float[] _x = new float[0], _y = new float[0], _w = new float[0], _h = new float[0];
         private static bool[] _on = new bool[0];
         private static Component _camHandler;
@@ -153,7 +161,7 @@ namespace ForestOverlay.Game
             {
                 // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
                 _titlesOn = alive;
-                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } RestoreGrips(); UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } RestoreSliders(); UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
             }
             return alive;
         }
@@ -211,6 +219,17 @@ namespace ForestOverlay.Game
                     else if (openP != null && openP.PropertyType == typeof(bool)) _popupOpen = FastField.StaticProperty<bool>(openP);
                 }
                 _corners = _spriteType == null ? null : _spriteType.GetProperty("worldCorners", Any);
+                PropertyInfo color = _spriteType == null ? null : _spriteType.GetProperty("color", Any);
+                if (color != null && color.CanRead && color.CanWrite && color.PropertyType == typeof(Color))
+                {
+                    _getColor = FastField.InstanceProperty<Color>(color);
+                    _setColor = FastField.InstancePropertySetter<Color>(color);
+                }
+                if (_getColor == null || _setColor == null)
+                {
+                    _setColor = null;
+                    log.LogWarning("OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.");
+                }
                 if (_camType != null)
                 {
                     _hovered = (MemberInfo)_camType.GetProperty("hoveredObject", Any) ?? _camType.GetField("hoveredObject", Any);
@@ -372,7 +391,8 @@ namespace ForestOverlay.Game
                 List<Component> pieces = new List<Component>();
                 pieces.Add(bar);
                 Transform t = all[a].transform.Find("Background");
-                if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
+                s.Track = t == null ? null : t.GetComponent(_spriteType);
+                if (s.Track != null && _setColor == null) pieces.Add(s.Track);
                 t = all[a].transform.Find("Thumb");   // hidden on the rows read live; CONTROLS' rows were not read, so off here too
                 if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
                 s.DefaultMark = holder.Find("defaultTop");
@@ -483,17 +503,19 @@ namespace ForestOverlay.Game
 
         private static bool _gripSaid;
 
-        private static void ClearSliders() { RestoreGrips(); Sliders.Clear(); }
+        private static void ClearSliders() { RestoreSliders(); Sliders.Clear(); }
 
-        // The sliders' colliders as the game made them (Uninstall, the menu closing, the module gone).
-        private static void RestoreGrips()
+        // The sliders' colliders and tracks as the game made them (Uninstall, the menu closing, the module gone).
+        private static void RestoreSliders()
         {
             for (int i = 0; i < Sliders.Count; i++)
             {
                 SliderRow s = Sliders[i];
-                if (s.Grip == null) continue;
-                s.Grip.center = s.GripCenter;
-                s.Grip.size = s.GripSize;
+                if (s.Grip != null) { s.Grip.center = s.GripCenter; s.Grip.size = s.GripSize; }
+                if (!s.TrackClear) continue;
+                s.TrackClear = false;
+                try { if (s.Track != null) _setColor(s.Track, s.TrackColor); }
+                catch (Exception) { }
             }
         }
 
@@ -528,12 +550,34 @@ namespace ForestOverlay.Game
             return float.IsNaN(s.Default) ? s.Spec.Default : s.Default;
         }
 
-        /// Switches off the game's track, fill, ticks, number and box of slider row i (set again each draw).
+        /// Clears the game's track and switches off its fill, ticks, number and box of slider row i (set again each draw).
         public static void HideSlider(int i)
         {
             if (i < 0 || i >= Sliders.Count) return;
             Component[] p = Sliders[i].Pieces;
             for (int k = 0; k < p.Length; k++) Off(p[k]);
+            ClearTrack(Sliders[i]);
+        }
+
+        // The track on but clear: it draws nothing and gives the slider's collider its depth (T-1341).
+        private static void ClearTrack(SliderRow s)
+        {
+            if (s.Track == null || _setColor == null) return;
+            try
+            {
+                Color now = _getColor(s.Track);
+                if (now.a <= 0f) return;   // clear already: the usual draw
+                s.TrackColor = now;
+                s.TrackClear = true;
+                now.a = 0f;
+                _setColor(s.Track, now);
+            }
+            catch (Exception ex)
+            {
+                Off(s.Track);
+                s.Track = null;
+                _log.LogWarning("OptionMenus: could not clear " + s.Spec.Key + "'s track: " + ex.Message);
+            }
         }
 
         /// Sets slider row i from a typed number's value (0..1): only on its shown page, where the set stores

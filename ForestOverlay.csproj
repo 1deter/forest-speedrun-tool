@@ -53,6 +53,8 @@
       src/Data/QaList.cs;
       src/Game/AerialCapture.cs;
       src/Game/AllocationTracker.cs;
+      src/Game/FinishMemory.cs;
+      src/Game/RunMemory.cs;
       src/Game/InputInject.cs;
       src/Game/InputSeam.cs;
       src/Data/InjectedInputs.cs;

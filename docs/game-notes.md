@@ -51,6 +51,15 @@ back. Under the pause menu `timeScale` is 0, so nothing falls there; its
 close runs `UnLockView`, which clears `isKinematic` (about 1 cm of fall
 before the next frame re-asserts it).
 
+**A body held kinematic falls in name only** (IL + live, 2026-12-22,
+T-1347). `FixedUpdate` clears `Grounded` at its end and only a collision's
+stay sets it again; a kinematic or sleeping body gets none. If a step runs
+unlocked after that, `HandleStartJumping` starts a fall (`jumping`,
+`jumpTimerStarted`, `jumpBool` 0.2 s later, `allowJump` off 0.25 s later) at
+an unchanged height, and with `Locked` on nothing lands him until release.
+The landing sound is `FirstPersonHeadBob`'s: more than 0.4 s since its
+`airborneStartTime`, which stands still under `Locked`.
+
 Writing `Locked` by hand skips the rigidbody handling (you sag through the
 floor), `CanJump`, and the cursor. Both also drive `Input.IsMouseLocked`, so
 apply the player lock **before** asserting the cursor in a frame.
@@ -574,6 +583,23 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   before and after `Equip`). `ItemIdByName` answers the `_name` form
   (`Soda` 109, `EnergyMix` 100, `BombTimed` 29, `Meds` 49, `Booze` 37,
   `Coins` 91, `Log` 78); a display name ("Energy Mix") answers 0.
+- **What `AmountOf` adds up, and when a pickup counts (IL, 2026-12-22,
+  T-1340; not proved live).** `AmountOf` -> `AmountOfNF`: the log item
+  answers `Logs.Amount`; else `_possessedItemCache[id]._amount` (0 with no
+  entry) **plus 1 when the item is in any of equipment slots 0 to 4**
+  (`HasInSlot`), so an item in a slot counts with no `_possessedItems`
+  entry. An item waiting in `_equipmentSlotsNext` is not counted
+  (`HasInSlotOrNextSlot` sees it). `PickUp.Collect` -> `MainEffect` always
+  calls `AddItem(_itemId, _amount, _preventAutoEquip, false, _properties)`.
+  A bag item (`Item._maxAmount >= 0`): `_amount` goes up in that call; when
+  it auto-equips, `Equip(id, false)` takes 1 off again in the same call and
+  the slot is set, so a single item reads `_amount` 0 until it is put away
+  (a reader of `_amount` alone, as the LiveSplit autosplitter, sees it only
+  then). A held-only item (`_maxAmount < 0`): `Equip(id, true)`, `_amount`
+  never written, not when put away either. **`AmountOf` dips**: equipping
+  the last one over another held item takes 1 off `_amount` at once and
+  fills the slot only after the old item's `_unequipDelay`
+  (`InventoryReader.OwnedCount` adds the waiting one back).
 - **Every writer of `InventoryItem._amount`** (ilscan `writes`):
   `InventoryItem` `Add` / `Remove` / `RemoveOverflow`; `PlayerInventory`
   `AddItemNF` / `RemoveItemNF` / `FixMaxAmountBonuses` /
@@ -1770,7 +1796,13 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
 `AlwaysAnimate`, no root motion. The camera is in the same hierarchy
 (`player_BASE/LookObject/MainCamNew`); `camFollowHead.LateUpdate` puts
 `LookObject` on `headJnt` (`camFollowGo`), the camera 0.05 m behind it
-(`offsetZ`). The recorded position is the capsule's middle (4.7 high), the
+(`offsetZ`). **`player_BASE` itself is eased, not a plain child** (IL and
+live, 2026-12-23, T-1355): `ForceLocalPosZero.LateUpdate` keeps its own world
+`pos`, moves it to `target` (`followGo`) by `SmoothDamp` over 0.06 s and
+writes it to the body, so after a teleport at `timeScale` 0 body, head and
+camera stay at the old place. `ForcedUpdate()` (called by nothing in the
+game) puts them right at once; it leaves `velRef`, which the game's own
+`forcePositionUpdate` branch zeroes. The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
@@ -1897,6 +1929,9 @@ the live player wears, unless the run holds the runner's own look (T-1184).
   - Blood, mud, red paint: materials of arms, hands, head and clothes
     (`UpdateSkinVariation`: red, then blood, then mud, then clean). Wounds:
     `_Damage1..4`, cold: `_Color`, both in the renderers' property blocks.
+    The game fills `_Color` with `SetColor`: `GetVector` then reads it linear, but `SetVector`
+    on that block turns the value linear once more (live 2026-12-22: 0.67 came back as 0.406;
+    on an empty block 0.67). `FigureLook.SetShaderColour` reads it back and picks.
   - Armour: `PlayerStats.ToggleArmorPiece` switches the piece's object and sets
     its `sharedMaterial`; a broken piece is switched off, no debris found.
   - Weapon: `Bloodify` (`Bloody` / `Clean`) and `EquipmentPainting`, by
@@ -1922,6 +1957,10 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     `ImageEffectOptimizer.LateUpdate` copies `InWater` to `WaterBlurEffect.enabled`; that
     effect works from its own camera, writes `WaterViz.ScreenCoverage`, and draws **no
     picture at all** while enabled with `InWater` false or no `Buoyancy`.
+  - A dive's lamp (with or without a rebreather, by the code): `WaterViz.LightGO` (on or
+    off), `Light1`, `Light2`, full strength in private `intensityL1` / `intensityL2`. Out of the
+    water it shines 2 s more, then fades over `LightsDimDuration` (5 s) in a coroutine on game
+    time. Nobody writes `enabled`. Where it hangs is prefab data. `WaterViz` is on the main camera.
   - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
     while the live player is in a closed cave area.
   - `BleedBehavior.OnRenderImage` throws, and `WaterBlurEffect`'s draws nothing, before
@@ -8379,7 +8418,15 @@ rows, a row `Option - <name>` holding `Slider` (collider, `UISlider`, input),
 the fill and the bar's rectangle), `Slider/Thumb` (not seen), `BG`, `Label (n)`
 (`NumericOptionValueLabel`, the game's number) and, on the two brightness rows and
 Contrast, `defaultTop` / `defaultBot` (the ticks). `UISprite.enabled = false` /
-`UILabel.enabled = false` stops each drawing and the slider's mouse still works.
+`UILabel.enabled = false` stops each drawing and the slider's mouse still works at
+the title. **In the pause menu it does not once every sprite under `Slider` is off**
+(live, 2026-12-22, T-1341): `NGUITools.CalculateRaycastDepth(Slider)` is then
+2147483647 and `UICamera.hoveredObject` over it the root `HUD_Ngui` (nothing hit).
+IL: the depth is the least `raycastDepth` (`mDepth` + panel depth * 1000, whatever
+the alpha) of the enabled widgets under the collider, int.Max with none; `Raycast`
+leaves such a hit out of several in event type `UI_3D` (the pause menu's camera),
+and looks at no depth in `World_3D` (the title's). `isVisible` reads alpha only for
+a widget on the hit object itself.
 `UISlider.value` is 0..1; `set_value` returns when unchanged, else runs `onChange`
 (`MenuOptions.OnChange`, which stores and applies) only while the slider is active:
 a set on a page that is not shown does not store. Stored: Fov = 60 + 35 v, volumes

@@ -115,7 +115,9 @@ namespace ForestOverlay.Modules
 
         /// The runner back at `p`: cave state first (as a teleport does),
         /// then position and look. Says what was done, for the log line.
-        public string PutBack(Place p)
+        /// `beforeEquip`: run between emptying the hands and filling them (the watcher's item counts,
+        /// T-1350); at once when there are no hands to put back.
+        public string PutBack(Place p, Func<string> beforeEquip = null)
         {
             _labHold++;
             string note = CaveNow().Same(p.Cave) ? "" : SwitchCave(p.Cave);
@@ -133,7 +135,8 @@ namespace ForestOverlay.Modules
             if (!Ctx.Player.MoveTo(p.Position, Quaternion.Euler(0f, p.Yaw, 0f))) return "no player ref";
             Ctx.Bridge.EndFall();
             Ctx.Bridge.ApplyLook(Ctx.Player.Transform, p.Yaw, p.Pitch);
-            if (_savestates != null) _savestates.PutHandsBack(p.Hands);
+            if (_savestates != null && p.Hands != null) _savestates.PutHandsBack(p.Hands, beforeEquip);
+            else if (beforeEquip != null) note += (note.Length > 0 ? ", " : "") + beforeEquip();
             return "at (" + p.Position.x.ToString("0.0") + ", " + p.Position.y.ToString("0.0") + ", " + p.Position.z.ToString("0.0") +
                    "), " + p.Cave.Describe() + (note.Length > 0 ? " - " + note : "");
         }

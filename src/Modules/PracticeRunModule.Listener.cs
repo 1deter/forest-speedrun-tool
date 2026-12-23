@@ -105,6 +105,8 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.Armed(string cause)
         {
+            // A Go too: nothing holds him there, a held key walks him off.
+            if (RestartHold.PrimesFirstInput(cause)) AwaitFirstInput();
             MaybeFetchBoard();
             WarmFigureForRun();
             _lssDirty = true;   // re-read the linked file if it changed

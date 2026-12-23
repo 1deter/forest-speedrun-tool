@@ -115,12 +115,21 @@ concept before changing its feature. Where the code lives:
   ground, T-0568; the pause menu keeps its mouse, T-0569) (`HoldsPlayerKeepInput`: the lock, but the
   game's input stays on so the reader works) and the clock gets dt 0,
   also on the input frame, so it resumes at exactly the restored time
-  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list);
+  (or 0). Released by `WorldEvents.AnyInputNow` (the first-input list), where the
+  clock waits for the first input only in the frame the clock starts, so he
+  is never free with it standing (T-1389, `HoldAndClockTests`);
   ended by a death, leaving the segment, no reader, or 2 s of a cursor
   with no window / pause menu. A toast says why you are held. Log:
   `Run '<id>': held after the restart` / `hold ended (<reason>)`.
+  A key held through the restart counts: the first-input event stays primed
+  from the placement (a Go too) until it has fired, so he never moves with
+  the clock standing. The restart key's own press and a click or key still
+  down from a menu count only once released; movement always counts
+  (T-1346, `Data/FirstInputGate`, `InputGuard`). At a spot on the ground he
+  stands through the wait: no fall, no landing (T-1347).
 - **A finish shows the results panel** (`Data/RunResults`), auto-restart
-  or not; it closes when the next run's clock starts. A run resumed from
+  or not; it closes when the next run's clock starts, or as he restarts
+  into the wait for the first input (T-1355; not the auto-restart). A run resumed from
   a checkpoint gets one too: only the rows it ran, golds among them, "from
   checkpoint N - practice, not a PB" (author, 2026-10-15, T-0036). The
   auto-restart's 1.2 s toast shows only with `[Splits] ResultsPanel` off.
@@ -155,14 +164,30 @@ concept before changing its feature. Where the code lives:
   jump clips an edge (T-0088).
 - **Triggers** (`zone`, `box`, `item`, `event`, `manual`) are the spine —
   splits, segment bounds and eventually autosplits are all "a trigger fired".
-  Item triggers can be **relative** (`+3` = three more than at the start).
-  A new start / end / checkpoint is a 3 m **box** facing the player's look;
+  An item trigger is **any change** of that item's count (`item 37 change`,
+  T-1340; decisions.md *Spot editing: first input, item change*): gained,
+  lost, the first one. It counts from what was held when the clock started,
+  then from each split that counted the item; an item taken before its
+  checkpoint came up splits as the checkpoint does, used up again or not
+  (a change is remembered until a split counts it). While a restore is
+  still putting its items back in the hands (`SavestateBridge.HandsSettling`,
+  `LoadStep.HandsPending`) no item change is judged and the held item coming
+  back is none (`ItemSnapshot.Track`); a pickup in that moment is not seen
+  either. Counts are the game's
+  `AmountOf(id, false)` plus an item on its way to a hand, asked every frame
+  (`Game/ItemCounts`): an equip is no change and a pickup counts at the E
+  press. Older spots' amount rules (`>= 3`, relative `+3` = three more than
+  at the start) still load and fire; the editor shows the rule in a row with
+  USE ANY CHANGE. A timed spot's clock starts on the **first input**
+  unless a start zone is drawn in the world editor (its remove key puts the
+  first input back); Practice > EDIT's Kind lists are FIRST INPUT / ITEM /
+  EVENT for the clock and ITEM / EVENT / KEY for a split - no ZONE, no key
+  start (`Data/TriggerKinds`); a zone row has EDIT IN THE WORLD, no fields.
+  A new end / checkpoint is a 3 m **box** facing the player's look;
   the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
-  are read only: an existing one keeps working, drawing and its own button
-  and fields, nothing makes a new one (author, 2026-12-16, T-0782); a shape
-  button changes only the shape of a zone (place and facing stay, **Here**
-  moves it) - a trigger that was item / event / manual takes the player's
-  place (author, 2026-11-28, T-0486). Which zones are drawn (ALL / NEXT
+  are read only: an existing one keeps working and drawing, nothing makes
+  a new one (author, 2026-12-16, T-0782) and, since T-1340, nothing types
+  one's fields either: redrawn in the world editor it becomes a box. Which zones are drawn (ALL / NEXT
   ONLY - during a run the trigger that fires next - / OFF) is a row on
   Views > WORLD (T-0782).
   **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in
@@ -192,6 +217,11 @@ concept before changing its feature. Where the code lives:
   Practice only, refused in run mode.
   `event` triggers fire from `Game/GameEvents`; the segment editor steps
   through the known names with `<` `>`.
+- **A zone holds while any part of the body touches it** (author,
+  2026-12-22, T-1348; `Data/PlayerBody`, tested): an upright cylinder round
+  the player object, feet to head, lower when crouched, 0.66 m round
+  him. Entering fires at the first touch; a start zone he spawns in
+  starts the clock when the middle of the body leaves it. Why not the hitbox or the bones: decisions.md.
 - **Split order** (`Data/SplitSequence`, v0.22.7, tested): the start fires
   on *crossing*; checkpoints fire **in order**, and **the end only once all
   have fired** (reached early, it says which checkpoint is missing; F12
@@ -503,9 +533,11 @@ concept before changing its feature. Where the code lives:
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
-  rebreather, the warm suit; T-1135, T-1141), equipped from the restored
-  bag; health, stamina, energy, food and water
-  are the runner's from WATCH again (T-1181); the inventory of the restored start stays. The time of day,
+  rebreather, the warm suit; T-1135, T-1141), equipped from their own bag:
+  the inventory is the runner's from WATCH again, item counts set back
+  before the hands are filled (author, 2026-12-22, T-1350; logs are not an
+  inventory item and stay the start's); health, stamina, energy, food and
+  water are the runner's from WATCH again (T-1181). The time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
   move as recorded, in the picture alone; at the end

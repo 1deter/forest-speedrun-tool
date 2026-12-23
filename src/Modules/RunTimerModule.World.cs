@@ -31,11 +31,11 @@ namespace ForestOverlay.Modules
                 return;
             }
             _sky = new SkyReader(ctx.Log);
-            Run.Recorder.PropSource += ReadSky;
+            Run.Recorder.PropSource += Counted("sky", ReadSky);
             WorldWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            Run.Recorder.PropSource += WorldWatch.Read;
+            Run.Recorder.PropSource += Counted("trees", WorldWatch.Read);
             PartWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, ctx.Player);
-            Run.Recorder.PropSource += PartWatch.Read;
+            Run.Recorder.PropSource += Counted("moving parts", PartWatch.Read);
             _worldWatched = true;
         }
 
