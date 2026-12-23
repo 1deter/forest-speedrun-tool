@@ -134,7 +134,7 @@ namespace ForestOverlay.Modules
             if (hands == null) return;
             Func<bool> older = OlderThanNewest();
             int seq = ++_handsSeq;
-            Func<bool> stale = delegate { return older() || seq != _handsSeq || _busy || Ctx.Run.Active; };
+            Func<bool> stale = delegate { return older() || seq != _handsSeq || (_busy && !_capturing) || Ctx.Run.Active; };
             _handsBackStale = stale;
             _handsReturning = hands;
             Ctx.Runner.StartCoroutine(Late(HandsBackUntilDone(stale, _bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
@@ -149,7 +149,12 @@ namespace ForestOverlay.Modules
 
         private IEnumerator HandsBackUntilDone(Func<bool> mine, IEnumerator body)
         {
-            try { while (body.MoveNext()) yield return body.Current; }
+            try
+            {
+                // A capture under way reads the bag and the hands: it ends first (T-1362).
+                while (_busy && _capturing) yield return null;
+                while (body.MoveNext()) yield return body.Current;
+            }
             finally { if (_handsBackStale == mine) _handsBackStale = null; }
         }
 
@@ -452,6 +457,14 @@ namespace ForestOverlay.Modules
         {
             if (RefusedInRun("capture", after)) return;
             if (_busy) { if (after != null) after("a savestate action is still running"); return; }
+            // A replay just ended and the bag is still the replayed start's: a capture now would save
+            // that one, and it used to stop the put-back, so his own things were lost (T-1362).
+            if (PuttingHandsBack)
+            {
+                SetStatus("not captured: your items are still coming back from the replay, try again");
+                if (after != null) after("your items are still coming back from the replay, try again");
+                return;
+            }
             if (PlayerRef.AtTitleScreen)
             {
                 SetStatus("capture unavailable: no player (load a game first)");
