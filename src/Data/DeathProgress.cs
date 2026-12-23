@@ -32,12 +32,13 @@ namespace ForestOverlay.Data
 
         /// How often HudGui.ShowHud(true) is due to end a death. ShowHud is a counter
         /// (each hide needs its own show) and a drowning queues one KillMeFast per hit,
-        /// each hiding the HUD again: from `now` back to what it was `before` the death.
-        /// Either unknown (-1): once, as the game's own wake-up.
-        public static int HudShows(int before, int now)
+        /// each hiding the HUD again. All `hides` are taken back, a book's open at the
+        /// death too: ending the death leaves the book's view, so nothing closes it later.
+        /// At least once, as the game's own wake-up (also when unknown, -1); a show too
+        /// many does nothing, the counter stops at 0.
+        public static int HudShows(int hides)
         {
-            if (before < 0 || now < 0) return 1;
-            return now > before ? now - before : 0;
+            return hides > 1 ? hides : 1;
         }
 
         /// What shows the death still playing, for the log; "" when nothing

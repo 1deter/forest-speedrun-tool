@@ -175,7 +175,7 @@ Uploads off, practice file, On death = the game's own death. `Stats.HitShark 55`
 - The same with the restart 9 s after the bites (dead camera on): `GameOver pending`, the same result.
 - The same after a real drowning (stay under until dead), 3 s and 9 s after the death: the HUD (health, messages) is back both times, and nothing kills for 20 s. Swim again afterwards: air drains and comes back as always.
 - A spot with no saved start, and a Go: two bites, then the key 3 s later: moved there, health 100, no dead camera, no title for 20 s.
-- Open the book, two bites, restart 9 s later: the HUD is back, and stays right after opening and closing the book.
+- Open the book, two bites, restart 3 s later, and again with 9 s: the HUD is back both times, and stays right after opening and closing the book. The same once with a death on land (a fall) and the book open.
 - Die again at the spot after each: it counts as a new death.
 
 ## T-1602 One drowning is one death

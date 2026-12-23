@@ -63,15 +63,11 @@ namespace ForestOverlay.Game
         private static int _cullingMask;
         private static float _near, _far;
 
-        // HudGui's count of hides when the death started; -1 = not known.
-        private static int _hudBefore = -1;
-
         /// DeathHooks: the game's own death is about to play.
         public static void Started()
         {
             try
             {
-                _hudBefore = HudHides(Static(SceneType(), "HudGui"));
                 Camera cam = Static(LocalPlayer(), "MainCam") as Camera;
                 if (cam == null) return;
                 _cullingMask = InventoryCamHold.Mask(cam);
@@ -85,7 +81,6 @@ namespace ForestOverlay.Game
         /// A load finished: a new player, nothing of an earlier death.
         public static void Forget()
         {
-            _hudBefore = -1;
             _haveCam = false;
         }
 
@@ -362,8 +357,7 @@ namespace ForestOverlay.Game
         {
             object hud = Static(SceneType(), "HudGui");
             if (hud != null)
-                for (int n = DeathProgress.HudShows(_hudBefore, HudHides(hud)); n > 0; n--) Call(hud, "ShowHud", true);
-            _hudBefore = -1;
+                for (int n = DeathProgress.HudShows(HudHides(hud)); n > 0; n--) Call(hud, "ShowHud", true);
             object scene = Get(stats, "sceneInfo");
             if (scene != null) Call(scene, "EnableMusic");
         }

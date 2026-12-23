@@ -53,15 +53,14 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
-        [InlineData(0, 5, 5)]    // a drowning: one hide per hit
-        [InlineData(1, 2, 1)]    // died with the book open: its own hide is the book's to take back
-        [InlineData(0, 0, 0)]    // restarted before the dead camera
-        [InlineData(1, 0, 0)]    // the book closed meanwhile
-        [InlineData(-1, 3, 1)]
-        [InlineData(0, -1, 1)]
-        public void TheHudComesBackToWhatItWas(int before, int now, int shows)
+        [InlineData(5, 5)]     // a drowning: one hide per hit
+        [InlineData(2, 2)]     // died with the book open: its hide too, nothing closes it later
+        [InlineData(1, 1)]
+        [InlineData(0, 1)]     // before the dead camera: harmless, the counter stops at 0
+        [InlineData(-1, 1)]    // unknown
+        public void EveryHideOfTheHudIsTakenBack(int hides, int shows)
         {
-            Assert.Equal(shows, DeathProgress.HudShows(before, now));
+            Assert.Equal(shows, DeathProgress.HudShows(hides));
         }
 
         [Fact]
