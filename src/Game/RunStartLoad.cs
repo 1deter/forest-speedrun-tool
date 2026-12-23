@@ -40,6 +40,11 @@ namespace ForestOverlay.Game
     //    ended the run - bridge, 2026-12-02). TitleLoad.Clear then sets the
     //    slot to none (a later in-game save asks before overwriting any slot).
     //
+    // 0. While another load runs (a death's reload, the menu's Continue)
+    //    the start waits for its end (T-1560, Data/NestedLoad): a load begun
+    //    inside another left Time.fixedDeltaTime at the load's 9, and the
+    //    player could not walk until the game was restarted.
+    //
     // A NEW-GAME preset (T-0595, Data/RunPreset.IsNewGame) is not a load:
     // it goes to Game/NewGameStart (the game's own New Game, the spawn
     // pinned, the opening fast-forwarded under a cover). Busy and Tick
@@ -66,6 +71,9 @@ namespace ForestOverlay.Game
         private float _since;
         private string _what = "";
         private readonly NewGameStart _newGame;
+        private readonly NestedLoad _step = new NestedLoad();
+        private RunPreset _waiting;   // asked while another load runs: starts after it
+        private float _waitSince;
 
         public RunStartLoad(ManualLogSource log, string harmonyId)
         {
@@ -79,7 +87,7 @@ namespace ForestOverlay.Game
             catch (Exception ex) { _log.LogWarning("Run start: " + ex.Message); }
         }
 
-        public bool Busy { get { return _busy || _newGame.Busy; } }
+        public bool Busy { get { return _busy || _waiting != null || _newGame.Busy; } }
 
         /// A new-game start's cover is up: Plugin.OnGUI draws it first.
         public bool CoverNow { get { return _newGame.CoverNow; } }
@@ -131,6 +139,52 @@ namespace ForestOverlay.Game
 
         public void Start(RunPreset preset, Action<string> done)
         {
+            if (preset != null && !Busy && (GameLoading.UnderWay || IsDeserializing()))
+            {
+                _waiting = preset;
+                _done = done;
+                _waitSince = Time.realtimeSinceStartup;
+                _step.Wait();
+                _log.LogInfo("Run start: '" + preset.Name + "' waits for the load under way.");
+                return;
+            }
+            StartNow(preset, done);
+        }
+
+        // Each frame while a start waits: go once the load before it is over.
+        private void TickWaiting()
+        {
+            float waited = Time.realtimeSinceStartup - _waitSince;
+            bool go = _step.MayStart(GameLoading.UnderWay || IsDeserializing());
+            if (!go && waited <= Timeout) return;
+            RunPreset preset = _waiting;
+            Action<string> done = _done;
+            _waiting = null;
+            _done = null;
+            if (go)
+            {
+                _log.LogInfo("Run start: '" + preset.Name + "' waited " + waited.ToString("0.0") + " s for the load before it.");
+                StartNow(preset, done);
+                return;
+            }
+            string error = "the load before it did not finish within " + Timeout.ToString("0") + " s";
+            _log.LogWarning("Run start: '" + preset.Name + "' did not start - " + error + ".");
+            if (done != null) done(error);
+        }
+
+        // No load runs: a physics step that is still a load's goes back.
+        private void MendStep()
+        {
+            float was = Time.fixedDeltaTime;
+            float back = _step.StuckAt(was);
+            if (back <= 0f) return;
+            Time.fixedDeltaTime = back;
+            _log.LogWarning("Run start: the physics step was left at " + was.ToString("0.###") + " s by a load - put back to " + back.ToString("0.0000") + " s.");
+        }
+
+        private void StartNow(RunPreset preset, Action<string> done)
+        {
+            if (!Busy) MendStep();
             if (preset != null && preset.IsNewGame)
             {
                 string why = _busy ? "a run start is already loading" : _newGame.Start(preset, done);
@@ -211,6 +265,7 @@ namespace ForestOverlay.Game
         public void Tick()
         {
             _newGame.Tick();
+            if (_waiting != null) { TickWaiting(); return; }
             if (!_busy) return;
             float took = Time.realtimeSinceStartup - _since;
             bool finished = GameLoadFinished();
@@ -235,6 +290,7 @@ namespace ForestOverlay.Game
             _busy = false;
             TitleLoad.Clear();
             TitleLoad.RunStartLoading = false;
+            if (error == null) MendStep();
             if (error == null) _log.LogInfo("Run start: " + _what + " " + note + ".");
             else _log.LogWarning("Run start: " + _what + " failed - " + error + detail + ".");
             Action<string> done = _done;

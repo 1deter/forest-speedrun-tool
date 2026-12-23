@@ -114,3 +114,15 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 - `d2c8ec19` **A board's VS PB column follows the local PB at once.** Upload off, a runner with a finished run that is not on the site. Open the category: VS PB is filled as soon as the runs are read. Beat it, open the category again: every difference is against the new time.
 - `826eaa67` **ADD KEY of the input overlay ends when its page is left.** overlay on, Edit HUD > Input overlay > ADD KEY, click the page's title to go back, Profile > RENAME, type K: no K in the overlay's block. ADD KEY and then K on the page itself still adds it.
 - `fe2f7d02` **A best time on the ONLINE spot list never reads 0:60.00.** the ONLINE list still shows every best as minutes and seconds with two decimals; the rounding itself is proved by the test.
+
+## T-1560 F7 during a death's reload: the player could not walk (run file alone, uploads off)
+
+- **The run start waits for the load.** On death RESTART, Continue a save, no attempt open, a category with a run save picked. Die, press F7 about 3 s later while the save reloads. The log says `Run start: '<name>' waits for the load under way`, then `waited N s for the load before it`, then the run's own load. In game `Time.fixedDeltaTime` reads 0.0167, W moves the player, the attempt has no flag. F7 again: the same. No line `the physics step was left at`.
+- The same with a new-game category picked, and once at the title: Continue a save and press F7 while its loading screen is up.
+- **A left-over step heals.** With a game loaded set `Time.fixedDeltaTime` to 9 over the bridge, press F7: `the physics step was left at 9 s by a load - put back to 0.0167 s`, the player walks.
+- Practice file: Full load a savestate from the Practice tab while a save is still loading: refused, "the game is already loading"; once loaded it works as before.
+
+## T-1561 An aborted run's time counted the next load
+
+- Run save category, automatic restart on death: start, move, die after 2 to 3 s. The log's `unfinished after` is the time at the death, not about 10 s, and names `death`. The same for F7 during a run (`reset`), Esc > quit to the title (`title screen`) and a new-game category's death: the clock stops and reads ABORTED until the next start.
+- A finished run is still kept as finished, with its time.

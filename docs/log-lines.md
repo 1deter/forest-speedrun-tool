@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1765 log calls.
+338 prefixes from 1769 log calls.
 
 ## `ActionRecorder`
 
@@ -2726,7 +2726,10 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 - warning `<prefix>: rain bonus reset failed: <ex.Message>` *(declared)*
 - info `<prefix>: title listeners subscribed again (game settings, account, achievements).` *(declared)*
 - warning `Run start: '<..>' did not start - <error>.`
+- warning `Run start: '<preset.Name>' did not start - <error>.`
 - warning `Run start: '<preset.Name>' did not start - <why>.`
+- info `Run start: '<preset.Name>' waited <..> s for the load before it.`
+- info `Run start: '<preset.Name>' waits for the load under way.`
 - info `Run start: <_what> (<..>) loading through the game's own load <..>.`
 - info `Run start: <_what> <note>.`
 - warning `Run start: <_what> failed - <error><detail>.`
@@ -2734,6 +2737,7 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 - info `Run start: <prefabs>.`
 - warning `Run start: continuation failed: <ex.Message>`
 - warning `Run start: the game's load members were not all found (Resume <..>, FinishGameLoad <..>, GameSetup <..>) - run spots cannot start.`
+- warning `Run start: the physics step was left at <..> s by a load - put back to <..> s.`
 
 ## `Run start error`
 

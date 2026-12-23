@@ -469,6 +469,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 81. **A carried object is saved where its parent puts it** - a pushed sled is the player's child (restored near the origin); read what an action parents / destroys and look at the object after a restore. [judgement]
 84. **The same game call can need setup only one entry path does** - `LoadSavedLevel` from the title screen hung (no prefab list); drive the menu's own path (`Game/TitleLoad`). [judgement]
 87. **An exit is an event, not a flag** - our tp out of the endgame cleared `IsInEndgame` only; the game's `ExitEndgame` event also turns the sun back on. Invoke the trigger's UnityEvents; test from a save loaded inside. [judgement]
+141. **Never start a load inside a load** - the second keeps the first's `Time.fixedDeltaTime` 9 and the player cannot walk, in every later load too; `IsDeserializing` does not cover the whole load, ask `GameLoading.UnderWay` (T-1560). [check: NestedLoadTests]
 
 ### Performance and rendering
 

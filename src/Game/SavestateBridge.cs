@@ -1056,7 +1056,8 @@ namespace ForestOverlay.Game
         public string RestoreWithLoad(string data, string difficulty, string baseDifficulty)
         {
             if (!Resolve() || _loadSavedLevel == null) return "LevelSerializer.LoadSavedLevel not found";
-            if (IsDeserializing) return "the game is already loading";
+            // A load inside a load leaves the physics step at the load's 9 s (T-1560).
+            if (IsDeserializing || GameLoading.UnderWay) return "the game is already loading";
             SlotReload.CountRestore();
 
             string prep = PrepareContinue(difficulty, baseDifficulty);

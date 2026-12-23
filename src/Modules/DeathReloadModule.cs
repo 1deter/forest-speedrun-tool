@@ -273,6 +273,7 @@ namespace ForestOverlay.Modules
         {
             ReloadPending = false;
             _pendingQuickLoad = false;
+            _pendingInGameLoad = false;   // not begun yet: it would start inside the run start's load (T-1560)
         }
 
         private void OnHandled(DeathKind kind, DeathAction action)
