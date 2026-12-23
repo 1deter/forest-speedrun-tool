@@ -283,7 +283,7 @@ namespace ForestOverlay.Modules
             int before = all.Count;
             for (int i = all.Count - 1; i >= 0; i--)
                 if (string.Equals(all[i].Id, incoming.Id, StringComparison.OrdinalIgnoreCase)) all.RemoveAt(i);
-            string err = all.Count != before ? WebWrite(all) : null;
+            string err = all.Count != before || _webUnread != null ? WebWrite(all) : null;
             if (err != null) { Say(entry, "Not saved: " + err); return; }
 
             err = practice.TakeOwnFromWebsite(incoming);
@@ -348,7 +348,7 @@ namespace ForestOverlay.Modules
             int before = all.Count;
             for (int i = all.Count - 1; i >= 0; i--)
                 if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) all.RemoveAt(i);
-            if (all.Count == before) { entry.Added = false; WebRelabel(); return; }
+            if (all.Count == before && _webUnread == null) { entry.Added = false; WebRelabel(); return; }
             string err = WebWrite(all);
             if (err != null) { Say(entry, "Not saved: " + err); return; }
             // Its start state goes with it - unless the id is in the
@@ -394,15 +394,22 @@ namespace ForestOverlay.Modules
 
         private string WebPath { get { return Path.Combine(_segmentsDir, SiteSpots.SegmentFile); } }
 
+        private string _webUnread;   // why the last WebRead failed; its empty list must not be written back
+
         private List<Segment> WebRead()
         {
             List<Segment> list = new List<Segment>();
+            _webUnread = null;
             try
             {
                 if (File.Exists(WebPath))
                     list.AddRange(SegmentFormat.ParseAll(File.ReadAllLines(WebPath, Encoding.UTF8), null));
             }
-            catch (Exception ex) { Ctx.Log.LogWarning("Website spots: " + SiteSpots.SegmentFile + " unreadable: " + ex.Message); }
+            catch (Exception ex)
+            {
+                _webUnread = ex.Message;
+                Ctx.Log.LogWarning("Website spots: " + SiteSpots.SegmentFile + " unreadable: " + ex.Message);
+            }
             return list;
         }
 
@@ -418,13 +425,14 @@ namespace ForestOverlay.Modules
         /// Practice tab; an error text, or null.
         private string WebWrite(List<Segment> all)
         {
+            if (_webUnread != null) return _webUnread;
             try
             {
                 if (all.Count == 0) { if (File.Exists(WebPath)) File.Delete(WebPath); }
                 else
                 {
                     if (!Directory.Exists(_segmentsDir)) Directory.CreateDirectory(_segmentsDir);
-                    File.WriteAllText(WebPath, SiteSpots.SegmentFileText(all), Encoding.UTF8);
+                    SafeFile.WriteAllText(WebPath, SiteSpots.SegmentFileText(all), Encoding.UTF8);   // a full disk leaves the old file
                 }
                 PracticeModule practice = Host.Find<PracticeModule>();
                 if (practice != null) practice.ReloadCommunity();
