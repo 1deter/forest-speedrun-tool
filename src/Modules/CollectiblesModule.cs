@@ -202,9 +202,28 @@ namespace ForestOverlay.Modules
 
         private static void Nothing() { }
 
+        private readonly SeenScope _seenScope = new SeenScope();
+        private static readonly System.Func<bool> IsNewGame = RunIntegrity.IsNewGame;
+
+        // The finds of the game before do not count in this one: the list
+        // starts empty with a new attempt or a new game, and what the player
+        // holds is ticked by the refresh right after.
+        private void ForgetLastGame()
+        {
+            bool title = PlayerRef.AtTitleScreen;
+            if (!_seenScope.Over(Ctx.Run.Attempt, title, Ctx.Player.Found && !title, IsNewGame)) return;
+            int had = _list.SeenCount;
+            _list.ForgetSeen();
+            _listSrc.Reset();   // the first reading is silent
+            _blocks = null;
+            _nextRefresh = 0f;
+            if (had > 0) Ctx.Log.LogInfo("Collection list: " + had + " item(s) found in the last game forgotten - a new one began.");
+        }
+
         public override void Tick()
         {
             float now = Time.unscaledTime;
+            ForgetLastGame();
             bool held = PeekHeld;
             if (held && !_peeking) _nextRefresh = 0f;   // the freshest reading at the press
             bool refreshed = TickRefresh(now);

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1722 log calls.
+336 prefixes from 1723 log calls.
 
 ## `ActionRecorder`
 
@@ -280,12 +280,13 @@ Written by CollectiblesModule.cs; info.
 ## `Collection list`
 
 Meaning: The 100% collection checklist: loaded, and names that matched no item.
-Written by BepLog.cs, CollectionList.cs; info / warning.
+Written by BepLog.cs, CollectionList.cs, CollectiblesModule.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - info `Collection list: <Status>`
 - info `Collection list: <Unresolved> name(s) did not match an item.`
+- info `Collection list: <had> item(s) found in the last game forgotten - a new one began.`
 
 ## `Collection list failed`
 
