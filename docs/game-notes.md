@@ -139,7 +139,9 @@ T-1110; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
 there it writes Locked + hidden with `IsMouseLocked` false too, whenever its
 `_active` is false or the pointer is visible, and shows `HudGui.MouseSprite`.
 An overlay window over them got no clicks (seen in game); `Game/CursorShield`
-skips the method there while a window is open.
+skips the method there while a window is open, and in any view on a frame
+where the game locked the mouse after the window's `Update` freed it (one
+locked `LateUpdate` recentres the pointer; T-1016, from IL, not seen live yet).
 
 ### The inventory's 60 fps cap and the sprite cursor (IL + bridge + SendInput, 2026-12-12, T-0517)
 
@@ -1228,7 +1230,7 @@ All in `PlayerStats` (IL):
 | `Fell` | `Health -= 200`; if `<= 0`, `Dead = true` → `KillPlayer`. No IL callers — sent by name, from fall triggers |
 | `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112) |
 | `CheckStats` / `RechargeHealth` | **The last stand re-arms**: `CheckStats` (every 2 s) starts `Invoke("RechargeHealth", 12)` while `Health <= 10` (not while `Run`); it sets `Health = 11` (`HealthTarget` stays). 11 is above the grey zone, so the next would-be-lethal enemy hit is clamped to 1 again. Bridge 2026-10-08 (T-0044, god mode off, `hitFromEnemy 28` calls): 100 -> 72 -> 44 -> 16 -> 1, 12-14 s later 11, another 28 -> 1, alive. Only a hit while `Health <= 10` kills - why "the bar was empty, then I died a few hits later" (author, Megan fight, 2026-09-27): Megan hits for 28 (live) |
-| `DeathInWater` | drowning; `Invoke("KillMeFast", 7)` — **always** a real death |
+| `DeathInWater(int)` | drowning (`CheckDeath` hands it 0) or a shark's kill (`HitShark` hands it the bite's 55), no other caller; `Dead` stays unset in single player; `Invoke("KillMeFast", 7)` — **always** a real death |
 | `KillMeFast` | death animation, `Invoke("GameOver", …)`, `KillPlayer` |
 | `KillPlayer` | `DeadTimes++`. SP: in the endgame and `IsFightingBoss` → `EndgameWakeUp`; `DeadTimes > 1` → dead cam, `Cheats.PermaDeath` deletes the save, `Invoke("GameOver", 6)`; otherwise the **capture** (wake in a cave) |
 | `GameOver` | `SceneManager.LoadScene("TitleScene")` |
@@ -3674,7 +3676,13 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 - **Racks and gardens hold copies made in that moment:** `WeaponRackSlot._storedItemGO`
   (a stripped copy of the held or inventory item, with a random jitter),
   `Garden.SpawnDirtPile` puts a pooled `GardenDirtPile` under one of `GrowSpots[]`
-  (IL, tasks/notes/pc-2026-12-22-il/world-1-trees-pickups.md).
+  (IL, tasks/notes/pc-2026-12-22-il/world-1-trees-pickups.md). A hung bow is a
+  `SkinnedMeshRenderer` whose own transform is about 1 km off: its bones say
+  where it is. `MultiItemRack` (`ArmorMannequinBuilt`, `FoodHolderLarge_Built new`,
+  script on `Trigger`): `_slots` (`SlotInfo[]`), each with `_slotTr`, and by IL
+  `_items[]._renderers`; `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
+  gets `Cook` objects by IL (the rest live 2026-12-23,
+  tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
@@ -3692,7 +3700,7 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   (`BuildingHealth.Collapse`) lets them go as bodies for 5 s.
 - **A piece put into a blueprint:** `Craft_Structure.AddIngrendient_Actual`;
   `_requiredIngredients[]._subIngredients[]._renderers[]` get the sub
-  ingredient's `_material` in order. **Rabbit cage** `RabbitCage`: the first
+  ingredient's `_material` in order, and layer 21 (IL). **Rabbit cage** `RabbitCage`: the first
   n of `RabbitRender[]` are on (`AddRabbit`, `TakeRabbit`).
 - **Rides:** the raft moves by `RaftPush._rb` (`onRaft` as he takes the oar);
   the sled's root hangs on the player while pushed; the glider in the hands

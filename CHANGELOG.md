@@ -9,6 +9,15 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.496 - 2026-12-23
+
+- Fixed: Replays show bows on a weapon rack, food on a food holder, and meat or fish on a drying rack as they were in the run. Known: some buildings far from where you stand can be missing.
+- Fixed: A shark's kill ends the run's time, like any other death. Known: a restart in the first seconds after a shark's kill or a drowning can still end at the title screen.
+- Fixed: The pointer no longer jumps to the middle of the screen when you die behind an open window.
+- Fixed: The mouse works on the title screen when a window you opened in the game is closed there.
+- Fixed: In a replay all logs of an old gate move with it, and a stick put into a blueprint has its own colour. Known: a stick that is still in the blueprint when you watch shows from the start.
+- Fixed: Plants in a garden, unchecked in v0.24.495, are now checked in the game.
+
 ## v0.24.495 - 2026-12-23
 
 - Changed: The run timer keeps exact time on long runs, at any frame rate. Runs over about 30 minutes read slightly differently from before; saved times stay as they are. Known: no long run has been timed in the game yet.

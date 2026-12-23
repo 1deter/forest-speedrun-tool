@@ -2,6 +2,22 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 40)
+
+- **2026-12-23 (project mode: merge thread, batch 39; v0.24.495
+  pre-release, .442-.495 wait for the promote):** released exact time on long
+  runs (T-1395, T-1595), sinkhole restarts (T-1593, PR 177), the used gate
+  and doors in replays (T-1582), weapons on racks and gardens (T-1583), the
+  command line's answers (T-1591), and our own patch no longer named as a mod
+  (T-1596, on the site T-1597). Passed in game at c8c603312 and 645778b6a.
+  Known: a bow on a rack is missing and a stick in a blueprint is black in
+  replays; a gate from before the run, shut since, keeps its outer logs shut.
+  Owed in game: a long run (T-1395, T-1595), plants in a garden, a stew in
+  T-1552, most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394,
+  T-1407, T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI
+  in T-1387. Next: T-1598 (a shark's kill ends the run), T-1584 (the bow).
+  Parked: docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 39)
 
 - **2026-12-23 (project mode: merge thread, batch 38; v0.24.494

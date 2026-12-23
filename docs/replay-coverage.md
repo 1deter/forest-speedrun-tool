@@ -19,6 +19,8 @@ save, so what it brings back is mostly the game's doing.
 prompts and menus in replays" (T-1190 to T-1196). *World* = "Show world
 changes in replays" (T-1210 on). **nobody** = open.
 
+Teammates in a co-op run (after 1.0): [`co-op-replays.md`](co-op-replays.md).
+
 Where it comes from: `savestates.md`, `run-audit-and-replays.md`, the
 keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 `AttemptFormat.cs`), the replay (`src/Modules/PracticeRunModule.*`).
@@ -94,20 +96,20 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
+| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game); a stick put in was black, brown since T-1585 (the same) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
 | Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
 | Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
-| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211; a defensive wall's gate that stood before the run turns (T-1227, one leaf seen in game); one built in the run opens by itself too (T-1580, seen in game); a built door's leaf (T-1581, seen in game); a gate built and used in the run while it still stands, and a door left open in the watcher's world shut until the run opens it (T-1582, not yet seen in game); one the run never touched stands as the watcher left it (I-0628) |
+| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211; a defensive wall's gate that stood before the run turns (T-1227, one leaf seen in game); one built in the run opens by itself too (T-1580, seen in game); a built door's leaf (T-1581, seen in game); a gate built and used in the run while it still stands, and a door left open in the watcher's world shut until the run opens it (T-1582, seen in game); an old gate that stands the other way here turns with all its logs (T-1585, not yet seen in game); one the run never touched stands as the watcher left it (I-0628) |
 | Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
 | The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); slide shows and card readers' lamps (T-1220, the same); the artifact's colour and light switches missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
 | Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
 | Traps set and sprung | mostly | ? | ? | sprung as recorded, a spike trap built in the run also as it is set (T-1213, T-1580, not yet seen in game); trip wires (T-1220, the same); a trap set again stands sprung until then (I-0427) |
-| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap (T-1220, the same); weapon racks and garden beds since T-1583, new runs only, not yet seen in game; on a raft that rides on, what hangs on its rack stays where the rack last stood still; armour and food racks and a drying rack's meat missing (I-0428) |
+| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap (T-1220, the same); weapon racks (guns seen in game) and garden beds since T-1583, a bow and the armour, food and drying racks since T-1584, new runs only, not yet seen in game; on a raft that rides on, what hangs on its rack stays where the rack last stood still |
 | Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | a raft built in the run that floated on by itself and still stands is seen too early and twice; they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, seen in game); past nightfall the moon, the night's brightness and sounds too (T-1221, not yet seen in game) |
