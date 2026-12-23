@@ -67,7 +67,7 @@ namespace ForestOverlay.Tests
             // Steam is asked only after the game is gone and Steam no longer marks it running.
             Assert.True(a.IndexOf("steam://rungameid/242760") > a.IndexOf(":gone"));
             Assert.True(a.IndexOf("steam://rungameid/242760") > a.IndexOf(@"HKCU\Software\Valve\Steam\Apps\242760"));
-            Assert.True(a.IndexOf("IMAGENAME eq TheForest.exe") > a.IndexOf("steam://"));
+            Assert.True(a.IndexOf("IMAGENAME eq TheForest.exe", a.IndexOf(":up\r\n")) > a.IndexOf("steam://"));
             Assert.Contains(@"cd /d ""C:\Games\The Forest""", a);
             Assert.Contains(@"start """" ""C:\Games\The Forest\TheForest.exe""", a);
         }

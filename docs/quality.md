@@ -313,7 +313,7 @@ Paths: `scripts/{all-blueprints,fake-src}.py` `src/Modules/{BridgeModule,Practic
 
 ### Release and updater
 
-Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModApi.cs` `src/Modules/UpdateModule.cs` `src/Data/{ReleaseHashes,ReleaseJson,ProfileSwitch,ShippedData,UpdateStaging,UpdateView,ChangeLines,UpdateUrls,StallTimeout}.cs` `patcher/` `site/ForestSite/wwwroot/install.ps1` `scripts/{bump.py,deploy.ps1,promote.py}` `.github/workflows/build.yml` `CHANGELOG.md` `docs/areas/release.md`
+Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/{ModApi,SteamState}.cs` `src/Modules/UpdateModule.cs` `src/Data/{ReleaseHashes,ReleaseJson,ProfileSwitch,ShippedData,UpdateStaging,UpdateView,ChangeLines,UpdateUrls,StallTimeout}.cs` `patcher/` `site/ForestSite/wwwroot/install.ps1` `scripts/{bump.py,deploy.ps1,promote.py}` `.github/workflows/build.yml` `CHANGELOG.md` `docs/areas/release.md`
 
 - Verification **A**: ReleaseJson (16), UpdateStaging (8), UpdateUrls (18:
   the GitHub addresses unchanged, the Dev base override), `test_bump.py`;
