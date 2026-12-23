@@ -10,7 +10,8 @@ concept before changing its feature. Where the code lives:
   teleport; tick "Timed segment" and it gains start/end triggers and
   checkpoints. There is no separate "anchor". **F7 and the bottom line's
   Restart follow the selection** (author, 2026-10-10, T-0256): the spot
-  selected in the list when it was selected after the last placement,
+  selected in the list when it was selected after the last placement was asked for
+  (also while its load ran, T-1564),
   else the *current* spot (the last one teleported to, restarted or
   captured on). Go on a list row selects that row too (T-0271), so the
   strip, F7 and the HUD's Spot line name one spot. A death's restart and

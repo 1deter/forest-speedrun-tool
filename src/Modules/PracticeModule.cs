@@ -2324,14 +2324,17 @@ namespace ForestOverlay.Modules
 
             // Written straight through: a delete that only existed in memory
             // would reappear on reload and look like a bug.
-            bool written = WriteFile(file) && _library.RemoveLegacy(gone);
+            bool inFile = !WriteFile(file);
+            bool written = !inFile && _library.RemoveLegacy(gone);
             if (!written)
             {
                 // Not deleted: it stays in the list with its times, or the next
                 // edit of another spot would write the file without it (T-1562).
                 Segment read = _library.ById(gone.Id);   // the write may have read the file just now
                 if (read == null) _library.PutBack(gone, at);
-                if (read == null && wasUnsaved) _unsaved.Add(gone);
+                // Its old locations line stayed, though the file no longer has it: written
+                // back, or the next start would show the old line without its edits.
+                if (read == null && ((inFile && wasUnsaved) || (!inFile && !WriteFile(file)))) _unsaved.Add(gone);
                 _selected = read ?? gone;
                 if (wasCurrent) _current = _selected;
                 RebuildVisible();

@@ -3770,7 +3770,8 @@ is recorded by scene path and place (`Nature_Spawned/GreenBush_40@x,y,z` -
 names repeat, so the nearest within 0.5 m); capture writes the ones still
 cut (`cutbushes`). After a Full load - and a Quick load from another
 world - each is cut again: `DespawnCurrent` if its view is up, then the
-LOD object destroyed, which is what the game's cut leaves. Scene bush
+LOD object laid aside, inactive (destroyed, as the game's cut does, when no
+restore is armed). Scene bush
 objects are there as soon as the load ends (`Nature_Spawned` is in
 `ForestMain_v08`). A sapling cut at capture drops its two sticks again after the re-cut (T-0067: `MyCut` instantiated at the burst pose; the ones taken before the capture are removed 3.5 s later).
 

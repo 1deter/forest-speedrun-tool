@@ -1598,10 +1598,10 @@ Written by NatureKeeper.cs; info / warning.
 - info `NatureKeeper: <..> tree(s) chopped again as captured (<Pending.Count> still waiting).`
 - warning `NatureKeeper: <Status>`
 - info `NatureKeeper: <Status><..>.`
-- warning `NatureKeeper: <lost> of <all> bush(es) a restore put back are gone again (<first>).`
 - warning `NatureKeeper: TreeCutChunk.Fake<..> is not a GameObject; the chunk's look was not set.`
 - warning `NatureKeeper: chopping trees again failed: <ex.Message>`
 - warning `NatureKeeper: keeping a bush failed: <ex.Message>` (x2)
+- warning `NatureKeeper: of <all> bush(es) a restore put back <lost> are gone again, <unseen> near stand with no view (<first>).`
 
 ## `Network`
 

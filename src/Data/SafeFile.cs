@@ -37,9 +37,7 @@ namespace ForestOverlay.Data
             string tmp = path + TempSuffix;
             string bak = path + BackupSuffix;
 
-            // Moving a read-only file away works on Windows: it is asked first.
-            if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
-                throw new UnauthorizedAccessException("the file is read-only: " + path);
+            RefuseReadOnly(path);
 
             try { File.WriteAllText(tmp, text, encoding); }
             catch (Exception)
@@ -72,6 +70,23 @@ namespace ForestOverlay.Data
 
             try { if (File.Exists(bak)) Drop(bak); }
             catch (Exception) { }   // the new file is in place: written
+        }
+
+        /// Deletes the file with what a write left beside it: a .bak still there
+        /// would be put back as the file by the next Recover.
+        public static void Delete(string path)
+        {
+            RefuseReadOnly(path);
+            if (File.Exists(path + TempSuffix)) Drop(path + TempSuffix);
+            if (File.Exists(path + BackupSuffix)) Drop(path + BackupSuffix);
+            if (File.Exists(path)) File.Delete(path);
+        }
+
+        // Moving a read-only file away works on Windows: it is asked first.
+        private static void RefuseReadOnly(string path)
+        {
+            if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
+                throw new UnauthorizedAccessException("the file is read-only: " + path);
         }
 
         // A leftover of ours, also one an older version left read-only.

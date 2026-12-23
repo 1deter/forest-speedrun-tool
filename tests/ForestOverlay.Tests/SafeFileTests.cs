@@ -115,6 +115,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ADeletedFileDoesNotComeBackFromItsLeftovers()
+        {
+            File.WriteAllText(_file, "old");
+            File.WriteAllText(Bak, "older");
+            File.SetAttributes(Bak, FileAttributes.ReadOnly);
+            SafeFile.Delete(_file);
+            Assert.Equal("", SafeFile.Recover(_file));
+            Assert.False(File.Exists(_file));
+
+            File.WriteAllText(_file, "old");
+            File.SetAttributes(_file, FileAttributes.ReadOnly);
+            Assert.ThrowsAny<UnauthorizedAccessException>(() => SafeFile.Delete(_file));
+            File.SetAttributes(_file, FileAttributes.Normal);
+            Assert.Equal("old", File.ReadAllText(_file));
+        }
+
+        [Fact]
         public void AReadOnlyBackupLeftBeforeDoesNotStopAWrite()
         {
             File.WriteAllText(_file, "old");

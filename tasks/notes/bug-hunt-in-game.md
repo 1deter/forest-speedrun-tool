@@ -135,7 +135,8 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 
 - zsB captured with the sapling standing, zsA after it was cut. Title, load the save, restart zsA (cut, two sticks), restart zsB: `bushes: 1 back`, the sapling stands (a `CutBush2` within 4 m) and still does 5 s later. zsA, zsB again: the same. Cut it by hand after that, restart zsB: it stands.
 - The same in the session of the capture: zsB, zsA, zsB, zsA, zsB (the last zsB was not in the first test).
-- If it fails, look for `NatureKeeper: 1 of 1 bush(es) a restore put back are gone again` and note whether `find Sapling1_344` still lists the object and whether its LOD is enabled.
+- If it fails, look for `NatureKeeper: of 1 bush(es) a restore put back ... are gone again, ... near stand with no view` and note whether `find Sapling1_344` still lists the object and whether its LOD is enabled.
+- The cause was not found, only what differed, so also: title, load, cut the sapling by hand (or `CutBush2.CutDown`), restart zsB. If that fails too, the fault is in a restore of another session's file, not in the cut.
 - Once with a Full load for zsA, and once with a green bush.
 
 ## T-1564 The restart key takes the spot picked during a load

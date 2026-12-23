@@ -46,8 +46,8 @@ namespace ForestOverlay.Game
     //   scene path and place; capture writes the ones still cut
     //   (`cutbushes`), and after a Full load - or a Quick load from another
     //   world - ApplyCuts cuts them again: the view despawned, the LOD
-    //   object destroyed, as the game's cut leaves it. Their sticks are not
-    //   put back.
+    //   object laid aside for the next restore (destroyed, as the game's cut
+    //   does, when none is armed), a sapling's sticks dropped again.
     // ------------------------------------------------------------------
     public sealed class NatureKeeper
     {
@@ -558,14 +558,25 @@ namespace ForestOverlay.Game
         private static void LookAtBacks()
         {
             if (JustBack.Count == 0 || Time.realtimeSinceStartup < _lookAt) return;
-            int lost = 0;
+            int lost = 0, unseen = 0;
             string first = "";
+            Camera cam = Camera.main;
             if (World() == _lookWorld)
                 for (int i = 0; i < JustBack.Count; i++)
-                    if (JustBack[i].Value == null && !IsCut(JustBack[i].Key)) { if (lost++ == 0) first = JustBack[i].Key; }
+                    if (JustBack[i].Value != null) { if (cam != null && NoViewNear(JustBack[i].Value, cam.transform.position) && unseen++ == 0 && lost == 0) first = JustBack[i].Key; }
+                    else if (!IsCut(JustBack[i].Key)) { if (lost++ == 0) first = JustBack[i].Key; }
             int all = JustBack.Count;
             JustBack.Clear();
-            if (lost > 0) _log.LogWarning("NatureKeeper: " + lost + " of " + all + " bush(es) a restore put back are gone again (" + first + ").");
+            if (lost > 0 || unseen > 0)
+                _log.LogWarning("NatureKeeper: of " + all + " bush(es) a restore put back " + lost + " are gone again, " + unseen + " near stand with no view (" + first + ").");
+        }
+
+        // Within 15 m a bush always has its view (its near range is 20 m).
+        private static bool NoViewNear(GameObject go, Vector3 eye)
+        {
+            if (_lodTransform == null || (go.transform.position - eye).sqrMagnitude > 225f) return false;
+            Component lod = go.GetComponent(_lodTransform.DeclaringType);
+            return lod != null && (_lodTransform.GetValue(lod) as Transform) == null;
         }
 
         // A file of this world: the bushes an older restore put back that

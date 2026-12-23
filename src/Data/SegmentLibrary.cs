@@ -476,7 +476,7 @@ namespace ForestOverlay.Data
 
                 if (mine.Count == 0)
                 {
-                    if (File.Exists(path)) File.Delete(path);
+                    SafeFile.Delete(path);
                     return true;
                 }
 
