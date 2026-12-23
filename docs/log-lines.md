@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-346 prefixes from 1853 log calls.
+346 prefixes from 1854 log calls.
 
 ## `ActionRecorder`
 
@@ -2531,9 +2531,10 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 Meaning: The runner in a run's recording (T-1079; [Runs] RecordRunner): that a new player's body and held things were listed and how long that took (once per load, before a run), per finished run what was recorded and what reading it cost a frame (mean and longest), or that it is off or a reading failed and is left out until the next load (the timer goes on).
 Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
 
-- info `Replay runner: ready to record this player, listed in <..> ms before a run.`
+- info `Replay runner: ready to record this player and <_anim.Items> item(s), listed before a run in <..> ms, <..> ms at the most in one frame.`
 - warning `Replay runner: the animation is not recorded until the next load (<..> <ex.Message>).` (x2)
 - warning `Replay runner: the look is not recorded until the next load (<..> <ex.Message>).`
+- warning `Replay runner: the other items are listed as they are first held, one could not be listed before (<_anim.Stopped>).`
 - info `Replay runner: recording is off ([Runs] RecordRunner = false in the config file).`
 - info `Replay runner: the run recorded <done.Looks.Count> look(s), <..> animation key(s), <..> part(s) of the body, <..> screen change(s); reading them took <..> us a frame, <..> ms at the most, over <frames> frames.`
 

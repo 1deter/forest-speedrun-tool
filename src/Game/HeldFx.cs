@@ -264,8 +264,8 @@ namespace ForestOverlay.Game
     }
 
     /// Reads the held things' parts on the recorder's 30 Hz tick. A model's
-    /// parts are listed once, when the item first comes to the hand (well
-    /// under a millisecond, inside its equip); a tick then reads switches and
+    /// parts are listed once, before a run (AnimReader.PrepareNext) or when the
+    /// item first comes to the hand; a tick then reads switches and
     /// allocates nothing.
     public sealed class HeldFxReader
     {
@@ -321,7 +321,19 @@ namespace ForestOverlay.Game
             if (missing.Length > 0) _log.LogWarning("Held lights: not found, so not recorded:" + missing + ".");
         }
 
+        /// Lists an item's parts before it is held; Forget: again when it next is.
+        public void List(Transform player, int id) { if (player == _player && !_failed) PartsFor(id, false); }
+        public void Forget(int id) { _parts.Remove(id); }
+
         private void Add(int id, bool rootOnly)
+        {
+            List<HeldFx.Part> parts = PartsFor(id, rootOnly);
+            if (parts == null) return;
+            for (int i = 0; i < parts.Count; i++)
+                if (parts[i].Go != null) _sample.Add(parts[i].Key, parts[i].State(), parts[i].Level());
+        }
+
+        private List<HeldFx.Part> PartsFor(int id, bool rootOnly)
         {
             List<HeldFx.Part> parts;
             if (!_parts.TryGetValue(id, out parts))
@@ -331,9 +343,7 @@ namespace ForestOverlay.Game
                 parts = root == null ? null : HeldFx.PartsOf(root, id, rootOnly);
                 _parts[id] = parts;
             }
-            if (parts == null) return;
-            for (int i = 0; i < parts.Count; i++)
-                if (parts[i].Go != null) _sample.Add(parts[i].Key, parts[i].State(), parts[i].Level());
+            return parts;
         }
     }
 }
