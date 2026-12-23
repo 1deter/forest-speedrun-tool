@@ -549,9 +549,10 @@ api.MapGet("/me", (HttpRequest req) =>
 // The account page's BEST RUNS (T-1283): the signed-in runner's best on every
 // published category's board, then on every spot, with its place there. The
 // places are the boards' own (CategoryBoardView, Runs.Spot).
-api.MapGet("/me/best", (HttpRequest req) =>
+// `?spot=<id>`: that spot alone (its page marks the runner's own row by it).
+api.MapGet("/me/best", (HttpRequest req, string spot) =>
     store.SessionRunner(req.Cookies[SessionCookie]) is { } runner
-        ? Results.Json(attempts.BestOf(runner, speedrunRuns).Concat(runs.BestOf(runner)))
+        ? Results.Json(string.IsNullOrEmpty(spot) ? attempts.BestOf(runner, speedrunRuns).Concat(runs.BestOf(runner)) : runs.BestOf(runner, spot))
         : Problem(401, "Sign in first.")).RequireRateLimiting("read");
 
 // Sign in with speedrun.com (T-0653): the runner pastes their speedrun.com
@@ -930,6 +931,8 @@ admin.MapGet("/flagged", () =>
 admin.MapGet("/runners", () => Results.Json(store.Runners()));
 // Runner performance sampling (T-0953): hitches by cause / place, loads, fps and p99 by area / CPU, across runners. Read-only.
 admin.MapGet("/perf", (string plugin) => Results.Json(store.Perf.Aggregate(plugin)));
+// Every spot, the new-game categories' too (/api/spots leaves those out).
+admin.MapGet("/spots", () => Results.Json(runs.Spots(newGame: true)));
 admin.MapDelete("/spots/{id}", (string id) =>
 {
     var (n, error) = store.DeleteSpot(id);

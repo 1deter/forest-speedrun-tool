@@ -71,7 +71,10 @@ packs).
   text, for the search too) and `category.js` (`rulesBand()` = a category's
   rules as the band a run's page also shows); docs/website.md *A category's board*.
 - `GET /api/me/best`: the signed-in runner's best run per board and spot,
-  with its place (the account page). `DELETE /api/src/link` works from the
+  with its place (the account page). The spots `newgame-<category id>` (the
+  tool saves a new-game category's runs there, bridge runs too) are in no
+  list a runner sees, only in `GET /api/admin/spots`; `?spot=<id>` gives
+  one spot's place, those too, for its own page. `DELETE /api/src/link` works from the
   site's sign-in too (UNLINK).
 
 ## Commands

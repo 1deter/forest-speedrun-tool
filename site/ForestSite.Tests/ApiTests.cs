@@ -657,6 +657,27 @@ public sealed class ApiTests : IDisposable
         Assert.Equal("Edited dash", listed.Name);
     }
 
+    // The tool saves a new-game category's runs under a spot of its own: in no
+    // list a runner sees (/api/me/best too: AttemptTests), still in /admin's.
+    [Fact]
+    public async Task ANewGameCategorysSpot_IsInNoListButTheAdmins()
+    {
+        Segment seg = TestSegment(), game = TestSegment(OwnRunData.SegmentId("any-normal"));
+        string ta = await Register(A);
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(game, RunText(game, A, 9f, 4f, 2)))).StatusCode);
+
+        static IEnumerable<string> Ids(string json) => JsonNode.Parse(json)!.AsArray().Select(s => (string)s!["id"]);
+        Assert.Equal(new[] { seg.Id }, Ids(await _http.GetStringAsync("/api/spots")));
+        Assert.Equal(new[] { seg.Id }, SiteSpots.Parse(await _http.GetStringAsync("/api/spots.txt")).Select(s => s.Id));
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/spots/" + game.Id)).StatusCode);   // its page and runs stay
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync("/api/admin/spots")).StatusCode);
+        var ask = new HttpRequestMessage(HttpMethod.Get, "/api/admin/spots");
+        ask.Headers.Add("X-Admin-Token", "admin-secret");
+        Assert.Equal(new[] { game.Id, seg.Id }.Order(), Ids(await (await _http.SendAsync(ask)).Content.ReadAsStringAsync()).Order());
+    }
+
     // T-1321: the game sends its runner's edits of a spot already on the
     // site by themselves - the segment with no attempts.
     private static Segment Moved(float endZ, string name = "Test dash")
