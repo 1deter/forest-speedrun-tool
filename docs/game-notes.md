@@ -3674,7 +3674,13 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 - **Racks and gardens hold copies made in that moment:** `WeaponRackSlot._storedItemGO`
   (a stripped copy of the held or inventory item, with a random jitter),
   `Garden.SpawnDirtPile` puts a pooled `GardenDirtPile` under one of `GrowSpots[]`
-  (IL, tasks/notes/pc-2026-12-22-il/world-1-trees-pickups.md).
+  (IL, tasks/notes/pc-2026-12-22-il/world-1-trees-pickups.md). A hung bow is a
+  `SkinnedMeshRenderer` whose own transform is about 1 km off: its bones say
+  where it is. `MultiItemRack` (`ArmorMannequinBuilt`, `FoodHolderLarge_Built new`,
+  script on `Trigger`): `_slots` (`SlotInfo[]`), each with `_slotTr`, and by IL
+  `_items[]._renderers`; `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
+  gets `Cook` objects by IL (the rest live 2026-12-23, pc-2026-12-23-tester-1ca on
+  claude/project-thread-v4zqdo; read on empty racks).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
@@ -3692,7 +3698,7 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   (`BuildingHealth.Collapse`) lets them go as bodies for 5 s.
 - **A piece put into a blueprint:** `Craft_Structure.AddIngrendient_Actual`;
   `_requiredIngredients[]._subIngredients[]._renderers[]` get the sub
-  ingredient's `_material` in order. **Rabbit cage** `RabbitCage`: the first
+  ingredient's `_material` in order, and layer 21 (IL). **Rabbit cage** `RabbitCage`: the first
   n of `RabbitRender[]` are on (`AddRabbit`, `TakeRabbit`).
 - **Rides:** the raft moves by `RaftPush._rb` (`onRaft` as he takes the oar);
   the sled's root hangs on the player while pushed; the glider in the hands

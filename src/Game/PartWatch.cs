@@ -50,6 +50,7 @@ namespace ForestOverlay.Game
             // Hung: where its things stood when the picture was made, and at the last look.
             public int Where, Seen, Still;
             public bool Met;
+            public List<GameObject> Holds;
             public float LookNext;
             // The last reading that counted, and when it still held (the run's time).
             public Vector3 P;
@@ -310,9 +311,9 @@ namespace ForestOverlay.Game
                     h.P = known.P;
                     h.R = new Quaternion(known.R.X, known.R.Y, known.R.Z, known.R.W);
                 }
-                HungReader.Stamp(f.Owner, member, out h.Hash, out h.Where);
+                HungReader.Stamp(f.Owner, member, ref h.Holds, out h.Hash, out h.Where);
                 h.Seen = h.Where;
-                h.State = HungReader.State(f.Owner, member, h.P, h.R);
+                h.State = HungReader.State(f.Owner, member, ref h.Holds, h.P, h.R);
                 return;
             }
             string[] skins = null;
@@ -590,7 +591,7 @@ namespace ForestOverlay.Game
             if (Time.unscaledTime < s.LookNext) return false;
             s.LookNext = Time.unscaledTime + HungEvery;
             int what, where;
-            HungReader.Stamp(f.Owner, s.Key, out what, out where);
+            HungReader.Stamp(f.Owner, s.Key, ref s.Holds, out what, out where);
             if (!s.Met)
             {
                 // Met before in this run, perhaps as another object (a load): what it held then is
@@ -614,7 +615,7 @@ namespace ForestOverlay.Game
             if (what == s.Hash && where == s.Where) { s.LastT = t; return false; }
             // Under way with its rack (a raft): one picture when it stands again, and never so many that a change finds no place.
             if (what == s.Hash && (s.Still < HungStill || s.Track != null && s.Track.Clips.Count >= PartTrack.MaxHung / 2)) return s.Still < HungStill;
-            string state = HungReader.State(f.Owner, s.Key, s.P, s.R);
+            string state = HungReader.State(f.Owner, s.Key, ref s.Holds, s.P, s.R);
             s.Hash = what;
             s.Where = where;
             if (state == s.State) { s.LastT = t; return false; }

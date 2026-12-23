@@ -24,6 +24,7 @@ namespace ForestOverlay.Game
             public Type Kind;
             public string Name;            // the owner's
             public string Member;
+            public List<GameObject> Holds; // kept while they can't change
             public readonly List<Renderer> Off = new List<Renderer>();
             public readonly Dictionary<string, GameObject> Models = new Dictionary<string, GameObject>();
             public GameObject Shown;
@@ -33,7 +34,6 @@ namespace ForestOverlay.Game
 
         private readonly ManualLogSource _log;
         private readonly List<Hung> _all = new List<Hung>();
-        private readonly List<GameObject> _holds = new List<GameObject>();
         private readonly List<Renderer> _drawn = new List<Renderer>();
         private readonly List<HungPiece> _pieces = new List<HungPiece>();
         private readonly Collider[] _hits = new Collider[64];
@@ -123,13 +123,38 @@ namespace ForestOverlay.Game
                 g.transform.localPosition = p.P;
                 g.transform.localRotation = Quaternion.Euler(p.Euler);
                 g.transform.localScale = p.Scale;
-                g.AddComponent<MeshFilter>().sharedMesh = mesh;
-                g.AddComponent<MeshRenderer>().sharedMaterials = worn;
+                if (p.Bones == null) g.AddComponent<MeshFilter>().sharedMesh = mesh;
+                Renderer r = p.Bones == null ? g.AddComponent<MeshRenderer>() : null;
+                if (r == null) r = Boned(g, holder.transform, mesh, p.Bones);
+                r.sharedMaterials = worn;
+                // As it was: one on a layer the world's camera leaves out is not seen here either.
+                g.layer = p.Layer;
+                if (p.Shadow) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
-            Turn r = track.R;
+            Turn turn = track.R;
             holder.transform.position = track.P;
-            holder.transform.rotation = new Quaternion(r.X, r.Y, r.Z, r.W);
+            holder.transform.rotation = new Quaternion(turn.X, turn.Y, turn.Z, turn.W);
             return holder;
+        }
+
+        // Drawn from its bones, each where the run had it.
+        private static Renderer Boned(GameObject g, Transform holder, Mesh mesh, HungBone[] bones)
+        {
+            Transform[] all = new Transform[bones.Length];
+            for (int i = 0; i < all.Length; i++)
+            {
+                all[i] = new GameObject("Bone").transform;
+                all[i].SetParent(holder, false);
+                all[i].localPosition = bones[i].P;
+                all[i].localRotation = Quaternion.Euler(bones[i].Euler);
+                all[i].localScale = bones[i].Scale;
+            }
+            SkinnedMeshRenderer r = g.AddComponent<SkinnedMeshRenderer>();
+            r.sharedMesh = mesh;
+            r.bones = all;
+            r.rootBone = all[0];
+            r.updateWhenOffscreen = true;   // its box is worked out from the bones
+            return r;
         }
 
         public void Show(float t, Vector3 eye)
@@ -169,6 +194,7 @@ namespace ForestOverlay.Game
                 float d = (c.transform.position - h.Track.P).sqrMagnitude;
                 if (d < best) { best = d; h.Owner = c; }
             }
+            h.Holds = null;
             if (h.Owner != null) h.LookNext = 0f;
         }
 
@@ -177,16 +203,15 @@ namespace ForestOverlay.Game
             for (int k = 0; k < h.Off.Count; k++) if (h.Off[k] != null && h.Off[k].enabled) h.Off[k].enabled = false;
             if (h.Owner == null || Time.realtimeSinceStartup < h.LookNext) return;
             h.LookNext = Time.realtimeSinceStartup + LookEvery;
-            PartTable.Objects(h.Owner, h.Member, _holds);
-            for (int i = 0; i < _holds.Count; i++)
+            List<GameObject> holds = HungReader.HoldsOf(h.Owner, h.Member, ref h.Holds);
+            for (int i = 0; i < holds.Count; i++)
             {
-                if (_holds[i] == null) continue;
-                _holds[i].GetComponentsInChildren<Renderer>(false, _drawn);
+                if (holds[i] == null) continue;
+                holds[i].GetComponentsInChildren<Renderer>(false, _drawn);
                 for (int k = 0; k < _drawn.Count; k++)
                     if (_drawn[k].enabled) { _drawn[k].enabled = false; h.Off.Add(_drawn[k]); }
             }
             _drawn.Clear();
-            _holds.Clear();
         }
 
         /// The watcher's own is seen again, every model gone.

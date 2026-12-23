@@ -47,6 +47,39 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_bow_keeps_its_bones_its_layer_and_its_shadow()
+        {
+            HungPiece bow = Gun();
+            bow.Layer = 23;
+            bow.Shadow = true;
+            bow.Bones = new HungBone[2];
+            bow.Bones[0].P = new Vector3(1f, -2.5f, 3f);
+            bow.Bones[0].Scale = new Vector3(1f, 1f, 1f);
+            bow.Bones[1].Euler = new Vector3(0f, 90.5f, 0f);
+            List<HungPiece> back = new List<HungPiece>();
+            HungState.Read(HungState.Write(new List<HungPiece> { bow, Gun() }), back);
+            Assert.Equal(2, back.Count);
+            Assert.Equal(23, back[0].Layer);
+            Assert.True(back[0].Shadow);
+            Assert.Equal(2, back[0].Bones.Length);
+            Assert.Equal(-2.5f, back[0].Bones[0].P.y, 3);
+            Assert.Equal(90.5f, back[0].Bones[1].Euler.y, 1);
+            Assert.Equal(0f, back[0].Bones[1].Scale.x);
+            Assert.Null(back[1].Bones);
+            Assert.False(back[1].Shadow);
+        }
+
+        [Fact]
+        public void A_picture_of_v0_24_495_is_read_and_one_with_a_broken_bone_is_left_out()
+        {
+            List<HungPiece> back = new List<HungPiece>();
+            HungState.Read("Gun,12,Metal,1,2,3,0,0,0,1,1,1;Bow,2905,BowMat,1,2,3,0,0,0,1,1,1,0,0,1 2 3 0 0 0 1 1", back);
+            Assert.Single(back);
+            Assert.Null(back[0].Bones);
+            Assert.Equal(0, back[0].Layer);
+        }
+
+        [Fact]
         public void A_rack_goes_through_the_file_with_what_hung_there_when()
         {
             PartSet s = new PartSet();
