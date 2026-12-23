@@ -896,7 +896,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// The attempt's 1 Hz positions for the page's map replay: [seconds, x, y, z, speed]
     /// (metres; speed from the step before) from the log's `step|n|realMs|timer|x|y|z`
-    /// lines (centimetres; "-" = a load, no player: skipped). Read from the text
+    /// lines, the game's clock after them or not (centimetres; "-" = a load, no player: skipped). Read from the text
     /// because AttemptChain.Replay keeps no positions.
     public static List<double[]> PathOf(string text)
     {
@@ -906,7 +906,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             if (!line.StartsWith("step|", StringComparison.Ordinal)) continue;
             var p = line.TrimEnd('\r').Split('|');
-            if (p.Length != 7 || !long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out long ms) ||
+            if ((p.Length != 7 && p.Length != 8) || !long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out long ms) ||
                 !long.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out long x) ||
                 !long.TryParse(p[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out long y) ||
                 !long.TryParse(p[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out long z)) continue;
