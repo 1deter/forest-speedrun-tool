@@ -1157,7 +1157,7 @@ run's real start and end frame set by hand, every segment timed, the two
 played next to each other. Site only, no plugin change.
 
 - **`/compare`** (`wwwroot/compare.js`; redrawn as a retiming tool first,
-  author 2026-12-22, T-1440, mock `docs/mocks/T-0961-site.html`): per side a
+  author 2026-12-22, T-1480, mock `docs/mocks/T-0961-site.html`): per side a
   runner's name, a link (youtube.com/watch, youtu.be, /shorts/, /live/,
   /embed/ or a bare id, read as soon as it is whole; a link's `t=` opens
   there), the frame on screen, -10 / -1 / +1 / +10 frames, *Set* / *Go* for
@@ -1194,7 +1194,7 @@ played next to each other. Site only, no plugin change.
   floor(t x fps); a point counts from its frame's start and keeps the time it
   was set at, so changing the rate and back loses nothing. A step / *Go*
   seeks to the middle of the frame. The address holds milliseconds, so
-  reading one back allows 0.6 ms (before T-1440 some points came back a
+  reading one back allows 0.6 ms (before T-1480 some points came back a
   frame early).
 - **The address is the comparison; nothing is stored** (no new write
   endpoint, nothing to moderate): `?a=<id>~<fps>~<start ms>~<end ms>~<split

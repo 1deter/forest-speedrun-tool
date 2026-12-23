@@ -333,7 +333,7 @@ def compare_problems(before, after, marked):
 
 def check_compare(base, headed):
     """Two stand-in videos on /compare, B stalling once: played together they
-    end up together and neither is sought on the way (T-1440; the old page's
+    end up together and neither is sought on the way (T-1480; the old page's
     seeks made the two chase each other)."""
     from playwright.sync_api import sync_playwright
     problems, console, errors = [], [], []
