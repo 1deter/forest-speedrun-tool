@@ -5049,8 +5049,8 @@ v0.22.0). A load restore is the reference for what should.
   (`realBookOpen`).
 - Seen live on 2026-12-22: the script is on `book_ANIM_base2` under
   `rightHandHeld` (part of player_BASE), with an Animator of its own (one layer,
-  `toBookIdle` 1.05 s, `bookIdleToIdle` 1.25 s) and two lights; the book in the
-  hand is `book_geo2` below it (`LocalPlayer.AnimatedBook`). Opening, from the
+  `toBookIdle` 1.05 s, `bookIdleToIdle` 1.25 s); the book in the hand is
+  `book_geo2` below it (`LocalPlayer.AnimatedBook`), two lights below that. Opening, from the
   frame the view is Book: both on at 0.33 s, `book_geo2` off and `SurvivalBook`
   on in one frame at 0.95 s. Closing: swapped at once, the view World at about
   0.64 s, both off at about 1.0 s. Closed by opening the bag, it is on for

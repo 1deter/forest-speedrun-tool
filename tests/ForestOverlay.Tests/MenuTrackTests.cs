@@ -235,6 +235,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheBagOpenedOutOfTheBookShowsNoBook()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.View, "Book");
+            Assert.Equal(-1, m.BookAt(1.1f));
+            m.Set(1.5f, MenuTrack.Book, "4:1");
+            m.Set(2f, MenuTrack.View, "Inventory");
+            m.Set(4f, MenuTrack.View, "");
+            m.Set(4f, MenuTrack.Book, "");
+            Assert.Equal(0, m.BookAt(1.9f));
+            Assert.Equal(-1, m.BookAt(2f));
+            Assert.Equal(-1, m.BookAt(4f));
+        }
+
+        [Fact]
         public void BrokenLinesAreSkipped()
         {
             MenuTrack m = new MenuTrack();

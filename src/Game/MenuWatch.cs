@@ -232,6 +232,7 @@ namespace ForestOverlay.Game
                 if (view == _bookView || _handOn) ReadHand(set, t);
                 _open = view != _world;
                 if (!_open) { ClearBook(set, t); return; }
+                if (_reading && view != _bookView) ClearBook(set, t);   // the bag was opened out of it
                 // The one in the hand and the open one change places in one frame.
                 bool swaps = view == _bookView && (_reading ? _book == null || !_book.activeInHierarchy : _controller != null);
                 if (t < _next && !swaps) return;

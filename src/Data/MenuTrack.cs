@@ -116,6 +116,14 @@ namespace ForestOverlay.Data
             return sum;
         }
 
+        /// The number of the open book's change that counts at t; -1 while it is not read.
+        /// Runs until 2026-12-23 kept it on when the bag was opened out of the book.
+        public int BookAt(float t)
+        {
+            int at = ValueAt(View, t) == "Book" ? At(Book, t) : -1;
+            return at >= 0 && Of(Book)[at].Value.Length > 0 ? at : -1;
+        }
+
         public string ValueAt(char what, float t)
         {
             int at = At(what, t);

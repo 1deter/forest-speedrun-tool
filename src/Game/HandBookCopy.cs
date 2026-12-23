@@ -13,10 +13,8 @@ namespace ForestOverlay.Game
     // hangs on the right hand with an animator of its own, so the copy has
     // it already; here it is switched on while the run drew it, posed by
     // the recorded state, on the page the runner had. The open book, which
-    // is read, is another object (Game/BookStage).
-    //
-    // The object it moves by also carries the book's lights and stays on
-    // while the open book is read, so it does here.
+    // is read, is another object (Game/BookStage). Its two lights hang below
+    // its picture: on and off with it.
     // ------------------------------------------------------------------
     public sealed class HandBookCopy
     {
@@ -102,8 +100,7 @@ namespace ForestOverlay.Game
         {
             if (_root == null || _set == null) return;
             bool drawn = _set.HandAt(t, out _pose[0]) && _picture != null && _anim != null;
-            bool on = drawn || _set.ValueAt(MenuTrack.Book, t).Length > 0;
-            if (_root.activeSelf != on) _root.SetActive(on);
+            if (_root.activeSelf != drawn) _root.SetActive(drawn);
             if (_hand != null && _hand.activeSelf != drawn) _hand.SetActive(drawn);
             if (!drawn) return;
             Page(t);

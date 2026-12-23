@@ -57,7 +57,7 @@ namespace ForestOverlay.Modules
             _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
                 "Replays: WATCH shows the key prompts the runner saw, with their hold bars, in first person.");
             _replayBookCfg = ctx.Config.Bind("Runs", "ReplayBook", true,
-                "Replays: WATCH shows the survival book as the runner had it open, in first person.");
+                "Replays: WATCH shows the survival book as the runner had it: open in first person, opening and closing in the hand in every view.");
             _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
                 "Replays: WATCH shows the inventory as the runner had it open, in first person. The watcher's own is not touched.");
         }
