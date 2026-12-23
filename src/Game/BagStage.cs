@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
@@ -28,11 +29,10 @@ namespace ForestOverlay.Game
     // scripts that take part in drawing (OnRenderImage), and no other.
     //
     // THE MATERIALS are in the run by name, and the game has several of one
-    // name (T-1522: a bundle of dynamite was flat yellow). So a part looks
-    // among its own first: what it wears and what its item can put on it
-    // (under the cursor, new in the bag), then among those of the other parts
-    // with its mesh, then of the whole inventory, and only then among all
-    // that are loaded.
+    // name (T-1522: a bundle of dynamite was flat yellow). So a part takes
+    // the one it wears itself; else one worn by a part with its mesh, or that
+    // a script can put on such a part; else one of the whole inventory; and
+    // only then any that is loaded.
     //
     // THE CARDS with an item's name and numbers: Game/UiStage.
     //
@@ -134,7 +134,8 @@ namespace ForestOverlay.Game
                 for (Transform t = lights[i].transform; t != null && t != _bag.transform; t = t.parent)
                     if (!t.gameObject.activeSelf) lights[i].enabled = false;   // it hangs on something the watcher has not
             for (int i = 0; i < parts.Count; i++) if (parts[i] != null) Wears(parts[i], parts[i].sharedMaterials);
-            CanWear();
+            try { CanWear(); }
+            catch (Exception e) { _log.LogWarning("Replay inventory: the looks its items can have were not all read, " + e.GetType().Name + ": " + e.Message); }
             ArmsReplica.Strip(_bag);
             int left = ArmsReplica.Remaining(_bag);
             if (left > 0) return left + " component(s) of the copy could not be removed";
@@ -161,6 +162,8 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        private const int MaxOfOne = 32;   // renderers of one item
+
         // The first of a name stays.
         private void Wears(Renderer r, Material[] all)
         {
@@ -172,39 +175,94 @@ namespace ForestOverlay.Game
                 if (all[i] == null) continue;
                 string name = NameOf(all[i]);
                 if (!of.ContainsKey(name)) of[name] = all[i];
-                if (!_ofBag.ContainsKey(name)) _ofBag[name] = all[i];
             }
+            OfBag(all);
         }
 
         private static string NameOf(Material m) { return AttemptFormat.Clean(ActorSet.CleanName(m.name)); }   // as BagWatch and BagTrack write it
 
-        // What each item's script can put on its parts (IL: _renderers, each with a material as it is,
-        // under the cursor and new in the bag). Read from the copy, before its scripts go.
+        // What the scripts of the inventory can put on its parts: an item as it is, under the cursor
+        // and new in the bag, meat going off, arrows with a bonus (IL). Every material a script holds
+        // itself, in a list, or in a list of its small parts; it goes to the renderers of that small
+        // part, else to all at and below the script. Read from the copy, before its scripts go.
         private void CanWear()
         {
-            Type view = GameBridge.FindGameType("TheForest.Items.Inventory.InventoryItemView");
-            FieldInfo list = view != null ? view.GetField("_renderers", Inst) : null;
-            Type one = list != null ? list.FieldType.GetElementType() : null;
-            FieldInfo on = one != null ? one.GetField("_renderer", Inst) : null;
-            if (on == null)
+            Dictionary<Type, List<FieldInfo>> fields = new Dictionary<Type, List<FieldInfo>>();
+            MonoBehaviour[] scripts = _bag.GetComponentsInChildren<MonoBehaviour>(true);
+            List<Material> found = new List<Material>();
+            for (int i = 0; i < scripts.Length; i++)
             {
-                _log.LogInfo("Replay inventory: the items' other materials are not found in the game, by name among all then.");
-                return;
+                if (scripts[i] == null) continue;
+                found.Clear();
+                Held(scripts[i], fields, found, 0);
+                if (found.Count == 0) continue;
+                Material[] all = found.ToArray();
+                Renderer[] on = scripts[i].GetComponentsInChildren<Renderer>(true);
+                if (on.Length == 0 || on.Length > MaxOfOne) OfBag(all);   // one that holds the whole inventory says nothing of a part
+                else for (int k = 0; k < on.Length; k++) Wears(on[k], all);
             }
-            FieldInfo[] mats = { one.GetField("_defaultMaterial", Inst), one.GetField("_selectedMaterial", Inst), one.GetField("_sheenMaterial", Inst) };
-            Material[] had = new Material[mats.Length];
-            Component[] views = _bag.GetComponentsInChildren(view, true);
-            for (int i = 0; i < views.Length; i++)
+        }
+
+        private void Held(object of, Dictionary<Type, List<FieldInfo>> fields, List<Material> found, int deep)
+        {
+            List<FieldInfo> mine;
+            Type type = of.GetType();
+            if (!fields.TryGetValue(type, out mine)) fields[type] = mine = MaterialFields(type, deep);
+            Material[] own = null;
+            Renderer on = null;
+            for (int f = 0; f < mine.Count; f++)
             {
-                Array defs = views[i] != null ? list.GetValue(views[i]) as Array : null;
-                for (int k = 0; defs != null && k < defs.Length; k++)
+                object v = mine[f].GetValue(of);
+                Material m = v as Material;
+                if (m != null)
                 {
-                    object def = defs.GetValue(k);
-                    Renderer r = def != null ? on.GetValue(def) as Renderer : null;
-                    if (r == null) continue;
-                    for (int m = 0; m < mats.Length; m++) had[m] = mats[m] != null ? mats[m].GetValue(def) as Material : null;
-                    Wears(r, had);
+                    if (deep == 0) { found.Add(m); continue; }
+                    if (own == null) own = new Material[mine.Count];
+                    own[f] = m;
+                    continue;
                 }
+                if (v is Renderer) { on = (Renderer)v; continue; }
+                IList list = v as IList;
+                for (int k = 0; list != null && k < list.Count; k++)
+                {
+                    object one = list[k];
+                    m = one as Material;
+                    if (m != null) found.Add(m);
+                    else if (one != null && deep == 0 && !(one is UnityEngine.Object)) Held(one, fields, found, 1);
+                }
+            }
+            if (own == null) return;
+            if (on != null) { Wears(on, own); return; }
+            for (int k = 0; k < own.Length; k++) if (own[k] != null) found.Add(own[k]);
+        }
+
+        // The fields that can hold a material; of a small part also its renderer.
+        private static List<FieldInfo> MaterialFields(Type type, int deep)
+        {
+            List<FieldInfo> all = new List<FieldInfo>();
+            for (Type t = type; t != null && t != typeof(MonoBehaviour) && t != typeof(object); t = t.BaseType)
+            {
+                FieldInfo[] own = t.GetFields(Inst | BindingFlags.DeclaredOnly);
+                for (int i = 0; i < own.Length; i++)
+                {
+                    Type f = own[i].FieldType;
+                    Type one = f.IsArray ? f.GetElementType() : f.IsGenericType && f.GetGenericTypeDefinition() == typeof(List<>) ? f.GetGenericArguments()[0] : null;
+                    if (f == typeof(Material) || one == typeof(Material) || (deep > 0 && typeof(Renderer).IsAssignableFrom(f))) { all.Add(own[i]); continue; }
+                    if (deep > 0 || one == null || one.IsPrimitive || one.IsEnum || one == typeof(string) || typeof(UnityEngine.Object).IsAssignableFrom(one)) continue;
+                    FieldInfo[] small = one.GetFields(Inst);
+                    for (int k = 0; k < small.Length; k++)
+                        if (small[k].FieldType == typeof(Material)) { all.Add(own[i]); break; }
+                }
+            }
+            return all;
+        }
+
+        private void OfBag(Material[] all)
+        {
+            for (int i = 0; i < all.Length; i++)
+            {
+                string name = all[i] != null ? NameOf(all[i]) : null;
+                if (name != null && !_ofBag.ContainsKey(name)) _ofBag[name] = all[i];
             }
         }
 
@@ -269,14 +327,15 @@ namespace ForestOverlay.Game
                 if (n++ < 5) missing += (missing.Length > 0 ? ", " : "") + set.Names[i];
             }
             string twins = "";
-            int two = 0;
+            int two = 0, chance = 0;
             for (int i = 0; i < _mats.Length; i++)
             {
-                Material own;
-                if (_mats[i] == null || !_ofBag.TryGetValue(set.Names[i], out own) || ReferenceEquals(own, _mats[i])) continue;
-                if (two++ < 5) twins += (twins.Length > 0 ? ", " : "") + set.Names[i];
+                if (_mats[i] == null || !ActorReplica.SeveralNamed(set.Names[i])) continue;
+                bool here = _ofBag.ContainsKey(set.Names[i]);
+                if (!here) chance++;
+                if (two++ < 8) twins += (twins.Length > 0 ? ", " : "") + set.Names[i] + (here ? "" : " (not in it)");
             }
-            if (two > 0) _log.LogInfo("Replay inventory: " + two + " material name(s) of the run also belong to another one in the game (" + twins + "); the inventory's own is taken.");
+            if (two > 0) _log.LogInfo("Replay inventory: " + two + " material name(s) of the run belong to several in the game (" + twins + "); the inventory's own is taken" + (chance > 0 ? ", for " + chance + " it has none and the look may be wrong" : "") + ".");
             if (n > 0) _log.LogWarning("Replay inventory: " + n + " material(s) of the run are not loaded here (" + missing + "); those parts show in their own.");
         }
 
@@ -411,7 +470,7 @@ namespace ForestOverlay.Game
                 bool whole = true;
                 for (int i = 0; i < n.Length; i++)
                 {
-                    all[i] = n[i] >= 0 && n[i] < _mats.Length ? Named(s, n[i]) : null;
+                    all[i] = n[i] >= 0 && n[i] < _mats.Length ? Named(s, n[i], i) : null;
                     if (all[i] == null) whole = false;
                 }
                 s.Dress[mats] = all = whole ? all : null;
@@ -419,10 +478,10 @@ namespace ForestOverlay.Game
             if (all != null) s.R.sharedMaterials = all;   // else in its own
         }
 
-        private Material Named(Shown s, int number)
+        private Material Named(Shown s, int number, int slot)
         {
             string name = _names[number];
-            Material m = null;
+            Material m = s.Own != null && slot < s.Own.Length && s.Own[slot] != null && NameOf(s.Own[slot]) == name ? s.Own[slot] : null;
             for (int i = 0; s.Own != null && i < s.Own.Length && m == null; i++) if (s.Own[i] != null && NameOf(s.Own[i]) == name) m = s.Own[i];
             Dictionary<string, Material> of;
             if (m == null && _byMesh.TryGetValue(s.Part.Mesh, out of)) of.TryGetValue(name, out m);
