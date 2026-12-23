@@ -87,6 +87,19 @@ namespace ForestOverlay.Modules
             if (++_mpFrame >= 30) { _mpFrame = 0; _multiplayer = MenuClose.Multiplayer(); }
         }
 
+        // The gamepad (T-0700): B is Esc's one level back, an open list has Up / Down / A, else the open tab.
+        private void TickPad()
+        {
+            if (!PanelOpen || !_fullscreenNow || _search || !Host.UiVisible) return;   // hidden by the show / hide key: nothing moves unseen
+            Game.PadInput.Poll(Ctx.Log);
+            PadKey k = Game.PadInput.Take();
+            if (k == PadKey.None) return;
+            if (k == PadKey.Back) { if (_pauseEntry != null) _pauseEntry.PadBack(); return; }
+            if (Dropdown.PadStep(k) || ModalOn) return;
+            List<OverlayModule> tabs = Host.Tabs();
+            if (_active < tabs.Count) tabs[_active].MenuPad(k);
+        }
+
         // --- the window: the whole screen, a black backdrop ---
 
         private GUIStyle _menuFrame;

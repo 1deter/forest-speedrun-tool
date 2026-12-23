@@ -253,6 +253,9 @@ player 0 with these maps, and which read (`Input.player.GetButton("Take")`
 / `"Back"` / `GetAxis("Vertical")`, the joystick itself, or Unity's
 `Input.GetKey("joystick button 0")`) sees A, B and the D-pad while the
 plugin's window holds `Menu`. The probe: tasks/notes/T-0700-pad-probe.txt.
+**Built on it anyway (T-0700, 2026-12-23):** `Game/PadInput` asks player 0
+for `Take`, `Back` and `Vertical` while `Input.IsGamePad`. If the probe shows
+another read, only that file changes.
 
 **Keys with two actions, and runners' rebinds (bridge + SendInput,
 2026-10-16, T-0361).** The shipped Default keyboard map binds some keys

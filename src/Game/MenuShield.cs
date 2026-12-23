@@ -69,6 +69,7 @@ namespace ForestOverlay.Game
         {
             _tickFrame = Time.frameCount;
             OptionMenus.OverlayWindow = open;
+            OptionMenus.ShutOut = shield;
             if (shield || OptionMenus.ListOpen) open = true;   // an option menu's dropdown is open (T-0588)
             if (!open && !Shield.Armed) { _blocked = false; return; }   // the usual frame
             bool held = UnityEngine.Input.GetMouseButton(0) || UnityEngine.Input.GetMouseButton(1) || UnityEngine.Input.GetMouseButton(2);
