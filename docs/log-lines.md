@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-345 prefixes from 1846 log calls.
+345 prefixes from 1847 log calls.
 
 ## `ActionRecorder`
 
@@ -3640,6 +3640,7 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - info `Update: <UpdateStaging.PracticeFile> v<_currentVersion> downloaded - the practice tools load from the next launch.`
 - warning `Update: could not move <_ownName> aside (<staged.AsideError>) - the next launch renames the extra copy instead.`
 - info `Update: this plugin runs as <_ownName>, which the installer does not update - moved it to <..> (the backup); the update installs as ForestOverlay.dll.`
+- info `<..>` *(declared)*
 - info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - <..>; tried again at the next launch.`
 - info `Update: check for updates (<by>).`
 - info `Update: download v<_checker.LatestVersion> (<by><..>).`

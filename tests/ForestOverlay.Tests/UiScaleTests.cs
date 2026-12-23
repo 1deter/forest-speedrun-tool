@@ -23,6 +23,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(137f, s.ToRefX(137f));
         }
 
+        [Theory]
+        [InlineData(1920, 1080, 1920, 1f)]
+        [InlineData(2560, 1440, 1920, 4f / 3f)]
+        [InlineData(3440, 1440, 2580, 4f / 3f)]
+        [InlineData(2560, 1664, 1662, 1664f / 1080f)]
+        public void ANewInstallKeepsTheDefaultsTheSizeTheyHaveAt1080p(int sw, int sh, int refW, float f)
+        {
+            Assert.Equal(refW, UiScale.NewInstallRefW(sw, sh));
+            UiScale s = At(UiScale.NewInstallRefW(sw, sh), UiScale.DefaultRefH, sw, sh, true);
+            Assert.Equal(f, s.F, 4);
+            Assert.Equal(1080f, s.VH, 1);
+            Assert.InRange(s.PosX(100f), 99.9f, 100.1f);   // a default place is where the mock has it
+        }
+
         [Fact]
         public void NoReferenceYetIsPlainPixels()
         {

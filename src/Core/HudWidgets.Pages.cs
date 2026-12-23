@@ -209,7 +209,7 @@ namespace ForestOverlay.Core
 
         // --- ESC: a level at a time (MainWindowModule asks, T-0773) -----------------------
 
-        private const int FootSize = 13;
+        private const int FootSize = EditHudLayout.FootSize;
         private static readonly GUIContent DoneWord = new GUIContent("DONE"), BackWord = new GUIContent("BACK");
 
         /// Something ESC closes before it leaves Edit HUD: a typed value, the rename, an open
@@ -572,7 +572,7 @@ namespace ForestOverlay.Core
         private bool DrawFoot(float y, float w, GUIContent word)
         {
             float cy = y + FootH * 0.5f;
-            bool esc = MenuRows.EscWord(0f, cy, word, FootSize, EditHudLayout.FootCapSize, EditHudLayout.FootCapH, EditHudLayout.FootCapPad);   // the mock's cap: it fits the foot (T-0969)
+            bool esc = MenuRows.EscWord(0f, cy, word, FootSize, EditHudLayout.FootCapSize, EditHudLayout.FootCapH, EditHudLayout.FootCapPad, EditHudLayout.FootWordGap);   // the mock's cap: it fits the foot (T-0969)
             if (!PracticePack.Loaded || _profileOpen || _renaming) return esc;
             const float ChevW = 14f;
             float nw = MenuRows.Width(_activeText, FootSize, false), sw = MenuRows.Width(ProfileSmall, MenuRows.CapSize, false);

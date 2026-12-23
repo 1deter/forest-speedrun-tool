@@ -315,7 +315,7 @@ namespace ForestOverlay.Modules
             {
                 _xStyle = UiKit.Style(GUI.skin.label);
                 _xStyle.alignment = TextAnchor.LowerLeft;
-                _xStyle.fontSize = 13;
+                _xStyle.fontSize = LabelPx;
                 _xStyle.wordWrap = false;
                 _xStyle.clipping = TextClipping.Overflow;
                 _xStyle.padding = new RectOffset(0, 0, 0, 0);
@@ -324,7 +324,7 @@ namespace ForestOverlay.Modules
             float now = Time.unscaledTime;
             if (now >= _xAimAt || now < _xAimAt - 1f) { _xAimAt = now + 0.1f; AimUpdate(cam); }
 
-            float scale = Screen.height / 1080f;
+            float scale = Screen.height / 1080f, line = ReplayLabels.LineHeight * _labelS;
             Vector3 eye = cam.transform.position;
             float lift = (LineWidth * 0.5f + 4f) * scale + 4f;
             float baseA = Mathf.Clamp01(_lines.ExtraOpacity);
@@ -341,16 +341,16 @@ namespace ForestOverlay.Modules
                 _xSlot[n] = i;
                 _xFade[n] = fade * (_xTagBlocked[i] ? RunLineBehaviour.FaintShare : 1f) * baseA;
                 _xCx[n] = sp.x;
-                _xW[n] = _xTagW[i] + ReplayLabels.Padding;
-                _xH[n] = ReplayLabels.LineHeight;
-                _xTop[n] = Screen.height - sp.y - lift - ReplayLabels.LineHeight;
+                _xW[n] = _xTagW[i] + ReplayLabels.Padding * _labelS;
+                _xH[n] = line;
+                _xTop[n] = Screen.height - sp.y - lift - line;
                 _xShown[n] = true;
                 n++;
             }
             if (n > 0)
             {
                 // the checkpoint labels (placed just before, this repaint) stay put: a tag moves up past them
-                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap,
+                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap * _labelS,
                                    _markX, _markTop, _markW, _markH, _markShown, _markPlaced);
                 for (int s = 0; s < n; s++)
                 {
@@ -372,7 +372,7 @@ namespace ForestOverlay.Modules
             }
             if (_xPickW < 0f) _xPickW = _xStyle.CalcSize(_xPickText).x;
             Color c = pk < XN ? RunLineBehaviour.ExtraColours[pk % RunLineBehaviour.ExtraColours.Length] : MainLineColour;
-            DrawExtraText(Screen.width * 0.5f - _xPickW * 0.5f, Screen.height * 0.5f + 28f * scale, _xPickW, ReplayLabels.LineHeight, _xPickText, c, 1f);
+            DrawExtraText(Screen.width * 0.5f - _xPickW * 0.5f, Screen.height * 0.5f + 28f * scale, _xPickW, line, _xPickText, c, 1f);
         }
 
         private void DrawExtraText(float x, float top, float w, float h, GUIContent text, Color colour, float alpha)
@@ -381,7 +381,7 @@ namespace ForestOverlay.Modules
             _xStyle.normal.textColor = colour;
             _xShadow.normal.textColor = new Color(0f, 0f, 0f, 0.85f * alpha);
             Rect r = new Rect(x, top, w + 40f, h);   // wider than the text: never clipped
-            WinPx.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), text, _xShadow);
+            WinPx.Label(new Rect(r.x + LabelShadow, r.y + LabelShadow, r.width, r.height), text, _xShadow);
             WinPx.Label(r, text, _xStyle);
         }
 
