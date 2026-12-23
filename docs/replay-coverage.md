@@ -101,14 +101,14 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
-| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211; a defensive wall's gate that stood before the run turns (T-1227, one leaf seen in game); one built in the run opens by itself too since T-1580, not yet seen in game |
+| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211; a defensive wall's gate that stood before the run turns (T-1227, one leaf seen in game); one built in the run opens by itself too (T-1580, seen in game); a built door's leaf since T-1581, not yet seen in game |
 | Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
 | The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); slide shows and card readers' lamps (T-1220, the same); the artifact's colour and light switches missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
 | Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
 | Traps set and sprung | mostly | ? | ? | sprung as recorded, a spike trap built in the run also as it is set (T-1213, T-1580, not yet seen in game); trip wires (T-1220, the same); a trap set again stands sprung until then (I-0427) |
 | Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap, plants growing (T-1220, the same); weapon, armour and food racks and beds planted in the run missing (I-0428) |
-| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
+| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | a raft built in the run that floated on by itself and still stands is seen too early and twice; they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, seen in game); past nightfall the moon, the night's brightness and sounds too (T-1221, not yet seen in game) |
 | Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |

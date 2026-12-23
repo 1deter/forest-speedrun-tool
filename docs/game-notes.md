@@ -3667,7 +3667,10 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); one just built opens
   itself once, without a `ToggleDoorStatusAction` our hook hears (live 2026-12-23,
   pc-2026-12-23-tester-1bt on claude/project-thread-v44hlz); **built door**
-  `WallDoor._targetRb` is pushed open by the body and calls nothing.
+  `WallDoor._targetRb` (`CabinDoor`) is pushed open by the body and calls nothing;
+  it draws nothing: the planks and the bar hang under
+  `ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers` (live 2026-12-23,
+  pc-2026-12-23-tester-1bw on claude/project-thread-et3d2t).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),

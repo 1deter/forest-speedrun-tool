@@ -402,6 +402,24 @@ namespace ForestOverlay.Game
             return best;
         }
 
+        /// A piece found by its mesh's name alone can be another mesh of that name: the shape and look of the very one.
+        public void Wear(GameObject piece, Renderer like)
+        {
+            MeshFilter from = like.GetComponent<MeshFilter>(), to = piece.GetComponent<MeshFilter>();
+            if (from == null || to == null || from.sharedMesh == null) return;
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                Part p = _parts[i];
+                if (p.R == null || !ReferenceEquals(p.R.gameObject, piece)) continue;
+                to.sharedMesh = from.sharedMesh;
+                p.Own = like.sharedMaterials;
+                p.Plain = null;
+                p.Shadows = like.shadowCastingMode;
+                p.Receives = like.receiveShadows;
+                _look = BuildingLook.None;   // put on at the next Show
+            }
+        }
+
         /// One piece of a blueprint looks finished, or as the rest again.
         public void Finish(GameObject piece, bool on)
         {

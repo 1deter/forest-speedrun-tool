@@ -67,6 +67,7 @@ namespace ForestOverlay.Game
             public string Path;
             public float Began, Changed;      // Time.unscaledTime
             public bool Fresh = true;         // no reading in the run's time yet
+            public bool New;                  // just built: each log goes into the run as it stands
             public bool Looked;               // for what the call put into the world
             public bool Scene;                // it puts a cutscene's props into the world
             public float SearchNext;
@@ -442,7 +443,9 @@ namespace ForestOverlay.Game
                 if (s.Done) continue;
                 if (ReadSlot(f, s, set, t)) f.Changed = now;
                 pieces |= !s.Done && s.Sort == PartTrack.Piece && s.Track != null;
+                if (f.New && f.Kind.Each && !s.Done && s.Track == null && s.Sort == PartTrack.Move && TrackOf(f, s, set) != null) s.Track.Way.Add(t, s.P, Of(s.R));
             }
+            f.New = false;
             if (f.Owner == null && !pieces && !looking) return false;
             return pieces || f.Kind.Settle < 0f || looking || now - f.Changed <= f.Kind.Settle;
         }
@@ -800,7 +803,7 @@ namespace ForestOverlay.Game
             for (int i = Now.Count - 1; i >= 0; i--)
             {
                 if (!ReferenceEquals(Now[i].Owner, owner) || !ReferenceEquals(Now[i].Kind, kind)) continue;
-                if (Now[i].Slots.Count > 0) return true;
+                if (Now[i].Slots.Count > 0) return Now[i].New = true;
                 Now.RemoveAt(i);
                 return false;
             }
