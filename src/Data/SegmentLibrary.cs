@@ -262,14 +262,29 @@ namespace ForestOverlay.Data
         // ------------------------------------------------------------------
         /// Re-reads one file: its segments are dropped and loaded again,
         /// every other file's (and their unsaved edits) left alone - how
-        /// a community update lands under an open editor.
+        /// a community update lands under an open editor. A segment that reads
+        /// the same stays the object it was: the timer, the selection and the
+        /// auto-restart hold on to it, and another spot's update is not theirs.
         public void ReloadFile(string fileName)
         {
+            List<Segment> old = new List<Segment>();
             for (int i = _all.Count - 1; i >= 0; i--)
-                if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase)) _all.RemoveAt(i);
+                if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase)) { old.Add(_all[i]); _all.RemoveAt(i); }
             string path = Path.Combine(_folder, fileName);
             if (File.Exists(path)) LoadFile(path);
+            for (int k = 0; k < old.Count; k++)
+                for (int i = 0; i < _all.Count; i++)
+                    if (string.Equals(_all[i].SourceFile, fileName, StringComparison.OrdinalIgnoreCase) && SameText(_all[i], old[k])) { _all[i] = old[k]; break; }
             _all.Sort(Compare);
+        }
+
+        private static bool SameText(Segment a, Segment b)
+        {
+            if (!string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase)) return false;
+            StringBuilder ta = new StringBuilder(), tb = new StringBuilder();
+            SegmentFormat.WriteSegment(ta, a, "\n");
+            SegmentFormat.WriteSegment(tb, b, "\n");
+            return string.Equals(ta.ToString(), tb.ToString(), StringComparison.Ordinal);
         }
 
         /// The community packs' segment file, retired (T-0563): an install

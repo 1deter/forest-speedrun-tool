@@ -83,5 +83,25 @@ namespace ForestOverlay.Tests
             Assert.Empty(Load().All);
         }
 
+
+        [Fact]
+        public void ReloadingAFileKeepsTheObjectsOfSpotsThatDidNotChange()
+        {
+            string web = Path.Combine(Path.GetDirectoryName(Own), SiteSpots.SegmentFile);
+            File.WriteAllText(web, Spot("a", "practised") + "start = event first-input\nend = zone 1 2 3 4\n" + Spot("b", "other"));
+            SegmentLibrary l = Load();
+            Segment a = l.ById("a"), b = l.ById("b");
+
+            File.WriteAllText(web, Spot("b", "other, moved") + Spot("a", "practised") + "start = event first-input\nend = zone 1 2 3 4\n");
+            l.ReloadFile(SiteSpots.SegmentFile);
+            Assert.Same(a, l.ById("a"));
+            Assert.NotSame(b, l.ById("b"));
+            Assert.Equal("other, moved", l.ById("b").Name);
+            Assert.Equal(2, l.All.Count);
+
+            File.WriteAllText(web, Spot("b", "other, moved"));
+            l.ReloadFile(SiteSpots.SegmentFile);
+            Assert.Null(l.ById("a"));
+        }
     }
 }
