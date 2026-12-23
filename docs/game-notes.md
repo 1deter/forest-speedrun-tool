@@ -3684,7 +3684,9 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   where it is. `MultiItemRack` (`ArmorMannequinBuilt`, `FoodHolderLarge_Built new`,
   script on `Trigger`): `_slots` (`SlotInfo[]`), each with `_slotTr`, and by IL
   `_items[]._renderers` (`RendererInfo[]`, a plain class with `_renderer`, whose own
-  object `UpdateRenderers` switches on, and `_mat`; live and IL 2026-12-23,
+  object `UpdateRenderers` switches on, and `_mat`; all armour a slot can wear is
+  there, switched off, and `GetComponentsInChildren(false)` still returns what is on
+  the very object it is called on; live and IL 2026-12-23,
   pc-2026-12-23e-tester2 on claude/project-thread-hea888); `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
   gets `Cook` objects by IL (the rest live 2026-12-23,
   tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).

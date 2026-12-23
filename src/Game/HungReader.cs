@@ -38,6 +38,14 @@ namespace ForestOverlay.Game
             return known = new List<GameObject>(Holds);
         }
 
+        /// What is drawn below one. Unity looks at the object it is asked on even when that is
+        /// switched off (each piece of armour a mannequin can wear has its own), so that is asked first.
+        public static void DrawnBelow(GameObject hold, List<Renderer> into)
+        {
+            into.Clear();
+            if (hold != null && hold.activeInHierarchy) hold.GetComponentsInChildren<Renderer>(false, into);
+        }
+
         // A mesh drawn from its bones is where they are; its own transform can be anywhere.
         private static Vector3 PlaceOf(Renderer r) { return r is SkinnedMeshRenderer ? r.bounds.center : r.transform.position; }
 
@@ -48,8 +56,7 @@ namespace ForestOverlay.Game
             List<GameObject> holds = HoldsOf(owner, member, ref known);
             for (int i = 0; i < holds.Count; i++)
             {
-                if (holds[i] == null) continue;
-                holds[i].GetComponentsInChildren<Renderer>(false, Drawn);
+                DrawnBelow(holds[i], Drawn);
                 for (int k = 0; k < Drawn.Count; k++)
                 {
                     if (!Drawn[k].enabled) continue;
@@ -76,9 +83,9 @@ namespace ForestOverlay.Game
             List<GameObject> holds = HoldsOf(owner, member, ref known);
             for (int i = 0; i < holds.Count; i++)
             {
-                if (holds[i] == null) continue;
+                if (holds[i] == null || !holds[i].activeInHierarchy) continue;
                 HashSet<Renderer> far = FarLevels(holds[i]);
-                holds[i].GetComponentsInChildren<Renderer>(false, Drawn);
+                DrawnBelow(holds[i], Drawn);
                 for (int k = 0; k < Drawn.Count; k++)
                 {
                     Renderer r = Drawn[k];
