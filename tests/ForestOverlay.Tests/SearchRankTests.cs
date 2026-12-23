@@ -6,6 +6,18 @@ namespace ForestOverlay.Tests
 {
     public class SearchRankTests
     {
+        // T-1570: two presses leave the search; one press never does both.
+        [Theory]
+        [InlineData(false, false, true, PauseBackStep.LeaveTextBox)]
+        [InlineData(false, false, false, PauseBackStep.CloseOverlay)]
+        [InlineData(false, true, false, PauseBackStep.Pass)]
+        [InlineData(true, false, false, PauseBackStep.Pass)]
+        [InlineData(true, false, true, PauseBackStep.Pass)]
+        public void EscLeavesTheBoxThenTheSearch(bool pausePath, bool spent, bool boxFocused, PauseBackStep does)
+        {
+            Assert.Equal(does, SearchRank.Esc(pausePath, spent, boxFocused));
+        }
+
         [Fact]
         public void WheelMovesTheViewAndPullsTheSelectionIn()
         {

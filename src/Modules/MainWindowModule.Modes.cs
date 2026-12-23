@@ -662,37 +662,47 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("UiMode: search left, focus released");
         }
 
+        // The search's keys, read by the window's function and by the OnGUI that declares it (DrawPanel):
+        // IMGUI hands a key to the window's function only while something in it has the focus, so once
+        // the first Esc had let go of the box no key came any more, Esc included (T-1570). Whichever
+        // gets the press uses it, so it acts once.
+        private void SearchKeyDown(Event e)
+        {
+            if (e == null || e.type != EventType.KeyDown) return;
+            if (_help) { HelpKeyDown(e); return; }
+            if (e.keyCode == KeyCode.DownArrow) { _selected = SearchRank.Move(_selected, 1, _sResult.Count); e.Use(); }
+            else if (e.keyCode == KeyCode.UpArrow) { _selected = SearchRank.Move(_selected, -1, _sResult.Count); e.Use(); }
+            else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+            {
+                e.Use();
+                if (_selected < _sResult.Count) Act(_selected);
+            }
+            else if (e.keyCode == KeyCode.Escape)
+            {
+                // In the pause menu the game's Esc read (Game/PauseMenuEntry) is the one path for a real
+                // key and an injected one alike. Outside it (F2 or /): the first Esc leaves the box, the
+                // next closes the overlay. Not the Esc that has just closed the help or left the box.
+                e.Use();
+                bool spent = Time.frameCount - _helpClosedFrame <= 1 || MenuRows.EscEndedTyping;
+                PauseBackStep step = SearchRank.Esc(_pauseEntry != null && _pauseEntry.OverlayOpen, spent, TextFocused());
+                if (step == PauseBackStep.LeaveTextBox) { _leaveAsked = true; ReleaseFocusIfAsked(); }
+                else if (step == PauseBackStep.CloseOverlay)
+                {
+                    MenuRows.NoteEscUsed();   // read by the game a frame later, it would open the pause menu
+                    Ctx.Log.LogInfo("UiMode: Esc closed the search");
+                    TogglePanel();
+                }
+            }
+        }
+
         private void DrawSearch()
         {
             EnsureRowStyles();
             float w = _windowRect.width - Pad * 2f;
             Event e = Event.current;
             if (_help) { DrawHelp(w); return; }
-            if (e != null && e.type == EventType.KeyDown)
-            {
-                if (e.keyCode == KeyCode.DownArrow) { _selected = SearchRank.Move(_selected, 1, _sResult.Count); e.Use(); }
-                else if (e.keyCode == KeyCode.UpArrow) { _selected = SearchRank.Move(_selected, -1, _sResult.Count); e.Use(); }
-                else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
-                {
-                    if (_selected < _sResult.Count) Act(_selected);
-                    e.Use();
-                }
-                else if (e.keyCode == KeyCode.Escape)
-                {
-                    // In the pause menu the game's Esc read (Game/PauseMenuEntry) is
-                    // the one path for a real key and an injected one alike.
-                    // Outside it (F2 or /): the first Esc leaves the box, the next
-                    // closes the overlay.
-                    // (Not the Esc that has just closed the help, read again here.)
-                    if (Time.frameCount - _helpClosedFrame > 1 && (_pauseEntry == null || !_pauseEntry.OverlayOpen))
-                    {
-                        if (TextFocused()) { _leaveAsked = true; ReleaseFocusIfAsked(); }
-                        else { e.Use(); TogglePanel(); return; }
-                    }
-                    e.Use();
-                }
-                if (!_search) return;
-            }
+            SearchKeyDown(e);
+            if (!_search || !PanelOpen) return;
 
             WinPx.Label(new Rect(Pad, 30f, w, 22f), "SEARCH", UiKit.Title);
             GUI.SetNextControlName("fo-search");
@@ -821,21 +831,25 @@ namespace ForestOverlay.Modules
             _queryShown = null;
         }
 
+        // The keys that close the help; true when this one did or was spent on it.
+        private bool HelpKeyDown(Event e)
+        {
+            if (e == null || e.type != EventType.KeyDown ||
+                (e.keyCode != KeyCode.Escape && e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter && e.keyCode != KeyCode.Backspace)) return false;
+            // Esc as in SearchKeyDown: in the pause menu the game's Esc read
+            // (Game/PauseMenuEntry) is the one path, through TextFocused and
+            // ReleaseFocusIfAsked; here only outside it, once per press.
+            bool esc = e.keyCode == KeyCode.Escape;
+            bool pausePath = _pauseEntry != null && _pauseEntry.OverlayOpen;
+            if (!esc || (!pausePath && Time.frameCount - _helpClosedFrame > 1)) CloseHelp();
+            e.Use();
+            return true;
+        }
+
         private void DrawHelp(float w)
         {
             Event e = Event.current;
-            if (e != null && e.type == EventType.KeyDown &&
-                (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Backspace))
-            {
-                // Esc as in DrawSearch: in the pause menu the game's Esc read
-                // (Game/PauseMenuEntry) is the one path, through TextFocused and
-                // ReleaseFocusIfAsked; here only outside it, once per press.
-                bool esc = e.keyCode == KeyCode.Escape;
-                bool pausePath = _pauseEntry != null && _pauseEntry.OverlayOpen;
-                if (!esc || (!pausePath && Time.frameCount - _helpClosedFrame > 1)) CloseHelp();
-                e.Use();
-                return;
-            }
+            if (HelpKeyDown(e)) return;
             WinPx.Label(new Rect(Pad, 30f, w, 22f), HelpTitle, UiKit.Title);
             WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, HelpDim());
             float y = 76f;
