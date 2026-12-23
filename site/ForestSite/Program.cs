@@ -930,6 +930,8 @@ admin.MapGet("/flagged", () =>
 admin.MapGet("/runners", () => Results.Json(store.Runners()));
 // Runner performance sampling (T-0953): hitches by cause / place, loads, fps and p99 by area / CPU, across runners. Read-only.
 admin.MapGet("/perf", (string plugin) => Results.Json(store.Perf.Aggregate(plugin)));
+// Every spot, the new-game categories' too (/api/spots leaves those out).
+admin.MapGet("/spots", () => Results.Json(runs.Spots(newGame: true)));
 admin.MapDelete("/spots/{id}", (string id) =>
 {
     var (n, error) = store.DeleteSpot(id);
