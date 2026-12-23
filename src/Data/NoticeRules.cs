@@ -61,6 +61,14 @@ namespace ForestOverlay.Data
         /// A sentence made a notice's grey part: no full stop at the end, a
         /// lower-case first letter (unless the first word is a name in
         /// capitals, "HTTP 404", or a single capital, "I").
+        /// The free timer's split as a notice's grey part (I-0147): number, time, and the
+        /// segment after split 1.
+        public static string FreeSplitLine(int number, string time, string segment)
+        {
+            string line = number + "  " + time;
+            return string.IsNullOrEmpty(segment) ? line : line + "  (+" + segment + ")";
+        }
+
         public static string Grey(string sentence)
         {
             if (string.IsNullOrEmpty(sentence)) return "";
