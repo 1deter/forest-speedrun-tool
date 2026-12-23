@@ -662,6 +662,7 @@ namespace ForestOverlay.Modules
 
         private BoardState _rowsFor;
         private int _rowsVersion = -1, _rowsDec = -1;
+        private double _rowsYou;          // the time the deltas were made against: the local best can come or change after the board
         private string[] _rankS = new string[0], _nameS = new string[0], _timeS = new string[0], _deltaS = new string[0];
         private int[] _deltaCol = new int[0];
         private int _yourIdx = -1;
@@ -708,14 +709,14 @@ namespace ForestOverlay.Modules
         private void SyncRows(BoardState b)
         {
             int dec = Decimals;
-            if (ReferenceEquals(_rowsFor, b) && _rowsVersion == b.Version && _rowsDec == dec) return;
-            _rowsFor = b; _rowsVersion = b.Version; _rowsDec = dec;
+            double you = YourSeconds(b);
+            if (ReferenceEquals(_rowsFor, b) && _rowsVersion == b.Version && _rowsDec == dec && _rowsYou.Equals(you)) return;   // Equals: NaN is NaN
+            _rowsFor = b; _rowsVersion = b.Version; _rowsDec = dec; _rowsYou = you;
             CategoryBoardData d = b.Data;
             int n = d != null ? d.Runs.Count : 0;
             _rankS = new string[n]; _nameS = new string[n]; _timeS = new string[n]; _deltaS = new string[n]; _deltaCol = new int[n];
             _yourIdx = -1;
             CategoryRun youRun = YouOf(b);
-            double you = YourSeconds(b);
             for (int i = 0; i < n; i++)
             {
                 CategoryRun r = d.Runs[i];
