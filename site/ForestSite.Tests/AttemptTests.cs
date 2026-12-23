@@ -1372,6 +1372,33 @@ public sealed class AttemptTests : IDisposable
     }
 
     [Fact]
+    public void Board_AskedForByManyAfterAStart_JudgesEachLogOnce()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new Store(dir);
+            var categories = new Categories(store);
+            Assert.Null(categories.Save("any", new RunCategory { Id = "any", Name = "Any%", Status = "published" }.Format(), "admin").error);
+            var before = new Attempts(store, dir, () => Issued, categories);
+            const int logs = 20, visitors = 8;
+            for (int i = 1; i <= logs; i++) Assert.Equal(200, before.Log(Runner, AId(i), FinishedLog(AId(i), "any", 1_000 + i)).Status);
+
+            var a = new Attempts(store, dir, () => Issued, categories);   // the site after a deploy: nothing judged yet
+            using var together = new Barrier(visitors);
+            var asks = Enumerable.Range(0, visitors).Select(_ => new Thread(() => { together.SignalAndWait(); a.CategoryBoardView("any", null, null, null); })).ToList();
+            asks.ForEach(t => t.Start());
+            asks.ForEach(t => t.Join());
+            Assert.Equal(logs, a.LogsJudged);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
     public async Task DailyCap_AnsweredOverHttp_As413()
     {
         _factory.Services.GetRequiredService<Attempts>().MaxAttemptsPerDay = 1;

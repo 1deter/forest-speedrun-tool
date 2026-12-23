@@ -701,8 +701,22 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// each judged once and kept as Official keeps its list.
     private List<BoardRun> BoardRuns(RunCategory cat, string stamp)
     {
+        if (KeptBoard(cat, stamp) is { } kept) return kept;
+        // One at a time: after a start every finished log is replayed once, and
+        // visitors asking together each replayed them all.
+        lock (_boardGate) return KeptBoard(cat, stamp) ?? ReadBoard(cat, stamp);
+    }
+
+    private readonly object _boardGate = new();
+
+    private List<BoardRun> KeptBoard(RunCategory cat, string stamp)
+    {
         lock (_judged)
-            if (_boardRuns.TryGetValue(cat.Id, out var hit) && hit.Stamp == stamp && _now() - hit.At < 120_000) return hit.Runs;
+            return _boardRuns.TryGetValue(cat.Id, out var hit) && hit.Stamp == stamp && _now() - hit.At < 120_000 ? hit.Runs : null;
+    }
+
+    private List<BoardRun> ReadBoard(RunCategory cat, string stamp)
+    {
         var rows = new List<(string Id, string Runner, string Name, long Timer, long At)>();
         using (var c = _store.Open())
         {
