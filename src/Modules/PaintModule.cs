@@ -302,9 +302,12 @@ namespace ForestOverlay.Modules
             return Path.Combine(_folder, PaintSet.FileNameFor(id));
         }
 
+        private bool _unread;   // the spot's file stands but could not be read: never written over
+
         private PaintSet Load(string id)
         {
             string path = PathFor(id);
+            _unread = false;
             try
             {
                 string recovered = SafeFile.Recover(path);
@@ -317,6 +320,7 @@ namespace ForestOverlay.Modules
             }
             catch (Exception ex)
             {
+                _unread = true;
                 Ctx.Log.LogWarning("Paint: could not read " + path + ": " + ex.Message);
                 return new PaintSet();
             }
@@ -329,6 +333,7 @@ namespace ForestOverlay.Modules
             string path = PathFor(_spotId);
             try
             {
+                if (_unread) throw new IOException("this spot's paint file could not be read - go to the spot again");
                 if (_spotSet.Count == 0)
                 {
                     if (File.Exists(path)) File.Delete(path);
