@@ -341,7 +341,10 @@ function comparePage() {
   const base = s => s.start === null ? 0 : cmpTime(s, s.start);   // no start yet: the video's own time
   const signed = t => (t < 0 ? "-" : "") + runTime(Math.abs(t));
 
-  const clear = el("button", { class: "act lite", type: "button", onclick: () => { cmpLast = null; history.replaceState(null, "", "/compare"); route(); } }, "Clear");
+  const clear = el("button", { class: "act lite", type: "button", onclick: () => {
+    history.replaceState(history.state, "", cmpWrite(c)); history.pushState(null, "", "/compare");   // Back brings the comparison back
+    cmpLast = null; route();
+  } }, "Clear");
   function keep() {
     clear.hidden = cmpWrite(c) === "/compare";
     clearTimeout(urlTimer);
@@ -798,7 +801,8 @@ function comparePage() {
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", onClick);
   cleanup = () => {
-    if (cmpLast !== null) cmpLast = cmpWrite(c); else cmpLast = "";
+    const left = cmpWrite(c);
+    cmpLast = cmpLast !== null && left !== "/compare" ? left : "";
     cancelAnimationFrame(raf); clearInterval(syncTimer); clearTimeout(urlTimer);
     window.removeEventListener("message", onMessage);
     document.removeEventListener("keydown", onKey);
