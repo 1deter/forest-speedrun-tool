@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1728 log calls.
+336 prefixes from 1730 log calls.
 
 ## `ActionRecorder`
 
@@ -2797,11 +2797,13 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - info `Savestate <what>: cutscene '<..>' <..> in <..> s real time<..>.`
 - info `Savestate <what>: cutscene '<running>' began, not the captured '<f.Cutscene>' - left at normal speed.`
 - info `Savestate <what>: scene load started.`
+- info `Savestate: <..> - <done>.`
 - info `Savestate: <what> restores with a Full load - <why>.`
 - info `Savestate: <why>.`
 - warning `Savestate: an action never finished; buttons re-enabled.`
 - warning `Savestate: capture step '<..>' failed: <ex.Message>`
 - warning `Savestate: continuation failed: <ex.Message>` (x2)
+- warning `Savestate: could not tidy '<dir>': <ex.Message>`
 - info `Savestate: nearest cave panel after the restore: <near>`
 - info `Savestate: nearest cave panel at capture: <near>`
 - warning `Savestate: pickup restore failed: <ex.Message>`

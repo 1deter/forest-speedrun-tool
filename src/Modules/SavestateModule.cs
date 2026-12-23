@@ -258,6 +258,8 @@ namespace ForestOverlay.Modules
             // without a scene search (T-0184).
             ElevatorRides.Install(ctx.Log, OverlayPlugin.PluginGuid);
             _dir = Path.Combine(ctx.ConfigDirectory, "savestates");
+            RecoverWrites(_dir);
+            RecoverWrites(SegmentsDir);
             RefreshFiles();
 
 #if DEV
@@ -811,7 +813,7 @@ namespace ForestOverlay.Modules
                 }
                 else
                 {
-                    File.WriteAllText(path, f.Write(), new UTF8Encoding(false));
+                    SafeFile.WriteAllText(path, f.Write(), new UTF8Encoding(false));   // a failed write keeps the old start
                     _lastCaptureHash = Segment.StateHash(f.Data);   // SHA-256 (T-0414 D4)
                 }
 
@@ -2617,7 +2619,7 @@ namespace ForestOverlay.Modules
             string path = StartStatePath(s);
             string dir = Path.GetDirectoryName(path);
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(path, text, Encoding.UTF8);
+            SafeFile.WriteAllText(path, text, Encoding.UTF8);
             return null;
         }
 
@@ -2695,7 +2697,7 @@ namespace ForestOverlay.Modules
                 string path = StartStatePath(s);
                 string dir = Path.GetDirectoryName(path);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(path, f.Write(), new UTF8Encoding(false));
+                SafeFile.WriteAllText(path, f.Write(), new UTF8Encoding(false));
             }
             catch (Exception ex) { return "not written: " + ex.Message; }
             s.StartState = f.StateHash();
@@ -3146,6 +3148,25 @@ namespace ForestOverlay.Modules
                 SetStatus("could not read " + Path.GetFileName(path) + ": " + ex.Message);
                 return null;
             }
+        }
+
+        /// A write cut short by the game closing (Data/SafeFile): the newest
+        /// whole copy of each savestate goes back in its place.
+        private void RecoverWrites(string dir)
+        {
+            try
+            {
+                if (!Directory.Exists(dir)) return;
+                string[] left = Directory.GetFiles(dir, "*" + SavestateFile.Extension + ".*");
+                for (int i = 0; i < left.Length; i++)
+                {
+                    string path = SavestateFile.InterruptedWriteOf(left[i]);
+                    if (path == null) continue;
+                    string done = SafeFile.Recover(path);
+                    if (done.Length > 0) Ctx.Log.LogInfo("Savestate: " + Path.GetFileName(path) + " - " + done + ".");
+                }
+            }
+            catch (Exception ex) { Ctx.Log.LogWarning("Savestate: could not tidy '" + dir + "': " + ex.Message); }
         }
 
         private void RefreshFiles()
