@@ -3154,11 +3154,11 @@ savings will be huge").
   (sending, later, still joins them).
 - **A run's keys stand in blocks of 32 that never move** (`Data/KeyList`,
   T-1357): a `List<T>` doubles, copies and leaves the old block as garbage, in
-  sizes the game's heap has no gap for. Every list that grows with a run is one
-  (a test finds one that is not), but for the props, explosions and actors
-  themselves, of which there are few, and a body's bones, which move for
-  seconds. Storing tester 1's fights (Mono 6.8, the storing alone; those
-  recordings hold runner, enemies, keys and stats): 31 s 45 to 19 KB/s, the 72
+  sizes the game's heap has no gap for. Every list a run has is one, but for
+  those a test names with their reason (the things themselves, names, scratch,
+  what the playback or the finish makes) and a body's bones, which move for
+  seconds; a new one fails that test. Storing tester 1's fights (Mono 6.8, the
+  storing alone; those recordings hold runner, enemies, keys and stats): 31 s 45 to 19 KB/s, the 72
   and 79 s ones 30 to 12, without enemies 7 to 3; nearly all of the rest is the
   recording itself. Ten made-up minutes of 30 sounds and 30 screen changes a
   second: 7.6 to 3.4 KB/s, the most asked for in one frame 1.8 MB to 18 KB. The blocks are

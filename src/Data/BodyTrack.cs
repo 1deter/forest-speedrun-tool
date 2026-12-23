@@ -28,8 +28,8 @@ namespace ForestOverlay.Data
         /// Per bone, its places in time order; between two it goes evenly.
         public PathKey[][] Keys = new PathKey[0][];
         public int[] Count = new int[0];
-        public readonly List<LookKey> Looks = new List<LookKey>();
-        public readonly List<BloodKey> Blood = new List<BloodKey>();
+        public readonly KeyList<LookKey> Looks = new KeyList<LookKey>(4);
+        public readonly KeyList<BloodKey> Blood = new KeyList<BloodKey>(4);
 
         /// The times of every pose, a hold's too; and which bones it moved.
         internal readonly KeyList<float> Times = new KeyList<float>(4);

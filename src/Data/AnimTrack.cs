@@ -124,7 +124,7 @@ namespace ForestOverlay.Data
         public readonly KeyList<AnimLayerKey> LayerKeys = new KeyList<AnimLayerKey>();
         public readonly KeyList<AnimFloatKey> FloatKeys = new KeyList<AnimFloatKey>();
         public readonly KeyList<AnimYawKey> YawKeys = new KeyList<AnimYawKey>();
-        public readonly List<AnimHeld> HeldChanges = new List<AnimHeld>();
+        public readonly KeyList<AnimHeld> HeldChanges = new KeyList<AnimHeld>(4);
         /// The held things' flames, lights and parts (T-1183); null = none recorded (an older run).
         public HeldFxTrack Fx;
         /// Clothes, armour, blood (T-1184); null = none recorded.

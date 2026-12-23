@@ -127,7 +127,7 @@ namespace ForestOverlay.Game
         {
             int at = _set.At(MenuTrack.Words, t);
             if (at == _said) return;
-            List<MenuTrack.Change> c = _set.Of(MenuTrack.Words);
+            KeyList<MenuTrack.Change> c = _set.Of(MenuTrack.Words);
             for (int i = at > _said ? _said + 1 : 0; i <= at; i++)
             {
                 int n;

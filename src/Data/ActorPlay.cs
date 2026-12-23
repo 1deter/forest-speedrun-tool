@@ -204,7 +204,7 @@ namespace ForestOverlay.Data
 
         /// How many of the run's breaks have happened by t (they are in
         /// time order).
-        public static int BreaksUpTo(List<WorldBreak> breaks, float t)
+        public static int BreaksUpTo(IList<WorldBreak> breaks, float t)
         {
             int lo = 0, hi = breaks.Count;
             while (lo < hi)

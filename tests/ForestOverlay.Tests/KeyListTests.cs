@@ -67,6 +67,48 @@ namespace ForestOverlay.Tests
             Assert.Equal(Enumerable.Range(0, 100), k);
         }
 
+        // Every List<T> a run can hold, by type: one that is not in this short list of things a run has few of
+        // is to be a KeyList, whatever a test's run happens to fill (T-1357).
+        [Fact]
+        public void EveryListThatGrowsWithARunIsAKeyList()
+        {
+            SortedSet<string> found = new SortedSet<string>(StringComparer.Ordinal);
+            Lists(typeof(Attempt), found, new HashSet<Type>());
+            found.ExceptWith(Few);
+            Assert.True(found.Count == 0, "to be a KeyList, or named in Few with its reason: " + string.Join(", ", found.ToArray()));
+        }
+
+        private static readonly string[] Few =
+        {
+            // The things themselves, a reference each: actors, bodies, props, parts, buildings, widgets.
+            "ActorSet.Actors", "ActorSet._open", "ActorSet._openKeys", "BagTrack.Parts", "BodySet.Bodies", "PartSet.Parts", "PropSet.Props", "PropSet.Blasts",
+            "SkyTrack.Lines", "UiTrack.Widgets", "Attempt.Buildings", "BuildingPieces.Items", "BuildingPieces.Meshes",
+            // Names and kinds, each once, and what is kept for each.
+            "ActorSet.Shapes", "BagTrack.Names", "BodyLookTrack.Names", "BodyLookTrack.Parts", "BodyLookTrack._materials", "BodyLookTrack._mesh",
+            "BodyLookTrack._shown", "BodyLookTrack._skin", "HeldFxTrack.Parts", "HeldFxTrack._level", "HeldFxTrack._state", "HeldUpgradeTrack.Holders",
+            "SoundSet.Names", "SoundSet._first", "SoundSet._runs", "UiTrack.StateLines",
+            "Attempt.Marks",   // capped (RunMarkLog.Cap)
+            // Scratch, used again: a body's moved bones, a path's readings since its last key.
+            "BodySet._movedBones", "MovePath._open",
+            // Made for the playback, or at the finish.
+            "AnimTrack._byFloat", "AnimTrack._byLayer", "PerfSummary.AreaPhases", "PerfSummary.Areas", "PerfSummary.Bursts",
+            "PerfSummary.Hitches", "PerfSummary.Loads", "PerfSummary.Settings", "PerfSummary.SplitPhases", "PerfSummary.Splits",
+        };
+
+        private static void Lists(Type t, SortedSet<string> found, HashSet<Type> seen)
+        {
+            while (t.IsArray) t = t.GetElementType();
+            if (t.IsGenericType) { foreach (Type a in t.GetGenericArguments()) Lists(a, found, seen); return; }
+            if (t.Namespace != "ForestOverlay.Data" || !seen.Add(t)) return;
+            foreach (System.Reflection.FieldInfo f in t.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+            {
+                Type of = f.FieldType;
+                while (of.IsArray) of = of.GetElementType();
+                if (of.IsGenericType && of.GetGenericTypeDefinition() == typeof(List<>)) found.Add(t.Name + "." + f.Name);
+                Lists(f.FieldType, found, seen);
+            }
+        }
+
         // Eighteen minutes with a line of every kind: nothing that grows with the run stands in one block (T-1357).
         // A thousand keys are 16 to 48 KB. A new list of a run that fails here is to be a KeyList.
         [Fact]

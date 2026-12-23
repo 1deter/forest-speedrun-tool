@@ -97,14 +97,14 @@ namespace ForestOverlay.Data
         /// Looks holds what it changed to later (the far model giving way
         /// to the full one, a burnt skin, the boss growing).
         public string Look = "";
-        public readonly List<ActorLook> Looks = new List<ActorLook>();
+        public readonly KeyList<ActorLook> Looks = new KeyList<ActorLook>(4);
         public float From;
         /// The animator's shape (ActorSet.Shapes); -1 = none recorded.
         public int Shape = -1;
         /// Layers, floats and the yaw (held items unused). Never null.
         public AnimTrack Anim = new AnimTrack(0, null);
         public readonly KeyList<ActorPosKey> Pos = new KeyList<ActorPosKey>();
-        public readonly List<ActorMark> Marks = new List<ActorMark>();
+        public readonly KeyList<ActorMark> Marks = new KeyList<ActorMark>(4);
 
         // Recording.
         internal Vector3 PrevP;
@@ -398,7 +398,7 @@ namespace ForestOverlay.Data
 
         public readonly List<ActorShape> Shapes = new List<ActorShape>();
         public readonly List<ActorTrack> Actors = new List<ActorTrack>();
-        public readonly List<WorldBreak> Breaks = new List<WorldBreak>();
+        public readonly KeyList<WorldBreak> Breaks = new KeyList<WorldBreak>(4);
 
         // This recording's own limits (the constants; a test sets them low).
         public int KeyLimit = MaxKeys, BossShare = BossReserve, ActorLimit = MaxActors, AnimalKeyLimit = AnimalKeys, AnimalLimit = AnimalActors, LookLimit = MaxLooks;

@@ -44,18 +44,18 @@ namespace ForestOverlay.Data
         // A safety stop, far above two hours of play.
         public const int MaxChanges = 200000;
 
-        private readonly List<Change>[] _of = new List<Change>[Known.Length];
+        private readonly KeyList<Change>[] _of = new KeyList<Change>[Known.Length];
         private readonly KeyList<int> _order = new KeyList<int>(4);   // the channel of each change, as they came
 
         public MenuTrack()
         {
-            for (int i = 0; i < _of.Length; i++) _of[i] = new List<Change>();
+            for (int i = 0; i < _of.Length; i++) _of[i] = new KeyList<Change>(4);
         }
 
         public bool Empty { get { return _order.Count == 0; } }
         public int Count { get { return _order.Count; } }
 
-        public List<Change> Of(char what)
+        public KeyList<Change> Of(char what)
         {
             int at = Known.IndexOf(what);
             return at >= 0 ? _of[at] : null;
@@ -67,7 +67,7 @@ namespace ForestOverlay.Data
         /// ("" before the first).
         public void Set(float t, char what, string value)
         {
-            List<Change> c = Of(what);
+            KeyList<Change> c = Of(what);
             value = value ?? "";
             if (c == null || (c.Count > 0 ? c[c.Count - 1].Value : "") == value) return;
             Add(ActorSet.KeyTime(t), what, value);
@@ -88,7 +88,7 @@ namespace ForestOverlay.Data
         /// The number of the change that counts at t in Of(what); -1 before the first.
         public int At(char what, float t)
         {
-            List<Change> c = Of(what);
+            KeyList<Change> c = Of(what);
             int lo = 0, hi = c.Count;
             while (lo < hi)
             {
@@ -101,7 +101,7 @@ namespace ForestOverlay.Data
         /// How many of the seconds between two times the game's view was `view`.
         public float TimeIn(string view, float from, float to)
         {
-            List<Change> c = Of(View);
+            KeyList<Change> c = Of(View);
             float sum = 0f;
             for (int i = 0; i < c.Count && c[i].T < to; i++)
             {
@@ -173,7 +173,7 @@ namespace ForestOverlay.Data
         /// Where the cursor was at t. False when there was none.
         public bool CursorAt(float t, out float x, out float y)
         {
-            List<Change> c = Of(Cursor);
+            KeyList<Change> c = Of(Cursor);
             for (int i = _spots.Count; i < c.Count; i++)
             {
                 Spot s = new Spot();
@@ -212,7 +212,7 @@ namespace ForestOverlay.Data
         /// goes evenly; after a longer stay it was where it was last.
         public bool PlaceAt(float t, out Vector3 p, out Turn r)
         {
-            List<Change> c = Of(Place);
+            KeyList<Change> c = Of(Place);
             for (int i = _held.Count; i < c.Count; i++)
             {
                 Held h = new Held();
@@ -331,7 +331,7 @@ namespace ForestOverlay.Data
             float t;
             if (p.Length < 4 || p[2].Length != 1 || !float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out t) ||
                 float.IsNaN(t) || float.IsInfinity(t)) return;
-            List<Change> c = Of(p[2][0]);
+            KeyList<Change> c = Of(p[2][0]);
             if (c == null || (c.Count > 0 && t < c[c.Count - 1].T)) return;
             Add(t, p[2][0], p[3]);
         }
