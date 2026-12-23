@@ -1454,7 +1454,7 @@ namespace ForestOverlay.Modules
         private RunRecorder.RunState _stripState;
 
         private static readonly GUIContent FindHint = new GUIContent("Find or create");
-        private static readonly GUIContent NoSpotsYet = new GUIContent("No spots yet. Type a name above and press ENTER to make one here.");
+        private static readonly GUIContent NoSpotsYet = new GUIContent("No spots yet");
         private static readonly Color FindEdgeGrey = new Color(0.4f, 0.4f, 0.4f, 1f);   // the mock's #666 under the field
 
         /// The find field's edge: the mock's `.find` has a 1 px line under it (grey, yellow while typing) and none over it,

@@ -435,6 +435,12 @@ namespace ForestOverlay.Modules
         private string _deleteStatus = "";
         private bool _deleteBusy;
 
+        /// Drops the last delete's line; one still under way keeps its "Deleting...".
+        public void ForgetDeleteStatus()
+        {
+            if (!_deleteBusy) _deleteStatus = "";
+        }
+
         /// The website knows this install, so it has runs to delete.
         public bool CanDelete { get { return CanSignIn && !_deleteBusy; } }
 
@@ -1118,9 +1124,10 @@ namespace ForestOverlay.Modules
                     .Note("Frame times, stutters and PC model, with each run.")
                     .AskBeside(AskBoxes.FirstStart, SettingRows.PerfAskOrder, SettingRows.Runs, "Performance data", "performance data");
             settings.Tick(this, SettingGroups.Sends, 40, "site.postPbs", "Personal bests to Discord", PbsNow, PbsSet);   // logs itself
-            // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0);
-            // the typed-phrase box is the Settings tab's (DeleteAsked)
+            // the mock's plain DELETE, not drawn until something was sent (I-0137, as OPEN since T-1343);
+            // greyed with a refused token, the reason under it; the typed-phrase box is the Settings tab's (DeleteAsked)
             settings.ActionWord(this, SettingGroups.Sends, 50, "site.delete", "Delete the runs from the website", "DELETE", CanDeleteNow, AskDelete)
+                    .Shown(HasAccountNow)
                     .NoteWhen(DeleteNote);
         }
 
@@ -1129,7 +1136,12 @@ namespace ForestOverlay.Modules
 
         private bool CanDeleteNow() { return CanDelete && DeleteAsked != null; }
         private void AskDelete() { if (DeleteAsked != null) DeleteAsked(); }
-        private string DeleteNote() { return _deleteStatus; }
+        private bool HasAccountNow() { return HasAccount; }
+        private string DeleteNote()
+        {
+            if (_deleteStatus.Length == 0 && _tokenBad) return "The website does not know this install.";
+            return _deleteStatus;
+        }
 
         private bool SendNow() { return SendOn; }
         private bool StillAsks() { return NeedsAnswer; }

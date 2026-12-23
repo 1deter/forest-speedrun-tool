@@ -150,8 +150,8 @@ namespace ForestOverlay.Modules
                     .Rows(PageLook).TipWhen(BuildingsTip);
             settings.Tick(this, SettingGroups.Replay, 50, "views.replay.events", "Events", EventsNow, SetEvents)
                     .Rows(PageLook).TipWhen(EventsTip);
-            // WATCH for a comparison run lives only in the Practice tab (T-0981, decisions.md: the author's QA of v0.24.482)
-            settings.Part(this, SettingGroups.Replay, 60, "views.replay.watch", DrawWatchPart);
+            // the Dev build's value chooser (WATCH itself lives only in the Practice tab, T-0981)
+            settings.Part(this, SettingGroups.Replay, 60, "views.replay.values", DrawValuesPart);
 
             settings.Preview(this, SettingsPages.ViewsRunLines, PreviewRunLines);
             settings.Preview(this, SettingsPages.ViewsReplay, PreviewReplay);
@@ -259,7 +259,7 @@ namespace ForestOverlay.Modules
         }
 
         // The DEV-only value chooser under the mock's rows (T-0886); WATCH itself is in the Practice tab (T-0981)
-        private float DrawWatchPart(float bx, float y, float bw)
+        private float DrawValuesPart(float bx, float y, float bw)
         {
 #if DEV
             if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, bw - MenuRows.BandPad * 2f);   // the mock has no such block (T-0886; kept choice still drives the bar)

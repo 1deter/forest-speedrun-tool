@@ -151,8 +151,9 @@ namespace ForestOverlay.Modules
 
         private static readonly Color Found = new Color(1f, 1f, 1f, 1f);
         private static readonly Color Missing = new Color(0.478f, 0.478f, 0.478f, 1f);
-        // The timer's ahead green (SplitStyles.Palette), one green everywhere.
-        private static readonly Color Green = SplitStyles.Palette[(int)SplitColour.AheadGaining];
+        // The timer's ahead green (SplitStyles.Palette), one green everywhere; read each time, as a
+        // runner's own split colour is written into the palette after this type is set up (I-0127).
+        private static Color Green { get { return SplitStyles.Palette[(int)SplitColour.AheadGaining]; } }
         private static readonly Color Band = new Color(1f, 1f, 1f, 0.09f);
         private static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
         private static readonly Color Yellow = MenuRows.Yellow;
@@ -750,6 +751,9 @@ namespace ForestOverlay.Modules
         // the cursor is never unlocked and no input is taken (T-0752).
         public override void DrawScreen()
         {
+            // A replay shows its timer, inputs and bar alone (mock T-0712-modes rp); the finish screen
+            // stays off one by itself (RunResultsModule.Finished).
+            if (Ctx.Replay != null && Ctx.Replay.On) return;
             float now = Time.unscaledTime;
             bool peek = _peeking;
             bool toast = _notice.Visible(now);

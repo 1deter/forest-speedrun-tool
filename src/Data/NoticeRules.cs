@@ -58,6 +58,14 @@ namespace ForestOverlay.Data
             return Math.Min(a, b);
         }
 
+        /// The free timer's split as a notice's grey part (I-0147): number, time, and the
+        /// segment after split 1.
+        public static string FreeSplitLine(int number, string time, string segment)
+        {
+            string line = number + "  " + time;
+            return string.IsNullOrEmpty(segment) ? line : line + "  (+" + segment + ")";
+        }
+
         /// A sentence made a notice's grey part: no full stop at the end, a
         /// lower-case first letter (unless the first word is a name in
         /// capitals, "HTTP 404", or a single capital, "I").
@@ -69,6 +77,33 @@ namespace ForestOverlay.Data
             if (s.Length > 1 && char.IsUpper(s[0]) && char.IsLower(s[1]))
                 s = char.ToLowerInvariant(s[0]) + s.Substring(1);
             return s;
+        }
+
+        // Why a replay ends by itself: the log's words, shared with PracticeRunModule so that a
+        // reworded one can't lose its notice.
+        public const string EndCameraChanged = "the camera changed (a load)";
+        public const string EndRunStarted = "a run started";
+        public const string EndNoPlayer = "no player / segment";
+        public const string EndNoComparison = "no comparison run";
+        public const string EndNoRecording = "no recording";
+        public const string EndRestoring = "a state is restored";
+        public const string EndRestored = "a state was restored";
+
+        /// REPLAY ENDED's grey part for the reason a replay went off (the log's words), or null
+        /// when the runner asked for it (Esc, the key, a restart, a setting): that needs no notice.
+        public static string ReplayEndedWhy(string why)
+        {
+            switch (why)
+            {
+                case EndCameraChanged: return "the game loaded something";
+                case EndRunStarted: return "a run started";
+                case EndNoPlayer: return "the player or the spot is gone";
+                case EndNoComparison: return "the comparison run is gone";
+                case EndNoRecording: return "the recording is gone";
+                case EndRestoring:
+                case EndRestored: return "a state was loaded";
+                default: return null;
+            }
         }
 
         // ------------------------------------------------------------------
@@ -131,7 +166,14 @@ namespace ForestOverlay.Data
         /// or a timed one with no checkpoint state captured yet.
         public static string CheckpointWhy(bool inTimedSpot)
         {
-            return inTimedSpot ? "no checkpoint state yet, tick Capture at checkpoints" : "go to a timed spot first";
+            return inTimedSpot ? "no checkpoint state yet, tick Checkpoint states in EDIT" : "go to a timed spot first";
+        }
+
+        /// A checkpoint restart that did not go: which one and why, the same words whether the
+        /// state could not be read or could not be restored (I-0239).
+        public static string CheckpointFailed(int index, string why)
+        {
+            return "Checkpoint " + (index + 1) + ": " + why + ".";
         }
 
         /// The run spot's read found no save: why, short, and what to do

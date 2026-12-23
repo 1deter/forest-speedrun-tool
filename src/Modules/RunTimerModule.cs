@@ -228,7 +228,7 @@ namespace ForestOverlay.Modules
             map.Add("run.cycleComparison", KeyCode.None, "Splits: next comparison", CycleComparison);
             // Settings > Keys, TIMER's show / hide (T-0748): the timer of where you are - the
             // run's or spot's splits panel, else the free timer (T-0749).
-            map.Add("run.showTimer", KeyCode.None, "Show / hide the timer (the splits panel, else the free timer)", ToggleTimerShown);
+            map.Add("run.showTimer", KeyCode.None, "Show / hide the timer", ToggleTimerShown);
             // The free timer's own keys (T-0749), unbound: F8 / F9 / \ clashed with practice keys before;
             // new ids, as v0.6.0 saved those keys under timer.toggle / reset / split.
             map.Add("timer.free.startStop", KeyCode.None, "Free timer: start / stop", FreeStartStop);

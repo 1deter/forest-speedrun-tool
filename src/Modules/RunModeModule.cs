@@ -33,7 +33,7 @@ namespace ForestOverlay.Modules
     // re-read during the attempt (a mod can patch late, the console can
     // switch a cheat on).
     //
-    // No tab of its own: the Runs tab draws its section (DrawSection).
+    // No tab of its own: the Runs tab draws what a runner sees of it.
     // ------------------------------------------------------------------
     public sealed partial class RunModeModule : OverlayModule, IRunRestart
     {
@@ -463,26 +463,6 @@ namespace ForestOverlay.Modules
             "START RUN begins a new game for the picked category; the practice file loaded means practice, with no official run.");
         private static readonly GUIContent TipOn = new GUIContent(
             "Practice features are locked until the run ends. During a run the window opens over the pause menu (ESC) only.");
-
-        /// The Runs tab's section; returns the new y.
-        public float DrawSection(float y, float w)
-        {
-            // With the practice file loaded run mode never runs (T-0574): its
-            // "Run mode: off" line says nothing a runner can act on (I-0049);
-            // the dim line below says where official runs start.
-            if (Ctx.Run.Active || OfficialRunsAllowed)
-            {
-                float h = UiText.Draw(0, y, w, _stateText);
-                UiKit.Hint(new Rect(0, y, w, h), Ctx.Run.Active ? TipOn : TipOff);
-                y += h;
-            }
-            // How to start one with the practice file loaded, on the page, not only in a tooltip (T-0583).
-            if (!Ctx.Run.Active && !OfficialRunsAllowed) y += UiText.DrawDim(0, y, w, PackBlockedText) + 2f;
-            y = DrawCategories(y + 2f, w);
-            bool newGame = OfficialRunsAllowed && Picked != null && Picked.StartsAsNewGame;
-            if (newGame) y = DrawNewGameStart(y, w);
-            return DrawFindings(y, w);
-        }
 
         // Under the start / end button: the attempt's findings, the audit, the uploads.
         private float DrawFindings(float y, float w)

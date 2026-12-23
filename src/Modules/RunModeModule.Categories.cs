@@ -324,7 +324,6 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _categories.Count; i++) { _catLabels[i] = _categories[i].Label; _catItems[i] = DropdownItem.Option(_catLabels[i]); }
         }
 
-        /// The Runs tab's category rows; returns the new y.
         private static readonly GUIContent CheckNowText = new GUIContent("Check now");
         private static readonly GUIContent CheckNowTip = new GUIContent(
             "Ask the website for the run categories now. Settings > Network can refresh them by itself.");
@@ -341,6 +340,7 @@ namespace ForestOverlay.Modules
             return false;
         }
 
+        /// The old Runs tab's category rows, with no caller now (I-0570); returns the new y.
         private float DrawCategories(float y, float w)
         {
             if (!Ctx.Run.AttemptOpen)

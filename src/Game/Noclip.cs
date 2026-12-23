@@ -74,6 +74,7 @@ namespace ForestOverlay.Game
             _root = root;
             _body = body;
             _pos = _start = root.position;
+            _startCave = _bridge.IsInCaves();
             _yaw = root.eulerAngles.y;
             _pitch = Mathf.Clamp(_bridge.GetLookPitch(), -89f, 89f);
             _caveAt = 0f;
@@ -345,9 +346,10 @@ namespace ForestOverlay.Game
         private float _radius;
         private int _mask;
         private bool _cave;
+        private bool _startCave;                     // in the caves when noclip began: what is solid at _start
 
         /// Where to put the player down. Call before Release; `report` says what was done. `standing` =
-        /// a place to come back to later: with no ground near below, where noclip began.
+        /// a place to come back to later: with no ground near below, where noclip began (on the ground under it).
         public Vector3 Land(bool standing, out string report)
         {
             Vector3 at = _pos;
@@ -393,7 +395,12 @@ namespace ForestOverlay.Game
                         ? ", inside something: free place " + (found - at).magnitude.ToString("F1") + " m away (try " + (tried + 1) + ")"
                         : ", inside something and no free place near: back to where noclip began");
                     at = found;
-                    if (tried >= LandingSearch.Count) { report = said.ToString(); return at; }
+                    if (tried >= LandingSearch.Count)
+                    {
+                        if (standing) DownFromStart(ref at, said);
+                        report = said.ToString();
+                        return at;
+                    }
                 }
 
                 float drop;
@@ -406,6 +413,7 @@ namespace ForestOverlay.Game
                 {
                     at = _start;
                     said.Append(", no ground near below: back to where noclip began");
+                    DownFromStart(ref at, said);
                 }
                 report = said.ToString();
                 return at;
@@ -416,6 +424,18 @@ namespace ForestOverlay.Game
                 return at;
             }
             finally { Physics.queriesHitBackfaces = backfaces; }
+        }
+
+        // Begun in the air (a jump, a fall): on to the ground under that, or the place kept is in the
+        // air (I-0344). With what was solid there, not where the flight ended: from over a cave the
+        // terrain counts, or he would come down in the cave. No ground in reach: left as it was.
+        private void DownFromStart(ref Vector3 at, StringBuilder said)
+        {
+            _cave = _startCave;
+            float drop;
+            if (!GroundUnder(at, GroundWithin, out drop)) { said.Append(", no ground within ").Append(GroundWithin.ToString("F0")).Append(" m under it"); return; }
+            at.y -= Mathf.Max(0f, drop - 0.02f);
+            said.Append(", put down ").Append(drop.ToString("F1")).Append(" m");
         }
 
         private void Measure()

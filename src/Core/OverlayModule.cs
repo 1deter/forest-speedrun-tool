@@ -117,6 +117,10 @@ namespace ForestOverlay.Core
         /// module is live; the pointer is the window's, as with a panel.
         public virtual bool WantsMouse { get { return false; } }
 
+        /// The game's own menus read no input, with no window open (Game/MenuShield): the freecam
+        /// flying at the title screen, whose locked pointer sits on a title button (I-0492).
+        public virtual bool ShieldsGameMenus { get { return false; } }
+
         public bool PanelOpen;
 
         /// Set by ModuleHost at registration so a module can open or close

@@ -63,7 +63,7 @@ namespace ForestOverlay.Modules
             "The marker ghost, placed blueprints, event markers and the run's line. The figure and finished buildings are always solid.");
         private static readonly GUIContent TipLineOpacity = new GUIContent("This run's line, the comparison's and the red one.");
         private static readonly GUIContent TipKeepDone = new GUIContent("On: the line of the run just finished stays drawn until the next run starts.");
-        private static readonly GUIContent TipOwnLive = new GUIContent("Draw your own line as you run. Off: it is hidden until the run ends.");
+        private static readonly GUIContent TipOwnLive = new GUIContent("Draws your line while you run. Off: only the finished run's line shows (needs Keep after finish).");
         private static readonly GUIContent TipLineWidth = new GUIContent("How thick the run lines and the ghost are drawn, in pixels on a 1080p screen.");
 
         private float LineOpacity { get { return _lineOpacityNow >= 0f ? _lineOpacityNow : _lineOpacity.Value; } }
