@@ -66,8 +66,8 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) are not recorded (**nobody**); *Bombs* (T-1192) |
-| The survival book: open, page | in first person with the runner's cursor, not seen in game yet; opening and closing it shows no book | closed, page kept | closed, page kept | *Bombs* (T-1193) |
+| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) and a blueprint's log count are not recorded yet: *Bombs* (T-1423); *Bombs* (T-1192) |
+| The survival book: open, page | in first person with the runner's cursor; opening and closing it in the hand, on the runner's page, in first and third person, not seen in game yet; from outside no book while it is read | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
 | Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; models, card, hints and cursor match in game; the card's exact height and the cog's turn fixed after it, not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
 | Notes, pictures, tapes looked at | yes, not seen in game yet | ? | ? | which picture or drawing, the film from its start (T-1218); after a jump on the bar the film stands still |

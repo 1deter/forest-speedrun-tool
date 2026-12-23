@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
             _arms.UseView(null);
+            _arms.UseBook(null);
             _arms.UseFx(null);
             _arms.UseLook(null);
             _arms.UseUpgrades(null);
@@ -89,6 +90,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _armsHashes.Length; i++) _armsHashes[i] = Animator.StringToHash(an.Floats[i]);
             _poseLayers = new AnimLayerState[an.Layers];
             _poseFloats = new float[an.Floats.Length];
+            _arms.UseBook(_replayBookCfg.Value ? src.Menus : null);
             if (bare) return;
             System.Collections.Generic.List<int> ids = new System.Collections.Generic.List<int>();
             an.AllHeldIds(ids);
@@ -204,6 +206,7 @@ namespace ForestOverlay.Modules
             }
             _arms.Fx.Recorded = ReferenceEquals(_soundsFor, src) ? src.Sounds : null;
             _arms.Dress.Show(t);
+            _arms.Book.Show(t);
             _arms.Upgrades.Show(t);
             _arms.View.Show(t, position, _camOn, _clock.Paused);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);

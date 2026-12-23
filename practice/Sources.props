@@ -65,6 +65,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/HeldUpgradesCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldViewCopy.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HandBookCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSound.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ScreenFx.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerLightsHide.cs" />

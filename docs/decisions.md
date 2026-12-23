@@ -3246,7 +3246,10 @@ only near the runner. **Build choices of the thread, open to change:**
 - **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
   run keeps which of the open book's parts are drawn, its texts and where it
   is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON
-  only. Opening and closing it shows no book yet, and a page's bars and the
+  only. Opening and closing (2026-12-23) is the other book, the one in the
+  hand of the runner's copy (`Game/HandBookCopy`): the run keeps its own
+  animation's state and its page, not a time to play it by. It shows in
+  every view and on a live run's ghost. A page's bars and the
   map's cells are the watcher's.
 - **The inventory is recorded as changes** (T-1194): open, the item under the
   cursor each frame, the mat, whether its recipe can be made, the storage.

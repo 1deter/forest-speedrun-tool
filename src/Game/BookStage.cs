@@ -93,7 +93,7 @@ namespace ForestOverlay.Game
         public void Show(float t, bool shown, Camera view)
         {
             if (_set == null || _root == null) return;
-            int at = _set.At(MenuTrack.Book, t);
+            int at = _set.BookAt(t);
             string bits = shown && view != null && !_wrong && at >= 0 ? _set.Of(MenuTrack.Book)[at].Value : "";
             if (bits.Length == 0) { Off(); return; }
             Vector3 p;
