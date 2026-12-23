@@ -134,7 +134,7 @@ namespace ForestOverlay.Modules
             }
             if (ReferenceEquals(_hudFor, src))
             {
-                try { _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
+                try { _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow()); }
                 catch (System.Exception e) { StopReplayHud("a frame failed", e); }
             }
             if (ReferenceEquals(_bookFor, src))

@@ -45,6 +45,10 @@ namespace ForestOverlay.Data
             return a > 0f ? a : 0f;
         }
 
+        /// How much of the runner's bottom-left lines shows (T-1608): none under the bar, which they would be
+        /// drawn through, all where no bar is `drawn` (the HUD hidden, a window open), between as it fades.
+        public static float Lines(float bar, bool drawn) { return drawn ? 1f - bar : 1f; }
+
         private void Keep(float now, float seconds)
         {
             if (!_seen || now + seconds > _until) _until = now + seconds;

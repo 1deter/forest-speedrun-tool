@@ -25,7 +25,7 @@ namespace ForestOverlay.Game
     //
     // The game's lines at the bottom left (T-1603) are its last card, in every view, as the dial is:
     // each a copy of the game's own of that kind, at the place the watcher's grid has when it is
-    // not away (Game/GameHudLines).
+    // not away (Game/GameHudLines). They fade out while the replay bar is up (T-1608).
     // ------------------------------------------------------------------
     public sealed class UiStage
     {
@@ -50,6 +50,7 @@ namespace ForestOverlay.Game
             public Transform Body;
             public Camera Cam;
             public PromptTrack Follow;   // how it follows; null = it does not
+            public float Alpha = 1f;     // of all of it
             public bool Moved;           // pieces changed and are not put in their places yet
             public readonly List<Piece> Pieces = new List<Piece>();   // parents first
         }
@@ -313,28 +314,36 @@ namespace ForestOverlay.Game
         }
 
         /// The cards at t; `shown` false = none. `view`: the eyes, for a card that stands in the world.
-        public void Show(float t, bool shown, Camera view)
+        /// `lines`: how much of the lines at the bottom left shows, 0 to 1.
+        public void Show(float t, bool shown, Camera view, float lines)
         {
             if (_set == null) return;
-            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown, view);
+            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown, view, _cards[i].Of == UiTrack.Lines ? lines : 1f);
         }
 
-        private void Show(Card c, float t, bool shown, Camera view)
+        private void Show(Card c, float t, bool shown, Camera view, float alpha)
         {
             if (c.Root == null) return;
             shown |= c.Of == UiTrack.Lines;
+            bool faded = alpha != c.Alpha;
+            c.Alpha = alpha;
             bool any = false;
             for (int i = 0; shown && i < c.Pieces.Count; i++)
             {
                 Piece p = c.Pieces[i];
                 int state = _set.StateAt(p.Widget, t);
                 any |= state >= 0;
-                if (state == p.State) continue;
+                if (state == p.State)
+                {
+                    if (faded && state >= 0 && p.Base == null) Tint(p, _set.States[state], alpha);
+                    continue;
+                }
                 p.State = state;
                 c.Moved = true;   // kept while the card is not up: its place may be behind the eyes
                 if (p.On.enabled != state >= 0) p.On.enabled = state >= 0;
-                if (state >= 0) Fill(p, _set.States[state]);
+                if (state >= 0) Fill(p, _set.States[state], alpha);
             }
+            any &= alpha > 0f;
             Vector3 v = Vector3.zero;
             bool still = UiTrack.InWorld(c.Of) && c.Follow == null;   // stands where it was put
             if (c.Follow != null) any = any && view != null && _set.FollowAt(c.Of, t, out v) && GameHud.OnScreen(view, v, c.Follow, out v);
@@ -349,9 +358,17 @@ namespace ForestOverlay.Game
             if (c.Root.activeSelf != any) c.Root.SetActive(any);
         }
 
-        private void Fill(Piece p, UiState s)
+        // Its colour. What hangs on another piece fades with that one, as in the game's own fades.
+        private void Tint(Piece p, UiState s, float alpha)
         {
-            Set(_color, p.C, (Color)new Color32((byte)(s.Color >> 24), (byte)(s.Color >> 16), (byte)(s.Color >> 8), (byte)s.Color));
+            Color c = new Color32((byte)(s.Color >> 24), (byte)(s.Color >> 16), (byte)(s.Color >> 8), (byte)s.Color);
+            if (p.Base == null) c.a *= alpha;
+            Set(_color, p.C, c);
+        }
+
+        private void Fill(Piece p, UiState s, float alpha)
+        {
+            Tint(p, s, alpha);
             if (_label.IsInstanceOfType(p.C)) Set(_text, p.C, s.Text);
             else if (_sprite.IsInstanceOfType(p.C))
             {
