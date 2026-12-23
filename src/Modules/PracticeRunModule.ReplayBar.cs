@@ -368,6 +368,7 @@ namespace ForestOverlay.Modules
             // the key row, above the bar (mock rp .kl.up: 76 px from the edge)
             float keyBottom = Mathf.Round(76f * s) + extra;
             float clear = keyBottom;
+            if (!hints && MarksShow) clear = Screen.height - barTop + Mathf.Round(50f * s);   // a mark's label over the timeline, and 10 px (T-1617)
             // The room is the bar's whether it is up or away (T-1601): what sits above never moves.
             if (hints)
             {

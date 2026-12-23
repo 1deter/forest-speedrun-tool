@@ -273,9 +273,10 @@ namespace ForestOverlay.Data
             nameH = names ? room * 0.4f : 0f;
         }
 
-        /// The block's pixel size at `pitch` (the last gap is not drawn).
         /// The block's width at this pitch, the gap in step with it.
         public float WidthAt(float pitch) { return PixelWidth(pitch, Gap * pitch / Pitch); }
+
+        /// The block's pixel size at `pitch` (the last gap is not drawn).
         public float PixelWidth(float pitch, float gap) { return Width * pitch - gap; }
         public float PixelHeight(float pitch, float gap) { return Height * pitch - gap; }
 
