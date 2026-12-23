@@ -4194,8 +4194,9 @@ is the thread's pick, for him to change after a look:
   the dim caps beside a yellow word (T-0983, T-0990). The yellow marked the
   main action of a line; its place at the right and ENTER say that already.
   On Settings > KEYS a changed key is white too, told by its reset mark.
-  The Runs tab's own pale yellow under the mouse, which no decision asked for,
-  is that gold too (T-1613).
+  The Runs tab's own pale yellow on words under the mouse, which no decision
+  asked for, is that gold too (T-1613); the plane map keeps it for the dot
+  under the mouse, as the picked dot is gold.
   Gold stays where it is a state, never a hint: docs/ux.md check 49. The
   small x, + and reset marks are no hints and stay grey (the coordinator's
   call, not the author's word; I-0635).

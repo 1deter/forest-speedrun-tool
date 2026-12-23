@@ -62,6 +62,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ASavedPlaceReadsBackOnlyWithTheWidthItWasSavedWith()
+        {
+            // so a resize saves its place with the width the panel is drawn at after it, not the mouse's
+            UiScale s = At(1920, 1080, 1440, 1080, true);
+            Assert.Equal(540f, s.PosX(s.ToRefX(540f, 360f), 360f), 2);
+            Assert.Equal(531f, s.PosX(s.ToRefX(540f, 300f), 360f), 0);
+        }
+
+        [Fact]
         public void APieceAsWideAsTheScreenStartsAtItsLeft()
         {
             Assert.Equal(0f, At(1920, 1080, 800, 1080, true).PosX(720f, 900f));

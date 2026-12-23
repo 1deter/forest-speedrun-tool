@@ -1157,12 +1157,13 @@ namespace ForestOverlay.Modules
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
             c.SaveOnConfigSet = false;
-            _resX.Value = Mathf.Round(HudUi.ToRefX(_resResizeX, _resLiveW));   // saved in reference pixels (T-0318)
-            _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));
+            _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));   // saved in reference pixels (T-0318)
             // the width only when a side moved; at the columns' own width (the panel widened
             // to them, T-0861) the saved width stays, so unticking columns brings it back
             if ((edges & 5) != 0) _resWidth.Value = TimerLayout.ResultWidthSaved(_resWidth.Value, _resLiveW, columnsMin);
             if ((edges & 10) != 0) _resRowsCfg.Value = _resLiveRows;
+            // last: the place is read back with the width the saved width and rows give, not the live one (T-1615)
+            _resX.Value = HudUi.ToRefX(_resResizeX, ResPanelW(_resWidth.Value, 360f));
             c.SaveOnConfigSet = saveEach;
             c.Save();
             _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
