@@ -141,6 +141,13 @@ namespace ForestOverlay.Tests
             Assert.Equal("Hard Survival", RunsBoard.DifficultyName("HardSurvival"));
         }
 
+        [Fact]
+        public void AFailedCheckSaysSoAlsoOnAnEmptyBoard()
+        {
+            Assert.Equal("CHECK FAILED: no answer from the website.", RunsBoard.CheckFailed("no answer from the website", false));
+            Assert.Equal("NO RUNS YET. CHECK FAILED: no answer from the website.", RunsBoard.CheckFailed("no answer from the website", true));
+        }
+
         // T-0867 (audit r3 I-0260): the rows leave room for the CHECK NOW row under the status line.
         [Fact]
         public void TheBoardLeavesRoomForCheckNow()

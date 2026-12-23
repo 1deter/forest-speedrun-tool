@@ -746,7 +746,6 @@ namespace ForestOverlay.Modules
                 if (below != _belowShown) { _belowShown = below; _belowText = below + " MORE BELOW"; }
                 WinPx.Label(new Rect(Pad, y, w, RowH), _belowText, _row);
             }
-            // The drag strip is the caller's, after the MODE button (T-0575).
         }
     
         // --- the search menu's key list, row tags and help (T-0582) ---

@@ -232,7 +232,7 @@ namespace ForestOverlay.Modules
 
             // < CATEGORIES
             Rect cr = new Rect(0f, 0f, _crumbW, CrumbH);
-            T(cr.x, cr.y, cr.width, cr.height, CrumbText, 13, TextAnchor.MiddleLeft, Hover(cr) ? CHover : CWhite);
+            T(cr.x, cr.y, cr.width, cr.height, CrumbText, 13, TextAnchor.MiddleLeft, Hover(cr) ? CHover : CAct);
             if (Click(cr)) GoToList();
 
             // the name, RULES beside it in the title's font; PLAY is the footer's action, bottom right (T-1015)
@@ -249,7 +249,7 @@ namespace ForestOverlay.Modules
             }
             T(0f, ny, Math.Max(0f, _pgNameW), 40f, _pgName, 24, TextAnchor.MiddleLeft, CWhite);
             Rect rr = new Rect(_pgNameW + 28f, ny, _rulesW, 40f);
-            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CWhite);
+            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CAct);
             if (Click(rr)) { _nav.RulesOpen = true; Ctx.Log.LogInfo("Runs tab: rules opened - " + cat.Name + "."); }
 
             // the setup row: difficulty, plane spawn, compare to
