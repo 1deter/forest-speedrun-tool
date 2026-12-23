@@ -56,6 +56,7 @@ namespace ForestOverlay.Game
             public PartTrack Track;
             public StandIn By;
             public int Logs = -1;         // the run's building of recorded logs it is, or is part of
+            public Vector3 Log;           // where the recorded log stands
             public BuildingModel Model;
             public Component Reads;       // whose fields name the materials: the owner, or the prefab's
             public string[] Skins;
@@ -297,8 +298,16 @@ namespace ForestOverlay.Game
         {
             // Flames, ropes and the like are no logs: a stand-in shows those beside them.
             if (!a.Kind.Each && !a.Kind.Ridden && a.Member != "." && a.Track.Sort != PartTrack.Piece) return -1;
+            int found = LogsOf(a, a.Log = a.Track.P);
+            if (found >= 0 || a.Kind.Arc <= 0f || a.Track.Way == null) return found;
+            // A new gate opens itself: its logs may be recorded shut and this part's first place open. It swings through both.
+            for (int i = 0; i < a.Track.Way.Keys.Count && found < 0; i++) found = LogsOf(a, a.Log = a.Track.Way.Keys[i].P);
+            return found;
+        }
+
+        private int LogsOf(Actor a, Vector3 p)
+        {
             bool blueprint = a.Kind.Owner == PartTable.Blueprint;
-            Vector3 p = a.Track.P;
             int best = -1;
             float at = a.Kind.Ridden ? 15f * 15f : a.Kind.Each ? 0.0025f : 0.09f;
             for (int i = 0; i < _run.Buildings.Count; i++)
@@ -341,7 +350,7 @@ namespace ForestOverlay.Game
             bool one = a.Kind.Each || a.Track.Sort == PartTrack.Piece;
             if (one)
             {
-                Vector3 p = a.Track.Way != null && a.Track.Way.Keys.Count > 0 ? a.Track.Way.Keys[0].P : a.Track.P;
+                Vector3 p = a.Track.Sort == PartTrack.Piece && a.Track.Way != null && a.Track.Way.Keys.Count > 0 ? a.Track.Way.Keys[0].P : a.Log;
                 a.Target = m.PieceAt(Quaternion.Inverse(Quaternion.Euler(b.Euler)) * (p - b.P), a.Track.Sort == PartTrack.Piece ? 0.4f : 0.06f);   // one blown away has moved by its first reading
             }
             else if (a.Track.Sort == PartTrack.Move || a.Track.Sort == PartTrack.Switch && a.Member == ".") a.Target = m.Holder;
@@ -393,6 +402,14 @@ namespace ForestOverlay.Game
             {
                 PartTable.Objects(a.Owner, "_rb", _objects);
                 if (_objects.Count > 0 && _objects[0] != null) live = _objects[0];
+            }
+            else if (a.Kind.Arc > 0f)
+            {
+                // A gate's script is beside its leaves: what holds them both, or the log alone.
+                GameObject log = Named(a, a.Owner);
+                Transform both = a.Owner.transform;
+                while (log != null && both != null && !log.transform.IsChildOf(both)) both = both.parent;
+                if (log != null) live = both != null ? both.gameObject : log;
             }
             StandIn s = null;
             for (int i = 0; i < _standIns.Count && s == null; i++) if (_standIns[i].Holder == null && ReferenceEquals(_standIns[i].Live, live)) s = _standIns[i];

@@ -52,7 +52,7 @@ namespace ForestOverlay.Game
     // (T-1211 on): one table for the recording (Game/PartWatch, run file)
     // and the playback (Game/PartStage, practice file), so both mean the
     // same object by the same key. All names from IL (game-notes *What
-    // moves, burns and breaks*), none seen live yet.
+    // moves, burns and breaks*); what was seen in game: docs/replay-coverage.md.
     //
     // A part is `<sort>:<member of the owner>`. A member may be an object,
     // one of its components, or a list of either; `a/b` is member b of each
