@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1817 log calls.
+342 prefixes from 1818 log calls.
 
 ## `ActionRecorder`
 
@@ -2396,12 +2396,13 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 
 ## `Replay dial`
 
-Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown.
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen, which the replay bar ends before (T-1609), or why that was not measured.
 Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
 - info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
 - warning `Replay dial: not found, left as they are:<missing>.`
+- info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
 - info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 

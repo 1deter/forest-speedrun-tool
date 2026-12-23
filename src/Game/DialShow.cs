@@ -100,6 +100,7 @@ namespace ForestOverlay.Game
         private Type _cornersOf;
         private Rect _box;
         private bool _boxOk, _boxLogged;
+        private int _boxWhy, _boxWhyLogged;        // why not measured: 1 no HUD, 2 the HUD is off, 3 no ring, 4 not at the lower right
         private float _boxAt = -10f, _boxW, _boxH;
 
         /// The dial's box in screen pixels, y down: its rings' corners (UIWidget.worldCorners)
@@ -114,8 +115,15 @@ namespace ForestOverlay.Game
                 _boxAt = now;
                 _boxW = Screen.width;
                 _boxH = Screen.height;
+                _boxWhy = 0;
                 try { _boxOk = Measure(out _box); }
-                catch (Exception) { _boxOk = false; }
+                catch (Exception) { _boxOk = false; _boxWhy = 3; }
+                if (!_boxOk && _boxWhy > 1 && _boxWhy != _boxWhyLogged)
+                {
+                    _boxWhyLogged = _boxWhy;
+                    string why = _boxWhy == 2 ? "the game's HUD is off" : _boxWhy == 3 ? "its rings could not be read" : "what was read is not at the lower right";
+                    _log.LogInfo("Replay dial: not measured on the screen (" + why + ") - the replay bar keeps its full width.");
+                }
                 if (_boxOk && !_boxLogged)
                 {
                     _boxLogged = true;
@@ -131,10 +139,10 @@ namespace ForestOverlay.Game
         {
             box = new Rect();
             UnityEngine.Object hud = _hud != null ? _hud : DialParts.Hud();
-            if (hud == null) return false;
+            if (hud == null) { _boxWhy = 1; return false; }
             Camera cam = _camera != null ? _camera : DialParts.Piece(hud, StatDial.Shown) as Camera;
             GameObject toggle = DialParts.Field(hud, DialParts.Switch) as GameObject;
-            if (cam == null || !cam.isActiveAndEnabled || (toggle != null && !toggle.activeInHierarchy)) return false;
+            if (cam == null || !cam.isActiveAndEnabled || (toggle != null && !toggle.activeInHierarchy)) { _boxWhy = 2; return false; }
             float l = float.MaxValue, t = float.MaxValue, r = float.MinValue, b = float.MinValue;
             int n = 0;
             for (int i = 0; i < Body.Length; i++)
@@ -159,7 +167,7 @@ namespace ForestOverlay.Game
                     n++;
                 }
             }
-            if (n == 0 || !ReplayBarLayout.DialPlausible(l, t, r, b, Screen.width, Screen.height)) return false;
+            if (n == 0 || !ReplayBarLayout.DialPlausible(l, t, r, b, Screen.width, Screen.height)) { _boxWhy = n == 0 ? 3 : 4; return false; }
             box = Rect.MinMaxRect(l, t, r, b);
             return true;
         }

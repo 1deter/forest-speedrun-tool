@@ -372,6 +372,11 @@ namespace ForestOverlay.Modules
             {
                 SyncReplayRow();
                 _replayRow.Measure();
+                // level with the dial (a narrow screen, FREE CAM's long row): it ends before it too (T-1609)
+                float rowBottom = Screen.height - keyBottom;
+                float rowEnd = ReplayBarLayout.RightBefore(left, right, rowBottom - _replayRow.Height, rowBottom, hasDial, dial.xMin, dial.yMin, dial.yMax, dialGap);
+                _replayRow.End = rowEnd < right ? rowEnd : 0f;
+                _replayRow.Measure();
                 clear = keyBottom + _replayRow.Height + Mathf.Round(10f * s);
             }
             if (Ctx.Replay != null) Ctx.Replay.ClearBottom = clear;   // the input overlay keeps above it (I-0215)
@@ -648,7 +653,9 @@ namespace ForestOverlay.Modules
                 }
                 float w = _hoverW;
                 float col = Mathf.Round(ReplayBar.PixelOf(_actions[hover].T, duration, r.x, r.width));
-                ModeHud.Outlined(new Rect(Mathf.Round(col - w * 0.5f), r.y - Mathf.Round(40f * s), w + 4f, Mathf.Round(24f * s)), _hoverText, ModeHud.Label);
+                // kept over the track: never past its ends (the dial stands after the right one, T-1609)
+                float hx = Mathf.Max(r.x, Mathf.Min(col - w * 0.5f, r.xMax - w));
+                ModeHud.Outlined(new Rect(Mathf.Round(hx), r.y - Mathf.Round(40f * s), w + 4f, Mathf.Round(24f * s)), _hoverText, ModeHud.Label);
             }
         }
 
