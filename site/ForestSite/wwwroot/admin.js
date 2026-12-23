@@ -71,16 +71,18 @@ async function adminPage(tab) {
   if (me.owner) tabs.push(["bot", "Bot", 0], ["pbposts", "PB posts", 0], ["problems", "Problem reports", 0], ["admins", "Admins", 0]);
   tab = tabs.some(t => t[0] === tab) ? tab : "submissions";
   let body;
+  // Left meanwhile: no view is built, it would guard its unsaved changes on the page opened since.
+  const read = path => adminCall("GET", path).then(d => { if (mine !== visit) throw new Error("left"); return d; });
   try {
-    body = tab === "flagged" ? flaggedView(flagged) : tab === "approvals" ? approvalsView(await adminCall("GET", "/attempts/approvals"), me.name) : tab === "runners" ? runnersView(runners)
-      : tab === "spots" ? spotsView(spots) : tab === "activity" ? activityView(await adminCall("GET", "/log"))
-      : tab === "bot" ? botView(await adminCall("GET", "/bot"))
-      : tab === "pbposts" ? pbPostsView(await adminCall("GET", "/pbposts"))
-      : tab === "problems" ? problemsView(await adminCall("GET", "/problems"))
-      : tab === "admins" ? adminsView(await adminCall("GET", "/admins"))
-      : tab === "perf" ? perfView(await adminCall("GET", "/perf" + perfQuery()))
-      : tab === "allowed" ? allowedView(await adminCall("GET", "/allowed"))
-      : tab === "categories" ? categoriesView(await adminCall("GET", "/categories"), spots) : submissionsView(subs);
+    body = tab === "flagged" ? flaggedView(flagged) : tab === "approvals" ? approvalsView(await read("/attempts/approvals"), me.name) : tab === "runners" ? runnersView(runners)
+      : tab === "spots" ? spotsView(spots) : tab === "activity" ? activityView(await read("/log"))
+      : tab === "bot" ? botView(await read("/bot"))
+      : tab === "pbposts" ? pbPostsView(await read("/pbposts"))
+      : tab === "problems" ? problemsView(await read("/problems"))
+      : tab === "admins" ? adminsView(await read("/admins"))
+      : tab === "perf" ? perfView(await read("/perf" + perfQuery()))
+      : tab === "allowed" ? allowedView(await read("/allowed"))
+      : tab === "categories" ? categoriesView(await read("/categories"), spots) : submissionsView(subs);
   } catch (e) { return mine === visit ? failed(e) : undefined; }
   if (mine !== visit) return;
 
@@ -363,6 +365,7 @@ function endTrigger(typed) {
 /// on the unsaved-changes bar, which saves every changed editor - each save
 /// a new version (attempts keep the version they ran under).
 function categoriesView(data, spots) {
+  const here = visit;
   const list = data.list.slice().sort((a, b) =>
     (a.status === "published" ? 0 : a.status === "draft" ? 1 : 2) - (b.status === "published" ? 0 : b.status === "draft" ? 1 : 2) ||
     a.name.localeCompare(b.name));
@@ -413,7 +416,7 @@ function categoriesView(data, spots) {
       }
     }
     bar.say("Saved: " + done.join(", ") + ".");
-    setTimeout(() => { unsaved = null; adminPage("categories"); }, 900);
+    setTimeout(() => { if (here !== visit) return; unsaved = null; adminPage("categories"); }, 900);
   }
 
   const sync = actions(el("button", { class: "chip", onclick: async () => {
@@ -422,7 +425,7 @@ function categoriesView(data, spots) {
     try {
       const r = await adminCall("POST", "/categories/sync");
       sync.say(r.done.length ? r.done.length + " change(s) - reloading" : "No changes on speedrun.com.");
-      if (r.done.length) setTimeout(() => adminPage("categories"), 800);
+      if (r.done.length) setTimeout(() => { if (here === visit) adminPage("categories"); }, 800);
     } catch (e) { sync.say("Failed: " + e.message); }
   } }, "Check speedrun.com now"), el("button", { class: "chip", onclick: () => newCategory() }, "New category"));
 
@@ -434,7 +437,7 @@ function categoriesView(data, spots) {
     if (list.some(x => x.id === id)) { sync.say("A category with that id exists: " + id); return; }
     const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", clock: "first-input", end: "", spot: "", spawn: "", antisplice: true,
       amber: true, banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
-    adminCall("PUT", "/categories/" + id, categoryText(c)).then(() => adminPage("categories"), e => sync.say("Failed: " + e.message));
+    adminCall("PUT", "/categories/" + id, categoryText(c)).then(() => { if (here === visit) adminPage("categories"); }, e => sync.say("Failed: " + e.message));
   }
 
   return el("section", { class: "hasbar" },

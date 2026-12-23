@@ -786,6 +786,8 @@ async function signinPage() {
   const code = location.hash.length > 1 ? location.hash.slice(1) : "";
   if (code) history.replaceState(null, "", "/signin");   // the code is spent once; keep it out of the address bar
   loading();
+  const mine = visit;
+  const again = () => { if (mine === visit) signinPage(); };   // not over a page opened since
   let error = "";
   if (code) {
     try {
@@ -795,6 +797,7 @@ async function signinPage() {
     } catch (e) { error = e.message; }
   }
   await loadMe();
+  if (mine !== visit) return;
   if (me && me.runner) error = "";   // an old link while signed in: nothing to say
 
   // speedrun.com has no "sign in with" button for other sites: its key page shows the
@@ -833,7 +836,7 @@ async function signinPage() {
       out.disabled = true;
       await fetch("/api/signout", { method: "POST" }).catch(() => null);
       await loadMe();
-      signinPage();
+      again();
     } }, "Sign out");
     const who = me.src ? me.src.name + " (speedrun.com)" : (me.name || me.runner);
     let srcPart = null;
@@ -842,14 +845,14 @@ async function signinPage() {
         unlink.disabled = true;
         await fetch("/api/src/link", { method: "DELETE" }).catch(() => null);
         await loadMe();
-        signinPage();
+        again();
       } }, "Unlink speedrun.com");
       srcPart = [el("p", { class: "sub" }, "This game is linked to speedrun.com as " + me.src.name +
         ". On another browser, sign in with speedrun.com: no game needed."), el("p", null, unlink)];
     } else if (me.canLink) {
       srcPart = [el("h2", null, "Link speedrun.com"),
         el("p", null, "Link your speedrun.com account once, and any browser can sign in with it, without the game."),
-        ...keyBox("Link", "link", () => signinPage())];
+        ...keyBox("Link", "link", again)];
     }
     show(el("div", { class: "about" },
       el("h1", null, "Signed in"),
@@ -867,7 +870,7 @@ async function signinPage() {
     el("p", null, "Open the overlay: Settings > Network > Sign in on the website. It opens this page signed in, with nothing to type."),
     el("h2", null, "With speedrun.com"),
     el("p", { class: "sub" }, "Once your game is linked to your speedrun.com account (from the game's sign-in, once)."),
-    ...keyBox("Sign in", "signin", () => signinPage())));
+    ...keyBox("Sign in", "signin", again)));
 }
 
 function aboutPage() {
