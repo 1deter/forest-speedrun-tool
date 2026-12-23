@@ -123,6 +123,10 @@ namespace ForestOverlay.Modules
         /// Restarts whose start state failed to restore ("teleported only"), counted: a replay left at
         /// OnRestartStarting reads it at the placement that follows (I-0526).
         public int StartsNotRestored { get; private set; }
+
+        /// True while a Go must wait: the run module's WATCH still loading its start (a Full load's
+        /// hold after the load is not SavestateModule.Busy; I-0527).
+        public Func<bool> GoBlocked;
         /// Raised before a Go to moves the player off to typed coordinates (T-0451): a timed
         /// attempt ends as unfinished, nothing is armed until the next Go or restart.
         public Action OnLeavingSpot;
@@ -831,7 +835,11 @@ namespace ForestOverlay.Modules
             if (s == null || !s.HasSpawn) { _status = NoSpawn; return; }
             // A restore under way (a Restart, a WATCH loading its start) would land after the teleport,
             // with its start's place and bag: refused as Restart and Go to are (I-0527).
-            if (_savestates != null && _savestates.Busy) { _status = StillLoading; return; }
+            if ((_savestates != null && _savestates.Busy) || (GoBlocked != null && GoBlocked()))
+            {
+                _status = _refusedByRun = StillLoading;   // the bridge's go reports it as a refusal
+                return;
+            }
             PlaceCause.Set("Go");
             PlaceAt(s, true);
         }

@@ -659,10 +659,10 @@ namespace ForestOverlay.Modules
             LeaveReplayToTheRunner("a restart");
         }
 
-        /// At the placement after such a restart: the held bag back where they stand when its start
-        /// was not restored ("teleported only"), else dropped (the start's bag is the restart's).
         private void DropHeldBag() { _bagHeld = false; _heldItems = null; _heldHands = null; _heldRemembered = null; }
 
+        /// At the placement after such a restart: the held bag back where they stand when its start
+        /// was not restored ("teleported only"), else dropped (the start's bag is the restart's).
         private void HeldBagAtPlacement()
         {
             if (!_bagHeld) return;
