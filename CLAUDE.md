@@ -180,7 +180,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   Owed in game: a long run (T-1395, T-1595), a stew in T-1552, most game
   commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
   T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
-  T-1601 (two tasks hold that id), T-1602, the design answers.
+  T-1606 and T-1602 (water deaths), T-1601, T-1603, T-1605, the design answers.
   Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
