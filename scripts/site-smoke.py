@@ -373,10 +373,13 @@ def check_compare(base, headed):
             until("the videos did not pause", lambda v: all(x["state"] == 2 for x in v))
             page.wait_for_timeout(500)
             marked = [frame()]
+            shown = int(videos()[0]["picture"] * 60)
             page.locator(".cfacts .steps button").nth(2).click()   # A: +1
             page.wait_for_timeout(500)
             marked.append(frame())
             problems = compare_problems(before, after, marked)
+            if marked[0] != shown:
+                problems.append("paused at frame %d with the picture of frame %d" % (marked[0], shown))
             # Stepped while playing: the frame said is the one on screen.
             page.keyboard.press("Space")
             until("the videos did not play on", lambda v: all(x["state"] == 1 for x in v))
