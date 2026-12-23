@@ -2566,14 +2566,46 @@ namespace ForestOverlay.Game
             // game time. Whoever waits for this job to stop time (the first-move wait,
             // T-1179: PC 2026-12-22, lighter and axe not in the hands through the wait after
             // a surface Full load, back 3 s into the run) gets it only once that has run:
-            // half a second in which time ran, then until the hands are free (3 s at most).
+            // half a second in which time ran, then until the hands are free and the left arm
+            // has finished raising what it holds (3 s at most). The arm: the lighter was held
+            // and lit but below the picture for the whole wait, the animator's `leftArm` layer
+            // stopped at 0.61 of its raising state (PC 2026-12-22, T-1271 d).
             float landFrom = Core.RanClock.Now;
-            while (Core.RanClock.Now - landFrom < 0.5f || (HandsBusy() && Core.RanClock.Now - landFrom < 3f))
+            Animator arms = null;
+            int leftArm = -1;
+            try
             {
+                arms = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Animator") as Animator;
+                if (arms != null) leftArm = arms.GetLayerIndex("leftArm");
+            }
+            catch (Exception) { arms = null; }
+            float raised = 0f;
+            while (Core.RanClock.Now - landFrom < 0.5f ||
+                   ((HandsBusy() || ArmRaising(arms, leftArm)) && Core.RanClock.Now - landFrom < 3f))
+            {
+                if (Core.RanClock.Now - landFrom >= 0.5f) raised = Core.RanClock.Now - landFrom - 0.5f;
                 yield return null;
                 if (stale()) yield break;
             }
+            if (raised >= 0.05f) sb.Append(" - the hands came up ").Append(raised.ToString("0.0")).Append(" s later");
             done(sb.ToString());
+        }
+
+        // The player animator's `leftArm` layer while it raises the left hand's item: the state
+        // read live (hash 425455377; it ends into 574543410, the held one), or any transition
+        // on that layer. False when the animator or the layer is not there.
+        private const int LeftArmRaisingState = 425455377;
+
+        private static bool ArmRaising(Animator arms, int layer)
+        {
+            try
+            {
+                if (arms == null || layer < 0 || !arms.isActiveAndEnabled) return false;
+                if (arms.IsInTransition(layer)) return true;
+                AnimatorStateInfo st = arms.GetCurrentAnimatorStateInfo(layer);
+                return st.fullPathHash == LeftArmRaisingState || st.shortNameHash == LeftArmRaisingState;
+            }
+            catch (Exception) { return false; }
         }
 
         // After an in-place restore, enemies as after a load (game-notes
