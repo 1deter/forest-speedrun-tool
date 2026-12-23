@@ -5098,6 +5098,25 @@ v0.22.0). A load restore is the reference for what should.
 - An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
   `BurntRagdoll`: no pose is copied.
 
+### What the HUD shows at a building (live and IL, 2026-12-23, T-1520)
+
+tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.GuiCamC`'s object.
+
+- The count: `HudGui.BuildingIngredientsFollow` = `~/AlwaysOnHud/Buildings/Ingredients`,
+  always there, switched by `Craft_Structure`; one object per kind of item in
+  `Grid Ingredients` (border, icon, label `1/93`), red (0.721, 0.138, 0.138) when
+  the player carries none. A trap's: `TrapReArmIngredientsFollow` beside it (off when read).
+- Its `UiFollowTarget` stands on `<blueprint>/Trigger/UiFollowTarget`, which
+  `SetUpIcons` puts by where the player stands and looks; depth 1 to 3. Behind the
+  player it stays on and is behind the camera.
+- `ActionIconCams` (perspective) draws it and all icons below
+  `~/AlwaysOnHud/ActionIconCamera/ActionIcons/IconHolder/IconsAndText` (`PlaceIcon`,
+  `RotateIcon`, `RepairMissingToolIcon` ...), not `GuiCamC` (orthographic).
+- Their keys are pooled `ActionIcon`s with `_inHud` true, standing on a piece of
+  them; C (take the blueprint away) has a hold bar, E (one log in) has none.
+- The tally bottom left is made when needed:
+  `HudGui.Grid/30 BuildMissionWidget(Clone)001`, carried / still needed.
+
 ### Key prompts as a replay sees them (IL from a listing, 2026-12-22, T-1192; not proved live)
 
 - Every key icon comes from `TheForest.UI.ActionIconSystem.RegisterIcon` and

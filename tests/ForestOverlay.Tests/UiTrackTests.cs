@@ -13,6 +13,41 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheCountOverABlueprintStaysOnItsPlaceInTheWorld()
+        {
+            UiTrack u = new UiTrack();
+            int count = u.Add(UiTrack.Blueprint, 5u);
+            Vector3 first = new Vector3(647.123f, 60f, -676f), second = first + new Vector3(1f, 0f, 0f), other = new Vector3(600f, 61f, -600f);
+            for (int i = 0; i <= 60; i++) u.Follow(1f + i / 60f, UiTrack.Blueprint, first, i == 0);
+            u.Draw(1f, count, Text("0/93", 0f));
+            Assert.Equal(2, u.Count);                              // it stood still
+            u.Follow(2f + 1f / 60f, UiTrack.Blueprint, second, false);   // two keys: it stayed until the frame before
+            u.Follow(2.03f, UiTrack.Blueprint, second + new Vector3(0.01f, 0f, 0f), false);
+            u.Hide(3f, count);
+            u.Follow(9f, UiTrack.Blueprint, other, true);                // another blueprint later
+            u.Draw(9f, count, Text("1/7", 0f));
+            Assert.Equal(7, u.Count);
+
+            Attempt a = new Attempt { AnchorLabel = "x", Ui = u };
+            a.Samples.Add(new RunSample());
+            UiTrack r = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n')).Ui;
+            Vector3 p;
+            Assert.False(r.FollowAt(UiTrack.Blueprint, 0.9f, out p));
+            Assert.False(r.FollowAt(UiTrack.Trap, 2f, out p));
+            Assert.True(r.FollowAt(UiTrack.Blueprint, 1.9f, out p));
+            Assert.Equal(647.12f, p.x, 2);
+            Assert.True(r.FollowAt(UiTrack.Blueprint, 2f + 0.5f / 60f, out p));
+            Assert.InRange(p.x, 647.3f, 647.95f);                        // on its way
+            Assert.True(r.FollowAt(UiTrack.Blueprint, 8.9f, out p));
+            Assert.Equal(648.12f, p.x, 2);                               // not on its way to the other one
+            Assert.True(r.FollowAt(UiTrack.Blueprint, 9f, out p));
+            Assert.Equal(-600f, p.z, 2);
+            Assert.True(r.HasAny(true));
+            Assert.False(r.HasAny(false));
+            Assert.Equal("1/7", r.States[r.StateAt(count, 9.5f)].Text);
+        }
+
+        [Fact]
         public void ACardComesBackAsItWasDrawn()
         {
             UiTrack u = new UiTrack();
@@ -53,6 +88,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(0.125f, p.y);
             Assert.True(r.Has(UiTrack.Cursor));
             Assert.False(r.Has(UiTrack.Clothes));
+            Assert.True(r.HasAny(false));
+            Assert.False(r.HasAny(true));
             Attempt plain = new Attempt { AnchorLabel = "x" };
             plain.Samples.Add(new RunSample());
             Assert.Equal(file, AttemptFormat.Write(AttemptFormat.Parse(file.Split('\n'))));
@@ -71,7 +108,7 @@ namespace ForestOverlay.Tests
             foreach (string l in new[]
             {
                 "uw|1|0|a", "uw|0|0|zz", "uw|0|0|a", "us|0|t|p|1|1|1|0|0|0|1|1", "us|1|t|p|1|1|1|0|0|0|1|1|ff", "us|0|t|p|1|1|1|0|0|0|1|1|ff",
-                "u|1|3|0", "u|x|0|0", "u|2|0|0", "u|1|0|", "u|3|0|9", "up|1|9|0|0|0", "up|1|0|a|0|0", "up|1|0|1|2|3"
+                "u|1|3|0", "u|x|0|0", "u|2|0|0", "u|1|0|", "u|3|0|9", "up|1|99|0|0|0", "up|1|0|a|0|0", "up|1|0|1|2|3"
             }) u.Parse(l.Split('|'));
             Assert.Single(u.Widgets);
             Assert.Single(u.States);

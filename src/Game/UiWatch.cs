@@ -22,9 +22,18 @@ namespace ForestOverlay.Game
     // one of its pooled key icons over the card (Game/PromptWatch), so those
     // that stand on a piece of a card are read as pieces of it.
     //
-    // COST: nothing outside the menus. In them a card that is up is read as
+    // OUT OF THE MENUS (T-1520; live 2026-12-23, game-notes *What the HUD
+    // shows at a building*) the same for what the HUD shows at a building: the
+    // count over a blueprint, a trap's, and all the HUD's own icons. Drawn by
+    // the key icons' camera; the first two stand on something in the world.
+    //
+    // COST: a card that is up is read as
     // it comes or moves, and ten times a second; every frame for half a second
     // after a piece or a key of it came or went (a craft changes several).
+    // The HUD's own icons are always up and are hundreds of pieces, nearly
+    // all of them off: each frame looks at those that are drawn and at the
+    // next few of the others (AtOnce), and at all only when one came or went
+    // or a key did. The game's parts are listed one card a frame.
     // ------------------------------------------------------------------
     public static class UiWatch
     {
@@ -34,8 +43,9 @@ namespace ForestOverlay.Game
         // A field of HudGui, and one inside it ("" = none); in UiTrack's order. With a "/" it is a place
         // below the HUD's camera instead: the mat's hints and its grey cog, which no known field names.
         private static readonly string[] Fields = { "_inventoryItemInfoView", "_clothingItemInfoView", "ClickToRemoveInfo", "ClickToEquipInfo", "MouseSprite",
-                                                    "ToggleableHud/Inventory/CraftingMatIcons", "ToggleableHud/Inventory/CraftingReceipeBacking" };
-        private static readonly string[] Inner = { "_root", "_root", "", "", "", "", "" };
+                                                    "ToggleableHud/Inventory/CraftingMatIcons", "ToggleableHud/Inventory/CraftingReceipeBacking",
+                                                    "BuildingIngredientsFollow", "TrapReArmIngredientsFollow", "AlwaysOnHud/ActionIconCamera/ActionIcons/IconHolder/IconsAndText" };
+        private static readonly string[] Inner = { "_root", "_root", "", "", "", "", "", "", "", "" };
 
         private sealed class Piece
         {
@@ -54,10 +64,12 @@ namespace ForestOverlay.Game
         {
             public GameObject Root;
             public Camera Eye;
+            public Component Follow;
             public Piece[] Pieces = new Piece[0];
-            public bool Up;
+            public bool Up, Holding;
             public Vector3 At;
             public float Next, Lively;
+            public int From;     // where the look at the pieces that are off goes on
             public readonly List<Key> Keys = new List<Key>();
         }
 
@@ -73,6 +85,7 @@ namespace ForestOverlay.Game
         private static readonly List<Component> Icons = new List<Component>();
         private static readonly List<Transform> IconsOn = new List<Transform>();
         private const int MaxKeys = 64;   // of a card
+        private const int AtOnce = 64;    // pieces that are off looked at in one frame
         private const float LivelyFor = 0.5f;
 
         private static ManualLogSource _log;
@@ -126,7 +139,7 @@ namespace ForestOverlay.Game
         /// before it: the hovered item's card is placed for the key icons' camera (IL), the rest is the HUD's.
         public static Camera EyeOf(object hud, int card)
         {
-            return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes ? "ActionIconCams" : "GuiCamC") as Camera;
+            return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes || UiTrack.InWorld(card) ? "ActionIconCams" : "GuiCamC") as Camera;
         }
 
         private static object Field(object of, string name)
@@ -213,11 +226,6 @@ namespace ForestOverlay.Game
         public static void Read(RunRecorder run, float t, bool full)
         {
             if (_off) return;
-            if (!MenuWatch.AnyOpen)
-            {
-                if (_set != null && run.Current != null && ReferenceEquals(run.Current.Ui, _set)) for (int i = 0; i < All.Length; i++) if (All[i] != null && All[i].Up) Away(All[i], t);
-                return;
-            }
             UiTrack set = run.Ui();
             if (set == null || ReferenceEquals(set, _offFor)) return;
             try { ReadInto(set, t); }
@@ -234,7 +242,9 @@ namespace ForestOverlay.Game
         {
             object hud = Hud();
             if (hud as UnityEngine.Object == null) return;
-            if (!ReferenceEquals(hud, _hud)) { First(hud); if (_off) return; }
+            if (!ReferenceEquals(hud, _hud)) First(hud);
+            if (_off) return;
+            if (_listed < All.Length) List(hud);
             if (!ReferenceEquals(set, _set))
             {
                 _set = set;
@@ -247,14 +257,19 @@ namespace ForestOverlay.Game
                     for (int k = 0; k < All[i].Keys.Count; k++) { All[i].Keys[k].Up = false; Forget(All[i].Keys[k].Pieces); }
                 }
             }
+            bool menu = MenuWatch.AnyOpen;
             for (int i = 0; i < All.Length; i++)
             {
                 Card c = All[i];
                 if (c == null) continue;
-                bool up = c.Root != null && c.Root.activeInHierarchy && (i == UiTrack.Cursor || MenuWatch.BagOpen);
+                bool world = UiTrack.InWorld(i);
+                Vector3 on = Vector3.zero;
+                bool up = c.Root != null && c.Root.activeInHierarchy &&
+                          (world ? !menu && c.Eye.enabled && (!UiTrack.Follows(i) || PromptWatch.FollowPlace(c.Follow, out on)) : menu && (i == UiTrack.Cursor || MenuWatch.BagOpen));
                 if (!up) { if (c.Up) Away(c, t); continue; }
                 bool moved = !c.Up;
-                if (i != UiTrack.Cursor)   // where the cursor is, MenuWatch reads
+                if (UiTrack.Follows(i)) set.Follow(t, i, on, moved);
+                if (i != UiTrack.Cursor && !world)   // where the cursor is, MenuWatch reads
                 {
                     Vector3 at = c.Root.transform.position;
                     if (!c.Up || (at - c.At).sqrMagnitude > 1e-10f)
@@ -267,12 +282,23 @@ namespace ForestOverlay.Game
                 }
                 c.Up = true;
                 bool due = moved || t >= c.Next || t < c.Lively;
-                for (int k = 0; k < c.Pieces.Length && !due; k++) due = Drawn(c.Pieces[k]) != c.Pieces[k].Drawn;
-                if (i != UiTrack.Cursor && ReadKeys(set, c, i, t, due)) due = true;
+                if (world && c.Holding | (c.Holding = PromptWatch.Holding)) due = true;   // a key's bar fills in half a second; once more after it
+                bool few = i == UiTrack.Icons, all = moved || !few;
+                int from = c.From, to = from + AtOnce;
+                if (few) c.From = to < c.Pieces.Length ? to : 0;
+                if (few || !due)
+                    for (int k = 0; k < c.Pieces.Length; k++)
+                    {
+                        Piece p = c.Pieces[k];
+                        if ((few && !p.Drawn && (k < from || k >= to)) || Drawn(p) == p.Drawn) continue;
+                        due = all = true;
+                        break;
+                    }
+                if (i != UiTrack.Cursor && ReadKeys(set, c, i, t, due)) due = all = true;
                 else if (due && !moved && t < c.Next && t >= c.Lively) c.Lively = t + LivelyFor;
                 if (!due) continue;
                 c.Next = t + ReadEvery;
-                for (int k = 0; k < c.Pieces.Length; k++) ReadPiece(set, c, i, c.Pieces[k], t);
+                for (int k = 0; k < c.Pieces.Length; k++) if (all || c.Pieces[k].Drawn) ReadPiece(set, c, i, c.Pieces[k], t, Vector3.zero);
             }
         }
 
@@ -321,7 +347,9 @@ namespace ForestOverlay.Game
                 if (key.Up && !due) continue;
                 changed |= !key.Up;
                 key.Up = true;
-                for (int k = 0; k < key.Pieces.Length; k++) ReadPiece(set, c, card, key.Pieces[k], t);
+                // On what moves with the camera the icon may be a frame behind the place it stands on.
+                Vector3 late = UiTrack.Follows(card) ? key.On.position - key.Icon.transform.position : Vector3.zero;
+                for (int k = 0; k < key.Pieces.Length; k++) ReadPiece(set, c, card, key.Pieces[k], t, late);
             }
             if (changed) c.Lively = t + LivelyFor;
             return changed;
@@ -353,29 +381,47 @@ namespace ForestOverlay.Game
         {
             Bind();
             _hud = hud;
-            string none = _missing;
-            int pieces = 0;
-            GameObject mat = RootOf(hud, UiTrack.Mat);
-            for (int i = 0; i < All.Length; i++)
-            {
-                All[i] = null;
-                GameObject root = RootOf(hud, i);
-                Camera eye = root != null ? EyeOf(hud, i) : null;
-                if ((i == UiTrack.Remove || i == UiTrack.Equip) && root != null && mat != null && root.transform.IsChildOf(mat.transform)) continue;   // read with the others beside the mat
-                if (root == null || (eye == null && i != UiTrack.Cursor)) { none += (none.Length > 0 ? ", " : "") + Fields[i] + (root != null ? "'s camera" : ""); continue; }
-                Card c = new Card();
-                c.Root = root;
-                c.Eye = eye;
-                List<Component> found = new List<Component>();
-                List<uint> paths = new List<uint>();
-                Walk(root.transform, found, paths);
-                c.Pieces = Pieces(found, paths);
-                pieces += found.Count;
-                All[i] = c;
-            }
+            _none = _missing;
+            _pieces = _listed = 0;
+            _mat = RootOf(hud, UiTrack.Mat);
             _off = _missing.Length > 0;
-            if (_log != null) _log.LogInfo("Replay cards: " + (_off ? "off" : "watching " + pieces + " piece(s)") + (none.Length > 0 ? ", not found: " + none : "") + ".");
+            for (int i = 0; i < All.Length; i++) All[i] = null;
+            if (_off && _log != null) _log.LogInfo("Replay cards: off, not found: " + _none + ".");
         }
+
+        private static string _none = "";    // what First and List did not find
+        private static int _pieces, _listed;
+        private static GameObject _mat;
+
+        // The next card's parts.
+        private static void List(object hud)
+        {
+            int i = _listed++;
+            Card c = CardOf(hud, i);
+            All[i] = c;
+            if (c != null) _pieces += c.Pieces.Length;
+            if (_listed == All.Length && _log != null) _log.LogInfo("Replay cards: watching " + _pieces + " piece(s)" + (_none.Length > 0 ? ", not found: " + _none : "") + ".");
+        }
+
+        private static Card CardOf(object hud, int i)
+        {
+            GameObject root = RootOf(hud, i);
+            Camera eye = root != null ? EyeOf(hud, i) : null;
+            if ((i == UiTrack.Remove || i == UiTrack.Equip) && root != null && _mat != null && root.transform.IsChildOf(_mat.transform)) return null;   // read with the others beside the mat
+            if (root == null || (eye == null && i != UiTrack.Cursor)) { NotFound(Fields[i] + (root != null ? "'s camera" : "")); return null; }
+            Card c = new Card();
+            c.Root = root;
+            c.Eye = eye;
+            c.Follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
+            if (UiTrack.Follows(i) && c.Follow == null) { NotFound("what " + Fields[i] + " stands on"); return null; }
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            Walk(root.transform, found, paths);
+            c.Pieces = Pieces(found, paths);
+            return c;
+        }
+
+        private static void NotFound(string what) { _none += (_none.Length > 0 ? ", " : "") + what; }
 
         private static bool Drawn(Piece p) { return p.C != null && p.On.enabled && p.C.gameObject.activeInHierarchy; }
 
@@ -396,7 +442,7 @@ namespace ForestOverlay.Game
             return all;
         }
 
-        private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t)
+        private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t, Vector3 late)
         {
             if (!Drawn(p))
             {
@@ -421,7 +467,7 @@ namespace ForestOverlay.Game
                     p.Pic = pic;
                 }
                 Transform root = c.Root.transform, at = p.C.transform;
-                s.P = root.InverseTransformPoint(at.position);
+                s.P = root.InverseTransformPoint(at.position + late);
                 Vector3 whole = root.lossyScale, own = at.lossyScale;
                 s.Sx = Mathf.Abs(whole.x) > 1e-9f ? own.x / whole.x : 1f;
                 s.Sy = Mathf.Abs(whole.y) > 1e-9f ? own.y / whole.y : 1f;

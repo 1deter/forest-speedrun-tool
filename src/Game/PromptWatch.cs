@@ -48,6 +48,7 @@ namespace ForestOverlay.Game
         private static bool _failed;
 
         private static FieldInfo _action;
+        private static Type _followType;
         private static Func<object, int> _actionNumber;
         private static Func<object, object> _fill, _sideArrow, _middleArrow, _follow, _target, _target2;
         private static Func<object, Vector3> _offset, _screen;
@@ -91,6 +92,7 @@ namespace ForestOverlay.Game
             _sideArrow = Read<object>(icon, "_sideUpArrowIcon");
             _middleArrow = Read<object>(icon, "_middleUpArrowIcon");
             Type f = follow.FieldType;
+            _followType = f;
             _target = FastField.Instance<object>(Need(f, "_target", ref missing));
             _target2 = Read<object>(f, "_target2");
             _offset = Read<Vector3>(f, "_worldOffset");
@@ -220,6 +222,41 @@ namespace ForestOverlay.Game
                 icons.Add(n.Shown);
                 on.Add(n.Target);
             }
+        }
+
+        /// A key is held for one of the game's hold bars now.
+        public static bool Holding { get { return _alpha != null && _alpha() > 0f; } }
+
+        private static bool _bindTried;
+
+        /// The script by which a part of the interface stands on something in the world; null = it has none.
+        public static Component FollowOn(GameObject part)
+        {
+            // The recorder is not installed with [Runs] RecordActors off; a replay needs this all the same.
+            if (_followType == null && !_bindTried)
+            {
+                _bindTried = true;
+                try { Bind(); }
+                catch (Exception) { }
+            }
+            return _followType != null && _target != null && part != null ? part.GetComponent(_followType) : null;
+        }
+
+        /// The place in the world it stands on now. False when it has none.
+        public static bool FollowPlace(Component follow, out Vector3 p)
+        {
+            Transform target = follow != null ? _target(follow) as Transform : null;
+            p = target != null ? target.position + (_offset != null ? _offset(follow) : Vector3.zero) : Vector3.zero;
+            return target != null;
+        }
+
+        /// How it puts that place on the screen, as PromptTrack says it.
+        public static void FollowScreen(Component follow, PromptTrack into)
+        {
+            into.Drop = _drop != null ? _drop(follow) : 0f;
+            into.Near = _near != null ? _near(follow) : 1f;
+            into.Far = _far != null ? _far(follow) : 1000f;
+            into.Screen = _screen != null ? _screen(follow) : Vector3.zero;
         }
 
         // --- reading ---------------------------------------------------------------
