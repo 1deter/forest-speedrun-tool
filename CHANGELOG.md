@@ -9,6 +9,15 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.499 - 2026-12-23
+
+- New: Replays show every building near the runner as it stood in the run, piece by piece: put up, hit, opened, rowed or falling apart. For runs recorded from this version on. Known: when a lit fire is broken, its flames and light burn on in the replay.
+- Changed: On a screen of another shape than the one you made your layout on, the timer, the input overlay and single values keep their distance to the nearest side or the middle. One you placed there before may sit a little differently and need one more drag.
+- Changed: The notes in Edit HUD are a little smaller than the rows they belong to.
+- Fixed: In a replay the pieces that fly off a broken building keep the shape and size they had, and all sticks of a sprung deadfall trap fall.
+- Fixed: In a replay the label of a mark on the timeline no longer covers the keys, and the count under a mark no longer touches one.
+- Fixed: The page titles in Edit HUD no longer lose the foot of their letters.
+
 ## v0.24.498 - 2026-12-23
 
 - Changed: In a replay the bar's timeline and its keys end before the game's stat dial, and a key turns gold together with its word under the mouse.

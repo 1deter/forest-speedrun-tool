@@ -1,0 +1,39 @@
+  ok    slot 5 loaded in 17 s
+  129 kinds
+  26 kinds, 26 with a place
+  FirePlace                    stands
+  Bed                          stands
+  TimmyEffigySitting           stands
+  RockHolderLarge              stands
+  Couch                        stands
+  LeafShelter                  stands
+  Wardrobe                     stands
+  Platform                     stands
+  Tower                        stands
+  Church                       stands
+  LogCabin                     stands
+  StickHolderLarge             stands
+  ArmorMannequin               stands
+  LogCabinMed                  stands
+  Wall                         stands
+  LogHolderLarge               stands
+  WeaponRack                   stands
+  TimmyEffigy                  stands
+  Cross                        stands
+  Gazeebo                      stands
+  Shelter                      stands
+  Coffin                       stands
+  Table                        stands
+  SkinRack                     stands
+  Signal                       stands
+  MomEffigy                    stands
+  recorder off: 260.8 fps, 0 frame(s) of 10 ms or more, longest 0 ms
+  recorder on: 254.8 fps, 2 frame(s) of 10 ms or more, longest 11 ms
+  recorder on: 258.9 fps, 0 frame(s) of 10 ms or more, longest 0 ms
+  recorder off: 257.5 fps, 1 frame(s) of 10 ms or more, longest 10 ms
+  recorder off: 257.8 fps, 2 frame(s) of 10 ms or more, longest 12 ms
+  recorder on: 255.5 fps, 1 frame(s) of 10 ms or more, longest 10 ms
+  recorder on: 257.9 fps, 1 frame(s) of 10 ms or more, longest 10 ms
+  recorder off: 258.4 fps, 1 frame(s) of 10 ms or more, longest 10 ms
+  26 buildings; mean frame 3.895 ms with the recorder, 3.866 ms without: +0.028 ms. 14 buildings, 893 meshes; 900 readings, 0.166 ms each, worst 0.308 ms, 0 over 0.5 ms; sweep 50 m
+all-blueprints: done after 4 min - C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\stoic-yalow-0335d7\tests\e2e\reports\blueprints\20261223-200858

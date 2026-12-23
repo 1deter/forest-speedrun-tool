@@ -37,6 +37,7 @@ namespace ForestOverlay.Core
             _label.clipping = TextClipping.Clip;
             _page = UiKit.Style(_label);
             _page.fontSize = 18;
+            _page.clipping = TextClipping.Overflow;   // the box is the mock's line, lower than the letters with a foot (T-1618)
             _back = UiKit.Style(_page);
             _back.normal.textColor = Color.white;
             _back.hover.textColor = UiKit.Accent;
@@ -78,6 +79,8 @@ namespace ForestOverlay.Core
         /// A bare action word on a page (ADD KEY, REMOVE: the mock's white capitals, no box, T-0835):
         /// its width, and the word drawn ending at `right`, lit under the pointer; true on a click.
         public const int WordSize = 13;
+        /// A note under a row: a step below the rows' 12, over the values' 10 (T-1618).
+        public const int NoteSize = 11;
         /// The kit's one bare action (MenuRows.Action), dead under an open list.
         public static float WordWidth(GUIContent text) { return MenuRows.ActionWidth(text, WordSize); }
         public static bool Word(float right, float y, GUIContent text, bool enabled)
@@ -118,8 +121,8 @@ namespace ForestOverlay.Core
         public static float Note(float x, float y, float w, GUIContent text, bool bright)
         {
             if (text == null || string.IsNullOrEmpty(text.text) || w <= 0f) return 0f;
-            float h = Mathf.Max(20f, WinPx.CalcHeight(MenuRows.Wrap(WordSize), text, w));
-            MenuRows.TextWrapped(new Rect(x, y, w, h), text, WordSize, bright ? MenuRows.White : UiKit.DimColour);
+            float h = Mathf.Max(20f, WinPx.CalcHeight(MenuRows.Wrap(NoteSize), text, w));
+            MenuRows.TextWrapped(new Rect(x, y, w, h), text, NoteSize, bright ? MenuRows.White : UiKit.DimColour);
             return h + 2f;
         }
 

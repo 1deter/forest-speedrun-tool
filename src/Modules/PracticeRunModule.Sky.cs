@@ -13,11 +13,12 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
-        private BepInEx.Configuration.ConfigEntry<bool> _replayWorldCfg;
+        private BepInEx.Configuration.ConfigEntry<bool> _replayWorldCfg, _replayBuildingSceneCfg;
         private SkyStage _skyStage;
         private Attempt _skyFor;
         private WorldStage _worldStage;
         private PartStage _partStage;
+        private SceneStage _sceneStage;
         private Attempt _worldFor;
         private DialShow _dialShow;
         private Attempt _dialFor;
@@ -29,7 +30,11 @@ namespace ForestOverlay.Modules
                 "Replays: WATCH shows the time of day, the weather and the wind of the run, and what it took, cut and chopped. All is put back when it ends.");
             _skyStage = new SkyStage(ctx.Log);
             _worldStage = new WorldStage(ctx.Log);
-            _partStage = new PartStage(ctx.Log, _buildings);
+            _replayBuildingSceneCfg = ctx.Config.Bind("Runs", "ReplayBuildingScene", true,
+                "Replays: WATCH shows the buildings near the runner mesh by mesh as the run drew them. Off = the older way, from models of what was built and used. Needs ReplayWorld.");
+            _sceneStage = new SceneStage(ctx.Log);
+            _partStage = new PartStage(ctx.Log, _buildings, _sceneStage);
+            _buildings.Covered = _sceneStage.Covers;
             _dialShow = new DialShow(ctx.Log);
             WorldPace.Released = EndReplaySky;
         }
@@ -48,6 +53,7 @@ namespace ForestOverlay.Modules
             try
             {
                 _worldStage.Set(src.World, src.Props);
+                if (_replayBuildingSceneCfg.Value) _sceneStage.Set(src);
                 _partStage.Set(src);
             }
             catch (System.Exception e) { WorldFailed(e); }
@@ -77,6 +83,7 @@ namespace ForestOverlay.Modules
             {
                 _worldStage.Show(t, eye);
                 _partStage.Show(t, eye);
+                _sceneStage.Show(t, eye);
                 _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
             }
             catch (System.Exception e) { WorldFailed(e); }
@@ -89,6 +96,7 @@ namespace ForestOverlay.Modules
             _blackNow = false;
             _worldStage.Clear();
             _partStage.Clear();
+            _sceneStage.Clear();
         }
 
         private void SkyFailed(System.Exception e)
@@ -121,6 +129,7 @@ namespace ForestOverlay.Modules
             if (_skyStage != null) PutBack("sky", _skyStage.Release);
             if (_worldStage != null) PutBack("world", _worldStage.Clear);
             if (_partStage != null) PutBack("moving parts", _partStage.Clear);
+            if (_sceneStage != null) PutBack("buildings", _sceneStage.Clear);
         }
 
         private void PutBack(string what, System.Action step)

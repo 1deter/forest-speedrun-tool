@@ -45,8 +45,10 @@ namespace ForestOverlay.Game
             public AnimationState Playing;
             public Renderer Skin;
             public Material[] Skins;
+            public Renderer[] Drawn;          // all of it, when it is nothing but meshes
             public PartTrack Track;
             public bool Done;
+            public bool Off;                  // comes off a building: its key says how it looks
             // Hung: where its things stood when the picture was made, and at the last look.
             public int Where, Seen, Still;
             public bool Met;
@@ -245,6 +247,7 @@ namespace ForestOverlay.Game
         private static void Began(Component owner, PartKind kind)
         {
             if (kind == null || Now.Count >= MaxFollowed) return;
+            SceneWatch.Stir(owner.transform);
             float now = Time.unscaledTime;
             for (int i = 0; i < Now.Count; i++)
             {
@@ -333,7 +336,7 @@ namespace ForestOverlay.Game
                 if (sort == "cut" || sort == "swing")
                 {
                     PartTable.Bodies(g, Bodies);
-                    for (int b = 0; b < Bodies.Count; b++) Add(f, sort == "cut" ? PartTrack.Piece : PartTrack.Move, PartTable.Key(key, null, b), Bodies[b]);
+                    for (int b = 0; b < Bodies.Count; b++) Add(f, sort == "cut" ? PartTrack.Piece : PartTrack.Move, PartTable.Key(key, null, b), Bodies[b]).Off = sort == "cut" && f.Kind.Built;
                     continue;
                 }
                 if (sort == "held") key = PartTable.Key(key, null, -1);   // whole, whatever bodies are in it
@@ -468,7 +471,7 @@ namespace ForestOverlay.Game
                 if (s.Done) continue;
                 if (ReadSlot(f, s, set, t)) f.Changed = now;
                 pieces |= !s.Done && s.Sort == PartTrack.Piece && s.Track != null;
-                if (f.New && f.Kind.Each && !s.Done && s.Track == null && s.Sort == PartTrack.Move && TrackOf(f, s, set) != null) s.Track.Way.Add(t, s.P, Of(s.R));
+                if (f.New && f.Kind.Each && !SceneWatch.Goes && !s.Done && s.Track == null && s.Sort == PartTrack.Move && TrackOf(f, s, set) != null) s.Track.Way.Add(t, s.P, Of(s.R));
             }
             f.New = false;
             if (f.Owner == null && !pieces && !looking) return false;
@@ -490,6 +493,14 @@ namespace ForestOverlay.Game
                 int id = s.At.GetInstanceID();
                 if (First.TryGetValue(id, out first)) at = first; else First[id] = at;
             }
+            if (s.Off && s.At != null)
+            {
+                s.Off = false;
+                string look = SceneWatch.LookOff(s.At), member, none;
+                int n;
+                PartTable.Split(s.Key, out member, out none, out n);
+                if (look != null) s.Key = PartTable.Key(member, look, n);
+            }
             Vector3 p = at.P;
             PartTrack found = set.Find(sort, f.Kind.Owner, s.Key, p);
             s.Track = found ?? set.Begin(s.LastT, sort, f.Kind.Owner, s.Key, f.Kind.OnPlayer && own ? TransformPath.Of(s.At) : f.Path, p, Of(at.R));
@@ -509,6 +520,7 @@ namespace ForestOverlay.Game
                 return true;
             }
             if (s.At == null) { Left(f, s, set, t); return true; }
+            if (s.Track == null && InBuilding(f, s)) { s.LastT = t; return false; }
             if (s.Sort == PartTrack.Hung) return ReadHung(f, s, set, t);
             bool changed = false;
             if (s.Sort == PartTrack.Piece || s.Sort == "held")
@@ -584,6 +596,29 @@ namespace ForestOverlay.Game
             s.Moving = changed;
             s.LastT = t;
             return changed;
+        }
+
+        private static readonly Renderer[] NoMesh = new Renderer[0];
+
+        // Read with its building already, mesh by mesh (Game/SceneWatch): a log that was hit, one put into a
+        // blueprint, a splinter until it comes off. What burns or shines and what is ridden stays here.
+        private static bool InBuilding(Follow f, Slot s)
+        {
+            if (!f.Kind.Built && !f.Kind.Each && s.Sort != PartTrack.Hung || f.Kind.Ridden) return false;
+            if (s.Sort == PartTrack.Hung) return SceneWatch.Holds(f.Owner != null ? f.Owner.transform : null);
+            if (s.Sort != PartTrack.Move && s.Sort != PartTrack.Size && s.Sort != PartTrack.Piece && (s.Sort != PartTrack.Switch || s.Skins != null && f.Kind.Owner != PartTable.Blueprint)) return false;
+            if (s.Drawn == null && f.Kind.Each)
+            {
+                // Hundreds at a hit: each is one mesh's own object.
+                if (s.Skin == null) s.Skin = s.At.GetComponent<Renderer>();
+                if (s.Skin != null) return SceneWatch.Draws(s.Skin);
+            }
+            if (s.Drawn == null)
+            {
+                bool more = s.At.GetComponentInChildren<Light>(true) != null || s.At.GetComponentInChildren<ParticleSystem>(true) != null;
+                s.Drawn = more ? NoMesh : s.At.GetComponentsInChildren<Renderer>(true);
+            }
+            return SceneWatch.Draws(s.Drawn);
         }
 
         private static bool ReadHung(Follow f, Slot s, PartSet set, float t)

@@ -1,0 +1,40 @@
+e2e: building tools/BridgeMcp into bin/cli ...
+  ok    slot 5 loaded in 16 s
+  129 kinds
+  26 kinds, 26 with a place
+  FirePlace                    stands
+  Bed                          stands
+  TimmyEffigySitting           stands
+  RockHolderLarge              stands
+  Couch                        stands
+  LeafShelter                  stands
+  Wardrobe                     stands
+  Platform                     stands
+  Tower                        stands
+  Church                       stands
+  LogCabin                     stands
+  StickHolderLarge             stands
+  ArmorMannequin               stands
+  LogCabinMed                  stands
+  Wall                         stands
+  LogHolderLarge               stands
+  WeaponRack                   stands
+  TimmyEffigy                  stands
+  Cross                        stands
+  Gazeebo                      stands
+  Shelter                      stands
+  Coffin                       stands
+  Table                        stands
+  SkinRack                     stands
+  Signal                       stands
+  MomEffigy                    stands
+  recorder on: 252.5 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  recorder off: 231.5 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  recorder off: 254.3 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  recorder on: 255.8 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  recorder on: 257.6 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  recorder off: 256.7 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  recorder off: 259.6 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  recorder on: 254.0 fps, 0 frame(s) of 20 ms or more, longest 0 ms
+  26 buildings; mean frame 3.922 ms with the recorder, 4.000 ms without: -0.078 ms. 14 buildings, 893 meshes; 893 readings, 0.157 ms each, worst 0.446 ms, 0 over 0.5 ms; sweep 50 m
+all-blueprints: done after 4 min - C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\stoic-yalow-0335d7\tests\e2e\reports\blueprints\20261223-200428

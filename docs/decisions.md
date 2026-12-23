@@ -3594,6 +3594,45 @@ finish counts as a new best.
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.
+- **Buildings are recorded by one method** (author, 2026-12-23: "surely one
+  good capture method would encompass all of them"; T-1588): every mesh of
+  every building near the runner, once, then what changes on it (comes, goes,
+  moves, wears something else), whatever did it. A kind nobody thought of is in
+  it like any other. Conditions the coordinator set for it: it only reads,
+  costs about 0.1 ms a frame, adds no hitches (smoothness before
+  completeness), and no row of the older table goes before
+  `scripts/all-blueprints.py` shows no more differences than without it.
+- **The table stays beside it** for what is no mesh of a building: flames,
+  smoke, lights, what flies about, doors, lifts and crates of the world,
+  rides, cutscenes. In a replay it draws no mesh of a building recorded whole.
+- **A replay chooses a building's level of detail itself**, by its own camera,
+  and draws the coarsest one however far: the game's switches follow the
+  watcher's body. A level the run never saw switched on is recorded as it hangs there.
+- **The watcher's own building in the same place lets go of its meshes** and
+  gets them back at the end; its renderers' switches are the game's, which goes
+  on setting them by distance. One the run did not meet stays in sight.
+- **What the new recorder has, the older table no longer writes down** (T-1622,
+  after the all-blueprints test of 2026-12-23): a hit log, a stick put in, a
+  rack's things, a gate's or wall door's swinging logs, a splinter until it comes off. It takes over the moment a
+  piece leaves its building. Kept on purpose: the logs of a finished wall or
+  floor (`RunBuilding.Pieces`), as the ghosts of a live run are drawn from them.
+- **What comes off a building says how it looks** (T-1624): mesh, materials and
+  size from the run's own lists, in the piece's key (`Data/PieceLook`). Its number
+  among the building's pieces is another one in the prefab as soon as something
+  was lit, added or taken, so a leaf flew as a whole stand. The game's own piece
+  of that number is copied only for its light, flame or bones, or when the run's mesh
+  is not found, and only when its mesh is the same. Runs from before this, and ones
+  recorded with `RecordBuildings` off, still go by the number.
+- **Bones are compared by turn too**, not by place alone: a stick that falls
+  over about its end turns in its place (the deadfall trap).
+- **Buildings without a collider** (a skull, a skin, a path's stones) are found
+  by the names of the scene's roots, forty at each reading of a run's first seconds and again
+  after a load, and among the last roots just after something was put up.
+- **The first reading's work is done before the run** (`SceneWatch.Prepare`):
+  the methods are compiled and gone through once as the player is first there.
+- **Loose stones and bones gone after a replay are the game's doing**
+  (game-notes *A dropped copy's despawn timer*: a minute old and the player
+  over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
@@ -4151,6 +4190,10 @@ he has played with it:
   (1080 p) before its left edge, the same through the whole replay, also while
   the runner's dial is off in a book or a menu. SHOW HUD off, or a dial that
   cannot be measured: the full width as before.
+- **A mark's label and count stay clear of the keys** (T-1617, the thread's
+  pick): the label stands over the key row where the row reaches it, and the
+  input overlay is lifted 24 px (1080 p) more for it (38 with the key hints off); the timeline stands 2 px
+  higher than the mock's at 1080 p (5 at 768), so a count never touches a cap.
 - The watcher's own lines go off screen for the replay (T-1130); the runner's
   are drawn at the game's own place, which this leaves free (T-1603, below).
 

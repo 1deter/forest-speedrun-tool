@@ -56,8 +56,9 @@ class Paths(unittest.TestCase):
             text = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text)
             for n, files in declared.items():
                 # a type use: `new N`, `N.Member` or `(N)`, not `x.N`, and not a member of the same name
+                # (`new N(` is a use, not a member called N: it hid most of a run's line readers)
                 used = re.search(r"(?<![\w.])(?:new\s+%s\b|%s\.\w)" % (n, n), text)
-                member = re.search(r"\b\w[\w<>,\[\]]*\s+%s\s*(?:=|;|\{|\()" % n, text) and not re.search(
+                member = re.search(r"\b(?!new\b)\w[\w<>,\[\]]*\s+%s\s*(?:=|;|\{|\()" % n, text) and not re.search(
                     r"\b(?:class|struct|enum|interface)\s+%s\b" % n, text)
                 # a nested type of the same name in this file is its own (RunCategory.Feature vs Data.Feature)
                 own = re.search(r"\b(?:class|struct|enum|interface)\s+%s\b" % n, text)

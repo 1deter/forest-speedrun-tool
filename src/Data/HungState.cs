@@ -119,6 +119,8 @@ namespace ForestOverlay.Data
             }
         }
 
+        public static bool Bones(string text, out HungBone[] bones) { return Bones(text, new float[9], out bones); }
+
         private static bool Bones(string text, float[] v, out HungBone[] bones)
         {
             string[] all = text.Split('+');

@@ -70,6 +70,13 @@ class Differences(unittest.TestCase):
         self.assertEqual(whats([row()], [row(layer=0)]), ["layer"])
         self.assertEqual(whats([row()], [row(shadow=1)]), ["shadow"])
 
+    def test_a_mirrored_log_is_the_same_whichever_way_it_is_written(self):
+        # Mirrored along x is mirrored along y and half a turn round z.
+        self.assertEqual(whats([row(s=(-1, 1, 2))], [row(s=(1, -1, 2), q=(0, 0, 1, 0))]), [])
+        self.assertEqual(whats([row(s=(-1, 1, 2))], [row(s=(1, 1, 2))]), ["turned"])
+        self.assertEqual(whats([row(s=(-1, 1, 2))], [row(s=(-1, 1, 3))]), ["size"])
+        self.assertEqual(whats([row()], [row(q=(0, 0, 1, 0))]), ["turned"])
+
     def test_what_was_wrong_before_is_not_news(self):
         tree, tree2 = row("tree", (3, 0, 3)), row("tree far", (3, 0, 3))
         base = A.differences(things(tree), things(tree2))
@@ -120,6 +127,18 @@ class Report(unittest.TestCase):
             self.assertIn("| Chair | all still standing: before | 1 too much (seat) |", text)
             self.assertIn("| Chair | used: FAIL x y |", text)
 
+    def test_stones_the_game_clears_are_not_the_replays_fault(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "Rain.own.before.txt").write_text("\n".join([row("bone", root="Bone_PickUp(Clone)"), row("rock", root="Rock_Dynamic(Clone)"), row("door")]), encoding="utf-8")
+            (folder / "Rain.own.after.txt").write_text("", encoding="utf-8")
+            (folder / "sizes.txt").write_text("nk|100|4096|1024\nbad\ns|9|10240|5120\n", encoding="utf-8")
+            (folder / "results.json").write_text(json.dumps({"when": "x", "version": "v", "kinds": {"Rain": {}}}), encoding="utf-8")
+            text = A.report(folder)
+            self.assertIn("| Rain | 1 missing (door) |", text)
+            self.assertIn("as the game itself clears them: Rain 2.", text)
+            self.assertLess(text.index("| s | 9 | 10 | 5.0 |"), text.index("| nk | 100 | 4 | 1.0 |"))
+
 
 class Bridge:
     """Answers as the game's bridge does; what is built is one log, and its replay is black."""
@@ -159,6 +178,8 @@ class Bridge:
             Path(f[-1]).write_text("Wall||0|0\nBed|B|3|4\n")
         if what == "Heights":
             Path(f[-1]).write_text("\n".join("%d|%d|60" % (x, z) for x in range(-60, 61, 6) for z in range(-60, 61, 6)))
+        if what == "Spikes":
+            text = "1 frame(s) of 20 ms or more: 24 ms (frame 7)"
         if what == "Build":
             self.built = True
             text = "nothing left to finish"
@@ -190,7 +211,7 @@ class Drive(unittest.TestCase):
             A.e2e.segments = lambda _t, text: self.assertIn("id       = " + A.SPOT, text)
             A.e2e.CONFIG = Path(tmp)
             try:
-                a = type("Args", (), {"slot": 1, "only": None, "at": None, "reach": 60})
+                a = type("Args", (), {"frames": False, "slot": 1, "only": None, "at": None, "reach": 60})
                 t = type("T", (), {"game": g, "log": Log()})
                 with contextlib.redirect_stdout(io.StringIO()):
                     A.Test(t, Path(tmp), a).everything()
@@ -204,6 +225,25 @@ class Drive(unittest.TestCase):
             self.assertIn("1 material (log)", text)
             self.assertFalse(g.watching)
             self.assertLess(g.sent.index("select " + A.SPOT), g.sent.index("go " + A.SPOT))
+
+    def test_the_frame_times_by_a_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            g, was = Bridge(), {n: getattr(A.e2e, n) for n in ("in_game", "to_title", "load_slot", "segments")}
+            A.e2e.in_game = lambda _g: True
+            A.e2e.to_title = A.e2e.load_slot = A.e2e.segments = lambda *_a: None
+            try:
+                a = type("Args", (), {"frames": True, "slot": 1, "only": None, "at": None, "reach": 60})
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    A.Test(type("T", (), {"game": g, "log": Log()}), Path(tmp), a).everything()
+            finally:
+                for n, v in was.items():
+                    setattr(A.e2e, n, v)
+            data = json.loads((Path(tmp) / "results.json").read_text(encoding="utf-8"))
+            self.assertEqual([len(data["frames"][k]) for k in ("on", "off")], [4, 4])
+            self.assertIn("with the recorder", said.getvalue())
+            self.assertFalse(any("ToggleReplayCamera" in s for s in g.sent))
+            # The recorder is on again, however it ended.
+            self.assertTrue([s for s in g.sent if "_recordBuildings" in s][-1].endswith("true"))
 
 
 if __name__ == "__main__":

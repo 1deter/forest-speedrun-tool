@@ -108,6 +108,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/AssetIndex.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />

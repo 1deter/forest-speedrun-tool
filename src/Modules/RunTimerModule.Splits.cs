@@ -311,7 +311,7 @@ namespace ForestOverlay.Modules
             profiles.RegisterProfileMigration("Splits.PanelOpacity", TimerLayout.MoveOldOpacityText, _opacityMoved);
             profiles.RegisterProfileEntry(_splitsPanel, null);
             profiles.RegisterProfileEntry(_timerInPanel, SplitsOptionApplier(_timerInPanel));
-            profiles.RegisterProfileEntry(_panelX, null, ProfileUnit.X);
+            profiles.RegisterProfileX(_panelX, _panelWidth, MinPanelW);
             profiles.RegisterProfileEntry(_panelY, null, ProfileUnit.Y);
             profiles.RegisterProfileEntry(_panelWidth, null, ProfileUnit.Size);
             profiles.RegisterProfileEntry(_panelRows, null);

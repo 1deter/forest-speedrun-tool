@@ -81,7 +81,8 @@ namespace ForestOverlay.Game
     //           (two members with `&` between: below either)
     //   inside  the prefabs one of which appears under `InsidePos`
     // In a run a key names one object: `<member>`, `<member>#<n>` for the
-    // n-th of a list, `<member>*<prefab>:<n>` for the n-th body of a prefab.
+    // n-th of a list, `<member>*<prefab>:<n>` for the n-th body of a prefab;
+    // what comes off a building has its look there instead (Data/PieceLook).
     // ------------------------------------------------------------------
     public static class PartTable
     {

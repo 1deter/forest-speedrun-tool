@@ -2,6 +2,20 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 43)
+
+- **2026-12-23 (project mode: merge thread, batch 42; v0.24.498
+  pre-release, .442-.498 wait for the promote):** released the replay bar
+  beside the dial (T-1609, T-1610), design slips (T-1612 to T-1615) and the
+  Run timer value an older HUD profile lost in v0.24.497 (T-1620). Passed in
+  game at 0bcee216e; T-1620's PC steps are run on the merge commit before the tag.
+  Known: no lines at exactly 0.000 of a replay (I-0643); I-0640, I-0641.
+  Owed in game: SEND's colour (T-1613); T-1603 step 9; a cross hit with a real
+  axe; a stew in T-1552, most game commands of T-1443, T-1366 to T-1368,
+  T-1388, T-1394, T-1407, T-1408, T-1412, T-1417, the rest of T-1210, T-1281,
+  T-1344, ModAPI in T-1387. Next: T-1588 (the building recorder), the layout
+  finds of tester parts 77 and 78. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 42)
 
 - **2026-12-23 (project mode: merge thread, batch 41; v0.24.497

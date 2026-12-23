@@ -101,7 +101,7 @@ namespace ForestOverlay.Game
         private Rect _box;
         private bool _boxOk, _boxLogged;
         private int _boxWhy, _boxWhyLogged;        // why not measured: 1 no HUD, 2 the HUD is off, 3 no ring, 4 not at the lower right
-        private float _boxAt = -10f, _boxW, _boxH;
+        private float _boxAt = -10f, _boxSizeAt = -10f, _boxW, _boxH;
 
         /// The dial's box in screen pixels, y down: its rings' corners (UIWidget.worldCorners)
         /// through its camera. The run's copies when it shows them (the game's own are drawn at
@@ -113,12 +113,13 @@ namespace ForestOverlay.Game
             if (now - _boxAt >= 1f || _boxW != Screen.width || _boxH != Screen.height)
             {
                 _boxAt = now;
+                if (_boxW != Screen.width || _boxH != Screen.height) _boxSizeAt = now;
                 _boxW = Screen.width;
                 _boxH = Screen.height;
                 _boxWhy = 0;
                 try { _boxOk = Measure(out _box); }
                 catch (Exception) { _boxOk = false; _boxWhy = 3; }
-                if (!_boxOk && _boxWhy > 1 && _boxWhy != _boxWhyLogged)
+                if (!_boxOk && ReplayBarLayout.DialLineDue(_boxWhy, _boxWhyLogged, _boxWhy == 4, now - _boxSizeAt))
                 {
                     _boxWhyLogged = _boxWhy;
                     string why = _boxWhy == 2 ? "the game's HUD is off" : _boxWhy == 3 ? "its rings could not be read" : "what was read is not at the lower right";
