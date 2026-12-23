@@ -409,7 +409,7 @@ namespace ForestOverlay.Modules
         // or / (not from the pause list): the game's Esc read does not run while
         // a box has the keyboard, so the box is let go here - the first Esc
         // leaves it, the next closes the overlay (T-0578). The search view's own
-        // box is handled in DrawSearch; the pause path in Game/PauseMenuEntry.
+        // box is handled in SearchKeyDown; the pause path in Game/PauseMenuEntry.
         private void EscLeavesBox()
         {
             Event e = Event.current;
@@ -834,14 +834,24 @@ namespace ForestOverlay.Modules
         // The keys that close the help; true when this one did or was spent on it.
         private bool HelpKeyDown(Event e)
         {
-            if (e == null || e.type != EventType.KeyDown ||
-                (e.keyCode != KeyCode.Escape && e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter && e.keyCode != KeyCode.Backspace)) return false;
+            if (e == null || e.type != EventType.KeyDown) return false;
+            if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.UpArrow)
+            {
+                _helpFirst += e.keyCode == KeyCode.DownArrow ? 1 : -1;   // DrawHelp holds it in the list
+                e.Use();
+                return false;
+            }
+            if (e.keyCode != KeyCode.Escape && e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter && e.keyCode != KeyCode.Backspace) return false;
             // Esc as in SearchKeyDown: in the pause menu the game's Esc read
             // (Game/PauseMenuEntry) is the one path, through TextFocused and
             // ReleaseFocusIfAsked; here only outside it, once per press.
             bool esc = e.keyCode == KeyCode.Escape;
             bool pausePath = _pauseEntry != null && _pauseEntry.OverlayOpen;
-            if (!esc || (!pausePath && Time.frameCount - _helpClosedFrame > 1)) CloseHelp();
+            if (!esc || (!pausePath && Time.frameCount - _helpClosedFrame > 1))
+            {
+                CloseHelp();
+                if (esc) MenuRows.NoteEscUsed();   // read by the game a frame later, it would close the search too
+            }
             e.Use();
             return true;
         }
@@ -867,11 +877,6 @@ namespace ForestOverlay.Modules
             if (e != null && e.type == EventType.ScrollWheel && e.delta.y != 0f)
             {
                 _helpFirst += e.delta.y > 0f ? 2 : -2;
-                e.Use();
-            }
-            if (e != null && e.type == EventType.KeyDown && (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.UpArrow))
-            {
-                _helpFirst += e.keyCode == KeyCode.DownArrow ? 1 : -1;
                 e.Use();
             }
             _helpFirst = Mathf.Clamp(_helpFirst, 0, Mathf.Max(0, count - fit));
