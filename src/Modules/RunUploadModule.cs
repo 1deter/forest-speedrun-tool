@@ -533,7 +533,7 @@ namespace ForestOverlay.Modules
                     if (perf && PerfSummary.Has(t)) anyPerf = true;
                     b.Attempts.Add(t);
                 }
-                File.WriteAllText(NewPending(segment.Id), b.Write(), new UTF8Encoding(false));
+                SafeFile.WriteAllText(NewPending(segment.Id), b.Write(), new UTF8Encoding(false));   // a full disk queues no half run
                 _nextTry = 0f;
                 if (anyPerf) PerfQueued();
             }
@@ -851,7 +851,7 @@ namespace ForestOverlay.Modules
         {
             try
             {
-                if (parts == null) File.WriteAllText(NewPending(segmentId), again, new UTF8Encoding(false));
+                if (parts == null) SafeFile.WriteAllText(NewPending(segmentId), again, new UTF8Encoding(false));
                 else File.WriteAllBytes(NewPending(segmentId) + AttemptStore.PackedSuffix, parts.Packed());
                 _nextTry = 0f;
                 Ctx.Log.LogInfo("Upload: the site has no start state for '" + segmentId + "' - queued it.");

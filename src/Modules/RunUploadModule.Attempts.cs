@@ -236,7 +236,7 @@ namespace ForestOverlay.Modules
                 string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_attemptSeq++).ToString("000") + "_" + attemptId + AttemptExt;
                 string file = Path.Combine(_attemptDir, name);
                 if (HoldBackOn) File.WriteAllText(file + HoldExt, "", new UTF8Encoding(false));   // the mark, before the log is there to send (T-0292)
-                File.WriteAllText(file, text, new UTF8Encoding(false));
+                SafeFile.WriteAllText(file, text, new UTF8Encoding(false));   // half a log would be judged as one that never ended
                 if (text.IndexOf("\n" + AttemptChain.PerfMarker + "\n", StringComparison.Ordinal) >= 0) PerfQueued();
                 _nextAttemptTry = 0f;
                 _recentDirty = true;

@@ -31,7 +31,12 @@ namespace ForestOverlay.Data
             string tmp = path + TempSuffix;
             string bak = path + BackupSuffix;
 
-            File.WriteAllText(tmp, text, encoding);
+            try { File.WriteAllText(tmp, text, encoding); }
+            catch (Exception)
+            {
+                try { File.Delete(tmp); } catch (Exception) { }   // half a copy on a full disk helps nobody
+                throw;
+            }
 
             if (File.Exists(path))
             {
