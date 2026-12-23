@@ -114,6 +114,8 @@ namespace ForestOverlay.Data
 
         /// Out of the inventory: shown while no menu is open, and the pause menu; the others belong to the inventory.
         public static bool InWorld(int card) { return card >= Blueprint; }
+        /// The run says where it is in the game's HUD (`uc`); the others have a place of their own that is known.
+        public static bool Placed(int card) { return card >= Extra && card < Lines; }
         /// Stands on a place in the world.
         public static bool Follows(int card) { return card == Blueprint || card == Trap || (card >= Holder && card < Lines); }
 
@@ -160,12 +162,12 @@ namespace ForestOverlay.Data
         /// The card (Extra or more) is the one at `path`. The first word counts.
         public void Tell(int card, string path)
         {
-            if (card < Extra || card >= Lines || string.IsNullOrEmpty(path) || _where[card - Extra] != null) return;
+            if (!Placed(card) || string.IsNullOrEmpty(path) || _where[card - Extra] != null) return;
             _where[card - Extra] = path;
             Told.Add(card);
         }
 
-        public string WhereOf(int card) { return card >= Extra && card < Lines ? _where[card - Extra] : null; }
+        public string WhereOf(int card) { return Placed(card) ? _where[card - Extra] : null; }
 
         public UiTrack()
         {

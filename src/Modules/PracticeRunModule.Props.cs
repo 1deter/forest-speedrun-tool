@@ -91,12 +91,9 @@ namespace ForestOverlay.Modules
             if (_replayPromptsCfg.Value && src.Ui != null && src.Ui.HasAny(true))
             {
                 _hudFor = src;
-                try
-                {
-                    _hud.Set(src.Ui, true, Ctx.Log);
-                    if (src.Menus != null && src.Ui.Has(UiTrack.Pause)) _pauseShow.Set(src.Menus, _replayCam.Camera, Ctx.Log);
-                }
+                try { _hud.Set(src.Ui, true, Ctx.Log); }
                 catch (System.Exception e) { StopReplayHud("setting it up failed", e); }
+                if (src.Menus != null && _hud.Has(UiTrack.Pause)) _pauseShow.Set(src.Menus, _replayCam.Camera, Ctx.Log);
             }
             if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
             {
@@ -141,7 +138,7 @@ namespace ForestOverlay.Modules
             {
                 try
                 {
-                    _pauseShow.Show(t, _camView == ReplayView.FirstPerson);
+                    _pauseShow.Show(t, _camView == ReplayView.FirstPerson && _hud.Has(UiTrack.Pause));
                     _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow(), _pauseShow.At(t));
                 }
                 catch (System.Exception e) { StopReplayHud("a frame failed", e); }

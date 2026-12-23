@@ -8,19 +8,24 @@ namespace ForestOverlay.Game
     // what a replay draws over it all (Game/BagStage, Game/PauseShow): old-style
     // screen pictures, drawn by a layer of the HUD's camera, which is held off.
     // The marks themselves are the game's: it switches them on again in every
-    // frame (seen on the PC).
+    // frame (seen on the PC). The bag and the pause menu can change places in one
+    // frame, so the layer is back only when nobody holds it.
     // ------------------------------------------------------------------
     public sealed class HudMarks
     {
-        private Behaviour _marks;    // held off by us
-        private bool _hidden;        // they were to be, whether there were any or not
+        private static Behaviour _marks;    // held off by us
+        private static int _holders;
+        private bool _hidden;               // this one holds it, whether there were any marks or not
 
         public void Hide(bool hide, ManualLogSource log)
         {
             if (hide == _hidden) return;
             _hidden = hide;
+            _holders += hide ? 1 : -1;
+            if (hide && _holders > 1) return;
             if (!hide)
             {
+                if (_holders > 0) return;
                 if (_marks != null) _marks.enabled = true;
                 _marks = null;
                 return;

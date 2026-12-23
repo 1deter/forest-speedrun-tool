@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-343 prefixes from 1832 log calls.
+343 prefixes from 1833 log calls.
 
 ## `ActionRecorder`
 
@@ -2464,6 +2464,7 @@ Written by HungStage.cs, PartStage.cs, PartWatch.cs; info / warning.
 Meaning: What goes with the runner's pause menu in a replay (T-1670): how many of the game's blurs are switched with it, or why it has no cursor. The menu itself is said by `Replay cards` (card 91).
 Written by PauseShow.cs; info / warning.
 
+- warning `Replay pause menu: no blur and no cursor, <what> failed: <..>: <e.Message>`
 - warning `Replay pause menu: no cursor, <none>.`
 - info `Replay pause menu: ready, <_blurs.Count> blur(s).`
 

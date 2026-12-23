@@ -88,7 +88,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < UiTrack.Cards; i++)
             {
                 if (i == UiTrack.Cursor || UiTrack.InWorld(i) != world || !set.Has(i)) continue;
-                GameObject root = i < UiTrack.Extra || i == UiTrack.Lines ? UiWatch.RootOf(hud, i) : UiWatch.RootAt(hud, set.WhereOf(i));
+                GameObject root = UiTrack.Placed(i) ? UiWatch.RootAt(hud, set.WhereOf(i)) : UiWatch.RootOf(hud, i);
                 Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
                 Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
@@ -114,6 +114,13 @@ namespace ForestOverlay.Game
             Pictures(hud);
             _set = set;
             log.LogInfo("Replay cards:" + said + " " + _pictures.Count + " item picture(s), " + set.States.Count + " state(s) in " + set.Count + " change(s).");
+        }
+
+        /// The card is there to be shown.
+        public bool Has(int card)
+        {
+            for (int i = 0; i < _cards.Count; i++) if (_cards[i].Of == card) return true;
+            return false;
         }
 
         private Card Make(UiTrack set, int of, GameObject model, Camera eye, Component follow, out int missing)
@@ -148,6 +155,8 @@ namespace ForestOverlay.Game
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
             UiWatch.Walk(c.Body, found, paths);
+            // Drawn on the layer of its panel, which is now the root: one the camera sees.
+            for (int i = 0; of == UiTrack.Pause && i < found.Count && (eye.cullingMask & (1 << c.Root.layer)) == 0; i++) c.Root.layer = found[i].gameObject.layer;
             Dictionary<uint, int> widgets = new Dictionary<uint, int>();
             for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
             if (of == UiTrack.Lines) TakeLines(c, set, widgets);
