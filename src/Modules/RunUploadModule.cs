@@ -862,8 +862,16 @@ namespace ForestOverlay.Modules
             }
         }
 
+        private bool _registering;
+
         private IEnumerator Register(string baseUrl, string bundleText, Action<bool> done)
         {
+            // One at a time: a run, an attempt's start and its log each register when there is no token,
+            // and the website answers a second registration of the same id with 409.
+            while (_registering) yield return null;
+            if (!string.IsNullOrEmpty(_token.Value)) { done(true); yield break; }
+            if (_tokenBad) { done(false); yield break; }
+
             string id = RunnerIdNow != null ? RunnerIdNow() : _runnerId;
             string name = RunnerNameNow != null ? RunnerNameNow() : _runnerName;
             if (string.IsNullOrEmpty(id)) { id = _runnerId; name = _runnerName; }
@@ -880,9 +888,11 @@ namespace ForestOverlay.Modules
             }
 
             long code = 0; string body = null, error = null;
+            _registering = true;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", baseUrl + "/api/register",
                 Encoding.UTF8.GetBytes(SiteProtocol.RegisterBody(id, name)), "application/json", null, RequestTimeout,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _registering = false;
 
             string token = code == 200 ? SiteProtocol.Field(body, "token") : null;
             if (!string.IsNullOrEmpty(token))
