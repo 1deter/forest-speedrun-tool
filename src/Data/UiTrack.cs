@@ -142,7 +142,6 @@ namespace ForestOverlay.Data
         private readonly KeyList<Change>[] _places = new KeyList<Change>[Cards];
         private readonly Dictionary<string, int> _known = new Dictionary<string, int>();
 
-        /// Where each card from Extra on is in the game's HUD; null = not said.
         /// The kinds of line that came up, each once.
         public readonly List<string> Kinds = new List<string>();
 
@@ -151,6 +150,7 @@ namespace ForestOverlay.Data
             if (!string.IsNullOrEmpty(kind) && Kinds.Count < MaxKinds && !Kinds.Contains(kind)) Kinds.Add(kind);
         }
 
+        /// Where each card from Extra on is in the game's HUD; null = not said.
         private readonly string[] _where = new string[Extras];
         internal readonly List<int> Told = new List<int>();   // those said, in their order
 

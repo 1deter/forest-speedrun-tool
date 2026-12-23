@@ -89,7 +89,21 @@ namespace ForestOverlay.Game
                 Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
                 if (UiTrack.Follows(i) && follow == null) { said += " card " + i + " does not follow anything;"; continue; }
                 int missing;
-                Card c = Make(set, i, root, eye, follow, out missing);
+                Card c;
+                int had = _cards.Count;
+                try { c = Make(set, i, root, eye, follow, out missing); }
+                catch (Exception e)
+                {
+                    if (i != UiTrack.Lines) throw;
+                    // The others are shown without them.
+                    while (_cards.Count > had)
+                    {
+                        if (_cards[had].Root != null) UnityEngine.Object.Destroy(_cards[had].Root);
+                        _cards.RemoveAt(had);
+                    }
+                    log.LogWarning("Replay cards: the lines at the bottom left are not shown, a copy failed: " + e.GetType().Name + ": " + e.Message);
+                    continue;
+                }
                 said += " card " + i + " with " + c.Pieces.Count + " piece(s)" + (missing > 0 ? ", " + missing + " not in the game" : "") + ", by " + eye.name + ";";
             }
             Pictures(hud);

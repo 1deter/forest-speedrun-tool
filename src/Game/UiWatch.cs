@@ -102,7 +102,7 @@ namespace ForestOverlay.Game
             public string Kind, Path;
             public int Slot = -1;       // which of its kind it is, of those up at once
             public Piece[] Pieces = new Piece[0];
-            public bool Up, Seen;
+            public bool Up;
             public float Last, Lively;
         }
 
@@ -445,7 +445,17 @@ namespace ForestOverlay.Game
             {
                 Card c = All[i];
                 if (c == null) continue;
-                if (i == UiTrack.Lines) { ReadLines(set, c, t); continue; }
+                if (i == UiTrack.Lines)
+                {
+                    try { ReadLines(set, c, t); }
+                    catch (Exception e)   // the others go on
+                    {
+                        All[i] = null;
+                        Away(c, t);
+                        if (_log != null) _log.LogWarning("Replay cards: the lines at the bottom left are off until the next load, a reading failed: " + e.GetType().Name + ": " + e.Message);
+                    }
+                    continue;
+                }
                 bool world = UiTrack.InWorld(i);
                 Vector3 on = Vector3.zero;
                 bool up = c.Root != null && c.Root.activeInHierarchy &&
