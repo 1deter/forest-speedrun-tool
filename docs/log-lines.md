@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1816 log calls.
+342 prefixes from 1821 log calls.
 
 ## `ActionRecorder`
 
@@ -2308,9 +2308,14 @@ Written by BreakWatch.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs;
 ## `Replay buildings`
 
 Meaning: Building capture for replays: installed or why not.
-Written by BuildWatch.cs; info.
+Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.World.cs; info / warning.
 
 - info `Replay buildings: <Status>.`
+- info `Replay buildings: <things> of the run's <_things.Length> building(s) with <_shown.Length> mesh(es) made in <..> ms, <_own.Count> that stand here are not drawn meanwhile.`
+- warning `Replay buildings: not shown, not in this game: <..>.`
+- info `Replay buildings: every building near the runner goes into the run<..>.`
+- warning `Replay buildings: the rest of the run goes without, <..>: <e.Message>`
+- info `Replay buildings: the run recorded <done.Scene.Things.Count> building(s), <done.Scene.Pieces.Count> mesh(es), <done.Scene.Keys.Count> change(s).`
 
 ## `Replay camera`
 

@@ -245,6 +245,7 @@ namespace ForestOverlay.Game
         private static void Began(Component owner, PartKind kind)
         {
             if (kind == null || Now.Count >= MaxFollowed) return;
+            SceneWatch.Stir(owner.transform);
             float now = Time.unscaledTime;
             for (int i = 0; i < Now.Count; i++)
             {

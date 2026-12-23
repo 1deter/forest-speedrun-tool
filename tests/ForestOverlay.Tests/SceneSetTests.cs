@@ -1,0 +1,129 @@
+using System.Globalization;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // The buildings of a run as they were drawn (Data/SceneSet, T-1588).
+    public class SceneSetTests
+    {
+        private static Attempt Made()
+        {
+            Attempt a = new Attempt();
+            a.Samples.Add(new RunSample());
+            SceneSet s = a.Scene = new SceneSet();
+            int mesh = s.Mesh("Log|low", 282, new Vector3(0.5f, 4.25f, 0.5f)), look = s.Look(new[] { "MainLog", "Tip+2" }, 21, 1, true);
+            SceneThing n = s.Begin("Raft", 1.5f, true, new Vector3(1, 2, 3), Turn.None);
+            int g = s.Group(n.Id, new Vector3(1, 2, 3), new[] { 20f, 70f });
+            int p = s.Piece(n.Id, mesh, g, 1);
+            s.Key(new SceneKey { T = 1.5f, Piece = p, Look = look, P = new Vector3(0, 1, 0), R = new Turn(0, 1, 0, 0), S = new Vector3(1, 2, 1),
+                Bones = new[] { new HungBone { P = new Vector3(0, 0.5f, 0), Euler = new Vector3(0, 90, 0), Scale = new Vector3(1, 1, 1) } } });
+            s.Key(new SceneKey { T = 2.5f, Piece = p, Look = -1 });
+            n.Way.Add(1.5f, new Vector3(1, 2, 3), Turn.None);
+            n.Way.Add(3f, new Vector3(9, 2, 3), Turn.None);
+            s.Gone(n, 4f);
+            return a;
+        }
+
+        private static Attempt Read(string text) { return AttemptFormat.Parse(text.Split('\n')); }
+
+        [Fact]
+        public void ComesBackAsItWasKept()
+        {
+            string text = AttemptFormat.Write(Made());
+            SceneSet s = Read(text).Scene;
+            Assert.Equal("Log low", s.Meshes[0].Name);
+            Assert.Equal(new Vector3(0.5f, 4.25f, 0.5f), s.Meshes[0].Size);
+            Assert.Equal(2, s.Looks[0].Materials.Length);
+            Assert.True(s.Looks[0].Receives);
+            Assert.Equal(21, s.Looks[0].Layer);
+            Assert.Equal(1.5f, s.Things[0].From);
+            Assert.Equal(4f, s.Things[0].Until);
+            Assert.False(s.Things[0].ShownAt(1f));
+            Assert.True(s.Things[0].ShownAt(3.9f));
+            Assert.False(s.Things[0].ShownAt(4f));
+            Assert.Equal(new[] { 20f, 70f }, s.Groups[0].Far);
+            Assert.Equal(1, s.Pieces[0].Level);
+            Assert.Equal(new Vector3(1, 2, 1), s.Keys[0].S);
+            Assert.Equal(90f, s.Keys[0].Bones[0].Euler.y);
+            Assert.Equal(-1, s.Keys[1].Look);
+            Vector3 p;
+            Turn r;
+            Assert.True(s.Things[0].Way.At(3f, out p, out r));
+            Assert.Equal(9f, p.x);
+            Assert.Equal(text, AttemptFormat.Write(Read(text)));
+        }
+
+        [Fact]
+        public void ACommaCultureWritesTheSame()
+        {
+            string here = AttemptFormat.Write(Made());
+            CultureInfo was = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+                Assert.Equal(here, AttemptFormat.Write(Made()));
+                Assert.Equal(4.25f, Read(here).Scene.Meshes[0].Size.y);
+            }
+            finally { CultureInfo.CurrentCulture = was; }
+        }
+
+        [Theory]
+        [InlineData("nk|7|1.000|0|0|0|0|0|0|0|1|1")]       // no such piece
+        [InlineData("nk|0|1.000|5|0|0|0|0|0|0|1|1")]       // no such look
+        [InlineData("nk|0|1.000|0|0|0|0|0|0|0|1")]         // cut short
+        [InlineData("nk|0|NaN|0|0|0|0|0|0|0|1|1")]
+        [InlineData("nk|0|1.000|0|0|0|0|0|0|0|1|1|1 2")]   // a broken bone
+        [InlineData("np|1|3|0|-1|0")]                      // no such building
+        [InlineData("np|4|0|0|-1|0")]                      // a number left out
+        [InlineData("ng|1|0|0|0|0|x")]
+        [InlineData("nm|5|a|1|1|1|1")]
+        [InlineData("ne|9|1.000")]
+        [InlineData("nw|0|1.000|1")]
+        [InlineData("nz|0|1.000|1")]
+        [InlineData("nt")]
+        public void ABrokenLineIsSkipped(string line)
+        {
+            string text = AttemptFormat.Write(Made());
+            Assert.Equal(text, AttemptFormat.Write(Read(text + line + "\n")));
+        }
+
+        [Fact]
+        public void EachPiecesKeysComeByTimeAndThoseOfOneMomentInTheirOrder()
+        {
+            SceneSet s = new SceneSet();
+            s.Begin("Cross_Built", 1f, false, new Vector3(0, 0, 0), Turn.None);
+            for (int i = 0; i < 3; i++) s.Piece(0, 0, -1, 0);
+            float[] t = { 3f, 1f, 2f, 3f, 2f, 5f };
+            int[] of = { 2, 0, 2, 2, 2, 0 };
+            for (int i = 0; i < t.Length; i++) s.Key(new SceneKey { T = t[i], Piece = of[i] });
+            int[] start, order;
+            s.ByPiece(out start, out order);
+            Assert.Equal(new[] { 0, 2, 2, 6 }, start);
+            Assert.Equal(new[] { 1, 5, 2, 4, 0, 3 }, order);
+            Assert.True(s.Found(s.Keys[1]));
+            Assert.False(s.Found(s.Keys[2]));
+        }
+
+        [Fact]
+        public void ABuildingIsFoundWhereItStoodThen()
+        {
+            SceneSet s = Read(AttemptFormat.Write(Made())).Scene;
+            Assert.Equal(0, s.ThingAt("Raft", new Vector3(9, 2, 3), 3f, 1f));
+            Assert.Equal(-1, s.ThingAt("Raft", new Vector3(1, 2, 3), 3f, 1f));
+            Assert.Equal(0, s.ThingAt(null, new Vector3(1, 2, 3), 1.5f, 1f));
+            Assert.Equal(-1, s.ThingAt("Cross_Built", new Vector3(1, 2, 3), 1.5f, 1f));
+            Assert.Equal(-1, s.ThingAt("Raft", new Vector3(9, 2, 3), 6f, 1f));      // gone by then
+        }
+
+        [Fact]
+        public void TheLastLevelIsDrawnHoweverFar()
+        {
+            SceneGroup g = new SceneGroup { Far = new[] { 20f, 70f } };
+            Assert.Equal(0, g.LevelAt(5));
+            Assert.Equal(1, g.LevelAt(20));
+            Assert.Equal(1, g.LevelAt(900));
+        }
+    }
+}

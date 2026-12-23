@@ -69,6 +69,18 @@ namespace ForestOverlay.Tests
                 }
                 if (a.World == null) a.World = new WorldSet();
                 if (frame % 17 == 0) a.World.Add(t, WorldMark.Tree, p, "tree | " + frame, "1,0,0,0");
+                if (a.Scene == null) a.Scene = new SceneSet();
+                SceneSet s = a.Scene;
+                if (f % 40 == 0)
+                {
+                    SceneThing thing = s.Begin("Ex_Wall " + round, t, f % 80 == 0, p, Turn.None);
+                    int g = s.Group(thing.Id, p, new[] { 20f, 70.5f }), m = s.Mesh("log|" + f, 282, new Vector3(1, n1(f), 1)), l = s.Look(new[] { "MainLog", "Bark " + f }, 21, 1, f % 3 == 0);
+                    int c = s.Piece(thing.Id, m, f % 80 == 0 ? g : -1, f % 2);
+                    s.Key(new SceneKey { T = t, Piece = c, Look = l, P = p, R = Turn.None, S = f % 80 == 0 ? new Vector3(1, 1, 1) : new Vector3(1, 0.5f, 1), Bones = f % 120 == 0 ? new[] { new HungBone { P = p, Euler = new Vector3(0, 90, 0), Scale = new Vector3(1, 1, 1) } } : null });
+                }
+                else if (f % 7 == 0 && s.Pieces.Count > 0) s.Key(new SceneKey { T = t, Piece = f % s.Pieces.Count, Look = f % 21 == 0 ? -1 : 0, P = p, R = Turn.None, S = new Vector3(1, 1, 1) });
+                if (s.Things.Count > 0 && f % 13 == 0) s.Things[s.Things.Count - 1].Way.Add(t, p + new Vector3(f, 0, 0), Turn.None);
+                if (f % 40 == 39) s.Gone(s.Things[s.Things.Count - 1], t);
                 if (a.Parts == null) a.Parts = new PartSet();
                 if (f == 10 && door == null) { door = a.Parts.Begin(t, PartTrack.Share, "Door", "leaf", "Cave/Door", p, Turn.None); lamp = a.Parts.Begin(t, PartTrack.Switch, "Lamp", "l", "", p, Turn.None); lid = a.Parts.Begin(t, PartTrack.Clip, "Case", "lid", "a", p, Turn.None); }
                 if (door != null && f < 60) { door.Line.Add(t, f / 60f); lamp.AddStep(t, f / 20); lid.AddClip(t, "open " + round, f / 50f + n(0.4f), 1f); }
@@ -80,8 +92,11 @@ namespace ForestOverlay.Tests
             }
             a.Sky.End();
             a.Parts.End();
+            a.Scene.End();
             return a;
         }
+
+        private static float n1(int f) { return f * 0.125f; }
 
         private static UpgradePiece Piece(string name, float x) { return new UpgradePiece(name, new[] { x, 0.12345f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 1f }); }
 
@@ -99,7 +114,7 @@ namespace ForestOverlay.Tests
             string once = AttemptFormat.Write(a);
             Assert.Equal(once, AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));
             Assert.Equal(Sorted(once), Sorted(Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue))));
-            foreach (string kind in "hp hs la lp lk ls hc hu ha hm hv sx wc ww wm wp wk we".Split(' ')) Assert.Contains("\n" + kind + "|", once);
+            foreach (string kind in "hp hs la lp lk ls hc hu ha hm hv sx wc ww wm wp wk we nm nl nt ng np nk nw ne".Split(' ')) Assert.Contains("\n" + kind + "|", once);
         }
 
         /// Cut anywhere, the lines of a pass can be read: no name stands after what speaks of it.

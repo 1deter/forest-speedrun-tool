@@ -1,0 +1,428 @@
+using System;
+using System.Collections.Generic;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The run's buildings on stage in its replay (T-1588): every mesh of
+    // every building the run met, made once before it plays and then put,
+    // turned, dressed and shown as the run had it (Data/SceneSet). No script,
+    // no collider, nothing of the game is asked or told.
+    //
+    // The watcher's own building in the same place is not drawn meanwhile: its
+    // mesh filters let go of their meshes and get them back at the end.
+    // Its renderers' switches are not touched, the game goes on setting
+    // those by distance. A mesh drawn from bones has no such filter and is
+    // switched off instead.
+    //
+    // Flames, lights, smoke and what flies about are Game/PartStage's; of a
+    // building shown here it draws no mesh (Covers, Bare).
+    // ------------------------------------------------------------------
+    internal sealed class SceneStage
+    {
+        private const float SamePlace = 0.3f, AnyKind = 0.05f;   // from the run's building to the watcher's
+        private const float Afloat = 3f;                         // one that sailed, from any place it was at
+        private const float LookEvery = 0.2f;
+
+        private struct Shown
+        {
+            public GameObject Go;
+            public Transform At;
+            public Renderer R;
+            public Transform[] Bones;
+            public int Key;               // the key it stands by; -1: none yet
+            public int Look;              // the look it wears; -1: not drawn
+            public float Next;            // nothing changes before
+            public bool Level;            // its level is the one drawn
+        }
+
+        private sealed class Holder
+        {
+            public SceneThing Of;
+            public GameObject Go;
+            public int[] Pieces;
+            public bool Up;
+        }
+
+        private sealed class Own
+        {
+            public Transform Root;
+            public readonly List<Renderer> Off = new List<Renderer>();
+        }
+
+        private readonly ManualLogSource _log;
+        private Attempt _run;
+        private SceneSet _set;
+        private Holder[] _things = new Holder[0];
+        private Shown[] _shown = new Shown[0];
+        private int[] _start, _order, _level = new int[0];
+        private int[][] _members = new int[0][];
+        private bool[][] _has = new bool[0][];
+        private Material[][] _worn = new Material[0][];
+        private bool[] _covered = new bool[0], _modelled = new bool[0];
+        private readonly List<Own> _own = new List<Own>();
+        private readonly Dictionary<MeshFilter, Mesh> _was = new Dictionary<MeshFilter, Mesh>();
+        private readonly List<MeshFilter> _filters = new List<MeshFilter>();
+        private readonly List<SkinnedMeshRenderer> _skins = new List<SkinnedMeshRenderer>();
+        private float _last, _lookNext;
+        private int _lookAt;
+
+        public SceneStage(ManualLogSource log) { _log = log; }
+
+        // --- the start and the end ----------------------------------------------------------
+
+        public void Set(Attempt run)
+        {
+            Clear();
+            if (run == null || run.Scene == null || run.Scene.Empty) return;
+            float began = Time.realtimeSinceStartup;
+            _run = run;
+            _set = run.Scene;
+            _set.ByPiece(out _start, out _order);
+            AssetIndex assets = new AssetIndex();
+            _worn = new Material[_set.Looks.Count][];
+            for (int i = 0; i < _worn.Length; i++) _worn[i] = assets.Worn(_set.Looks[i].Materials);
+            Mesh[] meshes = new Mesh[_set.Meshes.Count];
+            for (int i = 0; i < meshes.Length; i++) meshes[i] = assets.MeshOf(_set.Meshes[i].Name, _set.Meshes[i].Vertices, _set.Meshes[i].Size);
+            _things = new Holder[_set.Things.Count];
+            List<int>[] of = new List<int>[_things.Length], levels = new List<int>[_set.Groups.Count];
+            for (int i = 0; i < _things.Length; i++)
+            {
+                SceneThing n = _set.Things[i];
+                of[i] = new List<int>();
+                // One the run left before it was read: the watcher's own says more.
+                if (!n.New && !n.Whole) continue;
+                Holder h = _things[i] = new Holder();
+                h.Of = n;
+                h.Go = new GameObject("ForestOverlay_Building");
+                h.Go.SetActive(false);
+                h.Go.transform.position = n.P;
+                h.Go.transform.rotation = QuaternionOf(n.R);
+            }
+            _shown = new Shown[_set.Pieces.Count];
+            _has = new bool[levels.Length][];
+            _level = new int[levels.Length];
+            for (int i = 0; i < levels.Length; i++)
+            {
+                levels[i] = new List<int>();
+                _has[i] = new bool[Mathf.Max(1, _set.Groups[i].Far.Length)];
+                _level[i] = -1;
+            }
+            for (int i = 0; i < _shown.Length; i++)
+            {
+                ScenePiece p = _set.Pieces[i];
+                _shown[i].Next = float.MaxValue;
+                Holder h = _things[p.Thing];
+                if (h == null || meshes[p.Mesh] == null || _start[i] == _start[i + 1]) continue;
+                Make(ref _shown[i], h.Go.transform, i, meshes[p.Mesh]);
+                of[p.Thing].Add(i);
+                if (p.Group < 0) continue;
+                levels[p.Group].Add(i);
+                if (p.Level >= 0 && p.Level < _has[p.Group].Length) _has[p.Group][p.Level] = true;
+            }
+            _members = new int[levels.Length][];
+            for (int i = 0; i < levels.Length; i++) _members[i] = levels[i].ToArray();
+            int things = 0;
+            for (int i = 0; i < _things.Length; i++)
+            {
+                if (_things[i] == null) continue;
+                things++;
+                _things[i].Pieces = of[i].ToArray();
+            }
+            _covered = new bool[run.Buildings.Count];
+            _modelled = new bool[run.Buildings.Count];
+            for (int i = 0; i < _covered.Length; i++) _covered[i] = Covered(_set.ThingAt(null, run.Buildings[i].P, run.Buildings[i].T, SamePlace));
+            FindOwn();
+            _last = float.MinValue;
+            _log.LogInfo("Replay buildings: " + things + " of the run's " + _things.Length + " building(s) with " + _shown.Length + " mesh(es) made in " +
+                         ((Time.realtimeSinceStartup - began) * 1000f).ToString("0") + " ms, " + _own.Count + " that stand here are not drawn meanwhile.");
+            if (assets.Missing.Count > 0) _log.LogWarning("Replay buildings: not shown, not in this game: " + assets.Names() + ".");
+        }
+
+        private void Make(ref Shown s, Transform holder, int piece, Mesh mesh)
+        {
+            HungBone[] bones = null;
+            for (int k = _start[piece]; k < _start[piece + 1] && bones == null; k++) bones = _set.Keys[_order[k]].Bones;
+            GameObject g = s.Go = new GameObject(mesh.name);
+            s.At = g.transform;
+            s.At.SetParent(holder, false);
+            if (bones != null)
+            {
+                SkinnedMeshRenderer skin = HungStage.Boned(g, holder, mesh, bones);
+                s.Bones = skin.bones;
+                s.R = skin;
+            }
+            else
+            {
+                g.AddComponent<MeshFilter>().sharedMesh = mesh;
+                s.R = g.AddComponent<MeshRenderer>();
+            }
+            s.R.enabled = false;
+            s.Key = -1;
+            s.Look = -1;
+            s.Level = _set.Pieces[piece].Group < 0;
+            s.Next = float.MinValue;
+        }
+
+        /// The watcher's own are drawn again, every copy is gone.
+        public void Clear()
+        {
+            foreach (KeyValuePair<MeshFilter, Mesh> one in _was) if (one.Key != null && one.Key.sharedMesh == null) one.Key.sharedMesh = one.Value;
+            _was.Clear();
+            for (int i = 0; i < _own.Count; i++)
+                for (int k = 0; k < _own[i].Off.Count; k++) if (_own[i].Off[k] != null) _own[i].Off[k].enabled = true;
+            _own.Clear();
+            for (int i = 0; i < _things.Length; i++) if (_things[i] != null && _things[i].Go != null) UnityEngine.Object.Destroy(_things[i].Go);
+            _things = new Holder[0];
+            _shown = new Shown[0];
+            _members = new int[0][];
+            _has = new bool[0][];
+            _level = new int[0];
+            _worn = new Material[0][];
+            _covered = new bool[0];
+            _start = _order = null;
+            _set = null;
+            _run = null;
+        }
+
+        // --- what it stands for ----------------------------------------------------------------
+
+        private bool Covered(int thing) { return thing >= 0 && _things[thing] != null; }
+
+        /// This building of the run is shown here: no model, no stand-in, no box of it.
+        public bool Covers(Attempt run, int building) { return ReferenceEquals(run, _run) && _run != null && building < _covered.Length && _covered[building]; }
+
+        /// What moved in the run is part of a building shown here.
+        public bool Covers(PartTrack track)
+        {
+            if (_set == null || string.IsNullOrEmpty(track.Path)) return false;
+            int cut = track.Path.IndexOf('/');
+            string root = HungState.Name(PropSet.KindOf(cut < 0 ? track.Path : track.Path.Substring(0, cut)));
+            return Covered(_set.ThingAt(root, track.P, track.From, 40f));
+        }
+
+        /// Which of the run's buildings have no box: these, and those with a model.
+        public bool[] Modelled(bool[] models)
+        {
+            for (int i = 0; i < _modelled.Length; i++) _modelled[i] = _covered[i] || models != null && i < models.Length && models[i];
+            return _modelled;
+        }
+
+        public bool IsFor(Attempt run) { return run != null && ReferenceEquals(run, _run); }
+
+        /// Its meshes go, its flames and lights stay: they are drawn here.
+        public static void Bare(GameObject copy)
+        {
+            MeshFilter[] all = copy.GetComponentsInChildren<MeshFilter>(true);
+            for (int i = 0; i < all.Length; i++) all[i].sharedMesh = null;
+            SkinnedMeshRenderer[] skins = copy.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            for (int i = 0; i < skins.Length; i++) UnityEngine.Object.DestroyImmediate(skins[i]);
+        }
+
+        /// The copy of a piece that comes off a building not drawn meanwhile gets the meshes that one had.
+        public void Dress(GameObject of, GameObject copy)
+        {
+            if (_was.Count == 0) return;
+            MeshFilter[] a = of.GetComponentsInChildren<MeshFilter>(true), b = copy.GetComponentsInChildren<MeshFilter>(true);
+            Mesh mesh;
+            for (int i = 0; i < a.Length && a.Length == b.Length; i++)
+                if (b[i].sharedMesh == null && _was.TryGetValue(a[i], out mesh)) b[i].sharedMesh = mesh;
+        }
+
+        // --- the watcher's own ------------------------------------------------------------------
+
+        private void FindOwn()
+        {
+            List<GameObject> roots = new List<GameObject>();
+            for (int s = 0; s < SceneManager.sceneCount; s++)
+            {
+                Scene scene = SceneManager.GetSceneAt(s);
+                if (!scene.isLoaded) continue;
+                scene.GetRootGameObjects(roots);
+                for (int i = 0; i < roots.Count; i++)
+                {
+                    string name = roots[i].name;
+                    if (!SceneWatch.IsBuilding(name) || !InRun(HungState.Name(PropSet.KindOf(name)), roots[i].transform.position)) continue;
+                    Own o = new Own();
+                    o.Root = roots[i].transform;
+                    _own.Add(o);
+                    Hide(o);
+                }
+            }
+        }
+
+        private bool InRun(string name, Vector3 p)
+        {
+            for (int i = 0; i < _things.Length; i++)
+            {
+                if (_things[i] == null) continue;
+                SceneThing n = _things[i].Of;
+                float reach = n.Name == name ? SamePlace : AnyKind;
+                if ((n.P - p).sqrMagnitude <= reach * reach) return true;
+                if (n.Name != name) continue;
+                for (int k = 0; k < n.Way.Keys.Count; k++) if ((n.Way.Keys[k].P - p).sqrMagnitude <= Afloat * Afloat) return true;
+            }
+            return false;
+        }
+
+        private void Hide(Own o)
+        {
+            if (o.Root == null) return;
+            o.Root.GetComponentsInChildren<MeshFilter>(true, _filters);
+            for (int i = 0; i < _filters.Count; i++)
+            {
+                Mesh m = _filters[i].sharedMesh;
+                if (m == null) continue;
+                _was[_filters[i]] = m;
+                _filters[i].sharedMesh = null;
+            }
+            _filters.Clear();
+            o.Root.GetComponentsInChildren<SkinnedMeshRenderer>(true, _skins);
+            for (int i = 0; i < _skins.Count; i++)
+                if (_skins[i].enabled)
+                {
+                    _skins[i].enabled = false;
+                    if (!o.Off.Contains(_skins[i])) o.Off.Add(_skins[i]);
+                }
+            _skins.Clear();
+        }
+
+        // --- playing -----------------------------------------------------------------------------
+
+        public void Show(float t, Vector3 eye)
+        {
+            if (_set == null) return;
+            // One of the watcher's own a moment: something came to it, or was switched on.
+            if (_own.Count > 0 && Time.realtimeSinceStartup >= _lookNext)
+            {
+                _lookNext = Time.realtimeSinceStartup + LookEvery / _own.Count;
+                if (++_lookAt >= _own.Count) _lookAt = 0;
+                Hide(_own[_lookAt]);
+            }
+            bool back = t < _last;
+            _last = t;
+            for (int i = 0; i < _things.Length; i++)
+            {
+                Holder h = _things[i];
+                if (h == null) continue;
+                bool up = h.Of.ShownAt(t);
+                if (up != h.Up) { h.Up = up; h.Go.SetActive(up); }
+                Vector3 p;
+                Turn r;
+                if (!up || h.Of.Way.Keys.Count == 0 || !h.Of.Way.At(t, out p, out r)) continue;
+                h.Go.transform.position = p;
+                h.Go.transform.rotation = QuaternionOf(r);
+            }
+            for (int g = 0; g < _level.Length; g++) Level(g, eye);
+            for (int i = 0; i < _shown.Length; i++)
+                if (back ? _shown[i].Go != null : t >= _shown[i].Next) Pose(i, t);
+        }
+
+        private void Level(int g, Vector3 eye)
+        {
+            SceneGroup of = _set.Groups[g];
+            Holder h = _things[of.Thing];
+            if (h == null || !h.Up) return;
+            Vector3 to = h.Go.transform.TransformPoint(of.P) - eye;
+            int level = of.LevelAt(Mathf.Sqrt(to.x * to.x + to.z * to.z));
+            bool[] has = _has[g];
+            // Never near enough in the run for that one: the nearest it knows, the finer first.
+            int best = level;
+            while (best >= 0 && !has[best]) best--;
+            if (best < 0) for (best = level; best < has.Length - 1 && !has[best]; ) best++;
+            if (best == _level[g]) return;
+            _level[g] = best;
+            int[] all = _members[g];
+            for (int i = 0; i < all.Length; i++)
+            {
+                _shown[all[i]].Level = _set.Pieces[all[i]].Level == best;
+                Draw(ref _shown[all[i]]);
+            }
+        }
+
+        private static void Draw(ref Shown s)
+        {
+            bool on = s.Look >= 0 && s.Level;
+            if (s.R.enabled != on) s.R.enabled = on;
+        }
+
+        private void Pose(int i, float t)
+        {
+            int from = _start[i], to = _start[i + 1];
+            // The last key at or before t.
+            int lo = from, hi = to;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) >> 1;
+                if (_set.Keys[_order[mid]].T <= t) lo = mid + 1; else hi = mid;
+            }
+            int at = lo - 1;
+            bool found = false;
+            if (at < from)
+            {
+                // Before the run met its building it was as the run found it.
+                found = _set.Found(_set.Keys[_order[from]]);
+                if (!found) { Wear(ref _shown[i], -1); _shown[i].Next = _set.Keys[_order[from]].T; _shown[i].Key = -1; return; }
+                at = from;
+            }
+            SceneKey k = _set.Keys[_order[at]];
+            bool more = at + 1 < to;
+            SceneKey n = more ? _set.Keys[_order[at + 1]] : k;
+            // From key to key evenly, as long as it is the same thing that is seen.
+            bool goes = more && !found && k.Look >= 0 && n.Look == k.Look && Moves(k, n);
+            _shown[i].Next = goes ? float.MinValue : more ? n.T : float.MaxValue;
+            if (goes || _shown[i].Key != at || _shown[i].Look != k.Look)
+            {
+                float f = goes ? Mathf.Clamp01((t - k.T) / Mathf.Max(0.0001f, n.T - k.T)) : 0f;
+                if (k.Look >= 0) Put(ref _shown[i], k, n, f);
+                _shown[i].Key = goes ? -1 : at;
+            }
+            Wear(ref _shown[i], k.Look);
+        }
+
+        private static bool Moves(SceneKey a, SceneKey b)
+        {
+            return a.Bones != null || a.P != b.P || a.S != b.S || Mathf.Abs(Turn.Dot(a.R, b.R)) < 0.9999999f;
+        }
+
+        private static void Put(ref Shown s, SceneKey k, SceneKey n, float f)
+        {
+            if (s.Bones != null)
+            {
+                for (int i = 0; k.Bones != null && i < s.Bones.Length && i < k.Bones.Length; i++)
+                {
+                    HungBone a = k.Bones[i], b = f > 0f && n.Bones != null && i < n.Bones.Length ? n.Bones[i] : a;
+                    s.Bones[i].localPosition = Vector3.Lerp(a.P, b.P, f);
+                    s.Bones[i].localRotation = Quaternion.Slerp(Quaternion.Euler(a.Euler), Quaternion.Euler(b.Euler), f);
+                    s.Bones[i].localScale = Vector3.Lerp(a.Scale, b.Scale, f);
+                }
+                return;
+            }
+            s.At.localPosition = Vector3.Lerp(k.P, n.P, f);
+            s.At.localRotation = QuaternionOf(Turn.Between(k.R, n.R, f));
+            s.At.localScale = Vector3.Lerp(k.S, n.S, f);
+        }
+
+        private void Wear(ref Shown s, int look)
+        {
+            if (look >= 0 && _worn[look] == null) look = -1;
+            if (look != s.Look && look >= 0)
+            {
+                SceneLook l = _set.Looks[look];
+                s.R.sharedMaterials = _worn[look];
+                // As it was: one on a layer the world's camera leaves out is not seen here either.
+                s.Go.layer = l.Layer;
+                s.R.shadowCastingMode = (UnityEngine.Rendering.ShadowCastingMode)l.Shadow;
+                s.R.receiveShadows = l.Receives;
+            }
+            s.Look = look;
+            Draw(ref s);
+        }
+
+        private static Quaternion QuaternionOf(Turn r) { return new Quaternion(r.X, r.Y, r.Z, r.W); }
+    }
+}

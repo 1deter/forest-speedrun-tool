@@ -10,7 +10,7 @@ namespace ForestOverlay.Data
     // world and its moving parts. One line a call with a cursor per list,
     // while the run is still recorded, as Data/ReplayLines does; the formats
     // stand at the top of HeldFxTrack, BodyLookTrack, HeldUpgradeTrack, HeldViewTrack,
-    // ScreenFxTrack, SkyTrack, WorldSet, PartSet.
+    // ScreenFxTrack, SkyTrack, WorldSet, PartSet, SceneSet.
     //
     // All of these lists only grow, and a key in them stays as it is (a
     // SkyLine's and a MovePath's open readings are not in the list yet).
@@ -20,13 +20,17 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     internal sealed class SceneLines
     {
-        internal const int Sections = 8;
+        internal const int Sections = 9;
 
         private readonly Attempt _a;
         private readonly ReplayLines.Kind _parts = new ReplayLines.Kind();
         private readonly List<int> _sky = new List<int>();   // per value of the sky, its keys written
         private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _skyLine, _weather, _marks, _partKeys, _maps, _films, _clip;
         private readonly List<int> _clips = new List<int>();   // per held animator, its keys written
+
+        private int _sMeshes, _sLooks, _sThings, _sGroups, _sPieces, _sKeys, _sWay;
+        private readonly List<int> _sWays = new List<int>();   // per building, its places written; -1 once its end is
+        private readonly List<bool> _sWhole = new List<bool>();
 
         internal SceneLines(Attempt attempt) { _a = attempt; }
 
@@ -43,7 +47,8 @@ namespace ForestOverlay.Data
                 case 4: return _a.Sky != null && Sky(to, _a.Sky);
                 case 5: return _a.World != null && Mark(to, _a.World);
                 case 6: return an != null && an.View != null && View(to, an.View);
-                default: return _a.Parts != null && Part(to, _a.Parts, ref idle);
+                case 7: return _a.Parts != null && Part(to, _a.Parts, ref idle);
+                default: return _a.Scene != null && Building(to, _a.Scene);
             }
         }
 
@@ -256,6 +261,98 @@ namespace ForestOverlay.Data
             _parts.Items[_parts.At] = w;
             return true;
         }
+
+        // --- the buildings (Data/SceneSet) ---------------------------------------------
+
+        private bool Building(RunText to, SceneSet set)
+        {
+            // What a line speaks of stands before it: one may have come in the middle of a pass.
+            if (_sMeshes < set.Meshes.Count)
+            {
+                SceneMesh m = set.Meshes[_sMeshes];
+                V(to.Append("nm|").Whole(_sMeshes).Append('|').Append(m.Name).Append('|').Whole(m.Vertices), m.Size).End();
+                _sMeshes++;
+            }
+            else if (_sLooks < set.Looks.Count)
+            {
+                SceneLook l = set.Looks[_sLooks];
+                to.Append("nl|").Whole(_sLooks).Append('|');
+                for (int i = 0; i < l.Materials.Length; i++) { if (i > 0) to.Append('+'); to.Append(l.Materials[i]); }
+                to.Append('|').Whole(l.Layer).Append('|').Whole(l.Shadow).Append(l.Receives ? "|1" : "|0").End();
+                _sLooks++;
+            }
+            else if (_sThings < set.Things.Count)
+            {
+                SceneThing n = set.Things[_sThings++];
+                _sWays.Add(0);
+                _sWhole.Add(false);
+                R(V(F(to.Append("nt|").Whole(n.Id).Append('|').Append(n.Name).Append(n.New ? "|1" : "|0"), n.From), n.P), n.R).End();
+            }
+            else if (_sGroups < set.Groups.Count)
+            {
+                SceneGroup g = set.Groups[_sGroups];
+                V(to.Append("ng|").Whole(_sGroups).Append('|').Whole(g.Thing), g.P).Append('|');
+                for (int i = 0; i < g.Far.Length; i++) { if (i > 0) to.Append('+'); to.Short(g.Far[i], 2); }
+                to.End();
+                _sGroups++;
+            }
+            else if (_sPieces < set.Pieces.Count)
+            {
+                ScenePiece p = set.Pieces[_sPieces];
+                to.Append("np|").Whole(_sPieces).Append('|').Whole(p.Thing).Append('|').Whole(p.Mesh).Append('|').Whole(p.Group).Append('|').Whole(p.Level).End();
+                _sPieces++;
+            }
+            else if (_sKeys < set.Keys.Count) SceneKeyLine(to, set.Keys[_sKeys++]);
+            else
+            {
+                for (; _sWay < set.Things.Count; _sWay++)
+                {
+                    SceneThing n = set.Things[_sWay];
+                    int at = _sWays[_sWay];
+                    if (at < 0) continue;
+                    if (at < n.Way.Keys.Count)
+                    {
+                        PathKey k = n.Way.Keys[at];
+                        _sWays[_sWay]++;
+                        R(V(F(to.Append("nw|").Whole(n.Id), k.T), k.P), k.R).End();
+                        return true;
+                    }
+                    if (n.Whole && !_sWhole[_sWay])
+                    {
+                        _sWhole[_sWay] = true;
+                        to.Append("nf|").Whole(n.Id).Append("|1").End();
+                        return true;
+                    }
+                    if (n.Until == float.MaxValue) continue;
+                    _sWays[_sWay] = -1;
+                    F(to.Append("ne|").Whole(n.Id), n.Until).End();
+                    return true;
+                }
+                _sWay = 0;
+                return false;
+            }
+            return true;
+        }
+
+        private static void SceneKeyLine(RunText to, SceneKey k)
+        {
+            F(to.Append("nk|").Whole(k.Piece), k.T).Append('|').Whole(k.Look);
+            if (k.Look >= 0)
+            {
+                V(to, k.P).Append('|').Fixed(k.R.X, 4).Append('|').Fixed(k.R.Y, 4).Append('|').Fixed(k.R.Z, 4).Append('|').Fixed(k.R.W, 4).Append('|').Short(k.S.x, 4);
+                if (Mathf.Abs(k.S.x - k.S.y) > 0.00005f || Mathf.Abs(k.S.x - k.S.z) > 0.00005f) to.Append('+').Short(k.S.y, 4).Append('+').Short(k.S.z, 4);
+                for (int i = 0; k.Bones != null && i < k.Bones.Length; i++)
+                {
+                    to.Append(i == 0 ? '|' : '+');
+                    Three(to, k.Bones[i].P, 3).Append(' ');
+                    Three(to, k.Bones[i].Euler, 1).Append(' ');
+                    Three(to, k.Bones[i].Scale, 4);
+                }
+            }
+            to.End();
+        }
+
+        private static RunText Three(RunText to, Vector3 v, int decimals) { return to.Short(v.x, decimals).Append(' ').Short(v.y, decimals).Append(' ').Short(v.z, decimals); }
 
         /// A name of the game's as it can stand in a line, its spaces kept: it is looked up again by it.
         private static string Name(string s) { return s.Replace('|', ' ').Replace('\n', ' ').Replace('\r', ' '); }

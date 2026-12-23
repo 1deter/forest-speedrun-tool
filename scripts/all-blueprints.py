@@ -202,6 +202,8 @@ def compare(folder):
             found[who] = {s: news(known, differences(lists["run", s], lists[who, s]))
                           for s in STAGES[1:] if ("run", s) in lists and (who, s) in lists}
             found[who]["before"] = early
+        if ("own", "before") in lists and ("own", "after") in lists:
+            k["left"] = line_of(differences(lists["own", "before"], lists["own", "after"]))
         k["did"] = {s: changed(lists["run", a], lists["run", s]) for a, s in zip(STAGES, STAGES[1:])
                     if ("run", a) in lists and ("run", s) in lists}
         out[name] = found
@@ -240,15 +242,19 @@ def report(folder):
             (same if found[name] else odd).append(name if found[name] else "| %s | not looked at in a replay |" % name)
         for text, where in rows.items():
             lines.append("| %s | %s | %s |" % (name, "<br>".join(where), text))
+    left = ["| %s | %s |" % (n, k["left"]) for n, k in sorted(data["kinds"].items()) if k.get("left")]
     unused = sorted(n for n, k in data["kinds"].items() if not k.get("fail") and not k.get("did", {}).get("used"))
     out = ["# Every blueprint, run against replay", "",
            "%s, %s. %d kinds, %d the same in every look, %d differ, %d not built." % (
                data["when"], data["version"], len(found), len(same), len({x.split("|")[1] for x in lines}),
                sum(1 for n in found if data["kinds"][n].get("fail"))),
            "", "Run of %s s, file %s. Reading every building's meshes: %s" % (data.get("length", "?"), data.get("size", "?"), data.get("cost", "not measured")), "",
+           "The recorder in the run: %s" % data.get("recorder", "not measured"), "",
            "| Blueprint | Seen | Differences |", "|---|---|---|"] + lines
     if odd:
         out += ["", "| Not built or not looked at | Why |", "|---|---|"] + odd
+    if left:
+        out += ["", "| The replay left it otherwise | |", "|---|---|"] + left
     out += ["", "The same: " + (", ".join(same) or "none") + ".",
             "", "Nothing on it changed when it was used (try by hand): " + (", ".join(unused) or "none") + "."]
     wrong = ["| %s | %s |" % (n, k["use"].replace("|", "/")) for n, k in sorted(data["kinds"].items())
@@ -383,6 +389,7 @@ split    = Finish
             f = self.folder / "cost.txt"
             said_of = self.ask("Cost", x, z, self.a.reach * 1.5, 50, f)
             self.data["cost"] = f.read_text(encoding="utf-8").strip() if f.exists() else said_of
+            self.data["recorder"] = said(g.run("call static:ForestOverlay.Game.SceneWatch Spent", errors_ok=True)[0])
             self.save()
         g.run("tp %.2f %.2f %.2f 0" % self.end, "wait 0.5")
         m = t.log.wait(r"Run '%s': finished in (\S+)" % SPOT, mark, 20, "the finish")
@@ -421,6 +428,12 @@ split    = Finish
             g.run(*lines, timeout=60)
         print("  %s: %d looked at" % (WHO[who], len(names)), flush=True)
 
+    def own(self, stage, names):
+        """The world itself, before a replay and once it is over: nothing may be left changed."""
+        self.g.run(probe("Stand", self.centre[0], self.centre[1], 0), "wait 3")
+        for name in names:
+            self.g.run(self.look(name, "own", stage), timeout=60)
+
     def stop(self):
         if self.g.get(e2e.PLUGIN, self.run_module + "._camOn") == "True":
             self.g.run("call %s %s.ToggleReplayCamera" % (e2e.PLUGIN, self.run_module), "wait 1")
@@ -440,9 +453,11 @@ split    = Finish
             self.spot()
             self.run()
             good = [n for n in self.order if not self.data["kinds"][n].get("fail")]
+            self.own("before", good)
             self.watch("now", good)
             self.watch("back", list(reversed(good[::10])))
             self.stop()
+            self.own("after", good)
             e2e.to_title(t)
             e2e.load_slot(t, self.a.slot)
             g.run("set static:Cheats GodMode true", "set static:Cheats NoEnemies true", probe("Stand", self.centre[0], self.centre[1], 0), "wait 3")

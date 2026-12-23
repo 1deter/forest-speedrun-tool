@@ -212,6 +212,10 @@ namespace ForestOverlay.Data
         /// runs without it.
         public PartSet Parts;
 
+        /// The buildings near the runner as they were drawn (T-1588; see SceneSet). Null for
+        /// runs saved before that version, and when none was near.
+        public SceneSet Scene;
+
         /// Time of day, weather and wind (T-1212; see SkyTrack). Null for
         /// runs recorded before it or with the recording off.
         public SkyTrack Sky;
@@ -533,6 +537,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Parts == null) Current.Parts = new PartSet();
             return Current.Parts;
+        }
+
+        /// The running run's buildings, made at the first use; null when no run is going. T-1588.
+        public SceneSet Scene()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Scene == null) Current.Scene = new SceneSet();
+            return Current.Scene;
         }
 
         /// The running run's sky, made at the first use; null when no run is going. T-1212.
@@ -935,6 +947,7 @@ namespace ForestOverlay.Data
             if (Current.Props != null) Current.Props.End();
             if (Current.Sky != null) Current.Sky.End();
             if (Current.Parts != null) Current.Parts.End();
+            if (Current.Scene != null) Current.Scene.End();
             if (Current.Menus != null) Current.Menus.End();
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;

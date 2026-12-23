@@ -122,7 +122,7 @@ namespace ForestOverlay.Game
         }
 
         // Null when one is gone.
-        private static HungBone[] BonesOf(Transform[] bones, Matrix4x4 toLocal)
+        public static HungBone[] BonesOf(Transform[] bones, Matrix4x4 toLocal)
         {
             HungBone[] all = new HungBone[bones.Length];
             for (int i = 0; i < all.Length; i++)
