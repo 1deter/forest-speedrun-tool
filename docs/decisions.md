@@ -3617,8 +3617,8 @@ finish counts as a new best.
   piece leaves its building. Kept on purpose: the logs of a finished wall or
   floor (`RunBuilding.Pieces`), as the ghosts of a live run are drawn from them.
 - **Buildings without a collider** (a skull, a skin, a path's stones) are found
-  by the names of the scene's roots, read while no run goes, and among the last roots just
-  after something was put up.
+  by the names of the scene's roots, forty at each reading of a run's first seconds and again
+  after a load, and among the last roots just after something was put up.
 - **The first reading's work is done before the run** (`SceneWatch.Prepare`):
   the methods are compiled and gone through once as the player is first there.
 - **Loose stones and bones gone after a replay are the game's doing**

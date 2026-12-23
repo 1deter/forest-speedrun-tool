@@ -28,8 +28,8 @@ namespace ForestOverlay.Game
     //
     // A skull on a wall, a path's stones have no collider, so no sweep meets
     // them (tasks/notes/pc-2026-12-23h-tester2: exactly those were missing):
-    // what stood before the run is known by the names of the scene's roots, read
-    // while no run goes (Prepare), what was put up just now is among the last of them.
+    // what stood before the run is known by the names of the scene's roots, some at
+    // each reading of its first seconds, what was put up just now is among the last of them.
     // ------------------------------------------------------------------
     public static class SceneWatch
     {
@@ -43,8 +43,9 @@ namespace ForestOverlay.Game
         private const float Snap = 1.5f;          // further than this between two readings is no movement
         private const float LevelEdge = 6f;       // the game's switch comes 5 m late (game-notes, LOD_GroupToggle)
         private const float MadeFor = 1f, SameSpot = 0.0025f, ReloadFor = 60f;
-        private const int NamesATick = 60, LastRoots = 60;
-        private const float NamesEvery = 20f, MadeReach = 15f;
+        private const float StillFor = 0.5f;
+        private const int NamesATick = 40, LastRoots = 60;
+        private const float MadeReach = 15f;
 
         private sealed class Group
         {
@@ -81,7 +82,7 @@ namespace ForestOverlay.Game
             public HungBone[] LastBones;
             public Thing In;
             public Group Group;
-            public int Level, Piece, Mesh, Material, Look, Keys, Mark, Shift;
+            public int Level, Piece, Mesh, Material, Look, Keys, Moves, Mark, Shift;   // Moves: its keys since it last lay still
             public bool First, Still, Read;
             public Matrix4x4 World;
             public Vector3 P, S;
@@ -91,11 +92,11 @@ namespace ForestOverlay.Game
             public void Clear()
             {
                 R = null; Go = null; At = null; Filter = null; Skin = null; Bones = null; LastBones = null; In = null; Group = null;
-                Piece = -1; Look = Never; Keys = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false;
+                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false;
             }
         }
 
-        private struct Made { public Vector3 P; public float T, Until; public Transform Root; public int Looks; }
+        private struct Made { public Vector3 P; public float T, Until; public Transform Root; public int Looks, Mark; public bool Placed; }
 
         private const int Never = -2, Hidden = -1;
 
@@ -121,8 +122,8 @@ namespace ForestOverlay.Game
         private static readonly List<GameObject> Last = new List<GameObject>();
         private static readonly List<Transform> Named = new List<Transform>();      // the buildings among them no sweep has met
         private static int _topAt = -1;
-        private static float _topsNext, _topsDue;
-        private static bool _wasArmed, _warm;
+        private static float _topsDue;            // after a load
+        private static bool _begun, _warm;
         private static readonly Dictionary<Renderer, KeyValuePair<Group, int>> Levels = new Dictionary<Renderer, KeyValuePair<Group, int>>();
         private static readonly Collider[] Sweep = new Collider[MaxSweep], Hits = new Collider[128];
         private static int _swept, _sweepAt, _tick, _next, _nextList, _first;
@@ -166,7 +167,10 @@ namespace ForestOverlay.Game
             _swept = _sweepAt = _next = _nextList = 0;
             _sweepNext = _knownReach = _lastT = _topsDue = 0f;
             _hand = 0;
-            _failed = false;
+            _failed = _begun = false;
+            _topAt = -1;
+            Tops.Clear();
+            Named.Clear();
         }
 
         /// Something is being put up at `p` just now; `root` when it is there already.
@@ -178,6 +182,15 @@ namespace ForestOverlay.Game
             m.Root = root;
             m.T = -1f;       // told between two readings: the next one's time
             m.Looks = 0;
+            m.Placed = !ReferenceEquals(root, null);
+            m.Mark = 0;
+            if (!m.Placed)
+            {
+                // What the game makes now has a lower number than this (game-notes, *Dropped copies and instance ids*).
+                GameObject mark = new GameObject("ForestOverlay_Mark");
+                m.Mark = mark.GetInstanceID();
+                UnityEngine.Object.Destroy(mark);
+            }
             m.Until = Time.unscaledTime + MadeFor;
             MadeNow.Add(m);
         }
@@ -208,7 +221,7 @@ namespace ForestOverlay.Game
                 _tick++;
                 _first = FirstATick;
                 _lastT = t;
-                if (_topsDue > 0f && Time.unscaledTime >= _topsDue) { _topsDue = 0f; ReadTops(); }
+                if (!_begun || _topsDue > 0f && Time.unscaledTime >= _topsDue) { _begun = true; _topsDue = 0f; ReadTops(); }
                 Names();
                 LookMade(set, t);
                 Look(set, t);
@@ -300,6 +313,7 @@ namespace ForestOverlay.Game
                     MadeNow[i] = m;
                     continue;
                 }
+                if (Time.unscaledTime > m.Until && m.Placed) { MadeNow.RemoveAt(i); continue; }
                 if (Time.unscaledTime > m.Until) { m.Until = -1f; MadeNow[i] = m; continue; }
                 int n = Physics.OverlapSphereNonAlloc(m.P, 4f, Hits, ~0, QueryTriggerInteraction.Collide);
                 for (int k = 0; k < n; k++)
@@ -312,22 +326,24 @@ namespace ForestOverlay.Game
                 if (m.Looks > 2 || since < m.Looks * 0.3f) continue;
                 m.Looks++;
                 MadeNow[i] = m;
-                LookLast(set, m.P, t, m.T);
+                LookLast(set, m, t);
             }
         }
 
         // The newest things stand at the end of the scene's roots.
-        private static void LookLast(SceneSet set, Vector3 p, float t, float from)
+        private static void LookLast(SceneSet set, Made m, float t)
         {
             SceneManager.GetActiveScene().GetRootGameObjects(Last);
             for (int i = Last.Count - 1; i >= 0 && i >= Last.Count - LastRoots; i--)
             {
                 Transform root = Last[i] != null ? Last[i].transform : null;
-                if (root == null || Roots.Contains(root.GetInstanceID()) || (root.position - p).sqrMagnitude > MadeReach * MadeReach) continue;
+                if (root == null || Roots.Contains(root.GetInstanceID()) || (root.position - m.P).sqrMagnitude > MadeReach * MadeReach) continue;
                 string name = root.name;
                 // A blueprint may be the next one, in the runner's hands already: Found asks.
                 if (!IsBuilding(name)) continue;
-                if (name.StartsWith("Ghost_", StringComparison.Ordinal)) Found(set, root, t, false); else Found(set, root, t, true, from);
+                if (name.StartsWith("Ghost_", StringComparison.Ordinal)) Found(set, root, t, false);
+                // Not one that stood there and no sweep has met yet.
+                else if (m.Placed ? IsZiplineEnd(name) : root.gameObject.GetInstanceID() < m.Mark) Found(set, root, t, true, m.T);
             }
             Last.Clear();
         }
@@ -335,37 +351,20 @@ namespace ForestOverlay.Game
         // --- before a run --------------------------------------------------------------
 
         /// Each frame while no run goes: what the first reading would have to do for the first time is
-        /// done now (4.9 ms in the first run after the game's start otherwise), and the roots' names are read.
-        public static void Prepare(bool armed)
+        /// done now, once (4.9 ms in the first run after the game's start otherwise).
+        public static void Prepare()
         {
-            bool again = armed && !_wasArmed;
-            _wasArmed = armed;
-            if (_player == null || !_player.Found || PlayerRef.AtTitleScreen) return;
+            if (_warm || _player == null || !_player.Found || PlayerRef.AtTitleScreen) return;
             try
             {
-                if (!_warm) { _warm = true; Warm(); again = true; }
-                // A quick load made them anew: at once then.
-                if (again && _topAt < 0 && (Time.unscaledTime >= _topsNext || SomeWent()))
-                {
-                    _topsNext = Time.unscaledTime + NamesEvery;
-                    ReadTops();
-                }
-                Names();
+                _warm = true;
+                Warm();
             }
             catch (Exception e)
             {
-                _topAt = -1;
-                Tops.Clear();
                 Reset();
-                if (!_said && _log != null) _log.LogWarning("Replay buildings: getting ready failed, " + e.GetType().Name + ": " + e.Message);
-                _said = true;
+                if (_log != null) _log.LogWarning("Replay buildings: getting ready failed, " + e.GetType().Name + ": " + e.Message);
             }
-        }
-
-        private static bool SomeWent()
-        {
-            for (int i = 0; i < Named.Count; i++) if (Named[i] == null) return true;
-            return false;
         }
 
         private static void ReadTops()
@@ -449,18 +448,23 @@ namespace ForestOverlay.Game
 
         // --- for the older table (Game/PartWatch) ------------------------------------------
 
+        /// Whatever is built is written down here.
+        public static bool Goes { get { return Recording && !_failed; } }
+
         /// Every one of these is in this run's list of a building that has all of its own: nobody else needs to write down where it is.
         public static bool Draws(Renderer[] all)
         {
             if (!Recording || _failed || all.Length == 0) return false;
-            for (int i = 0; i < all.Length; i++)
-            {
-                One one;
-                if (all[i] == null || !Ones.TryGetValue(all[i].GetInstanceID(), out one) || one.In == null || !one.In.Kept.Whole) return false;
-                // Off it: from here on it is a thing of its own.
-                if (one.In.Root == null || !ReferenceEquals(one.At.root, one.In.Root)) return false;
-            }
+            for (int i = 0; i < all.Length; i++) if (!Draws(all[i])) return false;
             return true;
+        }
+
+        public static bool Draws(Renderer r)
+        {
+            One one;
+            if (!Goes || r == null || !Ones.TryGetValue(r.GetInstanceID(), out one) || one.In == null || !one.In.Kept.Whole) return false;
+            // Off it: from here on it is a thing of its own.
+            return one.In.Root != null && ReferenceEquals(one.At.root, one.In.Root);
         }
 
         /// The same of a whole building, by anything in it.
@@ -506,19 +510,22 @@ namespace ForestOverlay.Game
             }
         }
 
-        // Those with no collider for the sweep to meet.
+        // Those with no collider for the sweep to meet. They stood there when the names were read.
         private static void LookNamedOnes(SceneSet set, float t)
         {
             for (int i = Named.Count - 1; i >= 0; i--)
             {
-                if (Named[i] == null || Roots.Contains(Named[i].GetInstanceID())) continue;
-                if ((Named[i].position - _sweepFrom).sqrMagnitude <= _reach * _reach) Found(set, Named[i], t, false);
+                // A save was loaded: all of them are new objects.
+                if (Named[i] == null) { Named.RemoveAt(i); if (_topsDue <= 0f) _topsDue = Time.unscaledTime + 3f; continue; }
+                if (Roots.Contains(Named[i].GetInstanceID())) continue;
+                if ((Named[i].position - _sweepFrom).sqrMagnitude <= _reach * _reach) Found(set, Named[i], t, false, t, true);
             }
         }
 
-        private static void Found(SceneSet set, Transform root, float t, bool made) { Found(set, root, t, made, t); }
+        private static void Found(SceneSet set, Transform root, float t, bool made) { Found(set, root, t, made, t, false); }
+        private static void Found(SceneSet set, Transform root, float t, bool made, float from) { Found(set, root, t, made, from, false); }
 
-        private static void Found(SceneSet set, Transform root, float t, bool made, float from)
+        private static void Found(SceneSet set, Transform root, float t, bool made, float from, bool stood)
         {
             int id = root.GetInstanceID();
             if (Roots.Contains(id) || !made && id == _hand && t < _handNext) return;
@@ -530,18 +537,20 @@ namespace ForestOverlay.Game
             Roots.Add(id);
             kind = HungState.Name(PropSet.KindOf(name));
             Vector3 p = root.position;
-            for (int i = 0; i < MadeNow.Count && !made; i++)
-                if (MadeNow[i].T >= 0f && (MadeNow[i].P - p).sqrMagnitude <= SameSpot) { made = true; from = MadeNow[i].T; }
-            // A save loaded in the run: the same building stood here a moment ago.
-            for (int i = set.Things.Count - 1; i >= 0 && !made; i--)
+            bool told = made;
+            for (int i = 0; i < MadeNow.Count && !told; i++)
+                if (MadeNow[i].T >= 0f && (MadeNow[i].P - p).sqrMagnitude <= SameSpot && (!made || MadeNow[i].T > from)) { made = true; from = MadeNow[i].T; }
+            // A save loaded in the run: the same building stood here a moment ago, long after it was put up.
+            for (int i = set.Things.Count - 1; i >= 0 && !told; i--)
             {
                 SceneThing was = set.Things[i];
                 if (was.Until > t || t - was.Until > ReloadFor || (was.P - p).sqrMagnitude > SameSpot || was.Name != kind) continue;
+                if (!made || was.Until > from) from = was.Until;
                 made = true;
-                from = was.Until;
+                break;
             }
             // Not there at the last whole sweep: it came since.
-            if (!made) made = (p - _knownFrom).sqrMagnitude < _knownReach * _knownReach && _knownReach > 0f;
+            if (!made && !stood) made = (p - _knownFrom).sqrMagnitude < _knownReach * _knownReach && _knownReach > 0f;
             Thing n = new Thing();
             n.Root = root;
             n.P = n.WayP = p;
@@ -577,7 +586,7 @@ namespace ForestOverlay.Game
                 else if ((due == null || due.Listed >= 0) && n.Hot > t && n.ListNext <= t) due = n;
             }
             // All at once: a save was loaded.
-            if (gone > 1 && gone > Things.Count) _topsDue = Time.unscaledTime + 5f;
+            if (gone > 0 && gone > Things.Count) _topsDue = Time.unscaledTime + 5f;
             if (due == null)
             {
                 if (Things.Count == 0) return;
@@ -907,8 +916,14 @@ namespace ForestOverlay.Game
                          Mathf.Abs(s.x - one.S.x) + Mathf.Abs(s.y - one.S.y) + Mathf.Abs(s.z - one.S.z) > SizeTol * (Mathf.Abs(s.x) + Mathf.Abs(s.y) + Mathf.Abs(s.z));
             }
             changed |= moved;
-            if (!changed) { one.Still = true; one.ReadT = t; return false; }
-            if (!first && look == one.Look && t - one.KeyT < SceneSet.Apart(one.Keys, one.Bones != null)) { one.Still = false; one.World = default(Matrix4x4); return true; }
+            if (!changed)
+            {
+                if (t - one.KeyT > StillFor) one.Moves = 0;
+                one.Still = true;
+                one.ReadT = t;
+                return false;
+            }
+            if (!first && look == one.Look && t - one.KeyT < SceneSet.Apart(one.Keys, one.Moves, one.Bones != null)) { one.Still = false; one.World = default(Matrix4x4); return true; }
             SceneKey k = new SceneKey();
             k.Piece = one.Piece;
             // It lay still until the last reading: from there it moves, not from its last change.
@@ -934,6 +949,7 @@ namespace ForestOverlay.Game
             one.Still = !moved;
             one.ReadT = one.KeyT = t;
             one.Keys++;
+            one.Moves++;
             k.T = at;
             k.Look = look;
             k.P = p;

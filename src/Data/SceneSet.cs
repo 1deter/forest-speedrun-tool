@@ -207,12 +207,14 @@ namespace ForestOverlay.Data
         /// one is read whole, what it leaves goes to the others.
         public static int Share(int left, int waiting, int has) { return System.Math.Min(has, System.Math.Max(1, left / System.Math.Max(1, waiting))); }
 
-        /// The least time between two keys of a piece with that many: what never rests costs less and less.
-        public static float Apart(int keys, bool bones)
+        /// The least time between two keys of a piece with that many in all, `moves` of them since it last lay
+        /// still: what never rests costs less and less.
+        public static float Apart(int keys, int moves, bool bones)
         {
-            // The first are what springs or swings open; the many of what tumbles down are not missed.
-            float apart = keys < 12 ? 0f : keys < 40 ? 0.065f : keys < 600 ? 0.1f : keys < 2000 ? 0.5f : 5f;
-            return bones ? System.Math.Max(apart * 4f, 0.05f) : apart;
+            float apart = keys < 150 ? 0f : keys < 600 ? 0.1f : keys < 2000 ? 0.5f : 5f;
+            if (bones) return System.Math.Max(apart * 4f, 0.05f);
+            // The first of a movement are what springs or swings open; of what tumbles on, fewer are not missed.
+            return System.Math.Max(apart, moves < 12 ? 0f : moves < 40 ? 0.065f : 0.1f);
         }
 
         public void Gone(SceneThing thing, float t)

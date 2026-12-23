@@ -470,7 +470,7 @@ namespace ForestOverlay.Game
                 if (s.Done) continue;
                 if (ReadSlot(f, s, set, t)) f.Changed = now;
                 pieces |= !s.Done && s.Sort == PartTrack.Piece && s.Track != null;
-                if (f.New && f.Kind.Each && !s.Done && s.Track == null && s.Sort == PartTrack.Move && TrackOf(f, s, set) != null) s.Track.Way.Add(t, s.P, Of(s.R));
+                if (f.New && f.Kind.Each && !SceneWatch.Goes && !s.Done && s.Track == null && s.Sort == PartTrack.Move && TrackOf(f, s, set) != null) s.Track.Way.Add(t, s.P, Of(s.R));
             }
             f.New = false;
             if (f.Owner == null && !pieces && !looking) return false;
@@ -598,6 +598,12 @@ namespace ForestOverlay.Game
             if (!f.Kind.Built && !f.Kind.Each && s.Sort != PartTrack.Hung || f.Kind.Ridden) return false;
             if (s.Sort == PartTrack.Hung) return SceneWatch.Holds(f.Owner != null ? f.Owner.transform : null);
             if (s.Sort != PartTrack.Move && s.Sort != PartTrack.Size && s.Sort != PartTrack.Piece && (s.Sort != PartTrack.Switch || s.Skins != null && f.Kind.Owner != PartTable.Blueprint)) return false;
+            if (s.Drawn == null && f.Kind.Each)
+            {
+                // Hundreds at a hit: each is one mesh's own object.
+                if (s.Skin == null) s.Skin = s.At.GetComponent<Renderer>();
+                if (s.Skin != null) return SceneWatch.Draws(s.Skin);
+            }
             if (s.Drawn == null)
             {
                 bool more = s.At.GetComponentInChildren<Light>(true) != null || s.At.GetComponentInChildren<ParticleSystem>(true) != null;

@@ -210,10 +210,11 @@ namespace ForestOverlay.Tests
         [Fact]
         public void WhatNeverRestsCostsLessAndLess()
         {
-            Assert.Equal(0f, SceneSet.Apart(10, false));
-            Assert.Equal(0.05f, SceneSet.Apart(10, true));
-            Assert.True(SceneSet.Apart(20, false) < 0.07f);
-            Assert.True(SceneSet.Apart(3000, false) > SceneSet.Apart(700, false));
+            Assert.Equal(0f, SceneSet.Apart(10, 10, false));
+            Assert.Equal(0f, SceneSet.Apart(100, 0, false));    // the fifth opening like the first
+            Assert.True(SceneSet.Apart(100, 60, false) > SceneSet.Apart(20, 20, false));
+            Assert.Equal(0.05f, SceneSet.Apart(60, 60, true));
+            Assert.True(SceneSet.Apart(3000, 0, false) > SceneSet.Apart(700, 0, false));
         }
 
         /// A raft that rocks where it lies: its end 4 m out stays within 3 cm.

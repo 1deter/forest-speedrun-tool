@@ -78,7 +78,7 @@ namespace ForestOverlay.Modules
             PartWatch.Recording = running;
             SceneWatch.Recording = running && _recordBuildings;
             if (armed) { WorldWatch.Tick(); WorldWatch.KeepRecent(StartedBy); }
-            if (!running && _recordBuildings) SceneWatch.Prepare(armed);
+            if (!running && _recordBuildings) SceneWatch.Prepare();
             if (!running) return;
             WorldWatch.Tick();
             PartWatch.Tick();
