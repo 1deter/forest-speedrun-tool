@@ -151,3 +151,7 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 ## T-1395 The run timer on a long run
 
 - Uploads off. Start a timed spot and a phone stopwatch together, stand still for 40 minutes, stop both: they agree to your reaction time (about 0.5 s).
+
+## T-1595 A slowed-down replay late in a long run
+
+- Watch a run longer than 70 minutes (the 40-minute stopwatch run of T-1395 left to go on will do), uploads off. Seek past 1:10:00, speed 0.1x: over 60 s on a stopwatch the replay's clock moves on 6 s (it was off before, most at a high frame rate). The same at 0.25x: 15 s. The body and the camera move evenly, sounds do not cut.
