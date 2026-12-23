@@ -29,7 +29,15 @@ namespace ForestOverlay.Data
         /// step key, a split row) is a jump, however short.
         public static bool Plays(float prev, float now, float played)
         {
-            return played >= 0f && played <= MaxStep && Math.Abs(now - prev - played) < 0.0005f;
+            // `prev` and `now` are floats: hours into a run they are rounded to 0.001 s.
+            return played >= 0f && played <= MaxStep && Math.Abs(now - prev - played) < 0.0005f + Math.Abs(now) * 1.2e-7f;
+        }
+
+        /// It plays on and does not stand: `now` can still be `prev`, on a
+        /// slowed frame shorter than a float's step (T-1595).
+        public static bool Runs(float prev, float now, float played)
+        {
+            return played > 0f && Plays(prev, now, played);
         }
 
         /// A sound due at `at` starts in this frame: only when the clock
@@ -51,7 +59,7 @@ namespace ForestOverlay.Data
                 by = age;
                 return EffectMove.Jump;
             }
-            if (now == prev) return EffectMove.Hold;
+            if (!Runs(prev, now, played)) return EffectMove.Hold;
             by = now - prev;
             return EffectMove.Advance;
         }

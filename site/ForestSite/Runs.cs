@@ -947,7 +947,8 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         if (attempts > 0) o["attempts"] = attempts;
         if (r.Flagged) o["flagged"] = true;
         if (r.ModApi) o["modApi"] = true;
-        if (r.Mods.Length > 0) o["mods"] = r.Mods;
+        string mods = ExternalMods.Shown(r.Mods);
+        if (mods.Length > 0) o["mods"] = mods;
         return o;
     }
 

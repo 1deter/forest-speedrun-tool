@@ -2,6 +2,22 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 39)
+
+- **2026-12-23 (project mode: merge thread, batch 38; v0.24.494
+  pre-release, .442-.494 wait for the promote):** released the typed command
+  line (PR 172, T-1441 to T-1443, T-1590), the speedrun.com follow-ups
+  (T-1033, T-1034, T-1037), rack, garden, stew and fire icons in replays
+  (T-1552), what a run builds in replays (T-1580, T-1581), T-1565, T-1570 and
+  the website's PRs 174 and 175. Passed in game at b3065355 and 74a183ad.
+  Known: a gate built and used in the run shows too early and stands still
+  when watched while it stands; a door from before the run, open at WATCH,
+  shows open until its first use; I-0622 to I-0624. Owed in game: a stew in T-1552, most
+  game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
+  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387, smoke
+  T-1572 steps 3 to 5. Next: T-1395, exact time on long runs. Parked:
+  docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 38)
 
 - **2026-12-23 (project mode: merge thread, batch 37; v0.24.493

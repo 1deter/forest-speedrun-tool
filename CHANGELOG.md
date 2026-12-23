@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.495 - 2026-12-23
+
+- Changed: The run timer keeps exact time on long runs, at any frame rate. Runs over about 30 minutes read slightly differently from before; saved times stay as they are. Known: no long run has been timed in the game yet.
+- Changed: "set" in the command line answers with the new value.
+- Fixed: Watching a replay no longer marks the session as modded. The website leaves that mark out for runs made in v0.24.492 to v0.24.494.
+- Fixed: Restarting a spot from inside the sinkhole no longer drops you through the ground.
+- Fixed: A gate built and used in the run moves in the replay at the right moments, also while it still stands. Doors from before the run start as the run found them. Known: a gate from before the run that you have shut since keeps its two outer logs in the shut place.
+- Fixed: Replays show weapons on a rack and plants in a garden as they were in the run. Known: a bow on a rack is missing, a stick put into a blueprint is drawn black, and plants have not been checked in the game yet.
+- Fixed: A slowed-down replay of a run over an hour should play at the right speed and keep its sounds. Not checked in the game yet.
+
 ## v0.24.494 - 2026-12-23
 
 - New: Press / to type a command: open a tab, change a setting, start a run. In the practice file also go to a place or a spot, restart, noclip, the freecam, give items, heal, spawn creatures, and set the time of day or the game's speed.

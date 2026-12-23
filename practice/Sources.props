@@ -107,6 +107,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />
@@ -147,6 +148,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/CaveRules.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ColdNote.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ConsoleCommands.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/DepthMath.cs" />

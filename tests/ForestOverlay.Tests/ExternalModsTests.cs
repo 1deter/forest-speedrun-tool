@@ -36,6 +36,20 @@ namespace ForestOverlay.Tests
             Assert.Equal("a, b", ExternalMods.Join(new[] { "a", "b" }));
         }
 
+        [Theory]
+        [InlineData("forestoverlay.nightswap", "")]
+        [InlineData("Cool Cheats, forestoverlay.nightswap, Foo.dll", "Cool Cheats, Foo.dll")]
+        [InlineData("forestoverlay.nightswap, Foo.dll", "Foo.dll")]
+        [InlineData("a, b, c, forestoverlay.nightswap +2 more", "a, b, c +2 more")]
+        [InlineData("forestoverlay.nightswap2, ForestOverlay.NightSwap", "forestoverlay.nightswap2, ForestOverlay.NightSwap")]
+        [InlineData("a, b, c, d +2 more", "a, b, c, d +2 more")]
+        [InlineData("", "")]
+        [InlineData(null, "")]
+        public void ShownLeavesOutOnlyOurOwnPatch(string names, string shown)
+        {
+            Assert.Equal(shown, ExternalMods.Shown(names));
+        }
+
         [Fact]
         public void FlagRoundTripsThroughTheFlagList()
         {

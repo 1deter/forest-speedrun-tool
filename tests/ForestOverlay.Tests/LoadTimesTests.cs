@@ -81,6 +81,29 @@ namespace ForestOverlay.Tests
             Assert.False(s.Finish(10500, out info));   // nothing under way
         }
 
+        /// A run of two hours keeps real time at any frame rate, its loads and resumed time too (T-1395).
+        [Theory]
+        [InlineData(60)]
+        [InlineData(144)]
+        [InlineData(240)]
+        public void ALongRunKeepsRealTime(int fps)
+        {
+            RunRecorder r = new RunRecorder { SampleInterval = 60f, StateInterval = 60f };
+            r.Arm(Vector3.zero, "spot");
+            r.Resume(Vector3.zero, 100.5f);
+            for (int i = 0; i < 7200 * fps; i++)
+            {
+                r.LoadingNow = i >= 3600 * fps;
+                r.Tick(Vector3.zero, 0f, 1f / fps);
+            }
+            Assert.InRange(r.Elapsed, 7300.49f, 7300.51f);
+            Assert.InRange(r.LoadClock.LoadTime, 3599.99f, 3600.01f);
+            Assert.InRange(r.Lrt, 3700.49f, 3700.51f);
+            Attempt a = r.Finish();
+            Assert.InRange(a.Duration, 7300.49f, 7300.51f);
+            Assert.InRange(a.LoadTime, 3599.99f, 3600.01f);
+        }
+
         [Fact]
         public void RecorderStampsTheLoadsOnTheAttempt()
         {

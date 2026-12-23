@@ -825,8 +825,6 @@ namespace ForestOverlay.Modules
                 _runnerEdit = typed.Length > 0 ? typed : (_steamName ?? "");
             }
             if (!HudEditing) return;
-            int op = Mathf.RoundToInt(Opacity * 100f);
-            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op + "%"; }   // the mock reads 62% (T-0895)
             int pw = Mathf.RoundToInt(PanelWidthNow), pr = PanelRowsNow;
             if (pw != _sizeShownW || pr != _sizeShownRows)
             {

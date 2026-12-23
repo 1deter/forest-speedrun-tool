@@ -21,7 +21,10 @@ namespace ForestOverlay.Game
     // Something switched on in the run and off here is a copy too, since
     // switching the real one on would wake its scripts.
     //
-    // Before a part's first moment the watcher's world is left alone.
+    // Before its first moment a part from before the run stands as that moment
+    // found it: the run had not touched it yet, the watcher may have since. What
+    // broke or was taken, and an animation in the state the run found it in, is
+    // left alone until then.
     //
     // WHAT THE RUN BUILT is not in the watcher's world: a fire lit, a raft
     // rowed. Its stand-in is the building's prefab stripped to what draws,
@@ -59,7 +62,7 @@ namespace ForestOverlay.Game
             public GameObject Live;
             public float LookNext;
             public bool Before;           // hidden as not built yet: then nothing of it is seen
-            public List<GameObject> Keep; // shown moving themselves: no stand-in has them (plants in a garden)
+            public List<GameObject> Keep; // shown moving themselves: no stand-in has them
             public readonly List<Renderer> Off = new List<Renderer>();
             public readonly List<Light> Dark = new List<Light>();
         }
@@ -90,6 +93,8 @@ namespace ForestOverlay.Game
             public string Member, Prefab;
             public int Index;
             public bool On, Failed;
+            public bool Rests;            // stands as the run found it until its first moment
+            public Put Under;             // the run's building it is seen on, there from that one's time on
             public Component Owner;
             public Component Mine;        // the live owner, while a stand-in is made for it
             public GameObject Target;
@@ -110,6 +115,7 @@ namespace ForestOverlay.Game
             public Vector3[] BoneP, BoneS;
             public Quaternion[] BoneR;
             public float Shown = float.NaN;
+            public string ClipNow;        // the clip it shows
             // Hidden, or shown by a copy.
             public bool Hidden;
             public readonly List<Renderer> Off = new List<Renderer>();
@@ -131,10 +137,12 @@ namespace ForestOverlay.Game
         private readonly Collider[] _hits = new Collider[64];
         private readonly List<PartTrack> _black = new List<PartTrack>();
         private float _lookNext;
-        private int _lookAt, _checkAt;
+        private readonly int[] _lookAt = new int[2];   // parts that have begun, parts that have not
+        private int _lookTurn, _checkAt;
         private Attempt _run;
         private Vector3[][] _logs = new Vector3[0][];
         private readonly ReplayBuildings _models;
+        private readonly HungStage _hung;
         private string _said = "";
 
         private static bool _bound;
@@ -145,6 +153,7 @@ namespace ForestOverlay.Game
         {
             _log = log;
             _models = models;
+            _hung = new HungStage(log);
             models.StandIn = StandsFor;
         }
 
@@ -187,7 +196,6 @@ namespace ForestOverlay.Game
                 a.Track = t;
                 a.Kind = kind;
                 PartTable.Split(t.Key, out a.Member, out a.Prefab, out a.Index);
-                _actors.Add(a);
                 List<Component> all;
                 if (!_owners.TryGetValue(kind.Owner, out all))
                 {
@@ -201,8 +209,11 @@ namespace ForestOverlay.Game
                     if (a.Member == PartTable.Scene) a.Reel = ReelOf(set, t);
                 }
                 else a.Owner = OwnerOf(a, all);
+                if (t.Sort == PartTrack.Hung) { _hung.Add(t, kind.Type, a.Owner, a.Member); continue; }
+                _actors.Add(a);
                 a.Skins = PartTable.Materials(t.Owner, a.Member);
             }
+            _hung.Make();
             for (int i = 0; i < _actors.Count; i++)
                 if (_actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
             for (int i = 0; i < _actors.Count; i++) if (_actors[i].Logs >= 0 && _actors[i].Owner != null) Cover(_actors[i]);
@@ -228,11 +239,14 @@ namespace ForestOverlay.Game
                 a.Owner = a.Mine;
                 if (a.By != null && !_standIns.Contains(a.By)) a.By = null;   // none could be made: the live one is shown moving
                 if (a.By != null) continue;
-                for (int k = _puts.Count - 1; k >= 0; k--) if (a.Owner.transform.IsChildOf(_puts[k].Live.transform)) _puts.RemoveAt(k);
+                // One with recorded logs is shown by those: this part is none of them.
+                for (int k = _puts.Count - 1; k >= 0; k--)
+                    if (!OfLogs(_puts[k]) && a.Owner.transform.IsChildOf(_puts[k].Live.transform)) _puts.RemoveAt(k);
             }
             for (int i = 0; i < _actors.Count; i++) if (Resolve(_actors[i])) here++;
             for (int i = 0; i < _actors.Count; i++) KeepSeen(_actors[i]);
-            _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in" +
+            Rest();
+            _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in, " + _hung.Count + " rack(s) and garden(s) changed" +
                          (unknown > 0 ? ", " + unknown + " this version does not show" : "") + ".");
         }
 
@@ -257,6 +271,7 @@ namespace ForestOverlay.Game
         /// Everything as it was found, every copy gone.
         public void Clear()
         {
+            _hung.Clear();
             // The newest first: of two that hold one thing, the first one knows how it was.
             for (int i = _actors.Count - 1; i >= 0; i--)
             {
@@ -278,7 +293,7 @@ namespace ForestOverlay.Game
             _actors.Clear();
             _owners.Clear();
             _black.Clear();
-            _lookAt = _checkAt = 0;
+            _lookAt[0] = _lookAt[1] = _checkAt = 0;
             _said = "";
         }
 
@@ -517,14 +532,60 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        private bool OfLogs(Put p)
+        {
+            BuildingPieces logs = _run.Buildings[p.Building].Pieces;
+            return logs != null && logs.Items.Count > 0;
+        }
+
+        // Which parts stand as the run found them until their first moment.
+        private void Rest()
+        {
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                bool did = a.Rests;
+                a.Rests = false;
+                if (a.Owner == null || a.Target == null || a.By != null || a.Mine != null || a.Logs >= 0 || a.Kind.OnPlayer || a.Kind.Ridden || a.Failed || !(a.On && did || Found(a))) continue;
+                a.Rests = true;
+                // Of several that move one thing, the first held: it is let go last.
+                for (int k = 0; k < i && a.Rests; k++)
+                {
+                    Actor b = _actors[k];
+                    if (ReferenceEquals(b.Target, a.Target) && b.Track.Sort == a.Track.Sort) a.Rests = false;
+                }
+            }
+        }
+
+        // The track begins with how the run found the part.
+        private static bool Found(Actor a)
+        {
+            PartTrack t = a.Track;
+            if (t.Sort == PartTrack.Piece) return false;
+            // Gone from a call on: that says nothing of before.
+            if (t.Sort == PartTrack.Switch) return t.Steps.Count > 1 || t.Steps[0].V > 0f;
+            if (t.Sort != PartTrack.Clip) return true;
+            Animator plays = PartTable.AnimatorOf(a.Target);
+            if (plays == null) return true;
+            if (!plays.isActiveAndEnabled || !plays.isInitialized || plays.layerCount == 0) return false;
+            // In the same state it goes on by itself (an idle one would stand still).
+            return plays.GetCurrentAnimatorStateInfo(0).fullPathHash.ToString(CultureInfo.InvariantCulture) != t.Clips[0].State;
+        }
+
+        private bool Due(Actor a, float t)
+        {
+            return a.Track.Shown(t) || a.Rests && t < a.Track.From && (a.Under == null || t >= _run.Buildings[a.Under.Building].T);
+        }
+
         private void KeepSeen(Actor a)
         {
             if (a.Owner == null || a.Target == null || a.By != null || a.Logs >= 0 || a.Track.Sort == PartTrack.Piece) return;
             for (int i = 0; i < _puts.Count; i++)
             {
-                if (!a.Target.transform.IsChildOf(_puts[i].Live.transform)) continue;
+                if (a.Kind.Each && OfLogs(_puts[i]) || !a.Target.transform.IsChildOf(_puts[i].Live.transform)) continue;
                 if (_puts[i].Keep == null) _puts[i].Keep = new List<GameObject>();
                 _puts[i].Keep.Add(a.Target);
+                a.Under = _puts[i];
             }
         }
 
@@ -803,11 +864,19 @@ namespace ForestOverlay.Game
         {
             if (Time.realtimeSinceStartup < _lookNext) return;
             _lookNext = Time.realtimeSinceStartup + LookEvery;
+            // In turn, so that what is gone for good delays none of the others.
+            _lookTurn = 1 - _lookTurn;
+            if (!LookFor(t, eye, _lookTurn)) LookFor(t, eye, 1 - _lookTurn);
+        }
+
+        private bool LookFor(float t, Vector3 eye, int which)
+        {
             for (int n = _actors.Count; n > 0; n--)
             {
-                if (_lookAt >= _actors.Count) _lookAt = 0;
-                Actor a = _actors[_lookAt++];
-                if (a.Target != null || a.By != null || a.Logs >= 0 || a.Kind.Ridden || t < a.Track.From || a.Failed || a.Member == PartTable.Scene || (a.Track.P - eye).sqrMagnitude > Near * Near) continue;
+                if (_lookAt[which] >= _actors.Count) _lookAt[which] = 0;
+                Actor a = _actors[_lookAt[which]++];
+                if (t < a.Track.From != (which == 1)) continue;
+                if (a.Target != null || a.By != null || a.Logs >= 0 || a.Kind.Ridden || a.Kind.Built && t < a.Track.From || a.Failed || a.Member == PartTable.Scene || (a.Track.P - eye).sqrMagnitude > Near * Near) continue;
                 int hits = Physics.OverlapSphereNonAlloc(a.Track.P, 2.5f, _hits, ~0, QueryTriggerInteraction.Collide);
                 for (int i = 0; i < hits && a.Owner == null && !a.Kind.OnPlayer; i++)
                 {
@@ -815,7 +884,7 @@ namespace ForestOverlay.Game
                     if (c == null || PropSet.KindOf(c.name) != PropSet.KindOf(Last(a.Track.Path))) continue;
                     if (a.Kind.Each ? At(a, c) : (c.transform.position - a.Track.P).sqrMagnitude < Reach * Reach) a.Owner = c;
                 }
-                if (a.Owner == null) { Resolve(a); return; }
+                if (a.Owner == null) { Resolve(a); return true; }
                 // Everything of that owner at once.
                 for (int i = 0; i < _actors.Count; i++)
                 {
@@ -825,16 +894,18 @@ namespace ForestOverlay.Game
                     b.Owner = a.Owner;
                     Resolve(b);
                 }
-                return;
+                Rest();
+                return true;
             }
+            return false;
         }
 
         // --- every frame -------------------------------------------------------------------
 
         public void Show(float t, Vector3 eye)
         {
-            if (_actors.Count == 0 && _puts.Count == 0) return;
-            LookFor(t, eye);
+            if (_actors.Count == 0 && _puts.Count == 0 && _hung.Count == 0) return;
+            if (_actors.Count > 0) LookFor(t, eye);
             for (int i = 0; i < _standIns.Count; i++)
             {
                 StandIn s = _standIns[i];
@@ -859,9 +930,10 @@ namespace ForestOverlay.Game
                 else for (int k = 0; k < s.Off.Count; k++) if (s.Off[k] != null && s.Off[k].enabled) s.Off[k].enabled = false;
             }
             // The newest first, as in Clear: two can hold one log.
-            for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !_actors[i].Track.Shown(t)) Guard(_actors[i], t, true);
+            for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !Due(_actors[i], t)) Guard(_actors[i], t, true);
             for (int i = 0; i < _puts.Count; i++) HidePut(_puts[i], t);
-            for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && _actors[i].Track.Shown(t)) Guard(_actors[i], t, false);
+            for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && Due(_actors[i], t)) Guard(_actors[i], t, false);
+            _hung.Show(t, eye);
             HideAgain();
         }
 
@@ -879,7 +951,13 @@ namespace ForestOverlay.Game
                 // A piece flies on when what it was copied from has gone.
                 if (a.Target == null && !(a.Track.Sort == PartTrack.Piece && a.Copy != null)) { if (a.On) Forget(a); return; }
                 if (!a.On) { Hold(a); a.On = true; }
-                Pose(a, t);
+                if (a.Track.Sort == PartTrack.Clip && a.Track.Clips[0].T > a.Track.From && t < a.Track.Clips[0].T)
+                {
+                    // First read when it already played: the end it began from (a trap being set runs backwards).
+                    PoseClip(a, a.Track.Clips[0].State, a.Track.Clips[0].At < 0.5f ? 0f : 1f);
+                    return;
+                }
+                Pose(a, Mathf.Max(t, a.Track.From));
             }
             catch (Exception e)
             {
@@ -1126,6 +1204,12 @@ namespace ForestOverlay.Game
                     a.Model.Finish(a.Target, step > 1);
                     return;
                 }
+                if (step < 2)
+                {
+                    // Back before the run changed it.
+                    if (a.Skin != null) { a.Skin.sharedMaterial = a.SkinWas; a.Skin = null; }
+                    if (a.CopySkin != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }   // made anew below
+                }
                 bool want = step > 0, live = a.Target.activeInHierarchy;
                 bool copy = want && !live;
                 if (!want && live) Hide(a);
@@ -1189,8 +1273,9 @@ namespace ForestOverlay.Game
                 return;
             }
             AnimationState s = a.Legacy[state];
-            if (s == null || at == a.Shown) return;
+            if (s == null || at == a.Shown && state == a.ClipNow) return;
             a.Shown = at;
+            a.ClipNow = state;
             a.Legacy.enabled = true;
             s.enabled = true;
             s.weight = 1f;

@@ -31,6 +31,8 @@ namespace ForestOverlay.Data
         public const string Clip = "clip";     // an animation's state and time
         public const string Switch = "on";     // 0 = not drawn, 1 = drawn, more = in which of the table's materials
 
+        public const string Hung = "hung";     // what hangs on it or grows in it, as a picture (HungState)
+
         public int Id;
         public string Sort = "", Owner = "", Key = "", Path = "";
         public Vector3 P;
@@ -41,7 +43,7 @@ namespace ForestOverlay.Data
 
         public MovePath Way;          // Move, Piece, Size
         public SkyLine Line;          // Share
-        public KeyList<ClipKey> Clips;   // Clip
+        public KeyList<ClipKey> Clips;   // Clip; Hung: the picture as the state
         public KeyList<SkyKey> Steps;   // Switch
 
         private ClipKey _read;
@@ -52,7 +54,7 @@ namespace ForestOverlay.Data
             Sort = sort;
             if (sort == Move || sort == Piece || sort == Size) Way = new MovePath();
             else if (sort == Share) Line = new SkyLine("", 0.01f);
-            else if (sort == Clip) Clips = new KeyList<ClipKey>(4);
+            else if (sort == Clip || sort == Hung) Clips = new KeyList<ClipKey>(4);
             else if (sort == Switch) Steps = new KeyList<SkyKey>(4);
         }
 
@@ -92,6 +94,20 @@ namespace ForestOverlay.Data
             if (!fits) Clips.Add(now);
             _read = now;
             _any = true;
+        }
+
+        /// More pictures of one rack than a run takes.
+        public const int MaxHung = 300;
+
+        public void AddHung(float t, string state)
+        {
+            int n = Clips.Count;
+            if (n >= MaxHung || n > 0 && Clips[n - 1].State == state) return;
+            ClipKey k;
+            k.T = ActorSet.KeyTime(t);
+            k.State = state;
+            k.At = k.Rate = 0f;
+            Clips.Add(k);
         }
 
         /// It went from sight where it was last read: no state from there on, and the next reading begins anew.
@@ -167,14 +183,14 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The world's parts a run set moving (T-1211 on; docs/decisions.md
     // *Replays: the world's changes*). A part is in the run from the moment
-    // the game first moves it; before that the replay leaves it as the
-    // watcher's world has it. Own lines in the .run, which older readers and
+    // the game first moves it; before that the replay shows it as
+    // that moment found it. Own lines in the .run, which older readers and
     // the site skip:
     //
     //   wp|<id>|<sort>|<owner>|<key>|<path>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>   a part from t on
     //   wk|<id>|<t>|<value>                                    a share, or on / off
     //   wk|<id>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>            its way, key to key
-    //   wk|<id>|<t>|<state>|<at>|<rate>                        an animation from t on
+    //   wk|<id>|<t>|<state>|<at>|<rate>                        an animation from t on; what hangs there (HungState)
     //   we|<id>|<t>                                            it was gone
     // ------------------------------------------------------------------
     public sealed class PartSet

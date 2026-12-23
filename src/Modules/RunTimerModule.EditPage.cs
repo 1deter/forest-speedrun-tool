@@ -109,7 +109,12 @@ namespace ForestOverlay.Modules
         private int DeltaDecimalsNow() { return Mathf.Clamp(DeltaDecimals.Value, 0, 3); }
         private void SetDeltaDecimals(int dd) { if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; } }
         private float OpacityNow() { return Opacity; }
-        private GUIContent OpacityShownNow() { return _opacityText; }
+        private GUIContent OpacityShownNow()
+        {
+            int op = Mathf.RoundToInt(Opacity * 100f);   // worded here, not where the page draws: the command line reads it from anywhere
+            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op + "%"; }   // the mock reads 62% (T-0895)
+            return _opacityText;
+        }
         private void SetOpacity(float op)
         {
             // Written half a second after the last move (FlushSplitSettings).

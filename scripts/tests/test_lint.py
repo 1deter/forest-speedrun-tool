@@ -714,6 +714,29 @@ class WebRequests(unittest.TestCase):
         self.assertEqual(text(L.check_web_requests(hits)), "")
 
 
+class HarmonyIds(unittest.TestCase):
+    def test_ids_from_the_guid_pass(self):
+        for good in ('_h = new Harmony(harmonyId + ".x");', "_h = new Harmony(_harmonyId);", 'new Harmony(OverlayPlugin.PluginGuid + ".x")',
+                     '_harmonyId = harmonyId + ".profiler";', '// new Harmony("a.b")', "if (harmonyId == null) return;",
+                     "HarmonyMethod m = new HarmonyMethod(x);"):
+            self.assertEqual(L.harmony_id_hits("src/A.cs", good), [], good)
+
+    def test_other_ids_hit(self):
+        for bad in ('_h = new Harmony("forestoverlay.nightswap");', "new Harmony(name)", '_harmonyId = "forest";',
+                    "Harmony.CreateAndPatchAll(typeof(A));", 'new Harmony("com.deter.forestoverlay.x")'):
+            self.assertEqual(len(L.harmony_id_hits("src/A.cs", bad)), 1, bad)
+
+    def test_fails_with_fix_text(self):
+        out = text(L.check_harmony_ids([("src/A.cs", 2, "new Harmony(x)")]))
+        self.assertIn("ERROR: src/A.cs:2 makes a Harmony whose id is not the plugin's", out)
+        self.assertIn("FIX: start the id with OverlayPlugin.PluginGuid", out)
+
+    def test_every_id_of_ours_passes(self):
+        texts = L.src_texts()
+        self.assertGreater(sum(len(L.HARMONY_NEW.findall(t)) for _, t in texts), 30)
+        self.assertEqual(text(L.check_harmony_ids([h for p, t in texts for h in L.harmony_id_hits(p, t)])), "")
+
+
 MOVE_SRC = """class M {
     private string Good(Vector3 to)
     {

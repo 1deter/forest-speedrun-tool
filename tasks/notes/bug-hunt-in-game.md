@@ -147,3 +147,15 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 
 - Game closed: rename my-segments.txt to my-segments.txt.bak and hold it open in PowerShell (`$f=[IO.File]::Open(path,'Open','ReadWrite','None')`). Start the game: the spots are missing from the list. Add a spot: not saved. `$f.Close()`, change the new spot: all the old spots are back in the list and in the file.
 - locations/my-spots.txt read-only with a line of a spot that was edited since: delete that spot: "Delete not saved."; restart the game: it is there with its edits.
+
+## T-1395 The run timer on a long run
+
+- Uploads off. Start a timed spot and a phone stopwatch together, stand still for 40 minutes, stop both: they agree to your reaction time (about 0.5 s).
+
+## T-1595 A slowed-down replay late in a long run
+
+- Watch a run longer than 70 minutes (the 40-minute stopwatch run of T-1395 left to go on will do), uploads off. Seek past 1:10:00, speed 0.1x: over 60 s on a stopwatch the replay's clock moves on 6 s (it was off before, most at a high frame rate). The same at 0.25x: 15 s. The body and the camera move evenly, sounds do not cut.
+
+## T-1596 A replay does not mark the session as modded
+
+- Practice file on, uploads off: WATCH any run to its end, ESC, wait 10 s. No "Mods: other code is running" line in the log, no "Mods:" on the HUD. Finish a spot run: its saved .run file has no "Mods Detected" line.

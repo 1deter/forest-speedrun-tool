@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-340 prefixes from 1806 log calls.
+342 prefixes from 1809 log calls.
 
 ## `ActionRecorder`
 
@@ -1471,6 +1471,13 @@ Written by LogStore.cs; info / warning.
 - info `Logs in the inventory: stored <what> (<sb>).`
 - warning `Logs in the inventory: unpatch: <ex.Message>`
 
+## `Making the ground solid failed`
+
+Meaning: The player's terrain collision could not be switched back on for a teleport to the surface (T-1593).
+Written by PlayerTeleport.cs; warning.
+
+- warning `Making the ground solid failed: <..>`
+
 ## `Map`
 
 Meaning: The Map tab's terrain relief: being made, done, or why not.
@@ -1976,6 +1983,13 @@ Written by PlayerStateReader.cs; info.
 
 - info `PlayerStats bound: <_channels.Length> state channels.`
 
+## `PlayerStats.IgnoreCollisionWithTerrain not found`
+
+Meaning: The game call that makes the ground solid again after the sinkhole is missing (a game update?).
+Written by PlayerTeleport.cs; warning.
+
+- warning `PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.`
+
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
@@ -2415,11 +2429,12 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 ## `Replay parts`
 
 Meaning: Doors, lifts, what breaks, fires, traps, rides and cutscene props in a replay (T-1211 to T-1215): which kinds the recording watches, how many parts of a run are found here, or which one is not shown and why.
-Written by PartStage.cs, PartWatch.cs; info / warning.
+Written by HungStage.cs, PartStage.cs, PartWatch.cs; info / warning.
 
+- warning `Replay parts: not shown on a rack or in a garden, not in this game: <..>.`
 - info `Replay parts: <_puts.Count> building(s) of the run still stand here, not drawn before the run built them.`
 - warning `Replay parts: <what>.`
-- info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in<..>.`
+- info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in, <_hung.Count> rack(s) and garden(s) changed<..>.`
 - info `Replay parts: <Status>.`
 - warning `Replay parts: something is missing from the recording, <..>: <e.Message>`
 

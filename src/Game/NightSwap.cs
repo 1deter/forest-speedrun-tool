@@ -96,7 +96,7 @@ namespace ForestOverlay.Game
         private void Install()
         {
             if (_harmony != null) return;
-            _harmony = new Harmony("forestoverlay.nightswap");
+            _harmony = new Harmony(OverlayPlugin.PluginGuid + ".nightswap");
             string missing = "";
             Type clock = GameBridge.FindGameType("Clock");
             _dark = clock != null ? clock.GetField("Dark", Any) : null;

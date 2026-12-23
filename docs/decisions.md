@@ -3565,6 +3565,11 @@ finish counts as a new best.
 - **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
   is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
   of the Take key: else the game may only have unloaded it.
+- **What hangs on a rack or grows in a garden is in the run as a picture**
+  (T-1583; thread's choice): the game makes a copy in that moment, so nothing in
+  the watcher's world is it. Meshes and materials by name with their places
+  (`Data/HungState`), a new one when it changes; the replay draws them from its
+  first second on and hides what the watcher's own rack or garden has there.
 - **The game's health dial shows the runner's values** in every view (author,
   2026-12-22; T-1219; how: thread's choice). A stripped copy of each piece
   hangs beside the game's own, which stays as the game writes it but at no
@@ -4047,7 +4052,7 @@ The thread's own calls where the mock left it open, his to change:
 - `show` has colliders and triggers, not zones: the Zones row itself is held
   off the Views page (T-0916).
 - `set` offers what the pages offer: a tick, a choice, a slider, by its label
-  ("timer opacity" for Edit HUD's); not action rows, nor the picked value's
+  ("timer backdrop" for Edit HUD's); not action rows, nor the picked value's
   or spot's own pages. A greyed row refuses.
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
@@ -4090,3 +4095,11 @@ The thread's own calls where the mock left it open, his to change:
 - A named command is letters and digits and cannot take one of ours' names;
   naming it again replaces it. Both kinds are kept in
   `config/ForestOverlay/commands.txt`, as typed; RECENT lasts one session.
+
+## The run timer keeps real time on long runs (author, 2026-12-23, decision card; T-1395)
+
+Fixed before 1.0: the run clock and its load time are summed as doubles. Each
+frame was added to a float, which rounds: a simulated even 144 fps was 20.9 s
+short after an hour, and how much depended on the frame rate. Runs over about
+30 minutes now read slightly differently from before and the same on every PC.
+Times already saved stay as they are; nothing recomputes them.

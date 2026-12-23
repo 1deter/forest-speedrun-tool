@@ -76,6 +76,7 @@ namespace ForestOverlay.Game
     //   held    an object the runner carries, while it is on
     //   scene   a cutscene's prop or person: `scene:<member>><resource>`, made from
     //           that resource while it plays, held by the member (or none is known)
+    //   hung    whatever is drawn below it is put there and taken away by the game: the picture itself
     //   inside  the prefabs one of which appears under `InsidePos`
     // In a run a key names one object: `<member>`, `<member>#<n>` for the
     // n-th of a list, `<member>*<prefab>:<n>` for the n-th body of a prefab.
@@ -149,7 +150,9 @@ namespace ForestOverlay.Game
             Built(Beside(Of("RainCollector", "", "on:_waterGO,size:_waterGO", 2f))),
             Built(Beside(Of("TreesapSource", "", "on:_fillRenderer,move:_fillRenderer,size:_fillRenderer", 2f))),
             Built(Beside(Of("ItemSource", "", "on:_fillRenderers", 2f))),
-            Beside(Of("GardenDirtPile", "", "on:_plantRenderer,size:_plantRenderer", 2f)),
+            // A seed is a new thing in the garden, an item on a weapon rack a copy made as it is hung.
+            Beside(Of("Garden", "SpawnDirtPile", "hung:GrowSpots", 2f)),
+            Beside(Of("WeaponRackSlot", "", "hung:_storedItemGO", 2f)),
             Built(Beside(Of("rockThrowerItemHolder", "", "on:ItemsRender", 2f))),
             Built(Beside(Of("rockThrowerAnimEvents", "throwRocks", "clip:.,on:rockAmmo", 4f))),
             Built(Beside(Of("ItemHolder", "", "on:ItemsRender", 2f))),

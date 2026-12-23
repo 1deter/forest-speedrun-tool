@@ -31,6 +31,7 @@ on:
       - 'src/Data/AttemptChain.cs'
       - 'src/Data/AttemptOwners.cs'
       - 'src/Data/OwnRunData.cs'
+      - 'src/Data/ExternalMods.cs'
       - 'src/Data/RunAudit.cs'
       - 'src/Data/RunReport.cs'
       - 'src/Data/RunPreset.cs'

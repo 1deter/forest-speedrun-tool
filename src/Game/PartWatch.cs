@@ -47,6 +47,10 @@ namespace ForestOverlay.Game
             public Material[] Skins;
             public PartTrack Track;
             public bool Done;
+            // Hung: where its things stood when the picture was made, and at the last look.
+            public int Where, Seen, Still;
+            public bool Met;
+            public float LookNext;
             // The last reading that counted, and when it still held (the run's time).
             public Vector3 P;
             public Quaternion R;
@@ -103,6 +107,8 @@ namespace ForestOverlay.Game
         private const float TakeReach = 5f, TakeFor = 1.5f;
         private const int MaxFollowed = 256;
         private const float NearEvery = 0.5f, NearReach = 3f;
+        private const float HungEvery = 0.1f;
+        private const int HungStill = 5;           // looks at one place before a rack that moved stands again
         private const float NewFor = 0.25f;        // seconds until a new building's colliders are surely there: a few physics steps
         private const int RootLooks = 3;
         private const int NewANear = 16;           // colliders asked for the first time, each look
@@ -119,6 +125,8 @@ namespace ForestOverlay.Game
         // How each log stood when it first moved in this run: its name in the
         // recording, also once a gate stands open.
         private static readonly Dictionary<int, Pose> First = new Dictionary<int, Pose>();
+        // A rack's slot can move with what it holds: known by itself in this run.
+        private static readonly Dictionary<int, PartTrack> HungOn = new Dictionary<int, PartTrack>();
         private static readonly List<Spot> New = new List<Spot>();
         private static readonly List<Component> Parts = new List<Component>();
         private static readonly List<PartKind> NewKinds = new List<PartKind>();
@@ -203,6 +211,7 @@ namespace ForestOverlay.Game
             New.Clear();
             OwnerOf.Clear();
             First.Clear();
+            HungOn.Clear();
             Lost.Clear();
             LostSlots.Clear();
             _taken = 0;
@@ -289,6 +298,21 @@ namespace ForestOverlay.Game
             if (sort == PartTrack.Share)
             {
                 Add(f, sort, member, f.Owner.transform).V = _share != null ? _share(f.Owner) : 0f;
+                return;
+            }
+            if (sort == PartTrack.Hung)
+            {
+                Slot h = Add(f, sort, member, f.Owner.transform);
+                PartTrack known;
+                if (HungOn.TryGetValue(f.Owner.GetInstanceID(), out known) && known.Until == float.MaxValue)
+                {
+                    h.Track = known;
+                    h.P = known.P;
+                    h.R = new Quaternion(known.R.X, known.R.Y, known.R.Z, known.R.W);
+                }
+                HungReader.Stamp(f.Owner, member, out h.Hash, out h.Where);
+                h.Seen = h.Where;
+                h.State = HungReader.State(f.Owner, member, h.P, h.R);
                 return;
             }
             string[] skins = null;
@@ -484,6 +508,7 @@ namespace ForestOverlay.Game
                 return true;
             }
             if (s.At == null) { Left(f, s, set, t); return true; }
+            if (s.Sort == PartTrack.Hung) return ReadHung(f, s, set, t);
             bool changed = false;
             if (s.Sort == PartTrack.Piece || s.Sort == "held")
             {
@@ -558,6 +583,50 @@ namespace ForestOverlay.Game
             s.Moving = changed;
             s.LastT = t;
             return changed;
+        }
+
+        private static bool ReadHung(Follow f, Slot s, PartSet set, float t)
+        {
+            if (Time.unscaledTime < s.LookNext) return false;
+            s.LookNext = Time.unscaledTime + HungEvery;
+            int what, where;
+            HungReader.Stamp(f.Owner, s.Key, out what, out where);
+            if (!s.Met)
+            {
+                // Met before in this run, perhaps as another object (a load): what it held then is
+                // what the run knows, and what grew or went since comes in now.
+                s.Met = true;
+                if (s.Track == null && (s.Track = set.Find(s.Sort, f.Kind.Owner, s.Key, s.P)) != null)
+                {
+                    Turn r = s.Track.R;
+                    s.P = s.Track.P;
+                    s.R = new Quaternion(r.X, r.Y, r.Z, r.W);
+                    HungOn[f.Owner.GetInstanceID()] = s.Track;
+                }
+                if (s.Track != null && s.Track.Clips.Count > 0)
+                {
+                    s.State = s.Track.Clips[s.Track.Clips.Count - 1].State;
+                    s.Hash = ~what;
+                }
+            }
+            s.Still = where == s.Seen ? s.Still + 1 : 0;
+            s.Seen = where;
+            if (what == s.Hash && where == s.Where) { s.LastT = t; return false; }
+            // Under way with its rack (a raft): one picture when it stands again, and never so many that a change finds no place.
+            if (what == s.Hash && (s.Still < HungStill || s.Track != null && s.Track.Clips.Count >= PartTrack.MaxHung / 2)) return s.Still < HungStill;
+            string state = HungReader.State(f.Owner, s.Key, s.P, s.R);
+            s.Hash = what;
+            s.Where = where;
+            if (state == s.State) { s.LastT = t; return false; }
+            if (TrackOf(f, s, set) != null)
+            {
+                HungOn[f.Owner.GetInstanceID()] = s.Track;
+                s.Track.AddHung(s.LastT, s.State);
+                s.Track.AddHung(t, state);
+            }
+            s.State = state;
+            s.LastT = t;
+            return true;
         }
 
         // The game took it away.

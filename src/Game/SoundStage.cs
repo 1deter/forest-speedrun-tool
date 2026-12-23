@@ -57,8 +57,7 @@ namespace ForestOverlay.Game
             if (_set == null) return;
             float prev = _prev;
             _prev = t;
-            bool plays = PropPlay.Plays(prev, t, played);
-            bool runs = plays && t > prev;
+            bool runs = PropPlay.Runs(prev, t, played);
 
             if (runs)
             {
