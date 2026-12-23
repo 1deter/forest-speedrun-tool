@@ -51,6 +51,14 @@ namespace ForestOverlay.Game
             public readonly List<Actor> For = new List<Actor>();
         }
 
+        // A door's leaf the player's body pushes: held still while any of its logs is posed.
+        private sealed class Leaf
+        {
+            public Rigidbody Body;
+            public bool Kinematic;
+            public int Logs;
+        }
+
         private sealed class Actor
         {
             public PartTrack Track;
@@ -79,6 +87,7 @@ namespace ForestOverlay.Game
             public Quaternion Turned;
             public Rigidbody Body;
             public bool Kinematic, Enabled, Locked;
+            public Leaf Hangs;            // the body its log hangs on
             public float Share, Speed, At;
             public object State;
             public int Hash;
@@ -780,8 +789,9 @@ namespace ForestOverlay.Game
         }
 
         // The live thing went (its scene did): nothing to put back.
-        private static void Forget(Actor a)
+        private void Forget(Actor a)
         {
+            LetGo(a);
             a.On = a.Hidden = false;
             if (a.Copy != null) UnityEngine.Object.Destroy(a.Copy);
             a.Copy = null;
@@ -793,7 +803,7 @@ namespace ForestOverlay.Game
         }
 
         // How it is found, before the first change.
-        private static void Hold(Actor a)
+        private void Hold(Actor a)
         {
             a.Shown = float.NaN;
             if (a.Track.Sort == PartTrack.Piece) return;
@@ -807,6 +817,7 @@ namespace ForestOverlay.Game
                 a.Body = a.Target.GetComponent<Rigidbody>();
                 a.Kinematic = a.Body != null && a.Body.isKinematic;
                 if (a.Body != null) a.Body.isKinematic = true;
+                else if (a.Kind.Arc > 0f) HoldLeaf(a);
             }
             else if (a.Track.Sort == PartTrack.Share)
             {
@@ -857,6 +868,35 @@ namespace ForestOverlay.Game
             }
         }
 
+        private readonly List<Leaf> _leaves = new List<Leaf>();
+
+        private void HoldLeaf(Actor a)
+        {
+            Rigidbody body = a.Target.GetComponentInParent<Rigidbody>();
+            if (body == null || a.Hangs != null) return;
+            for (int i = 0; i < _leaves.Count && a.Hangs == null; i++) if (ReferenceEquals(_leaves[i].Body, body)) a.Hangs = _leaves[i];
+            if (a.Hangs == null)
+            {
+                a.Hangs = new Leaf();
+                a.Hangs.Body = body;
+                a.Hangs.Kinematic = body.isKinematic;
+                _leaves.Add(a.Hangs);
+                body.isKinematic = true;
+            }
+            a.Hangs.Logs++;
+        }
+
+        // With its last log the leaf is as it was found.
+        private void LetGo(Actor a)
+        {
+            Leaf leaf = a.Hangs;
+            if (leaf == null) return;
+            a.Hangs = null;
+            if (--leaf.Logs > 0) return;
+            _leaves.Remove(leaf);
+            if (leaf.Body != null) leaf.Body.isKinematic = leaf.Kinematic;
+        }
+
         private void Release(Actor a)
         {
             bool was = a.On;
@@ -867,7 +907,7 @@ namespace ForestOverlay.Game
             if (a.Skin != null) a.Skin.sharedMaterial = a.SkinWas;
             a.Skin = a.CopySkin = null;
             if (a.Model != null) a.Model.Finish(a.Target, false);
-            if (!was || a.Target == null) return;
+            if (!was || a.Target == null) { LetGo(a); return; }
             if (a.Track.Sort == PartTrack.Size) a.Target.transform.localScale = a.Place;
             else if (a.Track.Sort == PartTrack.Move)
             {
@@ -884,6 +924,7 @@ namespace ForestOverlay.Game
                     a.Body.rotation = at.rotation;
                     a.Body.isKinematic = a.Kinematic;
                 }
+                LetGo(a);
             }
             else if (a.Track.Sort == PartTrack.Share)
             {

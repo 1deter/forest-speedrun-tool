@@ -102,7 +102,7 @@ namespace ForestOverlay.Game
             Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
             // The script sits on the trigger beside the leaves; a gate has one leaf or two. Log by log, as a gate or door built in the run is only known by its logs.
             New(Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f)),
-            New(Swings(Each(Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "tilt:_target/%r,tilt:_targetRb/%r", 3f)))), 2f)),
+            New(Swings(Each(Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "tilt:_target/%r,tilt:_targetRb/%r", 3f)))), 6f)),
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
             Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
