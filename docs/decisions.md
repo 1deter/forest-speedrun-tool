@@ -3989,3 +3989,11 @@ autosplitter splits late: it sees an item only once it is in the bag.
   a zone row asks first ("Replace this zone?"): the zone is gone with it. A build before this one does not read `item <id> change`
   (it warns and drops that checkpoint), so a spot made here and fetched by
   an older build loses its item splits until that build updates.
+
+## The run timer keeps real time on long runs (author, 2026-12-23, decision card; T-1395)
+
+Fixed before 1.0: the run clock and its load time are summed as doubles. Each
+frame was added to a float, which rounds: a simulated even 144 fps was 20.9 s
+short after an hour, and how much depended on the frame rate. Runs over about
+30 minutes now read slightly differently from before and the same on every PC.
+Times already saved stay as they are; nothing recomputes them.
