@@ -251,6 +251,7 @@ namespace ForestOverlay.Game
             public bool Solid;
             public ShadowCastingMode Shadows;
             public bool Receives;
+            public int Layer;         // before it was finished
             public bool Finished;     // a blueprint's piece already put in
         }
 
@@ -380,8 +381,8 @@ namespace ForestOverlay.Game
                     else if (look == BuildingLook.Blueprint) m = mats.Blueprints(p.Own.Length) ?? p.Own;
                     p.R.sharedMaterials = m;
                     p.R.SetPropertyBlock(null);
-                    p.R.shadowCastingMode = real ? p.Shadows : ShadowCastingMode.Off;
-                    p.R.receiveShadows = real && p.Receives;
+                    p.R.shadowCastingMode = real || p.Finished ? p.Shadows : ShadowCastingMode.Off;
+                    p.R.receiveShadows = (real || p.Finished) && p.Receives;
                 }
             }
             if (Holder.activeSelf != on) Holder.SetActive(on);
@@ -427,6 +428,9 @@ namespace ForestOverlay.Game
             {
                 Part p = _parts[i];
                 if (p.R == null || p.Finished == on || !ReferenceEquals(p.R.gameObject, piece)) continue;
+                // As the game does it: a blueprint's own layer gets no sun.
+                if (on) p.Layer = piece.layer;
+                piece.layer = on ? PartTable.BuiltLayer : p.Layer;
                 p.Finished = on;
                 _look = BuildingLook.None;   // put on at the next Show
             }

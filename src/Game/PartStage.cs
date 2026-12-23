@@ -97,6 +97,7 @@ namespace ForestOverlay.Game
             public Put Under;             // the run's building it is seen on, there from that one's time on
             public Component Owner;
             public Component Mine;        // the live owner, while a stand-in is made for it
+            public float Away;            // a gate's log: how far from its recorded place it is here
             public GameObject Target;
             // As found, for the way back.
             public Transform Parent;
@@ -213,6 +214,7 @@ namespace ForestOverlay.Game
                 _actors.Add(a);
                 a.Skins = PartTable.Materials(t.Owner, a.Member);
             }
+            Together();
             _hung.Make();
             for (int i = 0; i < _actors.Count; i++)
                 if (_actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
@@ -348,6 +350,36 @@ namespace ForestOverlay.Game
                 if (best == null && names < 2 && c.name == Last(a.Track.Path) && TransformPath.Of(c.transform) == a.Track.Path) { named = c; names++; }
             }
             return best != null ? best : names == 1 ? named : null;
+        }
+
+        // The outer logs of a gate that stands the other way here are further off than the
+        // gate beside it may be. Of one leaf the log nearest its hinge knows whose they all
+        // are: as far from it as in the run.
+        private void Together()
+        {
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                if (a.Kind.Arc <= 0f || !a.Kind.Each || a.Track.Sort != PartTrack.Move) continue;
+                a.Away = a.Owner != null ? (PlaceOf(a, a.Owner) - a.Track.P).magnitude : float.MaxValue;
+            }
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor a = _actors[i];
+                if (a.Kind.Arc <= 0f || !a.Kind.Each || a.Track.Sort != PartTrack.Move) continue;
+                float best = a.Away;
+                Component owner = a.Owner;
+                for (int k = 0; k < _actors.Count; k++)
+                {
+                    Actor b = _actors[k];
+                    if (b == a || b.Kind != a.Kind || b.Track.Sort != PartTrack.Move || b.Owner == null || b.Away >= best || b.Track.Path != a.Track.Path || Mathf.Abs(b.Track.From - a.Track.From) > 1f) continue;
+                    float here = (PlaceOf(a, b.Owner) - PlaceOf(b, b.Owner)).magnitude, then = (a.Track.P - b.Track.P).magnitude;
+                    if (Mathf.Abs(here - then) > 0.05f) continue;
+                    best = b.Away;
+                    owner = b.Owner;
+                }
+                a.Owner = owner;
+            }
         }
 
         private bool At(Actor a, Component owner)
@@ -1211,10 +1243,16 @@ namespace ForestOverlay.Game
                     if (a.CopySkin != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }   // made anew below
                 }
                 bool want = step > 0, live = a.Target.activeInHierarchy;
-                bool copy = want && !live;
-                if (!want && live) Hide(a);
+                // A piece put into a blueprint is on another layer too: a copy has it, the live one is left as it is.
+                bool put = step > 1 && a.Kind.Owner == PartTable.Blueprint;
+                bool copy = want && (!live || put);
+                if (live && (!want || put)) Hide(a);
                 else if (a.Hidden) Draw(a);
-                if (copy && a.Copy == null) a.Copy = CopyOf(a.Target, false);
+                if (copy && a.Copy == null)
+                {
+                    a.Copy = CopyOf(a.Target, false);
+                    if (put) foreach (Transform one in a.Copy.GetComponentsInChildren<Transform>(true)) one.gameObject.layer = PartTable.BuiltLayer;
+                }
                 if (copy)
                 {
                     // It may be on something that moves.
