@@ -3751,7 +3751,9 @@ and nulls `LodBase.CurrentLodTransform`; the LOD's next `RefreshLODs`
 sees it spawned with no view (`lodWasDestroyed`) and, as these answer
 `DestroyInsteadOfDisable = true`, **destroys the scene object**. None of
 them is in the save: a bush cut **before** a capture was back after its
-Full load. A copy of the scene object (under its parent with local values
+Full load. (A copy taken by a restore that cut a sapling again did not stand
+after the next restore, bridge 2026-12-23, cause not found; since T-1563 such a
+restore lays the scene object itself aside, inactive, and puts it back.) A copy of the scene object (under its parent with local values
 - `Instantiate` copies the local transform) spawns its own view and cuts
 like the original (bridge). `NatureKeeper` keeps such a copy under an
 inactive holder at each cut (prefixes on `BushDamage.CutDownReal` /
