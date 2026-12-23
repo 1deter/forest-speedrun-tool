@@ -519,7 +519,7 @@ concept before changing its feature. Where the code lives:
   refuses, and if the start then fails to restore or Esc cancels it, that run
   stays aborted; the replay key still refuses while a run is going. While a
   WATCHed attempt of another spot plays, the timer panel shows that spot from
-  your own attempts of it, your spot and run untouched (T-1284); an online run still being fetched as the overlay closes is
+  your own attempts of it, your spot and run untouched (T-1284); an online run still being fetched as the overlay closes or a run begins is
   kept, not played (T-1361); after a Full
   load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
