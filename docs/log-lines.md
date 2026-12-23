@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1760 log calls.
+338 prefixes from 1762 log calls.
 
 ## `ActionRecorder`
 
@@ -2359,10 +2359,12 @@ Meaning: The inventory screen a run recorded and a replay shows (T-1291): how mu
 Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay inventory: <n> material(s) of the run are not loaded here (<missing>); those parts show in their own.`
+- info `Replay inventory: <two> material name(s) of the run also belong to another one in the game (<twins>); the inventory's own is taken.`
 - info `Replay inventory: camera copied, field of view <..>, depth <..>, effects:<..>.`
 - info `Replay inventory: copy made in <..> ms, <_parts.Count> of <set.Parts.Count> recorded part(s)<..>, <set.Count> change(s).`
 - warning `Replay inventory: not shown, <why>.`
 - warning `Replay inventory: not shown, not found in the game: <..>.`
+- info `Replay inventory: the items' other materials are not found in the game, by name among all then.`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
