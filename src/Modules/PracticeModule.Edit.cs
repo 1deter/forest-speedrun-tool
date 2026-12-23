@@ -92,8 +92,7 @@ namespace ForestOverlay.Modules
                                            ClockText = new GUIContent("Clock"), OnSiteText = new GUIContent("On the site"), ZonesRowText = new GUIContent("Zones"),
                                            NameEndText = new GUIContent("End"), AddCheckpointText = new GUIContent("+  Checkpoint"),
                                            EditInWorldWord = new GUIContent("EDIT IN THE WORLD"), SaveHereWord = new GUIContent("SAVE HERE"),
-                                           UpWord = new GUIContent("UP"), DownWord = new GUIContent("DOWN"), MoreHead = new GUIContent("MORE"),
-                                           MoreOpenHead = new GUIContent("MORE  -  OLD SETTINGS KEPT HERE");
+                                           UpWord = new GUIContent("UP"), DownWord = new GUIContent("DOWN"), MoreHead = new GUIContent("MORE");
         private static readonly GUIContent KindZone = new GUIContent("ZONE"), KindItem = new GUIContent("ITEM"), KindEvent = new GUIContent("EVENT"),
                                            KindKey = new GUIContent("KEY"), KindNone = new GUIContent("NOT SET"), TagEnd = new GUIContent("END"),
                                            ClockFirstInput = new GUIContent("STARTS ON FIRST INPUT"), Cross = new GUIContent("\u00d7"),
@@ -590,7 +589,7 @@ namespace ForestOverlay.Modules
         private float DrawMore(float y, float cw, RowLook k, Segment s)
         {
             Rect band = new Rect(0f, y + MenuRows.BandGap, cw, MenuRows.BandH);
-            y = MenuRows.Band(0f, y, cw, _edMore ? MoreOpenHead : MoreHead, MenuRows.BandGap);
+            y = MenuRows.Band(0f, y, cw, MoreHead, MenuRows.BandGap);
             if (MenuRows.Click(band)) _edMore = !_edMore;
             if (!_edMore) return y;
             y += 6f;
