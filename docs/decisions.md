@@ -4231,8 +4231,8 @@ thread's pick, for him to change after a look:
   overlay's own dropdowns and sliders, which are not the game's to copy. What
   they say is what the runner read: WINDOWED at Window mode, and the numbers
   the overlay puts at contrast and brightness.
-- **No run lines, markers or outlines of ours while it is up** (T-1671): they
-  lay over the menu.
+- **Nothing of ours is drawn into the world while it is up** (T-1671): run
+  lines, markers, outlines, hitboxes, paint and zones lay over the menu.
 - **The cursor is the pointing hand** the player has there: the picture the
   game gives the system's cursor, 32 pixels high at any resolution.
 - **What was opened of the overlay itself is not in it**: then only the blurred
