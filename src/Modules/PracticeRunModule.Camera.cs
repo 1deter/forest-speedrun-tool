@@ -128,6 +128,7 @@ namespace ForestOverlay.Modules
             _screenFx.Log = ctx.Log;
             _animReader = new AnimReader(ctx.Inventory, ctx.Log);
             _timer.Run.Recorder.AnimSource = ReadAnim;
+            _timer.Run.Recorder.BodySource = AnimReader.BodyPlace;
         }
 
         /// The arms' animator state read while a run records (the `ak|` /
@@ -240,7 +241,7 @@ namespace ForestOverlay.Modules
             StartReplayProps(src);
             SetCamStatus("");
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
-                            src.Looks.Count + " look sample(s), " + (src.Screen != null ? src.Screen.Keys.Count : 0) + " screen change(s), " + src.Samples.Count + " position(s), view " +
+                            src.Looks.Count + " look sample(s), " + (src.BodyLag != null ? src.BodyLag.Keys.Count : 0) + " body place(s), " + (src.Screen != null ? src.Screen.Keys.Count : 0) + " screen change(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
             _cursorFree = false;   // locked: the key row names RIGHT CLICK CURSOR (T-0783)
             ResetBarTuck();
@@ -565,13 +566,14 @@ namespace ForestOverlay.Modules
             bool pose = ReplayCamera.PoseAt(Watched, t, _ghostYaw, out g);
             if (pose) _ghostYaw = g.Yaw;
             _lines.GhostPosition = exact && pose ? g.P : position;
+            Vector3 body = _lines.GhostPosition + g.Lag;   // the figure stands where the run drew it, the marker where the player was
             bool inside = _camOn && _camView == ReplayView.FirstPerson;   // the camera is the ghost: TickArms has the copy
             if (inside) _figureShown = true;
-            else if (FigureLook && pose) _figureShown = ShowFigure(Watched, t, _lines.GhostPosition, g.Yaw, g.Pitch);
+            else if (FigureLook && pose) _figureShown = ShowFigure(Watched, t, body, g.Yaw, g.Pitch);
             _lines.HasGhost = !_figureShown;
             _lines.DrawFigure = FigureLook && pose && !_figureShown;
             _lines.FigureCount = _lines.DrawFigure
-                ? GhostFigure.Build(_lines.GhostPosition - new Vector3(0f, GhostBody.FeetBelow, 0f), g.Yaw, g.Pitch, ReplayCamera.FigureHeight(g), _lines.FigureVerts)
+                ? GhostFigure.Build(body - new Vector3(0f, GhostBody.FeetBelow, 0f), g.Yaw, g.Pitch, ReplayCamera.FigureHeight(g), _lines.FigureVerts)
                 : 0;
         }
 

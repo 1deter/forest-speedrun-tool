@@ -4197,6 +4197,22 @@ he has played with it:
 - The watcher's own lines go off screen for the replay (T-1130); the runner's
   are drawn at the game's own place, which this leaves free (T-1603, below).
 
+## The replay's camera trails as the run's did (T-1626, thread's call, 2026-12-23; not seen in game)
+
+The replay's camera was 0.12 to 0.25 m ahead of the run's while walking (PC,
+78abda40a). Not a time shift: the game eases the body, and the camera on it,
+after the player (game-notes *A copy of the player's body*), and the replay's
+copy stood on the player's position itself.
+- **New runs made with the practice file record it** (as they do the look and
+  the animation; a run of the run file alone has none of them) (`bl`, at the end of the frame with each position
+  sample) rather than the replay working the easing out: the game does not
+  ease on a rope, a ride or in a cutscene, and a teleport is its own case.
+  About 175 KB packed for an hour of running without a stop.
+- **Older runs stay as they were.** Working it out for them would put most of
+  a run right and some of it wrong, and nothing in the run says where.
+- The figure (also as a live ghost) and the third person view's middle go
+  with the body; the marker and the run line stay where the player was.
+
 ## The runner's bottom-left lines in a replay (T-1603, 2026-12-23)
 
 From I-0611; the author: the lines "keep as is", in the game's own place. How

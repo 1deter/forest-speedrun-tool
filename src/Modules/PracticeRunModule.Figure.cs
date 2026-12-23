@@ -222,7 +222,7 @@ namespace ForestOverlay.Modules
             Attempt src = Watched;
             if (src == null || src.Anim == null || !src.Anim.HasPose || !EnsureArms(src)) { HideFigure(); return false; }
             _arms.Show(true);
-            if (!PoseArms(src, _clock.T, g.P)) { HideFigure(); return false; }
+            if (!PoseArms(src, _clock.T, g.Body)) { HideFigure(); return false; }
             _arms.Look.Set(false, true);
             Quaternion look = Quaternion.Euler(target.Pitch, target.Yaw, screen.Roll);
             target.Position = src.Screen != null ? _arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake) : _arms.EyeAt(look);

@@ -15,7 +15,7 @@ namespace ForestOverlay.Tests
         {
             "anim", "ak", "af", "ay", "ah", "hp", "hs", "xs", "x", "xp", "xk", "xf", "xy", "xe", "xl", "xfull", "w",
             "o", "op", "oe", "ob", "yn", "y", "yp", "ye", "c", "cn", "cb", "cl", "cd", "ce", "wc", "ww",
-            "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "nm", "nl", "nt", "ng", "np", "nk", "nw", "nf", "ne", "qm", "q", "qi", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp", "hu", "hc", "ha", "hm", "hv", "uc", "ul", "uw", "us", "u", "up",
+            "bl", "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "nm", "nl", "nt", "ng", "np", "nk", "nw", "nf", "ne", "qm", "q", "qi", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp", "hu", "hc", "ha", "hm", "hv", "uc", "ul", "uw", "us", "u", "up",
         };
 
         private static string F(double v) { return ((float)v).ToString("F3", CultureInfo.InvariantCulture); }
@@ -88,6 +88,7 @@ namespace ForestOverlay.Tests
                 for (int i = 0; i < seconds * 2; i++) sb.Append("wc|" + name + "|" + F(i / 2.0) + "|" + F(name == "time" ? 123456 + i / 2.0 : r.NextDouble() * 300 - 20) + "\n");
             sb.Append("ww|Raining|Light|0.000\nww|None|Sunny|" + F(seconds / 2.0) + "\n");
 
+            for (int i = 0; i < seconds * 2; i++) sb.Append("bl|" + F(i / 2.0) + "|" + F(r.NextDouble() - 0.5) + "|0.000|-0.125\n");
             for (int i = 0; i < seconds * 2; i++) sb.Append("sx|" + F(i / 2.0) + "|" + i % 4 + "|0." + (1 + i % 9) + "00|0.250|0.000|0.000|0.000|0.000|0.000|0." + (1 + i % 9) + "00\n");
             sb.Append("la|0|shirt_mat\nla|1|mud\nlp|0|Tops/shirt\nlk|0.000|0=1,0,1\nlk|2.500|0=-\nls|1.500|0|0.10|0.20|0.30|0.40|0.50|0.60|0.70\n");
             sb.Append("hc|0.000|axe\nhu|1.000|axe|feather|1,2,3,0,0,0,1,1,1,1\nhc|2.000|axe\n");

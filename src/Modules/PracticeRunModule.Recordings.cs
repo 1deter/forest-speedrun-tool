@@ -117,6 +117,8 @@ namespace ForestOverlay.Modules
             _take.LookSource = ReadLook;
             _take.ScreenSource = ReadScreen;
             _take.AnimSource = ReadAnim;
+            _take.BodySource = AnimReader.BodyPlace;
+            _timer.FrameEnded += _take.BodyNow;
             _takeItems = new ItemCounter(ctx.Log, ctx.Inventory);   // its own: Fill keeps what it last saw
             _take.ItemSource = _takeItems.Fill;
             // The inputs and the quick slots, for recordings and spot runs alike.
@@ -149,6 +151,7 @@ namespace ForestOverlay.Modules
 
         private void ShutdownRecorder()
         {
+            _timer.FrameEnded -= _take.BodyNow;
             GameActions.ReplayHeld = null;
             GameActions.ReplayPressed = null;
             if (_take.State == RunRecorder.RunState.Running) FinishTake("the game closed");

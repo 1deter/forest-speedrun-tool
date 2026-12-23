@@ -28,6 +28,8 @@ namespace ForestOverlay.Modules
 
         private void InitActors(Core.ModuleContext ctx)
         {
+            _frameLoop = true;   // whatever is recorded: the body is read there too
+            ctx.Runner.StartCoroutine(AtFrameEnd());
             _recordActors = ctx.Config.Bind("Runs", "RecordActors", true,
                 "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, what is thrown, shot and dropped, the explosions, the sounds, the key prompts, the book and the inventory, " +
                 "so a replay can show them. Only reads the game. Off: runs record none of them, and their replays show none.");
@@ -41,8 +43,6 @@ namespace ForestOverlay.Modules
             // Read at the end of each frame, when the game has moved everyone (RunRecorder.
             // ActorsAtFrameEnd): in Update a cannibal was a frame behind, an animal sometimes.
             Run.Recorder.ActorsAtFrameEnd = true;
-            _actorsLoop = true;
-            ctx.Runner.StartCoroutine(ActorsAtFrameEnd());
             BreakWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PropWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             Run.Recorder.PropSource += Counted("thrown things", PropWatch.Read);
@@ -63,14 +63,27 @@ namespace ForestOverlay.Modules
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
 
-        private bool _actorsLoop;
+        private bool _frameLoop;
 
-        private System.Collections.IEnumerator ActorsAtFrameEnd()
+        /// A frame is drawn (a recording of the practice file reads its body then).
+        public event System.Action FrameEnded;
+
+        private System.Collections.IEnumerator AtFrameEnd()
         {
             WaitForEndOfFrame end = new WaitForEndOfFrame();
-            while (_actorsLoop)
+            while (_frameLoop)
             {
                 yield return end;
+                try
+                {
+                    Run.Recorder.BodyNow();
+                    if (FrameEnded != null) FrameEnded();
+                }
+                catch (System.Exception e)
+                {
+                    if (!_bodySaid) Ctx.Log.LogWarning("Replay camera: a frame's body was not read: " + e.GetType().Name + ": " + e.Message);
+                    _bodySaid = true;
+                }
                 Asked(AskedByTheRest);
                 try { Run.Recorder.ActorsNow(); }
                 catch (System.Exception e)
@@ -83,11 +96,11 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private bool _actorsLoopSaid;
+        private bool _actorsLoopSaid, _bodySaid;
 
         private void ShutdownActors()
         {
-            _actorsLoop = false;
+            _frameLoop = false;
             if (_breakWatch)
             {
                 BreakWatch.Uninstall();
