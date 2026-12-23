@@ -227,10 +227,19 @@ namespace ForestOverlay.Game
         /// A key is held for one of the game's hold bars now.
         public static bool Holding { get { return _alpha != null && _alpha() > 0f; } }
 
+        private static bool _bindTried;
+
         /// The script by which a part of the interface stands on something in the world; null = it has none.
         public static Component FollowOn(GameObject part)
         {
-            return _followType != null && part != null ? part.GetComponent(_followType) : null;
+            // The recorder is not installed with [Runs] RecordActors off; a replay needs this all the same.
+            if (_followType == null && !_bindTried)
+            {
+                _bindTried = true;
+                try { Bind(); }
+                catch (Exception) { }
+            }
+            return _followType != null && _target != null && part != null ? part.GetComponent(_followType) : null;
         }
 
         /// The place in the world it stands on now. False when it has none.

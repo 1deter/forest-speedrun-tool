@@ -2329,7 +2329,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 
 ## `Replay cards`
 
-Meaning: The game's cards over the inventory in a run and its replay (T-1281): which pieces the recorder found, how much was recorded, what the replay's copies have, or why they are not shown.
+Meaning: The game's cards over the inventory (T-1281) and what its HUD shows at a building (T-1520), in a run and its replay: which pieces the recorder found, how much was recorded, what the replay's copies have, or why they are not shown.
 Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay cards: not shown, <..>: <e.Message>`

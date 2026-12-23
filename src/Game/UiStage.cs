@@ -43,6 +43,7 @@ namespace ForestOverlay.Game
             public Transform Body;
             public Camera Cam;
             public PromptTrack Follow;   // how it follows; null = it does not
+            public bool Moved;           // pieces changed and are not put in their places yet
             public readonly List<Piece> Pieces = new List<Piece>();   // parents first
         }
 
@@ -78,8 +79,10 @@ namespace ForestOverlay.Game
                 GameObject root = UiWatch.RootOf(hud, i);
                 Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
+                Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
+                if (UiTrack.Follows(i) && follow == null) { said += " card " + i + " does not follow anything;"; continue; }
                 int missing;
-                Card c = Make(set, i, root, eye, out missing);
+                Card c = Make(set, i, root, eye, follow, out missing);
                 said += " card " + i + " with " + c.Pieces.Count + " piece(s)" + (missing > 0 ? ", " + missing + " not in the game" : "") + ", by " + eye.name + ";";
             }
             Pictures(hud);
@@ -87,7 +90,7 @@ namespace ForestOverlay.Game
             log.LogInfo("Replay cards:" + said + " " + _pictures.Count + " item picture(s), " + set.States.Count + " state(s) in " + set.Count + " change(s).");
         }
 
-        private Card Make(UiTrack set, int of, GameObject model, Camera eye, out int missing)
+        private Card Make(UiTrack set, int of, GameObject model, Camera eye, Component follow, out int missing)
         {
             Card c = new Card();
             c.Of = of;
@@ -122,10 +125,8 @@ namespace ForestOverlay.Game
             c.Cam.transform.localRotation = Quaternion.identity;
             if (of != UiTrack.Item && of != UiTrack.Clothes && !UiTrack.InWorld(of)) c.Cam.depth -= 0.5f;   // the cursor's copy has the same camera and lies over it
             c.Cam.enabled = true;   // with its object
-            if (UiTrack.Follows(of))
+            if (follow != null)
             {
-                Component follow = PromptWatch.FollowOn(model);
-                if (follow == null) throw new InvalidOperationException("card " + of + " does not follow anything");
                 c.Follow = new PromptTrack();
                 PromptWatch.FollowScreen(follow, c.Follow);
             }
@@ -212,7 +213,7 @@ namespace ForestOverlay.Game
         private void Show(Card c, float t, bool shown, Camera view)
         {
             if (c.Root == null) return;
-            bool any = false, changed = false;
+            bool any = false;
             for (int i = 0; shown && i < c.Pieces.Count; i++)
             {
                 Piece p = c.Pieces[i];
@@ -220,7 +221,7 @@ namespace ForestOverlay.Game
                 any |= state >= 0;
                 if (state == p.State) continue;
                 p.State = state;
-                changed = true;
+                c.Moved = true;   // kept while the card is not up: its place may be behind the eyes
                 if (p.On.enabled != state >= 0) p.On.enabled = state >= 0;
                 if (state >= 0) Fill(p, _set.States[state]);
             }
@@ -232,7 +233,8 @@ namespace ForestOverlay.Game
             {
                 if (!still) c.Body.localPosition = GameHud.Before(c.Cam, v.x, v.y, v.z);
                 // All of them again: one that moves takes those below it along.
-                if (changed) for (int i = 0; i < c.Pieces.Count; i++) if (c.Pieces[i].State >= 0) Put(c, c.Pieces[i], _set.States[c.Pieces[i].State]);
+                if (c.Moved) for (int i = 0; i < c.Pieces.Count; i++) if (c.Pieces[i].State >= 0) Put(c, c.Pieces[i], _set.States[c.Pieces[i].State]);
+                c.Moved = false;
             }
             if (c.Root.activeSelf != any) c.Root.SetActive(any);
         }
