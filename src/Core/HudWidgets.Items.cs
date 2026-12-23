@@ -112,7 +112,7 @@ namespace ForestOverlay.Core
             settings.ItemNames(_slotNames);
             if (ItemValues.FreeSlot(_slotNames) < 0)
             {
-                y += UiText.Draw(0f, y + 4f, w, FullText, UiKit.HintStyle) + 4f;
+                y += EditRows.Note(0f, y + 4f, w, FullText, false) + 4f;
                 return y;
             }
             return _adding ? DrawAdd(y, w, settings, host) : DrawPlus(y, w);
@@ -143,7 +143,7 @@ namespace ForestOverlay.Core
                     _catNoteFor = status;
                     _catNote.text = ItemWords.NoList(status);
                 }
-                y += UiText.Draw(0f, y + 4f, w, _catNote, UiKit.HintStyle) + 4f;
+                y += EditRows.Note(0f, y + 4f, w, _catNote, false) + 4f;
                 return DrawAddCancel(y);
             }
 
@@ -168,7 +168,7 @@ namespace ForestOverlay.Core
 
             if (_found.Count == 0)
             {
-                y += UiText.Draw(0f, y, w, NoMatchText, UiKit.HintStyle) + 2f;
+                y += EditRows.Note(0f, y, w, NoMatchText, false) + 2f;
                 return DrawAddCancel(y);
             }
             int last = Mathf.Min(_found.Count, _addTop + VisibleResults);

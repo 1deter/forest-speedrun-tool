@@ -48,14 +48,16 @@ namespace ForestOverlay.Data
 
         /// The black backing over the game while the overlay is open from the
         /// pause menu: never in Edit HUD, whose point is the game as it looks
-        /// in play (T-0805, mock T-0712-edithud).
-        public static bool Backing(bool overPause, WindowMode look)
+        /// in play (T-0805, mock T-0712-edithud). The question has it over the
+        /// world however it got there: opened at the title and carried into a
+        /// save, no pause menu is under it (T-1610).
+        public static bool Backing(bool overPause, WindowMode look, bool inWorld)
         {
-            return overPause && look != WindowMode.Edit;
+            return look != WindowMode.Edit && (overPause || (look == WindowMode.Ask && inWorld));
         }
 
-        /// True when the look changed: `rect` (the window as it is now, drag
-        /// included) is kept for the look being left and `next` is the one
+        /// True when the look changed: `rect` (the window as it is now)
+        /// is kept for the look being left and `next` is the one
         /// being entered. Whether that one still needs placing: NeedsPlacing.
         public bool Switch(WindowMode to, WinRect rect, out WinRect next)
         {
@@ -79,24 +81,15 @@ namespace ForestOverlay.Data
             else if (_now == WindowMode.Ask) _askPlaced = true;
         }
 
-        /// The question's rectangle for its size `w` x `h`: first shown (`fresh`) or on a screen of
-        /// another size, centred at `top`; else where the runner left it (its rows changed). A box
-        /// placed on a wide screen sat off a narrower one (T-1049). `clearOf`: the right end of what it
-        /// must not cover (the title's menu, AskBoxLayout.TitleMenuRight), 0 for nothing: centred it
-        /// moves right only as far as that needs, and never off the screen (author, 2026-12-23, T-0938).
-        public static WinRect Question(WinRect now, bool fresh, bool screenChanged, float screenW, float top, float w, float h, float clearOf)
+        /// The question's rectangle for its size `w` x `h`: centred at `top`. `clearOf`: the right end of
+        /// what it must not cover (the title's menu, AskBoxLayout.TitleMenuRight), 0 for nothing: centred
+        /// it moves right only as far as that needs, and never off the screen (author, 2026-12-23, T-0938).
+        public static WinRect Question(float screenW, float top, float w, float h, float clearOf)
         {
-            if (!fresh && !screenChanged) return new WinRect(now.X, now.Y, w, h);
             float x = (screenW - w) * 0.5f;
             float last = screenW - w - AskBoxLayout.EdgeGap;
             if (clearOf > x && last > x) x = clearOf < last ? clearOf : last;
             return new WinRect(x, top, w, h);
-        }
-
-        /// The box still stands where it was put at (`x`, `y`): the runner has not dragged it (whole pixels round it by a part of a unit).
-        public static bool Undragged(WinRect now, float x, float y)
-        {
-            return System.Math.Abs(now.X - x) < 1.5f && System.Math.Abs(now.Y - y) < 1.5f;
         }
 
         private void Store(WindowMode m, WinRect r)

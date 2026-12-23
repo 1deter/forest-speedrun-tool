@@ -929,8 +929,8 @@ namespace ForestOverlay.Modules
                 UiKit.Hint(defR, DefaultTip);
                 y += EditRows.RowH;
             }
-            if (_keys.Count == 0) y += UiText.Draw(0f, y, w, NoKeysText, UiKit.HintStyle) + 2f;
-            if (_status.text.Length > 0) y += UiText.Draw(0f, y, w, _status, UiKit.HintStyle) + 4f;
+            if (_keys.Count == 0) y += EditRows.Note(0f, y, w, NoKeysText, false) + 2f;
+            if (_status.text.Length > 0) y += EditRows.Note(0f, y, w, _status, false) + 4f;
             return y;
         }
 

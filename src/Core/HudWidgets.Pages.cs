@@ -364,7 +364,7 @@ namespace ForestOverlay.Core
                 if (HeldByTimer(i))
                 {
                     EditRows.DeadLink(ref y, w, shown ? 1 : 0, _toggleNames[i]);
-                    y += UiText.Draw(EditRows.LinkTextX, y, w - EditRows.LinkTextX, ClockInTimerText, UiKit.HintStyle) + 4f;
+                    y += EditRows.Note(EditRows.LinkTextX, y, w - EditRows.LinkTextX, ClockInTimerText, false) + 4f;
                     continue;
                 }
                 GUIContent where = IsFree(i) ? FreeWord : IsDocked(i) ? TimerWord : NoWord;
@@ -512,7 +512,7 @@ namespace ForestOverlay.Core
                 _profileDd.Close();
                 if (_renameShown.text != _renameText) _renameShown.text = _renameText;
                 MenuRows.ValueRow(0f, ref y, w, new RowLook(h, 13, 13), ProfileRowText, _renameShown, true, false, false);
-                if (_renameProblem != null) y += UiText.Draw(0f, y, w, _renameProblemText) + 4f;
+                if (_renameProblem != null) y += EditRows.Note(0f, y, w, _renameProblemText, true) + 4f;
                 return y + 4f;
             }
             Color lt = _profileDd.LabelTint(MenuRows.White);
@@ -542,7 +542,7 @@ namespace ForestOverlay.Core
             y += ActH;
             _actsAt = new Rect(0f, actsTop, w, y - actsTop);
             y += 4f;
-            if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText) + 4f;
+            if (_profileStatus.Length > 0) y += EditRows.Note(0f, y, w, _profileStatusText, true) + 4f;
             return y;
         }
 
