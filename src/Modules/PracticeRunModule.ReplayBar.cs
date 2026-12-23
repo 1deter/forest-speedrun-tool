@@ -341,11 +341,28 @@ namespace ForestOverlay.Modules
             L.Place();
             float extra = L.TwoRows ? rowH + rowGap : 0f;   // the right group's own row lifts the bar
 
-            float barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
             float trackH = Mathf.Round(8f * s);
-            Rect track = new Rect(left, barTop, right - left, trackH);
+            float barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
             float rowY = barTop + trackH + Mathf.Round(10f * s);
             float clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
+
+            // The game's dial stays where it is: what of the bar is level with it ends before it (T-1609).
+            Rect dial = new Rect();
+            bool hasDial = _dialShow != null && _dialShow.Box(out dial);
+            float dialGap = Mathf.Round(ReplayBarLayout.DialGap * s);
+            float wordsRight = ReplayBarLayout.RightBefore(left, right, rowY, clockY + rowH, hasDial, dial.xMin, dial.yMin, dial.yMax, dialGap);
+            if (wordsRight < right)
+            {
+                L.Right = wordsRight;
+                L.Place();
+                extra = L.TwoRows ? rowH + rowGap : 0f;
+                barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
+                rowY = barTop + trackH + Mathf.Round(10f * s);
+                clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
+            }
+            // the track with its playhead and ticks above, its marks below
+            float trackRight = ReplayBarLayout.RightBefore(left, right, barTop - Mathf.Round(8f * s), barTop + trackH + Mathf.Round(16f * s), hasDial, dial.xMin, dial.yMin, dial.yMax, dialGap);
+            Rect track = new Rect(left, barTop, trackRight - left, trackH);
 
             // the key row, above the bar (mock rp .kl.up: 76 px from the edge)
             float keyBottom = Mathf.Round(76f * s) + extra;
@@ -354,6 +371,11 @@ namespace ForestOverlay.Modules
             if (hints)
             {
                 SyncReplayRow();
+                _replayRow.Measure();
+                // level with the dial (a narrow screen, FREE CAM's long row): it ends before it too (T-1609)
+                float rowBottom = Screen.height - keyBottom;
+                float rowEnd = ReplayBarLayout.RightBefore(left, right, rowBottom - _replayRow.Height, rowBottom, hasDial, dial.xMin, dial.yMin, dial.yMax, dialGap);
+                _replayRow.End = rowEnd < right ? rowEnd : 0f;
                 _replayRow.Measure();
                 clear = keyBottom + _replayRow.Height + Mathf.Round(10f * s);
             }
@@ -397,25 +419,43 @@ namespace ForestOverlay.Modules
             {
                 if (i > 0) x += wordGap;
                 bool blocked = (i == 2 && actionsBlocked) || (i == 1 && inputsBlocked) || (i == 0 && splitsBlocked);
-                if (caps)
-                {
-                    BarCap(x, rowY, rowH, _showCapW[i], _showCaps[i], blocked);
-                    x += _showCapW[i] + capGap;
-                }
-                if (BarWord(new Rect(x, rowY, _showW[i], rowH), _showWords[i], Shown(i), blocked, e)) ToggleShow(i);
-                x += _showW[i];
+                // a cap and its word are one hint: under the mouse both turn yellow, a click on either acts (check 49)
+                float wordX = caps ? x + _showCapW[i] + capGap : x;
+                Rect hit = new Rect(x, rowY, wordX + _showW[i] - x, rowH);
+                if (caps) BarCap(x, rowY, rowH, _showCapW[i], _showCaps[i], blocked, BarHot(hit, e));
+                if (BarWord(new Rect(wordX, rowY, _showW[i], rowH), hit, _showWords[i], Shown(i), blocked, e)) ToggleShow(i);
+                x = wordX + _showW[i];
             }
             x += groupGap;
+            int shown = CameraNow(), picked = shown, views = _viewWords.Length;
+            // The views' cap is the key that goes to the next view: yellow with the word under the
+            // mouse; under the mouse itself, with the word it would go to, and a click goes there.
+            int capGoes = -1;
+            Rect viewCap = new Rect(x, rowY, _viewCapW, rowH);
             if (caps)
             {
-                BarCap(x, rowY, rowH, _viewCapW, _viewCap, false);
+                if (BarHot(viewCap, e)) capGoes = ReplayBar.NextWord(shown, views);
+                if (_cursorFree && e.type == EventType.MouseDown && e.button == 0 && viewCap.Contains(e.mousePosition))
+                {
+                    e.Use();
+                    picked = ReplayBar.NextWord(shown, views);
+                }
+                float vx = x + _viewCapW + capGap;
+                bool wordHot = false;
+                for (int i = 0; i < views; i++)
+                {
+                    if (i > 0) vx += wordGap;
+                    if (BarHot(new Rect(vx, rowY, _viewW[i], rowH), e)) wordHot = true;
+                    vx += _viewW[i];
+                }
+                BarCap(x, rowY, rowH, _viewCapW, _viewCap, false, capGoes >= 0 || wordHot);
                 x += _viewCapW + capGap;
             }
-            int shown = CameraNow(), picked = shown;
-            for (int i = 0; i < _viewWords.Length; i++)
+            for (int i = 0; i < views; i++)
             {
                 if (i > 0) x += wordGap;
-                if (BarWord(new Rect(x, rowY, _viewW[i], rowH), _viewWords[i], shown == i, false, e)) picked = i;
+                Rect word = new Rect(x, rowY, _viewW[i], rowH);
+                if (BarWord(word, capGoes == i ? viewCap : word, _viewWords[i], shown == i, false, e)) picked = i;
                 x += _viewW[i];
             }
             if (picked != shown) SetCameraWord(picked);
@@ -426,27 +466,34 @@ namespace ForestOverlay.Modules
         }
 
         // A cap on the bar, centred on its row.
-        private static void BarCap(float x, float rowY, float rowH, float w, GUIContent c, bool blocked)
+        // `hot`: its word is under the mouse - yellow with it (check 49); never while it cannot act.
+        private static void BarCap(float x, float rowY, float rowH, float w, GUIContent c, bool blocked, bool hot)
         {
             float h = Mathf.Round(22f * ModeHud.S);
             Color old = GUI.color;
             if (blocked) GUI.color = new Color(1f, 1f, 1f, 0.6f * old.a);
-            ModeHud.DrawCap(new Rect(x, rowY + Mathf.Round((rowH - h) * 0.5f), w, h), c);
+            Rect r = new Rect(x, rowY + Mathf.Round((rowH - h) * 0.5f), w, h);
+            if (hot && !blocked) ModeHud.DrawCap(r, c, ModeHud.Full, MenuRows.Hover);
+            else ModeHud.DrawCap(r, c);
             GUI.color = old;
         }
+
+        // The mouse is on a piece of the bar (the cursor free).
+        private bool BarHot(Rect r, Event e) { return _cursorFree && r.Contains(e.mousePosition); }
 
         // A word on the bar: white and underlined in yellow when on, grey when off, yellow under the mouse, a darker
         // grey with no underline when it cannot show now (ACTIONS, I-0216: a click or its key
         // says why); a click (the cursor free) returns true.
-        private bool BarWord(Rect r, GUIContent c, bool on, bool blocked, Event e)
+        // `hit`: what takes the mouse for it - the word with its cap.
+        private bool BarWord(Rect r, Rect hit, GUIContent c, bool on, bool blocked, Event e)
         {
-            if (_cursorFree && e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
+            if (_cursorFree && e.type == EventType.MouseDown && e.button == 0 && hit.Contains(e.mousePosition))
             {
                 e.Use();
                 return true;
             }
             if (e.type != EventType.Repaint) return false;
-            bool hover = _cursorFree && r.Contains(e.mousePosition);
+            bool hover = BarHot(hit, e);
             if (blocked)
             {
                 ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, ModeHud.Blocked);
@@ -631,7 +678,9 @@ namespace ForestOverlay.Modules
                 }
                 float w = _hoverW;
                 float col = Mathf.Round(ReplayBar.PixelOf(_actions[hover].T, duration, r.x, r.width));
-                ModeHud.Outlined(new Rect(Mathf.Round(col - w * 0.5f), r.y - Mathf.Round(40f * s), w + 4f, Mathf.Round(24f * s)), _hoverText, ModeHud.Label);
+                // kept over the track: never past its ends (the dial stands after the right one, T-1609)
+                float hx = Mathf.Max(r.x, Mathf.Min(col - w * 0.5f, r.xMax - w));
+                ModeHud.Outlined(new Rect(Mathf.Round(hx), r.y - Mathf.Round(40f * s), w + 4f, Mathf.Round(24f * s)), _hoverText, ModeHud.Label);
             }
         }
 

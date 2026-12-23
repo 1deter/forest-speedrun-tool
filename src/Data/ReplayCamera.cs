@@ -471,6 +471,13 @@ namespace ForestOverlay.Data
         public static readonly string[] ShowWords = { "SPLITS", "INPUTS", "ACTIONS" };
         public static readonly string[] ViewWords = { "PLAYER", "FREE CAM" };   // author, 2026-12-22; the wheel moves PLAYER between first and third person (OrbitView)
 
+        /// The view word the view key (and a click on its cap, T-1610) goes to from `shown`: the
+        /// next, round to the first.
+        public static int NextWord(int shown, int count)
+        {
+            return count <= 0 ? 0 : ((shown < 0 ? 0 : shown) + 1) % count;
+        }
+
         /// The view's word on the bar and on Views > REPLAY.
         public static int WordOf(ReplayView v) { return v == ReplayView.Free ? 1 : 0; }
 

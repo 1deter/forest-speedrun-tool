@@ -520,7 +520,7 @@ namespace ForestOverlay.Modules
             }
             if (k.Pressed(ReplayBar.Faster)) _clock.Faster();
             if (k.Pressed(ReplayBar.Slower)) _clock.Slower();
-            if (k.Pressed(ReplayBar.View)) SetCameraWord((CameraNow() + 1) % ReplayBar.ViewWords.Length);
+            if (k.Pressed(ReplayBar.View)) SetCameraWord(ReplayBar.NextWord(CameraNow(), ReplayBar.ViewWords.Length));
             if (k.Pressed(ReplayBar.Splits)) ToggleShow(0);
             if (k.Pressed(ReplayBar.Inputs)) ToggleShow(1);
             if (k.Pressed(ReplayBar.Actions)) ToggleShow(2);

@@ -4144,6 +4144,13 @@ he has played with it:
 - **Telling the runner's from the watcher's** (the inventory decision of
   2026-12-22 named the replay bar for it): with the bar away the replay's
   title at the top, which stays, does that.
+- **The game's dial stays where the game draws it, and the bar ends before
+  it** (T-1609; seen in T-1601's check: the dial stood over the right end of
+  the timeline). The dial is measured on the screen (`Game/DialShow.Box`), and
+  each row of the bar that is level with it, the timeline first, ends 14 px
+  (1080 p) before its left edge, the same through the whole replay, also while
+  the runner's dial is off in a book or a menu. SHOW HUD off, or a dial that
+  cannot be measured: the full width as before.
 - The watcher's own lines go off screen for the replay (T-1130); the runner's
   are drawn at the game's own place, which this leaves free (T-1603, below).
 
