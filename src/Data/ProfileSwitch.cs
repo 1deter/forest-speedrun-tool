@@ -18,7 +18,7 @@ namespace ForestOverlay.Data
         /// game as running, the game's child processes included).
         public const string SteamAppKey = @"HKCU\Software\Valve\Steam\Apps\" + SteamAppId;
 
-        /// Set in the environment of a game the relaunch script started itself, not Steam:
+        /// Set in the environment of a game the relaunch script started itself with Steam's ids:
         /// that game says so at the title when it has no Steam (StartedWithoutSteam).
         public const string RelaunchVariable = "FORESTOVERLAY_RELAUNCH";
         public const string RelaunchByExe = "exe";
@@ -119,7 +119,8 @@ namespace ForestOverlay.Data
         /// to start it. It starts the exe itself when
         ///  - Steam still marks the closed game running after those 15 s: Steam
         ///    refuses every start then ("Game already running") until it is
-        ///    restarted, so it is not asked (T-1750);
+        ///    restarted, so it is not asked (T-1750). A game the runner started
+        ///    by hand meanwhile is left alone;
         ///  - the game is not up 90 s after the ask;
         ///  - Steam is not running 10 s after the ask.
         /// In the first two the exe gets SteamAppId / SteamGameId, as Steam
@@ -127,6 +128,8 @@ namespace ForestOverlay.Data
         /// written) the game asks Steam again, is refused and ends. In the
         /// third it does not: the game then starts Steam by itself, and with
         /// them it would run without Steam and read another saves folder.
+        /// Nor does it get RelaunchVariable, which that Steam would hand on to
+        /// every later game.
         /// After an exe start it watches until the game has been up for 20 s;
         /// not so within 60 s (180 s where the game has to start Steam), a
         /// window says what to do. An old game still there after the first
@@ -178,7 +181,10 @@ namespace ForestOverlay.Data
                 "goto idle",
                 ":stuck",
                 "tasklist /fi \"IMAGENAME eq steam.exe\" /nh | find /i \"steam.exe\" >nul",
-                "if not errorlevel 1 goto exe",
+                "if errorlevel 1 goto steam",
+                "tasklist /fi \"IMAGENAME eq " + name + "\" /nh | find /i \"" + name + "\" >nul",
+                "if errorlevel 1 goto exe",
+                "goto done",
                 ":steam",
                 "start \"\" " + RelaunchUrl,
                 "set n=0",
@@ -193,9 +199,9 @@ namespace ForestOverlay.Data
                 ":exe",
                 "set SteamAppId=" + SteamAppId,
                 "set SteamGameId=" + SteamAppId,
+                "set " + RelaunchVariable + "=" + RelaunchByExe,
                 "set w=60",
                 ":plain",
-                "set " + RelaunchVariable + "=" + RelaunchByExe,
                 "cd /d \"" + dir + "\"",
                 "start \"\" \"" + exe + "\"",
                 "set n=0",

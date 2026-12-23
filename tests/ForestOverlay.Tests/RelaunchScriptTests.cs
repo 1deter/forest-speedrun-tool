@@ -24,6 +24,8 @@ namespace ForestOverlay.Tests
             public int GameLives = int.MaxValue;        // seconds the started game stays up
             public int SteamStartsLater = -1;           // the exe asks Steam itself: up again after so many seconds
 
+            public int ByHandAt = int.MaxValue;         // the runner starts the game themselves
+
             public int Now;
             public int Asked, AskedAt = -1, ExeAt = -1;
             public bool WindowShown, HungShown, Deleted;
@@ -32,7 +34,7 @@ namespace ForestOverlay.Tests
             private readonly Dictionary<string, string> _env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             private int _up = -1, _upAgain = -1;
 
-            private bool GameUp { get { return Now < OldGameEnds || (_up >= 0 && Now - _up < GameLives) || (_upAgain >= 0 && Now >= _upAgain); } }
+            private bool GameUp { get { return Now < OldGameEnds || Now >= ByHandAt || (_up >= 0 && Now - _up < GameLives) || (_upAgain >= 0 && Now >= _upAgain); } }
 
             public Pc Run(string argument = "")
             {
@@ -133,6 +135,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AGameStartedByHandMeanwhileIsLeftAlone()
+        {
+            Pc pc = new Pc { RunningEnds = int.MaxValue, ByHandAt = 10 }.Run();
+            Assert.Equal(0, pc.Asked);
+            Assert.Equal(-1, pc.ExeAt);
+            Assert.True(pc.Deleted);
+        }
+
+        [Fact]
         public void AFlagLeftByASteamThatIsClosedStillAsksSteam()
         {
             Pc pc = new Pc { RunningEnds = int.MaxValue, SteamUp = false }.Run();
@@ -158,6 +169,7 @@ namespace ForestOverlay.Tests
             Assert.InRange(pc.ExeAt - pc.AskedAt, 10, 11);
             Assert.Null(pc.Env("SteamAppId"));
             Assert.Null(pc.Env("SteamGameId"));
+            Assert.Null(pc.Env(ProfileSwitch.RelaunchVariable));   // that Steam would hand it on to every later game
             Assert.False(pc.WindowShown);
             Assert.True(pc.Deleted);
         }

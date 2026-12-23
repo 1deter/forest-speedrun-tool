@@ -1060,7 +1060,8 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
     exe directly only if the game is not up 90 s later or Steam is not
     running 10 s after the ask; the game then quits. Since T-1750 it does
     not ask a Steam that still marks the closed game running after those
-    15 s, and a start that fails says what to do (game-notes.md, same
+    15 s, starts nothing beside an old game still there after 60 s, and a
+    start that fails says what to do (game-notes.md, same
     section; the thread's choices, no `steam_appid.txt` is ever written).
 - **Community packs are sunset (author, 2026-12-08):** the repo-curated
   `community/*.foseg` packs and their download go; runners' uploaded

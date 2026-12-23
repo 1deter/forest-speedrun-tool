@@ -8256,7 +8256,7 @@ Why the tool switch's relaunch first came back without ForestOverlay
   variables. Steam not running at all -> the exe without them, so that the
   game starts Steam. After an exe start it watches for 60 s (180 s where the game has to start Steam): not up for
   20 s in a row -> a console window says to restart Steam and start the game
-  there. A game the script started itself carries `FORESTOVERLAY_RELAUNCH`
+  there. A game started with the two variables also carries `FORESTOVERLAY_RELAUNCH`
   and logs at the title whether it has Steam (`SteamManager.Initialized`);
   without it the notice STARTED WITHOUT STEAM says what to do.
 
