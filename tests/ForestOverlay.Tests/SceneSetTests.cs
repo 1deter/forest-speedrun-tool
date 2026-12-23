@@ -141,6 +141,20 @@ namespace ForestOverlay.Tests
             p = new Vector3(20, 0, 1);
             Assert.True(s.Carry(raft.Id, 10f, 45f, 30f, ref p, ref r));
             Assert.Equal(9f, p.z, 2);
+            // The game lights it before the raft is met again.
+            p = new Vector3(20, 0, 1);
+            Assert.True(s.Move(raft.Id, 10f, back.Id, 31f, ref p, ref r));
+            Assert.Equal(3f, p.x, 2);
+            Assert.Equal(1f, p.z, 2);
+            // Another of that kind, nearer to the list's start but further off, is not taken for it.
+            SceneSet two = new SceneSet();
+            SceneThing old = two.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            two.Gone(old, 30f);
+            two.Begin("RaftBuilt", 32f, false, new Vector3(12, 0, 0), Turn.None);
+            two.Begin("RaftBuilt", 32f, false, new Vector3(3, 0, 0), Turn.None).Way.Add(33f, new Vector3(3, 0, 0), Turn.None);
+            p = Vector3.zero;
+            Assert.True(two.Carry(old.Id, 10f, 40f, 30f, ref p, ref r));
+            Assert.Equal(3f, p.x, 2);
         }
 
         [Fact]

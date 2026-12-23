@@ -269,24 +269,35 @@ namespace ForestOverlay.Data
             if (t < n.Until) return thing;
             Vector3 last, p;
             Turn r;
+            int best = -1;
+            float near = reach * reach;
             if (!n.Way.At(n.Until, out last, out r)) last = n.P;
             for (int i = 0; i < Things.Count; i++)
             {
                 SceneThing o = Things[i];
                 if (i == thing || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
                 if (!o.Way.At(o.From, out p, out r)) p = o.P;
-                if ((p - last).sqrMagnitude <= reach * reach) return i;
+                float d = (p - last).sqrMagnitude;
+                if (d > near) continue;
+                near = d;
+                best = i;
             }
-            return -1;
+            return best;
         }
 
         /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft,
         /// and with the one a load has put in its place, within `reach`. False when the building never moved.
         public bool Carry(int thing, float from, float to, float reach, ref Vector3 p, ref Turn r)
         {
-            SceneThing n = Things[thing], o = n;
             int now = Standing(thing, to, reach);
-            if (now >= 0) o = Things[now];
+            return Move(thing, from, now >= 0 ? now : thing, to, ref p, ref r);
+        }
+
+        /// The same from one building onto another of its name, whether that one was met yet or not.
+        public bool Move(int thing, float from, int onto, float to, ref Vector3 p, ref Turn r)
+        {
+            SceneThing n = Things[thing], o = Things[onto];
+            if (o.Name != n.Name) return false;
             if (n.Way.Keys.Count == 0 && o.Way.Keys.Count == 0) return false;
             Vector3 a, b;
             Turn q, u;

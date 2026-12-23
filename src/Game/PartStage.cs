@@ -895,7 +895,7 @@ namespace ForestOverlay.Game
             Actor from = later ? first : a, to = later ? a : first;
             Vector3 p = later ? at : a.Track.P;
             Quaternion r = Quaternion.identity;
-            return _scene.Carry(from.Thing, from.Track.From, to.Track.From, from.Reach, ref p, ref r) && (p - (later ? a.Track.P : at)).sqrMagnitude <= OnRaft * OnRaft;
+            return _scene.Carry(from.Thing, from.Track.From, to.Thing, to.Track.From, from.Reach, ref p, ref r) && (p - (later ? a.Track.P : at)).sqrMagnitude <= OnRaft * OnRaft;
         }
 
         private const float HitReach = 0.05f, OnRaft = 0.3f;
@@ -1173,11 +1173,13 @@ namespace ForestOverlay.Game
                 StandIn s = _standIns[i];
                 bool up = false;
                 bool gone = true, ends = false, stands = false;
+                Actor last = null;
                 for (int k = 0; k < s.For.Count; k++)
                 {
                     PartTrack p = s.For[k].Track;
                     if (!p.Shown(t) || Followed(s.For[k], t)) continue;
                     up = true;
+                    if (last == null || p.From > last.Track.From) last = s.For[k];
                     stands |= _scene.Stands(s.For[k].Thing, t, s.For[k].Reach);
                     // A burnt down fire has gone, whether it was hit before or not.
                     if (!s.For[k].Kind.EndsGone) continue;
@@ -1193,11 +1195,9 @@ namespace ForestOverlay.Game
                 {
                     Vector3 p = s.P;
                     Quaternion r = s.R;
-                    if (_scene.Carry(s.For[0].Thing, s.For[0].Track.From, t, s.For[0].Reach, ref p, ref r))
-                    {
-                        s.Holder.transform.position = p;
-                        s.Holder.transform.rotation = r;
-                    }
+                    _scene.Carry(s.For[0].Thing, s.For[0].Track.From, last.Thing, t, last.Reach, ref p, ref r);
+                    s.Holder.transform.position = p;
+                    s.Holder.transform.rotation = r;
                 }
                 if (s.Live == null) continue;
                 // What the run built is not there before either; its own model is, when it has one to see.

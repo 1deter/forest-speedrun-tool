@@ -305,11 +305,12 @@ namespace ForestOverlay.Game
         }
 
         /// Where what stood so at `from`, on that building, is at `to`; false when that building never moved.
-        public bool Carry(int thing, float from, float to, float reach, ref Vector3 p, ref Quaternion r)
+        /// `onto`: the building it is known to stand on by then; the same one: that, or the one a load put in its place.
+        public bool Carry(int thing, float from, int onto, float to, float reach, ref Vector3 p, ref Quaternion r)
         {
-            if (_set == null || thing < 0) return false;
+            if (_set == null || thing < 0 || onto < 0) return false;
             Turn q = new Turn(r.x, r.y, r.z, r.w);
-            if (!_set.Carry(thing, from, to, reach, ref p, ref q)) return false;
+            if (!(onto == thing ? _set.Carry(thing, from, to, reach, ref p, ref q) : _set.Move(thing, from, onto, to, ref p, ref q))) return false;
             r = QuaternionOf(q);
             return true;
         }
