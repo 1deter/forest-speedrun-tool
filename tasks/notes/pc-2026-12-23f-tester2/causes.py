@@ -21,7 +21,7 @@ for n in kinds:
             if what in("layer","shadow"): c="z layer or shadow alone"
             elif t.sort in("particles","light"): c="particles and lights "+what
             elif not ours and (t.root in had or t.root=="Pooling" or "char" in t.mesh or "Bush" in t.mesh or not t.mesh): c="z world round it (rocks, bushes, animals)"
-            elif t.root=="ForestOverlay_StandIn" and what=="too much" and len([o for o in over if o.root==t.root])>150: c="A a heap of another building's parts"
+            elif t.root=="ForestOverlay_StandIn" and what=="too much" and len([o for o in over if o.root==t.root])>12: c="A a heap of copies of the building"
             elif what=="missing" and any(near(t.p,o.p) for o in over) or what=="too much" and any(near(t.p,o.p) for o in lost): c="B another mesh at the same place (log variant or detail level)"
             elif what=="too much" and "LOD" in t.mesh: c="C the coarse detail level drawn as well"
             elif what=="material": c="D material"

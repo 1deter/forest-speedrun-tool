@@ -1,0 +1,37 @@
+## B another mesh at the same place (log variant or detail level)
+  blueprint: 6 kinds: StickFence 20, RockFence 19, Foundation 8, Dock 4, Stairs 4, RockPathEx 2
+  built: 3 kinds: StickFence 20, RockPathEx 16, ZiplineTree 4
+  used: 3 kinds: StickFence 40, RockPathEx 32, ZiplineTree 8
+## C the coarse detail level drawn as well
+  blueprint: 3 kinds: Crane 88, WallDefensive 2, RockFence 1
+  built: 2 kinds: WallDefensive 2, RockFence 1
+  used: 3 kinds: WallDefensive 4, RockFence 2, Zipline 2
+## D material
+  blueprint: 2 kinds: Coaster 42, Swap_Floor 7
+  built: 7 kinds: Crane 102, Stairs 8, Foundation 7, Swap_Floor 7, Dock 6, GardenEx 5, UndergroundGardenEx 5
+  used: 7 kinds: Crane 204, Stairs 16, Foundation 14, Swap_Floor 14, Dock 12, GardenEx 10, UndergroundGardenEx 10
+## E missing
+  blueprint: 13 kinds: Swap_AnimalTrap 31, Swap_Platform 25, RockPathEx 7, Stairs 7, Dock 5, WallEx 5, Crane 2, GardenEx 2, Swap_WeaponHolderDecoration 2, UndergroundGardenEx 2, WallExH 1, Zipline 1, ZiplineTree 1
+  built: 1 kinds: Crane 1
+  used: 2 kinds: Crane 2, Zipline 2
+## E moved
+  blueprint: 10 kinds: Coaster 35, Crane 15, WallDefensive 6, WallDefensiveGate 6, Dock 4, WallExH 4, Zipline 4, GardenEx 2, UndergroundGardenEx 2, ZiplineTree 1
+## E size
+  blueprint: 1 kinds: Crane 5
+## E too much
+  blueprint: 10 kinds: Zipline 9, Foundation 7, RockPathEx 7, Stairs 6, Dock 4, ZiplineTree 4, GardenEx 2, UndergroundGardenEx 2, Crane 1, WallExH 1
+  built: 1 kinds: Zipline 16
+  used: 1 kinds: Swap_AnimalTrap 4
+## E turned
+  blueprint: 2 kinds: BoneFence 16, Coaster 4
+## particles and lights missing
+  built: 3 kinds: Swap_WeaponHolderDecoration 2, Swap_Floor 1, WallDefensive 1
+  used: 7 kinds: Swap_WeaponHolderDecoration 4, RoofOLD 2, Swap_Floor 2, WallDefensive 2, WallEx 2, WallExH 2, Dock 1
+## z layer or shadow alone
+  blueprint: 18 kinds: Coaster 44, Crane 32, BoneFence 16, Roof 14, RoofOLD 14, Swap_Floor 7, Dock 6, WallDefensive 6, WallDefensiveGate 6, Garden 5, Foundation 4, WallExH 4, Zipline 4, GardenEx 2, Stairs 2, UndergroundGardenEx 2, WallSmall 2, ZiplineTree 1
+  built: 20 kinds: Crane 108, Swap_Platform 27, BoneFence 16, Foundation 15, Roof 14, RoofOLD 14, Dock 12, Zipline 11, Stairs 10, Coaster 8, Swap_Floor 7, WallDefensive 6, WallDefensiveGate 6, WallEx 5, WallExH 5, GardenEx 4, UndergroundGardenEx 4, RockFence 2, WallSmall 2, ZiplineTree 1
+  used: 20 kinds: Crane 216, Swap_Platform 54, BoneFence 32, Foundation 30, Roof 28, RoofOLD 28, Dock 24, Zipline 22, Stairs 20, Coaster 16, Swap_Floor 14, WallDefensive 12, WallDefensiveGate 12, WallEx 10, WallExH 10, GardenEx 8, UndergroundGardenEx 8, RockFence 4, WallSmall 4, ZiplineTree 2
+## z world round it (rocks, bushes, animals)
+  blueprint: 2 kinds: Swap_Floor 5, Garden 3
+  built: 4 kinds: Garden 4, WallEx 3, UndergroundGardenEx 1, ZiplineTree 1
+  used: 13 kinds: Garden 4, UndergroundGardenEx 4, WallDefensiveGate 4, WallExH 4, WallEx 3, GardenEx 2, Roof 2, RoofOLD 2, Stairs 2, StickFence 2, Swap_AnimalTrap 2, Swap_WeaponHolderDecoration 2, ZiplineTree 2
