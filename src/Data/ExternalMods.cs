@@ -201,6 +201,23 @@ namespace ForestOverlay.Data
             return sb.ToString();
         }
 
+        /// Our own replay patch, taken for a mod in v0.24.492 to v0.24.494 (T-1596).
+        public const string OwnTakenForAMod = "forestoverlay.nightswap";
+
+        /// A run's names as shown (T-1597): OwnTakenForAMod left out, every other
+        /// name and the "+N more" kept. The run itself keeps what it was saved with.
+        public static string Shown(string names)
+        {
+            if (string.IsNullOrEmpty(names) || names.IndexOf(OwnTakenForAMod, StringComparison.Ordinal) < 0) return names ?? "";
+            string more = "";
+            int plus = names.LastIndexOf(" +", StringComparison.Ordinal);
+            if (plus > 0 && names.EndsWith(" more", StringComparison.Ordinal)) { more = names.Substring(plus); names = names.Substring(0, plus); }
+            string[] all = names.Split(new[] { ", " }, StringSplitOptions.None);
+            List<string> kept = new List<string>();
+            for (int i = 0; i < all.Length; i++) if (all[i] != OwnTakenForAMod) kept.Add(all[i]);
+            return (string.Join(", ", kept.ToArray()) + more).Trim();
+        }
+
         public static string Flag(string names)
         {
             return FlagPrefix + names;

@@ -423,6 +423,24 @@ public sealed class ApiTests : IDisposable
         Assert.Null(board[1]["modApi"]);
     }
 
+    /// T-1597: our own replay patch was stamped as a mod; the board leaves out that name alone, the run keeps it.
+    [Fact]
+    public async Task Board_LeavesOutOurOwnPatchFromTheMods()
+    {
+        Segment seg = TestSegment();
+        string ta = await Register(A);
+        string tb = await Register(B);
+        string own = "flags|Mods Detected: forestoverlay.nightswap";
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1).Replace("duration|", own + "\n" + "duration|")));
+        await Upload(tb, Bundle(seg, RunText(seg, B, 11f, 4f, 2).Replace("duration|", own + ", Foo.dll" + "\n" + "duration|")));
+        JsonObject spot = await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id);
+        var board = spot["routes"][0]["board"].AsArray();
+        Assert.Null(board[0]["mods"]);
+        Assert.Equal("Foo.dll", board[1]["mods"]?.GetValue<string>());
+        string saved = await _http.GetStringAsync("/api/runs/" + board[0]["id"] + "/file");
+        Assert.Contains(own, saved);
+    }
+
     [Fact]
     public async Task Board_NamesTheModsOfARun()
     {
