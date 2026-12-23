@@ -979,12 +979,19 @@ public sealed class ApiTests : IDisposable
         // Nothing there: the same page (its script says NOT FOUND) as a 404. Old spot ids have dots:
         // the fallback alone would take them for files.
         foreach (string path in new[] { "/no-such-page", "/no/such/page", "/spot", "/spot/anything", "/spot/spot.my.new-spot-3/abc123",
-                                        "/category/no-such-board", "/attempt", "/attempt/not-an-id" })
+                                        "/category/no-such-board", "/attempt", "/attempt/not-an-id", "/practice/x", "/compare/x" })
         {
             var none = await _http.GetAsync(path);
             Assert.True(none.StatusCode == HttpStatusCode.NotFound, path + ": " + none.StatusCode);
             Assert.Equal("no-cache", none.Headers.CacheControl.ToString());
             Assert.Equal(html, await none.Content.ReadAsStringAsync());
+            Assert.Equal(HttpStatusCode.NotFound, (await _http.SendAsync(new HttpRequestMessage(HttpMethod.Head, path))).StatusCode);
+        }
+        // A link checker asks with HEAD: a page answers it as it does GET.
+        foreach (string path in new[] { "/", "/practice", "/compare", "/install", "/about", "/signin", "/admin", "/admin/runners", "/attempt/a-00000000000000fe" })
+        {
+            var head = await _http.SendAsync(new HttpRequestMessage(HttpMethod.Head, path));
+            Assert.True(head.StatusCode == HttpStatusCode.OK, "HEAD " + path + ": " + head.StatusCode);
         }
         Assert.Equal(html, await _http.GetStringAsync("/admin"));
         Assert.Equal(html, await _http.GetStringAsync("/admin/runners"));

@@ -30,12 +30,13 @@ packs).
 
 - `app.js` is the frame only: `el`, `api`, `send`, `runTime` ("0:41.208"),
   the header, and the router. One file per page registers itself:
-  `pages.<name> = { tab, wide, old, open(parts) }` - `tab` = the header word
-  lit, `wide` = the 1560 px page, `parts` = the path after the name.
+  `pages.<name> = { tab, wide, old, deep, open(parts) }` - `tab` = the header
+  word lit, `wide` = the 1560 px page, `deep` = how many path parts it takes
+  (1), `parts` = the path, split.
   `notFound()` is the one page for missing and private.
   The server sends it as a 404 (`NoPage`); a missing or private run stays 200,
   so the status does not tell which private runs exist. A new page needs its
-  own `MapGet` in `Program.cs`, or it answers 404.
+  own `MapPage` in `Program.cs`, or it answers 404.
   Back, Forward and reload return to the place the reader left (kept as `y`
   in the history entry, gone to once the rows are there); a page does nothing
   for it.

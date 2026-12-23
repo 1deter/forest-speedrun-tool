@@ -2165,6 +2165,7 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(("Any% - Normal", 1, AId(1)), ((string)json["name"], (int)json["runners"], (string)json["runs"]![0]!["id"]));
         Assert.Empty(json["difficulties"]!.AsArray());             // one difficulty: no picker
         Assert.Contains("Any% - Normal", await _http.GetStringAsync("/category/any-normal"));
+        Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/category/any-normal"))).StatusCode);
     }
 
     [Fact]

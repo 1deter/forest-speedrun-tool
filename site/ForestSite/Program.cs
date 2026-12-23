@@ -1098,10 +1098,11 @@ admin.MapPost("/runners/{id}/merge/{to}", (string id, string to) =>
 admin.MapPost("/runners/{id}/ban", (string id) => store.Ban(id, true) ? Results.Ok() : Problem(404, "no such runner"));
 admin.MapPost("/runners/{id}/unban", (string id) => store.Ban(id, false) ? Results.Ok() : Problem(404, "no such runner"));
 
-// Pages are paths the script routes (/spot/<id>, /practice, /admin); any
-// other path is the app too, except under /api, which answers 404 as JSON.
-// The page routes are mapped by name as well: the fallback skips paths that
-// look like files, and old segment ids have dots (spot.my.new-spot-3).
+// Pages are paths the script routes (/spot/<id>, /practice, /admin), each
+// mapped here by name; any other path is the NOT FOUND page as a 404 (NoPage),
+// except under /api, which answers 404 as JSON. HEAD is mapped with GET: a
+// link checker asks that way, and the fallback would call every page missing.
+RouteHandlerBuilder MapPage(string path, Delegate page) => app.MapMethods(path, new[] { "GET", "HEAD" }, page);
 IResult Page(HttpContext c)
 {
     c.Response.Headers.CacheControl = "no-cache";
@@ -1141,16 +1142,16 @@ IResult AttemptPage(HttpContext c, string id)
     string url = siteUrl + "/attempt/" + id;
     return Results.Content(Pages.WithMeta(indexHtml, title, description, url), "text/html; charset=utf-8");
 }
-app.MapGet("/", Page);
-app.MapGet("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
-app.MapGet("/admin/{**rest}", Page);
-app.MapGet("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
-app.MapGet("/practice", Page);
-app.MapGet("/install", Page);
-app.MapGet("/signin", Page);
-app.MapGet("/about", () => Results.Redirect("/install", permanent: true));   // INSTALL's old name (T-1283)
+MapPage("/", Page);
+MapPage("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
+MapPage("/admin/{**rest}", Page);
+MapPage("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
+MapPage("/practice", Page);
+MapPage("/install", Page);
+MapPage("/signin", Page);
+MapPage("/about", () => Results.Redirect("/install", permanent: true));   // INSTALL's old name (T-1283)
 // A published category's full board (category.js; the Runs tab's website link).
-app.MapGet("/category/{id}", (HttpContext c, string id) =>
+MapPage("/category/{id}", (HttpContext c, string id) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     var cat = categories.Published().FirstOrDefault(x => x.Id == id);
@@ -1160,7 +1161,7 @@ app.MapGet("/category/{id}", (HttpContext c, string id) =>
 }).RequireRateLimiting("read");
 // Two YouTube runs side by side (compare.js): the whole comparison is in
 // the query, nothing stored - the link preview says what the page is.
-app.MapGet("/compare", (HttpContext c) =>
+MapPage("/compare", (HttpContext c) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     string url = siteUrl + "/compare";

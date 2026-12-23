@@ -44,7 +44,7 @@ ADMIN = secrets.token_hex(16)   # this run's owner token (the temp site's only a
 BOARD = "smoke-board"      # a category published after the API checks (its board page)
 
 # (path, text the rendered page must show); {spot} / {attempt} filled in.
-NO_PAGE = "/no-such-page"
+NO_PAGE = "/practice/no-such-page"
 PAGES = [
     ("/", "Smoke board"),
     ("/practice", "Test dash"),
