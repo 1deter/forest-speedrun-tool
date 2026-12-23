@@ -225,6 +225,13 @@ namespace ForestOverlay.Core
             if (_log != null) _log.LogInfo("HUD profile: Default made from the current HUD settings and layout.");
         }
 
+        // A deleted or renamed profile's leftovers would bring it back at the next start (RecoverWrites).
+        private static void DropLeftovers(string path)
+        {
+            File.Delete(path + SafeFile.TempSuffix);
+            File.Delete(path + SafeFile.BackupSuffix);
+        }
+
         // A crash mid-write (Data/SafeFile) left a .tmp or .bak beside a profile: the newest whole copy goes back.
         private void RecoverWrites()
         {
@@ -236,8 +243,15 @@ namespace ForestOverlay.Core
                 {
                     string target = SafeFile.TargetOf(files[i], HudProfileNames.Extension);
                     if (target == null) continue;
-                    string done = SafeFile.Recover(target);
-                    if (done.Length > 0 && _log != null) _log.LogWarning("HUD profile: " + Path.GetFileName(target) + ": " + done + ".");
+                    try
+                    {
+                        string done = SafeFile.Recover(target);
+                        if (done.Length > 0 && _log != null) _log.LogWarning("HUD profile: " + Path.GetFileName(target) + ": " + done + ".");
+                    }
+                    catch (Exception ex)   // one locked file: the others still
+                    {
+                        if (_log != null) _log.LogWarning("HUD profile: could not tidy after an interrupted write: " + ex.Message);
+                    }
                 }
             }
             catch (Exception ex)
@@ -521,7 +535,7 @@ namespace ForestOverlay.Core
             CloseText();
             _renaming = false;
             string name = _activeCfg.Value;
-            try { File.Delete(PathOf(name)); }
+            try { File.Delete(PathOf(name)); DropLeftovers(PathOf(name)); }
             catch (Exception ex)
             {
                 ProfileStatus("Not deleted: " + ex.Message);
@@ -575,6 +589,7 @@ namespace ForestOverlay.Core
                     src = tmp;
                 }
                 File.Move(src, dst);
+                DropLeftovers(PathOf(from));
             }
             catch (Exception ex)
             {

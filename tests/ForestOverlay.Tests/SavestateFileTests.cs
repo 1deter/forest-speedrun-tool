@@ -654,7 +654,7 @@ namespace ForestOverlay.Tests
         [InlineData("a/lab.cp2.txt.tmp", null)]
         public void AnInterruptedWriteNamesItsSavestate(string file, string expected)
         {
-            Assert.Equal(expected, SavestateFile.InterruptedWriteOf(file));
+            Assert.Equal(expected, SafeFile.TargetOf(file, SavestateFile.Extension));
         }
 
         [Theory]

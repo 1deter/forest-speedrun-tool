@@ -383,7 +383,10 @@ namespace ForestOverlay.Modules
 
         private void WatchLoads()
         {
-            if (_loads.Tick())
+            bool wasLoading = _loads.InLoad;
+            bool loaded = _loads.Tick();
+            if (!wasLoading && _loads.InLoad) _inPlaceSeq++;   // any load ends what an older restore still had to do in that world
+            if (loaded)
             {
                 // Before the census, so its heap line shows the result.
                 if (_fixes == null) _fixes = Host.Find<GameFixesModule>();
@@ -1374,14 +1377,13 @@ namespace ForestOverlay.Modules
                 // placed pickup taken before the capture, as in a Full load (T-0066).
                 SavestateFile otherWorld = r.Ok && file != null && file.Pickups != null && file.Pickups.Count > 0 &&
                                            !LitFires.SameWorld(file.Bushes, NatureKeeper.WorldKey()) ? file : null;
-                if (r.Ok && presentPickups != null) Ctx.Runner.StartCoroutine(LogNewPickups(presentPickups, what, OlderThanNewest(), otherWorld));
+                // Saplings cut again drop their sticks again (NatureKeeper.ApplyCuts):
+                // the ones taken before the capture go once the new ones have settled.
+                int droppedSticks = _nature.TakeDropped();   // read on every restore, so it never carries over
+                if (r.Ok && presentPickups != null) Ctx.Runner.StartCoroutine(LogNewPickups(presentPickups, what, OlderThanNewest(), otherWorld, droppedSticks > 0));
                 // Our streaming force-unload re-creates the story spots' pickups (T-0066).
                 if (r.Ok && file != null && unloadStreaming)
                     Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(file.Pickups, file.Areas, "restore " + what, OlderThanNewest(), true));
-                // Saplings cut again from another world drop their sticks again
-                // (NatureKeeper.ApplyCuts): the ones taken before the capture go
-                // once the new ones have settled.
-                int droppedSticks = _nature.TakeDropped();   // read on every restore, so it never carries over
                 if (r.Ok && presentPickups != null && droppedSticks > 0)
                     Ctx.Runner.StartCoroutine(StickPassLater(presentPickups, "restore " + what, OlderThanNewest()));
                 SetStatus(line);
@@ -1812,7 +1814,7 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Savestate: searching the world's pickups failed: " + ex.Message); }
         }
 
-        private IEnumerator LogNewPickups(HashSet<string> present, string what, Func<bool> stale, SavestateFile otherWorld = null)
+        private IEnumerator LogNewPickups(HashSet<string> present, string what, Func<bool> stale, SavestateFile otherWorld = null, bool sticksLater = false)
         {
             bool early = PerfPatches.RestoreLessLateWork;
             int cleared = _planeClears;
@@ -1861,7 +1863,8 @@ namespace ForestOverlay.Modules
             int logs = 0, sticks = 0;
             try { logs = _keeper.Shared(delegate { return _keeper.RemoveExtra(present, IsLogItem, delegate(GameObject g) { return true; }, true); }); }
             catch (Exception ex) { Ctx.Log.LogWarning("Savestate: removing new logs failed: " + ex.Message); }
-            try { sticks = _keeper.Shared(delegate { return _keeper.RemoveExtra(present, IsStickItem, NatureKeeper.UnderACut, false); }); }
+            // Sticks still falling from a sapling cut again would be taken for new ones: StickPassLater has them.
+            if (!sticksLater) try { sticks = _keeper.Shared(delegate { return _keeper.RemoveExtra(present, IsStickItem, NatureKeeper.UnderACut, false); }); }
             catch (Exception ex) { Ctx.Log.LogWarning("Savestate: removing sapling sticks failed: " + ex.Message); }
             if (logs > 0 || sticks > 0)
                 Ctx.Log.LogInfo("Savestate restore " + what + ": removed " + logs + " log(s) and " + sticks +
@@ -2148,11 +2151,14 @@ namespace ForestOverlay.Modules
         /// Then the captured ones are put back as after a Quick load.
         private IEnumerator CaveEnemiesAfterLoad(SavestateFile f)
         {
+            Func<bool> stale = OlderThanNewest();
             float start = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(6f);
+            if (stale()) yield break;
             string note = null;
             yield return Ctx.Runner.StartCoroutine(_enemies.RestoreCave(f.Families, f.Enemies ?? new List<string>(), 6f,
-                                                                        delegate(string n) { note = n; }));
+                                                                        delegate(string n) { note = n; }, stale));
+            if (stale()) yield break;
             Ctx.Log.LogInfo("Savestate after the load: enemies (cave) " +
                             (Time.realtimeSinceStartup - start).ToString("F1") +
                             " s after in game | " + note + ".");
@@ -3191,7 +3197,7 @@ namespace ForestOverlay.Modules
                 string[] left = Directory.GetFiles(dir, "*" + SavestateFile.Extension + ".*");
                 for (int i = 0; i < left.Length; i++)
                 {
-                    string path = SavestateFile.InterruptedWriteOf(left[i]);
+                    string path = SafeFile.TargetOf(left[i], SavestateFile.Extension);
                     if (path == null) continue;
                     string done = SafeFile.Recover(path);
                     if (done.Length > 0) Ctx.Log.LogInfo("Savestate: " + Path.GetFileName(path) + " - " + done + ".");

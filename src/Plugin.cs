@@ -115,6 +115,7 @@ namespace ForestOverlay
                 {
                     Logger.LogError("ModAPI: the patcher could not repair its Assembly-CSharp (see the 'ModAPI fix:' line above) - overlay off.");
                     _notice.Show(NoticeKind.NotDone, ModApiFailedWhat, ModApiFailedWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
 

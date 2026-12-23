@@ -303,7 +303,7 @@ namespace ForestOverlay.Core
 
         // Every bind's key and held key as ints for Data/KeyChord.Fires, refilled per check (no allocation
         // once the arrays fit). Only the binds read together with the asking one's mode count
-        // (Data/KeyModes.Together); the rest read as none.
+        // (Data/KeyModes.Counts); the rest read as none.
         private int[] _keys = new int[0], _helds = new int[0], _allKeys = new int[0], _modes = new int[0];
         private static readonly Func<int, bool> KeyDown = IsKeyDown;
         private static bool IsKeyDown(int code) { return Input.GetKey((KeyCode)code); }

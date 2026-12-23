@@ -246,7 +246,7 @@ namespace ForestOverlay.Modules
                 if (text.IndexOf("\n" + AttemptChain.PerfMarker + "\n", StringComparison.Ordinal) >= 0) PerfQueued();
                 _nextAttemptTry = 0f;
                 _recentDirty = true;
-                SetAttemptWords(attemptId, _tokenBad ? AttemptUpload.TokenBad : AttemptUpload.Waiting, null);
+                SetAttemptWords(attemptId, _tokenBad && !string.IsNullOrEmpty(_token.Value) ? AttemptUpload.TokenBad : AttemptUpload.Waiting, null);
             }
             catch (Exception ex)
             {

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1742 log calls.
+338 prefixes from 1744 log calls.
 
 ## `ActionRecorder`
 
@@ -450,7 +450,7 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 
 ## `Could not read the attempt count`
 
-Meaning: 
+Meaning: A spot's started.txt is there but could not be read: ATTEMPTS shows the finished runs only, and the file is read again before the next start is written.
 Written by AttemptStore.cs; warning.
 
 - warning `Could not read the attempt count: <ex.Message>`
@@ -1069,7 +1069,7 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - info `HUD profile: <name> read now.`
 - info `HUD profile: <name> was made at <fw>x<fh> - positions and sizes converted to <tw>x<th><..>`
 - info `HUD profile: Default made from the current HUD settings and layout.`
-- warning `HUD profile: could not tidy after an interrupted write: <ex.Message>`
+- warning `HUD profile: could not tidy after an interrupted write: <ex.Message>` (x2)
 - warning `HUD profile: folder not read (<_dir>): <ex.Message>`
 - warning `HUD profile: hud-layout.txt left in place (<ex.Message>); it is no longer read.`
 - info `HUD profile: new profile <name> (the default look).`
@@ -3012,13 +3012,14 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
-- warning `Segments: '<s.Id>' not taken out of locations/<s.SourceFile>, it comes back at the next start: <ex.Message>`
+- warning `Segments: '<s.Id>' not taken out of locations/<..>, it comes back at the next start: <ex.Message>`
 - warning `Segments: <..>: <done>.`
 - info `Segments: <Status> from <_folder>`
 - warning `Segments: <file>:<line> <message>`
 - info `Segments: <fileName> read now, before it is written.`
 - warning `Segments: <fileName>: duplicate segment id <s.Id> skipped.`
 - warning `Segments: <fileName>: segment (<..>) skipped - needs id, start and end.`
+- warning `Segments: could not look for '<s.Id>' in locations/: <ex.Message>`
 - warning `Segments: could not tidy after an interrupted write of <..>: <ex.Message>`
 
 ## `Settings`

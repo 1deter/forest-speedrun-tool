@@ -483,9 +483,10 @@ namespace ForestOverlay.Modules
                 b.PluginVersion = OverlayPlugin.PluginVersion;
                 Directory.CreateDirectory(_pendingDir);
                 string tail = SpotMark + Safe(segment.Id) + SegmentBundle.Extension;
-                foreach (string old in Directory.GetFiles(_pendingDir, "*" + tail)) TryDelete(old);
-                File.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
+                string[] older = Directory.GetFiles(_pendingDir, "*" + tail);
+                SafeFile.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
                                   b.Write(), new UTF8Encoding(false));
+                foreach (string old in older) TryDelete(old);   // once the new one is whole
                 _nextTry = 0f;
                 Ctx.Log.LogInfo("Upload: the changes to '" + segment.Id + "' queued for the website.");
                 return true;

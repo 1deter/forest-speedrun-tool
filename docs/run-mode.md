@@ -435,7 +435,8 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   attempt, and F7 starts the next - with *Automatically restart attempt on
   death* on, any death it covers ends the attempt as a death and starts
   the same new game at once (T-0617; log `Run mode: restart on death`,
-  `new game start (death)`); the title screen is a reset as today;
+  `new game start (death)`), and an attempt from a category's run save loads
+  that save again the same way; the title screen is a reset as today;
   a game loaded any other way ends run mode. A category without `start =
   newgame` cannot be started (T-0574: no start by hand; START RUN is blocked with
   "This category has no new game to start, so it can't be run here yet.");

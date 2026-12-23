@@ -45,9 +45,10 @@ namespace ForestOverlay.Modules
 
         /// Play on a run-spot category: read its official save, then load it.
         /// Null when the read began, else why not (the bridge answers with it).
-        private string StartSpotCategory(string how)
+        private string StartSpotCategory(string how) { return StartSpotCategory(how, Picked); }
+
+        private string StartSpotCategory(string how, RunCategory cat)
         {
-            RunCategory cat = Picked;
             if (!OfficialRunsAllowed)
             {
                 Ctx.Log.LogInfo("Run mode: run spot start refused - the practice pack is loaded.");
@@ -185,9 +186,9 @@ namespace ForestOverlay.Modules
         // only when the site has published another version meanwhile (as F7 does).
         private void RestartSpotAfterDeath()
         {
-            RunCategory now = Picked;
+            RunCategory now = RunCategory.Find(_categories, _spotCat.Id);   // the run's own: the page's pick may have moved while it loaded
             Ctx.Log.LogInfo("Run mode: restart on death - " + _spotCat.Name + ", its run save.");
-            if (SpotStart.BlockedReason(now) == null && SpotKey(now) != SpotKey(_spotCat)) StartSpotCategory("death");
+            if (SpotStart.BlockedReason(now) == null && SpotKey(now) != SpotKey(_spotCat)) StartSpotCategory("death", now);
             else LoadSpot(_spotCat, _spotSeg, _spotPreset);
         }
 

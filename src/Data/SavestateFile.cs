@@ -646,17 +646,6 @@ namespace ForestOverlay.Data
             return s.Length == 0 ? "savestate" : s;
         }
 
-        /// The savestate that `file` is a leftover write of (Data/SafeFile's
-        /// `.tmp` / `.bak` beside it), or null.
-        public static string InterruptedWriteOf(string file)
-        {
-            string[] ends = { SafeFile.TempSuffix, SafeFile.BackupSuffix };
-            for (int i = 0; i < ends.Length; i++)
-                if (file.EndsWith(Extension + ends[i], StringComparison.OrdinalIgnoreCase))
-                    return file.Substring(0, file.Length - ends[i].Length);
-            return null;
-        }
-
         // Header values are single-line: a newline would end the value and
         // start a bogus key.
         private static void Line(StringBuilder sb, string key, string value)

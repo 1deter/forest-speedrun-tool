@@ -169,7 +169,7 @@ namespace ForestOverlay.Modules
             if (_upload != null)
                 _upload.AttemptStart(id, category, spot, delegate(string nonce) { OnNonce(id, nonce); });
             Ctx.Log.LogInfo("Run mode: attempt " + Ctx.Run.Attempt + " is " + id + " (" +
-                            (_offline ? "not sent - sending attempts is off" : "asking the site for its start code") + ").");
+                            (_offline ? (_upload != null && _upload.AttemptsWanted ? "no start code - it waits in the queue" : "not sent - sending attempts is off") : "asking the site for its start code") + ").");
         }
 
         private void OnNonce(string id, string nonce)

@@ -6,7 +6,7 @@ namespace ForestOverlay.Data
     {
         private readonly float _seconds;
         private float _until;
-        private float _best;
+        private float _last;
 
         public StallTimeout(float seconds, float now)
         {
@@ -18,9 +18,9 @@ namespace ForestOverlay.Data
         /// 0..1; one that never moves (unknown length) is a plain timeout.
         public bool Expired(float now, float progress)
         {
-            if (progress > _best)
+            if (progress != _last)   // down too: a redirect starts the count again
             {
-                _best = progress;
+                _last = progress;
                 _until = now + _seconds;
                 return false;
             }

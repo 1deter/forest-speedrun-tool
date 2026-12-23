@@ -28,5 +28,13 @@ namespace ForestOverlay.Tests
             Assert.False(t.Expired(49f, 0.4f));
             Assert.True(t.Expired(51f, 0.4f));
         }
+
+        [Fact]
+        public void A_count_that_starts_again_after_a_redirect_is_progress()
+        {
+            StallTimeout t = new StallTimeout(30f, 0f);
+            Assert.False(t.Expired(1f, 1f));
+            for (int s = 2; s <= 60; s++) Assert.False(t.Expired(s, s / 100f));
+        }
     }
 }

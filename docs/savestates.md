@@ -637,7 +637,7 @@ frame or the two after it:
 | +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s); they spawn the frame after, ~20 ms for 18, the old ones go 1 s on |
 | +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
 | 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
-| 3.5 s | only when saplings were cut again from another world: their sticks, once they lie (one search) |
+| 3.5 s | only when a restore cut saplings again (another world's file, or an older restore had put them back): their sticks, once they lie (one search) |
 | ~1 s after the story scene is back | its taken pickups go, from the same search plus that scene's own |
 
 Gone from play: the "not at capture" listing, the body candidates and the

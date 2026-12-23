@@ -74,15 +74,73 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, l.All.Count);
             Segment gone = l.ById("spot.caves.cave-1");
             l.Remove(gone);
-            Assert.True(l.SaveFile(gone.SourceFile));
+            Assert.True(l.SaveFile(gone.SourceFile) && l.RemoveLegacy(gone));
 
             l = Load();
             Assert.Single(l.All);
-            l.Remove(l.All[0]);
-            Assert.True(l.SaveFile("my-spots.txt"));
+            gone = l.All[0];
+            l.Remove(gone);
+            Assert.True(l.SaveFile("my-spots.txt") && l.RemoveLegacy(gone));
             Assert.Empty(Load().All);
         }
 
+        [Fact]
+        public void ADeleteInTheOldFolderCoversEveryFileAndSaysWhenOneIsHeld()
+        {
+            string old = Path.Combine(_dir, "locations");
+            Directory.CreateDirectory(old);
+            string first = Path.Combine(old, "my-spots.txt"), second = Path.Combine(old, "shared.txt");
+            File.WriteAllText(first, "Caves | Cave 1 | 1 | 2 | 3 | 90\n");
+            File.WriteAllText(second, "Caves | Cave 1 | 1 | 2 | 3 | 90\n");
+
+            SegmentLibrary l = Load();
+            Segment gone = l.All[0];
+            l.Remove(gone);
+            using (new FileStream(first, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Assert.False(l.RemoveLegacy(gone));
+            Assert.True(l.RemoveLegacy(gone));
+            Assert.Empty(Load().All);
+        }
+
+        [Fact]
+        public void TheRunnersOwnSpotReadLateReplacesTheCopysAndIsNotLost()
+        {
+            File.WriteAllText(Own, Spot("a", "mine"));
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(Own), "copy.txt"), Spot("a", "old"));
+            SegmentLibrary l;
+            using (new FileStream(Own, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                l = Load();
+            Assert.Equal("old", l.ById("a").Name);
+            l.Add(new Segment { Id = "b", Name = "new", HasSpawn = true });
+            Assert.True(l.SaveFile(SegmentLibrary.UserFileName));
+            Assert.Equal("mine", l.ById("a").Name);
+            Assert.Equal(2, l.All.Count);
+            Assert.Contains("mine", File.ReadAllText(Own));
+        }
+
+        [Fact]
+        public void OldFolderLinesDoNotStandInForAHeldFileOfTheSameName()
+        {
+            string old = Path.Combine(_dir, "locations");
+            Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, "my-spots.txt"), "Caves | Cave 1 | 1 | 2 | 3 | 90\n");
+            string moved = Path.Combine(Path.GetDirectoryName(Own), "my-spots.txt");
+            File.WriteAllText(moved, Spot("spot.caves.cave-1", "Edited"));
+            using (new FileStream(moved, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Assert.Empty(Load().All);
+            Assert.Equal("Edited", Load().All[0].Name);
+        }
+
+        [Fact]
+        public void AFileHeldDuringAReloadKeepsItsSpots()
+        {
+            string web = Path.Combine(Path.GetDirectoryName(Own), SiteSpots.SegmentFile);
+            File.WriteAllText(web, Spot("a", "kept"));
+            SegmentLibrary l = Load();
+            using (new FileStream(web, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                l.ReloadFile(SiteSpots.SegmentFile);
+            Assert.Equal("kept", l.ById("a").Name);
+        }
 
         [Fact]
         public void ReloadingAFileKeepsTheObjectsOfSpotsThatDidNotChange()

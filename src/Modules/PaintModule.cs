@@ -186,6 +186,7 @@ namespace ForestOverlay.Modules
 
         private void PaintFrame()
         {
+            if (!_painting) ReadAgain();
             PaintSet set = Current;
             if (!_painting)
             {
@@ -230,6 +231,7 @@ namespace ForestOverlay.Modules
 
         private void EraseFrame()
         {
+            if (!_erasing) ReadAgain();
             _erasing = true;
             Vector3 p, n;
             if (PaintDraw.Aim(Ctx.Player.Transform, Range, out p, out n))
@@ -297,6 +299,17 @@ namespace ForestOverlay.Modules
             _draw.Source = Current;
         }
 
+        /// The spot's paint could not be read when it was picked: tried again as a stroke begins.
+        private void ReadAgain()
+        {
+            if (!_unread || _spotId == null) return;
+            PaintSet read = Load(_spotId);
+            if (_unread) return;
+            _spotSet = read;
+            _savedVersion = read.Version;
+            _draw.Source = Current;
+        }
+
         private string PathFor(string id)
         {
             return Path.Combine(_folder, PaintSet.FileNameFor(id));
@@ -333,7 +346,7 @@ namespace ForestOverlay.Modules
             string path = PathFor(_spotId);
             try
             {
-                if (_unread) throw new IOException("this spot's paint file could not be read - go to the spot again");
+                if (_unread) throw new IOException("this spot's paint file could not be read");
                 if (_spotSet.Count == 0)
                 {
                     if (File.Exists(path)) File.Delete(path);

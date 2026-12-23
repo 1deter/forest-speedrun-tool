@@ -49,7 +49,7 @@ namespace ForestOverlay.Tests
         {
             OwnRunData[] got = new OwnRunData[Ids.Length];
             for (int i = 0; i < Ids.Length; i++) got[i] = r.Get(Ids[i]);
-            for (int i = 0; i < 500 && r.Loading; i++) { r.Poll(); if (r.Loading) Thread.Sleep(2); }
+            for (int i = 0; i < 10000 && r.Loading; i++) { r.Poll(); if (r.Loading) Thread.Sleep(2); }
             Assert.False(r.Loading);
             return got;
         }

@@ -416,7 +416,7 @@ namespace ForestOverlay.Game
                 if (OnItsWayToAHand(itemId)) n++;
                 return n;
             }
-            catch (Exception) { _amountOf = null; return -1; }
+            catch (Exception) { return -1; }   // asked again next time: one early throw (a load) must not cost the hands for the session
         }
 
         /// How many of an item the player has, in the bag or in a hand: OwnedCount,

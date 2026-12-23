@@ -606,7 +606,7 @@ namespace ForestOverlay.Modules
             // spot with no run start): that refusal is said under the button, so the window stays.
             bool refused = runStart
                 ? Ctx.RunStart == null || Ctx.RunStart.Busy || _savestates.Busy
-                : _savestates != null && _savestates.Busy && _savestates.HasStartState(s);
+                : LoadUnderWay;
             if ((from == RestartFrom.Key || from == RestartFrom.Strip) && !refused && Host != null && Host.AnyPanelOpen())
             {
                 Host.CloseAllToGame();
@@ -619,7 +619,7 @@ namespace ForestOverlay.Modules
 
             if (_savestates != null && _savestates.HasStartState(s))
             {
-                if (_savestates.Busy) { _status = StillLoading; return; }
+                if (_savestates.Busy) { RefuseLoading(); return; }
                 if (s.KeepLoaded && RestartKept(s, false, cause)) return;
 
                 _current = s;
@@ -657,6 +657,7 @@ namespace ForestOverlay.Modules
                 return;
             }
 
+            if (LoadUnderWay) { RefuseLoading(); return; }
             if (_savestates != null) Ctx.Log.LogInfo("Restart '" + s.Id + "': no start state - teleport only.");
             PlaceCause.Set(cause ?? "F7 restart");
             PlaceAt(s, true);
@@ -821,10 +822,20 @@ namespace ForestOverlay.Modules
 
         /// Go: a teleport and nothing else, start state or not (author,
         /// v0.22.0: one button, one job - restoring is Restart / F7).
+        /// A load or a restore holds the player and would move him back (a capture does not).
+        private bool LoadUnderWay { get { return _savestates != null && _savestates.Busy && !_savestates.Capturing; } }
+
+        private void RefuseLoading()
+        {
+            _status = StillLoading;
+            if (Host != null && !Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.LoadRunning);
+        }
+
         private void Teleport(Segment s)
         {
             if (Ctx.Run.Refuse("go", "Go (teleport)")) { _status = _refusedByRun = Ctx.Run.RefusedText("Go"); return; }
             if (s == null || !s.HasSpawn) { _status = NoSpawn; return; }
+            if (LoadUnderWay) { _status = StillLoading; return; }
             PlaceCause.Set("Go");
             PlaceAt(s, true);
         }
@@ -2284,7 +2295,7 @@ namespace ForestOverlay.Modules
 
             // Written straight through: a delete that only existed in memory
             // would reappear on reload and look like a bug.
-            bool written = WriteFile(file);
+            bool written = WriteFile(file) && _library.RemoveLegacy(gone);
             // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs.
             // Not when the file was not written: the spot is back at the next start, and would be without its times.
             int files = !written || SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
@@ -2513,6 +2524,9 @@ namespace ForestOverlay.Modules
         {
             if (string.IsNullOrEmpty(file)) file = SegmentLibrary.UserFileName;
             if (!_library.SaveFile(file)) return false;
+            // A file first read just now may have replaced the entry read from a copy of it.
+            if (_selected != null && !_library.All.Contains(_selected)) _selected = _library.ById(_selected.Id) ?? _selected;
+            if (_current != null && !_library.All.Contains(_current)) _current = _library.ById(_current.Id) ?? _current;
 
             for (int i = _unsaved.Count - 1; i >= 0; i--)
                 if (string.Equals(_unsaved[i].SourceFile, file, StringComparison.OrdinalIgnoreCase))
