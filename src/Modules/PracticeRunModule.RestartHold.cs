@@ -129,8 +129,7 @@ namespace ForestOverlay.Modules
                 if (_holdWorldCfg == null)
                     _holdWorldCfg = Ctx.Config.Bind("Runs", "HoldFreezesWorld", true,
                         "While a spot waits for your first move, the world waits too (enemies, animals, every timer), as under the pause menu. Off: only you are held.");
-                // Co-op: the others play on, as under the game's own pause and in a replay (Game/WorldPace).
-                return _holdWorldCfg.Value && !MenuClose.Multiplayer();
+                return _holdWorldCfg.Value;
             }
         }
 
@@ -152,7 +151,7 @@ namespace ForestOverlay.Modules
             // from the hold's first frame; only a restore still running starts it over.
             // Nor is a replay's time his: the game heals him while it plays, and what he had before
             // it is put back as it ends (T-1181), so the reading starts over there (T-1363).
-            bool restoring = WatchHasTheGame || (_savestates != null && _savestates.Busy);
+            bool restoring = RestartHold.HealthNotHis(WatchHasTheGame, _savestates != null && _savestates.Busy);
             float health, target;
             if (!DeathHooks.ReadHealth(out health, out target)) return;
             _keptHealth = RestartHold.KeptHealth(_keptHealth, health, restoring);
@@ -176,7 +175,8 @@ namespace ForestOverlay.Modules
             Core.PackPace.SomeoneWaits();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
             bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
-            RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
+            // Co-op: the others play on, as under the game's own pause and in a replay (Game/WorldPace); he is still held unharmed.
+            RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld && !MenuClose.Multiplayer(), restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;
             Time.timeScale = 0f;

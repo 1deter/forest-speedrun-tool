@@ -107,7 +107,8 @@ concept before changing its feature. Where the code lives:
   each frame, `CheckDeath` / `Fell` / a shark's bite do nothing; not god
   mode, the spot's own health stays); the hit's reaction still plays.
   A replay watched meanwhile does not count for that health, and in co-op the
-  world does not wait (nor does a replay hide the enemies there; T-1363).
+  world does not wait (a replay there shows no recorded enemies and leaves the live
+  ones and the panels alone; T-1363).
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that

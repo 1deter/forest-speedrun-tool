@@ -15,8 +15,8 @@ namespace ForestOverlay.Tests
         public void AReplayUnderTheFirstMoveWaitLeavesTheHealthAsItWas()
         {
             float kept = RestartHold.KeptHealth(-1f, 40f, false);
-            for (float h = 40f; h <= 70f; h += 5f) kept = RestartHold.KeptHealth(kept, h, true);   // the replay plays, the game heals
-            kept = RestartHold.KeptHealth(kept, 40f, false);                                        // put back as it ends
+            for (float h = 40f; h <= 70f; h += 5f) kept = RestartHold.KeptHealth(kept, h, RestartHold.HealthNotHis(true, false));   // the replay plays, the game heals
+            kept = RestartHold.KeptHealth(kept, 40f, RestartHold.HealthNotHis(false, false));                                        // put back as it ends
             Assert.Equal(40f, kept);
             Assert.Equal(40f, RestartHold.KeptHealth(kept, 30f, false));                            // a hit still goes back
         }
