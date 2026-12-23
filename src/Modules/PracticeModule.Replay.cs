@@ -115,6 +115,17 @@ namespace ForestOverlay.Modules
             return p;
         }
 
+        /// `hands` (HandsNow) back in the hands where the runner stands, with PutBack's two steps;
+        /// the steps' note when they ran at once (no hands to put back), else "" (the put-back logs its own).
+        public string HandsBack(List<int> hands, Func<string> beforeEquip, Func<string> afterEquip)
+        {
+            if (_savestates != null && hands != null) { _savestates.PutHandsBack(hands, beforeEquip, afterEquip); return ""; }
+            string now = beforeEquip != null ? beforeEquip() : "";
+            string after = afterEquip != null ? afterEquip() : "";
+            if (after.Length > 0) now += (now.Length > 0 ? ", " : "") + after;
+            return now;
+        }
+
         /// The runner back at `p`: cave state first (as a teleport does),
         /// then position and look. Says what was done, for the log line.
         /// `beforeEquip`: run between emptying the hands and filling them (the watcher's item counts,
@@ -138,14 +149,8 @@ namespace ForestOverlay.Modules
             if (!Ctx.Player.MoveTo(p.Position, Quaternion.Euler(0f, p.Yaw, 0f))) return "no player ref";
             Ctx.Bridge.EndFall();
             Ctx.Bridge.ApplyLook(Ctx.Player.Transform, p.Yaw, p.Pitch);
-            if (_savestates != null && p.Hands != null) _savestates.PutHandsBack(p.Hands, beforeEquip, afterEquip);
-            else
-            {
-                string now = beforeEquip != null ? beforeEquip() : "";
-                string after = afterEquip != null ? afterEquip() : "";
-                if (after.Length > 0) now += (now.Length > 0 ? ", " : "") + after;
-                if (now.Length > 0) note += (note.Length > 0 ? ", " : "") + now;
-            }
+            string bag = HandsBack(p.Hands, beforeEquip, afterEquip);
+            if (bag.Length > 0) note += (note.Length > 0 ? ", " : "") + bag;
             return "at (" + p.Position.x.ToString("0.0") + ", " + p.Position.y.ToString("0.0") + ", " + p.Position.z.ToString("0.0") +
                    "), " + p.Cave.Describe() + (note.Length > 0 ? " - " + note : "");
         }

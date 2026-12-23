@@ -537,7 +537,10 @@ concept before changing its feature. Where the code lives:
   at a time, then the weapon the logs had put away is remembered again;
   T-1353), and the bag upgrades (the game's SetMaxAmountBonus, T-1354);
   health, stamina, energy, food and water are the runner's from WATCH again
-  (T-1181). The time of day,
+  (T-1181). A Go or a restart to a spot with no start state, or a Go to,
+  during a replay (or its wait for a cave's walls) leaves them where it puts
+  them, with that same bag, hands, logs and upgrades (T-1356); one to a spot
+  with a start state loads that start's. The time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
   move as recorded, in the picture alone; at the end
