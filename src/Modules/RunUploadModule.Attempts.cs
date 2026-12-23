@@ -50,6 +50,10 @@ namespace ForestOverlay.Modules
         /// Run mode's attempts reach the site (nonce, checkpoints, logs).
         public bool AttemptsOn { get { return _attemptsOn != null && _attemptsOn.Value && !_tokenBad; } }
 
+        /// The switch alone: with a token the site refused, an ended attempt's log still waits in the
+        /// outbox, as a finished run does.
+        public bool AttemptsWanted { get { return _attemptsOn != null && _attemptsOn.Value; } }
+
         // What became of each attempt's log this session, for the results
         // panel (Modules/PracticeRunModule.Results): words per id, and a
         // count that moves on every change so the panel rebuilds only then.
@@ -240,7 +244,7 @@ namespace ForestOverlay.Modules
                 if (text.IndexOf("\n" + AttemptChain.PerfMarker + "\n", StringComparison.Ordinal) >= 0) PerfQueued();
                 _nextAttemptTry = 0f;
                 _recentDirty = true;
-                SetAttemptWords(attemptId, AttemptUpload.Waiting, null);
+                SetAttemptWords(attemptId, _tokenBad ? AttemptUpload.TokenBad : AttemptUpload.Waiting, null);
             }
             catch (Exception ex) { Ctx.Log.LogWarning("Attempts: could not queue " + attemptId + ": " + ex.Message); }
         }

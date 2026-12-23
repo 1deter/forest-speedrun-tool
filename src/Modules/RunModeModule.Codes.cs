@@ -305,7 +305,7 @@ namespace ForestOverlay.Modules
             o.AttemptId = _attemptId;
             o.Code = _chain.Code ?? "";
             o.Online = _online;
-            o.SendOn = _upload != null && _upload.AttemptsOn;
+            o.SendOn = _upload != null && _upload.AttemptsWanted;
             o.AntiSplice = Ctx.Run.Category == null || Ctx.Run.Category.AntiSplice;
             o.Report = _report != null ? _report.Summary() : "";
             RunCategory cat = Ctx.Run.Category;
@@ -351,7 +351,7 @@ namespace ForestOverlay.Modules
                 if (_upload != null)
                 {
                     _upload.ClearOpenAttempt(_attemptId);
-                    if (_upload.AttemptsOn) _upload.QueueAttemptLog(_attemptId, text);
+                    if (_upload.AttemptsWanted) _upload.QueueAttemptLog(_attemptId, text);
                 }
             }
             finally { CloseLogStreams(); }
@@ -371,7 +371,7 @@ namespace ForestOverlay.Modules
         private void SaveOpen()
         {
             WriteLocalSoFar();
-            if (_upload != null && _upload.AttemptsOn)
+            if (_upload != null && _upload.AttemptsWanted)
                 _upload.AppendOpenAttempt(_attemptId, _chain, _report != null ? _report.Format() : "");
         }
 
