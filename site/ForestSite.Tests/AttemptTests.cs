@@ -886,6 +886,17 @@ public sealed class AttemptTests : IDisposable
         Assert.Single((await _http.GetFromJsonAsync<JsonObject>("/api/attempts/" + OldId + "/code/" + oldCode))["matches"].AsArray());
     }
 
+    // I-0060: with no log yet the server does not know which plugin runs, so it says no length.
+    [Fact]
+    public async Task Codes_NoLengthWhileRunning()
+    {
+        string token = await Register(Runner);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts", JsonContent.Create(new { attempt = Id, category = "Any%", spot = "" }))).StatusCode);
+        var view = JsonNode.Parse(await (await Send(HttpMethod.Get, "/api/attempts/" + Id, token)).Content.ReadAsStringAsync()).AsObject();
+        Assert.True(view.ContainsKey("codeLength"));
+        Assert.Null(view["codeLength"]);
+    }
+
     private static string LogFor(string attemptId, string runner)
     {
         var c = new AttemptChain();

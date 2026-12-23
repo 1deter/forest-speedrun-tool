@@ -303,8 +303,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             approved = row.ApprovedBy != null,
             // Held back by the runner (T-0292): the page says so, and since when it is shown.
             held = row.Held, heldUntil = Iso(row.ReleasedMs),
-            // Six characters; four in a log from before T-0479 (the page's code box).
-            codeLength = CodeLengthOf(j),
+            // Six characters; four in a log from before T-0479 (the page's code box). Null with no log
+            // yet: the server is not told the plugin's version until then (I-0060).
+            codeLength = j == null ? (int?)null : CodeLengthOf(j),
             // The run's own splits and what they are read against (T-1303; PlaceOf).
             splits = j?.Splits.Select(s => new { name = SplitName(s.Key), timerMs = s.Ms }).ToList(),
             board = j == null ? null : PlaceOf(id, row, j, viewer, speedrun),
@@ -1549,9 +1550,8 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
 
     private static int CodeLengthOf(Judged j)
     {
-        if (j != null)
-            foreach (var g in j.Codes)
-                if (g.Key.Length > 0) return g.Key.Length;
+        foreach (var g in j.Codes)
+            if (g.Key.Length > 0) return g.Key.Length;
         return AttemptChain.CodeLength;
     }
 
