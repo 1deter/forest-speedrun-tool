@@ -193,7 +193,7 @@ namespace ForestOverlay.Modules
                 if (!OfficialRunsAllowed) return PackBlockedText.text;
                 RunCategory cat = Picked;
                 if (cat == null) return "Pick a category first.";
-                if (SpotStart.HasRunSpot(cat)) return "";   // T-0638: Play loads its official run save
+                if (SpotStart.HasRunSpot(cat)) return SpotStart.BlockedReason(cat) ?? "";   // T-0638: Play loads its official run save
                 if (!cat.StartsAsNewGame) return NewGamePick.NoNewGame;
                 RefreshNewGamePick();
                 return NewGamePick.BlockedReason(cat, _ngDifficulty, _ngSpawn) ?? "";

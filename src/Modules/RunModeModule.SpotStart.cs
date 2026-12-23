@@ -54,7 +54,13 @@ namespace ForestOverlay.Modules
                 if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
                 return "refused: the practice file is loaded (no official run)";
             }
-            if (!SpotStart.HasRunSpot(cat)) return "refused: the category has no official run spot";
+            string blocked = SpotStart.BlockedReason(cat);
+            if (blocked != null)
+            {
+                Ctx.Log.LogInfo("Run mode: run spot start (" + how + ") refused - " + blocked);
+                if (SpotStart.HasRunSpot(cat)) NotStarted(blocked);
+                return "refused: " + blocked;
+            }
             if (Ctx.RunStart == null)
             {
                 Ctx.Log.LogWarning("Run start error: no run start (its set-up failed at load; see the lines then).");
@@ -180,7 +186,7 @@ namespace ForestOverlay.Modules
         {
             RunCategory now = Picked;
             Ctx.Log.LogInfo("Run mode: restart on death - " + _spotCat.Name + ", its run save.");
-            if (SpotStart.HasRunSpot(now) && SpotKey(now) != SpotKey(_spotCat)) StartSpotCategory("death");
+            if (SpotStart.BlockedReason(now) == null && SpotKey(now) != SpotKey(_spotCat)) StartSpotCategory("death");
             else LoadSpot(_spotCat, _spotSeg, _spotPreset);
         }
 

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1739 log calls.
+338 prefixes from 1740 log calls.
 
 ## `ActionRecorder`
 
@@ -450,7 +450,7 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 
 ## `Could not read the attempt count`
 
-Meaning: A spot's started.txt is there but could not be read: ATTEMPTS shows the finished runs only, and the file is read again before the next start is written.
+Meaning: 
 Written by AttemptStore.cs; warning.
 
 - warning `Could not read the attempt count: <ex.Message>`
@@ -2665,6 +2665,7 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: no run timer - the run spot's clock is not armed.`
 - info `Run mode: restart on death - <_spotCat.Name>, its run save.`
 - warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`
+- info `Run mode: run spot start (<how>) refused - <blocked>`
 - info `Run mode: run spot start - <cat.Name> not loaded: another start is already running.`
 - info `Run mode: run spot start refused - the practice pack is loaded.`
 - info `Run mode: the clock starts on the spot's start (<..>) and the run ends on the event <cat.EndEvent>.`
