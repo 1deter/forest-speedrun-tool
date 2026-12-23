@@ -171,11 +171,12 @@ var contentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentType
 contentTypes.Mappings[".u16"] = "application/octet-stream";
 // The one-command installer (`irm https://forest.deter.cloud/install.ps1 | iex`).
 contentTypes.Mappings[".ps1"] = "text/plain; charset=utf-8";
+string indexHtml = Pages.Index(app.Environment.WebRootPath);
 app.UseStaticFiles(new StaticFileOptions
 {
     ContentTypeProvider = contentTypes,
     OnPrepareResponse = f =>
-        f.Context.Response.Headers.CacheControl = f.Context.Request.Query.ContainsKey("v")
+        f.Context.Response.Headers.CacheControl = f.Context.Request.Query.ContainsKey("v") && !Pages.AnotherBuilds(f.Context.Request, indexHtml)
             ? "public, max-age=31536000, immutable" : "no-cache",
 });
 // The map's aerial photo tiles (scripts/aerial-bake.py, uploaded by the
@@ -254,7 +255,6 @@ foreach (var (dir, path, meta) in new[] { (aerialDir, "/aerial", "/aerial/aerial
         return Task.CompletedTask;
     });
 }
-string indexHtml = Pages.Index(app.Environment.WebRootPath);
 
 // Run categories (phase 4): the presets once, speedrun.com a minute after
 // start and then daily (FOREST_SRC_SYNC=off: never - the tests).
@@ -1326,6 +1326,12 @@ public static class Pages
             "<meta name=\"twitter:card\" content=\"summary\">");
         return html;
     }
+
+    /// A page script asked for under another build's hash: a tab open since before a
+    /// deploy loads its 3D view late. Never kept for a year under that address, or a
+    /// roll back, which links it again, would get this build's file from the caches.
+    public static bool AnotherBuilds(HttpRequest r, string indexHtml) =>
+        r.Path.Value is { } p && p.LastIndexOf('/') == 0 && (p.EndsWith(".js") || p.EndsWith(".css")) && !indexHtml.Contains("\"" + p + "?v=" + r.Query["v"] + "\"");
 
     /// index.html with every local script / stylesheet link stamped with a
     /// hash of that file.

@@ -718,8 +718,16 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Contains("no such endpoint", await missing.Content.ReadAsStringAsync());
 
-        var asset = await _http.GetAsync("/app.js?v=1");
-        Assert.Contains("immutable", asset.Headers.CacheControl.ToString());
+        foreach (string name in new[] { @"/app\.js", @"/map3d\.js", @"/style\.css" })
+        {
+            var asset = await _http.GetAsync(System.Text.RegularExpressions.Regex.Match(html, name + @"\?v=[0-9a-f]{10}").Value);
+            Assert.Contains("immutable", asset.Headers.CacheControl.ToString());
+        }
+        Assert.Contains("immutable", (await _http.GetAsync("/vendor/three-0.170.0.module.min.js?v=0.170.0")).Headers.CacheControl.ToString());
+        // Another build's address (a tab open since before a deploy) is answered, never kept: a roll back links it again.
+        var another = await _http.GetAsync("/map3d.js?v=747dec75a9");
+        Assert.Equal(HttpStatusCode.OK, another.StatusCode);
+        Assert.Equal("no-cache", another.Headers.CacheControl.ToString());
     }
 
     [Fact]
