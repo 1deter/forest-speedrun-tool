@@ -242,6 +242,23 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, c.T, 3);
         }
 
+        /// Two hours into a run a replay still plays at the speed picked (I-0627).
+        [Theory]
+        [InlineData(60, 3)]
+        [InlineData(144, 2)]
+        [InlineData(240, 0)]
+        [InlineData(240, 4)]
+        public void ClockKeepsItsSpeedLateInALongRun(int fps, int speed)
+        {
+            var c = new ReplayClock { SpeedIndex = speed };
+            c.Start(9000f, 7200f);
+            for (int i = 0; i < 100 * fps; i++) c.Advance(1f / fps);
+            Assert.Equal(7200f + 100f * c.Speed, c.T, 2);
+            c.Seek(-c.T + 5000f);
+            c.Advance(1f);
+            Assert.Equal(5000f + c.Speed, c.T, 2);
+        }
+
         [Fact]
         public void TheReplayCameraIsLockedInRunModeByDefault()
         {

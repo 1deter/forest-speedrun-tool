@@ -272,7 +272,10 @@ namespace ForestOverlay.Data
         public static readonly float[] Speeds = { 0.1f, 0.25f, 0.5f, 1f, 2f };
         public const int NormalSpeed = 3;
 
-        public float T;
+        public float T { get { return (float)_t; } set { _t = value; } }
+        // Summed as a double: late in a long run a slowed frame is shorter than
+        // a float's step there, and the replay ran at another speed (I-0627).
+        private double _t;
         public float Duration;
         public int SpeedIndex = NormalSpeed;
         public bool Paused;
@@ -298,7 +301,7 @@ namespace ForestOverlay.Data
         public void Advance(float realDt)
         {
             if (Paused || realDt <= 0f) return;
-            T += realDt * Speed;
+            _t += (double)realDt * Speed;
             if (T >= Duration) { T = Duration; Paused = true; }
         }
 
