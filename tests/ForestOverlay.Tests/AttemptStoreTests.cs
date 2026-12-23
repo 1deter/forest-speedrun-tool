@@ -214,6 +214,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ADamagedPackedRunDoesNotKeepTheLaterOnesFromAnUpload()
+        {
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            for (int i = 0; i < 6; i++) { Assert.True(store.Save(Long(i, 400))); }
+            PackAll(store);
+            string bad = store.ListFiles("cave7")[1] + ".fpk";
+            File.WriteAllBytes(bad, new byte[File.ReadAllBytes(bad).Length]);   // what a power cut leaves
+            Assert.Equal(5, store.RunTexts("cave7").Count);
+            Assert.Equal(5, store.CountOnRoute("cave7", "r1"));
+        }
+
+        [Fact]
         public void ClearGoldsRemovesTheCheckpointSegmentsAndUnfinishedRunsOnly()
         {
             string dir = SpotDir("cave7");

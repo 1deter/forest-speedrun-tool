@@ -630,7 +630,9 @@ namespace ForestOverlay.Data
                 List<string> files = RunFiles(dir);
                 for (int i = 0; i < files.Count; i++)
                 {
-                    string r = RouteOf(files[i]);
+                    string r;
+                    try { r = RouteOf(files[i]); }
+                    catch (Exception) { continue; }   // damaged: no time of it counts anywhere
                     if (r.Length == 0 || r == route) n++;
                 }
             }
@@ -663,7 +665,12 @@ namespace ForestOverlay.Data
                 if (!Directory.Exists(dir)) return texts;
                 List<string> files = RunFiles(dir);
                 files.Sort(StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < files.Count; i++) texts.Add(ReadText(files[i]));
+                for (int i = 0; i < files.Count; i++)
+                {
+                    // A damaged one is left out alone, as Load leaves it.
+                    try { texts.Add(ReadText(files[i])); }
+                    catch (Exception ex) { _log.LogWarning("Could not read " + Path.GetFileName(files[i]) + ": " + ex.Message); }
+                }
             }
             catch (Exception ex)
             {
