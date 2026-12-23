@@ -6324,6 +6324,11 @@ in 3 of 3 exits. The component is disabled until the player owns the map
 since the last one (heap 300-420 MB). A savestate restore's reload of the
 player does the same redraw: two collections of 176-182 ms, ~50 frames apart
 (profiler, 2026-12-22); `Game/CaveMapRedraw` draws it at once there (T-1046).
+Every newly visited cell runs the same routine once: ~3.7 MB at 300 fps in
+the second after it is found (IL). `Game/CaveMapFade` (`[Performance]
+CaveMapFadeNoGarbage`, T-1711) hands the routine the two lengths without the
+arrays, everywhere but in a restore's redraw, which skips the routine; not
+seen in game yet.
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene
