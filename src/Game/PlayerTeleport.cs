@@ -505,7 +505,7 @@ namespace ForestOverlay.Game
 
         // The sinkhole's trigger (CaveTriggers with IsOutsideArea) only turns
         // the player's terrain collision off; it never sends InACave (IL,
-        // tasks/notes/pc-2026-12-22j-tester2). So IsInCaves stays false, a
+        // docs/game-notes.md). So IsInCaves stays false, a
         // teleport out to the surface had nothing to switch, and the player
         // fell through the ground there (T-1592). Unity 5.6 cannot read an
         // ignored pair back, so every move to the surface asks for solid
@@ -518,7 +518,7 @@ namespace ForestOverlay.Game
         private static string SolidGround(GameBridge bridge, Vector3 destination)
         {
             Terrain terrain = Terrain.activeTerrain;
-            if (terrain == null || !CaveRules.NeedsSolidGround(terrain.SampleHeight(destination), destination.y, bridge.IsInCaves())) return "";
+            if (terrain == null || !CaveRules.NeedsSolidGround(terrain.SampleHeight(destination), destination.x, destination.y, destination.z, bridge.IsInCaves())) return "";
             try
             {
                 UnityEngine.Object stats = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Stats") as UnityEngine.Object;
@@ -536,7 +536,7 @@ namespace ForestOverlay.Game
                 Component fpc = bridge.Fpc;
                 if (fpc == null) return "";
                 Vector3 from = fpc.transform.position;
-                return CaveRules.NeedsSolidGround(terrain.SampleHeight(from), from.y, false) ? "" : "ground solid again";
+                return CaveRules.NeedsSolidGround(terrain.SampleHeight(from), from.x, from.y, from.z, false) ? "" : "ground solid again";
             }
             catch (Exception ex)
             {

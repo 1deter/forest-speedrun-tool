@@ -1,7 +1,8 @@
 # In-game check: a surface spot restarted from inside the sinkhole (T-1592)
 
 Cause: the sinkhole's trigger turns the player's terrain collision off and
-never sends `InACave`. Found by: tasks/notes/pc-2026-12-23-tester-1bx.
+never sends `InACave`. Found by: tasks/notes/pc-2026-12-23-tester-1bx
+(claude/project-thread-ttd52o).
 Uploads off. Never print the config whole or list environment variables.
 Spots without a start state: S on the surface (650, 95, -693), C in a cave,
 P in the sinkhole (captured on its floor or a ledge).
@@ -22,3 +23,7 @@ P in the sinkhole (captured on its floor or a ledge).
    again by it.
 6. Noclip down into the sinkhole, back out, land on the surface: he stands.
    Noclip into a cave and land: he stands on the cave's floor.
+7. From inside the sinkhole restart a spot on the yacht or in the open sea, then
+   swim ashore: the beach holds him.
+
+Step 2 has to pass before this is released.

@@ -7195,7 +7195,8 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `Nature_Placed/SinkHole`, `SinkHoleCenter` -274). A teleport to (120, 90,
   20) falls into it (a death). Its trigger (`CaveTriggers`, `IsOutsideArea`
   True) only turns the player's terrain collision off, it never sends
-  `InACave` (IL, `tasks/notes/pc-2026-12-22j-tester2`): `IsInCaves` stays
+  `InACave` (IL, `tasks/notes/pc-2026-12-22j-tester2` on
+  `claude/project-thread-zs6jkm`): `IsInCaves` stays
   false down there, and a move out has to make the ground solid again
   (`PlayerStats.IgnoreCollisionWithTerrain(false)`, T-1592). The only other height-0 samples inland of
   the coast are under the open sea (the yacht's cove).
