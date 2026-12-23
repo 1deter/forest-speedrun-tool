@@ -609,6 +609,22 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   coroutine; plus `CoopSharableStorageProxy.RefreshStorage` (co-op
   storage, not the player). `Game/ItemCounter` postfixes all but the last
   to know when to re-read.
+- **An item's own upgrade** (`ActiveBonus`: 8 `StickyProjectile`, 10
+  `BurningAmmo`, 21 `PoisonnedAmmo`, 26 `BoneAmmo`, 29 `ModernAmmo`, -1 none;
+  IL, PC code read 2026-12-23, I-0616, tasks/notes/pc-2026-12-23l-tester2;
+  not yet proved live): on each *view*, `InventoryItemView.Properties`
+  (`ItemProperties._activeBonus`, `_activeBonusValue`), not on the
+  `_possessedItems` entry. Views: `PlayerInventory._inventoryItemViewsCache`
+  (id -> `List<InventoryItemView>`); the first `AmountOf(id)` of a list are
+  the owned ones. `AddItem` / `RemoveItem` without properties never touch it
+  (`ItemProperties.Any` is null). Writers: crafting
+  (`ApplyWeaponStatsUpgrades`, `SetMultiviewsBonus`), a throw (the thrown
+  view to -1), the bow, lighting a cloth, and the load
+  (`ActiveBonusMassSaver.OnDeserialized`: `view.Properties.Copy(saved)` on
+  the first views of the list). `ItemProperties.Clone()` is virtual (food
+  keeps its decay); `Copy(null)` clears to -1 / 0; only the view's
+  `ActiveBonus` setter also calls `_bonusListener.ToggleItemViewMat`.
+  `SortInventoryViewsByBonus` reorders a list.
 - **Bag upgrades** (IL, PC code read 2026-12-23, T-1354; not yet proved
   live): `InventoryItem.MaxAmount = _maxAmount + _maxAmountBonus`; a
   pouch's bonus sits on the item it makes room for. Only
