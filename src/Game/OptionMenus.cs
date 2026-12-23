@@ -708,6 +708,18 @@ namespace ForestOverlay.Game
             if (!_backOnSaid) { _backOnSaid = true; _log.LogInfo("OptionMenus: the game switched " + b.name + " (" + b.GetType().Name + ") back on - switched off again at the next draw, so it may still show (T-0879)."); }
         }
 
+        /// For the run's recording of the menu (Game/UiWatch): the game's piece is off only because our row is drawn over it.
+        public static bool Covers(Behaviour piece) { return piece != null && _hidden.Contains(piece); }
+
+        /// The same for a slider's track, which we make clear instead; `own` = the game's colour of it.
+        public static bool Cleared(Component piece, out Color own)
+        {
+            for (int i = 0; i < Sliders.Count; i++)
+                if (Sliders[i].TrackClear && ReferenceEquals(Sliders[i].Track, piece)) { own = Sliders[i].TrackColor; return true; }
+            own = Color.clear;
+            return false;
+        }
+
         private static bool _backOnSaid;
         private static string _valuePaths = "";
 

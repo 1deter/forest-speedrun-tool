@@ -41,6 +41,9 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _replayPromptsCfg;
         private readonly PromptStage _prompts = new PromptStage();
         private Attempt _promptsFor;
+        private readonly PauseShow _pauseShow = new PauseShow();   // the blur and the cursor of the pause menu (T-1670)
+        private readonly SignStage _signs = new SignStage();   // the game's icons over buildings (T-1551)
+        private Attempt _signsFor;
         private readonly UiStage _hud = new UiStage();   // the count over a blueprint, the HUD's icons (T-1520)
         private Attempt _hudFor;
         private ConfigEntry<bool> _replayBookCfg;
@@ -57,7 +60,7 @@ namespace ForestOverlay.Modules
             _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
                 "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
             _replayPromptsCfg = ctx.Config.Bind("Runs", "ReplayPrompts", true,
-                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, and what the HUD showed at a building (counts, keys), in first person; and the game's lines at the bottom left (what to gather, items taken) in every view.");
+                "Replays: WATCH shows the key prompts the runner saw, with their hold bars, and what the HUD showed at a building (counts, keys), in first person; and the game's lines at the bottom left (what to gather, items taken) in every view. Also the runner's pause menu and the game's icons over buildings, in first person.");
             _replayBookCfg = ctx.Config.Bind("Runs", "ReplayBook", true,
                 "Replays: WATCH shows the survival book as the runner had it: open in first person, opening and closing in the hand in every view.");
             _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
@@ -87,11 +90,18 @@ namespace ForestOverlay.Modules
                 try { _prompts.Set(src.Prompts, Ctx.Log); }
                 catch (System.Exception e) { StopReplayPrompts("setting them up failed", e); }
             }
+            if (_replayPromptsCfg.Value && src.Signs != null)
+            {
+                _signsFor = src;
+                try { _signs.Set(src.Signs, Ctx.Log); }
+                catch (System.Exception e) { StopReplaySigns("setting them up failed", e); }
+            }
             if (_replayPromptsCfg.Value && src.Ui != null && src.Ui.HasAny(true))
             {
                 _hudFor = src;
                 try { _hud.Set(src.Ui, true, Ctx.Log); }
                 catch (System.Exception e) { StopReplayHud("setting it up failed", e); }
+                if (src.Menus != null && _hud.Has(UiTrack.Pause)) _pauseShow.Set(src.Menus, _replayCam.Camera, Ctx.Log);
             }
             if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
             {
@@ -132,9 +142,18 @@ namespace ForestOverlay.Modules
                 try { _prompts.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
                 catch (System.Exception e) { StopReplayPrompts("a frame failed", e); }
             }
+            if (ReferenceEquals(_signsFor, src))
+            {
+                try { _signs.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
+                catch (System.Exception e) { StopReplaySigns("a frame failed", e); }
+            }
             if (ReferenceEquals(_hudFor, src))
             {
-                try { _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow()); }
+                try
+                {
+                    _pauseShow.Show(t, _camView == ReplayView.FirstPerson && _hud.Has(UiTrack.Pause));
+                    _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow(), _pauseShow.At(t));
+                }
                 catch (System.Exception e) { StopReplayHud("a frame failed", e); }
             }
             if (ReferenceEquals(_bookFor, src))
@@ -170,6 +189,7 @@ namespace ForestOverlay.Modules
             EndReplaySounds();
             EndReplayBodies();
             EndReplayPrompts();
+            EndReplaySigns();
             EndReplayHud();
             EndReplayBook();
             EndReplayBag();
@@ -205,6 +225,19 @@ namespace ForestOverlay.Modules
             _prompts.Clear();
         }
 
+        private void StopReplaySigns(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay icons: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplaySigns();
+        }
+
+        private void EndReplaySigns()
+        {
+            if (_signsFor == null) return;
+            _signsFor = null;
+            _signs.Clear();
+        }
+
         private void StopReplayHud(string what, System.Exception e)
         {
             e = e.InnerException ?? e;
@@ -216,6 +249,7 @@ namespace ForestOverlay.Modules
         {
             if (_hudFor == null) return;
             _hudFor = null;
+            _pauseShow.Clear();
             _hud.Clear();
         }
 

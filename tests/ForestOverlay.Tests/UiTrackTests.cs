@@ -60,7 +60,9 @@ namespace ForestOverlay.Tests
             u.Hide(3f, name);
             Assert.True(UiTrack.InWorld(UiTrack.Lines));     // with the HUD's others, not the bag's
             Assert.False(UiTrack.Follows(UiTrack.Lines));    // on nothing in the world
-            Assert.Equal(UiTrack.Lines, UiTrack.Cards - 1);
+            Assert.Equal(UiTrack.Pause, UiTrack.Cards - 1);
+            Assert.True(UiTrack.InWorld(UiTrack.Pause));     // by the same stage as the HUD's
+            Assert.False(UiTrack.Follows(UiTrack.Pause));
             u.Tell(UiTrack.Lines, "/x#0");
             Assert.Null(u.WhereOf(UiTrack.Lines));
 
@@ -73,6 +75,39 @@ namespace ForestOverlay.Tests
             Assert.Equal(-1, r.StateAt(name, 0.9f));
             Assert.Equal("3 STICK COLLECTED", r.States[r.StateAt(name, 2f)].Text);
             Assert.Equal(-1, r.StateAt(name, 3.1f));
+        }
+
+        [Fact]
+        public void OnlyThePartsFoundByTheRunAreLookedUpByItsPath()
+        {
+            // Every other card is the game's own part of a known name: without a path it must not be looked up by one.
+            UiTrack u = new UiTrack();
+            for (int card = 0; card < UiTrack.Cards; card++)
+            {
+                u.Tell(card, "/a#0");
+                Assert.Equal(card >= UiTrack.Extra && card < UiTrack.Extra + UiTrack.Extras, UiTrack.Placed(card));
+                Assert.Equal(UiTrack.Placed(card), u.WhereOf(card) != null);
+            }
+            Assert.False(UiTrack.Placed(UiTrack.Lines));
+            Assert.False(UiTrack.Placed(UiTrack.Pause));
+        }
+
+        [Fact]
+        public void ThePauseMenuComesBackWithThePieceItsFadeLeft()
+        {
+            UiTrack u = new UiTrack();
+            int entry = u.Add(UiTrack.Pause, 5u);
+            u.Draw(1f, entry, Text("CONTINUE", 0f));
+            u.Hide(2f, entry);
+            Attempt a = new Attempt { AnchorLabel = "x", Ui = u };
+            a.Samples.Add(new RunSample());
+            UiTrack r = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n')).Ui;
+            Assert.True(r.Has(UiTrack.Pause));
+            Assert.True(r.HasAny(true));
+            UiState s = r.States[r.StateAt(entry, 1.5f)];
+            Assert.Equal("CONTINUE", s.Text);
+            Assert.Equal(0xffee0080u, s.Color);
+            Assert.Equal(-1, r.StateAt(entry, 2f));
         }
 
         [Fact]

@@ -4277,6 +4277,41 @@ is the thread's pick, for him to change after a look:
 - **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
 - Runs recorded before have none. A quick load needs nothing.
 
+## The runner's pause menu in a replay (T-1670, 2026-12-23)
+
+The author, 2026-12-22: "i'd want the true menu to be recorded alongside the
+mouse navigation and interaction ... same with the book and menus". The run's
+clock goes on under the pause menu, so a replay has those seconds. How is the
+thread's pick, for him to change after a look:
+
+- **The game's own menu, piece by piece**: the list with what is lit up, the
+  options pages with the runner's settings, slides and fades, over the blurred
+  world, with a cursor on the runner's way. First person only, as the bag.
+- **Option rows look as the game has them**, arrows and bars, not as the
+  overlay's own dropdowns and sliders, which are not the game's to copy.
+- **The cursor is the game's arrow of the bag**: in the pause menu the player
+  has the system's own, which cannot be copied.
+- **What was opened of the overlay itself is not in it**: then only the blurred
+  world and the cursor show. The ghost tint's swatches and a save's picture are
+  not either.
+- **Nothing is paused for the watcher**, and no new switch: it goes with the
+  prompts and counts (`[Runs] ReplayPrompts`). Older runs have none.
+
+## The game's icons over buildings in a replay (T-1551, 2026-12-23)
+
+The white house stood over buildings of the watcher's world but not over the
+hut the run built. The thread's pick, for the author to change after a look:
+
+- **All of the game's icons over places, not the house alone**: a blueprint's
+  hammer and a flag come the same way, and one that stands for several near
+  each other stands where the runner saw it.
+- **First person shows the runner's, and only those**: their colours, at their
+  size in the picture; none for a runner who had the game's option off. The
+  watcher's own are held back meanwhile, so none is there twice. Their option
+  is not touched, and third person and FREE CAM show their own as ever.
+- **With the prompts and counts** (`[Runs] ReplayPrompts`), no new row. A run
+  from before has none recorded: there the watcher's own stay.
+
 ## Seven open design choices answered (author, 2026-12-23, project chat)
 
 - **Practice times follow the timer's Decimals setting** (T-0922), lists and
