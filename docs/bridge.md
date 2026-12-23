@@ -445,7 +445,7 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
 Builds each kind of the game's own list in one timed run, uses each once and
 compares the run with its replay, from everything drawn round each building
 (`Game/BuildProbe.Drawn`, Dev build), not from what the recorder wrote. About
-25 minutes for all, hands off; `--only Wall Fire` for some, `--compare
+40 minutes for all, hands off; `--only Wall Fire` for some, `--compare
 <folder>` for the report again. It looks at the replay with everything still
 standing, after the save was loaded again, and after jumps back. The report
 names per blueprint what is missing, too much, moved, turned, of another size,

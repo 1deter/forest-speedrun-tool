@@ -24,9 +24,9 @@ namespace ForestOverlay.Game
     //   ... Aim <x> <z> <half>           a wall's or floor's corners there
     //   ... Place                        put down
     //   ... Build <x> <z> <radius>       every blueprint there is finished
-    //   ... Use <x> <z> <radius>
+    //   ... Use <x> <z> <radius> <file>
     //   ... Drawn <x> <z> <radius> <file>
-    //   ... Cost <x> <z> <radius> <rounds>
+    //   ... Cost <x> <z> <radius> <rounds> <file>
     //
     // Each writes into the world as it stands: a test save only.
     // ------------------------------------------------------------------
@@ -230,7 +230,7 @@ namespace ForestOverlay.Game
                 try { t.GetMethod("Build", Any, null, Type.EmptyTypes, null).Invoke(c, null); did += " " + name; }
                 catch (Exception e) { failed += " " + name + " " + Why(e); }
             }
-            if (did.Length == 0 && failed.Length == 0) return "FAIL no blueprint there";
+            if (did.Length == 0 && failed.Length == 0) return "nothing left to finish";
             return (failed.Length > 0 ? "FAIL" + failed + ";" : "") + " built" + did;
         }
 
@@ -253,7 +253,7 @@ namespace ForestOverlay.Game
 
         /// Each thing there once: a trap sprung, a fire lit, one more item in a holder
         /// (only its picture is switched on), a light hit on what can be damaged.
-        public static string Use(float x, float z, float radius)
+        public static string Use(float x, float z, float radius, string file)
         {
             MonoBehaviour[] all = UnityEngine.Object.FindObjectsOfType<MonoBehaviour>();
             List<PartKind> kinds = PartTable.All();
@@ -282,7 +282,9 @@ namespace ForestOverlay.Game
                 }
                 catch (Exception e) { did.Append(" FAIL ").Append(name).Append(' ').Append(Why(e)); }
             }
-            return did.Length > 0 ? "used:" + did : "nothing to use";
+            string said = did.Length > 0 ? "used:" + did : "nothing to use";
+            File.WriteAllText(file, said);     // the bridge cuts a long answer
+            return said;
         }
 
         // The first thing of each list that is not seen yet.
@@ -403,7 +405,7 @@ namespace ForestOverlay.Game
         /// What one recorder for every building would pay (T-1586): `find` = every mesh below the
         /// buildings there looked up, `read` = each of them asked whether it is drawn, where, with
         /// which mesh and material. Both for all of them at once, and the read for one mesh.
-        public static string Cost(float x, float z, float radius, int rounds)
+        public static string Cost(float x, float z, float radius, int rounds, string file)
         {
             Renderer[] all = UnityEngine.Object.FindObjectsOfType<Renderer>();
             HashSet<Transform> roots = new HashSet<Transform>();
@@ -452,8 +454,10 @@ namespace ForestOverlay.Game
                 worstRead = Math.Max(worstRead, reading);
             }
             int meshes = Mathf.Max(1, found.Count);
-            return roots.Count + " buildings, " + found.Count + " meshes; find " + M(find / rounds) + " ms (worst " + M(worstFind) + "), read " + M(read / rounds) + " ms (worst " + M(worstRead) +
+            string said = roots.Count + " buildings, " + found.Count + " meshes; find " + M(find / rounds) + " ms (worst " + M(worstFind) + "), read " + M(read / rounds) + " ms (worst " + M(worstRead) +
                    ") = " + M(read / rounds / meshes * 1000.0) + " us a mesh, 100 meshes " + M(read / rounds / meshes * 100.0) + " ms; garbage " + garbage / rounds + " bytes a round (" + check % 10 + ")";
+            File.WriteAllText(file, said);
+            return said;
         }
 
         private static string M(double v) { return v.ToString("0.000", CultureInfo.InvariantCulture); }

@@ -1,7 +1,7 @@
 """Builds every blueprint of the game's list in one timed run, uses each once, and compares the run with its
 replay from what is drawn (T-1586). On the PC, with the Dev build deployed and a test save:
 
-    python scripts/all-blueprints.py --slot 1                 # everything, about 25 minutes, hands off
+    python scripts/all-blueprints.py --slot 1                 # everything, about 40 minutes, hands off
     python scripts/all-blueprints.py --slot 1 --only Wall Fire   # the kinds whose name contains one of these
     python scripts/all-blueprints.py --compare <folder>       # the report again from the files, no game needed
 
@@ -29,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e2e  # noqa: E402
 
 PROBE = "static:ForestOverlay.Game.BuildProbe"
-SPOT = "e2e-blueprints"
+# A new one each time: the game keeps the runs of a spot it knows, and the replay shows the best of them.
+SPOT = "e2e-blueprints-" + datetime.datetime.now().strftime("%H%M%S")
 RECORDER = "practicerun"
 STAGES = ("before", "blueprint", "built", "used", "after")
 OUT = e2e.REPORTS / "blueprints"
@@ -141,8 +142,7 @@ def differences(run, replay):
 
 def key(d):
     """A fault, wherever it is seen again (the place to half a metre)."""
-    what, t, _detail = d
-    return what, t.sort, t.mesh, tuple(round(c * 2) for c in t.p)
+    return (d[0],) + place_of(d[1])
 
 
 def news(before, now):
@@ -155,6 +155,23 @@ def news(before, now):
         else:
             out.append(d)
     return out
+
+
+def place_of(t):
+    return t.sort, t.mesh, tuple(round(c * 2) for c in t.p)
+
+
+def too_early(base, before, later):
+    """Of the differences at `before`, those that are the building itself: the replay shows it before it was built."""
+    was = {place_of(t) for t in before}
+    own = {place_of(t) for ts in later for t in ts} - was
+    return [d for d in base if d[0] == "too much" and place_of(d[1]) in own]
+
+
+def stands(before, now):
+    """Something of a building came: a thing under a root that was not there, the blueprint itself apart."""
+    roots = {t.root for t in before}
+    return any(t.root not in roots and "Ghost" not in t.root for t in now)
 
 
 def changed(a, b):
@@ -180,8 +197,11 @@ def compare(folder):
             if (who, "before") not in lists or ("run", "before") not in lists:
                 continue
             base = differences(lists["run", "before"], lists[who, "before"])
-            found[who] = {s: news(base, differences(lists["run", s], lists[who, s]))
+            early = too_early(base, lists["run", "before"], [lists["run", s] for s in STAGES[1:] if ("run", s) in lists])
+            known = [d for d in base if d not in early]
+            found[who] = {s: news(known, differences(lists["run", s], lists[who, s]))
                           for s in STAGES[1:] if ("run", s) in lists and (who, s) in lists}
+            found[who]["before"] = early
         k["did"] = {s: changed(lists["run", a], lists["run", s]) for a, s in zip(STAGES, STAGES[1:])
                     if ("run", a) in lists and ("run", s) in lists}
         out[name] = found
@@ -231,6 +251,10 @@ def report(folder):
         out += ["", "| Not built or not looked at | Why |", "|---|---|"] + odd
     out += ["", "The same: " + (", ".join(same) or "none") + ".",
             "", "Nothing on it changed when it was used (try by hand): " + (", ".join(unused) or "none") + "."]
+    wrong = ["| %s | %s |" % (n, k["use"].replace("|", "/")) for n, k in sorted(data["kinds"].items())
+             if " FAIL " in k.get("use", "") or "(no " in k.get("use", "")]
+    if wrong:
+        out += ["", "| Using it went wrong | |", "|---|---|"] + wrong
     text = "\n".join(out) + "\n"
     (folder / "report.md").write_text(text, encoding="utf-8")
     return text
@@ -316,12 +340,13 @@ split    = Finish
     def one(self, name):
         x, z = self.plots[name]
         back = max(8.0, self.width[name] / 2 + 5)
+        beside = self.width[name] / 2 + 1     # a holder is read only while the runner is within 3 m of it
         within = max(9.0, self.width[name] / 2 + 3)
         r = self.g.run(probe("Stand", x, z - back, 0), "wait 1", self.look(name, "run", "before"), self.clock(),
                        probe("Stand", x, z - 4, 0), probe("Make", name), "wait 0.5", probe("Aim", x, z, 4), "wait 0.2", probe("Place"),
                        probe("Stand", x, z - back, 0), "wait 1.1", self.look(name, "run", "blueprint"), self.clock(),
                        probe("Build", x, z, within), "wait 1.5", self.look(name, "run", "built"), self.clock(),
-                       probe("Use", x, z, within), "wait 0.8", self.look(name, "run", "used"), self.clock(), "wait 1",
+                       probe("Stand", x, z - beside, 0), "wait 1", probe("Use", x, z, within, self.folder / ("%s.use.log" % name)), "wait 1.2", self.look(name, "run", "used"), self.clock(), "wait 1",
                        self.look(name, "run", "after"), self.clock(), probe("Away"), errors_ok=True, timeout=120)
         k = self.data["kinds"][name]
         k["t"] = {}
@@ -330,8 +355,12 @@ split    = Finish
             if b.error or not b.lines:
                 raise e2e.Fail("no run time: %s" % b)
             k["t"][stage] = float(e2e.parse_value(b.lines[0]).split()[0])
-        k["use"] = said([b for b in r if " Use " in b.cmd][0])
+        used = self.folder / ("%s.use.log" % name)
+        k["use"] = used.read_text(encoding="utf-8") if used.exists() else said([b for b in r if " Use " in b.cmd][0])
         bad = [b.error or said(b) for b in r if b.cmd.startswith("call ") and (b.error or said(b).startswith("FAIL"))]
+        run = {s: things(self.file(name, "run", s).read_text(encoding="utf-8")) for s in ("before", "built")}
+        if not bad and not stands(run["before"], run["built"]):
+            bad = ["nothing stands there: " + said([b for b in r if " Build " in b.cmd][0])]
         if bad:
             k["fail"] = "; ".join(bad)
         print("  %-28s %s" % (name, k.get("fail") or k["use"]), flush=True)
@@ -339,7 +368,7 @@ split    = Finish
     def run(self):
         g, t = self.g, self.t
         mark = t.log.mark()
-        g.run("tab close", "go " + SPOT, "wait 2")
+        g.run("tab close", "select " + SPOT, "go " + SPOT, "wait 2")
         t.log.wait(r"Run '%s': armed after" % SPOT, mark, 15, "the arming")
         g.run("tp %.2f %.2f %.2f 0" % self.start, "wait 0.3")
         status = g.get(e2e.PLUGIN, self.run_module + "._timer.Status")
@@ -351,7 +380,9 @@ split    = Finish
                 self.save()
         finally:
             x, z = self.centre
-            self.data["cost"] = self.ask("Cost", x, z, self.a.reach * 1.5, 50)
+            f = self.folder / "cost.txt"
+            said_of = self.ask("Cost", x, z, self.a.reach * 1.5, 50, f)
+            self.data["cost"] = f.read_text(encoding="utf-8").strip() if f.exists() else said_of
             self.save()
         g.run("tp %.2f %.2f %.2f 0" % self.end, "wait 0.5")
         m = t.log.wait(r"Run '%s': finished in (\S+)" % SPOT, mark, 20, "the finish")
@@ -368,8 +399,16 @@ split    = Finish
         g = self.g
         if g.get(e2e.PLUGIN, self.run_module + "._camOn") != "True":
             mark = self.t.log.mark()
-            g.run("tab close", "go " + SPOT, "wait 2", "call %s %s.ToggleReplayCamera" % (e2e.PLUGIN, self.run_module), "wait 2")
+            # Selected too: only then are the run's buildings drawn.
+            g.run("tab close", "select " + SPOT, "go " + SPOT, "wait 2", "call %s %s.ToggleReplayCamera" % (e2e.PLUGIN, self.run_module), "wait 2")
             self.t.log.wait(r"Replay camera: on", mark, 30, "the replay")
+            last = max(k["t"]["after"] for k in self.data["kinds"].values() if "t" in k)
+            length = float(g.get(e2e.PLUGIN, self.run_module + "._clock.Duration"))
+            if not last <= length <= last + 60:
+                raise e2e.Fail("the replay is of another run: %.1f s long, the last look was at %.1f s" % (length, last))
+            g.run("set %s %s._clock.T %.3f" % (e2e.PLUGIN, self.run_module, last), "wait 1")
+            if g.get(e2e.PLUGIN, self.run_module + "._buildings._shown") != "True":
+                raise e2e.Fail("the replay draws no buildings (Views > REPLAY: is the run's buildings row on?)")
         clock = self.run_module + "._clock"
         for name in names:
             k = self.data["kinds"][name]
@@ -435,30 +474,36 @@ def main(argv=None):
     except locks.LoopError as e:
         print("all-blueprints: cannot start - %s" % e)
         return 2
+    e2e.SLOT = a.slot     # the slot the clean-up keeps and puts back
     folder = OUT / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     game, hygiene, why = e2e.Game(), None, ""
     started = time.time()
     try:
-        folder.mkdir(parents=True)
-        e2e.ensure_cli()
-        if "game: not running" in game.call("status"):
-            game.call("game", {"action": "launch"})
-        hygiene = e2e.Hygiene(game)
-        hygiene.before()
-        t = e2e.Context(game, e2e.Log(), None)
-        Test(t, folder, a).everything()
-    except (e2e.Fail, e2e.Abort) as e:
-        why = str(e)
+        try:
+            folder.mkdir(parents=True)
+            e2e.ensure_cli()
+            if "game: not running" in game.call("status"):
+                game.call("game", {"action": "launch"})
+            keeper = e2e.Hygiene(game)
+            keeper.before()
+            hygiene = keeper      # only then is there something to put back
+            Test(e2e.Context(game, e2e.Log(), None), folder, a).everything()
+        except (e2e.Fail, e2e.Abort) as e:
+            why = str(e)
+        finally:
+            if hygiene is not None:
+                hygiene.after([])
+                for p in hygiene.problems:
+                    print("hygiene: PROBLEM " + p)
     finally:
-        if hygiene is not None:
-            hygiene.after([])
-            for p in hygiene.problems:
-                print("hygiene: PROBLEM " + p)
         if took:
             locks.release_lock(lock, a.by)
     if (folder / "results.json").exists():
         print(report(folder))
     print("all-blueprints: %s after %.0f min - %s" % ("STOPPED: " + why if why else "done", (time.time() - started) / 60, folder))
+    if hygiene is not None and hygiene.problems:
+        print("all-blueprints: not everything could be put back, see above")
+        return 1
     return 1 if why else 0
 
 
