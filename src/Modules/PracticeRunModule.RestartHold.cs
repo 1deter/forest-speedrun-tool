@@ -117,6 +117,7 @@ namespace ForestOverlay.Modules
             // from before lets go first: this one holds where he is now.
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             HoldBodyStill();
+            Ctx.Bridge.SnapView();
             _holdFrom = Time.frameCount;
             _keptHealth = -1f; _keptTarget = -1f; _hitsBack = 0;
             HoldHealth();
@@ -177,6 +178,7 @@ namespace ForestOverlay.Modules
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;
             Time.timeScale = 0f;
+            Ctx.Bridge.SnapView();   // what still eases to him would stand short of it (T-1355)
             _worldStill = true;
             if (!_worldLogged) Ctx.Log.LogInfo("Run '" + _holdId + "': the world waits with you (time scale 0) until your first input.");
             _worldLogged = true;

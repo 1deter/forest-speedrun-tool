@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1719 log calls.
+336 prefixes from 1721 log calls.
 
 ## `ActionRecorder`
 
@@ -1002,7 +1002,9 @@ Meaning: a practice restart waits for the first input at a spot on the ground, a
 Written by PlayerTeleport.cs; info / warning.
 
 - info `Hold: a fall had begun at a spot on the ground - ended, he stands.`
+- warning `Hold: moving the picture to the player failed: <..>`
 - warning `Hold: standing him on the ground failed: <..>`
+- warning `Hold: the body's snap was not found - the picture may stay behind while a spot waits.`
 
 ## `Holding the body failed`
 

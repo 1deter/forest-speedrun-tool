@@ -1796,7 +1796,13 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
 `AlwaysAnimate`, no root motion. The camera is in the same hierarchy
 (`player_BASE/LookObject/MainCamNew`); `camFollowHead.LateUpdate` puts
 `LookObject` on `headJnt` (`camFollowGo`), the camera 0.05 m behind it
-(`offsetZ`). The recorded position is the capsule's middle (4.7 high), the
+(`offsetZ`). **`player_BASE` itself is eased, not a plain child** (IL and
+live, 2026-12-23, T-1355): `ForceLocalPosZero.LateUpdate` keeps its own world
+`pos`, moves it to `target` (`followGo`) by `SmoothDamp` over 0.06 s and
+writes it to the body, so after a teleport at `timeScale` 0 body, head and
+camera stay at the old place. `ForcedUpdate()` (called by nothing in the
+game) puts them right at once; it leaves `velRef`, which the game's own
+`forcePositionUpdate` branch zeroes. The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's

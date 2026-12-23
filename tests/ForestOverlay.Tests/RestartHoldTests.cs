@@ -171,6 +171,9 @@ namespace ForestOverlay.Tests
             Assert.True(RestartHold.IsRestartCause("auto-restart"));
             Assert.False(RestartHold.IsRestartCause("Go"));
             Assert.False(RestartHold.IsRestartCause("spot reached"));
+            Assert.True(RestartHold.ClosesCard("F7 restart"));
+            Assert.False(RestartHold.ClosesCard("auto-restart"));   // the finish card stays (T-1355)
+            Assert.False(RestartHold.ClosesCard("replay ended"));
         }
 
         [Fact]
