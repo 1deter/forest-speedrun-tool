@@ -4130,6 +4130,7 @@ Times already saved stay as they are; nothing recomputes them.
   "yellow like the other footer actions" (T-0940), PLAY's yellow (T-0594) and
   the dim caps beside a yellow word (T-0983, T-0990). The yellow marked the
   main action of a line; its place at the right and ENTER say that already.
+  On Settings > KEYS a changed key is white too, told by its reset mark.
   Gold stays where it is a state, never a hint: docs/ux.md check 49.
 - **F6 NEW SPOT HERE stays on the empty Practice page** (T-0936), against the
   mock's bare BACK.

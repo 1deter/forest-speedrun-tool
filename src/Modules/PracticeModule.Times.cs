@@ -89,6 +89,15 @@ namespace ForestOverlay.Modules
         private int _places = 2;
         private RunTimerModule _timer;
 
+        /// The room a list row keeps for its best time: `least`, or as wide as "00:00.000" at these places.
+        private float BestRoom(float least)
+        {
+            if (_roomFor != _places) { _roomFor = _places; _roomText.text = _places > 0 ? "00:00.000".Substring(0, 6 + _places) : "00:00"; }
+            return Mathf.Max(least, MenuRows.Width(_roomText, 12, false) + 2f);
+        }
+        private int _roomFor = -1;
+        private readonly GUIContent _roomText = new GUIContent("");
+
         private void SyncPlaces()
         {
             if (_timer == null) _timer = Host.Find<RunTimerModule>();

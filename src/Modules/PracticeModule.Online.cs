@@ -167,7 +167,7 @@ namespace ForestOverlay.Modules
                                         area, total, vis, _onFirst);
             float cx = area.x, cw = area.width - (scrolls ? FlatBar.Width + 8f : 0f);
             RowLook k = MenuRows.DenseRow;
-            float tagW = 62f;
+            float tagW = BestRoom(62f);
             for (int n = 0; n < vis && _onFirst + n < total; n++)
             {
                 CommunityModule.WebEntry e = _onRows[_onFirst + n];

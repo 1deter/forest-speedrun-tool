@@ -93,6 +93,12 @@ namespace ForestOverlay.Data
             return new WinRect(x, top, w, h);
         }
 
+        /// The box still stands where it was put at (`x`, `y`): the runner has not dragged it (whole pixels round it by a part of a unit).
+        public static bool Undragged(WinRect now, float x, float y)
+        {
+            return System.Math.Abs(now.X - x) < 1.5f && System.Math.Abs(now.Y - y) < 1.5f;
+        }
+
         private void Store(WindowMode m, WinRect r)
         {
             if (m == WindowMode.Edit) _edit = r;

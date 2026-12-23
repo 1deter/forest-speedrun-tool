@@ -231,7 +231,7 @@ namespace ForestOverlay.Modules
             }
             // The question is sized to its text: placed on entry, again when
             // the screen changes; a row answered resizes it where it was dragged.
-            // At the title it keeps clear of the game's menu (T-0938); in play it is centred again.
+            // At the title it keeps clear of the game's menu (T-0938); in play it is centred again, unless the runner dragged it.
             bool askTitle = _asking && Game.PlayerRef.AtTitleScreen;
             if (_asking && (_rects.NeedsPlacing || _askTitle != askTitle || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
@@ -240,9 +240,12 @@ namespace ForestOverlay.Modules
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                WinRect z = WindowRects.Question(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height),
-                                                 _rects.NeedsPlacing, _askTitle != askTitle || _askSw != sw || _askSh != sh, sw, AskBoxLayout.Top(sh, qh), qw, qh,
+                WinRect now = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height);
+                bool left = _askTitle != askTitle && WindowRects.Undragged(now, _askX, _askY);
+                bool fresh = _rects.NeedsPlacing, resized = _askSw != sw || _askSh != sh;
+                WinRect z = WindowRects.Question(now, fresh, left || resized, sw, AskBoxLayout.Top(sh, qh), qw, qh,
                                                  askTitle ? AskBoxLayout.TitleMenuRight(sh) : 0f);
+                if (fresh || left || resized) { _askX = z.X; _askY = z.Y; }
                 _windowRect = new Rect(z.X, z.Y, z.W, z.H);
                 _rects.Placed();
                 _askTitle = askTitle; _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
@@ -571,7 +574,7 @@ namespace ForestOverlay.Modules
         private int QuestionBlocks { get { return Ctx.Settings.AskMask(Box); } }
 
         private bool _asking;
-        private float _askF, _askSw, _askSh;
+        private float _askF, _askSw, _askSh, _askX, _askY;
         private bool _askTitle;
         private readonly WindowRects _rects = new WindowRects();
 

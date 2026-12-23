@@ -27,6 +27,8 @@ namespace ForestOverlay.Core
         private bool _dirty = true;
         private bool _refit = true;     // the row's size is worked out again (not for a word, a detail or an item that comes and goes: the row would jump in size)
         private ModeHud.KeyLook _look, _full;
+        private bool _wraps;            // wrapped once, it stays so until the size is worked out again (PAUSE / PLAY)
+        private int _frame = -100;
         private float _forH = -1f, _forW = -1f;
 
         public KeyRow(int count)
@@ -122,25 +124,30 @@ namespace ForestOverlay.Core
         public void Measure()
         {
             ModeHud.Sync();
+            // not on screen for a while: the mode was entered again, so the size starts fresh
+            int frame = Time.frameCount;
+            bool again = frame - _frame > 30;
+            _frame = frame;
+            if (again && (_wraps || !ReferenceEquals(_look, _full))) _dirty = _refit = true;
             bool screen = _forH != Screen.height || _forW != Screen.width || !ReferenceEquals(_full, ModeHud.Full);
             if (!_dirty && !screen) return;
             _dirty = false;
             _forH = Screen.height;
             _forW = Screen.width;
             _full = ModeHud.Full;
-            if (_refit || screen) _look = _full;
+            if (_refit || screen) { _look = _full; _wraps = false; }
             _refit = false;
             // the row starts at the mode's own left margin at every size
             float left = Mathf.Round(KeyRowLayout.Left * ModeHud.S), room = Screen.width - left * 2f;
             MeasureItems();
-            while (!KeyRowLayout.OneRow(_w, _shown, _n, room, _look.S))
+            while (!_wraps && !KeyRowLayout.OneRow(_w, _shown, _n, room, _look.S))
             {
                 float less = KeyRowLayout.Smaller(_look.S, ModeHud.MinPx);
                 // not one row even at the smallest text that reads: it wraps, at the full size
                 bool least = less >= _look.S;
                 _look = least ? _full : ModeHud.LookAt(less);
                 MeasureItems();
-                if (least) break;
+                _wraps = least;
             }
             _rows = KeyRowLayout.Place(_w, _shown, _n, left, Screen.width - left, _look.S, _x, _row);
             _left = Screen.width;
