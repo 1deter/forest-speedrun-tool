@@ -309,6 +309,11 @@ namespace ForestOverlay.Modules
             if (PlayerRef.AtTitleScreen && _greebles != null) _greebles.Clear();
             if (PlayerRef.AtTitleScreen && _breakables != null) _breakables.Clear();
 
+            // The hold on the game's family setup is for the world it was armed
+            // in: over a further load it swallowed the new world's one setup
+            // (0.7 s after "in game"), and no cannibals came.
+            if (SetupHold.Left() > 0f && !_bridge.GameLoadFinished) SetupHold.Release();
+
             if (_timingLoad) TimeLoad();
             if (_holdCheckAt > 0f && Time.realtimeSinceStartup >= _holdCheckAt)
             {
@@ -2139,6 +2144,7 @@ namespace ForestOverlay.Modules
             int cannibals = -1, families = -1;
             while (Time.realtimeSinceStartup - start < 30f)
             {
+                if (!_bridge.GameLoadFinished) yield break;   // another load began: not this world's families
                 if (held && SetupHold.Requested) break;
                 _bridge.CountEnemies(out cannibals, out families);
                 if (families > 0) break;
