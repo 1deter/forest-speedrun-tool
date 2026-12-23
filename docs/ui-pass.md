@@ -353,6 +353,7 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 | 6.3 The update notice and the practice-file version notice | in the 6.2 mock: *V0.24.470 AVAILABLE [F2] UPDATES* and *PRACTICE FILE DOWNLOADED, restart the game to use it* (yellow, no cap: a restart is not a key) | |
 | 6.4 Run start errors | in the 6.2 mock: red *RUN NOT STARTED* + the cause or the next step in grey | T-0543 |
 | 6.5 Send a finished run to speedrun.com: the finish panel's key, the send box, the picked run's states on the Runs tab, Settings > GENERAL's SPEEDRUN.COM band | **accepted** (author, 2026-12-19; forest-ux's critique applied in rev 1a; decisions.md *The send's design*); built (T-1010, its PR), the finish key F8 (the mock's F6 is the practice file's Save spot), its in-game match by the PC tester | T-1010, `docs/mocks/T-1010.html` rev 2 |
+| 6.6 After a send: EDIT on a waiting run (Runs tab), the sent box with DEL and SEND AGAIN, the verified / rejected notices | **accepted for now** (author, 2026-12-23: "seem fine too - i'll work deeper through everything again later once it's built"); in-game match by the PC tester; the mock's moderator part (T-1035) waits for the speedrun.com admin | T-1033, T-1037, T-1034, `docs/mocks/T-1033.html` rev 2 |
 
 ### 7. The game's own screens
 

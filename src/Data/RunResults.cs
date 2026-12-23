@@ -65,6 +65,7 @@ namespace ForestOverlay.Data
         public string Report = "";       // RunReport.Summary()
         /// The category's speedrun.com source ("" = none) and its difficulty as words ("" = any): the send (T-1010).
         public string Source = "";
+        public string CategoryId = "";   // the website's id of the category ("" none)
         public string Difficulty = "";
         /// Why it is not valid, a few words each, and when (T-0740;
         /// Data/NotValidWords): the panel lists them; empty = valid.

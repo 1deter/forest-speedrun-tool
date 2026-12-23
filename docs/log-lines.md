@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1760 log calls.
+338 prefixes from 1768 log calls.
 
 ## `ActionRecorder`
 
@@ -3219,8 +3219,8 @@ Written by RunTimerModule.Panel.cs; info.
 
 ## `SrcSend`
 
-Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send and speedrun.com's answer, a sent run's state read later.
-Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
+Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send, delete and send again with speedrun.com's answer, a sent run's state read later, and in the Dev build the stand-in in use.
+Written by SrcSendModule.Box.cs, SrcSendModule.Edit.cs, SrcSendModule.cs; info / warning.
 
 - info `SrcSend: CTRL V - <..>.`
 - info `SrcSend: box closed (<by>)<..>`
@@ -3232,9 +3232,18 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
 - info `SrcSend: the box not opened - <..>.`
 - info `SrcSend: the box not opened - this run is being sent.`
-- info `SrcSend: the key speedrun.com refused was removed from this PC.`
+- info `SrcSend: the delete left (<by>), nothing deleted.`
+- warning `SrcSend: the rejected run <old.SrcRunId> stays on speedrun.com - <down.Reason>.`
 - warning `SrcSend: the sent run not opened - <ex.Message>`
 - info `SrcSend: the sent run opened on speedrun.com.`
+- info `SrcSend: DEL - asking before the delete.`
+- info `SrcSend: Dev override - speedrun.com requests go to <SrcSend.Api> (Network.DevSrcApiUrl).`
+- warning `SrcSend: Network.DevSrcApiUrl ignored (<why>) - speedrun.com used.`
+- info `SrcSend: deleting <_run.Category> <_run.Time> from speedrun.com.`
+- warning `SrcSend: not deleted - <a.Reason>.`
+- info `SrcSend: run <r.SrcRunId> is no longer on speedrun.com; it can be sent again.`
+- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
+- info `SrcSend: the key speedrun.com refused was removed from this PC.`
 - info `SrcSend: GET KEY - speedrun.com's key page opened in the browser.`
 - warning `SrcSend: GET KEY - the browser did not open: <ex.Message>`
 - info `SrcSend: PASTE - checking the key with speedrun.com.`
@@ -3245,7 +3254,6 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: finish key - this run was sent already (the Runs tab sends again).`
 - info `SrcSend: key removed from this PC (the account link on the website stays).`
 - info `SrcSend: key saved, speedrun.com account <name>.`
-- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
 - warning `SrcSend: run <r.SrcRunId>'s state on speedrun.com not read (HTTP <code>).`
 - info `SrcSend: sending finished runs to speedrun.com <..>.`
 - warning `SrcSend: the key was not saved - <..>.`

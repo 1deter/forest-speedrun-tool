@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Data;
 using Xunit;
@@ -211,7 +212,188 @@ namespace ForestOverlay.Tests
             b.Answered(SrcSend.Read(201, "{\"data\":{\"id\":\"r1\"}}", null));
             Assert.Equal(SrcBoxState.Sent, b.State);
             Assert.Equal("r1", b.RunId);
-            Assert.False(b.Paste("youtu.be/x"));
+            Assert.True(b.Paste("youtu.be/x"));   // the sent box's link stays editable (T-1033 mock, RIGHT AFTER A SEND)
+            Assert.Equal(SrcBoxState.Link, b.State);
+        }
+
+        private static SentRun Sent(string status, string reason)
+        {
+            return new SentRun { AttemptId = "a1", SrcRunId = "r1", Weblink = "https://www.speedrun.com/run/r1", Status = status, Reason = reason, Video = "https://youtu.be/one" };
+        }
+
+        private static SrcSend.Answer Ans(SrcSend.Outcome kind, string reason) { return new SrcSend.Answer { Kind = kind, Reason = reason }; }
+
+        [Fact]
+        public void ASentRunIsDeletedAfterOneQuestion()
+        {
+            SrcBox b = new SrcBox();
+            b.ResetSent(Sent(SrcSend.Waiting, ""));
+            Assert.Equal(SrcBoxState.Sent, b.State);
+            Assert.True(b.CanDelete);
+            Assert.False(b.CanSend);         // the same link: nothing to send again
+            Assert.False(b.BeginDelete());   // never without the question
+
+            b.Paste("youtu.be/two");
+            Assert.True(b.AskDelete());
+            Assert.False(b.CanLeave);
+            Assert.False(b.Paste("youtu.be/three"));
+            Assert.True(b.StepBack());       // ESC: the box as it was, the new link too
+            Assert.Equal(SrcBoxState.Link, b.State);
+            Assert.Equal("https://youtu.be/two", b.Video);
+
+            Assert.True(b.AskDelete());
+            Assert.True(b.BeginDelete());
+            Assert.Equal(SrcBoxState.Deleting, b.State);
+            Assert.False(b.CanLeave);
+            Assert.False(b.StepBack());
+            b.DeleteAnswered(Ans(SrcSend.Outcome.NoAnswer, SrcEdit.NoAnswer));
+            Assert.Equal(SrcBoxState.NotDeleted, b.State);
+            Assert.True(b.OnSrc);
+            Assert.False(b.CanPaste);        // a failed delete locks the link (mock NOT DELETED)
+            Assert.True(b.CanLeave);
+
+            Assert.True(b.BeginDelete());    // TRY AGAIN
+            b.DeleteAnswered(Ans(SrcSend.Outcome.Deleted, ""));
+            Assert.Equal(SrcBoxState.Deleted, b.State);
+            Assert.False(b.OnSrc);
+            Assert.False(b.CanDelete);
+            Assert.False(b.CanSend);
+            Assert.True(b.CanLeave);
+        }
+
+        [Fact]
+        public void AnotherLinkSendsTheRunAgain()
+        {
+            SrcBox b = new SrcBox();
+            b.ResetSent(Sent(SrcSend.Waiting, ""));
+            b.Paste("no link");
+            Assert.Equal(SrcBoxState.NotLink, b.State);
+            Assert.True(b.CanDelete);
+            b.Paste("youtu.be/two");
+            Assert.True(b.CanSend);
+            b.Paste("youtu.be/one");   // the link it has: nothing changed
+            Assert.Equal(SrcBoxState.Sent, b.State);
+            b.Paste("youtu.be/two");
+
+            // the old run went, the new send had no answer: the plain send box, the link kept
+            Assert.True(b.Begin());
+            b.Answered(SrcSend.Read(0, null, "timeout"), true);
+            Assert.Equal(SrcBoxState.NotSent, b.State);
+            Assert.False(b.OnSrc);
+            Assert.False(b.CanDelete);
+            Assert.Equal("https://youtu.be/two", b.Video);
+            Assert.Equal("the old run is deleted; no answer from speedrun.com", b.Reason);
+            Assert.True(b.Begin());
+            b.Answered(SrcSend.Read(201, "{\"data\":{\"id\":\"r2\"}}", null), false);
+            Assert.True(b.OnSrc);
+            Assert.Equal("https://youtu.be/two", b.SentVideo);
+            Assert.Equal(SrcSend.Waiting, b.Status);
+
+            // the old run could not be deleted: it stays, and can be tried again
+            b.Paste("youtu.be/three");
+            Assert.True(b.Begin());
+            b.Answered(Ans(SrcSend.Outcome.NoAnswer, SrcEdit.NoAnswer), false);
+            Assert.True(b.OnSrc);
+            Assert.True(b.CanSend);
+            Assert.True(b.CanDelete);
+            Assert.Equal(SrcEdit.NoAnswer, b.Reason);
+        }
+
+        [Fact]
+        public void ARejectedRunGoesAgainWithTheSameLinkAndAVerifiedOneNever()
+        {
+            SrcBox b = new SrcBox();
+            b.ResetSent(Sent(SrcSend.Rejected, "too dark"));
+            Assert.Equal("too dark", b.Verdict);
+            Assert.True(b.CanSend);
+            Assert.True(b.CanDelete);
+
+            // a moderator verified it a minute ago: the answer locks the box
+            b.ResetSent(Sent(SrcSend.Waiting, ""));
+            b.AskDelete();
+            b.BeginDelete();
+            b.DeleteAnswered(Ans(SrcSend.Outcome.Verified, SrcEdit.VerifiedWords));
+            Assert.True(b.Locked);
+            Assert.False(b.CanDelete);
+            Assert.False(b.CanSend);
+            Assert.False(b.CanPaste);
+            Assert.False(b.BeginDelete());   // no TRY AGAIN on it
+            b.ResetSent(Sent(SrcSend.Waiting, ""));
+            b.Paste("youtu.be/two");
+            b.Begin();
+            b.Answered(Ans(SrcSend.Outcome.Verified, SrcEdit.VerifiedWords), false);
+            Assert.Equal(SrcBoxState.NotSent, b.State);
+            Assert.False(b.CanSend);
+        }
+
+        [Fact]
+        public void OnlyARunReadAsWaitingOrRejectedIsDeleted()
+        {
+            string s, r;
+            Func<long, string, SrcSend.Answer> before = (code, body) => SrcEdit.Before("r1", code, body, out s, out r);
+            Assert.Null(before(200, "{\"data\":{\"id\":\"r1\",\"status\":{\"status\":\"new\"}}}"));
+            Assert.Null(before(200, "{\"data\":{\"id\":\"r1\",\"status\":{\"status\":\"rejected\",\"reason\":\"x\"}}}"));
+            Assert.Equal(SrcSend.Outcome.Verified, before(200, "{\"data\":{\"id\":\"r1\",\"status\":{\"status\":\"verified\"}}}").Kind);
+            Assert.Equal(SrcSend.Outcome.Deleted, before(404, "{\"status\":404}").Kind);
+            // no clear answer, another run, an unknown state: nothing is deleted
+            Assert.Equal(SrcSend.Outcome.NoAnswer, before(404, "<html>").Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, before(0, null).Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, before(500, "{}").Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, before(200, "{\"data\":{\"id\":\"r2\",\"status\":{\"status\":\"new\"}}}").Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, before(200, "{\"data\":{\"id\":\"r1\",\"status\":{\"status\":\"odd\"}}}").Kind);
+
+            Assert.Equal(SrcSend.Outcome.Deleted, SrcEdit.ReadDelete(200, "{\"data\":{\"id\":\"r1\"}}").Kind);
+            Assert.Equal(SrcSend.Outcome.Deleted, SrcEdit.ReadDelete(204, "").Kind);
+            Assert.Equal(SrcSend.Outcome.Deleted, SrcEdit.ReadDelete(404, "{\"status\":404}").Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, SrcEdit.ReadDelete(200, "<html>sign in to the wifi</html>").Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, SrcEdit.ReadDelete(403, "<html>").Kind);
+            Assert.Equal(SrcSend.Outcome.NoAnswer, SrcEdit.ReadDelete(0, null).Kind);
+            Assert.Equal(SrcSend.Outcome.KeyBad, SrcEdit.ReadDelete(401, "").Kind);
+            Assert.Equal(SrcSend.Outcome.KeyBad, SrcEdit.ReadDelete(403, "{\"message\":\"Invalid API key.\"}").Kind);
+            SrcSend.Answer no = SrcEdit.ReadDelete(403, "{\"message\":\"You may not delete this run.\"}");
+            Assert.Equal(SrcSend.Outcome.Refused, no.Kind);   // a good key: kept
+            Assert.Equal("You may not delete this run", no.Reason);
+
+            Assert.True(SrcEdit.GoesOn(Ans(SrcSend.Outcome.Deleted, ""), SrcSend.Waiting));
+            Assert.True(SrcEdit.GoesOn(no, SrcSend.Rejected));    // a rejected leftover is on no board
+            Assert.False(SrcEdit.GoesOn(no, SrcSend.Waiting));    // never two waiting runs
+            Assert.False(SrcEdit.GoesOn(Ans(SrcSend.Outcome.NoAnswer, ""), SrcSend.Rejected));
+        }
+
+        [Fact]
+        public void TheStandInIsOnlyEverOnThisPc()
+        {
+            string why;
+            Assert.True(SrcSend.UseStandIn("", out why));
+            Assert.Equal(SrcSend.RealApi, SrcSend.Api);
+            Assert.False(SrcSend.UseStandIn("https://example.com/api", out why));   // the key would go there
+            Assert.NotNull(why);
+            Assert.Equal(SrcSend.RealApi, SrcSend.Api);
+            Assert.False(SrcSend.UseStandIn("nonsense", out why));
+            Assert.Equal(SrcSend.RealApi, SrcSend.Api);
+        }
+
+        [Fact]
+        public void ADeletedRunCountsAsNotSentAndKeepsItsLink()
+        {
+            List<SentRun> runs = new List<SentRun>
+            {
+                new SentRun { AttemptId = "a1", SrcRunId = "r0", Status = SrcSend.Rejected },
+                new SentRun { AttemptId = "a1", SrcRunId = "r1", Status = SrcSend.Deleted, Video = "https://youtu.be/two",
+                              CategoryId = "any", Category = "Any%", TimerMs = 668500, Told = true },
+            };
+            List<SentRun> back = SentRuns.Parse(SentRuns.Write(runs));
+            Assert.Null(SentRuns.Find(back, "a1"));   // an older send does not come back
+            Assert.Equal("https://youtu.be/two", SentRuns.LinkFor(back, "a1"));
+            Assert.Equal("", SentRuns.LinkFor(back, "a9"));
+            Assert.Equal("any", back[1].CategoryId);
+            Assert.Equal("Any%", back[1].Category);
+            Assert.Equal(668500, back[1].TimerMs);
+            Assert.True(back[1].Told);
+            // a line from before T-1033: what ended was seen in the Runs tab, what waits was not
+            back = SentRuns.Parse(SentRuns.Header + "\na1\tr1\t\trejected\tx\tv\t5\na2\tr2\t\tnew\t\tv\t5\n");
+            Assert.True(back[0].Told);
+            Assert.False(back[1].Told);
         }
 
         [Fact]

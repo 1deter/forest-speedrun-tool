@@ -142,7 +142,7 @@ sharing and website spots, the gameplay mods ("ON NOW").
 
 ### Run mode
 
-Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,LoadingLook,SpeedRead}.cs` `src/Data/{SpeedCheck,SpotStart,RunPreset,PlaneSites,CoverInput,LoadingLayout,LoadingSweep,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts,SpawnMap,RunsTabLines,RunMarks,NotValidWords}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md` `src/Modules/RunUploadModule.Hold.cs` `src/Modules/SrcSendModule*.cs` `src/Core/IMenuBox.cs` `src/Data/{SrcSend,JsonLite}.cs`
+Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,LoadingLook,SpeedRead}.cs` `src/Data/{SpeedCheck,SpotStart,RunPreset,PlaneSites,CoverInput,LoadingLayout,LoadingSweep,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts,SpawnMap,RunsTabLines,RunMarks,NotValidWords}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md` `src/Modules/RunUploadModule.Hold.cs` `src/Modules/SrcSendModule*.cs` `src/Core/IMenuBox.cs` `src/Data/{SrcSend,SrcEdit,JsonLite}.cs`
 
 - Verification **A**: MoveDetector (36 + 21 physics), RunAudit,
   RunCategory, RunReport, AttemptChain, SpeedCheck; the e2e `runmode`
@@ -293,7 +293,7 @@ exports, the offline IL scanner.
 
 ### Bridge, e2e and QA
 
-Paths: `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeChoice,BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,check-no-bridge,e2e,game-copy,game_root,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
+Paths: `scripts/fake-src.py` `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeChoice,BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,check-no-bridge,e2e,game-copy,game_root,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
 
 - Verification **A**: BridgeCommand, BridgeMcp, GpuFault, InjectedInputs, QaList,
   ZipWriter, LogArchive tests; the bridge drives every in-game test and the

@@ -10,7 +10,8 @@ namespace ForestOverlay.Modules
 {
     // The send box (docs/mocks/T-1010.html rev 2: SEND BOX .. NOT SENT: KEY, and the Runs tab's SEND BOX):
     // the first-start / delete box's form, drawn by the main window in the menu's units (1.35 px a unit at
-    // 1080p), alone over the game from the finish panel's key or over the menu from the Runs tab.
+    // 1080p), alone over the game from the finish panel's key or over the menu from the Runs tab. Once the run
+    // is on speedrun.com it is the sent box (docs/mocks/T-1033.html rev 2): the link can still be replaced, DEL deletes.
     public sealed partial class SrcSendModule
     {
         /// What one send is about: the run, as the finish panel or the Runs tab knows it.
@@ -18,6 +19,7 @@ namespace ForestOverlay.Modules
         {
             public string AttemptId = "";
             public string Source = "";        // RunCategory.Source
+            public string CategoryId = "";    // the website's id
             public string Category = "";      // its name, as the box shows it
             public string Difficulty = "";    // "" = no row
             public long TimerMs;
@@ -55,7 +57,8 @@ namespace ForestOverlay.Modules
             {
                 _run = run;
                 SentRun before = SentOf(run.AttemptId);
-                _box.Reset(before != null ? before.Video : "");   // SEND AGAIN: the old link in it
+                if (before != null) _box.ResetSent(before);   // EDIT, SEND AGAIN: the sent box
+                else _box.Reset(SentRuns.LinkFor(_sent, run.AttemptId));   // a deleted run's link is still there
             }
             _boxOpen = true;
             _boxAlone = alone;
@@ -75,9 +78,10 @@ namespace ForestOverlay.Modules
         public bool LeaveBox(string by)
         {
             if (!_boxOpen) return false;
-            if (!_box.CanLeave) return false;   // BACK waits while sending (mock SENDING)
+            if (_box.StepBack()) { Ctx.Log.LogInfo("SrcSend: the delete left (" + by + "), nothing deleted."); return false; }   // the question first
+            if (!_box.CanLeave) return false;   // BACK waits while sending or deleting (mock SENDING, DELETING)
             _boxOpen = false;
-            Ctx.Log.LogInfo("SrcSend: box closed (" + by + ")" + (_box.State == SrcBoxState.Sent ? "." : ", nothing sent."));
+            Ctx.Log.LogInfo("SrcSend: box closed (" + by + ")" + (_box.OnSrc || _box.State == SrcBoxState.Deleted ? "." : ", nothing sent."));
             return true;
         }
 
@@ -102,17 +106,19 @@ namespace ForestOverlay.Modules
             }
             if (e.type != EventType.KeyDown) return;
             if (e.keyCode == KeyCode.V && (e.control || e.command)) { e.Use(); PasteLink(); return; }
+            if (e.keyCode == KeyCode.Delete) { e.Use(); AskDelete(); return; }
             if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { e.Use(); Enter(); }
         }
 
         private void PasteLink()
         {
             if (!_box.Paste(GUIUtility.systemCopyBuffer)) return;
-            Ctx.Log.LogInfo("SrcSend: CTRL V - " + (_box.State == SrcBoxState.Link ? "the video link " + SrcSend.ShownLink(_box.Video) : "not a link") + ".");
+            Ctx.Log.LogInfo("SrcSend: CTRL V - " + (_box.State != SrcBoxState.NotLink ? "the video link " + SrcSend.ShownLink(_box.Video) : "not a link") + ".");
         }
 
         private void Enter()
         {
+            if (_box.Locked) { OpenSent(); return; }
             switch (_box.State)
             {
                 case SrcBoxState.Link:
@@ -124,6 +130,10 @@ namespace ForestOverlay.Modules
                     break;
                 case SrcBoxState.KeyBad:
                     ToSettings();
+                    break;
+                case SrcBoxState.Asking:
+                case SrcBoxState.NotDeleted:
+                    Delete();
                     break;
             }
         }
@@ -152,7 +162,9 @@ namespace ForestOverlay.Modules
 
         private void Send()
         {
-            if (_run == null || !KeySaved || !_box.Begin()) return;
+            if (_run == null) return;
+            if (!KeySaved) { ToSettings(); return; }   // the key went while the box was open
+            if (!_box.Begin()) return;
             Ctx.Log.LogInfo("SrcSend: sending " + _run.Category + " " + _run.Time + " to speedrun.com.");
             _sending.Add(_run.AttemptId);
             Ctx.Runner.StartCoroutine(SendNow(_run, _box.Video, _key.Value));
@@ -186,31 +198,39 @@ namespace ForestOverlay.Modules
                 Done(run, video, new SrcSend.Answer { Kind = none ? SrcSend.Outcome.NoAnswer : SrcSend.Outcome.Refused, Reason = none ? SrcSend.NoAnswerWords : why });
                 yield break;
             }
+            // a run sent before goes off speedrun.com first: only now, when the new send has all it needs
+            SentRun old = SentOf(run.AttemptId);
+            bool oldDeleted = old == null && ReferenceEquals(run, _run) && _box.OnSrc;   // found gone by a status read
+            if (old != null)
+            {
+                SrcSend.Answer down = null;
+                yield return Ctx.Runner.StartCoroutine(TakeDown(old, video, key, delegate(SrcSend.Answer d) { down = d; }));
+                if (!SrcEdit.GoesOn(down, old.Status)) { Done(run, video, down); yield break; }
+                oldDeleted = down.Kind == SrcSend.Outcome.Deleted;
+                if (!oldDeleted) Ctx.Log.LogWarning("SrcSend: the rejected run " + old.SrcRunId + " stays on speedrun.com - " + down.Reason + ".");
+            }
             byte[] post = Encoding.UTF8.GetBytes(SrcSend.Body(plan, run.TimerMs, run.Day, video));
             code = 0; body = null; error = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SrcSend.RunsUrl, post, "application/json", null, Timeout,
                 new[] { SrcSend.KeyHeader, key }, null, delegate(long c, string b, string e, string h) { code = c; body = b; error = e; }));
-            Done(run, video, SrcSend.Read(code, body, error));
+            Done(run, video, SrcSend.Read(code, body, error), oldDeleted);
         }
 
-        private void Done(RunToSend run, string video, SrcSend.Answer a)
+        private void Done(RunToSend run, string video, SrcSend.Answer a) { Done(run, video, a, false); }
+
+        private void Done(RunToSend run, string video, SrcSend.Answer a, bool oldDeleted)
         {
             _sending.Remove(run.AttemptId);
-            if (ReferenceEquals(run, _run)) _box.Answered(a);
+            if (ReferenceEquals(run, _run)) _box.Answered(a, oldDeleted);
             if (a.Kind == SrcSend.Outcome.Sent)
             {
-                _sent.Add(new SentRun { AttemptId = run.AttemptId, SrcRunId = a.RunId, Weblink = a.Weblink, Status = SrcSend.Waiting, Video = video, CheckedMs = NowMs() });
+                _sent.Add(new SentRun { AttemptId = run.AttemptId, SrcRunId = a.RunId, Weblink = a.Weblink, Status = SrcSend.Waiting, Video = video, CheckedMs = NowMs(),
+                                        CategoryId = run.CategoryId, Category = run.Category, TimerMs = run.TimerMs });
                 SaveSent();
                 Ctx.Log.LogInfo("SrcSend: sent - speedrun.com run " + a.RunId + ", awaiting verification.");
             }
             else Ctx.Log.LogWarning("SrcSend: not sent - " + a.Reason + ".");
-            // a key speedrun.com no longer takes is dropped, so Settings and a restart say so (checker, T-1010)
-            if (a.Kind == SrcSend.Outcome.KeyBad && KeySaved)
-            {
-                _key.Value = "";
-                _keyState = KeyState.Refused;
-                Ctx.Log.LogInfo("SrcSend: the key speedrun.com refused was removed from this PC.");
-            }
+            if (a.Kind == SrcSend.Outcome.KeyBad) DropKey();
         }
 
         // --- drawing, in the menu's units (the mock's px / 1.35) ---
@@ -223,14 +243,18 @@ namespace ForestOverlay.Modules
         private static readonly Color Off = new Color(0.33f, 0.33f, 0.33f, 1f);       // #555
         private static readonly Color Shade = new Color(0f, 0f, 0f, 0.72f);
 
-        private static readonly GUIContent SendTitle = new GUIContent("Send to speedrun.com"), SentTitle = new GUIContent("Sent to speedrun.com");
-        private static readonly GUIContent NoDraft = new GUIContent("NO DRAFT, GOES TO VERIFICATION"), Awaiting = new GUIContent("AWAITING VERIFICATION");
+        private static readonly GUIContent SendTitle = new GUIContent("Send to speedrun.com"), SentTitle = new GUIContent("Sent to speedrun.com"),
+                                           DeletedTitle = new GUIContent("Deleted from speedrun.com");
+        private static readonly GUIContent NoDraft = new GUIContent("NO DRAFT, GOES TO VERIFICATION"), Awaiting = new GUIContent("AWAITING VERIFICATION"),
+                                           RejectedW = new GUIContent("REJECTED"), VerifiedW = new GUIContent("VERIFIED");
         private static readonly GUIContent CategoryL = new GUIContent("Category"), DifficultyL = new GUIContent("Difficulty"), TimeL = new GUIContent("Time"),
                                            DateL = new GUIContent("Date"), VideoL = new GUIContent("Video");
-        private static readonly GUIContent CtrlV = new GUIContent("CTRL V"), Enter_ = new GUIContent("ENTER"), Esc = new GUIContent("ESC");
+        private static readonly GUIContent CtrlV = new GUIContent("CTRL V"), Enter_ = new GUIContent("ENTER"), Esc = new GUIContent("ESC"), Del = new GUIContent("DEL");
         private static readonly GUIContent BackW = new GUIContent("BACK"), SendW = new GUIContent("SEND"), SendingW = new GUIContent("SENDING"),
-                                           TryW = new GUIContent("TRY AGAIN"), OpenW = new GUIContent("OPEN ON SPEEDRUN.COM"), SettingsW = new GUIContent("SETTINGS");
-        private static readonly GUIContent NotLinkW = new GUIContent("NOT A LINK"), NotSentW = new GUIContent("NOT SENT"), Caret = new GUIContent("|");
+                                           TryW = new GUIContent("TRY AGAIN"), OpenW = new GUIContent("OPEN ON SPEEDRUN.COM"), SettingsW = new GUIContent("SETTINGS"),
+                                           AgainW = new GUIContent("SEND AGAIN"), DeleteW = new GUIContent("DELETE"), DeletingW = new GUIContent("DELETING");
+        private static readonly GUIContent NotLinkW = new GUIContent("NOT A LINK"), NotSentW = new GUIContent("NOT SENT"), NotDeletedW = new GUIContent("NOT DELETED"),
+                                           AskW = new GUIContent("DELETE FROM SPEEDRUN.COM?"), ReplacesW = new GUIContent("REPLACES THE SENT RUN"), Caret = new GUIContent("|");
 
         private readonly GUIContent _cat = new GUIContent(""), _diff = new GUIContent(""), _time = new GUIContent(""), _day = new GUIContent(""),
                                     _link = new GUIContent(""), _reason = new GUIContent("");
@@ -238,6 +262,45 @@ namespace ForestOverlay.Modules
         private float _builtK, _builtW;
 
         private float _reasonH = AnsH;
+
+        // The line above the keys: its capitals (null: none) and the words beside them ("" with none: no line).
+        private GUIContent _ansWord;
+        private Color _ansColour;
+        private bool _ansOn;
+
+        private const string StaysInGame = "the run stays in the game", StartsAgain = "verification starts again";
+
+        private string Answer()
+        {
+            _ansWord = null; _ansColour = MenuRows.Red; _ansOn = true;
+            switch (_box.State)
+            {
+                case SrcBoxState.NotSent: _ansWord = NotSentW; return _box.Reason;
+                case SrcBoxState.NotDeleted: _ansWord = NotDeletedW; return _box.Reason;
+                case SrcBoxState.KeyBad: _ansWord = _box.AboutDelete ? NotDeletedW : NotSentW; return _box.Reason;
+                case SrcBoxState.Asking: _ansWord = AskW; _ansColour = MenuRows.White; return StaysInGame;
+            }
+            bool live = _box.OnSrc && !_box.Busy;
+            if (live && _box.Status == SrcSend.Rejected && _box.Verdict.Length > 0) return _box.Verdict;   // the moderator's words
+            if (live && _box.Status == SrcSend.Waiting && _box.State == SrcBoxState.Link) { _ansWord = ReplacesW; _ansColour = Dimmed; return StartsAgain; }
+            _ansOn = false;
+            return "";
+        }
+
+        // How a sent run stands, beside the title.
+        private GUIContent TagNow(out Color colour)
+        {
+            colour = MenuRows.Grey;
+            if (_box.State == SrcBoxState.Deleted) return null;
+            if (!_box.OnSrc) return NoDraft;
+            if (_box.Status == SrcSend.Rejected) { colour = MenuRows.Red; return RejectedW; }
+            if (_box.Status == SrcSend.Verified) { colour = Dimmed; return VerifiedW; }
+            colour = MenuRows.Yellow;
+            return Awaiting;
+        }
+
+        // The link is fixed: something is under way or asked, the run is gone, or it is verified.
+        private bool LinkFixed { get { return !_box.CanPaste; } }
 
         // The texts when the box's state, the scale or the width changes; `iw`: the box's inner width.
         private void Build(float iw)
@@ -249,11 +312,13 @@ namespace ForestOverlay.Modules
             _diff.text = _run != null ? _run.Difficulty.ToUpperInvariant() : "";
             _time.text = _run != null ? _run.Time : "";
             _day.text = _run != null ? _run.Day : "";
-            string shown = _box.State == SrcBoxState.NotLink ? _box.Pasted : SrcSend.ShownLink(_box.Video);
+            // about a delete: the link the run on speedrun.com has, not one pasted since
+            bool sentLink = _box.State == SrcBoxState.Asking || _box.State == SrcBoxState.Deleting || _box.State == SrcBoxState.Deleted || _box.State == SrcBoxState.NotDeleted;
+            string shown = _box.State == SrcBoxState.NotLink ? _box.Pasted : SrcSend.ShownLink(sentLink ? _box.SentVideo : _box.Video);
             _link.text = SrcSend.CutStart(shown, linkRoom, LinkWidth);
-            // the reason cut to the two lines it may take beside NOT SENT
-            float room = iw - (MenuRows.Width(NotSentW, 13, true) + 2f) - 12f;
-            string reason = _box.Reason ?? "";
+            // the reason cut to the two lines it may take beside its capitals
+            string reason = Answer() ?? "";
+            float room = iw - AnsWordW();
             _reason.text = reason;
             GUIStyle wrap = MenuRows.Wrap(12);
             float one = WinPx.CalcHeight(wrap, Caret, room), two = one * 2f + 1f;
@@ -264,6 +329,8 @@ namespace ForestOverlay.Modules
             }
             _reasonH = Mathf.Max(AnsH, WinPx.CalcHeight(wrap, _reason, room));
         }
+
+        private float AnsWordW() { return _ansWord == null ? 0f : MenuRows.Width(_ansWord, 13, true) + 2f + 12f; }
 
         private float LinkWidth(string s) { _measure.text = s; return MenuRows.Width(_measure, 13, true); }
         private readonly GUIContent _measure = new GUIContent("");
@@ -277,12 +344,12 @@ namespace ForestOverlay.Modules
         {
             if (!_boxOpen) return;
             SrcBoxState s = _box.State;
-            bool sent = s == SrcBoxState.Sent, sending = s == SrcBoxState.Sending;
-            bool answer = s == SrcBoxState.NotSent || s == SrcBoxState.KeyBad;
+            bool sent = _box.OnSrc || s == SrcBoxState.Deleted, busy = _box.Busy;
             bool diff = _run != null && _run.Difficulty.Length > 0;
             int rows = diff ? 5 : 4;
             float bw = Mathf.Min(BoxW, w - 20f);
             Build(bw - Pad * 2f);
+            bool answer = _ansOn;
             float bh = BoxHeight(rows, answer) + (answer ? _reasonH - AnsH : 0f);
             float bx = Mathf.Floor((w - bw) * 0.5f), by = Mathf.Floor(Mathf.Min(h * 250f / 1080f, Mathf.Max(0f, h - bh - 8f)));
             Rect box = new Rect(bx, by, bw, bh);
@@ -292,12 +359,13 @@ namespace ForestOverlay.Modules
             MenuRows.Frame(box, MenuRows.BoxEdge);
             float x = bx + Pad, iw = bw - Pad * 2f, right = x + iw, y = by + Pad;
 
-            // the title, and beside it no draft / AWAITING VERIFICATION
-            GUIContent title = sent ? SentTitle : SendTitle;
+            // the title, and beside it no draft / how the sent run stands
+            GUIContent title = s == SrcBoxState.Deleted ? DeletedTitle : sent ? SentTitle : SendTitle;
             float tw = MenuRows.Width(title, 18, false) + 2f;
             MenuRows.Text(new Rect(x, y, tw, TitleH), title, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
-            GUIContent tag = sent ? Awaiting : NoDraft;
-            MenuRows.Text(new Rect(x + tw + 16f / K, y + 2f, iw - tw, TitleH), tag, MenuRows.BandSize, TextAnchor.MiddleLeft, sent ? MenuRows.Yellow : MenuRows.Grey, true);
+            Color tagColour;
+            GUIContent tag = TagNow(out tagColour);
+            if (tag != null) MenuRows.Text(new Rect(x + tw + 16f / K, y + 2f, iw - tw, TitleH), tag, MenuRows.BandSize, TextAnchor.MiddleLeft, tagColour, true);
             y += TitleH + TitleGap;
 
             Color label = sent ? Dimmed : MenuRows.White;
@@ -310,38 +378,53 @@ namespace ForestOverlay.Modules
             if (answer)
             {
                 y += AnsGap;
-                float nw = MenuRows.Width(NotSentW, 13, true) + 2f;
-                MenuRows.Text(new Rect(x, y, nw, AnsH), NotSentW, 13, TextAnchor.MiddleLeft, MenuRows.Red, true);
-                // speedrun.com's words, two lines at most (mock NOT SENT), wrapped beside NOT SENT
-                MenuRows.TextWrapped(new Rect(x + nw + 12f, y + 2f, iw - nw - 12f, _reasonH), _reason, 12, Dimmed);
+                float nw = AnsWordW();
+                if (_ansWord != null) MenuRows.Text(new Rect(x, y, nw - 12f, AnsH), _ansWord, 13, TextAnchor.MiddleLeft, _ansColour, true);
+                // speedrun.com's words, two lines at most (mock NOT SENT), wrapped beside the capitals
+                MenuRows.TextWrapped(new Rect(x + nw, y + 2f, iw - nw, _reasonH), _reason, 12, Dimmed);
                 y += _reasonH;
             }
 
-            // the foot: ESC BACK at the left (waits while sending), the action at the right
+            // the foot: ESC BACK at the left (waits while busy), DEL in the middle on a sent run, the action at the right
             y += FootGap;
             float cy = y + FootH * 0.5f;
             float kw = MenuRows.Width(Esc, MenuRows.CapSize, false) + 12f, bwd = MenuRows.Width(BackW, 13, false) + 2f;
             Rect back = new Rect(x, y - 4f, kw + 10f + bwd, FootH + 8f);
-            Color bt = sending ? Off : MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
+            Color bt = busy ? Off : MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
             MenuRows.KeyCap(x, cy, Esc, bt, MenuRows.CapSize);
             MenuRows.Text(new Rect(x + kw + 10f, y, bwd, FootH), BackW, 13, TextAnchor.MiddleLeft, bt, false);
-            if (!sending && MenuRows.Click(back)) Back("BACK");
+            if (!busy && MenuRows.Click(back)) Back("BACK");
+            if (s == SrcBoxState.Deleted) return;
 
-            if (sending)
+            if (busy)
             {
-                float sw = MenuRows.Width(SendingW, 13, true) + 2f;
-                MenuRows.Text(new Rect(right - sw, y, sw, FootH), SendingW, 13, TextAnchor.MiddleRight, Dimmed, true);
+                GUIContent now = s == SrcBoxState.Deleting ? DeletingW : SendingW;
+                float sw = MenuRows.Width(now, 13, true) + 2f;
+                MenuRows.Text(new Rect(right - sw, y, sw, FootH), now, 13, TextAnchor.MiddleRight, Dimmed, true);
                 return;
             }
-            GUIContent act = sent ? OpenW : s == SrcBoxState.NotSent ? TryW : s == SrcBoxState.KeyBad ? SettingsW : SendW;
+            bool ask = s == SrcBoxState.Asking;
+            GUIContent act = ask ? DeleteW : _box.Locked || s == SrcBoxState.Sent ? OpenW : s == SrcBoxState.NotSent || s == SrcBoxState.NotDeleted ? TryW
+                           : s == SrcBoxState.KeyBad ? SettingsW : _box.OnSrc ? AgainW : SendW;
             bool live = s != SrcBoxState.NoLink && s != SrcBoxState.NotLink;
-            bool yellow = s == SrcBoxState.Link || s == SrcBoxState.NotSent;
+            bool yellow = _box.CanSend;
             float ew = MenuRows.Width(Enter_, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(act, 13, true) + 2f;
             Rect go = new Rect(right - aw - 12f - ew, y - 4f, aw + 12f + ew, FootH + 8f);
             bool hot = live && MenuRows.Hot(go);
-            Color at = !live ? Off : hot ? MenuRows.Hover : yellow ? MenuRows.Yellow : MenuRows.White;
+            Color at = !live ? Off : hot ? MenuRows.Hover : ask ? MenuRows.Red : yellow ? MenuRows.Yellow : MenuRows.White;
             MenuRows.KeyCap(go.x, cy, Enter_, at, MenuRows.CapSize);
             MenuRows.Text(new Rect(go.x + ew + 12f, y, aw, FootH), act, 13, TextAnchor.MiddleLeft, at, true);
+            if (_box.CanDelete)
+            {
+                // halfway between the other two, as the mock spaces them
+                float dk = MenuRows.Width(Del, MenuRows.CapSize, false) + 12f, dw = MenuRows.Width(DeleteW, 13, false) + 2f;
+                float dx = Mathf.Floor((back.xMax + go.x - (dk + 10f + dw)) * 0.5f);
+                Rect del = new Rect(dx, y - 4f, dk + 10f + dw, FootH + 8f);
+                Color dt = MenuRows.Hot(del) ? MenuRows.Hover : MenuRows.White;
+                MenuRows.KeyCap(dx, cy, Del, dt, MenuRows.CapSize);
+                MenuRows.Text(new Rect(dx + dk + 10f, y, dw, FootH), DeleteW, 13, TextAnchor.MiddleLeft, dt, false);
+                if (MenuRows.Click(del)) { AskDelete(); return; }
+            }
             if (live && MenuRows.Click(go)) Enter();
         }
 
@@ -358,8 +441,9 @@ namespace ForestOverlay.Modules
         private float VideoRow(float x, float y, float w, SrcBoxState s, Color label)
         {
             MenuRows.Fill(new Rect(x, y, w, MenuRows.Px), MenuRows.Line);
-            bool bad = s == SrcBoxState.NotLink;
-            MenuRows.Text(new Rect(x, y, w * 0.3f, RowH), VideoL, MenuRows.LabelSize, TextAnchor.MiddleLeft, bad ? MenuRows.Red : label, false);
+            bool bad = s == SrcBoxState.NotLink, done = LinkFixed;
+            // the one row that can change stays white in the sent box
+            MenuRows.Text(new Rect(x, y, w * 0.3f, RowH), VideoL, MenuRows.LabelSize, TextAnchor.MiddleLeft, bad ? MenuRows.Red : done ? label : MenuRows.White, false);
             float right = x + w, cy = y + RowH * 0.5f;
             if (s == SrcBoxState.NoLink)
             {
@@ -371,11 +455,10 @@ namespace ForestOverlay.Modules
                 if (MenuRows.Click(r)) PasteLink();
                 return y + RowH;
             }
-            bool done = s == SrcBoxState.Sent || s == SrcBoxState.Sending;
             float cw = done ? 0f : MenuRows.Width(Caret, 13, false) + 1f;
             float lw = MenuRows.Width(_link, 13, true) + 2f;
             if (!done) MenuRows.Text(new Rect(right - cw, y, cw, RowH), Caret, 13, TextAnchor.MiddleLeft, MenuRows.Yellow, false);
-            Color lc = bad ? MenuRows.Red : s == SrcBoxState.Sent ? Dimmed : MenuRows.White;
+            Color lc = bad ? MenuRows.Red : done && s != SrcBoxState.Sending ? Dimmed : MenuRows.White;
             MenuRows.Text(new Rect(right - cw - lw, y, lw, RowH), _link, 13, TextAnchor.MiddleRight, lc, !bad);
             float lx = right - cw - lw;
             if (bad)

@@ -351,6 +351,7 @@ namespace ForestOverlay.Modules
             {
                 AttemptId = outcome.AttemptId ?? "",
                 Source = outcome.Source ?? "",
+                CategoryId = outcome.CategoryId ?? "",
                 Category = outcome.Label ?? "",
                 Difficulty = outcome.Difficulty ?? "",
                 TimerMs = (long)System.Math.Round(_result.Final * 1000.0),

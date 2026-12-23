@@ -310,6 +310,7 @@ namespace ForestOverlay.Modules
             o.Report = _report != null ? _report.Summary() : "";
             RunCategory cat = Ctx.Run.Category;
             o.Source = cat != null ? cat.Source ?? "" : "";
+            o.CategoryId = cat != null ? cat.Id ?? "" : "";
             o.Difficulty = cat != null && cat.Difficulty != "any" && cat.Difficulty.Length > 0
                 ? char.ToUpperInvariant(cat.Difficulty[0]) + cat.Difficulty.Substring(1) : "";
             // Every reason and when it came (T-0740): the results panel's NOT VALID list.

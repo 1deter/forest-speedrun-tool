@@ -652,7 +652,7 @@ namespace ForestOverlay.Modules
 
         private SrcSendModule _src;
         private static readonly GUIContent AwaitingWord = new GUIContent("AWAITING VERIFICATION"), RejectedWord = new GUIContent("REJECTED");
-        private const string SendSrcLabel = "SEND TO SPEEDRUN.COM", SendAgainLabel = "SEND AGAIN";
+        private const string SendSrcLabel = "SEND TO SPEEDRUN.COM", SendAgainLabel = "SEND AGAIN", EditSrcLabel = "EDIT";
         private SrcSendModule.RunToSend _sendRun;
         private bool _sendOffNote;
         private const string SendOffTail = " - SEND AGAIN: Settings > General, speedrun.com.";
@@ -665,7 +665,7 @@ namespace ForestOverlay.Modules
             return _offNote;
         }
 
-        // A run not sent yet: SEND TO SPEEDRUN.COM; waiting: its page; rejected: SEND AGAIN (the box with the old link).
+        // A run not sent yet: SEND TO SPEEDRUN.COM; waiting: its page and EDIT; rejected: SEND AGAIN (both the sent box, T-1033).
         private void SendAction(ref float ax, float ay, CategoryRun run, RunCategory cat, SentRun sent)
         {
             _sendOffNote = false;
@@ -680,6 +680,7 @@ namespace ForestOverlay.Modules
                     try { Application.OpenURL(url); }
                     catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: the sent run not opened - " + ex.Message); }
                 }
+                if (_src.CanEdit(cat.Source, valid, sent)) BoxAction(ref ax, ay, EditSrcLabel, run, cat);
                 return;
             }
             if (!_src.Offers(cat.Source, valid))
@@ -688,7 +689,12 @@ namespace ForestOverlay.Modules
                 if (sent != null && _pickMsg.Length == 0) _sendOffNote = true;
                 return;
             }
-            string label = sent != null ? SendAgainLabel : SendSrcLabel;
+            BoxAction(ref ax, ay, sent != null ? SendAgainLabel : SendSrcLabel, run, cat);
+        }
+
+        // An action that opens the speedrun.com box on this run.
+        private void BoxAction(ref float ax, float ay, string label, CategoryRun run, RunCategory cat)
+        {
             float lw = WidthOf(label, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
             if (Link(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, CWhite))
             {
@@ -697,6 +703,7 @@ namespace ForestOverlay.Modules
                     {
                         AttemptId = run.AttemptId,
                         Source = cat.Source ?? "",
+                        CategoryId = cat.Id ?? "",
                         Category = cat.Name ?? "",
                         Difficulty = cat.Difficulty != "any" && cat.Difficulty.Length > 0 ? char.ToUpperInvariant(cat.Difficulty[0]) + cat.Difficulty.Substring(1) : "",
                         TimerMs = run.TimerMs,
