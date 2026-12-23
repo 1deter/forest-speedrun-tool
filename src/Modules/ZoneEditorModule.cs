@@ -140,11 +140,15 @@ namespace ForestOverlay.Modules
 
         /// The Practice tab's "Edit zones" on a timed segment. Null, or why
         /// not (said where the click was).
-        public string Enter(Segment s) { return Enter(s, -1); }
+        public string Enter(Segment s) { return Enter(s, -1, false); }
 
         /// On for `s`, opened on `target` (-1 the start, a checkpoint's place, count + 1 the end):
         /// a zone row of Practice > EDIT opens the editor on its own zone (T-1340).
-        public string Enter(Segment s, int target)
+        public string Enter(Segment s, int target) { return Enter(s, target, true); }
+
+        // `fromRow`: opened on a zone of its own, so the view turns to it - the start's too, whose
+        // target is -1 as the plain entry's is (T-1389: the start zone stayed behind the camera).
+        private string Enter(Segment s, int target, bool fromRow)
         {
             if (_active) { Leave("Edit zones again"); return null; }
             if (s == null || !s.IsTimed) return "Pick a timed segment first.";
@@ -165,11 +169,10 @@ namespace ForestOverlay.Modules
             Host.CloseAllToGame();   // over the pause menu: that menu goes too (T-0809)
             Ctx.Log.LogInfo("Zone editor: on for '" + s.Name + "' (" + s.Id + ").");
             // opened on a zone of its own (a zone row's EDIT IN THE WORLD): the view faces it, as a switch to it does
-            if (_target != -1)
             {
                 bool has;
                 Trigger zone = TargetTrigger(out has);
-                if (has && ZoneSwitch.Faceable(zone))
+                if (ZoneSwitch.FaceOnEnter(fromRow, has, zone))
                 {
                     Transform t = _cam.Camera.transform;
                     Vector3 pos;

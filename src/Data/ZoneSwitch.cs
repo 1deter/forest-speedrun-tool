@@ -81,6 +81,11 @@ namespace ForestOverlay.Data
         /// trigger at all: the module never asks for it.
         public static bool Faceable(Trigger t) { return t.Kind == TriggerKind.Zone; }
 
+        /// Whether the editor turns the view as it opens: only when a zone row
+        /// opened it on its own zone (`fromRow`; the start's row too, T-1389),
+        /// and that target has a zone. The plain entry leaves the view alone.
+        public static bool FaceOnEnter(bool fromRow, bool has, Trigger t) { return fromRow && has && Faceable(t); }
+
         /// The radius of a sphere round the zone's centre that holds all of it.
         public static float Reach(Trigger t)
         {
