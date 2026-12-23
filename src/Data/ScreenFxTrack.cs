@@ -121,7 +121,8 @@ namespace ForestOverlay.Data
 
         // --- playback ----------------------------------------------------------
 
-        /// The screen at `t`; clear before the first key, the last one's after it.
+        /// The screen at `t`; clear before the first key (but for the run's first frame, see
+        /// AnimTrack.FirstReading), the last one's after it.
         public ScreenFxState At(float t)
         {
             int lo = 0, hi = Keys.Count;      // the first key after t
@@ -130,7 +131,7 @@ namespace ForestOverlay.Data
                 int mid = (lo + hi) / 2;
                 if (Keys[mid].T <= t) lo = mid + 1; else hi = mid;
             }
-            if (lo == 0) return default(ScreenFxState);
+            if (lo == 0) return Keys.Count > 0 && Keys[0].T <= AnimTrack.FirstReading ? Keys[0].S : default(ScreenFxState);
             ScreenFxState a = Keys[lo - 1].S;
             if (lo == Keys.Count) return a;
             ScreenFxState b = Keys[lo].S;
