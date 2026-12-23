@@ -300,6 +300,14 @@ namespace ForestOverlay.Modules
             OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
             Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
             if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
+            // The overlay was closed meanwhile: he plays, and a WATCH now would end his run and take the
+            // screen from him (T-1361). It is cached: the next WATCH plays at once.
+            if (!Host.AnyPanelOpen())
+            {
+                say("Fetched. Click WATCH.");
+                Ctx.Log.LogInfo("Site run " + id + ": not played, the overlay was closed while it was fetched.");
+                yield break;
+            }
             say(WatchAttempt(a, SiteName(id, runner), spot));
         }
 

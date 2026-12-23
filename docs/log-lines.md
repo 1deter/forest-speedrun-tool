@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1726 log calls.
+336 prefixes from 1727 log calls.
 
 ## `ActionRecorder`
 
@@ -3092,6 +3092,7 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Site.cs; info / wa
 - info `Site run <e.RunId> (<e.Name>, <..>): <a.Samples.Count> samples - the reference for '<key>'.`
 - warning `Site run <id> (<runner>): <why>`
 - info `Site run <id> (<runner>, <..>): <a.Samples.Count> samples - to watch.`
+- info `Site run <id>: not played, the overlay was closed while it was fetched.`
 
 ## `SlidingDoorKeeper`
 
