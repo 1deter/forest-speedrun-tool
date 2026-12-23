@@ -16,9 +16,13 @@ namespace ForestOverlay.Modules
     //   EDIT                                    DUPLICATE  DELETE   (DELETE asks)
     //   Name, Group (typed, TAB completes), Start (SAVE HERE asks before
     //   replacing), Compare to, Auto-restart, On the site
-    //   TIMED (tick)  Clock, the checkpoints (ZONE / ITEM / EVENT / KEY, a
-    //   click opens one: its kind, its fields, its split name, order, hide),
-    //   End, + Checkpoint, Checkpoint states, Zones (the world editor)
+    //   TIMED (tick)  Clock (FIRST INPUT / ITEM / EVENT), the checkpoints
+    //   (ITEM / EVENT / KEY, a click opens one: its kind, its item or event,
+    //   its split name, order, hide), End, + Checkpoint, Checkpoint states,
+    //   Zones (the world editor). T-1340 (author, 2026-12-22): a zone is
+    //   drawn in the world editor and has no fields here, a new spot's clock
+    //   starts on the first input, a start on the key is the free timer's,
+    //   and an item split is the item alone (Data/TriggerKinds).
     //   MORE  what the mock has no row for and no decision cuts (stage 3): the spawn
     //   coordinates, the cave, delete the start, how it loads (quick / full), keep
     //   loaded, a link to the spot on the website, the notes (Dev build).
@@ -95,7 +99,10 @@ namespace ForestOverlay.Modules
                                            ClockFirstInput = new GUIContent("STARTS ON FIRST INPUT"), Cross = new GUIContent("\u00d7"),
                                            StartOfficial = new GUIContent("OFFICIAL"), StartSaved = new GUIContent("SAVED"),
                                            StartNone = new GUIContent("TELEPORT ONLY"), StartNewGame = new GUIContent("NEW GAME");
-        private static readonly GUIContent[] KindWords = { KindZone, KindItem, KindEvent, KindKey };
+        private static readonly GUIContent KindFirstInput = new GUIContent("FIRST INPUT"), ZoneText = new GUIContent("Zone");
+        // in TriggerKinds' order
+        private static readonly GUIContent[] ClockKindWords = { KindFirstInput, KindItem, KindEvent };
+        private static readonly GUIContent[] SplitKindWords = { KindItem, KindEvent, KindKey };
 
         private int _edOpen = int.MinValue;      // the open row: -2 clock, -3 end, 0.. a checkpoint, MinValue none
         private Segment _edFor;
@@ -133,6 +140,7 @@ namespace ForestOverlay.Modules
             _editFrame.S.First = 0;   // another spot: the frame starts at its top (T-0825)
             _editFrameB.S.First = 0;
             _edOpen = NoRow;
+            _zoneRowNote.text = "";
             _edFullAt = 0f;
             _edFull = false;
             _edNames.Clear();
@@ -364,9 +372,8 @@ namespace ForestOverlay.Modules
             const float Ind = 0f;
             bool off = false;
 
-            // the clock: first input (an event start) or a start trigger drawn in the world
-            GUIContent clock = s.Start.Kind == TriggerKind.Event && string.Equals(s.Start.EventName, WorldEvents.FirstInput, StringComparison.OrdinalIgnoreCase)
-                ? ClockFirstInput : KindOf(s.Start.Kind);
+            // the clock: the first input, an item or an event; a start zone is drawn in the world
+            GUIContent clock = s.Start.IsFirstInput ? ClockFirstInput : KindOf(s.Start.Kind);
             int click = SubRow(0, Ind, ref y, cw - Ind, k, ClockText, null, clock, null, _edOpen == -2, false, off);
             if (click == 1) _edOpen = _edOpen == -2 ? NoRow : -2;
             if (_edOpen == -2) y = DrawTriggerEditor(y, cw, k, s, ref s.Start, -2, -1);
@@ -449,18 +456,6 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private static int KindIndex(TriggerKind kind)
-        {
-            switch (kind)
-            {
-                case TriggerKind.Zone: return 0;
-                case TriggerKind.Item: return 1;
-                case TriggerKind.Event: return 2;
-                case TriggerKind.Manual: return 3;
-                default: return -1;
-            }
-        }
-
         // One sub row: the name (yellow while open), its kind small after it, a value at the right
         // (`tag`, grey) or a cross that removes it. Returns 1 for a click on the row, 2 on the cross.
         // A long name ends in '...' clear of its kind word and the right side (T-0927); `slot` keys its cut
@@ -535,16 +530,36 @@ namespace ForestOverlay.Modules
         private float DrawTriggerEditor(float y, float cw, RowLook k, Segment s, ref Trigger t, int slot, int index)
         {
             const float Ind = 24f;
-            int at = KindIndex(t.Kind);
-            int pick = MenuRows.Choice(Ind, ref y, cw - Ind, k, KindText, KindWords, at, false);
+            bool clock = slot == -2;
+            GUIContent[] words = clock ? ClockKindWords : SplitKindWords;
+            int at = TriggerKinds.Index(t, clock);   // a zone, an old spot's key start: none lit
+            int pick = MenuRows.Choice(Ind, ref y, cw - Ind, k, KindText, words, at, false);
             if (pick >= 0 && pick != at)
             {
-                TriggerKind kind = pick == 0 ? TriggerKind.Zone : pick == 1 ? TriggerKind.Item : pick == 2 ? TriggerKind.Event : TriggerKind.Manual;
-                Ctx.Log.LogInfo("Practice: " + (slot == -2 ? "clock" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + " is " + KindWords[pick].text + " on '" + s.Name + "'.");
-                ChangeKind(ref t, kind, ZoneShape.Box);
+                string row = clock ? "clock" : slot == -3 ? "end" : "checkpoint " + (slot + 1);
+                if (t.Kind == TriggerKind.Zone)
+                {
+                    // a drawn zone goes with the click and no Kind word brings it back: asked first, as the removals are
+                    Segment ask = s;
+                    int askSlot = slot, askPick = pick;
+                    Trigger zone = t;
+                    string word = words[pick].text;
+                    Ask("Replace this zone?", (clock ? "The start zone" : slot == -3 ? "The end's zone" : "Checkpoint " + (slot + 1) + "'s zone") + " goes.", "Replace", delegate
+                    {
+                        if (!TriggerKinds.Set(ask, askSlot, TriggerKinds.Picked(zone, askSlot == -2, askPick))) return;
+                        Ctx.Log.LogInfo("Practice: " + row + " is " + word + " on '" + ask.Name + "', its zone replaced.");
+                        Touch(ask);
+                    });
+                }
+                else
+                {
+                    Ctx.Log.LogInfo("Practice: " + row + " is " + words[pick].text + " on '" + s.Name + "'.");
+                    t = TriggerKinds.Picked(t, clock, pick);
+                    Touch();
+                }
             }
             y += 4f;
-            y = DrawTriggerBody(y, cw, Ind, ref t, slot);
+            y = DrawTriggerBody(y, cw, Ind, ref t, slot, s);
 
             string set;
             if (index >= 0)

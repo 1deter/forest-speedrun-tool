@@ -92,6 +92,62 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ASpotsRearmStaysUntilTheEventFired()
+        {
+            // T-1346: a reading with nothing down, then a press in a frame
+            // that is blocked (a placement): run mode's rearm is spent by
+            // the first and the press lost; a spot's is not.
+            FirstInputGate g = new FirstInputGate();
+            g.Forget();
+            g.Rearm(true);
+            Assert.False(g.Update(false, false, 5f));
+            Assert.True(g.Rearmed);
+            Assert.False(g.Update(false, true, 5.02f));   // pressed, but the reading is not the game's
+            Assert.True(g.Update(true, false, 5.04f));    // still held: the clock starts
+            Assert.False(g.Rearmed);
+            Assert.False(g.Update(true, false, 5.06f));   // once
+
+            g.Forget();
+            g.Rearm();
+            g.Update(false, false, 6f);
+            g.Update(false, true, 6.02f);
+            Assert.False(g.Update(true, false, 6.04f));   // run mode's, unchanged
+        }
+
+        [Fact]
+        public void TheRestartKeysOwnPressIsNotAnAction()
+        {
+            InputGuard g = new InputGuard();
+            g.Placed(true);                               // Restart on R, still down
+            Assert.True(g.MovementOnly);
+            g.Update(false, true, true, true);            // another key pressed meanwhile: R still is not one
+            Assert.True(g.MovementOnly);
+            g.Update(false, true, false, false);          // R up, W still down
+            Assert.False(g.MovementOnly);
+            g.Placed(false);                              // an auto-restart: everything held counts
+            Assert.False(g.MovementOnly);
+        }
+
+        [Fact]
+        public void AMenusClickIsNotAnActionUntilItIsUp()
+        {
+            InputGuard g = new InputGuard();
+            g.Update(true, true, true, false);            // the click on GO, the window still open
+            g.Update(false, true, false, false);          // closed, the button still down
+            Assert.True(g.MovementOnly);
+            g.Update(false, false, false, false);
+            Assert.False(g.MovementOnly);
+
+            g.Update(true, true, false, false);
+            g.Update(false, true, true, false);           // a new press in the game counts at once
+            Assert.False(g.MovementOnly);
+
+            g.Update(true, false, false, false);          // nothing down in the menu
+            g.Update(false, true, true, false);
+            Assert.False(g.MovementOnly);
+        }
+
+        [Fact]
         public void ForgetDropsARearm()
         {
             FirstInputGate g = new FirstInputGate();

@@ -158,22 +158,6 @@ namespace ForestOverlay.Data
 
         // --- the .run lines ---------------------------------------------------------
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            sb.Append(HeaderPrefix);
-            for (int i = 0; i < Names.Length; i++) sb.Append('|').Append(Clean(Names[i]));
-            sb.Append(nl);
-            for (int i = 0; i < Changes.Count; )
-            {
-                float t = Changes[i].T;
-                sb.Append(ChangePrefix).Append('|').Append(t.ToString("0.####", CultureInfo.InvariantCulture));
-                for (; i < Changes.Count && Changes[i].T == t; i++)
-                    sb.Append('|').Append(Changes[i].Index.ToString(CultureInfo.InvariantCulture))
-                      .Append('=').Append(Changes[i].Down ? '1' : '0');
-                sb.Append(nl);
-            }
-        }
-
         /// A `keys|` line, split on '|'.
         public static KeyTrack FromHeader(string[] p)
         {
@@ -201,7 +185,7 @@ namespace ForestOverlay.Data
             }
         }
 
-        private static string Clean(string s)
+        internal static string Clean(string s)
         {
             return string.IsNullOrEmpty(s) ? "" : s.Replace("|", "/").Replace("\r", "").Replace("\n", "");
         }
@@ -326,19 +310,6 @@ namespace ForestOverlay.Data
                 if (Samples[mid].T <= t) lo = mid; else hi = mid - 1;
             }
             return lo;
-        }
-
-        public void Write(StringBuilder sb, char nl)
-        {
-            for (int i = 0; i < Samples.Count; i++)
-            {
-                QuickSlotSample q = Samples[i];
-                sb.Append(Prefix).Append('|').Append(q.T.ToString("0.###", CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S1.ToString(CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S2.ToString(CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S3.ToString(CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S4.ToString(CultureInfo.InvariantCulture)).Append(nl);
-            }
         }
 
         /// A `qs|` line, split on '|'.

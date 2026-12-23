@@ -73,14 +73,6 @@ namespace ForestOverlay.Tests
             Assert.False(SiteSpots.IsOwner(null, "r-00000000000000aa"));
         }
 
-        [Fact]
-        public void SameAsOwn_IgnoresTheStartStateHash()
-        {
-            Segment site = Timed(); site.StartState = "abc";
-            Segment own = Timed(); own.StartState = "xyz";
-            Assert.True(SiteSpots.SameAsOwn(site, own));
-        }
-
         private static Segment Timed()
         {
             Segment s = new Segment { Id = "s-0123456789ab", Name = "Dash", Category = "Mine" };
@@ -90,33 +82,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void SameAsOwn_AsTheSiteKeepsIt()
+        public void SameAsCopy_AsTheSiteKeepsIt()
         {
             Segment own = Timed(), site = Timed();
-            Assert.True(SiteSpots.SameAsOwn(site, own));
+            Assert.True(SiteSpots.SameAsCopy(site, own));
 
-            // The start state is the runner's either way: not a difference.
-            own.StartState = "1a2b3c4d";
-            Assert.True(SiteSpots.SameAsOwn(site, own));
-            Assert.Equal("1a2b3c4d", own.StartState);
-
-            // The site trims and clips the name and category.
+            // The site trims and clips the name.
             own.Name = "  " + new string('n', 90);
             site.Name = new string('n', SiteSpots.MaxName);
-            Assert.True(SiteSpots.SameAsOwn(site, own));
+            Assert.True(SiteSpots.SameAsCopy(site, own));
             Assert.Equal(92, own.Name.Length);
 
             // A moved zone, a description or a rename is a difference.
             Segment moved = Timed();
             TriggerParser.Parse("zone 0 0 45 3", out moved.End);
-            Assert.False(SiteSpots.SameAsOwn(moved, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(moved, Timed()));
             Segment noted = Timed();
             noted.Notes = "jump at the rock";
-            Assert.False(SiteSpots.SameAsOwn(noted, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(noted, Timed()));
             Segment renamed = Timed();
             renamed.Name = "Dash 2";
-            Assert.False(SiteSpots.SameAsOwn(renamed, Timed()));
-            Assert.False(SiteSpots.SameAsOwn(null, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(renamed, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(null, Timed()));
         }
 
         [Fact]
@@ -169,15 +156,6 @@ namespace ForestOverlay.Tests
             Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, true));           // not the route's
             site.StartState = copy.StartState = f.StateHash();
             Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, false));          // local state unreadable
-        }
-
-        [Fact]
-        public void ADownloadedCopyUpdatesItself_AnOwnSpotAsks()
-        {
-            Assert.True(OnlineSpots.UpdatesItself(OnlineAction.Update, false));
-            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Update, true));
-            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Download, false));
-            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.None, false));
         }
 
         [Fact]

@@ -13,14 +13,12 @@ namespace ForestOverlay.Data
         /// Most run files held for watching again (a run is immutable by its id; the oldest goes first).
         public const int CacheCap = 6;
 
-        /// The attempt in a fetched run file, or null with the words for the failure.
-        public static Attempt Parse(long code, string body, string error, string runner, out string why)
+        /// A fetched run (WebRequest.GetRun) when it can be watched, else null with the words for the failure.
+        public static Attempt Watchable(Attempt a, string error, string runner, out string why)
         {
             why = "";
-            Attempt a = code == 200 && body != null ? AttemptFormat.Parse(body.Replace("\r\n", "\n").Split('\n')) : null;
             if (a != null && a.Samples.Count >= 2) return a;
-            string reason = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
-            why = "Could not fetch " + runner + "'s run (" + reason + ").";
+            why = "Could not fetch " + runner + "'s run (" + (error ?? "not a run file") + ").";
             return null;
         }
 

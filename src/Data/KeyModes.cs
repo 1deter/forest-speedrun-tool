@@ -11,6 +11,8 @@ namespace ForestOverlay.Data
     //   zone.    the zone editor        replay.  the replay camera
     //   fly.     flying the view (freecam, the zone editor, the replay's
     //            free view)
+    //   view.    aiming at a drawn shape in freecam / noclip (T-1066: hide,
+    //            undo); read with fly., never with zone. or replay.
     //
     // Every other bind is global (fired by Core/HotkeyMap.Dispatch). A mode
     // bind is never dispatched: its module reads it while the mode is open,
@@ -23,11 +25,11 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class KeyModes
     {
-        public const int Global = 0, Zone = 1, Replay = 2, Fly = 3;
-        public const int Count = 4;
+        public const int Global = 0, Zone = 1, Replay = 2, Fly = 3, View = 4;
+        public const int Count = 5;
 
         /// The id prefixes by mode (Global has none).
-        private static readonly string[] Prefixes = { null, "zone.", "replay.", "fly." };
+        private static readonly string[] Prefixes = { null, "zone.", "replay.", "fly.", "view." };
 
         /// The mode a bind belongs to, by its hotkey id.
         public static int Of(string id)

@@ -26,6 +26,10 @@ namespace ForestOverlay.Game
     // Bools are stored as 0/1 so a sample is a flat float[] - one shape
     // for the file format, the comparison maths and the eventual viewer.
     //
+    // After them come the dial's own channels (Game/DialReader, T-1219). And
+    // one stands for another: `Cold` is a field the game neither reads nor
+    // writes (IL), so its channel carries `IsCold`, what the game goes by.
+    //
     // Confirmed present on PlayerStats: Health, Stamina, Energy, Fullness,
     // Thirst, BodyTemp, Armor, ColdArmor, BatteryCharge, Stealth,
     // PedometerSteps, Hunger, InfectionChance, BleedChance, Cold, IsTired,
@@ -50,6 +54,10 @@ namespace ForestOverlay.Game
         private Func<object, short>[] _getShort = new Func<object, short>[0];
         private Func<object, byte>[] _getByte = new Func<object, byte>[0];
 
+        private readonly DialReader _dial;
+        private int _coldAt = -1;
+        private Func<object, bool> _isCold;
+
         private const float RetryInterval = 1f;
         private float _nextResolve;
         private int _staticExists = -1;   // LocalPlayer.Stats: -1 not looked up yet
@@ -61,6 +69,7 @@ namespace ForestOverlay.Game
         public PlayerStateReader(ManualLogSource log)
         {
             _log = log;
+            _dial = new DialReader(log);
             _channels = new string[0];
             _values = new float[0];
         }
@@ -144,6 +153,10 @@ namespace ForestOverlay.Game
             }
 
             _fields = usable.ToArray();
+            names.AddRange(_dial.Channels);
+            _coldAt = names.IndexOf("Cold");
+            _isCold = FastField.InstanceProperty<bool>(t.GetProperty("IsCold", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
+            if (_isCold == null) _coldAt = -1;
             _channels = names.ToArray();
             _values = new float[_channels.Length];
             BindGetters();
@@ -205,6 +218,9 @@ namespace ForestOverlay.Game
                 }
             }
 
+            if (_coldAt >= 0) _values[_coldAt] = _isCold(_stats) ? 1f : 0f;
+            _dial.Read(_stats);
+            Array.Copy(_dial.Values, 0, _values, _fields.Length, _dial.Values.Length);
             return _values;
         }
     }

@@ -71,6 +71,31 @@ namespace ForestOverlay.Game
             }
         }
 
+        private static Transform _poolCaves;   // Pooling/Pool_Caves, found again after a load
+
+        /// The cave rock models shown within `radius` of `at`, or -1 when the pool is not found.
+        /// The cave LODs spawn their models (walls, ledges, spikes) into Pooling/Pool_Caves
+        /// (game-notes *Cave collision*), measured from where the player and the main camera are;
+        /// 0 until the cave's walls are there (tester-1, 2026-12-22: a replay begun 0.8 s after a
+        /// teleport into a cave drew no walls, 5 s after it did).
+        public static int CavePiecesNear(Vector3 at, float radius)
+        {
+            if (_poolCaves == null)
+            {
+                GameObject pool = GameObject.Find("Pooling/Pool_Caves");
+                _poolCaves = pool != null ? pool.transform : null;
+                if (_poolCaves == null) return -1;
+            }
+            float r2 = radius * radius;
+            int n = 0;
+            for (int i = 0; i < _poolCaves.childCount; i++)
+            {
+                Transform c = _poolCaves.GetChild(i);
+                if (c.gameObject.activeSelf && (c.position - at).sqrMagnitude <= r2) n++;
+            }
+            return n;
+        }
+
         public static string Describe()
         {
             try

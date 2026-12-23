@@ -204,9 +204,11 @@ namespace ForestOverlay.Modules
 
 
         /// A finished attempt of `segment` (its .run text).
-        public void Enqueue(Segment segment, string runText, string runnerId, string runnerName)
+        /// or the run packed in parts (then `runText` is null).
+        public void Enqueue(Segment segment, string runText, RunParts parts, string runnerId, string runnerName)
         {
             if (!_enabled.Value || segment == null || !segment.IsTimed || string.IsNullOrEmpty(segment.Id)) return;
+            if (parts != null) { Write(segment, parts, runnerId, runnerName); return; }
             List<string> one = new List<string>(1);
             one.Add(runText);
             Write(segment, one, runnerId, runnerName);
@@ -465,8 +467,37 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Upload: the website deleted " + runs + " runs and " + attempts + " attempts of this runner.");
         }
 
-        /// Runs uploaded this session (Practice re-reads the website list when it changes).
-        public int UploadedCount { get { return _uploaded; } }
+        /// Runs and edited spots the website took this session: moves with each, so what shows its list reads it again.
+        public int SentCount { get { return _uploaded + _spotsSent; } }
+        private int _spotsSent;
+
+        /// Queues the runner's edited spot itself, with no run (T-1321): the website changes the spot it
+        /// has and never makes one from it. An older edit of it still waiting is replaced. False = not written.
+        public bool EnqueueSpot(Segment segment)
+        {
+            try
+            {
+                SegmentBundle b = new SegmentBundle();
+                b.Segment = segment;
+                b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+                b.PluginVersion = OverlayPlugin.PluginVersion;
+                Directory.CreateDirectory(_pendingDir);
+                string tail = SpotMark + Safe(segment.Id) + SegmentBundle.Extension;
+                foreach (string old in Directory.GetFiles(_pendingDir, "*" + tail)) TryDelete(old);
+                File.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
+                                  b.Write(), new UTF8Encoding(false));
+                _nextTry = 0f;
+                Ctx.Log.LogInfo("Upload: the changes to '" + segment.Id + "' queued for the website.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Ctx.Log.LogWarning("Upload: could not queue the changes to '" + segment.Id + "': " + ex.Message);
+                return false;
+            }
+        }
+        private const string SpotMark = "_spot_";
+        private static bool IsSpotOnly(string bundleText) { return bundleText.IndexOf("\n[attempt]", StringComparison.Ordinal) < 0; }
 
         /// Queued upload files of one spot.
         public int PendingFor(string segmentId)
@@ -474,10 +505,9 @@ namespace ForestOverlay.Modules
             int n = 0;
             try
             {
-                if (!Directory.Exists(_pendingDir)) return 0;
                 string tail = "_" + Safe(segmentId) + SegmentBundle.Extension;
-                foreach (string path in Directory.GetFiles(_pendingDir, "*" + SegmentBundle.Extension))
-                    if (Path.GetFileName(path).EndsWith(tail, StringComparison.Ordinal)) n++;
+                foreach (string path in Pending())
+                    if (PlainName(path).EndsWith(tail, StringComparison.Ordinal)) n++;
             }
             catch (Exception) { }
             return n;
@@ -494,11 +524,7 @@ namespace ForestOverlay.Modules
             if (!string.IsNullOrEmpty(runnerId)) { _runnerId = runnerId; _runnerName = runnerName ?? ""; }
             try
             {
-                SegmentBundle b = new SegmentBundle();
-                b.Segment = segment;
-                b.Hold = HoldBackOn;   // stamped when the run finishes: a run queued offline keeps it (T-0292)
-                b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
-                b.PluginVersion = OverlayPlugin.PluginVersion;
+                SegmentBundle b = NewBundle(segment);
                 bool perf = PerfWithRuns, anyPerf = false;
                 for (int i = 0; i < runTexts.Count; i++)
                 {
@@ -507,12 +533,44 @@ namespace ForestOverlay.Modules
                     if (perf && PerfSummary.Has(t)) anyPerf = true;
                     b.Attempts.Add(t);
                 }
-                Directory.CreateDirectory(_pendingDir);
-                string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + "_" +
-                              Safe(segment.Id) + SegmentBundle.Extension;
-                File.WriteAllText(Path.Combine(_pendingDir, name), b.Write(), new UTF8Encoding(false));
+                File.WriteAllText(NewPending(segment.Id), b.Write(), new UTF8Encoding(false));
                 _nextTry = 0f;
                 if (anyPerf) PerfQueued();
+            }
+            catch (Exception ex)
+            {
+                Ctx.Log.LogWarning("Upload: could not queue a run of '" + segment.Id + "': " + ex.Message);
+            }
+        }
+
+        private SegmentBundle NewBundle(Segment segment)
+        {
+            SegmentBundle b = new SegmentBundle();
+            b.Segment = segment;
+            b.Hold = HoldBackOn;   // stamped when the run finishes: a run queued offline keeps it (T-0292)
+            b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
+            b.PluginVersion = OverlayPlugin.PluginVersion;
+            return b;
+        }
+
+        private string NewPending(string segmentId)
+        {
+            Directory.CreateDirectory(_pendingDir);
+            return Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + "_" +
+                                             Safe(segmentId) + SegmentBundle.Extension);
+        }
+
+        /// A run packed while it was played: queued packed (T-1234).
+        private void Write(Segment segment, RunParts run, string runnerId, string runnerName)
+        {
+            if (!string.IsNullOrEmpty(runnerId)) { _runnerId = runnerId; _runnerName = runnerName ?? ""; }
+            try
+            {
+                RunParts up = run.In(NewBundle(segment));
+                if (!PerfWithRuns) up.Tail = PerfSummary.Strip(up.Tail);
+                RunParts.WriteFile(NewPending(segment.Id) + AttemptStore.PackedSuffix, up.Pieces());
+                _nextTry = 0f;
+                if (PerfSummary.Has(up.Tail)) PerfQueued();
             }
             catch (Exception ex)
             {
@@ -533,7 +591,7 @@ namespace ForestOverlay.Modules
             TickMove();
             TickLink();
             TickKept();
-            if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
+            if (_busy || _deleting || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
             // An empty queue is listed again in a minute, not every 5 s (a
@@ -546,40 +604,69 @@ namespace ForestOverlay.Modules
 
         private string Oldest()
         {
-            if (!Directory.Exists(_pendingDir)) return null;
-            string[] files = Directory.GetFiles(_pendingDir, "*" + SegmentBundle.Extension);
-            if (files.Length == 0) return null;
-            Array.Sort(files, StringComparer.Ordinal);
+            List<string> files = Pending();
+            if (files.Count == 0) return null;
+            files.Sort(StringComparer.Ordinal);
             return files[0];
         }
 
-        public int PendingCount
+        // A queued upload is a bundle's text, or, of a run packed while it was played, `<name>.foseg.fpk`.
+        private static bool IsPacked(string path) { return path.EndsWith(AttemptStore.PackedSuffix, StringComparison.OrdinalIgnoreCase); }
+
+        private static string PlainName(string path)
         {
-            get { return Directory.Exists(_pendingDir) ? Directory.GetFiles(_pendingDir, "*" + SegmentBundle.Extension).Length : 0; }
+            string name = Path.GetFileName(path);
+            return IsPacked(name) ? name.Substring(0, name.Length - AttemptStore.PackedSuffix.Length) : name;
         }
+
+        private List<string> Pending()
+        {
+            List<string> files = new List<string>();
+            if (!Directory.Exists(_pendingDir)) return files;
+            files.AddRange(Directory.GetFiles(_pendingDir, "*" + SegmentBundle.Extension));
+            files.AddRange(Directory.GetFiles(_pendingDir, "*" + SegmentBundle.Extension + AttemptStore.PackedSuffix));
+            return files;
+        }
+
+        public int PendingCount { get { return Pending().Count; } }
 
         private IEnumerator Pump(string path)
         {
-            string text;
-            try { text = File.ReadAllText(path); }
+            // One of the two: a bundle's text, or a run in parts, of which only the small ones are looked at.
+            string text = null;
+            RunParts parts = null;
+            try
+            {
+                if (!IsPacked(path)) text = File.ReadAllText(path);
+                else if ((parts = RunParts.Open(File.ReadAllBytes(path))) == null) throw new FormatException("a damaged packed run");
+            }
+            catch (FormatException ex) { Refuse(path, ex.Message); _busy = false; yield break; }
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
+            if (parts != null)
+            {
+                RunPack head = RunPack.Unpacking(parts.PackedHead, RunPack.MaxText);
+                IEnumerator steps = InSteps(head);
+                while (steps.MoveNext()) yield return null;
+                if (head.Error != null) { Refuse(path, head.Error); _busy = false; yield break; }
+                parts.HeadIs(head.Result);
+            }
             // Queued with its summary, then the runner turned the switch off: it does not go.
-            if (!PerfWithRuns) text = PerfSummary.Strip(text);
+            if (!PerfWithRuns) StripPerf(ref text, parts);
             // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
             bool stripPerf;
-            if (HoldForPerfNotice(PerfSummary.Has(text), out stripPerf)) { _busy = false; yield break; }
-            if (stripPerf) text = PerfSummary.Strip(text);
+            if (HoldForPerfNotice(PerfSummary.Has(parts != null ? parts.Tail : text), out stripPerf)) { _busy = false; yield break; }
+            if (stripPerf) StripPerf(ref text, parts);
 
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
 
             if (string.IsNullOrEmpty(_token.Value))
             {
                 bool ok = false;
-                yield return Ctx.Runner.StartCoroutine(Register(baseUrl, text, delegate(bool r) { ok = r; }));
+                yield return Ctx.Runner.StartCoroutine(Register(baseUrl, parts != null ? parts.Head : text, delegate(bool r) { ok = r; }));
                 if (!ok) { _busy = false; yield break; }
             }
 
-            if (text.Length > MaxBundleBytes)
+            if (text != null && text.Length > MaxBundleBytes)
             {
                 // A long run with much fighting: it goes without what only a replay shows (its
                 // enemies, bodies, bombs and sounds) rather than not at all (T-1176). The file on disk keeps them.
@@ -591,7 +678,9 @@ namespace ForestOverlay.Modules
                     text = bare;
                 }
             }
-            if (text.Length > MaxBundleBytes) { Refuse(path, "larger than " + (MaxBundleBytes >> 20) + " MB"); _busy = false; yield break; }
+            long size = parts != null ? parts.TextLength : text.Length;
+            int most = parts != null ? RunPack.MaxRun : MaxBundleBytes;
+            if (size > most) { Refuse(path, "larger than " + (most >> 20) + " MB"); _busy = false; yield break; }
             // The site moves the runner to the random id first; runs queued
             // under the old Steam-id hash go under it (T-0478) - a .run text
             // is not chained, so the line can change.
@@ -602,18 +691,27 @@ namespace ForestOverlay.Modules
                 if (!moved) { _nextTry = Time.unscaledTime + 30f; _busy = false; yield break; }
             }
             if (PreviousRunnerIdNow != null && RunnerIdNow != null)
-                text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
+            {
+                if (parts != null) parts.Head = AttemptOwners.Restamp(parts.Head, PreviousRunnerIdNow(), RunnerIdNow());
+                else text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
+            }
 
             long code = 0; string body = null, error = null;
             string name = Path.GetFileName(path);
-            RunPack work = _plainSite ? null : RunPack.Packing(Encoding.UTF8.GetBytes(text));
-            while (work != null)
+            bool spotOnly = parts == null && IsSpotOnly(text);   // a run in parts has no text here
+            byte[] small = null;
+            if (!_plainSite)
             {
-                double ms = PackPace.Take();
-                if (ms > 0 && work.Go(ms)) break;
-                yield return null;
+                RunPack work = parts == null ? RunPack.Packing(Encoding.UTF8.GetBytes(text))
+                             : parts.PackedHead == null ? RunPack.Packing(Encoding.UTF8.GetBytes(parts.Head)) : null;
+                if (work != null)
+                {
+                    IEnumerator steps = InSteps(work);
+                    while (steps.MoveNext()) yield return null;
+                }
+                if (parts != null && work != null) parts.PackedHead = work.Result;
+                small = parts != null ? parts.Packed() : work.Result;
             }
-            byte[] small = work != null ? work.Result : null;
             bool packed = small != null;
             if (packed)
             {
@@ -621,11 +719,12 @@ namespace ForestOverlay.Modules
                     RunPack.ContentType, _token.Value, BundleTimeout(small.Length),
                     delegate(long c, string b, string e) { code = c; body = b; error = e; }));
                 // A site from before packed uploads reads it as a text that is no segment file: the text then.
-                if (code == 400 && text.Length <= MaxPlainBytes) packed = false;
-                else Ctx.Log.LogInfo("Upload: " + name + " sent packed, " + (text.Length >> 10) + " KB as " + (small.Length >> 10) + " KB.");
+                if (code == 400 && size <= MaxPlainBytes) packed = false;
+                else Ctx.Log.LogInfo("Upload: " + name + " sent packed, " + (size >> 10) + " KB as " + (small.Length >> 10) + " KB.");
             }
             if (!packed)
             {
+                if (text == null) text = Encoding.UTF8.GetString(RunPack.Unpack(small ?? parts.Packed(), RunPack.MaxRun));
                 yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), Encoding.UTF8.GetBytes(text),
                     "text/plain; charset=utf-8", _token.Value, BundleTimeout(text.Length),
                     delegate(long c, string b, string e) { code = c; body = b; error = e; }));
@@ -639,18 +738,52 @@ namespace ForestOverlay.Modules
             switch (SiteProtocol.Classify(code))
             {
                 case UploadOutcome.Done:
-                    int added = SiteProtocol.Ids(body, "added").Count, existing = SiteProtocol.Ids(body, "existing").Count;
                     TryDelete(path);
                     _failures = 0;
+                    if (spotOnly)
+                    {
+                        _spotsSent++;
+                        _nextTry = 0f;
+                        Ctx.Log.LogInfo("Upload: " + name + " -> the website has the spot's changes" + Skipped(body) + ".");
+                        if (SiteProtocol.Field(body, "startstate") == "wanted")
+                        {
+                            string spotId, withState = WithStartState(text, out spotId);
+                            if (withState != null) QueueStartState(spotId, withState, null);
+                        }
+                        break;
+                    }
+                    int added = SiteProtocol.Ids(body, "added").Count, existing = SiteProtocol.Ids(body, "existing").Count;
                     _uploaded += added;
                     _nextTry = 0f;
                     if (HoldBackOn) _holdAskDue = true;   // the held count changed (T-0292)
                     _state = "uploaded " + _uploaded + " run(s) this session (" + DateTime.Now.ToString("HH:mm") + ")";
                     Ctx.Log.LogInfo("Upload: " + name + " -> " + added + " new, " + existing + " already on the site" +
                                     Skipped(body) + ".");
-                    if (SiteProtocol.Field(body, "startstate") == "wanted") QueueStartState(text);
+                    if (SiteProtocol.Field(body, "startstate") == "wanted")
+                    {
+                        string id, again = WithStartState(parts != null ? parts.Head : text, out id);
+                        if (again == null) break;
+                        if (parts != null)
+                        {
+                            // The state goes in front of the attempt, so the recording still follows its header.
+                            parts.Head = again;
+                            RunPack work = RunPack.Packing(Encoding.UTF8.GetBytes(again));
+                            IEnumerator steps = InSteps(work);
+                            while (steps.MoveNext()) yield return null;
+                            parts.PackedHead = work.Result;
+                        }
+                        QueueStartState(id, again, parts);
+                    }
                     break;
                 case UploadOutcome.Refused:
+                    if (spotOnly)   // no run to keep: the next edit sends the spot again
+                    {
+                        TryDelete(path);
+                        _nextTry = 0f;
+                        Ctx.Log.LogWarning("Upload: " + name + " - the website did not take the spot's changes: HTTP " + code + ", " +
+                                           (SiteProtocol.Field(body, "error") ?? body) + ".");
+                        break;
+                    }
                     Refuse(path, "HTTP " + code + ": " + (SiteProtocol.Field(body, "error") ?? body));
                     _nextTry = 0f;
                     break;
@@ -671,31 +804,57 @@ namespace ForestOverlay.Modules
             _busy = false;
         }
 
+        /// Packs or unpacks a little each frame.
+        private static IEnumerator InSteps(RunPack work)
+        {
+            for (;;)
+            {
+                double ms = PackPace.Take();
+                if (ms > 0 && work.Go(ms)) yield break;
+                yield return null;
+            }
+        }
+
+        private static void StripPerf(ref string text, RunParts parts)
+        {
+            if (parts != null) parts.Tail = PerfSummary.Strip(parts.Tail);
+            else text = PerfSummary.Strip(text);
+        }
+
         /// The site keeps a runner spot's start state so a download restores
         /// it (T-0194); it asks for one its route has a hash for but no data.
         /// The same bundle goes again with the state - its runs come back
         /// "already on the site" - once: a bundle that carried one is never
         /// re-sent (SiteProtocol.StartStateResend).
-        private void QueueStartState(string bundleText)
+        private string WithStartState(string bundleText, out string segmentId)
         {
+            segmentId = null;
             try
             {
                 string why;
                 SegmentBundle b = SegmentBundle.Parse(bundleText, out why, null);
-                if (b == null) return;
+                if (b == null) return null;
+                segmentId = b.Segment.Id;
                 string state = Ctx.StartStates != null ? Ctx.StartStates.ReadStartStateText(b.Segment) : null;
                 string again = SiteProtocol.StartStateResend(bundleText, state, out why);
-                if (again == null)
-                {
-                    Ctx.Log.LogInfo("Upload: the site has no start state for '" + b.Segment.Id + "' - not sent: " + why + ".");
-                    return;
-                }
-                Directory.CreateDirectory(_pendingDir);
-                string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + "_" +
-                              Safe(b.Segment.Id) + SegmentBundle.Extension;
-                File.WriteAllText(Path.Combine(_pendingDir, name), again, new UTF8Encoding(false));
+                if (again == null) Ctx.Log.LogInfo("Upload: the site has no start state for '" + segmentId + "' - not sent: " + why + ".");
+                return again;
+            }
+            catch (Exception ex)
+            {
+                Ctx.Log.LogWarning("Upload: start state not queued: " + ex.Message);
+                return null;
+            }
+        }
+
+        private void QueueStartState(string segmentId, string again, RunParts parts)
+        {
+            try
+            {
+                if (parts == null) File.WriteAllText(NewPending(segmentId), again, new UTF8Encoding(false));
+                else File.WriteAllBytes(NewPending(segmentId) + AttemptStore.PackedSuffix, parts.Packed());
                 _nextTry = 0f;
-                Ctx.Log.LogInfo("Upload: the site has no start state for '" + b.Segment.Id + "' - queued it.");
+                Ctx.Log.LogInfo("Upload: the site has no start state for '" + segmentId + "' - queued it.");
             }
             catch (Exception ex)
             {
@@ -867,36 +1026,42 @@ namespace ForestOverlay.Modules
             return sb.ToString();
         }
 
-        // --- deleting the runner's own spot from the site (Practice's Share row) ------
+        // --- deleting the runner's own spot from the site (Practice: ON SITE, ONLINE's DELETE) ------
 
         private bool _deleting;
         public bool Deleting { get { return _deleting; } }
 
-        /// Asks the site to remove `segment` - only its owner's token can
-        /// (the runner who first uploaded on it). Its queued uploads are
-        /// dropped first, or the next send would bring it straight back.
-        public void DeleteFromSite(Segment segment, Action<string> report)
+        /// Asks the site to remove a spot - only its owner's token can
+        /// (the runner who first uploaded on it). Its queued uploads go with
+        /// it; a refusal keeps them.
+        public void DeleteFromSite(string segmentId, Action<string> report)
         {
             if (_deleting) { report("Still deleting."); return; }
             if (string.IsNullOrEmpty(_token.Value)) { report("Not on the website."); return; }
-            int dropped = DropPending(segment.Id);
             _deleting = true;
             report("Deleting...");
-            Ctx.Runner.StartCoroutine(SendDelete(segment, dropped, report));
+            Ctx.Runner.StartCoroutine(SendDelete(segmentId, report));
         }
 
-        private IEnumerator SendDelete(Segment segment, int dropped, Action<string> report)
+        /// A spot is off the website (its id): what shows it lets go.
+        public Action<string> SpotGone;
+
+        private IEnumerator SendDelete(string segmentId, Action<string> report)
         {
+            while (_busy) yield return null;   // a send on its way could bring it back; the others wait (Tick)
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
             long code = 0; string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("DELETE", SiteProtocol.DeleteSpotUrl(baseUrl, segment.Id), null,
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("DELETE", SiteProtocol.DeleteSpotUrl(baseUrl, segmentId), null,
                 null, _token.Value, RequestTimeout, delegate(long c, string b, string e) { code = c; body = b; error = e; }));
             _deleting = false;
             if (code == 401) _tokenBad = true;
+            bool gone = code == 200 || code == 404;
+            int dropped = gone ? DropPending(segmentId) : 0;   // or the next send would bring it straight back
             string text = SiteProtocol.DeleteSpotMessage(code, body, error);
             report(text);   // the dropped queue files are the log's (T-1068)
-            Ctx.Log.LogInfo("Delete: '" + segment.Id + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
+            Ctx.Log.LogInfo("Delete: '" + segmentId + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
                             (dropped > 0 ? ", " + dropped + " queued file(s) dropped" : "") + ": " + text);
+            if (gone && SpotGone != null) SpotGone(segmentId);
         }
 
         /// Deletes the queued upload files of one segment; how many.
@@ -905,10 +1070,9 @@ namespace ForestOverlay.Modules
             int n = 0;
             try
             {
-                if (!Directory.Exists(_pendingDir)) return 0;
                 string tail = "_" + Safe(segmentId) + SegmentBundle.Extension;
-                foreach (string path in Directory.GetFiles(_pendingDir, "*" + SegmentBundle.Extension))
-                    if (Path.GetFileName(path).EndsWith(tail, StringComparison.Ordinal)) { TryDelete(path); n++; }
+                foreach (string path in Pending())
+                    if (PlainName(path).EndsWith(tail, StringComparison.Ordinal)) { TryDelete(path); n++; }
             }
             catch (Exception ex) { Ctx.Log.LogWarning("Delete: could not clear the upload queue of '" + segmentId + "': " + ex.Message); }
             return n;

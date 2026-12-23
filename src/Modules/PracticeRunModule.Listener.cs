@@ -19,7 +19,7 @@ namespace ForestOverlay.Modules
         bool IRunTimerListener.NotRunnersRun { get { return TasRun; } }
         // The camera is ticked before the timer reads this, so the frame it
         // ends is the triggers' (the old order: camera, then the frame).
-        bool IRunTimerListener.SuspendTriggers { get { TickCameraOnce(); return _camOn || Time.frameCount <= _quietUntil; } }
+        bool IRunTimerListener.SuspendTriggers { get { TickCameraOnce(); return _camOn || _wallsWait || Time.frameCount <= _quietUntil; } }
 
         private int _camTickFrame = -1;
 
@@ -30,6 +30,7 @@ namespace ForestOverlay.Modules
             TickReplayCamera();
         }
         Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
+        Segment IRunTimerListener.WatchedSpot { get { return _camOn && _watchTake ? _watchSpot : null; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
 
         void IRunTimerListener.SeekWatch(float t)
@@ -41,7 +42,6 @@ namespace ForestOverlay.Modules
         }
         bool IRunTimerListener.ReplayCameraOn { get { return _camOn; } }
         bool IRunTimerListener.CanRestartSpot { get { return true; } }
-        void IRunTimerListener.RestartSpot() { Restart(); }
         bool IRunTimerListener.TabShowing { get { return TabShowing; } }
 
         /// The clock stands until the first input after a restart (T-0497):
@@ -58,6 +58,8 @@ namespace ForestOverlay.Modules
         {
             return kind == Reference.Runner ? RunnerReference() : null;
         }
+
+        bool IRunTimerListener.SiteBestIsFaster(Attempt localBest, out Attempt run) { return SiteBestIsFaster(localBest, out run); }
 
         float[] IRunTimerListener.ExternalSplits(Reference kind)
         {
@@ -103,6 +105,8 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.Armed(string cause)
         {
+            // A Go too: nothing holds him there, a held key walks him off.
+            if (RestartHold.PrimesFirstInput(cause)) AwaitFirstInput();
             MaybeFetchBoard();
             WarmFigureForRun();
             _lssDirty = true;   // re-read the linked file if it changed
@@ -150,7 +154,7 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.Split(int row) { OnCheckpointSplit(row); }
 
-        void IRunTimerListener.StatsBuilt(SplitStats stats) { ApplyPracticeGolds(stats); }
+        void IRunTimerListener.StatsBuilt(SplitStats stats) { ApplyPracticeGolds(stats); SiteBoard.ApplyOwn(stats, SiteOwnNow()); }
 
         // --- the end of a run -----------------------------------------------------------
 
@@ -235,6 +239,7 @@ namespace ForestOverlay.Modules
             DrawLineMarkDots();
             DrawLineMarkLabels();
             DrawExtraLineLabels();
+            DrawBlackScreen();
             DrawReplayBar();   // at identity, in screen pixels (T-0783)
         }
     }

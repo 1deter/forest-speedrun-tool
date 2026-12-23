@@ -344,7 +344,10 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   sends only what the runner explicitly sends, so a shared spot is never a
   half-edit. The editor has no Save or Reload button (author, 2026-10-10:
   the file always matches the editor); a write waits 1 s after the last
-  edit, at most 5 s while a value is dragged.
+  edit, at most 5 s while a value is dragged. *(The website half changed
+  2026-12-22: a spot already shared follows its maker's finished edits,
+  see "Online spots update by themselves"; one never shared still stays
+  here.)*
 - **Deleting a spot here never deletes it online** (author, 2026-10-09,
   T-0265): the local Delete and *Delete from the website* are separate;
   the owner can add their spot back from the site, edit it and upload
@@ -685,7 +688,11 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     abort the panel stays until the next run starts. The results panel
     keeps best possible time and attempts, shows each fact once (no
     delta beside the time, no run number beside the attempts count) and
-    offers the run's page on the website.
+    offers the run's page on the website. A whole run of one split (a
+    spot with no checkpoints) has no splits table and no best possible
+    time, each only repeating the big time; its delta is a DELTA line over
+    attempts, not beside PERSONAL BEST (author, 2026-12-22, mock
+    T-1274-one-split.html B, T-1274).
     Later the same day (mock rev 3c): an aborted panel is not dimmed
     (ABORTED in red, a grey stopped clock); two transparent layouts a
     runner picks, the panel with no backdrop and a compact right-aligned
@@ -2556,8 +2563,8 @@ parser knows.
   playback now takes up a key's step evenly over the last quarter
   second before it instead of jumping, and only a step bigger than
   0.15 s of the faster key's speed, 36 cm at least and 3 m at most,
-  stays a jump: see the PC result below). The cap is 120,000 keys (15,000 the
-  boss's alone, 16,000 the animals' share). The three fights put through
+  stays a jump: see the PC result below). The cap was 120,000 keys (15,000 the
+  boss's alone, 16,000 the animals' share) until T-1233 (*Saved runs are packed*). The three fights put through
   the recorder's own code again at these: 29,769 keys to 12,136 (72 s,
   six cannibals and a rabbit), 29,773 to 11,341, and 17,305 to 6,536
   (31.6 s, about ten); bytes 1,011 KB to 447 KB, 978 to 432, 610 to
@@ -2565,9 +2572,8 @@ parser knows.
   cannibals, so the cap lasts about 10 minutes of that fight without a
   pause (8.5 with ten), and such a 10-minute run costs about 3.7 MB of
   enemy lines on top of 2.9 to 4.1 MB for the rest: 7 to 8 MB of the
-  16 MB an upload may be, sent as it is (uploads are not compressed;
-  these files pack to about a quarter with gzip: idea I-0373). A full
-  cap is about 4.4 MB. Not measured in game yet: the new numbers on a
+  16 MB an upload could be then, sent as it was (no cap and no such limit
+  since T-1233 / T-1234: *Saved runs are packed*). Not measured in game yet: the new numbers on a
   live fight, and how the looser copies look.
   **A running copy hopped (PC at 1a02f6b7, 0.4 to 1.2 m, about once a
   second and on slow frames; two causes, both fixed, T-1171).** (1) The
@@ -2686,21 +2692,33 @@ parser knows.
   own code on the three fights; the PC saw 12 to 25 on top of the
   timer's 19; I-0377), and 0.37 MB a minute of fight with six
   cannibals in the file and the upload (0.5 with ten; the PC's long
-  fight with 5 to 14 gave 0.62), up to about 4.4 MB at the cap. The
-  upload limit is 16 MB, uncompressed (I-0373), and a run over it was
-  refused whole: about 60 minutes without enemies, as little as 43
-  with a full cap. So an upload over the limit now goes without its
-  enemies', bodies', bombs' and sounds' lines (`ActorSet.StripActors`; the panel breaks stay, the
-  saved run keeps everything, the log says so) and is refused only
-  if it is still too big. The cap ends the enemy
-  lines after about 10 minutes of non-stop fighting; the run itself
-  goes on. An install whose config file already says `RecordActors =
+  fight with 5 to 14 gave 0.62), with no cap to reach (T-1233). An
+  upload as text over the limit still goes without its enemies',
+  bodies', bombs' and sounds' lines
+  (`ActorSet.StripActors`; the panel breaks stay, the saved run keeps
+  everything, the log says so); a run packed while it was played has
+  four times the room and keeps them (T-1234). An install whose config file already says `RecordActors =
   false` stays off: BepInEx writes the default into the file when the
   key is first bound, so a written `false` cannot be told from a
   runner's choice, and it is honoured. No release has shipped the key
   (PR 119 is its first), so only test installs have it; they set it by
   hand. Off, the log says so at start ("Replay actors: recording is
   off"). Still no menu row: one needs a mock.
+
+- **After a freeze the key stands still** (the enemies thread, 2026-12-22,
+  after T-1178's PC pass): 12 of 14 freezes in the recorded boss fight no
+  longer jump; the one ending at 18.45 s jumped 0.89 m two frames AFTER
+  it, because the boss turned back in the freeze and the key's speed is
+  the travel over the freeze, an average the old way. The recorder now
+  writes the first key after no reading for 0.15 s (`ActorTrack.LongGap`)
+  with speed 0 and takes the next speed from readings after the freeze
+  alone: the copy waits one tick and then goes the new way (a tick's
+  travel off). A second late reading right after (two long frames in a
+  row, a game under 7 fps) is keyed with the travel since the last
+  reading, and the freeze's own key gets that speed too (left standing,
+  the copy stood through the second gap and snapped 0.64 m at 4 m/s:
+  the check's simulation, now a test). Chosen over a marker in the file (I-0384, a format
+  change) because it needs none; new recordings only.
 
 **Copies without AI, damage or sound** (T-1075; each step is proved on the
 PC before the build, rule 7):
@@ -3005,7 +3023,7 @@ his to overturn.
   creatures pool (game-notes *Animals as a replay sees them*), in **8
   slots of their own** (the nearest within 40 m, out at 50 m) so wildlife
   never takes a cannibal's slot, with **their own share of the cap**
-  (16,000 of the 120,000 keys, 150 tracks; T-1171): when it is used up the animals
+  (a third of the keys; T-1171, T-1233): when it is used up the animals
   stop and the enemies go on. Place and yaw from the Animator's object
   (the root lags and does not turn); the copy's animator object is put
   there too. Kind `animal:deerGo`; other `...Go` prefabs (goose, worm) are
@@ -3069,7 +3087,9 @@ savings will be huge").
   4.4 cm, 1 degree, 39 ms at worst) was offered and not taken. All other
   numbers stay as recorded and packing is exact to the byte.
 - **Enemy recording is not to be clipped** (author, 2026-12-22). The caps
-  become a high safety stop: T-1233, not done yet.
+  are only a stop against running out of memory now (T-1233): 3,000,000
+  keys, about five hours of six fighting cannibals, 1,000,000 of them the
+  animals' and 100,000 the boss's alone; a run that hits one says so in the log.
 - **Our own packer, `Data/RunPack`.** Unity 5.6's Mono has no working
   DeflateStream, and knowing the text is lines of numbers does far better.
   Measured on tester 1's recordings: six cannibals for 72 s, 1,531 KB of
@@ -3079,12 +3099,63 @@ savings will be huge").
   needs no change here. Packs best: ids and words first, then the time,
   then numbers with a fixed count of decimals; a value and its rate as
   `name=value:rate`; a line per change, not per tick.
-- **On the main thread, in steps** (`Core/PackPace`: 0.05 ms of every third
-  frame, 3 ms in a pause or load), not on a thread of its own: another
+- **On the main thread, in steps** (`Core/PackPace`: 0.45 % of the frames'
+  time, saved up for steps of 0.05 to 0.1 ms, so about every third frame at
+  250 a second; 3 ms a frame in a pause or load), not on a thread of its own: another
   thread's memory use during a scene load is what the native crash needs
   (T-0612). Its memory is kept for the next run, so it leaves next to no
   garbage. The one use of pool threads, reading a spot's saved runs, has
   the main thread waiting for them.
+- **Read straight into numbers** (`Data/AttemptReader`, T-1232): no text and
+  no string per line, so a two hour run does not need hundreds of megabytes
+  to open. The 72 s fight under Mono 6.8: 160 ms packed by way of the text,
+  112 ms straight; the same run as plain text took 66 ms before and 18 ms
+  now. So on disk a packed run opens a little slower than text did and is a
+  fourteenth to read; from the website the download is what shrinks.
+- **A run is packed while it is played** (`Data/LiveRunPack`, T-1234), from
+  20 s on: writing and packing two hours at the finish froze the game for
+  seconds. At the finish only the last six seconds or so and the header are left. This
+  works because what a recorder has put in a run's lists stays as it is. What
+  does not is written at the finish: buildings (their logs come and
+  go later; at most 500 with 6,000 logs), an actor's last look at the cap
+  of looks, its last position key (T-1278) and a standing prompt's bar and
+  size. The tracks that came with the replays of 2026-12-22 are written live
+  too (`Data/ReplayLines`, T-1282; `Data/SceneLines`, T-1292), a thing's end
+  once everything before it is. Dense made-up data with a line of every kind,
+  Mono 6.8: the finish takes 1.4 ms after 2 minutes, 1.3 after 30, 2.3 after
+  two hours (written at the finish, on .NET 8: 32 ms, 530 ms, 2.4 s), 0.006
+  ms a frame at 60 a second. Their numbers keep the zeros at the end (each
+  field a fixed count of decimals, `RunText.Fixed`; only a weapon upgrade's
+  place and a prompt's bar size drop them): the text is longer, the packed file smaller (thrown
+  things by half, bodies' poses and screen by a third or more). A new
+  list must stay as it is too, or be held back so (`Data/AttemptLines`,
+  which writes every run, live or at once).
+  Under Mono 6.8, a made-up two hours with twelve fights: 64 MB of text is
+  2.63 MB (2.55 in one go: lines of one kind stand in shorter rows), 0.003 ms
+  a frame at 250 a second, 8 ms at the finish against 750 for writing the
+  text alone. Buildings add to the finish: 3 ms with 200 logs, 15 with 1,500,
+  about 60 at the cap. A run under 20 s is saved as text first, as before.
+- **Dropping an old run's recording reads no file** (T-1236): after each
+  finish the runs outside the kept ones lose their recording (T-0915), in the
+  finish's frame. That read the old run's file; once files were packed it
+  unpacked it: 40 ms and 5.9 MB of garbage for a 31 s fight, 76 ms and
+  11 MB for 79 s (Mono 6.8), growing with the run. The file is now written
+  from the attempt in memory: under 1 ms, 25 KB. The PC saw a collection
+  at 6 of 9 finishes with the packed files (9b5b2790); that this was the
+  cause is not proved in game yet. At the finish the packed parts are written
+  to disk and into the upload queue one by one, not joined in one more block
+  (sending, later, still joins them).
+- **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
+  summary, each packed by itself. So the upload changes the runner's id or
+  leaves the summary out without unpacking the rest, and is queued as
+  `<name>.foseg.fpk` in the frame of the finish.
+- **Two limits** (T-1235): 32 MB for what is unpacked as text, 128 MB for a
+  run in parts, which goes straight into numbers on the site too; there also
+  512 MB of memory by an estimate made while reading, as a hostile text can take
+  twenty times its length. The two hours: 3.4 s to take, 2.5 s to open a
+  page, 250 MB at the most, of 1 GB. Runs over 4 MB of text take turns.
+- **A page gets about 36,000 samples at the most** (20 minutes of them): of two hours
+  every sixth, five a second. The game's download is the whole run.
 - **A changed model is a new version byte with the old one kept**: a packed
   file must read for good (`RunPackTests` holds a sample).
 - **An older plugin does not see packed files** (a downgrade shows fewer
@@ -3120,9 +3191,9 @@ the mock does not say was chosen while building, all open to change:
 - **A run with no recorded animation** idles, walks and runs by its path; it
   does not jump, crouch or swing, and its hands are empty (so
   are those of a comparison swapped in the middle of a run, until it ends:
-  copying its held items then is a hitch). Any runner's ghost wears the viewer's face
-  and clothes: the run file has neither.
-- **The camera behind the ghost** (since T-1180 where THIRD PERSON opens) stands 7 m
+  copying its held items then is a hitch). The ghost wears
+  what the runner wore (T-1184, below); the viewer's face and clothes in an older run.
+- **The camera behind the ghost** (until T-1188 where third person opened) stands 7 m
   behind, not 4.5: the body is 4.7 high and only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
@@ -3146,13 +3217,38 @@ only near the runner. **Build choices of the thread, open to change:**
   about 8 keys a second in the air, none while it lies still. Every bomb
   and blast of the run is kept, near or far: there are few, and a far blast
   is heard.
+- **Everything thrown, shot, dropped or put down goes the same way** (T-1195,
+  `Game/ThrowWatch`), a cannibal's molotov too, from ten seconds before the
+  start on. Which of its parts are seen is kept as well, so a molotov breaks
+  and a flare burns out. Its sounds come from the sound recording alone.
+  Pieces of bodies are bodies.
 - **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.
 - **Prompts are drawn in FIRST PERSON only**, our own copy; the game's own
-  prompts are hidden during a replay and put back however it ends.
-- **The inventory panel is new UI:** its mock goes to the author first; the
-  recording goes in before it.
+  prompts are hidden during a replay and put back however it ends. The copy
+  (T-1192, `Data/PromptTrack`, `Game/PromptStage`) is the game's icon with
+  only its pictures and text, seen by a camera of its own; the run keeps the
+  action, so the watcher reads their own key. Icons inside the game's HUD,
+  the book and the bag are not in it.
+- **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
+  run keeps which of the open book's parts are drawn, its texts and where it
+  is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON
+  only. Opening and closing it shows no book yet, and a page's bars and the
+  map's cells are the watcher's.
+- **The inventory is recorded as changes** (T-1194): open, the item under the
+  cursor each frame, the mat, whether its recipe can be made, the storage.
+- **The author's (2026-12-22, on the mock of three panels): the game's own
+  inventory is shown**, with the runner's cursor, hovers and clicks, and so are
+  the book and the menus; no tile panel. The replay bar over it is enough to
+  tell the runner's from the watcher's. Built as a copy of the game's inventory
+  models before a camera of its own (T-1291, `Data/BagTrack`, `Game/BagStage`):
+  the run keeps what was drawn, in which materials and where, not why, so
+  upgrades, rot and shine need no rule of their own; the watcher's own
+  inventory, view and time are never used. The cards over it (T-1281,
+  `Data/UiTrack`) are kept the same way, piece by piece with their finished
+  texts, in the runner's language: the game makes them from its own amounts
+  and wear, which in a replay are the watcher's.
 - **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
   own start of a sound, by its event name and place, whoever makes it. Not
   kept: music, wind, water and birds (the watcher's world makes them), menu
@@ -3188,15 +3284,21 @@ The game's own models instead of wire boxes; all open to change:
 
 ## The replay's views, keys and health (author, 2026-12-22, project chat)
 
-- **Three views** (T-1180): "get rid of the CHASE view as it's kinda useless, and just then
+- **One PLAYER view and FREE CAM** (T-1188, author 2026-12-22, after seeing the three): "by
+  default it's in first person ... if you scroll out, then obviously you'd get the third
+  person view ... if you scroll in too close, it will just put you into the first person
+  mode". The bar, V and Views > REPLAY offer the two ("your names are just fine"). One notch
+  out opens third person at its closest, the way the runner faces; a notch in from the
+  closest is first person. PLAYER opens each replay in first person (FREE CAM stays FREE CAM
+  from one replay to the next); back from FREE CAM within one, PLAYER is as it was left.
+- **Three views before that** (T-1180): "get rid of the CHASE view as it's kinda useless, and just then
   have 3 view modes: first person (default), third person (allows you to move your
   camera pivoted and centered on the player, with zooming in/out DOES NOT SHIFT
   CAMERA AUTOMATICALLY LIKE THE WEBSITE ...), free cam (as is) ... i think the other
   modes are redundant". CHASE and TOP are gone from the bar, the V key, Views > REPLAY and its
   preview; this replaces the mocks' four words (T-0712-modes, T-0712-views). Build
-  choices of the thread: it opens behind the runner at each replay and keeps the
-  zoom; the wheel zooms (SCROLL ZOOM in the key row); no wall pulls it in, which
-  would be a zoom nobody asked for; the bar's word stays FREE.
+  choices of the thread: the wheel zooms (SCROLL ZOOM in the key row); no wall pulls
+  it in, which would be a zoom nobody asked for.
 - **The website's Follow** (T-1182) is the same rule: "the follow 3d view keeps
   shifting the camera and makes it hard to see what's going on". It keeps the angle
   the viewer had in 3D. A wall in the way is cut away instead of moving the
@@ -3210,8 +3312,10 @@ The game's own models instead of wire boxes; all open to change:
   leaves the replay first. The menu's RESTART still works.
 - **Noclip and replays never refill health** (T-1181): "noclip + replay shouldn't refill your
   health". The game's god mode did it: its update writes 100 every frame. Now
-  damage is skipped and health left alone; after a WATCH that loaded the spot's start the runner
-  gets back the health, stamina, energy, food and water they had.
+  damage is skipped and health left alone; after a replay the runner gets back the health,
+  stamina, energy, food and water they had at WATCH, also when no start was loaded (the game's
+  own healing, 0.5 a second, runs on during it: tester, 2026-12-22). After it they heal as ever. A load
+  or a restore during the replay sets its own.
 
 **The lighter and other lights in the hand** (T-1183): "that it accurately
 captures the lighter state ... since we want accurate replays" (author,
@@ -3219,7 +3323,8 @@ captures the lighter state ... since we want accurate replays" (author,
 
 - New runs record it; the flame on or out, the flashlight's brightness, fire
   on a weapon, a lit molotov or flare, the player on fire, logs on the shoulder. A flame's flicker is noise
-  in the game, so a replay makes its own.
+  in the game, so a replay makes its own: by the run's time and with a fixed pattern, so every
+  viewing looks the same and a pause holds it still (tester, 2026-12-22, a timed bomb's glow).
 - **An older run** never shows the watcher's own flame: its lighter and
   flashlight are lit while in the hand (they come on by themselves), nothing burns.
 - **The watcher's own lights** (a lit lighter, a bomb in the hand) do not shine in a
@@ -3229,6 +3334,29 @@ captures the lighter state ... since we want accurate replays" (author,
   flashlight, putting the lighter away and quenching a weapon, which are among the
   run's recorded sounds (T-1196). A run that has those plays its strikes and fires
   from them too, and the copy in the hand stays silent for each it finds there.
+
+**The runner's own look** (T-1184): "we want to preserve all of the relevant
+sound, visual and animation effects" (author, 2026-12-22). A new run records its
+runner's clothes, hair, face, armour with the pieces that broke off, blood, mud, paint and
+wounds, and its ghost shows them, online runs too. Seen up to 0.3 s late: an
+eighth of the body is read each time, to keep a run's frame cost down. An older run
+keeps the watcher's look.
+
+**The runner's own screen** (T-1185, the same words of the author's): a new run
+records blood and frost on the screen, the grey of low health, the look under
+a lake's water and the camera's shake and lean, when they change.
+- **FIRST PERSON** shows them as they were. **THIRD PERSON and FREE CAM** show a clear
+  screen (builder's choice: they are nobody's eyes).
+- The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
+- The lamp a dive switches on is the runner's too: in first person if it hangs on the
+  camera, in every view if it hangs on the body (prefab data, not known). The watcher's own, still
+  fading after a dive, is out of every view (tester, 2026-12-22: a whole replay went cyan).
+- An older run shows a clear screen and a camera that does not lean.
+
+**What is stuck on the runner's weapons** (T-1189, the same words of the author's): a
+new run records each feather, tooth, coin and so on with its place, as it comes on, and the
+ghost's weapon has those instead of the watcher's. An older run keeps the watcher's. Not
+recorded: the pieces poison puts on a weapon at random (I-0491).
 
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
@@ -3316,14 +3444,125 @@ finish counts as a new best.
 - **The replay never makes the game's day turn.** The game acts on the time
   it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
   stays in the part of the day the replay began in and only the light goes
-  on. Hunger, thirst and days survived stand still meanwhile.
+  on. Hunger, thirst and days survived stand still meanwhile. The moon and the
+  night's brightness go by that clock too, so those two scripts alone are
+  shown the run's time while they work (`Game/NightSwap`, T-1221), and the
+  night's or day's background sounds are switched. How bright the moon is, is
+  a roll of the game, recorded since T-1221.
 - **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
   sounds; the rolls for new weather are stopped until the end, when the next
   one is 60 s away. The lightning is its lights alone, by the replay's clock;
   no rainbow yet.
 - A run from before T-1212 gets the clock alone, at the game's pace.
+- **What the runner takes, cuts and chops** (T-1210; thread's choices) is
+  recorded as it happens (`wm` lines) and shown as a picture: the live thing
+  stays and is only not drawn, a chopped tree is a copy of the game's own
+  model without its scripts. The game's cut or pickup is never called: it
+  would count in the stats, fill the bag and change the save. A falling
+  trunk's way is recorded, since the game works it out from physics. Logs and
+  sticks lying around belong to the thrown and dropped things (T-1195).
+  Left out for now: the leaves and splinters of a cut, berries, mushrooms.
+- **Doors, lifts, what breaks, fires, traps, rides, cutscene props** (T-1211,
+  T-1213, T-1214, T-1215; thread's choices) go through one recorder and one
+  table (`Game/PartTable`), not one per feature: the game's own call that
+  starts a thing moving tells of it, then its share, place, animation or
+  on / off is read 30 times a second until it rests (`wp`, `wk`, `we` lines).
+  Nothing is read before, so a run pays only for what moves. In the replay the
+  live thing is posed with its script asleep, or hidden and shown by a copy
+  without scripts, and put back at the end; no method of the game that opens,
+  lights, springs or breaks anything is called, bar the door's own placing of
+  its leaves (`UpdateDoors`, no sound, event or state in it: IL).
+- **Pieces that fly are recorded, not thrown anew:** the game pushes them by
+  chance, and a second throw would land elsewhere than in the run.
+- **What the run built** (a fire, a raft) is shown by a stripped copy of the
+  building's prefab whose parts move, in place of the still copy. A wall, a
+  floor or a big raft has no prefab with its logs: the model put together
+  from the recorded ones is moved, log by log where a hit turned them. Logs
+  put into a blueprint are shown finished from the moment they went in.
+- **A raft or sled goes as a copy, also when the live one is here** (that one
+  is hidden meanwhile): the live one's scripts would carry the watcher.
+- **A quick load puts rafts and sleds back** where they stood at capture
+  (`Game/DriftKeeper`), at rest.
+- **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
+  is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
+  of the Take key: else the game may only have unloaded it.
+- **The game's health dial shows the runner's values** in every view (author,
+  2026-12-22; T-1219; how: thread's choice). A stripped copy of each piece
+  hangs beside the game's own, which stays as the game writes it but at no
+  size: the game reads two pieces back into the watcher's stats. Bars come
+  from the values a run records anyway; what is on, air, eye, fuel and the
+  armour kinds are read off the dial five times a second (`Dial...` channels).
+  Where the runner had no dial (book, cutscene) there is none. A run from
+  before has the bars without marks. The `Cold` value is now the game's
+  `IsCold`; before, it never changed.
+- **What a held thing shows** (T-1218; how: thread's choice): the squares and
+  the pin of the map, the camcorder's film, and the animator any held model has
+  of its own (the camcorder's lid, a bow). Which drawing it is and which pieces
+  of the map there are come with the model's material and parts, recorded
+  since T-1183 / T-1184. The engine can only play a film from its start (IL):
+  one the replay runs into plays, muted, at its own speed; one the bar is
+  dragged into stands on its first picture until it ends or the next begins.
+- **The black screen** (asleep, knocked out, dead) is shown in first person
+  only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.
+
+## Every kind in replays and spot states (project thread, 2026-12-22)
+
+- **The author (2026-12-22 11:41 UTC):** "we want to preserve all of the
+  relevant sound, visual and animation effects - so that replays (and
+  hence quickloads) are as accurate as possible. i'm also looking towards
+  100% - and i agree on your proximity capture, that makes sense, but i
+  still think it's a miss not capturing fish, sharks and whatever else
+  you mentioned." And 12:15 UTC: enemy recording is never clipped (the
+  caps on keys go; the thread "Shrink saved replay data" changes them).
+- Who builds what: live kinds, a cannibal's state and silencing hidden
+  live enemies are this thread's; bodies, ragdolls and cut limbs of
+  animals and cannibals and the one sound recorder are the thread "Show
+  bombs, prompts and menus in replays"; the world's pace in a replay is
+  "Show world changes in replays".
+- Each kind is built only from its live read (rule 7): the questions,
+  split into IL and live, are tasks/notes/enemies-missing-kinds/questions.md.
+- **Fish and sharks in replays (T-1255, built from tester-2's reads;
+  nothing of it seen in game):** recorded as animals (`animal:fish_large`,
+  `animal:shark_base`) in **8 slots of their own**, so a pond's ten fish
+  never take a land animal's slot (the last of the 8 is the shark's
+  alone); same reach (40 m in, 50 m out). **They still share the
+  animals' share of keys (16,000 keys, 150 tracks) until the caps go**
+  (the author, 12:15 UTC; the thread "Shrink saved replay data" changes
+  `ActorSet`'s limits, this thread leaves them alone): in a long run by
+  water fish could use that share up and land animals would then stop
+  being recorded, so this task is released only together with or after
+  that change. Nothing new in the file format: a fish's random
+  type is its material in the look, and the copy takes the mesh that
+  belongs to that material from the prefab's own `fishTypeMesh` /
+  `fishTypeMat`. The copy has `Fish` stripped like every script, so a
+  shark's copy cannot bite. Left out, said plainly: pitch and roll (a
+  track holds a yaw: the shark's 6 to 13 degrees of tilt and a dead
+  fish's roll are not shown; a dead fish sinks upright), the shark's
+  ragdoll (bodies thread), fish in a spot's start state (next).
+- **Birds and geese in replays (T-1258, built from tester-2's reads and
+  the IL notes; nothing of it seen in game):** recorded as animals
+  (`animal:lb_sparrow`, `animal:gooseGo`) in **8 more slots of their
+  own**, the nearest within 40 m. Their copies come from the bird
+  controller's `birdPrefabs` (else one of its own birds) and a goose
+  controller's `goose`, since neither is in a pool. **The two lists and
+  those prefab fields are known from IL only** (the tester found its
+  birds by type): if a name is wrong the log says `reading birds:False`
+  or `geese:False` and nothing is recorded, nothing else changes; that
+  log line is the first PC step. The goose flocks' controllers have no
+  list, so the scene is searched for them **once per loaded level** (15
+  to 25 ms in this game, gotcha 11; at the recorder's first pass with a
+  free slot, never on a timer; the first draft searched every 5 s, which
+  the check caught as a hitch in official runs). Left out: pitch and roll (a flying
+  bird's 31 degrees, a climbing goose), feathers and ragdolls (bodies
+  thread).
+- **Already covered, no code:** sea turtles and tortoises are among the
+  nine land kinds; a trapped rabbit is a creatures-pool rabbit and is
+  recorded as one (a new actor: the one that walked in ends with `gone`);
+  a fish in a fish trap is a pool fish (T-1255). **Not covered:** the
+  rabbits shown in a cage are the cage's own objects, part of the
+  building (the buildings recorder's, not an actor).
 
 ## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
 
@@ -3366,6 +3605,14 @@ finish counts as a new best.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.
+- **The picture and the finish card** (T-1355, tester-1 2026-12-23): the
+  wait begins with the body and camera put where the player is, and again
+  as the world stops, because the game only eases them there in game time.
+  The last run's finish card closes as the wait after a restart begins, as
+  it would lie over the spot he asked for (the thread's choice). Not after
+  the auto-restart, which comes on its own 1.2 s after the finish: there it
+  stays until the next clock starts. The splits panel keeps the last times
+  until then in both, as before.
 - `[Runs] HoldFreezesWorld`, config only, on. No row (a row needs a mock).
 - The coordinator (2026-12-22 11:49 UTC) agreed to time scale 0 if the PC
   shows: looking around and whatever the hold allows today still work,
@@ -3414,6 +3661,96 @@ finish counts as a new best.
   go on in the clock's first frame; a RESTART pressed during the wait
   still places everything; ESC during the wait.
 
+## The finish screen's keys (author, 2026-12-22, project chat, T-1295)
+
+- **A key watches the run just completed**, beside the restart and hide keys
+  (author): `run.resultsWatch`, F9 by default, the practice file's, the same
+  WATCH as an attempt's on the Practice tab. The build thread's calls: F9
+  (free in the game's maps and ours); no key after a run from a checkpoint,
+  which is never saved and has no WATCH anywhere; watching cancels an
+  auto-restart that is waiting.
+- **No buttons on the finish screen** (author: "ugly" legacy buttons on ESC):
+  the key caps stay with the pause menu open, where the keys work. Copy link
+  went with them; F4 opens the run's page.
+
+## The first input and the wait (author, 2026-12-22, project chat; T-1346, T-1347)
+
+- **The author:** "if you hold a movement input through the restart, you can
+  move freely without triggering the clock, and only trigger it once all
+  movement keys are released together and then a movement key is pressed
+  again". The wait ended on any key that was down, the start event wanted a
+  new press after 0.25 s without one. Now the start is primed by the
+  placement and the first reading with an input down fires it, held or new.
+- The thread's choices: what is down from the restart itself is not a first
+  input (Restart bound to a key of the game's, the click on GO, Enter in the
+  search), until it is released; movement counts even then, because it moves
+  him. A Go is primed the same way, as nothing holds him there. Looking
+  around and Esc stay out, as before. Run mode's own start is unchanged. An abort
+  or an edit does not prime it (a spot that waits stays primed): there he is on the
+  move, and a held key would start the next attempt at once.
+- **The author:** the wait "puts the player incorrectly into a free-fall
+  state, which raises the viewmodel and plays a ground hitting noise when the
+  spot was not captured that way". Cause (IL, and seen live by tester-3: the fall
+  state one frame after the body is held, the jump pose 0.2 s later, the
+  landing sound 0.07 s after the first input; the height never changes): one
+  physics step without ground contact after the placement starts the game's
+  fall, and a held body never lands. With ground within 0.15 m under him the
+  hold ends that fall by the game's own soft landing and lets him go standing;
+  with none (captured in the air) his fall stays as it was. The wait counts
+  as no air time for the landing sound in either case.
+
+## Zones and the body (author, 2026-12-22, project chat; T-1348)
+
+- **The author:** "any touch of the character's playermodel or hitbox should
+  be enough to trigger it (probably the playermodel, because the collision
+  hitbox seems to trail ahead a little?)". Until now one point fired it: the
+  middle of the body.
+- **What touches: a fixed upright cylinder at the model's root**, feet to
+  head (4.7 m, 3 m crouched), radius 0.66 m (`GhostBody.TouchRadius`). Measured
+  on the PC (tester-3, 2026-12-22): the capsule's own radius is 0.66, and that
+  is where the model ends in front too - at a sprint the toe joint reaches
+  0.53 m ahead of the root, the hands 0.13, the head stays 0.1 to 0.5 behind.
+  Outside it: hands hanging at the sides (0.9) and the back leg of a sprint
+  (up to 2.2 m behind). Not the hitbox:
+  the game moves it 0.4 m forward when the runner looks down (game-notes), so
+  a time would depend on the view; that also fits what he noticed. Not the model's bones: hands
+  and feet swing with the step and the held item, so the same crossing would
+  split at different moments, and the run file does not read them. Cost: one
+  position, two collider numbers and a few multiplications a frame, nothing
+  allocated.
+- **Leaving a start zone he spawns in is unchanged** (the thread's choice,
+  his to overturn; it departs from T-1348's first contract, "stops when no
+  part does"): the clock starts when the middle of the body goes out. Waiting for all of him to be out was
+  built first and taken back: it started the clock with him already in, or
+  past, a zone set close behind, and gave shorter times for no gain (the
+  checker's rounds 2 to 4).
+- **What it does to times.** An end or a checkpoint comes earlier by the
+  radius: 0.05 s at a sprint (13.5 m/s), 0.10 s at a walk (6.5 m/s). A start
+  by leaving a zone or on first input does not move, so such a segment gets
+  that much shorter; a start by walking into a zone comes earlier too, and
+  the total stays about the same. A zone entered from above or below fires
+  up to 2.35 m sooner.
+- **Old times are kept** (the thread's choice, his to overturn): the route
+  fingerprint does not change, so old and new times share a board and the new
+  rule is slightly favoured. Nothing is published yet, and retiring every
+  zone spot's times for less than 0.2 s would cost more. Official
+  runs start and end on game events and do not change. Recorded paths and
+  run files do not change.
+- **A zone he already touches from outside** (the spawn just beside the start
+  zone, the end zone a step past the start or right under it) fires as before
+  the change: when the middle of the body goes in, or at the next touch once
+  he has let go of it. Firing at that first touch would start or finish the
+  run standing still; waiting for him to leave first would never fire (the
+  checker found that one). A start zone lower than his middle counts by its
+  outline on the ground: with his feet in it he is in it, and leaving the
+  outline starts the clock. Walking into the start
+  zone starts the clock at the touch, but the zones after it wait until his
+  middle is in the start zone too: with his middle in both then (a loop,
+  whose end lies about the start zone) he must leave the end first, exactly
+  where he had to with a point. He has left it once his middle is out.
+  His middle never reaches a start zone lower than it: there the zones after
+  it stop waiting as soon as he stands in it clear of them.
+
 ## Run lines at the feet (author, 2026-12-22, project chat)
 
 "Run lines should be drawn at the feet rather than the middle of the
@@ -3451,6 +3788,61 @@ depth-writing pass as walls).
   TIMES and ONLINE. The build thread's reading of "I wanted to showcase
   replays, but I had views disabled", easy to turn round.
 
+## Answers 2026-12-22 (project thread: the Views filter, T-1066)
+
+- **The collider filter is worked in freecam, not on Views > WORLD**
+  (author, on mock `docs/mocks/T-1066.html` rev 2: "moving it all into the
+  free cam ... having like the largest drawn and hidden lists in the free
+  cam version of the menu. Sort of like we have the edit HUD overlay ...
+  a lot more centralized and easier to manage. And then we can just keep
+  the views tab for just toggling it on and off"). Views > WORLD keeps
+  the MOVE and SHOW switches; the filter rows and the two lists go to a
+  panel in freecam / noclip. He likes the aim design ("I do like the free
+  cam design. I think it's kind of neat"). Drawn in rev 3; the build waits
+  for his yes on it.
+- **The filter is its own mode, opened from Views, not hidden behind
+  freecam** (author, on rev 3, 2026-12-22 15:14 UTC: "it's going to be
+  confusing hiding the world filtering behind the FreeCam. So it still
+  needs to be available as like a separate option, similar to the zone
+  editor. When configuring timed spots"). Views > WORLD gets a `Filter`
+  row that opens the flying view with the panel open; TAB in freecam /
+  noclip stays as the short way in. Rev 4 draws it and is the mock the
+  build follows ("once that's all addressed, the stuff that I've mentioned,
+  you can go ahead and build the filter mock"): no further review.
+- **CLEAR ALL and scrolling lists** (same message: "how it looks like when
+  there's a lot of filtered options and maybe a button to clear all. And a
+  way to potentially scroll through"). HIDDEN carries its count and CLEAR
+  ALL; a long list scrolls inside the panel.
+- **Shading for colliders and triggers** (same message: "some sort of
+  shading on collisions and triggers, because sometimes the boxes are kind
+  of out of proportionately large. And it's hard to see exactly where they
+  line up with the actual game terrain"). A `Shading` strength in the
+  panel: a see-through fill in the shape's colour, cut off where scenery
+  is in front, so the line where a box meets the ground shows.
+- **Nested shapes: NEXT** (his question: a big cube with tiny cubes in it,
+  keep the big one and hide the small ones or the other way round). The
+  thread's answer, built: the crosshair takes the nearest shape; MOUSE 3
+  NEXT steps to the shape behind it along the crosshair and round again; a
+  shape the camera is inside is not in front of it; HIDE takes only the lit
+  one.
+- **The thread's calls in the build, not the author's word** (forest-ux
+  and the checker, 2026-12-22; his to change): opening the filter with
+  Colliders and Triggers both off switches Colliders on (they are off at
+  every launch, and the panel would open on nothing); Views' `Filter` row
+  shows `N HIDDEN` while a filter is left on (it hides shapes on foot
+  too); CLEAR ALL also removes names typed on the Developer tab; the lists
+  show 4 and 6 rows before they scroll, so a full panel ends above the key
+  row; the fill is always cut off by scenery, whatever Behind scenery says.
+- **No ONLY** (author: "kind of a useless extra feature when you can just
+  filter out one item anyways"). Cut from the mock, never built.
+- **WORLD's PREVIEW goes** (author: "the preview is kind of redundant
+  because you're always going to sort of suck at making a preview ...
+  they're just really bad in terms of showing how things are really going
+  to look in practice"). The live world in freecam is the preview. This
+  narrows *Views previews live* (2026-12-14) for WORLD. Open, his idea, not
+  decided: the other pages' previews as "a glass through to their real
+  game scene" (T-1003 is the task for the preview scene).
+
 ## Answers 2026-12-19 / 22 (project thread: the website's UI pass, T-0961)
 
 Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accepted.
@@ -3469,3 +3861,77 @@ Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accep
 - **A runner signs in on the website from the game with or without a speedrun.com account** (author, 2026-12-22, decision card "Yes, straight from the game"): Settings > General shows Runs on the website > OPEN to everyone who uploads; it was for linked accounts only since T-1010, so the others could not open their own private runs (T-1343).
 - **The site's DISCORD link** is the community server's one invite, not the QA server's (author, 2026-12-22).
 - **The site mock is accepted for the build** (author, 2026-12-22: "the frames are more or less fine ... we could go through a redesign again later"); not drawn: admin, COMPARE's detection (waits for T-1279).
+
+## Online spots update by themselves (author, 2026-12-22, project chat)
+
+"I thought we discussed automatic updating so that spots wouldn't need to
+be manually updated? ... the online spot is made by me, but I don't have an
+option here to delete it off of the website"; and "it mentioned it as a
+personal best although I already had a better time on this spot ... I can't
+find a way to view my last 5 attempts on this online spot." As built
+(T-1320, T-1321; the details are the build thread's):
+
+- **No UPDATE.** A downloaded copy follows the website (T-0983); the
+  runner's own spot sends its edits there once it is saved, left alone 10 s,
+  not open in EDIT or the zone editor and no clock runs. Only a spot already
+  on the website and theirs goes, only with sending on; an edit never puts a
+  spot there. This replaces the website half of 2026-10-10's "only gets what
+  is explicitly uploaded"; "never a half-edit" stands (the wait).
+- **A moved zone or start is a new version of the spot**: it is the one
+  listed and downloaded at once, with an empty board; the earlier times stay
+  under their own version (only the same route compares). A later run on an
+  older copy, the maker's other PC's too, does not bring the old zones or
+  name back. That PC's local spot stays the older one: deleted there,
+  DOWNLOAD brings the new one.
+- **DELETE ONLINE for its maker**, asked once. It takes the spot and its
+  runs off the website; the local spot stays. While other runners have runs
+  on it the website refuses (their times are not the maker's to delete; an
+  admin can), and a later run of its maker puts the spot back, both as before.
+- **The online best is the personal best** when it beats the runs saved on
+  this PC (a reinstall has none).
+- **ATTEMPTS beside TOP TIMES** for a spot that is here: LOCAL's TIMES page.
+- Answers to a click stand at the pane's foot and never move the tables;
+  what worked and shows is not said.
+
+## Spot editing: first input, item change, no ZONE kind (author, 2026-12-22, project chat; T-1340)
+
+The author, on editing a spot: "we need to simplify the event system and make
+starting on first input the default start trigger rather than a zone", "get
+rid of the start on key trigger, and just keep that functionality for the
+manual timer", the item split "should keep it simple and just look for any
+change in relation to that item (gained, lost, acquired) - but not something
+that detects a change where for example an item is detected as changed by -1,
+but it was actually just equipped", "get rid of the zone kind entirely, as
+that's what the zone editor is for". Runners had said the LiveSplit
+autosplitter splits late: it sees an item only once it is in the bag.
+
+- **A timed spot's clock starts on the first input**: ticking TIMED sets it
+  (the end stays a zone where the runner stands). A start zone is drawn in
+  the world zone editor; its remove key on the start puts the first input
+  back.
+- **No key start.** The clock's Kind list is FIRST INPUT / ITEM / EVENT.
+  Starting by hand is the free timer's. The thread's reading: KEY stays for
+  a checkpoint and the end (he named the start only), and ITEM / EVENT stay
+  for the clock; his to cut.
+- **No ZONE in a Kind list**, and none of the typed zone fields
+  (coordinates, Here, radius, box size, polygon points): a zone row shows
+  ZONE and EDIT IN THE WORLD, which opens the editor on that zone.
+  + Checkpoint still makes a zone where the runner stands (the thread's
+  call: the quickest way to a checkpoint, and it needs no field).
+- **An item split is the item alone**: any change of its count, written
+  `item <id> change`. It counts from the clock's start, then from each split
+  that counted the item, so two checkpoints on one item take two changes and
+  an item taken early splits when its checkpoint comes up (as an item
+  already in the bag always did). The >= / <= / == button, the amount and
+  the relative tick are gone from the editor.
+- **Counts are the game's own, the held item included**, read every frame:
+  an equip is no change, and a pickup counts at the E press, not when it
+  reaches the bag (game-notes *Counting an item*). The in-tool autosplit
+  list reads the same counts.
+- **Old spots are untouched**: manual and zone starts, sphere / box /
+  polygon zones and `item id >= +n` rules load, write, fingerprint and fire
+  as before; an old item rule has a row under the item ("Fires at 3 or
+  more") whose USE ANY CHANGE makes it the new kind. A Kind word clicked on
+  a zone row asks first ("Replace this zone?"): the zone is gone with it. A build before this one does not read `item <id> change`
+  (it warns and drops that checkpoint), so a spot made here and fetched by
+  an older build loses its item splits until that build updates.

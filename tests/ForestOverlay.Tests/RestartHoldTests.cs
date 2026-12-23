@@ -5,6 +5,19 @@ namespace ForestOverlay.Tests
 {
     public class RestartHoldTests
     {
+        [Theory]
+        [InlineData("F7 restart", true)]
+        [InlineData("Go", true)]
+        [InlineData("start-state restore", true)]
+        [InlineData("segment edit", false)]          // may have waited for a run to finish
+        [InlineData("abort", false)]                 // W still down: no new attempt by itself
+        [InlineData("checkpoints edited", false)]
+        [InlineData("checkpoint restore", false)]    // the clock is resumed
+        public void AKeyAlreadyDownStartsTheClockAfterAPlacementOnly(string cause, bool primes)
+        {
+            Assert.Equal(primes, RestartHold.PrimesFirstInput(cause));
+        }
+
         private static Trigger Start(TriggerKind kind, string evt)
         {
             Trigger t = new Trigger();
@@ -158,6 +171,9 @@ namespace ForestOverlay.Tests
             Assert.True(RestartHold.IsRestartCause("auto-restart"));
             Assert.False(RestartHold.IsRestartCause("Go"));
             Assert.False(RestartHold.IsRestartCause("spot reached"));
+            Assert.True(RestartHold.ClosesCard("F7 restart"));
+            Assert.False(RestartHold.ClosesCard("auto-restart"));   // the finish card stays (T-1355)
+            Assert.False(RestartHold.ClosesCard("replay ended"));
         }
 
         [Fact]

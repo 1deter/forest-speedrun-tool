@@ -37,7 +37,8 @@ go to decisions.md; feature detail goes here.
   not read it yet);
   `POST /api/register` `{runner, name}` -> `{token}`, `POST /api/runs`
   (a `.foseg` with `[attempt]`s, as text up to 16 MB or packed by
-  `Data/RunPack` up to 32 MB of text, Bearer token; answers `startstate:
+  `Data/RunPack` up to 32 MB of text, or one run in parts (`Data/RunParts`,
+  T-1235) up to 128 MB, kept on disk as `<id>.run.fpk`; Bearer token; answers `startstate:
   "wanted"` when the route has a `startstate` hash and the site no data -
   the plugin re-sends the bundle with its `[startstate]`, kept per route
   in `<data>/startstates/` only from the route's owner and when its data
@@ -219,10 +220,18 @@ also holds the queue's state and Delete my runs (DELETE
 - **A runner's own spot** appears by itself under "Runners' spots" with
   its first uploaded run (the upload carries the segment).
 - **The spot's owner** is the runner who first uploaded a run on it
-  (`routes.owner`, 2026-09-27): shown as "by <name>", and only their
-  later uploads change its name, category and description (maks: a
-  rename in game did not reach the site). A rename shows with the
-  owner's next upload (a finished run, or *upload saved runs*).
+  (`routes.owner`, 2026-09-27): shown as "by <name>", and only they
+  change its name, category and description (maks: a rename in game did
+  not reach the site): by a sent edit, or by a run on zones the site has
+  not seen; until the first sent edit any run of theirs does. The game sends the owner's
+  edits by themselves (T-1321): a `.foseg` with **no `[attempt]`** to
+  `POST /api/runs` changes a spot that is here and theirs (`Runs.SendSpot`,
+  answer `spot: "taken"`; else 422, so it never adds one). `routes.sent`
+  says when: the route sent last is the spot's current one whatever is run
+  after (`Runs.Newer`), listed with no times until its first run; the
+  earlier routes keep their boards. An owner is a person, not an install:
+  ids linked to one speedrun.com account change and delete each other's
+  spots, and `/api/spots.txt?runner=<id>` names the asking id as the owner.
 - **Community packs are sunset** (author, 2026-12-08, T-0563): the repo's
   `community/*.foseg` packs and their download are gone; the site clears
   any route an earlier start marked from one. Runners' spots stay.
@@ -762,14 +771,14 @@ plugin change (Practice's Share row).
   the delete goes through the game. `DELETE /api/spots/<id>` with
   `Authorization: Bearer <token>` (`Runs.DeleteOwnSpot`, rate limit
   `upload`): the spot goes with all its runs when every route's `owner` is
-  this runner (the first uploader) and **no other runner has runs on it**
+  this runner (the first uploader, on any of their linked installs) and **no other runner has runs on it**
   (409 - their times are not the owner's to delete; an admin can);
   community spots 403, unknown 404, a bad / banned token 401. Each call is
-  in /admin's Activity as `runner <id>`. In game: Practice -> select ->
-  Share -> **Delete from the website** (second click within 3 s; the
-  answer under the buttons - `SiteProtocol.DeleteSpotMessage`;
-  `RunUploadModule.DeleteFromSite` drops the spot's queued upload files
-  first). The spot returns with the owner's next upload on it (uploads are
+  in /admin's Activity as `runner <id>`. In game: Practice > ONLINE,
+  **DELETE ONLINE** on the picked spot (T-1321), or LOCAL > EDIT, the *On the
+  site* tick off; both ask once (`SiteProtocol.DeleteSpotMessage` is the
+  answer; `RunUploadModule.DeleteFromSite` holds the sends and drops the spot's
+  queued upload files once it is gone). The spot returns with the owner's next upload on it (uploads are
   automatic) - the message says so. Practice's own **Delete** never
   touches the site (author, 2026-10-09, T-0265): the owner can add the
   spot back from Import -> Website spots (as their own, same id) and
@@ -1148,7 +1157,7 @@ run's real start and end frame set by hand, every segment timed, the two
 played next to each other. Site only, no plugin change.
 
 - **`/compare`** (`wwwroot/compare.js`; redrawn as a retiming tool first,
-  author 2026-12-22, T-1320, mock `docs/mocks/T-0961-site.html`): per side a
+  author 2026-12-22, T-1440, mock `docs/mocks/T-0961-site.html`): per side a
   runner's name, a link (youtube.com/watch, youtu.be, /shorts/, /live/,
   /embed/ or a bare id, read as soon as it is whole; a link's `t=` opens
   there), the frame on screen, -10 / -1 / +1 / +10 frames, *Set* / *Go* for
@@ -1185,7 +1194,7 @@ played next to each other. Site only, no plugin change.
   floor(t x fps); a point counts from its frame's start and keeps the time it
   was set at, so changing the rate and back loses nothing. A step / *Go*
   seeks to the middle of the frame. The address holds milliseconds, so
-  reading one back allows 0.6 ms (before T-1320 some points came back a
+  reading one back allows 0.6 ms (before T-1440 some points came back a
   frame early).
 - **The address is the comparison; nothing is stored** (no new write
   endpoint, nothing to moderate): `?a=<id>~<fps>~<start ms>~<end ms>~<split

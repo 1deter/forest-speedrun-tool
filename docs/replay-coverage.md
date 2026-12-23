@@ -33,8 +33,8 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Armour pieces breaking off | no | ? | ? | *Model* |
 | Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (*Model*) |
 | Wet, cold, shivering, burning body | partly | partly | partly | the shiver is in the animation; frost and fire on the body are not. A load sets warm and not burning, whatever was captured (**nobody**) |
-| Health, stamina, energy, food, water | yes, as numbers | yes | yes | the game's own bars show the watcher's (**nobody**) |
-| Air under water, rebreather air | as numbers | ? | ? | worn or not is right (T-1081); the air left is not checked (**nobody**) |
+| Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, not yet seen in game); its red flash at a hunger or thirst hit is not shown |
+| Air under water, rebreather air | yes (dial, T-1219) | ? | ? | worn or not is right (T-1081); the air left is not checked (**nobody**) |
 | Poison, infection, sickness | as numbers | ? | ? | **nobody** |
 | Hanging in a cave, waking up, the drag by cannibals | partly | ended | ended | the cannibal and rope of those scenes are not in a replay (**nobody**) |
 
@@ -49,28 +49,29 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Poison or fire on the arrow, which arrow is on the bow | no | ? | ? | **nobody** |
 | Logs on the shoulder | ? | yes | yes | *Model* |
 | A blueprint before it is placed | no | yes | yes | **nobody** |
-| Map, compass, walkman, camcorder, photo in the hand | partly | yes | ? | the item shows; what is on its screen or page does not (**nobody**) |
+| Map, compass, walkman, camcorder, photo in the hand | yes, not seen in game yet | yes | ? | the map as far as the runner had drawn it, their pin, the film (T-1218) |
+| The held thing's own movement (the camcorder's lid, a bow) | yes, not seen in game yet | ? | ? | its first layer, not its blend values (T-1218) |
 | Quick select, crafting on the move | no | n/a | n/a | goes with the inventory panel (*Bombs*) |
 
 ## Thrown and shot
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Timed and sticky bombs, dynamite, their blast | yes, not seen in game yet; a worm's, barrel's or trip wire's blast is recorded but has no model to show (T-1195) | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
-| Molotov, flare, flare gun | no | removed | removed | the recording of T-1190 can carry them; *Bombs* (T-1195) |
-| Arrows, bolts, slingshot stones, flintlock shot | no | ? | removed | *Bombs* (T-1195) |
-| Spear, rock, stick, any dropped item | no | yes | yes | *Bombs* (T-1195) |
+| Timed and sticky bombs, dynamite, their blast | yes; a worm's, barrel's or trip wire's blast not seen in game yet (T-1195) | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
+| Molotov, flare, flare gun | yes, not seen in game yet | removed | removed | the fire a molotov leaves: *World* (T-1195) |
+| Arrows, bolts, slingshot stones, flintlock shot | yes, not seen in game yet | ? | removed | *Bombs* (T-1195) |
+| Spear, rock, stick, any dropped item, logs put down or from a felled tree | yes, not seen in game yet | yes | yes | *Bombs* (T-1195); one that is only pushed is not followed (**nobody**) |
 
 ## Menus and prompts
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Interaction prompts and the hold bar | no | n/a | n/a | *Bombs* (T-1192) |
-| The survival book: open, page | no | closed, page kept | closed, page kept | *Bombs* (T-1193) |
-| Found entries and the to-do list in the book | no | yes | yes | shown as the watcher's (**nobody**) |
-| Inventory: open, the mat, the item under the cursor | no | closed | closed | *Bombs* (T-1194) |
-| Notes, pictures, tapes looked at | no | ? | ? | *World*; a 100% run is full of them |
-| Pause menu | a marker | closed | closed | |
+| Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) are not recorded (**nobody**); *Bombs* (T-1192) |
+| The survival book: open, page | in first person with the runner's cursor, not seen in game yet; opening and closing it shows no book | closed, page kept | closed, page kept | *Bombs* (T-1193) |
+| Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
+| Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; the models match in game, the card not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
+| Notes, pictures, tapes looked at | yes, not seen in game yet | ? | ? | which picture or drawing, the film from its start (T-1218); after a jump on the bar the film stands still |
+| Pause menu | a marker; the cursor and clicks are recorded, not shown | closed | closed | |
 | The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
 
 ## Living things
@@ -78,40 +79,40 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
 | Cannibals, creepy mutants, babies | yes | yes | yes | carried items and weapon light: *Enemies* |
-| Their bodies after the kill, cut limbs | yes, not seen in game yet | removed when made since | cleared | a cut-off piece that is an object of its own, and the bits of a blown-up one: *Bombs* (T-1195) |
+| Their bodies after the kill, cut limbs | yes, not seen in game yet | removed when made since | cleared | cut-off pieces and the bits of a blown-up one, not seen in game yet: *Bombs* (T-1195) |
 | Deer, boar, rabbit and the other land animals | yes | yes | ? | *Enemies*; a restored animal's flight is not kept |
-| An animal's body, skinning it | yes, not seen in game yet | removed when made since | cleared | the hide and the knife in the runner's hands (*Model*); burnt and blown-up animals: *Bombs* (T-1195) |
+| An animal's body, skinning it | yes, not seen in game yet | removed when made since | cleared | the hide and the knife in the runner's hands (*Model*); burnt and blown-up animals, not seen in game yet: *Bombs* (T-1195) |
 | Fish, sharks | no | no (T-0429) | respawn | *Enemies* (I-0370) |
 | Birds, a bird on the hand, geese | no | no (T-0429) | respawn | *Enemies* (I-0370) |
 | Worms | no | ? | ? | *Enemies* (I-0370) |
 | Burning, poisoned or bloody enemies | partly | partly | partly | a burnt skin's material shows; flames, burnt shading and fresh blood do not (*Enemies*, T-0424, T-0426) |
 | Megan: the girl, the change, the fight | yes | yes | yes | her body after the fight: *Enemies* |
-| Timmy and the other people in cutscenes | no | cutscene replayed | cutscene replayed | *World* |
+| Timmy and the other people in cutscenes | mostly | cutscene replayed | cutscene replayed | Timmy, Megan carried and at the machine, the two who drag the runner (T-1215, not yet seen in game); the red man and the opening's people missing (I-0424) |
 
 ## The world
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Buildings and blueprints, by the runner | yes | yes | yes | logs added one by one, damage, collapse (*World*) |
-| Trees cut or half cut, stumps, logs on the ground | no | yes | yes | a marker only (*World*) |
-| Bushes, saplings, plants cut | no | yes | yes | *World* |
-| Pickups taken (stick, food, story items, axes) | no | yes | yes | in a replay the item stays where it was (*World*) |
-| Suitcases, crates, boxes opened or broken | no | ? | ? | *World* |
+| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
+| Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
+| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), the cut pieces fly (T-1220), neither seen in game yet; leaf bursts and splinters missing (I-0423) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
+| Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
-| Stalagmites, other breakables | no | yes | yes | *Enemies* has the line format (`w`) |
-| Doors: cave, keypad, sliding, vault | no | yes | yes | keypad and sliding doors stay as the watcher's world has them (*World*) |
-| Elevators | no | yes | yes | *World* |
-| The endgame: artifact, terminals, key cards used, power | no | partly | partly | *World* |
+| Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
+| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211, not yet seen in game |
+| Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
+| The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); slide shows and card readers' lamps (T-1220, the same); the artifact's colour and light switches missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
-| Fires: camp fire, bush, tree, effigy | no | yes | ? | *World* |
-| Traps set and sprung | no | ? | ? | *World* |
-| Garden, drying rack, water collector, storage shelves | no | ? | yes | *World* |
-| Log sled, raft, houseboat, glider, zipline | partly | partly | partly | the runner moves, the thing they ride does not; a raft is not put back by a load either (*World*) |
+| Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
+| Traps set and sprung | mostly | ? | ? | sprung as recorded (T-1213, not yet seen in game); trip wires (T-1220, the same); a trap set again stands sprung until then (I-0427) |
+| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap, plants growing (T-1220, the same); weapon, armour and food racks and beds planted in the run missing (I-0428) |
+| Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
-| Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
+| Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, seen in game); past nightfall the moon, the night's brightness and sounds too (T-1221, not yet seen in game) |
 | Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |
-| Sleeping: the black screen, the hours gone | no | n/a | n/a | *World* |
-| Cutscenes: opening, waking, keycard walk, endings | partly | replayed | replayed | the body plays it; props, cuts and black screens do not (*World*) |
+| Sleeping: the black screen, the hours gone | yes | n/a | n/a | black in first person as recorded, knock-outs and deaths too (T-1215, not yet seen in game), the clock as recorded (T-1212) |
+| Cutscenes: opening, waking, keycard walk, endings | mostly | replayed | replayed | the body plays it, props and black screens as recorded (T-1215, not yet seen in game); the opening in the plane missing (I-0424) |
 
 ## On the screen
 
@@ -140,6 +141,7 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 |---|---|
 | How a sound was set (a step's depth in water, its speed, blood): played with the defaults | *Bombs* (T-1196) |
 | Birds, wind, water: the watcher's own, not the run's | on purpose |
+| The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1296, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |
 | The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |

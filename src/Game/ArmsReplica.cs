@@ -39,6 +39,9 @@ namespace ForestOverlay.Game
         public float BuildMs;
         public Vector3 CamOffset;   // the view camera from Head, in the camera's frame
         public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
+        public HeldUpgradesCopy Upgrades;   // the runner's feathers and teeth on the weapons (T-1189)
+        public BodyLookCopy Dress;  // the runner's clothes, armour and blood instead of the watcher's (T-1184)
+        public HeldViewCopy View;   // the map's squares, the film, the held things' own animations (T-1218)
         public HeldFxCopy Fx;       // the held things' flames and lights as the run had them (T-1183)
 
         /// False once a scene load took the copy (it lives in the active scene).
@@ -49,7 +52,13 @@ namespace ForestOverlay.Game
         /// PoseLayers so the head is this frame's.
         public Vector3 EyeAt(Quaternion look)
         {
-            return Head != null ? Head.position + look * CamOffset : (Holder != null ? Holder.transform.position : Vector3.zero);
+            return EyeAt(look, CamOffset);
+        }
+
+        /// The same with the camera `offset` from the head, in its own frame.
+        public Vector3 EyeAt(Quaternion look, Vector3 offset)
+        {
+            return Head != null ? Head.position + look * offset : (Holder != null ? Holder.transform.position : Vector3.zero);
         }
 
         /// Off = the whole copy inactive: it costs nothing, and its animator
@@ -57,6 +66,7 @@ namespace ForestOverlay.Game
         public void Show(bool on)
         {
             if (!on && Fx != null) Fx.Quiet();
+            if (!on && View != null) View.Quiet();
             if (Holder != null && Holder.activeSelf != on) Holder.SetActive(on);
         }
 
@@ -98,6 +108,10 @@ namespace ForestOverlay.Game
             r.FindLeftHand(src.transform, body.transform, log);
             r.Fx = new HeldFxCopy(r.Look, log);
             r.Fx.Rest(src, body);
+            r.FindLamp(src.transform, body.transform);
+            r.Dress = new BodyLookCopy(r.Look, log);
+            r.Upgrades = new HeldUpgradesCopy(r.Look, log);
+            r.View = new HeldViewCopy(log);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -290,6 +304,9 @@ namespace ForestOverlay.Game
         public void Destroy()
         {
             if (Fx != null) Fx.Destroy();
+            if (Dress != null) Dress.Destroy();
+            if (Upgrades != null) Upgrades.Destroy();
+            if (View != null) View.Destroy();
             Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
@@ -330,6 +347,61 @@ namespace ForestOverlay.Game
             if (Fx == null || Body == null) return;
             Fx.Use(track, delegate(int id) { GameObject g; return _liveHeld.TryGetValue(id, out g) ? g : null; },
                    delegate(int id) { GameObject g; return _held.TryGetValue(id, out g) ? g : null; }, _srcRoot, Body.transform);
+        }
+
+        /// The run whose look the copy wears (null = the watcher's own). After Prepare.
+        public void UseLook(ForestOverlay.Data.BodyLookTrack track)
+        {
+            if (Dress != null && Body != null && _srcRoot != null) Dress.Use(track, _srcRoot, Body.transform, _held);
+        }
+
+        /// The run whose weapon upgrades show (null = the watcher's own). After Prepare.
+        public void UseUpgrades(ForestOverlay.Data.HeldUpgradeTrack track)
+        {
+            if (Upgrades != null && Body != null) Upgrades.Use(track, _held);
+        }
+
+        /// The run whose map, films and moving held things show (null = none). After Prepare.
+        public void UseView(ForestOverlay.Data.HeldViewTrack track)
+        {
+            if (View != null && Body != null) View.Use(track, _held);
+        }
+
+        private GameObject _lamp;
+        private Light _lamp1, _lamp2;
+        private float _lampFull1, _lampFull2, _lampNow = -1f;
+
+        // A dive's lamp, if it hangs on the body: copied as the watcher has it now, lit for
+        // seconds after a dive and with nothing to fade it. Off until the run lights it.
+        private void FindLamp(Transform src, Transform body)
+        {
+            ScreenFx live = ScreenFx.OnlyLamp();
+            string path = live != null ? BodyLook.Path(src, live.Lamp.transform) : null;
+            Transform twin = string.IsNullOrEmpty(path) ? null : BodyLook.Find(body, path);
+            if (twin == null) return;
+            twin.gameObject.SetActive(false);
+            if (!live.LampOnBody) return;   // on the camera: Game/ScreenFx shows it there
+            _lamp1 = TwinLight(src, body, live.Lamp1);
+            _lamp2 = TwinLight(src, body, live.Lamp2);
+            _lampFull1 = live.LampFull1; _lampFull2 = live.LampFull2;
+            _lamp = twin.gameObject;
+        }
+
+        private static Light TwinLight(Transform src, Transform body, Light of)
+        {
+            string path = BodyLook.Path(src, of.transform);
+            Transform twin = path != null ? BodyLook.Find(body, path) : null;
+            return twin != null ? twin.GetComponent<Light>() : null;
+        }
+
+        /// The runner's dive lamp, 0..1 of its full brightness.
+        public void ShowLamp(float level)
+        {
+            if (_lamp == null || level == _lampNow) return;
+            _lampNow = level;
+            if (_lamp1 != null) _lamp1.intensity = _lampFull1 * level;
+            if (_lamp2 != null) _lamp2.intensity = _lampFull2 * level;
+            if (_lamp.activeSelf != level > 0f) _lamp.SetActive(level > 0f);
         }
 
         public int HeldCount { get { return _held.Count; } }
@@ -452,7 +524,8 @@ namespace ForestOverlay.Game
 
         // ------------------------------------------------------------------
 
-        private static Transform HeadJoint()
+        /// The live player's; null when it is not found.
+        internal static Transform HeadJoint()
         {
             try
             {
@@ -480,7 +553,7 @@ namespace ForestOverlay.Game
         }
 
         // Everything but the transforms, the animator, renderers (with
-        // their mesh filters), particle systems and lights. Scripts first,
+        // their mesh filters), particle systems, lights and 3D texts. Scripts first,
         // and never one another component on its object still needs
         // (Needed): DestroyImmediate refuses those with a Unity error per
         // try ("Can't remove Camera because GUILayer depends on it" - the
@@ -560,7 +633,7 @@ namespace ForestOverlay.Game
         private static bool Keep(Component c)
         {
             return c is Transform || c is Animator || c is Renderer || c is MeshFilter ||
-                   c is ParticleSystem || c is Light;
+                   c is ParticleSystem || c is Light || c is TextMesh;
         }
     }
 }

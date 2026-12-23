@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Data;
 using UnityEngine;
@@ -41,6 +42,249 @@ namespace ForestOverlay.Tests
             t.Kind = TriggerKind.Event;
             t.EventName = name;
             return t;
+        }
+
+        // One straight way, as a point (the rule before T-1348) or a body: the frame the clock
+        // started and the frame it finished, -1 for never.
+        private static void Way(Trigger start, Trigger end, Vector3 from, Vector3 step, bool body, out int started, out int finished, int turn = int.MaxValue)
+        {
+            Vector3[] ways = new Vector3[turn < 400 ? 2 * turn : 400];
+            for (int i = 0; i < ways.Length; i++) ways[i] = from + step * (i <= turn ? i : 2 * turn - i);   // turn: walks back the way he came
+            Way(start, end, ways, body, out started, out finished);
+        }
+
+        private static void Way(Trigger start, Trigger end, Vector3[] ways, bool body, out int started, out int finished, params Trigger[] checkpoints)
+        {
+            Segment s = new Segment();
+            s.Id = "way";
+            s.Checkpoints.AddRange(checkpoints);
+            s.Start = start;
+            s.End = end;
+            RunTimer timer = new RunTimer();
+            Sink sink = new Sink();
+            Feed feed = new Feed();
+            timer.Arm(s, "r", ways[0], null, 0, sink);
+            started = finished = -1;
+            for (int i = 0; i < ways.Length && finished < 0; i++)
+            {
+                Vector3 at = ways[i];
+                timer.Frame(body ? PlayerBody.Of(at, float.NaN) : (PlayerBody)at, 0f, 1f / 60f, false, new Bag(), feed, i, sink);
+                if (started < 0 && sink.Starts > 0) started = i;
+                if (sink.Finishes > 0) finished = i;
+            }
+        }
+
+        private static Trigger Box(Vector3 at, float x, float y, float z)
+        {
+            Trigger t = new Trigger();
+            t.Kind = TriggerKind.Zone;
+            t.Shape = ZoneShape.Box;
+            t.Position = at;
+            t.Extents = new Vector3(x, y, z);
+            return t;
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void WhereverAPointFinishesTheBodyDoes(bool spawnInside)
+        {
+            // T-1348: any layout and way that worked with a point must still, no later, and
+            // sooner only by the body's own size: never a finish out of nowhere.
+            System.Random r = new System.Random(1288);
+            Func<float, float> upTo = m => m * (float)r.NextDouble();
+            int finished = 0;
+            for (int n = 0; n < 20000; n++)
+            {
+                Trigger start = Box(Origin, 0.5f + upTo(4f), 0.5f + upTo(4f), 3f);
+                Vector3 to = new Vector3(upTo(12f) - 2f, upTo(12f) - upTo(14f), 0f);
+                Trigger end = Box(to, 0.1f + upTo(4f), 0.1f + upTo(4f), 3f);
+                Vector3 from = spawnInside ? Origin : new Vector3(upTo(20f) - 10f, upTo(20f) - 10f, 0f);
+                Vector3 way = (spawnInside ? to : new Vector3(upTo(4f) - 2f, upTo(4f) - 2f, 0f)) - from;
+                Vector3 step = way * ((0.05f + upTo(0.5f)) / (float)Math.Max(1.0, way.magnitude));
+                int s0, f0, s1, f1;
+                Way(start, end, from, step, false, out s0, out f0);
+                if (f0 < 0) continue;
+                finished++;
+                Way(start, end, from, step, true, out s1, out f1);
+                string what = "from " + from.x + " " + from.y + " step " + step.x + " " + step.y + ", start " + TriggerParser.Write(start) +
+                              ", end " + TriggerParser.Write(end) + ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1;
+                Assert.True(f1 >= 0 && f1 <= f0 && s1 <= s0, what);
+                if (start.Extents.y > Math.Abs(from.y) && start.Extents.x > Math.Abs(from.x)) Assert.True(s1 == s0, what);
+                // No longer than his own height or width takes to pass, whichever is slower on this way.
+                double pass = Math.Max(2f * GhostBody.FeetBelow / Math.Abs(step.y), 2f * GhostBody.TouchRadius / Math.Abs(step.x));
+                Assert.True(f0 - f1 <= pass + 1.0, what);
+                Assert.True(PlayerBody.Of(from + step * f1, float.NaN).Touches(ref end), what);
+            }
+            Assert.True(finished > 3000, "only " + finished + " ways finished");
+        }
+
+        [Fact]
+        public void ALoopWalkedIntoFinishesOnlyOnTheWayBack()
+        {
+            // The checker's case, round 5: an end laid by hand over the start zone, up to 4 m
+            // larger on any side (one that is smaller is reached after the start on the way in, and
+            // finishes there, as it did with a point). He walks in from outside, on through, and back.
+            System.Random r = new System.Random(12882);
+            Func<float, float> upTo = m => m * (float)r.NextDouble();
+            int finished = 0;
+            for (int n = 0; n < 20000; n++)
+            {
+                Vector3 half = new Vector3(3f + upTo(3f), 2.5f + upTo(3f), 3f);
+                Trigger start = Box(Origin, half.x, half.y, 3f);
+                Trigger end = Box(new Vector3(upTo(1f) - 0.5f, upTo(1f) - 0.5f, 0f), half.x + 0.5f + upTo(3.5f), half.y + 0.5f + upTo(3.5f), 3f);
+                double way = upTo(6.28f);
+                Vector3 dir = new Vector3((float)Math.Cos(way), (float)Math.Sin(way), 0f);
+                Vector3 from = dir * -20f + new Vector3(upTo(4f) - 2f, upTo(2f) - 1f, 0f);
+                float pace = 0.11f + upTo(0.2f);
+                int turn = (int)(40f / pace);
+                int s0, f0, s1, f1;
+                Way(start, end, from, dir * pace, false, out s0, out f0, turn);
+                if (f0 < 0) continue;
+                finished++;
+                Way(start, end, from, dir * pace, true, out s1, out f1, turn);
+                string what = "from " + from.x + " " + from.y + " way " + way + " pace " + pace + ", start " + TriggerParser.Write(start) +
+                              ", end " + TriggerParser.Write(end) + ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1;
+                Assert.True(f1 >= 0 && f1 <= f0 && s1 <= s0, what);
+                double pass = Math.Max(2f * GhostBody.FeetBelow / Math.Abs(dir.y * pace), 2f * GhostBody.TouchRadius / Math.Abs(dir.x * pace));
+                Assert.True(f0 - f1 <= pass + 1.0, what);
+            }
+            Assert.True(finished > 3000, "only " + finished + " ways finished");
+        }
+
+        [Fact]
+        public void ALoopOfTwoCapturedZonesFinishesOnTheWayInOnlyWhereAPointDid()
+        {
+            // The checker's cases, round 6: the same size, turned alike, centimetres apart.
+            System.Random r = new System.Random(12886);
+            Func<float, float> upTo = m => m * (float)r.NextDouble();
+            for (int n = 0; n < 10000; n++)
+            {
+                Trigger start = Box(Origin, 1.5f + upTo(2f), 1.5f, 1.5f + upTo(2f));
+                start.Yaw = upTo(90f);
+                Trigger end = start;
+                end.Position = new Vector3(upTo(0.6f) - 0.3f, 0f, upTo(0.6f) - 0.3f);
+                double way = upTo(6.28f);
+                Vector3 dir = new Vector3((float)Math.Cos(way), 0f, (float)Math.Sin(way));
+                Vector3 from = dir * -9f + new Vector3(upTo(2f) - 1f, 0f, upTo(2f) - 1f);
+                int s0, f0, s1, f1;
+                Way(start, end, from, dir * 0.18f, false, out s0, out f0, 100);
+                Way(start, end, from, dir * 0.18f, true, out s1, out f1, 100);
+                if (s0 < 0) continue;
+                Assert.True(f1 >= 0 && (f0 < 0 || f1 <= f0) && (f0 >= 0 && f0 < 100) == (f1 < 100), "from " + from.x + " " + from.z + " way " + way +
+                            ", start " + TriggerParser.Write(start) + ", end " + TriggerParser.Write(end) + ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1);
+            }
+        }
+
+        [Theory]
+        [InlineData(0)]     // no checkpoint
+        [InlineData(1)]     // an item he already holds
+        [InlineData(2)]     // a zone
+        public void AWanderingWayFinishesWhereverAPointDoes(int checkpoint)
+        {
+            // Zones side by side or over each other, ways that turn anywhere: never lost, never later.
+            System.Random r = new System.Random(12887 + checkpoint);
+            Func<float, float> upTo = m => m * (float)r.NextDouble();
+            Vector3[] ways = new Vector3[600];
+            int finished = 0;
+            for (int n = 0; n < 8000; n++)
+            {
+                Trigger start = Box(Origin, 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f));
+                Trigger end = Box(new Vector3(upTo(10f) - 5f, upTo(4f) - 2f, upTo(10f) - 5f), 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f));
+                Vector3 at = new Vector3(upTo(12f) - 6f, 0f, upTo(12f) - 6f), to = at;
+                string legs = "";
+                Trigger[] on = checkpoint == 0 ? new Trigger[0] : checkpoint == 1 ? new[] { Item(210, 1) } :
+                               new[] { Box(new Vector3(upTo(8f) - 4f, 0f, upTo(8f) - 4f), 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f)) };
+                for (int i = 0; i < ways.Length; i++)
+                {
+                    ways[i] = at;
+                    Vector3 left = to - at;
+                    if (left.magnitude < 0.2f)
+                    {
+                        to = new Vector3(upTo(12f) - 6f, upTo(2f) - 1f, upTo(12f) - 6f);
+                        legs += " / " + i + ": " + at.x + " " + at.y + " " + at.z;
+                        left = to - at;
+                    }
+                    at = at + left * (0.18f / (float)Math.Max(0.18, left.magnitude));
+                }
+                int s0, f0, s1, f1;
+                Way(start, end, ways, false, out s0, out f0, on);
+                if (f0 < 0) continue;
+                finished++;
+                Way(start, end, ways, true, out s1, out f1, on);
+                Assert.True(f1 >= 0 && f1 <= f0 && s1 <= s0, "start " + TriggerParser.Write(start) + ", end " + TriggerParser.Write(end) +
+                            (on.Length > 0 ? ", over " + TriggerParser.Write(on[0]) : "") + ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1 + legs);
+            }
+            Assert.True(finished > 1000, "only " + finished + " ways finished");
+        }
+
+        [Fact]
+        public void AnEndHeBrushedTheStartBesideFinishes()
+        {
+            // The start zone is only brushed, the end touched in the same moment (round 6).
+            Trigger start = Box(Origin, 3f, 1.5f, 3f), end = Box(new Vector3(0f, 0f, 6.2f), 3f, 1.5f, 3f);
+            int s, f;
+            Way(start, end, new Vector3(-8f, 0f, 2.7f), new Vector3(0.1f, 0f, 0.01f), true, out s, out f);
+            Assert.True(s > 0 && f > s && f < 100, s + " " + f);
+
+            // A start zone lower than his middle, walked over into an end set close behind.
+            Way(Box(new Vector3(0f, -4f, 0f), 3f, 3f, 3f), Box(new Vector3(6.3f, 0f, 0f), 3f, 3f, 3f), new Vector3(-8f, 0f, 0f),
+                new Vector3(0.1f, 0f, 0f), true, out s, out f);
+            Assert.True(s > 0 && f > s && f < 120, s + " " + f);
+
+            // The end inside such a low start zone (round 7).
+            Way(Box(new Vector3(0f, -1.85f, 0f), 5f, 0.5f, 5f), Box(new Vector3(2f, 0f, 0f), 1f, 1.5f, 1f), new Vector3(-8f, 0f, 0f),
+                new Vector3(0.1f, 0f, 0f), true, out s, out f);
+            Assert.True(s > 0 && f > s && f < 100, s + " " + f);
+        }
+
+        [Theory]
+        [InlineData(0.3f)]
+        [InlineData(0.6f)]
+        [InlineData(0f)]
+        public void ALowLoopWalkedIntoDoesNotFinishOnTheWayIn(float larger)
+        {
+            // Lower than his middle: only his feet are ever in it.
+            Trigger start = Box(new Vector3(0f, -4f, 0f), 3f, 3f, 3f), end = Box(new Vector3(0f, -4f, 0f), 3f + larger, 3f, 3f);
+            int s, f;
+            Way(start, end, new Vector3(-8f, 0f, 0f), new Vector3(0.1f, 0f, 0f), true, out s, out f, 160);
+            Assert.True(s > 0 && s < 60, "start " + s);
+            Assert.True(f > 160, "finish " + f);
+        }
+
+        [Theory]
+        [InlineData(0.1f, 0f)]
+        [InlineData(0.3f, 0f)]
+        [InlineData(0.6f, 0f)]
+        [InlineData(1f, 0f)]
+        [InlineData(0.3f, -4f)]     // lower than his middle: his feet go through it
+        [InlineData(0.7f, -4f)]
+        [InlineData(2f, -4f)]
+        public void AnEndCloserThanTheBodyIsWideFinishes(float gap, float y)
+        {
+            int s, f;
+            Vector3 walk = new Vector3(0.05f, 0f, 0f);
+            Way(Box(Origin, 3f, 3f, 3f), Box(new Vector3(6f + gap, y, 0f), 3f, 3f, 3f), Origin, walk, true, out s, out f);
+            Assert.True(s > 0 && f > s, s + " " + f);
+            Way(Box(Origin, 3f, 3f, 3f), Box(new Vector3(3.15f + gap, y, 0f), 0.1f, 3f, 3f), Origin, walk, true, out s, out f);   // a thin one
+            Assert.True(s > 0 && f > s, s + " " + f);
+        }
+
+        [Fact]
+        public void PassingTheEndBeforeTheStartDoesNotFinish()
+        {
+            // The spawn is over the start zone's outline without touching it; the way goes
+            // through the end first (the checker's case, round 4).
+            Trigger start = Box(Origin, 3f, 1f, 3f), end = Box(new Vector3(0f, 6f, 0f), 3f, 0.5f, 3f);
+            int s, f;
+            Way(start, end, new Vector3(0f, 12f, 0f), new Vector3(0f, -0.05f, 0f), true, out s, out f);
+            Assert.True(s > 0);
+            Assert.Equal(-1, f);
+        }
+
+        private sealed class Bag : IItemCounts
+        {
+            public int AmountOf(int itemId) { return 1; }
         }
 
         private sealed class Feed : ITimerEvents
@@ -360,15 +604,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void WithoutArmedAtControl_AStartEventOnTheFirstLookOnlyPrimes()
+        public void WithoutArmedAtControl_AStartEventOnTheFirstLookStartsTheClock()
         {
-            // Why ArmedAtControl primes: the start trigger's first evaluation
-            // never starts a run (standing in a start zone after a teleport).
+            // The first look only primes a state (standing in a start zone after a teleport);
+            // an event in it came after the arming (T-1389: it was lost, or started a frame late).
             Rig r = new Rig(Event("first-input"), Event("end-button"));
             r.Arm();
             r.Feed.Fire("first-input");
             r.Step(Origin);
-            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.State);
         }
 
         [Fact]
@@ -581,7 +825,7 @@ namespace ForestOverlay.Tests
         {
             Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(30f, 2f), Zone(60f, 2f));
             r.Arm();
-            r.Timer.Resume(0, 12.5f, new float[] { 12.5f }, null, Origin, r.Items);
+            r.Timer.Resume(0, 12.5f, new float[] { 12.5f }, null, null, null, Origin, r.Items);
 
             Assert.Equal(12.5f, r.Timer.Elapsed, 3);
             Assert.Equal(1, r.Timer.Splits.Count);
