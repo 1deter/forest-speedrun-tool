@@ -44,14 +44,14 @@ namespace ForestOverlay.Data
         }
 
         // A line of the file holds no line break and no bar between fields.
-        private static string Line(string s)
+        internal static string Line(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
             if (s.IndexOf('\\') < 0 && s.IndexOf('\n') < 0 && s.IndexOf('\r') < 0 && s.IndexOf('|') < 0) return s;
             return s.Replace("\\", "\\\\").Replace("\r", "").Replace("\n", "\\n").Replace("|", "\\i");
         }
 
-        private static string Words(string s)
+        internal static string Words(string s)
         {
             if (s.IndexOf('\\') < 0) return s;
             StringBuilder sb = new StringBuilder(s.Length);
@@ -92,11 +92,15 @@ namespace ForestOverlay.Data
     // sticks, a rabbit cage: Holder on, one for each the game has) stand on something in
     // the world, so their `up` is that place in it, and goes evenly between two
     // close in time; the HUD's own icons stand still on the screen, no `up`.
+    // From Extra on it is whatever else the game's HUD lets stand on something in the world (a drying
+    // rack, a garden, a fire); those are not known by number, so the run says which it means:
+    //
+    //   uc|<card>|<path>              where the card is in the game's HUD
     // ------------------------------------------------------------------
     public sealed class UiTrack
     {
         /// The cards; Game/UiWatch says what they are in the game.
-        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Holder = 10, Holders = 16, Cards = Holder + Holders;
+        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Holder = 10, Holders = 16, Extra = Holder + Holders, Extras = 64, Cards = Extra + Extras;
 
         /// Shown while no menu is open; the others belong to the inventory.
         public static bool InWorld(int card) { return card >= Blueprint; }
@@ -129,6 +133,20 @@ namespace ForestOverlay.Data
         internal readonly KeyList<Change> Changes = new KeyList<Change>(4), Moves = new KeyList<Change>(4);
         private readonly KeyList<Change>[] _places = new KeyList<Change>[Cards];
         private readonly Dictionary<string, int> _known = new Dictionary<string, int>();
+
+        /// Where each card from Extra on is in the game's HUD; null = not said.
+        private readonly string[] _where = new string[Extras];
+        internal readonly List<int> Told = new List<int>();   // those said, in their order
+
+        /// The card (Extra or more) is the one at `path`. The first word counts.
+        public void Tell(int card, string path)
+        {
+            if (card < Extra || card >= Cards || string.IsNullOrEmpty(path) || _where[card - Extra] != null) return;
+            _where[card - Extra] = path;
+            Told.Add(card);
+        }
+
+        public string WhereOf(int card) { return card >= Extra && card < Cards ? _where[card - Extra] : null; }
 
         public UiTrack()
         {
@@ -286,7 +304,7 @@ namespace ForestOverlay.Data
 
         // --- the lines -----------------------------------------------------------------
 
-        public static bool IsLine(string first) { return first == "u" || first == "uw" || first == "us" || first == "up"; }
+        public static bool IsLine(string first) { return first == "u" || first == "uc" || first == "uw" || first == "us" || first == "up"; }
 
         /// One line of a file; a broken one, or one out of its order, is skipped.
         public void Parse(string[] p)
@@ -294,6 +312,11 @@ namespace ForestOverlay.Data
             CultureInfo inv = CultureInfo.InvariantCulture;
             int n, of;
             float t;
+            if (p[0] == "uc")
+            {
+                if (p.Length >= 3 && int.TryParse(p[1], NumberStyles.None, inv, out of)) Tell(of, UiState.Words(p[2]));
+                return;
+            }
             if (p[0] == "uw")
             {
                 uint path;
