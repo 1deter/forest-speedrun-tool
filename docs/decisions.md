@@ -2849,7 +2849,14 @@ his to overturn.
     `Female_Mutant_Hair` on the prefab): the material is per renderer now,
     found among the loaded materials by name.
   - The pale kinds are a tint in the block (`_Color` 0.61, 0.73, 0.81):
-    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) are not.
+    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) were not,
+    and that made a clean cannibal's copy red: the skin material alone is
+    bloody and the live block sets the four to 0 (PC 2026-12-22, T-1352).
+    The entry is now `material[@rrggbb][@d1d2d3d4]`, "@" alone for a
+    block with neither; a copy whose live renderer had a block gets the
+    four, 0 where none was written, so older recordings come out clean
+    too. Known: each change of them writes that actor's look again, and
+    an actor keeps 32 looks (after that the 31st shows until the last).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
