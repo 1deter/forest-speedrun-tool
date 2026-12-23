@@ -57,7 +57,7 @@ namespace ForestOverlay.Game
     // A part is `<sort>:<member of the owner>`. A member may be an object,
     // one of its components, or a list of either; `a/b` is member b of each
     // of a. `.` is the owner itself, `%parent` what it hangs on, `%root` the top of its tree, `%r` each
-    // thing drawn below it.
+    // thing drawn below it, `a/%r` each thing drawn below member a.
     //   share   the owner's own number 0 to 1 (a sliding door)
     //   move    the object goes: its place and turn
     //   swing   the same for each body in it
@@ -98,7 +98,8 @@ namespace ForestOverlay.Game
             Of("ElevatorSystem", "GotoRemotePoint", "move:_rb,on:_movingGos,on:_idleGos", 45f),
             Of("activateKeypadDoor", "DoEnvironmentAnimation,DoLateCompletion,CloseDoor", "clip:doorAnimator", 15f),
             Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
-            Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:%r", 3f))), 6f),
+            // The script sits on the trigger beside the leaves; a gate has one leaf or two. Log by log, as a gate built in the run is only known by its logs.
+            Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f),
             Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "move:_target,move:_targetRb", 3f))),
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
@@ -122,7 +123,7 @@ namespace ForestOverlay.Game
 
             // --- cut and picked (T-1220): a bush itself is Game/WorldWatch's
             Of("BushDamage", "CutDownReal", "broken:MyCut", 6f),
-            Of("CutBush2", "CutDownReal", "broken:MyCut", 6f),
+            Of("CutBush2", "CutDown", "broken:MyCut", 6f),   // ferns and saplings; it has no CutDownReal
             Taken(Of("Mushroom", "", "on:%parent", 2f)),
             Taken(Of("Berry", "", "on:.", 2f)),
             Taken(Of("Mud", "", "on:%parent", 2f)),
@@ -322,10 +323,13 @@ namespace ForestOverlay.Game
             if (member == ".") into.Add(owner.gameObject);
             else if (member == "%parent") into.Add((owner.transform.parent != null ? owner.transform.parent : owner.transform).gameObject);
             else if (member == "%root") into.Add(owner.transform.root.gameObject);
-            else if (member == "%r")
+            else if (member == "%r") Drawn(owner.gameObject, into);
+            else if (member.EndsWith("/%r", StringComparison.Ordinal))
             {
-                Renderer[] all = owner.GetComponentsInChildren<Renderer>(true);
-                for (int i = 0; i < all.Length; i++) into.Add(all[i].gameObject);
+                Above.Clear();
+                Gather(owner, member.Substring(0, member.Length - 3).Split('/'), 0, Above, null);
+                for (int i = 0; i < Above.Count; i++) if (Above[i] != null) Drawn(Above[i], into);
+                Above.Clear();
             }
             else
             {
@@ -336,6 +340,14 @@ namespace ForestOverlay.Game
             GameObject one = n < into.Count ? into[n] : null;
             into.Clear();
             into.Add(one);
+        }
+
+        private static readonly List<GameObject> Above = new List<GameObject>();
+
+        private static void Drawn(GameObject below, List<GameObject> into)
+        {
+            Renderer[] all = below.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < all.Length; i++) into.Add(all[i].gameObject);
         }
 
         private static void Gather(object from, string[] steps, int step, List<GameObject> into, List<object> holders)
