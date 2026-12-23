@@ -3268,6 +3268,9 @@ only near the runner. **Build choices of the thread, open to change:**
   their mesh is made by the game: any key's, not only a building's. One without a
   key (a trap's skull) only at buildings, because a pickup's glint is in the
   watcher's own world; none is drawn where the watcher's game shows its own.
+  Everything else of the HUD that stands on something in the world (a drying rack,
+  a garden, a fire) is found by its `UiFollowTarget`, not by a list of names, so a
+  kind nobody listed is in the run too; the run says where in the HUD it is (`uc`).
 - **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
   run keeps which of the open book's parts are drawn, its texts and where it
   is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON

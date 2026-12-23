@@ -5126,8 +5126,11 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   and `BillBoardSleep`, a MeshRenderer with `SheenBillboard` and a nameless mesh, on
   the object their key stands on; they come and go with it. Live lists:
   tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
-- The white skull at a set trap (seen 2026-12-23) has no key at it; what draws it
-  is not read, taken for another `SheenBillboard` in the building.
+- The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
+  in the building, with no key at it (seen in game 2026-12-23).
+- A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`
+  (`ItemListWidget`; seen live 2026-12-23, its object not read). `HudGui` has more of
+  the kind (`RackWidgets`, `GardenWidgets`, `StewWidget`, `FireWidget`, `Multi*Widget`).
 - The tally bottom left is made when needed:
   `HudGui.Grid/30 BuildMissionWidget(Clone)001`, carried / still needed.
 

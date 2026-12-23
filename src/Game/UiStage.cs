@@ -78,7 +78,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < UiTrack.Cards; i++)
             {
                 if (i == UiTrack.Cursor || UiTrack.InWorld(i) != world || !set.Has(i)) continue;
-                GameObject root = UiWatch.RootOf(hud, i);
+                GameObject root = i < UiTrack.Extra ? UiWatch.RootOf(hud, i) : UiWatch.RootAt(hud, set.WhereOf(i));
                 Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
                 Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
@@ -100,7 +100,7 @@ namespace ForestOverlay.Game
             _cards.Add(c);   // so that Clear takes it when the rest fails
             c.Root.SetActive(false);
             c.Root.layer = model.layer;
-            GameHud.StandCopy(c.Root.transform, of < UiTrack.Holder ? 2 + of : UiTrack.Holder - 1 - of);   // 0 and 1 are the prompts and the cursor
+            GameHud.StandCopy(c.Root.transform, of < UiTrack.Holder ? 2 + of : -_cards.Count);   // 0 and 1 are the prompts and the cursor; near 0
             // Under the switched-off root nothing of it runs before it is bare.
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
             go.name = "ForestOverlay_CardCopy";
