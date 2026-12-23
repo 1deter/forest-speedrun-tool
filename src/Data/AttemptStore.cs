@@ -153,14 +153,27 @@ namespace ForestOverlay.Data
         /// The file names of the spot's pinned attempts (empty with none).
         public HashSet<string> LoadPins(string anchorLabel)
         {
-            HashSet<string> pins = new HashSet<string>();
+            HashSet<string> pins;
+            TryLoadPins(anchorLabel, out pins);
+            return pins;
+        }
+
+        /// False (logged) when the file stands but could not be read: which attempts are pinned is not known then.
+        public bool TryLoadPins(string anchorLabel, out HashSet<string> pins)
+        {
+            pins = new HashSet<string>();
             try
             {
                 string path = Path.Combine(FolderFor(anchorLabel), "pinned.txt");
+                SafeFile.Recover(path);
                 if (File.Exists(path)) PinFile.Parse(File.ReadAllText(path), pins);
             }
-            catch (Exception ex) { _log.LogWarning("Could not read the pinned attempts: " + ex.Message); }
-            return pins;
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not read the pinned attempts: " + ex.Message);
+                return false;
+            }
+            return true;
         }
 
         /// Pins or unpins one run file (by its name); false (logged) when the file could not be written.
@@ -169,12 +182,13 @@ namespace ForestOverlay.Data
             try
             {
                 string dir = FolderFor(anchorLabel);
-                HashSet<string> pins = LoadPins(anchorLabel);
+                HashSet<string> pins;
+                if (!TryLoadPins(anchorLabel, out pins)) return false;
                 if (pinned) pins.Add(fileName); else pins.Remove(fileName);
                 string path = Path.Combine(dir, "pinned.txt");
                 if (pins.Count == 0) { if (File.Exists(path)) File.Delete(path); return true; }
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(path, PinFile.Write(pins));
+                SafeFile.WriteAllText(path, PinFile.Write(pins), new UTF8Encoding(false));
                 return true;
             }
             catch (Exception ex)

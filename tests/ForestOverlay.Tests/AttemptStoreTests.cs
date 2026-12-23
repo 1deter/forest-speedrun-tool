@@ -226,6 +226,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void PinsThatCouldNotBeReadAreKeptThroughAPin()
+        {
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            Assert.True(store.SetPinned("cave7", "a.run", true));
+            string path = Path.Combine(_root, "runs", "cave7", "pinned.txt");
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.False(store.TryLoadPins("cave7", out _));
+                Assert.False(store.SetPinned("cave7", "b.run", true));
+            }
+            Assert.Contains("a.run", store.LoadPins("cave7"));
+            Assert.True(store.SetPinned("cave7", "b.run", true));
+            Assert.Equal(2, store.LoadPins("cave7").Count);
+        }
+
+        [Fact]
         public void ClearGoldsRemovesTheCheckpointSegmentsAndUnfinishedRunsOnly()
         {
             string dir = SpotDir("cave7");

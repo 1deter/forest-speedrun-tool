@@ -200,7 +200,8 @@ namespace ForestOverlay.Modules
             Segment s = _timer.Segment;
             if (s == null) return;
             List<Attempt> mine = _timer.Attempts;
-            HashSet<string> pins = PinsOf(s);
+            HashSet<string> pins;
+            if (!_timer.Store.TryLoadPins(s.Id, out pins)) return;   // a pinned one could be among them: at the next finish
             _dropPinned.Clear();
             int compared = -1;
             for (int i = 0; i < mine.Count; i++)
