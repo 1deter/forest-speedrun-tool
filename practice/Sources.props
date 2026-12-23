@@ -84,6 +84,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/FireKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FullCapacityWatch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameConsole.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ConsoleCode.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameHudLines.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameSave.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GreebleKeeper.cs" />

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-338 prefixes from 1734 log calls.
+338 prefixes from 1735 log calls.
 
 ## `ActionRecorder`
 
@@ -866,11 +866,12 @@ Written by FullCapacityWatch.cs; warning.
 Meaning: The game's own console commands on the command line (T-1443): once a start, how many are offered and which are left out and why; then what each one run printed, and one that threw.
 Written by GameConsole.cs; info / warning.
 
+- warning `Game console: <_code.Trouble>.`
 - info `Game console: <_methods.Count> commands offered, <_left.Count> left out: <..>.`
-- warning `Game console: <m.Name> not read: <ex.Message>`
+- warning `Game console: <name> threw: <..>`
 - warning `Game console: <name> threw: <ex>`
-- warning `Game console: <name> threw: <why>`
 - info `Game console: <name>: <..>`
+- warning `Game console: TheForest.DebugConsole not found, none of the game's commands are offered.`
 
 ## `Game controls`
 

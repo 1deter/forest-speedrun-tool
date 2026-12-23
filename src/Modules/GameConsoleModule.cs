@@ -36,16 +36,19 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             _game = new GameConsole(ctx.Log);
+            DeclareOurs(ctx.Commands);
         }
 
         public override void Tick()
         {
             if (_game.Sorted) return;
             _game.Sort(Offer);
-            if (_game.Sorted) DeclareOurs(Ctx.Commands);
+            if (_game.Sorted) DeclareByGame(Ctx.Commands);
         }
 
         public override void Shutdown() { _game.Close(); }
+
+        public override void FeatureTurnedOff(Feature f) { if (f == Feature) _game.Close(); }   // the lamp with it
 
         // --- the game's -----------------------------------------------------------------------
 
@@ -100,12 +103,6 @@ namespace ForestOverlay.Modules
                 Args = ItemArgs, Run = delegate(IList<string> a) { return Give(a, -1); },
             });
             set.AddFound(this, 20, delegate(string q) { return CommandReader.FoundRows("give", true, q, Items(), 3); });
-            if (_game.Has("setstat"))
-                set.Add(this, 140, new CommandDef
-                {
-                    Name = "heal", Does = "Fill health, energy, food and water", Keywords = "stats full health",
-                    Run = delegate { return ByGame("setstat", "full", 1, "STATS FULL", "STATS NOT FILLED"); },
-                });
             set.Add(this, 200, new CommandDef
             {
                 Name = "speed", Does = "Game speed", Keywords = "timescale slow fast time", Examples = new[] { "speed 0.5" },
@@ -131,6 +128,17 @@ namespace ForestOverlay.Modules
                 },
                 Run = SetTime,
             });
+        }
+
+        // Ours that a command of the game's does: there when that one can run.
+        private void DeclareByGame(CommandSet set)
+        {
+            if (_game.Has("setstat"))
+                set.Add(this, 140, new CommandDef
+                {
+                    Name = "heal", Does = "Fill health, energy, food and water", Keywords = "stats full health",
+                    Run = delegate { return ByGame("setstat", "full", 1, "STATS FULL", "STATS NOT FILLED"); },
+                });
             if (_both.ContainsKey("enemies"))
                 set.Add(this, 220, new CommandDef
                 {

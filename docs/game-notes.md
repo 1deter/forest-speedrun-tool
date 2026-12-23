@@ -7180,7 +7180,7 @@ added to a GameObject that is not active, its `Awake` never runs, so it does
 not destroy itself, and its private commands can be invoked. `_caveLight`
 and `_checkDay` worked so; `_caveLight` leaves an inactive `CaveLight` under
 the player. By rule of the engine such a console starts no coroutine, and the
-fields `Awake` or the scene fills are empty: `Game/GameConsole` reads from
+fields `Awake` or the scene fills are empty: `Game/ConsoleCode` reads from
 each command's IL which ones need neither (T-1443).
 
 **No wireframe, trigger or collider view, and no freecam** — those are drawn by

@@ -102,6 +102,8 @@ namespace ForestOverlay.Data
             public bool Later;
             /// The first field of the console it reads that only its start, or the scene, fills ("" none).
             public string Field = "";
+            /// The first field it sets that the console's frame or window reads ("" none): there it is shown, or done.
+            public string Shown = "";
             /// Its code could not be read.
             public string Unread = "";
         }
@@ -112,7 +114,8 @@ namespace ForestOverlay.Data
             if (Array.IndexOf(Proven, method) >= 0) return null;
             if (f.Unread.Length > 0) return "not read: " + f.Unread;
             if (f.Later) return "goes on after the call";
-            return f.Field.Length > 0 ? "needs " + f.Field : null;
+            if (f.Field.Length > 0) return "needs " + f.Field;
+            return f.Shown.Length > 0 ? "left to the console's window: " + f.Shown : null;
         }
 
         /// The game's answer: its lines without the "$> " in front; `usage`: it only said how to write it.

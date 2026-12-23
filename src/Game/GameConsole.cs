@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using BepInEx.Logging;
 using ForestOverlay.Data;
-using HarmonyLib;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -18,18 +16,18 @@ namespace ForestOverlay.Game
     // never active: Awake does not run, and its commands (`_name`, one
     // argument) can be called. Proved live 2026-12-22 with _caveLight and
     // _checkDay. What such a console cannot do is go on after the call (a
-    // coroutine, Invoke) or use a field that Awake or the scene fills:
-    // Sort reads that from each command's IL, a few a frame, and only the
-    // rest are offered. A real console (the cheat on) is used when there is
-    // one.
+    // coroutine, Invoke), use a field that Awake or the scene fills, or show
+    // something in its own window: Game/ConsoleCode reads that from each
+    // command's IL, a few a frame, and only the rest are offered. A real
+    // console (the cheat on) is used when there is one.
     // ------------------------------------------------------------------
     internal sealed class GameConsole
     {
-        private const BindingFlags All = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-        private const int PerFrame = 2, Depth = 4;
+        private const int PerFrame = 2;
 
         private readonly ManualLogSource _log;
         private Type _type;
+        private ConsoleCode _code;
         private int _next;
         private float _lookAgain;
         private GameObject _holder;
@@ -37,7 +35,7 @@ namespace ForestOverlay.Game
         private bool _lightUsed;
         private readonly Dictionary<string, MethodInfo> _methods = new Dictionary<string, MethodInfo>();
         private readonly List<string> _lines = new List<string>(), _left = new List<string>();
-        private string _error;
+        private bool _failed;
 
         public GameConsole(ManualLogSource log) { _log = log; }
 
@@ -58,14 +56,21 @@ namespace ForestOverlay.Game
                 if (Time.unscaledTime < _lookAgain) return;
                 _lookAgain = Time.unscaledTime + 2f;
                 _type = GameBridge.FindGameType("TheForest.DebugConsole");
-                if (_type == null) return;
-                ReadWakes();
+                if (_type == null)
+                {
+                    if (GameBridge.FindGameType("PlayerStats") == null) return;   // the game's code is not there yet
+                    Sorted = true;
+                    _log.LogWarning("Game console: TheForest.DebugConsole not found, none of the game's commands are offered.");
+                    return;
+                }
+                _code = new ConsoleCode(_type, "UnityEngine.MonoBehaviour");
+                if (_code.Trouble.Length > 0) _log.LogWarning("Game console: " + _code.Trouble + ".");
             }
             for (int n = 0; n < PerFrame && _next < ConsoleCommands.Rows.Length; n++, _next++)
             {
                 string row = ConsoleCommands.Rows[_next], method = ConsoleCommands.MethodOf(row), name = ConsoleCommands.NameOf(method);
-                MethodInfo m = Method(method);
-                string fault = m == null ? "not found" : ConsoleCommands.Fault(method, Look(m));
+                MethodInfo m = _code.Command(method);
+                string fault = m == null ? "not found" : ConsoleCommands.Fault(method, _code.Look(m));
                 if (fault != null) { _left.Add(name + " (" + fault + ")"); continue; }
                 _methods[name] = m;
                 offer(row);
@@ -73,79 +78,6 @@ namespace ForestOverlay.Game
             if (_next < ConsoleCommands.Rows.Length) return;
             Sorted = true;
             _log.LogInfo("Game console: " + _methods.Count + " commands offered, " + _left.Count + " left out: " + string.Join(", ", _left.ToArray()) + ".");
-        }
-
-        private MethodInfo Method(string name)
-        {
-            foreach (MethodInfo m in _type.GetMethods(All))
-                if (m.Name == name && m.GetParameters().Length == 1) return m;
-            return null;
-        }
-
-        // The console's fields that its constructor fills, and those its start does.
-        private readonly HashSet<FieldInfo> _made = new HashSet<FieldInfo>(), _woken = new HashSet<FieldInfo>();
-
-        private void ReadWakes()
-        {
-            foreach (ConstructorInfo c in _type.GetConstructors(All)) Written(c, _made);
-            string[] wakes = { "Awake", "OnEnable", "Start" };
-            for (int i = 0; i < wakes.Length; i++)
-            {
-                MethodInfo m = _type.GetMethod(wakes[i], All, null, Type.EmptyTypes, null);
-                if (m != null) Written(m, _woken);
-            }
-        }
-
-        private void Written(MethodBase m, HashSet<FieldInfo> into)
-        {
-            try
-            {
-                foreach (KeyValuePair<OpCode, object> c in PatchProcessor.ReadMethodBody(m))
-                {
-                    FieldInfo f = c.Value as FieldInfo;
-                    if (f != null && f.DeclaringType == _type && c.Key == OpCodes.Stfld) into.Add(f);
-                }
-            }
-            catch (Exception ex) { _log.LogWarning("Game console: " + m.Name + " not read: " + ex.Message); }
-        }
-
-        private ConsoleCommands.Facts Look(MethodInfo m)
-        {
-            ConsoleCommands.Facts f = new ConsoleCommands.Facts();
-            List<FieldInfo> read = new List<FieldInfo>();
-            HashSet<FieldInfo> written = new HashSet<FieldInfo>();
-            try { Walk(m, f, read, written, new HashSet<MethodBase>(), 0); }
-            catch (Exception ex) { f.Unread = ex.GetType().Name; return f; }
-            for (int i = 0; i < read.Count && f.Field.Length == 0; i++)
-            {
-                FieldInfo r = read[i];
-                if (written.Contains(r) || _made.Contains(r)) continue;
-                if (_woken.Contains(r) || !r.FieldType.IsValueType) f.Field = r.Name;
-            }
-            return f;
-        }
-
-        // The command's code and that of the console's own methods it calls.
-        private void Walk(MethodBase m, ConsoleCommands.Facts f, List<FieldInfo> read, HashSet<FieldInfo> written, HashSet<MethodBase> seen, int depth)
-        {
-            if (!seen.Add(m) || m.IsAbstract) return;
-            foreach (KeyValuePair<OpCode, object> c in PatchProcessor.ReadMethodBody(m))
-            {
-                FieldInfo field = c.Value as FieldInfo;
-                if (field != null && field.DeclaringType == _type)
-                {
-                    if (c.Key == OpCodes.Stfld) written.Add(field);
-                    else if (c.Key == OpCodes.Ldfld || c.Key == OpCodes.Ldflda) read.Add(field);
-                    continue;
-                }
-                MethodBase to = c.Value as MethodBase;
-                if (to == null) continue;
-                // on another object it would do, but which one it is cannot be told here
-                if (to.DeclaringType == typeof(MonoBehaviour) && (to.Name.StartsWith("StartCoroutine", StringComparison.Ordinal) || to.Name.StartsWith("Invoke", StringComparison.Ordinal))) f.Later = true;
-                if (to.DeclaringType != _type) continue;
-                if (depth >= Depth) throw new InvalidOperationException("too deep");
-                Walk(to, f, read, written, seen, depth + 1);
-            }
         }
 
         // --- running one -----------------------------------------------------------------------
@@ -161,24 +93,22 @@ namespace ForestOverlay.Game
             if (on == null && !m.IsStatic) { answer = "no console"; return false; }
             if (name == "cavelight") _lightUsed = true;
             _lines.Clear();
-            _error = null;
+            _failed = false;
             Application.logMessageReceived += Heard;
             try { m.Invoke(on, new object[] { arg }); }
             catch (TargetInvocationException ex)
             {
-                Exception why = ex.InnerException ?? ex;
-                _error = why.Message;
-                _log.LogWarning("Game console: " + name + " threw: " + why);
+                _failed = true;
+                _log.LogWarning("Game console: " + name + " threw: " + (ex.InnerException ?? ex));
             }
-            catch (Exception ex) { _error = ex.Message; _log.LogWarning("Game console: " + name + " threw: " + ex); }
+            catch (Exception ex) { _failed = true; _log.LogWarning("Game console: " + name + " threw: " + ex); }
             finally { Application.logMessageReceived -= Heard; }
             // a list is long: whole in the log, its first line in the notice
             for (int i = 0; i < _lines.Count; i++) _log.LogInfo("Game console: " + name + ": " + _lines[i]);
             bool usage;
             answer = ConsoleCommands.Answer(_lines, out usage);
-            if (_error == null) return !usage;
-            bool none;
-            answer = ConsoleCommands.Answer(new[] { _error }, out none);
+            if (!_failed) return !usage;
+            answer = "the game could not do it, see the log";
             return false;
         }
 
@@ -186,8 +116,8 @@ namespace ForestOverlay.Game
 
         private void Heard(string text, string stack, LogType type)
         {
-            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) { if (_error == null) _error = text; }
-            else if (_lines.Count < LinesMax) _lines.Add(text);
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) _failed = true;
+            if (_lines.Count < LinesMax) _lines.Add(text);
         }
 
         private Component Console()
@@ -207,6 +137,7 @@ namespace ForestOverlay.Game
             _holder = null;
             _own = null;
             if (!_lightUsed) return;
+            _lightUsed = false;
             // the lamp _caveLight hangs on the player stays without it
             Component player = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Transform") as Component;
             Transform light = player != null ? player.transform.Find("CaveLight") : null;
