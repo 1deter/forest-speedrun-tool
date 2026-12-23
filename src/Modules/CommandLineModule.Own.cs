@@ -167,15 +167,16 @@ namespace ForestOverlay.Modules
         }
 
         // Not offered, though they can be typed: signs that need Shift (Unity has them as keys), and the keys
-        // that text, lists, replays and the zone editor use.
+        // that text, lists and replays use. Nor the mouse's buttons.
         private static bool Awkward(KeyCode k)
         {
+            if (k >= KeyCode.Mouse0 && k <= KeyCode.Mouse6) return true;
             switch (k)
             {
                 case KeyCode.Exclaim: case KeyCode.DoubleQuote: case KeyCode.Hash: case KeyCode.Dollar: case KeyCode.Ampersand:
                 case KeyCode.LeftParen: case KeyCode.RightParen: case KeyCode.Asterisk: case KeyCode.Plus: case KeyCode.Colon:
                 case KeyCode.Less: case KeyCode.Greater: case KeyCode.Question: case KeyCode.At: case KeyCode.Caret: case KeyCode.Underscore:
-                case KeyCode.Backspace: case KeyCode.UpArrow: case KeyCode.DownArrow: case KeyCode.LeftArrow: case KeyCode.RightArrow: case KeyCode.Mouse2:
+                case KeyCode.Backspace: case KeyCode.UpArrow: case KeyCode.DownArrow: case KeyCode.LeftArrow: case KeyCode.RightArrow:
                     return true;
             }
             return false;

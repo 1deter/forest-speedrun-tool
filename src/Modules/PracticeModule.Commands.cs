@@ -81,7 +81,7 @@ namespace ForestOverlay.Modules
             float v;
             bool rel;
             List<CommandArg> l = new List<CommandArg>();
-            if (CommandReader.TryCoord(first, out v, out rel) && CommandReader.Exact(first, Places()) == null)
+            if (CommandReader.TryCoord(first, out v, out rel) && !CommandReader.NameWithNumber(words, 1, Places()))
             {
                 l.Add(new CommandArg("x", ArgKind.Coord) { Hint = "~ is here, ~5 is 5 m further" });
                 l.Add(new CommandArg("y", ArgKind.Coord) { Hint = "Up. ~ is here, ~5 is 5 m higher" });

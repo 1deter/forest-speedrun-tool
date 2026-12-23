@@ -141,6 +141,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(fault, Names().Read(line, 0, false).Faults[0].Text);
         }
 
+        [Theory]
+        [InlineData("goto 2", false)]
+        [InlineData("goto 2 3 4", false)]
+        [InlineData("goto 2 ~ 4", false)]
+        [InlineData("goto 2 caves", true)]
+        [InlineData("goto 2 c", true)]
+        [InlineData("goto 5 caves", false)]
+        [InlineData("goto 7", true)]
+        public void APlaceMayStartWithANumber(string line, bool name)
+        {
+            List<CommandValue> places = new List<CommandValue> { new CommandValue("2 caves", ""), new CommandValue("7", "") };
+            Assert.Equal(name, CommandReader.NameWithNumber(line.Split(' '), 1, places));
+        }
+
         [Fact]
         public void ANameOnItsWayIsNoFault()
         {

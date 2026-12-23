@@ -80,11 +80,13 @@ namespace ForestOverlay.Tests
         [InlineData("scioneyeadaption", "$> Usage: scioneyeadaption <on|off>", true)]
         [InlineData("toggleocclusionculling", "$> Disabled occlusion culling", false)]
         [InlineData("listitems", "$> <b>12 items</b>", false)]
+        [InlineData("listitems", "$> 2 items|$> <b>rope</b> | 3|$> not found: 0", false)]
+        [InlineData("goto", "$> goto what?|$> usage: goto <name>", true)]
         [InlineData("listitems", "$> 12 items\n", false)]
         public void AnAnswerThatNothingWasDoneIsNotDone(string name, string line, bool not)
         {
             bool refused;
-            ConsoleCommands.Answer(name, new[] { line }, out refused);
+            ConsoleCommands.Answer(name, line.Replace("|$>", "\n$>").Split('\n'), out refused);
             Assert.Equal(not, refused);
         }
 

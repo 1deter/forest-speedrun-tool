@@ -428,6 +428,18 @@ namespace ForestOverlay.Data
                 && !float.IsNaN(v) && !float.IsInfinity(v);
         }
 
+        /// The number at `i` is a name of the list, or starts one there ("2 caves"): what follows is no number.
+        public static bool NameWithNumber(IList<string> words, int i, List<CommandValue> values)
+        {
+            if (Exact(words[i], values) != null) return true;
+            float v;
+            bool rel;
+            if (i + 1 >= words.Count || TryCoord(words[i + 1], out v, out rel)) return false;
+            for (int k = 0; k < values.Count; k++)
+                if (Plain(values[k].Text).StartsWith(words[i] + " ", StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
         /// A coordinate: a number, or ~ (here) with a number after it. `rel`: from here.
         public static bool TryCoord(string t, out float v, out bool rel)
         {

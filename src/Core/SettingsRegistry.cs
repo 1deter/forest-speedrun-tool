@@ -885,8 +885,8 @@ namespace ForestOverlay.Core
                 {
                     GUIContent c = s.ValueNow != null ? s.ValueNow() : null;
                     if (c != null && c.text.Length > 0) return c.text;
-                    // its page, which words the value, has not been drawn yet (the command line reads it from anywhere)
-                    return s.Def.Kind == SettingKind.Fraction && s.GetFloat != null ? SliderNumber.Format(s.ShownMin + s.GetFloat() * (s.ShownMax - s.ShownMin), 0) : "";
+                    // its page, which words the value, has not been drawn yet (the command line reads it from anywhere); each is a percentage
+                    return s.Def.Kind == SettingKind.Fraction && s.GetFloat != null ? SliderNumber.Format(s.ShownMin + s.GetFloat() * (s.ShownMax - s.ShownMin), 0) + "%" : "";
                 }
                 default: return "-";
             }

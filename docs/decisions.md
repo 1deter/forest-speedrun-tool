@@ -4071,7 +4071,8 @@ The thread's own calls where the mock left it open, his to change:
   its usage line) counts as not done, whatever it may have done besides.
 - A name of several words needs no quotes, and its words may come in any
   order: `open edit hud`, `give plane axe 2` for the item Axe Plane (T-1590).
-  Quotes still work, and what Tab fills in has them.
+  Quotes still work, and what Tab fills in has them. The exception is a key
+  of two words: `bind "keypad 5" help`, as the words after it are the command.
 - They need a loaded game, no load running and no run on. The four that
   destroy something (`save`, `clearsaveslot`, `clearallsettings`,
   `resetstatsandachievements`) ask for Enter twice and never run from a key.
