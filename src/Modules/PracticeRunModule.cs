@@ -286,6 +286,7 @@ namespace ForestOverlay.Modules
         {
             BuildEventLine();
             FlushLineOptions();
+            TickOnlineSwitch();
             RefreshTabText();
             RefreshLss();
             RefreshCheckpointText();
