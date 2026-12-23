@@ -127,6 +127,7 @@ namespace ForestOverlay.Modules
         private CommandOutcome Open(IList<string> a)
         {
             if (_window == null) return CommandOutcome.Not("TAB NOT OPENED", "no menu");
+            if (PanelOpen) TogglePanel();   // Shift + Enter: the tab takes the screen, whether the menu was open or not
             if (a[0] == EditHud) { _window.BeginHudEdit(); return CommandOutcome.Quiet; }
             List<OverlayModule> tabs = Host.Tabs();
             for (int i = 0; i < tabs.Count; i++)

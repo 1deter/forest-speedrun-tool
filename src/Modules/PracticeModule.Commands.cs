@@ -64,7 +64,7 @@ namespace ForestOverlay.Modules
             bool run = _runMode != null && _savestates != null && IsRunSpot(s);
             string not = null;
             if (run && Ctx.RunStart == null) not = "restart the game";
-            else if (Ctx.RunStart != null && Ctx.RunStart.Busy) not = NoticeRules.LoadRunning;
+            else if ((Ctx.RunStart != null && Ctx.RunStart.Busy) || (_savestates != null && _savestates.Busy)) not = NoticeRules.LoadRunning;
             else if (!run && !InPlay && !(_savestates != null && _savestates.HasStartState(s))) not = NoticeRules.LoadGameFirst;
             if (not != null) return CommandOutcome.Not("SPOT NOT LOADED", not);
             string why = BridgeRestart(s.Id);
