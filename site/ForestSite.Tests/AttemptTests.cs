@@ -1229,6 +1229,30 @@ public sealed class AttemptTests : IDisposable
     }
 
     /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").
+    [Fact]
+    public async Task SignInWho_NamesTheCodesRunner_WithoutSpendingIt()
+    {
+        string token = await Register(Runner);
+        var codeReq = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        codeReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        string code = (await (await Bare().SendAsync(codeReq)).Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+
+        for (int i = 0; i < 2; i++)   // asked twice: still good
+        {
+            var res = await Bare().PostAsJsonAsync("/api/signin/who", new { code });
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.False(res.Headers.Contains("Set-Cookie"));   // a question is no sign-in
+            var who = await res.Content.ReadFromJsonAsync<JsonObject>();
+            Assert.Equal(Runner, who["runner"].GetValue<string>());
+            Assert.False(string.IsNullOrEmpty(who["name"].GetValue<string>()));
+        }
+        Assert.Equal(HttpStatusCode.OK, (await Bare().PostAsJsonAsync("/api/signin", new { code })).StatusCode);
+
+        // Spent, made up, too long or missing: refused as /api/signin refuses it.
+        foreach (string bad in new[] { code, "fs_madeup", new string('a', 65), null })
+            Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/signin/who", new { code = bad })).StatusCode);
+    }
+
     private async Task<string> SignIn(string token)
     {
         var req = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");

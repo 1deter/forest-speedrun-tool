@@ -491,7 +491,10 @@ api.MapPost("/runner/rekey", async (HttpRequest req) =>
 // with its token and opens /signin#code; the page spends the code for a
 // browser session (an HttpOnly cookie, 30 days) that sees the runner's own
 // private attempts (T-0650). The code rides in the fragment, so it is in no
-// request line, log or referrer.
+// request line, log or referrer. Before it spends the code the page asks
+// /signin/who whose it is and the visitor whether to sign in as them: a link
+// somebody sent must not sign its reader in as the sender unasked.
+const string OldSignInLink = "This sign-in link is used or too old. Make a new one in the game: Settings > General > Runs on the website.";
 api.MapPost("/runner/signin", (HttpRequest req) =>
 {
     string runner = store.RunnerOf(Bearer(req));
@@ -521,13 +524,21 @@ api.MapPost("/runner/src", async (HttpContext ctx) =>
     store.LogAdmin("runner " + runner, "POST /api/runner/src (" + who.id + ")", 200);
     return Results.Json(new { linked = true, id = who.id, name = who.name });
 }).RequireRateLimiting("signin");
+api.MapPost("/signin/who", async (HttpContext ctx) =>
+{
+    SignInRequest body;
+    try { body = await ctx.Request.ReadFromJsonAsync<SignInRequest>(); }
+    catch { return Problem(400, "expected JSON { code }"); }
+    if (store.SignInCodeRunner(body?.code) is not { } runner) return Problem(400, OldSignInLink);
+    return Results.Json(new { runner, name = store.SrcOf(runner)?.name is { Length: > 0 } n ? n : store.RunnerName(runner) });
+}).RequireRateLimiting("signin");
 api.MapPost("/signin", async (HttpContext ctx) =>
 {
     SignInRequest body;
     try { body = await ctx.Request.ReadFromJsonAsync<SignInRequest>(); }
     catch { return Problem(400, "expected JSON { code }"); }
     if (store.UseSignInCode(body?.code) is not { } s)
-        return Problem(400, "This sign-in link is used or too old. Make a new one in the game: Settings > General > Runs on the website.");
+        return Problem(400, OldSignInLink);
     ctx.Response.Cookies.Append(SessionCookie, s.token, SessionCookieOptions(ctx.Request, Store.SessionLife));
     return Results.Json(new { runner = s.runner, name = store.RunnerName(s.runner) });
 }).RequireRateLimiting("signin");

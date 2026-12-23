@@ -314,6 +314,56 @@ def check_leaving(base, attempt, headed):
     return problems + ["exception: " + e for e in errors]
 
 
+def check_signin_link(base, headed):
+    """The game's link asks "Sign in as X?" before anybody is signed in:
+    CANCEL signs nobody in, SIGN IN does, a runner already in is not asked,
+    another runner's link asks again."""
+    from playwright.sync_api import sync_playwright
+    problems, errors, tokens = [], [], {}
+    for runner, name in (("r-00000000000000c1", "Link one"), ("r-00000000000000c2", "Link two")):
+        st, text = http(base, "POST", "/api/register", {"runner": runner, "name": name})
+        if st != 200:
+            return ["register %s: %d %s" % (name, st, text[:200])]
+        tokens[name] = json.loads(text)["token"]
+
+    with sync_playwright() as p:
+        browser = launch(p, headed)
+        page = browser.new_page()
+        page.set_default_timeout(WAIT_PAGE * 1000)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+
+        def follow(name):
+            code = json.loads(http(base, "POST", "/api/runner/signin", token=tokens[name])[1])["code"]
+            page.goto("about:blank")   # a link that only changes the fragment loads nothing
+            page.goto(base + "/signin#" + code)
+
+        def expect(step, heading, signed_in):
+            try:
+                page.wait_for_function("t => (document.querySelector('#view h1') || {}).textContent === t", arg=heading)
+            except Exception:
+                problems.append("%s: no heading %r but %r" % (step, heading, page.text_content("#view")[:120]))
+            who = page.evaluate("fetch('/api/me').then(r => r.json()).then(m => m.name)")
+            if who != signed_in:
+                problems.append("%s: signed in as %r, expected %r" % (step, who, signed_in))
+
+        try:
+            follow("Link one")
+            expect("the link", "Sign in as Link one?", None)
+            page.get_by_role("button", name="Cancel", exact=True).click()
+            expect("CANCEL", "Sign in", None)
+            follow("Link one")
+            page.locator("#view").get_by_role("button", name="Sign in", exact=True).click()
+            expect("SIGN IN", "Link one", "Link one")
+            follow("Link one")
+            expect("the same runner's link", "Link one", "Link one")
+            follow("Link two")
+            expect("another runner's link", "Sign in as Link two?", "Link one")
+        except Exception as e:
+            problems.append("did not run: " + str(e).splitlines()[0])
+        browser.close()
+    return problems + ["exception: " + e for e in errors]
+
+
 def compare_problems(before, after, marked):
     """The failures of /compare's two videos: `before` / `after` = per video
     { time, state, seen } when both had started and seconds later, one of them
@@ -471,6 +521,7 @@ def main(argv=None):
                     fails += publish_board(base)
                     results = check_pages(base, attempt, a.headed)
                     results.append(("pages left early", check_leaving(base, attempt, a.headed)))
+                    results.append(("/signin, the game's link", check_signin_link(base, a.headed)))
                     results.append(("/compare, playing", check_compare(base, a.headed)))
         finally:
             proc.terminate()
