@@ -1,0 +1,11 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : camFollowHead::LateUpdate
+
+=== camFollowHead::LateUpdate ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void camFollowHead::updateCamPosition()
+    IL_0006: ret
+
+
+# 1 match(es)

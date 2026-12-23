@@ -1,0 +1,34 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : FirstPersonCharacter::LockView
+
+=== FirstPersonCharacter::LockView ===
+    IL_0000: call System.Boolean BoltNetwork::get_isRunning()
+    IL_0005: brtrue IL_003e
+    IL_000a: ldarg.1
+    IL_000b: brfalse IL_003e
+    IL_0010: ldarg.0
+    IL_0011: call System.Boolean FirstPersonCharacter::get_Grounded()
+    IL_0016: brfalse IL_003e
+    IL_001b: ldarg.0
+    IL_001c: ldfld UnityEngine.Rigidbody FirstPersonCharacter::rb
+    IL_0021: callvirt System.Void UnityEngine.Rigidbody::Sleep()
+    IL_0026: ldarg.0
+    IL_0027: ldfld UnityEngine.Rigidbody FirstPersonCharacter::rb
+    IL_002c: ldc.i4.1
+    IL_002d: callvirt System.Void UnityEngine.Rigidbody::set_isKinematic(System.Boolean)
+    IL_0032: ldarg.0
+    IL_0033: ldfld UnityEngine.Rigidbody FirstPersonCharacter::rb
+    IL_0038: ldc.i4.0
+    IL_0039: callvirt System.Void UnityEngine.Rigidbody::set_useGravity(System.Boolean)
+    IL_003e: ldarg.0
+    IL_003f: ldc.i4.1
+    IL_0040: stfld System.Boolean FirstPersonCharacter::Locked
+    IL_0045: ldarg.0
+    IL_0046: ldc.i4.0
+    IL_0047: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_004c: call System.Void TheForest.Utils.Input::UnLockMouse()
+    IL_0051: ret
+
+
+# 1 match(es)

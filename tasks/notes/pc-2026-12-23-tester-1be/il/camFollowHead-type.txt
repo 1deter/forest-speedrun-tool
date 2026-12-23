@@ -1,0 +1,119 @@
+# assembly : Assembly-CSharp.dll
+# mode     : type
+# needle   : camFollowHead
+
+=== camFollowHead  :  UnityEngine.MonoBehaviour ===
+    field  TriggerCutScene cutScene
+    field  GameObject planeCrashHull
+    field  Transform headJnt
+    field  Single damp
+    field  Transform thisTr
+    field  Transform camTr
+    field  Transform planePos
+    field  Transform seatPos
+    field  Transform aislePos
+    field  Transform aislePosVR
+    field  Transform clientPos
+    field  playerScriptSetup setup
+    field  playerHitReactions reactions
+    field  SimpleMouseRotator mouse1
+    field  SimpleMouseRotator mouse2
+    field  Boolean oculus
+    field  Boolean flying
+    field  Boolean aisle
+    field  Boolean shakeBlock
+    field  Boolean followAnim
+    field  Vector3 playerCamPos
+    field  Vector3 ovrCamPos
+    field  Quaternion prevRotation
+    field  Vector3 startCamPos
+    field  Single offsetY
+    field  Single offsetZ
+    field  Boolean lockXCam
+    field  Boolean lockYCam
+    field  Boolean smoothLock
+    field  Boolean smoothUnLock
+    field  Boolean storePrevRot
+    field  Animation anim
+    field  Boolean reparent
+    field  Vector3 pos
+    field  Single introWeight
+    method Void .ctor()
+    method Void Awake()
+    method Void Start()
+    method Void OnEnable()
+    method Void checkPlayerControl()
+    method Void enableFollowAnim()
+    method Void disableFollowAnim()
+    method IEnumerator preCrashCameraShake()
+    method IEnumerator planeCameraShake()
+    method Void stopAllCameraShake()
+    method IEnumerator startFallingShake()
+    method IEnumerator startZipLineShake()
+    method Void Update()
+    method Void LateUpdate()
+    method Void updateCamPosition()
+    method Boolean vrAllowFollow()
+    method Void doCamFollow()
+    method Void disableFlying()
+    method Void enableMouseControl(Boolean on)
+    method Void enableAisle()
+
+=== camFollowHead/<preCrashCameraShake>c__Iterator0  :  System.Object ===
+    field  camFollowHead $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+=== camFollowHead/<planeCameraShake>c__Iterator1  :  System.Object ===
+    field  camFollowHead $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+=== camFollowHead/<startFallingShake>c__Iterator2  :  System.Object ===
+    field  camFollowHead $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+=== camFollowHead/<startZipLineShake>c__Iterator3  :  System.Object ===
+    field  camFollowHead $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+
+# 5 match(es)
