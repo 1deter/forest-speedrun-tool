@@ -27,8 +27,18 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn || Time.frameCount == _camTickFrame) return;
             _camTickFrame = Time.frameCount;
-            TickReplayCamera();
+            // A frame that fails keeps the triggers off (the timer took the failure for "no replay",
+            // so an armed spot could start under it); the next frame tries again, and Esc still ends it.
+            try { TickReplayCamera(); }
+            catch (System.Exception e)
+            {
+                if (ReferenceEquals(_camFailedFor, _camSource)) return;
+                _camFailedFor = _camSource;
+                Ctx.Log.LogWarning("Replay camera: a frame failed: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+            }
         }
+
+        private Attempt _camFailedFor;   // said once a run
         Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
         Segment IRunTimerListener.WatchedSpot { get { return _camOn && _watchTake ? _watchSpot : null; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }

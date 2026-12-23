@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1722 log calls.
+336 prefixes from 1726 log calls.
 
 ## `ActionRecorder`
 
@@ -2248,7 +2248,7 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: <..>.`
@@ -2260,6 +2260,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
 - warning `Replay camera: no copy of the player - <why>.`
+- warning `Replay camera: a frame failed: <..>: <e.Message> <e.StackTrace>`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
@@ -2295,6 +2296,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the run of '<id>' <..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
+- warning `Replay camera: ending it failed: <..>: <e.Message>`
 - info `Replay camera: hands put back - <note>.`
 
 ## `Replay cards`
@@ -2434,6 +2436,7 @@ Meaning: The world in a replay: the game's own time follows it and is let go at 
 Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
+- warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
@@ -2441,6 +2444,7 @@ Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs,
 - warning `Replay world: a chopped tree is shown as gone, <why>.`
 - info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now (<placed> pickup(s) by their scene object), <_trunks.Count> trunk(s) fall.<missing>`
 - info `Replay world: <Status>.`
+- warning `Replay world: putting the <what> back failed: <..>: <e.Message>`
 - warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
 - info `Replay world: the run recorded <changes> change(s) and <parts> moving part(s) of the world.`

@@ -227,6 +227,16 @@ namespace ForestOverlay.Modules
 
         public override void Failed()
         {
+            // The replay goes first and whole: the camera, the live enemies and the runner's body are
+            // held by parts that run on without this module (T-1360).
+            try { if (_camOn) EndReplayCamera("the module failed", ReplayEnd.Stay); }
+            catch (System.Exception e)
+            {
+                Ctx.Log.LogWarning("Replay camera: ending it failed: " + e.GetType().Name + ": " + e.Message);
+                _replayCam.End();
+                PlayerBodyHide.Show();
+                ReplayEnemies.Back();
+            }
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             ReleaseWorld();
             WorldPace.Release();

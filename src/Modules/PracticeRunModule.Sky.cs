@@ -116,10 +116,17 @@ namespace ForestOverlay.Modules
             _skyFor = _worldFor = null;
             _blackNow = false;
             _dialFor = null;
-            if (_dialShow != null) _dialShow.Clear();
-            if (_skyStage != null) _skyStage.Release();
-            if (_worldStage != null) _worldStage.Clear();
-            if (_partStage != null) _partStage.Clear();
+            // Each by itself: one that fails must not leave the others' changes in the world (T-1360).
+            if (_dialShow != null) PutBack("dial", _dialShow.Clear);
+            if (_skyStage != null) PutBack("sky", _skyStage.Release);
+            if (_worldStage != null) PutBack("world", _worldStage.Clear);
+            if (_partStage != null) PutBack("moving parts", _partStage.Clear);
+        }
+
+        private void PutBack(string what, System.Action step)
+        {
+            try { step(); }
+            catch (System.Exception e) { Ctx.Log.LogWarning("Replay world: putting the " + what + " back failed: " + e.GetType().Name + ": " + e.Message); }
         }
     }
 }
