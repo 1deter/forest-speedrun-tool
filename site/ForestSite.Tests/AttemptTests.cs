@@ -1481,9 +1481,9 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync("/api/me/best")).StatusCode);
         string token = await Register(Runner), token2 = await Register(Runner2);
         string mine = await SignIn(token), theirs = await SignIn(token2);
-        async Task<List<string>> Best(string cookie)
+        async Task<List<string>> Best(string cookie, string query = "")
         {
-            var r = await GetWithCookie("/api/me/best", cookie);
+            var r = await GetWithCookie("/api/me/best" + query, cookie);
             Assert.Equal(HttpStatusCode.OK, r.StatusCode);
             return (await r.Content.ReadFromJsonAsync<JsonArray>())!.Select(b =>
                 (string)b!["kind"] + "|" + (string)b["href"] + "|" + (string)b["name"] + "|" + (string)b["difficulty"] + "|" + (long)b["ms"] + "|" + (int)b["place"]).ToList();
@@ -1523,6 +1523,12 @@ public sealed class AttemptTests : IDisposable
             Assert.Single((await sent.Content.ReadFromJsonAsync<JsonObject>())!["added"]!.AsArray());
         }
         Assert.Equal(new[] { "run|/attempt/" + AId(2) + "|Any% - Normal||2600|2", "spot|/spot/s-0123456789ab|s-0123456789ab||1200|1" }, await Best(mine));
+        // A spot's own page asks for that spot alone, a new-game one's too.
+        foreach (string id in new[] { OwnRunData.SegmentId("any-normal"), "s-0123456789ab" })
+        {
+            Assert.Equal(new[] { "spot|/spot/" + id + "|" + id + "||1200|1" }, await Best(mine, "?spot=" + id));
+            Assert.Empty(await Best(theirs, "?spot=" + id));
+        }
     }
 
     [Fact]

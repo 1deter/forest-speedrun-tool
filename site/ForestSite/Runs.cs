@@ -678,7 +678,8 @@ public sealed class Runs
     /// A runner's best on every spot's current route (all their linked
     /// installs) with its place on the spot's board, for the account page. A
     /// new-game category's spot is left out: Attempts.BestOf has its board.
-    public IEnumerable<BestRun> BestOf(string runnerId)
+    /// `spot`: that one alone, whichever it is, for its own page.
+    public IEnumerable<BestRun> BestOf(string runnerId, string spot = null)
     {
         var persons = _store.Persons();
         string who = Store.PersonOf(persons, runnerId);
@@ -697,7 +698,7 @@ public sealed class Runs
         var current = new Dictionary<string, RouteRow>();
         foreach (RouteRow r in Routes(null))
             if (!current.TryGetValue(r.Segment, out RouteRow cur) || Newer(r, cur)) current[r.Segment] = r;
-        foreach (RouteRow r in current.Values.Where(x => theirs.Contains((x.Segment, x.Route)) && !IsNewGame(x.Segment)).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Segment, StringComparer.Ordinal))
+        foreach (RouteRow r in current.Values.Where(x => theirs.Contains((x.Segment, x.Route)) && (spot == null ? !IsNewGame(x.Segment) : x.Segment == spot)).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Segment, StringComparer.Ordinal))
         {
             // The board's own order (Spot): each person's best, fastest first.
             var board = RunsOn(r.Segment, r.Route).GroupBy(x => Store.PersonOf(persons, x.Runner))

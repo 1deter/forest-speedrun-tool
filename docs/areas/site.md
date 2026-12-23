@@ -73,7 +73,8 @@ packs).
 - `GET /api/me/best`: the signed-in runner's best run per board and spot,
   with its place (the account page). The spots `newgame-<category id>` (the
   tool saves a new-game category's runs there, bridge runs too) are in no
-  list a runner sees, only in `GET /api/admin/spots`. `DELETE /api/src/link` works from the
+  list a runner sees, only in `GET /api/admin/spots`; `?spot=<id>` gives
+  one spot's place, those too, for its own page. `DELETE /api/src/link` works from the
   site's sign-in too (UNLINK).
 
 ## Commands
