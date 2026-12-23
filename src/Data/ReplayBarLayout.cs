@@ -86,6 +86,29 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// How far the timeline rises above the mock's 10 px over the clock row, so a count under a
+        /// mark keeps 2 px from a key cap below it (T-1617): the count's digits, `font` px in a line of `line` px
+        /// from the track's bottom, end `ring` px of outline lower; the 22 px cap stands 3 px into its 28 px row.
+        public static float CountLift(float s, float font, float line, float ring)
+        {
+            float foot = line * 0.5f + font * 0.4f + ring, cap = (float)Math.Round(10f * s) + (float)Math.Round(3f * s);
+            return Math.Max(0f, (float)Math.Ceiling(foot + 2f - cap));
+        }
+
+        /// Whether a mark's label, `x` to `x + w`, comes closer than `gap` to the key row standing
+        /// at its height; it is drawn above the row then (T-1617).
+        public static bool LabelMeetsRow(float x, float w, float rowLeft, float rowRight, float gap)
+        {
+            return rowRight > rowLeft && x < rowRight + gap && x + w > rowLeft - gap;
+        }
+
+        /// Whether to log that the dial was not measured. A reading of the wrong place just after the
+        /// screen changed size is the game still moving its HUD: only one a second later counts (T-1617).
+        public static bool DialLineDue(int why, int whyLogged, bool wrongPlace, float sinceSize)
+        {
+            return why > 1 && why != whyLogged && !(wrongPlace && sinceSize < 0.9f);
+        }
+
         /// The least room left between the bar and the game's dial (1080 p).
         public const float DialGap = 14f;
 

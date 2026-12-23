@@ -132,7 +132,7 @@ namespace ForestOverlay.Modules
             int rows = Free.SplitCount;
             bool clockOnly = look == TimerLook.ClockOnly;
             float h = clockOnly ? TimerH + 8f : PadTop + TitleH + 6f + rows * RowH + TimerH + 6f;
-            float px = HudUi.PosX(_panelX.Value), py = HudUi.PosY(_panelY.Value);
+            float px = HudUi.PosX(_panelX.Value, w), py = HudUi.PosY(_panelY.Value);
             float x = px < 0f ? HudUi.VW - w - RightMargin : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
             float y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             GUIStyle st = Free.Running ? _timerStyle : _timerGrey;

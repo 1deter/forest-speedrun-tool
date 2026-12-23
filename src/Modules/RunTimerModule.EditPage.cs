@@ -284,7 +284,7 @@ namespace ForestOverlay.Modules
                 Rect p = _panelDrawn.width > 0f ? _panelDrawn : new Rect(ui.VW - 320f, 140f, 300f, 200f);
                 float y = p.yMax + 6f;
                 if (y > ui.VH - 60f) y = Mathf.Max(0f, p.y - 60f);
-                widgets.Detach(line, ui.ToRefX(p.x), ui.ToRefY(y), 2f);
+                widgets.DetachAt(line, p.x, y, 2f);
             }
             Ctx.Log.LogInfo("Splits panel: run timer on its own (the HUD's Run timer value).");
         }

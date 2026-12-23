@@ -182,7 +182,7 @@ namespace ForestOverlay.Modules
             _resWidth = c.Bind("Splits", "ResultsWidth", 640f, "Results panel width in pixels.");
             HudWidgets profiles = Host.Hud.Widgets;   // the HUD profile (T-0019)
             profiles.RegisterProfileEntry(_resultsCfg, null);
-            profiles.RegisterProfileEntry(_resX, null, ProfileUnit.X);
+            profiles.RegisterProfileX(_resX, _resWidth, 360f);
             profiles.RegisterProfileEntry(_resY, null, ProfileUnit.Y);
             profiles.RegisterProfileEntry(_resWidth, null, ProfileUnit.Size);
             // Its own choice (T-0253); it followed the splits' LRT column
