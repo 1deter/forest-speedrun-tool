@@ -121,6 +121,7 @@ namespace ForestOverlay.Modules
             try
             {
                 string path = SpotCachePath(cat);
+                SafeFile.Recover(path);   // the game closed while it was saved
                 if (File.Exists(path)) text = File.ReadAllText(path);
             }
             catch (Exception ex) { why = ex.Message; }
@@ -142,7 +143,7 @@ namespace ForestOverlay.Modules
                 {
                     string path = SpotCachePath(cat);
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
-                    File.WriteAllText(path, siteText);
+                    SafeFile.WriteAllText(path, siteText, new System.Text.UTF8Encoding(false));
                     _spotReadThisSession.Add(SpotKey(cat));
                 }
                 catch (Exception ex) { Ctx.Log.LogWarning("Run mode: the run spot's copy was not kept - " + ex.Message); }
