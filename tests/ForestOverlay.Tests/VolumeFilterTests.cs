@@ -278,6 +278,44 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, ShapePick.Step(rest, 0, 30, 2, true));
         }
 
+        // T-1066 after the PC check: a moving shape is hidden as an object; UNDO walks objects and places back in order.
+        [Fact]
+        public void UndoWalksObjectsAndPlacesInOrder()
+        {
+            ObjectHides h = new ObjectHides();
+            int at; string key;
+            Assert.True(h.Hide(7, "creepy / pushCollider"));
+            Assert.False(h.Hide(7, "creepy / pushCollider"));   // one row, however often it is clicked
+            h.HidPlace("=a/b@1 2 3");
+            Assert.True(h.Hide(9, "deer / body"));
+            Assert.Equal(1, h.Undo(1, out at, out key)); Assert.Equal(1, at); h.RemoveAt(at);
+            Assert.Equal(0, h.Undo(1, out at, out key)); Assert.Equal("=a/b@1 2 3", key);
+            Assert.Equal(1, h.Undo(0, out at, out key)); Assert.Equal(0, at); h.RemoveAt(at);
+            Assert.Equal(-1, h.Undo(0, out at, out key));
+            Assert.Equal(0, h.Undo(2, out at, out key));         // places saved in an earlier session:
+            Assert.Null(key);                                    // the newest saved one
+        }
+
+        // A row taken away (its x, its object gone) leaves the order: UNDO stops at what is still hidden.
+        [Fact]
+        public void UndoSkipsRowsAlreadyShown()
+        {
+            ObjectHides h = new ObjectHides();
+            int at; string key;
+            h.Hide(1, "A"); h.HidPlace("=p@0 0 0"); h.Hide(2, "B");
+            h.RemoveAt(1);                                       // B's row goes
+            Assert.Equal(0, h.Undo(1, out at, out key));         // the place, not A
+            Assert.Equal("=p@0 0 0", key);
+            Assert.Equal(1, h.Undo(0, out at, out key)); Assert.Equal(0, at);
+
+            ObjectHides g = new ObjectHides();
+            g.Hide(1, "A"); g.HidPlace("=p@0 0 0");
+            g.PlaceShown("=P@0 0 0");                            // the place's x
+            Assert.Equal(1, g.Undo(0, out at, out key)); Assert.Equal(0, at);
+            g.Clear();
+            Assert.Equal(-1, g.Undo(0, out at, out key));
+        }
+
         [Fact]
         public void LargestShapesKeepsARowPerShape()
         {

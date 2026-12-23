@@ -72,6 +72,14 @@ namespace ForestOverlay.Game
         /// The colliders a one-shape fragment hid in the last gather (the panel lights a HIDDEN row's).
         public readonly List<Collider> HiddenShapes = new List<Collider>();
 
+        /// The player (T-1066, PC check 2026-12-22): his own shapes are drawn as lines as before,
+        /// but the crosshair passes through them, LARGEST DRAWN leaves them out and they are not
+        /// filled (in noclip the camera sits inside them: the fill tinted the whole view).
+        public Transform Self;
+        /// Shapes hidden as objects this session, by instance id (Data/ObjectHides: one that moves).
+        public readonly Dictionary<int, bool> HiddenObjects = new Dictionary<int, bool>();
+        private readonly Dictionary<int, bool> _ownIds = new Dictionary<int, bool>();
+
         private const int MaxPick = 32;
         private readonly float[] _pickAt = new float[MaxPick];
         private readonly int[] _pickId = new int[MaxPick];
@@ -271,6 +279,8 @@ namespace ForestOverlay.Game
                 catch (Exception) { return; }
             }
 
+            _ownIds.Clear();
+            Transform self = Sample != null ? null : Self;
             bool byName = Exclude != null && Exclude.Length > 0;
             bool byPath = byName && VolumeFilter.NeedsPath(Exclude);
             bool byLayer = byName && VolumeFilter.NeedsLayer(Exclude);
@@ -298,6 +308,9 @@ namespace ForestOverlay.Game
                     largest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
                 }
                 if (MaxSize > 0f && largest > MaxSize) { HiddenBySize++; continue; }
+                if (HiddenObjects.Count > 0 && HiddenObjects.ContainsKey(c.GetInstanceID())) { HiddenByName++; continue; }
+                bool own = self != null && c.transform.IsChildOf(self);
+                if (own) _ownIds[c.GetInstanceID()] = true;
 
                 // Hidden as one shape: the place first (numbers), the path only on a match.
                 if (keys != null)
@@ -308,7 +321,7 @@ namespace ForestOverlay.Game
 
                 // Reading a Unity name allocates, so only when it is needed.
                 bool ranks = Largest.WouldRank(largest);
-                if (!byName && !ranks) { _found.Add(c); Shapes.Add(_found.Count - 1, largest); continue; }
+                if (!byName && !ranks) { _found.Add(c); if (!own) Shapes.Add(_found.Count - 1, largest); continue; }
 
                 string name = c.name;
                 if (byName)
@@ -319,7 +332,7 @@ namespace ForestOverlay.Game
                 }
 
                 _found.Add(c);
-                Shapes.Add(_found.Count - 1, largest);
+                if (!own) Shapes.Add(_found.Count - 1, largest);
                 if (ranks) Largest.Add(name, largest);
             }
 
@@ -327,7 +340,8 @@ namespace ForestOverlay.Game
             _foundIds.Clear();
             for (int i = 0; i < _found.Count; i++)
             {
-                _foundIds[_found[i].GetInstanceID()] = true;
+                int id = _found[i].GetInstanceID();
+                if (!_ownIds.ContainsKey(id)) _foundIds[id] = true;   // the crosshair picks among these
                 MeshCollider mc = _found[i] as MeshCollider;
                 if (mc != null) CheckMesh(mc);
             }
@@ -500,7 +514,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < _found.Count; i++)
                 {
                     Collider c = _found[i];
-                    if (c == null) continue;
+                    if (c == null || (_ownIds.Count > 0 && _ownIds.ContainsKey(c.GetInstanceID()))) continue;
                     GL.Color(c.isTrigger ? trigger : solid);
                     BoxCollider box = c as BoxCollider;
                     SphereCollider sphere = box == null ? c as SphereCollider : null;
@@ -535,7 +549,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < _meshDraws.Count; i++)
                 {
                     MeshCollider mc = _meshDraws[i];
-                    if (mc == null) continue;
+                    if (mc == null || (_ownIds.Count > 0 && _ownIds.ContainsKey(mc.GetInstanceID()))) continue;
                     Mesh mesh = mc.sharedMesh;
                     if (mesh == null) continue;
                     int want = mc.isTrigger ? 1 : 0;
