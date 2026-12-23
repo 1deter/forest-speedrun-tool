@@ -158,7 +158,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   in-game save asks for a slot). The run start owns the one timeout
   (180 s); until it ends, a Resume read the preset does not answer gets
   nothing, never the runner's slot (`Data/PresetServe`, tested; log
-  `TitleLoad: ... the runner's slot is not read; nothing loads.`).
+  `TitleLoad: ... the runner's slot is not read; nothing loads.`). A
+  start asked while another load runs (a death's reload, Continue) waits
+  for its end first (T-1560, gotcha 141).
 - **A new-game run spot** (T-0595; author 2026-12-09, T-0547 option A:
   standard categories start as the game's own new game). The spot file's
   `newgame = <difficulty> <plane spawn>` (`Normal planecrashPos14`;

@@ -293,7 +293,8 @@ concept before changing its feature. Where the code lives:
   *Automatically restart attempt on death* (the boss fight always
   restarts) and *Restart on the second death instead of the first*
   (`QuickLoadOnCapture` off); a stored spot choice reads as a reload there
-  (`DeathPlan.InEffect`). In run mode the death ends the attempt and the
+  (`DeathPlan.InEffect`). In run mode the death ends the attempt, stops its
+  clock (T-1561) and the
   next starts the way the run started (T-0617, author 2026-12-10): a
   new-game run skips the death and starts the same new game (its
   difficulty and spawn; Hard Survival too, as no save is reloaded); a run
