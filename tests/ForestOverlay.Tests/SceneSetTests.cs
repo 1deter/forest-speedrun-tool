@@ -103,14 +103,14 @@ namespace ForestOverlay.Tests
             raft.Way.End();
             Vector3 p = new Vector3(10, 0.5f, 2);
             Turn r = Turn.None;
-            Assert.True(s.Carry(raft.Id, 0.5f, 6f, 0.5f, ref p, ref r));
+            Assert.True(s.Carry(raft.Id, 0.5f, raft.Id, 6f, 0.5f, ref p, ref r));
             Assert.Equal(52f, p.x, 2);
             Assert.Equal(1.5f, p.y, 2);
             Assert.Equal(0f, p.z, 2);
             Assert.Equal(1f, Turn.Dot(r, quarter), 3);
-            Assert.True(s.Carry(raft.Id, 6f, 0.5f, 0.5f, ref p, ref r));
+            Assert.True(s.Carry(raft.Id, 6f, raft.Id, 0.5f, 0.5f, ref p, ref r));
             Assert.Equal(2f, p.z, 2);
-            Assert.False(s.Carry(hut.Id, 0f, 6f, 0.5f, ref p, ref r));
+            Assert.False(s.Carry(hut.Id, 0f, hut.Id, 6f, 0.5f, ref p, ref r));
             Assert.True(s.Sails(raft.Id));
             Assert.False(s.Sails(hut.Id));
             hut.Way.Add(1f, Vector3.zero, Turn.None);
@@ -132,19 +132,25 @@ namespace ForestOverlay.Tests
             SceneThing back = s.Begin("RaftBuilt", 32f, false, new Vector3(3, 0, 0), Turn.None);
             Vector3 p = new Vector3(20, 0, 1);
             Turn r = Turn.None;
-            Assert.True(s.Carry(raft.Id, 10f, 40f, 30f, ref p, ref r));
+            Assert.True(s.Carry(raft.Id, 10f, raft.Id, 40f, 30f, ref p, ref r));
             Assert.Equal(3f, p.x, 2);
             Assert.Equal(1f, p.z, 2);
             back.Way.Add(41f, new Vector3(3, 0, 0), Turn.None);
             back.Way.Add(45f, new Vector3(3, 0, 8), Turn.None);
             back.Way.End();
             p = new Vector3(20, 0, 1);
-            Assert.True(s.Carry(raft.Id, 10f, 45f, 30f, ref p, ref r));
+            Assert.True(s.Carry(raft.Id, 10f, raft.Id, 45f, 30f, ref p, ref r));
             Assert.Equal(9f, p.z, 2);
             // The game lights it before the raft is met again.
             p = new Vector3(20, 0, 1);
-            Assert.True(s.Move(raft.Id, 10f, back.Id, 31f, ref p, ref r));
+            Assert.True(s.Carry(raft.Id, 10f, back.Id, 31f, 30f, ref p, ref r));
             Assert.Equal(3f, p.x, 2);
+            Assert.Equal(1f, p.z, 2);
+            // The same save loaded again: on the raft of now, not where the first one back had gone.
+            s.Gone(back, 50f);
+            s.Begin("RaftBuilt", 51f, false, new Vector3(3, 0, 0), Turn.None);
+            p = new Vector3(20, 0, 1);
+            Assert.True(s.Carry(raft.Id, 10f, back.Id, 55f, 30f, ref p, ref r));
             Assert.Equal(1f, p.z, 2);
             // Another of that kind, nearer to the list's start but further off, is not taken for it.
             SceneSet two = new SceneSet();
@@ -153,7 +159,7 @@ namespace ForestOverlay.Tests
             two.Begin("RaftBuilt", 32f, false, new Vector3(12, 0, 0), Turn.None);
             two.Begin("RaftBuilt", 32f, false, new Vector3(3, 0, 0), Turn.None).Way.Add(33f, new Vector3(3, 0, 0), Turn.None);
             p = Vector3.zero;
-            Assert.True(two.Carry(old.Id, 10f, 40f, 30f, ref p, ref r));
+            Assert.True(two.Carry(old.Id, 10f, old.Id, 40f, 30f, ref p, ref r));
             Assert.Equal(3f, p.x, 2);
         }
 

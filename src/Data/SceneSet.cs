@@ -286,17 +286,12 @@ namespace ForestOverlay.Data
         }
 
         /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft,
-        /// and with the one a load has put in its place, within `reach`. False when the building never moved.
-        public bool Carry(int thing, float from, float to, float reach, ref Vector3 p, ref Turn r)
+        /// and with the one a load has put in its place, within `reach`. `onto`: the one of that name it is
+        /// known to stand on by then, met yet or not; else the same. False when the building never moved.
+        public bool Carry(int thing, float from, int onto, float to, float reach, ref Vector3 p, ref Turn r)
         {
-            int now = Standing(thing, to, reach);
-            return Move(thing, from, now >= 0 ? now : thing, to, ref p, ref r);
-        }
-
-        /// The same from one building onto another of its name, whether that one was met yet or not.
-        public bool Move(int thing, float from, int onto, float to, ref Vector3 p, ref Turn r)
-        {
-            SceneThing n = Things[thing], o = Things[onto];
+            int now = Standing(onto, to, reach);
+            SceneThing n = Things[thing], o = Things[now >= 0 ? now : onto];
             if (o.Name != n.Name) return false;
             if (n.Way.Keys.Count == 0 && o.Way.Keys.Count == 0) return false;
             Vector3 a, b;
