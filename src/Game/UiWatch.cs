@@ -181,15 +181,32 @@ namespace ForestOverlay.Game
         // The places of the cards from UiTrack.Extra on. Kept when the game builds its HUD anew: a card's number stays its own.
         private static readonly List<string> Extra = new List<string>();
 
+        // Those of them below the HUD's own icons: they are not read with these too.
+        private static readonly List<Transform> InIcons = new List<Transform>();
+
+        private static bool Own(int card, Transform t)
+        {
+            if (card != UiTrack.Icons) return false;
+            for (int i = 0; i < InIcons.Count; i++) if (InIcons[i] != null && t.IsChildOf(InIcons[i])) return true;
+            return false;
+        }
+
+        private static void NotOwn(int card, List<Component> found, List<uint> paths)
+        {
+            for (int k = found.Count - 1; k >= 0; k--) if (Own(card, found[k].transform)) { found.RemoveAt(k); paths.RemoveAt(k); }
+        }
+
         private static void FindExtra(object hud)
         {
+            InIcons.Clear();
+            GameObject icons = RootOf(hud, UiTrack.Icons);
             Camera gui = Field(hud, "GuiCamC") as Camera;
             if (gui == null) return;
             List<Transform> known = new List<Transform>();
             for (int i = UiTrack.Blueprint; i < UiTrack.Extra; i++)
             {
                 GameObject root = i != UiTrack.Icons ? RootOf(hud, i) : null;
-                if (root != null) known.Add(root.transform);
+                if (root != null && PromptWatch.FollowOn(root) != null) known.Add(root.transform);   // else it is no card
             }
             List<Component> all = PromptWatch.Followers(gui.transform);   // parents first
             int more = 0;
@@ -201,8 +218,12 @@ namespace ForestOverlay.Game
                 if (!own) continue;
                 known.Add(t);
                 string path = PathTo(gui.transform, t);
-                if (Extra.Contains(path)) continue;
-                if (Extra.Count < UiTrack.Extras) Extra.Add(path); else more++;
+                if (!Extra.Contains(path))
+                {
+                    if (Extra.Count >= UiTrack.Extras) { more++; continue; }
+                    Extra.Add(path);
+                }
+                if (icons != null && t.IsChildOf(icons.transform)) InIcons.Add(t);
             }
             if (more > 0) NotFound("room for " + more + " more");
         }
@@ -400,7 +421,7 @@ namespace ForestOverlay.Game
             {
                 Transform on = IconsOn[n];
                 bool has = false;
-                for (int i = UiTrack.Blueprint; i < All.Length && !has; i++) has = All[i] != null && All[i].Root != null && on.IsChildOf(All[i].Root.transform);
+                for (int i = UiTrack.Blueprint; i < All.Length && !has; i++) has = All[i] != null && All[i].Up && All[i].Root != null && on.IsChildOf(All[i].Root.transform);
                 if (has || !Said.Add(on.GetInstanceID())) continue;
                 Camera gui = Field(hud, "GuiCamC") as Camera;
                 if (_log != null) _log.LogInfo("Replay cards: a key on the HUD is not recorded, it stands on " + (gui != null && on.IsChildOf(gui.transform) ? PathTo(gui.transform, on) : on.name) + ".");
@@ -438,6 +459,7 @@ namespace ForestOverlay.Game
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
             Below(at, PathTo(c.Root.transform, at), found, paths);
+            NotOwn(card, found, paths);
             for (int k = found.Count - 1; k >= 0; k--)
                 for (int n = 0; n < c.Pieces.Length; n++)
                     if (ReferenceEquals(c.Pieces[n].C, found[k])) { found.RemoveAt(k); paths.RemoveAt(k); break; }
@@ -468,6 +490,7 @@ namespace ForestOverlay.Game
             Icons.Clear();
             IconsOn.Clear();
             PromptWatch.On(c.Root.transform, Icons, IconsOn);
+            for (int n = Icons.Count - 1; n >= 0; n--) if (Own(card, IconsOn[n])) { Icons.RemoveAt(n); IconsOn.RemoveAt(n); }
             for (int k = 0; k < c.Keys.Count; k++)
             {
                 Key key = c.Keys[k];
@@ -591,13 +614,7 @@ namespace ForestOverlay.Game
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
             Walk(root.transform, found, paths);
-            if (i == UiTrack.Icons)   // what of them stands on something in the world is a card of its own
-                for (int x = 0; x < Extra.Count; x++)
-                {
-                    GameObject own = RootAt(hud, Extra[x]);
-                    if (own == null || !own.transform.IsChildOf(root.transform)) continue;
-                    for (int k = found.Count - 1; k >= 0; k--) if (found[k].transform.IsChildOf(own.transform)) { found.RemoveAt(k); paths.RemoveAt(k); }
-                }
+            NotOwn(i, found, paths);
             c.Pieces = Pieces(found, paths);
             return c;
         }
