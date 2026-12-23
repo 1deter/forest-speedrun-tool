@@ -269,13 +269,24 @@ namespace ForestOverlay.Core
                 _log.LogWarning("Update download: v" + LatestVersion + " has no " + UpdateStaging.PracticeFile + " - the practice tools stay off until it has.");
                 yield break;
             }
+            // Not DOWNLOADED yet: the tab would offer the restart, and one
+            // taken now leaves the practice file behind at the old version.
+            State = Status.Downloading;
+            Message = "downloading v" + LatestVersion + "...";
+            IEnumerator pack = StagePracticeFile(pluginDllPath, sums);
+            while (pack.MoveNext()) yield return pack.Current;
+            State = Status.Staged;   // the run file's update stands, whatever became of it
+            Message = StagedMessage();
+        }
+
+        /// The update's practice file (PracticeUrl), staged beside the run file's; logs why not.
+        private IEnumerator StagePracticeFile(string pluginDllPath, Dictionary<string, string> sums)
+        {
             byte[] pack = null;
             IEnumerator fetchPack = FetchBytes(PracticeUrl, delegate(byte[] body) { pack = body; });
             while (fetchPack.MoveNext()) yield return fetchPack.Current;
             if (State == Status.Failed || pack == null || !IsDll(pack))
             {
-                State = Status.Staged;   // the run file's update stands
-                Message = StagedMessage();
                 _log.LogWarning("Update download: " + UpdateStaging.PracticeFile + " not downloaded (HTTP " + _lastResponseCode + ") - fetched again after the restart.");
                 yield break;
             }
