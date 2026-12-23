@@ -532,9 +532,11 @@ concept before changing its feature. Where the code lives:
   place goes back, and what the hands held and what was worn at WATCH (the
   rebreather, the warm suit; T-1135, T-1141), equipped from their own bag:
   the inventory is the runner's from WATCH again, item counts set back
-  before the hands are filled (author, 2026-12-22, T-1350; logs are not an
-  inventory item and stay the start's); health, stamina, energy, food and
-  water are the runner's from WATCH again (T-1181). The time of day,
+  before the hands are filled (author, 2026-12-22, T-1350), and the carried
+  logs (the game's own PutDown before the hands are filled, Lift after, one log
+  at a time, then the weapon the logs had put away is remembered again;
+  T-1351); bag upgrades stay the start's until SetMaxAmountBonus's IL is
+  read; health, stamina, energy, food and water are the runner's from WATCH again (T-1181). The time of day,
   weather and wind are the run's while it plays, and what the run took, cut
   or chopped is gone, notched or fallen, doors, lifts, fires, traps, rafts and what broke
   move as recorded, in the picture alone; at the end

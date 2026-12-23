@@ -47,10 +47,12 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
+        private List<string> _rememberedBefore;   // the hands' put-away memory at WATCH (T-1351)
         private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats and inventory they had
         private readonly PlayerKeep _statsInPlace = new PlayerKeep(); // the same for a replay that loaded no start
         private int _statsRestores;       // PlayerKeep.Restores when they were taken
         private PlayerKeep _itemsReturning;   // the watcher's items the last put-back gives back
+        private List<string> _rememberedReturning;   // and the hands' memory it writes back
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -149,14 +151,18 @@ namespace ForestOverlay.Modules
                 // you'd get your own inventory back"); the held items come back by Place.Hands.
                 string lost = _statsBefore.Take();
                 if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
+                // Carrying logs puts the weapon away into this memory, not the hands (HandsNow misses it):
+                // written back once the logs are lifted again, so dropping them brings it out (T-1351).
+                _rememberedBefore = _practice.RememberedHands();
                 // The replay before this one is still giving them back: what he has now is its start's (T-1349).
                 if (BagReturningNow())
                 {
                     _before.Hands = _savestates.HandsReturning;
+                    _rememberedBefore = _rememberedReturning;
                     if (_itemsReturning != null) _statsBefore.ItemsOf(_itemsReturning);
                 }
             }
-            else _statsBefore.Forget();
+            else { _statsBefore.Forget(); _rememberedBefore = null; }
             _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
             _spotBefore = atTitle ? null : _timer.Segment;
             _armSourceBefore = _timer.ArmSource;
@@ -483,10 +489,28 @@ namespace ForestOverlay.Modules
             _quietUntil = Time.frameCount + 2;
             if (_fromTitle) { StayAtStart(); return; }
             // The watcher's item counts go back between the start's hands put away and theirs filled
-            // (an item in the hand reads 0 in the bag's list; T-1350).
+            // (an item in the hand reads 0 in the bag's list; T-1350). The start's logs are dropped
+            // there too (Equip reads HasLogs), the watcher's lifted once the hands are filled, then the
+            // weapon the logs had put away is remembered again (T-1351).
             PlayerKeep items = _itemsReturning = _statsBefore.ItemsOnly();
-            Func<string> bag = items == null ? null : (Func<string>)delegate { return items.RestoreItems(); };
-            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag) + ".");
+            List<string> remembered = _rememberedReturning = _rememberedBefore;
+            _rememberedBefore = null;
+            Func<string> bag = items == null ? null : (Func<string>)delegate
+            {
+                string down = items.LogsDown();
+                string counts = items.RestoreItems();
+                return down.Length > 0 ? counts + ", " + down : counts;
+            };
+            Func<string> logs = items == null ? null : (Func<string>)delegate
+            {
+                string up = items.LogsUp();
+                // Whenever logs are carried again, lifted now or kept from the start: never with every
+                // Lift refused (the weapon would wait on a drop that cannot come).
+                if (remembered == null || remembered.Count == 0 || !items.CarriesTakenLogs()) return up;
+                string set = _practice.RememberHands(remembered) + " remembered hand(s) set back";
+                return up.Length > 0 ? up + ", " + set : set;
+            };
+            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
             ArmAgain();

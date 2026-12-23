@@ -120,9 +120,16 @@ namespace ForestOverlay.Modules
             return hands;
         }
 
+        /// The inventory's memory of what the hands held before a put-away (PreviousHeld entries,
+        /// `_equipmentSlotsPrevious`): the weapon carrying logs put away; null when unknown.
+        public List<string> RememberedHands() { return _bridge.Resolve() ? _bridge.PreviousHeld() : null; }
+
+        /// Writes RememberedHands() entries back; how many slots were set.
+        public int RememberHands(List<string> entries) { return _bridge.Resolve() ? _bridge.SetPreviousHeld(entries) : 0; }
+
         /// Puts `hands` (HandsNow) back in the hands, what else they hold away.
         /// `beforeEquip`: see SavestateBridge.HandsBack.
-        public void PutHandsBack(List<int> hands, Func<string> beforeEquip = null)
+        public void PutHandsBack(List<int> hands, Func<string> beforeEquip = null, Func<string> afterEquip = null)
         {
             if (hands == null) return;
             Func<bool> older = OlderThanNewest();
@@ -133,7 +140,7 @@ namespace ForestOverlay.Modules
             Ctx.Runner.StartCoroutine(Late(HandsBackUntilDone(stale, _bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
             {
                 Ctx.Log.LogInfo("Replay camera: hands put back - " + note + ".");
-            }, beforeEquip))));
+            }, beforeEquip, afterEquip))));
         }
 
         // The put-back under way, by its own "no longer wanted"; null = none.
