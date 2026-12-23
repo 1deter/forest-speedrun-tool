@@ -750,6 +750,9 @@ namespace ForestOverlay.Modules
         // the cursor is never unlocked and no input is taken (T-0752).
         public override void DrawScreen()
         {
+            // A replay shows its timer, inputs and bar alone (mock T-0712-modes rp); the finish screen
+            // stays off one by itself (RunResultsModule.Finished).
+            if (Ctx.Replay != null && Ctx.Replay.On) return;
             float now = Time.unscaledTime;
             bool peek = _peeking;
             bool toast = _notice.Visible(now);
