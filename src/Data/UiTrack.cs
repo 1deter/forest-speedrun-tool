@@ -106,19 +106,19 @@ namespace ForestOverlay.Data
         {
             public int Card;
             public uint Path;
-            internal readonly List<Change> Changes = new List<Change>();
+            internal readonly KeyList<Change> Changes = new KeyList<Change>(4);
         }
 
         public readonly List<Widget> Widgets = new List<Widget>();
-        public readonly List<UiState> States = new List<UiState>();
+        public readonly KeyList<UiState> States = new KeyList<UiState>(4);
         internal readonly List<string> StateLines = new List<string>();
-        internal readonly List<Change> Changes = new List<Change>(), Moves = new List<Change>();
-        private readonly List<Change>[] _places = new List<Change>[Cards];
+        internal readonly KeyList<Change> Changes = new KeyList<Change>(4), Moves = new KeyList<Change>(4);
+        private readonly KeyList<Change>[] _places = new KeyList<Change>[Cards];
         private readonly Dictionary<string, int> _known = new Dictionary<string, int>();
 
         public UiTrack()
         {
-            for (int i = 0; i < Cards; i++) _places[i] = new List<Change>();
+            for (int i = 0; i < Cards; i++) _places[i] = new KeyList<Change>(4);
         }
 
         public bool Empty { get { return Changes.Count == 0; } }
@@ -161,7 +161,7 @@ namespace ForestOverlay.Data
         public void Place(float t, int card, Vector3 p)
         {
             p = new Vector3(ActorSet.Q(p.x, 10000f), ActorSet.Q(p.y, 10000f), ActorSet.Q(p.z, 1000f));
-            List<Change> own = _places[card];
+            KeyList<Change> own = _places[card];
             if (Moves.Count >= MaxChanges || (own.Count > 0 && (own[own.Count - 1].P - p).sqrMagnitude < 1e-8f)) return;
             AddPlace(ActorSet.KeyTime(t), card, p);
         }
@@ -177,7 +177,7 @@ namespace ForestOverlay.Data
         private void Set(float t, int widget, int state)
         {
             if (widget < 0 || widget >= Widgets.Count || Changes.Count >= MaxChanges) return;
-            List<Change> own = Widgets[widget].Changes;
+            KeyList<Change> own = Widgets[widget].Changes;
             if ((own.Count > 0 ? own[own.Count - 1].State : -1) == state) return;
             Change c = new Change();
             c.T = t;
@@ -202,7 +202,7 @@ namespace ForestOverlay.Data
         /// The state (a number in States) a piece is drawn in at t; -1 = not drawn.
         public int StateAt(int widget, float t)
         {
-            List<Change> own = Widgets[widget].Changes;
+            KeyList<Change> own = Widgets[widget].Changes;
             int at = Last(own, t);
             return at >= 0 && own[at].State < States.Count ? own[at].State : -1;
         }
@@ -220,7 +220,7 @@ namespace ForestOverlay.Data
             return false;
         }
 
-        private static int Last(List<Change> own, float t)
+        private static int Last(KeyList<Change> own, float t)
         {
             int lo = 0, hi = own.Count;
             while (lo < hi)
@@ -266,13 +266,13 @@ namespace ForestOverlay.Data
                 if (p[3].Length == 0) n = -1;
                 else if (!int.TryParse(p[3], NumberStyles.None, inv, out n)) return;
                 if (of >= Widgets.Count) return;
-                List<Change> own = Widgets[of].Changes;
+                KeyList<Change> own = Widgets[of].Changes;
                 if (own.Count == 0 || own[own.Count - 1].T <= t) Set(t, of, n);
                 return;
             }
             float x, y, z;
             if (p[0] != "up" || p.Length < 6 || of >= Cards || Moves.Count >= MaxChanges || !UiState.N(p[3], out x) || !UiState.N(p[4], out y) || !UiState.N(p[5], out z)) return;
-            List<Change> places = _places[of];
+            KeyList<Change> places = _places[of];
             if (places.Count == 0 || places[places.Count - 1].T <= t) AddPlace(t, of, new Vector3(x, y, z));
         }
     }

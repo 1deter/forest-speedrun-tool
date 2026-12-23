@@ -1,4 +1,5 @@
 using System.Text;
+using System.Linq;
 using ForestOverlay.Data;
 using UnityEngine;
 using Xunit;
@@ -106,7 +107,7 @@ namespace ForestOverlay.Tests
                 s.Add(Beam, On | Lit, level);
                 fx.Add(fx.Keys.Count, s);
             }
-            Assert.Equal(new[] { 0.35f, 0.2f, 0.04f, 0f }, fx.Keys.ConvertAll(k => k.Level).ToArray());
+            Assert.Equal(new[] { 0.35f, 0.2f, 0.04f, 0f }, fx.Keys.Select(k => k.Level).ToArray());
         }
 
         [Fact]

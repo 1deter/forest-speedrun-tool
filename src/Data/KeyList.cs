@@ -25,6 +25,13 @@ namespace ForestOverlay.Data
 
         private T[][] _blocks = new T[4][];
         private int _count;
+        private readonly int _first;
+
+        public KeyList() : this(Block) { }
+
+        /// `first`: a list that mostly stays short begins with that many (a power of two) and
+        /// doubles up to one block.
+        public KeyList(int first) { _first = first; }
 
         public int Count { get { return _count; } }
         public bool IsReadOnly { get { return false; } }
@@ -47,8 +54,10 @@ namespace ForestOverlay.Data
         {
             int b = _count >> Bits;
             if (b == _blocks.Length) Array.Resize(ref _blocks, b * 2);
-            if (_blocks[b] == null) _blocks[b] = new T[Block];
-            _blocks[b][_count & Mask] = item;
+            int at = _count & Mask;
+            if (_blocks[b] == null) _blocks[b] = new T[b == 0 ? _first : Block];
+            else if (at == _blocks[b].Length) Array.Resize(ref _blocks[b], at * 2);
+            _blocks[b][at] = item;
             _count++;
         }
 

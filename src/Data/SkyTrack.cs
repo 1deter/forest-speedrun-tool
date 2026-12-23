@@ -24,7 +24,7 @@ namespace ForestOverlay.Data
         public const float MaxSpan = 60f;
 
         public readonly string Name;
-        public readonly List<SkyKey> Keys = new List<SkyKey>();
+        public readonly KeyList<SkyKey> Keys = new KeyList<SkyKey>(4);
         private readonly float _tol;
         private SkyKey _last;       // the newest reading
         private bool _open;         // it is not a key yet
@@ -130,7 +130,7 @@ namespace ForestOverlay.Data
         public const int MaxChanges = 5000;
 
         public readonly List<SkyLine> Lines = new List<SkyLine>();
-        public readonly List<SkyChange> Changes = new List<SkyChange>();
+        public readonly KeyList<SkyChange> Changes = new KeyList<SkyChange>(4);
         private float _clock;
         private bool _clockOn;
 

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1722 log calls.
+336 prefixes from 1723 log calls.
 
 ## `ActionRecorder`
 
@@ -2416,6 +2416,7 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 - info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
 - info `Replay sounds: the replay ended - <_played> played<..>.`
 - info `Replay sounds: <Status>.`
+- warning `Replay sounds: <call> failed (<..>: <e.Message>), asked by reflection from now on.`
 - warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`

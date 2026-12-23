@@ -79,9 +79,9 @@ namespace ForestOverlay.Data
         /// Out of the hand this long, a thing's animator begins again.
         public const float Gap = 0.2f;
 
-        public readonly List<HeldClips> Clips = new List<HeldClips>();
-        public readonly List<HeldMap> Maps = new List<HeldMap>();
-        public readonly List<HeldFilm> Films = new List<HeldFilm>();
+        public readonly KeyList<HeldClips> Clips = new KeyList<HeldClips>(4);
+        public readonly KeyList<HeldMap> Maps = new KeyList<HeldMap>(4);
+        public readonly KeyList<HeldFilm> Films = new KeyList<HeldFilm>(4);
 
         // --- recording ---------------------------------------------------------
 

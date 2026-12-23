@@ -10,7 +10,7 @@ namespace ForestOverlay.Tests
     // T-1230: what each replay kind recorded is the same after a pack, for the text and for what is read out of it.
     public class EveryKindTests
     {
-        private static string Text(int seconds)
+        internal static string Text(int seconds)
         {
             StringBuilder sb = new StringBuilder("anchor|x\nrecorded|2026-12-22T11:00:00.0000000Z\nduration|" + seconds + ".000\n");
             for (int i = 0; i <= seconds; i++) sb.Append("s|" + i + ".000|" + i + ".000|0.000|0.000|1.000\n");

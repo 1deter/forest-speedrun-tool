@@ -56,7 +56,7 @@ namespace ForestOverlay.Data
         private const float MaxOpenSeconds = 1f; // readings held between two keys
         private const int MaxOpen = 240;         // the same at any frame rate
 
-        public readonly List<PathKey> Keys = new List<PathKey>();
+        public readonly KeyList<PathKey> Keys = new KeyList<PathKey>(4);
         private List<PathKey> _open;             // readings since the last key
 
         /// One reading; times go up.
@@ -168,7 +168,7 @@ namespace ForestOverlay.Data
         public readonly MovePath Path = new MovePath();
         /// How many parts its states speak of; 0 = no state kept.
         public int Parts;
-        public readonly List<PropState> States = new List<PropState>();
+        public readonly KeyList<PropState> States = new KeyList<PropState>(4);
 
         /// The parts seen at t. False when none was kept.
         public bool SeenAt(float t, out ulong seen)

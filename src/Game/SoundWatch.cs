@@ -75,9 +75,11 @@ namespace ForestOverlay.Game
         private static int _stopped;
         private static FieldInfo _position, _x, _y, _z;
         private static float _askAt;
+        private static ManualLogSource _log;
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
+            _log = log;
             try
             {
                 const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -126,6 +128,11 @@ namespace ForestOverlay.Game
                 _stateFast = FastOut.Value<int>(state);
             }
             catch (Exception) { }   // Slow() names what is left
+        }
+
+        private static void Dropped(string call, Exception e)
+        {
+            if (_log != null) _log.LogWarning("Replay sounds: " + call + " failed (" + e.GetType().Name + ": " + e.Message + "), asked by reflection from now on.");
         }
 
         // Which calls still make garbage, for the log.
@@ -217,7 +224,7 @@ namespace ForestOverlay.Game
             {
                 int now;
                 try { return _stateFast(instance, out now) == 0 && now != _stopped; }
-                catch (Exception) { _stateFast = null; }   // the old way answers, or says why not
+                catch (Exception e) { _stateFast = null; Dropped("getPlaybackState", e); }   // the old way answers, or says why not
             }
             object state = _state.On(instance);
             return Convert.ToInt32(_state.Result) == 0 && state != null && state.ToString() != "STOPPED";
@@ -229,7 +236,7 @@ namespace ForestOverlay.Game
             {
                 Vector3 v;
                 try { _placeFast(instance, out v.x, out v.y, out v.z); return v; }
-                catch (Exception) { _placeFast = null; }
+                catch (Exception e) { _placeFast = null; Dropped("get3DAttributes", e); }
             }
             object a = _place.On(instance);
             if (_position == null)
@@ -250,7 +257,7 @@ namespace ForestOverlay.Game
             {
                 object d;
                 try { _descriptionFast(instance, out d); return d; }
-                catch (Exception) { _descriptionFast = null; }
+                catch (Exception e) { _descriptionFast = null; Dropped("getDescription", e); }
             }
             return _description.On(instance);
         }
@@ -264,7 +271,7 @@ namespace ForestOverlay.Game
             if (_idFast != null && d != null)
             {
                 try { if (_idFast(d, out id) != 0) id = Guid.Empty; }
-                catch (Exception) { _idFast = null; id = Guid.Empty; }
+                catch (Exception e) { _idFast = null; id = Guid.Empty; Dropped("getID", e); }
                 if (id != Guid.Empty && ById.TryGetValue(id, out k)) return k;
             }
             string path = _path.On(d) as string;

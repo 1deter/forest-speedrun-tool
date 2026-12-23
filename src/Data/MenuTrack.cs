@@ -45,7 +45,7 @@ namespace ForestOverlay.Data
         public const int MaxChanges = 200000;
 
         private readonly List<Change>[] _of = new List<Change>[Known.Length];
-        private readonly List<int> _order = new List<int>();   // the channel of each change, as they came
+        private readonly KeyList<int> _order = new KeyList<int>(4);   // the channel of each change, as they came
 
         public MenuTrack()
         {
@@ -168,7 +168,7 @@ namespace ForestOverlay.Data
             public bool Ok;
             public float X, Y;
         }
-        private readonly List<Spot> _spots = new List<Spot>();
+        private readonly KeyList<Spot> _spots = new KeyList<Spot>(4);
 
         /// Where the cursor was at t. False when there was none.
         public bool CursorAt(float t, out float x, out float y)
@@ -206,7 +206,7 @@ namespace ForestOverlay.Data
             public Vector3 P;
             public Turn R;
         }
-        private readonly List<Held> _held = new List<Held>();
+        private readonly KeyList<Held> _held = new KeyList<Held>(4);
 
         /// Where the open book was at t. Between two places close in time it
         /// goes evenly; after a longer stay it was where it was last.

@@ -32,8 +32,8 @@ namespace ForestOverlay.Data
         public readonly List<BloodKey> Blood = new List<BloodKey>();
 
         /// The times of every pose, a hold's too; and which bones it moved.
-        internal readonly List<float> Times = new List<float>();
-        internal readonly List<int[]> Moved = new List<int[]>();
+        internal readonly KeyList<float> Times = new KeyList<float>(4);
+        internal readonly KeyList<int[]> Moved = new KeyList<int[]>(4);
         internal float LastRead;
 
         public bool ShownAt(float t) { return t >= From && t < Until; }
