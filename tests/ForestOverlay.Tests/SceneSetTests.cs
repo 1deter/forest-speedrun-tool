@@ -140,6 +140,23 @@ namespace ForestOverlay.Tests
             Assert.Equal(level, new SceneGroup { Far = new[] { 20f, 70f } }.Sure((float)distance, 6f));
         }
 
+        /// A blueprint and the building made of it stand in one place, for a moment both.
+        [Fact]
+        public void AFinishedBuildingIsNotItsBlueprint()
+        {
+            Vector3 p = new Vector3(1, 2, 3);
+            SceneSet s = new SceneSet();
+            SceneThing blueprint = s.Begin("Ghost_Cross", 5f, true, p, Turn.None);
+            s.Gone(blueprint, 20.03f);
+            Assert.Equal(0, s.ThingAt(null, p, 5f, 0.3f, false));
+            Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));      // the finished one is not in the run
+            blueprint.Until = float.MaxValue;
+            Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));      // nor when the recording stopped before
+            s.Gone(blueprint, 20.03f);
+            s.Begin("Cross_Built", 20f, true, p, Turn.None);
+            Assert.Equal(1, s.ThingAt(null, p, 20f, 0.3f, true));
+        }
+
         [Fact]
         public void ALevelTheRunNeverSawIsTheNextFinerOne()
         {

@@ -249,9 +249,17 @@ namespace ForestOverlay.Data
         /// Whether the piece's first key says how it was when its building was met: it was so before, too.
         public bool Found(SceneKey first) { return first.T <= Things[Pieces[first.Piece].Thing].From + 0.0011f; }
 
+        private const float AtOnce = 0.5f;
+
+        /// It goes at t: a blueprint as its building is finished.
+        public static bool EndsAt(SceneThing n, float t) { return System.Math.Abs(n.Until - t) <= AtOnce; }
+
         /// Which building of the run stood there when something of it was recorded: the nearest of
         /// that name whose middle is within `reach` of `p`, there at t or put up just then. -1: none.
-        public int ThingAt(string name, Vector3 p, float t, float reach)
+        public int ThingAt(string name, Vector3 p, float t, float reach) { return ThingAt(name, p, t, reach, false); }
+
+        /// `finished`: the one that was made at t, not the blueprint that stood in the same place until then.
+        public int ThingAt(string name, Vector3 p, float t, float reach, bool finished)
         {
             int best = -1;
             float near = reach * reach;
@@ -259,6 +267,7 @@ namespace ForestOverlay.Data
             {
                 SceneThing n = Things[i];
                 if (name != null && n.Name != name || n.Until <= t - 0.5f || n.New && n.From > t + 3f) continue;
+                if (finished && (!n.New || n.From < t - AtOnce || EndsAt(n, t))) continue;
                 Vector3 at;
                 Turn r;
                 if (!n.Way.At(t, out at, out r)) at = n.P;

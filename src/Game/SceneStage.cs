@@ -45,6 +45,7 @@ namespace ForestOverlay.Game
             public GameObject Go;
             public int[] Pieces;
             public bool Up;
+            public float Until;           // its end in the run, or when the building of this blueprint was finished
         }
 
         // A skin as it was found: what Unity works out anew from a mesh is kept too.
@@ -97,6 +98,7 @@ namespace ForestOverlay.Game
                 if (!n.Whole) continue;
                 Holder h = _things[i] = new Holder();
                 h.Of = n;
+                h.Until = n.Until;
                 h.Go = new GameObject("ForestOverlay_Building");
                 h.Go.SetActive(false);
                 h.Go.transform.position = n.P;
@@ -135,7 +137,15 @@ namespace ForestOverlay.Game
             }
             _covered = new bool[run.Buildings.Count];
             _modelled = new bool[run.Buildings.Count];
-            for (int i = 0; i < _covered.Length; i++) _covered[i] = Covered(_set.ThingAt(null, run.Buildings[i].P, run.Buildings[i].T, SamePlace)) || CameThere(run.Buildings[i]);
+            for (int i = 0; i < _covered.Length; i++)
+            {
+                RunBuilding b = run.Buildings[i];
+                bool built = b.State == RunBuilding.Built;
+                _covered[i] = Covered(_set.ThingAt(null, b.P, b.T, SamePlace, built)) || CameThere(b);
+                // The recording can have stopped before the blueprint went: the finished one's model takes its place.
+                for (int k = 0; built && !_covered[i] && k < _things.Length; k++)
+                    if (_things[k] != null && _things[k].Of.From <= b.T && _things[k].Until > b.T && (_things[k].Of.P - b.P).sqrMagnitude <= AnyKind * AnyKind) _things[k].Until = b.T;
+            }
             FindOwn();
             _last = float.MinValue;
             _log.LogInfo("Replay buildings: " + things + " of the run's " + _things.Length + " building(s) with " + _shown.Length + " mesh(es) made in " +
@@ -177,6 +187,7 @@ namespace ForestOverlay.Game
                 Vector3 p;
                 Turn r;
                 SceneThing n = _set.Things[_set.Pieces[i].Thing];
+                if (SceneSet.EndsAt(n, b.T)) continue;   // the last log of its blueprint
                 if (!n.Way.At(k.T, out p, out r)) { p = n.P; r = n.R; }
                 if ((p + QuaternionOf(r) * k.P - middle).sqrMagnitude < reach * reach) return true;
             }
@@ -371,7 +382,7 @@ namespace ForestOverlay.Game
             {
                 Holder h = _things[i];
                 if (h == null) continue;
-                bool up = h.Of.ShownAt(t);
+                bool up = h.Of.ShownAt(t) && t < h.Until;
                 if (up != h.Up) { h.Up = up; h.Go.SetActive(up); }
                 Vector3 p;
                 Turn r;

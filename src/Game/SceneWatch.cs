@@ -57,7 +57,8 @@ namespace ForestOverlay.Game
             public Matrix4x4 ToLocal;
             public int Posed = -1, Listed = -1, At;   // Listed: how many renderers it had; -1: not all looked at yet
             public int Waiting;                  // of those it had when it was found, not read yet
-            public float Hot, ListNext, StillT;
+            public float Hot, Sails, ListNext, StillT;   // until when its pieces, or only its place, are read at every reading
+            public int Shift;                    // counts the times it stood otherwise than before
             public bool Moving, Known;           // Known: its first list is whole
         }
 
@@ -72,7 +73,7 @@ namespace ForestOverlay.Game
             public HungBone[] LastBones;
             public Thing In;
             public Group Group;
-            public int Level, Piece, Mesh, Material, Look, Keys, Mark;
+            public int Level, Piece, Mesh, Material, Look, Keys, Mark, Shift;
             public bool First, Still, Read;
             public Matrix4x4 World;
             public Vector3 P, S;
@@ -560,14 +561,19 @@ namespace ForestOverlay.Game
         private static void Pieces(SceneSet set, float t)
         {
             int left = ReadATick, hot = HotATick, waiting = 0;
-            for (int i = 0; i < Things.Count; i++) if (IsHot(Things[i], t)) waiting++;
+            for (int i = 0; i < Things.Count; i++)
+            {
+                if (IsHot(Things[i], t)) waiting++;
+                // A raft that sails or rocks: its place at every reading, its logs lie still in it.
+                if (Things[i].Sails > t && Things[i].Root != null && !Far(Things[i])) Pose(Things[i], t);
+            }
             for (int i = 0; waiting > 0 && hot > 0 && i < Things.Count; i++)
             {
                 Thing n = Things[(i + _tick) % Things.Count];
                 if (!IsHot(n, t)) continue;
-                int share = SceneSet.Share(hot, waiting--, n.Ones.Count);
-                hot -= share;
-                left -= share;
+                int price = Price(n, t), share = SceneSet.Share(hot / price, waiting--, n.Ones.Count);
+                hot -= share * price;
+                left -= share * price;
                 Some(set, n, share, t);
             }
             for (int turns = 0; left > 0 && turns < Things.Count; turns++)
@@ -575,14 +581,17 @@ namespace ForestOverlay.Game
                 if (_next >= Things.Count) _next = 0;
                 Thing n = Things[_next];
                 if (n.Root == null || n.Hot > t || n.Ones.Count == 0 || Far(n)) { _next++; continue; }
-                int share = Math.Min(left, n.Ones.Count - n.At % n.Ones.Count);
-                left -= share;
+                int price = Price(n, t), share = Math.Min(Math.Max(1, left / price), n.Ones.Count - n.At % n.Ones.Count);
+                left -= share * price;
                 Some(set, n, share, t);
                 if (n.At % n.Ones.Count == 0) _next++;
             }
         }
 
-        private static bool IsHot(Thing n, float t) { return n.Hot > t && n.Ones.Count > 0 && n.Root != null; }
+        private static bool IsHot(Thing n, float t) { return n.Hot > t && n.Ones.Count > 0 && n.Root != null && !Far(n); }
+
+        // While it moves each of its meshes is measured anew: that much dearer.
+        private static int Price(Thing n, float t) { return n.Sails > t ? 4 : 1; }
 
         private static void Some(SceneSet set, Thing n, int count, float t)
         {
@@ -612,12 +621,16 @@ namespace ForestOverlay.Game
             {
                 if (!n.Moving) n.Kept.Way.Add(n.StillT, n.WayP, TurnOf(n.WayR));
                 n.Moving = true;
-                n.Hot = t + HotFor;
+                n.Sails = t + HotFor;
                 n.WayP = p;
                 n.WayR = r;
             }
             // Its pieces are measured from where it is to the last bit: what little it rocks is none of theirs.
-            if (n.Posed < 0 || p != n.P || r.x != n.R.x || r.y != n.R.y || r.z != n.R.z || r.w != n.R.w) n.ToLocal = Matrix4x4.TRS(p, r, Vector3.one).inverse;
+            if (n.Posed < 0 || p != n.P || r.x != n.R.x || r.y != n.R.y || r.z != n.R.z || r.w != n.R.w)
+            {
+                n.ToLocal = Matrix4x4.TRS(p, r, Vector3.one).inverse;
+                n.Shift++;
+            }
             n.P = p;
             n.R = r;
             if (n.Moving) n.Kept.Way.Add(t, p, TurnOf(r));
@@ -680,11 +693,12 @@ namespace ForestOverlay.Game
                 moved |= Bent(one);
                 if (moved && !BonesNow(one, out bones)) return false;
             }
-            else if (first || one.In.Moving || !Same(w, one.World))
+            else if (first || one.Shift != one.In.Shift || !Same(w, one.World))
             {
                 Matrix4x4 m = one.In.ToLocal * w;
                 if (!Local(m, out p, out turn, out s)) return Hide(set, one, t);
                 one.World = w;
+                one.Shift = one.In.Shift;
                 moved |= (p - one.P).sqrMagnitude > PosTol * PosTol || Math.Abs(Turn.Dot(turn, one.Turn)) < TurnDot ||
                          Mathf.Abs(s.x - one.S.x) + Mathf.Abs(s.y - one.S.y) + Mathf.Abs(s.z - one.S.z) > SizeTol * (Mathf.Abs(s.x) + Mathf.Abs(s.y) + Mathf.Abs(s.z));
             }
