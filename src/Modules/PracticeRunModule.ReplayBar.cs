@@ -434,11 +434,11 @@ namespace ForestOverlay.Modules
             Rect viewCap = new Rect(x, rowY, _viewCapW, rowH);
             if (caps)
             {
-                if (BarHot(viewCap, e)) capGoes = (shown + 1) % views;
+                if (BarHot(viewCap, e)) capGoes = ReplayBar.NextWord(shown, views);
                 if (_cursorFree && e.type == EventType.MouseDown && e.button == 0 && viewCap.Contains(e.mousePosition))
                 {
                     e.Use();
-                    picked = (shown + 1) % views;
+                    picked = ReplayBar.NextWord(shown, views);
                 }
                 float vx = x + _viewCapW + capGap;
                 bool wordHot = false;
