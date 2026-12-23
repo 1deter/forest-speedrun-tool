@@ -334,17 +334,17 @@ namespace ForestOverlay.Modules
         private void TickReplayCamera()
         {
             if (!_camOn) return;
-            if (!_replayCam.Active) { EndReplayCamera("the camera changed (a load)", ReplayEnd.Stay); return; }
+            if (!_replayCam.Active) { EndReplayCamera(NoticeRules.EndCameraChanged, ReplayEnd.Stay); return; }
             // A restore under the replay ends it as it begins (OnRestoreDuringReplay); this is the
             // same end for one that got past that: no cave switch after it, no way back to the
             // WATCH place, the spot and the hands as the load left them (I-0375, I-0352).
-            if (ReplayEnemies.Restores != _camRestores) { LeaveReplayToTheRunner("a state was restored"); return; }
+            if (ReplayEnemies.Restores != _camRestores) { LeaveReplayToTheRunner(NoticeRules.EndRestored); return; }
             if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off", ReplayEnd.Stay); return; }
             if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode", ReplayEnd.Stay); return; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started", ReplayEnd.Stay); return; }
-            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera("no player / segment", ReplayEnd.Stay); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera(NoticeRules.EndRunStarted, ReplayEnd.Stay); return; }
+            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera(NoticeRules.EndNoPlayer, ReplayEnd.Stay); return; }
             Attempt src = Watched;
-            if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? "no recording" : "no comparison run"); return; }
+            if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? NoticeRules.EndNoRecording : NoticeRules.EndNoComparison); return; }
             if (!ReferenceEquals(_camSource, src))
             {
                 // Compare to changed: the new run, from the same time.

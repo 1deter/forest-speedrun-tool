@@ -79,9 +79,15 @@ namespace ForestOverlay.Data
             return s;
         }
 
-        // ------------------------------------------------------------------
-        // RUN NOT STARTED: every cause keeps what to do (forest-ux, T-0712).
-        // ------------------------------------------------------------------
+        // Why a replay ends by itself: the log's words, shared with PracticeRunModule so that a
+        // reworded one can't lose its notice.
+        public const string EndCameraChanged = "the camera changed (a load)";
+        public const string EndRunStarted = "a run started";
+        public const string EndNoPlayer = "no player / segment";
+        public const string EndNoComparison = "no comparison run";
+        public const string EndNoRecording = "no recording";
+        public const string EndRestoring = "a state is restored";
+        public const string EndRestored = "a state was restored";
 
         /// REPLAY ENDED's grey part for the reason a replay went off (the log's words), or null
         /// when the runner asked for it (Esc, the key, a restart, a setting): that needs no notice.
@@ -89,14 +95,20 @@ namespace ForestOverlay.Data
         {
             switch (why)
             {
-                case "the camera changed (a load)": return "the game loaded something";
-                case "a run started": return "a run started";
-                case "no player / segment": return "the player or the spot is gone";
-                case "no comparison run": return "the comparison run is gone";
-                case "no recording": return "the recording is gone";
+                case EndCameraChanged: return "the game loaded something";
+                case EndRunStarted: return "a run started";
+                case EndNoPlayer: return "the player or the spot is gone";
+                case EndNoComparison: return "the comparison run is gone";
+                case EndNoRecording: return "the recording is gone";
+                case EndRestoring:
+                case EndRestored: return "a state was loaded";
                 default: return null;
             }
         }
+
+        // ------------------------------------------------------------------
+        // RUN NOT STARTED: every cause keeps what to do (forest-ux, T-0712).
+        // ------------------------------------------------------------------
 
         public const string RunNotStarted = "RUN NOT STARTED";
         public const string AnotherStart = "another start is running";

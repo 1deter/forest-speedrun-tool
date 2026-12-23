@@ -614,7 +614,7 @@ namespace ForestOverlay.Modules
             try
             {
                 if (loading && !_watchCancelled) CamRefused("A state was loaded.", "a state was loaded");
-                LeaveReplayToTheRunner("a state is restored");
+                LeaveReplayToTheRunner(NoticeRules.EndRestoring);
             }
             catch (System.Exception e)
             {

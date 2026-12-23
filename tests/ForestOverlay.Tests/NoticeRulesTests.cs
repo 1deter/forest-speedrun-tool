@@ -12,6 +12,8 @@ namespace ForestOverlay.Tests
         [InlineData("no player / segment", "the player or the spot is gone")]
         [InlineData("no comparison run", "the comparison run is gone")]
         [InlineData("no recording", "the recording is gone")]
+        [InlineData(NoticeRules.EndRestoring, "a state was loaded")]
+        [InlineData(NoticeRules.EndRestored, "a state was loaded")]
         [InlineData("Esc", null)]
         [InlineData("turned off", null)]
         [InlineData("another run picked", null)]
