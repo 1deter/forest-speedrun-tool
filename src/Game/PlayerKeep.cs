@@ -48,6 +48,14 @@ namespace ForestOverlay.Game
         private MethodInfo _setBonus;   // PlayerInventory.SetMaxAmountBonus(int, int)
         private FieldInfo _bonusField;  // InventoryItem._maxAmountBonus
         private Dictionary<int, int> _bonus;   // item id -> _maxAmountBonus at Take
+        private Dictionary<int, List<object>> _viewProps;   // item id -> its owned views' ItemProperties clones, in list order
+        private FieldInfo _viewsCache;          // PlayerInventory._inventoryItemViewsCache (id -> List<InventoryItemView>)
+        private PropertyInfo _viewPropsProp;    // InventoryItemView.Properties
+        private FieldInfo _viewPropsField;      // ... when a field
+        private PropertyInfo _viewBonus;        // InventoryItemView.ActiveBonus (its setter also sets the material)
+        private PropertyInfo _propsBonus;       // ItemProperties.ActiveBonus, when a property
+        private FieldInfo _propsBonusField;     // ItemProperties._activeBonus (the IL read names this field)
+        private MethodInfo _propsClone, _propsCopy;   // ItemProperties.Clone(), Copy(ItemProperties)
         private MethodInfo _amountOf;   // AmountOf(id, allowFallback): counts the held item too (game-notes *Counting an item*)
 
         private float[] _values;
@@ -64,7 +72,7 @@ namespace ForestOverlay.Game
 
         public bool Has { get { return _values != null; } }
 
-        public void Forget() { _values = null; _items = null; _bonus = null; _logsKept = -1; }
+        public void Forget() { _values = null; _items = null; _bonus = null; _viewProps = null; _logsKept = -1; }
 
         private bool Resolve()
         {
@@ -96,6 +104,26 @@ namespace ForestOverlay.Game
             // Optional: without them the bag upgrades stay the start's, and the note says so.
             _setBonus = inv.GetMethod("SetMaxAmountBonus", inst, null, new[] { typeof(int), typeof(int) }, null);
             _bonusField = item.GetField("_maxAmountBonus", inst);
+            // An item's own upgrade (ActiveBonus: sticky, burning, poison...) sits on each owned view's
+            // Properties, which counts never touch; set back as ActiveBonusMassSaver loads it (I-0616).
+            _viewsCache = inv.GetField("_inventoryItemViewsCache", inst);
+            Type view = GameBridge.FindGameType("TheForest.Items.Inventory.InventoryItemView");
+            if (view != null)
+            {
+                _viewPropsProp = view.GetProperty("Properties", inst);
+                if (_viewPropsProp == null) _viewPropsField = view.GetField("Properties", inst);
+                _viewBonus = view.GetProperty("ActiveBonus", inst);
+                if (_viewBonus != null && !_viewBonus.CanWrite) _viewBonus = null;
+                Type props = _viewPropsProp != null ? _viewPropsProp.PropertyType : _viewPropsField != null ? _viewPropsField.FieldType : null;
+                if (props != null)
+                {
+                    _propsBonus = props.GetProperty("ActiveBonus", inst);
+                    if (_propsBonus != null && !_propsBonus.CanRead) _propsBonus = null;
+                    _propsBonusField = props.GetField("_activeBonus", inst);
+                    _propsClone = props.GetMethod("Clone", inst, null, Type.EmptyTypes, null);
+                    _propsCopy = props.GetMethod("Copy", inst, null, new[] { props }, null);
+                }
+            }
             if (_bonusField != null && _bonusField.FieldType != typeof(int)) _bonusField = null;
             // Optional: without them the logs stay as they are, and the note says so.
             _logsProp = inv.GetProperty("Logs", inst);
@@ -124,12 +152,16 @@ namespace ForestOverlay.Game
         }
 
         /// Takes the live player's state; a note when it could not.
-        public string Take() { return Take(true); }
+        public string Take() { return Take(true, false); }
+
+        /// Take, with each owned item view's own upgrade too (a replay's WATCH: only its put-back,
+        /// RestoreItems, sets them back; Keep loaded never needs them).
+        public string TakeWithViews() { return Take(true, true); }
 
         /// Health, stamina, energy, food and water alone: Restore leaves the items as they are then.
-        public string TakeStats() { return Take(false); }
+        public string TakeStats() { return Take(false, false); }
 
-        private string Take(bool items)
+        private string Take(bool items, bool views)
         {
             Forget();
             if (!Resolve()) return "player: PlayerStats / PlayerInventory members not found";
@@ -144,6 +176,10 @@ namespace ForestOverlay.Game
                 _items = items ? Items(inv) : null;
                 if (items) { _logsKept = LogsOf(inv); _bonus = Bonuses(inv); }
                 _values = v;
+                if (!views) return "";
+                // Its own try: a failure here never costs the stats and the bag.
+                try { _viewProps = ViewProps(inv, _items); }
+                catch (Exception ex) { _viewProps = null; return "item upgrades not kept (" + (ex.InnerException ?? ex).Message + "); the stats and the bag are"; }
                 return "";
             }
             catch (Exception ex) { return "player: taking failed (" + ex.Message + ")"; }
@@ -174,7 +210,7 @@ namespace ForestOverlay.Game
 
         /// The items `from` still has to put back, instead of the ones taken here (a replay begun
         /// before the one before it had given the watcher's bag back).
-        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _logsKept = from._logsKept; }
+        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _viewProps = from._viewProps; _logsKept = from._logsKept; }
 
         /// The taken items alone, to be put back later (RestoreItems), while this one keeps the stats;
         /// null when no items were taken.
@@ -185,7 +221,9 @@ namespace ForestOverlay.Game
             k._items = _items;
             k._logsKept = _logsKept;
             k._bonus = _bonus;
+            k._viewProps = _viewProps;
             _bonus = null;
+            _viewProps = null;
             _items = null;
             _logsKept = -1;
             return k;
@@ -219,9 +257,103 @@ namespace ForestOverlay.Game
                 if (again > 0 && note.IndexOf("refused", StringComparison.Ordinal) >= 0) note = SetItems(inv);
                 if (_bonus != null && (_setBonus == null || _bonusField == null)) note += ", bag upgrades not set back (SetMaxAmountBonus not found)";
                 else if (bonuses + again > 0) note += ", " + (bonuses + again) + " bag upgrade(s) set back";
+                // After the last count pass: a removed food view resets its own (OnItemRemoved).
+                string own;
+                try { own = SetViewProps(inv); }
+                catch (Exception ex) { own = "item upgrades not set back (" + (ex.InnerException ?? ex).Message + ")"; }
+                if (own.Length > 0) note += ", " + own;
                 return note;
             }
             catch (Exception ex) { return "items: putting back failed (" + (ex.InnerException ?? ex).Message + ")"; }
+        }
+
+        private object PropsOf(object view)
+        {
+            return _viewPropsProp != null ? _viewPropsProp.GetValue(view, null) : _viewPropsField.GetValue(view);
+        }
+
+        private bool ViewPropsBound
+        {
+            get { return _viewsCache != null && (_viewPropsProp != null || _viewPropsField != null) && _viewBonus != null && (_propsBonus != null || _propsBonusField != null) && _propsClone != null && _propsCopy != null; }
+        }
+
+        private object PropsBonus(object props)
+        {
+            return _propsBonusField != null ? _propsBonusField.GetValue(props) : _propsBonus.GetValue(props, null);
+        }
+
+        /// `value` as the view's ActiveBonus type (the two may be different enums or an int).
+        private object AsViewBonus(object value)
+        {
+            Type t = _viewBonus.PropertyType;
+            if (value == null || t.IsInstanceOfType(value)) return value;
+            int n = Convert.ToInt32(value);
+            return t.IsEnum ? Enum.ToObject(t, n) : Convert.ChangeType(n, t);
+        }
+
+        /// The owned views' properties, cloned, per item id: the first `count` views of its list (the
+        /// owned ones, ToggleInventoryItemView), in list order as the game's own save takes them.
+        private Dictionary<int, List<object>> ViewProps(object inv, Dictionary<int, int> counts)
+        {
+            if (counts == null) return null;
+            if (!ViewPropsBound) return new Dictionary<int, List<object>>();   // the put-back's note names the absence
+            IDictionary cache = _viewsCache.GetValue(inv) as IDictionary;
+            if (cache == null) return null;
+            Dictionary<int, List<object>> d = new Dictionary<int, List<object>>();
+            foreach (KeyValuePair<int, int> c in counts)
+            {
+                if (c.Value <= 0 || !cache.Contains(c.Key)) continue;
+                IList views = cache[c.Key] as IList;
+                if (views == null) continue;
+                List<object> kept = new List<object>();
+                for (int i = 0; i < views.Count && i < c.Value; i++)
+                {
+                    object v = views[i];
+                    object props = (v as UnityEngine.Object) != null ? PropsOf(v) : null;
+                    kept.Add(props != null ? _propsClone.Invoke(props, null) : null);   // virtual: food keeps its decay
+                }
+                if (kept.Count > 0) d[c.Key] = kept;
+            }
+            return d;
+        }
+
+        /// Each owned view's properties back by index (Copy(null) clears to none), then its ActiveBonus
+        /// through the view's setter, which also sets the arrow's material. "" when nothing changed.
+        private string SetViewProps(object inv)
+        {
+            if (_viewProps == null) return "";
+            if (!ViewPropsBound) return "item upgrades not set back (InventoryItemView.Properties / ActiveBonus not found)";
+            IDictionary cache = _viewsCache.GetValue(inv) as IDictionary;
+            if (cache == null) return "";
+            int changed = 0, failed = 0;
+            string error = null;
+            foreach (KeyValuePair<int, List<object>> kv in _viewProps)
+            {
+                if (!cache.Contains(kv.Key)) continue;
+                IList views = cache[kv.Key] as IList;
+                if (views == null) continue;
+                // Only the views owned now (a refused count leaves fewer).
+                int owned = _amountOf != null ? (int)_amountOf.Invoke(inv, new object[] { kv.Key, false }) : kv.Value.Count;
+                for (int i = 0; i < views.Count && i < kv.Value.Count && i < owned; i++)
+                {
+                    object v = views[i];
+                    if ((v as UnityEngine.Object) == null) continue;
+                    try
+                    {
+                        object props = PropsOf(v);
+                        if (props == null) continue;
+                        object before = PropsBonus(props);
+                        _propsCopy.Invoke(props, new object[] { kv.Value[i] });
+                        object now = PropsBonus(props);
+                        _viewBonus.SetValue(v, AsViewBonus(now), null);
+                        if (Convert.ToInt32(before) != Convert.ToInt32(now)) changed++;
+                    }
+                    catch (Exception ex) { failed++; error = (ex.InnerException ?? ex).Message; }
+                }
+            }
+            string note = changed > 0 ? changed + " item upgrade(s) set back" : "";
+            if (failed > 0) note += (note.Length > 0 ? ", " : "") + failed + " item upgrade(s) not set back (" + error + ")";
+            return note;
         }
 
         private Dictionary<int, int> Bonuses(object inv)
