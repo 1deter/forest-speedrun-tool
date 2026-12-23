@@ -143,6 +143,26 @@ namespace ForestOverlay.Modules
             if (_layoutDirty && Event.current.type == EventType.Repaint && GUIUtility.hotControl == 0) SaveLayout(tabs);
         }
 
+        // The tab row changed: each panel stays its own tab's, and the list's names are made again.
+        private void SyncPanels(List<OverlayModule> was, List<OverlayModule> now)
+        {
+            _launchLabels.Clear();
+            if (_panelOpen.Count == 0) return;
+            bool[] open = new bool[now.Count];
+            Rect[] rects = new Rect[now.Count];
+            for (int i = 0; i < _panelOpen.Count; i++)
+            {
+                int at = TabKeep.Place(was, i, now);
+                if (at < 0) continue;
+                open[at] = _panelOpen[i];
+                rects[at] = _panelRects[i];
+            }
+            _panelOpen.Clear();
+            _panelRects.Clear();
+            _panelOpen.AddRange(open);
+            _panelRects.AddRange(rects);
+        }
+
         // --- the places across sessions (T-0772; Data/PanelLayout, panels.txt) ---
         private bool _layoutLoaded, _layoutDirty, _layoutWarned;
 
