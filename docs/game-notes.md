@@ -3659,7 +3659,11 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 - **Elevator** `ElevatorSystem.GotoRemotePoint`: the car `_rb` jumps once, the
   rest is a wait; `_movingGos` / `_idleGos` switched. **Keypad door**
   `activateKeypadDoor.doorAnimator`. **Built gate** `WallDefensiveGate`: leaves
-  `_target1/2` turned in 1 s by `ToggleDoorStatusAction`; **built door**
+  `_target1/2` turned in 1 s by `ToggleDoorStatusAction`; the script is on
+  `ExLog_WallDefensiveGateTrigger(Clone)`, which draws only its icons, the leaves
+  (`GateChunk1`) hang beside it under `WallChunk`, `_target2` is null on a gate
+  with one leaf, and calling the method alone turns nothing (live 2026-12-23,
+  pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); **built door**
   `WallDoor._targetRb` is pushed open by the body and calls nothing.
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),

@@ -95,12 +95,12 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 |---|---|---|---|---|
 | Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, crooked logs after a hit, collapse, also of what the run built (T-1213, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
-| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), the cut pieces fly (T-1220), neither seen in game yet; leaf bursts and splinters missing (I-0423) |
+| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
 | Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
 | Suitcases, crates, boxes opened or broken | yes | ? | ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
-| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211, not yet seen in game |
+| Doors: cave, keypad, sliding, vault, built ones and gates | yes | yes | yes | T-1211; a defensive wall's gate stood still in the replay until T-1227, not yet seen in game |
 | Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
 | The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); slide shows and card readers' lamps (T-1220, the same); the artifact's colour and light switches missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
