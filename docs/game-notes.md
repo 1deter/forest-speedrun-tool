@@ -8250,10 +8250,11 @@ Why the tool switch's relaunch first came back without ForestOverlay
   failed`, the title keeps the placeholder 12345678 and the game reads the
   saves folder `0`, so the slots look empty.
 - **What the restart script does with that (T-1750, not yet proved
-  live)**: `Running` still `0x1` 15 s after the game ended and steam.exe
+  live)**: the old game still there after 60 s -> nothing is started, a
+  console window says to end it. `Running` still `0x1` 15 s after the game ended and steam.exe
   there -> Steam is not asked, the exe starts at once with the two
   variables. Steam not running at all -> the exe without them, so that the
-  game starts Steam. After an exe start it watches for 60 s: not up for
+  game starts Steam. After an exe start it watches for 60 s (180 s where the game has to start Steam): not up for
   20 s in a row -> a console window says to restart Steam and start the game
   there. A game the script started itself carries `FORESTOVERLAY_RELAUNCH`
   and logs at the title whether it has Steam (`SteamManager.Initialized`);

@@ -22,8 +22,8 @@ namespace ForestOverlay.Data
         /// that game says so at the title when it has no Steam (StartedWithoutSteam).
         public const string RelaunchVariable = "FORESTOVERLAY_RELAUNCH";
         public const string RelaunchByExe = "exe";
-        /// The script's own argument for its "not running" window.
-        private const string LostArgument = "lost";
+        /// The script's own arguments for its two windows: the game is not running, the old one never closed.
+        private const string LostArgument = "lost", HungArgument = "hung";
 
         /// The notice of a relaunched game with no Steam: it reads another saves folder, so the
         /// runner's slots look empty.
@@ -128,7 +128,10 @@ namespace ForestOverlay.Data
         /// third it does not: the game then starts Steam by itself, and with
         /// them it would run without Steam and read another saves folder.
         /// After an exe start it watches until the game has been up for 20 s;
-        /// not so within 60 s, a window says what to do. Deletes itself. CRLF on every OS; the caller writes it as UTF-8
+        /// not so within 60 s (180 s where the game has to start Steam), a
+        /// window says what to do. An old game still there after the first
+        /// minute gets its own window and nothing is started beside it.
+        /// Deletes itself. CRLF on every OS; the caller writes it as UTF-8
         /// without a BOM, read after `chcp 65001` (a non-ASCII exe path).
         ///
         /// `hidden` (T-0990): a .vbs run by wscript started it with no
@@ -143,7 +146,8 @@ namespace ForestOverlay.Data
             {
                 "@echo off",
                 "chcp 65001 >nul",
-                "if \"%~1\"==\"" + LostArgument + "\" goto say",
+                "if \"%~1\"==\"" + LostArgument + "\" goto saylost",
+                "if \"%~1\"==\"" + HungArgument + "\" goto sayhung",
                 hidden ? "rem started hidden" : "if not \"%~1\"==\"min\" (start \"\" /min cmd /c \"\"%~f0\" min\" & exit /b)",
                 "set DOORSTOP_DISABLE=",
                 "set DOORSTOP_INITIALIZED=",
@@ -156,10 +160,14 @@ namespace ForestOverlay.Data
                 "tasklist /fi \"PID eq " + pid + "\" /nh | find \" " + pid + " \" >nul",
                 "if errorlevel 1 goto gone",
                 "set /a n+=1",
-                "if %n% geq 60 goto gone",
+                "if %n% geq 60 goto hung",
                 "ping -n 2 127.0.0.1 >nul",
                 "goto wait",
+                ":hung",
+                "start \"Forest Overlay\" cmd /c \"\"%~f0\" " + HungArgument + "\"",
+                "exit /b",
                 ":gone",
+                "set w=180",
                 "set n=0",
                 ":idle",
                 "reg query \"" + SteamAppKey + "\" /v Running 2>nul | find \"0x1\" >nul",
@@ -185,6 +193,7 @@ namespace ForestOverlay.Data
                 ":exe",
                 "set SteamAppId=" + SteamAppId,
                 "set SteamGameId=" + SteamAppId,
+                "set w=60",
                 ":plain",
                 "set " + RelaunchVariable + "=" + RelaunchByExe,
                 "cd /d \"" + dir + "\"",
@@ -198,15 +207,23 @@ namespace ForestOverlay.Data
                 "if errorlevel 1 set s=0",
                 "if %s% geq 20 goto done",
                 "set /a n+=1",
-                "if %n% lss 60 goto watch",
+                "if %n% lss %w% goto watch",
                 "start \"Forest Overlay\" cmd /c \"\"%~f0\" " + LostArgument + "\"",
                 "exit /b",
-                ":say",
+                ":sayhung",
+                "echo.",
+                "echo   The Forest did not close, so it was not restarted.",
+                "echo.",
+                "echo   1. End The Forest in Task Manager: Ctrl + Shift + Esc.",
+                "echo   2. Start The Forest from your Steam library.",
+                "goto say",
+                ":saylost",
                 "echo.",
                 "echo   The Forest is not running after the restart.",
                 "echo.",
                 "echo   1. Close Steam: Steam menu, Exit.",
                 "echo   2. Open Steam and start The Forest from your library.",
+                ":say",
                 "echo.",
                 "echo   Press any key to close this window.",
                 "pause >nul",

@@ -26,12 +26,13 @@ namespace ForestOverlay.Tests
 
             public int Now;
             public int Asked, AskedAt = -1, ExeAt = -1;
-            public bool WindowShown, Deleted;
+            public bool WindowShown, HungShown, Deleted;
             public Dictionary<string, string> GameEnv;
+            public readonly List<string> Said = new List<string>();
             private readonly Dictionary<string, string> _env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             private int _up = -1, _upAgain = -1;
 
-            private bool GameUp { get { return (_up >= 0 && Now - _up < GameLives) || (_upAgain >= 0 && Now >= _upAgain); } }
+            private bool GameUp { get { return Now < OldGameEnds || (_up >= 0 && Now - _up < GameLives) || (_upAgain >= 0 && Now >= _upAgain); } }
 
             public Pc Run(string argument = "")
             {
@@ -55,6 +56,7 @@ namespace ForestOverlay.Tests
             private string Step(string line, ref int error)
             {
                 Match m;
+                if (line.StartsWith("echo ")) Said.Add(line.Substring(5).Trim());
                 if (line.Length == 0 || line[0] == ':' || line.StartsWith("rem ") || line.StartsWith("echo") || line.StartsWith("@echo") ||
                     line.StartsWith("chcp ") || line.StartsWith("cd /d ") || line == "pause >nul") return null;
                 if (line == "exit /b") return "exit";
@@ -98,6 +100,7 @@ namespace ForestOverlay.Tests
                     return null;
                 }
                 if (line == "start \"Forest Overlay\" cmd /c \"\"%~f0\" lost\"") { WindowShown = true; return null; }
+                if (line == "start \"Forest Overlay\" cmd /c \"\"%~f0\" hung\"") { HungShown = true; return null; }
                 throw new InvalidOperationException("not understood: " + line);
             }
 
@@ -169,16 +172,38 @@ namespace ForestOverlay.Tests
             Assert.False(pc.Deleted);   // the window is this same file: it deletes it
         }
 
-        [Fact]
-        public void TheWindowSaysWhatToDoStartsNothingAndDeletesTheFile()
+        [Theory]
+        [InlineData(4)]              // Steam no longer marks it running
+        [InlineData(int.MaxValue)]   // it still does
+        public void AnOldGameThatNeverClosesGetsNoSecondOneBesideIt(int runningEnds)
         {
-            Pc pc = new Pc().Run("lost");
+            Pc pc = new Pc { OldGameEnds = int.MaxValue, RunningEnds = runningEnds }.Run();
+            Assert.Equal(0, pc.Asked);
+            Assert.Equal(-1, pc.ExeAt);
+            Assert.True(pc.HungShown);
+            Assert.False(pc.Deleted);
+        }
+
+        [Fact]
+        public void ASteamThatStartsSlowlyIsNotCalledAFailure()
+        {
+            Pc pc = new Pc { SteamUp = false, SteamStarts = () => false, GameLives = 10, SteamStartsLater = 120 }.Run();
+            Assert.False(pc.WindowShown);
+        }
+
+        [Theory]
+        [InlineData("lost", "The Forest is not running")]
+        [InlineData("hung", "The Forest did not close")]
+        public void TheWindowSaysWhatToDoStartsNothingAndDeletesTheFile(string argument, string says)
+        {
+            Pc pc = new Pc().Run(argument);
+            Assert.Equal(says, pc.Said.First(l => l.Length > 0).Substring(0, says.Length));
+            Assert.DoesNotContain(pc.Said, l => l.StartsWith(argument == "lost" ? "The Forest did not close" : "The Forest is not running"));
             Assert.Equal(0, pc.Asked);
             Assert.Equal(-1, pc.ExeAt);
             Assert.True(pc.Deleted);
-            string[] said = ProfileSwitch.RelaunchScript(1, Exe).Split(new[] { "\r\n" }, StringSplitOptions.None).Where(l => l.StartsWith("echo   ")).ToArray();
-            Assert.Contains(said, l => l.Contains("Close Steam"));
-            Assert.Contains(said, l => l.Contains("start The Forest from your library"));
+            Assert.Contains(pc.Said, l => l.Contains(argument == "lost" ? "Close Steam" : "Task Manager"));
+            Assert.Contains(pc.Said, l => l.Contains("Press any key"));
         }
 
         [Fact]
