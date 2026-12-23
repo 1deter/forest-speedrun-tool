@@ -5,6 +5,16 @@ namespace ForestOverlay.Tests
 {
     public class ItemWordsTests
     {
+        [Theory]
+        [InlineData(null, "Load a game first.")]
+        [InlineData("item database not found yet", "Load a game first.")]
+        [InlineData("database held 0 entries, none usable", "Load a game first.")]
+        [InlineData("item type has no _id/_name", "The game's item list cannot be read.")]
+        public void NoItemListIsSaidWithoutTheReadersStatus(string status, string said)
+        {
+            Assert.Equal(said, ItemWords.NoList(status));
+        }
+
         [Fact]
         public void CodeNamesBecomeRunnerWords()
         {
