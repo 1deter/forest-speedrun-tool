@@ -319,7 +319,7 @@ def check_signin_link(base, headed):
     CANCEL signs nobody in, SIGN IN does, a runner already in is not asked,
     another runner's link asks again."""
     from playwright.sync_api import sync_playwright
-    problems, errors, tokens = [], [], {}
+    problems, errors, tokens, codes = [], [], {}, []
     for runner, name in (("r-00000000000000c1", "Link one"), ("r-00000000000000c2", "Link two")):
         st, text = http(base, "POST", "/api/register", {"runner": runner, "name": name})
         if st != 200:
@@ -334,6 +334,7 @@ def check_signin_link(base, headed):
 
         def follow(name):
             code = json.loads(http(base, "POST", "/api/runner/signin", token=tokens[name])[1])["code"]
+            codes.append(code)
             page.goto("about:blank")   # a link that only changes the fragment loads nothing
             page.goto(base + "/signin#" + code)
 
@@ -358,6 +359,11 @@ def check_signin_link(base, headed):
             expect("the same runner's link", "Link one", "Link one")
             follow("Link two")
             expect("another runner's link", "Sign in as Link two?", "Link one")
+            http(base, "POST", "/api/signin", {"code": codes[-1]})   # spent elsewhere while the question is open
+            page.locator("#view").get_by_role("button", name="Sign in", exact=True).click()
+            expect("a link spent meanwhile", "Link one", "Link one")
+            if "used or too old" not in page.locator("#view .error:not([hidden])").inner_text():
+                problems.append("a link spent meanwhile: no message")
         except Exception as e:
             problems.append("did not run: " + str(e).splitlines()[0])
         browser.close()

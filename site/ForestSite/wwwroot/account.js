@@ -47,7 +47,7 @@ function askSignIn(code, name) {
 async function drawSignin(asked, error) {
   await loadMe();
   if (asked !== visit) return;
-  if (me.runner) return accountPage();   // an old link while signed in: nothing to say
+  if (me.runner) return accountPage(error);
   show(el("div", { class: "headrow" }, el("h1", null, "Sign in")),
     el("div", { class: "narrow" },
       error ? el("p", { class: "quiet error" }, error) : null,
@@ -78,12 +78,13 @@ function keySteps(name, action, to) {
   return [steps, said, el("p", { class: "quiet" }, "Checked once, never kept. Share the key with nobody.")];
 }
 
-async function accountPage() {
+/// `refused`: why a sign-in link did nothing, when one was followed.
+async function accountPage(refused) {
   pageTitle("Account");
   let best = null, error = "";
   try { best = await api("/me/best"); } catch (e) { error = e.message; }
 
-  const said = el("p", { class: "quiet error", role: "alert", hidden: "" });
+  const said = el("p", { class: "quiet error", role: "alert", hidden: refused ? null : "" }, refused);
   /// A button that does one call, then draws the page again; a refusal is said.
   const act = (cls, label, method, to, sure) => {
     let armed = !sure;

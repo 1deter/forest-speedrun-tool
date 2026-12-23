@@ -1095,6 +1095,13 @@ public sealed class AttemptTests : IDisposable
         Assert.False((await GameSrc(stranger))["linked"].GetValue<bool>());
         Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().GetAsync("/api/runner/src")).StatusCode);
 
+        // "Sign in as X?" names the linked account, as the account page does.
+        var codeReq = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
+        codeReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        string code = (await (await Bare().SendAsync(codeReq)).Content.ReadFromJsonAsync<JsonObject>())["code"].GetValue<string>();
+        var who = await (await Bare().PostAsJsonAsync("/api/signin/who", new { code })).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("Denis", who["name"].GetValue<string>());
+
         // Another browser, no game: the key signs it in and the runner's private attempt opens.
         Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "badkey" })).StatusCode);
         var signed = await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" });
@@ -1228,7 +1235,6 @@ public sealed class AttemptTests : IDisposable
         return await res.Content.ReadFromJsonAsync<JsonObject>();
     }
 
-    /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").
     [Fact]
     public async Task SignInWho_NamesTheCodesRunner_WithoutSpendingIt()
     {
@@ -1253,6 +1259,7 @@ public sealed class AttemptTests : IDisposable
             Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/signin/who", new { code = bad })).StatusCode);
     }
 
+    /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").
     private async Task<string> SignIn(string token)
     {
         var req = new HttpRequestMessage(HttpMethod.Post, "/api/runner/signin");
