@@ -202,6 +202,7 @@ namespace ForestOverlay.Game
             }
             if (!__result || e == null || (button != "Esc" && button != "Back")) return;
             int f = Time.frameCount;
+            if (button == "Back" && f - e._padFrame <= 1) { __result = false; return; }   // PadBack took this press
             if (button == "Esc" && !e._back.OverlayOpen && !e._shown() && e.OnOptionsPage())
             {
                 // The game's own Options page: Esc is BACK, not "close the whole menu" (T-0894).
@@ -209,26 +210,39 @@ namespace ForestOverlay.Game
                 __result = false;
                 return;
             }
-            if (f != _handledFrame)
-            {
-                if (!e._back.OverlayOpen)
-                {
-                    // The overlay opened by F2 or / (not from the pause list): Esc
-                    // backs out one level too and the pause menu does not open (T-0578).
-                    if (!e._shown()) return;
-                    _handledFrame = f;
-                    if (e._textFocused()) e._pendingLeaveShown = true; else e._pendingCloseShown = true;
-                    __result = false;
-                    return;
-                }
-                _handledFrame = f;
-                PauseBackStep step = e._back.Press(e._textFocused());
-                e._closeBy = "Esc";
-                if (step == PauseBackStep.CloseOverlay) e._pendingBack = true;
-                else if (step == PauseBackStep.LeaveTextBox) e._pendingLeave = true;
-            }
+            if (f != _handledFrame && !e.StepBack("Esc")) return;
             __result = false;   // the game never sees it (the rest of this frame too)
         }
+
+        // One level back for one press; false when the overlay is not up (the press is the game's).
+        private bool StepBack(string by)
+        {
+            if (!_back.OverlayOpen)
+            {
+                // The overlay opened by F2 or / (not from the pause list): Esc
+                // backs out one level too and the pause menu does not open (T-0578).
+                if (!_shown()) return false;
+                _handledFrame = Time.frameCount;
+                _closeBy = by;
+                if (_textFocused()) _pendingLeaveShown = true; else _pendingCloseShown = true;
+                return true;
+            }
+            _handledFrame = Time.frameCount;
+            PauseBackStep step = _back.Press(_textFocused());
+            _closeBy = by;
+            if (step == PauseBackStep.CloseOverlay) _pendingBack = true;
+            else if (step == PauseBackStep.LeaveTextBox) _pendingLeave = true;
+            return true;
+        }
+
+        /// The gamepad's B while the overlay is open (T-0700): Esc's step. The game may read the same
+        /// press as its "Back", this frame or the next: one press steps once.
+        public void PadBack()
+        {
+            if (Time.frameCount - _handledFrame <= 1) return;
+            if (StepBack("B")) _padFrame = Time.frameCount;
+        }
+        private int _padFrame = -100;
 
         /// Every frame.
         public void Tick()

@@ -104,6 +104,13 @@ namespace ForestOverlay.Modules
                 if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
                 else if (SliderTyping()) MenuRows.CancelTyping();   // the pad's Back (Esc's key event cancels it in OnGUI first)
             }
+            // the gamepad on an open list (T-0700); with none, A opens a row in OptionMenus.PressBeforeUi. B is the game's Back (TakeEsc)
+            if (OptionMenus.MenuOpen && !OptionMenus.OverlayWindow)
+            {
+                PadInput.Poll(Ctx.Log);
+                PadKey pad = PadInput.Peek;
+                if (_dd.IsOpen && pad != PadKey.None && pad != PadKey.Back && Dropdown.PadStep(pad)) PadInput.Take();
+            }
             // the menu closed (BACK, a scene change) or the row went: the list goes with it
             if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row) || !OptionRows.SameChoices(OptionMenus.Items(_row), _openChoices))) { Dropdown.CloseAll(); _row = -1; }
         }

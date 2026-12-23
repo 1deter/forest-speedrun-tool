@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-342 prefixes from 1827 log calls.
+343 prefixes from 1829 log calls.
 
 ## `ActionRecorder`
 
@@ -1745,6 +1745,13 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 
+## `PadInput`
+
+Meaning: The gamepad in the overlay's menus (T-0700): written once a session, at the first step a real pad gave a menu (Up / Down / Accept / Back). Steps sent over the bridge without a pad are not logged here.
+Written by PadInput.cs; info.
+
+- info `PadInput: a gamepad moves the overlay's menus (first step <Nav.Peek>).`
+
 ## `Paint`
 
 Meaning: The paint tool (T-0219): a stroke painted, paint erased / undone / cleared, a spot's paint loaded from or saved to config/ForestOverlay/paint/.
@@ -2866,7 +2873,7 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - info `Runs tab: not-valid warning closed, no run.` (x2)
 - info `Runs tab: not-valid warning shown - <..>.`
 - info `Runs tab: opened on the sent run (<cat.Name>).`
-- info `Runs tab: rules closed.` (x2)
+- info `Runs tab: rules closed.` (x3)
 - info `Runs tab: rules opened - <cat.Name>.`
 - info `Runs tab: the sent run is not among the runs shown.`
 - info `Runs tab: the sent run not opened - <..>.`

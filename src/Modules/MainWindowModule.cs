@@ -71,6 +71,7 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            TickPad();
             if (_pauseEntry != null)
             {
                 if (Host != null && Host.ToGameOnClose == null) Host.ToGameOnClose = _pauseEntry.ToGameOnClose;   // T-0809

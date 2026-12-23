@@ -174,30 +174,47 @@ namespace ForestOverlay.Modules
             }
             KeyCode k = e.keyCode;
             bool enter = k == KeyCode.Return || k == KeyCode.KeypadEnter;
-            if (_nav.WarnOpen)
-            {
-                if (k == KeyCode.Backspace) { _nav.WarnOpen = false; Ctx.Log.LogInfo("Runs tab: not-valid warning closed, no run."); e.Use(); }
-                else if (enter) { if (WarnArmed) PlayAnyway("Enter"); e.Use(); }
-                return;
-            }
+            if (k == KeyCode.Backspace) { if (KeyBack()) e.Use(); }
+            else if (enter) { if (MenuStep(PadKey.Accept, "Enter")) e.Use(); }
+            else if (k == KeyCode.DownArrow || k == KeyCode.UpArrow) { if (MenuStep(k == KeyCode.DownArrow ? PadKey.Down : PadKey.Up, "")) e.Use(); }
+        }
+
+        /// The gamepad (T-0700): the keys' own steps. B comes through LeaveMenuLevel, as Esc does.
+        public override void MenuPad(PadKey k) { if (_runMode != null && k != PadKey.Back) MenuStep(k, "A"); }
+
+        private bool KeyBack()
+        {
+            if (_nav.WarnOpen) { _nav.WarnOpen = false; Ctx.Log.LogInfo("Runs tab: not-valid warning closed, no run."); }
+            else if (_nav.RulesOpen) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); }
+            else if (_nav.OnList) return false;
+            else GoToList();
+            return true;
+        }
+
+        // Up / Down / Enter on the box, the list or the page that is up; false when it has no use for it.
+        private bool MenuStep(PadKey k, string how)
+        {
+            bool enter = k == PadKey.Accept;
+            if (_nav.WarnOpen) { if (enter && WarnArmed) PlayAnyway(how); return enter; }
             if (_nav.RulesOpen)
             {
-                if (enter || k == KeyCode.Backspace) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); e.Use(); }
-                return;
+                if (enter) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); }
+                return enter;
             }
             if (_nav.OnList)
             {
-                if (k == KeyCode.DownArrow || k == KeyCode.UpArrow)
+                if (!enter)
                 {
-                    _nav.Focus = CategoryList.MoveFocus(_nav.Focus, k == KeyCode.DownArrow ? 1 : -1, _lrows.Length);
+                    _nav.Focus = CategoryList.MoveFocus(_nav.Focus, k == PadKey.Down ? 1 : -1, _lrows.Length);
                     _focusShow = true;
-                    e.Use();
+                    return true;
                 }
-                else if (enter && _nav.Focus >= 0 && _nav.Focus < _lrows.Length) { OpenCategory(_lrows[_nav.Focus].Cat); e.Use(); }
-                return;
+                if (_nav.Focus < 0 || _nav.Focus >= _lrows.Length) return false;
+                OpenCategory(_lrows[_nav.Focus].Cat);
+                return true;
             }
-            if (enter) { if (CategoryList.EnterPlays("", _runMode.AttemptOpen) && CanPlay()) PlayNow("Enter"); e.Use(); }
-            else if (k == KeyCode.Backspace) { GoToList(); e.Use(); }
+            if (enter && CategoryList.EnterPlays("", _runMode.AttemptOpen) && CanPlay()) PlayNow(how);
+            return enter;
         }
 
         // ------------------------------------------------------------------

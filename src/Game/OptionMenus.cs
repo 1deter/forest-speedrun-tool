@@ -998,9 +998,10 @@ namespace ForestOverlay.Game
                 catch (Exception) { }
                 return false;
             }
-            bool press = UnityEngine.Input.GetMouseButtonDown(0);
+            bool press = UnityEngine.Input.GetMouseButtonDown(0), pad = false;
             bool enter = !press && (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter));
-            if (!press && !enter) return false;
+            if (!press && !enter) { PadInput.Poll(_log); pad = PadInput.Peek == PadKey.Accept; }   // A opens a row as Enter does (T-0700)
+            if (!press && !enter && !pad) return false;
             if (NguiPopupOpen()) return false;   // NGUI's own list (LANGUAGE) is over the rows: the press is its own
             try
             {
@@ -1013,8 +1014,9 @@ namespace ForestOverlay.Game
                 if (i < 0 || !Shown(i)) return false;
                 List<string> items = Items(i);
                 if (items == null || items.Count < 2) return false;
-                if (OptionRows.IsFlip(items.Count)) Set(i, OptionRows.Flipped(Index(i), items.Count), press ? "click" : "Enter");
+                if (OptionRows.IsFlip(items.Count)) Set(i, OptionRows.Flipped(Index(i), items.Count), press ? "click" : pad ? "A" : "Enter");
                 else { _pending = i; _pendingFrame = Time.frameCount; }
+                if (pad) PadInput.Take();
                 return true;
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not open a row: " + ex.Message); return false; }
