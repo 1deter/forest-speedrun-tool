@@ -2,6 +2,21 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-23 (merge thread, batch 38)
+
+- **2026-12-23 (project mode: merge thread, batch 37; v0.24.493
+  pre-release, .442-.493 wait for the promote):** released PRs 119, 139,
+  141, 142, 145, 153, 166, 171, the bug hunts (T-1360 to T-1369, T-1380 to
+  T-1395, T-1560 to T-1564) and the overlay sweep (T-1400 to T-1417). The
+  website redesign (PR 156) went live before it. Passed in game at fa20b25b.
+  Known: the house over a building the run built (T-1551) is missing in
+  replays. Not a fix: T-1563, the sapling was the game's own draw distance.
+  Owed in game: T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412,
+  T-1417, the wall gate, clean cannibal and own map in replays (T-1227,
+  T-1352, T-1225), most of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
+  the command line, speedrun.com follow-ups and rack icons, joined as T-1571
+  on `claude/project-thread-fkgxi3` after this merge. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 37)
 
 - **2026-12-23 (project mode: merge thread, batch 36; v0.24.492

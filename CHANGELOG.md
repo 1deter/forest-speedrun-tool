@@ -9,6 +9,21 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.494 - 2026-12-23
+
+- New: Press / to type a command: open a tab, change a setting, start a run. In the practice file also go to a place or a spot, restart, noclip, the freecam, give items, heal, spawn creatures, and set the time of day or the game's speed.
+- New: The practice file's command line also lists the game's own console commands. Known: only some of them have been tried so far.
+- New: Put a command on a key with "bind", or give it a name with "alias". Both are kept, and the keys are listed in Settings > KEYS.
+- New: A run you sent to speedrun.com can be deleted from the game, or sent again with another video link, until a moderator has checked it.
+- New: The title screen tells you when a run you sent was verified or rejected on speedrun.com.
+- New: Replays show the icons at drying racks, weapon racks, gardens, stews and fires. Known: the ones at a stew have not been checked in the game yet.
+- Changed: The speedrun.com box shows the difficulty a run was played on.
+- Changed: The website asks "Sign in as" with your name before a sign-in link from the game signs you in.
+- Fixed: Gates, doors and traps built during a run look and move in a replay as they did in the run, and no longer show before they were built. Known: a gate built and used in the run shows too early and stands still if you watch while it is still there; after a load it is right.
+- Fixed: The defensive wall's gate, the clean cannibal and the runner's map in replays, listed as unchecked in v0.24.493, are now checked in the game. Known: a door from before the run that stands open when you press WATCH shows open until the run first uses it.
+- Fixed: Esc closes the search again after it has let go of the text box.
+- Fixed: Saving or deleting a spot no longer loses or brings back spots after a crash left a spare copy behind.
+
 ## v0.24.493 - 2026-12-23
 
 - New: Replays show the icons at buildings: how many logs are in, a building's progress, what a holder or a trap takes, and its keys. Known: the house over a building the run itself built is missing, and so are the icons at drying racks and other racks.
