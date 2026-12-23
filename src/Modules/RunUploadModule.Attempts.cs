@@ -146,7 +146,7 @@ namespace ForestOverlay.Modules
                 {
                     string id = Path.GetFileNameWithoutExtension(files[i]);
                     string report = File.Exists(files[i] + ReportExt) ? File.ReadAllText(files[i] + ReportExt) : "";
-                    if (AttemptsOn) QueueAttemptLog(id, AttemptChain.Recovered(File.ReadAllText(files[i]), report));
+                    if (AttemptsOn && !QueueAttemptLog(id, AttemptChain.Recovered(File.ReadAllText(files[i]), report))) continue;   // tried again at the next start
                     TryDelete(files[i]);
                     TryDelete(files[i] + ReportExt);
                     Ctx.Log.LogInfo("Attempts: " + id + " never ended (the game closed during it) - its log is " +
@@ -232,13 +232,15 @@ namespace ForestOverlay.Modules
         // --- the outbox -------------------------------------------------------------
 
         /// The attempt's finished log, to send now or later.
-        public void QueueAttemptLog(string attemptId, string text)
+        /// False = it is not queued (a full disk): nothing is left behind.
+        public bool QueueAttemptLog(string attemptId, string text)
         {
+            string file = null;
             try
             {
                 Directory.CreateDirectory(_attemptDir);
                 string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_attemptSeq++).ToString("000") + "_" + attemptId + AttemptExt;
-                string file = Path.Combine(_attemptDir, name);
+                file = Path.Combine(_attemptDir, name);
                 if (HoldBackOn) File.WriteAllText(file + HoldExt, "", new UTF8Encoding(false));   // the mark, before the log is there to send (T-0292)
                 SafeFile.WriteAllText(file, text, new UTF8Encoding(false));   // half a log would be judged as one that never ended
                 if (text.IndexOf("\n" + AttemptChain.PerfMarker + "\n", StringComparison.Ordinal) >= 0) PerfQueued();
@@ -246,7 +248,13 @@ namespace ForestOverlay.Modules
                 _recentDirty = true;
                 SetAttemptWords(attemptId, _tokenBad ? AttemptUpload.TokenBad : AttemptUpload.Waiting, null);
             }
-            catch (Exception ex) { Ctx.Log.LogWarning("Attempts: could not queue " + attemptId + ": " + ex.Message); }
+            catch (Exception ex)
+            {
+                if (file != null && !File.Exists(file)) TryDelete(file + HoldExt);   // a mark with no log would count as held and waiting for good
+                Ctx.Log.LogWarning("Attempts: could not queue " + attemptId + ": " + ex.Message);
+                return file != null && File.Exists(file);
+            }
+            return true;
         }
 
         private void TickAttempts()
