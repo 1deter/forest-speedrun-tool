@@ -359,7 +359,37 @@ namespace ForestOverlay.Data
 
         public void Remove(Segment s)
         {
-            if (s != null) _all.Remove(s);
+            if (s == null) return;
+            _all.Remove(s);
+            RemoveLegacy(s);
+        }
+
+        /// A deleted spot of the old locations folder is still in its old file, and
+        /// came back at every start: its line is made a comment there.
+        private void RemoveLegacy(Segment s)
+        {
+            if (string.IsNullOrEmpty(s.SourceFile)) return;
+            string path = Path.Combine(Path.Combine(Path.GetDirectoryName(_folder), "locations"), s.SourceFile);
+            try
+            {
+                if (!File.Exists(path)) return;
+                string[] lines = File.ReadAllLines(path);
+                bool found = false;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string line = lines[i].Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    Segment old = ParseLegacySpot(line);
+                    if (old == null || !string.Equals(old.Id, s.Id, StringComparison.OrdinalIgnoreCase)) continue;
+                    lines[i] = "# deleted: " + line;
+                    found = true;
+                }
+                if (found) SafeFile.WriteAllText(path, string.Join(Environment.NewLine, lines) + Environment.NewLine, Encoding.UTF8);
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Segments: '" + s.Id + "' not taken out of locations/" + s.SourceFile + ", it comes back at the next start: " + ex.Message);
+            }
         }
 
         /// True when the id is free (or already belongs to `owner`).

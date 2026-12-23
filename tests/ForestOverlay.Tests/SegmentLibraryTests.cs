@@ -63,5 +63,25 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, Load().All.Count);
         }
 
+        [Fact]
+        public void ADeletedSpotOfTheOldFolderStaysDeleted()
+        {
+            string old = Path.Combine(_dir, "locations");
+            Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, "my-spots.txt"), "# mine\nCaves | Cave 1 | 1 | 2 | 3 | 90\nCaves | Cave 2 | 4 | 5 | 6\n");
+
+            SegmentLibrary l = Load();
+            Assert.Equal(2, l.All.Count);
+            Segment gone = l.ById("spot.caves.cave-1");
+            l.Remove(gone);
+            Assert.True(l.SaveFile(gone.SourceFile));
+
+            l = Load();
+            Assert.Single(l.All);
+            l.Remove(l.All[0]);
+            Assert.True(l.SaveFile("my-spots.txt"));
+            Assert.Empty(Load().All);
+        }
+
     }
 }
