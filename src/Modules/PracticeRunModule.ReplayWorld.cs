@@ -475,7 +475,7 @@ namespace ForestOverlay.Modules
             _bagBackOnStay = false;
             if (!loaded && PlayerKeep.Restores == _statsRestores && keep.Has && Ctx.Player.Found && !PlayerRef.AtTitleScreen && !Ctx.Run.Active)
             {
-                // A Go or a restart to a spot with no start state, or a Go to, loads nothing: the
+                // A Go, a Go to or a restart to a spot with no start state loads nothing: the
                 // watcher's own bag, logs, upgrades and hands come back where they now stand (T-1357,
                 // the author's "of course you'd get your own inventory back"). Otherwise the stats
                 // alone: with the hands not put back, the items would come without them (T-1350).
@@ -605,8 +605,8 @@ namespace ForestOverlay.Modules
         /// load on its way is dropped.
         private void LeaveReplayToTheRunner(string why) { LeaveReplayToTheRunner(why, false); }
 
-        /// `bagBack`: the move loads nothing (a Go or a restart to a spot with no start state, a Go
-        /// to), so a start WATCH loaded leaves the watcher's own bag to give back (T-1357).
+        /// `bagBack`: the move loads nothing (a Go, a Go to, a restart to a spot with no start
+        /// state), so a start WATCH loaded leaves the watcher's own bag to give back (T-1357).
         private void LeaveReplayToTheRunner(string why, bool bagBack)
         {
             if (_ownRestore) return;

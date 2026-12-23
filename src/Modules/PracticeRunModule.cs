@@ -251,10 +251,10 @@ namespace ForestOverlay.Modules
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
-            // A Go or a restart during a replay (T-0975); with no start state it loads nothing, so the
-            // watcher's own bag comes back (T-1357). One with a start state left the replay at its
-            // restore's start already.
-            LeaveReplayToTheRunner("moved to a spot", !_practice.CurrentHasStartState);
+            // A Go or a restart during a replay (T-0975): a move that loaded nothing, so the watcher's
+            // own bag comes back (T-1357), also for a Go to a spot with a start state (a Go only
+            // teleports). A restart that restores left the replay before its restore already.
+            LeaveReplayToTheRunner("moved to a spot", true);
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
             // A run spot's run start is timed whatever practice mode says (run mode).
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);
