@@ -3565,6 +3565,11 @@ finish counts as a new best.
 - **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
   is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
   of the Take key: else the game may only have unloaded it.
+- **What hangs on a rack or grows in a garden is in the run as a picture**
+  (T-1583; thread's choice): the game makes a copy in that moment, so nothing in
+  the watcher's world is it. Meshes and materials by name with their places
+  (`Data/HungState`), a new one when it changes; the replay draws them from its
+  first second on and hides what the watcher's own rack or garden has there.
 - **The game's health dial shows the runner's values** in every view (author,
   2026-12-22; T-1219; how: thread's choice). A stripped copy of each piece
   hangs beside the game's own, which stays as the game writes it but at no

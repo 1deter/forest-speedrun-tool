@@ -142,6 +142,7 @@ namespace ForestOverlay.Game
         private Attempt _run;
         private Vector3[][] _logs = new Vector3[0][];
         private readonly ReplayBuildings _models;
+        private readonly HungStage _hung;
         private string _said = "";
 
         private static bool _bound;
@@ -152,6 +153,7 @@ namespace ForestOverlay.Game
         {
             _log = log;
             _models = models;
+            _hung = new HungStage(log);
             models.StandIn = StandsFor;
         }
 
@@ -194,7 +196,6 @@ namespace ForestOverlay.Game
                 a.Track = t;
                 a.Kind = kind;
                 PartTable.Split(t.Key, out a.Member, out a.Prefab, out a.Index);
-                _actors.Add(a);
                 List<Component> all;
                 if (!_owners.TryGetValue(kind.Owner, out all))
                 {
@@ -208,8 +209,11 @@ namespace ForestOverlay.Game
                     if (a.Member == PartTable.Scene) a.Reel = ReelOf(set, t);
                 }
                 else a.Owner = OwnerOf(a, all);
+                if (t.Sort == PartTrack.Hung) { _hung.Add(t, a.Owner, a.Member); continue; }
+                _actors.Add(a);
                 a.Skins = PartTable.Materials(t.Owner, a.Member);
             }
+            _hung.Make();
             for (int i = 0; i < _actors.Count; i++)
                 if (_actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
             for (int i = 0; i < _actors.Count; i++) if (_actors[i].Logs >= 0 && _actors[i].Owner != null) Cover(_actors[i]);
@@ -242,7 +246,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _actors.Count; i++) if (Resolve(_actors[i])) here++;
             for (int i = 0; i < _actors.Count; i++) KeepSeen(_actors[i]);
             Rest();
-            _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in" +
+            _log.LogInfo("Replay parts: the run moved " + _actors.Count + " part(s) of the world, " + here + " found here now, " + _standIns.Count + " of its building(s) stand in, " + _hung.Count + " rack(s) and garden(s) changed" +
                          (unknown > 0 ? ", " + unknown + " this version does not show" : "") + ".");
         }
 
@@ -267,6 +271,7 @@ namespace ForestOverlay.Game
         /// Everything as it was found, every copy gone.
         public void Clear()
         {
+            _hung.Clear();
             // The newest first: of two that hold one thing, the first one knows how it was.
             for (int i = _actors.Count - 1; i >= 0; i--)
             {
@@ -899,8 +904,8 @@ namespace ForestOverlay.Game
 
         public void Show(float t, Vector3 eye)
         {
-            if (_actors.Count == 0 && _puts.Count == 0) return;
-            LookFor(t, eye);
+            if (_actors.Count == 0 && _puts.Count == 0 && _hung.Count == 0) return;
+            if (_actors.Count > 0) LookFor(t, eye);
             for (int i = 0; i < _standIns.Count; i++)
             {
                 StandIn s = _standIns[i];
@@ -928,6 +933,7 @@ namespace ForestOverlay.Game
             for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !Due(_actors[i], t)) Guard(_actors[i], t, true);
             for (int i = 0; i < _puts.Count; i++) HidePut(_puts[i], t);
             for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && Due(_actors[i], t)) Guard(_actors[i], t, false);
+            _hung.Show(t);
             HideAgain();
         }
 
@@ -945,7 +951,7 @@ namespace ForestOverlay.Game
                 // A piece flies on when what it was copied from has gone.
                 if (a.Target == null && !(a.Track.Sort == PartTrack.Piece && a.Copy != null)) { if (a.On) Forget(a); return; }
                 if (!a.On) { Hold(a); a.On = true; }
-                if (t < a.Track.From && a.Track.Sort == PartTrack.Clip && a.Track.Clips[0].T > a.Track.From)
+                if (a.Track.Sort == PartTrack.Clip && a.Track.Clips[0].T > a.Track.From && t < a.Track.Clips[0].T)
                 {
                     // First read when it already played: the end it began from (a trap being set runs backwards).
                     PoseClip(a, a.Track.Clips[0].State, a.Track.Clips[0].At < 0.5f ? 0f : 1f);
@@ -1198,6 +1204,12 @@ namespace ForestOverlay.Game
                     a.Model.Finish(a.Target, step > 1);
                     return;
                 }
+                if (step < 2)
+                {
+                    // Back before the run changed it.
+                    if (a.Skin != null) { a.Skin.sharedMaterial = a.SkinWas; a.Skin = null; }
+                    if (a.CopySkin != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }   // made anew below
+                }
                 bool want = step > 0, live = a.Target.activeInHierarchy;
                 bool copy = want && !live;
                 if (!want && live) Hide(a);
@@ -1211,14 +1223,7 @@ namespace ForestOverlay.Game
                     a.Copy.transform.GetChild(0).localScale = a.Target.transform.lossyScale;
                 }
                 if (a.Copy != null && a.Copy.activeSelf != copy) a.Copy.SetActive(copy);
-                if (step < 2)
-                {
-                    // Back before the run changed it.
-                    if (a.Skin != null) { a.Skin.sharedMaterial = a.SkinWas; a.Skin = null; }
-                    if (a.CopySkin != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }   // made anew when wanted
-                    return;
-                }
-                if (a.Skins == null) return;
+                if (step < 2 || a.Skins == null) return;
                 if (a.Skins[0].EndsWith("[]", StringComparison.Ordinal)) Wear(a, SlideOf(a, step - 2), copy);
                 else if (step - 2 < a.Skins.Length) Wear(a, a.Skins[step - 2], copy);
             }
