@@ -1,0 +1,31 @@
+controller player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2 active False [Transform Animator survivalBookController HeldItemIdentifier ]
+  .survivalBookReal (GameObject) = SurvivalBook (UnityEngine.GameObject)
+  .survivalBookAnimated (GameObject) = book_geo2 (UnityEngine.GameObject)
+  .localBookPosTr (Transform) = localBookTr (UnityEngine.Transform)
+  .animator (Animator) = book_ANIM_base2 (UnityEngine.Animator)
+  .bookIsOpen (Boolean) = False
+  .realBookOpen (Boolean) = False
+  .bookPosition (Vector3) = (0.0, 0.0, 0.0)
+  .bookRotation (Quaternion) = (0.0, 0.0, 0.0, 1.0)
+  .initBool (Boolean) = True
+  .isOpeningBook (Boolean) = False
+  ._bookId (Int32) = 0
+  .nextState (AnimatorStateInfo) = UnityEngine.AnimatorStateInfo
+  .thisState (AnimatorStateInfo) = UnityEngine.AnimatorStateInfo
+  ._idleToBookHash (Int32) = 1590693290
+  ._bookIdleHash (Int32) = -1073710521
+  ._bookToIdleHash (Int32) = 1350408723
+  .toIdleHash (Int32) = 1350408723
+AnimatedBook player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2/book_geo2 enabled True mesh book_geo2 verts 4031 mats survivalbook_Intro2_tut root player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2/base_jnt
+  bone player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2/base_jnt
+  bone player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2/base_jnt/leftPage_jnt
+  bone player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2/base_jnt/rightPage_jnt
+animated player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2/book_geo2 active False
+  animator above: player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/book_ANIM_base2
+  animator above: player/player_BASE
+  book_geo2 [Transform SkinnedMeshRenderer ] lp (0.000, -0.198, 0.011) lr (0.0, 0.0, 0.0) ls (1.00, 1.00, 1.00)
+    BookLamp_High [Transform ] lp (0.007, 0.578, -0.053) lr (84.2, 163.8, 169.6) ls (0.00, 0.00, 0.00)
+      BookLight [Transform Light ] lp (4.753, 31.045, 4.041) lr (285.5, 153.8, 199.6) ls (-249.20, -249.20, -249.20)
+      Render [Transform MeshFilter MeshRenderer ] lp (0.387, 3.920, -0.016) lr (0.0, 353.8, 353.5) ls (1.23, 1.23, 1.23)
+    LightBookSlightly [Transform Light ] lp (0.014, 0.473, -0.230) lr (2.4, 75.3, 355.3) ls (1.44, 1.44, 1.44)
+real SurvivalBook active False renderers 1035 on 99 textmeshes 522 on 19 animators 0
