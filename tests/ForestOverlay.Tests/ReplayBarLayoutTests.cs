@@ -47,6 +47,8 @@ namespace ForestOverlay.Tests
         [InlineData(1920, 1080)]
         [InlineData(1366, 768)]
         [InlineData(1024, 768)]
+        [InlineData(1728, 1080)]
+        [InlineData(2560, 1664)]
         [InlineData(800, 768)]
         public void Speed_never_meets_the_right_group(int w, int h)
         {
@@ -63,6 +65,17 @@ namespace ForestOverlay.Tests
             Assert.False(b.TwoRows);
             Assert.True(b.Caps);
             Assert.True(b.Action);
+        }
+
+        // T-0923: the bar keeps its full size at 16:10 (only the key row shrinks): one row, its caps shown.
+        [Theory]
+        [InlineData(1728, 1080)]
+        [InlineData(2560, 1664)]
+        public void At_16_10_one_row_with_its_caps(int w, int h)
+        {
+            ReplayBarLayout b = Bar(w, h, true, null, "0.25\u00d7");
+            Assert.False(b.TwoRows);
+            Assert.True(b.Caps);
         }
 
         [Fact]

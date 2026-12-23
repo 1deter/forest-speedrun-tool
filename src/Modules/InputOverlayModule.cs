@@ -899,7 +899,7 @@ namespace ForestOverlay.Modules
             if (_capturing)
             {
                 WinPx.Label(new Rect(0f, y, w * 0.6f, EditRows.RowH - 4f), WaitingText, EditRows.Label);
-                WinPx.Label(new Rect(w * 0.6f, y, w * 0.4f, EditRows.RowH - 4f), CancelText, UiKit.HintStyle);
+                WinPx.Label(new Rect(w * 0.6f, y, w * 0.4f, EditRows.RowH - 4f), CancelText, EditRows.Label);
                 y += EditRows.RowH;
             }
             else

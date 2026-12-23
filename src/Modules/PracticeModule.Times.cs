@@ -34,6 +34,7 @@ namespace ForestOverlay.Modules
             public int Files = -1;
             public string Route;
             public float NextCheck;
+            public float Best = float.NaN;
             public readonly GUIContent Text = new GUIContent("");
         }
         private readonly Dictionary<string, BestEntry> _best = new Dictionary<string, BestEntry>();
@@ -56,6 +57,7 @@ namespace ForestOverlay.Modules
         private void TickTimes()
         {
             if (!TabShowing || _runs == null) return;
+            SyncPlaces();
             if (_page == SpotPage.Online)
             {
                 Segment online = OnlineTimesSpot();   // ATTEMPTS (T-1321)
@@ -78,8 +80,36 @@ namespace ForestOverlay.Modules
             e.Files = n;
             e.Route = route;
             _runs.OwnAttempts(s, _scratch);
-            float best = SpotBest.Best(_scratch);
-            e.Text.text = float.IsNaN(best) ? "" : SpotClock.Time(best);
+            e.Best = SpotBest.Best(_scratch);
+            e.Text.text = float.IsNaN(e.Best) ? "" : SpotClock.Time(e.Best, _places);
+        }
+
+        // The timer's Decimals setting, followed by every time on this page (author, 2026-12-23, T-0922).
+        // A change writes the kept texts again: the list's bests here, the tables on their next look.
+        private int _places = 2;
+        private RunTimerModule _timer;
+
+        /// The room a list row keeps for its best time: `least`, or as wide as "00:00.000" at these places.
+        private float BestRoom(float least)
+        {
+            if (_roomFor != _places) { _roomFor = _places; _roomText.text = _places > 0 ? "00:00.000".Substring(0, 6 + _places) : "00:00"; }
+            return Mathf.Max(least, MenuRows.Width(_roomText, 12, false) + 2f);
+        }
+        private int _roomFor = -1;
+        private readonly GUIContent _roomText = new GUIContent("");
+
+        private void SyncPlaces()
+        {
+            if (_timer == null) _timer = Host.Find<RunTimerModule>();
+            int places = _timer != null ? _timer.TimeDecimals.Value : 2;
+            if (places == _places) return;
+            _places = places;
+            foreach (KeyValuePair<string, BestEntry> b in _best)
+                if (!float.IsNaN(b.Value.Best)) b.Value.Text.text = SpotClock.Time(b.Value.Best, places);
+            _timesFiles = -1;
+            _timesCheckAt = 0f;
+            _onBuiltId = null;
+            if (_community != null) _community.WebPlaces = places;
         }
 
         // --- the page row --------------------------------------------------------------
@@ -391,11 +421,11 @@ namespace ForestOverlay.Modules
                     float l = SpotBest.SplitAt(last, r, rows);
                     float prior = before.Completed > 0 && r < before.PbSplits.Length ? before.PbSplits[r] : float.NaN;
                     line.Name.text = s.SplitName(r);
-                    line.Best.text = SpotClock.Time(b);
-                    line.Last.text = SpotClock.Time(l);
+                    line.Best.text = SpotClock.Time(b, _places);
+                    line.Last.text = SpotClock.Time(l, _places);
                     float d = l - prior;
-                    line.Delta.text = SpotClock.Delta(d);
-                    line.Ahead = float.IsNaN(d) ? 0 : d < 0f ? -1 : d > 0f ? 1 : 0;
+                    line.Delta.text = SpotClock.Delta(d, _places);
+                    line.Ahead = SpotClock.Sign(d, _places);
                     line.Gold = SpotBest.IsGold(all.PbSplits, all.BestSegments, r);
                 }
                 _splitCount = rows;
@@ -500,10 +530,10 @@ namespace ForestOverlay.Modules
                 line.Label.text = a.RecordedUtc.Year < 2000 ? "-" : a.RecordedUtc.ToLocalTime().ToString(clockFormat, CultureInfo.InvariantCulture);
             float prev = SpotBest.BestBefore(_timesAttempts, i);
             line.NewBest = a.Completed && (float.IsNaN(prev) || a.Duration < prev);
-            line.Time.text = a.Completed ? SpotClock.Time(a.Duration) : WordUnfinished.text;
+            line.Time.text = a.Completed ? SpotClock.Time(a.Duration, _places) : WordUnfinished.text;
             float d = a.Completed && !float.IsNaN(prev) ? a.Duration - prev : float.NaN;
-            line.Delta.text = SpotClock.Delta(d);
-            line.Ahead = float.IsNaN(d) ? 0 : d < 0f ? -1 : d > 0f ? 1 : 0;
+            line.Delta.text = SpotClock.Delta(d, _places);
+            line.Ahead = SpotClock.Sign(d, _places);
         }
 
         /// No attempts, golds kept: the SPLITS table lists the gold segments alone.
@@ -519,7 +549,7 @@ namespace ForestOverlay.Modules
                 SplitLine line;
                 if (r < _splitLines.Count) line = _splitLines[r]; else { line = new SplitLine(); _splitLines.Add(line); }
                 line.Name.text = s.SplitName(r);
-                line.Best.text = SpotClock.Time(golds[r]);
+                line.Best.text = SpotClock.Time(golds[r], _places);
                 line.Last.text = "";
                 line.Delta.text = "";
                 line.Ahead = 0;
@@ -681,7 +711,7 @@ namespace ForestOverlay.Modules
                 MenuRows.Text(new Rect(x + _atX[1], ry, _atW[1] + 4f, h), line.Time, TdSize, TextAnchor.MiddleLeft,
                               !line.Done ? MenuRows.Grey : line.NewBest ? MenuRows.Yellow : MenuRows.White, false);
                 if (line.Delta.text.Length > 0)
-                    MenuRows.Text(new Rect(x + _atX[2], ry, _atW[2] + 4f, h), line.Delta, TdSize, TextAnchor.MiddleLeft, line.Ahead < 0 ? AheadGreen : AheadRed, false);
+                    MenuRows.Text(new Rect(x + _atX[2], ry, _atW[2] + 4f, h), line.Delta, TdSize, TextAnchor.MiddleLeft, line.Ahead < 0 ? AheadGreen : line.Ahead > 0 ? AheadRed : MenuRows.Grey, false);
                 if (line.Kept) Icons.Draw(line.Pinned ? IconKind.Dot : IconKind.Ring, x + _atX[3] + DotSide * 0.5f, ry + h * 0.5f, DotSide,
                                           line.Pinned ? MenuRows.Yellow : MenuRows.Grey);
                 if (Live && MenuRows.Click(row)) PickAttempt(picked ? null : line.Source);

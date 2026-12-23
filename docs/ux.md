@@ -200,6 +200,15 @@ no sideways scroll), plus:
 
 46. A mode piece drawn with no block behind it (word, cap, bar, mark, dot): does each part have its own dark edge or fill, so it reads over snow, sky and a dark cave, in every state (a dimmed key, a played stretch, a small count)? Is it clear of the other pieces at 1366 x 768 and 1024 x 768 (key row, bar, input block, title)? [T-0783 review; WCAG 1.4.11]
 
+49. Is every key hint and action white at rest, its cap and its word alike, yellow only under
+    the mouse, and faint while it cannot act (`MenuRows.Hint`)? Yellow at rest is a state only: the
+    picked tab, page, row or word, a tick that is on, a row or field being typed in or waiting for a
+    key, an armed SURE?, a best time or a gold, PRACTICE. A removal's red stays. [author, 2026-12-23]
+    In code, look past the footers: hints written as a sentence or a grey line ("Esc or Enter: ...", ESC CANCELS,
+    ENTER KEEPS IT), `Link(..., CDim)`, `MenuRows.Grey` / `Dim` on an `Action`. The small marks (x, +, a changed key's reset) are no hints: grey at rest. [T-0936 review]
+50. Do key hints stay on one row at 16:10 and 4:3 by getting smaller, never under 11 px, before
+    they wrap? [author, 2026-12-23]
+
 ### I. The bot's Discord messages
 
 36. Does the answer lead with the answer, then the detail? A runner
@@ -380,3 +389,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-12-22 - T-1321 review (Practice > ONLINE: DELETE ONLINE, TOP TIMES | ATTEMPTS, answers at the pane's foot; cloud, code only; no game, no bridge): 9 findings. Fixed: held edits said when sending is off, a refused delete keeps the queue, DELETE reads DELETE ONLINE, CHECK NOW clear of it. Left for the author: a maker's other PC keeps its older local spot with no line saying so, a moved zone empties the online board with no warning, DELETE ONLINE is offered while others have runs (the website refuses). Looks in game pending.
 - 2026-12-22 - T-1340 review (Practice > EDIT timed rows and the zone rows, code and mock only: cloud, no game, no shots): 6 findings and 2 minor, reported to the caller, none filed (brief). First-run counts (check 32) not moved by it. Method: when a line on screen says to pick something again, check the list offers it - `Data/ListPick` never offers the current pick; a `UiText.Note` meant as page text is only a hover.
 - 2026-12-23 - T-1359 review (Practice > EDIT Clock row, code of 6bcb4ad1 against docs/mocks/T-0712-practice.html; cloud: no game, no shots): 1 finding (check 24, severity 1, estimated: the first-input note wraps to two lines at 1024x768), reported to the caller, none filed. Method: at 4:3 an EDIT column is about 240 units and a sub row's note about 210 (195 with the bar); 13-unit Montserrat fits some 30 characters there.
+- 2026-12-23 - T-0922 / 0923 / 0928 / 0936 / 0937 / 0938 review (one commit, cloud: code only, no game): dim-at-rest hints and actions left, key rows that change size in use; faults handed to the builder, 2 inbox items. First-run click counts not measured.

@@ -249,7 +249,7 @@ namespace ForestOverlay.Modules
             }
             T(0f, ny, Math.Max(0f, _pgNameW), 40f, _pgName, 24, TextAnchor.MiddleLeft, CWhite);
             Rect rr = new Rect(_pgNameW + 28f, ny, _rulesW, 40f);
-            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CDim);
+            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CWhite);
             if (Click(rr)) { _nav.RulesOpen = true; Ctx.Log.LogInfo("Runs tab: rules opened - " + cat.Name + "."); }
 
             // the setup row: difficulty, plane spawn, compare to
@@ -360,9 +360,9 @@ namespace ForestOverlay.Modules
             float tw = _footW, cw = cap ? _footCapW + 12f : 0f;
             Rect r = new Rect(area.xMax - tw - cw, cy - 13f, tw + cw, 26f);
             bool hot = enabled && MenuRows.Hot(r);
-            MenuRows.Text(new Rect(r.xMax - tw, r.y, tw, r.height), _footC, Size, TextAnchor.MiddleLeft, enabled ? (hot ? MenuRows.Hover : MenuRows.Yellow) : MenuRows.Grey, false);
+            MenuRows.Text(new Rect(r.xMax - tw, r.y, tw, r.height), _footC, Size, TextAnchor.MiddleLeft, enabled ? MenuRows.Hint(true, hot) : MenuRows.Grey, false);
             if (reason.Length > 0) return;
-            if (cap) MenuRows.KeyCap(r.x, cy, EnterCap, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim, MenuRows.CapSize);
+            if (cap) MenuRows.KeyCap(r.x, cy, EnterCap, enabled ? MenuRows.Hint(true, hot) : MenuRows.Grey, MenuRows.CapSize);
             if (enabled && MenuRows.Click(r)) PlayNow("PLAY");
         }
 
@@ -744,9 +744,8 @@ namespace ForestOverlay.Modules
                 FrameLines(panel, l, edge);   // no corner drawn twice (T-0962)
             }
             bool backClick = MenuRows.EscWord(back.x, back.y + 13f, BackText, 16);   // ESC + BACK at the bottom left (the kit)
-            // PLAY ANYWAY as the kit's action (T-0773): the ENTER cap and the bare words, yellow
-            bool playHot = Hover(play);
-            Color pt = playHot ? MenuRows.Hover : MenuRows.Yellow;
+            // PLAY ANYWAY as the kit's action (T-0773): the ENTER cap and the bare words
+            Color pt = MenuRows.Hint(true, Hover(play));
             float pcw = MenuRows.KeyCap(play.x, play.y + 13f, EnterCap, pt, MenuRows.CapSize);
             MenuRows.Text(new Rect(play.x + pcw + 12f, play.y, play.width - pcw - 12f, 26f), PlayAnywayC, 16, TextAnchor.MiddleLeft, pt, false);
             bool playClick = Click(play);

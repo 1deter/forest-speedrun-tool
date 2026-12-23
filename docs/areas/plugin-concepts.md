@@ -511,7 +511,8 @@ concept before changing its feature. Where the code lives:
   centre on the tool title's line and the key row at the bottom (28 px at
   1080 p): ESC DONE then the mode's keys, each a dark cap (14 px, a thin
   light edge) naming the bound key and a white word with a 1 px black
-  outline, evenly spaced, wrapping upward on a narrow screen; no
+  outline, evenly spaced, the row alone getting smaller on a screen too
+  narrow for it (T-0923; at 11 px it wraps upward instead); no
   background blocks (notices and the run code keep theirs). While a mode
   is on the HUD column hides but its FOREST OVERLAY line (`OverlayModule.ModeOn`).
   KEY HINTS on Settings > GENERAL (`Core/KeyHints`, `[Modes] KeyHints*`, on by

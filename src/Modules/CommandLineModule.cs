@@ -473,7 +473,7 @@ namespace ForestOverlay.Modules
         private float KeyWords(float x, float y, string key, string does, bool on)
         {
             x += Put(x, y, 0f, KeysH, key, SmallSize, on ? Color.white : Grey, true) + 8f;
-            return x + Put(x, y, 0f, KeysH, does, SmallSize, on ? Dim : Grey, false) + 26f;
+            return x + Put(x, y, 0f, KeysH, does, SmallSize, on ? Color.white : Grey, false) + 26f;
         }
 
         private void Draw(int id)

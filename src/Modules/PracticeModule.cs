@@ -1613,7 +1613,7 @@ namespace ForestOverlay.Modules
                 for (int h = _listFirst - 1; h >= 0; h--) if (_rows[h].IsHeader) { stuck = h; break; }
 
             RowLook k = MenuRows.DenseRow;
-            float tagW = Mathf.Max(60f, MenuRows.ActionWidth(TimedWord, MenuRows.CapSize));
+            float tagW = Mathf.Max(BestRoom(60f), MenuRows.ActionWidth(TimedWord, MenuRows.CapSize));
             bool timingOn = Host.FeatureShown(ForestOverlay.Data.Feature.Timing);   // off: no TIMED tag, no times (T-0821)
             for (int n = 0; n < vis; n++)
             {

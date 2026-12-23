@@ -113,7 +113,7 @@ namespace ForestOverlay.Tests
         {
             "ShowUpdate", "ShowSpeed", "ShowSpot", "ShowTotalSpeed", "ShowVelocity", "ShowPosition", "ShowItems",
             "ShowPracticeStatus", "ShowRunDelta", "ShowLoadRemoved", "ShowNextSplit", "ShowLastTime", "ShowPassengers", "ShowLoads",
-            "ShowAttempts",
+            "ShowAttempts", "ShowRunTimer",
         };
 
         [Fact]
@@ -187,11 +187,12 @@ namespace ForestOverlay.Tests
         // The lean default (author, 2026-12-13, T-0739): a new profile shows
         // the title line and otherwise only values that appear on their own
         // when something is on (a hold warning, logs carried, pinned items,
-        // freecam, the Dev previews and dumps, the timer when popped out).
+        // freecam, the Dev previews and dumps). The timer popped out went off
+        // too (author, 2026-12-23, T-0928).
         private static readonly string[] OnByDefault =
         {
             "ShowTitle", "ShowLockWarning", "ShowLogs", "ShowPinnedItems", "ShowFreecam",
-            "ShowTrajectory", "ShowBoostPreview", "ShowDumps", "ShowRunTimer",
+            "ShowTrajectory", "ShowBoostPreview", "ShowDumps",
         };
 
         [Fact]
@@ -204,6 +205,20 @@ namespace ForestOverlay.Tests
             }
             Assert.False(HudLines.All[HudLines.IndexOfKey("ShowSpeed")].DefaultOn);
             Assert.Equal("PRACTICE", Watermark.Practice);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void OnAFreshInstallNothingButTheTitleStandsInTheColumn(bool devBuild)
+        {
+            for (int i = 0; i < HudLines.All.Length; i++)
+            {
+                HudLine l = HudLines.All[i];
+                if (!l.Switchable || HudLines.IsTitle(i)) continue;
+                if (l.ConfigKey == "ShowLockWarning") continue;   // a fault's line: only with the window open and no hold
+                Assert.False(HudLines.ShownWith(i, l.DefaultOn, devBuild), l.ConfigKey);
+            }
         }
 
         [Fact]

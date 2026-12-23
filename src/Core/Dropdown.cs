@@ -488,7 +488,7 @@ namespace ForestOverlay.Core
                 {
                     // a FreeText list says what Enter does with the letters (mock new2: ENTER KEEP)
                     GUIContent none = !FreeText ? _noMatch : _pick.TypedIsPick || _freeHint.text.Length == 0 ? _keepHint : _freeHint;
-                    Tinted(new Rect(tx, r.y, textR - tx, h), none, _inRow, MenuRows.Grey);
+                    Tinted(new Rect(tx, r.y, textR - tx, h), none, _inRow, FreeText ? MenuRows.White : MenuRows.Grey);   // what Enter does is a key hint
                     continue;
                 }
                 if (_items[it].Header)

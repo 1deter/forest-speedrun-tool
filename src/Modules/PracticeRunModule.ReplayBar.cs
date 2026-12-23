@@ -429,7 +429,7 @@ namespace ForestOverlay.Modules
             GUI.color = old;
         }
 
-        // A word on the bar: white and underlined in yellow when on, grey when off, a darker
+        // A word on the bar: white and underlined in yellow when on, grey when off, yellow under the mouse, a darker
         // grey with no underline when it cannot show now (ACTIONS, I-0216: a click or its key
         // says why); a click (the cursor free) returns true.
         private bool BarWord(Rect r, GUIContent c, bool on, bool blocked, Event e)
@@ -446,7 +446,7 @@ namespace ForestOverlay.Modules
                 ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, ModeHud.Blocked);
                 return false;
             }
-            ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, on || hover ? Color.white : ModeHud.Grey);
+            ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, hover ? MenuRows.Hover : on ? Color.white : ModeHud.Grey);
             if (on)
             {
                 float uy = Mathf.Round(r.y + r.height * 0.5f + 12f * ModeHud.S);

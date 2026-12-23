@@ -55,12 +55,14 @@ namespace ForestOverlay.Core
             _forH = Screen.height;
             _forW = Screen.width;
             _forFont = font;
-            S = KeyRowLayout.Scale(Screen.height, Screen.width);
+            S = KeyRowLayout.Scale(Screen.height);
             Ring = Mathf.Max(1f, Mathf.Round(S));
-            Cap = Make(font, 14, TextAnchor.MiddleCenter, Color.white);
-            Word = Make(font, 15, TextAnchor.MiddleLeft, Color.white);
-            Detail = Make(font, 15, TextAnchor.MiddleLeft, Grey);
-            Detail.fontStyle = FontStyle.Normal;
+            foreach (System.Collections.Generic.KeyValuePair<int, KeyLook> l in _looks) l.Value.Drop();
+            _looks.Clear();
+            Full = LookAt(S);
+            Cap = Full.Cap;
+            Word = Full.Word;
+            Detail = Full.Detail;
             Title = Make(font, 20, TextAnchor.MiddleLeft, Color.white);
             TitleDetail = Make(font, 18, TextAnchor.MiddleLeft, Grey);
             TitleDetail.fontStyle = FontStyle.Normal;
@@ -71,16 +73,52 @@ namespace ForestOverlay.Core
             Small = Make(font, 12, TextAnchor.MiddleLeft, Color.white);
             if (_dots != null) Object.Destroy(_dots);
             _dots = null;
-            if (_arrows != null) for (int i = 0; i < _arrows.Length; i++) if (_arrows[i] != null) Object.Destroy(_arrows[i]);
-            _arrows = null;
-            _capParts.Clear();
         }
 
-        private static GUIStyle Make(Font font, int px, TextAnchor a, Color c)
+        // --- key hints at a size of their own (a key row shrinks alone, T-0923) ---------------
+
+        /// A key hint's styles at one scale: the caps, the words, the details, the caps' arrows. Made
+        /// once per word size and screen (LookAt).
+        public sealed class KeyLook
+        {
+            public float S;
+            public GUIStyle Cap, Word, Detail;
+            internal readonly System.Collections.Generic.Dictionary<string, CapParts> Parts = new System.Collections.Generic.Dictionary<string, CapParts>();
+            internal readonly Texture2D[] Arrows = new Texture2D[4];
+
+            internal void Drop()
+            {
+                for (int i = 0; i < Arrows.Length; i++) { if (Arrows[i] != null) Object.Destroy(Arrows[i]); Arrows[i] = null; }
+            }
+        }
+
+        /// The mode's own size.
+        public static KeyLook Full;
+        private static readonly System.Collections.Generic.Dictionary<int, KeyLook> _looks = new System.Collections.Generic.Dictionary<int, KeyLook>();
+
+        /// The look at scale `s`, kept by its word size: a row shrinks in whole pixels of its words.
+        public static KeyLook LookAt(float s)
+        {
+            int px = KeyRowLayout.TextPx(KeyRowLayout.WordPx, s, MinPx);
+            KeyLook k;
+            if (_looks.TryGetValue(px, out k)) return k;
+            k = new KeyLook();
+            k.S = s;
+            k.Cap = Make(_forFont, KeyRowLayout.CapPx, TextAnchor.MiddleCenter, Color.white, s);
+            k.Word = Make(_forFont, KeyRowLayout.WordPx, TextAnchor.MiddleLeft, Color.white, s);
+            k.Detail = Make(_forFont, KeyRowLayout.WordPx, TextAnchor.MiddleLeft, Grey, s);
+            k.Detail.fontStyle = FontStyle.Normal;
+            _looks[px] = k;
+            return k;
+        }
+
+        private static GUIStyle Make(Font font, int px, TextAnchor a, Color c) { return Make(font, px, a, c, S); }
+
+        private static GUIStyle Make(Font font, int px, TextAnchor a, Color c, float s)
         {
             GUIStyle st = new GUIStyle();
             st.font = font;
-            st.fontSize = Mathf.Max(MinPx, Mathf.RoundToInt(px * S));
+            st.fontSize = KeyRowLayout.TextPx(px, s, MinPx);
             st.fontStyle = FontStyle.Bold;
             st.alignment = a;
             st.wordWrap = false;
@@ -120,14 +158,18 @@ namespace ForestOverlay.Core
         }
 
         /// A cap's width for its text: the text plus 8 px each side (the mock's padding).
-        public static float CapWidth(GUIContent c)
+        public static float CapWidth(GUIContent c) { return CapWidth(c, Full); }
+
+        public static float CapWidth(GUIContent c, KeyLook k)
         {
-            CapParts p = PartsOf(c);
-            return (p != null ? p.Width : Width(Cap, c)) + Mathf.Round(16f * S);
+            CapParts p = PartsOf(c, k);
+            return (p != null ? p.Width : Width(k.Cap, c)) + Mathf.Round(16f * k.S);
         }
 
         /// A key cap: dark fill, a 1 px light edge, the key's name in white.
-        public static void DrawCap(Rect r, GUIContent c)
+        public static void DrawCap(Rect r, GUIContent c) { DrawCap(r, c, Full); }
+
+        public static void DrawCap(Rect r, GUIContent c, KeyLook k)
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
@@ -138,14 +180,14 @@ namespace ForestOverlay.Core
             GUI.color = Faded(CapEdge, Fade);
             WinPx.Frame(r, 1f, white);   // each corner once, on the fill's own outline (T-0962)
             GUI.color = old;
-            CapParts p = PartsOf(c);
-            if (p == null) { WinPx.Label(r, c, Cap); return; }
+            CapParts p = PartsOf(c, k);
+            if (p == null) { WinPx.Label(r, c, k.Cap); return; }
             // the text runs and the arrows from the left, the whole centred in the cap
             float x = Mathf.Round(r.x + (r.width - p.Width) * 0.5f);
             for (int i = 0; i < p.Count; i++)
             {
-                if (p.Arrow[i] >= 0) DrawArrow(new Rect(x, r.y, p.W[i], r.height), p.Arrow[i]);
-                else WinPx.Label(new Rect(x, r.y, p.W[i] + 2f, r.height), p.Run[i], Cap);
+                if (p.Arrow[i] >= 0) DrawArrow(new Rect(x, r.y, p.W[i], r.height), p.Arrow[i], k);
+                else WinPx.Label(new Rect(x, r.y, p.W[i] + 2f, r.height), p.Run[i], k.Cap);
                 x += p.W[i];
             }
         }
@@ -154,7 +196,7 @@ namespace ForestOverlay.Core
 
         // A cap's text split into text runs and arrows, made once per distinct cap text and
         // screen size (caps change only when a bind does).
-        private sealed class CapParts
+        internal sealed class CapParts
         {
             public int Count;
             public GUIContent[] Run;
@@ -163,7 +205,6 @@ namespace ForestOverlay.Core
             public float Width;
         }
 
-        private static readonly System.Collections.Generic.Dictionary<string, CapParts> _capParts = new System.Collections.Generic.Dictionary<string, CapParts>();
         private static readonly CapParts NoArrows = new CapParts();
 
         private static int ArrowOf(char ch)
@@ -179,21 +220,21 @@ namespace ForestOverlay.Core
         }
 
         // Null when the cap has no arrow (then the plain label).
-        private static CapParts PartsOf(GUIContent c)
+        private static CapParts PartsOf(GUIContent c, KeyLook k)
         {
             if (c == null || string.IsNullOrEmpty(c.text)) return null;
             string t = c.text;
             CapParts p;
-            if (!_capParts.TryGetValue(t, out p))
+            if (!k.Parts.TryGetValue(t, out p))
             {
-                p = Split(t);
-                if (_capParts.Count > 256) _capParts.Clear();   // binds change rarely; never grows unbounded
-                _capParts[t] = p;
+                p = Split(t, k.Cap);
+                if (k.Parts.Count > 256) k.Parts.Clear();   // binds change rarely; never grows unbounded
+                k.Parts[t] = p;
             }
             return ReferenceEquals(p, NoArrows) ? null : p;
         }
 
-        private static CapParts Split(string t)
+        private static CapParts Split(string t, GUIStyle cap)
         {
             bool any = false;
             for (int i = 0; i < t.Length; i++) if (ArrowOf(t[i]) >= 0) { any = true; break; }
@@ -216,27 +257,24 @@ namespace ForestOverlay.Core
             p.Run = new GUIContent[p.Count];
             p.Arrow = arrows.ToArray();
             p.W = new float[p.Count];
-            float arrowW = ArrowPx;
+            float arrowW = ArrowPx(cap);
             for (int i = 0; i < p.Count; i++)
             {
                 if (p.Arrow[i] >= 0) { p.W[i] = arrowW; continue; }
                 p.Run[i] = new GUIContent(runs[i]);
-                p.W[i] = Mathf.Ceil(Cap.CalcSize(p.Run[i]).x);
+                p.W[i] = Mathf.Ceil(cap.CalcSize(p.Run[i]).x);
             }
             for (int i = 0; i < p.Count; i++) p.Width += p.W[i];
             return p;
         }
 
         // An arrow's box: the cap text's height, about a capital's height.
-        private static float ArrowPx { get { return Mathf.Max(9f, Mathf.Round(Cap.fontSize * 0.95f)); } }
+        private static float ArrowPx(GUIStyle cap) { return Mathf.Max(9f, Mathf.Round(cap.fontSize * 0.95f)); }
 
-        private static Texture2D[] _arrows;
-        private static int _arrowPx;
-
-        private static void DrawArrow(Rect box, int dir)
+        private static void DrawArrow(Rect box, int dir, KeyLook k)
         {
-            int px = Mathf.RoundToInt(ArrowPx);
-            Texture2D t = ArrowTexture(dir, px);
+            int px = Mathf.RoundToInt(ArrowPx(k.Cap));
+            Texture2D t = ArrowTexture(dir, px, k.Arrows);
             float y = Mathf.Round(box.y + (box.height - px) * 0.5f);
             float x = Mathf.Round(box.x + (box.width - px) * 0.5f);
             Color old = GUI.color;
@@ -246,16 +284,10 @@ namespace ForestOverlay.Core
         }
 
         // A white arrow (shaft and head, soft edges) in a px-square texture, one per direction,
-        // made once per size (the size changes with the screen only).
-        private static Texture2D ArrowTexture(int dir, int px)
+        // made once per look (`kept`; a look has one size).
+        private static Texture2D ArrowTexture(int dir, int px, Texture2D[] kept)
         {
-            if (_arrows == null || _arrowPx != px)
-            {
-                if (_arrows != null) for (int i = 0; i < 4; i++) if (_arrows[i] != null) Object.Destroy(_arrows[i]);
-                _arrows = new Texture2D[4];
-                _arrowPx = px;
-            }
-            if (_arrows[dir] != null) return _arrows[dir];
+            if (kept[dir] != null) return kept[dir];
             Texture2D tex = new Texture2D(px, px, TextureFormat.ARGB32, false);
             tex.hideFlags = HideFlags.HideAndDontSave;
             tex.filterMode = FilterMode.Bilinear;
@@ -285,7 +317,7 @@ namespace ForestOverlay.Core
                 }
             tex.SetPixels(pix);
             tex.Apply(false, false);
-            _arrows[dir] = tex;
+            kept[dir] = tex;
             return tex;
         }
 

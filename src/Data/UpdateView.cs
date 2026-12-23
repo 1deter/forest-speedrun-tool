@@ -18,8 +18,6 @@ namespace ForestOverlay.Data
         public UpdateAction Action;
         public bool ReasonFromMessage;   // the checker's message, shortened (Reason), goes under the line
         public string Reason;            // a fixed reason, or null
-
-        public bool ActionYellow { get { return Action == UpdateAction.Update || Action == UpdateAction.Restart || Action == UpdateAction.TryAgain; } }
     }
 
     public static class UpdateView

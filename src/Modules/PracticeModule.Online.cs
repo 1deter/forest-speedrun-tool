@@ -167,7 +167,7 @@ namespace ForestOverlay.Modules
                                         area, total, vis, _onFirst);
             float cx = area.x, cw = area.width - (scrolls ? FlatBar.Width + 8f : 0f);
             RowLook k = MenuRows.DenseRow;
-            float tagW = 62f;
+            float tagW = BestRoom(62f);
             for (int n = 0; n < vis && _onFirst + n < total; n++)
             {
                 CommunityModule.WebEntry e = _onRows[_onFirst + n];
@@ -260,7 +260,7 @@ namespace ForestOverlay.Modules
             {
                 OnLine l = NextLine(_onSplits, _onSplitCount++);
                 l.A.text = d.Seg.SplitName(r);
-                l.B.text = SplitTable.Time(best[r], 2);
+                l.B.text = SpotClock.Time(best[r], _places);
             }
             OnlineSpots.Ranked(d.Board, _onRank);
             for (int i = 0; i < _onRank.Count; i++)
@@ -269,7 +269,7 @@ namespace ForestOverlay.Modules
                 OnLine l = NextLine(_onTop, _onTopCount++);
                 l.A.text = (i + 1).ToString();
                 l.B.text = b.Name;
-                l.C.text = SplitTable.Time(b.Duration, 2);
+                l.C.text = SpotClock.Time(b.Duration, _places);
                 l.Own = _onOwnId.Length > 0 && b.RunnerId == _onOwnId;
                 l.RunId = b.RunId;
                 if (b.RunId == _onPickRun) _onPickName = b.Name;
@@ -622,7 +622,7 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent WordNewSpot = new GUIContent("NEW SPOT HERE");
 
-        /// The bottom line with no spot picked: the save key's cap and NEW SPOT HERE, yellow and a
+        /// The bottom line with no spot picked: the save key's cap and NEW SPOT HERE, a
         /// click in play (makes a spot where you stand, T-0940), grey and inert at the title screen
         /// where there is no place to save.
         private void FooterSaySpot(ref float right, float cy)
@@ -663,11 +663,9 @@ namespace ForestOverlay.Modules
             float gap = cw > 0f ? 10f : 0f;
             Rect r = new Rect(right - ww - gap - cw, cy - 13f, ww + gap + cw, 26f);
             bool hot = can && MenuRows.Hot(r);
-            Color tint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow;
-            // the key's cap is plain, not the action's yellow (the mock's dim frame; T-0983)
-            Color capTint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim;
-            if (cap != null) MenuRows.KeyCap(r.x, cy, cap, capTint, CapSize);
-            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId, can ? MenuRows.Dim : MenuRows.Faint); }
+            Color tint = MenuRows.Hint(can, hot);
+            if (cap != null) MenuRows.KeyCap(r.x, cy, cap, tint, CapSize);
+            else if (cw > 0f && keyId != null && _keysPage != null) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, _capDim ? TitleCap : tint);
             MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
             if (onPress)

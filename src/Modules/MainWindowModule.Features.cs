@@ -173,10 +173,11 @@ namespace ForestOverlay.Modules
             // footer: A EVERYTHING / NOTHING at the left, ENTER CONTINUE at the right
             y += MenuFrame.Units(26f);
             GUIContent all = feats.AllOn ? FeatNothing : FeatEverything;
-            float kw = MenuRows.KeyCap(x, y + footH * 0.5f, FeatKeyA, MenuRows.White);
+            float kw = MenuRows.Width(FeatKeyA, 10, false) + 12f;
             Rect allR = new Rect(x, y, kw + 12f + MenuRows.Width(all, 15, false) + 4f, footH);
-            bool aHot = MenuRows.Hot(allR);
-            MenuRows.Text(new Rect(x + kw + 12f, y, allR.width, footH), all, 15, TextAnchor.MiddleLeft, aHot ? MenuRows.Hover : MenuRows.White, false);
+            Color allTint = MenuRows.Hint(true, MenuRows.Hot(allR));
+            MenuRows.KeyCap(x, y + footH * 0.5f, FeatKeyA, allTint);
+            MenuRows.Text(new Rect(x + kw + 12f, y, allR.width, footH), all, 15, TextAnchor.MiddleLeft, allTint, false);
             if (MenuRows.Click(allR)) FeaturesAll();
 
             float cw = MenuRows.Width(BoxContinue, 15, false), ew = MenuRows.Width(BoxEnter, 10, false) + 12f;

@@ -51,14 +51,6 @@ namespace ForestOverlay.Data
         /// What the site keeps of a spot's name and category (Runs.Upload).
         public const int MaxName = 80, MaxCategory = 40;
 
-        /// A best time on the list, "1:02.35": rounded before the minutes are taken, so never "0:60.00".
-        public static string TimeText(float seconds)
-        {
-            long cs = (long)Math.Round(seconds * 100.0);
-            return (cs / 6000).ToString(CultureInfo.InvariantCulture) + ":" + (cs / 100 % 60).ToString("00", CultureInfo.InvariantCulture) +
-                   "." + (cs % 100).ToString("00", CultureInfo.InvariantCulture);
-        }
-
         /// `runnerId`: this install's id, so the runner's spots from another linked install read as
         /// theirs too (T-1321); null or empty = not sent.
         public static string ListUrl(string baseUrl, string runnerId)

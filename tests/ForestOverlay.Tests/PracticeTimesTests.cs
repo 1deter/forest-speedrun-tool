@@ -352,18 +352,38 @@ namespace ForestOverlay.Tests
         // --- the TIMES page, T-0896 / T-0897 -----------------------------------------------------
 
         [Fact]
-        public void TimesAreTheMocksPrecision()
+        public void TimesFollowTheDecimalsSetting()
         {
-            Assert.Equal("0:19.9", SpotClock.Time(19.94f));
-            Assert.Equal("0:10.9", SpotClock.Time(10.918f));     // the old line said 10.918 and the row 10.92
-            Assert.Equal("1:12.8", SpotClock.Time(72.8f));
-            Assert.Equal("14:32.1", SpotClock.Time(872.1f));
-            Assert.Equal("1:02:03.4", SpotClock.Time(3723.4f));
-            Assert.Equal("-", SpotClock.Time(float.NaN));
-            Assert.Equal("+0.7", SpotClock.Delta(0.7f));
-            Assert.Equal("-1.4", SpotClock.Delta(-1.4f));
-            Assert.Equal("+1:02.3", SpotClock.Delta(62.3f));
-            Assert.Equal("", SpotClock.Delta(float.NaN));
+            Assert.Equal("0:19.9", SpotClock.Time(19.94f, 1));
+            Assert.Equal("0:19.94", SpotClock.Time(19.94f, 2));
+            Assert.Equal("0:10.918", SpotClock.Time(10.918f, 3));
+            Assert.Equal("0:20", SpotClock.Time(19.94f, 0));
+            Assert.Equal("1:00.00", SpotClock.Time(59.999f, 2));   // never "0:60.00"
+            Assert.Equal("0:07.05", SpotClock.Time(7.05f, 2));     // the zero after the point stays
+            Assert.Equal("14:32.1", SpotClock.Time(872.1f, 1));
+            Assert.Equal("1:02:03.4", SpotClock.Time(3723.4f, 1));
+            Assert.Equal("-", SpotClock.Time(float.NaN, 2));
+            // the two attempts the review could not tell apart
+            Assert.NotEqual(SpotClock.Time(72.84f, 2), SpotClock.Time(72.79f, 2));
+            Assert.Equal("+0.7", SpotClock.Delta(0.7f, 1));
+            Assert.Equal("-1.40", SpotClock.Delta(-1.4f, 2));
+            Assert.Equal("+1:02.3", SpotClock.Delta(62.3f, 1));
+            Assert.Equal("-1", SpotClock.Delta(-1.4f, 0));
+            Assert.Equal("", SpotClock.Delta(float.NaN, 2));
+        }
+
+        [Theory]
+        [InlineData(0.04f, 1, "0.0", 0)]
+        [InlineData(-0.04f, 1, "0.0", 0)]
+        [InlineData(-0.04f, 2, "-0.04", -1)]
+        [InlineData(0.004f, 2, "0.00", 0)]
+        [InlineData(0.004f, 3, "+0.004", 1)]
+        [InlineData(-0.4f, 0, "0", 0)]
+        [InlineData(0f, 2, "0.00", 0)]
+        public void ADeltaThatRoundsToZeroIsNeutral(float d, int decimals, string text, int sign)
+        {
+            Assert.Equal(text, SpotClock.Delta(d, decimals));
+            Assert.Equal(sign, SpotClock.Sign(d, decimals));
         }
 
         [Fact]
