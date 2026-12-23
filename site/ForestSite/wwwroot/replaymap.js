@@ -67,6 +67,7 @@ class ReplayMap {
     if (this.full) this.exit();
     document.removeEventListener("keydown", this.onKey);
     this.bar.dispose();
+    RunMap.terrain.maps.delete(this.map);   // or every page opened keeps its map and runs for good
     if (this.view3d) this.view3d.dispose();
   }
 
