@@ -267,6 +267,11 @@ namespace ForestOverlay.Modules
                 if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
                 hudw.RenameKeys();   // the profile's new name, whatever window has the focus (T-1138)
             }
+            if (want == WindowMode.Normal && _search)
+            {
+                SearchKeyDown(Event.current);   // its keys too, focused or not (T-1570)
+                if (!_search || !PanelOpen) return;   // that key left the search: the next event draws what is there now
+            }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
             // Edit HUD and the question draw their own frame: no title bar (mocks edithud, settings FIRST START)

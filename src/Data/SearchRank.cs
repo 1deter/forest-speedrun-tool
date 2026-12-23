@@ -60,5 +60,14 @@ namespace ForestOverlay.Data
         {
             return count > rows && rows > 1 ? rows - 1 : rows;
         }
+
+        /// What an Esc the search reads itself does (T-1570). `pausePath`: in the pause menu the game's own
+        /// Esc read acts, not this one. `spent`: the same press did something already. `boxFocused`: the box
+        /// or the help has the keys, and goes first.
+        public static PauseBackStep Esc(bool pausePath, bool spent, bool boxFocused)
+        {
+            if (pausePath || spent) return PauseBackStep.Pass;
+            return boxFocused ? PauseBackStep.LeaveTextBox : PauseBackStep.CloseOverlay;
+        }
     }
 }
