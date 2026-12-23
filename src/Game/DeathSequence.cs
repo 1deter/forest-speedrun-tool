@@ -21,7 +21,9 @@ namespace ForestOverlay.Game
     //                  the title screen); else the capture: WakeInCave ->
     //                  hangingInCaveCutScene (the rope `hangingPlayerRopeGo`
     //                  parented to the hips, upside down, no control)
-    //   KillMeFast (drowning) and EndgameWakeUp (the boss fight) likewise.
+    //   DeathInWater (drowning, a shark) -> Invoke KillMeFast (7 s), `Dead`
+    //                  unset -> dead cam, Invoke GameOver (6 s)
+    //   EndgameWakeUp (the boss fight) likewise.
     // A Full load builds a new player, so none of it survives. A restore
     // in place keeps the live PlayerStats: its pending Invokes fired after
     // the restore (GameOver: the menu), its coroutines carried on (the

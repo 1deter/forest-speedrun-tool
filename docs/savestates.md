@@ -184,7 +184,8 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   now sets `DeadTimes` 0 / `doneDragScene` false as a load does, and one
   that finds the death in progress (`Data/DeathProgress`, tested: `Dead`,
   hanging, the drag-away's cannibals, the death view, a pending
-  `BlackScreen` / `KillPlayer` / `GameOver`, a dead cam - each set only by
+  `BlackScreen` / `KillPlayer` / `KillMeFast` (a drowning or a shark's
+  kill, T-1601) / `GameOver`, a dead cam - each set only by
   the death chain in single player) ends it before anything else
   (`Game/DeathSequence`, game-notes *The death chain and a restore in
   place*): PlayerStats' coroutines and the chain's Invokes stopped, the

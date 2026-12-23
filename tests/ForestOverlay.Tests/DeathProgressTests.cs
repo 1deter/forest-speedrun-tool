@@ -43,6 +43,15 @@ namespace ForestOverlay.Tests
             Assert.DoesNotContain(name, DeathProgress.Signs);
         }
 
+        // A drowning or a shark's kill shows nothing else for its first 7 s (T-1601).
+        [Fact]
+        public void ADeathInTheWater_IsASignAndCancelled()
+        {
+            Assert.Contains("KillMeFast", DeathProgress.Signs);
+            Assert.Contains("KillMeFast", DeathProgress.Cancelled);
+            Assert.Equal("KillMeFast pending", DeathProgress.Reason(false, false, false, false, "KillMeFast", false));
+        }
+
         [Fact]
         public void EverySign_IsCancelled()
         {

@@ -167,3 +167,18 @@ PowerShell: `$f=[IO.File]::Open(path,'Open','Read','None')`, release with `$f.Cl
 - Practice file, at a spot, On death = restart the spot: back at the spot with full health, no dead camera within 15 s.
 - A third bite within the 7 s: still one death in the log. Noclip and a spot waiting for the first move: two bites do nothing, as before.
 - A real drowning in a run (stay under until dead): the timer stops at the death. Count the `Death (` lines until the title: more than one is I-0632, not this task.
+
+## T-1601 A spot restarted after a death in the water stays
+
+Uploads off, practice file, On death = the game's own death. `Stats.HitShark 55` twice stands in for a shark.
+- At a spot with a saved start: two bites, RESTART 3 s later. The log says `ended the game's death (KillMeFast pending)`; full health, the player walks, looks, jumps and opens the inventory; no dead camera and no title for 20 s.
+- The same with the restart 9 s after the bites (dead camera on): `GameOver pending`, the same result.
+- The same after a real drowning (stay under until dead), 3 s and 9 s after the death. Swim again afterwards: air drains and comes back as always.
+- A spot with no saved start, and a Go: two bites, then the key 3 s later: moved there, no dead camera, no title for 20 s.
+- Die again at the spot after each: it counts as a new death.
+
+## T-1602 One drowning is one death
+
+- Run file alone, a New game run, uploads off: drown and wait for the title. One `Death (` line in the log, and one death in the attempt's log.
+- Practice file, a spot's run being recorded: drown, wait for the title. One `Death (` line; the saved unfinished run holds one `death` event.
+- A fall and a cannibal's hit kill as before, one line each.
