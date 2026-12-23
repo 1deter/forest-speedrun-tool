@@ -3613,7 +3613,7 @@ finish counts as a new best.
   on setting them by distance. One the run did not meet stays in sight.
 - **What the new recorder has, the older table no longer writes down** (T-1617,
   after the all-blueprints test of 2026-12-23): a hit log, a stick put in, a
-  rack's things, a splinter until it comes off. It takes over the moment a
+  rack's things, a gate's or wall door's swinging logs, a splinter until it comes off. It takes over the moment a
   piece leaves its building. Kept on purpose: the logs of a finished wall or
   floor (`RunBuilding.Pieces`), as the ghosts of a live run are drawn from them.
 - **Buildings without a collider** (a skull, a skin, a path's stones) are found
