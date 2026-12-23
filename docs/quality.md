@@ -331,7 +331,7 @@ Paths: `src/Core/{UpdateChecker,UpdaterInstaller,WebRequest}.cs` `src/Game/ModAp
 
 ### Site app
 
-Paths: `site/CLAUDE.md` `site/nuget.config` `site/ForestSite/*` `site/ForestSite/GameCode/` `site/ForestSite/wwwroot/{admin.js,app.js,attempt.js,category.js,compare.js,index.html,items.json,style.css}` `site/deploy/` `.github/workflows/site.yml` `scripts/site-smoke.py` `docs/website.md` `docs/areas/site.md`
+Paths: `site/CLAUDE.md` `site/nuget.config` `site/ForestSite/*` `site/ForestSite/GameCode/` `site/ForestSite/wwwroot/{admin.js,app.js,attempt.js,category.js,compare.js,index.html,items.json,style.css}` `site/deploy/` `.github/workflows/site.yml` `scripts/site-smoke.py` `docs/website.md` `docs/areas/site.md` `tools/VideoTiming/`
 
 Spots, runs, attempts, categories, admin, the API, the PB webhook.
 - Verification **A**: 180 tests (Api, Attempt, Category, ...); the browser smoke
