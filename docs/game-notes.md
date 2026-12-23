@@ -3680,7 +3680,9 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   `SkinnedMeshRenderer` whose own transform is about 1 km off: its bones say
   where it is. `MultiItemRack` (`ArmorMannequinBuilt`, `FoodHolderLarge_Built new`,
   script on `Trigger`): `_slots` (`SlotInfo[]`), each with `_slotTr`, and by IL
-  `_items[]._renderers`; `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
+  `_items[]._renderers` (`RendererInfo[]`, a plain class with `_renderer`, whose own
+  object `UpdateRenderers` switches on, and `_mat`; live and IL 2026-12-23,
+  pc-2026-12-23e-tester2 on claude/project-thread-hea888); `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
   gets `Cook` objects by IL (the rest live 2026-12-23,
   tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
