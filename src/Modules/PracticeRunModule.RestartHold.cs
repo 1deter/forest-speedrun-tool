@@ -129,7 +129,8 @@ namespace ForestOverlay.Modules
                 if (_holdWorldCfg == null)
                     _holdWorldCfg = Ctx.Config.Bind("Runs", "HoldFreezesWorld", true,
                         "While a spot waits for your first move, the world waits too (enemies, animals, every timer), as under the pause menu. Off: only you are held.");
-                return _holdWorldCfg.Value;
+                // Co-op: the others play on, as under the game's own pause and in a replay (Game/WorldPace).
+                return _holdWorldCfg.Value && !MenuClose.Multiplayer();
             }
         }
 
@@ -149,7 +150,9 @@ namespace ForestOverlay.Modules
             DeathHooks.HeldFrame = Time.frameCount;
             // The restore has set his health before the hold begins, on every path: taken
             // from the hold's first frame; only a restore still running starts it over.
-            bool restoring = _savestates != null && _savestates.Busy;
+            // Nor is a replay's time his: the game heals him while it plays, and what he had before
+            // it is put back as it ends (T-1181), so the reading starts over there (T-1363).
+            bool restoring = WatchHasTheGame || (_savestates != null && _savestates.Busy);
             float health, target;
             if (!DeathHooks.ReadHealth(out health, out target)) return;
             _keptHealth = RestartHold.KeptHealth(_keptHealth, health, restoring);

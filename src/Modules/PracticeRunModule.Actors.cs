@@ -52,6 +52,7 @@ namespace ForestOverlay.Modules
             EndReplayActors();
             if (_replayActorsCfg == null || !_replayActorsCfg.Value) return;
             if (src == null || src.Actors == null || src.Actors.Empty) return;
+            if (MenuClose.Multiplayer()) return;   // the enemies and the panels are the others' too, as the sky (T-1363)
             _actorsFor = src;
             try { SetUpReplayActors(src); }
             catch (System.Exception e)
