@@ -5,7 +5,7 @@ Goes on from `pc-2026-12-23-tester-1bg/run.md` (ccb5904e1). Main install, Slot 1
 ## Results on febe9378
 | Item | Result |
 |---|---|
-| 1 auto-restart, real W let go 1.400 to 1.600 s after the press | PASS, 26 tries (18 between 1.508 and 1.541 s): 11 wait (scale 0, clock 0, position unchanged), 15 timed. None with the hold ended and the clock at 0. `shots/w_all.jpg` |
+| 1 auto-restart, real W let go 1.400 to 1.600 s after the press | PASS, 26 tries (19 between 1.508 and 1.541 s): 13 wait (scale 0, clock 0, position unchanged), 13 timed. None with the hold ended and the clock at 0. `shots/w_all.jpg` |
 | 1 restart key (R in denis's config), W let go 0 to 60 ms after it | PASS, 10 tries: 4 wait, a W tap then starts the clock; 6 timed. `shots/f7_all.jpg` |
 | 1 W held through the auto-restart | PASS: one "hold ended", the clock starts once and runs on |
 | 1 start by leaving a zone (2 m), a restart and an auto-restart | PASS: 0 while standing and walking inside, starts once at z -6.05 (zone centre -4) |
