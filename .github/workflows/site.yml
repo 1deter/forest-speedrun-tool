@@ -12,6 +12,7 @@ on:
       - 'src/Data/ForestOverlay.Data.csproj'
       - 'src/Data/RunRecorder.cs'
       - 'src/Data/AnimTrack.cs'
+      - 'src/Data/KeyList.cs'
       - 'src/Data/InputTracks.cs'
       - 'src/Data/LoadTimes.cs'
       - 'src/Data/AttemptFormat.cs'
