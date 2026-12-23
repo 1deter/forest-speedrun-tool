@@ -22,6 +22,8 @@ namespace ForestOverlay.Data
         public Vector3 Shake;
         /// The lamp a dive switches on at the camera, 0..1 of its full brightness.
         public float Lamp;
+        /// The rebreather's mouthpiece, on the camera, was there; the lamp hangs on it.
+        public bool Mouthpiece;
     }
 
     public struct ScreenFxKey
@@ -42,7 +44,7 @@ namespace ForestOverlay.Data
     //
     // Own lines in the .run, skipped by older readers and the site; what is
     // zero at a line's end is left out:
-    //   sx|<t>|<flags: 1 grey, 2 in water>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>|<lamp>
+    //   sx|<t>|<flags: 1 grey, 2 in water, 4 mouthpiece>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>|<lamp>
     // ------------------------------------------------------------------
     public sealed class ScreenFxTrack
     {
@@ -96,7 +98,7 @@ namespace ForestOverlay.Data
 
         private static bool Same(ScreenFxState a, ScreenFxState b)
         {
-            return a.Grey == b.Grey && a.InWater == b.InWater && a.Blood == b.Blood && a.Frost == b.Frost &&
+            return a.Grey == b.Grey && a.InWater == b.InWater && a.Mouthpiece == b.Mouthpiece && a.Blood == b.Blood && a.Frost == b.Frost &&
                    a.WaterLevel == b.WaterLevel && a.Roll == b.Roll && a.Lamp == b.Lamp &&
                    a.Shake.x == b.Shake.x && a.Shake.y == b.Shake.y && a.Shake.z == b.Shake.z;
         }
@@ -142,7 +144,7 @@ namespace ForestOverlay.Data
             {
                 ScreenFxState s = Keys[i].S;
                 int from = sb.Length;
-                sb.Append(Prefix).Append('|').Append(F(Keys[i].T)).Append('|').Append((s.Grey ? 1 : 0) + (s.InWater ? 2 : 0));
+                sb.Append(Prefix).Append('|').Append(F(Keys[i].T)).Append('|').Append((s.Grey ? 1 : 0) + (s.InWater ? 2 : 0) + (s.Mouthpiece ? 4 : 0));
                 int end = sb.Length;
                 float[] v = { s.Blood, s.Frost, s.WaterLevel, s.Roll, s.Shake.x, s.Shake.y, s.Shake.z, s.Lamp };
                 for (int k = 0; k < v.Length; k++)
@@ -168,6 +170,7 @@ namespace ForestOverlay.Data
             ScreenFxState s;
             s.Grey = (flags & 1) != 0;
             s.InWater = (flags & 2) != 0;
+            s.Mouthpiece = (flags & 4) != 0;
             s.Blood = Math.Min(1f, Math.Max(0f, v[0]));
             s.Frost = Math.Min(1f, Math.Max(0f, v[1]));
             s.WaterLevel = v[2];

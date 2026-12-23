@@ -39,7 +39,7 @@ namespace ForestOverlay.Game
         internal GameObject Lamp;                  // null = not found
         internal Light Lamp1, Lamp2;
         internal float LampFull1, LampFull2;
-        internal bool LampOnBody;
+        internal GameObject Mouthpiece;            // the lamp hangs on it; off without a rebreather
 
         private Camera _camera;
 
@@ -49,7 +49,7 @@ namespace ForestOverlay.Game
         {
             if (camera == null || ReferenceEquals(_camera, camera)) return;
             _camera = camera;
-            Blood = null; SetBlood = null; Frost = null; Coverage = null; SetCoverage = null; Water = null; Head = null; Lamp = null;
+            Blood = null; SetBlood = null; Frost = null; Coverage = null; SetCoverage = null; Water = null; Head = null; Lamp = null; Mouthpiece = null;
             Grey = FrostEffect = BloodEffect = WaterEffect = null;
             string missing = "";
             Part(ref missing, "blood", BindBlood, log);
@@ -136,10 +136,16 @@ namespace ForestOverlay.Game
             if (Lamp1 == null || Lamp2 == null || LampFull1 <= 0f) return false;
             Lamp = go.GetValue(water) as GameObject;
             if (Lamp == null) return false;
-            // On the body: the copy has its own (ArmsReplica.ShowLamp), the watcher's is PlayerLightsHide's.
-            Animator body = AnimReader.PlayerAnimator();
-            LampOnBody = body != null && Lamp.transform.IsChildOf(body.transform) && (_camera == null || !Lamp.transform.IsChildOf(_camera.transform));
-            return true;
+            Transform top = OnCamera(_camera, Lamp.transform);
+            Mouthpiece = top != null ? top.gameObject : null;
+            return Mouthpiece != null;
+        }
+
+        /// What `t` hangs on the view camera by: the camera's own child above it (or `t`); null = not on it.
+        internal static Transform OnCamera(Camera cam, Transform t)
+        {
+            while (t != null && !FreeCamBehaviour.Carries(cam, t.parent)) t = t.parent;
+            return t;
         }
 
         /// Just the lamp; null = not found. Not in a frame's way.
@@ -188,6 +194,7 @@ namespace ForestOverlay.Game
                     s.WaterLevel = _fx.WaterLevel(_fx.Water);
                 }
                 if (_fx.Lamp != null && _fx.Lamp.activeInHierarchy) s.Lamp = Mathf.Clamp01(_fx.Lamp1.intensity / _fx.LampFull1);
+                s.Mouthpiece = _fx.Mouthpiece != null && _fx.Mouthpiece.activeInHierarchy;
                 Transform t = camera.transform;
                 s.Roll = ReplayCamera.Wrap180(t.eulerAngles.z);
                 if (_fx.Head != null)
@@ -220,9 +227,9 @@ namespace ForestOverlay.Game
     // ImageEffectOptimizer.Update still switches blood and frost off each frame the
     // watcher has none of his own: they come back before the drawing, Frost with a new material.
     //
-    // The dive's lamp shines on after a dive, so the watcher's would light the replay (tester,
-    // 2026-12-22). It is set in LateUpdate, after the game's fade wrote it, and back with the
-    // rest. Where it hangs is prefab data; on the body it is not this class's (LampOnBody).
+    // The dive's lamp is not here: it hangs on the camera, which a replay flies away without it
+    // (FreeCamBehaviour's stand-in), so the runner's is the copy's (ArmsReplica.PlaceLamp) and the
+    // watcher's goes out with his other lights (PlayerLightsHide).
     //
     // Asked for each frame (Show); a frame nobody asked for is the player's own.
     // ------------------------------------------------------------------
@@ -240,8 +247,6 @@ namespace ForestOverlay.Game
         // The player's own.
         private float _blood, _frost, _level, _cover;
         private bool _inWater;
-        private bool _lamp, _lampOn, _lamp1, _lamp2;
-        private float _lampLevel1, _lampLevel2;
 
         /// This frame shows `s`. From Update.
         internal void Show(Camera camera, ScreenFxState s)
@@ -253,7 +258,7 @@ namespace ForestOverlay.Game
 
         private void OnEnable() { try { StartCoroutine(Frames()); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnEnable", ex); } }
 
-        private void OnDisable() { try { LampBack(); ValuesBack(); EffectsBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
+        private void OnDisable() { try { ValuesBack(); EffectsBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
 
         private System.Collections.IEnumerator Frames()
         {
@@ -288,42 +293,10 @@ namespace ForestOverlay.Game
             catch (Exception ex) { Failed("ScreenFxShow.BeforeDrawing", ex); }
         }
 
-        private void LateUpdate()
-        {
-            try
-            {
-                if (_failed || !_values || _asked != Time.frameCount || _fx.Lamp == null || _fx.LampOnBody || _fx.Lamp1 == null || _fx.Lamp2 == null) return;
-                LampBack();
-                _lamp = true;
-                _lampOn = _fx.Lamp.activeSelf;
-                _lamp1 = _fx.Lamp1.enabled; _lamp2 = _fx.Lamp2.enabled;
-                _lampLevel1 = _fx.Lamp1.intensity; _lampLevel2 = _fx.Lamp2.intensity;
-                // Elsewhere than on the camera it would shine from the watcher's place: then only off.
-                bool on = _want.Lamp > 0f && _fx.Lamp.transform.IsChildOf(_camera.transform);
-                _fx.Lamp1.enabled = on; _fx.Lamp2.enabled = on;
-                if (!on) return;
-                _fx.Lamp1.intensity = _fx.LampFull1 * _want.Lamp;
-                _fx.Lamp2.intensity = _fx.LampFull2 * _want.Lamp;
-                if (!_lampOn) _fx.Lamp.SetActive(true);
-            }
-            catch (Exception ex) { Failed("ScreenFxShow.LateUpdate", ex); }
-        }
-
-        /// The game never writes `enabled`, and the brightness only as it fades: both must come back.
-        private void LampBack()
-        {
-            if (!_lamp) return;
-            _lamp = false;
-            if (_fx.Lamp1 != null) { _fx.Lamp1.enabled = _lamp1; _fx.Lamp1.intensity = _lampLevel1; }
-            if (_fx.Lamp2 != null) { _fx.Lamp2.enabled = _lamp2; _fx.Lamp2.intensity = _lampLevel2; }
-            if (_fx.Lamp != null && _fx.Lamp.activeSelf != _lampOn) _fx.Lamp.SetActive(_lampOn);
-        }
-
         private void AfterDrawing()
         {
             try
             {
-                LampBack();
                 if (!_values) return;
                 ValuesBack();
                 if (ReferenceEquals(_startedOn, _camera)) return;
@@ -337,7 +310,7 @@ namespace ForestOverlay.Game
         {
             _failed = true;
             Lifecycle.Fail(where, ex);
-            try { LampBack(); ValuesBack(); EffectsBack(); }
+            try { ValuesBack(); EffectsBack(); }
             catch (Exception) { }
         }
 

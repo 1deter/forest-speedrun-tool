@@ -651,6 +651,15 @@ namespace ForestOverlay.Game
 
         public bool Active { get { return _camera != null; } }
 
+        /// Where what hangs on the view camera is now: on the camera, or on the stand-in at the
+        /// player while the view is flown.
+        internal static bool Carries(Camera cam, Transform t)
+        {
+            if (t == null) return false;
+            if (InUse != null && InUse.Active && ReferenceEquals(t, InUse._standIn)) return true;
+            return cam != null && ReferenceEquals(t, cam.transform);
+        }
+
         /// The flown camera, or null when freecam is off. Debug drawing
         /// centres on this while it is active.
         public Camera Camera { get { return _camera; } }

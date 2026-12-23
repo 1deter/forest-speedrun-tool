@@ -154,6 +154,29 @@ namespace ForestOverlay.Tests
             Assert.Equal(1f, Read("sx|1|0|0|0|0|0|0|0|0|9").At(1f).Lamp);
         }
 
+        [Fact]
+        public void TheMouthpieceIsThereBeforeAndAfterTheLamp()
+        {
+            ScreenFxTrack t = new ScreenFxTrack();
+            for (int i = 0; i <= 90; i++)
+            {
+                ScreenFxState s = default(ScreenFxState);
+                s.Mouthpiece = i >= 30 && i < 60;
+                s.InWater = i >= 40;
+                t.Add(i / 30f, s);
+            }
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            t.Write(sb, "\n");
+            Assert.Contains("sx|1|4\n", sb.ToString());
+            ScreenFxTrack back = new ScreenFxTrack();
+            foreach (string line in sb.ToString().Split('\n')) if (line.Length > 0) back.Read(line.Split('|'));
+            Assert.False(back.At(0.9f).Mouthpiece);
+            Assert.True(back.At(1.2f).Mouthpiece);
+            Assert.False(back.At(1.2f).InWater);
+            Assert.True(back.At(1.5f).Mouthpiece && back.At(1.5f).InWater);
+            Assert.False(back.At(2.5f).Mouthpiece);
+        }
+
         private static ScreenFxTrack Read(string line)
         {
             ScreenFxTrack t = new ScreenFxTrack();
