@@ -243,8 +243,8 @@ namespace ForestOverlay.Game
             object hud = Hud();
             if (hud as UnityEngine.Object == null) return;
             if (!ReferenceEquals(hud, _hud)) First(hud);
-            if (_listed < All.Length) List(hud);
             if (_off) return;
+            if (_listed < All.Length) List(hud);
             if (!ReferenceEquals(set, _set))
             {
                 _set = set;
@@ -386,6 +386,7 @@ namespace ForestOverlay.Game
             _mat = RootOf(hud, UiTrack.Mat);
             _off = _missing.Length > 0;
             for (int i = 0; i < All.Length; i++) All[i] = null;
+            if (_off && _log != null) _log.LogInfo("Replay cards: off, not found: " + _none + ".");
         }
 
         private static string _none = "";    // what First and List did not find
@@ -399,7 +400,7 @@ namespace ForestOverlay.Game
             Card c = CardOf(hud, i);
             All[i] = c;
             if (c != null) _pieces += c.Pieces.Length;
-            if (_listed == All.Length && _log != null) _log.LogInfo("Replay cards: " + (_off ? "off" : "watching " + _pieces + " piece(s)") + (_none.Length > 0 ? ", not found: " + _none : "") + ".");
+            if (_listed == All.Length && _log != null) _log.LogInfo("Replay cards: watching " + _pieces + " piece(s)" + (_none.Length > 0 ? ", not found: " + _none : "") + ".");
         }
 
         private static Card CardOf(object hud, int i)
