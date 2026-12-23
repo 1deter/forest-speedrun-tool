@@ -29,6 +29,18 @@ namespace ForestOverlay.Tests
 
         private static DeathOutcome Out(DeathChoice c, DeathSituation s) { return DeathPlan.Decide(c, s).Outcome; }
 
+        [Theory]
+        [InlineData("death", true)]
+        [InlineData("reset", true)]
+        [InlineData("title screen", true)]
+        [InlineData("finished", false)]
+        [InlineData("aborted", false)]
+        [InlineData("game closed", false)]
+        public void AnOfficialAttemptsDeathOrResetStopsItsClock(string reason, bool stops)
+        {
+            Assert.Equal(stops, DeathPlan.AttemptEndStopsClock(reason));   // T-1561
+        }
+
         // ---- the default, and the dropped Automatic ----
 
         [Fact]

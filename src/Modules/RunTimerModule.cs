@@ -484,8 +484,8 @@ namespace ForestOverlay.Modules
         private const string OfficialOverText = "The run is over. The next run starts with a new game.";
         private const string NextRunNewGame = "the next run starts a new game";
 
-        /// A reload on death ends the running attempt (IRunTimer): the
-        /// runner's abort, with its own cause.
+        /// A reload on death, or run mode's end of an official attempt, ends
+        /// the running attempt (IRunTimer): the runner's abort, with its own cause.
         public bool EndAttemptForReload(string cause)
         {
             if (Run.Recorder.State != RunRecorder.RunState.Running) return false;

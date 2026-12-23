@@ -248,6 +248,16 @@ namespace ForestOverlay.Data
             return practiceTools && !runActive && timerRunning;
         }
 
+        /// An official attempt that ends by a death, a reset or the title
+        /// screen stops the run's clock then ("you die, run is dead"): it
+        /// ran on through the next load, and the unfinished run was kept
+        /// with the load in its time (T-1561). A finish, the runner's abort
+        /// and the game closing stop it themselves.
+        public static bool AttemptEndStopsClock(string reason)
+        {
+            return reason == "death" || reason == "reset" || reason == "title screen";
+        }
+
         /// Run mode, each tick: end the open attempt now - a reset's reload
         /// is under way (Modules/RunModeModule).
         public static bool EndAttemptAtDeath(bool reloadPending, bool endsAttempt, bool attemptOpen)

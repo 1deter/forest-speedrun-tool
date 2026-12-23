@@ -341,6 +341,8 @@ namespace ForestOverlay.Modules
                 EndChain(reason);
                 Ctx.Log.LogInfo("Run mode: attempt " + _report.Attempt + " ended - " + why + "; " + _report.Summary() + ".");
             }
+            // After the chain's end line, which reads the clock.
+            if (Ctx.Timer != null && DeathPlan.AttemptEndStopsClock(reason)) Ctx.Timer.EndAttemptForReload(reason);
         }
 
         // Once a second during an attempt: what can change while it runs.
