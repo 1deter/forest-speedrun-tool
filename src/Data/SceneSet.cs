@@ -106,12 +106,13 @@ namespace ForestOverlay.Data
     //   ng|<id>|<building>|<x>|<y>|<z>|<far>+<far>              levels by distance
     //   np|<id>|<building>|<mesh>|<group>|<level>               a piece
     //   nk|<piece>|<t>|-1                                       not drawn from t on
-    //   nk|<piece>|<t>|<look>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>|<s>[+<sy>+<sz>][|<bone>+<bone>]
+    //   nk|<piece>|<t>|<look>|<x>|<y>|<z>|<n>|<a>|<b>|<c>|<s>[+<sy>+<sz>][|<bone>+<bone>]
     //   nw|<building>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>       where the building went
     //   ne|<building>|<t>                                       it was gone
     //   nf|<building>|1                                         all it had when it was met is in the run
     //
-    // A bone is nine numbers with spaces between (Data/HungState). The keys
+    // n is which of the turn's four numbers is the largest: left out, it follows from the other three
+    // (a, b, c), so those say more in less. A bone is nine numbers with spaces between (Data/HungState). The keys
     // of a building met just now carry its From, a little before others.
     // ------------------------------------------------------------------
     public sealed class SceneSet
@@ -209,7 +210,8 @@ namespace ForestOverlay.Data
         /// The least time between two keys of a piece with that many: what never rests costs less and less.
         public static float Apart(int keys, bool bones)
         {
-            float apart = keys < 150 ? 0f : keys < 600 ? 0.1f : keys < 2000 ? 0.5f : 5f;
+            // The first are what springs or swings open; the many of what tumbles down are not missed.
+            float apart = keys < 12 ? 0f : keys < 40 ? 0.065f : keys < 600 ? 0.1f : keys < 2000 ? 0.5f : 5f;
             return bones ? System.Math.Max(apart * 4f, 0.05f) : apart;
         }
 
@@ -346,7 +348,8 @@ namespace ForestOverlay.Data
                     k.R = Turn.None;
                     k.S = new Vector3(1f, 1f, 1f);
                     if (k.Look < 0) k.Look = -1;
-                    else if (p.Length < 12 || !V(p, 4, out k.P) || !Q(p, 7, out k.R) || !Scale(p[11], out k.S)) return;
+                    // The first runs had all four.
+                    else if (p.Length < 12 || !V(p, 4, out k.P) || !(p[7].Length == 1 ? Three(p, 7, out k.R) : Q(p, 7, out k.R)) || !Scale(p[11], out k.S)) return;
                     if (k.Look >= 0 && p.Length > 12 && !HungState.Bones(p[12], out k.Bones)) return;
                     Keys.Add(k);
                     return;
@@ -388,6 +391,24 @@ namespace ForestOverlay.Data
         {
             v = Vector3.zero;
             return F(p[at], out v.x) && F(p[at + 1], out v.y) && F(p[at + 2], out v.z);
+        }
+
+        /// Which of a turn's four numbers a line leaves out: the first of the largest.
+        public static int Largest(Turn r)
+        {
+            float x = System.Math.Abs(r.X), y = System.Math.Abs(r.Y), z = System.Math.Abs(r.Z), w = System.Math.Abs(r.W);
+            return x >= y && x >= z && x >= w ? 0 : y >= z && y >= w ? 1 : z >= w ? 2 : 3;
+        }
+
+        private static bool Three(string[] p, int at, out Turn r)
+        {
+            r = Turn.None;
+            int n;
+            float a, b, c;
+            if (!I(p[at], out n) || n < 0 || n > 3 || !F(p[at + 1], out a) || !F(p[at + 2], out b) || !F(p[at + 3], out c)) return false;
+            float d = (float)System.Math.Sqrt(System.Math.Max(0.0, 1.0 - (double)a * a - (double)b * b - (double)c * c));
+            r = (n == 0 ? new Turn(d, a, b, c) : n == 1 ? new Turn(a, d, b, c) : n == 2 ? new Turn(a, b, d, c) : new Turn(a, b, c, d)).Unit();
+            return true;
         }
 
         private static bool Q(string[] p, int at, out Turn r)

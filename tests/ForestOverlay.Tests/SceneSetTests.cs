@@ -179,11 +179,40 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, SceneSet.Share(3, 9, 40));
         }
 
+        /// Three numbers of a turn say as much as four, whichever is left out and whatever its sign; the first runs' four are read too.
+        [Theory]
+        [InlineData(0.8, -0.2, 0.3, 0.1)]
+        [InlineData(0.1, -0.9, 0.3, -0.2)]
+        [InlineData(0.5, 0.5, -0.5, 0.5)]
+        [InlineData(0.1, 0.2, -0.9, 0.3)]
+        [InlineData(0, 0, 0, -1)]
+        [InlineData(0.7071, 0, 0, 0.7071)]
+        public void ATurnComesBackFromThreeNumbers(double x, double y, double z, double w)
+        {
+            Turn r = new Turn((float)x, (float)y, (float)z, (float)w).Unit();
+            Attempt a = new Attempt();
+            a.Samples.Add(new RunSample());
+            SceneSet s = a.Scene = new SceneSet();
+            s.Begin("Wall", 0f, false, Vector3.zero, Turn.None);
+            s.Piece(0, s.Mesh("Log", 8, new Vector3(1, 1, 1)), -1, 0);
+            s.Look(new[] { "Wood" }, 0, 1, true);
+            s.Key(new SceneKey { R = r, S = new Vector3(-1, 1, 1) });
+            string text = AttemptFormat.Write(a);
+            SceneKey k = Read(text).Scene.Keys[0];
+            Assert.True(System.Math.Abs(Turn.Dot(r, k.R)) > 0.999999f);
+            Assert.Equal(-1f, k.S.x);
+            Assert.Equal(text, AttemptFormat.Write(Read(text)));
+            string first = string.Format(CultureInfo.InvariantCulture, "nk|0|0.000|0|0|0|0|{0:0.0000}|{1:0.0000}|{2:0.0000}|{3:0.0000}|1", r.X, r.Y, r.Z, r.W);
+            int at = text.IndexOf("nk|"), end = text.IndexOf('\n', at);
+            Assert.True(System.Math.Abs(Turn.Dot(r, Read(text.Substring(0, at) + first + text.Substring(end)).Scene.Keys[0].R)) > 0.999999f);
+        }
+
         [Fact]
         public void WhatNeverRestsCostsLessAndLess()
         {
             Assert.Equal(0f, SceneSet.Apart(10, false));
             Assert.Equal(0.05f, SceneSet.Apart(10, true));
+            Assert.True(SceneSet.Apart(20, false) < 0.07f);
             Assert.True(SceneSet.Apart(3000, false) > SceneSet.Apart(700, false));
         }
 

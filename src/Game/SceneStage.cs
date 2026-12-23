@@ -25,7 +25,7 @@ namespace ForestOverlay.Game
     {
         private const float SamePlace = 0.3f, AnyKind = 0.05f;   // from the run's building to the watcher's
         private const float Afloat = 3f;                         // one that sailed, from any place it was at
-        private const float LookEvery = 0.2f;
+        private const float LookEvery = 0.2f, Slid = 6f, ZiplineLong = 150f;
 
         private struct Shown
         {
@@ -137,11 +137,19 @@ namespace ForestOverlay.Game
             }
             _covered = new bool[run.Buildings.Count];
             _modelled = new bool[run.Buildings.Count];
+            HashSet<int> taken = new HashSet<int>();
+            for (int i = 0; i < _covered.Length; i++)
+            {
+                RunBuilding b = run.Buildings[i];
+                int thing = _set.ThingAt(null, b.P, b.T, SamePlace, b.State == RunBuilding.Built);
+                _covered[i] = Covered(thing);
+                if (_covered[i]) taken.Add(thing);
+            }
             for (int i = 0; i < _covered.Length; i++)
             {
                 RunBuilding b = run.Buildings[i];
                 bool built = b.State == RunBuilding.Built;
-                _covered[i] = Covered(_set.ThingAt(null, b.P, b.T, SamePlace, built)) || CameThere(b);
+                if (!_covered[i]) _covered[i] = SlidAway(b, taken) || CameThere(b);
                 // The recording can have stopped before the blueprint went: the finished one's model takes its place.
                 for (int k = 0; built && !_covered[i] && k < _things.Length; k++)
                     if (_things[k] != null && SceneWatch.IsBlueprint(_things[k].Of.Name) && _things[k].Of.From <= b.T && _things[k].Until > b.T && (_things[k].Of.P - b.P).sqrMagnitude <= AnyKind * AnyKind) _things[k].Until = b.T;
@@ -172,6 +180,29 @@ namespace ForestOverlay.Game
                 UnityEngine.Object.Destroy(_things[i].Go);
                 _things[i] = null;
             }
+        }
+
+        // Finished on a slope it slid or fell before it was first read, and a zipline's blueprint is its two ends:
+        // the one that came then and there and is no other building's.
+        private bool SlidAway(RunBuilding b, HashSet<int> taken)
+        {
+            int best = -1;
+            float near = float.MaxValue;
+            for (int i = 0; i < _things.Length; i++)
+            {
+                if (_things[i] == null || taken.Contains(i)) continue;
+                SceneThing n = _things[i].Of;
+                if (!n.New || n.From < b.T - 0.5f || n.From > b.T + 2f) continue;
+                bool end = SceneWatch.IsZiplineEnd(n.Name);
+                if (!end && SceneWatch.IsBlueprint(n.Name) == (b.State == RunBuilding.Built)) continue;
+                float d = (n.P - b.P).sqrMagnitude, reach = end ? ZiplineLong : Slid;
+                if (d >= near || d > reach * reach || end && (b.Kind == null || b.Kind.IndexOf("zipline", StringComparison.OrdinalIgnoreCase) < 0)) continue;
+                near = d;
+                best = i;
+            }
+            if (best < 0) return false;
+            taken.Add(best);
+            return true;
         }
 
         // A building put on another (a raft's shelter) is part of that one's list: meshes that came there and then.

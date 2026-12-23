@@ -45,6 +45,7 @@ namespace ForestOverlay.Game
             public AnimationState Playing;
             public Renderer Skin;
             public Material[] Skins;
+            public Renderer[] Drawn;          // all of it, when it is nothing but meshes
             public PartTrack Track;
             public bool Done;
             // Hung: where its things stood when the picture was made, and at the last look.
@@ -510,6 +511,7 @@ namespace ForestOverlay.Game
                 return true;
             }
             if (s.At == null) { Left(f, s, set, t); return true; }
+            if (s.Track == null && InBuilding(f, s)) { s.LastT = t; return false; }
             if (s.Sort == PartTrack.Hung) return ReadHung(f, s, set, t);
             bool changed = false;
             if (s.Sort == PartTrack.Piece || s.Sort == "held")
@@ -585,6 +587,23 @@ namespace ForestOverlay.Game
             s.Moving = changed;
             s.LastT = t;
             return changed;
+        }
+
+        private static readonly Renderer[] NoMesh = new Renderer[0];
+
+        // Read with its building already, mesh by mesh (Game/SceneWatch): a log that was hit, one put into a
+        // blueprint, a splinter until it comes off. What burns or shines and what is ridden stays here.
+        private static bool InBuilding(Follow f, Slot s)
+        {
+            if (!f.Kind.Built && !f.Kind.Each && s.Sort != PartTrack.Hung || f.Kind.Ridden) return false;
+            if (s.Sort == PartTrack.Hung) return SceneWatch.Holds(f.Owner != null ? f.Owner.transform : null);
+            if (s.Sort != PartTrack.Move && s.Sort != PartTrack.Size && s.Sort != PartTrack.Piece && (s.Sort != PartTrack.Switch || s.Skins != null && f.Kind.Owner != PartTable.Blueprint)) return false;
+            if (s.Drawn == null)
+            {
+                bool more = s.At.GetComponentInChildren<Light>(true) != null || s.At.GetComponentInChildren<ParticleSystem>(true) != null;
+                s.Drawn = more ? NoMesh : s.At.GetComponentsInChildren<Renderer>(true);
+            }
+            return SceneWatch.Draws(s.Drawn);
         }
 
         private static bool ReadHung(Follow f, Slot s, PartSet set, float t)

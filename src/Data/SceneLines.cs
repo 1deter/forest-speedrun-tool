@@ -339,7 +339,7 @@ namespace ForestOverlay.Data
             F(to.Append("nk|").Whole(k.Piece), k.T).Append('|').Whole(k.Look);
             if (k.Look >= 0)
             {
-                V(to, k.P).Append('|').Fixed(k.R.X, 4).Append('|').Fixed(k.R.Y, 4).Append('|').Fixed(k.R.Z, 4).Append('|').Fixed(k.R.W, 4).Append('|').Short(k.S.x, 4);
+                Turned(V(to, k.P), k.R).Append('|').Short(k.S.x, 4);
                 if (Mathf.Abs(k.S.x - k.S.y) > 0.00005f || Mathf.Abs(k.S.x - k.S.z) > 0.00005f) to.Append('+').Short(k.S.y, 4).Append('+').Short(k.S.z, 4);
                 for (int i = 0; k.Bones != null && i < k.Bones.Length; i++)
                 {
@@ -350,6 +350,18 @@ namespace ForestOverlay.Data
                 }
             }
             to.End();
+        }
+
+        // The largest of the four is left out and always meant positive: a tenth of a degree at worst.
+        private static RunText Turned(RunText to, Turn r)
+        {
+            int n = SceneSet.Largest(r);
+            float sign = (n == 0 ? r.X : n == 1 ? r.Y : n == 2 ? r.Z : r.W) < 0f ? -1f : 1f;
+            to.Append('|').Whole(n);
+            if (n != 0) F(to, sign * r.X);
+            if (n != 1) F(to, sign * r.Y);
+            if (n != 2) F(to, sign * r.Z);
+            return n != 3 ? F(to, sign * r.W) : to;
         }
 
         private static RunText Three(RunText to, Vector3 v, int decimals) { return to.Short(v.x, decimals).Append(' ').Short(v.y, decimals).Append(' ').Short(v.z, decimals); }

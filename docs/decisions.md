@@ -3611,6 +3611,19 @@ finish counts as a new best.
 - **The watcher's own building in the same place lets go of its meshes** and
   gets them back at the end; its renderers' switches are the game's, which goes
   on setting them by distance. One the run did not meet stays in sight.
+- **What the new recorder has, the older table no longer writes down** (T-1617,
+  after the all-blueprints test of 2026-12-23): a hit log, a stick put in, a
+  rack's things, a splinter until it comes off. It takes over the moment a
+  piece leaves its building. Kept on purpose: the logs of a finished wall or
+  floor (`RunBuilding.Pieces`), as the ghosts of a live run are drawn from them.
+- **Buildings without a collider** (a skull, a skin, a path's stones) are found
+  by the names of the scene's roots, read while no run goes, and among the last roots just
+  after something was put up.
+- **The first reading's work is done before the run** (`SceneWatch.Prepare`):
+  the methods are compiled and gone through once as the player is first there.
+- **Loose stones and bones gone after a replay are the game's doing**
+  (game-notes *A dropped copy's despawn timer*: a minute old and the player
+  over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
