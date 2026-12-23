@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-344 prefixes from 1841 log calls.
+344 prefixes from 1840 log calls.
 
 ## `ActionRecorder`
 
@@ -1901,11 +1901,10 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: endgame loaded in the background in play - <took>, <_cutsceneFrames> of the frames in a cutscene, <held><gaveUp>.`
 - info `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1).`
 - warning `Performance: <missing> not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).`
-- info `Performance: asset clean-up merged into the one running<..>.`
+- info `Performance: asset clean-up merged into the one running.`
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
 - info `Performance: building removals - <_navWaveRemovals> at once recalculated in <_navWaveBatches> places instead of one area of <..> x <..> m.`
 - warning `Performance: clearing the old 30 Hz physics switch failed: <ex.Message>`
-- info `Performance: one more asset clean-up - a scene unloaded while the merged one ran.`
 - info `Performance: skipped a cave entry's asset clean-up (<..> this session).`
 - info `Performance: skipped the endgame-animation asset clean-up at load (<AnimSweepsSkipped> this session).`
 - info `Performance: the old cave-surface switch (on by default before v0.24.402) is gone - the ground is drawn in caves again; 'Caves: don't draw the ground' is off.`

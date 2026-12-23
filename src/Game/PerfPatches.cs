@@ -8,7 +8,6 @@ using BepInEx.Logging;
 using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace ForestOverlay.Game
 {
@@ -49,9 +48,12 @@ namespace ForestOverlay.Game
     //    a sweep 0.1 s after their scenes unload - two full walks of every
     //    loaded object at once (bridge, 2026-09-26: 660 ms and 1.02 s,
     //    frames of 361 / 368 ms). A request while a sweep is still running
-    //    gets that sweep's operation (callers only wait on it). A scene
-    //    unloaded after the running sweep began earns one sweep after it,
-    //    so nothing is left unswept - only the overlap goes.
+    //    gets that sweep's operation (callers only wait on it). The
+    //    operation waits in Unity's queue and does its whole walk in its
+    //    last frame (IntegrateMainThread, game-notes T-0612, T-0950), so a
+    //    scene that unloads while it waits is swept with it: the second
+    //    sweep that used to follow for it only repeated the ~0.36 s frame
+    //    at every cave entry on foot (T-1713).
     // 7, 13, 14. REMOVED in T-0473 (author 2026-11-17): the experimental
     //    save-load hand-over, half-rate sun shadows and no grass bending in caves.
     // 8. The endgame load of our restores in the background (on by
@@ -471,15 +473,6 @@ namespace ForestOverlay.Game
 #if DEV
             TitlePrefabs.Tick();
 #endif
-            if (!_unloadTrailing || _unloadRunning == null) return;
-            bool done;
-            try { done = _unloadRunning.isDone; }
-            catch (Exception) { done = true; }
-            if (!done) return;
-            _unloadTrailing = false;
-            _unloadSceneSince = false;
-            _unloadRunning = Resources.UnloadUnusedAssets();
-            _log.LogInfo("Performance: one more asset clean-up - a scene unloaded while the merged one ran.");
         }
 
         public void Shutdown()
@@ -588,8 +581,6 @@ namespace ForestOverlay.Game
         private MethodInfo _unloadMethod;
         private static PerfPatches _self;
         private static AsyncOperation _unloadRunning;
-        private static bool _unloadSceneSince;
-        private static bool _unloadTrailing;
 
         private string ApplyUnloads()
         {
@@ -601,20 +592,12 @@ namespace ForestOverlay.Game
             _harmony.Patch(_unloadMethod,
                 new HarmonyMethod(typeof(PerfPatches).GetMethod("UnloadPrefix", BindingFlags.Static | BindingFlags.NonPublic)),
                 new HarmonyMethod(typeof(PerfPatches).GetMethod("UnloadPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
-            SceneManager.sceneUnloaded += OnSceneUnloaded;
             return "";
         }
 
         private void RemoveUnloads()
         {
             if (_unloadMethod != null) _harmony.Unpatch(_unloadMethod, HarmonyPatchType.All, _harmony.Id);
-            SceneManager.sceneUnloaded -= OnSceneUnloaded;
-            _unloadTrailing = false;
-        }
-
-        private static void OnSceneUnloaded(Scene s)
-        {
-            if (_unloadRunning != null) _unloadSceneSince = true;
         }
 
         private static bool UnloadPrefix(ref AsyncOperation __result)
@@ -623,9 +606,7 @@ namespace ForestOverlay.Game
             {
                 if (_unloadRunning == null || _unloadRunning.isDone) return true;
                 __result = _unloadRunning;
-                if (_unloadSceneSince) _unloadTrailing = true;
-                if (_self != null) _self._log.LogInfo("Performance: asset clean-up merged into the one running" +
-                                                      (_unloadTrailing ? " (one more after it: a scene unloaded meanwhile)" : "") + ".");
+                if (_self != null) _self._log.LogInfo("Performance: asset clean-up merged into the one running.");
                 return false;
             }
             catch (Exception) { return true; }
@@ -635,7 +616,6 @@ namespace ForestOverlay.Game
         {
             if (__result == null || ReferenceEquals(__result, _unloadRunning)) return;
             _unloadRunning = __result;
-            _unloadSceneSince = false;
         }
 
         // ------------------------------------------------------------------
