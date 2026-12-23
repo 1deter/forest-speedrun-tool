@@ -3286,7 +3286,8 @@ stood, walked and ran. Build choices of the thread, open to change:
   19 of a fight; the body's look is about 1 KB once. So 20 minutes are 0.1 to
   0.4 MB more, two hours 0.4 to 1.4, 2.2 if all of it were a fight. The
   testers hardly turned the view; a person's mouse adds to that, by an
-  estimate up to 5 KB a minute. Packed as it is played, like the rest.
+  estimate up to 5 KB a minute, and where the drawn body stood (T-1626)
+  about 3 KB. Packed as it is played, like the rest.
 - **Not in an official run yet:** the keys and the quick slots, deaths and
   pauses as marks (T-1690).
 
