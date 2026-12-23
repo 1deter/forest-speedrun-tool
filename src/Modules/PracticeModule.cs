@@ -2283,8 +2283,9 @@ namespace ForestOverlay.Modules
             // Written straight through: a delete that only existed in memory
             // would reappear on reload and look like a bug.
             bool written = WriteFile(file);
-            // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs
-            int files = SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
+            // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs.
+            // Not when the file was not written: the spot is back at the next start, and would be without its times.
+            int files = !written || SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
             // the row is gone; only what did not go is said (T-1068)
             _status = !written ? "Delete not saved."
                     : files < 0 ? "Some of its attempts could not be deleted." : "";
