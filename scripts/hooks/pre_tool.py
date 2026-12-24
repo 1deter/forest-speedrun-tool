@@ -223,29 +223,25 @@ def wide_search(command, root, home=None):
 KEPT_FILE = re.compile(r"(?<![\w-])runner\.(?:txt|\*)", re.I)
 ROAMING = r"(?:(?<!LOCAL)APPDATA(?![/\\]+Local)|AppData[/\\]+Roaming|[/\\]Roaming(?=[/\\]))"
 KEPT_FOLDER = re.compile(ROAMING + r".*?(?<!config[/\\])\bForestOverlay(?![.\w])", re.I | re.S)
-KEPT_ROOT = re.compile(ROAMING + r"[%}\"']*[/\\]*[\"']?(?=\s|$)", re.I)
+KEPT_ROOT = re.compile(ROAMING + r"[%}\"']*[/\\*.]*[\"']?(?=[\s;&|)]|$)", re.I)
 KEPT_WORDS = re.compile(r"^git\s(?!.*--no-index)|^gh\s|"   # they write about the file, or are the script itself
                         r"^(?:&\s*)?[\"']?(?:[^\s\"']*[/\\])?(?:python[\d.]*|py)(?:\.exe)?[\"']?(?:\s+-(?:u|B|I|3))*\s+"
-                        r"[\"']?(?:[^\"'<>]*[/\\])?scripts[/\\](?:tasks|runner-file)\.py[\"']?(?:\s|$)", re.I | re.S)
+                        r"[\"']?(?:[^\"'<>]*[/\\])?scripts[/\\](?:tasks|bump|runner-file)\.py[\"']?(?:\s|$)", re.I | re.S)
 KEPT_LOOK = re.compile(r"^(?:ls|dir|gci|Get-ChildItem|Test-Path)\s", re.I)
 KEPT_GREP = re.compile(r"^(?:grep|egrep|rg|findstr|Select-String|sls)\s", re.I)
 SUBSTITUTED = re.compile(r"\$\([^)]*\)|`[^`]*`")
-SHELL_TEXT = re.compile(r"\b(?:bash|sh|zsh|pwsh|powershell)\b[^\n]*<<|<<[^\n]*\.(?:sh|ps1|bat|cmd)\b|\.(?:sh|ps1|bat|cmd)[\"']?\s*<<", re.I)
+SHELL_TEXT = re.compile(r"\b(?:bash|sh|zsh|pwsh|powershell)\b[^\n]*<<|<<[^\n]*\.(?:sh|ps1|bat|cmd)\b|\.(?:sh|ps1|bat|cmd)[\"']?\s*<<|"
+                        r"<<[^\n]*\|\s*(?:bash|sh|zsh|pwsh|powershell)\b", re.I)
 
 
 def kept(text):
     return KEPT_FILE.search(text) or KEPT_FOLDER.search(text)
 
 
-def grep_words_only(text):
-    """A grep whose pattern names the file and whose places do not."""
-    args = [a for a in re.findall(r"\"[^\"]*\"|'[^']*'|\S+", text)[1:] if not a.startswith("-")]
-    return len(args) > 1 and not any(kept(a) for a in args[1:])
-
-
 def kept_runners(command):
     if not kept(command) and not KEPT_ROOT.search(command):
         return None
+    command = re.sub(r"\\\r?\n", " ", command)   # a line carried on
     refusal = ("deny", "runner.txt holds the author's live website token, and looks at it have printed the token "
                        "twice. Only `python scripts/runner-file.py list` (addresses, token set / empty) and "
                        "`... remove <local address>` open it; `--folder <folder>` for another copy. Looking for the "
@@ -265,13 +261,15 @@ def kept_runners(command):
     segments = [re.sub(r"\x00(\d+)\x00", lambda q: quoted[int(q.group(1))], seg).strip() for seg in SEGMENT.split(masked)]
     rest = []
     for text in segments:
-        if KEPT_WORDS.match(text):
+        look = KEPT_LOOK.match(text) and "|" not in masked
+        if look or KEPT_WORDS.match(text):
             if any(kept(m.group(0)) for m in SUBSTITUTED.finditer(text)):
                 return refusal
-        elif KEPT_GREP.match(text) and KEPT_ROOT.search(text):
-            return refusal   # a search through the whole of %APPDATA% prints the line it finds
-        elif not (KEPT_LOOK.match(text) and "|" not in masked) and not (KEPT_GREP.match(text) and grep_words_only(text)):
+        else:
             rest.append(text)
+    # A search through the whole of %APPDATA% prints the line it finds.
+    if any(KEPT_GREP.match(t) for t in rest) and any(KEPT_ROOT.search(t) for t in rest):
+        return refusal
     # Together: `cd <folder>` and `cat *` are two commands.
     return refusal if kept("\n".join(rest)) else None
 
