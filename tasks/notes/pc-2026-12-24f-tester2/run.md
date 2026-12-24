@@ -25,7 +25,7 @@ The search menu was driven over the bridge (`Toggle`, `_s.Type`, `Enter`); real 
 - `watch` lists timed spots only: an untimed one from `savespot` answers "No spot", not "no finished run of it yet".
 - A wall's replay at 1x, 0.62 s after the repair, as the runner is moved away and the wall goes to its far mesh: one sample had no wall mesh at all, the next (0.045 s later) the far one. Seen once; whether the run does the same was not sampled.
 - I-0667's exception (Mesh key) once, in the `rep2.py` run.
-- Slot 1 in folder 0 differs from the t56 start (`__RESUME__`, `difficulty`, `info`); nothing here saved. See the times below.
+- Folder 0's `Slot1` is gone: made 02:50 UTC by an earlier test, the folder it was in changed at 06:50:20 UTC. I was in slot 5 then and deleted nothing by hand; tester-1's e2e run was on at about that time. Who removed it is not known. A copy is in `saves-backup-t56-start`. `Slot5` equals the t56 start.
 
 ## Go on from here (`C:\ForestCopies\t56\tools`; mine are copied in `tools/` here)
 
