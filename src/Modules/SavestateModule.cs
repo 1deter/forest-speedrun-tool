@@ -100,6 +100,13 @@ namespace ForestOverlay.Modules
             return delegate { return mine != _inPlaceSeq; };
         }
 
+        /// A restore begun since has its own list to go by: a Quick load right after Take.
+        private Func<bool> OlderThanRestore()
+        {
+            int mine = RestoresBegun;
+            return delegate { return mine != RestoresBegun; };
+        }
+
         /// Counts the restores begun (a restore going on after its endgame came in is the same one):
         /// a WATCH loading its start tells another restore from its own (I-0379).
         public int RestoresBegun { get; private set; }
@@ -750,7 +757,7 @@ namespace ForestOverlay.Modules
                 string error = OnCaptured(r, p);
                 // The streaming reload brought back story-spot pickups taken before (T-0066).
                 if (error == null && r.StreamingUnloaded)
-                    Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(p.Pickups, p.Areas, "capture '" + p.Name + "'", delegate { return false; }, false));
+                    Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(p.Pickups, p.Areas, "capture '" + p.Name + "'", OlderThanRestore(), false));
                 // Written on a worker thread: `after` runs once the file is
                 // on disk (DrainWrites, main thread).
                 if (error == null && opts != null && opts.Queued) { opts.After = p.After; return; }
@@ -1997,40 +2004,38 @@ namespace ForestOverlay.Modules
         // sticks) re-roll and are not ours.
         private const string StorySpots = "MainSceneWorldStorySpots";
 
-        private static bool StoryLoaded()
+        // Its handle, a new one at every load; 0 = not loaded.
+        private static int StoryLoaded()
         {
-            try { return UnityEngine.SceneManagement.SceneManager.GetSceneByName(StorySpots).isLoaded; }
-            catch (Exception) { return false; }
+            try
+            {
+                UnityEngine.SceneManagement.Scene s = UnityEngine.SceneManagement.SceneManager.GetSceneByName(StorySpots);
+                return s.isLoaded ? s.GetHashCode() : 0;
+            }
+            catch (Exception) { return 0; }
         }
 
         private IEnumerator StoryPickupsAfterReload(List<string> list, string areas, string prefix, Func<bool> stale, bool restored)
         {
             if (list == null || list.Count == 0 || string.IsNullOrEmpty(areas)) yield break;
             if (!ScenesIn(areas).Contains(StorySpots)) yield break;
-            // isLoaded is also true before the unload lands: wait for the
-            // scene to go away, then to come back (each with a timeout).
-            float from = _ran;
-            bool sawUnload = false;
-            while (_ran - from < 3f)
+            // It can go a second time: a cave door's own unload lands after ours (T-2299).
+            SceneReturn wait = new SceneReturn(_ran);
+            SceneReturn.Is now;
+            while ((now = wait.Step(_ran, StoryLoaded())) == SceneReturn.Is.Waiting)
             {
-                if (!StoryLoaded()) { sawUnload = true; break; }
                 yield return null;
+                if (stale()) yield break;
             }
-            if (!sawUnload)
-                Ctx.Log.LogInfo("Savestate " + prefix + ": story-spot scene never showed as unloaded in 3 s - it may have reloaded already, checking anyway.");
-            from = _ran;
-            bool back = false;
-            while (_ran - from < 10f)
+            if (now == SceneReturn.Is.NotBack)
             {
-                if (StoryLoaded()) { back = true; break; }
-                yield return null;
-            }
-            if (!back)
-            {
-                Ctx.Log.LogWarning("Savestate " + prefix + ": story-spot scene not loaded again within 10 s - its pickups were not checked.");
+                // In the caves the game keeps it unloaded, and makes its pickups anew at every way out.
+                if (Ctx.Bridge.IsInCaves()) Ctx.Log.LogInfo("Savestate " + prefix + ": story-spot scene stays unloaded in the caves - no pickups of it to check.");
+                else Ctx.Log.LogWarning("Savestate " + prefix + ": story-spot scene not loaded again within 10 s - its pickups were not checked.");
                 yield break;
             }
-            yield return Ctx.Runner.StartCoroutine(WaitRan(1f));   // its pickups switch on after the load
+            if (!wait.SawUnload)
+                Ctx.Log.LogInfo("Savestate " + prefix + ": story-spot scene never showed as unloaded in 3 s - it may have reloaded already, checking anyway.");
             if (stale()) yield break;
             try
             {

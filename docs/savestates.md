@@ -492,7 +492,11 @@ Our capture / Quick load force-unloads streaming, and the reload
 of `MainSceneWorldStorySpots` re-creates its taken pickups (tapes); once
 that scene has reloaded, the ones the taken list holds are removed again
 (`removed N story-spot pickup(s)`; only when the capture's areas include
-that scene).
+that scene). "Reloaded" is the same load for a second (`Data/SceneReturn`,
+T-2299): at a cave door the game's own unload lands after ours, and the scene
+goes a second time. In the caves it stays away and nothing is left to do: the
+game makes its pickups anew at every way out. A Take's own pass ends when a
+restore begins, which has its own list.
 
 A Quick load also mirrors the other scene roots (T-0416, `PickupKeeper.
 MirrorRoots`, one walk before the load). The capture's `dropped` header line
