@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1892 log calls.
+351 prefixes from 1893 log calls.
 
 ## `ActionRecorder`
 
@@ -3034,6 +3034,7 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - info `Savestate <prefix>: removed <sticks> sapling stick(s) taken before the capture (saplings cut again).`
 - info `Savestate <prefix>: story-spot scene never showed as unloaded in 3 s - it may have reloaded already, checking anyway.`
 - warning `Savestate <prefix>: story-spot scene not loaded again within 10 s - its pickups were not checked.`
+- info `Savestate <prefix>: story-spot scene stays unloaded in the caves - no pickups of it to check.`
 - warning `Savestate <what> failed: <error>`
 - info `Savestate <what>: <note>.`
 - info `Savestate <what>: captured <..> s into <of> - <note>.`
