@@ -6142,7 +6142,10 @@ load's `PlayerInventory.OnDeserialized` step and only a Quick load emptied
 the list, so Full loads one after another kept every world: "Load N
 finished" 911 MB at load 4, 1426 at 7, 2005 at 13 (2026-12-22), a restart
 9 to 17 s over 18 loads (2026-12-24). A step is dropped as it ends now.
-That it is the only hold is not proved until the PC has the heap flat.
+Proved live (2026-12-24, runC.md in pc-2026-12-24-tester-1-c511): 19
+entries after 18 loads, clearing them took the live heap from 2634 to
+377 MB (1478 to 362 after 9 loads on v0.24.510) and the next load back to
+6.4 s. So no other hold keeps whole worlds; at most 2 MB a load remain.
 
 The census itself costs ~0.6-1.0 s about 1.5 s after each load, growing
 with the heap (`GC.GetTotalMemory(true)` is a full collection) - the hitch
