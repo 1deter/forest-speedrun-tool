@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1852 log calls.
+347 prefixes from 1851 log calls.
 
 ## `ActionRecorder`
 
@@ -2912,7 +2912,6 @@ Meaning: A runner action on the run file's Runs tab (T-0545): the board filter t
 Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.cs, RunsTabModule.SpawnMap.cs, RunsTabModule.cs; info / warning.
 
 - info `Runs tab: <..> shown - <..>.`
-- info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: board filter - <view> (<cat.Id>).`
 - info `Runs tab: board run picked - <..>, <..> (<b.CategoryId>).`
 - warning `Runs tab: speedrun.com link refused - <url>.`

@@ -9,9 +9,7 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     // The Runs tab in the fullscreen menu (T-0622; the okayed mock rev 10,
     // docs/mocks/T-0622.html; decisions.md *The Runs tab in the fullscreen
-    // menu*). Units are the game's menu units (800 high). The old window's
-    // layout (RunsTabModule.Layout: DrawTabLegacy) has no window left that
-    // draws it since the Panels and Search modes went (T-2190); to take out: I-1250.
+    // menu*). Units are the game's menu units (800 high).
     //
     // Run setup in two rows (the categories on START RUN's centre line,
     // DIFFICULTY / PLANE SPAWN / COMPARE TO under them); then the board on
@@ -38,11 +36,7 @@ namespace ForestOverlay.Modules
         private string _splitFor = "";
         private Reference _splitKind;
 
-        public override void DrawTab(Rect area)
-        {
-            if (_window != null && _window.FullscreenMenu) DrawMenuTab(area);
-            else DrawTabLegacy(area);
-        }
+        public override void DrawTab(Rect area) { DrawMenuTab(area); }
 
         private static float Ln { get { return 1f / WinPx.K; } }
 
@@ -375,7 +369,7 @@ namespace ForestOverlay.Modules
             public int[][] Col;
             public float[] Fixed;
             public int Rows;           // every row, TOTAL last
-            public float HeadK = -1f, H1W, NameW, MeasK = -1f;
+            public float HeadK = -1f, H1W, MeasK = -1f;
         }
 
         // The picked run's columns by the one rule: each is its longest text (heading included) + the gap.

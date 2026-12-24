@@ -216,7 +216,7 @@ builder, notice, settings, the reflection helpers.
 - Re-graded 2026-12-16 (T-0767): the search menu's rows moved to `Data/SearchIndex` (tested) with a module hook (`OverlayModule.AddSearchEntries`, none yet); no change a runner sees. Grades unchanged.
 - Re-graded 2026-12-16 (T-0772): the hidden Panels mode keeps its places in `panels.txt` (`Data/PanelLayout`, tested); the default window unchanged. Grades unchanged.
 - Re-graded 2026-12-20 (weekly cleanup): The settings registry (T-0954..T-0958, T-0964; SettingCatalog / SettingText tests) now draws every Settings page, Views, Edit HUD and Practice EDIT; box corners (T-0962 / T-0963) and the ESC cap (T-0969). `SettingsRegistry.cs` 1,088 lines. Each rebuilt page still owes the in-game re-match vs its mock (decisions.md *Settings registry*). Grades unchanged.
-- Re-graded 2026-12-24 (T-2190): the panels and search modes are gone (1,100 lines); the Runs tab's old layout is left to take out (I-1250). Grades unchanged.
+- Re-graded 2026-12-24 (T-2190): the panels and search modes are gone (1,100 lines); the Runs tab's old layout went after them (T-2193, about 900 lines). Grades unchanged.
 
 ### Performance and loads
 

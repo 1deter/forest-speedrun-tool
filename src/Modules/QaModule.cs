@@ -468,15 +468,13 @@ namespace ForestOverlay.Modules
         }
 
         // --------------------------------------------------------------
-        private MainWindowModule _main;
         public override float MenuInset { get { return 12; } }
 
         public override void DrawTab(Rect area)
         {
             float w = area.width;
-            if (_main == null) _main = Host.Find<MainWindowModule>();
-            // the menu's list reaches the shared right edge; the old window keeps its margin
-            float x = 12f, inner = w - (_main != null && _main.FullscreenMenu ? 12f : 24f);
+            // the list reaches the menu's shared right edge
+            float x = 12f, inner = w - 12f;
             float y = 28f;
             Dropdown.BeginFrame();
 
@@ -491,7 +489,7 @@ namespace ForestOverlay.Modules
 
             if (_lists.Count > 1)
             {
-                _listDd.Configure(_main != null && _main.FullscreenMenu);
+                _listDd.Configure(true);
                 _listDd.SetItems(_listItems);
                 _listDd.MaxWidth = inner;
                 Color was = GUI.color;
