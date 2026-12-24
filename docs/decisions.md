@@ -3709,7 +3709,8 @@ finish counts as a new best.
   the rain is the game's own, and a rain collector that sees it adds water that is
   in the save. Both of its steps are skipped while the replay's sky is up, rather
   than the water put back at the end: nothing is written, so a save made meanwhile
-  is right too, and its next check makes up for the time that passed.
+  is right too, and its next check makes up for the time that passed. With
+  `[Runs] ReplayWorld` off no rain is shown and nothing is held.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
