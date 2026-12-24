@@ -1,0 +1,2 @@
+from z import *
+R("go zze","wait 3","select zze"); snap("j0"); h=slot(); m=mark(); watch(); seek(10); play(); time.sleep(1.5); play(True); time.sleep(1.5); print("T",T(),"cam",G.get("camera","Transform.position")); t0=time.time(); R(*save_lines(h)); saved(t0); print("still on",on(),"T",T()); R("shot jj","wait .3"); shot("jj"); esc(); time.sleep(1); since(m,"plant|xception"); load(); time.sleep(6); snap("j1"); diff("j0","j1")
