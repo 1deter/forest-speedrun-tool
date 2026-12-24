@@ -74,8 +74,8 @@ namespace ForestOverlay.Game
         // All damage goes through PlayerStats.HealthChange(float amount), negative (IL, 2026-12-22; Fell
         // aside, the death hooks have it). Hit and Explosion are skipped whole too: their screen blood,
         // knock-back, spent armour and infection are harm as well. Healing still works. So is hitFromEnemy, a
-        // cannibal's way to Hit: round it are blood on the player's own skin (setSkinDamage) and the rush of
-        // energy at low health (AdrenalineRush) (IL, 2026-12-22; T-2251).
+        // cannibal's way to Hit: round it are blood on the player's own skin (setSkinDamage), the
+        // sounds of a hit or a block, and the block's reaction (IL, 2026-12-22; T-2251).
         private static void PatchDamage()
         {
             Type stats = GameBridge.FindGameType("PlayerStats");
