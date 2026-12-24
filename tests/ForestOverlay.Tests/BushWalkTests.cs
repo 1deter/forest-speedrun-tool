@@ -75,11 +75,22 @@ namespace ForestOverlay.Tests
             private const float Lasts = 5f;
             private float _acc, _at = -5000f, _old = -5000f, _came, _scale = 1f;
             private float _timer, _force, _ease, _bend;
-            private bool _listens, _body = true, _inside, _touched;
+            private bool _listens, _body = true, _inside, _touched, _left;
+            private float _next = -1f;       // the strength of one who came while it still swayed
+            public bool Told = true;          // the visitor ends the swaying (Game/BushVisitor.Settle)
 
             public float Angle { get { return _touched ? 10f * _force * _ease : 0f; } }
 
             private static float Lerp(float a, float b, float f) { return a + (b - a) * System.Math.Max(0f, System.Math.Min(1f, f)); }
+
+            private void Bend(float speed)
+            {
+                _touched = true;
+                _left = false;
+                _force = speed;
+                _timer = _ease = 0f;
+                _bend = 1f;
+            }
 
             // As the plugin: the replay's clock moves first, the game's time follows a frame later.
             public void Frame(bool plays, float stepped)
@@ -96,13 +107,11 @@ namespace ForestOverlay.Tests
                     if (there && !_inside && _listens)
                     {
                         Entries++;
-                        _touched = true;
-                        _force = Speed;
-                        _timer = _ease = 0f;
-                        _bend = 1f;
+                        if (_touched && _left) _next = Speed;     // drawn only once the first is over (in game, I-1203)
+                        else Bend(Speed);
                         Walk.Meet();
                     }
-                    if (!there && _inside) _touched = false;   // it stands up; how is the game's own affair
+                    if (!there && _inside && _touched) { _left = true; _timer = 0f; }   // it stands up, swaying
                     _inside = there;
                     float own;
                     if (Walk.Return(out own)) Speed = own;
@@ -111,7 +120,14 @@ namespace ForestOverlay.Tests
                 {
                     _bend = Lerp(_bend, 1f, _timer / Lasts);
                     _ease = _timer >= Lasts ? 1f : Lerp((float)System.Math.Sin(_timer * 10f / Lasts) / (_timer + 1.25f) * 8f, _bend, (float)System.Math.Sqrt(_timer / Lasts));
-                    _timer += dt * Speed;
+                    _timer += dt * (_left ? 1f : Speed);
+                    if (_left) _ease = 0f;
+                    if (_left && _timer >= Lasts)
+                    {
+                        _touched = _left = false;
+                        if (_next >= 0f && _inside) { Bend(_next); _bend = _ease = 1f; _timer = Lasts; }
+                        _next = -1f;
+                    }
                 }
 
                 T += plays ? 1f / 60f : stepped;
@@ -122,7 +138,7 @@ namespace ForestOverlay.Tests
                 {
                     case BushWalk.Step.Keep: break;
                     case BushWalk.Step.Leave: _listens = false; _at = -5000f; break;
-                    case BushWalk.Step.Stand: _body = false; _listens = true; _at = p.x; break;
+                    case BushWalk.Step.Stand: _body = false; _listens = true; _at = p.x; if (Told && _left) _timer = Lasts; break;
                     case BushWalk.Step.Enter: _body = true; _at = p.x; BushWalk.CameIn(Samples, T, out way, out Speed); break;
                     default: _at = p.x; break;
                 }
@@ -200,6 +216,33 @@ namespace ForestOverlay.Tests
             g.Play(4.9f);
             Assert.Equal(1, g.Entries);
             LiesAsInPlainPlay(g);
+        }
+
+        // From where the runner stands in the bush to another moment there, or out of it and back in: I-1203.
+        [Theory]
+        [InlineData(5f, 5f)]
+        [InlineData(0.2f, 5f)]
+        public void AfterAJumpBackIntoTheBushItLiesWithinASecond(float first, float then)
+        {
+            Game g = new Game();
+            g.Play(9f);
+            g.T = first;
+            g.Play(0.4f);
+            g.T = then;
+            g.Play(1f);
+            Assert.True(g.Angle > 4f, "it lies: " + g.Angle);
+            g.Play(3.8f);
+            LiesAsInPlainPlay(g);
+        }
+
+        [Fact]
+        public void UntoldItStandsUprightAndSnaps()
+        {
+            Game g = new Game { Told = false };
+            g.Play(9f);
+            g.T = 5f;
+            g.Play(1f);
+            Assert.Equal(0f, g.Angle);
         }
 
         [Fact]

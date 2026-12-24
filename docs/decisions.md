@@ -3749,7 +3749,8 @@ finish counts as a new best.
   anything else. A bush takes strength and direction once, as somebody comes in: after a
   jump on the bar, or steps while paused, it leaves and comes in the way the run did; for
   2 s a bush that comes up round it still gets that, as near views take up to a second
-  (lent for the physics step alone: a bush that lies goes by the speed of every frame). Paused, a bush
+  (lent for the physics step alone: a bush that lies goes by the speed of every frame). A bush it jumped out of
+  is told that its five seconds of swaying are over (T-2295): it draws a new visitor only then. Paused, a bush
   stays as it is until the replay plays: letting the world run for it would show.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
