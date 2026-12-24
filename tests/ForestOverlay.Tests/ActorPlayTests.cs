@@ -164,8 +164,13 @@ namespace ForestOverlay.Tests
             Assert.False(ActorPlay.HasEnemies(a));
             a.Add(Track(ActorTrack.AnimalPrefix + "deerGo", 0f, 100f));
             Assert.False(ActorPlay.HasEnemies(a));
+            Assert.True(ActorPlay.HasAnimals(a));
             a.Add(Track("mutant_male", 0f, 100f));
             Assert.True(ActorPlay.HasEnemies(a));
+            Assert.True(ActorPlay.HasAnimals(a));
+            a.RemoveAt(0);
+            Assert.False(ActorPlay.HasAnimals(a));
+            Assert.False(ActorPlay.HasAnimals(null));
         }
 
         [Fact]

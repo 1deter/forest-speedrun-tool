@@ -107,7 +107,19 @@ namespace ForestOverlay.Modules
                     .NoteWhen(CoresNoteNow);   // off: what it is for; on: what it did
             settings.Tick(this, Data.SettingGroups.Performance, 20, "perf.invcam", "No freeze when closing the inventory", _holdCam)
                     .Tip(HoldCamTip);
+            // T-2210 (the author, 2026-12-24: "in case people want to practice with the real load"). Not there
+            // with the run file alone: official runs always have the game's own.
+            settings.Tick(this, Data.SettingGroups.Performance, 30, "perf.gameloads", "Load times as in official runs", GameLoadsNow, GameLoadsSet)   // logs itself
+                    .Shown(GameLoadsShown).Tip(GameLoadsTip);
         }
+
+        private static readonly GUIContent GameLoadsTip = new GUIContent(
+            "On: the freeze at the vault door and the long wait in save loads are the game's own. Off: the practice tool " +
+            "shortens both. Official runs always have the game's own.");
+
+        private static bool GameLoadsShown() { return PracticePack.Loaded; }
+        private bool GameLoadsNow() { return _perf != null && _perf.GameLoads; }
+        private void GameLoadsSet(bool on) { if (_perf != null) _perf.GameLoads = on; }
 
         private static readonly GUIContent HoldCamTip = new GUIContent(
             "Closing the inventory can freeze the game for about an eighth of a second. On: the world camera keeps " +

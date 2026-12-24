@@ -66,6 +66,7 @@ namespace ForestOverlay.Game
         private readonly Dictionary<SkinnedMeshRenderer, Skin> _skinWas = new Dictionary<SkinnedMeshRenderer, Skin>();
         private Transform _player;
         private Type _board;
+        private bool _pictures;      // the run's pictures at keys are shown, so the watcher's own at its buildings are not
         private readonly Dictionary<MeshFilter, Mesh> _was = new Dictionary<MeshFilter, Mesh>();
         private readonly List<MeshFilter> _filters = new List<MeshFilter>();
         private readonly List<SkinnedMeshRenderer> _skins = new List<SkinnedMeshRenderer>();
@@ -76,12 +77,14 @@ namespace ForestOverlay.Game
 
         // --- the start and the end ----------------------------------------------------------
 
-        public void Set(Attempt run)
+        /// `prompts`: the runner's key prompts are shown in this replay.
+        public void Set(Attempt run, bool prompts)
         {
             Clear();
             if (run == null || run.Scene == null || run.Scene.Empty) return;
             float began = Time.realtimeSinceStartup;
             _run = run;
+            _pictures = prompts && run.Prompts != null && run.Prompts.Pictures.Count > 0;
             _set = run.Scene;
             _set.ByPiece(out _start, out _order);
             AssetIndex assets = new AssetIndex();
@@ -471,10 +474,13 @@ namespace ForestOverlay.Game
             _skins.Clear();
         }
 
-        // The runner on it with what they hold, and the pictures at its keys (Game/PromptStage).
+        // The runner on it with what they hold, and the pictures at its keys while the run has none to show.
+        // Those it has are drawn by Game/PromptStage; the watcher's stayed over food the runner had eaten (T-2255). Only the
+        // mesh goes: the game switches such a renderer by the distance, and asks nothing whether it is seen (IL, SheenBillboard).
         private bool NotItsOwn(Component c)
         {
-            return _player != null && c.transform.IsChildOf(_player) || _board != null && c.GetComponent(_board) != null;
+            return _player != null && c.transform.IsChildOf(_player) ||
+                   _board != null && c.GetComponent(_board) != null && !(_pictures && PromptWatch.AtBuilding(c.transform));
         }
 
         // --- playing -----------------------------------------------------------------------------

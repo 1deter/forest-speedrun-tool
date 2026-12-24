@@ -42,6 +42,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorCast.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ReplayAnimals.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorFlames.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PropReplica.cs" />
@@ -202,6 +203,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/KeptBush.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LitFires.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/FireFood.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SceneReturn.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PositionKey.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RibbonPath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />

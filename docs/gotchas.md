@@ -387,6 +387,10 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     length and cutscenes and timers run on "inside" it. Before claiming
     a freeze costs time, read `maximumDeltaTime` and time the event that
     ends it, not the freeze (v0.24.108 corrected the label).
+    That correction went too far: with no save loaded since the game
+    started the cap is 0.3333 and nearly the whole freeze is added (4.45 s,
+    measured 2026-12-24; nothing after a save load). Time both states,
+    several times each (T-0816).
 
 49. **One heap reading after a load is not a trend.** "20 Quick loads
     then a Full load = +118 MB that stays" drove a day of theories

@@ -1180,6 +1180,7 @@ namespace ForestOverlay.Modules
             }
             for (int i = 0; i < _perf.Count; i++)
             {
+                if (!_perf.HasSwitch(i)) continue;
                 float ry = y;
                 if (MenuRows.TickRow(0f, ref y, w, MenuRows.DenseRow, _perfLabels[i], _perf.IsOn(i))) _perf.Toggle(i);
                 if (_perf.Note(i).Length > 0) UiKit.Hint(new Rect(0f, ry, w, MenuRows.DenseH), _perfTip(i));

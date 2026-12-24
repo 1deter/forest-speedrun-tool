@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.508 - 2026-12-24
+
+- New: Save loads are about 4 seconds shorter in the practice tool.
+- New: Settings > PERFORMANCE > Load times as in official runs, to practise with the game's own loads.
+- Changed: Official runs have the game's own load at the vault door again; the practice tool keeps the smooth one.
+- Fixed: Your own live birds, fish and animals no longer show in a replay beside the run's. They are there again after it. Known: with many of them near, a replay takes about 0.2 ms more a frame.
+- Fixed: In a replay the eat picture no longer floats over a fire once the runner has eaten the food.
+- Fixed: RESTART, Quick load and Full load put food back on a fire where it lay, no longer a bit too low.
+- Fixed: A Quick load right after a capture keeps tapes and other story items away that you had taken. Known: one can show for a moment after a Quick load.
+
 ## v0.24.507 - 2026-12-24
 
 - New: The buildings of official runs show as boxes on the website's map, on the spot's page. For runs recorded from this version on. Known: a floor's box is too small.

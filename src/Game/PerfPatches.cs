@@ -63,15 +63,16 @@ namespace ForestOverlay.Game
     // 8. The endgame load of our restores in the background (on by
     //    default: the restore holds the player anyway; the game's own
     //    trigger crossing is untouched) - EndgameLoader.PatchStream.
-    // 9. The endgame load in play in the background - on by default since
-    //    v0.24.111 (author, 2026-09-26: on "if it doesn't affect run time,
-    //    or anything that would usually invalidate a speedrun"; key renamed
-    //    from EndgameAsyncInRuns so v0.24.107-110's saved "off" goes):
-    //    the game's own load behind the vault door (a ~5 s frozen frame
-    //    inside the door's cutscene) goes async too; the player is pinned
-    //    if it outlasts the cutscene. Same transpiler as 8. A run's real
-    //    time is unchanged: Time.maximumDeltaTime is 9 here, so the frozen
-    //    frame counts as game time and the cutscene ends when it would.
+    // 9. The endgame load in play in the background: only with the practice
+    //    file, never in an official run (T-0816, T-2210; in runs too from
+    //    v0.24.111 to v0.24.507). The game's own load behind the vault door
+    //    (a ~5 s frozen frame inside the door's cutscene) goes async too;
+    //    the player is pinned if it outlasts the cutscene. Same transpiler
+    //    as 8. Why not in runs: where Time.maximumDeltaTime is 0.3333 (no
+    //    save loaded since the game started) the frozen frame counts as a
+    //    third of a second only, so with the game's own load control comes
+    //    back 4.45 s later (2026-12-24; after a save load no difference).
+    //    For the moderators: T-0868. Off while GameLoads is on.
     // 10. The endgame-animation sweep at load (IL, 2026-09-26): on every
     //    game-scene load animClipMemoryManager.Start -> UnloadEndGameAnimation
     //    starts three AnimationLoadManager.UnloadAnimation coroutines
@@ -159,8 +160,9 @@ namespace ForestOverlay.Game
     // 24-27. Four small garbage makers, exact (T-0203): the ocean's spectrum
     //    key, the cave spawn sort, the terrain texture read, the fish spawn
     //    check - Game/GarbagePatches.
-    // 28. A save load's 0.5 s wait at timeScale 1, not 0.1 (T-0793): Dev
-    //    build only, off, until the parity sampler passes - Game/LoadWaitSpeed.
+    // 28. A save load's 0.5 s wait at timeScale 1, not 0.1 (T-0793): only
+    //    with the practice file (T-2210), off while GameLoads is on -
+    //    Game/LoadWaitSpeed.
     // 29. The title's prefab request made while the title idles (T-0795): Dev
     //    build only, off, until the tester's A/B - Game/TitlePrefabs.
     // 30. An in-place restore's work in the seconds after it (T-1046): the
@@ -199,7 +201,9 @@ namespace ForestOverlay.Game
         {
             public string Key;
             public string Label;
-            public ConfigEntry<bool> Cfg;
+            public ConfigEntry<bool> Cfg; // null = no switch
+            public bool PracticeOnly;     // off while the practice file is not loaded
+            public bool LoadTime;         // changes how long a load holds the player: off while GameLoads is on
             public Func<string> Apply;    // "" = applied, else why not
             public Action Remove;
             public bool Applied;
@@ -211,12 +215,16 @@ namespace ForestOverlay.Game
         private readonly Harmony _harmony;
         private readonly List<Fix> _fixes = new List<Fix>();
         private readonly CameraTrim _cameras;
+        private readonly ConfigEntry<bool> _gameLoads;
 
         public PerfPatches(ManualLogSource log, ConfigFile config, string harmonyId)
         {
             _log = log;
             _harmony = new Harmony(harmonyId + ".perf");
             _cameras = new CameraTrim(log, _harmony);
+            _gameLoads = config.Bind("Performance", "GameLoadTimes", false,
+                "Practice tool only: leave the vault door's freeze and the long wait in save loads as the game has them, as in an " +
+                "official run. Off = both are shortened. An official run always has the game's own.");
 
             Add(config, "OverlayLayoutOnlyForWindows", "Overlay: no GUI layout pass without a window",
                 "Skip Unity's GUI layout pass for the overlay while none of its windows is open and no run start is covering the screen (saves ~40 KB/s of garbage).",
@@ -243,13 +251,18 @@ namespace ForestOverlay.Game
                 "load it in the background while the restore holds you, instead of the game's one ~5 s frozen frame. " +
                 "The game's own load when you walk in during play is unchanged.",
                 delegate { return EndgameLoader.PatchStream(_harmony, _log, false); }, delegate { EndgameLoader.UnpatchStream(_harmony, false); });
-            Add(config, "EndgameAsyncAtVaultDoor", "Endgame: load it in the background at the vault door",
+            // Practice file only, no key (T-2210; the author, 2026-12-24): in a new game it
+            // gives control back 4.45 s earlier, and the speedrun.com moderators have not ruled on it
+            // (T-0868). A runner's opt-in for runs = PracticeOnly off here, and its own row.
+            // On by default from v0.24.111 to v0.24.507: a saved value is dropped, not carried over.
+            DropKey(config, "EndgameAsyncAtVaultDoor");
+            Add(null, "EndgameAsyncAtVaultDoor", "Endgame: load it in the background at the vault door",
                 "The game's own load of the endgame area after the vault door opens runs in the background during the door's cutscene, " +
-                "instead of freezing the picture for one ~5 s frame. The cutscene ends at the same moment either way (the game counts " +
-                "the frozen frame as time passed), so a run's time does not change. If the load outlasts the cutscene you are held in " +
-                "place until it is in. A load started outside the cutscene (walking back through the endgame's load trigger) is the game's own.",
+                "instead of freezing the picture for one ~5 s frame. If the load outlasts the cutscene you are held in place until it " +
+                "is in. A load started outside the cutscene (walking back through the endgame's load trigger) is the game's own.",
                 delegate { return EndgameLoader.PatchStream(_harmony, _log, true); }, delegate { EndgameLoader.UnpatchStream(_harmony, true); });
-            _fixes[_fixes.Count - 1].Note = "The door's cutscene plays smoothly instead of freezing for ~5 s; a run's time is the same.";
+            _fixes[_fixes.Count - 1].PracticeOnly = true;
+            _fixes[_fixes.Count - 1].LoadTime = true;
             Add(config, "SkipEndgameAnimSweepAtLoad", "Loads: skip the endgame-animation clean-up",
                 "Every save load, the game starts unloading three endgame animations and, in the same frame, walks every loaded asset " +
                 "to free unused ones (~1 s, one frame of 0.5-0.8 s) - before the animations are actually unloaded, so that walk frees " +
@@ -299,7 +312,16 @@ namespace ForestOverlay.Game
             // it once for anyone who had it on.
             ClearPhysics30(config);
 
-            Add(config, "NavRemovalOwnArea", "Buildings removed: recalculate enemy paths only where they stood",
+            // Only with the practice file (T-0816): Quick loads need it, and in a run it
+            // may give enemies their new paths sooner than the game does. The Release
+            // build has no key for it, so an old config cannot switch it on in a run.
+#if DEV
+            ConfigFile navConfig = config;
+#else
+            ConfigFile navConfig = null;
+            DropKey(config, "NavRemovalOwnArea");
+#endif
+            Add(navConfig, "NavRemovalOwnArea", "Buildings removed: recalculate enemy paths only where they stood",
                 "When a building (or the plane wreck) goes, the game recalculates enemy paths over the area it stood on - but it never " +
                 "forgets earlier removals, so each one covers every place anything was removed since the game started, up to most " +
                 "of the map (16 s of background work measured, during which enemies cannot find new paths and the next load waits). " +
@@ -307,6 +329,7 @@ namespace ForestOverlay.Game
                 "Removals at the same moment far apart (a Quick load deleting buildings across the map) are recalculated place by " +
                 "place, not as one box over everything between them.",
                 ApplyNavRemoval, RemoveNavRemoval);
+            _fixes[_fixes.Count - 1].PracticeOnly = true;
             Add(config, "SunPostProcessKeepMaterial", "Endgame: stop the sun post-process making a material every frame",
                 "While you are in the endgame area, two of the game's scripts switch the sun's post-process off and on again every " +
                 "frame, and each switch-on makes a new material that is only freed when a load takes you out of the area - one a " +
@@ -378,19 +401,19 @@ namespace ForestOverlay.Game
                 "player only).",
                 delegate { return GarbagePatches.ApplyFish(_harmony); }, delegate { GarbagePatches.RemoveFish(_harmony); });
 
-#if DEV
-            // 28 (T-0793): Dev build only and off until T-0533's parity sampler
-            // passes the load case (decisions.md *No Performance page*): the
-            // streamed scenes get 0.5 s of real time instead of 5 before the
-            // hand-over, so the world there may differ.
-            Add(config, "SaveLoadWaitAtFullSpeed", "Loads: run the half-second wait at normal speed",
-                "Every save load of a Standard game waits 0.5 s of game time at a tenth of normal speed - 5 s of real time in " +
-                "which the game itself does no load work (only the world's streamed detail keeps arriving). Run that wait at normal speed (the game sets normal speed itself right after it): the same game " +
-                "time and physics steps, ~4.3 s less per Continue, death reload and Full load. Not for runs until the parity check " +
-                "passes: the world's streamed detail has less real time to arrive before you get control. Single player only.",
-                delegate { return LoadWaitSpeed.Apply(_harmony, _log); }, delegate { LoadWaitSpeed.Remove(_harmony); }, false);
-            _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0793): ~4.3 s off every save load; the parity check decides.";
+            // 28 (T-0793): practice file only, no key (T-2210). Not in runs: every load would
+            // be ~4 s shorter, and the streamed scenes get 0.5 s of real time instead of 5
+            // before the hand-over. The parity sampler judged no field different, at n 3 only.
+            DropKey(config, "SaveLoadWaitAtFullSpeed");
+            Add(null, "SaveLoadWaitAtFullSpeed", "Loads: run the half-second wait at normal speed",
+                "Every save load of a Standard game waits 0.5 s of game time at a tenth of normal speed - 5 s of real time in which " +
+                "only the world's streamed detail keeps arriving. Run that wait at normal speed (the game sets it itself right after): " +
+                "the same game time and physics steps, ~4 s less per Continue, death reload and Full load. Single player only.",
+                delegate { return LoadWaitSpeed.Apply(_harmony, _log); }, delegate { LoadWaitSpeed.Remove(_harmony); });
+            _fixes[_fixes.Count - 1].PracticeOnly = true;
+            _fixes[_fixes.Count - 1].LoadTime = true;
 
+#if DEV
             // 29 (T-0795): Dev build only, off, until the tester's A/B: the
             // 1.77 s Resources.LoadAsync of the menu's loader made at the
             // title while it idles, handed to the loader at Continue.
@@ -411,7 +434,7 @@ namespace ForestOverlay.Game
 #endif
 
             for (int i = 0; i < _fixes.Count; i++)
-                if (_fixes[i].Cfg.Value) Set(_fixes[i], true);
+                if (IsOn(i)) Set(_fixes[i], true);
         }
 
         private void Add(ConfigFile config, string key, string label, string description, Func<string> apply, Action remove)
@@ -424,23 +447,54 @@ namespace ForestOverlay.Game
             Fix f = new Fix();
             f.Key = key;
             f.Label = " " + label;   // the toggle's text, built once
-            f.Cfg = config.Bind("Performance", key, defaultOn, description);
+            f.Cfg = config != null ? config.Bind("Performance", key, defaultOn, description) : null;
             f.Apply = apply;
             f.Remove = remove;
             _fixes.Add(f);
         }
 
+        /// A key nothing reads any more, taken out of the config file.
+        private void DropKey(ConfigFile config, string key)
+        {
+            ConfigEntry<bool> old = config.Bind("Performance", key, false, "Not read any more.");
+            if (old.Value) _log.LogInfo("Performance: the saved 'on' of '" + key + "' is dropped - the key is not read any more.");
+            config.Remove(old.Definition);
+            config.Save();
+        }
+
         public int Count { get { return _fixes.Count; } }
         public string Label(int i) { return _fixes[i].Label; }
-        public bool IsOn(int i) { return _fixes[i].Cfg.Value; }
+        public bool IsOn(int i)
+        {
+            Fix f = _fixes[i];
+            return FixRule.On(f.Cfg == null || f.Cfg.Value, f.PracticeOnly, Core.PracticePack.Loaded, f.LoadTime, _gameLoads.Value);
+        }
+
+        /// The loads as an official run has them (T-2210; Settings, practice file only):
+        /// the LoadTime fixes off, for a runner who practises with the game's own.
+        public bool GameLoads
+        {
+            get { return _gameLoads.Value; }
+            set
+            {
+                if (_gameLoads.Value == value) return;
+                _gameLoads.Value = value;
+                _log.LogInfo("Performance: load times as in official runs " + (value ? "on." : "off."));
+                for (int i = 0; i < _fixes.Count; i++) if (_fixes[i].LoadTime) Set(_fixes[i], IsOn(i));
+            }
+        }
+
+        /// False = no switch of its own (the Developer tab leaves it out).
+        public bool HasSwitch(int i) { return _fixes[i].Cfg != null; }
         public string Status(int i) { return _fixes[i].Status; }
         public string Note(int i) { return _fixes[i].Note; }
         /// The GUI switch (and the bridge): on / off, saved, applied live.
         public void Toggle(int i)
         {
             Fix f = _fixes[i];
+            if (f.Cfg == null) return;
             f.Cfg.Value = !f.Cfg.Value;
-            Set(f, f.Cfg.Value);
+            Set(f, IsOn(i));
         }
 
         /// Dev (bridge): every live script with an OnGUI that still gets

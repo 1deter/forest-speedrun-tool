@@ -492,7 +492,11 @@ Our capture / Quick load force-unloads streaming, and the reload
 of `MainSceneWorldStorySpots` re-creates its taken pickups (tapes); once
 that scene has reloaded, the ones the taken list holds are removed again
 (`removed N story-spot pickup(s)`; only when the capture's areas include
-that scene).
+that scene). "Reloaded" is the same load for a second (`Data/SceneReturn`,
+T-2299): at a cave door the game's own unload lands after ours, and the scene
+goes a second time. In the caves it stays away and nothing is left to do: the
+game makes its pickups anew at every way out. A Take's own pass ends when a
+restore goes through (with streaming unloaded it has its own list) or a game load begins.
 
 A Quick load also mirrors the other scene roots (T-0416, `PickupKeeper.
 MirrorRoots`, one walk before the load). The capture's `dropped` header line
@@ -604,7 +608,8 @@ after a Full load:
   its age back and its calls anew, as the game's own load sets them; one
   captured cooked or burnt is taken there by the game's own call;
 - one cooked, burnt, moved or eaten since is put on anew through
-  `Fire2.SpawnFoodPrefab`, at its captured place and turn;
+  `Fire2.SpawnFoodPrefab`, at its captured place and turn, set once its `Start`
+  has run: that casts down and lays it lower (T-2298);
 - one put on since is taken off.
 A file with no `food` line leaves it all alone. The log says `FoodKeeper:
 <what>: food on fires: N as old as at the capture, N put on anew, N taken off`.

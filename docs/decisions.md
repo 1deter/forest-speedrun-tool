@@ -2200,7 +2200,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   setting (T-0800). It is the one runner's switch the *No Performance
   page* rule (2026-12-14) leaves: that rule is about proven fixes, and
   this one is proven on one machine only. The load-wait speed-up (T-0793) is not
-  part of this answer: it stays behind the parity sampler.
+  part of this answer: it stays behind the parity sampler (no field judged different, at n 3 only; on
+  with the practice file only since T-2210, 2026-12-24).
 - **The new-game start's world counts (T-0790 trees / greebles, T-0791
   the player's place, T-0792 cannibals at site 4)**: iron them out
   before 1.0, the version put to the moderators; the exact counts are
@@ -2220,7 +2221,44 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   harder to see and altered the outside state, which hurt tech that uses
   out of bounds glitches. A smoothing change that only moves load timing
   (the async endgame load) is filed for the speedrun.com moderators
-  (T-0868, `needs moderators`), not closed.
+  (T-0868, `needs moderators`), not closed. The switch itself was on by
+  default from v0.24.111 to v0.24.507; since T-2210 (2026-12-24) it is
+  on only with the practice file, never in an official run, until they
+  decide.
+  Measured 2026-12-24 (Dev build of v0.24.506, two tries each in turn,
+  seconds from *Take* to control; the run timer shows the same):
+
+  | | The game's own load | Background load |
+  |---|---|---|
+  | New game, no save loaded since the start | 21.474, 21.548 | 17.050, 17.052 |
+  | A save loaded once | 17.048, 17.043 | 17.044, 17.044 |
+
+  So in a run from a new game it gives control back about 4.45 s earlier,
+  after a save load it changes nothing. The cutscene lasts 17.05 s of game
+  time in all eight; the freeze (4.55 to 4.83 s) counts as game time only
+  with `Time.maximumDeltaTime` 9. The player was put at the door by `tp`; the
+  Release files were not timed.
+- **Load and hitch fixes stay on in the practice tool** (author, 2026-12-24,
+  T-2210): "Keep the load and hitch patches in the practice tool so obviously
+  practice runs benefit the most out of all findings". With the practice file
+  (no official run is possible then) three fixes are on that the run file
+  alone does not have: the vault door's background load (above), a save
+  load's long wait at normal speed (T-0793, about 4 s a load) and
+  `NavRemovalOwnArea` (in a run it may give enemies new paths sooner than
+  the game). The Release build reads none of their keys. **One row for the
+  game's own loads** (author: "perhaps you can make it optional in case people
+  want to practice with the real load"): *Load times as in official runs*,
+  Settings > PERFORMANCE, off, there only with the practice file; it switches
+  the first two off (`[Performance] GameLoadTimes`, `Data/FixRule`).
+  Left off in practice, each for a drawback there: `CaveEntrySkipSweep`
+  (T-1712: 45 to 70 MB stay in memory at an entry until the next clean-up,
+  and a Quick load into a cave skips it too; never measured over a long
+  session), `TitlePrefabsWhileIdle` (T-0795: the same 1.8 s freeze moves to
+  the idle title, wasted when a new game follows), `CaveSurfaceHide` (hides
+  the outside from out of bounds). The runner's own rows stay as they are:
+  processor cores, and *No freeze when closing the inventory* (T-1020: fewer
+  frames a second while the inventory is open, about 230 against 370).
+  Every switch's evidence: tasks/notes/T-0816.md.
 - **A cave entry's 0.4 s clean-up freeze: a Dev switch, off** (T-1712,
   2026-12-23): skipping it takes a freeze out of play whose length is the
   machine's. The author would like it gone in runs (2026-12-24), as long as
@@ -2949,7 +2987,7 @@ his to overturn.
   - **When a flame is out** (T-2311, 2026-12-24; PC: I-1200 to I-1202 on
     v0.24.504). The first build went by the flame OBJECT and burnt too
     long: the game's flame stops making particles when the burn ends,
-    they fade in about 3.4 s, and the object lives on for seconds (a
+    they fade in 2 s (a life of 4 at a simulation speed of 2; first taken for 3.4 s from a singe's length), and the object lives on for seconds (a
     singed cannibal: out at 17.4 s in the run, 20.6 s in the replay; a
     body 20.2 against 29.0 s). Now "burning" is "a marker's flame still
     has particles" (`particleCount`, with the flame that ran out
@@ -2957,7 +2995,7 @@ his to overturn.
     and on the body (`cf` ends then; a flame that came over burnt out
     gets no line). The copy's flame loops, so the prefab's own length
     (11.4 s) no longer ends it or starts it anew; it stops making
-    particles one fade (its `startLifetime`, else 3.4 s) before the
+    particles one fade (its `startLifetime` over its `simulationSpeed`: 4 over 2 = 2 s, read on the PC; the first build left the speed out and the flames went out 2.0 s early on v0.24.506) before the
     recorded end (emission off, never `Stop`, so it can be worked out
     and played on) and is destroyed at the end. A flame made in the
     middle of a burn or on a dead body, and every flame whenever the
@@ -3096,13 +3134,27 @@ his to overturn.
     them back on first, then the replay stops its own enemies and breaks
     and leaves the restored world alone (if that restore fails, panels
     the replay had broken stay broken until the next one that works).
+  - *The watcher's own animals* (T-2331, 2026-12-24; the author 03:20
+    UTC: hiding what would interfere with the replay "makes complete
+    sense"; PC I-1206: live birds were drawn in a replay, one hung
+    before the paused camera). Where the run recorded animals, the
+    watcher's live land animals, fish, sharks, birds and geese are not
+    drawn. Hide only, and by another way than the enemies': each of
+    their renderers gets a material that draws nothing as a camera
+    begins to cull and its own back when that camera has drawn
+    (`Game/ReplayAnimals`; the first build switched the renderer off,
+    and on v0.24.506 the PC saw raccoons, squirrels, deer and boars
+    stand still: the game's `animalAI` stops the animator of an animal
+    that is not visible, over 10 m away and behind the player, and a
+    renderer off at every cull is never visible; it came out of 506), so
+    between frames everything is as the game left it, the game's own
+    model switching goes on, and there is nothing to put back at ESC,
+    RESTART, a Quick load or the title beyond taking the hooks off. Not
+    frozen: they move, sound and can be bumped into. A run with no
+    recorded animal leaves them drawn, as before.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
-    live animals, the enemies' FMOD sounds while hidden (not listened to
-    yet), a hit by the player on a hidden one (its colliders are off).
-    Live animals were tried and taken out before a release (T-2331, PC
-    2026-12-24): with their renderers off for every camera's cull the game
-    counts them as off screen, and those over 10 m away behind the body
-    have their animator switched off and stand still.
+    the enemies' FMOD sounds while hidden (not listened to yet), a hit
+    by the player on a hidden one (its colliders are off).
   First game run (9fe335e2): unseen for the first 1.4 s, then every
   freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
   *field* in the game's PlayMaker 1.6.0.0, and the code asked for a
@@ -3428,6 +3480,9 @@ only near the runner. **Build choices of the thread, open to change:**
   only its pictures and text, seen by a camera of its own; the run keeps the
   action, so the watcher reads their own key. Icons inside the game's HUD,
   the book and the bag are not in it.
+- **The pictures at a building's keys are the runner's** (T-2255, thread's pick): the
+  watcher's own, at the buildings the replay stands in for, are off in every view, or
+  the one over food the runner ate stayed. Third person and FREE CAM show none there.
 - **What the HUD shows at a building** (T-1520, the author's finding of
   2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
   trap's, and every icon of the HUD's own are kept piece by piece as drawn,
@@ -3441,7 +3496,8 @@ only near the runner. **Build choices of the thread, open to change:**
   (a shelter's disk) are in the prompt's own lines with their corners, because
   their mesh is made by the game: any key's, not only a building's. One without a
   key (a trap's skull) only at buildings, because a pickup's glint is in the
-  watcher's own world; none is drawn where the watcher's game shows its own.
+  watcher's own world; none is drawn where the watcher's game shows its own (not at
+  a building the replay stands in for, T-2255).
   Everything else of the HUD that stands on something in the world (a drying rack,
   a garden, a fire) is found by its `UiFollowTarget`, not by a list of names, so a
   kind nobody listed is in the run too; the run says where in the HUD it is (`uc`).

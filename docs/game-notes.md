@@ -5037,7 +5037,9 @@ boss's (started in `Burn`, stopped by `disableBurn`, `OnDisable`, and in
 **A flame object, live (bridge, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24i-tester2/run.md on claude/project-thread-49tq62).**
 `EnemyFireBody(Clone)`: Transform, ParticleSystem, ParticleSystemRenderer,
 `enemyParticleFireController`, `destroyTimer`; no children, no Light, no
-FMOD emitter, no AudioSource. A regular cannibal has 3 fire markers. A
+FMOD emitter, no AudioSource. Its ParticleSystem: `startLifetime` 4,
+`simulationSpeed` 2, so a particle lives 2 real seconds (live, 2026-12-24).
+A regular cannibal has 3 fire markers. A
 flame is visibly out (0 live particles) well before its object goes: a
 4 s singe shows for 7.4 s, a doused burn for about 11.6 s, the object
 lives 14 to 21 s. While alive the flame has no parent; at the swap
@@ -5048,6 +5050,15 @@ of 1.10; a creepy's 1.45 on 1.10, on `char_bnd_Spine1_jnt`,
 one's swap comes after its burn: its flames stay parentless. A lizard's
 flame goes with the live animal, none on its body. The crackle is
 `event:/fire/burn_flesh`, one that runs.
+
+**An animal that is not seen stops animating (IL + live, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24s-tester2/run.md on claude/project-thread-lbkwvk).**
+`animalAI.Update` switches the animator off when the animal's renderer
+is not visible, it is over 10 m away and more than 90 degrees off the
+player's facing; crocodiles are exempt. Live: with every renderer off at
+each camera's cull, raccoon, squirrel, deer and boar stood still (boars'
+animator off in 44 of 48 samples, 0 of 53 in the control) and moved again
+at once when the renderers were left alone; none vanished. The geese's
+`newGooseAi` reads "visible" too (IL, not tested live).
 
 **Streaming comes back by itself.** `ForcedUnload(bool)` on
 `GreebleZonesManager` and `SceneUnloadInCave` only sets `_forcedUnload`;
@@ -6499,8 +6510,12 @@ after the press and falls at 17.3 s. **`Time.maximumDeltaTime` is 9** in
 a process that has loaded a save (0.3333 before its first load: *The
 clock at control*), so the frozen frame counts as ~5 s of game time: with the load
 async (`EndgameAsyncInRuns`, v0.24.107: 1.09 s, 293 frames, longest
-12 ms, all inside the cutscene) the flag fell at 16.7 s. The freeze costs
-no run time - only the picture.
+12 ms, all inside the cutscene) the flag fell at 16.7 s, one timing
+each. Timed again 2026-12-24 (n 2 a side): with 9 control comes back at the
+same time both ways (17.04 s after *Take*); with no save loaded since the
+game started nearly the whole freeze is added, 21.5 s against 17.05
+(table: decisions.md, T-0868). Only with the practice file since T-2210,
+never in an official run.
 **A crossing outside the door's cutscene** (maks: Go, door opened, the
 endgame not in, ran back through the box) also loads it - `_canLoad` is
 already set, so the forward crossing's `ForceLoad` goes through. Async
@@ -6511,7 +6526,8 @@ one 4610 ms frame, no hold).
 **Re-measured at the real door** (bridge, 2026-12-20, T-0952; EXPO off;
 the parity fixture `vault-door.fosave` + keycard 210, `press Take` within
 4.75 m of `doorTrigger`): `vault-door` +355 frames after the press, the
-load ~1615-1665 frames after it. `EndgameAsyncAtVaultDoor` on (n 3): 1.10
+load ~1615-1665 frames after it. The background load (switch
+`EndgameAsyncAtVaultDoor`) on (n 3): 1.10
 - 1.17 s over 297-300 frames, longest 14-55 ms, all in the cutscene, no
 hold, then **one frame of 130-138 ms** as it ends (the scene's
 activation). Off (`EndgameLoader._inRuns` false = the game's own
@@ -7182,7 +7198,8 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `dummyNavStructures`): every removal re-covers every earlier one. The
   old wreck our restore removes after a cross-save restore merged both
   wreck sites: 988 x 930 m, 16.2 s. v0.24.143 PerfPatches 15
-  `NavRemovalOwnArea` clears the list when no batch is gathering.
+  `NavRemovalOwnArea` clears the list when no batch is gathering (only
+  with the practice file loaded since T-0816).
   **And one batch is one box however far apart its removals are**
   (`Encapsulate` over the 7 s): Tom's logs (v0.24.173) show a 1536 x
   1406 m `navRemoveRoot.startRemove` update queued shortly before both
@@ -8840,10 +8857,13 @@ Not checked there: whether the world at hand-over is the same (the streamed
 scenes `MainSceneGreebles` / `MainSceneWorldStorySpots` and the cave prop
 scenes load during those 5 s; ~1250 frames become ~125) - that is the
 parity sampler's job (T-0533) before a build may ship for runs.
-Built as the Dev build's `[Performance] SaveLoadWaitAtFullSpeed` (off; T-0793,
-`Game/LoadWaitSpeed`): a postfix on the iterator's `MoveNext` sets
+Built as the fix `SaveLoadWaitAtFullSpeed` (T-0793, `Game/LoadWaitSpeed`; on
+only with the practice file, T-2210): a postfix on the iterator's `MoveNext` sets
 `timeScale` 1 when it has just yielded `WaitPointFiveSeconds` at state 9
-from 0.1, single player only. Not yet run in game.
+from 0.1, single player only. In game (2026-12-17, n 3): the wait 0.52 s,
+not 5.02, a Continue 8.3 s, not 12.3; the parity sampler (run file alone)
+judged no field different after a save load and a death reload, at n 3 a
+side, where many fields are too few to judge.
 
 **Forced collections and asset sweeps in a load (IL).** `GC.Collect`
 callers on the path: `LevelLoader.Load` (several), `LevelSerializer.Resume`,

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1889 log calls.
+351 prefixes from 1894 log calls.
 
 ## `ActionRecorder`
 
@@ -1922,11 +1922,13 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
 - info `Performance: building removals - <_navWaveRemovals> at once recalculated in <_navWaveBatches> places instead of one area of <..> x <..> m.`
 - warning `Performance: clearing the old 30 Hz physics switch failed: <ex.Message>`
+- info `Performance: load times as in official runs <..>`
 - info `Performance: skipped a cave entry's asset clean-up (<..> this session).`
 - info `Performance: skipped the endgame-animation asset clean-up at load (<AnimSweepsSkipped> this session).`
 - info `Performance: the asset clean-up left for a later one runs now - the later one did not come.`
 - info `Performance: the old cave-surface switch (on by default before v0.24.402) is gone - the ground is drawn in caves again; 'Caves: don't draw the ground' is off.`
 - info `Performance: the removed 30 Hz physics switch was on - physics back at 60 Hz (fixed step <..> s).`
+- info `Performance: the saved 'on' of '<key>' is dropped - the key is not read any more.`
 - info `Performance: the sun post-process was switched on again - kept its material instead of making a new one (the game does this every frame in the endgame).`
 - info `Performance: no title prefab request on this title - a key or click came first.`
 - warning `Performance: the title's prefab request failed: <e.Message>`
@@ -2287,12 +2289,14 @@ Written by ActorCast.cs, ActorFire.cs, ActorReader.cs, PracticeRunModule.Actors.
 - info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- warning `Replay actors: the live <what> could not be listed, a replay leaves them drawn: <..>: <e.Message>`
 - warning `Replay actors: <ActorFlames.Failures> flame(s) on a burning copy could not be shown (the last: <ActorFlames.LastFailure>).`
 - info `Replay actors: <ActorReplica.TintsRewritten> copy tint(s) read back off after SetVector and were written as a colour (T-1342's guard acted).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
-- info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
+- info `Replay actors: live enemies <enemies>; live animals <animals>; panel breaks <panels>.`
 - warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
 - warning `Replay actors: stopped, a frame failed: <..>: <e.Message>`
+- info `Replay actors: the replay ended - <ReplayEnemies.LastAnimalsBack> live animals are drawn again.`
 - info `Replay actors: the replay ended - <hidden> live enemies switched back on as they were.`
 - warning `Replay actors: a frame's reading failed: <..>: <e.Message>`
 - info `Replay actors: recording is off ([Runs] RecordActors = false in the config file).`
@@ -3031,6 +3035,7 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - info `Savestate <prefix>: removed <sticks> sapling stick(s) taken before the capture (saplings cut again).`
 - info `Savestate <prefix>: story-spot scene never showed as unloaded in 3 s - it may have reloaded already, checking anyway.`
 - warning `Savestate <prefix>: story-spot scene not loaded again within 10 s - its pickups were not checked.`
+- info `Savestate <prefix>: story-spot scene stays unloaded in the caves - no pickups of it to check.`
 - warning `Savestate <what> failed: <error>`
 - info `Savestate <what>: <note>.`
 - info `Savestate <what>: captured <..> s into <of> - <note>.`

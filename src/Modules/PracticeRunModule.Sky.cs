@@ -63,7 +63,7 @@ namespace ForestOverlay.Modules
             {
                 _worldStage.Set(src.World, src.Props);
                 _burnStage.Set(src.World);
-                if (_replayBuildingSceneCfg.Value) _sceneStage.Set(src);
+                if (_replayBuildingSceneCfg.Value) _sceneStage.Set(src, _replayPromptsCfg.Value);
                 _partStage.Set(src);
             }
             catch (System.Exception e) { WorldFailed(e); }

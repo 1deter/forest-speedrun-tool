@@ -139,9 +139,9 @@ namespace ForestOverlay.Game
         // once the scene is in. While it runs, backgroundLoadingPriority
         // is High (the player is held anyway), then set back.
         //
-        // IN A RUN (switch EndgameAsyncAtVaultDoor, on since v0.24.111 -
-        // author, 2026-09-26: on if it changes no run time and nothing that
-        // would invalidate a run; it shipped Experimental / off first). The
+        // IN PLAY (fix EndgameAsyncAtVaultDoor: only with the practice file,
+        // never in an official run, since T-2210; in runs too from v0.24.111
+        // to v0.24.507; off while PerfPatches.GameLoads is on). The
         // game's own load in a run (live wiring + bridge, 2026-09-26): the
         // forward crossing of LoadEndgame sends EnterEndgame (IsInEndgame);
         // the vault door's onDoorOpen then starts DelayedLoad (4.35 s,
@@ -149,13 +149,14 @@ namespace ForestOverlay.Game
         // ForceLoad runs the routine, 0.5 s, then the one frame - measured
         // 5078 ms, ~4.9 s into the door's cutscene, which lasts ~12 s of
         // game time (the flag fell 17.3 s after the press, freeze included).
-        // Time.maximumDeltaTime is 9 in this game, so that frame counts as
-        // ~5 s of game time: the cutscene runs on inside the freeze and ends
-        // at the same real time (17.3 s after the press with the freeze,
-        // 16.7 s with the async load) - the switch removes a frozen picture,
-        // not run time. Async measured: 1.09 s, 293 frames, longest 12 ms,
+        // Time.maximumDeltaTime is 9 once a save was loaded, so that frame
+        // counts as ~5 s of game time and the cutscene runs on inside the
+        // freeze: it ended 17.3 s after the press with the freeze, 16.7 s
+        // with the async load (one timing each). With no save loaded since
+        // the game started it is 0.3333 and the freeze is nearly all added:
+        // control back 4.45 s later (2026-12-24, n 2; no difference with 9). Async measured: 1.09 s, 293 frames, longest 12 ms,
         // all inside the cutscene, no hold.
-        // With the switch a load that is not ours goes async only when it
+        // With the fix on a load that is not ours goes async only when it
         // starts inside a cutscene (the door's); the rest of the routine is
         // unchanged, as for restores. If the load outlasts the cutscene, the
         // player is pinned where they stand until it is in, as

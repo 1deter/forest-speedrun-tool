@@ -280,7 +280,8 @@ namespace ForestOverlay.Game
         // The game's finished buildings are named for it (LeafHutBuilt(Clone), some with a small b), but for these.
         private static readonly string[] BuiltNames = { "built", "EffigyHead", "HouseBoat_Small" };
 
-        private static bool AtBuilding(Transform t)
+        /// At something built: a run records every such picture there, with a key or without.
+        public static bool AtBuilding(Transform t)
         {
             for (int up = 0; t != null && up < 8; up++, t = t.parent)
             {
@@ -290,15 +291,22 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        /// The game shows a picture of its own at this place now (a building or a pickup the watcher's world has too).
+        /// The game shows a picture of its own at this place now (a pickup, or a building of the watcher's world that
+        /// is drawn; at one that is not they have no mesh, Game/SceneStage).
         public static bool BoardAt(Vector3 p)
         {
             foreach (KeyValuePair<int, MeshRenderer> k in Live)
-                if (Shows(k.Value) && (k.Value.transform.position - p).sqrMagnitude < 0.01f) return true;
+                if (Shows(k.Value) && (k.Value.transform.position - p).sqrMagnitude < 0.01f && HasMesh(k.Value)) return true;
             return false;
         }
 
         private static bool Shows(MeshRenderer on) { return on != null && on.enabled && on.gameObject.activeInHierarchy; }
+
+        private static bool HasMesh(MeshRenderer on)
+        {
+            MeshFilter filter = on.GetComponent<MeshFilter>();
+            return filter != null && filter.sharedMesh != null;
+        }
 
         private static void ReadBoards(PromptSet set, float t)
         {
