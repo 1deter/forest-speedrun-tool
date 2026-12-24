@@ -73,7 +73,9 @@ namespace ForestOverlay.Game
 
         // All damage goes through PlayerStats.HealthChange(float amount), negative (IL, 2026-12-22; Fell
         // aside, the death hooks have it). Hit and Explosion are skipped whole too: their screen blood,
-        // knock-back, spent armour and infection are harm as well. Healing still works.
+        // knock-back, spent armour and infection are harm as well. Healing still works. So is hitFromEnemy, a
+        // cannibal's way to Hit: round it are blood on the player's own skin (setSkinDamage) and the rush of
+        // energy at low health (AdrenalineRush) (IL, 2026-12-22; T-2251).
         private static void PatchDamage()
         {
             Type stats = GameBridge.FindGameType("PlayerStats");
@@ -85,11 +87,14 @@ namespace ForestOverlay.Game
             Shields = true;
             HarmonyMethod skip = new HarmonyMethod(typeof(DeathTools).GetMethod("UnharmedPrefix", BindingFlags.Static | BindingFlags.NonPublic));
             MethodInfo[] all = stats.GetMethods(inst | BindingFlags.DeclaredOnly);
+            bool enemy = false;
             for (int i = 0; i < all.Length; i++)
             {
                 int args = all[i].GetParameters().Length;
+                if (all[i].Name == "hitFromEnemy") { _harmony.Patch(all[i], skip); enemy = true; }
                 if ((all[i].Name == "Hit" && args == 3) || (all[i].Name == "Explosion" && args == 2)) _harmony.Patch(all[i], skip);
             }
+            if (!enemy) _log.LogWarning("DeathHooks: PlayerStats.hitFromEnemy not found - a cannibal's hit in noclip or a replay still bloodies the player's skin.");
         }
 
         private static bool HealthChangePrefix(float __0) { return !(DeathHooks.Unharmed && __0 < 0f); }
