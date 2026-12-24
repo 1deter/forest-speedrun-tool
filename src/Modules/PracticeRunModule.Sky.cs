@@ -16,6 +16,7 @@ namespace ForestOverlay.Modules
         private BepInEx.Configuration.ConfigEntry<bool> _replayWorldCfg, _replayBuildingSceneCfg;
         private SkyStage _skyStage;
         private StandStill _stand;   // the watcher's own fires, food and the like
+        private BushVisitor _bushes;   // the runner's way through the bushes
         private Attempt _skyFor;
         private WorldStage _worldStage;
         private PartStage _partStage;
@@ -32,6 +33,7 @@ namespace ForestOverlay.Modules
             _skyStage = new SkyStage(ctx.Log);
             _stand = new StandStill();
             _stand.Install(OverlayPlugin.PluginGuid, ctx.Log);
+            _bushes = new BushVisitor(ctx.Log);
             _worldStage = new WorldStage(ctx.Log);
             _replayBuildingSceneCfg = ctx.Config.Bind("Runs", "ReplayBuildingScene", true,
                 "Replays: WATCH shows the buildings near the runner mesh by mesh as the run drew them. Off = the older way, from models of what was built and used. Needs ReplayWorld.");
@@ -90,6 +92,7 @@ namespace ForestOverlay.Modules
                 _worldStage.Show(t, eye);
                 _partStage.Show(t, eye);
                 _sceneStage.Show(t, eye);
+                _bushes.Show(src.Samples, t, ReplayCamera.PositionAt(src.Samples, t));
                 _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
             }
             catch (System.Exception e) { WorldFailed(e); }
@@ -100,6 +103,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogWarning("Replay world: the run's changes are not shown, " + e.GetType().Name + ": " + e.Message);
             _worldFor = null;
             _blackNow = false;
+            PutBack("bushes", _bushes.Clear);
             _worldStage.Clear();
             _partStage.Clear();
             _sceneStage.Clear();
@@ -136,6 +140,7 @@ namespace ForestOverlay.Modules
             if (_worldStage != null) PutBack("world", _worldStage.Clear);
             if (_partStage != null) PutBack("moving parts", _partStage.Clear);
             if (_sceneStage != null) PutBack("buildings", _sceneStage.Clear);
+            if (_bushes != null) PutBack("bushes", _bushes.Clear);
             if (_stand != null) PutBack("own fires and food", _stand.End);   // once the watcher's own weather is back
         }
 

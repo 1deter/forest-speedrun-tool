@@ -3720,6 +3720,13 @@ finish counts as a new best.
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
+- **Bushes give way to the replay's runner through the game's own code** (T-2153,
+  I-1193): nothing is recorded, so old runs have it too. An object with a small trigger
+  and the game's `touchBendingPlayerListener` goes where the runner went
+  (`Game/BushVisitor`, `Data/BushWalk`), on the one layer that meets the bushes and hardly
+  anything else. A bush takes strength and direction once, as somebody comes in: after a
+  jump on the bar it leaves, waits for the bushes of the new place, and comes in the way
+  the run did. Paused, a bush stays as it is until the replay plays.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
