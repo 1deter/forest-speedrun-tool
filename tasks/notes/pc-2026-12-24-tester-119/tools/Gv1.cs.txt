@@ -1,0 +1,8 @@
+using System; using System.Collections; using System.Reflection; using UnityEngine;
+public static class Gv1 {
+ const BindingFlags BF=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public;
+ static Type T(string n){ foreach(var a in AppDomain.CurrentDomain.GetAssemblies()){ var t=a.GetType(n,false); if(t!=null) return t; } return null; }
+ static IEnumerable Pool(){ var d=T("PathologicalGames.PoolManager").GetField("Pools",BF).GetValue(null); return (IEnumerable)d.GetType().GetProperty("Item").GetValue(d,new object[]{"creatures"}); }
+ // spawned creatures: in the camera's view and within r / within r / renderers seen by any camera
+ public static string Count(float r){ var c=Camera.main; int v=0,n=0,s=0; foreach(object o in Pool()){ var t=o as Transform; if(t==null||!t.gameObject.activeInHierarchy) continue; if(Vector3.Distance(t.position,c.transform.position)>r) continue; n++; var p=c.WorldToViewportPoint(t.position+Vector3.up*.3f); if(p.z>0&&p.x>0&&p.x<1&&p.y>0&&p.y<1) v++; foreach(var q in t.GetComponentsInChildren<Renderer>()) if(q.enabled&&q.isVisible){ s++; break; } } return "view "+v+" near "+n+" seen "+s; }
+}
