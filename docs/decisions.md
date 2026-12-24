@@ -2931,7 +2931,7 @@ his to overturn.
     (`setupCreepyFire.enableFire`), a body that burnt before the run
     began, and flames left behind without a parent when the burn length
     ended before the swap (they end with the living copy).
-  - **When a flame is out** (T-2273, 2026-12-24; PC: I-1200 to I-1202 on
+  - **When a flame is out** (T-2311, 2026-12-24; PC: I-1200 to I-1202 on
     v0.24.504). The first build went by the flame OBJECT and burnt too
     long: the game's flame stops making particles when the burn ends,
     they fade in about 3.4 s, and the object lives on for seconds (a
