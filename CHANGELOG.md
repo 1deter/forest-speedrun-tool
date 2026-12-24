@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.509 - 2026-12-24
+
+- New: A run's own page on the website shows its buildings and markers, as the spot's page does. Older runs too.
+- Changed: The website calls a wall's piece Wall, and each piece shows as a blueprint until it is finished. The pale boxes are for runs recorded from this version on.
+- Fixed: A floor's box on the website covers the whole floor. Older runs too.
+- Fixed: Blood, rain and smoke look as in the original game again, the dark patches around blood are gone. This costs about 0.3 to 0.4 ms a frame.
+- Fixed: The first building of a run no longer takes longer to record than the others.
+
 ## v0.24.508 - 2026-12-24
 
 - New: Save loads are about 4 seconds shorter in the practice tool.
