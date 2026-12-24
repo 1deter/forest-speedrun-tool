@@ -3717,7 +3717,9 @@ finish counts as a new best.
   moment has that moved along each frame, and what comes by an Invoke is put off by as
   long as the replay took (`Game/StandStill`, `Data/LateCalls`: how long an Invoke still
   has can't be asked). Which food, effigies and spawners there are is noted as the game
-  wakes them, so WATCH searches nothing (T-2154: three searches were 27 ms). Not held: the runner's own values (put back otherwise), a trap
+  wakes them, so WATCH searches nothing (T-2154: three searches were 27 ms). After a
+  replay that restored a start, the bag given back is the watcher's own: its meat turns as
+  long after ESC as it had left at WATCH (T-2290, `Game/MeatClock`). Not held: the runner's own values (put back otherwise), a trap
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).

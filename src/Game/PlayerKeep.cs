@@ -49,6 +49,7 @@ namespace ForestOverlay.Game
         private FieldInfo _bonusField;  // InventoryItem._maxAmountBonus
         private Dictionary<int, int> _bonus;   // item id -> _maxAmountBonus at Take
         private Dictionary<int, List<object>> _viewProps;   // item id -> its owned views' ItemProperties clones, in list order
+        private Dictionary<int, List<MeatClock.Left?>> _meat;   // beside _viewProps: how long each piece of meat still has
         private FieldInfo _viewsCache;          // PlayerInventory._inventoryItemViewsCache (id -> List<InventoryItemView>)
         private PropertyInfo _viewPropsProp;    // InventoryItemView.Properties
         private FieldInfo _viewPropsField;      // ... when a field
@@ -72,7 +73,7 @@ namespace ForestOverlay.Game
 
         public bool Has { get { return _values != null; } }
 
-        public void Forget() { _values = null; _items = null; _bonus = null; _viewProps = null; _logsKept = -1; }
+        public void Forget() { _values = null; _items = null; _bonus = null; _viewProps = null; _meat = null; _logsKept = -1; }
 
         private bool Resolve()
         {
@@ -180,6 +181,8 @@ namespace ForestOverlay.Game
                 // Its own try: a failure here never costs the stats and the bag.
                 try { _viewProps = ViewProps(inv, _items); }
                 catch (Exception ex) { _viewProps = null; return "item upgrades not kept (" + (ex.InnerException ?? ex).Message + "); the stats and the bag are"; }
+                try { _meat = Meat(inv); }
+                catch (Exception ex) { _meat = null; return "the meat's time not kept (" + (ex.InnerException ?? ex).Message + "); the bag is"; }
                 return "";
             }
             catch (Exception ex) { return "player: taking failed (" + ex.Message + ")"; }
@@ -210,7 +213,7 @@ namespace ForestOverlay.Game
 
         /// The items `from` still has to put back, instead of the ones taken here (a replay begun
         /// before the one before it had given the watcher's bag back).
-        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _viewProps = from._viewProps; _logsKept = from._logsKept; }
+        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _viewProps = from._viewProps; _meat = from._meat; _logsKept = from._logsKept; }
 
         /// The taken items alone, to be put back later (RestoreItems), while this one keeps the stats;
         /// null when no items were taken.
@@ -222,8 +225,10 @@ namespace ForestOverlay.Game
             k._logsKept = _logsKept;
             k._bonus = _bonus;
             k._viewProps = _viewProps;
+            k._meat = _meat;
             _bonus = null;
             _viewProps = null;
+            _meat = null;
             _items = null;
             _logsKept = -1;
             return k;
@@ -261,6 +266,10 @@ namespace ForestOverlay.Game
                 string own;
                 try { own = SetViewProps(inv); }
                 catch (Exception ex) { own = "item upgrades not set back (" + (ex.InnerException ?? ex).Message + ")"; }
+                if (own.Length > 0) note += ", " + own;
+                // Last: the steps above set its clock anew from the item, which knows it only as of the last save.
+                try { own = SetMeat(inv); }
+                catch (Exception ex) { own = "the meat's time not set back (" + (ex.InnerException ?? ex).Message + ")"; }
                 if (own.Length > 0) note += ", " + own;
                 return note;
             }
@@ -315,6 +324,47 @@ namespace ForestOverlay.Game
                 if (kept.Count > 0) d[c.Key] = kept;
             }
             return d;
+        }
+
+        /// Beside _viewProps, by item id and index; null for what never turns.
+        private Dictionary<int, List<MeatClock.Left?>> Meat(object inv)
+        {
+            IDictionary cache = _viewProps != null && _viewsCache != null ? _viewsCache.GetValue(inv) as IDictionary : null;
+            if (cache == null) return null;
+            Dictionary<object, MeatClock.Left> now = MeatClock.Read();
+            Dictionary<int, List<MeatClock.Left?>> d = new Dictionary<int, List<MeatClock.Left?>>();
+            if (now.Count == 0) return d;
+            foreach (KeyValuePair<int, List<object>> kv in _viewProps)
+            {
+                IList views = cache[kv.Key] as IList;
+                List<MeatClock.Left?> kept = null;
+                for (int i = 0; views != null && i < views.Count && i < kv.Value.Count; i++)
+                {
+                    MeatClock.Left l;
+                    if (views[i] == null || !now.TryGetValue(views[i], out l)) continue;
+                    if (kept == null) kept = new List<MeatClock.Left?>();
+                    while (kept.Count < i) kept.Add(null);
+                    kept.Add(l);
+                }
+                if (kept != null) d[kv.Key] = kept;
+            }
+            return d;
+        }
+
+        private string SetMeat(object inv)
+        {
+            IDictionary cache = _meat != null && _meat.Count > 0 ? _viewsCache.GetValue(inv) as IDictionary : null;
+            if (cache == null) return "";
+            Dictionary<object, MeatClock.Left> want = new Dictionary<object, MeatClock.Left>();
+            foreach (KeyValuePair<int, List<MeatClock.Left?>> kv in _meat)
+            {
+                IList views = cache.Contains(kv.Key) ? cache[kv.Key] as IList : null;
+                for (int i = 0; views != null && i < views.Count && i < kv.Value.Count; i++)
+                    if (kv.Value[i].HasValue && views[i] != null) want[views[i]] = kv.Value[i].Value;
+            }
+            int not = MeatClock.Write(want);
+            string note = want.Count > not ? want.Count - not + " piece(s) of meat as old as before" : "";
+            return not > 0 ? note + (note.Length > 0 ? ", " : "") + not + " without a clock" : note;
         }
 
         /// Each owned view's properties back by index (Copy(null) clears to none), then its ActiveBonus

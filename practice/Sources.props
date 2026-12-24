@@ -100,6 +100,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerBodyHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerKeep.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/MeatClock.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
