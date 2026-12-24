@@ -20,6 +20,7 @@ namespace ForestOverlay.Modules
         private void TickBuildings()
         {
             BuildWatch.Running = Run.Recorder.State == RunRecorder.RunState.Running && Segment != null;
+            if (!BuildWatch.Running) BuildWatch.Prepare(Ctx.Player);
             BuildWatch.Tick();
             if (BuildWatch.ForRun.Count == 0) return;
             for (int i = 0; BuildWatch.Running && i < BuildWatch.ForRun.Count; i++) Run.Recorder.RecordBuilding(BuildWatch.ForRun[i]);

@@ -147,6 +147,7 @@ namespace ForestOverlay.Data
         {
             if (_buildings >= _a.Buildings.Count) return false;
             RunBuilding b = _a.Buildings[_buildings++];
+            b.Fit();
             F(to.Append('b'), b.T).Append('|').Append(AttemptFormat.Clean(b.State)).Append('|').Append(AttemptFormat.Clean(b.Kind));
             V(V(V(V(to, b.P), b.Euler), b.Center), b.Size).End();
             if (b.Pieces != null)

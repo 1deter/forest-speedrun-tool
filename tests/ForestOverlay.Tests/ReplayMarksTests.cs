@@ -266,7 +266,7 @@ namespace ForestOverlay.Tests
                 Building(4.1f, RunBuilding.Placed, "WallEx", new Vector3(1300f, -68.5f, 575.4f)),            // another, never finished
                 Building(5.0f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1268.0f, -69.3f, 578.6f)),
                 Building(6.0f, RunBuilding.Placed, "Fire", new Vector3(1268f, -69f, 577f)),
-                Building(7.0f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1268f, -69f, 577f)),           // no fire
+                Building(7.0f, RunBuilding.Built, "Ex_WallChunkH", new Vector3(1268f, -69f, 577f)),           // no fire
             };
             float[] until = ReplayMarks.Until(b);
             Assert.Equal(5f, until[0]);

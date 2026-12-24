@@ -70,6 +70,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < nb; i++)
             {
                 RunBuilding b = a.Buildings[i];
+                b.Fit();
                 Quaternion rot = Quaternion.Euler(b.Euler);
                 Vector3 h = b.Size * 0.5f;
                 for (int k = 0; k < 8; k++)

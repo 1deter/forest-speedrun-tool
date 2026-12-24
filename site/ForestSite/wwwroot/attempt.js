@@ -76,6 +76,16 @@ async function runPage(id) {
     part.addEventListener("click", e => { if (e.detail && document.activeElement.matches("button")) document.activeElement.blur(); });
   // Shown first: the map fits the route to its size on the page.
   replay.setRuns(replay.runs, true);
+  if (finished && replay.runs.length) runMarks(id, replay);
+}
+
+/// The buildings and markers on the map, once the page stands: they come from the saved run's file. The
+/// map is whole without them, so a failure says nothing.
+async function runMarks(id, replay) {
+  let m;
+  try { m = await runApi("/attempts/" + encodeURIComponent(id) + "/marks"); }
+  catch { return; }
+  if (!replay.gone && (m.events.length || m.buildings.length)) replay.setMarks({ run: { id }, events: m.events, buildings: m.buildings });
 }
 
 function boardHref(board) {

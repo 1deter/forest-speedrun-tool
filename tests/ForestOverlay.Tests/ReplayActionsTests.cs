@@ -64,6 +64,8 @@ namespace ForestOverlay.Tests
         [InlineData(RunAudit.Items, "+3 Stick, -1 AxeCrafted", "Items +3 stick, -1 crafted axe", "Items: +3 Stick, -1 Crafted axe")]
         [InlineData(RunAudit.Items, "+1 BombTimed, +1 AxeCrafted (from 1:23)", "Items +1 timed bomb, +1 crafted axe (from 1:23)", "Items: +1 Timed bomb, +1 Crafted axe (from 1:23)")]
         [InlineData(RunAudit.Built, "Ex_WallChunk", "Built wall", "Built: Wall")]
+        [InlineData(RunAudit.Built, "Ex_WallChunkH", "Built wall", "Built: Wall")]
+        [InlineData(RunAudit.Built, "Ex_StickFenceChunkV2", "Built stick fence", "Built: Stick fence")]
         [InlineData("cave-enter", "Cave 6 - Hanging", "Cave entered cave 6 - hanging", "Cave entered: Cave 6 - Hanging")]
         [InlineData(RunAudit.Death, null, "Death", "Death")]
         public void ADetailIsSaidInThePlayersWords(string kind, string detail, string bar, string list)

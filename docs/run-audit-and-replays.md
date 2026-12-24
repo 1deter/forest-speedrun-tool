@@ -158,8 +158,9 @@ unknown lines, old runs parse with empty tracks; tested in
   from the blueprint's meshes (`Game/BuildWatch`, in the run file since T-2328, read-only prefixes on
   `Create.ClearReferences` and `Craft_Structure.Build`; game-notes *A
   blueprint placed / a structure finished*), else a default box per kind
-  (`BuildingBox.DefaultSize`). At most 500 a run. One `Replay:` log line
-  per structure.
+  (`BuildingBox.DefaultSize`). What is made of logs (`bp|`) has the box round them instead
+  (T-2327), once they are read. At most 500 a run. One `Replay:` log line
+  per structure, a second one with that box.
 - `bp|mesh|x,y,z,rx,ry,rz[,s | ,sx,sy,sz]|...` after a `b|` line - the logs
   of a wall, floor, roof, fence, stairs, dock or foundation, in the
   building's own frame, by the name of the game's mesh (`Data/BuildingPieces`,

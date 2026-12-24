@@ -39,23 +39,34 @@ namespace ForestOverlay.Game
             "StickFenceChunkArchitect", "WallDefensiveChunkArchitect", "WallDefensiveGateArchitect",
         };
 
+        /// `one` is of one of these classes, or of one made from it: the pieces of a wall filled in by the game are a
+        /// WallChunkArchitectH, which has no CreateStructure of its own (IL 2026-12-24, T-2327).
+        public static bool Is(List<Type> types, Component one)
+        {
+            for (int i = 0; i < types.Count; i++) if (types[i].IsInstanceOfType(one)) return true;
+            return false;
+        }
+
         public const string Namespace = "TheForest.Buildings.Creation.";
 
         /// What a LODGroup shows from afar only (the run file's Game/HungReader needs it too).
         public static HashSet<Renderer> FarLevels(GameObject go) { return HungReader.FarLevels(go); }
     }
 
-    /// The logs under a building, some a frame: 300 at once would be felt (T-2328, no reading in a run takes 1 ms).
+    /// The logs under a building and the box round them, some a frame: 300 at once would be felt (T-2328, no reading in a run takes 1 ms).
     public sealed class PieceReading
     {
-        /// Whole once Step says so; empty when there was none, or too many.
+        /// Whole once Step says so; no logs when there was none, or too many. Its box is round every one of them.
         public readonly BuildingPieces Read = new BuildingPieces();
+        /// How many meshes the box is round.
+        public int Meshes;
 
         private readonly Transform _root;
         private readonly Matrix4x4 _toLocal;
         private readonly HashSet<Renderer> _far;
         private readonly MeshRenderer[] _all;
         private int _at;
+        private bool _tooMany;
 
         /// Every mesh shown under `root`, in the frame of `p` / `rotation`.
         public PieceReading(Transform root, Vector3 p, Quaternion rotation)
@@ -69,7 +80,7 @@ namespace ForestOverlay.Game
         /// Looks at up to `left` more meshes; true when there is nothing more to do.
         public bool Step(ref int left)
         {
-            if (_root == null) { Read.Clear(); return true; }
+            if (_root == null) { Read.Clear(); Read.Box = default(BuildingBox); return true; }
             for (; _at < _all.Length; _at++)
             {
                 if (left-- <= 0) return false;
@@ -78,10 +89,15 @@ namespace ForestOverlay.Game
                 MeshFilter f = r.GetComponent<MeshFilter>();
                 Mesh mesh = f != null ? f.sharedMesh : null;
                 if (mesh == null || Marker(r.transform, _root)) continue;
+                Matrix4x4 m = _toLocal * r.transform.localToWorldMatrix;
                 Vector3 at, euler, s;
-                if (!HungReader.Local(_toLocal * r.transform.localToWorldMatrix, out at, out euler, out s)) continue;
-                if (Read.Add(mesh.name, at, euler, s)) continue;
-                if (Read.Items.Count >= BuildingPieces.Max) { Read.Clear(); return true; }
+                if (!HungReader.Local(m, out at, out euler, out s)) continue;
+                Bounds b = mesh.bounds;
+                Vector3 e = b.extents;
+                Read.Box.Add(m.MultiplyPoint3x4(b.center), (Vector3)m.GetColumn(0) * e.x, (Vector3)m.GetColumn(1) * e.y, (Vector3)m.GetColumn(2) * e.z);
+                Meshes++;
+                if (_tooMany || Read.Add(mesh.name, at, euler, s)) continue;
+                if (Read.Items.Count >= BuildingPieces.Max) { Read.Clear(); _tooMany = true; }
             }
             return true;
         }
