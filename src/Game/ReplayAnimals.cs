@@ -14,7 +14,9 @@ namespace ForestOverlay.Game
     // HIDE ONLY, and nothing of theirs is changed for longer than a
     // camera's draw: each renderer of theirs that is on is switched off
     // as a camera begins to cull (Camera.onPreCull) and on again when that
-    // camera has drawn (Camera.onPostRender). Between frames every
+    // same camera has drawn (Camera.onPostRender). Cameras it draws inside
+    // itself meanwhile (the game's shadow cameras render from the main
+    // camera's own pre-cull) find them off and do not put them back. Between frames every
     // renderer is as the game left it, so the game's own switching (a
     // goose's near and far model, a bird parked at 0,0,0) goes on
     // untouched and there is no state to put back at ESC, RESTART, a
@@ -34,7 +36,6 @@ namespace ForestOverlay.Game
         {
             public GameObject Root;
             public Renderer[] Parts;   // every renderer under it, read once (inactive children too)
-            public bool Seen;
         }
 
         private static readonly List<One> _held = new List<One>();
@@ -50,7 +51,8 @@ namespace ForestOverlay.Game
         public static string Hide()
         {
             if (_on) return "already hidden";
-            if (ActorReader.Last == null) return "left in (no reader)";
+            // With recording switched off there is no reader yet: one of its own, for its lists only.
+            if (ActorReader.Last == null) new ActorReader(null);
             _on = true;
             Camera.onPreCull += BeforeCull;
             Camera.onPostRender += AfterDraw;
@@ -88,7 +90,6 @@ namespace ForestOverlay.Game
             _live.Clear();
             try { ActorReader.Last.LiveAnimals(_live); }
             catch (Exception) { return; }   // the list stays as it was
-            for (int i = 0; i < _held.Count; i++) _held[i].Seen = false;
             for (int i = 0; i < _live.Count; i++)
             {
                 GameObject go = _live[i];
@@ -101,16 +102,21 @@ namespace ForestOverlay.Game
                     had.Parts = go.GetComponentsInChildren<Renderer>(true);
                     _held.Add(had);
                 }
-                had.Seen = true;
             }
-            // Parked, pooled or destroyed by the game: no longer ours to hide.
-            for (int i = _held.Count - 1; i >= 0; i--) if (!_held[i].Seen || _held[i].Root == null) _held.RemoveAt(i);
+            // One the game parked or pooled stays known (a bird switched on again is hidden from
+            // its first frame, not at the next look); only a destroyed one goes.
+            for (int i = _held.Count - 1; i >= 0; i--) if (_held[i].Root == null) _held.RemoveAt(i);
             _live.Clear();
         }
+
+        private static Camera _by;   // the camera they are off for
 
         private static void BeforeCull(Camera cam)
         {
             if (!_on) return;
+            // A camera drawn inside another's draw: they are off already, and stay off until the outer one ends.
+            if (_off.Count > 0 && _by != null && !ReferenceEquals(_by, cam)) return;
+            _by = cam;
             try
             {
                 for (int i = 0; i < _held.Count; i++)
@@ -129,7 +135,10 @@ namespace ForestOverlay.Game
             catch (Exception) { }
         }
 
-        private static void AfterDraw(Camera cam) { PutBack(); }
+        private static void AfterDraw(Camera cam)
+        {
+            if (ReferenceEquals(_by, cam)) PutBack();
+        }
 
         private static void PutBack()
         {
@@ -139,6 +148,7 @@ namespace ForestOverlay.Game
                 catch (Exception) { }
             }
             _off.Clear();
+            _by = null;
         }
     }
 }

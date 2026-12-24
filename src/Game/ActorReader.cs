@@ -516,7 +516,7 @@ namespace ForestOverlay.Game
                     if (kind != 0) into.Add(t.gameObject);
                 }
             }
-            catch (Exception) { }
+            catch (Exception e) { LiveFailed("land animals and fish", e); }
             BindAir();
             try
             {
@@ -529,7 +529,7 @@ namespace ForestOverlay.Game
                     if (go != null && go.activeInHierarchy) into.Add(go);
                 }
             }
-            catch (Exception) { }
+            catch (Exception e) { LiveFailed("birds", e); }
             try
             {
                 if (_geese == null) return;
@@ -549,7 +549,18 @@ namespace ForestOverlay.Game
                     }
                 }
             }
-            catch (Exception) { }
+            catch (Exception e) { LiveFailed("geese", e); }
+        }
+
+        private int _liveSaid;
+
+        // Once a kind and a session: what a replay could not hide.
+        private void LiveFailed(string what, Exception e)
+        {
+            int bit = what == "birds" ? 2 : what == "geese" ? 4 : 1;
+            if ((_liveSaid & bit) != 0) return;
+            _liveSaid |= bit;
+            if (_log != null) _log.LogWarning("Replay actors: the live " + what + " could not be listed, a replay leaves them drawn: " + e.GetType().Name + ": " + e.Message);
         }
 
         private void Air(Vector3 player)

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1870 log calls.
+347 prefixes from 1871 log calls.
 
 ## `ActionRecorder`
 
@@ -2272,6 +2272,7 @@ Written by ActorCast.cs, ActorFire.cs, ActorReader.cs, PracticeRunModule.Actors.
 - info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- warning `Replay actors: the live <what> could not be listed, a replay leaves them drawn: <..>: <e.Message>`
 - warning `Replay actors: <ActorFlames.Failures> flame(s) on a burning copy could not be shown (the last: <ActorFlames.LastFailure>).`
 - info `Replay actors: <ActorReplica.TintsRewritten> copy tint(s) read back off after SetVector and were written as a colour (T-1342's guard acted).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
