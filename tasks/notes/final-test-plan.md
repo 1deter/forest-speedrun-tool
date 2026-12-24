@@ -10,7 +10,7 @@ Not counted: what is built or released outside that list, above all the gates of
 - Rounds 1 to 14 first (official runs, timing, saves). In the replay rounds, record the run once and watch it for every step.
 - A task closes only when its step was seen whole in this test, by the tester who saw it, with a shot or a log line. What the older evidence lacks is in `confirmation-sweep.md` section 9; what was seen before is in `confirmation-sweep-table.md`. A step that names a note or "check lines" means those lines word for word; "check lines" are in `bug-hunt-in-game.md`.
 - A fault: file it, leave its task open, go on with the round.
-- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). There so far: 1 (local website and boards by the script), 2, 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510) and 6 (T-1355's start state on a rope is played in round 4).
+- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). There so far: 1 (local website and boards by the script), 2, 3, 4 (with T-1355's start state on a rope), 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510) and 6.
 - Always: Dev build of the version to be released, test config with keys and tokens empty, one backup of the slot, uploads off or to the local site only, no second game while real keys or the mouse are used. "PC ALONE" = the other tester's game is closed. The Runs tab is there with the run file alone (`deploy.ps1 -NoPractice`), Practice and WATCH only with the practice file.
 
 ## The rounds at a glance
@@ -109,7 +109,7 @@ The script ends its run by crafting a timed bomb, so steps 1 to 3 and the finish
 
 ### Round 3. What the report and the site say of a run
 
-Local site open in a browser; three short runs.
+Local site; short runs that end with a crafted timed bomb. By hand: a real log boost at cave 6, a wall of several pieces and a floor of 100 logs (with T-2327-in-game.md 1).
 
 1. **`newrun bathrobe Creative planecrashPos3`, Allow enemies on, then again with it off**
    See: Creative and Peaceful, no category mismatch, creativeenemies yes / no in the report, the page names the option and never says cheats were off when one was on. Closes T-0695 T-0708 T-0697.
@@ -117,17 +117,17 @@ Local site open in a browser; three short runs.
    See: both boosts are listed, tree lines are not. Closes T-0244 T-0268.
 3. **A run in which a cannibal, then Virginia, cowman and a baby hit you, with a wall, a floor and a blueprint built (T-2329-in-game.md, T-2328-in-game.md)**
    See: each hit has its kind, marks on the page with their times, a box for each building; reading them costs under 1 ms. Closes T-0644 T-2329 T-2328.
-4. **Rename the save of a run spot, start it**
+4. **PLAY on a run spot whose save is not the official one, and on one the site does not have**
    See: plain words, no exception text. Closes T-0543.
-5. **Settings > Info box with F7 rebound, then a practice key in a run**
-   See: the lines name the new key, the refusal reads right. Closes T-0262.
+5. **The start key on another key, a run aborted**
+   See: the line under the code names the new key (the refusal of a practice key can't be seen: no official run while the practice file is loaded; the tip read right on 10 October). Closes T-0262.
 
 ### Round 4. Run spots, saves and deaths
 
-Local site with a category on a published run spot and one on a run save, slot backed up.
+Local site; the script hands out a run spot of the suite's own save (tests/e2e/states/normal.fosave). The practice file for the last two steps.
 
 1. **PLAY on the run-spot category, finish, play it again**
-   See: the save loads, the clock starts at the spot's start, the site judges the spot line green. Closes T-0638.
+   See: the save loads, the clock starts at the first move (the world does not wait: that is the practice file's), the site finds none of the category's rules broken. Closes T-0638.
 2. **There, Reload save on death: die with Skip the title screen on, then off**
    See: the attempt ends as a reset, a new one starts at the preset, no slot is loaded. Closes T-0552 T-0554.
 3. **The check lines of T-1380 (bug-hunt-in-game.md) and T-1392 (hunt 2) not ticked in the sweep**
@@ -136,8 +136,8 @@ Local site with a category on a published run spot and one on a run save, slot b
    See: every answer does what it says, greyed rows are right. Closes T-0759.
 5. **Drown once in a run, then abort**
    See: one death in the run's file and on its page. Closes T-1602.
-6. **First-move wait with the run file alone; if the way is short, a zipline, an elevator and a keypad door**
-   See: the world stands until the first move, then all of it goes. Closes T-1179.
+6. **First move with the run file alone; with the practice file and if the way is short, a zipline, an elevator and a keypad door**
+   See: the run file alone never stops the world; with the practice file it stands until the first move, then all of it goes. Closes T-1179.
 
 ## Run timing, practice file
 

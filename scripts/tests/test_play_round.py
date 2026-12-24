@@ -813,6 +813,198 @@ class RunGame(MenuGame):
             self.begin(self.cat)
 
 
+class SiteGame(RunGame):
+    """What rounds 3 and 4 ask for: runs and their logs on a local site, hits, buildings, deaths, run spots. `wrong`:
+    "kind" (Virginia's hit has a cannibal's name), "enemies" (the report never says yes), "cheat" (the page says cheats
+    were off), "place" (a run spot's save stands elsewhere), "twice" (two deaths for one), "ticks" (the 100% list is
+    kept over a new run), "rope" (RESTART lets him fall)."""
+    ROUND, SPOT_CATS = 3, ("zz-save", "zz-hund")
+
+    def __init__(self, root, *wrong):
+        super().__init__(root, *wrong)
+        self.round = P.find_round(self.ROUND)
+        self.cat, self.aid, self.runs, self.count, self.kinds, self.made, self.onrope, self.kept_rope = "zz-two", "", {}, 0, "", [], False, False
+        self.site = mock.Mock(asked=[], url="http://127.0.0.1:9", http=self.http)
+        self.values.update({"upload _url.Value": '"http://127.0.0.1:9"', "upload _attemptsOn.Value": "False", "static:PlayerPreferences AllowEnemiesCreative": "False",
+                            "deaths _skipMenuCfg.Value": "True"})
+        self.names = ["x", "run.startNewGame"]
+
+    def http(self, method, path, admin=False):
+        r = self.runs.get(path.split("/")[3], {"ended": False})
+        if path.endswith("/log"):
+            return 200, "\n".join(r["log"])
+        if path.endswith("/marks"):
+            return 200, json.dumps({"events": r["hits"], "buildings": r["buildings"]})
+        return 200, json.dumps(r)
+
+    def begin(self, cat):
+        super().begin(cat)
+        if "ticks" not in self.wrong or self.number == 1:
+            self.found = 1
+        else:
+            self.found = max(self.found, 3)
+        self.count += 1
+        self.aid = "a-%d" % self.count
+        self.made = []
+        self.creative = cat == "zz-made"
+        words = ["Enemies were on in Creative (the game's own option)."] if self.creative and self.on() else []
+        self.runs[self.aid] = {"ended": False, "endReason": "", "findings": [], "rundown": [], "offRule": [], "checks": [], "events": [], "hits": [], "buildings": [], "log": [], "words": words, "spot": self.round.SITE[cat].split("spot = ")[-1][:14] if "spot =" in self.round.SITE[cat] else "newgame"}
+        if cat in self.SPOT_CATS:
+            self.state, self.under = "Armed", 0
+            self.pos = [0.0, 0.0, 0.0] if "place" in self.wrong else list(self.round.PLACE)
+
+    def on(self):
+        return self.values["static:PlayerPreferences AllowEnemiesCreative"].lower() == "true" and "enemies" not in self.wrong
+
+    def close_run(self, why):
+        r = self.runs[self.aid]
+        god = self.values["static:Cheats GodMode"].lower() == "true" and "cheat" not in self.wrong
+        off = "The game's own cheats were off" + (", apart from the ones Creative mode turns on itself." if self.creative else ".")
+        r.update(ended=True, endReason=why, findings=[{"text": t} for t in r["words"] + (["A game cheat was on: god mode."] if god else [off])])
+        self.log("Run mode: attempt %d ended - %s; x." % (self.number, why))
+
+    def done(self):
+        super().done()
+        self.log("Replay buildings: %d placed or finished in the run; reading them took 0.31 ms at the most in a frame." % len(self.made))
+        if self.cat == "zz-hund":
+            self.runs[self.aid]["log"].append("event|9000|9000|hundred|0|0|0|40 missing")
+        self.close_run("finished")
+
+    def die(self):
+        choice = self.values["deaths _choiceCfg.Value"]
+        for _ in range(2 if "twice" in self.wrong else 1):
+            self.log("Death (Real, %s): x." % choice)
+            if self.attempt:
+                self.runs[self.aid]["log"].append("event|9000|9000|death|0|0|0|drowned")
+        was = self.attempt
+        if was:
+            self.close_run("death")
+            self.attempt = False
+        if choice == "GameDeath":
+            self.scene, self.card = "TitleScene", False
+        elif choice in ("RestartSpot", "ReviveAtSpot"):
+            self.pos, self.values["health"] = [650.0, 95.05, -693.0], "80"
+        elif was:
+            self.begin(self.cat)
+        else:
+            self.log("Quick-load: loading slot 1 from in game (no menu).")
+            self.values["health"], self.pending = "80", True
+
+    pending = False
+
+    def answer(self, w, line):
+        c = w[0]
+        if c == "newrun" and w[1] in ("zz-wrong", "zz-none"):
+            self.log("Run mode: run spot start (PLAY) - no official save: the site has no such spot; kept copy: none.")
+            return []
+        if c == "axis" and self.state == "Armed":
+            self.state = "Running"
+        if c == "axis" and self.onrope and w[1] == "Vertical":
+            self.pos[1] += 1
+            self.cam = list(self.pos)
+        if c == "press" and w[1] == "Take":
+            self.onrope = True
+        if c == "press" and w[1] == "Jump":
+            self.onrope = False
+        if c == "press" and w[1] == "Esc" and self.blast:
+            self.log("Move seen: bomb-boost at (0, 0, 0), x.")
+            self.runs[self.aid]["rundown"].append("Bomb boost at 0:03")
+            self.blast = False
+        if c in ("select", "tab"):
+            self.pending = False
+        if c == "find":
+            return ["#-90  DebugConsole"]
+        if c == "type" and w[1] == "Craft_Structure":
+            return ["#-60  Ghost  1.0 m"]
+        if c == "type" and w[1] == "TreeHealth":
+            return ["#-61  PineHigh  (1.00, 2.00, 3.00)  9.0 m", "#-62  PineCut  (1.00, 2.00, 3.00)  9.0 m"]
+        if c == "get" and w[2].endswith("Run.Flags"):
+            return ["Flags = List", "  [0] bridge"]
+        if c == "get" and "_bindings" in w[2]:
+            i = int(re.search(r"\[(\d+)\]", w[2].split("_bindings")[1]).group(1))
+            if i >= 2:
+                raise KeyError("index")
+            return ['Id = "%s"  (String)' % self.names[i] if w[2].endswith(".Id") else 'Value = "%s"  (T)' % self.key_now]
+        if c == "set" and "_bindings" in w[2]:
+            self.key_now = w[3]
+            return []
+        if c == "set" and "amount_" in w[2]:
+            self.kinds = w[2].split("amount_")[1] if w[3] == "1" else self.kinds
+            return []
+        if c == "set" and w[1:3] == ["player", "Rigidbody.velocity"]:
+            if not self.up:
+                self.log("Move seen: lift at (0, 0, 0) - how a log boost launches them.")
+            self.up = True
+            return []
+        if c == "set" and w[1:3] == ["player", "Transform.position"]:
+            self.wet = True
+            return []
+        if c == "set" and w[2].endswith("CurrentLungAir"):
+            self.die()
+            return []
+        if c == "restart" and w[1] == "e2e-r4-rope":
+            self.onrope = "rope" not in self.wrong
+            p = self.states[w[1]][0]
+            self.pos, self.held = [p[0], p[1] - (0 if self.onrope else 6), p[2]], True
+            self.cam = list(self.pos)
+            return []
+        return super().answer(w, line)
+
+    blast = up = wet = False
+    key_now = "F7"
+
+    def look_up(self, key, w):
+        yes = self.creative_now() and self.on()
+        more = {"runmode _attemptId": self.aid, "runmode _report.Creative": str(self.creative_now()), "runmode _report.Difficulty": "Peaceful" if self.creative_now() else "Normal",
+                "runmode _report.CreativeEnemies": "yes" if yes else "no", "player Transform.position": self.vec(self.pos),
+                "deaths ReloadPending": str(self.pending), "runmode _codeSub.text": '"%s STARTS A NEW RUN"' % self.key_now,
+                "static:TheForest.Utils.LocalPlayer AnimControl.onRope": str(self.onrope), "static:TheForest.Utils.LocalPlayer IsInCaves": "False",
+                "static:ForestOverlay.Core.PracticePack Loaded": str(self.is_practice), "practicerun _restartHold.Holding": str(self.held)}
+        return more[key] if key in more else super().look_up(key, w)
+
+    def creative_now(self):
+        return self.cat == "zz-made"
+
+    def called(self, w, line):
+        m, where = w[2], w[2].split(".")[-1]
+        if where == "Explosion":
+            self.blast = True
+        elif where == "CreateBuilding":
+            self.made.append(w[3])
+            self.log("Replay: %s placed at (0, 0, 0), yaw 0." % w[3])
+            self.runs[self.aid]["buildings"].append([1, "placed", w[3], 0, 0, 0, 0, 2, 2, 2])
+        elif where == "Build":
+            self.log("Replay: %s built at (0, 0, 0), yaw 0." % self.made[-1])
+            self.runs[self.aid]["buildings"].append([2, "built", self.made[-1], 0, 0, 0, 0, 2, 2, 2])
+        elif m == "TreeHealth.Hit":
+            if "cut" not in self.runs[self.aid]:
+                self.runs[self.aid]["cut"] = 1
+                self.log("Game event: tree-cut x.")
+        elif where == "Instantiate":
+            name = {"male": "regularMale", "vags": "regularMale" if "kind" in self.wrong else "creepySpiderLady", "fat": "creepyFat", "baby": "creepyBaby"}[self.kinds]
+            self.log("Game event: hit-by-enemy (%s) at x." % name)
+            self.runs[self.aid]["hits"].append([1.0, "hit", "Hit by an enemy: " + name, 0, 0, 0, "fights"])
+        elif where == "_killallenemies":
+            pass
+        elif m == "PlayerStats.Hit":
+            self.die()
+        elif where == "StartNewGameKey":
+            self.log("Run mode: the reload on death gives way to the run start.")
+            self.pending = False
+            self.begin("zz-save")
+        elif where == "Reload":
+            pass
+        elif where == "AddItem" and "Inventory" in m:
+            self.found += int(w[3]) in (88, 63)
+        else:
+            return super().called(w, line)
+        return []
+
+
+class SavesGame(SiteGame):
+    ROUND = 4
+
+
 class Played(unittest.TestCase):
     stand_in, number = StandIn, "5"
 
@@ -1035,7 +1227,7 @@ class Menus(Timer):
     stand_in, number = MenuGame, "1"
 
     def play(self, *wrong, args=(), running=False):
-        in_a_game = lambda t, slot: setattr(self.game, "card", True)
+        in_a_game = lambda t, slot: self.game.__dict__.update(card=True, scene="ForestMain_v08")
         deploy = lambda files: setattr(self.game, "is_practice", files == "both")
         with mock.patch.object(E, "load_slot", in_a_game), mock.patch.object(P, "deploy", deploy):
             return self.play_title(*wrong, args=args, running=running)
@@ -1079,13 +1271,47 @@ class Runs(Menus):
             self.assertIn(step, failed, wrong + "\n" + text)
 
 
+class Reports(Runs):
+    """Rounds 3 and 4, the local site a stand-in too."""
+    stand_in, number = SiteGame, "3"
+    test_round_2_on_a_game_as_it_should_be = test_round_2_sees_what_is_wrong = None
+
+    def good(self):
+        game, text, code = self.play()
+        self.assertEqual(code, 0, text)
+        self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM|note)")
+        self.assertEqual((game.values["upload _enabled.Value"], game.values["upload _attemptsOn.Value"]), ("True", "False"))
+
+    def bad(self, cases):
+        for wrong, step, args in cases:
+            failed, text = self.failing(wrong, args=["--only"] + args)
+            self.assertIn(step, failed, wrong + "\n" + text)
+
+    def test_round_3(self):
+        self.good()
+        self.bad((("enemies", "1a", ["1"]), ("cheat", "1i", ["1"]), ("kind", "3b", ["3"])))
+
+
+class Saves(Reports):
+    stand_in, number = SavesGame, "4"
+    test_round_3 = None
+
+    def test_round_4(self):
+        self.good()
+        self.bad((("place", "1a", ["1"]), ("twice", "5a", ["5"]), ("ticks", "3a", ["3"]), ("rope", "7ra", ["7r"])))
+
+
 for name in [n for n in dir(Timer) if n.startswith("test_round_6")]:
     setattr(Menus, name, None)
     setattr(Runs, name, None)
+    setattr(Reports, name, None)
+    setattr(Saves, name, None)
 for name in [n for n in dir(Played) if n.startswith("test_")]:   # the machinery's own tests run on round 5 alone
     setattr(Timer, name, None)
     setattr(Menus, name, None)
     setattr(Runs, name, None)
+    setattr(Reports, name, None)
+    setattr(Saves, name, None)
 
 
 class Lines(unittest.TestCase):
