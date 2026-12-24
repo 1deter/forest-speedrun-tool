@@ -27,7 +27,7 @@ The hits are four calls at once of `PlayerStats.hitFromEnemy 12`, the method a c
 |---|---|
 | 1, 2 | PASS in the pictures: paused, jumped to 8.41, 25.85, 10.08 (red) and 5.27, 34.34 (clean), also clean to red. Redness of the whole picture: run 32.0 / 32.2 / 23.9 / 22.6 / 22.7, replay 32.9 / 34.2 / 23.1 / 21.9 / 22.4. The view camera's `prevBloodAmount` was NOT read (cut off by my own output) |
 | 5 | **FAIL, I-1205**: the bag opened at a red moment is deep red at the edges in the run and nearly clean in the replay, paused after a jump and played. At 16.75 s the bag camera's value is 0.500 in the run, 0.323 in the replay; at 21.7 s 0.001 (effect off) against 0.070 (on) |
-| 6 | No `blood in a paused replay`, no `not found` among the lines looked at (exceptions and the replay's known faults); the whole log not searched for the two texts |
+| 6 | PASS: the whole log has none of `blood in a paused replay`, `not found` for the hit or the blood, `blood is not drawn over it`, `bushes stay upright` |
 | 3, 4 | NOT DONE |
 | T-2251 1 to 4 | NOT DONE |
 
@@ -38,7 +38,7 @@ The hits are four calls at once of `PlayerStats.hitFromEnemy 12`, the method a c
 
 ## Left, in this order
 
-1. **Item 7:** T-2252 3, 4 and the log of 6; T-2251 1 to 4. Run `e2e-hitC3` will do.
+1. **Item 7:** T-2252 3, 4; T-2251 1 to 4. Run `e2e-hitC3` will do.
 2. **Item 9**, NEW RUN E, not begun. After ESC own fire and food go on from the start state; the parked visitor is right.
 3. Not blocking: questions 15 and 16 and the three on the house's size (T-2252.md); T-2153 3's rest and 8.
 
