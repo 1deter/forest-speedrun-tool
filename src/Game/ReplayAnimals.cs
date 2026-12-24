@@ -94,11 +94,11 @@ namespace ForestOverlay.Game
         public static int Count { get { return _held.Count; } }
 
         /// From the replay's start. Returns what happened, for the log.
-        public static string Hide()
+        public static string Hide(BepInEx.Logging.ManualLogSource log)
         {
             if (_on) return "already hidden";
             // With recording switched off there is no reader yet: one of its own, for its lists only.
-            if (ActorReader.Last == null) new ActorReader(null);
+            if (ActorReader.Last == null) new ActorReader(log);
             if (Nothing() == null) return "left in (no shader to hide them with)";
             _on = true;
             Camera.onPreCull += BeforeCull;
@@ -175,12 +175,14 @@ namespace ForestOverlay.Game
                     {
                         Renderer r = a.Parts[k];
                         if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
-                        // Its own materials, read again only when the game has changed the first
-                        // (asking for the list makes a new array each time).
+                        // Its own materials as they are now. One with a single material is read again
+                        // only when the game changed it (asking for the list makes a new array each
+                        // time); one with several is read at every draw, so a change the game makes
+                        // to any of them during the replay is kept.
                         Material first = r.sharedMaterial;
                         if (ReferenceEquals(first, _nothing)) continue;   // hidden already
                         Material[] own = a.Own[k];
-                        if (own == null || own.Length == 0 || !ReferenceEquals(own[0], first))
+                        if (own == null || own.Length != 1 || !ReferenceEquals(own[0], first))
                         {
                             own = r.sharedMaterials;
                             a.Own[k] = own;

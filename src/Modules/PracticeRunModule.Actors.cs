@@ -86,7 +86,7 @@ namespace ForestOverlay.Modules
                 }
             }
             // The same for the watcher's own animals, where the run recorded its animals (T-2331).
-            string animals = !ActorPlay.HasAnimals(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayAnimals.Hide();
+            string animals = !ActorPlay.HasAnimals(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayAnimals.Hide(Ctx.Log);
             Ctx.Log.LogInfo("Replay actors: live enemies " + enemies + "; live animals " + animals + "; panel breaks " + panels + ".");
         }
 
