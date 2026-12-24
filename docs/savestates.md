@@ -597,7 +597,7 @@ cannibal's burnt skin is not put back.
 The food on fires comes back as it was at the capture (T-2296, I-1207,
 `Game/FoodKeeper`): the fuel is in the save, the food is not (PC, 2026-12-24).
 The capture writes a `food` header line (Data/FireFood): each `Cook` beside a
-`Fire2`, its place, decay, raw / cooked / burnt and seconds on the fire; empty when none was. A frame after LoadNow, and
+`Fire2`, its place, decay, raw / raw but stopped (its fire went out) / cooked / burnt and seconds on the fire; empty when none was. A frame after LoadNow, and
 after a Full load:
 - a piece still there (same name, within 5 cm) and no further than then gets
   its age back and its calls anew, as the game's own load sets them; one

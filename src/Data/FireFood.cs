@@ -10,13 +10,14 @@ namespace ForestOverlay.Data
     // The food on a savestate's fires (T-2296, Game/FoodKeeper), as the
     // header line `food`: pieces parted by ';', each
     //   x,y,z|turn x,y,z|decay|state|age|prefab name
-    // state r = raw, c = cooked, b = burnt; age = seconds on the fire. A piece
+    // state r = raw, s = raw and not cooking (its fire went out), c = cooked,
+    // b = burnt; age = seconds on the fire. A piece
     // has no id that outlives it, so what lies there after a load is told by
     // name and place.
     // ------------------------------------------------------------------
     public static class FireFood
     {
-        public const char Raw = 'r', Cooked = 'c', Burnt = 'b';
+        public const char Raw = 'r', Stopped = 's', Cooked = 'c', Burnt = 'b';
         /// Two pieces lie up to 0.2 m from the middle of a fire: closer than this is the same one.
         public const float Same = 0.05f;
 
@@ -67,7 +68,7 @@ namespace ForestOverlay.Data
                 Piece p = new Piece();
                 if (f.Length != 6 || !Place(f[0], out p.Place) || !Place(f[1], out p.Turn)) continue;
                 if (!int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Decay)) continue;
-                if (f[3] != "r" && f[3] != "c" && f[3] != "b") continue;
+                if (f[3] != "r" && f[3] != "s" && f[3] != "c" && f[3] != "b") continue;
                 p.State = f[3][0];
                 if (!Number(f[4], out p.Age) || p.Age < 0f) continue;
                 p.Name = f[5].Trim();
@@ -114,10 +115,8 @@ namespace ForestOverlay.Data
             }
         }
 
-        /// Raw can be cooked and cooked can be burnt by the game's own calls; there is no way back but a new piece.
-        public static bool CanBecome(char now, char wanted) { return Step(now) <= Step(wanted); }
-
-        private static int Step(char state) { return state == Burnt ? 2 : state == Cooked ? 1 : 0; }
+        /// Raw can be stopped or cooked, and cooked can be burnt, by the game's own calls; there is no way back but a new piece.
+        public static bool CanBecome(char now, char wanted) { return now == wanted || now == Raw || (now == Cooked && wanted == Burnt); }
 
         /// Seconds until a call that comes at `due` of its age; never 0 (Unity calls that one at once).
         public static float Left(float due, float age) { return Math.Max(0.01f, due - age); }

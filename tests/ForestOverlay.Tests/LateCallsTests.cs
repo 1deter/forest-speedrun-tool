@@ -106,6 +106,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ACallThatCameUnderTheReplayWaitsUntilItsEnd()
+        {
+            LateCalls late = new LateCalls();
+            object steak = new object();
+            float again;
+            late.Begin(10f);
+            Assert.False(late.Waits(steak));
+            late.Comes(steak, "CookMe", 12f, out again);
+            Assert.True(late.Waits(steak));
+            Assert.False(late.Waits(new object()));
+            late.End();
+            Assert.False(late.Waits(steak));
+        }
+
+        [Fact]
         public void NothingIsPutOffWithoutAReplay()
         {
             World w = Cooking();

@@ -67,6 +67,11 @@ namespace ForestOverlay.Tests
             Assert.True(FireFood.CanBecome(FireFood.Cooked, FireFood.Burnt));
             Assert.False(FireFood.CanBecome(FireFood.Cooked, FireFood.Raw));
             Assert.False(FireFood.CanBecome(FireFood.Burnt, FireFood.Cooked));
+            Assert.True(FireFood.CanBecome(FireFood.Raw, FireFood.Stopped));
+            Assert.True(FireFood.CanBecome(FireFood.Stopped, FireFood.Stopped));
+            Assert.False(FireFood.CanBecome(FireFood.Stopped, FireFood.Raw));
+            Assert.False(FireFood.CanBecome(FireFood.Stopped, FireFood.Cooked));
+            Assert.Equal(FireFood.Stopped, FireFood.Parse(FireFood.Write(new List<FireFood.Piece> { At(1f, "Meat", FireFood.Stopped) }))[0].State);
         }
 
         [Fact]

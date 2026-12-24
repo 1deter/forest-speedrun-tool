@@ -28,7 +28,7 @@ namespace ForestOverlay.Game
     public sealed class FoodKeeper
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private const string CookCall = "CookMe", BurnCall = "OverCooked";
+        private const string CookCall = "CookMe", BurnCall = "OverCooked", StopCall = "CancelCook";
         private const float FireNear = 3f;
 
         private readonly ManualLogSource _log;
@@ -121,7 +121,9 @@ namespace ForestOverlay.Game
         private char StateOf(MonoBehaviour m)
         {
             string s = Convert.ToString(_status(m));
-            return s == "Burnt" ? FireFood.Burnt : s == "Cooked" ? FireFood.Cooked : FireFood.Raw;
+            if (s == "Burnt") return FireFood.Burnt;
+            if (s == "Cooked") return FireFood.Cooked;
+            return m.IsInvoking(CookCall) || m.IsInvoking(BurnCall) || StandStill.CallWaits(m) ? FireFood.Raw : FireFood.Stopped;
         }
 
         private static string NameOf(string name) { return name.Replace("(Clone)", "").Trim(); }
@@ -243,18 +245,21 @@ namespace ForestOverlay.Game
         }
 
         // As the game's own load sets them (Cook.OnDeserialized, IL), by the age of the capture. Raw food has both calls
-        // to come, cooked food the second: not asked of the piece, a replay may have put them off (StandStill).
+        // to come, cooked food the second. Food whose fire went out has none: the game told it CancelCook.
         private void SetAge(MonoBehaviour food, FireFood.Piece p)
         {
+            char now = StateOf(food);
+            if (p.State == FireFood.Stopped && now != FireFood.Stopped) food.SendMessage(StopCall, SendMessageOptions.DontRequireReceiver);
             StandStill.ForgetCalls(food);
             food.CancelInvoke(CookCall);
             food.CancelInvoke(BurnCall);
-            if (p.State != FireFood.Raw && StateOf(food) == FireFood.Raw) Call(food, CookCall);
-            if (p.State == FireFood.Burnt && StateOf(food) != FireFood.Burnt) Call(food, BurnCall);
+            bool done = p.State == FireFood.Cooked || p.State == FireFood.Burnt;
+            if (done && now != FireFood.Cooked && now != FireFood.Burnt) Call(food, CookCall);
+            if (p.State == FireFood.Burnt && now != FireFood.Burnt) Call(food, BurnCall);
             _done.SetValue(food, p.Age);
             _from.SetValue(food, Time.time);
             if (p.State == FireFood.Raw) food.Invoke(CookCall, FireFood.Left((float)_cookTime.GetValue(food), p.Age));
-            if (p.State != FireFood.Burnt) food.Invoke(BurnCall, FireFood.Left((float)_burnTime.GetValue(food), p.Age));
+            if (p.State == FireFood.Raw || p.State == FireFood.Cooked) food.Invoke(BurnCall, FireFood.Left((float)_burnTime.GetValue(food), p.Age));
         }
 
         private void Call(MonoBehaviour food, string name)

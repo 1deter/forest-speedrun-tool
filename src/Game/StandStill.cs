@@ -312,6 +312,9 @@ namespace ForestOverlay.Game
         /// All food there is, into `into`: as noted, or searched for where the note could not be hooked.
         public static void FoodNow(List<MonoBehaviour> into, Type cook) { Find(_noted, Food, cook, into); }
 
+        /// A call of its came under the replay and waits for the end.
+        public static bool CallWaits(MonoBehaviour food) { return Calls.Waits(food); }
+
         /// Our own call of what comes by Invoke, not to be put off.
         public static bool LetThrough;
 
