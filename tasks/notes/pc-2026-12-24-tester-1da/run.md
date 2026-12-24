@@ -25,3 +25,29 @@ G / M / S in turn, 5 entries each. Seconds from the frame of *Take*, median (ran
 - One `ArgumentOutOfRangeException` (a list of GameObjects) in the first entry of some rounds in state 3, before the 15; none in the 15.
 
 `tools/cr.py` (one entry a row), `lk3.py` (full loads), `sm.py` (this table).
+
+# Item 9 of T-2094.md, v0.24.503 (Dev build of 947312b0a), alone on the PC
+
+- **T-1588 32 PASS.** Ten lit fires and the base: worst reading 0.484 ms in the first 3 s (624ae72d1 today, session before: 0.486). One reading of 0.506 ms on the way to the cabin.
+- **T-1588 35 PASS.** The cabin breaks: 0.192 ms a reading, worst 0.403 (old 0.223, 0.704); the minute after: 0.179 to 0.185 ms (old 0.177 to 0.212).
+- **T-1588 38 PASS.** Four repairs: none over 0.5 ms from the repair to 2.5 s after it (worst 0.363). One of 0.501 ms in the second before the first repair. In the extra check below one reading of 1.821 ms over the
+  whole run (v0.24.502: none, worst 0.286); its moment is not known.
+- **T-2151 10: frame time PASS, WATCH not met by the letter.** Ten steaks on two racks, 12 windows of 5 s a build, both from a fresh start:
+
+| | v0.24.502 | v0.24.503 |
+|---|---|---|
+| Replay, median frame | 2.636 ms (2.563 to 2.850) | 2.680 ms (2.643 to 2.742) |
+| Live play beside it | 2.524 ms | 2.624 ms |
+| Replay less live | 0.112 ms | 0.057 ms |
+| Longest frame at WATCH | 197, 198, 200, 295 ms | 225, 226, 335, 392 ms |
+| Longest frame at ESC | 32 to 33 ms | 34 to 35 ms |
+
+  About 27 ms more at WATCH (the lower values), 1.5 ms at ESC; the three scene searches fit that, not split into parts. Each build has now and then about 100 ms or more on top.
+  In a process used for longer (three loads before) v0.24.503 had 328 to 497 ms at WATCH.
+- **T-1670 short step 6.** The first WATCH after a load, run with OPTIONS open in it: longest frame 238 ms (538 in the process used longer; v0.24.502: 218; 705 before). As the menu first shows:
+  no frame over 9 ms in the first process (v0.24.502: 9 and 18).
+- **I-1171, not new** (v0.24.502 does it too): a cabin repaired four times, then the end of the run or the replay: one `ArgumentNullException` from a `Dictionary<Mesh, Vector3[]>` lookup. The plugin has no such
+  dictionary; the lines beside it are the game's pathfinding update, so probably its mesh scan met a destroyed mesh. The stack is cut in the log. `tools/rx.py` makes it. No harm seen.
+
+Restored: v0.24.502's release files, config, runner.txt and saves equal to the backup, borrowed save out, window 2560x1664 in the real registry view.
+Not started: `T-2010.md` (waits for the coordinator's yes). To set up again: `r\sw.sh <d502|d503>` in this session's scratchpad (765247320262) closes, deploys, sets the test config and starts.
