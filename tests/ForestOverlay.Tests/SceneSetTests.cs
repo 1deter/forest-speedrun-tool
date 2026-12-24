@@ -278,12 +278,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheLastLevelIsDrawnHoweverFar()
+        public void PastTheLastLevelNothingIsDrawn()
         {
             SceneGroup g = new SceneGroup { Far = new[] { 20f, 70f } };
             Assert.Equal(0, g.LevelAt(5));
             Assert.Equal(1, g.LevelAt(20));
-            Assert.Equal(1, g.LevelAt(900));
+            Assert.Equal(1, g.LevelAt(69.9f));
+            Assert.Equal(2, g.LevelAt(70));
+            Assert.Equal(2, g.LevelAt(900));
+            Assert.Equal(2, SceneGroup.Known(2, new[] { true, true }));
+            Assert.Equal(1, new SceneGroup { Far = new[] { 20f, 0f } }.LevelAt(900));   // its last distance was not read
         }
 
         /// The game's switch comes 5 m late, either way: inside that nothing that is off is believed.
