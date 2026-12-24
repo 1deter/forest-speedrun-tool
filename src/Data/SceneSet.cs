@@ -258,6 +258,22 @@ namespace ForestOverlay.Data
         /// It goes at t: a blueprint as its building is finished.
         public static bool EndsAt(SceneThing n, float t) { return System.Math.Abs(n.Until - t) <= AtOnce; }
 
+        private const float SameSpot = 0.0025f;   // squared
+
+        /// Met at t: since when it is back, when the same building stood here before in this run and went;
+        /// below 0 when none did. `load`: when all of them went at once, the last time, as a save was loaded.
+        /// One that was broken before that comes with the load, not as it went.
+        public float BackSince(string name, Vector3 p, float t, float load)
+        {
+            for (int i = Things.Count - 1; i >= 0; i--)
+            {
+                SceneThing was = Things[i];
+                if (was.Until > t || was.Name != name || (was.P - p).sqrMagnitude > SameSpot) continue;
+                return load >= was.Until - 0.002f ? System.Math.Max(load, was.Until) : t;
+            }
+            return -1f;
+        }
+
         public const float EmptyFor = 1f;
         private const float LastsFor = 3f;   // a rock pit burnt on for 1.9 s
 

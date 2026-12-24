@@ -76,6 +76,23 @@ namespace ForestOverlay.Tests
             Assert.True(s.Stands(beside.Id, 41f, 0.5f));
         }
 
+        // I-0890: a broken fire stood there again from its break on, not from the load on.
+        [Fact]
+        public void ABrokenBuildingIsBackWithTheLoadAndNotBefore()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing fire = s.Begin("FireBuilt", 0f, true, Vector3.zero, Turn.None), hut = s.Begin("HutBuilt", 0f, true, new Vector3(9, 0, 0), Turn.None);
+            Assert.Equal(-1f, s.BackSince("FireBuilt", Vector3.zero, 5f, -1f));
+            s.Gone(fire, 21f);
+            Assert.Equal(27.6f, s.BackSince("FireBuilt", Vector3.zero, 27.6f, -1f));   // it alone came back
+            Assert.Equal(200f, s.BackSince("FireBuilt", Vector3.zero, 200f, -1f));
+            s.Gone(hut, 26f);
+            Assert.Equal(26f, s.BackSince("HutBuilt", new Vector3(9, 0, 0), 28f, 26f));    // it went with all of them: no gap
+            Assert.Equal(26f, s.BackSince("FireBuilt", Vector3.zero, 28f, 26f));
+            Assert.Equal(-1f, s.BackSince("FireBuilt", new Vector3(1, 0, 0), 28f, 26f));
+            Assert.Equal(-1f, s.BackSince("HutBuilt", Vector3.zero, 28f, 26f));
+        }
+
         // T-1890: the flames stay until the last of a broken building goes.
         [Fact]
         public void TheLastOfABrokenBuildingGoesWhenTheRunSawItGo()

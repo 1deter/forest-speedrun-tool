@@ -518,7 +518,7 @@ namespace ForestOverlay.Game
             if (s.Off && s.At != null)
             {
                 s.Off = false;
-                string look = SceneWatch.LookOff(s.At), member, none;
+                string look = SceneWatch.LookOff(s.At, s.LastT), member, none;
                 int n;
                 PartTable.Split(s.Key, out member, out none, out n);
                 if (look != null) s.Key = PartTable.Key(member, look, n);
