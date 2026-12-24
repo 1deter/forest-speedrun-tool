@@ -50,6 +50,7 @@ namespace ForestOverlay.Game
         private Dictionary<int, int> _bonus;   // item id -> _maxAmountBonus at Take
         private Dictionary<int, List<object>> _viewProps;   // item id -> its owned views' ItemProperties clones, in list order
         private Dictionary<int, List<MeatClock.Left?>> _meat;   // beside _viewProps: how long each piece of meat still has
+        private float _meatBack = -1f;   // the game's time at its first put-back; -1: none yet
         private FieldInfo _viewsCache;          // PlayerInventory._inventoryItemViewsCache (id -> List<InventoryItemView>)
         private PropertyInfo _viewPropsProp;    // InventoryItemView.Properties
         private FieldInfo _viewPropsField;      // ... when a field
@@ -213,7 +214,7 @@ namespace ForestOverlay.Game
 
         /// The items `from` still has to put back, instead of the ones taken here (a replay begun
         /// before the one before it had given the watcher's bag back).
-        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _viewProps = from._viewProps; _meat = from._meat; _logsKept = from._logsKept; }
+        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _viewProps = from._viewProps; _meat = from._meat; _meatBack = -1f; _logsKept = from._logsKept; }
 
         /// The taken items alone, to be put back later (RestoreItems), while this one keeps the stats;
         /// null when no items were taken.
@@ -267,7 +268,8 @@ namespace ForestOverlay.Game
                 try { own = SetViewProps(inv); }
                 catch (Exception ex) { own = "item upgrades not set back (" + (ex.InnerException ?? ex).Message + ")"; }
                 if (own.Length > 0) note += ", " + own;
-                // Last: the steps above set its clock anew from the item, which knows it only as of the last save.
+                // Last: the steps above set its clock anew from the item, which knows its age only as of the last save or load.
+                if (_meatBack < 0f) _meatBack = UnityEngine.Time.time;
                 try { own = SetMeat(inv); }
                 catch (Exception ex) { own = "the meat's time not set back (" + (ex.InnerException ?? ex).Message + ")"; }
                 if (own.Length > 0) note += ", " + own;
@@ -351,6 +353,19 @@ namespace ForestOverlay.Game
             return d;
         }
 
+        /// Once the hands are filled: a piece of meat put in one has started its stage anew.
+        public string MeatAgain()
+        {
+            if (_meatBack < 0f || _meat == null || _meat.Count == 0) return "";
+            try
+            {
+                object inv = Inventory();
+                if (inv != null) SetMeat(inv);
+                return "";
+            }
+            catch (Exception ex) { return "the meat's time not set again (" + (ex.InnerException ?? ex).Message + ")"; }
+        }
+
         private string SetMeat(object inv)
         {
             IDictionary cache = _meat != null && _meat.Count > 0 ? _viewsCache.GetValue(inv) as IDictionary : null;
@@ -362,7 +377,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; views != null && i < views.Count && i < kv.Value.Count; i++)
                     if (kv.Value[i].HasValue && views[i] != null) want[views[i]] = kv.Value[i].Value;
             }
-            int not = MeatClock.Write(want);
+            int not = MeatClock.Write(want, UnityEngine.Time.time - _meatBack);
             string note = want.Count > not ? want.Count - not + " piece(s) of meat as old as before" : "";
             return not > 0 ? note + (note.Length > 0 ? ", " : "") + not + " without a clock" : note;
         }

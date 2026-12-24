@@ -11,11 +11,13 @@ namespace ForestOverlay.Game
     // How long each piece of meat in the bag still has (T-2290, I-1198).
     // The game keeps two moments for a piece: when it turns (its command in
     // LocalPlayer.ItemDecayMachine._commands, sorted) and when its stage
-    // began (_decayStartTime of the view). What it writes with the item is
-    // brought up to date only by a save (IL, tasks/notes/T-2151-answers.md
-    // 4), so an item given back from a copy forgets the time since the last
-    // one. PlayerKeep reads both here as WATCH takes the bag, and sets them
-    // as it gives it back.
+    // began (_decayStartTime of the view). An item given back from a copy
+    // gets both anew, made from an age the game brings up to date only as it
+    // saves (IL, tasks/notes/T-2290-il.md). PlayerKeep reads both here as
+    // WATCH takes the bag, and sets them as it gives it back: at once, and
+    // again once the hands are filled (a piece put in the hand starts its
+    // stage anew). All of the game's own setting happens in the call itself.
+    // One command a view; none for what is spoilt or dried.
     // ------------------------------------------------------------------
     public static class MeatClock
     {
@@ -46,11 +48,14 @@ namespace ForestOverlay.Game
             if ((machine as UnityEngine.Object) == null) return null;
             if (_commands == null) _commands = Need(machine.GetType(), "_commands");
             IList all = _commands.GetValue(machine) as IList;
-            if (all == null || all.Count == 0) return null;
+            if (all == null) throw new MissingFieldException(machine.GetType().Name, "_commands as a list");
+            object first = null;
+            for (int i = 0; i < all.Count && first == null; i++) first = all[i];
+            if (first == null) return null;
             if (_start == null)
             {
-                _time = Need(all[0].GetType(), "_decayTime");
-                _view = Need(all[0].GetType(), "_diiv");
+                _time = Need(first.GetType(), "_decayTime");
+                _view = Need(first.GetType(), "_diiv");
                 _start = Need(_view.FieldType, "_decayStartTime");
             }
             return all;
@@ -70,7 +75,7 @@ namespace ForestOverlay.Game
             IList all = Commands();
             for (int i = 0; all != null && i < all.Count; i++)
             {
-                object view = _view.GetValue(all[i]);
+                object view = all[i] != null ? _view.GetValue(all[i]) : null;
                 if (view == null) continue;
                 Left l;
                 l.Turns = (float)_time.GetValue(all[i]) - Time.time;
@@ -80,23 +85,30 @@ namespace ForestOverlay.Game
             return d;
         }
 
-        /// Sets those in `want`; how many of them have no command now.
-        public static int Write(Dictionary<object, Left> want)
+        /// Sets those in `want` as they are `since` seconds later; how many of them have no command now.
+        public static int Write(Dictionary<object, Left> want, float since)
         {
             if (want.Count == 0) return 0;
             IList all = Commands();
             int set = 0;
-            for (int i = 0; all != null && i < all.Count; i++)
+            try
             {
-                object one = all[i], view = _view.GetValue(one);
-                Left l;
-                if (view == null || !want.TryGetValue(view, out l)) continue;
-                _time.SetValue(one, Time.time + l.Turns);
-                all[i] = one;   // a copy until then, if it is a struct
-                _start.SetValue(view, Time.time - l.Began);
-                set++;
+                for (int i = 0; all != null && i < all.Count; i++)
+                {
+                    object one = all[i], view = one != null ? _view.GetValue(one) : null;
+                    Left l;
+                    if (view == null || !want.TryGetValue(view, out l)) continue;
+                    _time.SetValue(one, Time.time + l.Turns - since);
+                    all[i] = one;   // a copy until then, if it is a struct
+                    _start.SetValue(view, Time.time - l.Began - since);
+                    set++;
+                }
             }
-            if (set > 0) SortByTime.Sort(all, delegate(object one) { return (float)_time.GetValue(one); });
+            finally
+            {
+                // The game looks at the first alone: in order also when one failed halfway.
+                if (set > 0) SortByTime.Sort(all, delegate(object one) { return one != null ? (float)_time.GetValue(one) : float.MaxValue; });
+            }
             return want.Count - set;
         }
     }

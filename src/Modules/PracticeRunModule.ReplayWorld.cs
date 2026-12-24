@@ -551,7 +551,8 @@ namespace ForestOverlay.Modules
             };
             logs = items == null ? null : (Func<string>)delegate
             {
-                string up = items.LogsUp();
+                string up = items.LogsUp(), meat = items.MeatAgain();
+                if (meat.Length > 0) up = up.Length > 0 ? up + ", " + meat : meat;
                 // Whenever logs are carried again, lifted now or kept from the start: never with every
                 // Lift refused (the weapon would wait on a drop that cannot come).
                 if (remembered == null || remembered.Count == 0 || !items.CarriesTakenLogs()) return up;
