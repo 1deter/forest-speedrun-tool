@@ -167,7 +167,12 @@ namespace ForestOverlay.Game
                 yield return null;
                 for (int i = 0; turn == _turn && i < anew.Count; i++)
                 {
-                    try { if (anew[i] != null) SetAge(anew[i], made[i]); }
+                    try
+                    {
+                        if (anew[i] == null) continue;
+                        Lay(anew[i], made[i]);   // its Start has let it down onto what is below (T-2298)
+                        SetAge(anew[i], made[i]);
+                    }
                     catch (Exception ex) { _log.LogWarning("FoodKeeper: " + what + ": the age of " + made[i].Name + " not set: " + ex.Message); }
                 }
             }
@@ -239,11 +244,16 @@ namespace ForestOverlay.Game
             for (int i = 0; i < there.Length; i++)
             {
                 if (before.Contains(there[i].GetInstanceID())) continue;
-                there[i].transform.position = p.Place;
-                there[i].transform.eulerAngles = p.Turn;
+                Lay(there[i], p);
                 return there[i] as MonoBehaviour;
             }
             return null;
+        }
+
+        private static void Lay(Component food, FireFood.Piece p)
+        {
+            food.transform.position = p.Place;
+            food.transform.eulerAngles = p.Turn;
         }
 
         // As the game's own load sets them (Cook.OnDeserialized, IL), by the age of the capture. Only the calls
