@@ -37,6 +37,7 @@ namespace ForestOverlay.Core
 
         /// The menu takes the screen: the line goes if it is still open (Shift + Enter).
         public Action CloseLine = delegate { };
+        public Func<bool> LineOpen = delegate { return false; };
 
         /// Goes up when a list a command offers has changed by itself (the website answered): an open line reads it again.
         public int ValuesVersion { get; private set; }

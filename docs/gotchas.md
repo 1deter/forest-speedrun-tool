@@ -1309,6 +1309,11 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     the moment it opens is read in the `OnGUI` that declares the window
     too (the event is `Use`d by whichever sees it), never only inside the
     window function. game-notes.md *Esc at the title screen*.
+    The other side (2026-12-24, I-1172): a focused window gets the key
+    *before* any `OnGUI`, so drawing order does not decide. With DELETE's
+    box clicked open, the command line's ENTER went to the menu's window
+    and deleted the spot. Whatever must have the keys first is asked in
+    every window's function (`ModuleHost.InputTaken`), not only in `OnGUI`.
 129. **An IMGUI window does not cover the game's menus.** (2026-12-12,
     T-0634, the fullscreen menu's BACK at the title screen.) The game's
     menus are NGUI: `UICamera.Update` reads `UnityEngine.Input`'s mouse

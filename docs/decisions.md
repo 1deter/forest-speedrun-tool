@@ -4296,6 +4296,9 @@ The thread's own calls where the mock left it open, his to change:
   100% missing` and `open 100% all`. (Same call.)
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
+- While the line is open every key and click is its own; what is behind it
+  waits as it was, a box that asks too (I-1172), and is answered once the line
+  is closed. The Enter or Esc that closed the line counts again only after it was let go.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.
 - What a command shows by itself (a tab, a load) gets no notice.
 - Shift + Enter stays only where there is something to stay over: a command
