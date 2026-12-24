@@ -16,8 +16,8 @@ namespace ForestOverlay.Data
         private static readonly string[] HasCommand = { "practice.goToSpot", "practice.saveSpot", "debug.freecam", "debug.noclip", "debug.fullbright" };
         // The menu's keys (`open`), and the lines a runner put on a key.
         private static readonly string[] OtherPrefixes = { "tab.", "panel.", "cmd." };
-        // They take the screen: an open menu goes first.
-        private static readonly string[] Screen = { "run.resultsWatch", "run.replayCamera", "run.restartCheckpoint", "run.startNewGame", "live.reply" };
+        // They need the game's screen: an open menu goes first. A replay and a new game close it themselves, once nothing refused.
+        private static readonly string[] Screen = { "run.restartCheckpoint", "live.reply" };
 
         private static readonly string[] Ids =
         {

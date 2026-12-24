@@ -229,7 +229,7 @@ namespace ForestOverlay.Modules
         private void RunPressed(string line)
         {
             if (!Host.RunWindowAllowed()) { Ctx.Notice.ShowKey(NoticeKind.NotDone, "COMMAND NOT RUN", "pause first", "ESC", "Pause"); return; }
-            _stay = false;
+            _stay = _uiWasHidden = false;   // no line was opened for it
             Execute(line, false);
         }
 

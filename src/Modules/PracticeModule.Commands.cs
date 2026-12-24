@@ -126,8 +126,7 @@ namespace ForestOverlay.Modules
             Attempt best = RunCompare.Best(all);
             if (best == null) return CommandOutcome.Not(not, "no finished run of " + s.Name + " yet");
             if (_runs.Watching(best)) return CommandOutcome.Quiet;
-            Host.CloseAllToGame();
-            string why = _runs.WatchAttempt(best, s);
+            string why = _runs.WatchAttempt(best, s);   // the menu goes when the replay starts, not before a refusal
             return why.Length == 0 ? CommandOutcome.Quiet : CommandOutcome.Not(not, NoticeRules.Grey(why));
         }
 

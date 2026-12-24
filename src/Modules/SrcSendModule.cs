@@ -72,8 +72,8 @@ namespace ForestOverlay.Modules
             _upload = Host.Find<RunUploadModule>();
             _main = Host.Find<MainWindowModule>();
             if (_main != null) _main.MenuBox = this;
-            RunResultsModule results = Host.Find<RunResultsModule>();
-            if (results != null) { results.Src = this; FinishedRun = results.FinishedForSrc; }
+            _results = Host.Find<RunResultsModule>();
+            if (_results != null) { _results.Src = this; FinishedRun = _results.FinishedForSrc; }
             _sentPath = Path.Combine(ctx.ConfigDirectory, SentFile);
             LoadSent();
             DeclareSettings(ctx.Settings);
@@ -92,12 +92,15 @@ namespace ForestOverlay.Modules
             map.ForLine("run.resultsSrc", delegate
             {
                 RunToSend run = FinishedRun != null ? FinishedRun() : null;
-                return run == null ? "no finished run to send" : SentOf(run.AttemptId) != null ? "it was sent already" : null;
+                if (run != null) return SentOf(run.AttemptId) != null ? "it was sent already" : null;
+                if (_results == null || !_results.Showing) return "no finished run on screen";
+                return _send != null && !_send.Value ? "sending to speedrun.com is off" : !KeySaved ? "no speedrun.com key saved" : "this run can't be sent";
             }, null);
             _finishBinding = map.Find("run.resultsSrc");
         }
 
         private HotkeyMap.Binding _finishBinding;
+        private RunResultsModule _results;
 
         /// The run the finish panel shows when it can be sent (set by RunResultsModule), else null.
         public Func<RunToSend> FinishedRun;

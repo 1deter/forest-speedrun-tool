@@ -33,6 +33,7 @@ namespace ForestOverlay.Modules
         private bool _ready;              // drawn once since it opened: the `/` that opened it is over
         private string _run;              // the line Enter gave, run on the next Tick
         private bool _stay;
+        private bool _uiWasHidden;        // all UI was hidden until this line opened
         private readonly List<CommandOutcome> _outcomes = new List<CommandOutcome>();
 
         public override void Initialise(ModuleContext ctx)
@@ -80,6 +81,7 @@ namespace ForestOverlay.Modules
         {
             _ready = false;
             if (!open) return;
+            _uiWasHidden = Host.ShownForWindowFrame == Time.frameCount;
             _windowWas = _window != null && _window.PanelOpen;
             _s.Open();
             Ctx.Log.LogInfo("Command line: opened.");
@@ -201,6 +203,8 @@ namespace ForestOverlay.Modules
             string why = b.NotNow != null ? b.NotNow() : null;
             if (why != null) return CommandOutcome.Not(not, why);
             if (KeyActions.TakesScreen(b.Id)) Host.CloseAllToGame();
+            // opening the line has shown the hidden UI already: the key's other half
+            if (_uiWasHidden && b.Id == "ui.toggleAll") { _uiWasHidden = false; return CommandOutcome.Quiet; }
             try { (b.Typed ?? b.Action)(); }
             catch (Exception ex)   // that key's module, not this command
             {

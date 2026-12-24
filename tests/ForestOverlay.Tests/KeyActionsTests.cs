@@ -92,8 +92,9 @@ namespace ForestOverlay.Tests
         [Fact]
         public void WhatTakesTheScreenClosesTheMenu()
         {
-            Assert.True(KeyActions.TakesScreen("run.replayCamera"));
+            Assert.True(KeyActions.TakesScreen("run.restartCheckpoint"));
             Assert.False(KeyActions.TakesScreen("run.manualSplit"));
+            Assert.False(KeyActions.TakesScreen("run.replayCamera"));   // closes it itself, and only when it starts
         }
     }
 }

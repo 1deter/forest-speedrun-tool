@@ -244,7 +244,7 @@ namespace ForestOverlay.Modules
                 if (Run.Recorder.State == RunRecorder.RunState.Idle) return NoRunOn;
                 return Run.Recorder.State == RunRecorder.RunState.Armed && !Ctx.Player.Found ? NoticeRules.LoadGameFirst : null;
             }, null);
-            map.ForLine("run.abort", delegate { return Segment == null || (_l.PracticeOn && Run.Recorder.State != RunRecorder.RunState.Running) ? NoRunOn : null; }, null);
+            map.ForLine("run.abort", delegate { return Segment == null || (_l.PracticeOn && Run.Recorder.State == RunRecorder.RunState.Armed) ? NoRunOn : null; }, null);
             map.ForLine("timer.free.split", delegate { return !AutoTiming && !Free.Running ? "the free timer is not running" : null; }, null);
             map.ForLine("timer.free.undoSplit", delegate { return !AutoTiming && Free.SplitCount == 0 ? "no split to undo" : null; }, null);
         }
