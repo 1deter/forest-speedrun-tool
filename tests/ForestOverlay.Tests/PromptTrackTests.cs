@@ -180,5 +180,21 @@ namespace ForestOverlay.Tests
             Assert.Empty(set.Pictures);
             Assert.Equal(-1, set.Prompts[0].Picture);
         }
+
+        // I-1197: the game's card stood at 3.7125 at 1080 lines, the copy at 2.75
+        [Fact]
+        public void ACardOfAFixedSizeStandsFartherOnATallerScreen()
+        {
+            PromptTrack card = new PromptTrack { Near = 2.75f, Far = 2.75f, Lines = 800f };
+            Assert.Equal(3.7125f, card.Distance(3.844f, 1080f), 4);
+            Assert.Equal(2.75f, card.Distance(3.844f, 800f), 4);
+            Assert.Equal(4.95f, card.Distance(1f, 1440f), 4);
+            PromptTrack key = new PromptTrack { Near = 1.45f, Far = 3f };
+            Assert.Equal(2f, key.Distance(2f, 1440f), 4);
+            Assert.Equal(1.45f, key.Distance(0.5f, 1440f), 4);
+            Assert.Equal(3f, key.Distance(9f, 1440f), 4);
+            key.Far = 1f;   // the nearer limit wins
+            Assert.Equal(1.45f, key.Distance(9f, 1080f), 4);
+        }
     }
 }
