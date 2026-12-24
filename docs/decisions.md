@@ -3428,6 +3428,9 @@ only near the runner. **Build choices of the thread, open to change:**
   only its pictures and text, seen by a camera of its own; the run keeps the
   action, so the watcher reads their own key. Icons inside the game's HUD,
   the book and the bag are not in it.
+- **The pictures at a building's keys are the runner's** (T-2255, thread's pick): the
+  watcher's own, at the buildings the replay stands in for, are off in every view, or
+  the one over food the runner ate stayed. Third person and FREE CAM show none there.
 - **What the HUD shows at a building** (T-1520, the author's finding of
   2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
   trap's, and every icon of the HUD's own are kept piece by piece as drawn,
@@ -3441,7 +3444,8 @@ only near the runner. **Build choices of the thread, open to change:**
   (a shelter's disk) are in the prompt's own lines with their corners, because
   their mesh is made by the game: any key's, not only a building's. One without a
   key (a trap's skull) only at buildings, because a pickup's glint is in the
-  watcher's own world; none is drawn where the watcher's game shows its own.
+  watcher's own world; none is drawn where the watcher's game shows its own (not at
+  a building the replay stands in for, T-2255).
   Everything else of the HUD that stands on something in the world (a drying rack,
   a garden, a fire) is found by its `UiFollowTarget`, not by a list of names, so a
   kind nobody listed is in the run too; the run says where in the HUD it is (`uc`).
