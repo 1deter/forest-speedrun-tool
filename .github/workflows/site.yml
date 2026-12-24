@@ -61,6 +61,8 @@ on:
       - 'src/Data/OwnRunData.cs'
       - 'src/Data/ExternalMods.cs'
       - 'src/Data/RunAudit.cs'
+      - 'src/Data/ReplayActions.cs'
+      - 'src/Data/ItemWords.cs'
       - 'src/Data/RunReport.cs'
       - 'src/Data/RunPreset.cs'
       - 'src/Data/RunCategory.cs'

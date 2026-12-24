@@ -457,7 +457,7 @@ namespace ForestOverlay.Modules
             e.Detail = AttemptChain.Clean(detail);
             _attemptEvents.Add(e);
             if (!RunAudit.InReport(kind)) return;   // in the log (and the replay's markers), not the report
-            _auditLast.Add(RunAudit.Clock(ms) + "  " + RunAudit.Label(kind) + (e.Detail.Length > 0 ? ": " + e.Detail : ""));
+            _auditLast.Add(RunAudit.Clock(ms) + "  " + RunAudit.Line(kind, e.Detail));
             if (_auditLast.Count > AuditShown) _auditLast.RemoveAt(0);
         }
 

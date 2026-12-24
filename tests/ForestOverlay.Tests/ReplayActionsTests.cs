@@ -39,6 +39,40 @@ namespace ForestOverlay.Tests
             Assert.Equal(40f, g[2].T);
         }
 
+        [Theory]   // T-2310: the names a player knows, the record keeps the game's
+        [InlineData(RunAudit.Crafted, "AxeCrafted", "Crafted axe", "Crafted: Crafted axe")]
+        [InlineData(RunAudit.Crafted, "BombTimed", "Crafted timed bomb", "Crafted: Timed bomb")]
+        [InlineData(RunAudit.Used, "MedicineCrafted", "Used crafted medicine", "Used: Crafted medicine")]
+        [InlineData(RunAudit.Built, "LeafShelter", "Built leaf shelter", "Built: Leaf shelter")]
+        [InlineData(RunAudit.Built, "WallEx", "Built wall", "Built: Wall")]
+        [InlineData(RunAudit.Built, "Gazeebo", "Built gazebo", "Built: Gazebo")]
+        [InlineData(RunAudit.Kill, "mutant_male_BASE", "Enemy killed cannibal", "Enemy killed: Cannibal")]
+        [InlineData(RunAudit.Kill, "male_creepy", "Enemy killed armsy", "Enemy killed: Armsy")]
+        [InlineData(RunAudit.Kill, "female_creepy", "Enemy killed virginia", "Enemy killed: Virginia")]
+        [InlineData(RunAudit.Kill, "mutant_baby(Clone)0010", "Enemy killed mutant baby", "Enemy killed: Mutant baby")]
+        [InlineData(RunAudit.Story, "RedManOnYacht", "Story red man on yacht", "Story: Red man on yacht")]
+        [InlineData(RunAudit.Setting, "difficulty: HardSurvival", "Game setting changed difficulty: hard survival", "Game setting changed: difficulty: Hard survival")]
+        [InlineData(RunAudit.Items, "+3 Stick, -1 AxeCrafted", "Items +3 stick, -1 crafted axe", "Items: +3 Stick, -1 Crafted axe")]
+        [InlineData(RunAudit.Items, "+1 BombTimed, +1 AxeCrafted (from 1:23)", "Items +1 timed bomb, +1 crafted axe (from 1:23)", "Items: +1 Timed bomb, +1 Crafted axe (from 1:23)")]
+        [InlineData(RunAudit.Built, "Ex_WallChunk", "Built wall", "Built: Wall")]
+        [InlineData("cave-enter", "Cave 6 - Hanging", "Cave entered cave 6 - hanging", "Cave entered: Cave 6 - Hanging")]
+        [InlineData(RunAudit.Death, null, "Death", "Death")]
+        public void ADetailIsSaidInThePlayersWords(string kind, string detail, string bar, string list)
+        {
+            Assert.Equal(bar, ReplayActions.Words(kind, detail));
+            RunEvent e = default(RunEvent);
+            e.Kind = kind; e.Detail = detail;
+            Assert.Equal(list, ReplayMarks.Label(e));
+        }
+
+        [Fact]
+        public void AnItemsEventNameIsSaidToo()
+        {
+            Assert.Equal("Crafted axe", ItemWords.SaySlug("axe-crafted"));
+            Assert.Equal("Plane axe", ItemWords.SaySlug("axe-plane"));
+            Assert.Equal("Air canister", ItemWords.SaySlug("air-canister"));
+        }
+
         [Fact]
         public void AStreamOfRepeatsDoesNotChainIntoOneMark()
         {
