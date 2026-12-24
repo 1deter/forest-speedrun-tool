@@ -2598,6 +2598,7 @@ namespace ForestOverlay.Game
                         tries[i]++;
                         done_[i] = (bool)_equipById.Invoke(inv, new object[] { wanted[i], false });
                         if (!done_[i]) all = false;
+                        else LightAtFirstStrike(wanted[i]);
                     }
                 }
                 catch (Exception ex) { failure = (ex.InnerException ?? ex).Message; break; }
@@ -2605,8 +2606,6 @@ namespace ForestOverlay.Game
                 yield return new WaitForSecondsRealtime(0.1f);
                 if (stale()) yield break;
             }
-
-            LightAtFirstStrike(wanted, done_);
 
             StringBuilder sb = new StringBuilder("held at capture, equipped again for the animator:");
             for (int i = 0; i < wanted.Count; i++)
@@ -2648,11 +2647,14 @@ namespace ForestOverlay.Game
             done(sb.ToString());
         }
 
-        // Taken out, the lighter strikes every 0.5 s and each strike lights it 1 time in 2, the one after
-        // `_maxSparksBeforeLight` failed ones always (IL). The world of a first-move wait stops about 1 s
-        // after the Equip, after one strike or two: unlit in some restarts, lit in others (T-2541). Counted
-        // as failed often enough, its first strike lights it; the game sets the count back as it lights.
-        private void LightAtFirstStrike(List<int> wanted, bool[] equipped)
+        // Taken out, the lighter strikes every 0.5 s and each strike lights it 1 time in 2, the 10th always
+        // (`_maxSparksBeforeLight`, IL). The world of a first-move wait stops about 1 s after the Equip,
+        // after one strike or two: unlit in some restarts, lit in others (T-2541). Its count of failed
+        // strikes at the most, its first strike should light it, and the game sets the count back then.
+        // Not proved: how the game compares the two (if not as thought, the strike stays chance).
+        // Asked as an Equip is accepted, before any strike: later it could be lit already, and the
+        // count left at the most would force the next one too.
+        private void LightAtFirstStrike(int equipped)
         {
             try
             {
@@ -2661,8 +2663,7 @@ namespace ForestOverlay.Game
                 Type t = lighter.GetType();
                 FieldInfo id = t.GetField("_itemId", HeldFx.Any), sparks = t.GetField("_sparks", HeldFx.Any), max = t.GetField("_maxSparksBeforeLight", HeldFx.Any);
                 if (id == null || sparks == null || max == null) return;
-                int i = wanted.IndexOf((int)id.GetValue(lighter));
-                if (i >= 0 && equipped[i]) sparks.SetValue(lighter, max.GetValue(lighter));
+                if ((int)id.GetValue(lighter) == equipped) sparks.SetValue(lighter, max.GetValue(lighter));
             }
             catch (Exception ex) { _log.LogWarning("Savestate: the lighter's strikes not set: " + (ex.InnerException ?? ex).Message); }
         }
