@@ -169,21 +169,22 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-24 (project mode: merge thread, batch 51; v0.24.507 pre-release, .442-.507
-  wait for the promote):** released building boxes of official runs on the site's map
-  (T-2328), what hit the runner (T-2329), a first death that ends in Cave 2 (T-2297), the
-  size of house and flag cards in replays (T-2254). Gates passed in game at 238d8071e, but
-  for two parts of T-2328 let through: a floor's box too small (I-1237), one frame of
-  about 1 ms per game start (I-1238). Known: T-2298 (food put back lies 0.3 m low), T-2331
-  (own live animals in a replay: the first fix was taken out), I-1234, I-1235, I-1239,
-  I-1240, I-1351, I-1352, I-1233, I-0427's flame size, I-1171, I-1204, I-0667, I-0850,
-  I-0875, I-0971. I-0972 is the game's own. Owed in game: T-2297.md 4, 6, 8, 9; T-2254.md
-  5; T-2329-in-game.md 8; T-1588.md 40, 41, 43; T-2292.md 5, 6, 8, 9, 11; T-2296.md 5, 6,
-  8 to 12; T-2330.md 5 to 8; T-2253.md 5 to 7; T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md
-  5; T-2291.md 5; T-2310-in-game.md 4; T-2153.md 3, 8; T-2194.md 6; T-2198.md 7, 8;
-  T-2197.md 7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8; T-2094.md 10 to 12, T-1588.md 36;
-  T-2092.md 7, 9, 10; T-1551.md 6 (bar over an icon), 9 (another size), 10; T-1710.md part
-  2's sounds; T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's
+- **2026-12-24 (project mode: merge thread, batch 52; v0.24.508 pre-release, .442-.508
+  wait for the promote):** released own live animals hidden in replays (T-2331), the eat
+  picture (T-2255), food's place after RESTART (T-2298), story items after an early Quick
+  load (T-2299), load patches only with the practice file and a row for the game's own
+  (T-2210). Gates passed in game at 5952af4f4 but for one part of T-2331, let through: a
+  hidden animal's see-through material is still on at a frame's end (fix in the build
+  after next). Known: I-1236, I-1237 to I-1239 (fixed in the next build), I-1240 to
+  I-1243, I-1351, I-1352, I-1233, I-0427's flame size, I-1171, I-1204, I-0667, I-0850,
+  I-0875, I-0971. I-0972 is the game's own. Owed in game: T-2331's motion blur; T-2255.md
+  2, 4 to 8; T-2299.md; T-0816.md list 5, its row at other text sizes; T-2297.md 4, 6, 8,
+  9; T-2254.md 5; T-2329-in-game.md 8; T-2292.md 5, 6, 8, 9, 11; T-2296.md 5, 6, 8 to 12;
+  T-2330.md 5 to 8; T-2253.md 5 to 7; T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5;
+  T-2291.md 5; T-2310-in-game.md 4; T-2153.md 3, 8; T-2194.md 6; T-2198.md 7, 8; T-2197.md
+  7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8; T-2094.md 10 to 12, T-1588.md 36; T-2092.md
+  7, 9, 10; T-1551.md 6 (bar over an icon), 9 (another size), 10; T-1710.md part 2's
+  sounds; T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's
   colour, T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to 12;
   T-1588.md 14, 4 on water, 22, the rest of 33; a load inside an official run; T-1603 step
   9; a stew in T-1552, most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394,
