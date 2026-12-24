@@ -153,7 +153,8 @@ namespace ForestOverlay.Game
                 r.Place(p, yaw);
                 float lit, outAt;
                 bool burns = a.BurnAt(t, out lit, out outAt);
-                r.Burn(burns, t - lit, outAt - t);   // after the copy is placed: a flame is made where the copy now is
+                // After the copy is placed: a flame is made where the copy now is.
+                r.Burn(burns, t - lit, outAt - t, t < _burnT || t - _burnT > JumpOver || (Time.timeScale == 0f && t != _burnT));
                 _dist[i] = (p - viewer).sqrMagnitude;
             }
 
@@ -172,6 +173,7 @@ namespace ForestOverlay.Game
             }
             // Flames go to their markers once the bones are posed.
             for (int i = 0; i < n; i++) if (_shown[i] && _on[i] != null) _on[i].FollowFlames();
+            _burnT = t;
         }
 
         private void Pose(int i, float t)
@@ -197,11 +199,16 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        // The replay's time at the last frame flames were set, and the step that is no longer "played on".
+        private float _burnT = -1f;
+        private const float JumpOver = 0.25f;
+
         private void Release(int i)
         {
             ActorReplica r = _on[i];
             _on[i] = null;
             if (r == null) return;
+            r.Burn(false, 0f, 0f, false);   // its flames go with it: the next one it shows starts its own
             r.Show(false);
             int c = _copies.IndexOf(r);
             if (c >= 0) _free[c] = true;

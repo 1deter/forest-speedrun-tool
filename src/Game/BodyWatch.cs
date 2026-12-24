@@ -248,6 +248,7 @@ namespace ForestOverlay.Game
             b.NextPose = t + (still ? 0.5f : 0.1f);
             if (still && far < LookNear * LookNear) b.NextPose = t + 0.2f;   // being skinned or cut up
             if (b.FlameN > 0 || (ActorFire.Live.Count > 0 && t < b.Track.From + FlameWindow)) ReadFlames(set, b, t);
+            if (b.FlameN > 0) b.NextPose = t + 0.1f;   // while it burns, so its flames' end is not read late
             if (t < b.NextLook) return;
             b.NextLook = t + 0.2f;
             b.Look = _looks.ReadLook(b.Renderers, ref b.Keys, b.At, b.Look);
@@ -266,7 +267,7 @@ namespace ForestOverlay.Game
         // A body that takes over from one that burnt gets the same flame objects as
         // children of its bones at the swap (IL, tasks/notes/T-2271-questions.md A1, A2):
         // looked for among the flames the actor recorder saw (ActorFire.Live) in the
-        // body's first seconds, then only asked whether they are still there.
+        // body's first seconds, then only asked whether they still show (particles; I-1200).
         private const float FlameWindow = 3f;
 
         private static void ReadFlames(BodySet set, Body b, float t)

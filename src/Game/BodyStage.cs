@@ -174,6 +174,7 @@ namespace ForestOverlay.Game
                 c.R.Show(true);
                 // Lying still before and now: nothing to set.
                 if (fresh || t < b.StillFrom || c.ShownT < b.StillFrom) Pose(c, b, t);
+                float was = c.ShownT;
                 c.ShownT = t;
                 bool dressed = !ReferenceEquals(look, c.LookKey);
                 if (dressed)
@@ -185,12 +186,12 @@ namespace ForestOverlay.Game
                 Turn blood = b.BloodAt(t);
                 bool other = blood.X != c.Blood.X || blood.Y != c.Blood.Y || blood.Z != c.Blood.Z || blood.W != c.Blood.W;
                 if (other || (dressed && b.Blood.Count > 0)) Bleed(c, blood);
-                if (b.Fires.Count > 0) Burn(c, b, t);
+                if (b.Fires.Count > 0) Burn(c, b, t, fresh || t < was || t - was > 0.25f || (Time.timeScale == 0f && t != was));
             }
         }
 
         // The game's own flame on the bone the run's body carried it on, while it burnt there.
-        private static void Burn(Copy c, BodyTrack b, float t)
+        private static void Burn(Copy c, BodyTrack b, float t, bool jumped)
         {
             for (int s = 0; s < b.Fires.Count && s < c.Flames.Length; s++)
             {
@@ -204,11 +205,18 @@ namespace ForestOverlay.Game
                 if (c.Flames[s] != null)
                 {
                     // As in the run: no new particles for the last moments before it was out.
-                    bool quiet = f.Until - t <= c.FlameFade[s];
-                    if (quiet != c.FlameQuiet[s])
+                    float gone = c.FlameFade[s] - (f.Until - t);
+                    bool quiet = gone > 0f;
+                    if (jumped)
+                    {
+                        // A jump, a step or a drag (also while paused): worked out anew for this moment.
+                        ActorFlames.State(c.Flames[s], 5f, quiet ? gone : 0f);
+                        c.FlameQuiet[s] = quiet;
+                    }
+                    else if (quiet != c.FlameQuiet[s])
                     {
                         c.FlameQuiet[s] = quiet;
-                        ActorFlames.Emit(c.Flames[s], !quiet);
+                        ActorFlames.Making(c.Flames[s], !quiet);
                     }
                     continue;
                 }
@@ -225,9 +233,10 @@ namespace ForestOverlay.Game
                 if (bones.x > 0.001f && bones.y > 0.001f && bones.z > 0.001f)
                     flame.transform.localScale = new Vector3(own.x / bones.x, own.y / bones.y, own.z / bones.z);
                 // It burnt on the living one before it came over: whole from its first frame here.
-                ActorFlames.Warm(flame, 5f);
                 c.FlameFade[s] = ActorFlames.Fade(flame);
-                c.FlameQuiet[s] = false;
+                float fading = c.FlameFade[s] - (f.Until - t);
+                ActorFlames.State(flame, 5f, fading > 0f ? fading : 0f);
+                c.FlameQuiet[s] = fading > 0f;
                 c.Flames[s] = flame;
             }
         }

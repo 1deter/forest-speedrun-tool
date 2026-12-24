@@ -17,8 +17,10 @@ namespace ForestOverlay.Game
     // instantiates its `go` (live: `EnemyFireBody`, `EnemyCreepyFireBody`,
     // `AnimalFire1`) with no parent, kept in `spawnedPrefab`; a script on the
     // flame follows the marker. On a cannibal the flame outlives `onFire` by
-    // about 7 s, on an animal it goes with the marker. So "burning" for a
-    // replay is "a marker's spawnedPrefab exists", and a copy (PC 2026-12-24:
+    // about 7 s, on an animal it goes with the marker, and the flame is
+    // visibly out (no particles) seconds before its object goes. So
+    // "burning" for a replay is "a marker's spawnedPrefab still has
+    // particles" (Burning below), and a copy (PC 2026-12-24:
     // burning cannibals had no flames in the replay) gets an instance of the
     // same `go` at its own marker's place.
     //

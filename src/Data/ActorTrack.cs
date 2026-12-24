@@ -177,15 +177,6 @@ namespace ForestOverlay.Data
             return speed;
         }
 
-        /// Flames on its body at t (the last fire mark at or before; none = not burning).
-        public bool BurningAt(float t)
-        {
-            bool on = false;
-            for (int i = 0; i < Marks.Count && Marks[i].T <= t; i++)
-                if (Marks[i].What == ActorMark.Fire) on = Marks[i].Value != 0;
-            return on;
-        }
-
         /// Flames on its body at t, and that burn's span: since when, and until when (the next
         /// fire mark that ends it; float.MaxValue when it burnt to the track's end).
         public bool BurnAt(float t, out float from, out float until)

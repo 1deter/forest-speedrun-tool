@@ -149,28 +149,38 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        /// As it looks after burning for `seconds`: its particles are worked out at once, so a
-        /// flame made in the middle of a burn, or while the replay is paused, is whole (I-1201).
-        public static void Warm(GameObject flame, float seconds)
-        {
-            if (flame == null) return;
-            ParticleSystem ps = flame.GetComponent<ParticleSystem>();
-            if (ps == null) return;
-            ps.Simulate(Mathf.Clamp(seconds, 0.1f, WarmMost), true, true);
-            ps.Play(true);
-        }
-
         private const float WarmMost = 5f;
         private const float FadeGuess = 3.4f;   // measured on the PC (a 4 s singe showed for 7.4 s)
 
-        /// No new particles (the ones there fade as in the game), or making them again.
-        public static void Emit(GameObject flame, bool on)
+        /// The flame as it looks after making particles for `burnt` seconds and then none for
+        /// `quiet` seconds, worked out at once: for one made in the middle of a burn, on a dead
+        /// body, or met by a jump or a step while the replay is paused (I-1201). It goes on
+        /// from there, making particles only if `quiet` is 0.
+        public static void State(GameObject flame, float burnt, float quiet)
         {
             if (flame == null) return;
             ParticleSystem ps = flame.GetComponent<ParticleSystem>();
             if (ps == null) return;
-            if (on) ps.Play(true);
-            else ps.Stop(true);
+            Making(flame, true);
+            ps.Simulate(Mathf.Clamp(burnt, 0.02f, WarmMost), true, true);
+            if (quiet > 0f)
+            {
+                Making(flame, false);
+                ps.Simulate(quiet, true, false);
+            }
+            ps.Play(true);
+        }
+
+        /// New particles or none; the ones there live on and fade as in the game.
+        public static void Making(GameObject flame, bool on)
+        {
+            if (flame == null) return;
+            ParticleSystem[] all = flame.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                ParticleSystem.EmissionModule e = all[i].emission;
+                e.enabled = on;
+            }
         }
 
         /// How long its last particles take to fade once it makes no more.
@@ -182,14 +192,14 @@ namespace ForestOverlay.Game
             return life > 0.05f && life < 30f ? life : FadeGuess;
         }
 
-        public static void Warm(Marker[] markers, float seconds)
+        public static void State(Marker[] markers, float burnt, float quiet)
         {
-            for (int i = 0; i < markers.Length; i++) Warm(markers[i].Flame, seconds);
+            for (int i = 0; i < markers.Length; i++) State(markers[i].Flame, burnt, quiet);
         }
 
-        public static void Emit(Marker[] markers, bool on)
+        public static void Making(Marker[] markers, bool on)
         {
-            for (int i = 0; i < markers.Length; i++) Emit(markers[i].Flame, on);
+            for (int i = 0; i < markers.Length; i++) Making(markers[i].Flame, on);
         }
 
         public static float Fade(Marker[] markers)

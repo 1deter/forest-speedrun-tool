@@ -203,6 +203,12 @@ namespace ForestOverlay.Tests
             Assert.Equal(AnimTrack.YawThreshold, arms.YawTol);
         }
 
+        private static bool Burns(ActorTrack a, float t)
+        {
+            float from, until;
+            return a.BurnAt(t, out from, out until);
+        }
+
         [Fact]
         public void FlamesOnABodyAreMarkedWhenTheyStartAndEndAndReadBack()
         {
@@ -220,25 +226,25 @@ namespace ForestOverlay.Tests
             int fire = 0;
             for (int i = 0; i < a.Marks.Count; i++) if (a.Marks[i].What == ActorMark.Fire) fire++;
             Assert.Equal(2, fire);
-            Assert.False(a.BurningAt(0.1f));
-            Assert.True(a.BurningAt(0.25f));
-            Assert.True(a.BurningAt(1.1f));
-            Assert.False(a.BurningAt(1.3f));
+            Assert.False(Burns(a, 0.1f));
+            Assert.True(Burns(a, 0.25f));
+            Assert.True(Burns(a, 1.1f));
+            Assert.False(Burns(a, 1.3f));
 
             Attempt run = RunWithActors();
             run.Actors = set;
             Attempt back = AttemptFormat.Parse(AttemptFormat.Write(run).Split('\n'));
             ActorTrack b = back.Actors.Actors[0];
-            Assert.True(b.BurningAt(0.25f));
-            Assert.False(b.BurningAt(1.3f));
-            Assert.False(b.BurningAt(0.1f));
+            Assert.True(Burns(b, 0.25f));
+            Assert.False(Burns(b, 1.3f));
+            Assert.False(Burns(b, 0.1f));
 
             // One first seen already burning is marked at its first reading.
             ActorSet late = new ActorSet();
             ActorSample t = Sample(6, "mutant_male", p, 0f, 111, 0f, 100);
             t.Burning = true;
             late.Add(0.5f, new[] { t }, 1, true);
-            Assert.True(late.Actors[0].BurningAt(0.5f));
+            Assert.True(Burns(late.Actors[0], 0.5f));
 
             // The copy asks for the burn's span: since when, and when its flames are out
             // (it makes no new particles in the last moments before that, I-1200).
