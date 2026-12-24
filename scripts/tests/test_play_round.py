@@ -817,7 +817,8 @@ class SiteGame(RunGame):
     """What rounds 3 and 4 ask for: runs and their logs on a local site, hits, buildings, deaths, run spots. `wrong`:
     "kind" (Virginia's hit has a cannibal's name), "enemies" (the report never says yes), "cheat" (the page says cheats
     were off), "place" (a run spot's save stands elsewhere), "twice" (two deaths for one), "ticks" (the 100% list is
-    kept over a new run), "rope" (RESTART lets him fall)."""
+    kept over a new run), "raw" (the page has the game's names), "late" (the end's mark 1 s early), "slot" (a death in a run
+    loads the slot), "rope" (RESTART lets him fall)."""
     ROUND, SPOT_CATS = 3, ("zz-save", "zz-hund")
 
     def __init__(self, root, *wrong):
@@ -866,6 +867,8 @@ class SiteGame(RunGame):
     def done(self):
         super().done()
         self.log("Replay buildings: %d placed or finished in the run; reading them took 0.31 ms at the most in a frame." % len(self.made))
+        self.runs[self.aid]["finalTimerMs"] = 12000
+        self.runs[self.aid]["log"].append("mark|12000|%d|crafted-bomb-timed|1" % (11000 if "late" in self.wrong else 12000))
         if self.cat == "zz-hund":
             self.runs[self.aid]["log"].append("event|9000|9000|hundred|0|0|0|40 missing")
         self.close_run("finished")
@@ -885,6 +888,8 @@ class SiteGame(RunGame):
         elif choice in ("RestartSpot", "ReviveAtSpot"):
             self.pos, self.values["health"] = [650.0, 95.05, -693.0], "80"
         elif was:
+            if "slot" in self.wrong:
+                self.log("Quick-load: loading slot 1 from in game (no menu).")
             self.begin(self.cat)
         else:
             self.log("Quick-load: loading slot 1 from in game (no menu).")
@@ -975,6 +980,7 @@ class SiteGame(RunGame):
             self.runs[self.aid]["buildings"].append([1, "placed", w[3], 0, 0, 0, 0, 2, 2, 2])
         elif where == "Build":
             self.log("Replay: %s built at (0, 0, 0), yaw 0." % self.made[-1])
+            self.runs[self.aid]["log"].append("mark|5000|5000|built-%s|1" % self.made[-1])
             self.runs[self.aid]["buildings"].append([2, "built", self.made[-1], 0, 0, 0, 0, 2, 2, 2])
         elif m == "TreeHealth.Hit":
             if "cut" not in self.runs[self.aid]:
@@ -983,7 +989,7 @@ class SiteGame(RunGame):
         elif where == "Instantiate":
             name = {"male": "regularMale", "vags": "regularMale" if "kind" in self.wrong else "creepySpiderLady", "fat": "creepyFat", "baby": "creepyBaby"}[self.kinds]
             self.log("Game event: hit-by-enemy (%s) at x." % name)
-            self.runs[self.aid]["hits"].append([1.0, "hit", "Hit by an enemy: " + name, 0, 0, 0, "fights"])
+            self.runs[self.aid]["hits"].append([1.0, "hit", "Hit by an enemy: " + (name if "raw" in self.wrong else {"male": "Cannibal", "vags": "Virginia", "fat": "Cowman", "baby": "Mutant baby"}[self.kinds]), 0, 0, 0, "fights"])
         elif where == "_killallenemies":
             pass
         elif m == "PlayerStats.Hit":
@@ -1289,7 +1295,7 @@ class Reports(Runs):
 
     def test_round_3(self):
         self.good()
-        self.bad((("enemies", "1a", ["1"]), ("cheat", "1i", ["1"]), ("kind", "3b", ["3"])))
+        self.bad((("enemies", "1a", ["1"]), ("cheat", "1i", ["1"]), ("kind", "3b", ["3"]), ("raw", "3g", ["3"]), ("late", "3i", ["3"])))
 
 
 class Saves(Reports):
@@ -1298,7 +1304,7 @@ class Saves(Reports):
 
     def test_round_4(self):
         self.good()
-        self.bad((("place", "1a", ["1"]), ("twice", "5a", ["5"]), ("ticks", "3a", ["3"]), ("rope", "7ra", ["7r"])))
+        self.bad((("place", "1a", ["1"]), ("slot", "2c", ["2"]), ("twice", "5a", ["5"]), ("ticks", "3a", ["3"]), ("rope", "7ra", ["7r"])))
 
 
 for name in [n for n in dir(Timer) if n.startswith("test_round_6")]:

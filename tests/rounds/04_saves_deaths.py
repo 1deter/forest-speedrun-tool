@@ -88,7 +88,7 @@ def spot_run(r):
         finish(r)
         page = shared(r).on_site(r, attempt)
         checks = page.get("checks")
-        r.read(what + ": the site on the category's own rules (spot, save, start, end)", "nothing broken", None if checks is None else page.get("offRule"),
+        r.read(what + ": the site on the category's own rules (its spot and its save)", "nothing broken", None if checks is None else page.get("offRule"),
                lambda v: v == [])
         r.read(what + ": the attempt's spot on the site", "s-00000000aaa5", page.get("spot"), lambda v: v == "s-00000000aaa5")
 
@@ -119,7 +119,7 @@ def deaths_in_run(r):
                lambda v: v[0] and v[1] == n + 1)
         r.read(what + ": the clock, metres from the save's place", "not running, under 1.5", [clock(r), round(e2e.dist(here(r), PLACE), 2)],
                lambda v: v[0] != "Running" and v[1] < 1.5)
-        r.read(what + ": a slot loaded, in the log", "none", len(re.findall(r"reloading slot [1-5]", said)), lambda v: v == 0)
+        r.read(what + ": a slot loaded, in the log", "none", len(re.findall(r"Quick-load(?: without|: loading slot)", said)), lambda v: v == 0)
 
 
 def hunt(r):

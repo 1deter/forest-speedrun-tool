@@ -19,7 +19,8 @@ SPOTS = {"s-00000000aaa3": "ForestOverlay segment 1\nexported = 2026-12-24 08:00
                            "position = 0 0 0\ncave = 0\nstreaming = kept\nresume = bm90IGEgc2F2ZQ==\ndata = NOCOMPRESSIONQUJDRA==\n"}
 SPAWN = "planecrashPos3"
 ALLOWED = "static:PlayerPreferences AllowEnemiesCreative"
-KINDS = (("male", "a cannibal", "male"), ("vags", "Virginia", "creepySpiderLady"), ("fat", "a cowman", "creepyFat"), ("baby", "a baby", "creepyBaby"))
+# what the spawner calls it, its kind in the log, the name a player knows (T-2329)
+KINDS = (("male", "male", "Cannibal"), ("vags", "creepySpiderLady", "Virginia"), ("fat", "creepyFat", "Cowman"), ("baby", "creepyBaby", "Mutant baby"))
 ERRORS = r"(?i)threw|exception|see the log|not available|null"
 
 
@@ -157,10 +158,8 @@ def hits(r):
         if press:
             build(r)
     g.run("set static:Cheats NoEnemies false")
-    seen = []
-    for kind, what, want in KINDS:
+    for kind, want, what in KINDS:
         got = s.hit_by(r, kind)
-        seen.append(got)
         r.read("hit by %s: its kind in the log" % what, want, got, lambda v, want=want: want.lower() in v.lower())
         s.no_enemies(r)
     g.run("set static:Cheats NoEnemies true")
@@ -172,7 +171,7 @@ def hits(r):
            lambda v: v < 1)
     r.read("lines 'Replay: ... at' for the buildings", "3 placed and 2 built, or more", [len(re.findall(r"Replay: .* placed at", said)), len(re.findall(r"Replay: .* built at", said))],
            lambda v: v[0] >= 3 and v[1] >= 2)
-    s.on_site(r, attempt)
+    page = s.on_site(r, attempt)
     found = {}
 
     def saved():
@@ -182,10 +181,17 @@ def hits(r):
     r.until("the run itself on the site", saved, 60)
     got = s.marks(r, attempt)
     rows = ["%.0f s %s" % (e[0], e[2]) for e in got["events"] if e[1] == "hit"]
-    r.read("the hits on the run's page", "one or more of each of the %d kinds, with a time" % len(set(filter(None, seen))), rows,
-           lambda v: len({x.split(" s ")[1] for x in v}) >= len(set(filter(None, seen))) > 0)
+    names = [what for _, _, what in KINDS]
+    r.read("the hits on the run's page, each with its time", "all of " + ", ".join(names) + ", no name of the game's", rows,
+           lambda v: all(any(n in x for x in v) for n in names) and not re.search("creepy|regular|skinny", " ".join(v)))
     boxes = ["%s %s" % (b[2], b[1]) for b in got["buildings"]]
-    r.read("the boxes on its map", "fire and leaf shelter built, a fire placed", boxes, lambda v: len(v) >= 3 and all(min(b[7:10]) > 0 for b in got["buildings"]))
+    built = {b[2] for b in got["buildings"] if b[1] == "built"}
+    r.read("the boxes on its map", "two kinds built, one or more placed, each with a size", boxes,
+           lambda v: len(built) >= 2 and any(b[1] == "placed" for b in got["buildings"]) and all(min(b[7:10]) > 0 for b in got["buildings"]))
+    code, text = r.site.http("GET", "/api/attempts/%s/log" % attempt, admin=True)
+    marks = re.findall(r"(?m)^mark\|\d+\|(\d+)\|([^|]+)\|", text) if code == 200 else []
+    r.read("the run marks in its log (T-0644)", "built-... twice, and the end at the run's final time (%s ms)" % page.get("finalTimerMs"), ["%s %s" % (n, t) for t, n in marks],
+           lambda v: sum(n.startswith("built-") for _, n in marks) >= 2 and any(n == "crafted-bomb-timed" and abs(int(t) - page["finalTimerMs"]) <= 2 for t, n in marks))
     r.by_hand("a wall of several pieces and a floor of 100 logs, laid by hand in a run: 'reading them took' under 1 ms, their boxes on the page (with T-2327-in-game.md 1)")
 
 
