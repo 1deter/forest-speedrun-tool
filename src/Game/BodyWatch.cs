@@ -288,7 +288,9 @@ namespace ForestOverlay.Game
                 Transform f = g.transform;
                 if (f.parent == null || !f.IsChildOf(b.Root)) continue;
                 ActorFire.Live.RemoveAt(i);
-                if (b.FlameN >= BodyTrack.MaxFires || !g.activeInHierarchy) continue;
+                bool held = false;
+                for (int k = 0; k < b.FlameN && !held; k++) held = b.Flames[k] == g;
+                if (held || b.FlameN >= BodyTrack.MaxFires || !g.activeInHierarchy) continue;
                 // The nearest part above it that the recording follows (the root always is one).
                 int bone = -1;
                 for (Transform at = f.parent; at != null && bone < 0; at = at.parent)

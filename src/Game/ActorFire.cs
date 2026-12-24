@@ -54,7 +54,9 @@ namespace ForestOverlay.Game
                     GameObject g = v as GameObject;
                     Component c = v as Component;
                     if (g == null && c != null) g = c.gameObject;
-                    if (g == null || Live.Contains(g)) continue;
+                    // One with a parent has moved to a dead body already (the marker still names it):
+                    // it is that body's, not to be found a second time.
+                    if (g == null || g.transform.parent != null || Live.Contains(g)) continue;
                     if (Live.Count >= MaxLive) Live.RemoveAt(0);
                     Live.Add(g);
                 }
