@@ -492,6 +492,24 @@ scripts/e2e.py launch runmode`), a real new-game run and its integrity,
 on the first new-game category of the site it points at. A new journey: copy one, keep every wait bounded, run it alone
 first (`python scripts/e2e.py <name>`).
 
+### The rounds of the test plan (`scripts/play-round.py`, T-2201)
+
+`python scripts/play-round.py 5 --by tester-2` plays a round of
+`tasks/notes/final-test-plan.md` that has a script in `tests/rounds/`: it
+deploys and starts the game when it is closed (from its exe, on the test
+save in the folder 0 only), loads the slot, plays the steps, puts everything
+back and closes what it started, on the suite's own locks and hygiene. A game
+already open is used as it is and left open. `--alone` plays the steps with
+real input and frame times, with no other game open; `--only 3 7`, `--list`.
+The screen gets one line per thing seen (`pass` / `FAIL` with what was wanted
+and read, `look` with its picture, `NOT READ` with the reason), then a line
+per task: `closes`, `closes ... if the pictures of ... are right`, or `open`
+and why. Read those and `sheet1.jpg`; every bridge call is in `log.txt`
+beside it, for a line that is not as expected. The tester records the
+evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
+the game is `scripts/tests/test_play_round.py`; what can guard the feature
+for good goes into a journey (`08_first_move.py`), played by the round too.
+
 ## Working with the game (bridge recipes)
 
 Durable how-tos for driving the game from a session; the tools are

@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Plays a round of the test plan (tasks/notes/final-test-plan.md) with one command (T-2201).
+
+    python scripts/play-round.py 5                 # deploy, start, load, play, put everything back, close
+    python scripts/play-round.py 5 --alone         # its real-input and timed steps (no other game may run)
+    python scripts/play-round.py 5 --only 3 7      # some steps
+    python scripts/play-round.py 5 --list          # the steps and the tasks they close, no game needed
+    python scripts/play-round.py 5 --by tester-2 --wait 1800    # the game lock's holder; wait for it
+
+A round is a file in tests/rounds/ (`05_clock_start.py`): NAME, FILES ("both" or "run": what is deployed),
+and STEPS, a list of (id, what it is, its tasks, function, alone). A step gets a Round and says each thing to be
+seen with one of:
+
+    r.read(what, want, value, holds)   # pass / FAIL by a value read from the game; None = NOT READ
+    r.look(what, picture, ...)         # for eyes: names the picture, never a verdict
+    r.by_hand(what)                    # a part no script plays
+
+There is no way to say pass without a value: a step that stops says NOT READ with the reason, and its tasks
+stay open. A step that can guard the feature for good is a journey of the e2e suite (tests/e2e/), played here by
+r.journey(name).
+
+The screen gets one line per thing seen, then the tasks. Everything else (each bridge call and its reply) is in
+tests/e2e/reports/round05-<time>/log.txt, the pictures on sheet1.jpg ... beside it. Evidence is recorded by the
+tester who read the result, not by this script. A result is kept for the plugin's version, so --alone and
+--only add to what was played before.
+
+The game, its locks and the clean-up are the e2e suite's (scripts/e2e.py): slot backup, uploads off, config
+compared. The save must be the test save: the slot in the saves folder 0 (title screen: ANONYMOUS).
+Exit code: 0 nothing failed, 1 a FAIL, a stopped step or something not put back, 2 could not start.
+"""
+
+import argparse
+import contextlib
+import datetime
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import e2e  # noqa: E402
+
+ROUNDS = e2e.ROOT / "tests" / "rounds"
+PASS, FAIL, LOOK, NOT_READ, BY_HAND = "pass", "FAIL", "look", "NOT READ", "by hand"
+TILE = (640, 400)      # a picture on the sheet, at the most
+PER_SHEET = 12
+
+
+class NotRead(Exception):
+    """The step can't go on: nothing is said about the game, its tasks stay open."""
+
+
+class LoggedGame(e2e.Game):
+    """Every bridge call and its reply go to the log file (stdout is the log while a round plays)."""
+
+    def call(self, tool, args=None, timeout=900):
+        print("\n[%s] %s %s" % (datetime.datetime.now().strftime("%H:%M:%S"), tool, json.dumps(args or {})), flush=True)
+        try:
+            text = super().call(tool, args, timeout)
+        except Exception as e:
+            print("  ! %s" % e, flush=True)
+            raise
+        print("  " + text.replace("\n", "\n  "), flush=True)
+        return text
+
+
+class Round:
+    """What a step works with. `g` the game, `log` its log, `folder` where this run's files go."""
+
+    def __init__(self, game, log, folder, say, number):
+        self.g, self.log, self.folder, self.say, self.number = game, log, folder, say, number
+        self.lines, self.step, self._undo, self._tried = [], None, [], 0
+
+    # --- what a step says --------------------------------------------------
+
+    def _line(self, status, what, want="", read="", shots=()):
+        n = 1 + sum(1 for l in self.lines if l["step"] == self.step)
+        line = {"id": "%s%s" % (self.step, chr(96 + n) if n <= 26 else "-%d" % n), "step": self.step, "status": status,
+                "what": what, "want": want, "read": read, "shots": [list(s) for s in shots]}
+        self.lines.append(line)
+        self.say(show(line))
+        print("== " + show(line), flush=True)
+        return line
+
+    def read(self, what, want, value, holds):
+        """`value` as read from the game, `holds(value)` whether it is as it should be. No value: NOT READ."""
+        if value is None or value == "":
+            return self._line(NOT_READ, what, want, "nothing came back")
+        try:
+            good = bool(holds(value))
+        except (TypeError, ValueError, IndexError, KeyError) as e:
+            return self._line(NOT_READ, what, want, "%s (%s)" % (short(value), e))
+        return self._line(PASS if good else FAIL, what, want, short(value))
+
+    def look(self, what, *shots, crop=None):
+        """`shots`: names given to shot(); `crop` = (left, top, right, bottom) as parts of the picture."""
+        missing = [s for s in shots if not (self.folder / (s + ".png")).exists()]
+        if missing or not shots:
+            return self._line(NOT_READ, what, "a picture", "no picture %s" % ", ".join(missing))
+        return self._line(LOOK, what, shots=[(s, crop) for s in shots])
+
+    def by_hand(self, what):
+        return self._line(BY_HAND, what)
+
+    def stop(self, why):
+        raise NotRead(why)
+
+    # --- helpers -------------------------------------------------------------
+
+    def shot(self, name):
+        """A picture of the game as it stands, kept as <name>.png in the round's folder."""
+        full = "%sr%s-%s" % (e2e.PREFIX, self.number, name)
+        source = e2e.BRIDGE / (full + ".png")
+        e2e.remove([source])
+        self.g.run("shot " + full)
+        for _ in range(40):
+            if source.exists() and source.stat().st_size > 0:
+                break
+            time.sleep(0.25)
+        else:
+            self.stop("the picture %s was not written" % name)
+        time.sleep(0.2)
+        shutil.move(str(source), str(self.folder / (name + ".png")))
+        return name
+
+    def undo(self, *lines):
+        """Bridge lines played when the step ends, whatever happens in it (the last one first)."""
+        self._undo.append(lines)
+
+    def set(self, module, field, value):
+        """Sets a field of an overlay module and puts the value found back when the step ends."""
+        path = "%s.%s" % (self.g.mod(module), field)
+        old = self.g.get(e2e.PLUGIN, path)
+        if old == "":
+            self.stop("%s %s could not be read, so it is not changed" % (module, field))
+        self.undo("set %s %s %s" % (e2e.PLUGIN, path, plain(old)))
+        self.g.run("set %s %s %s" % (e2e.PLUGIN, path, plain(value)))
+
+    def cheats(self, **values):
+        """The game's own cheat flags for this step: GodMode, NoEnemies, InfiniteEnergy."""
+        for name, on in sorted(values.items()):
+            old = self.g.get("static:Cheats", name)
+            self.undo("set static:Cheats %s %s" % (name, old.lower()))
+            self.g.run("set static:Cheats %s %s" % (name, str(bool(on)).lower()))
+
+    def window(self, width, height, full=False):
+        """The game's window at this size; the size found comes back when the step ends."""
+        now = [self.g.get("static:UnityEngine.Screen", n) for n in ("width", "height", "fullScreen")]
+        size = "call static:UnityEngine.Screen SetResolution %s %s %s"
+        if [str(width), str(height), str(bool(full))] == now:
+            return
+        self.undo(size % (now[0], now[1], now[2].lower()), "wait 2")
+        self.g.run(size % (width, height, str(bool(full)).lower()), "wait 2")
+        got = [self.g.get("static:UnityEngine.Screen", n) for n in ("width", "height")]
+        if got != [str(width), str(height)]:
+            self.stop("the window is %s, not %dx%d" % ("x".join(got), width, height))
+
+    def real(self, *args):
+        """Real mouse or keys (scripts/sendinput.py). ALONE steps only: it takes the focus."""
+        if not self.alone:
+            self.stop("real input outside the --alone block")
+        r = subprocess.run([sys.executable, str(e2e.ROOT / "scripts" / "sendinput.py")] + [str(a) for a in args],
+                           capture_output=True, text=True, cwd=str(e2e.ROOT))
+        print("[sendinput %s] %s%s" % (" ".join(map(str, args)), r.stdout, r.stderr), flush=True)
+        if r.returncode != 0:
+            self.stop("the input was not sent: " + (r.stdout + r.stderr).strip()[-160:])
+
+    def timed(self, patterns, work):
+        """Plays `work()` and notes when each pattern first came in the log: {pattern: seconds}, to 0.05 s."""
+        mark, start, seen, done = self.log.mark(), time.time(), {}, threading.Event()
+
+        def watch():
+            while True:
+                last = done.is_set()
+                text = self.log.since(mark)
+                for p in patterns:
+                    if p not in seen and re.search(p, text):
+                        seen[p] = time.time() - start
+                if last:
+                    return
+                time.sleep(0.05)
+        w = threading.Thread(target=watch, daemon=True)
+        w.start()
+        try:
+            work()
+        finally:
+            done.set()
+            w.join(5)
+        return seen
+
+    def load(self, name):
+        """A journey's module (tests/e2e/<name>.py), for its helpers."""
+        return load_file(e2e.JOURNEYS / (name + ".py"), "e2e_" + name)
+
+    def context(self, journey=None):
+        return e2e.Context(self.g, self.log, journey)
+
+    def journey(self, name):
+        """Plays a journey of the suite as one line; its pictures come as `look`."""
+        mod = self.load(name)
+        t, why = self.context(mod), None
+        t.version, t.fresh_launch = e2e.expected_version(), False
+        try:
+            mod.run(t)
+        except e2e.Fail as e:
+            why = str(e)
+        held = [l for l in t.lines if l.startswith("ok")]
+        want = "all of its checks (e2e %s)" % name[3:]
+        if why is None:
+            self.read(mod.NAME, want, "%d of %d" % (len(held), len(held)) if held else None, lambda v: True)
+        else:
+            self._line(FAIL, mod.NAME, want, "%d held, then: %s" % (len(held), short(why)))
+        for path in t.shots:
+            if path.exists():
+                shutil.move(str(path), str(self.folder / path.name))
+        return t
+
+    def unwind(self):
+        """Everything the step changed, back; returns what could not be."""
+        left = []
+        for lines in [("release all",)] + self._undo[::-1] + [("tab close",)]:
+            try:
+                for b in self.g.run(*lines, errors_ok=True):
+                    if b.error and b.cmd not in ("release all", "tab close"):
+                        left.append("%s: %s" % (b.cmd, b.error))
+            except e2e.Fail as e:
+                left.append("%s: %s" % ("; ".join(lines), e))
+        self._undo = []
+        return left
+
+
+# ---------------------------------------------------------------------------
+# Text
+
+
+def plain(value):
+    """A value as the bridge's `set` takes it."""
+    v = str(value)
+    return v.lower() if v in ("True", "False") else e2e.quote(v) if v else '""'
+
+
+def short(value, room=150):
+    v = re.sub(r"\s+", " ", ("%.3f" % value).rstrip("0").rstrip(".") if isinstance(value, float) else str(value))
+    return v if len(v) <= room else v[:room - 3] + "..."
+
+
+def show(line):
+    text = "%-8s %-4s %s" % (line["status"], line["id"], line["what"])
+    if line["status"] == LOOK:
+        return text + " | picture %s" % ", ".join(s[0] for s in line["shots"])
+    if line["want"]:
+        text += " | want %s" % line["want"]
+    if line["read"]:
+        text += " | read %s" % line["read"]
+    return text
+
+
+def verdicts(steps, kept):
+    """A line per task: closed by what was seen, or what keeps it open. `kept`: {step id: its lines}."""
+    tasks = {}
+    for sid, what, ids, fn, alone in steps:
+        for task in ids:
+            tasks.setdefault(task, []).append((sid, alone))
+    out = []
+    for task, where in tasks.items():
+        lines = [l for sid, _ in where for l in kept.get(sid, [])]
+        missing = ["step %s not played%s" % (sid, " (--alone)" if alone else "") for sid, alone in where if not kept.get(sid)]
+        bad = ["%s %s" % (l["id"], l["status"]) for l in lines if l["status"] in (FAIL, NOT_READ)]
+        looks = [l["id"] for l in lines if l["status"] == LOOK]
+        hand = [l["id"] for l in lines if l["status"] == BY_HAND]
+        if missing or bad:
+            out.append("open     %s: %s" % (task, ", ".join(bad + missing)))
+        elif looks or hand:
+            parts = (["the pictures of %s are right" % ", ".join(looks)] if looks else []) + \
+                    (["%s is done by hand" % ", ".join(hand)] if hand else [])
+            out.append("closes   %s if %s" % (task, " and ".join(parts)))
+        else:
+            out.append("closes   %s" % task)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# The pictures
+
+
+def sheets(lines, folder):
+    """The pictures of the `look` lines, cropped, named by their line, joined; the sheet files' names."""
+    tiles = [(l["id"] + "  " + l["what"], name, crop) for l in lines for name, crop in l["shots"]]
+    if not tiles:
+        return []
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return []
+    made = []
+    for at in range(0, len(tiles), PER_SHEET):
+        part, cells = tiles[at:at + PER_SHEET], []
+        for label, name, crop in part:
+            im = Image.open(folder / (name + ".png")).convert("RGB")
+            if crop:
+                w, h = im.size
+                im = im.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+            k = min(TILE[0] / im.width, TILE[1] / im.height)   # a small crop is shown larger too
+            im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+            cells.append((label, im))
+        cols = min(3, len(cells))
+        rows = (len(cells) + cols - 1) // cols
+        sheet = Image.new("RGB", (cols * (TILE[0] + 8), rows * (TILE[1] + 24)), (30, 30, 30))
+        draw = ImageDraw.Draw(sheet)
+        for i, (label, im) in enumerate(cells):
+            x, y = (i % cols) * (TILE[0] + 8), (i // cols) * (TILE[1] + 24)
+            draw.text((x + 4, y + 5), label.encode("ascii", "replace").decode()[:100], fill=(255, 255, 255))
+            sheet.paste(im, (x, y + 22))
+        path = folder / ("sheet%d.jpg" % (at // PER_SHEET + 1))
+        sheet.save(path, quality=88)
+        made.append(path)
+    return made
+
+
+# ---------------------------------------------------------------------------
+# What was played before, for the same version
+
+
+def kept_file(number):
+    return e2e.REPORTS / ("round%s.json" % number)
+
+
+def read_kept(number, version):
+    try:
+        data = json.loads(kept_file(number).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data.get("steps", {}) if data.get("version") == version else {}
+
+
+# ---------------------------------------------------------------------------
+# Start and end
+
+
+def load_file(path, name):
+    sys.modules["e2e"] = e2e
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def find_round(number):
+    found = sorted(ROUNDS.glob("%02d_*.py" % number))
+    if not found:
+        have = ", ".join(str(int(p.name[:2])) for p in sorted(ROUNDS.glob("[0-9][0-9]_*.py"))) or "none"
+        raise e2e.Abort("round %d has no script yet (there is: %s)" % (number, have))
+    return load_file(found[0], "round_" + found[0].stem)
+
+
+def deploy(files):
+    """This checkout's Dev build into the game it drives, the game closed."""
+    cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(e2e.ROOT / "scripts" / "deploy.ps1"),
+           "-GameRoot", str(e2e.GAME_ROOT)] + (["-NoPractice"] if files == "run" else [])
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(e2e.ROOT))
+    except OSError as e:
+        raise e2e.Abort("the deploy did not start: %s" % e)
+    print(r.stdout + r.stderr, flush=True)
+    if r.returncode != 0:
+        raise e2e.Abort("the deploy failed: " + short((r.stderr or r.stdout).strip()[-300:], 300))
+
+
+def right_build(g, log, files):
+    """The game runs this checkout's version, with the files the round asks for."""
+    m = re.search(r"ForestOverlay v(\S+) loading", log.since(0))
+    want = e2e.expected_version()
+    if not m or m.group(1) != want:
+        raise e2e.Abort("the game runs v%s, this checkout is v%s: close the game, then start this again (it deploys)"
+                        % (m.group(1) if m else "?", want))
+    both = g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true"
+    if both != (files == "both"):
+        raise e2e.Abort("the practice file is %s, this round needs %s: close the game, then start this again"
+                        % ("in" if both else "not in", "it" if files == "both" else "the run file alone"))
+
+
+def test_save(g):
+    """At the title screen: the slot is the test save's, in the saves folder 0, never one of an account."""
+    end = time.time() + 90
+    while not re.search(r"#-?\d+", "\n".join(g.run("type TitleScreen")[0].lines)):
+        if time.time() > end:
+            raise e2e.Abort("no title screen after 90 s")
+        time.sleep(1)
+    lines = g.run("call static:TheForest.Utils.SaveSlotUtils GetLocalSlotPath")[0].lines
+    m = re.search(r' returned "?([^"]*)"?$', lines[-1] if lines else "")
+    parts = [p for p in re.split(r"[\\/]+", m.group(1)) if p] if m else []
+    account = parts[parts.index("SinglePlayer") - 1] if "SinglePlayer" in parts[1:] else None
+    if account != "0":
+        raise e2e.Abort("the game reads the saves of %s, not the test save's folder 0: close it and Steam, then start this "
+                        "again" % ("an account" if account else "a folder it did not name"))
+
+
+def play(mod, steps, a, folder, say):
+    """The steps, with the game started before and put back after. Returns (lines, problems)."""
+    game, log = LoggedGame(), e2e.Log()
+    e2e.SLOT = a.slot or e2e.SLOT
+    e2e.ensure_cli()
+    launched = "game: not running" in game.call("status")
+    if launched:
+        if not a.no_deploy:
+            say("deploying this checkout's Dev build (%s) ..." % ("both files" if mod.FILES == "both" else "the run file alone"))
+            deploy(mod.FILES)
+        say("starting the game, loading slot %d ..." % e2e.SLOT)
+        try:
+            game.call("game", {"action": "launch", "via": "exe"})   # Steam would start it on an account's saves
+        except (e2e.Fail, e2e.Abort):
+            with contextlib.suppress(e2e.Fail, e2e.Abort):
+                game.call("game", {"action": "close"})   # half started: never left running without the lock
+            raise
+    keep, r = e2e.Hygiene(game), Round(game, log, folder, say, a.number)
+    problems, begun, played = [], False, set()
+    try:
+        right_build(game, log, mod.FILES)
+        begun = True
+        keep.before()
+        t = r.context()
+        if e2e.in_game(game):
+            e2e.to_title(t)
+        test_save(game)
+        e2e.load_slot(t, e2e.SLOT)
+        for sid, what, tasks, fn, alone in steps:
+            r.step, r.alone, before = sid, alone, len(r.lines)
+            print("\n#### step %s: %s" % (sid, what), flush=True)
+            try:
+                fn(r)
+                if len(r.lines) == before:
+                    r._line(NOT_READ, what, read="the step said nothing")
+            except (NotRead, e2e.Fail) as e:
+                r._line(NOT_READ, what, read="stopped: %s" % short(e, 300))
+            except e2e.Abort:
+                r._line(NOT_READ, what, read="stopped: the game or the bridge is gone")
+                raise
+            except Exception as e:   # a bug in the round's file: said, the next step goes on
+                traceback.print_exc(file=sys.stdout)
+                r._line(NOT_READ, what, read="stopped: %s: %s" % (type(e).__name__, short(e)))
+            finally:
+                played.add(sid)
+                problems += ["step %s: %s" % (sid, p) for p in r.unwind()]
+    except e2e.Abort as e:
+        problems.append(short(e, 400))
+    except e2e.Fail as e:
+        problems.append("could not begin: " + short(e, 400))
+    finally:
+        if e2e.new_crashes():
+            problems.append("the game crashed: %s" % ", ".join(d.name for d in e2e.new_crashes()))
+            with contextlib.suppress(e2e.Fail, e2e.Abort):
+                game.call("game", {"action": "close"})
+        if begun:
+            keep.after([])
+            problems += keep.problems
+            print("\n".join("hygiene: " + l for l in keep.lines), flush=True)
+        if launched and not a.keep_open:
+            try:
+                game.call("game", {"action": "close"})
+            except (e2e.Fail, e2e.Abort) as e:
+                problems.append("the game did not close: %s" % short(e))
+    return r.lines, played, problems
+
+
+def report(a, mod, lines, played, problems, folder, say):
+    version = e2e.expected_version()
+    kept = read_kept(a.number, version)
+    for sid in played:
+        kept[sid] = [l for l in lines if l["step"] == sid]
+    e2e.REPORTS.mkdir(parents=True, exist_ok=True)
+    kept_file(a.number).write_text(json.dumps({"version": version, "steps": kept}, indent=1), encoding="utf-8")
+    pictures = sheets(lines, folder)
+    count = {s: sum(1 for l in lines if l["status"] == s) for s in (PASS, FAIL, LOOK, NOT_READ, BY_HAND)}
+    say("")
+    say("round %s at v%s: %s" % (a.number, version, ", ".join("%d %s" % (n, s) for s, n in count.items() if n) or "nothing played"))
+    for line in verdicts(mod.STEPS, kept):
+        say(line)
+    for p in problems:
+        say("PROBLEM  " + p)
+    if pictures:
+        say("pictures: " + ", ".join(str(p) for p in pictures))
+    elif count[LOOK]:
+        say("pictures: no sheet (PIL is not installed), single ones in %s" % folder)
+    say("all the rest: %s" % (folder / "log.txt"))
+    waiting = [s[0] for s in mod.STEPS if s[4] and s[0] not in kept]
+    if waiting:
+        say("still to play, no other game open: python scripts/play-round.py %s --alone (%s)" % (a.number, ", ".join(waiting)))
+    return 1 if problems or count[FAIL] or count[NOT_READ] else 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("number", type=int, help="the round's number in the test plan")
+    ap.add_argument("--alone", action="store_true", help="play the real-input and timed steps, not the others")
+    ap.add_argument("--only", nargs="+", metavar="STEP", help="only these steps")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--no-deploy", action="store_true", help="start what is installed")
+    ap.add_argument("--keep-open", action="store_true", help="leave a game this started open")
+    ap.add_argument("--slot", type=int, help="the save slot (default: this checkout's, .forest-root, else 1)")
+    ap.add_argument("--by", default="round", help="the holder of the game's lock, e.g. tester-2")
+    ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait for the locks")
+    a = ap.parse_args(argv)
+    try:
+        mod = find_round(a.number)
+    except e2e.Abort as e:
+        print("round: %s" % e)
+        return 2
+    if a.list:
+        for sid, what, tasks, fn, alone in mod.STEPS:
+            print("%-4s %-6s %-28s %s" % (sid, "alone" if alone else "", " ".join(tasks), what))
+        return 0
+    steps = [s for s in mod.STEPS if s[4] == a.alone and (not a.only or s[0] in a.only)]
+    if not steps:
+        print("round: no such step here (--list names them; the real-input ones need --alone)")
+        return 2
+
+    L = e2e.shared_locks()
+    names, took = (["alone"] if a.alone else []) + [e2e.G.lock_name(str(e2e.GAME_ROOT))], []
+    folder = e2e.REPORTS / ("round%02d-%s" % (a.number, datetime.datetime.now().strftime("%Y%m%d-%H%M%S")))
+    out = sys.stdout
+
+    def say(text):
+        print(text.encode(out.encoding or "utf-8", "replace").decode(out.encoding or "utf-8"), file=out, flush=True)
+    try:
+        for name in names:
+            if L.take(name, a.by, wait=a.wait, pid=None if name == "alone" else os.getpid(), say=say):
+                took.append(name)
+        folder.mkdir(parents=True, exist_ok=True)
+        say("round %d, %s: %d step(s)" % (a.number, mod.NAME, len(steps)))
+        with open(folder / "log.txt", "w", encoding="utf-8", buffering=1) as f, contextlib.redirect_stdout(f):
+            lines, played, problems = play(mod, steps, a, folder, say)
+        return report(a, mod, lines, played, problems, folder, say)
+    except L.LoopError as e:
+        say("round: cannot start - %s" % str(e).replace("\n", " / "))
+        return 2
+    except (e2e.Abort, e2e.Fail) as e:
+        say("round: cannot start - %s" % e)
+        return 2
+    finally:
+        for name in took[::-1]:
+            L.release_lock(name, a.by)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

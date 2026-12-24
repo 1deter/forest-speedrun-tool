@@ -1,0 +1,464 @@
+"""Tests for scripts/play-round.py: a stand-in for the game answers the bridge's lines, round 5 is played on it whole,
+then with one thing wrong at a time. The point: never a pass without a value, everything back after any end.
+
+    python scripts/tests/test_play_round.py
+"""
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import re
+import shlex
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+_spec = importlib.util.spec_from_file_location("play_round_under_test", os.path.join(HERE, "..", "play-round.py"))
+P = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P)
+E = P.e2e
+PNG = None
+
+
+def png():
+    """A small picture, made once."""
+    global PNG
+    if PNG is None:
+        try:
+            from PIL import Image
+            f = io.BytesIO()
+            Image.new("RGB", (192, 108), (90, 120, 90)).save(f, "PNG")
+            PNG = f.getvalue()
+        except ImportError:
+            PNG = b"no PIL here"
+    return PNG
+
+
+class StandIn:
+    """As much of the game and the plugin as round 5 asks for. `wrong` names what is broken."""
+
+    def __init__(self, root, *wrong):
+        self.root, self.wrong = root, wrong
+        self.running, self.scene, self.closed = False, "TitleScene", 0
+        self.pos, self.cam, self.yaw = [0.0, 90.0, 0.0], [0.0, 90.0, 0.0], 270.0
+        self.spot, self.held, self.elapsed, self.card, self.paused, self.near = None, False, 0.0, False, False, []
+        self.states, self.current, self.selected, self.frame = {}, None, None, 100
+        self.hands, self.angry, self.steps, self.calm = ["0", "0"], False, 0, 2
+        self.values = {"static:Cheats GodMode": "False", "static:Cheats NoEnemies": "False", "static:Cheats InfiniteEnergy": "False",
+                       "static:UnityEngine.Screen width": "1920", "static:UnityEngine.Screen height": "1080",
+                       "static:UnityEngine.Screen fullScreen": "False", "upload _enabled.Value": "True", "upload _asked.Value": "True",
+                       "mainwindow PanelOpen": "False", "practicerun _autoRestart.Value": "False",
+                       "practicerun _holdWorldCfg.Value": "True", "practice _page": "Local", "practice _view": "Times",
+                       "practice _edOpen": "-2147483648", "health": "100", "zoneeditor _active": "False",
+                       "practicerun _camOn": "False"}
+        self.asked = []
+
+    def log(self, text):
+        with open(E.LOG, "a", encoding="utf-8") as f:
+            f.write("[Info   :ForestOverlay] " + text + "\n")
+
+    # --- the MCP tools ------------------------------------------------------
+
+    def call(self, tool, args=None, timeout=900):
+        args = args or {}
+        self.asked.append((tool, args))
+        if tool == "status":
+            return "game: running" if self.running else "game: not running"
+        if tool == "game":
+            self.running = args["action"] != "close"
+            self.closed += args["action"] == "close"
+            if self.running:
+                self.scene = "TitleScene"
+                E.LOG.write_text("")   # a launch starts a new log
+                self.log("ForestOverlay v%s loading" % ("0.0.1" if "version" in self.wrong else E.expected_version()))
+            return "ok"
+        out = []
+        for line in args["commands"]:
+            if "bridge" in self.wrong and self.current:
+                raise E.Abort("the bridge is gone")
+            self.frame += 1
+            lines, error = self.line(line)
+            out += ["> " + line] + lines + ["error: " + error if error else "ok (0 ms)"]
+        return "\n".join(out)
+
+    def line(self, line):
+        w = shlex.split(line)
+        try:
+            return self.answer(w, line) or [], None
+        except KeyError as e:
+            return [], "not in the stand-in: %s" % e
+
+    @staticmethod
+    def vec(p):
+        return "(%.2f, %.2f, %.2f)" % tuple(p)
+
+    def key(self, w):
+        target, path = w[1], w[2]
+        m = re.match(r"OverlayPlugin\._host\._modules\[(\w+)\]\.(.*)", path)
+        return "%s %s" % (m.groups() if m else (target, path))
+
+    def answer(self, w, line):
+        c = w[0]
+        if c == "status":
+            p = "player " + self.vec(self.pos) if self.scene.startswith("Forest") else "player not found"
+            return ["scene '%s', frame %d" % (self.scene, self.frame), p, "savestates idle, current spot none"]
+        if c == "type":
+            if w[1] == "TitleScreen":
+                return ["#12  TitleScreen"] if self.scene == "TitleScene" else ["0 object(s)"]
+            return ["#-%d  Foo/male%d  (1.00, 2.00, 3.00)  %.1f m" % (70 + i, i, d) for i, d in enumerate(self.near)] + ["n object(s)"]
+        if c == "player":
+            if self.steps:   # a short walk: a little further each time he is looked at
+                self.steps -= 1
+                self.pos[0] -= 0.05
+                self.cam = list(self.pos)
+            return ["#-5 'player' at %s, yaw 270, pitch 0" % self.vec(self.pos)]
+        if c == "tp":
+            self.pos = [float(v) for v in w[1:4]]
+            if self.pos[1] < 100:
+                self.pos[1] = 95.05
+            self.cam, self.held, self.near = list(self.pos), False, []
+            return []
+        if c == "shot":
+            (E.BRIDGE / (w[1] + ".png")).write_bytes(png())
+            return []
+        if c == "capture":
+            (E.CONFIG / "savestates" / (w[1] + ".fosave")).write_text("x")
+            self.states[w[1][:-4]] = (list(self.pos), list(self.hands), self.values["health"], list(self.near))
+            return []
+        if c == "select":
+            self.selected = w[1]
+            return []
+        if c in ("restart", "go"):
+            self.place(w[1])
+            return []
+        if c == "axis":
+            self.walk(float(w[3]))
+            return []
+        if c == "press":
+            if w[1] == "Esc":
+                self.paused = not self.paused
+            if w[1] == "Lighter":
+                self.hands[1] = "48"
+            return []
+        if c in ("wait", "waitidle", "release", "tab"):
+            return []
+        if c == "set":
+            return self.write(self.key(w), w[3])
+        if c == "get":
+            return ["%s = %s  (T)" % (w[2], self.look_up(self.key(w), w))]
+        if c == "call":
+            return self.called(w, line)
+        raise KeyError(line)
+
+    def look_up(self, key, w):
+        run = "practicerun _timer."
+        if w[1] == "MainCamNew":
+            return self.vec(self.cam)
+        if w[1] == "player_BASE":
+            return self.vec(self.pos)
+        if key == "static:UnityEngine.Time timeScale":
+            return "0" if self.held and self.values["practicerun _holdWorldCfg.Value"].lower() == "true" else "1"
+        if key == "static:UnityEngine.Time frameCount":
+            return str(self.frame)
+        if key == "player PlayerStats.Health":
+            waits = self.held and self.values["practicerun _holdWorldCfg.Value"].lower() == "true"
+            self.calm -= 1   # a blow takes a moment to come
+            if self.angry and not waits and self.calm < 0 and self.values["static:Cheats GodMode"].lower() == "false" and self.near:
+                self.values["health"] = "%g" % (float(self.values["health"]) - 20)
+            return self.values["health"]
+        if "RightHand" in key:
+            return self.hands[0]
+        if "LeftHand" in key:
+            return self.hands[1]
+        if key == run + "Run.Recorder.Elapsed":
+            return "%.2f" % self.elapsed
+        if key == "zoneeditor _cam.Camera.transform.position":
+            return self.vec(self.pos)
+        if key == "zoneeditor _cam.Camera.transform.eulerAngles":
+            return "(30.00, %.2f, 0.00)" % (270 if "behind" in self.wrong else 90)
+        if key == "runresults _resultsOpen":
+            return str(self.card)
+        if key == "static:ForestOverlay.Core.PracticePack Loaded":
+            return "True"
+        if key.endswith("DeathHooks Deaths"):
+            return "0"
+        m = re.match(r"static:ForestOverlay.Modules.PracticeModule (\w+)(?:\[(\d)\].text)?$", key)
+        if m:
+            words = {"ClockKindWords": ["FIRST INPUT", "ITEM", "EVENT"], "SplitKindWords": ["ITEM", "EVENT"]}[m.group(1)]
+            if "kinds" in self.wrong:
+                words = words + ["KEY"]
+            return "GUIContent[%d]" % len(words) if m.group(2) is None else '"%s"' % words[int(m.group(2))]
+        return self.values[key]
+
+    def write(self, key, value):
+        if key.startswith("#"):
+            self.angry = self.angry or "aggression" in key
+            return []
+        if key == "player PlayerStats.Health":
+            self.values["health"] = value
+        elif key != "player PlayerStats.HealthTarget":
+            self.values[key]   # known, else KeyError
+            self.values[key] = value.capitalize() if value in ("true", "false") else value
+        return []
+
+    def called(self, w, line):
+        target, method = w[1], w[2]
+        if method == "GetLocalSlotPath":
+            return ['GetLocalSlotPath() returned "%s"' % (E.SAVES / ("7656" if "account" in self.wrong else "0") / "SinglePlayer" / "Slot1")]
+        if method == "TitleScreen.OnSlotSelection":
+            self.scene = "ForestMain_v08"
+            self.log("Load 1 finished")
+        elif method == "SetResolution":
+            for n, v in zip(("width", "height", "fullScreen"), w[3:]):
+                self.values["static:UnityEngine.Screen " + n] = v.capitalize()
+        elif method == "PauseMenuOpen":
+            return ["PauseMenuOpen() returned %s" % self.paused]
+        elif method == "Load":
+            return ["Load(String) returned #-44 'instantMutantSpawner'"]
+        elif method == "Instantiate":
+            self.near = [] if "enemies" in self.wrong else [3.6, 4.4]
+        elif method.endswith(".Equip"):
+            self.hands[0] = w[3]
+        elif method.endswith("StashEquipedWeapon"):
+            self.hands[0] = "0"
+        elif method.endswith("StashLeftHand"):
+            self.hands[1] = "0"
+        elif method.endswith("RestartTarget"):
+            self.place(self.selected)
+        elif method.endswith("ManualAdvance"):
+            self.log("Run '%s': checkpoint 1 split by hand at 0:00.90." % self.current)
+        elif method == "Spikes":
+            slow = "frames" in self.wrong and "zones" in (self.current or "") and self.card
+            return ['Spikes() returned "%s"' % ("1 frame(s) of 25 ms or more: 121 ms (frame %d)" % self.frame if slow
+                                                else "0 frame(s) of 25 ms or more")]
+        elif method.endswith("WatchFinishedRun"):
+            self.values["practicerun _camOn"] = "True"
+        elif method.endswith((".Reload", "OnLoad")) or target == "BepInEx_Manager":
+            pass
+        else:
+            raise KeyError(line)
+        return []
+
+    def real(self, *a):
+        """What scripts/sendinput.py would do."""
+        if a[0] == "click" and a[2] == 1766 or a[2] == "41":
+            if "button" not in self.wrong:
+                self.place(self.selected)
+        elif a[0] == "click":
+            self.values["zoneeditor _active"] = "True"
+        elif a[2] == "11":
+            self.walk(0.8)
+        elif a[2] == "01":
+            self.values["practicerun _camOn"] = "False"
+
+    # --- the spots ----------------------------------------------------------
+
+    def place(self, sid, auto=False):
+        text = (E.CONFIG / "segments" / "e2e.txt").read_text(encoding="utf-8")
+        block = [b for b in text.split("[segment]") if re.search(r"id\s+= %s\n" % re.escape(sid), b)][-1]
+        self.pos = [float(v) for v in re.search(r"spawn\s+= (\S+) (\S+) (\S+)", block).groups()]
+        self.current, self.held, self.elapsed = sid, True, 0.0
+        if "camera" not in self.wrong:
+            self.cam = list(self.pos)
+        if not auto:
+            self.card = False
+        self.log("Run '%s': held after the restart (start) until your first input." % sid)
+        waits = self.values["practicerun _holdWorldCfg.Value"].lower() == "true"
+        if sid in self.states:
+            at, hands, health, near = self.states[sid]
+            self.hands, self.near, self.values["health"] = list(hands), list(near), health
+            named = ", ".join(n for n, h in (("Axe Plane", hands[0]), ("Lighter", hands[1])) if h != "0")
+            if named:
+                self.log("Savestate: held at capture, equipped again for the animator: %s%s" % (
+                    named, " - the hands were still coming up after 3 s, not waited for" if "arms" in self.wrong else " - the hands came up 0.4 s later"))
+            if near and waits and "hits" not in self.wrong:
+                self.log("Run '%s': hit while held, health back to %s (was 80)." % (sid, health))
+        if waits:
+            self.log("Run '%s': the world waits with you (time scale 0) until your first input." % sid)
+
+    def walk(self, seconds):
+        self.held = False
+        if self.current is None:
+            return
+        self.elapsed = seconds
+        self.steps, self.calm = (12, 2) if seconds < 2 else (0, 2)
+        if seconds >= 2:
+            self.pos[0] -= 14
+            self.cam = list(self.pos)
+        self.card = seconds >= 2
+        if self.card:
+            self.log("Run '%s': finished in 0:02.20" % self.current)
+            if self.values["practicerun _autoRestart.Value"] == "True":
+                self.place(self.current, auto=True)
+
+
+class Played(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = root = Path(tmp.name)
+        config = root / "ForestOverlay"
+        for d in (config / "bridge", config / "segments", config / "savestates" / "segments", config / "runs",
+                  root / "saves" / "0" / "SinglePlayer" / "Slot1", root / "reports"):
+            d.mkdir(parents=True)
+        (root / "saves" / "0" / "SinglePlayer" / "Slot1" / "__RESUME__").write_text("save")
+        (root / "cfg").write_text("[Upload]\nEnabled = true\n")
+        for name, value in (("CONFIG", config), ("BRIDGE", config / "bridge"), ("LOG", root / "log.txt"), ("CFG", root / "cfg"),
+                            ("SAVES", root / "saves"), ("REPORTS", root / "reports"), ("SLOT", 1), ("GAME_ROOT", root),
+                            ("ensure_cli", lambda: None), ("git_status", lambda: ""), ("CRASH_BASELINE", set())):
+            p = mock.patch.object(E, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        self.deployed, self.clock = [], 1000.0   # a clock that only sleep moves: a wait costs no real time
+        locks = mock.Mock(LoopError=type("LoopError", (Exception,), {}))
+        locks.take.return_value = True
+        self.locks = locks
+        for target, name, value in ((P, "deploy", self.deployed.append), (E, "shared_locks", lambda: locks),
+                                    (P.time, "sleep", self.pass_time), (P.time, "time", lambda: self.clock)):
+            p = mock.patch.object(target, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def pass_time(self, seconds):
+        self.clock += seconds
+
+    def play(self, *wrong, args=(), running=False):
+        game = StandIn(self.root, *wrong)
+        if running:
+            game.call("game", {"action": "launch"})
+        out = io.StringIO()
+        with mock.patch.object(E.Game, "call", lambda s, tool, a=None, timeout=900: game.call(tool, a)), \
+                mock.patch.object(P.Round, "real", lambda s, *a: game.real(*a)), contextlib.redirect_stdout(out):
+            code = P.main(["5"] + list(args))
+        return game, out.getvalue(), code
+
+    def verdict(self, text, task):
+        return next(l for l in text.splitlines() if re.match(r"(open|closes)\s+%s\b" % task, l))
+
+    def test_round_5_on_a_game_as_it_should_be(self):
+        game, text, code = self.play()
+        self.assertEqual(code, 0, text)
+        self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM)")
+        self.assertIn("closes   T-1356 if the pictures of", text)
+        self.assertIn("closes   T-1418 if the pictures of", text)
+        self.assertRegex(self.verdict(text, "T-1355"), "open .*step 3c not played \\(--alone\\)")
+        self.assertRegex(self.verdict(text, "T-1348"), "open .*step 5 not played")
+        self.assertIn("--alone (3c, 7w, 5)", text)
+        self.assertLess(len(text.splitlines()), 80)
+        self.assertEqual(self.deployed, ["both"])
+
+    def test_the_alone_block(self):
+        self.play()
+        game, text, code = self.play(args=["--alone"])
+        self.assertEqual(code, 0, text)
+        self.assertEqual([c.args[0] for c in self.locks.take.call_args_list][-2:], ["alone", "game"])
+        self.assertRegex(self.verdict(text, "T-1348"), r"^closes +T-1348$")
+        self.assertRegex(self.verdict(text, "T-1355"), r"^closes +T-1355 if .* and 3se is done by hand")
+        for wrong, task in (("frames", "T-1348"), ("behind", "T-1421"), ("button", "T-1355")):
+            text = self.play(wrong, args=["--alone"])[1]
+            self.assertRegex(self.verdict(text, task), "^open .*(FAIL|NOT READ)", wrong)
+
+    def test_everything_is_put_back(self):
+        before = dict(StandIn(self.root).values)
+        for wrong in ((), ("enemies",), ("camera",), ("arms",)):
+            game, text, code = self.play(*wrong)
+            changed = {k for k in before if k not in ("health", "practice _view", "practice _edOpen") and game.values[k] != before[k]}
+            self.assertEqual(changed, set(), wrong)
+            self.assertEqual((game.running, game.closed), (False, 1))
+            self.assertEqual(list(E.own_files()), [])
+            self.assertFalse((E.SAVES / "0" / "SinglePlayer" / "Slot1.e2e-backup").exists())
+        self.assertEqual(self.locks.take.call_count, self.locks.release_lock.call_count)
+
+    def test_a_picture_that_stays_behind_fails(self):
+        game, text, code = self.play("camera")
+        self.assertEqual(code, 1)
+        self.assertRegex(text, r"(?m)^FAIL +3a")
+        self.assertRegex(self.verdict(text, "T-1355"), "open .*3a FAIL")
+
+    def test_no_cannibal_or_no_hit_is_not_a_pass(self):
+        game, text, code = self.play("enemies")
+        self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal within 7 m")
+        self.assertRegex(self.verdict(text, "T-1271"), "^open")
+        game, text, code = self.play("hits")
+        self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 5 waits")
+        self.assertRegex(self.verdict(text, "T-1271"), "^open")
+
+    def test_the_3_s_stall_and_a_key_kind_fail(self):
+        self.assertRegex(self.verdict(self.play("arms")[1], "T-1418"), "^open .*FAIL")
+        self.assertRegex(self.verdict(self.play("kinds")[1], "T-1356"), "^open .*FAIL")
+
+    def test_the_bridge_gone_ends_it_and_says_so(self):
+        game, text, code = self.play("bridge")
+        self.assertEqual(code, 1)
+        self.assertIn("the game or the bridge is gone", text)
+        self.assertIn("PROBLEM", text)
+        self.assertNotRegex(text, "(?m)^closes")
+        self.locks.release_lock.assert_called_once()
+
+    def test_an_accounts_save_or_another_version_is_never_played(self):
+        for wrong, said in (("account", "saves of an account"), ("version", "the game runs v0.0.1")):
+            game, text, code = self.play(wrong)
+            self.assertEqual(code, 1)
+            self.assertIn(said, text)
+            self.assertFalse([a for t, a in game.asked if t == "run" and any("OnSlotSelection" in c for c in a["commands"])])
+            self.assertFalse(game.running)
+
+    def test_a_game_already_open_is_not_deployed_to_nor_closed(self):
+        game, text, code = self.play(running=True, args=["--only", "7"])
+        self.assertEqual((code, self.deployed, game.running), (0, [], True), text)
+
+    def test_what_was_played_before_counts_for_the_same_version(self):
+        self.play(args=["--only", "3"])
+        text = self.play(args=["--only", "3s"])[1]
+        self.assertRegex(self.verdict(text, "T-1355"), r"open +T-1355: step 3c not played")
+        with mock.patch.object(E, "expected_version", lambda: "9.9.9"):
+            text = self.play(args=["--only", "3s"])[1]
+        self.assertRegex(self.verdict(text, "T-1355"), "step 3 not played")
+
+    def test_a_held_lock_stops_it_before_the_game(self):
+        self.locks.take.side_effect = self.locks.LoopError("held by tester-1")
+        game, text, code = self.play()
+        self.assertEqual((code, game.asked), (2, []))
+        self.assertIn("held by tester-1", text)
+
+
+class Lines(unittest.TestCase):
+    def setUp(self):
+        self.said = []
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.r = P.Round(mock.Mock(), mock.Mock(), Path(tmp.name), self.said.append, 5)
+        self.r.step, self.r.alone = "1", False
+
+    def test_a_pass_needs_a_value(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            for value in (None, ""):
+                self.assertEqual(self.r.read("x", "y", value, lambda v: True)["status"], P.NOT_READ)
+            self.assertEqual(self.r.read("x", "y", "abc", lambda v: float(v) > 1)["status"], P.NOT_READ)
+            self.assertEqual(self.r.read("x", "0", 0, lambda v: v == 0)["status"], P.PASS)
+            self.assertEqual(self.r.read("x", "0", 1, lambda v: v == 0)["status"], P.FAIL)
+            self.assertEqual(self.r.look("x", "no-such-picture")["status"], P.NOT_READ)
+
+    def test_real_input_only_in_the_alone_block(self):
+        with mock.patch.object(P.subprocess, "run") as run, self.assertRaises(P.NotRead):
+            self.r.real("key", 0, "11", 1)
+        run.assert_not_called()
+
+    def test_every_round_file_is_whole(self):
+        open_tasks = {json.loads(l)["id"] for l in (E.ROOT / "tasks" / "tasks.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()}
+        for path in sorted(P.ROUNDS.glob("[0-9][0-9]_*.py")):
+            mod = P.find_round(int(path.name[:2]))
+            self.assertIn(mod.FILES, ("both", "run"))
+            ids = [s[0] for s in mod.STEPS]
+            self.assertEqual(len(ids), len(set(ids)))
+            for sid, what, tasks, fn, alone in mod.STEPS:
+                self.assertTrue(callable(fn) and tasks and set(tasks) <= open_tasks, (path.name, sid))
+
+
+if __name__ == "__main__":
+    unittest.main()
