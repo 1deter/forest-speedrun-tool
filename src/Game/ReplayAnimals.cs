@@ -17,9 +17,15 @@ namespace ForestOverlay.Game
     // materials back when that same camera has drawn (onPostRender).
     // Cameras it draws inside itself meanwhile (the game's shadow cameras
     // render from the main camera's own pre-cull) find them hidden and put
-    // nothing back. Between frames every renderer is as the game left it,
-    // so there is no state to put back at ESC, RESTART, a Quick load or
-    // the title: Back() only stops the hooks.
+    // nothing back. A camera that begins to cull and never says it has
+    // drawn (the game's "Sunshine Cascade Camera 0", PC 2026-12-24) is
+    // found out at the next Update, where its leftovers are put back; from
+    // then on the next camera that culls takes the hidden animals over and
+    // puts them back at its own draw. So between frames every renderer is
+    // as the game left it (but for the one frame that finds such a camera
+    // out, and a frame in which such a camera is the last to cull), and
+    // there is no state to put back at ESC, RESTART, a Quick load or the
+    // title: Back() stops the hooks and puts back what is out.
     //
     // NOT `enabled = false` (the first build, PC 2026-12-24 on v0.24.506):
     // a renderer that is off for every cull is never "visible", and the
@@ -111,7 +117,10 @@ namespace ForestOverlay.Game
         public static void Hold()
         {
             if (!_on) return;
-            PutBack();   // nothing should be left over from a camera; if a draw never ended, it is undone here
+            // Nothing should be left over from a camera. If something is, the camera they were
+            // hidden for never said it had drawn: it is not waited for again.
+            if (_off.Count > 0 && _by != null) _silent.Add(_by.GetInstanceID());
+            PutBack();
             if (Time.unscaledTime < _nextSweep) return;
             Sweep();
         }
@@ -158,15 +167,16 @@ namespace ForestOverlay.Game
         }
 
         private static Camera _by;   // the camera they are off for
-        // Cameras that have told us they had drawn (by instance id). Some never do: the game's
-        // "Sunshine Cascade Camera 0" calls onPreCull and no onPostRender (PC 2026-12-24 on
-        // v0.24.508: with it as the owner nothing was put back until the next Update, so the
-        // animals carried the see-through material at the end of every frame).
-        private static readonly HashSet<int> _draws = new HashSet<int>();
+        // Cameras that began to cull and never said they had drawn (by instance id; Hold() finds
+        // them). The game's "Sunshine Cascade Camera 0" calls onPreCull and no onPostRender (PC
+        // 2026-12-24 on v0.24.508: with it as the owner nothing was put back until the next
+        // Update, so the animals carried the see-through material at the end of every frame).
+        private static readonly HashSet<int> _silent = new HashSet<int>();
 
         private static bool Ours(Material m)
         {
-            // Ours, or a copy some script made of it (no animal uses this shader itself).
+            // Ours, or a copy some script made of it. (An animal whose own material had this
+            // shader would only stay drawn; none is known to.)
             return m != null && (ReferenceEquals(m, _nothing) || ReferenceEquals(m.shader, _nothing.shader));
         }
 
@@ -176,10 +186,10 @@ namespace ForestOverlay.Game
             // A camera drawn inside another's draw: they are off already, and stay off until the outer one ends.
             if (_off.Count > 0 && _by != null && !ReferenceEquals(_by, cam))
             {
-                // Hidden for a camera that is known to say when it has drawn: it puts them back.
-                // Hidden for one that never has (or not yet): this later camera takes them over,
-                // so they come back when it has drawn.
-                if (_draws.Contains(_by.GetInstanceID())) return;
+                // Hidden for a camera that says when it has drawn: it puts them back. Hidden for
+                // one that never does: this later camera takes them over, so they come back when
+                // it has drawn.
+                if (!_silent.Contains(_by.GetInstanceID())) return;
                 _by = cam;
                 return;
             }
@@ -220,10 +230,9 @@ namespace ForestOverlay.Game
 
         private static void AfterDraw(Camera cam)
         {
-            if (cam != null) _draws.Add(cam.GetInstanceID());
             // The camera they were hidden for has drawn; or they are held by one that never
-            // says so (it cannot be waited for) and a camera that does has just drawn.
-            if (ReferenceEquals(_by, cam) || (_by != null && _off.Count > 0 && !_draws.Contains(_by.GetInstanceID()))) PutBack();
+            // says so (it cannot be waited for) and another camera has just drawn.
+            if (ReferenceEquals(_by, cam) || (_by != null && _off.Count > 0 && _silent.Contains(_by.GetInstanceID()))) PutBack();
         }
 
         private static void PutBack()
