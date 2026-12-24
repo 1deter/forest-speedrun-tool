@@ -50,6 +50,15 @@ namespace ForestOverlay.Tests
         [InlineData(RunAudit.Kill, "male_creepy", "Enemy killed armsy", "Enemy killed: Armsy")]
         [InlineData(RunAudit.Kill, "female_creepy", "Enemy killed virginia", "Enemy killed: Virginia")]
         [InlineData(RunAudit.Kill, "mutant_baby(Clone)0010", "Enemy killed mutant baby", "Enemy killed: Mutant baby")]
+        [InlineData(RunAudit.Hit, "regularMale", "Hit by cannibal", "Hit by an enemy: Cannibal")]
+        [InlineData(RunAudit.Hit, "skinnyFemale", "Hit by cannibal", "Hit by an enemy: Cannibal")]
+        [InlineData(RunAudit.Hit, "creepySpiderLady", "Hit by virginia", "Hit by an enemy: Virginia")]
+        [InlineData(RunAudit.Hit, "creepyArmsy", "Hit by armsy", "Hit by an enemy: Armsy")]
+        [InlineData(RunAudit.Hit, "creepyFat", "Hit by cowman", "Hit by an enemy: Cowman")]
+        [InlineData(RunAudit.Hit, "creepyBaby", "Hit by mutant baby", "Hit by an enemy: Mutant baby")]
+        [InlineData(RunAudit.Hit, null, "Hit by an enemy", "Hit by an enemy")]
+        [InlineData(RunAudit.Hit, "3 hits (regularMale, skinnyFemale, creepyFat)", "Hit by 3 hits (cannibal, cowman)", "Hit by an enemy: 3 hits (Cannibal, Cowman)")]
+        [InlineData(RunAudit.Hit, "2 hits", "Hit by 2 hits", "Hit by an enemy: 2 hits")]
         [InlineData(RunAudit.Story, "RedManOnYacht", "Story red man on yacht", "Story: Red man on yacht")]
         [InlineData(RunAudit.Setting, "difficulty: HardSurvival", "Game setting changed difficulty: hard survival", "Game setting changed: difficulty: Hard survival")]
         [InlineData(RunAudit.Items, "+3 Stick, -1 AxeCrafted", "Items +3 stick, -1 crafted axe", "Items: +3 Stick, -1 Crafted axe")]
@@ -63,6 +72,19 @@ namespace ForestOverlay.Tests
             RunEvent e = default(RunEvent);
             e.Kind = kind; e.Detail = detail;
             Assert.Equal(list, ReplayMarks.Label(e));
+        }
+
+        [Fact]   // T-2329
+        public void HitsThatReadTheSameAreOneMark()
+        {
+            var events = new List<RunEvent>
+            {
+                E(1f, RunAudit.Hit, "regularMale"), E(1f, RunAudit.Hit, "regularMale"), E(2f, RunAudit.Hit, "skinnyFemale"),
+                E(3f, RunAudit.Hit, "creepyArmsy"), E(4f, RunAudit.Hit, null), E(5f, RunAudit.Hit, ""),
+            };
+            var g = new List<ReplayActions.Group>();
+            ReplayActions.Merge(events, g);
+            Assert.Equal(new[] { "HIT BY CANNIBAL \u00d73", "HIT BY ARMSY", "HIT BY AN ENEMY \u00d72" }, g.ConvertAll(m => m.Upper).ToArray());
         }
 
         [Fact]
