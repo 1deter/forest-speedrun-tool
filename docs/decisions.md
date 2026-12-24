@@ -4365,7 +4365,11 @@ thread's pick, for him to change after a look:
 - **The ghost tint's two swatches** are shown in the run's colour as the runner
   saw them (T-2030, new runs).
 - **Under the watcher's own Esc menu** nothing of ours is drawn into the world
-  during a replay either, in every view (T-2030).
+  during a replay either, in every view (T-2030). The runner's menu, prompts,
+  counts and bottom-left lines, and the replay bar with its keys, are away too
+  until it closes (T-2250); the replay's title stays. Then the runner's menu is
+  as it was, and the bar is up for 3 s, as after an F2 window or a replay key.
+  F2 opens the game's menu too, so the same goes under the overlay's window.
 - **Nothing is paused for the watcher**, and no new switch: it goes with the
   prompts and counts (`[Runs] ReplayPrompts`). Older runs have none.
 
