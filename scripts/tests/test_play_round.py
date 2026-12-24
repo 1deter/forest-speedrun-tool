@@ -55,7 +55,7 @@ class StandIn:
                        "mainwindow PanelOpen": "False", "practicerun _autoRestart.Value": "False",
                        "practicerun _holdWorldCfg.Value": "True", "practice _page": "Local", "practice _view": "Times",
                        "practice _edOpen": "-2147483648", "health": "100", "zoneeditor _active": "False",
-                       "practicerun _camOn": "False"}
+                       "practicerun _camOn": "False", "deaths _choiceCfg.Value": "RestartSpot"}
         self.asked, self.unsaid, self.back, self.stall = [], [], 0, 0
 
     def log(self, text):
@@ -183,7 +183,8 @@ class StandIn:
         if key == "practicerun _restartHold.Holding":
             return str(self.held)
         if key == "practicerun _holdDeaths":
-            return "-1" if "death" in self.wrong else "0"
+            # restarting the spot on a death notes the count again: only the game's own death shows in it
+            return "-1" if "death" in self.wrong and self.values["deaths _choiceCfg.Value"] == "GameDeath" else "0"
         if key == "practicerun _hitsBack":
             return str(self.back)
         if key == "practicerun _timer.Status":

@@ -191,6 +191,7 @@ def fight(r, health):
     f, g = first(r), r.g
     sid = "e2e-r5-fight%d" % health
     r.cheats(GodMode=True, NoEnemies=False)
+    r.set("deaths", "_choiceCfg.Value", "GameDeath")   # a restart of the spot on death would begin the count below again
     y = on_place(r)
 
     def prepare(r):
