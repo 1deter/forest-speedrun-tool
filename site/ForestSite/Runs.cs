@@ -769,7 +769,7 @@ public sealed class Runs
         var events = new JsonArray();
         if (a != null)
             foreach (RunEvent e in a.Events)
-                events.Add(new JsonArray(R(e.T), e.Kind, Clip(RunAudit.Label(e.Kind) + (string.IsNullOrEmpty(e.Detail) ? "" : ": " + e.Detail), 80),
+                events.Add(new JsonArray(R(e.T), e.Kind, Clip(RunAudit.Line(e.Kind, e.Detail), 80),
                                          R(e.P.x), R(e.P.y), R(e.P.z), RunAudit.Group(e.Kind)));
         o["events"] = events;
         o["buildings"] = a != null ? BuildingsJson(a.Buildings) : new JsonArray();
@@ -996,7 +996,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         {
             RunBuilding b = list[i];
             JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : R(ends[i]);
-            buildings.Add(new JsonArray(R(b.T), b.State, b.Kind, R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
+            buildings.Add(new JsonArray(R(b.T), b.State, RunAudit.Say(RunAudit.Built, b.Kind), R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
                                         R(b.Size.x), R(b.Size.y), R(b.Size.z), R(b.Center.x), R(b.Center.y), R(b.Center.z),
                                         R(b.Euler.x), R(b.Euler.z), until));
         }

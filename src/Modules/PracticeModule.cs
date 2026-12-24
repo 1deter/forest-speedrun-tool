@@ -359,6 +359,7 @@ namespace ForestOverlay.Modules
             UpdatePreview();
             TickEdit();
             TickOnline();
+            TickOnlineCommands();
 
             if (_regroupAt > 0f && Time.realtimeSinceStartup >= _regroupAt)
             {
@@ -402,7 +403,7 @@ namespace ForestOverlay.Modules
                 Segment e = _sorted[i];
 
                 if (SegmentLibrary.IsCommunity(e) != online) continue;   // LOCAL and ONLINE are two lists
-                bool full = !online && !string.IsNullOrEmpty(e.RunCategory) && IsRunSpot(e);
+                bool full = !online && IsFullRun(e);
                 if (full != (pass == 0)) continue;
                 string group = full ? FullRunsGroup : e.Category;
                 _pageSpots++;
@@ -932,10 +933,13 @@ namespace ForestOverlay.Modules
             string menu = onlyMove ? "" : MenuClose.IfOpen();
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
 
+            // First: a cave door walking the player through holds and moves them until it is done (I-1170).
+            string door = CaveDoorWalk.End(Ctx.Bridge);
             // Before moving, as the game's own Goto does: a spot inside a
             // cave needs the cave state (no terrain collision, cave
             // lighting), or you arrive under the terrain in the dark.
             cave = Ctx.Player.Found && syncCave ? Ctx.Bridge.SyncCaveState(to) : "";
+            if (door.Length > 0) cave = door + (cave.Length > 0 ? ", " + cave : "");
             // The endgame's area and overlook flag (the red elevator's ride)
             // outlive leaving the endgame (AreaKeeper). A restore sets its own.
             string area = syncCave ? _areas.ForTeleport(to) : "";
@@ -1096,6 +1100,7 @@ namespace ForestOverlay.Modules
         /// in the run file, T-0544). Null = started, or why not.
         private string SaveGameForSpot(Segment s)
         {
+            if (CaveDoorWalk.On) { _status = InADoorStatus; return NoticeRules.InADoor; }
             if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
             string error = _savestates.SaveGameAsStartState(s, delegate(string err)
             {
@@ -1147,6 +1152,7 @@ namespace ForestOverlay.Modules
         {
             id = null;
             if (!Ctx.Player.Found) return "no player - load a game first";
+            if (CaveDoorWalk.On) return NoticeRules.InADoor;
             if (name.Length == 0) name = "bridge spot " + DateTime.Now.ToString("HH:mm:ss");
             Segment s = NewFromHere(name);
             if (s == null) return "no player ref";
@@ -1255,8 +1261,16 @@ namespace ForestOverlay.Modules
         /// Saves where you stand as a new entry and selects it.
         private void QuickSaveSpot()
         {
-            Segment s = NewFromHere("spot " + DateTime.Now.ToString("HH:mm:ss"));
-            if (s == null) return;
+            // The status line shows on the LOCAL page alone: not in play, nor on ONLINE.
+            if (SaveSpotHere("") == null && CaveDoorWalk.On && (!Host.AnyPanelOpen() || _page == SpotPage.Online))
+                Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.SpotNotSaved, NoticeRules.Grey(NoticeRules.InADoor));
+        }
+
+        /// `name` "": the time of day. The spot, or null with no game loaded or in a cave door's walk; `_status` says when its file was not written.
+        private Segment SaveSpotHere(string name)
+        {
+            Segment s = NewFromHere(name.Length > 0 ? name : "spot " + DateTime.Now.ToString("HH:mm:ss"));
+            if (s == null) return null;
 
             _library.Add(s);
             _selected = s;
@@ -1268,11 +1282,13 @@ namespace ForestOverlay.Modules
             // memory would vanish on the next reload.
             // the new row in the list says it; only a failure is said (T-1068)
             _status = WriteFile(s.SourceFile) ? "" : SpotNotSaved;
+            return s;
         }
 
         private Segment NewFromHere(string name)
         {
             if (!InPlay) { _status = NoGame; return null; }
+            if (CaveDoorWalk.On) { _status = InADoorStatus; return null; }   // on the way through they are under the floor (T-2330)
 
             Segment s = new Segment();
             s.Name = name;
@@ -2221,7 +2237,7 @@ namespace ForestOverlay.Modules
             // way to restart without its category (a plain spot only teleports), so that
             // copy keeps the category and stays a full run, which the Edit frame never
             // offers On the site either.
-            bool srcFull = !SegmentLibrary.IsCommunity(src) && !string.IsNullOrEmpty(src.RunCategory) && IsRunSpot(src);
+            bool srcFull = IsFullRun(src);
             SpotStart.MarkCopy(s, src, srcFull);
             s.NewGameDifficulty = src.NewGameDifficulty;
             s.NewGameSpawn = src.NewGameSpawn;
@@ -2381,6 +2397,7 @@ namespace ForestOverlay.Modules
         private const string StillLoading = "Still busy.";
         private const string NoSpawn = "No spawn point.";
         private const string NoGame = "Load a game first.";
+        private const string InADoorStatus = "Not saved: " + NoticeRules.InADoor + ".";
 
         /// The autosave (T-0217): the files of every unsaved entry, once the
         /// edits pause. Quiet when it works - it is not a runner's action,
@@ -2643,6 +2660,7 @@ namespace ForestOverlay.Modules
         {
             // The title screen's stand-in player is nowhere: the spawn would move to it (InPlay).
             if (!InPlay) { StartStatus(NoGame); return; }
+            if (CaveDoorWalk.On) { StartStatus(InADoorStatus); return; }
             if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
 
             // A capture over an existing start state replaces it (maks: one
@@ -2665,9 +2683,14 @@ namespace ForestOverlay.Modules
 
         // The state includes where you stand, so the spawn moves here too -
         // a restart then restores and teleports to the same place.
-        private void CaptureStartNow(Segment s)
+        private void CaptureStartNow(Segment s) { CaptureStartNow(s, null); }
+
+        /// `done`: null, or why it was not saved.
+        private void CaptureStartNow(Segment s, Action<string> done)
         {
             if (!ReferenceEquals(s, _selected) && !_library.All.Contains(s)) return;   // deleted since the ask
+            // Before the spawn moves: its place would be the door's, under the floor (T-2330).
+            if (CaveDoorWalk.On) { StartStatus(InADoorStatus); if (done != null) done(InADoorStatus); return; }
             bool hadStart = s.HasSpawn && _savestates.HasStartState(s);   // a spot with no start keeps the new place
             Vector3 at = s.SpawnPosition;
             float yaw = s.SpawnYaw, pitch = s.SpawnPitch;
@@ -2684,7 +2707,7 @@ namespace ForestOverlay.Modules
             _savestates.CaptureStartState(s, delegate(string error)
             {
                 RefreshStartStateLabel(s);
-                if (error != null && !hadStart) { StartStatus("Not saved: " + error); return; }
+                if (error != null && !hadStart) { StartStatus("Not saved: " + error); if (done != null) done(error); return; }
                 if (error != null)
                 {
                     // The start is still the old one, so its place is too: a restart restores the
@@ -2695,11 +2718,14 @@ namespace ForestOverlay.Modules
                     s.Cave = cave;
                     Touch(s);
                     StartStatus("Not saved: " + error);
+                    if (done != null) done(error);
                     return;
                 }
 
                 Touch(s);
-                StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1068)
+                string unsaved = SaveStartStateChange(s);
+                StartStatus(unsaved);   // the Start row's word changes; only a failure is said (T-1068)
+                if (done != null) done(unsaved);
             });
         }
 
@@ -2787,8 +2813,16 @@ namespace ForestOverlay.Modules
         /// own (named, as an export does) for the website.
         private void UploadSaved(Segment s)
         {
+            string said;
+            UploadSaved(s, out said);
+            _shareStatus.text = said;
+        }
+
+        /// False: nothing was queued, `said` is why.
+        private bool UploadSaved(Segment s, out string said)
+        {
             FlushAutosave();
-            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return; }
+            if (_unsaved.Contains(s) || !s.IsValid) { said = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return false; }
             string id, name;
             OwnRunner(out id, out name);
             string previous = PreviousRunner();
@@ -2798,12 +2832,14 @@ namespace ForestOverlay.Modules
                 if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), id, previous))
                     mine.Add(AttemptFormat.WithRunner(AttemptOwners.Restamp(texts[i], previous, id), id, name));
             _shareFor = s; _shareForId = s.Id;
-            string said = _upload.EnqueueSavedFor(s, mine);
-            _shareStatus.text = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            said = _upload.EnqueueSavedFor(s, mine);
+            said = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            _shareStatus.text = said;
             _sitePending = _upload.PendingFor(s.Id);
-            _shareQueued = _sitePending > 0 ? _shareStatus.text : null;   // a refusal queued nothing and stays
+            _shareQueued = _sitePending > 0 ? said : null;   // a refusal queued nothing and stays
             _siteNext = 0f;
             _siteCountNext = 0f;
+            return s.IsTimed && mine.Count > 0;
         }
 
         private const string DeleteSitePrompt = "The spot and all its runs there. The local spot stays.";

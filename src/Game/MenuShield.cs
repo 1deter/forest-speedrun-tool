@@ -74,6 +74,9 @@ namespace ForestOverlay.Game
             if (!open && !Shield.Armed) { _blocked = false; return; }   // the usual frame
             bool held = UnityEngine.Input.GetMouseButton(0) || UnityEngine.Input.GetMouseButton(1) || UnityEngine.Input.GetMouseButton(2);
             bool released = UnityEngine.Input.GetMouseButtonUp(0) || UnityEngine.Input.GetMouseButtonUp(1) || UnityEngine.Input.GetMouseButtonUp(2);
+            // an Enter that closed a window (the command line's) is not the menu's either (T-2199)
+            held |= UnityEngine.Input.GetKey(KeyCode.Return) || UnityEngine.Input.GetKey(KeyCode.KeypadEnter);
+            released |= UnityEngine.Input.GetKeyUp(KeyCode.Return) || UnityEngine.Input.GetKeyUp(KeyCode.KeypadEnter);
             _blocked = Shield.Frame(open, held, released);
             if (_blocked && !_said)
             {

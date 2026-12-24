@@ -156,6 +156,79 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// An event's detail in the words a player knows, for showing: the recorded one keeps the
+        /// game's own ("AxeCrafted" -> "Crafted axe", "mutant_male_BASE" -> "Cannibal", T-2310).
+        /// Older runs read right too. Everywhere a detail is shown goes through here.
+        public static string Say(string kind, string detail)
+        {
+            if (string.IsNullOrEmpty(detail)) return "";
+            switch (kind ?? "")
+            {
+                case Crafted: case Used: return ItemWords.Say(detail);
+                case Items: return SayItems(detail);
+                case Built: return SayBuilding(detail);
+                case Story: case Hit: return ItemWords.Split(detail);
+                case Setting:   // "difficulty: HardSurvival"
+                {
+                    int at = detail.IndexOf(": ", StringComparison.Ordinal);
+                    return at < 0 ? detail : detail.Substring(0, at + 2) + ItemWords.Split(detail.Substring(at + 2));
+                }
+                case Kill: return SayEnemy(detail);
+                default: return detail;
+            }
+        }
+
+        /// "Crafted: Timed bomb", "Death".
+        public static string Line(string kind, string detail)
+        {
+            string say = Say(kind, detail);
+            return say.Length == 0 ? Label(kind) : Label(kind) + ": " + say;
+        }
+
+        // "+3 Stick, -1 AxeCrafted (from 1:23)" -> "+3 Stick, -1 Crafted axe (from 1:23)" (a name never holds
+        // a comma: ItemTally; the time is when a merged line began, RunModeModule.Audit).
+        private static string SayItems(string detail)
+        {
+            int from = detail.LastIndexOf(" (from ", StringComparison.Ordinal);
+            string began = from < 0 ? "" : detail.Substring(from);
+            if (from >= 0) detail = detail.Substring(0, from);
+            string[] parts = detail.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string p = parts[i].Trim();
+                int at = p.IndexOf(' ');
+                parts[i] = at > 0 && (p[0] == '+' || p[0] == '-') ? p.Substring(0, at + 1) + ItemWords.Say(p.Substring(at + 1)) : p;
+            }
+            return string.Join(", ", parts) + began;
+        }
+
+        // BuildingTypes values and blueprints' names, or one's part of an event name ("wall_ex"): the game's
+        // "Ex" and "Chunk" (a piece of a wall) say nothing to a player.
+        private static string SayBuilding(string detail)
+        {
+            if (detail.StartsWith("Ex_", StringComparison.OrdinalIgnoreCase)) detail = detail.Substring(3);
+            if (detail.Length > 5 && detail.EndsWith("Chunk", StringComparison.OrdinalIgnoreCase)) detail = detail.Substring(0, detail.Length - 5);
+            if (detail.Length > 2 && (detail.EndsWith("Ex", StringComparison.Ordinal) || detail.EndsWith("_ex", StringComparison.Ordinal)))
+                detail = detail.Substring(0, detail.Length - 2);
+            return ItemWords.Split(detail).Replace("azeebo", "azebo");
+        }
+
+        // The killed enemy's object (docs/game-notes.md, the bodies' and the babies' names).
+        private static string SayEnemy(string name)
+        {
+            string n = name.ToLowerInvariant();
+            if (n.IndexOf("baby", StringComparison.Ordinal) >= 0) return "Mutant baby";
+            if (n.IndexOf("girl", StringComparison.Ordinal) >= 0) return "Megan";
+            if (n.IndexOf("creepy", StringComparison.Ordinal) >= 0)
+            {
+                if (n.IndexOf("fat", StringComparison.Ordinal) >= 0) return "Cowman";
+                if (n.IndexOf("female", StringComparison.Ordinal) >= 0) return "Virginia";
+                if (n.IndexOf("male", StringComparison.Ordinal) >= 0) return "Armsy";
+            }
+            if (n.StartsWith("mutant_male", StringComparison.Ordinal) || n.StartsWith("mutant_female", StringComparison.Ordinal)) return "Cannibal";
+            return ItemWords.Split(name);
+        }
+
         /// Whether the report (the attempt page's rundown and timeline, the
         /// Runs tab) lists a kind. Tree cuts do not (author, T-0244: they
         /// come from a bomb boost's aftermath); the log and the replays'
@@ -237,11 +310,11 @@ namespace ForestOverlay.Data
                     case Sleep: sleeps++; break;
                     case "passenger": passengers++; break;
                     case "clothing": clothing++; break;
-                    case Setting: settings.Add(Clock(e.RealMs) + " " + e.Detail); break;
+                    case Setting: settings.Add(Clock(e.RealMs) + " " + Say(Setting, e.Detail)); break;
                     case Full: skipped += LeadingCount(e.Detail); break;
                     default:
                         if (Group(e.Kind) == "progress" && e.Kind != "endgame-cutscene" && e.Kind != Endgame)
-                            progress.Add((e.Kind == Story && !string.IsNullOrEmpty(e.Detail) ? e.Detail : Label(e.Kind)) + " " + Clock(e.RealMs));
+                            progress.Add((e.Kind == Story && !string.IsNullOrEmpty(e.Detail) ? Say(Story, e.Detail) : Label(e.Kind)) + " " + Clock(e.RealMs));
                         break;
                 }
             }

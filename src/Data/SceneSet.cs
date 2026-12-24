@@ -75,6 +75,57 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// A mesh found switched off: the game switches a building's looks by distance a moment after the runner
+    /// has crossed the border, so it is off for sure only once it has stayed so, and then it went as it was
+    /// first found off (T-2293).
+    public struct OffWait
+    {
+        public const float For = 1f;       // seconds; the game's switch was seen to come "within a second"
+        public const float Apart = 1.5f;   // not looked at for that long: what was found before says nothing
+
+        private bool _off, _drawn;   // _drawn: it was seen on in its own level, and that level has not been left since
+        private float _from, _seen;
+
+        public bool Waiting { get { return _off; } }
+
+        /// Found off at t: true once it is for sure, since `from`.
+        public bool Off(float t, out float from)
+        {
+            if (t < _seen || t - _seen > Apart) _off = _drawn = false;
+            if (!_off) { _off = true; _from = t; }
+            _seen = t;
+            from = _from;
+            if (t - _from < For) return false;
+            _off = false;
+            return true;
+        }
+
+        /// Seen on at t; `own`: in its own level, not left on for a moment past the border.
+        public void On(float t, bool own)
+        {
+            _off = false;
+            _drawn = own;
+            _seen = t;
+        }
+
+        /// Its level is left, or no longer sure. True when it goes now (Went): it was on in this level and was taken off just
+        /// before. One not seen on in it was only late: the runner turned back at the border before the game had switched.
+        public bool Left()
+        {
+            if (!_drawn) _off = false;
+            _drawn = false;
+            return _off;
+        }
+
+        /// It goes now, whatever for: when it was first found off, if it waits, else t. Never before `last`, its latest key.
+        public float Went(float t, float last)
+        {
+            if (!_off) return t;
+            _off = false;
+            return _from < last ? last : _from < t ? _from : t;
+        }
+    }
+
     public struct ScenePiece
     {
         public int Thing, Mesh;
@@ -113,7 +164,9 @@ namespace ForestOverlay.Data
     //
     // n is which of the turn's four numbers is the largest: left out, it follows from the other three
     // (a, b, c), so those say more in less. A bone is nine numbers with spaces between (Data/HungState). The keys
-    // of a building met just now carry its From, a little before others.
+    // of a building met just now carry its From, a little before others; those of a repair the moment
+    // it began, and a mesh first drawn long after it was found the moment it was found. One switched off
+    // carries the moment it was first found off, a second or so before others (OffWait).
     // ------------------------------------------------------------------
     public sealed class SceneSet
     {
@@ -277,6 +330,15 @@ namespace ForestOverlay.Data
             return -1f;
         }
 
+        /// A repair throws a building's meshes away and puts new ones in their place in one moment, read over
+        /// several: what is found gone, or new, at t went or came at `lost`, the first of them, when that is
+        /// at most `within` ago. `lost` below 0: none did.
+        public static float SwapAt(float lost, float t, float within) { return lost >= 0f && t >= lost && t - lost <= within ? lost : t; }
+
+        /// The same of one found gone at t that was last seen there at `seen`: with the others, if it was not seen since.
+        public static float WentAt(float lost, float seen, float t) { return seen < lost ? SwapAt(lost, t, WentWith) : t; }
+
+        public const float WentWith = 1f, CameWith = 0.3f;   // seconds after the first that went
         public const float EmptyFor = 1f;
         private const float LastsFor = 3f;   // a rock pit burnt on for 1.9 s
 

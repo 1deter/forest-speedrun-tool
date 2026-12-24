@@ -36,11 +36,31 @@ namespace ForestOverlay.Data
         {
             if (gameName == null) return "";
             string s;
-            if (Said.TryGetValue(gameName, out s)) return s;
-            string key = gameName.Trim();
-            if (!Table.TryGetValue(key, out s)) s = Split(key);
-            if (Said.Count < 4096) Said[gameName] = s;
-            return s;
+            lock (Said)   // the website asks from many requests at once
+            {
+                if (Said.TryGetValue(gameName, out s)) return s;
+                string key = gameName.Trim();
+                if (!Table.TryGetValue(key, out s)) s = Split(key);
+                if (Said.Count < 4096) Said[gameName] = s;
+                return s;
+            }
+        }
+
+        /// The same for an item's part of an event's name (Data/BusEvents.Slug): "axe-crafted" -> "Crafted axe".
+        public static string SaySlug(string slug)
+        {
+            string s;
+            if (string.IsNullOrEmpty(slug)) return "";
+            return Slugs.TryGetValue(slug, out s) ? s : Split(slug.Replace('-', ' '));
+        }
+
+        private static readonly Dictionary<string, string> Slugs = BuildSlugs();
+
+        private static Dictionary<string, string> BuildSlugs()
+        {
+            Dictionary<string, string> t = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, string> kv in Table) t[BusEvents.Slug(kv.Key)] = kv.Value;
+            return t;
         }
 
         /// The game's name in words, sentence case ("PlasticTorch_ModernBow" -> "Plastic torch modern bow").

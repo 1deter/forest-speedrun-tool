@@ -87,7 +87,7 @@ namespace ForestOverlay.Core
             Color[] to = TextTokens();
             BuildTextures();
             GUIStyle[] own = { _skin.window, _skin.button, _skin.toggle, _skin.textField, _skin.textArea, _skin.label, _skin.box,
-                               _tab, _tabActive, _header, _headerSummary, _card, _widgetCard, _outline, _handle, _tip,
+                               _header, _headerSummary, _card, _widgetCard, _outline, _handle, _tip,
                                _primary, _hint, _title };
             for (int i = 0; i < own.Length; i++) Recolour(own[i], from, to);
             for (int i = 0; i < Tracked.Count; i++) Recolour(Tracked[i], from, to);
@@ -166,12 +166,12 @@ namespace ForestOverlay.Core
 
         private static bool _built;
         private static GUISkin _skin;
-        private static GUIStyle _tab, _tabActive, _header, _headerSummary, _card, _widgetCard,
+        private static GUIStyle _header, _headerSummary, _card, _widgetCard,
                                 _outline, _handle, _tip, _primary, _hint, _title;
         private static Texture2D _tAccentFlat;
         private static Texture2D _tPanel, _tCard, _tCardHover, _tWidget, _tButton, _tButtonHover, _tButtonOn,
                                  _tPrimary, _tPrimaryHover, _tField, _tCheckOff, _tCheckOn, _tCheckOffHover,
-                                 _tCheckOnHover, _tOutline, _tHandle, _tTip, _tTab, _tTabActive;
+                                 _tCheckOnHover, _tOutline, _tHandle, _tTip;
 
         // --- textures ------------------------------------------------------------
 
@@ -297,9 +297,7 @@ namespace ForestOverlay.Core
             _tOutline = Rounded(_tOutline, 24, R(4), new Color(0f, 0f, 0f, 0f), Accent, 2);
             _tHandle = Rounded(_tHandle, 16, R(4), Accent, Accent, 0);
             _tTip = Rounded(_tTip, 24, R(5), _tipBg, _tipBorder, 1);
-            _tTab = Flat(_tTab, new Color(0f, 0f, 0f, 0f));
             _tAccentFlat = Flat(_tAccentFlat, Accent);
-            _tTabActive = Rounded(_tTabActive, 24, R(5), CardBg, Accent, 1);
         }
 
         private static void StyleState(GUIStyleState s, Texture2D bg, Color text)
@@ -451,19 +449,6 @@ namespace ForestOverlay.Core
             ht.fixedWidth = 10f; ht.fixedHeight = 16f;
 
             // Our own named styles
-            _tab = new GUIStyle(b);
-            StyleState(_tab.normal, _tTab, DimColour);
-            StyleState(_tab.hover, _tCardHover, TextColour);
-            StyleState(_tab.active, _tCard, TextColour);
-            StyleState(_tab.onNormal, _tTab, DimColour);
-            _tab.padding = new RectOffset(11, 11, 2, 2);
-
-            _tabActive = new GUIStyle(_tab);
-            StyleState(_tabActive.normal, _tTabActive, Accent);
-            StyleState(_tabActive.hover, _tTabActive, Accent);
-            StyleState(_tabActive.active, _tTabActive, Accent);
-            _tabActive.fontStyle = FontStyle.Bold;
-
             _header = new GUIStyle(b);
             StyleState(_header.normal, _tCard, TextColour);
             StyleState(_header.hover, _tCardHover, TextColour);
@@ -520,8 +505,6 @@ namespace ForestOverlay.Core
         // --- styles --------------------------------------------------------------
         public static GUISkin Skin { get { Ensure(); return _skin; } }
         public static Texture2D AccentTexture { get { Ensure(); return _tAccentFlat; } }
-        public static GUIStyle Tab { get { Ensure(); return _tab; } }
-        public static GUIStyle TabActive { get { Ensure(); return _tabActive; } }
         public static GUIStyle Card { get { Ensure(); return _card; } }
         public static GUIStyle WidgetCard { get { Ensure(); return _widgetCard; } }
         public static GUIStyle Outline { get { Ensure(); return _outline; } }

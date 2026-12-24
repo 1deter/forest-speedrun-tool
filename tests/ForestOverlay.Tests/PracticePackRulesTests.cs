@@ -29,12 +29,18 @@ namespace ForestOverlay.Tests
             while (root != null && !System.IO.File.Exists(System.IO.Path.Combine(root, "practice", "Sources.props"))) root = System.IO.Path.GetDirectoryName(root);
             Assert.NotNull(root);
             string practice = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "practice", "Sources.props"));
-            foreach (string name in new[] { "RunnerReader", "AnimReader", "HeldFx", "BodyLook", "HeldUpgrades", "HeldView", "ScreenFx" })
+            foreach (string name in new[] { "RunnerReader", "AnimReader", "HeldFx", "BodyLook", "HeldUpgrades", "HeldView", "ScreenFx", "ActionRecorder", "EventMarker" })
                 Assert.DoesNotContain("src/Game/" + name + ".cs", practice);
             foreach (string name in new[] { "ScreenFxShow", "ArmsReplica", "HeldFxCopy", "BodyLookCopy", "HeldUpgradesCopy", "HeldViewCopy", "HeldSound" })
                 Assert.Contains("src/Game/" + name + ".cs", practice);
             string sets = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "src", "Modules", "RunTimerModule.Runner.cs"));
-            foreach (string source in new[] { "LookSource = ", "ScreenSource = ", "AnimSource = " }) Assert.Contains("Run.Recorder." + source, sets);
+            foreach (string source in new[] { "LookSource = ", "ScreenSource = ", "AnimSource = ", "InputNames = ", "InputSource = ", "QuickSlotSource = " }) Assert.Contains("Run.Recorder." + source, sets);
+            // Practice adds its buildings alone: a mark kept by both would stand twice in a run (T-1690).
+            foreach (string file in System.IO.Directory.GetFiles(System.IO.Path.Combine(root, "src", "Modules"), "PracticeRunModule*.cs"))
+            {
+                string text = System.IO.File.ReadAllText(file);
+                foreach (string twice in new[] { "Recorder.RecordEvent(", "Recorder.InputSource", "Recorder.QuickSlotSource", "new EventMarker(_timer" }) Assert.DoesNotContain(twice, text);
+            }
         }
 
         [Fact]

@@ -90,7 +90,6 @@ namespace ForestOverlay.Modules
                 "thread and waking them all costs frame time; on an 8-core processor this gave 30-40% more frames. Only " +
                 "Windows' scheduling changes, nothing in the game. Does nothing on a processor with " + Data.CoreMask.Cores +
                 " cores or fewer.");
-            ctx.Settings.Claim("perf.cores", _limitCores);   // its declared row is its search row (T-0958)
             // T-1020: opt-in, off (moves frame timing: for the speedrun.com moderators to rule on).
             InventoryCamHold.Enabled = _holdCam.Value;
             InventoryCamHold.Install(ctx.Log, OverlayPlugin.PluginGuid);

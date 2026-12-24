@@ -532,6 +532,13 @@ namespace ForestOverlay.Game
 
         private static Turn Of(Quaternion q) { return new Turn(q.x, q.y, q.z, q.w); }
 
+        // Nothing of it is seen: its own mesh is off, and no flame or light hangs on it.
+        private static bool Undrawn(Transform piece)
+        {
+            Renderer r = piece.GetComponent<Renderer>();
+            return r != null && !r.enabled && piece.GetComponentInChildren<Light>() == null && piece.GetComponentInChildren<ParticleSystem>() == null;
+        }
+
         // True when it changed.
         private static bool ReadSlot(Follow f, Slot s, PartSet set, float t)
         {
@@ -556,6 +563,8 @@ namespace ForestOverlay.Game
                     if (s.Sort == "held") { s.Done = false; s.Track = null; }
                     return true;
                 }
+                // The game draws a building's collider boxes no more once they fly than before (I-1199).
+                if (s.Track == null && s.Off && SceneWatch.Goes && Undrawn(s.At)) { s.LastT = t; return false; }
                 changed = s.Track == null;
                 if (changed) { s.P = s.At.position; s.R = s.At.rotation; }
                 if (TrackOf(f, s, set) == null) return false;

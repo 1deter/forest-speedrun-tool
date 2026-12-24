@@ -61,6 +61,7 @@ namespace ForestOverlay.Modules
         private AreaKeeper _area;
         private NatureKeeper _nature;
         private FireKeeper _fire;
+        private FoodKeeper _food;
         private AnimalKeeper _animals;
         private GreebleKeeper _greebles;
         private BreakableKeeper _breakables;
@@ -127,6 +128,8 @@ namespace ForestOverlay.Modules
             List<int> hands = _bridge.HeldAndWorn();
             if (hands == null) return null;
             if (BookClose.IsOpen()) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
+            // A cave door's walk has put the weapon away the same way (the right hand alone).
+            else if (CaveDoorWalk.OnFoot) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
             return hands;
         }
 
@@ -254,6 +257,7 @@ namespace ForestOverlay.Modules
             _nature = new NatureKeeper(ctx.Log);
             _nature.Install(OverlayPlugin.PluginGuid);
             _fire = new FireKeeper(ctx.Log);
+            _food = new FoodKeeper(ctx.Log);
             _fire.Install(OverlayPlugin.PluginGuid);
             _animals = new AnimalKeeper(ctx.Log);
             _greebles = new GreebleKeeper(ctx.Log);
@@ -292,7 +296,6 @@ namespace ForestOverlay.Modules
                 "After an in-place restore, enemies as after a load: the game's own family setup respawns enemies " +
                 "killed since the capture (where the game places them, not exactly where they stood), and dead " +
                 "bodies left since the capture are cleared. Nothing is spawned when the game has enemies off.");
-            ctx.Settings.Claim("game.enemies", _respawnEnemies);   // its search row (T-0958)
         }
 
         public override void Shutdown()
@@ -499,6 +502,14 @@ namespace ForestOverlay.Modules
                 if (after != null) after("capture unavailable: no player (load a game first)");
                 return;
             }
+            // A cave door is walking the player through: they are its child, held, their colliders off and
+            // mostly under the floor, and the save keeps all of it (T-2330). A checkpoint's caller waits.
+            if (CaveDoorWalk.On)
+            {
+                SetStatus("not captured: " + NoticeRules.InADoor);
+                if (after != null) after(NoticeRules.InADoor);
+                return;
+            }
             if (!_bridge.Resolve())
             {
                 SetStatus("capture unavailable: " + _bridge.Status);
@@ -589,6 +600,7 @@ namespace ForestOverlay.Modules
             public string Bushes = "", Spawned = "", Dropped = "";
             // Null until its step ran: no line rather than "none lit".
             public string Fires;
+            public string Food;
             public string Animals = "";
             public string AnimalPoses = "", AnimalZones = "", AnimalCounts = "";
             public List<string> CutBushes, Chopped, Greebles, Broken;
@@ -695,6 +707,7 @@ namespace ForestOverlay.Modules
                     p.CutBushes = _nature.CaptureCuts();
                     p.Chopped = _nature.CaptureChopped();
                     p.Fires = _fire.Capture();
+                    p.Food = _food.Capture();
                     p.Animals = _animals.Capture();
                     _animals.CaptureSpawns(out p.AnimalPoses, out p.AnimalZones, out p.AnimalCounts);
                     break;
@@ -820,6 +833,7 @@ namespace ForestOverlay.Modules
                 f.Dropped = dropped;
                 f.CutBushes = cutBushes;
                 f.Fires = p.Fires;
+                f.Food = p.Food;
                 f.Animals = p.Animals;
                 f.AnimalPoses = p.AnimalPoses; f.AnimalZones = p.AnimalZones; f.AnimalCounts = p.AnimalCounts;
                 f.Chopped = chopped;
@@ -1014,6 +1028,9 @@ namespace ForestOverlay.Modules
         {
             if (_busy) { if (after != null) after("a savestate action is still running"); return; }
             if (RefusedAtTitle("restore", after)) return;
+            // A cave door walking the player through carried on after it and threw them out (I-1170).
+            string door = CaveDoorWalk.End(Ctx.Bridge);
+            if (door.Length > 0) Ctx.Log.LogInfo("Savestate restore " + what + ": " + door + ".");
             // The game's own death in progress: its timers and cutscenes
             // carried on through the restore - the menu, the capture, the
             // hanging rope (runner maks, T-0248). Ended first; one that
@@ -1273,6 +1290,8 @@ namespace ForestOverlay.Modules
                 // Fire lit since the capture (FireKeeper, T-0419): before the
                 // bushes come back, so a copy never meets a live fire.
                 string fireNote = r.Ok ? _fire.Restore(file != null ? file.Bushes : "", file != null ? file.Fires : null) : "";
+                // How long the food on them had cooked is not in the save.
+                if (r.Ok && file != null) Ctx.Runner.StartCoroutine(Late(_food.Restore(file.Food, what)));
                 RestoreGarbage.Mark("fire");
                 // A kept animal's health, hurt skin and poison (T-0425);
                 // after the fire put-out, same world and launch only.
@@ -2373,6 +2392,8 @@ namespace ForestOverlay.Modules
                 catch (Exception ex) { stalagmites = "stalagmites: failed (" + ex.Message + ")"; }
                 Ctx.Log.LogInfo("Savestate after the load: " + (stalagmites.Length > 0 ? stalagmites : "stalagmites: nothing to do") + " (" + late + " broken as they spawned in the load).");
             }
+            // The save has none of the food on fires (FoodKeeper).
+            Ctx.Runner.StartCoroutine(Late(_food.Restore(f.Food, "after the load")));
             // A load builds the weather afresh (clear); the capture's back.
             string weatherNote = _weather.Restore(f.Weather);
             if (weatherNote.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + weatherNote + ".");
@@ -2662,7 +2683,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Refuse("savestates", "start state from a game save")) return Ctx.Run.RefusedText("Saving the game for a spot");
             return _gameSave.Start(delegate(string error)
             {
-                if (error == null) error = StartStateFromSlot(s);
+                if (error == null) error = CaveDoorWalk.On ? NoticeRules.InADoor : StartStateFromSlot(s);
                 if (done != null) done(error);
             });
         }
@@ -3117,6 +3138,8 @@ namespace ForestOverlay.Modules
             // door) is replayed by the restore; a teleport cannot.
             if (f.CutsceneAt >= 0f) return "its start state was captured in a cutscene";
             if (!_player.Has) return "the player's state was not taken";
+            // The door has already told the game another cave, which the start state's file puts right.
+            if (CaveDoorWalk.On) return "a cave door was walking the player through";
 
             // A replay ends before this touches the world, as for a restore: it puts back the lifts it moved (T-1368).
             ReplayEnemies.StateRestored();

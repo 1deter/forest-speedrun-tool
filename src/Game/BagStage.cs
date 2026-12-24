@@ -268,9 +268,13 @@ namespace ForestOverlay.Game
         private bool _allMeshes;
         private int _layer;
 
+        /// The blood effect of the copied camera, for Game/ScreenFxShow; null = none.
+        public Behaviour Blood { get; private set; }
+
         /// The inventory's camera with its picture effects and nothing else.
         private string Eyes(GameObject bag, Camera eyes)
         {
+            Blood = null;
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(eyes.gameObject, _root.transform);
             go.name = "ForestOverlay_InventoryCamera";
             go.tag = "Untagged";
@@ -298,10 +302,27 @@ namespace ForestOverlay.Game
                 : eyes.transform.position;
             go.transform.rotation = eyes.transform.rotation;
             cam.targetTexture = null;
+            try { Blood = BloodOf(go); }
+            catch (Exception e) { _log.LogWarning("Replay inventory: the runner's blood is not drawn over it, " + e.GetType().Name + ": " + e.Message); }
             cam.enabled = true;   // with its object
             go.SetActive(true);
             _log.LogInfo("Replay inventory: camera copied, field of view " + cam.fieldOfView.ToString("F0") + ", depth " + cam.depth.ToString("F0") + ", effects:" + (kept.Length > 0 ? kept : " none") + ".");
             return null;
+        }
+
+        /// The copy's blood effect, off. The script that switches it is not copied; ScreenFxShow does it. Its Start
+        /// makes its material (IL), which would come after the first picture. The fade would be the player's own, twice.
+        private static Behaviour BloodOf(GameObject eyes)
+        {
+            Behaviour blood = eyes.GetComponent("BleedBehavior") as Behaviour;
+            if (blood == null) return null;
+            blood.enabled = false;
+            MethodInfo start = blood.GetType().GetMethod("Start", Inst, null, Type.EmptyTypes, null);
+            FieldInfo fades = blood.GetType().GetField("autoFadeOut", Inst);
+            if (start == null || fades == null) throw new MissingMemberException("BleedBehavior", start == null ? "Start" : "autoFadeOut");
+            fades.SetValue(blood, false);
+            start.Invoke(blood, null);
+            return blood;
         }
 
         private static bool Draws(Type script)

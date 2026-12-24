@@ -536,14 +536,16 @@ namespace ForestOverlay.Modules
         {
             CommunityModule.WebEntry ask = e;
             Ask("Remove the downloaded copy?", "'" + e.Spot.Name + "' and its start.", "Remove",
-                delegate
-                {
-                    Segment copy = OnlineCopy(ask.Spot.Id);
-                    if (ReferenceEquals(_selected, copy)) _selected = null;
-                    if (ReferenceEquals(_current, copy)) _current = null;
-                    _community.WebRemove(ask);
-                    RebuildVisible();
-                });
+                delegate { RemoveCopy(ask); });
+        }
+
+        private void RemoveCopy(CommunityModule.WebEntry e)
+        {
+            Segment copy = OnlineCopy(e.Spot.Id);
+            if (ReferenceEquals(_selected, copy)) _selected = null;
+            if (ReferenceEquals(_current, copy)) _current = null;
+            _community.WebRemove(e);
+            RebuildVisible();
         }
 
         // --- the bottom line --------------------------------------------------------------------------

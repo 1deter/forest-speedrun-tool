@@ -1,0 +1,10 @@
+load 2 13.2 s priv 3048 True [] 0
+load 3 13.4 s priv 3190 True [] 0
+load 4 14.2 s priv 3302 True [] 0
+load 5 14.4 s priv 3442 True [] 0
+s3at5 01G maxdt 9 cave 1.505 end 6.027/6.027 CTL 6.035 run 6.035 game 6.035 spikes [(1054, 1.66), (1098, 2.71)] priv 3456 n 2915
+load 6 15.3 s priv 3570 True [] 0
+load 7 15.5 s priv 3709 True [] 0
+load 8 15.9 s priv 3839 True [] 0
+load 9 16.5 s priv 3968 True [] 0
+s3at9 01G maxdt 9 cave 1.502 end 6.027/6.027 CTL 6.040 run 6.040 game 6.040 spikes [(1507, 1.66), (1568, 3.17)] priv 3992 n 2454

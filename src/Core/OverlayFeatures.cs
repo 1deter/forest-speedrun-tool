@@ -47,7 +47,6 @@ namespace ForestOverlay.Core
             public void Declare(SettingsRegistry settings, int i)
             {
                 settings.Tick(null, SettingGroups.Features, 10 + i, "features." + FeatureSet.Key(_f), FeatureSet.Name(_f), On, Set).Shown(PackLoaded);
-                settings.Claim("features." + FeatureSet.Key(_f), _all._entries[(int)_f]);   // its search row (T-0958)
             }
 
             private bool On() { return _all.On(_f); }
@@ -95,12 +94,6 @@ namespace ForestOverlay.Core
         public static bool ShowsAny(OverlayFeatures f, int features)
         {
             return f == null || f.Set.ShowsAny(features, PracticePack.Loaded);
-        }
-
-        /// Null-safe FeatureSet.ConfigShows.
-        public static bool ConfigShows(OverlayFeatures f, string section, string key)
-        {
-            return f == null || f.Set.ConfigShows(section, key, PracticePack.Loaded);
         }
 
         /// The Dev build's Developer tab: Timing's, or Views' for its recordings.

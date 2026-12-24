@@ -1,0 +1,342 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // Bushes, saplings and trees that burn during a timed run, for the
+    // replay (T-2292; the run file). Only reads the game. What it finds goes
+    // the way of Game/WorldWatch's changes, as marks of their own (Data/WorldSet):
+    //
+    //   flame|<prefab>       one flame at its place, "lit" until "gone"
+    //   burn|<name>          the plant, how far it has burnt (Data/BurnState)
+    //   bush|<name>|gone     burnt down and taken away, as if cut
+    //
+    // IL (docs/game-notes.md *Fire, and what a Quick load leaves of it* and
+    // *Burning plants, flame by flame*): Ignite sets a plant alight, BurnPoint takes one
+    // flame after another from the pool, each with fuel of its own;
+    // FinishedBurning ends it (FireDamageTree has one of its own, which only
+    // stops). Burn lets go of the plant's scene object just before Ignite, so
+    // its name is read in Burn's prefix. The pieces of a burnt bush fly as a
+    // cut one's do: Game/PartTable.
+    //
+    // The ends are looked for, not hooked: a flame or a plant can stop in
+    // many ways (its fuel, the distance, a restore, a load), and all of them
+    // leave it off, unparented or destroyed. Nothing burns = nothing is read.
+    // ------------------------------------------------------------------
+    public static class BurnWatch
+    {
+        private sealed class Plant
+        {
+            public Component Fire;            // the game's FireDamage
+            public int Id;
+            public string Name;               // null: its scene object is not known
+            public Vector3 P;
+            public bool Tree;
+            public BurnState Said;            // the last mark, and when
+            public float SaidAt, LastUsed;
+            public bool Look;                 // new flames may be on it
+        }
+
+        private struct Flame
+        {
+            public Component Fire;            // the game's FireParticle
+            public Transform At;
+            public Plant Of;
+            public string Name;
+            public Vector3 P;
+        }
+
+        private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private const int MostPlants = 200, MostFlames = 800;
+
+        private static readonly List<Plant> Plants = new List<Plant>();
+        private static readonly List<Flame> Flames = new List<Flame>();
+        private static readonly Dictionary<GameObject, string> Names = new Dictionary<GameObject, string>();
+
+        private static ManualLogSource _log;
+        private static Harmony _harmony;
+        private static FieldInfo _lodBase, _points, _pointFlame, _myWhole, _destroys;
+        private static Func<object, bool> _burning;
+        private static Func<object, float> _used;
+        private static Func<object, object> _parent;
+        private static Type _tree;
+        private static bool _said;
+        // From Burn's prefix to the Ignite it calls.
+        private static object _letGo;
+        private static string _letGoName;
+        private static Vector3 _letGoAt;
+
+        public static void Install(ManualLogSource log, string harmonyId)
+        {
+            _log = log;
+            string missing = "";
+            int hooks = 0;
+            try
+            {
+                Type fire = PartTable.FindType("FireDamage"), flame = PartTable.FindType("FireParticle");
+                _tree = PartTable.FindType("FireDamageTree");
+                if (fire != null)
+                {
+                    _lodBase = fire.GetField("LodBase", Inst);
+                    _points = fire.GetField("FirePoints", Inst);
+                    _myWhole = fire.GetField("FuelSeconds", Inst);
+                    _destroys = fire.GetField("DestroyWhenComplete", Inst);
+                    PropertyInfo burning = fire.GetProperty("isBurning", Inst | BindingFlags.DeclaredOnly), used = fire.GetProperty("usedFuelSeconds", Inst | BindingFlags.DeclaredOnly);
+                    _burning = burning != null && burning.PropertyType == typeof(bool) ? FastField.InstanceProperty<bool>(burning) : null;
+                    _used = used != null && used.PropertyType == typeof(float) ? FastField.InstanceProperty<float>(used) : null;
+                }
+                Type point = _points != null && _points.FieldType.IsArray ? _points.FieldType.GetElementType() : null;
+                _pointFlame = point != null ? point.GetField("particleSystem", Inst) : null;
+                FieldInfo parent = flame != null ? flame.GetField("Parent", Inst) : null;
+                _parent = parent != null && !parent.FieldType.IsValueType ? FastField.Instance<object>(parent) : null;
+                if (fire == null || _burning == null || _used == null || _myWhole == null || _myWhole.FieldType != typeof(float)) missing += " FireDamage's members";
+                if (_pointFlame == null || _parent == null) missing += " the flames' members";
+                if (_lodBase == null) missing += " FireDamage.LodBase";
+                if (_burning != null && _used != null && _myWhole != null && _myWhole.FieldType == typeof(float))
+                {
+                    _harmony = new Harmony(harmonyId + ".burnwatch");
+                    hooks += Patch(fire, "Burn", "BurnPrefix", null, ref missing);
+                    hooks += Patch(fire, "Ignite", null, "IgnitePostfix", ref missing);
+                    hooks += Patch(fire, "BurnPoint", null, "PointPostfix", ref missing);
+                    hooks += Patch(fire, "FinishedBurning", "FinishedPrefix", null, ref missing);
+                }
+            }
+            catch (Exception e) { missing += " " + e.GetType().Name + ": " + e.Message; }
+            if (log != null) log.LogInfo("Replay fires: watching what burns (" + hooks + " hook(s))" + (missing.Length > 0 ? ", not found:" + missing : "") + ".");
+        }
+
+        // Whatever each of them takes: the hooks ask for the plant alone.
+        private static int Patch(Type t, string name, string prefix, string postfix, ref string missing)
+        {
+            int n = 0;
+            MethodInfo[] all = t.GetMethods(Inst | BindingFlags.DeclaredOnly);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i].Name != name || all[i].IsAbstract) continue;
+                _harmony.Patch(all[i], Mine(prefix), Mine(postfix));
+                n++;
+            }
+            if (n == 0) missing += " " + t.Name + "." + name;
+            return n;
+        }
+
+        private static HarmonyMethod Mine(string name)
+        {
+            return name != null ? new HarmonyMethod(typeof(BurnWatch).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)) : null;
+        }
+
+        public static void Uninstall()
+        {
+            Plants.Clear();
+            Flames.Clear();
+            Names.Clear();
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+            _harmony = null;
+        }
+
+        /// The clock starts: what burns already is in the run from its first moment.
+        public static void Begin()
+        {
+            float now = Time.unscaledTime;
+            for (int i = 0; i < Plants.Count; i++)
+            {
+                Plant p = Plants[i];
+                // One lit a moment ago is told already: said again as it is now, it is the same fire.
+                if (Lives(p)) Say(p, _used(p.Fire), 1f, now);
+            }
+            for (int i = 0; i < Flames.Count; i++) if (Burns(Flames[i])) Tell(Flames[i], WorldMark.Lit, now);
+        }
+
+        /// Each frame. `told`: a run records (or is about to), else only what has ended is forgotten.
+        public static void Tick(bool told)
+        {
+            if (Plants.Count == 0 && Flames.Count == 0) { if (Names.Count > 0) Names.Clear(); return; }
+            try { Look(told); }
+            catch (Exception e)
+            {
+                if (!_said && _log != null) _log.LogWarning("Replay fires: a look at what burns failed, " + e.GetType().Name + ": " + e.Message);
+                _said = true;
+                Plants.Clear();
+                Flames.Clear();
+            }
+        }
+
+        private static void Look(bool told)
+        {
+            float now = Time.unscaledTime;
+            for (int i = Flames.Count - 1; i >= 0; i--)
+            {
+                if (Burns(Flames[i])) continue;
+                if (told) Tell(Flames[i], WorldMark.Gone, now);
+                Flames.RemoveAt(i);
+            }
+            for (int i = Plants.Count - 1; i >= 0; i--)
+            {
+                Plant p = Plants[i];
+                if (!Lives(p))
+                {
+                    if (told && p.Name != null) WorldWatch.Tell(WorldMark.Burn, p.Name, WorldMark.Gone, p.P, now);
+                    Plants.RemoveAt(i);
+                    continue;
+                }
+                if (p.Look) NewFlames(p, now, told);
+                float used = _used(p.Fire);
+                // It stands while the game does, and goes on with it.
+                if (Mathf.Abs(used - p.Said.UsedAt(now - p.SaidAt)) > BurnState.Off) Say(p, used, used > p.LastUsed ? 1f : 0f, told ? now : -1f);
+                p.LastUsed = used;
+            }
+        }
+
+        private static bool Lives(Plant p)
+        {
+            return p.Fire != null && p.Fire.gameObject.activeInHierarchy && _burning(p.Fire);
+        }
+
+        // Its own still, where it was lit: the pool may have handed it to another plant, or to another of its points.
+        private static bool Burns(Flame f)
+        {
+            return f.At != null && f.At.gameObject.activeInHierarchy && ReferenceEquals(_parent(f.Fire), f.Of.Fire) && (f.At.position - f.P).sqrMagnitude < 0.01f;
+        }
+
+        // `at` below 0: nothing is told, only kept.
+        private static void Say(Plant p, float used, float rate, float at)
+        {
+            p.Said.Used = p.LastUsed = used;
+            p.Said.Whole = (float)_myWhole.GetValue(p.Fire);
+            p.Said.Rate = rate;
+            p.SaidAt = at < 0f ? Time.unscaledTime : at;
+            if (at >= 0f && p.Name != null && p.Said.Whole > 0f) WorldWatch.Tell(WorldMark.Burn, p.Name, p.Said.Write(), p.P, at);
+        }
+
+        private static void Tell(Flame f, string state, float at)
+        {
+            WorldWatch.Tell(WorldMark.Flame, f.Name, state, f.P, at);
+        }
+
+        private static void NewFlames(Plant p, float now, bool told)
+        {
+            p.Look = false;
+            Array points = _pointFlame != null && _parent != null ? _points.GetValue(p.Fire) as Array : null;
+            for (int i = 0; points != null && i < points.Length && Flames.Count < MostFlames; i++)
+            {
+                object point = points.GetValue(i);
+                Component c = point != null ? _pointFlame.GetValue(point) as Component : null;
+                // A point keeps the flame that ran out, and the pool may have given that to another plant.
+                if (c == null || !c.gameObject.activeInHierarchy || !ReferenceEquals(_parent(c), p.Fire)) continue;
+                bool known = false;
+                for (int k = 0; k < Flames.Count && !known; k++) known = ReferenceEquals(Flames[k].Fire, c);
+                if (known) continue;
+                Flame f;
+                f.Fire = c;
+                f.At = c.transform;
+                f.Of = p;
+                f.P = f.At.position;
+                f.Name = NameOf(c.gameObject);
+                Flames.Add(f);
+                if (told) Tell(f, WorldMark.Lit, now);
+            }
+        }
+
+        // Each name read is a new string; the pool's flames are the same few.
+        private static string NameOf(GameObject g)
+        {
+            string name;
+            if (!Names.TryGetValue(g, out name)) Names[g] = name = PropSet.KindOf(g.name);
+            return name;
+        }
+
+        private static Plant Of(object fire)
+        {
+            for (int i = 0; i < Plants.Count; i++) if (ReferenceEquals(Plants[i].Fire, fire)) return Plants[i];
+            return null;
+        }
+
+        /// The scene object of a burning view that has let go of it, for a bush cut while it burns; false for none.
+        public static bool SceneOf(Component view, out string name, out Vector3 p)
+        {
+            for (int i = 0; view != null && i < Plants.Count; i++)
+            {
+                Plant k = Plants[i];
+                if (k.Tree || k.Name == null || k.Fire == null) continue;
+                if (!k.Fire.transform.IsChildOf(view.transform) && !view.transform.IsChildOf(k.Fire.transform)) continue;
+                name = k.Name;
+                p = k.P;
+                return true;
+            }
+            name = null;
+            p = Vector3.zero;
+            return false;
+        }
+
+        // Read-only; none of these throws into the game.
+        private static void BurnPrefix(object __instance)
+        {
+            _letGo = null;
+            try
+            {
+                Component lod = _lodBase != null ? _lodBase.GetValue(__instance) as Component : null;
+                if (lod == null) return;
+                bool tree;
+                _letGoName = WorldWatch.SceneName(lod, out tree);
+                _letGoAt = lod.transform.position;
+                _letGo = __instance;
+            }
+            catch (Exception) { }
+        }
+
+        private static void IgnitePostfix(object __instance)
+        {
+            try
+            {
+                Component fire = __instance as Component;
+                if (fire == null || Plants.Count >= MostPlants || !_burning(fire) || Of(fire) != null) return;
+                Plant p = new Plant();
+                p.Fire = fire;
+                p.P = fire.transform.position;
+                p.Tree = _tree != null && _tree.IsInstanceOfType(fire);
+                p.Look = true;
+                Component lod = _lodBase != null ? _lodBase.GetValue(fire) as Component : null;
+                if (lod == null && p.Tree) lod = WorldWatch.TreeLod(fire);
+                if (lod != null)
+                {
+                    p.Name = WorldWatch.SceneName(lod, out p.Tree);
+                    p.P = lod.transform.position;
+                }
+                else if (ReferenceEquals(_letGo, fire))
+                {
+                    p.Name = _letGoName;
+                    p.P = _letGoAt;
+                }
+                Plants.Add(p);
+                Say(p, _used(fire), 1f, WorldWatch.Recording ? Time.unscaledTime : -1f);
+            }
+            catch (Exception) { }
+            _letGo = null;
+        }
+
+        private static void PointPostfix(object __instance)
+        {
+            Plant p = Of(__instance);
+            if (p != null) p.Look = true;
+        }
+
+        // The base class's alone: a tree's own only stops.
+        private static void FinishedPrefix(object __instance)
+        {
+            try
+            {
+                Plant p = Of(__instance);
+                if (p == null || p.Tree || p.Name == null || !WorldWatch.Recording) return;
+                if (_destroys != null && (bool)_destroys.GetValue(__instance)) WorldWatch.Tell(WorldMark.Bush, p.Name, WorldMark.Gone, p.P, Time.unscaledTime);
+            }
+            catch (Exception) { }
+        }
+    }
+}

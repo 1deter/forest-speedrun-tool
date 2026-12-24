@@ -128,18 +128,24 @@ namespace ForestOverlay.Modules
                 MenuRows.Text(r, PageWords[i], PracticeMock.PageWordSize, TextAnchor.MiddleLeft, on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, false);
                 if (on) MenuRows.Fill(new Rect(r.x, y + PageRowH - 1f, aw, 2f), MenuRows.Yellow);
                 if (!on && MenuRows.Click(r))
-                {
-                    _page = (SpotPage)i;
-                    _listFirst = 0;
-                    _onFirst = 0;
-                    // a spot of the other page is not the picked one (LOCAL holds no website copy; ONLINE has its own pick)
-                    if (_selected != null && SegmentLibrary.IsCommunity(_selected) != (_page == SpotPage.Online)) _selected = null;
-                    if (_page == SpotPage.Online && _selected == null) _selected = OnlineLocal(_onId);   // still the picked one there
-                    if (_page == SpotPage.Online && _community != null) _community.ImportViewOpened();
-                    RebuildVisible();
-                }
+                    ShowPage(i);
                 x += aw + MenuFrame.SubGap;
             }
+        }
+
+        public override string[] PageNames() { return new[] { "local", "online" }; }
+
+        public override void ShowPage(int page)
+        {
+            if ((int)_page == page) return;
+            _page = (SpotPage)page;
+            _listFirst = 0;
+            _onFirst = 0;
+            // a spot of the other page is not the picked one (LOCAL holds no website copy; ONLINE has its own pick)
+            if (_selected != null && SegmentLibrary.IsCommunity(_selected) != (_page == SpotPage.Online)) _selected = null;
+            if (_page == SpotPage.Online && _selected == null) _selected = OnlineLocal(_onId);   // still the picked one there
+            if (_page == SpotPage.Online && _community != null) _community.ImportViewOpened();
+            RebuildVisible();
         }
 
         // --- the pane: the name row, the rule, the TIMES | EDIT pages (T-0896, mock rev 9) ---------------

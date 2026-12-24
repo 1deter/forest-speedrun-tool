@@ -190,6 +190,9 @@ namespace ForestOverlay.Game
         }
 
         // The Rewired player (Input.player), rebound if the game replaces it.
+        /// The game's input player was there when it was last asked for.
+        public static bool PlayerBound { get { return _boundPlayer != null; } }
+
         private static bool BindPlayer()
         {
             if (_playerField == null || _mButton == null) return false;

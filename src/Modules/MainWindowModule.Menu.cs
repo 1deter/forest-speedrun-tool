@@ -18,9 +18,8 @@ namespace ForestOverlay.Modules
     // bottom left and the tab's footer (the Runs tab's two switches) on the
     // same line at the right. One left edge, 72 units in, for all of it.
     //
-    // It draws in Window mode only; the Panels and Search modes, the HUD
-    // editor and the one-time question keep their own looks (a window over
-    // the game). F2 pauses the game first (Game/PauseMenuEntry.OpenByHotkey)
+    // The HUD editor and the one-time question keep their own looks (a
+    // window over the game). F2 pauses the game first (Game/PauseMenuEntry.OpenByHotkey)
     // so no click reaches the game; BACK / Esc / F2 close the menu and
     // unpause, or - opened from the pause menu's OVERLAY entry - go
     // back to its list.
@@ -31,14 +30,11 @@ namespace ForestOverlay.Modules
         private bool _multiplayer;
         private int _mpFrame;
 
-        /// True while the fullscreen menu is the open window's look.
-        public bool FullscreenMenu { get { return PanelOpen && _fullscreenNow; } }
-
         // Opening: F2 and the per-feature hotkeys pause the game first, so the menu is a real pause
         // (single player; multiplayer keeps time running and the title row says so).
         private void OpenWindow()
         {
-            if (Mode == UiMode.Window && _pauseEntry != null && _pauseEntry.OpenByHotkey()) return;
+            if (_pauseEntry != null && _pauseEntry.OpenByHotkey()) return;
             TogglePanel();
         }
 
@@ -90,10 +86,11 @@ namespace ForestOverlay.Modules
         // The gamepad (T-0700): B is Esc's one level back, an open list has Up / Down / A, else the open tab.
         private void TickPad()
         {
-            if (!PanelOpen || !_fullscreenNow || _search || !Host.UiVisible) return;   // hidden by the show / hide key: nothing moves unseen
+            if (!PanelOpen || !_fullscreenNow || !Host.UiVisible) return;   // hidden by the show / hide key: nothing moves unseen
             Game.PadInput.Poll(Ctx.Log);
             PadKey k = Game.PadInput.Take();
             if (k == PadKey.None) return;
+            if (Ctx.Commands.LineOpen()) { if (k == PadKey.Back) Ctx.Commands.CloseLine(); return; }   // nothing behind the line moves
             if (k == PadKey.Back) { if (_pauseEntry != null) _pauseEntry.PadBack(); return; }
             if (Dropdown.PadStep(k) || ModalOn) return;
             List<OverlayModule> tabs = Host.Tabs();
@@ -129,7 +126,7 @@ namespace ForestOverlay.Modules
             FeatureKeys();   // ENTER / A while the box is on, the practice file only (T-0786)
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (MenuBox != null && MenuBox.BoxOpen) MenuBox.BoxKeys();   // a module's box: ENTER / CTRL V, focused or not (T-1010)
-            if (!_search && !ModalOn)   // the open tab's own keys too, whatever window has the focus (T-0696); not under the first-open box, which is modal (T-0786, T-0911)
+            if (!ModalOn)   // the open tab's own keys too, whatever window has the focus (T-0696); not under the first-open box, which is modal (T-0786, T-0911)
             {
                 List<OverlayModule> tabs = Host.Tabs();
                 if (_active < tabs.Count) tabs[_active].MenuKeysOutsideWindow();
@@ -312,6 +309,7 @@ namespace ForestOverlay.Modules
 
         private void DrawBoxAloneContents(int id)
         {
+            if (Host.InputTaken()) return;
             WinPx.K = _f;
             try
             {
@@ -331,7 +329,6 @@ namespace ForestOverlay.Modules
             if (MenuBox != null && MenuBox.BoxOpen) MenuBox.BoxKeys();
             EscLeavesBox();
             EscGoesBack();
-            EnsureStyles();
             float sw = MenuFrame.Width(Screen.width, Screen.height);
             float L = MenuFrame.Margin, R = sw - L, cw = R - L;
             MStyle(15, TextAnchor.MiddleLeft);   // (re)builds the styles
@@ -386,7 +383,7 @@ namespace ForestOverlay.Modules
                 }
 
                 // --- the tab's area; a tab taller than it scrolls inside it (the tabs' own scroll views) ---
-                // A tab that insets its own content by the old window's padding is pulled onto the one left edge (T-0628).
+                // A tab that insets its own content is pulled onto the one left edge (T-0628).
                 float inset = tabs[_active].MenuInset;
                 float bodyTop = tabs[_active].MenuBodyTop;
                 Rect body = new Rect(L - inset, MenuFrame.ContentTop + bodyTop, cw + inset, MenuFrame.ContentHeight - bodyTop);
@@ -396,7 +393,7 @@ namespace ForestOverlay.Modules
                 // The first-open box is modal (T-0786): the page under it is drawn dimmed on a repaint
                 // only (T-0812: no click, wheel or key reaches it), the tabs are dead and BACK is hidden.
                 bool boxOn = FeatureBoxOn, moduleBox = !boxOn && MenuBox != null && MenuBox.BoxOpen;
-                if (boxOn || moduleBox) DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), false);
+                if (boxOn || moduleBox) DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height));
                 else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
                 WinPx.EndGroup();
                 if (moduleBox) MenuBox.DrawBox(sw, MenuFrame.Height);   // a module's box over the whole frame, its shade its own (T-1010)

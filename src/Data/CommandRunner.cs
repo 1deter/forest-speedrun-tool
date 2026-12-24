@@ -30,6 +30,8 @@ namespace ForestOverlay.Data
             {
                 if (parts[i].Text.Trim().Length == 0) continue;
                 CommandRead r = reader().Read(parts[i].Text, 0, false);
+                string renamed = r.Faults.Count > 0 ? SettingNames.Renamed(parts[i].Text) : null;
+                if (renamed != null) r = reader().Read(renamed, 0, false);
                 if (r.Faults.Count > 0) return Stop(outcomes, r.Faults[0].Text);
                 if (r.Missing != null) return Stop(outcomes, r.Cmd.Name + " needs " + r.Missing.Shown);
                 if (r.Cmd.Own)

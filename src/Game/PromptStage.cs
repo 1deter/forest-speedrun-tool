@@ -184,6 +184,9 @@ namespace ForestOverlay.Game
                 PromptPicture p = _set.Pictures[q.Picture];
                 Material look = ActorReplica.MaterialNamed(p.Material);
                 if (look == null) Say("the picture's material '" + p.Material + "' is not in the game here");
+                // Which of them the run had is not known; one may be made larger (I-1197).
+                else if (ActorReplica.SeveralNamed(p.Material) && _twins.Add(p.Material))
+                    _log.LogInfo("Replay prompts: the game has more than one material '" + p.Material + "'; one of them is shown.");
                 if (c.Picture == null)
                 {
                     c.Picture = new GameObject("ForestOverlay_PromptPicture");
@@ -207,6 +210,8 @@ namespace ForestOverlay.Game
             at.rotation = new Quaternion(q.PictureTurn.X, q.PictureTurn.Y, q.PictureTurn.Z, q.PictureTurn.W);
             at.localScale = q.PictureSize;
         }
+
+        private readonly HashSet<string> _twins = new HashSet<string>();   // said
 
         private readonly Dictionary<int, Mesh> _meshes = new Dictionary<int, Mesh>();
 

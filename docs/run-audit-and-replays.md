@@ -146,13 +146,13 @@ unknown lines, old runs parse with empty tracks; tested in
 `ReplayMarksTests`):
 - `e|t|kind|x|y|z|detail` - what the runner did, in the run audit's kinds
   (`Data/RunAudit`, so labels and groups match the attempt log). Sources
-  (`Modules/PracticeRunModule.Replay`): `Ctx.Events`' general names
+  (`Game/EventMarker`, in the run file since T-1690): `Ctx.Events`' general names
   (caves, clothing, passengers, ropes, keycard doors, the endgame, and the
   bus events from `Game/AuditWatch` - built, crafted, used, kills, hits,
   trees, bombs, sleep, story, endgame area - and rides; the mapping is
-  `Data/ReplayMarks.KindFor`), the pause menu (`AuditWatch.PauseOpen` /
+  `Data/EventMarks.KindFor`), the pause menu (`AuditWatch.PauseOpen` /
   `PauseToggles`, every run) and deaths (`DeathHooks.Deaths`). At most
-  2,000 a run.
+  2,000 a run, deaths and pauses beyond that too.
 - `b|t|state|kind|x|y|z|rx|ry|rz|cx|cy|cz|sx|sy|sz` - a blueprint placed
   or a structure finished: place, rotation, and its box in its own frame
   from the blueprint's meshes (`Game/BuildWatch`, read-only prefixes on

@@ -1250,7 +1250,7 @@ All in `PlayerStats` (IL):
 | `CheckDeath` | Returns under `Cheats.GodMode`. `Health <= 0` and not `Dead`: swimming → `DeathInWater`, else `Dead = true` → `FallDownDead`. Called from `Hit`, `Explosion` |
 | `HitShark(int)` | Never asks `Cheats.GodMode`: 55 a bite, and at `Health < 1` calls `DeathInWater` itself, past `CheckDeath` (IL, 2026-12-22, T-0451). Sent by `Fish.OnTriggerEnter`. With god mode on `Update` puts health back to 100 every frame, so only two bites in one frame kill |
 | `Fell` | `Health -= 200`; if `<= 0`, `Dead = true` → `KillPlayer`. No IL callers — sent by name, from fall triggers |
-| `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112) |
+| `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112). Outside `Hit` it also calls `setSkinDamage` (blood on the player's skin), plays the hit's or block's sound and clears `currentAttacker` (IL) |
 | `CheckStats` / `RechargeHealth` | **The last stand re-arms**: `CheckStats` (every 2 s) starts `Invoke("RechargeHealth", 12)` while `Health <= 10` (not while `Run`); it sets `Health = 11` (`HealthTarget` stays). 11 is above the grey zone, so the next would-be-lethal enemy hit is clamped to 1 again. Bridge 2026-10-08 (T-0044, god mode off, `hitFromEnemy 28` calls): 100 -> 72 -> 44 -> 16 -> 1, 12-14 s later 11, another 28 -> 1, alive. Only a hit while `Health <= 10` kills - why "the bar was empty, then I died a few hits later" (author, Megan fight, 2026-09-27): Megan hits for 28 (live) |
 | `DeathInWater(int)` | drowning (`CheckDeath` hands it 0) or a shark's kill (`HitShark` hands it the bite's 55), no other caller; `Dead` stays unset in single player; `Invoke("KillMeFast", 7)` — **always** a real death |
 | `KillMeFast` | death animation, `Invoke("GameOver", …)`, `KillPlayer` |
@@ -1269,7 +1269,11 @@ cold), `Explosion(float, bool)`, `Bleed` and `HitShark`; only `Fell` (-200) and 
 spend armour, show blood and can infect. `Health` climbs to `HealthTarget` at 0.5 a second.
 
 **The blood overlay** is `BleedBehavior`: static `BloodAmount`, faded in
-`Update` by an amount scaled by static `BloodReductionRatio`.
+`Update` by an amount scaled by static `BloodReductionRatio`. What it draws is a value of its
+own, `prevBloodAmount`, moved towards `BloodAmount` (through `minBloodAmount`, `minAlpha`,
+`maxAlpha`) in `OnRenderImage` by `updateSpeed` 20 x `Time.deltaTime`: at time scale 0 it
+stands still, and it is kept while the effect is off (IL, 2026-12-24, I-1196). Thirst's damage
+in `PlayerStats.Update` calls `Hit` and then adds 0.6 itself; `KnockOut` adds 1.
 `PlayerStats.Awake` resets them to `0` / `1`; `KillPlayer` sets the ratio to
 3, `hitFallDown` to 1.
 
@@ -3881,7 +3885,12 @@ trigger where `Ignore` finds nothing.
 **Bushes.** `Pool_Bushes/GreenBush_High(Clone)` (layer 12 `treeSmall`, tag
 `SmallTree`, `BushDamage`, `touchBendingCollisionGS`) carries a trigger
 `SphereCollider` on its root (tag `SmallTree`, not `jumpObject`); the
-Mid view had none within 1.2 m.
+Mid view had none within 1.2 m. It bends for a collider with an enabled
+`touchBendingPlayerListener` on its own object, taking `Player_Speed` (1 = 8 m/s)
+and `Player_Direction` once, at the entry, and lets go only on its exit; one tagged
+`Target`, `Multisled`, `SLTier1` to `3` or `structure` cuts it down (IL,
+2026-12-24, tasks/notes/T-2153-answers.md). Layer 1 `TransparentFX` meets only
+layers 3, 6, 7 and 11 to 13.
 
 **Cave walls far off.** Arriving in Cave 6 from the surface, its back
 wall seen from 29 m is a coarser mesh: +-17 cm off the full mesh along
@@ -4323,7 +4332,8 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   the grid that is in no dictionary is never expired by the game.
 - **Signatures** (live read 2026-12-20, T-1020): `PlayerInventory.Open(IItemStorage)`
   (one parameter; a lookup with no parameters misses it), `Close()`. Open turns
-  `LocalPlayer.MainCam` off; Unity drops the grass patches once no camera has
+  `LocalPlayer.MainCam` off (only `enabled`, and with it `Camera.main` is null until `Close`, but for our opt-in camera hold:
+  what reads the player's camera meanwhile takes `DrawTarget.PlayerCamera`, I-1205); Unity drops the grass patches once no camera has
   drawn the terrain (layer 26) for ~100 frames and rebuilds them on the next
   draw (~128 ms). The inventory is drawn by `INVENTORY/BackPackVisuals/Camera/Camera`
   (depth 20, clears with a colour, layer 23 only).
@@ -4934,6 +4944,15 @@ collider within `FireSpread` m. Who answers:
 - **The player** - `PlayerStats.Burn`: `IsLit`, `PlayerFlames`,
   `InvokeRepeating("HitFire", 0, 3)`, `Invoke("StopBurning", 10)`.
 
+**Burning plants, flame by flame** (IL, tasks/notes/T-2292-answers.md on claude/project-thread-zj7gso, 2026-12-24):
+`Ignite` lights the one of `FirePoints` nearest to the fire; a pass every `SpreadInterval` + 0 to 1 s lets each lit
+point light its nearest unlit one (`BurnPoint`: the pool's flame at the point's `Position`, upright, no parent, no size).
+Each `FireParticle` has fuel of its own and goes back to the pool at once, without a fade. `BurnMaterial`
+replaces the shared material of the `Renderer` beside the `FireDamage` (not if `Structure`), `AdditionalBurnMaterials`
+are more such pairs; `_BurnAmount` is written to their property blocks, used seconds / `FuelSeconds`, up to 0.99.
+`FinishedBurning` is virtual and `FireDamageTree`'s own does not call the base. Lit by a neighbour, a plant keeps its
+scene object, so distance can send its view back half burnt (the fire stops, the used seconds stay on the view).
+
 **After a Quick load** (live: each one captured, lit, restored):
 
 | Lit since the capture | Left by the Quick load |
@@ -5250,6 +5269,9 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   and `BillBoardSleep`, a MeshRenderer with `SheenBillboard` and a nameless mesh, on
   the object their key stands on; they come and go with it. Live lists:
   tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
+- A `SheenBillboard` sets no size, turn or material of its own: all corners of its quad lie at one
+  point and the shader sizes it from the global vector `_SheenGlobals`, which
+  `SheenBillboardSettings.Update` sets every frame. What else the shader uses is not known (I-1197).
 - The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
   in the building, with no key at it (seen in game 2026-12-23).
 - A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`
@@ -6412,7 +6434,7 @@ showed two sweeps), and a scene that unloads while it waits should be gone
 before the walk (live, v0.24.501: a sweep by hand 10 s later frees
 nothing). In 5 of 11 entries the first walk was over 2 frames before the
 second call, so the first now leaves it to a call already queued (T-2090;
-that it is queued by then is read from the frames, live proof owed);
+live, d164887a2: queued by then in 11 of 11 entries, one frame each);
 until T-1713 the overlay's merge swept once more after
 it: two frames of 361-369 ms next to each other (PC, 2026-12-23).
 **Leaving**: `CaveOptimizer.Update` queues
@@ -7286,6 +7308,22 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `wx-q1/q2` in the bridge folder. Put back by `Game/WeatherKeeper`
   (`weather` savestate header). `Wind` and `TerrainWetness` (which ease
   with `Raining`) have no live instance in the forest scene.
+- **What is saved and runs by the engine's time, not the game's clock** (IL,
+  2026-12-24, not seen live; whole: tasks/notes/T-2151-answers.md, and what the
+  `WorkScheduler` runs: tasks/notes/T-2010-read1.md):
+  - `TheForest.Buildings.World.RainCollector`: `RainCheck` (scheduler) takes off
+    `WaterSource._amount` what the clock's time since `_lastUpdateTime` costs, and sets
+    `enabled` = raining, whoever started the rain; `Update` then adds water.
+  - `Fire2._fuel`: down in `Update` alone. `FireStand`, `Fire`: `Drain` every 4 s.
+  - `Cook` (food on a fire, a rack, in a pot): Invokes `CookMe` and `OverCooked`, set
+    in `Start` and by a load from `_doneTime`; `CookStew.UpdateCookController` sets them
+    anew with every ingredient.
+  - Meat in the bag: `LocalPlayer.ItemDecayMachine._commands`, a time for each piece.
+  - `enableEffigy`: Invokes `ShutdownFire` and `die` as it is lit; its saved timer
+    starts when it is **built**, so a load shortens one lit late.
+  - `TreesapSource._amount` every 300 s, `mutantSpawnManager`'s counts every 160 s
+    (220 s after a load), `FireDamage` (what burns; a burning thing loads unburnt).
+  - The gardens, the water drying, hunger and thirst go by the clock.
 - **Fog distance** (`TheForestAtmosphere`, 2026-10-04, source + bridge):
   `FogCurrent` (not saved) is re-rolled by `ChangeFogAmount` every 600 s
   from 500 s after `Awake` - 700-2000 on the surface, 3000 in a cave, 900
@@ -7341,6 +7379,16 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `_levels[i].VisibleDistance` (5 m hysteresis) - **not** LOD_Manager's
   ranges. 963 toggles (lakes, boulders, cliffs). Changing a
   `VisibleDistance` takes effect within a second (checked both ways).
+- **What goes by the player's BODY, not by `PlayerLoc`** (IL, and seen live
+  with probes, 2026-12-24): `WorkScheduler.ProcessArea` asks only the 5 x 5
+  cells of 250 m round `LocalPlayer.Transform` for looks, plants, pickups and
+  rain collectors; `CullingGrid.Update` has the large trees' renderers on only
+  in cells of 75 m whose middle is within 356 m (`_onRadius` 250 + a cell's
+  diagonal) of that place, read once; `CullingGridRenderer.OnEnable` takes the
+  state of the cell it stands in at that moment, `OnDisable` switches it on.
+  `PickUp.OwnershipCheck` destroys or hides a pickup the player owns as
+  soon as its cell is asked. A `GreebleZone` that shows writes 255 (taken) for
+  every plant not there as a save is written.
 - **The sinkhole is a hole in the terrain** (2026-10-01): the heights go
   to 0 (the terrain's lowest) over a ~10k-sample pit centred near (161,
   52); the game draws no terrain there, and the pit's floor, cliffs and
@@ -7529,6 +7577,36 @@ description. A normal entry lets go 7.5-300 m under the terrain (survey of
 every crawl / swim entrance; `activateCave` needs the look raycast -
 `set <trigger> activateCave.enabled true` + `press Take` drives one). Falling through the terrain from there is
 `InACave`'s terrain collision being ignored.
+
+**The walk through a cave door** (IL, 2026-12-24, I-1170; dump in
+`tasks/notes/pc-2026-12-24-tester-1cx` at 9cca607d4). `activateCave.Update`
+on Take: `SetCurrentCave(CaveNum)`, `enterCave(enterPos)` / `exitCave(exitPos)`,
+and on itself `disable-` / `enableCaveBlackRoutine`. `playerEnterCaveAction`
+starts `doCave` on itself:
+- `$PC` 0: `enteringACave`, FSM `noControl`, controller and both rotators off,
+  body and head colliders triggers, `lockGravity`, `useRootMotion`, `onRope`,
+  **`Transform.parent = posGo`** at local (0, 0.02, 0); weapon memorized and
+  stashed (not in a swim); `enterCaveInt` 1 in / 2 out; layer weights 1 to 4 to 0;
+  `Invoke("resetCaveParams", 2.4)` (`enterCaveInt` 0). Swim: `smoothLock`,
+  `Buoyancy.ignoreOceanTriggers = enter`, layer 2 at 1.
+- 1 s (swim 2.5 s), the loading line, 0.5 s, then `InACave` / `NotInACave`;
+  waits for layer 0 or 2 tagged `enterCave`; `$PC` 5 holds the body to the
+  animation while it stays tagged.
+- The let-go (IL_0733 on) undoes it and returns false, but for: the stashed
+  weapon, `enterCaveInt` (the Invoke's), layers 2 and 3, and in a swim layers 1
+  and 4, `smoothLock` and `ignoreOceanTriggers`. A door with
+  `ignoreLightingSwitch` opens in either cave state and never sends
+  `InACave` / `NotInACave`. At `$PC` 5 the tags tested are the KEPT ones (`layer0`,
+  `<layer2>__0`), read before the yield: with both cleared the next `MoveNext`
+  is the let-go and nothing else. `Game/CaveDoorWalk` ends a walk that way.
+- Nothing else ends it. `exitClimbMode` (`onRope` is true, so the rope's exit
+  answers) undoes part and leaves the coroutine and the parent.
+- **While the parent stands**, a position written as local (the save's) lands
+  that far from the entrance. Two exceptions follow from it:
+  `exitClimb.OnTriggerStay` reads `other.transform.root`'s inventory (the root
+  is the entrance: null); `CaveMapDrawer.Update` on the surface past the
+  end of the map in x (clamped to the grid's end, by the IL) reveals row -1, a
+  negative index for `RevealMapRoutine`.
 
 **Axe / wall clips and log boosts** (not read in depth). Both look like
 PhysX depenetration: the capsule grows back from crouch

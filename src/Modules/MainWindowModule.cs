@@ -14,7 +14,7 @@ namespace ForestOverlay.Modules
     // keys to find things, and on a keyboard without a numpad there are
     // not enough comfortable keys to go round. One window with tabs means
     // a single key to remember, and discovering a feature is reading a tab
-    // strip rather than the docs.
+    // row rather than the docs.
     //
     // Per-feature hotkeys still exist, but they now OPEN THIS WINDOW on
     // that tab rather than toggling a separate panel - and they are
@@ -29,8 +29,6 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
-        private const float TabStripHeight = 26f;
-        private const float Pad = 8f;
 
         public override string Id { get { return "mainwindow"; } }
         public override string DisplayName { get { return "ForestOverlay"; } }
@@ -39,9 +37,6 @@ namespace ForestOverlay.Modules
         private Rect _windowRect;
         private bool _windowPlaced;
         private int _active;
-
-        private GUIStyle _tabStyle;
-        private GUIStyle _activeTabStyle;
 
         // HUD customiser: while editing, the window is a narrow widget list
         // at the right; the normal rectangle comes back on Done.
@@ -60,8 +55,6 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             UiFont.Resolve(ctx.Log);
-            _modeCfg = ctx.Config.Bind("UI", "Mode", UiMode.Window,
-                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu).");
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
@@ -90,9 +83,8 @@ namespace ForestOverlay.Modules
 
         public override void Shutdown() { if (_pauseEntry != null) _pauseEntry.Shutdown(); }
 
-        // Each open starts from the mode as it is now; a close leaves no search behind.
-        private void OpenFromPause() { ResetSearch(); if (!PanelOpen) TogglePanel(); else if (Mode == UiMode.Search) BeginSearch(); }
-        private void CloseFromPause() { ResetSearch(); if (PanelOpen) TogglePanel(); }
+        private void OpenFromPause() { if (!PanelOpen) TogglePanel(); }
+        private void CloseFromPause() { if (PanelOpen) TogglePanel(); }
         private bool WindowShown() { return PanelOpen; }
 
         /// A question, a box or Edit HUD has the screen: the command line does not open over it.
@@ -127,13 +119,6 @@ namespace ForestOverlay.Modules
         // through WinPx (T-0360), never under a scaled matrix.
         private float _f = 1f;
 
-        /// True when the window's tab body is wide enough for the Runs tab's
-        /// side-by-side layout (board | picked run); false: stack them.
-        public bool RunsSideBySide
-        {
-            get { return WindowRects.SideBySide(_windowRect.width - Pad * 2f); }
-        }
-
         public bool IsShowing(OverlayModule module)
         {
             if (!PanelOpen) return false;
@@ -141,7 +126,7 @@ namespace ForestOverlay.Modules
             return _active < tabs.Count && ReferenceEquals(tabs[_active], module);
         }
 
-        // The tab row _active (and the Panels look's open panels) count in. A feature ticked on or
+        // The tab row _active counts in. A feature ticked on or
         // off adds or takes a tab: the places move with their tabs, so ticking Views on Settings
         // leaves Settings open. Between draws only: a page being drawn keeps its row to its end.
         private List<OverlayModule> _tabsSeen;
@@ -154,7 +139,6 @@ namespace ForestOverlay.Modules
             _tabsSeen = now;
             if (was == null) return;
             _active = Mathf.Max(0, TabKeep.Place(was, _active, now));
-            SyncPanels(was, now);
         }
 
         /// Opens the window focused on a given module's tab. Used by the
@@ -208,22 +192,13 @@ namespace ForestOverlay.Modules
             WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
             if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
             _asking = want == WindowMode.Ask;
-            _fullscreenNow = want == WindowMode.Normal && Mode == UiMode.Window && !_search;
-            if (want == WindowMode.Normal && BoxAloneNow) { _fullscreenNow = true; DrawBoxAlone(windowId); return; }   // the send box over the game (T-1010)
+            _fullscreenNow = want == WindowMode.Normal;
+            if (_fullscreenNow && BoxAloneNow) { DrawBoxAlone(windowId); return; }   // the send box over the game (T-1010)
             if (_fullscreenNow) { DrawFullscreen(windowId); return; }
             // Edit HUD shows the game as it looks in play: no backing (T-0805,
             // mock T-0712-edithud: the game is not darkened).
             if (WindowRects.Backing(_pauseEntry != null && _pauseEntry.OverlayOpen, want, !Game.PlayerRef.AtTitleScreen && !Game.GameLoading.Now)) DrawBacking();
             if (want == WindowMode.Edit) _editLookFrame = Time.frameCount;   // the game's pause blur goes too (T-0818, Tick)
-            if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
-            // The normal window fits the screen on every tab, like the game's
-            // own menus (author, 2026-12-11, T-0545 slice 2); the edit-HUD and
-            // question looks keep their own rects.
-            if (want == WindowMode.Normal)
-            {
-                WinRect fit = WindowRects.Fit(sw, sh);
-                _windowRect = new Rect(fit.X, fit.Y, fit.W, fit.H);
-            }
             if (want == WindowMode.Edit)
             {
                 if (_rects.NeedsPlacing) _rects.Placed();
@@ -250,7 +225,6 @@ namespace ForestOverlay.Modules
             // Drawn at identity in screen pixels (T-0360): a scaled matrix
             // stretched every glyph. The rect goes in as pixels; the contents
             // convert through WinPx.
-            GUIStyle frame = WindowStyle();
             WinPx.K = _f;
             Rect px;
             try { px = WinPx.Px(_windowRect); }
@@ -268,16 +242,10 @@ namespace ForestOverlay.Modules
                 if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
                 hudw.RenameKeys();   // the profile's new name, whatever window has the focus (T-1138)
             }
-            if (want == WindowMode.Normal && _search)
-            {
-                SearchKeyDown(Event.current);   // its keys too, focused or not (T-1570)
-                if (!_search || !PanelOpen) return;   // that key left the search: the next event draws what is there now
-            }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
-            // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
-            // Edit HUD and the question draw their own frame: no title bar (mocks edithud, settings FIRST START)
-            bool bare = want == WindowMode.Edit || want == WindowMode.Ask;
-            GUI.Window(windowId, px, _contentsFn, bare ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : want == WindowMode.Ask ? GUIStyle.none : frame);
+            // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813).
+            // Both draw their own frame (mocks edithud, settings FIRST START).
+            GUI.Window(windowId, px, _contentsFn, GUIContent.none, want == WindowMode.Edit ? EditFrame() : GUIStyle.none);
             if (want == WindowMode.Edit) DrawEditKeys();
         }
 
@@ -360,58 +328,6 @@ namespace ForestOverlay.Modules
             return _editFrame;
         }
 
-        // The window's frame and title in pixels: IMGUI draws them after
-        // DrawPanel has returned, so this copy of the skin's window style is
-        // kept at the current scale rather than switched around a call.
-        private GUIStyle _frame;
-        private GUIStyle _frameFrom;
-        private float _frameK;
-
-        private GUIStyle WindowStyle()
-        {
-            GUIStyle src = GUI.skin.window;
-            if (_frame == null || !ReferenceEquals(_frameFrom, src))
-            {
-                _frame = UiKit.Style(src);
-                _frameFrom = src;
-                _frameK = 0f;
-            }
-            if (_frameK != _f)
-            {
-                _frameK = _f;
-                WinPx.ScaleInto(_frame, src, _f);
-            }
-            return _frame;
-        }
-
-        private readonly GUIContent _title = new GUIContent("");
-        private bool _titleBuilt;
-
-        private void EnsureStyles()
-        {
-            if (!_titleBuilt)
-            {
-                _titleBuilt = true;
-                _title.text = Watermark.Word + "  V" + OverlayPlugin.PluginVersion;
-            }
-            if (_tabStyle != null) return;
-
-            _tabStyle = PlainTab(UiKit.Tab, new Color(1f, 1f, 1f, 0.86f));
-            _activeTabStyle = PlainTab(UiKit.TabActive, MenuRows.Yellow);
-        }
-
-        // The pause menu's look: no card, capitals, white and yellow (T-0482).
-        private static GUIStyle PlainTab(GUIStyle src, Color text)
-        {
-            GUIStyle s = UiKit.Style(src);
-            s.normal.background = null; s.hover.background = null; s.active.background = null;
-            s.onNormal.background = null; s.onHover.background = null; s.onActive.background = null;
-            s.normal.textColor = text; s.onNormal.textColor = text;
-            s.hover.textColor = MenuRows.Yellow; s.onHover.textColor = s.hover.textColor;
-            s.active.textColor = new Color(0.5f, 0.5f, 0.5f, 1f); s.onActive.textColor = s.active.textColor;
-            return s;
-        }
-
         // A window opened afresh starts with no keyboard focus: IMGUI keeps the
         // last text box's id after the window closes, and that stale id would
         // take the first Esc (T-0576).
@@ -420,8 +336,6 @@ namespace ForestOverlay.Modules
         public override void OnPanelToggled(bool open)
         {
             _freshOpen = open;
-            ResetSearch();
-            if (open && Mode == UiMode.Search) BeginSearch();
             // Closing the window ends the HUD edit (the handles need the cursor).
             if (!open && Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)
             {
@@ -443,6 +357,7 @@ namespace ForestOverlay.Modules
 
         private void DrawContentsWatched(int id)
         {
+            if (Host.InputTaken()) return;   // the command line is over it: no key reaches a box here (I-1172)
             StallWatch.At(StallWatch.Hook.Window, Index);
             WinPx.K = _f;   // every control below draws in pixels (T-0360)
             try { DrawContents(id); }
@@ -460,7 +375,6 @@ namespace ForestOverlay.Modules
             // Esc left Edit HUD in this very call: the window is still Edit HUD's, so nothing else
             // is drawn in it; the next OnGUI draws the menu (T-1000).
             if (editing && !hudw.Editing) return;
-            EnsureStyles();
 
             if (hudw != null && hudw.Editing)
             {
@@ -481,54 +395,7 @@ namespace ForestOverlay.Modules
             if (_asking && Asking)
             {
                 DrawSendQuestion();
-                return;
             }
-
-            if (_search)
-            {
-                DrawSearch();
-                DrawModeButton(_windowRect.width - 8f);
-                UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
-                return;
-            }
-
-            List<OverlayModule> tabs = Host.Tabs();
-            PracticeUnderBox(tabs);
-            if (tabs.Count == 0)
-            {
-                WinPx.Label(new Rect(Pad, 30f, _windowRect.width - Pad * 2f, 40f),
-                          "No tabs registered.");
-                return;
-            }
-
-            if (_active >= tabs.Count) _active = 0;
-
-            float stripH = DrawTabStrip(tabs);
-
-            // The body is drawn inside a group so each module can lay out
-            // from 0,0 and never has to know where the window is.
-            Rect body = new Rect(Pad,
-                                 26f + stripH + 4f,
-                                 _windowRect.width - Pad * 2f,
-                                 _windowRect.height - 26f - stripH - 12f);
-
-            WinPx.BeginGroup(body);
-            StallWatch.Tab(tabs[_active].Index);
-            if (FeatureBoxOn)   // modal: the page drawn dimmed under it on a repaint only (T-0786, T-0812)
-            {
-                DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), true);
-                DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
-            }
-            else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
-            WinPx.EndGroup();
-
-            // Both buttons are sized to their text (at 1280x720 the fixed 78 clipped "EDIT HUD").
-            float hudW = WinPx.CalcSize(GUI.skin.button, EditHudText).x + 16f;
-            Rect hudBtn = new Rect(_windowRect.width - 8f - hudW, 4f, hudW, 20f);
-            DrawModeButton(hudBtn.x - 8f);
-            if (WinPx.Button(hudBtn, EditHudText) && hudw != null) hudw.Editing = true;
-            UiKit.Hint(hudBtn, EditHudTip);
-            UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
         }
 
         // The first-start box (T-0748, mock docs/mocks/T-0712-settings.html rev 5a, FIRST START):
@@ -631,7 +498,7 @@ namespace ForestOverlay.Modules
             tab.DrawTab(r);
         }
 
-        // The upper-case titles, for both tab rows. Cached: OnGUI runs several times a frame, so a
+        // The upper-case titles for the tab row. Cached: OnGUI runs several times a frame, so a
         // string is built only when a tab's title changes.
         private void SyncTabLabels(List<OverlayModule> tabs)
         {
@@ -641,28 +508,6 @@ namespace ForestOverlay.Modules
                 GUIContent label;
                 if (_tabLabels.Changed(i, raw, out label)) label.text = raw.ToUpperInvariant();
             }
-        }
-
-        private float DrawTabStrip(List<OverlayModule> tabs)
-        {
-            SyncTabLabels(tabs);
-
-            // The tabs wrap onto further rows instead of scrolling (T-0482:
-            // capitals are wider; every tab stays visible and clickable).
-            float avail = _windowRect.width - Pad * 2f;
-            float x = 0f, row = 0f;
-            for (int i = 0; i < tabs.Count; i++)
-            {
-                float w = WinPx.CalcSize(_tabStyle, _tabLabels[i]).x + 4f;
-                if (x > 0f && x + w > avail) { x = 0f; row += TabStripHeight; }
-                if (WinPx.Button(new Rect(Pad + x, 26f + row, w, TabStripHeight - 4f), _tabLabels[i],
-                               i == _active ? _activeTabStyle : _tabStyle))
-                {
-                    _active = i;
-                }
-                x += w;
-            }
-            return row + TabStripHeight;
         }
     }
 }

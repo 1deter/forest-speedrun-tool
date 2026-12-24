@@ -303,7 +303,7 @@ namespace ForestOverlay.Game
         private static void ReadBoards(PromptSet set, float t)
         {
             _boardsNext = t + ReadEvery;
-            Camera view = Camera.main;
+            Camera view = DrawTarget.PlayerCamera();   // under the open inventory too, or they come back late as it closes
             for (int i = Boards.Count - 1; i >= 0; i--)
             {
                 Board b = Boards[i];

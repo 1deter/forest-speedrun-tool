@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
@@ -60,7 +62,22 @@ namespace ForestOverlay.Data
                 return "Keypad " + code.Substring(6);
             if (code.Length == 6 && code.StartsWith("Mouse", System.StringComparison.Ordinal) && char.IsDigit(code[5]))
                 return "Mouse " + (code[5] - '0' + 1);
-            return SearchLabels.SplitCamel(code);   // PageUp -> Page Up, CapsLock -> Caps Lock, F7 -> F7
+            return SplitCamel(code);   // PageUp -> Page Up, CapsLock -> Caps Lock, F7 -> F7
+        }
+
+        /// "PageUp" -> "Page Up".
+        private static string SplitCamel(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return "";
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < key.Length; i++)
+            {
+                char c = key[i];
+                if (i > 0 && char.IsUpper(c) && (char.IsLower(key[i - 1]) || (i + 1 < key.Length && char.IsLower(key[i + 1]) && char.IsUpper(key[i - 1]))))
+                    sb.Append(' ');
+                sb.Append(c);
+            }
+            return sb.ToString();
         }
     }
 }

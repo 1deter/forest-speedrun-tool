@@ -17,8 +17,8 @@ namespace ForestOverlay.Data
         /// True from the first frame a window was open until the shield lets go.
         public bool Armed { get; private set; }
 
-        /// Once a frame. open: an overlay window is open; held: a mouse button is
-        /// down; released: a mouse button went up this frame. True while the
+        /// Once a frame. open: an overlay window is open; held: a mouse button or Enter is
+        /// down; released: one went up this frame. True while the
         /// game's menus must not read input.
         public bool Frame(bool open, bool held, bool released)
         {

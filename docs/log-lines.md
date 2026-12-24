@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1871 log calls.
+351 prefixes from 1888 log calls.
 
 ## `ActionRecorder`
 
@@ -309,6 +309,7 @@ Written by CommandSet.cs, CommandLineModule.Own.cs, CommandLineModule.cs; info /
 - warning `Command line: <OwnCommands.FileName> not written: <ex.Message>`
 - info `Command line: <_own.Names.Count> named, <_keys.Count> on keys<..>`
 - info `Command line: <..><line><..>`
+- error `Command line: do <b.Id> threw: <ex>`
 - info `Command line: opened.`
 
 ## `Community`
@@ -603,6 +604,8 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: PlayerStats.HealthChange(float) not found - noclip and replays use god mode, which refills health.`
 - warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
+- warning `DeathHooks: PlayerStats.Update or BleedBehavior.BloodAmount not found - thirst still reddens the screen in noclip or a replay.`
+- warning `DeathHooks: PlayerStats.hitFromEnemy not found - a cannibal's hit in noclip or a replay still bloodies the player's skin.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
 - warning `DeathHooks: landing hook unavailable: <ex.Message>`
@@ -729,7 +732,7 @@ Written by EnemyKeeper.cs; info.
 ## `EscTrace`
 
 Meaning: Dev build only, while an in-world mode (a replay, the freecam) is on and the window is open (T-0903): each step an Esc press takes - the game reading it, the window's own OnGUI seeing it (and whether it takes it), the pause entry's Tick closing the window - so a report shows where a press stopped.
-Written by PauseMenuEntry.cs, MainWindowModule.Modes.cs; info.
+Written by PauseMenuEntry.cs, MainWindowModule.Focus.cs; info.
 
 - info `EscTrace: Tick closes the window (back by <by>, paused by us <_back.PausedByUs>)`
 - info `EscTrace: the game read <button> (frame <Time.frameCount>, overlay in the pause menu <e._back.OverlayOpen>, text focused <..>)`
@@ -807,6 +810,17 @@ Meaning: The player controller is not in the scene yet; binding retries.
 Written by GameBridge.cs; warning.
 
 - warning `FirstPersonCharacter not found yet - will keep retrying.`
+
+## `FoodKeeper`
+
+Meaning: The food on fires after a RESTART, Quick load or Full load (T-2296): how many pieces got the age they had at the capture, were put on anew (cooked, burnt or eaten since) or taken off (put on since); a warning when the game's names were not found or a step failed.
+Written by FoodKeeper.cs; info / warning.
+
+- info `FoodKeeper: <what>: <note>.`
+- warning `FoodKeeper: <what>: food not put back: <ex.Message>`
+- warning `FoodKeeper: <what>: the age of <..> not set: <ex.Message>`
+- warning `FoodKeeper: capture failed: <ex.Message>`
+- warning `FoodKeeper: not found:<missing> - the food on fires is not put back.`
 
 ## `ForestOverlay`
 
@@ -1728,6 +1742,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- warning `OptionMenus: UICamera.currentScheme not found - a pad's first step after the mouse may light no row.`
 - warning `OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.`
 - info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
 - warning `OptionMenus: could not clear <s.Spec.Key>'s track: <ex.Message>`
@@ -2009,7 +2024,7 @@ Written by PlayerTeleport.cs; warning.
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
 Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Times.cs, PracticeModule.cs, PracticeRunModule.Edit.cs; info / warning.
 
-- info `Practice: '<s.Id>' renamed to '<set>'.`
+- info `Practice: '<s.Id>' renamed to '<name>'.`
 - info `Practice: '<title>' answered BACK, nothing changed.`
 - info `Practice: <row> is <..> on '<s.Name>'.`
 - info `Practice: <row> is <word> on '<ask.Name>', its zone replaced.`
@@ -2345,6 +2360,7 @@ Meaning: The replay camera: on (which run, how many samples), off and why, or a 
 Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, RunTimerModule.Actors.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
+- info `Replay camera: <note>, the runner back at the door, <..>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
 - info `Replay camera: off - <why>, at <..> s.`
@@ -2440,15 +2456,31 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 
 ## `Replay far views`
 
-Meaning: Far things in a replay (T-1226): why they are not shown near, and after a replay how many zones of small plants were put back as the watcher's save had them (0 is fine).
-Written by FarViews.cs; info / warning.
+Meaning: Far things in a replay (T-1226): why they are not shown near or not all of them stand there (T-2010), after a replay how many zones of small plants were put back as the watcher's save had them (0 is fine), and when the last place the replay went through was asked again.
+Written by FarCells.cs, FarViews.cs; info / warning.
 
+- info `Replay far views: all places of the replay asked again.`
+- warning `Replay far views: felled trees may stand again far off, <..>: <e.Message>`
+- warning `Replay far views: not all stands far from the watcher, not found:<missing>.`
+- warning `Replay far views: the trees round the watcher come a frame later, <..>`
 - warning `Replay far views: <Status>, far things look as they do from where the watcher stands.`
 - warning `Replay far views: <Status>.`
 - info `Replay far views: <_back> far plant zone(s) put back on the second look.`
 - info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were, and the sticks around <trees> tree(s).`
-- info `Replay far views: a save during a replay, <set> plant zone(s) written as they were before it.`
+- info `Replay far views: <plants> plant(s) not up yet kept from being saved as taken.`
+- warning `Replay far views: GreebleZone.scheduledSpawnIndex not found, a save right after a replay may take plants near you for taken.`
+- info `Replay far views: a save during or right after a replay, <set> plant zone(s) written as they were before it.`
 - warning `Replay far views: plant zones not all kept, <..>: <e.Message>`
+
+## `Replay fires`
+
+Meaning: Bushes, saplings and trees that burn in a run and its replay (T-2292): what the recording watches, how many plants and flames a run holds, and which part of the picture is not shown and why.
+Written by BurnStage.cs, BurnWatch.cs; info / warning.
+
+- info `Replay fires: <plants> plant(s) burn, <found> found here now, with <flames> flame(s)<..>.`
+- warning `Replay fires: <what>.`
+- warning `Replay fires: a look at what burns failed, <..>: <e.Message>`
+- info `Replay fires: watching what burns (<hooks> hook(s))<..>.`
 
 ## `Replay icons`
 
@@ -2476,11 +2508,27 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, <why>.`
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the looks its items can have were not all read, <..>: <e.Message>`
+- warning `Replay inventory: the runner's blood is not drawn over it, <..>: <e.Message>`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
+
+## `Replay keys`
+
+Meaning: What the runner pressed, their quick slots and the marks in a run's recording (T-1690, run file, official runs too): how many of each a finished run has, or that a reading failed and the keys are left out until the game restarts (the timer goes on).
+Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
+
+- warning `Replay keys: what is pressed is not recorded until the game starts again (<..> <ex.Message>).`
+- info `Replay keys: the run recorded <..> key change(s), <..> quick slot change(s), <done.Events.Count> thing(s) that happened.`
+
+## `Replay marks`
+
+Meaning: A death, pause or game event could not be kept as a mark in the recording; said once, the run goes on (T-1690).
+Written by EventMarker.cs; warning.
+
+- warning `Replay marks: something that happened was not kept (<..> <ex.Message>; said once).`
 
 ## `Replay menus`
 
@@ -2523,6 +2571,7 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 - warning `Replay prompts: <what>.`
 - warning `Replay prompts: not shown, not found in the game: <..><_missing>.`
 - warning `Replay prompts: not shown, the game has no icon to copy here.`
+- info `Replay prompts: the game has more than one material '<p.Material>'; one of them is shown.`
 - info `Replay prompts: <Status>.`
 - info `Replay prompts: <t.Name>.<name> is <..>, left out.`
 - warning `Replay prompts: one could not be read: <..>: <e.Message>`
@@ -2604,8 +2653,15 @@ Written by ThrowWatch.cs; info / warning.
 ## `Replay world`
 
 Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
-Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay world: a bush jumped back into sways a while, <name> is not as expected.`
+- warning `Replay world: bushes stay upright round the runner, <..>: <e.Message>`
+- warning `Replay world: bushes stay upright round the runner, touchBendingPlayerListener is not as expected.`
+- info `Replay world: WATCH searches the scene, 9 ms each, for want of<searched>.`
+- warning `Replay world: some of the watcher's own things run on under a replay, <..>: <e.Message>`
+- warning `Replay world: some of the watcher's own things run on under a replay, not found:<missing>.`
+- info `Replay world: the watcher's own stood still for <..> s of the game's time, <_foods.Count> on a fire or rack, <_effigies.Count> effigies, <late> call(s) put off.`
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
 - warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`
@@ -2916,7 +2972,6 @@ Meaning: A runner action on the run file's Runs tab (T-0545): the board filter t
 Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.cs, RunsTabModule.SpawnMap.cs, RunsTabModule.cs; info / warning.
 
 - info `Runs tab: <..> shown - <..>.`
-- info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: board filter - <view> (<cat.Id>).`
 - info `Runs tab: board run picked - <..>, <..> (<b.CategoryId>).`
 - warning `Runs tab: speedrun.com link refused - <url>.`
@@ -3107,6 +3162,7 @@ Written by LogStore.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `Savestate restore <what> in place: starting.`
 - warning `Savestate restore <what>: <death> - a Full load instead.`
 - info `Savestate restore <what>: <death>.`
+- info `Savestate restore <what>: <door>.`
 - info `Savestate restore <what>: <n> world pickup(s) not at capture (<sb>) - moved, or new since the capture.`
 - info `Savestate restore <what>: <note>.`
 - info `Savestate restore <what>: <slotNote>.`
@@ -3625,26 +3681,12 @@ Written by UiFont.cs; info / warning.
 
 ## `UiMode`
 
-Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
-Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning / error.
+Meaning: The overlay's window: opened on a tab by a notice's key, Esc left Edit HUD, and the focus released by an Esc (the control and name that held it).
+Written by MainWindowModule.Focus.cs, MainWindowModule.Menu.cs; info.
 
-- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
-- info `UiMode: <..>`
-- info `UiMode: Edit HUD from the panels list`
-- info `UiMode: Esc closed the search`
 - info `UiMode: Esc left Edit HUD`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
-- info `UiMode: panel <..> opened`
-- info `UiMode: panel <tab.TabTitle> closed`
-- warning `UiMode: panels layout not read: <ex.Message>`
-- warning `UiMode: panels layout not saved: <ex.Message>`
-- info `UiMode: panels layout restored (<opened> panel(s))`
-- info `UiMode: search acts on <entry.Label>`
-- info `UiMode: search help closed`
-- info `UiMode: search help opened (<_helpKinds.Count> commands)`
-- info `UiMode: search left, focus released`
-- info `UiMode: search opened (<_sIndex.Count> entries)`
-- error `UiMode: search row <entry.Label> failed: <ex.Message>` (x2)
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 
 ## `Unity`
 
@@ -3682,7 +3724,7 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - info `Update: download v<_checker.LatestVersion> (<by><..>).`
 - info `Update: relaunch route - <..>`
 - info `Update: restart box closed (<by>), nothing changed.`
-- info `Update: restart box opened, a run or the timer is going.`
+- info `Update: restart box opened<..>`
 - warning `Update: restart failed - <ex.Message>`
 - info `Update: restarting the game to install v<_checker.LatestVersion> (<by>).`
 

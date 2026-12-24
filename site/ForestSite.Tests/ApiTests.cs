@@ -886,7 +886,7 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(2, run["items"][1][2].GetValue<int>());
         Assert.Equal("Crafted: Bomb", run["events"][0][2].GetValue<string>());
         Assert.Equal(4.0, run["events"][0][5].GetValue<double>());
-        Assert.Equal("LogCabin", run["buildings"][0][2].GetValue<string>());
+        Assert.Equal("Log cabin", run["buildings"][0][2].GetValue<string>());
         Assert.Equal(90.0, run["buildings"][0][6].GetValue<double>());
         // The maps' extras: the event's group (its colour), each box's centre,
         // tilt, and a blueprint's end - when it was finished at that place.

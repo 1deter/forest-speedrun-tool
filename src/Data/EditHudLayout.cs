@@ -22,11 +22,10 @@ namespace ForestOverlay.Data
     {
         /// One Esc in Edit HUD steps out one level: a typed value, an open list or a
         /// nested page first (ESC BACK), and at the list itself it is DONE - back to
-        /// the menu, as a click on DONE (ESC DONE, T-0877). None while not editing
-        /// (or in the search view, which has its own Esc).
-        public static EditEsc Esc(bool editing, bool search, bool levelOpen)
+        /// the menu, as a click on DONE (ESC DONE, T-0877). None while not editing.
+        public static EditEsc Esc(bool editing, bool levelOpen)
         {
-            if (!editing || search) return EditEsc.None;
+            if (!editing) return EditEsc.None;
             return levelOpen ? EditEsc.LeaveLevel : EditEsc.Done;
         }
 

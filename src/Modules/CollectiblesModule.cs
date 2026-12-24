@@ -572,6 +572,15 @@ namespace ForestOverlay.Modules
                 new HundredBlock[] { nature, passengers, todo });
         }
 
+        public override string[] PageNames() { return new[] { "all", "missing" }; }
+
+        public override void ShowPage(int page)
+        {
+            if (_missingOnly == (page == 1)) return;
+            _missingOnly = page == 1;
+            RebuildRows();
+        }
+
         private void RebuildRows()
         {
             List<HundredBlock> blocks = BuildBlocks();
@@ -918,8 +927,8 @@ namespace ForestOverlay.Modules
             }
             // the words one SubGap apart (the mock's 26 px), the underline the word's width
             Rect all = new Rect(0f, y, _allW, 34f), miss = new Rect(_allW + MenuFrame.SubGap, y, _missW, 34f);
-            if (SubTab(all, "ALL", !_missingOnly) && _missingOnly) { _missingOnly = false; RebuildRows(); }
-            if (SubTab(miss, "MISSING", _missingOnly) && !_missingOnly) { _missingOnly = true; RebuildRows(); }
+            if (SubTab(all, "ALL", !_missingOnly) && _missingOnly) ShowPage(0);
+            if (SubTab(miss, "MISSING", _missingOnly) && !_missingOnly) ShowPage(1);
             Say(new Rect(_tabW - _totalNumW, y, _totalNumW, 34f), _totalNum, _totalStyle, Color.white);
             Say(new Rect(_tabW - _totalNumW - MenuFrame.TotalWordGap - 170f, y, 170f, 34f), _totalWord, _totalWordStyle, Missing);
             // The not-loaded line sits in the sub row between the words and the total, taking no height: the body

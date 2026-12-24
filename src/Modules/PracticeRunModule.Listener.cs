@@ -158,7 +158,6 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.AttemptsChanged() { }
 
-        void IRunTimerListener.EventSeen(int at, Vector3 position) { RecordReplayEvent(at, position); }
 
         void IRunTimerListener.Started() { ReplayRunStarted(); }
 

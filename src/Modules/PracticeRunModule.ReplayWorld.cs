@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
             DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
             _fromTitle = atTitle;
-            if (!_farHeld) _stoodBefore = atTitle || Ctx.Bridge.StandsOnGround();
+            if (!_farHeld) _stoodBefore = atTitle || CaveDoorWalk.OnFoot || Ctx.Bridge.StandsOnGround();
             _titleSpot = null;
             if (!atTitle)
             {
@@ -196,7 +196,7 @@ namespace ForestOverlay.Modules
             }
             Vector3 first = src.Samples[0].P;
             CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", src.Events, PlayerTeleport.UnderGround(first));
-            bool move = ReplayWorld.MoveFor(want, _practice.CaveNow());
+            bool move = ReplayWorld.MoveFor(want, _practice.CaveSide());
             if (move)
             {
                 List<int> hands = _placeKept ? null : _practice.HandsNow();
@@ -211,7 +211,11 @@ namespace ForestOverlay.Modules
             // Every refusal before the wait closes the window, or its reason lands in a closed window
             // after up to 10 s of nothing (checker).
             // Only then: a WATCH on the surface plays at once, its refusals as before.
-            else if (WallsWaitWanted() && !CanRestoreFor(take)) return false;
+            else if (WallsWaitWanted() || CaveDoorWalk.On)
+            {
+                if (!CanRestoreFor(take)) return false;
+                _practice.BackToDoor();
+            }
             ++_watchSeq;
             PlayWhenWallsIn(take, logName, false);
             return _camOn || _watchPending;
@@ -551,7 +555,8 @@ namespace ForestOverlay.Modules
             };
             logs = items == null ? null : (Func<string>)delegate
             {
-                string up = items.LogsUp();
+                string up = items.LogsUp(), meat = items.MeatAgain();
+                if (meat.Length > 0) up = up.Length > 0 ? up + ", " + meat : meat;
                 // Whenever logs are carried again, lifted now or kept from the start: never with every
                 // Lift refused (the weapon would wait on a drop that cannot come).
                 if (remembered == null || remembered.Count == 0 || !items.CarriesTakenLogs()) return up;
@@ -700,6 +705,7 @@ namespace ForestOverlay.Modules
         /// world, and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
+            PutBack("far cells", _farCells.Return);
             PutBack("far views", _farViews.Return);   // before the restore touches the world
             // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
             bool loading = !_wallsWait && ReplayWorld.DropsLoad(WatchLoading, _ownRestore, RestoresBegun(), _watchRestores);

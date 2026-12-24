@@ -329,6 +329,80 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
         }
 
+        // The game switches a building's looks a moment after the runner has crossed the border.
+        [Fact]
+        public void AMeshIsOffOnceItHasStayedOff()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.False(w.Off(10f, out from));
+            Assert.False(w.Off(10.7f, out from));
+            w.On(11f, true);                          // the switch only came late
+            Assert.False(w.Off(12f, out from));
+            Assert.False(w.Off(12.9f, out from));
+            Assert.True(w.Off(13.1f, out from));
+            Assert.Equal(12f, from);                  // it went then, not a second later
+            Assert.False(w.Off(14f, out from));       // the next one anew
+        }
+
+        // Destroyed, knocked off or left behind at the border while it waits.
+        [Fact]
+        public void WhatGoesForGoodWhileItWaitsWentAsItWasFoundOff()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.Equal(9f, w.Went(9f, 3f));         // it was on
+            w.Off(10f, out from);
+            Assert.Equal(10f, w.Went(10.6f, 3f));
+            Assert.False(w.Waiting);
+            Assert.Equal(11f, w.Went(11f, 10f));
+            w.Off(12f, out from);
+            Assert.Equal(12.1f, w.Went(12.6f, 12.1f));   // never before its latest key
+        }
+
+        // Turned round at the border, or jumped out and back, before the game had switched: nothing went.
+        [Fact]
+        public void AMeshNotYetSwitchedOnAsItsLevelIsLeftAgainHasNotGone()
+        {
+            OffWait w = new OffWait();
+            float from;
+            w.On(9f, false);                          // still on past its border
+            w.Off(10f, out from);
+            Assert.False(w.Left());
+            Assert.False(w.Waiting);
+            w.On(11f, true);
+            Assert.False(w.Left());                   // on, and out of its level: the game's switch comes
+            w.Off(11.5f, out from);                   // back, not switched on again yet
+            Assert.False(w.Left());
+        }
+
+        [Fact]
+        public void AMeshTakenOffJustBeforeItsLevelIsLeftHasGone()
+        {
+            OffWait w = new OffWait();
+            float from;
+            w.On(9.8f, true);
+            w.Off(10f, out from);
+            Assert.True(w.Left());
+            Assert.Equal(10f, w.Went(10.4f, 3f));
+            w.On(12f, true);
+            w.Off(20f, out from);                     // not looked at in between: it may have been out and back
+            Assert.False(w.Left());
+        }
+
+        // Away for a while and back: that it was off before is no news of now.
+        [Fact]
+        public void AMeshNotLookedAtForAWhileStartsAnew()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.False(w.Off(10f, out from));
+            Assert.False(w.Off(20f, out from));
+            Assert.True(w.Off(21f, out from));
+            Assert.Equal(20f, from);
+            Assert.False(w.Off(5f, out from));        // another run
+        }
+
         /// A trap beside a church where something moves too is read whole each time.
         [Fact]
         public void ASmallBuildingIsNotKeptWaitingByALargeOne()
@@ -395,6 +469,36 @@ namespace ForestOverlay.Tests
             }
             Assert.True(worst < 0.03, worst + " m");
             Assert.True(n.Way.Keys.Count < 60 * 8, n.Way.Keys.Count + " keys");
+        }
+
+        [Fact]
+        public void ARepairGoesAndComesInOneMoment()
+        {
+            // 237 logs thrown away and put up again, a hundred of the new ones found at a reading (I-1191).
+            const float first = 10f, tick = 1f / 30f;
+            Assert.Equal(first, SceneSet.WentAt(first, first - tick, first + 20 * tick));   // the last of the old ones, read late on a raft that sails
+            for (int i = 1; i <= 8; i++) Assert.Equal(first, SceneSet.SwapAt(first, first + i * tick, SceneSet.CameWith));
+            // A log put in later, or with none gone before: as it is found.
+            Assert.Equal(11f, SceneSet.SwapAt(first, 11f, SceneSet.CameWith));
+            Assert.Equal(5f, SceneSet.SwapAt(-1f, 5f, SceneSet.CameWith));
+            Assert.Equal(0.1f, SceneSet.SwapAt(-1f, 0.1f, SceneSet.CameWith));
+            Assert.Equal(10.03f, SceneSet.WentAt(first, first, 10.03f));   // still there as the first was gone
+            // One log after another, seen in between: each at its own time.
+            Assert.Equal(10.1f, SceneSet.WentAt(first, 10.07f, 10.1f));
+            Assert.Equal(20f, SceneSet.WentAt(first, 9f, 20f));
+
+            // The swap through the set: gone and there again at the same time, with later keys written before it.
+            SceneSet s = new SceneSet();
+            int mesh = s.Mesh("log", 10, new Vector3(1f, 1f, 1f)), look = s.Look(new[] { "m" }, 0, 1, true);
+            s.Begin("CabinBuilt", 0f, false, Vector3.zero, Turn.None);
+            int old = s.Piece(0, mesh, -1, 0), other = s.Piece(0, mesh, -1, 0), now = s.Piece(0, mesh, -1, 0);
+            Assert.True(s.Key(new SceneKey { T = 0f, Piece = old, Look = look }) && s.Key(new SceneKey { T = 10.2f, Piece = other, Look = look }) &&
+                        s.Key(new SceneKey { T = first, Piece = old, Look = -1 }) && s.Key(new SceneKey { T = first, Piece = now, Look = look }));
+            int[] start, order;
+            s.ByPiece(out start, out order);
+            Assert.Equal(-1, s.Keys[order[start[old + 1] - 1]].Look);
+            Assert.Equal(s.Keys[order[start[old + 1] - 1]].T, s.Keys[order[start[now]]].T);
+            Assert.False(s.Found(s.Keys[order[start[now]]]));
         }
     }
 }

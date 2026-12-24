@@ -91,6 +91,8 @@ namespace ForestOverlay.Game
         public const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         public const string Doors = "AutomatedDoorSystem";
+        /// A bush, sapling or tree that can burn; its pieces are as dark as it was.
+        public const string Plant = "FireDamage";
         /// Its three cameras draw the game's black screen: asleep, dead, waking in a cave.
         public const string Cams = "CamController";
         /// Its pieces are switched to the finished look one by one.
@@ -136,6 +138,7 @@ namespace ForestOverlay.Game
             // --- cut and picked (T-1220): a bush itself is Game/WorldWatch's
             Of("BushDamage", "CutDownReal", "broken:MyCut", 6f),
             Of("CutBush2", "CutDown", "broken:MyCut", 6f),   // ferns and saplings; it has no CutDownReal
+            Of(Plant, "FinishedBurning", "broken:MyBurnt", 6f),   // burnt down: three pieces that fall (T-2292)
             Taken(Of("Mushroom", "", "on:%parent", 2f)),
             Taken(Of("Berry", "", "on:.", 2f)),
             Taken(Of("Mud", "", "on:%parent", 2f)),
@@ -299,7 +302,7 @@ namespace ForestOverlay.Game
         // name then, from one walk over the game's types.
         private static Dictionary<string, Type> _byName;
 
-        private static Type FindType(string name)
+        public static Type FindType(string name)
         {
             Type t = GameBridge.FindGameType(name);
             if (t != null) return t;

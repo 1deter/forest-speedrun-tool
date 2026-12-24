@@ -38,7 +38,6 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/GameConsoleModule.cs" />
 
     <!-- Their keepers and readers in Game/. -->
-    <PracticeSources Include="$(RepoRoot)src/Game/ActionRecorder.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
@@ -85,6 +84,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ElevatorRides.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/EnemyKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FireKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FoodKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FullCapacityWatch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameConsole.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ConsoleCode.cs" />
@@ -102,16 +102,22 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerBodyHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerKeep.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/MeatClock.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldSteps.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/StandStill.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BushVisitor.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BurnStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FarViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FarCells.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AssetIndex.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
@@ -143,6 +149,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerTeleport.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RideTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RopeTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CaveDoorWalk.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneCache.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SetupHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LoadStep.cs" />
@@ -196,6 +203,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ExtraLines.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/KeptBush.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LitFires.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/FireFood.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PositionKey.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RibbonPath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />

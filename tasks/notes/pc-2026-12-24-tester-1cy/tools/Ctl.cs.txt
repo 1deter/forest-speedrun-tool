@@ -1,0 +1,27 @@
+using System; using System.IO; using System.Collections.Generic; using System.Globalization; using System.Reflection; using System.Text; using UnityEngine; using ForestOverlay.Game;
+// T-1712: every frame from the Take press (or from the first frame in cave state) for some seconds, kept in memory, written at the end
+public class Ctl1:MonoBehaviour {
+  const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly;
+  struct Row { public float ut,rt,t,udt,run,x,y,z,vx,vz; public int f,flags; }
+  static Ctl1 me; static Row[] rows=new Row[60000]; static int n; static string file; static float len; static bool armed,going,cave; static float t0;
+  static Transform pl; static Rigidbody rb; static MonoBehaviour fp; static object anim,run; static FieldInfo fEnter,fMove,fLock; static PropertyInfo pCaves,pElapsed; static MethodInfo down; static PropertyInfo pState;
+  static MemberInfo M(Type t,string k){ for(;t!=null;t=t.BaseType){ var f=t.GetField(k,B); if(f!=null) return f; var p=t.GetProperty(k,B); if(p!=null) return p; } return null; }
+  static object G(object o,string k){ var t=o as Type; var m=M(t??o.GetType(),k); if(m==null) return null; object i=t!=null?null:o; var f=m as FieldInfo; return f!=null?f.GetValue(i):((PropertyInfo)m).GetValue(i,null); }
+  static object Mod(string id){ foreach(var mb in Resources.FindObjectsOfTypeAll(typeof(MonoBehaviour))) if(mb!=null&&mb.GetType().Name=="OverlayPlugin") foreach(object m in (System.Collections.IEnumerable)G(G(mb,"_host"),"_modules")) if((G(m,"Id") as string)==id) return m; return null; }
+  public static string Arm(string path,float seconds,bool fromCave){
+    if(me==null){ var g=new GameObject("Ctl1"); DontDestroyOnLoad(g); me=g.AddComponent<Ctl1>(); }
+    var lp=GameBridge.FindGameType("TheForest.Utils.LocalPlayer"); pl=(Transform)G(lp,"Transform"); rb=pl.GetComponent<Rigidbody>(); fp=(MonoBehaviour)G(lp,"FpCharacter"); anim=G(lp,"AnimControl");
+    fEnter=(FieldInfo)M(anim.GetType(),"enteringACave"); fMove=(FieldInfo)M(fp.GetType(),"MovementLocked"); fLock=M(fp.GetType(),"Locked") as FieldInfo; pCaves=(PropertyInfo)M(lp,"IsInCaves");
+    foreach(var m in GameBridge.FindGameType("TheForest.Utils.Input").GetMethods(B)) if(m.Name=="GetButtonDown"&&m.GetParameters().Length==1) down=m;
+    var rt=Mod("runtimer"); run=rt==null?null:G(rt,"Run"); pElapsed=run==null?null:(PropertyInfo)M(run.GetType(),"Elapsed");
+    file=path; len=seconds; cave=fromCave; n=0; going=false; armed=true; return "armed, run "+(run!=null)+" maxdt "+Time.maximumDeltaTime.ToString("R"); }
+  static object[] take={"Take"};
+  void Update(){ if(armed&&!going){ if(cave?(bool)pCaves.GetValue(null,null):(bool)down.Invoke(null,take)){ going=true; t0=Time.unscaledTime; } } }
+  void LateUpdate(){ if(!going) return; if(n<rows.Length){ Row r; r.ut=Time.unscaledTime; r.rt=Time.realtimeSinceStartup; r.t=Time.time; r.udt=Time.unscaledDeltaTime; r.f=Time.frameCount; r.run=run==null?-1f:(float)pElapsed.GetValue(run,null); var p=pl.position; r.x=p.x; r.y=p.y; r.z=p.z; var v=rb.velocity; r.vx=v.x; r.vz=v.z;
+      r.flags=((bool)fEnter.GetValue(anim)?1:0)|(fp.enabled?2:0)|((bool)fMove.GetValue(fp)?4:0)|(rb.isKinematic?8:0)|((bool)pCaves.GetValue(null,null)?16:0)|(fLock!=null&&(bool)fLock.GetValue(fp)?32:0); rows[n++]=r; }
+    if(Time.unscaledTime-t0>len){ going=armed=false; var c=CultureInfo.InvariantCulture; var s=new StringBuilder("f ut rt t udt run x y z vx vz flags maxdt="+Time.maximumDeltaTime.ToString("R",c)+"\n"); for(int i=0;i<n;i++){ var r=rows[i]; s.AppendFormat(c,"{0} {1:F5} {2:F5} {3:F5} {4:F5} {5:F4} {6:F4} {7:F4} {8:F4} {9:F3} {10:F3} {11}\n",r.f,r.ut,r.rt,r.t,r.udt,r.run,r.x,r.y,r.z,r.vx,r.vz,r.flags); } File.WriteAllText(file,s.ToString()); } }
+  public static string Cfg(string sec,string key,bool v){ foreach(var kv in BepInEx.Bootstrap.Chainloader.PluginInfos) if(kv.Value.Metadata.GUID=="com.deter.forestoverlay"){ BepInEx.Configuration.ConfigEntry<bool> e; if(!kv.Value.Instance.Config.TryGetEntry<bool>(new BepInEx.Configuration.ConfigDefinition(sec,key),out e)) return "no entry"; e.Value=v; return sec+"."+key+" = "+e.Value; } return "no plugin"; }
+  // a performance switch by its key, applied live (PerfPatches.Toggle)
+  public static string Sw(string key,bool on){ var p=G(typeof(GameBridge).Assembly.GetType("ForestOverlay.Game.PerfPatches"),"_self"); var fs=(System.Collections.IList)G(p,"_fixes"); for(int i=0;i<fs.Count;i++) if((string)G(fs[i],"Key")==key){ var c=(BepInEx.Configuration.ConfigEntry<bool>)G(fs[i],"Cfg"); if(c.Value!=on) p.GetType().GetMethod("Toggle").Invoke(p,new object[]{i}); return key+" "+c.Value+" "+G(fs[i],"Status"); } return "no switch"; }
+  public static string Left(){ return armed?"busy":"done "+n; }
+}

@@ -169,22 +169,27 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-24 (project mode: merge thread, batch 45; v0.24.501
-  pre-release, .442-.501 wait for the promote):** released the runner's pause
-  menu and the building icons in replays (T-1670, T-1671, T-1551), far things
-  (T-1226), own item upgrades back (T-1770), one clean-up at a cave door
-  (T-1713, 6 of 11 entries), items listed before a run (T-1691). Gates passed in
-  game at 93f7075f4.
-  Known: I-1050, I-1051, I-0890, I-0891, I-0930, I-0931 (all fixed for the next
-  version), I-1010 (plants and large trees 400 m and more away), I-0667, I-0850,
-  I-0875, I-0971. I-0972 is the game's own (updateCaveSpawns).
-  Owed in game: T-1551.md 3, 6, 7, 9; T-1670 short step 6; T-1710.md part 2;
-  T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's
-  colour, T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to
-  12; T-1588.md 14, 4 on water, 22; a load inside an official run; T-1603 step 9;
-  a stew in T-1552, most game commands of T-1443, T-1366 to T-1368, T-1388,
-  T-1394, T-1407, T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344,
-  ModAPI in T-1387. Next: the joined build after this one. Parked: docs/tasks.md.
+- **2026-12-24 (project mode: merge thread, batch 49; v0.24.505
+  pre-release, .442-.505 wait for the promote):** released far plants and trees by
+  the runner in replays (T-2010), the bag's meat and a save after a replay (T-2290,
+  T-2291), plain names on the bar and the site (T-2310), no key behind the search
+  menu's line (T-2199). Gates passed in game at 54f640de1.
+  Known: I-1351 (one frame without large trees after ESC), I-1233 (WATCH starts
+  slower), a capture at the first death (T-2297), I-1200 to I-1203, I-1205 to
+  I-1207, I-1199, I-0427 (all but the first two fixed for the next versions),
+  I-1171, I-1197, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the game's own.
+  Owed in game: T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5;
+  T-2310-in-game.md 4, 5 and a cannibal's name; T-2153.md 3, 8; T-2194.md 6;
+  T-2198.md 7, 8; T-2197.md 7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8;
+  T-2094.md 10 to 12, T-1588.md
+  36's foundation, dock and raft; T-2092.md 7, 9, 10; T-1551.md 6 (bar over an icon),
+  9 (another size), 10; T-1710.md part 2's sounds; T-1226.md 1, 3, 6, 7; what
+  T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's colour, T-0700.md 1 to 6, 8 to 10,
+  T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to 12; T-1588.md 14, 4 on water, 22, the
+  rest of 33; a load inside an official run; T-1603 step 9; a stew in T-1552, most
+  game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412,
+  T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next: the joined
+  build after this one. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

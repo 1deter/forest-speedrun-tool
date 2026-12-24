@@ -46,6 +46,7 @@
     <Compile Include="../../patcher/PendingSwap.cs" Link="Linked/PendingSwap.cs" />
     <Compile Include="../../patcher/DefaultRepair.cs" Link="Linked/DefaultRepair.cs" />
     <Compile Include="../../src/Game/LengthCalls.cs" Link="Linked/LengthCalls.cs" />
+    <Compile Include="../../src/Game/HeldSteps.cs" Link="Linked/HeldSteps.cs" />
     <Compile Include="../../src/Game/ConsoleCode.cs" Link="Linked/ConsoleCode.cs" />
     <Compile Include="../../src/Game/LayerRocks.cs" Link="Linked/LayerRocks.cs" />
     <Compile Include="../../src/Game/ModApi.cs" Link="Linked/ModApi.cs" />

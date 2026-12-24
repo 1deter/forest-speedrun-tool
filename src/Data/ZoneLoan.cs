@@ -71,6 +71,21 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// The game marks every plant that doesn't stand as taken when it saves, one it has yet to put up too:
+        /// those from `next` on get back what was written of them `before`. How many were changed.
+        public static int Unmark(byte[] states, byte[] before, int next)
+        {
+            int n = 0;
+            if (states == null || before == null || states.Length != before.Length) return 0;
+            for (int i = next < 0 ? 0 : next; i < states.Length; i++)
+            {
+                if (states[i] == before[i]) continue;
+                states[i] = before[i];
+                n++;
+            }
+            return n;
+        }
+
         public int Seed(int i) { return _zones[i].Seed; }
         public byte[] States(int i) { return _zones[i].States != null ? (byte[])_zones[i].States.Clone() : null; }
         public object Plants(int i) { return _zones[i].Plants; }

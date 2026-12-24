@@ -27,7 +27,8 @@ namespace ForestOverlay.Game
     // written with nothing left to ease to, and rain comes and goes by the
     // game's TurnOn / AllOff, which know caves and snow. The states between
     // (growing and shrinking clouds) are shown as Idle: with the values
-    // written they would start or end a rain of their own.
+    // written they would start or end a rain of their own. The watcher's
+    // rain collectors stand still meanwhile (Game/HeldSteps).
     //
     // THE SWAY's counters run on by themselves with the replay's game time;
     // they are set only when they are off, after a jump. Written every frame

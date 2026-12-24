@@ -35,6 +35,14 @@ namespace ForestOverlay.Core
         /// The runner's own named lines (alias), after every command declared; one whose name is taken is not there.
         public Func<List<CommandDef>> Own;
 
+        /// The menu takes the screen: the line goes if it is still open (Shift + Enter).
+        public Action CloseLine = delegate { };
+        public Func<bool> LineOpen = delegate { return false; };
+
+        /// Goes up when a list a command offers has changed by itself (the website answered): an open line reads it again.
+        public int ValuesVersion { get; private set; }
+        public void ValuesChanged() { ValuesVersion++; }
+
         public CommandSet(ModuleContext ctx) { _ctx = ctx; }
 
         /// `order`: its place in the list, lower first.

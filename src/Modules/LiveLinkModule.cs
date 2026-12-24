@@ -114,6 +114,7 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             map.Add("live.stop", KeyCode.None, "Stop the live session with deter", StopKey);
+            map.ForLine("live.stop", delegate { return _phase == Phase.Closed ? "no live session is on" : null; }, null);
             // Held key: read each frame, so its action does nothing.
             map.Add("live.click", KeyCode.LeftAlt, "Hold to click the live steps panel (frees the mouse, holds the player still)", Nothing);
             map.Add("live.done", KeyCode.None, "Answer the current live step with its first button (Done)", DoneKey);

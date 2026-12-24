@@ -96,6 +96,9 @@ namespace ForestOverlay.Core
         /// they mean all of it.
         public bool UiVisible = true;
 
+        /// The frame a window's opening showed the hidden UI again.
+        public int ShownForWindowFrame { get; private set; }
+
         /// Practice-only. Uses the game's own FirstPersonCharacter.Locked,
         /// because Time.timeScale is re-asserted by the game every frame
         /// and an external write to it does nothing. Also switches the
@@ -245,7 +248,7 @@ namespace ForestOverlay.Core
             return OverlayFeatures.ShowsAny(_ctx.Features, features);
         }
 
-        /// The module with this id is there with its feature on: what Edit HUD and the search menu ask before
+        /// The module with this id is there with its feature on: what Edit HUD and the command line ask before
         /// they offer something it draws. True for an id that is no module's (the overlay's own lines).
         public bool ModuleShown(string id)
         {
@@ -731,6 +734,7 @@ namespace ForestOverlay.Core
             if (m.PanelOpen && !UiVisible)
             {
                 UiVisible = true;
+                ShownForWindowFrame = Time.frameCount;
                 _ctx.Log.LogInfo("UI shown again: a window was opened while all UI was hidden.");
             }
 
@@ -764,20 +768,6 @@ namespace ForestOverlay.Core
             }
             _hud.Source = null;
             StallWatch.At(StallWatch.Hook.Update, -1);
-        }
-
-        // ------------------------------------------------------------------
-        /// The search menu's rows from every live module (T-0767): called
-        /// when the search opens, not per frame.
-        public void AddSearchEntries(ForestOverlay.Data.SearchIndex index)
-        {
-            for (int i = 0; i < _modules.Count; i++)
-            {
-                OverlayModule m = _modules[i];
-                if (!IsLive(m)) continue;
-                try { m.AddSearchEntries(index); }
-                catch (Exception ex) { Disable(m, "AddSearchEntries", ex); }
-            }
         }
 
         // ------------------------------------------------------------------
@@ -844,6 +834,22 @@ namespace ForestOverlay.Core
                 catch (Exception ex) { Disable(m, "HudLineIdle", ex); return null; }
             }
             return null;
+        }
+
+        // The open command line has every key and click before anything of ours (I-1172): Plugin.OnGUI asks before it
+        // draws, and each window's function too, as IMGUI hands a focused window its events before OnGUI (gotcha 128).
+        private OverlayModule _inputOwner;
+        private Func<bool> _inputFirst;
+
+        public void InputGoesFirst(OverlayModule owner, Func<bool> takes) { _inputOwner = owner; _inputFirst = takes; }
+
+        /// True: this event is the command line's, whoever asks leaves it alone.
+        public bool InputTaken()
+        {
+            Event e = Event.current;
+            if (_inputFirst == null || e == null || e.type == EventType.Repaint || e.type == EventType.Layout || !IsLive(_inputOwner)) return false;
+            try { return _inputFirst(); }
+            catch (Exception ex) { _inputOwner.PanelOpen = false; Disable(_inputOwner, "its keys", ex); return false; }
         }
 
         public void DrawPanels()

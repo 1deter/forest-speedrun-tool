@@ -56,6 +56,68 @@ namespace ForestOverlay.Tests
             return CommandRunner.Run(line, Make, wipes, o);
         }
 
+        [Fact]
+        public void AListThatChangesByItselfIsReadAgain()
+        {
+            List<string> online = new List<string>();
+            CommandDef def = new CommandDef { Name = "get", Wipes = "Gone", Args = w => new List<CommandArg> { CommandArg.Words("spot", online.ToArray(), null) }, Run = a => CommandOutcome.Quiet };
+            CommandSession s = new CommandSession(() => new CommandReader(new List<CommandDef> { def }, null));
+            s.Refresh();   // never opened: nothing to read
+            s.Open();
+            Typed(s, "get ");
+            Assert.Empty(s.Rows);
+            online.Add("Labskip"); online.Add("Sinkhole");
+            s.Refresh();
+            Assert.Equal(new[] { "Labskip", "Sinkhole" }, s.Rows.Select(r => r.Label));
+            Assert.Equal("get ", s.Edit.Text);
+
+            s.Move(1);   // the runner is on a row: it stays the one Enter takes
+            online.Insert(0, "Aaa");
+            s.Refresh();
+            Assert.Equal("Labskip", s.Rows[s.Sel].Label);
+
+            s.Open();
+            Typed(s, "get labskip");
+            Assert.Null(s.Enter());
+            Assert.Equal("ENTER again", s.HintRight);
+            s.Refresh();
+            Assert.Equal("ENTER again", s.HintRight);
+            Assert.Equal("get Labskip", s.Enter().Trim(), true);
+        }
+
+        [Fact]
+        public void AFeatureSavedUnderItsOldNameStillRuns()
+        {
+            Assert.Null(SettingNames.Renamed("set timer backdrop 80"));
+            Assert.Null(SettingNames.Renamed("set timingx on"));
+            Assert.Null(SettingNames.Renamed("open timing"));
+            List<string> ran = new List<string>();
+            CommandReader r = new CommandReader(new List<CommandDef> { new CommandDef { Name = "set", Args = w => new List<CommandArg> { CommandArg.Words("setting", Enumerable.Range(0, FeatureSet.Count).Select(i => "feature " + FeatureSet.Name(FeatureSet.At(i)).ToLowerInvariant()).ToArray(), null), CommandArg.Switch(true, false) }, Run = a => { ran.Add(string.Join("=", a)); return CommandOutcome.Quiet; } } }, null);
+            for (int i = 0; i < FeatureSet.Count; i++)
+            {
+                string name = FeatureSet.Name(FeatureSet.At(i)).ToLowerInvariant();
+                ran.Clear();
+                Assert.True(CommandRunner.Run("set " + CommandReader.Quoted(name) + " off", () => r, false, new List<CommandOutcome>()), name);
+                Assert.Equal("feature " + name + "=off", Assert.Single(ran), true);
+            }
+        }
+
+        [Fact]
+        public void ASpotThenItsNewName()
+        {
+            string[] spots = { "Labskip", "Cave 6", "Cave 6 skip" };
+            List<string> got = null;
+            CommandDef def = Def("renamespot", new List<CommandArg> { CommandArg.Words("spot", spots, null), new CommandArg("name", ArgKind.Text) }, a => { got = a.ToList(); return CommandOutcome.Quiet; });
+            CommandReader r = new CommandReader(new List<CommandDef> { def }, null);
+            Assert.True(CommandRunner.Run("renamespot Labskip Lab late", () => r, false, new List<CommandOutcome>()));
+            Assert.Equal(new[] { "Labskip", "Lab late" }, got);
+            Assert.True(CommandRunner.Run("renamespot \"Cave 6\" skip it", () => r, false, new List<CommandOutcome>()));
+            Assert.Equal(new[] { "Cave 6", "skip it" }, got);
+            Assert.True(CommandRunner.Run("renamespot \"Cave 6 skip\" In", () => r, false, new List<CommandOutcome>()));
+            Assert.Equal(new[] { "Cave 6 skip", "In" }, got);
+            Assert.False(CommandRunner.Run("renamespot Labskip", () => r, false, new List<CommandOutcome>()));
+        }
+
         // --- reading --------------------------------------------------------------------------
 
         [Fact]
@@ -479,6 +541,8 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal("god mode", SettingNames.Of(SettingsPages.Game, "God mode"));
             Assert.Equal("timer backdrop", SettingNames.Of(SettingsPages.EditTimer, "Backdrop"));
+            Assert.Equal("feature timing", SettingNames.Of(SettingGroups.Features, "Timing"));
+            Assert.Equal("timer backdrop", SettingNames.Of(SettingGroups.TimerLayout, "Backdrop"));
             Assert.False(SettingNames.Offers(SettingsPages.PracticeEditLeft));
             string[] names = { "size", "size", "fov" };
             Assert.Equal("paint size", SettingNames.Apart(names, 0, "PAINT"));

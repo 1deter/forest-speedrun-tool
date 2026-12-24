@@ -48,6 +48,25 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// A name each to type (T-2195): the spot's, with its id behind it when another has the same or it has none.
+        public static List<string> Named(IList<string> names, IList<string> ids)
+        {
+            Dictionary<string, int> count = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < names.Count; i++)
+            {
+                int n;
+                count.TryGetValue((names[i] ?? "").Trim(), out n);
+                count[(names[i] ?? "").Trim()] = n + 1;
+            }
+            List<string> l = new List<string>(names.Count);
+            for (int i = 0; i < names.Count; i++)
+            {
+                string name = (names[i] ?? "").Trim();
+                l.Add(name.Length == 0 ? ids[i] : count[name] > 1 ? name + " " + ids[i] : name);
+            }
+            return l;
+        }
+
         /// The best splits of a spot: the fastest runner's cumulative times, one per row (the last is the
         /// end). NaN where the board has none (a run saved before split times were, or another row count).
         public static float[] TopSplits(IList<BoardEntry> board, int rows)

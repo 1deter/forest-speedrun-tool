@@ -91,6 +91,7 @@ namespace ForestOverlay.Modules
             _send = ctx.Config.Bind("Site", "SendProblems", false,
                 "Send a report (the logs and settings, no save files) to the developer when the tool hits a problem.");
             DeclareSettings(ctx.Settings);
+            DeclareCommand(ctx.Commands);
             _asked = ctx.Config.Bind("Site", "AskedToSendProblems", false,
                 "The one-time question in the F2 window (send problem reports?) has been answered.");
             _offered = ctx.Config.Bind("Site", "HeldProblemsOffered", false,
@@ -1054,11 +1055,29 @@ namespace ForestOverlay.Modules
         // first-start box's question (T-0954).
         private void DeclareSettings(SettingsRegistry settings)
         {
-            settings.Claim("site.problems", _send);   // its search row (T-0958)
             settings.Tick(this, SettingGroups.Sends, 30, "site.problems", "Problem reports", SendNow, SetSend)
                     .NoteWhen(SendNote)   // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
                     .Ask(AskBoxes.FirstStart, 20, "Problem reports", "LOGS, SETTINGS, NAME. NO SAVE FILES", "problem reports", StillAsks, Answer);
             settings.Part(this, SettingGroups.Sends, 35, SettingRows.HeldProblems, DrawOffer);
+        }
+
+        // The command line's `reports` (T-2198): the held reports' row, where SEND and DELETE are answered as ever.
+        private void DeclareCommand(CommandSet set)
+        {
+            set.Add(this, 172, new CommandDef
+            {
+                Name = "reports", Does = "Open the held problem reports", Keywords = "problem bug report send delete log",
+                Run = delegate
+                {
+                    MainWindowModule menu = Host.Find<MainWindowModule>();
+                    if (menu == null) return CommandOutcome.Not("REPORTS NOT OPENED", "no menu");
+                    ReadHeld();
+                    Ctx.Commands.CloseLine();
+                    menu.OpenTabAt(SettingsModule.TabId, SettingRows.PageOf(SettingRows.HeldProblems), OfferOpen ? SettingRows.HeldProblems : "");
+                    if (OfferOpen) return CommandOutcome.Quiet;
+                    return CommandOutcome.Done("NO REPORT TO ANSWER", SendOn ? "they go by themselves" : "problem reports are off");
+                },
+            });
         }
 
         private bool SendNow() { return SendOn; }
