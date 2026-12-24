@@ -3096,22 +3096,13 @@ his to overturn.
     them back on first, then the replay stops its own enemies and breaks
     and leaves the restored world alone (if that restore fails, panels
     the replay had broken stay broken until the next one that works).
-  - *The watcher's own animals* (T-2331, 2026-12-24; the author 03:20
-    UTC: hiding what would interfere with the replay "makes complete
-    sense"; PC I-1206: live birds were drawn in a replay, one hung
-    before the paused camera). Where the run recorded animals, the
-    watcher's live land animals, fish, sharks, birds and geese are not
-    drawn. Hide only, and by another way than the enemies': each of
-    their renderers that is on goes off as a camera begins to cull and
-    on again when that camera has drawn (`Game/ReplayAnimals`), so
-    between frames everything is as the game left it, the game's own
-    model switching goes on, and there is nothing to put back at ESC,
-    RESTART, a Quick load or the title beyond taking the hooks off. Not
-    frozen: they move, sound and can be bumped into. A run with no
-    recorded animal leaves them drawn, as before.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
-    the enemies' FMOD sounds while hidden (not listened to
+    live animals, the enemies' FMOD sounds while hidden (not listened to
     yet), a hit by the player on a hidden one (its colliders are off).
+    Live animals were tried and taken out before a release (T-2331, PC
+    2026-12-24): with their renderers off for every camera's cull the game
+    counts them as off screen, and those over 10 m away behind the body
+    have their animator switched off and stand still.
   First game run (9fe335e2): unseen for the first 1.4 s, then every
   freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
   *field* in the game's PlayMaker 1.6.0.0, and the code asked for a
