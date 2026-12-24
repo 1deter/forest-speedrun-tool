@@ -2903,9 +2903,12 @@ his to overturn.
     its fire markers" (`spawnParticleController.spawnedPrefab`), not
     `onFire`, because a cannibal's flame outlives the burn by about 7 s.
     On the copy: an instance of the same flame prefab (the marker's
-    `go`) under the copy's own marker, with every script and collider
-    on it off, so it cannot hurt, follow or time itself out; particles
-    and light only. One flag an actor, not one a marker: the game lights
+    `go`), stripped like a copy before it wakes (scripts, colliders,
+    bodies, sound sources: a script only switched off would still get
+    its Awake), under the copy's top object and moved to the marker's
+    place each frame as the game's flame is; particles and light only.
+    One that dies burning loses its flames in the replay (the game moves
+    them to the ragdoll): open. One flag an actor, not one a marker: the game lights
     them together. The sound is left to the sound recorder. Cost: a few
     field reads an actor a reading, markers found once when it is taken.
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
