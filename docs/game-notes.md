@@ -6471,8 +6471,11 @@ after the press and falls at 17.3 s. **`Time.maximumDeltaTime` is 9** in
 a process that has loaded a save (0.3333 before its first load: *The
 clock at control*), so the frozen frame counts as ~5 s of game time: with the load
 async (`EndgameAsyncInRuns`, v0.24.107: 1.09 s, 293 frames, longest
-12 ms, all inside the cutscene) the flag fell at 16.7 s. The freeze costs
-no run time - only the picture.
+12 ms, all inside the cutscene) the flag fell at 16.7 s, one timing
+each: 0.6 s apart, so it is not shown that the freeze costs no run time.
+With no save loaded since the game started nearly the whole freeze should
+be added (worked out, not measured: tasks/notes/T-0816.md). Off for
+runners since T-0816.
 **A crossing outside the door's cutscene** (maks: Go, door opened, the
 endgame not in, ran back through the box) also loads it - `_canLoad` is
 already set, so the forward crossing's `ForceLoad` goes through. Async
@@ -6483,7 +6486,8 @@ one 4610 ms frame, no hold).
 **Re-measured at the real door** (bridge, 2026-12-20, T-0952; EXPO off;
 the parity fixture `vault-door.fosave` + keycard 210, `press Take` within
 4.75 m of `doorTrigger`): `vault-door` +355 frames after the press, the
-load ~1615-1665 frames after it. `EndgameAsyncAtVaultDoor` on (n 3): 1.10
+load ~1615-1665 frames after it. The background load (switch
+`EndgameAsyncAtVaultDoor` then, `...OptIn` since T-0816, Dev build) on (n 3): 1.10
 - 1.17 s over 297-300 frames, longest 14-55 ms, all in the cutscene, no
 hold, then **one frame of 130-138 ms** as it ends (the scene's
 activation). Off (`EndgameLoader._inRuns` false = the game's own
@@ -7154,7 +7158,8 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `dummyNavStructures`): every removal re-covers every earlier one. The
   old wreck our restore removes after a cross-save restore merged both
   wreck sites: 988 x 930 m, 16.2 s. v0.24.143 PerfPatches 15
-  `NavRemovalOwnArea` clears the list when no batch is gathering.
+  `NavRemovalOwnArea` clears the list when no batch is gathering (only
+  with the practice file loaded since T-0816).
   **And one batch is one box however far apart its removals are**
   (`Encapsulate` over the 7 s): Tom's logs (v0.24.173) show a 1536 x
   1406 m `navRemoveRoot.startRemove` update queued shortly before both
