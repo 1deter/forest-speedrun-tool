@@ -75,7 +75,7 @@ namespace ForestOverlay.Modules
             if (!SpotFind.EnterCreates(name, _entryCount, names)) return;
 
             Segment s = CreateNew(name);
-            if (s == null) { _status = NoGame; return; }
+            if (s == null) return;   // the status says why
             _filter = "";
             _findFrom = "";
             _finding = false;

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
@@ -75,7 +76,30 @@ namespace ForestOverlay.Modules
 
             if (_cpCapture == null || !_cpCapture.Value || _savestates == null) return;
             if (Ctx.Run.Active) return;   // never in run mode (it locks savestates anyway)
+            // A cave's enter / exit split fires as its door takes the player: captured once it lets go.
+            if (CaveDoorWalk.On) Ctx.Runner.StartCoroutine(CaptureAfterDoor(row));
+            else CaptureCheckpoint(row);
+        }
 
+        /// The clock and the splits are read then, so the state resumes at the moment it holds. Not
+        /// when the run has ended, begun again or reached the next checkpoint meanwhile: that one's is newer.
+        private IEnumerator CaptureAfterDoor(int row)
+        {
+            Segment seg = _timer.Segment;
+            int splits = _timer.Run.Splits.Count;
+            float clock = _timer.Run.Recorder.Elapsed;
+            while (CaveDoorWalk.On)
+            {
+                yield return null;
+                if (!ReferenceEquals(_timer.Segment, seg) || _timer.Run.Recorder.State != RunRecorder.RunState.Running ||
+                    _timer.Run.Splits.Count != splits || _timer.Run.Recorder.Elapsed < clock) yield break;
+                clock = _timer.Run.Recorder.Elapsed;
+            }
+            if (!Ctx.Run.Active) CaptureCheckpoint(row);
+        }
+
+        private void CaptureCheckpoint(int row)
+        {
             Segment seg = _timer.Segment;
             int index = row;
             float askedElapsed = _timer.Run.Recorder.Elapsed;

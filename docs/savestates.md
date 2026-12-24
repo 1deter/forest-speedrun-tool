@@ -732,6 +732,14 @@ scenes that loaded, and a removal pass runs only when some came on.
   WATCH in the walk first puts the runner back at the door, on the side they
   came from (`PracticeModule.BackToDoor`), and ESC returns them there. A Full
   load builds a new player.
+- **No capture in a cave door's walk** (T-2330). A state captured 5.5 s after
+  Take came back 2.5 m under the cave floor (PC tester, 2026-12-24): the walk
+  carries the player there, as the entrance's child, with their colliders off.
+  A capture, SAVE HERE and a new spot now refuse until the door lets go
+  (`NoticeRules.InADoor`). A checkpoint state waits for it instead, since a
+  cave's enter / exit split fires as the walk begins, and resumes at the clock
+  read then; none when the run ends or reaches the next checkpoint first. A
+  state captured in a walk by an older version is still wrong: capture it again.
 - **A restore from the water** (T-0572). The game's swim exit
   (`disableSwimming`: `EquipPreviousUtility` + `EquipPreviousWeapon`) ran
   in the loader's frames once LoadNow moved the player to land and put
