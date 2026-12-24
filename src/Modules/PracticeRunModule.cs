@@ -258,7 +258,7 @@ namespace ForestOverlay.Modules
         {
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
             _farViews.Uninstall();
-            _rainHold.Uninstall();
+            _stand.Uninstall();
             DestroyArms();
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);

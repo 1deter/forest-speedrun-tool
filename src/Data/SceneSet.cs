@@ -113,7 +113,8 @@ namespace ForestOverlay.Data
     //
     // n is which of the turn's four numbers is the largest: left out, it follows from the other three
     // (a, b, c), so those say more in less. A bone is nine numbers with spaces between (Data/HungState). The keys
-    // of a building met just now carry its From, a little before others.
+    // of a building met just now carry its From, a little before others; those of a repair the moment
+    // it began, and a mesh first drawn long after it was found the moment it was found.
     // ------------------------------------------------------------------
     public sealed class SceneSet
     {
@@ -277,6 +278,15 @@ namespace ForestOverlay.Data
             return -1f;
         }
 
+        /// A repair throws a building's meshes away and puts new ones in their place in one moment, read over
+        /// several: what is found gone, or new, at t went or came at `lost`, the first of them, when that is
+        /// at most `within` ago. `lost` below 0: none did.
+        public static float SwapAt(float lost, float t, float within) { return lost >= 0f && t >= lost && t - lost <= within ? lost : t; }
+
+        /// The same of one found gone at t that was last seen there at `seen`: with the others, if it was not seen since.
+        public static float WentAt(float lost, float seen, float t) { return seen < lost ? SwapAt(lost, t, WentWith) : t; }
+
+        public const float WentWith = 1f, CameWith = 0.3f;   // seconds after the first that went
         public const float EmptyFor = 1f;
         private const float LastsFor = 3f;   // a rock pit burnt on for 1.9 s
 

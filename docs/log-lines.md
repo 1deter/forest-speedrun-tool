@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-349 prefixes from 1855 log calls.
+349 prefixes from 1857 log calls.
 
 ## `ActionRecorder`
 
@@ -2583,7 +2583,6 @@ Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, Ru
 - warning `Replay sky: not all put back:<failed>`
 - info `Replay sky: the clock, the weather and the wind are the game's again.`
 - warning `Replay sky: the moon keeps its own strength, TheForestAtmosphere.MoonBrightness not found.`
-- warning `Replay sky: a replay's rain may fill the watcher's own rain collectors, not found:<missing>.`
 - warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
 
@@ -2615,8 +2614,11 @@ Written by ThrowWatch.cs; info / warning.
 ## `Replay world`
 
 Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
-Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+Written by StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay world: some of the watcher's own things run on under a replay, <..>: <e.Message>`
+- warning `Replay world: some of the watcher's own things run on under a replay, not found:<missing>.`
+- info `Replay world: the watcher's own stood still for <..> s of the game's time, <_foods.Count> on a fire or rack, <_effigies.Count> effigies, <late> call(s) put off.`
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
 - warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`

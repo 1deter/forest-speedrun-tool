@@ -3695,6 +3695,10 @@ finish counts as a new best.
 - **Loose stones and bones gone after a replay are the game's doing**
   (game-notes *A dropped copy's despawn timer*: a minute old and the player
   over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
+- **A repair is one moment** (T-2152, I-1191): the game throws a building's meshes away
+  and puts up new ones in the same frame, the recorder finds a hundred of the new at
+  a reading. What went or came with the first that went is written at that one's time
+  (`SceneSet.SwapAt`), rather than all read at once, which would be felt.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
@@ -3711,12 +3715,17 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
-- **A replay's rain fills nobody's collectors** (T-2150, I-1190, `Game/RainHold`):
-  the rain is the game's own, and a rain collector that sees it adds water that is
-  in the save. Both of its steps are skipped while the replay's sky is up, rather
-  than the water put back at the end: nothing is written, so a save made meanwhile
-  is right too, and its next check makes up for the time that passed. With
-  `[Runs] ReplayWorld` off no rain is shown and nothing is held.
+- **The watcher's own fires, food and collectors stand still under a replay**
+  (T-2150, T-2151, I-1190, I-1210): the game's time runs on, and a replay's rain is the
+  game's own, so whatever goes by them and is saved would differ afterwards. Held where
+  it happens rather than put back at the end, so a save made meanwhile is right too:
+  what takes the time of a frame is skipped (`Game/HeldSteps`); what goes by a kept
+  moment has that moved along each frame, and what comes by an Invoke is put off by as
+  long as the replay took (`Game/StandStill`, `Data/LateCalls`: how long an Invoke still
+  has can't be asked). Not held: the runner's own values (put back otherwise), a trap
+  something walks into, the tree sap's and the cannibal counts' next turn, which a
+  replay can use up without effect, the red man's appearances once he was set off, the turtles'
+  number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
