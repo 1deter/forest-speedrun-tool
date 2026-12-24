@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1888 log calls.
+351 prefixes from 1886 log calls.
 
 ## `ActionRecorder`
 
@@ -2287,14 +2287,12 @@ Written by ActorCast.cs, ActorFire.cs, ActorReader.cs, PracticeRunModule.Actors.
 - info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
-- warning `Replay actors: the live <what> could not be listed, a replay leaves them drawn: <..>: <e.Message>`
 - warning `Replay actors: <ActorFlames.Failures> flame(s) on a burning copy could not be shown (the last: <ActorFlames.LastFailure>).`
 - info `Replay actors: <ActorReplica.TintsRewritten> copy tint(s) read back off after SetVector and were written as a colour (T-1342's guard acted).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
-- info `Replay actors: live enemies <enemies>; live animals <animals>; panel breaks <panels>.`
+- info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
 - warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
 - warning `Replay actors: stopped, a frame failed: <..>: <e.Message>`
-- info `Replay actors: the replay ended - <ReplayEnemies.LastAnimalsBack> live animals are drawn again.`
 - info `Replay actors: the replay ended - <hidden> live enemies switched back on as they were.`
 - warning `Replay actors: a frame's reading failed: <..>: <e.Message>`
 - info `Replay actors: recording is off ([Runs] RecordActors = false in the config file).`

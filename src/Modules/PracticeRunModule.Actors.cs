@@ -85,9 +85,7 @@ namespace ForestOverlay.Modules
                     panels = breaks + " recorded";
                 }
             }
-            // The same for the watcher's own animals, where the run recorded its animals (T-2331).
-            string animals = !ActorPlay.HasAnimals(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayAnimals.Hide();
-            Ctx.Log.LogInfo("Replay actors: live enemies " + enemies + "; live animals " + animals + "; panel breaks " + panels + ".");
+            Ctx.Log.LogInfo("Replay actors: live enemies " + enemies + "; panel breaks " + panels + ".");
         }
 
         /// Every frame of WATCH, at the clock's time.
@@ -108,7 +106,6 @@ namespace ForestOverlay.Modules
             // A state restored under the replay ends the whole replay as the restore begins
             // (OnRestoreDuringReplay), so no frame of it comes here.
             ReplayEnemies.Hold();
-            ReplayAnimals.Hold();
             string notFrozen = ReplayEnemies.TakeFailure();
             if (notFrozen != null)
                 Ctx.Log.LogWarning("Replay actors: a live enemy could not be frozen and is left in (the first: " + notFrozen + ").");
@@ -173,11 +170,6 @@ namespace ForestOverlay.Modules
             int hidden = ReplayEnemies.Back();
             if (hidden >= 0)
                 Ctx.Log.LogInfo("Replay actors: the replay ended - " + hidden + " live enemies switched back on as they were.");
-            if (ReplayEnemies.LastAnimalsBack >= 0)
-            {
-                Ctx.Log.LogInfo("Replay actors: the replay ended - " + ReplayEnemies.LastAnimalsBack + " live animals are drawn again.");
-                ReplayEnemies.LastAnimalsBack = -1;
-            }
             if (ActorFlames.Failures > 0)
             {
                 Ctx.Log.LogWarning("Replay actors: " + ActorFlames.Failures + " flame(s) on a burning copy could not be shown (the last: " + ActorFlames.LastFailure + ").");
