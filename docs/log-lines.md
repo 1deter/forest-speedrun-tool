@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1865 log calls.
+347 prefixes from 1867 log calls.
 
 ## `ActionRecorder`
 
@@ -2255,11 +2255,13 @@ Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info 
 ## `Replay actors`
 
 Meaning: Recording the cannibals and animals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out or left in (and why), and that they are allowed again when it ends.
-Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
+Written by ActorCast.cs, ActorFire.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
+- info `Replay actors: reading fire - cannibals:<..> animals:<..>.`
 - warning `Replay actors: <Status>.`
 - info `Replay actors: <_gooseCtrls.Length> goose flock(s) found in this level.`
+- info `Replay actors: a burning body is followed (<s.S.Kind>, <s.Fires.Length> fire marker(s)); its flames are recorded.`
 - warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
 - warning `Replay actors: birds and geese could not be bound: <e.Message>`

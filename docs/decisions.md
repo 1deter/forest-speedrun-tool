@@ -2897,6 +2897,17 @@ his to overturn.
     four, 0 where none was written, so older recordings come out clean
     too. Known: each change of them writes that actor's look again, and
     an actor keeps 1000 looks (32 until T-1233).
+  - **Flames on a burning body** (T-2270, 2026-12-24; the tester saw
+    burning cannibals without flames in the replay). Recorded as a mark
+    on the actor, `fire` 1 / 0: "a flame of the game's stands at one of
+    its fire markers" (`spawnParticleController.spawnedPrefab`), not
+    `onFire`, because a cannibal's flame outlives the burn by about 7 s.
+    On the copy: an instance of the same flame prefab (the marker's
+    `go`) under the copy's own marker, with every script and collider
+    on it off, so it cannot hurt, follow or time itself out; particles
+    and light only. One flag an actor, not one a marker: the game lights
+    them together. The sound is left to the sound recorder. Cost: a few
+    field reads an actor a reading, markers found once when it is taken.
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
