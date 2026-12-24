@@ -2,6 +2,25 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-24 (merge thread, batch 47)
+
+- **2026-12-24 (project mode: merge thread, batch 46; v0.24.502
+  pre-release, .442-.502 wait for the promote):** released fires lit before a run
+  and broken buildings in replays (T-1890, T-1891), the Options' lit row (T-1970,
+  T-1971), the tint's colours and the own Esc menu in replays (T-2030), one
+  clean-up a cave entry (T-2090, 11 of 11). Gates passed in game at d164887a2.
+  Known: I-1191, I-1192 (both fixed for the next version), I-1194, I-1195 (own Esc
+  menu over the runner's), I-1170 (a quick load at a cave door), I-1193, I-1010,
+  I-0667, I-0850, I-0875, I-0971. I-0972 is the game's own (updateCaveSpawns).
+  Owed in game: T-2092.md 7 to 10; T-1551.md 3, 6, 7, 9; T-1670 short step 6;
+  T-1710.md part 2's sounds; T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left
+  (T-1617.md 5, 9, SEND's colour, T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4,
+  5); T-1626 5 to 7, 9 to 12; T-1588.md 14, 4 on water, 22, the rest of 33; a load
+  inside an official run; T-1603 step 9; a stew in T-1552, most game commands of
+  T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412, T-1417, the
+  rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next: the joined build after
+  this one. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-24 (merge thread, batch 46)
 
 - **2026-12-24 (project mode: merge thread, batch 45; v0.24.501
