@@ -6472,10 +6472,11 @@ a process that has loaded a save (0.3333 before its first load: *The
 clock at control*), so the frozen frame counts as ~5 s of game time: with the load
 async (`EndgameAsyncInRuns`, v0.24.107: 1.09 s, 293 frames, longest
 12 ms, all inside the cutscene) the flag fell at 16.7 s, one timing
-each: 0.6 s apart, so it is not shown that the freeze costs no run time.
-With no save loaded since the game started nearly the whole freeze should
-be added (worked out, not measured: tasks/notes/T-0816.md). Only with the
-practice file since T-2210, never in an official run.
+each. Timed again 2026-12-24 (n 2 a side): with 9 control comes back at the
+same time both ways (17.04 s after *Take*); with no save loaded since the
+game started nearly the whole freeze is added, 21.5 s against 17.05
+(table: decisions.md, T-0868). Only with the practice file since T-2210,
+never in an official run.
 **A crossing outside the door's cutscene** (maks: Go, door opened, the
 endgame not in, ran back through the box) also loads it - `_canLoad` is
 already set, so the forward crossing's `ForceLoad` goes through. Async
@@ -8821,8 +8822,9 @@ Built as the fix `SaveLoadWaitAtFullSpeed` (T-0793, `Game/LoadWaitSpeed`; on
 only with the practice file, T-2210): a postfix on the iterator's `MoveNext` sets
 `timeScale` 1 when it has just yielded `WaitPointFiveSeconds` at state 9
 from 0.1, single player only. In game (2026-12-17, n 3): the wait 0.52 s,
-not 5.02, a Continue 8.3 s, not 12.3; the parity sampler found nothing
-different after a save load and a death reload (n 3 a side).
+not 5.02, a Continue 8.3 s, not 12.3; the parity sampler (run file alone)
+judged no field different after a save load and a death reload, at n 3 a
+side, where many fields are too few to judge.
 
 **Forced collections and asset sweeps in a load (IL).** `GC.Collect`
 callers on the path: `LevelLoader.Load` (several), `LevelSerializer.Resume`,

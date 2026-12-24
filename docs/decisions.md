@@ -2225,6 +2225,19 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   default from v0.24.111 to v0.24.507; since T-2210 (2026-12-24) it is
   on only with the practice file, never in an official run, until they
   decide.
+  Measured 2026-12-24 (Dev build of v0.24.506, two tries each in turn,
+  seconds from *Take* to control; the run timer shows the same):
+
+  | | The game's own load | Background load |
+  |---|---|---|
+  | New game, no save loaded since the start | 21.474, 21.548 | 17.050, 17.052 |
+  | A save loaded once | 17.048, 17.043 | 17.044, 17.044 |
+
+  So in a run from a new game it gives control back about 4.45 s earlier,
+  after a save load it changes nothing. The cutscene lasts 17.05 s of game
+  time in all eight; the freeze (4.55 to 4.83 s) counts as game time only
+  with `Time.maximumDeltaTime` 9. The player was put at the door by `tp`; the
+  Release files were not timed.
 - **Load and hitch fixes stay on in the practice tool** (author, 2026-12-24,
   T-2210): "Keep the load and hitch patches in the practice tool so obviously
   practice runs benefit the most out of all findings". With the practice file

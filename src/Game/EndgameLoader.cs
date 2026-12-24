@@ -153,8 +153,8 @@ namespace ForestOverlay.Game
         // counts as ~5 s of game time and the cutscene runs on inside the
         // freeze: it ended 17.3 s after the press with the freeze, 16.7 s
         // with the async load (one timing each). With no save loaded since
-        // the game started it is 0.3333 and the freeze is nearly all added
-        // (not measured: tasks/notes/T-0816.md). Async measured: 1.09 s, 293 frames, longest 12 ms,
+        // the game started it is 0.3333 and the freeze is nearly all added:
+        // control back 4.45 s later (2026-12-24, n 2; no difference with 9). Async measured: 1.09 s, 293 frames, longest 12 ms,
         // all inside the cutscene, no hold.
         // With the fix on a load that is not ours goes async only when it
         // starts inside a cutscene (the door's); the rest of the routine is

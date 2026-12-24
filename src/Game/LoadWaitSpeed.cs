@@ -28,8 +28,9 @@ namespace ForestOverlay.Game
     // NOT IN RUNS: only with the practice file (T-2210), off while
     // PerfPatches.GameLoads is on. The streamed scenes (MainSceneGreebles,
     // MainSceneWorldStorySpots, cave props) load during those seconds on
-    // real time; the parity sampler found no difference at the hand-over
-    // (a save load and a death reload, n 3 a side, pr-checks-pr60.md).
+    // real time; the parity sampler judged no field different at the
+    // hand-over (a save load and a death reload, but only n 3 a side and
+    // the run file alone, pr-checks-pr60.md).
     // ------------------------------------------------------------------
     public static class LoadWaitSpeed
     {

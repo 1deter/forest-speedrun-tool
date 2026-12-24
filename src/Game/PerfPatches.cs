@@ -68,11 +68,11 @@ namespace ForestOverlay.Game
     //    v0.24.111 to v0.24.507). The game's own load behind the vault door
     //    (a ~5 s frozen frame inside the door's cutscene) goes async too;
     //    the player is pinned if it outlasts the cutscene. Same transpiler
-    //    as 8. Why not in runs: the one timing had the cutscene end at 16.7 s
-    //    against 17.3 s, and where Time.maximumDeltaTime is 0.3333 (no save
-    //    loaded since the game started) the frozen frame counts as a third
-    //    of a second only, so the game's own ends seconds later. For the
-    //    moderators: T-0868. Off while GameLoads is on.
+    //    as 8. Why not in runs: where Time.maximumDeltaTime is 0.3333 (no
+    //    save loaded since the game started) the frozen frame counts as a
+    //    third of a second only, so with the game's own load control comes
+    //    back 4.45 s later (2026-12-24; after a save load no difference).
+    //    For the moderators: T-0868. Off while GameLoads is on.
     // 10. The endgame-animation sweep at load (IL, 2026-09-26): on every
     //    game-scene load animClipMemoryManager.Start -> UnloadEndGameAnimation
     //    starts three AnimationLoadManager.UnloadAnimation coroutines
@@ -251,8 +251,8 @@ namespace ForestOverlay.Game
                 "load it in the background while the restore holds you, instead of the game's one ~5 s frozen frame. " +
                 "The game's own load when you walk in during play is unchanged.",
                 delegate { return EndgameLoader.PatchStream(_harmony, _log, false); }, delegate { EndgameLoader.UnpatchStream(_harmony, false); });
-            // Practice file only, no key (T-2210; the author, 2026-12-24): in a run it may
-            // end the cutscene earlier, and the speedrun.com moderators have not ruled on it
+            // Practice file only, no key (T-2210; the author, 2026-12-24): in a new game it
+            // gives control back 4.45 s earlier, and the speedrun.com moderators have not ruled on it
             // (T-0868). A runner's opt-in for runs = PracticeOnly off here, and its own row.
             // On by default from v0.24.111 to v0.24.507: a saved value is dropped, not carried over.
             DropKey(config, "EndgameAsyncAtVaultDoor");
@@ -403,7 +403,7 @@ namespace ForestOverlay.Game
 
             // 28 (T-0793): practice file only, no key (T-2210). Not in runs: every load would
             // be ~4 s shorter, and the streamed scenes get 0.5 s of real time instead of 5
-            // before the hand-over. The parity sampler found no difference (n 3).
+            // before the hand-over. The parity sampler judged no field different, at n 3 only.
             DropKey(config, "SaveLoadWaitAtFullSpeed");
             Add(null, "SaveLoadWaitAtFullSpeed", "Loads: run the half-second wait at normal speed",
                 "Every save load of a Standard game waits 0.5 s of game time at a tenth of normal speed - 5 s of real time in which " +
