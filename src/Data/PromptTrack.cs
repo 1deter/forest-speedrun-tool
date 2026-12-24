@@ -23,6 +23,9 @@ namespace ForestOverlay.Data
         /// How the game puts it on the screen: this far down along the
         /// camera's up, and no nearer / farther from the camera than this.
         public float Drop, Near = 1.45f, Far = 1000f;
+        /// Of a few of the HUD's cards: that distance is for a screen this many lines high, and grows
+        /// with the height, so that they do not (I-1197). 0 = the distance is as it is. Not recorded.
+        public float Lines;
         /// Moved this much on the screen after that (in screens; z = depth).
         public Vector3 Screen;
         public float Size;         // of the icon in the prompt camera's world
@@ -37,6 +40,13 @@ namespace ForestOverlay.Data
         public struct HoldKey
         {
             public float From, To, V;
+        }
+
+        /// How far from its camera the game puts what is `depth` from the eyes, on a screen `lines` high.
+        public float Distance(float depth, float lines)
+        {
+            float z = Math.Min(Math.Max(Near, Far), Math.Max(Near, depth));
+            return Lines > 0f && lines > 0f ? z * lines / Lines : z;
         }
 
         public bool ShownAt(float t) { return t >= From && t < Until; }

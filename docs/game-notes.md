@@ -5258,6 +5258,9 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   `_maxDepth`, into `HudGui.ActionIconCams`' world (a perspective camera).
   Before the clamp `_viewportOffsetWorld` is added; `_target2`, when set, is
   a second place it changes to when that is nearer or the first off screen.
+- With `_scaleDepthByMonitorHeight` on, that depth is then multiplied by `Screen.height /
+  _baseMonitorHeight` (IL and live, 2026-12-24, I-1197). On for two of the 47: `~/AlwaysOnHud/Buildings/HomeWidget
+  Horizontal` (the house for a building's icon) and `FlagWidget`, both 800 and both limits 2.75.
 - One hold at a time: `TheForest.Utils.Input.DelayedActionAlpha` (0 to 1, back
   to 0 in the frame it completes); `ActionIcon._fillSprite.fillAmount` shows it.
 - `InputMappingIcons.UsesText(action)`: a key is text (`GetMappingFor`) over
