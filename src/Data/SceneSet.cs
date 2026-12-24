@@ -75,6 +75,27 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// Since when a building's level by distance has been the same one: the game switches its meshes only at
+    /// the scheduler's next turn, so one that is off right after a change says nothing yet (T-2293).
+    public struct LevelWait
+    {
+        public const float For = 0.5f;   // seconds
+
+        private int _level;
+        private float _since;
+        private bool _known;
+
+        public void Now(int level, float t)
+        {
+            if (_known && level == _level) return;
+            _known = true;
+            _level = level;
+            _since = t;
+        }
+
+        public bool Over(float t) { return t - _since >= For; }
+    }
+
     public struct ScenePiece
     {
         public int Thing, Mesh;

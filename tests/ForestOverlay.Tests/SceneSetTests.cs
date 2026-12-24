@@ -329,6 +329,23 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
         }
 
+        // The game switches a building's meshes a moment after the runner has crossed the border.
+        [Fact]
+        public void AMeshThatIsOffRightAfterItsLevelCameIsNotBelievedYet()
+        {
+            LevelWait w = new LevelWait();
+            w.Now(0, 10f);
+            Assert.False(w.Over(10.2f));
+            Assert.True(w.Over(11f));
+            w.Now(0, 11f);
+            Assert.True(w.Over(11f));     // still the same one
+            w.Now(-1, 12f);
+            w.Now(1, 12.4f);              // past the border for sure
+            Assert.False(w.Over(12.6f));
+            w.Now(1, 12.8f);
+            Assert.True(w.Over(12.9f));
+        }
+
         /// A trap beside a church where something moves too is read whole each time.
         [Fact]
         public void ASmallBuildingIsNotKeptWaitingByALargeOne()

@@ -24,7 +24,8 @@ namespace ForestOverlay.Game
     //
     // LOD_GroupToggle and LOD_SimpleToggle switch renderers by the
     // runner's distance. That is not a change of the building: a renderer that
-    // is off is believed only while its level is the one drawn.
+    // is off is believed only while its level is the one drawn, and has been for a moment:
+    // the switch comes late, and in a replay the wall was gone until it had come.
     //
     // A skull on a wall, a path's stones have no collider, so no sweep meets
     // them (tasks/notes/pc-2026-12-23h-tester2: exactly those were missing):
@@ -55,6 +56,7 @@ namespace ForestOverlay.Game
             public readonly SceneGroup Of = new SceneGroup();
             public int Id = -1;
             public int Asked = -1, Level;         // -1: just between two
+            public LevelWait Wait;
         }
 
         private sealed class Thing
@@ -930,12 +932,14 @@ namespace ForestOverlay.Game
             n.Posed = _tick;
         }
 
-        private static int LevelNow(Group g)
+        private static int LevelNow(Group g, float t)
         {
             if (g.Asked == _tick) return g.Level;
             g.Asked = _tick;
             Vector3 to = g.At.position - _player.Transform.position;
-            return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
+            g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
+            g.Wait.Now(g.Level, t);
+            return g.Level;
         }
 
         // Destroyed: a repair does it to all of them at once and puts up new ones, which the next list is to find.
@@ -960,8 +964,14 @@ namespace ForestOverlay.Game
             bool there = one.Go.activeInHierarchy, seen = there && one.R.enabled;
             if (!seen)
             {
-                bool by = one.Group != null && LevelNow(one.Group) != one.Level;   // off by the distance alone
-                if (!by) return Hide(set, one, t);
+                bool by = one.Group != null && LevelNow(one.Group, t) != one.Level;   // off by the distance alone
+                if (!by)
+                {
+                    // The game may only not have switched it on yet. What stood as the run began has had its time.
+                    bool old = one.First && one.Look == Never;
+                    if (one.Group != null && !old && !one.Group.Wait.Over(t)) return false;
+                    return Hide(set, one, t);
+                }
                 if (!there || one.Look != Never) return false;
             }
             Mesh mesh = one.Skin != null ? one.Skin.sharedMesh : one.Filter != null ? one.Filter.sharedMesh : null;
