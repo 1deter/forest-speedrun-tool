@@ -105,11 +105,15 @@ namespace ForestOverlay.Game
         private static object _caveWalk;
         private static readonly float[] _caveWeights = new float[5];
         private static bool _caveWasIn;
+        private static string _caveWasId = "";
 
         /// The entrance's coroutine that has the player, or null.
         public static object CaveWalk { get { return _caveWalk; } }
         /// The game's cave state as that walk began (some doors never change it).
         public static bool CaveWasIn { get { return _caveWasIn; } }
+        /// The cave the player was in last as it began: the door has set the game's own to its
+        /// CaveNum (none on the way out) in this same frame, after WorldEvents looked.
+        public static string CaveWasId { get { return _caveWasId; } }
         /// The weight of the player's animator layer 0 to 4 as that walk began.
         public static float CaveWeight(int layer) { return _caveWeights[layer]; }
 
@@ -278,6 +282,7 @@ namespace ForestOverlay.Game
             {
                 __state = (int)_cavePc.GetValue(__instance);
                 if (__state != 0) return;
+                _caveWasId = WorldEvents.LastCaveId;
                 _caveWasIn = (bool)_isInCaves.GetValue(null, null);
                 Animator an = AnimReader.PlayerAnimator();
                 for (int i = 0; i < _caveWeights.Length; i++) _caveWeights[i] = an != null && i < an.layerCount ? an.GetLayerWeight(i) : 0f;

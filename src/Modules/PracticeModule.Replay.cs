@@ -69,7 +69,7 @@ namespace ForestOverlay.Modules
         public CaveState CaveNow() { return new CaveState(Ctx.Bridge.IsInCaves(), Ctx.Bridge.CurrentCaveId()); }
 
         /// CaveNow, or in a cave door's walk the side it began on: where BackToDoor puts the runner.
-        public CaveState CaveSide() { return CaveDoorWalk.On ? new CaveState(MoveWatch.CaveWasIn, WorldEvents.LastCaveId) : CaveNow(); }
+        public CaveState CaveSide() { return CaveDoorWalk.On ? new CaveState(MoveWatch.CaveWasIn, MoveWatch.CaveWasId) : CaveNow(); }
 
         /// The cave's number first, then the message a cave door sends: the
         /// other order loads all 15 cave scenes (bridge, 2026-12-22).
