@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1889 log calls.
+351 prefixes from 1890 log calls.
 
 ## `ActionRecorder`
 
@@ -1927,6 +1927,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: the asset clean-up left for a later one runs now - the later one did not come.`
 - info `Performance: the old cave-surface switch (on by default before v0.24.402) is gone - the ground is drawn in caves again; 'Caves: don't draw the ground' is off.`
 - info `Performance: the removed 30 Hz physics switch was on - physics back at 60 Hz (fixed step <..> s).`
+- info `Performance: the saved 'on' of '<key>' is dropped - the key is not read any more.`
 - info `Performance: the sun post-process was switched on again - kept its material instead of making a new one (the game does this every frame in the endgame).`
 - info `Performance: no title prefab request on this title - a key or click came first.`
 - warning `Performance: the title's prefab request failed: <e.Message>`

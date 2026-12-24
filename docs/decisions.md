@@ -2220,7 +2220,15 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   harder to see and altered the outside state, which hurt tech that uses
   out of bounds glitches. A smoothing change that only moves load timing
   (the async endgame load) is filed for the speedrun.com moderators
-  (T-0868, `needs moderators`), not closed.
+  (T-0868, `needs moderators`), not closed. The switch itself was on by
+  default from v0.24.111 to v0.24.507; since T-0816 (2026-12-24) it is
+  off for runners in both files (Dev build switch only) until they decide.
+- **Two performance fixes off for runners** (T-0816, 2026-12-24, by *No
+  Performance page*'s rule; the author has not reviewed it): the vault
+  door's background load (above), which may shorten a run, and
+  `NavRemovalOwnArea`, on only while the practice file is loaded: in a run
+  it may give enemies new paths sooner than the game. The Release build
+  reads neither key. Every switch's evidence: tasks/notes/T-0816.md.
 - **A cave entry's 0.4 s clean-up freeze: a Dev switch, off** (T-1712,
   2026-12-23): skipping it takes a freeze out of play whose length is the
   machine's. The author would like it gone in runs (2026-12-24), as long as
