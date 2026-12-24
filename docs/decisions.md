@@ -3708,7 +3708,8 @@ finish counts as a new best.
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one
   longer frame rather than a wait in which the watcher takes a plant that is then
-  undone. A save written meanwhile gets what was kept. The sticks and rocks around
+  undone. A save written meanwhile gets what was kept, and for 10 s after it takes no plant
+  for taken that the game has yet to put up again (T-2291). The sticks and rocks around
   trees hang on the pool, not on the save: `GreebleKeeper` keeps them the same way.
   `Random.seed` is not kept: every zone sets it wherever a player walks.
   Near views come in on the game's time: a paused replay lets the world run 1.5 s

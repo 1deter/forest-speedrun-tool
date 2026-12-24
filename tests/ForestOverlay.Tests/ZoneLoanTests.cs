@@ -63,5 +63,26 @@ namespace ForestOverlay.Tests
             Assert.True(l.Returns(0, 7, OneTaken));
             Assert.False(l.Returns(0, 7, OneTaken));
         }
+
+        // A zone filling again as a save is written: 253 there, 254 unused, 255 taken (I-1350).
+        [Fact]
+        public void APlantNotUpYetIsNotSavedAsTaken()
+        {
+            byte[] before = { 253, 253, 255, 253, 254 }, states = { 253, 255, 255, 255, 255 };
+            Assert.Equal(2, ZoneLoan.Unmark(states, before, 2));
+            // The second was up already and is gone: taken since. The third was taken before.
+            Assert.Equal(new byte[] { 253, 255, 255, 253, 254 }, states);
+            Assert.Equal(0, ZoneLoan.Unmark(states, before, 5));
+        }
+
+        [Fact]
+        public void MarksOfAnotherLengthAreLeftAlone()
+        {
+            byte[] states = { 255, 255 };
+            Assert.Equal(0, ZoneLoan.Unmark(states, new byte[] { 253 }, 0));
+            Assert.Equal(0, ZoneLoan.Unmark(null, states, 0));
+            Assert.Equal(0, ZoneLoan.Unmark(states, null, 0));
+            Assert.Equal(new byte[] { 255, 255 }, states);
+        }
     }
 }
