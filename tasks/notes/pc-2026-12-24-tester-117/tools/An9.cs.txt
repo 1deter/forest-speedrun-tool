@@ -1,0 +1,12 @@
+using System; using System.Collections; using System.Collections.Generic; using System.Text; using UnityEngine; using ForestOverlay.Game;
+public class An9P : MonoBehaviour { public Renderer R; public StringBuilder S=new StringBuilder(); public int N=0; public int[] C=new int[5]; public int F;
+ public bool B(){ return R!=null&&R.sharedMaterial!=null&&R.sharedMaterial.name=="Hidden/Internal-Colored"; }
+ public void M(string w,int k){ bool b=B(); if(k>=0&&b) C[k]++; if(F<3) S.Append(w+(b?"=X":"=own")+" ; "); }
+ void Pre(Camera c){ M("pre "+c.name,-1);} void Post(Camera c){ M("post "+c.name,-1);} 
+ void OnEnable(){ Camera.onPreCull+=Pre; Camera.onPostRender+=Post; StartCoroutine(E()); } void OnDisable(){ Camera.onPreCull-=Pre; Camera.onPostRender-=Post; }
+ void FixedUpdate(){ M("Fixed",0);} void Update(){ M("Update",1);} void LateUpdate(){ M("Late",2);} 
+ IEnumerator E(){ var w=new WaitForEndOfFrame(); while(true){ yield return w; M("END",3); F++; if(F<3) S.Append("\n"); } } }
+public static class An9 { static An9P P;
+ public static string On(string kind){ if(P!=null) UnityEngine.Object.Destroy(P.gameObject); var l=new List<GameObject>(); ActorReader.Last.LiveAnimals(l); foreach(var g in l){ if(g==null||!g.activeInHierarchy||g.name.IndexOf(kind)<0) continue; foreach(var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()){ var o=new GameObject("An9"); o.SetActive(false); P=o.AddComponent<An9P>(); P.R=r; o.SetActive(true); return g.name+" / "+r.name; } } return "none"; }
+ public static string Get(string f){ System.IO.File.WriteAllText(f,P.S.ToString()); return "frames "+P.F+" see-through at Fixed "+P.C[0]+" Update "+P.C[1]+" Late "+P.C[2]+" END "+P.C[3]; } 
+ public static string Off(){ if(P!=null) UnityEngine.Object.Destroy(P.gameObject); P=null; return "ok"; } }
