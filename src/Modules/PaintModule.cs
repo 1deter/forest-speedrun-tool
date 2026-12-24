@@ -102,6 +102,7 @@ namespace ForestOverlay.Modules
             map.Add("paint.paint", KeyCode.Mouse3, "Paint (hold)", Nothing);
             map.Add("paint.erase", KeyCode.Mouse4, "Erase paint (hold)", Nothing);
             map.Add("paint.undo", KeyCode.X, "Undo the last paint stroke", UndoKey);
+            map.ForLine("paint.undo", delegate { return Active ? null : NoticeRules.LoadGameFirst; }, Undo);   // no aiming needed
             for (int i = 0; i < map.Bindings.Count; i++)
             {
                 HotkeyMap.Binding b = map.Bindings[i];

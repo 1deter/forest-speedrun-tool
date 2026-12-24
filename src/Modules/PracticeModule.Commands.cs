@@ -7,8 +7,8 @@ using UnityEngine;
 
 namespace ForestOverlay.Modules
 {
-    // The command line's spot, restart and goto (T-1441): the Practice tab's RESTART and Go to,
-    // and Views > WORLD's Go to, by name.
+    // The command line's spot, restart and goto (T-1441), savespot and watch (T-2192): the Practice
+    // tab's RESTART, Go to, NEW SPOT HERE and WATCH, and Views > WORLD's Go to, by name.
     public sealed partial class PracticeModule
     {
         private void DeclareCommands(CommandSet set)
@@ -30,6 +30,18 @@ namespace ForestOverlay.Modules
                 Name = "goto", Does = "Move the player", Keywords = "teleport tp coordinates position warp",
                 Examples = new[] { "goto \"" + PlaneSites.All[0].Name + "\"", "goto ~ ~20 ~", "goto 1204 38 -560" },
                 Args = GoToArgs, Run = GoToWords,
+            });
+            set.Add(this, 125, new CommandDef
+            {
+                Name = "savespot", Does = "Save a spot where you stand", Keywords = "new here practice add", Examples = new[] { "savespot Labskip" },
+                Args = delegate { return new List<CommandArg> { new CommandArg("name", ArgKind.Text) { Optional = true, Hint = "Blank: the time of day" } }; },
+                Run = SaveNamed,
+            });
+            set.Add(this, 127, Feature.Timing, new CommandDef
+            {
+                Name = "watch", Does = "Watch your best run of a spot", Keywords = "replay recording best",
+                Args = delegate { return new List<CommandArg> { new CommandArg("spot", ArgKind.Pick) { Optional = true, Hint = "Blank: the spot you are on", Values = TimedSpotNames } }; },
+                Run = WatchBest,
             });
             set.AddFound(this, 10, delegate(string q) { return CommandReader.FoundRows("spot", false, q, SpotNames(), 3); });
         }
@@ -70,6 +82,53 @@ namespace ForestOverlay.Modules
             string why = BridgeRestart(s.Id);
             if (why == null) return CommandOutcome.Quiet;   // the load is on screen
             return Ctx.Run.Active ? CommandOutcome.Refused : CommandOutcome.Not("SPOT NOT LOADED", why);   // a run's refusal has its own notice
+        }
+
+        private const int NameMax = 60;   // as the EDIT page's Name row
+
+        private CommandOutcome SaveNamed(IList<string> a)
+        {
+            const string not = "SPOT NOT SAVED";
+            if (!InPlay) return CommandOutcome.Not(not, NoticeRules.LoadGameFirst);
+            string name = a.Count > 0 ? a[0].Trim().Trim('"').Trim() : "";
+            if (name.Length > NameMax) return CommandOutcome.Not(not, "a name is up to " + NameMax + " letters");
+            Segment s = SaveSpotHere(name);
+            if (s == null) return CommandOutcome.Not(not, NoticeRules.LoadGameFirst);
+            if (_status.Length > 0) return CommandOutcome.Not(not, "its file could not be written");
+            return CommandOutcome.Done("SPOT SAVED", s.Name);
+        }
+
+        // --- watch -----------------------------------------------------------------------------
+
+        private List<CommandValue> TimedSpotNames()
+        {
+            List<CommandValue> l = new List<CommandValue>();
+            for (int i = 0; i < _library.All.Count; i++)
+                if (_library.All[i].HasSpawn && _library.All[i].IsTimed && !string.IsNullOrEmpty(_library.All[i].Name)) l.Add(new CommandValue(_library.All[i].Name, ""));
+            return l;
+        }
+
+        private Segment TimedSpotNamed(string name)
+        {
+            for (int i = 0; i < _library.All.Count; i++)
+                if (_library.All[i].HasSpawn && _library.All[i].IsTimed && CommandReader.SameName(_library.All[i].Name, name)) return _library.All[i];
+            return null;
+        }
+
+        private CommandOutcome WatchBest(IList<string> a)
+        {
+            const string not = "REPLAY NOT STARTED";
+            Segment s = a.Count > 0 ? TimedSpotNamed(a[0]) : TargetSpot;
+            if (s == null) return CommandOutcome.Not(not, a.Count > 0 ? "that spot is gone" : NoticeRules.PickSpotFirst);
+            if (_runs == null || !_runs.Enabled) return CommandOutcome.Not(not, "replays are not there, see the log");
+            List<Attempt> all = new List<Attempt>();
+            _runs.OwnAttempts(s, all);
+            Attempt best = RunCompare.Best(all);
+            if (best == null) return CommandOutcome.Not(not, "no finished run of " + s.Name + " yet");
+            if (_runs.Watching(best)) return CommandOutcome.Quiet;
+            Host.CloseAllToGame();
+            string why = _runs.WatchAttempt(best, s);
+            return why.Length == 0 ? CommandOutcome.Quiet : CommandOutcome.Not(not, NoticeRules.Grey(why));
         }
 
         // --- goto ------------------------------------------------------------------------------

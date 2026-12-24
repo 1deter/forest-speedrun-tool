@@ -240,6 +240,10 @@ namespace ForestOverlay.Modules
             map.Add("run.resultsWebsite", KeyCode.F4, "View the run on the website", WebsiteKey);
             map.Add("run.resultsUp", KeyCode.UpArrow, "Finish screen: scroll up", ScrollUpKey);
             map.Add("run.resultsDown", KeyCode.DownArrow, "Finish screen: scroll down", ScrollDownKey);
+            // what the keys leave unsaid (the command line's `do`)
+            System.Func<string> none = delegate { return Finished ? null : "no finished run on screen"; };
+            map.ForLine("run.resultsToggle", none, null);
+            map.ForLine("run.resultsWebsite", none, null);
             _hideBinding = map.Find("run.resultsToggle");
             _webBinding = map.Find("run.resultsWebsite");
             _upBinding = map.Find("run.resultsUp");

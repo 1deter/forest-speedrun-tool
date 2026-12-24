@@ -88,6 +88,12 @@ namespace ForestOverlay.Modules
             map.Registering = ForestOverlay.Data.Feature.Timing;
             map.Add("run.resultsSrc", KeyCode.F8, "Finish screen: send the run to speedrun.com", FinishKey);
             map.Registering = Feature;
+            // what the key leaves unsaid (the command line's `do`)
+            map.ForLine("run.resultsSrc", delegate
+            {
+                RunToSend run = FinishedRun != null ? FinishedRun() : null;
+                return run == null ? "no finished run to send" : SentOf(run.AttemptId) != null ? "it was sent already" : null;
+            }, null);
             _finishBinding = map.Find("run.resultsSrc");
         }
 

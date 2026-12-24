@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1851 log calls.
+347 prefixes from 1852 log calls.
 
 ## `ActionRecorder`
 
@@ -309,6 +309,7 @@ Written by CommandSet.cs, CommandLineModule.Own.cs, CommandLineModule.cs; info /
 - warning `Command line: <OwnCommands.FileName> not written: <ex.Message>`
 - info `Command line: <_own.Names.Count> named, <_keys.Count> on keys<..>`
 - info `Command line: <..><line><..>`
+- error `Command line: do <b.Id> threw: <ex>`
 - info `Command line: opened.`
 
 ## `Community`

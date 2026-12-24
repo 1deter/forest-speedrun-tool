@@ -1,0 +1,65 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The command line's `do` (T-2192): what a key does, by its name. Which
+    // binds it offers and what each is called there: a row of Settings >
+    // KEYS is short because its group is over it ("Reset" under TIMER), a
+    // typed name stands alone. Pure.
+    // ------------------------------------------------------------------
+    public static class KeyActions
+    {
+        // Held down, so a typed line can't be them; the finish screen's two scroll keys are the wheel's.
+        private static readonly string[] Held = { "paint.paint", "paint.erase", "collectibles.peek", "live.click", "run.resultsUp", "run.resultsDown" };
+        // A command of its own does it: restart, savespot, freecam, noclip, fullbright.
+        private static readonly string[] HasCommand = { "practice.goToSpot", "practice.saveSpot", "debug.freecam", "debug.noclip", "debug.fullbright" };
+        // The menu's keys (`open`), and the lines a runner put on a key.
+        private static readonly string[] OtherPrefixes = { "tab.", "panel.", "cmd." };
+        // They take the screen: an open menu goes first.
+        private static readonly string[] Screen = { "run.resultsWatch", "run.replayCamera", "run.restartCheckpoint", "run.startNewGame", "live.reply" };
+
+        private static readonly string[] Ids =
+        {
+            "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison", "run.showTimer", "run.restartCheckpoint", "run.replayCamera",
+            "run.resultsWatch", "run.resultsSrc", "run.resultsWebsite", "run.resultsToggle",
+            "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
+            "ui.toggleAll", "ui.toggleInfo", "paint.undo", "rec.toggle",
+        };
+        private static readonly string[] Names =
+        {
+            "restart run", "abort run", "manual split", "next comparison", "show or hide timer", "restart from checkpoint", "watch comparison run",
+            "watch finished run", "send run to speedrun.com", "open run on website", "show or hide finish screen",
+            "start or stop free timer", "reset free timer", "split free timer", "undo free timer split",
+            "show or hide hud", "show or hide values", "undo paint", "start or stop recording",
+        };
+
+        /// `bound`: it has a key now (a cut key is there only then, as on Settings > KEYS).
+        public static bool Offers(string id, bool bound)
+        {
+            if (string.IsNullOrEmpty(id) || KeyModes.IsMode(id) || In(Held, id) || In(HasCommand, id)) return false;
+            for (int i = 0; i < OtherPrefixes.Length; i++) if (id.StartsWith(OtherPrefixes[i], StringComparison.Ordinal)) return false;
+            return bound || !KeyPage.IsCut(id);
+        }
+
+        public static bool TakesScreen(string id) { return In(Screen, id); }
+
+        /// A key with no name of its own here goes by its description, without what stands in brackets.
+        public static string Name(string id, string description)
+        {
+            int at = Array.IndexOf(Ids, id);
+            if (at >= 0) return Names[at];
+            string d = description ?? "";
+            int open = d.IndexOf('(');
+            while (open >= 0)
+            {
+                int close = d.IndexOf(')', open);
+                d = d.Substring(0, open).TrimEnd() + (close < 0 ? "" : d.Substring(close + 1));
+                open = d.IndexOf('(');
+            }
+            return d.Trim().ToLowerInvariant();
+        }
+
+        private static bool In(string[] list, string id) { return Array.IndexOf(list, id) >= 0; }
+    }
+}

@@ -4154,8 +4154,13 @@ built for now". So it is in before 1.0.
 
 - **`/` is the command line**, the search menu there is. Its bind keeps the
   old search view's id, `panel.search`.
-- **The run file has open, set, run, bind / unbind, alias / unalias and
-  help**: no practice command and no game console command (rule 12).
+- **The run file has open, set, do, compare, run, bind / unbind, alias /
+  unalias and help**: no practice command and no game console command (rule 12).
+- **It is to have "full functionality of the tool via that command-line
+  interface"**, for "quickly achieving things without navigating the UI" (the
+  author, 2026-12-24). T-2192 lists what the tool does against what can be
+  typed (tasks/notes/T-2192.md) and adds the first part; what needs a choice
+  is in the inbox, I-1253 to I-1257.
 
 The thread's own calls where the mock left it open, his to change:
 
@@ -4167,6 +4172,15 @@ The thread's own calls where the mock left it open, his to change:
 - `set` offers what the pages offer: a tick, a choice, a slider, by its label
   ("timer backdrop" for Edit HUD's); not action rows, nor the picked value's
   or spot's own pages. A greyed row refuses.
+- `do` does what a key does (T-2192), by a name of its own, the key grey at
+  the right; a plain word finds it too ("abort"). Not there: keys that are
+  held, a mode's keys (a replay's, flying, the zone editor), and keys whose
+  work has a command. A switched-off feature's are gone with it. No hold is
+  asked for restart or abort: the line was typed. What does nothing now says
+  so ("no run is on"), where the key itself stays silent.
+- `open` also takes a page of Settings or Practice: `open settings keys`.
+- `savespot [name]`, `watch [spot]` (the best own run saved on this PC) and
+  `compare <run>` (the page's own list) are the Practice page's by typing.
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.

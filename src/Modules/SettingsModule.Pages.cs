@@ -558,6 +558,21 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Game] = Ctx.Settings.HasRows(SettingsPages.Game) && Host.FeatureShown(Data.Feature.Game);
         }
 
+        public override string[] PageNames()
+        {
+            PagesOn();   // asked while Settings may be closed
+            string[] names = new string[SettingsPages.Order.Length];
+            for (int i = 0; i < names.Length; i++)
+                if (_pageOn[SettingsPages.Order[i]]) names[i] = SettingsPages.Titles[SettingsPages.Order[i]].ToLowerInvariant();
+            return names;
+        }
+
+        public override void ShowPage(int page)
+        {
+            OpenPage(SettingsPages.Order[page], Host.Hotkeys);
+            Ctx.Lit.Clear();
+        }
+
         /// True when the command line offers `st`: a labelled row its Settings page
         /// draws now (feature, Shown test and page all on), so Enter can light it. Views, Edit HUD
         /// and Practice EDIT rows are not Settings pages: their config entries keep the plain rows.
