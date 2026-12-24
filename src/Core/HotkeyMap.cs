@@ -239,16 +239,6 @@ namespace ForestOverlay.Core
             return b == null || b.Features == 0 || FeaturesShown == null || FeaturesShown(b.Features);
         }
 
-        /// Runs a bind's action from somewhere other than its key (the search menu): never one of a feature
-        /// that is off, whose keys and screen are gone with it (T-1250: freecam started that way could not be
-        /// flown), nor a mode's, which its mode reads. False when it did not run.
-        public bool Run(Binding b)
-        {
-            if (b == null || b.Action == null || b.Mode != KeyModes.Global || !Shown(b)) return false;
-            b.Action();
-            return true;
-        }
-
         public void Add(string id, KeyCode defaultKey, string description, Action action)
         {
             Add(id, KeyCode.None, defaultKey, description, action);

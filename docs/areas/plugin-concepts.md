@@ -472,7 +472,7 @@ concept before changing its feature. Where the code lives:
   overlay holds the player and blocks game input while open, always, in
   every mode; the game's own menus (title screen, pause menu) read no
   click, key or pad either, until the click that closed the window is
-  over (`Game/MenuShield`). Panels and Search modes keep the old window.
+  over (`Game/MenuShield`).
 - **The Runs tab opens on a category list** (T-0594): a click or Enter opens
   that category's page (the setup, the board); PLAY starts it, Enter starts
   only when no attempt is open (a restart is a click), Esc / Backspace step

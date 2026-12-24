@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-349 prefixes from 1869 log calls.
+349 prefixes from 1855 log calls.
 
 ## `ActionRecorder`
 
@@ -729,7 +729,7 @@ Written by EnemyKeeper.cs; info.
 ## `EscTrace`
 
 Meaning: Dev build only, while an in-world mode (a replay, the freecam) is on and the window is open (T-0903): each step an Esc press takes - the game reading it, the window's own OnGUI seeing it (and whether it takes it), the pause entry's Tick closing the window - so a report shows where a press stopped.
-Written by PauseMenuEntry.cs, MainWindowModule.Modes.cs; info.
+Written by PauseMenuEntry.cs, MainWindowModule.Focus.cs; info.
 
 - info `EscTrace: Tick closes the window (back by <by>, paused by us <_back.PausedByUs>)`
 - info `EscTrace: the game read <button> (frame <Time.frameCount>, overlay in the pause menu <e._back.OverlayOpen>, text focused <..>)`
@@ -1728,6 +1728,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- warning `OptionMenus: UICamera.currentScheme not found - a pad's first step after the mouse may light no row.`
 - warning `OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.`
 - info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
 - warning `OptionMenus: could not clear <s.Spec.Key>'s track: <ex.Message>`
@@ -3635,26 +3636,12 @@ Written by UiFont.cs; info / warning.
 
 ## `UiMode`
 
-Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
-Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning / error.
+Meaning: The overlay's window: opened on a tab by a notice's key, Esc left Edit HUD, and the focus released by an Esc (the control and name that held it).
+Written by MainWindowModule.Focus.cs, MainWindowModule.Menu.cs; info.
 
-- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
-- info `UiMode: <..>`
-- info `UiMode: Edit HUD from the panels list`
-- info `UiMode: Esc closed the search`
 - info `UiMode: Esc left Edit HUD`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
-- info `UiMode: panel <..> opened`
-- info `UiMode: panel <tab.TabTitle> closed`
-- warning `UiMode: panels layout not read: <ex.Message>`
-- warning `UiMode: panels layout not saved: <ex.Message>`
-- info `UiMode: panels layout restored (<opened> panel(s))`
-- info `UiMode: search acts on <entry.Label>`
-- info `UiMode: search help closed`
-- info `UiMode: search help opened (<_helpKinds.Count> commands)`
-- info `UiMode: search left, focus released`
-- info `UiMode: search opened (<_sIndex.Count> entries)`
-- error `UiMode: search row <entry.Label> failed: <ex.Message>` (x2)
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 
 ## `Unity`
 

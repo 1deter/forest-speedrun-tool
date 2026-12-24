@@ -155,7 +155,7 @@ namespace ForestOverlay.Modules
         // the tab
         // ------------------------------------------------------------------
 
-        // The old window's layout (Panels / Search modes); the fullscreen menu's is RunsTabModule.Menu.
+        // The old window's layout, drawn by nothing since T-2190 (I-1250); the fullscreen menu's is RunsTabModule.Menu.
         private void DrawTabLegacy(Rect area)
         {
             _ddDiff.Configure(false); _ddSpawn.Configure(false); _ddCmp.Configure(false);

@@ -10,8 +10,8 @@ namespace ForestOverlay.Modules
     // The Runs tab in the fullscreen menu (T-0622; the okayed mock rev 10,
     // docs/mocks/T-0622.html; decisions.md *The Runs tab in the fullscreen
     // menu*). Units are the game's menu units (800 high). The old window's
-    // layout (RunsTabModule.Layout: DrawTabLegacy) is kept for the Panels
-    // and Search modes' windows.
+    // layout (RunsTabModule.Layout: DrawTabLegacy) has no window left that
+    // draws it since the Panels and Search modes went (T-2190); to take out: I-1250.
     //
     // Run setup in two rows (the categories on START RUN's centre line,
     // DIFFICULTY / PLANE SPAWN / COMPARE TO under them); then the board on

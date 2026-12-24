@@ -94,7 +94,8 @@ namespace ForestOverlay.Game
         private static Func<object, Vector3[]> _getCorners;
         private static bool _shutOn;
         private static int _alive = -100;
-        private static MemberInfo _hovered, _selected;
+        private static MemberInfo _hovered, _selected, _scheme;
+        private static object _controller;
         private static Component _menu;
         private static readonly List<Row> Rows = new List<Row>();
 
@@ -241,6 +242,11 @@ namespace ForestOverlay.Game
                 {
                     _hovered = (MemberInfo)_camType.GetProperty("hoveredObject", Any) ?? _camType.GetField("hoveredObject", Any);
                     _selected = (MemberInfo)_camType.GetProperty("selectedObject", Any) ?? _camType.GetField("selectedObject", Any);
+                    PropertyInfo sp = _camType.GetProperty("currentScheme", Any);
+                    FieldInfo sf = sp == null ? _camType.GetField("currentScheme", Any) : null;
+                    Type st = sp != null ? sp.PropertyType : sf != null ? sf.FieldType : null;
+                    if (st != null && st.IsEnum && Enum.IsDefined(st, "Controller")) { _scheme = (MemberInfo)sp ?? sf; _controller = Enum.Parse(st, "Controller"); }
+                    else log.LogWarning("OptionMenus: UICamera.currentScheme not found - a pad's first step after the mouse may light no row.");
                 }
                 if (on == null || off == null || _target == null || _items == null || _value == null || _corners == null || _camType == null)
                 {
@@ -1084,6 +1090,15 @@ namespace ForestOverlay.Game
             for (int i = 0; i < Sliders.Count; i++)
                 if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return SliderTarget + i;
             return -1;
+        }
+
+        /// The game's own word that the keys or a pad steer its menus now, not the mouse
+        /// (UICamera.currentScheme, read live as Controller after a pad's step, 2026-12-24). False when unknown.
+        public static bool PadSteers()
+        {
+            if (_scheme == null || _controller == null) return false;
+            try { return _controller.Equals(_scheme is PropertyInfo ? ((PropertyInfo)_scheme).GetValue(null, null) : ((FieldInfo)_scheme).GetValue(null)); }
+            catch (Exception) { return false; }
         }
 
         private static int HolderOf(GameObject go)

@@ -189,7 +189,7 @@ no sideways scroll), plus:
 44. Does every action in the mode show its result at once (the status
     line, the thing in the world), and does leaving the mode put
     everything back (no preview left behind)? [author, 2026-11-30]
-45. A mode with a list (search menu, panel launcher): is the selected row
+45. A view with a list (the command line): is the selected row
     always on screen, does a click on every control still work in every
     mode (a drag strip drawn before a button eats its click), does the
     mode's own key work after the window was used (a stale

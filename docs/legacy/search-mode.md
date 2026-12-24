@@ -1,4 +1,15 @@
-# The search menu after v1 (T-0713 groundwork)
+# Legacy: the search mode
+
+> **Legacy design** (author, 2026-12-24; decisions.md *One UI, the search menu
+> on top*). Kept as a record, not planned and not in the tool. The code was
+> taken out in v0.24.503 (T-2190); it last stood in commit `d164887a2`
+> (`src/Modules/MainWindowModule.Modes.cs`, `src/Data/SearchIndex.cs`, `SearchRank.cs`, `SearchLabels.cs`). Mock: [`T-0482.html`](../mocks/T-0482.html).
+
+This is the old search view that stood in for the window. **The search menu
+itself is not legacy**: `/` opens the command line on top of the one UI
+(decisions.md *The command line*).
+
+The note as it stood (T-0713 groundwork):
 
 Short design note (T-0767, 2026-12-16). The redesign itself waits for
 after 1.0 (decisions.md *The fullscreen menu as built*: no MODE picker
