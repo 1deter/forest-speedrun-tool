@@ -70,7 +70,10 @@ Every failure says WHAT / WHY / FIX; follow the FIX line.
   WebFetch): refuses `api.github.com` fetches and a forced push to main
   (a hand deploy no longer asks - author, 2026-10-10); refuses a search over a whole
   drive, `/` or the home folder deeper than 2 (`find /`, `Get-ChildItem C:\
-  -Recurse`, ...) and names the real paths (gotcha 99); warns on
+  -Recurse`, ...) and names the real paths (gotcha 99); refuses any
+  command on the kept runners' file (`%APPDATA%\ForestOverlay\runner.txt`, the
+  author's live token) but `scripts/runner-file.py` (T-2200; the Read and Edit
+  tools are refused it in `.claude/settings.json`); warns on
   `Get-Content | Set-Content`.
 - **Stop** (`scripts/hooks/stop.py`): at the end of a turn, lists
   uncommitted / unpushed work, a csproj version with no (pushed) tag,
@@ -532,6 +535,7 @@ python scripts/loop.py begin                    # the assisted loop (skill work-
 python scripts/promote.py 0.24.N [--check|--notes] [--since 0.24.M]  # the author moves the stable channel (GitHub latest) to a release after checking its SHA-256s, writing the milestone changelog (T-0475, T-0610; only on their word; --since names the last stable release when no section is grouped yet)
 python scripts/thread-check.py [--merge|--upkeep]  # project mode (cloud.md *Before a thread says done*): what a thread owes before its pull request is ready; the merge thread's gates and upkeep read
 python scripts/audit.py [--file]                # the weekly cleanup's finder: dead paths / code / files (skill weekly-cleanup)
+python scripts/runner-file.py list | remove http://127.0.0.1:<port>  # the only way at %APPDATA%\ForestOverlay\runner.txt: addresses and "token set / empty", never a token (T-2200)
 python scripts/read-report.py <zip> [--full]  # a tester's report zip in ~50 lines: header, errors, slow ticks, perf, last actions
 python scripts/log-catalogue.py                 # after changing a log line: rewrites docs/log-lines.md (every prefix + meaning; --check in lint.py)
 python scripts/symbolize-crash.py <crash.dmp>   # names the functions in a Unity crash dump (player PDB)
