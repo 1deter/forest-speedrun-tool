@@ -1,0 +1,30 @@
+s2 01G maxdt 9 cave 1.501 end 6.026/6.026 CTL 6.032 run 6.032 game 6.032 spikes [(356, 1.6), (357, 1.98)] priv 2680 n 2980
+s2 02M maxdt 9 cave 1.505 end 6.026/6.027 CTL 6.034 run 6.034 game 6.034 spikes [(355, 1.62)] priv 2680 n 3122
+    Performance: asset clean-up left to the one queued after it.
+s2 03S maxdt 9 cave 1.502 end 6.027/6.027 CTL 6.037 run 6.038 game 6.038 spikes [] priv 2695 n 3308
+    Performance: skipped a cave entry's asset clean-up (1 this session).
+    Performance: skipped a cave entry's asset clean-up (2 this session).
+s2 04G maxdt 9 cave 1.503 end 6.028/6.028 CTL 6.033 run 6.033 game 6.033 spikes [(358, 1.6), (355, 1.98)] priv 2674 n 3027
+s2 05M maxdt 9 cave 1.504 end 6.028/6.027 CTL 6.030 run 6.030 game 6.030 spikes [(359, 1.62)] priv 2679 n 3160
+    Performance: asset clean-up left to the one queued after it.
+s2 06S maxdt 9 cave 1.501 end 6.027/6.027 CTL 6.035 run 6.035 game 6.034 spikes [] priv 2687 n 3336
+    Performance: skipped a cave entry's asset clean-up (3 this session).
+    Performance: skipped a cave entry's asset clean-up (4 this session).
+s2 07G maxdt 9 cave 1.502 end 6.029/6.029 CTL 6.036 run 6.036 game 6.036 spikes [(356, 1.61), (366, 1.96)] priv 2683 n 2995
+s2 08M maxdt 9 cave 1.503 end 6.027/6.027 CTL 6.033 run 6.033 game 6.033 spikes [(356, 1.62)] priv 2686 n 3201
+    Performance: asset clean-up left to the one queued after it.
+s2 09S maxdt 9 cave 1.502 end 6.027/6.027 CTL 6.034 run 6.034 game 6.034 spikes [] priv 2700 n 3255
+    Performance: skipped a cave entry's asset clean-up (5 this session).
+    Performance: skipped a cave entry's asset clean-up (6 this session).
+s2 10G maxdt 9 cave 1.502 end 6.026/6.026 CTL 6.029 run 6.029 game 6.029 spikes [(362, 1.6), (359, 1.98)] priv 2685 n 2999
+s2 11M maxdt 9 cave 1.503 end 6.027/6.027 CTL 6.045 run 6.045 game 6.045 spikes [(357, 1.61)] priv 2682 n 3089
+    Performance: asset clean-up left to the one queued after it.
+s2 12S maxdt 9 cave 1.503 end 6.027/6.028 CTL 6.031 run 6.030 game 6.031 spikes [] priv 2699 n 3286
+    Performance: skipped a cave entry's asset clean-up (7 this session).
+    Performance: skipped a cave entry's asset clean-up (8 this session).
+s2 13G maxdt 9 cave 1.502 end 6.026/6.026 CTL 6.029 run 6.029 game 6.029 spikes [(362, 1.6), (357, 1.97)] priv 2683 n 3036
+s2 14M maxdt 9 cave 1.503 end 6.027/6.027 CTL 6.043 run 6.043 game 6.043 spikes [(361, 1.61)] priv 2686 n 3144
+    Performance: asset clean-up left to the one queued after it.
+s2 15S maxdt 9 cave 1.503 end 6.027/6.027 CTL 6.044 run 6.044 game 6.044 spikes [] priv 2697 n 3295
+    Performance: skipped a cave entry's asset clean-up (9 this session).
+    Performance: skipped a cave entry's asset clean-up (10 this session).
