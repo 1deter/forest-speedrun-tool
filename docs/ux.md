@@ -154,6 +154,13 @@ A "no" is a finding. The source is in brackets.
     things apart? Does a group that moves between columns by a rule (T-0964) move only when the page needs it, never under the runner's hand, and is one state always one layout? [Gestalt: proximity, common region]
 30. Does the HUD show values only, one function per widget, with the
     timer the most readable thing? [author, 2026-10-05; LiveSplit]
+51. Does every field's value sit the same small gap after its label, measured
+    on the screen (or in code: the value's x minus the label's right edge) with
+    the field's shortest and its longest value, the picked value's mark
+    (SUGGESTED) included? Do the fields after it keep their place and never
+    overlap, whatever is picked? A value right-aligned in a box as wide as the
+    longest choice fails with a short one (PLANE SPAWN, CAVE 2). [author,
+    2026-12-24; Gestalt: proximity]
 
 ### G. First run
 

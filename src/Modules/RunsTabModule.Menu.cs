@@ -276,7 +276,7 @@ namespace ForestOverlay.Modules
             float[] fixedW = BoardColumns();
             float nameW = TableColumns.NameWidth(lw - MGut - 14f, fixedW, 60f);
             CutNames(nameW);
-            float xRank = 14f, xName = xRank + fixedW[0], xTime = xName + nameW, xDelta = xTime + fixedW[1];
+            float xRank = TableInset, xName = xRank + fixedW[0], xTime = xName + nameW, xDelta = xTime + fixedW[1];
             if (empty) DimText(0, 40f, lw, "NO RUNS YET.");
             else
             {
@@ -517,9 +517,9 @@ namespace ForestOverlay.Modules
             float firstW = Mathf.Max(70f, tw - sum);
             for (int c = 0; c < v.Heads.Length; c++)
             {
-                float cx = c == 0 ? 0f : firstW + SumTo(v.Fixed, c - 1);
-                float cwid = c == 0 ? firstW : v.Fixed[c - 1];
-                T(cx, 32f, c == 0 ? cwid - TableColumns.Gap : cwid, 30f, v.Heads[c], 11, TextAnchor.MiddleLeft, CGrey);
+                float cx = c == 0 ? TableInset : firstW + SumTo(v.Fixed, c - 1);
+                float cwid = c == 0 ? firstW - TableInset - TableColumns.Gap : v.Fixed[c - 1];
+                T(cx, 32f, cwid, 30f, v.Heads[c], 11, TextAnchor.MiddleLeft, CGrey);
             }
 
             int n = v.Rows > 1 ? v.Rows - 1 : 0;       // the splits; TOTAL is under the list
@@ -732,12 +732,16 @@ namespace ForestOverlay.Modules
             return s;
         }
 
+        // the board's # and the splits' SPLIT start this far in from their band's left, as in the
+        // mock (T-0594 .head / .shead: 14 px); the band's own text sits at MenuRows.BandPad
+        private const float TableInset = 14f;
+
         private void DrawMenuSplit(float w, float y, int i, MenuPick v, float firstW, bool topLine)
         {
             float ln = Ln;
             if (topLine && Repaint) Fill(new Rect(0f, y, w, ln), Rule);
             bool tot = i == v.Rows - 1;
-            T(0f, y, firstW - TableColumns.Gap, MRow, v.Names[i], 14, TextAnchor.MiddleLeft, CWhite);
+            T(TableInset, y, firstW - TableInset - TableColumns.Gap, MRow, v.Names[i], 14, TextAnchor.MiddleLeft, CWhite);
             float cx = firstW;
             for (int c = 0; c < v.Fixed.Length; c++)
             {
