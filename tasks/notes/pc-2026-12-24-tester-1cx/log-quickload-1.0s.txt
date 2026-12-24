@@ -1,0 +1,82 @@
+[Info   :ForestOverlay] Game event: cave-enter-cave05 frame 186529
+[Info   :ForestOverlay] Game event: cave-enter (cave05) frame 186529
+[Info   :ForestOverlay] Bridge #404: press Take -> done in 0.01 s
+[Info   :ForestOverlay] Bridge #405: wait 1.0 -> done in 1.00 s
+[Info   :ForestOverlay] Bridge #406: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Savestate restore 'q3surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Load timing: hitch 280 ms
+[Warning:ForestOverlay] Unity: [Exception] IndexOutOfRangeException: Array index is out of range. | at (wrapper dynamic-method) TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1.DMD<TheForest.Items.World.CaveMapDrawer+<RevealMapRoutine>c__Iterator1..MoveNext> (TheForest.Items.World.Cav... - 5 more times since the last line
+[Info   :ForestOverlay] Savestate restore 'q3surf': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.
+[Info   :ForestOverlay] Savestate restore 'q3surf' in place: done in 340 ms, identifiers 266 -> 266, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | left the rope | player put back at the captured spot (restored 94391 m away - saved relative to a parent), view put back (yaw 0, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 brought back, 3 removed (spawned since), 1 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 1 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | after the load: 111 ms (rafts 46, animals 44, greebles 19), 0 scene search(es), 10 kept | the load's steps, ms: streaming unload 249, LoadNow 141, the loader's frames 199, streaming back + hands 33
+[Info   :ForestOverlay] Savestate: the held map drawn at once (325 cells).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Load timing: hitch 258 ms
+[Info   :ForestOverlay] Bridge #407: restore q3surf -> done in 0.90 s
+[Info   :ForestOverlay] Problems: report 20261224_034129_004_21cf4ce93a99b47c - 1 problem in 1 zip (8 files, 341 KB, held on this PC, reports are off, because held) [built in 15 ms: 0 ms on the game thread, 15 ms on the worker]
+[Info   :ForestOverlay] Load timing: scene 'CaveProps_Streaming' loaded (additive)
+[Info   :ForestOverlay] Bridge #408: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'Cave_01_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_02_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_03_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_04_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_05_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_06_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_07_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_08_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_09_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_10_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_HC_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_Snow_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_Junk_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_IE_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_IW_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'CaveProps_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_01_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_02_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_03_Props_Streaming' unloaded
+[Info   :ForestOverlay] Bridge #409: wait 0.5 -> done in 0.52 s
+[Info   :ForestOverlay] Load timing: scene 'Cave_04_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_05_Props_Streaming' unloaded
+[Info   :ForestOverlay] Bridge #410: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Load timing: scene 'Cave_06_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_07_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_08_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_09_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_10_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_HC_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_Snow_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_Junk_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_IE_Props_Streaming' unloaded
+[Info   :ForestOverlay] Load timing: scene 'Cave_IW_Props_Streaming' unloaded
+[Info   :ForestOverlay] Bridge #411: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #412: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Savestate after restoring 'q3surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 18 of 18 placed (8 captured in the air, put on the ground: family 3 0.5 m, family 3 1.2 m, family 3 1.2 m, family 4 1.3 m, family 5 4.0 m, family 5 0.8 m, family 5 3.9 m, family 5 0.4 m), 11 sleep blocker(s) cleared, 0 sleeping families, 7 extra despawned, members spawned in 0.08 s.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Bridge #413: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #414: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Perf (30 s): 325.9 fps, worst 280 ms, 11 over 50 ms, GC x2 (GC frames 215 ms avg, 280 max) | overlay tick 0.06 ms avg, 18.76 max | GL 0.00 ms/frame, 1.0 passes (3.0 skipped), 0 verts/frame | heap +415 KB/s, overlay +127.7 KB/s
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 1920x1080 windowed, vsync 0, fps cap -1 | quality 'Ultra Low', shadows HardOnly 50 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 9778 frames): 3.07 ms/frame = waiting 0.03 (GPU / render thread / present) + start to Update 0.32 (0.16 without a physics step, 1.10 with, 17% of frames) + Update to LateUpdate 0.67 + to rendering 0.57 + cameras and OnGUI 1.47
+[Info   :ForestOverlay]   cameras: MainCamNew 0.58, Sunshine Cascade Camera 0 0.51, AFSGrassDisplacementCameraTest 0.14 +0.08 after, Camera_HUD 0.09 (x0.95/f), ActionIconCamera 0.06 (x0.95/f), Camera 0.00 (x0.05/f), IconCam Pause 0.00 (x0.05/f), CameraGhostTint 0.00 (x0.05/f)
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Bridge #415: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #416: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #417: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #418: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #419: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #420: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #421: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #422: player -> ok, 2 line(s)
+[Info   :ForestOverlay] MoveWatch: a cave entrance let go of the player at (1219.3, 72.4, -806.3), 25.4 m under the terrain, in cave state False, 1851.1 m from where it took hold.
+[Info   :ForestOverlay] Bridge #423: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #424: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #425: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #426: player -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #427: wait 0.5 -> done in 0.50 s
+[Info   :ForestOverlay] Bridge #428: player -> ok, 2 line(s)
