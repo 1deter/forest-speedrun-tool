@@ -55,7 +55,7 @@ namespace ForestOverlay.Game
     //    sweep that used to follow for it only repeated the ~0.36 s frame
     //    at every cave entry on foot (T-1713). Often the first walk is over
     //    before the second call gets its turn (5 of 11 entries), which
-    //    by the frames was queued by then (T-2090: all of 11 entries left it out): so while the other loader's DelayedCleanUp is queued the
+    //    by the frames was queued by then (seen since: 11 of 11 entries froze once): so while the other loader's DelayedCleanUp is queued the
     //    first is left out, and the second walks for both (T-2090,
     //    Data/SweepTurn; should it never come, the first runs after all).
     // 7, 13, 14. REMOVED in T-0473 (author 2026-11-17): the experimental
