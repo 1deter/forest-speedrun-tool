@@ -3350,6 +3350,12 @@ stood, walked and ran. Build choices of the thread, open to change:
   clock starts, by T-1691's rule. With the run file alone a finished dock is marked
   as Stairs, the game's own word (its blueprint's name is the practice file's, `Game/BuildWatch`).
 
+- **A mark is recorded in the game's words and shown in the player's** (project
+  thread, 2026-12-24, T-2310; the bar said "Crafted axecrafted"): `RunAudit.Say`, at every
+  place that shows one, the website's too, so older runs read right. Items by
+  `ItemWords`, as everywhere else; buildings, story and settings split into words;
+  an enemy by what its object is called ("Cannibal", "Armsy", "Virginia", "Cowman").
+
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 
 The author chose "All of it, bombs first" (bombs and explosions, bodies,
@@ -3754,12 +3760,20 @@ finish counts as a new best.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
-  136 ms), so loose stones and what follows the body beyond about 480 m stay out.
+  136 ms), so loose stones on open ground stay out. Two more scripts go by the body and are
+  handed the camera's place as well (T-2010, `Game/FarCells`, same switch): which cells are
+  asked for plants, rocks and trees at all (from 480 m on there were none), and how far large
+  trees are drawn (from about 400 m on there were none). After the replay the places it went
+  through are asked again bit by bit, every other frame, never the whole map at once: that
+  was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
+  That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
+  so asking them again changes nothing of the save.
   The plant zones' seeds and taken plants are in the watcher's save: they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one
   longer frame rather than a wait in which the watcher takes a plant that is then
-  undone. A save written meanwhile gets what was kept. The sticks and rocks around
+  undone. A save written meanwhile gets what was kept, and for 10 s after it takes no plant
+  for taken that the game has yet to put up again (T-2291). The sticks and rocks around
   trees hang on the pool, not on the save: `GreebleKeeper` keeps them the same way.
   `Random.seed` is not kept: every zone sets it wherever a player walks.
   Near views come in on the game's time: a paused replay lets the world run 1.5 s
@@ -3775,7 +3789,9 @@ finish counts as a new best.
   moment has that moved along each frame, and what comes by an Invoke is put off by as
   long as the replay took (`Game/StandStill`, `Data/LateCalls`: how long an Invoke still
   has can't be asked). Which food, effigies and spawners there are is noted as the game
-  wakes them, so WATCH searches nothing (T-2154: three searches were 27 ms). Not held: the runner's own values (put back otherwise), a trap
+  wakes them, so WATCH searches nothing (T-2154: three searches were 27 ms). After a
+  replay that restored a start, the bag given back is the watcher's own: its meat turns as
+  long after ESC as it had left at WATCH (T-2290, `Game/MeatClock`). Not held: the runner's own values (put back otherwise), a trap
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
@@ -4296,6 +4312,10 @@ The thread's own calls where the mock left it open, his to change:
   100% missing` and `open 100% all`. (Same call.)
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
+- While the line is open every key typed and every click is its own (the overlay's
+  own hotkeys, F2 say, still work as they do over the menu); what is behind it
+  waits as it was, a box that asks too (I-1172), and is answered once the line
+  is closed. The Enter or Esc that closed the line counts again only after it was let go.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.
 - What a command shows by itself (a tab, a load) gets no notice.
 - Shift + Enter stays only where there is something to stay over: a command

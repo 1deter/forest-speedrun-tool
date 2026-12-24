@@ -555,7 +555,8 @@ namespace ForestOverlay.Modules
             };
             logs = items == null ? null : (Func<string>)delegate
             {
-                string up = items.LogsUp();
+                string up = items.LogsUp(), meat = items.MeatAgain();
+                if (meat.Length > 0) up = up.Length > 0 ? up + ", " + meat : meat;
                 // Whenever logs are carried again, lifted now or kept from the start: never with every
                 // Lift refused (the weapon would wait on a drop that cannot come).
                 if (remembered == null || remembered.Count == 0 || !items.CarriesTakenLogs()) return up;
@@ -704,6 +705,7 @@ namespace ForestOverlay.Modules
         /// world, and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
+            PutBack("far cells", _farCells.Return);
             PutBack("far views", _farViews.Return);   // before the restore touches the world
             // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
             bool loading = !_wallsWait && ReplayWorld.DropsLoad(WatchLoading, _ownRestore, RestoresBegun(), _watchRestores);

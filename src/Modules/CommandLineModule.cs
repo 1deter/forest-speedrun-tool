@@ -42,6 +42,8 @@ namespace ForestOverlay.Modules
             _s = new CommandSession(ctx.Commands.Reader) { KeyOf = KeyOf };
             _window = Host.Find<MainWindowModule>();
             ctx.Commands.CloseLine = delegate { if (PanelOpen) TogglePanel(); };
+            ctx.Commands.LineOpen = delegate { return PanelOpen; };
+            Host.InputGoesFirst(this, TakeInput);
             ctx.Commands.Add(this, 10, new CommandDef
             {
                 Name = "open", Does = "Open a menu tab or page", Keywords = "tab menu page", Examples = new[] { "open settings", "open settings keys" },
@@ -92,7 +94,6 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
-            if (_enterDown && !Input.GetKey(KeyCode.Return) && !Input.GetKey(KeyCode.KeypadEnter)) _enterDown = false;
             if (PanelOpen)
             {
                 // the menu opened over it (F2, a notice's key): one of the two has the keys
@@ -304,7 +305,29 @@ namespace ForestOverlay.Modules
 
         // --- keys and the mouse ---------------------------------------------------------------
 
-        // Read before any window: the menu under the line gets none of them.
+        // Host.InputTaken: every key and click while the line is open, before whatever is behind it.
+        private bool TakeInput()
+        {
+            Event e = Event.current;
+            _held.Poll(Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter), Input.GetKey(KeyCode.Escape));
+            if (!PanelOpen)
+            {
+                // the press that closed the line, still held: repeated, or let go, it would answer the box behind
+                if (e.type == EventType.MouseDown) { _held.MousePress(false); return false; }
+                if (e.type == EventType.MouseUp && _held.MouseRelease()) { e.Use(); return true; }
+                if (e.type != EventType.KeyDown) return false;
+                bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.character == '\n' || e.character == '\r';
+                if (!_held.Swallows(enter, e.keyCode == KeyCode.Escape)) return false;
+                e.Use();
+                return true;
+            }
+            float was = WinPx.K;
+            WinPx.K = Screen.height / 1080f;
+            try { Keys(e); if (PanelOpen) Mouse(e); }
+            finally { WinPx.K = was; }
+            return true;
+        }
+
         private void Keys(Event e)
         {
             if (e.type != EventType.KeyDown) return;
@@ -316,9 +339,9 @@ namespace ForestOverlay.Modules
             _blinkFrom = Time.unscaledTime;
             switch (k)
             {
-                case KeyCode.Escape: if (!_s.Escape()) TogglePanel(); return;
+                case KeyCode.Escape: if (_held.Esc() && !_s.Escape()) TogglePanel(); return;
                 case KeyCode.Return:
-                case KeyCode.KeypadEnter: if (!_enterDown) { _enterDown = true; Enter(e.shift); } return;
+                case KeyCode.KeypadEnter: if (_held.Enter()) Enter(e.shift); return;
                 case KeyCode.Tab: _s.Accept(); return;
                 case KeyCode.UpArrow: _s.Move(-1); return;
                 case KeyCode.DownArrow: _s.Move(1); return;
@@ -339,8 +362,7 @@ namespace ForestOverlay.Modules
             if (c >= ' ') _s.Type(c.ToString());
         }
 
-        // Windows repeats a held key: a held Enter is one, never the second a wiping command waits for.
-        private bool _enterDown;
+        private readonly LineHeldKeys _held = new LineHeldKeys();
 
         private void Enter(bool stay)
         {
@@ -360,8 +382,10 @@ namespace ForestOverlay.Modules
                 return;
             }
             if (e.type != EventType.MouseDown && e.type != EventType.MouseUp && e.type != EventType.MouseDrag) return;
-            Vector2 at = WinPx.Mouse;
+            Vector2 at = GUIUtility.GUIToScreenPoint(e.mousePosition) / WinPx.K;   // from inside any window
             bool down = e.type == EventType.MouseDown && e.button == 0;
+            if (e.type == EventType.MouseDown) _held.MousePress(true);
+            else if (e.type == EventType.MouseUp) _held.MouseRelease();
             e.Use();
             if (!down) return;
             if (!new Rect(_x, Top, BarW, _h).Contains(at)) { TogglePanel(); return; }
@@ -421,9 +445,7 @@ namespace ForestOverlay.Modules
             Rect px;
             try
             {
-                if (e.type == EventType.Repaint || e.type == EventType.Layout) { if (_s.Version != _laidFor || k != _laidK || Screen.width != _laidW) LayOut(k); }
-                else { Keys(e); if (PanelOpen) Mouse(e); }
-                if (!PanelOpen) return;
+                if (_s.Version != _laidFor || k != _laidK || Screen.width != _laidW) LayOut(k);
                 px = WinPx.Px(new Rect(_x, Top, BarW, _h));
             }
             finally { WinPx.K = 1f; }
@@ -555,7 +577,7 @@ namespace ForestOverlay.Modules
 
         private void Draw(int id)
         {
-            if (!MenuRows.Repaint) return;
+            if (Host.InputTaken() || !MenuRows.Repaint) return;
             WinPx.K = _laidK;
             try
             {

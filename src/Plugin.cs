@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.503";
+        public const string PluginVersion = "0.24.505";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -231,7 +231,7 @@ namespace ForestOverlay
         // is not loaded (T-0474; src/Practice/PracticePack.cs).
         private static void BuildModules(ModuleHost host, IModulePack pack)
         {
-            host.Register(ModuleKind.Core, () => new CommandLineModule());  // the typed command line (T-1441); before the window, so it reads its keys first
+            host.Register(ModuleKind.Core, () => new CommandLineModule());  // the typed command line (T-1441)
             host.Register(ModuleKind.Core, () => new MainWindowModule());   // the shell every tab lives in
             host.Register(ModuleKind.Core, () => new UpdateModule());       // info-only
             host.Register(ModuleKind.Core, () => new SettingsModule());     // info-only
@@ -422,6 +422,8 @@ namespace ForestOverlay
                     _host.DrawHoldRing();
                     return;
                 }
+
+                _host.InputTaken();   // the open command line first; the windows are still declared for this event
 
                 long allocStart = _host.Perf.BeginAlloc();
                 bool exact = AllocSeam.Counting;

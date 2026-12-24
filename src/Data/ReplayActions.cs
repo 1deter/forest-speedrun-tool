@@ -72,8 +72,11 @@ namespace ForestOverlay.Data
         public static string Words(string kind, string detail)
         {
             string label = RunAudit.Label(kind ?? "");
-            if (string.IsNullOrEmpty(detail)) return label;
-            return label + " " + detail.ToLowerInvariant();
+            string say = RunAudit.Say(kind, detail);
+            if (say.Length == 0) return label;
+            // "Crafted axe" is the item's name: not "Crafted crafted axe".
+            if (say.StartsWith(label + " ", StringComparison.OrdinalIgnoreCase)) return say;
+            return label + " " + say.ToLowerInvariant();
         }
 
         /// The marks of split `row` (0-based) up to the clock `t`: from the split before's time

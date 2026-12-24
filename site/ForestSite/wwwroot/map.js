@@ -121,10 +121,8 @@ window.RunMap = (function () {
   function markColor(group) { return GROUP_COLORS[group] || GROUP_COLORS.world; }
   /// Building b shows at t: from its time on; a blueprint until finished.
   function buildingShown(b, t) { return b[0] <= t && (b[15] === null || b[15] === undefined || t < b[15]); }
-  /// "LogCabin" -> "Log Cabin".
-  function spaced(s) { return String(s || "").replace(/([a-z])([A-Z])/g, "$1 $2"); }
-  /// What a building's label says: "Log Cabin (blueprint)" / "Log Cabin (built)".
-  function buildingLabel(b) { return spaced(b[2]) + (b[1] === "placed" ? " (blueprint)" : " (built)"); }
+  /// What a building's label says: "Log cabin (blueprint)" / "Log cabin (built)"; the server names it (RunAudit.Say).
+  function buildingLabel(b) { return (b[2] || "") + (b[1] === "placed" ? " (blueprint)" : " (built)"); }
 
   function RunMap(canvas) {
     this.canvas = canvas;

@@ -253,6 +253,9 @@ namespace ForestOverlay.Modules
                 PlayerBodyHide.Show();
                 ReplayEnemies.Back();
             }
+            // Both go on after a replay, and nothing would end them now.
+            if (_farCells != null) _farCells.Drop();
+            if (_farViews != null) PutBack("far views", _farViews.Leave);
             _farUntil = 0f;
             _farHeld = false;
             if (_bodyHeld) _bodyHeld = false;
@@ -267,6 +270,7 @@ namespace ForestOverlay.Modules
         {
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
             _farViews.Uninstall();
+            _farCells.Uninstall();
             _stand.Uninstall();
             _bushes.Remove();
             DestroyArms();

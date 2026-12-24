@@ -90,6 +90,7 @@ namespace ForestOverlay.Modules
             Game.PadInput.Poll(Ctx.Log);
             PadKey k = Game.PadInput.Take();
             if (k == PadKey.None) return;
+            if (Ctx.Commands.LineOpen()) { if (k == PadKey.Back) Ctx.Commands.CloseLine(); return; }   // nothing behind the line moves
             if (k == PadKey.Back) { if (_pauseEntry != null) _pauseEntry.PadBack(); return; }
             if (Dropdown.PadStep(k) || ModalOn) return;
             List<OverlayModule> tabs = Host.Tabs();
@@ -308,6 +309,7 @@ namespace ForestOverlay.Modules
 
         private void DrawBoxAloneContents(int id)
         {
+            if (Host.InputTaken()) return;
             WinPx.K = _f;
             try
             {

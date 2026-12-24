@@ -1,0 +1,19 @@
+using System; using System.Collections.Generic; using System.Reflection; using System.Text; using System.Collections; using UnityEngine; using ForestOverlay.Game;
+public class Mt2:MonoBehaviour {
+  const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+  static object G(object o,string n){ if(o==null) return null; Type t=o as Type; object i=t!=null?null:o; if(t==null) t=o.GetType(); for(;t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null) return f.GetValue(i); var p=t.GetProperty(n,B); if(p!=null) return p.GetValue(i,null);} return null; }
+  static void S(object o,string n,object v){ for(var t=o.GetType();t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null){ f.SetValue(o,v); return; } } throw new Exception("no "+n); }
+  static Type T(string n){ return GameBridge.FindGameType(n); }
+
+  static IList Cmds(){ return G(G(T("TheForest.Utils.LocalPlayer"),"ItemDecayMachine"),"_commands") as IList; }
+  static void Set(object o,string n,object v){ for(var t=o.GetType();t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null){ f.SetValue(o,v); return; } } throw new Exception("no "+n); }
+  static object View(object k){ foreach(var f in k.GetType().GetFields(B)){ var v=f.GetValue(k) as Component; if(v!=null) return v; } return null; }
+  public static string Fields(){ var c=Cmds(); if(c==null) return "no list"; string s="n "+c.Count+" "; if(c.Count>0) foreach(var f in c[0].GetType().GetFields(B)) s+=f.Name+":"+f.FieldType.Name+(c[0].GetType().IsValueType?"(struct) ":" "); return s; }
+  static string V(object v){ var p=G(v,"Properties"); var c=v as Component; return G(v,"_itemId")+"|"+G(p,"_state")+"|age "+(Time.time-(float)G(v,"_decayStartTime")).ToString("F2")+"|done "+((float)G(p,"_decayDoneTime")).ToString("F2")+"|"+(c.gameObject.activeInHierarchy?"seen":c.gameObject.activeSelf?"on":"off"); }
+  public static string Bag(){ var s=new StringBuilder("t "+Time.time.ToString("F2")); float last=-1; bool sorted=true; foreach(var k in Cmds()){ float d=(float)G(k,"_decayTime"); if(d<last) sorted=false; last=d; s.Append(" ; left "+(d-Time.time).ToString("F2")+"|"+V(View(k))); } return s+" ; sorted "+sorted; }
+  public static string All(){ var s=new StringBuilder("t "+Time.time.ToString("F2")); var h=new HashSet<object>(); foreach(var k in Cmds()) h.Add(View(k)); foreach(var o in Resources.FindObjectsOfTypeAll(T("DecayingInventoryItemView")??T("TheForest.Items.Inventory.DecayingInventoryItemView"))){ var c=o as Component; if(c.gameObject.activeSelf&&c.gameObject.scene.name!=null) s.Append(" ; "+(h.Contains(o)?"clock ":"NO CLOCK ")+c.name+"|"+V(o)); } return s.ToString(); }
+  public static string Kinds(){ var s=new HashSet<string>(); foreach(var o in Resources.FindObjectsOfTypeAll(T("DecayingInventoryItemView")??T("TheForest.Items.Inventory.DecayingInventoryItemView"))) s.Add(G(o,"_itemId")+" "+(o as Component).name+" D"+G(o,"_decayDelay")); return string.Join(", ",new List<string>(s).ToArray()); }
+  // makes the pieces of an item (or the first n) older by secs, as if the time had passed
+  public static string Older(int id,int n,float secs){ int m=0; var c=Cmds(); for(int i=0;i<c.Count&&m<n;i++){ var k=c[i]; var v=View(k); if((int)G(v,"_itemId")!=id) continue; Set(k,"_decayTime",(float)G(k,"_decayTime")-secs); if(k.GetType().IsValueType) c[i]=k; Set(v,"_decayStartTime",(float)G(v,"_decayStartTime")-secs); m++; } var l=new List<object>(); foreach(var k in c) l.Add(k); l.Sort((a,b)=>((float)G(a,"_decayTime")).CompareTo((float)G(b,"_decayTime"))); for(int i=0;i<c.Count;i++) c[i]=l[i]; return "older "+m; }
+  public static string To(string f,string w){ System.IO.File.WriteAllText(f,w=="All"?All():w=="Kinds"?Kinds():Bag()); return "ok"; }
+}

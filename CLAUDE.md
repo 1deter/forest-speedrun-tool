@@ -169,17 +169,19 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-24 (project mode: merge thread, batch 47; v0.24.503
-  pre-release, .442-.503 wait for the promote):** released the watcher's own fires,
-  food and rain collectors standing still in a replay (T-2150, T-2151), whole
-  repairs (T-2152), official runs' keys and marks (T-1690), one UI without MODE
-  (T-2190, T-2193), the pad's first step (T-2191), the search menu's actions
-  (T-2192), the own Esc menu alone (T-2250). Gates passed in game at 947312b0a.
-  Known: I-1198 (the bag's meat after a WATCH), I-1170 (a quick load at a cave
-  door), I-1193, I-1196, I-1010 (all fixed for the next versions), WATCH starts
-  27 ms later (T-2154), I-1171, I-1197, I-1199, I-0667, I-0850, I-0875, I-0971.
-  I-0972 is the game's own (updateCaveSpawns).
-  Owed in game: T-2094.md 10 to 12, a save after a replay (T-2151.md 6), T-1588.md
+- **2026-12-24 (project mode: merge thread, batch 49; v0.24.505
+  pre-release, .442-.505 wait for the promote):** released far plants and trees by
+  the runner in replays (T-2010), the bag's meat and a save after a replay (T-2290,
+  T-2291), plain names on the bar and the site (T-2310), no key behind the search
+  menu's line (T-2199). Gates passed in game at 54f640de1.
+  Known: I-1351 (one frame without large trees after ESC), I-1233 (WATCH starts
+  slower), a capture at the first death (T-2297), I-1200 to I-1203, I-1205 to
+  I-1207, I-1199, I-0427 (all but the first two fixed for the next versions),
+  I-1171, I-1197, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the game's own.
+  Owed in game: T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5;
+  T-2310-in-game.md 4, 5 and a cannibal's name; T-2153.md 3, 8; T-2194.md 6;
+  T-2198.md 7, 8; T-2197.md 7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8;
+  T-2094.md 10 to 12, T-1588.md
   36's foundation, dock and raft; T-2092.md 7, 9, 10; T-1551.md 6 (bar over an icon),
   9 (another size), 10; T-1710.md part 2's sounds; T-1226.md 1, 3, 6, 7; what
   T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's colour, T-0700.md 1 to 6, 8 to 10,
