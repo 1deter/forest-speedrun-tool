@@ -52,6 +52,17 @@ namespace ForestOverlay.Data
             return off;
         }
 
+        /// Is `id` worn now (chest, feet)? After a Full load what the capture had on is on already, put
+        /// there by the game's load: its Equip is refused every time, and trying again for 2 s held the
+        /// first-move wait back (T-2520). Not for the hands: an item on its way out is in its slot still.
+        /// `slots` = the item id in every equipment slot now, 0 for none.
+        public static bool IsWorn(List<int> slots, int id)
+        {
+            for (int i = FirstWorn; id > 0 && slots != null && i < slots.Count; i++)
+                if (slots[i] == id) return true;
+            return false;
+        }
+
         /// The items to equip after the load: the save's slots (`saved`,
         /// null when it has none), then what the capture held that those
         /// slots lack; whatever is held already is left alone.
