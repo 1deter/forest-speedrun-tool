@@ -6,6 +6,7 @@ using BepInEx.Logging;
 using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ForestOverlay.Game
 {
@@ -26,7 +27,8 @@ namespace ForestOverlay.Game
     // WHICH there are is noted as the game wakes them (Data/KnownOnes, T-2154):
     // food in its Start, an effigy in its Awake, where both begin to count,
     // and the animals' spawners at their call every 4 s. One that calls for the
-    // first time under a replay is made up for then. No search as WATCH is
+    // first time under a replay is made up for then; one that does so only after a
+    // replay, over within 4 s of a load, is not (a few seconds of its delay). No search as WATCH is
     // pressed: three of them made its frame 27 ms longer (PC, 2026-12-24).
     // ------------------------------------------------------------------
     public sealed class StandStill
@@ -108,6 +110,8 @@ namespace ForestOverlay.Game
                 _foodNoted = Patch(_food, "Start", Prefix("NoteFood"), ref searched);
                 _effigiesNoted = Patch(_effigy, "Awake", Prefix("NoteEffigy"), ref searched);
                 _spawnersNoted = Patch(_animals, "callSpawnCreatures", Prefix("NoteSpawner"), ref searched);
+                SceneManager.sceneLoaded += OnLoaded;
+                SceneManager.sceneUnloaded += OnUnloaded;
                 if (searched.Length > 0) log.LogInfo("Replay world: WATCH searches the scene, 9 ms each, for want of" + searched + ".");
             }
             catch (Exception e) { missing += " " + e.GetType().Name + ": " + e.Message; }
@@ -117,6 +121,8 @@ namespace ForestOverlay.Game
         public void Uninstall()
         {
             End();
+            SceneManager.sceneLoaded -= OnLoaded;
+            SceneManager.sceneUnloaded -= OnUnloaded;
             Calls.Clear();
             Food.Clear();
             Effigies.Clear();
@@ -301,7 +307,23 @@ namespace ForestOverlay.Game
 
         // --- the game's own moments --------------------------------------------------------
 
-        private static void NoteFood(MonoBehaviour __instance) { Food.Add(__instance.GetInstanceID(), __instance); }
+        private static void OnLoaded(Scene scene, LoadSceneMode mode) { PruneAll(); }
+        private static void OnUnloaded(Scene scene) { PruneAll(); }
+
+        private static void PruneAll()
+        {
+            Food.Prune(NotThere);
+            Effigies.Prune(NotThere);
+            Spawners.Prune(NotThere);
+            Calls.Prune(Gone);
+        }
+
+        // Food whose Start comes only now, a frame after WATCH put it back, stands still too.
+        private static void NoteFood(MonoBehaviour __instance)
+        {
+            if (Food.Add(__instance.GetInstanceID(), __instance) && _playing != null && _playing._foodNoted) _playing._foods.Add(__instance);
+        }
+
         private static void NoteEffigy(MonoBehaviour __instance) { Effigies.Add(__instance.GetInstanceID(), __instance); }
 
         private static void NoteSpawner(MonoBehaviour __instance)
@@ -333,11 +355,13 @@ namespace ForestOverlay.Game
                     {
                         if (!typeof(MonoBehaviour).IsAssignableFrom(own[i].FieldType)) continue;
                         MonoBehaviour held = own[i].GetValue(__instance) as MonoBehaviour;
-                        if (held != null && held.GetType().Name == "Cook") Calls.Forget(held);
+                        if (held == null || held.GetType().Name != "Cook") continue;
+                        Calls.Forget(held);
+                        NoteFood(held);   // a pot's own Start need not have run
                     }
                 }
                 MonoBehaviour beside = __instance.GetComponent("Cook") as MonoBehaviour;
-                if (beside != null) Calls.Forget(beside);
+                if (beside != null) { Calls.Forget(beside); NoteFood(beside); }
             }
             catch (Exception e) { Say(e); }
         }

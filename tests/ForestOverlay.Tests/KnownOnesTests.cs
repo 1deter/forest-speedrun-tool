@@ -30,5 +30,17 @@ namespace ForestOverlay.Tests
             k.Living(into, delegate(string s) { return s != "b"; });
             Assert.Equal(new[] { "b" }, into);
         }
+
+        [Fact]
+        public void ALoadForgetsTheOldWorldAndItsIds()
+        {
+            KnownOnes<string> k = new KnownOnes<string>();
+            k.Add(1, "old");
+            k.Add(2, "new");
+            k.Prune(delegate(string s) { return s == "old"; });
+            Assert.Equal(1, k.Count);
+            Assert.False(k.Add(2, "new"));
+            Assert.True(k.Add(1, "another"));
+        }
     }
 }
