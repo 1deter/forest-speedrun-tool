@@ -61,6 +61,10 @@ class KeptRunners(unittest.TestCase):
                     'grep "$APPDATA/ForestOverlay/runner.txt" -e http',
                     'ls "$(cat "$APPDATA/ForestOverlay/runner.txt")"',
                     'ls "$(cat $APPDATA/ForestOverlay/runner.txt)"',
+                    'cat $(ls "$APPDATA/ForestOverlay/runner.txt")',
+                    'cat `ls "$APPDATA/ForestOverlay/runner.txt"`',
+                    'python scripts/bump.py 0.24.511 -f "$APPDATA/ForestOverlay/runner.txt"',
+                    "cat <<E | python -\nprint(open('$APPDATA/ForestOverlay/runner.txt').read())\nE",
                     "cat <<E | bash\ncat $APPDATA/ForestOverlay/runner.txt\nE",
                     'grep -n deter "$APPDATA/ForestOverlay/runner.txt"',
                     'git diff --no-index /dev/null "$APPDATA/ForestOverlay/runner.txt"',
@@ -70,6 +74,16 @@ class KeptRunners(unittest.TestCase):
             self.assertIsNotNone(d, cmd)
             self.assertEqual("deny", d[0], cmd)
             self.assertIn("scripts/runner-file.py list", d[1])
+
+    def test_powershell_quotes_and_line_ends(self):
+        file, folder = r"$env:APPDATA\ForestOverlay\runner.txt", "$env:APPDATA\\ForestOverlay\\"
+        ps = lambda c: P.decide({"tool_name": "PowerShell", "tool_input": {"command": c}, "cwd": "."}, root=ROOT)
+        for cmd in ("ls %s\nGet-Content %s" % (folder, file), 'ls "%s"; Get-Content "%s"' % (folder, file),
+                    "Get-Content " + file, "Get-Content (ls %s)" % folder, "(Get-Item %s) | gc" % file,
+                    "Select-String -Path %s -Pattern http" % file):
+            self.assertEqual("deny", (ps(cmd) or ("passed",))[0], cmd)
+        for cmd in ("ls " + folder, 'ls "%s"' % folder, 'python scripts\\runner-file.py list --folder "%s"' % folder.rstrip("\\")):
+            self.assertIsNone(ps(cmd), cmd)
 
     def test_the_script_and_words_about_the_file_pass(self):
         for cmd in ("python scripts/runner-file.py list",

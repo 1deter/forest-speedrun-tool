@@ -226,7 +226,8 @@ KEPT_FOLDER = re.compile(ROAMING + r".*?(?<!config[/\\])\bForestOverlay(?![.\w])
 KEPT_ROOT = re.compile(ROAMING + r"[%}\"']*[/\\*.]*[\"']?(?=[\s;&|)]|$)", re.I)
 KEPT_WORDS = re.compile(r"^git\s(?!.*--no-index)|^gh\s|"   # they write about the file, or are the script itself
                         r"^(?:&\s*)?[\"']?(?:[^\s\"']*[/\\])?(?:python[\d.]*|py)(?:\.exe)?[\"']?(?:\s+-(?:u|B|I|3))*\s+"
-                        r"[\"']?(?:[^\"'<>]*[/\\])?scripts[/\\](?:tasks|bump|runner-file)\.py[\"']?(?:\s|$)", re.I | re.S)
+                        r"[\"']?(?:[^\"'<>]*[/\\])?scripts[/\\](?:tasks|runner-file|bump(?!.*\s-f))\.py[\"']?(?:\s|$)", re.I | re.S)
+PS_QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")   # a backslash escapes nothing in PowerShell
 KEPT_LOOK = re.compile(r"^(?:ls|dir|gci|Get-ChildItem|Test-Path)\s", re.I)
 KEPT_GREP = re.compile(r"^(?:grep|egrep|rg|findstr|Select-String|sls)\s", re.I)
 SUBSTITUTED = re.compile(r"\$\([^)]*\)|`[^`]*`")
@@ -238,10 +239,11 @@ def kept(text):
     return KEPT_FILE.search(text) or KEPT_FOLDER.search(text)
 
 
-def kept_runners(command):
+def kept_runners(command, tool="Bash"):
     if not kept(command) and not KEPT_ROOT.search(command):
         return None
-    command = re.sub(r"\\\r?\n", " ", command)   # a line carried on
+    if tool != "PowerShell":
+        command = re.sub(r"\\\r?\n", " ", command)   # a line carried on
     refusal = ("deny", "runner.txt holds the author's live website token, and looks at it have printed the token "
                        "twice. Only `python scripts/runner-file.py list` (addresses, token set / empty) and "
                        "`... remove <local address>` open it; `--folder <folder>` for another copy. Looking for the "
@@ -250,19 +252,21 @@ def kept_runners(command):
     for m in HEREDOC.finditer(command):
         line = command[command.rfind("\n", 0, m.start()) + 1:m.end()]
         if kept(m.group(0)) and (SHELL_TEXT.search(line) or
-                                 re.search(r"\bpy(?:thon[\d.]*)?\b[^\n]*<<", line) and re.search(ROAMING, line, re.I)):
+                                 re.search(r"\bpy(?:thon[\d.]*)?\b[^\n]*<<|<<[^\n]*\|\s*py", line) and re.search(ROAMING, line, re.I)):
             return refusal
     quoted = []
 
     def keep(m):
         quoted.append(m.group(0))
         return "\x00%d\x00" % (len(quoted) - 1)
-    masked = QUOTED.sub(keep, HEREDOC.sub("", command))
+    plain = HEREDOC.sub("", command)
+    masked = (PS_QUOTED if tool == "PowerShell" else QUOTED).sub(keep, plain)
+    # A listing is free when nothing else in the command could use what it lists.
+    alone = not re.search(r"\||\$\(|`", masked) and len(KEPT_FILE.findall(plain)) < 2 and len(re.findall(ROAMING, plain, re.I)) < 2
     segments = [re.sub(r"\x00(\d+)\x00", lambda q: quoted[int(q.group(1))], seg).strip() for seg in SEGMENT.split(masked)]
     rest = []
     for text in segments:
-        look = KEPT_LOOK.match(text) and "|" not in masked
-        if look or KEPT_WORDS.match(text):
+        if alone and KEPT_LOOK.match(text) or KEPT_WORDS.match(text):
             if any(kept(m.group(0)) for m in SUBSTITUTED.finditer(text)):
                 return refusal
         else:
@@ -286,7 +290,7 @@ def decide(payload, root=None, branch=None):
     if not command:
         return None
     cwd = payload.get("cwd")
-    return (github_api(command) or force_push(command, cwd, branch) or kept_runners(command)
+    return (github_api(command) or force_push(command, cwd, branch) or kept_runners(command, tool)
             or wide_search(command, root) or ps_round_trip(command, tool))
 
 
