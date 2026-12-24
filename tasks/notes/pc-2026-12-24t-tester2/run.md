@@ -29,3 +29,18 @@ the run's end; it needs dividing by `simulationSpeed`. In v0.24.505 they were to
 Not judged: 5 (jumps while paused), as it rests on the same number.
 Seen besides: in the run each creature gets a second set of the same flames 0.5 to 1 s after `Burn` was sent, on the same places; the replay shows one set (3 flames where the run has 6), so it is less dense. Whether a real molotov does that too: not looked at.
 
+## Handover (session stopped at the 250k context cap, 14:25 UTC)
+
+Done: item 6 with the rest of item 2 (pass), item 5 (fail, a fix is being built). **Next: the re-test of item 5 on the fix's commit, item 7 (not begun), item 8 (T-2295, step 6, T-2293, T-2294), item 9 (seams), then T-2310 2 and 4, T-2153 3's rest and 8.** Item 11 falls away.
+
+1. New checkout: `game-copy.py use C:\ForestCopies\2 --slot 5` (this checkout was set `off`), `e2e.ensure_cli()` once, replace `vibrant-almeida-7a4e46` in `C:\ForestCopies\t70\{tools,old}\{g,ins}.py`, take the lock `game-2`.
+2. A new commit: merge it into the thread's branch, then `./scripts/deploy.ps1` in the **PowerShell tool** (from Git Bash Windows refuses the script), game closed. The copy now holds the Dev build of cce96caf0.
+3. `rel.py` starts the game (its close line was taken out: close first), `sl.py` shows the slot list, `ldb.py` loads slot 5 with the probes `Fp4` and `Bu1` and the cheats.
+4. **Re-test of item 5 (about 3 minutes, no new recording):** `ldb.py`, then `raw.py e2e-burnG fg gg_rep` + `rai.py fg_run.txt gg_rep.txt`, then `raw.py e2e-burnF fa ff_rep` + `rai.py fa_run.txt ff_rep.txt`. Compare "lit .. - .." of the last set at the same place: 24.88, 19.60, 27.71. A creepy's end needs a run that goes on
+   until its flames are out (the run ended too early: `all out` was judged wrongly, `q("Flames")` gives one line; read the `Rec` file instead).
+5. **Load the save again before every WATCH of a run that burns or cuts plants here** (`ldb.py`), else the plants are gone in this world and the flames stand in empty air.
+6. Item 7: `e1.py` has the hit (`GodMode false`, Health 100, four times `hitFromEnemy 12`, 0.15 s, Health 100, GodMode true); `fa.py`'s `begin` / `finish` make the run, as in `ra5.py`; `t70\unpack\rununpack.exe` unpacks a run for its `sx` lines. The way to open the bag by the bridge was not looked up.
+7. Item 9: `e1.py own` and `rec` made the last seams run (`e2e-seamE`).
+
+State: game closed, all locks free, slot 5 equal to `saves-backup-t70-start`, config as at the start, no server started, Steam running. **The window size in the registry reads 1920x1080, not 2560x1664**: not changed by this session, tester-1's game was running meanwhile and may have written it; left as it is.
+Left in copy 2: runs and spots `e2e-burnP`, `e2e-burnF`, `e2e-burnG`, the savestate `b6-src`. Recorder files and pictures: `C:\ForestCopies\t70\out`.
