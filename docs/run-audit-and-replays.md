@@ -152,7 +152,7 @@ unknown lines, old runs parse with empty tracks; tested in
   trees, bombs, sleep, story, endgame area - and rides; the mapping is
   `Data/EventMarks.KindFor`), the pause menu (`AuditWatch.PauseOpen` /
   `PauseToggles`, every run) and deaths (`DeathHooks.Deaths`). At most
-  2,000 a run.
+  2,000 a run, deaths and pauses beyond that too.
 - `b|t|state|kind|x|y|z|rx|ry|rz|cx|cy|cz|sx|sy|sz` - a blueprint placed
   or a structure finished: place, rotation, and its box in its own frame
   from the blueprint's meshes (`Game/BuildWatch`, read-only prefixes on

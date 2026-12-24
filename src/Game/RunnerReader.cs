@@ -14,7 +14,8 @@ namespace ForestOverlay.Game
     // recordings read through the same one. It only reads the game.
     //
     // A reading that fails is said once and left out until the next player
-    // (a load): it never reaches the timer, which would be switched off.
+    // (a load; the keys until the game starts again): it never reaches the
+    // timer, which would be switched off.
     // ------------------------------------------------------------------
     public sealed class RunnerReader
     {
@@ -143,7 +144,7 @@ namespace ForestOverlay.Game
             if (!_inputReady)
             {
                 string[] names = InputNames();
-                _inputReady = _inputFailed || (names.Length > 0 && Held(new bool[names.Length]));
+                _inputReady = _inputFailed || (names.Length > 0 && Held(new bool[names.Length]) && GameActions.PlayerBound);
                 return;   // the slots in another frame
             }
             if (_player.Found && !PlayerRef.AtTitleScreen) _slotsReady = QuickSlots(new int[QuickSlotTrack.Slots]);

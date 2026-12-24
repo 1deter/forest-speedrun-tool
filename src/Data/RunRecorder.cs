@@ -895,7 +895,8 @@ namespace ForestOverlay.Data
         public bool RecordEvent(string kind, string detail, Vector3 position)
         {
             if (State != RunState.Running || Current == null || string.IsNullOrEmpty(kind)) return false;
-            if (Current.Events.Count >= MaxEvents) return false;
+            // A long run's trees and bombs never cost it a death or a pause (T-1690).
+            if (Current.Events.Count >= MaxEvents && kind != RunAudit.Death && kind != RunAudit.PauseOpen && kind != RunAudit.PauseClose) return false;
             RunEvent e;
             e.T = Elapsed;
             e.P = position;

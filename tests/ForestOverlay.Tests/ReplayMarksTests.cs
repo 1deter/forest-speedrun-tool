@@ -59,7 +59,11 @@ namespace ForestOverlay.Tests
             RunRecorder r = Running();
             for (int i = 0; i < RunRecorder.MaxEvents; i++) Assert.True(r.RecordEvent(RunAudit.Tree, null, Vector3.zero));
             Assert.False(r.RecordEvent(RunAudit.Tree, null, Vector3.zero));
-            Assert.Equal(RunRecorder.MaxEvents, r.Finish().Events.Count);
+            // A death and a pause are kept past it (T-1690).
+            Assert.True(r.RecordEvent(RunAudit.Death, null, Vector3.zero));
+            Assert.True(r.RecordEvent(RunAudit.PauseOpen, null, Vector3.zero));
+            Assert.True(r.RecordEvent(RunAudit.PauseClose, "open 5.0 s", Vector3.zero));
+            Assert.Equal(RunRecorder.MaxEvents + 3, r.Finish().Events.Count);
         }
 
         [Fact]
