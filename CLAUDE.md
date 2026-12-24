@@ -176,13 +176,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   (T-1651 to T-1653), the map at a cave door and the 2 s hitch (T-1710, T-1711),
   the restart after an update (T-1750). Gates passed in game at 4f14356a9.
   Known, older than this version: I-0667, I-0850, I-0890, I-0891, I-0930, I-0931
-  (fires and broken buildings, fixed for v0.24.502), I-0970 to I-0972.
+  (fires and broken buildings, fixed for the version after next), I-0970 to I-0972.
   Owed in game: T-1771.md items 8 to 10 (window sizes, T-1617.md, SEND's colour,
   sliders, menus); T-1626 5 to 7, 9 to 12; T-1588.md 14, 4 on water, 22, the rest
   of 23 and 24; a load inside an official run; T-1603 step 9; a stew in T-1552,
   most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407,
   T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387.
-  Next: v0.24.501, frozen, its PC list is tasks/notes/T-1772.md there. Parked:
+  Next: the frozen build after this one, its PC list is tasks/notes/T-1772.md there. Parked:
   docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
