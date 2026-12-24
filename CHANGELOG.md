@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.507 - 2026-12-24
+
+- New: The buildings of official runs show as boxes on the website's map, on the spot's page. For runs recorded from this version on. Known: a floor's box is too small.
+- New: The replay bar, the event list, the replay's labels and the website say what hit you, such as Hit by cannibal. For runs recorded from this version on.
+- Fixed: A run whose first death takes you to Cave 2 replays on the surface until you wake up there, and in the cave until you walk out. Older runs too, if your death is in them.
+- Fixed: In a replay the house and flag pictures at a building are as large as in the run, at every screen size. Older runs too.
+
 ## v0.24.506 - 2026-12-24
 
 - New: Replays show bushes, saplings and trees that burn. For runs recorded from this version on. Known, in replays: your own live birds and animals show beside the run's, and an eaten piece of food can leave its icon over the fire. Hits by enemies do not say who hit.

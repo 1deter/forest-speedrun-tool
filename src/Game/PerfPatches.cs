@@ -155,7 +155,7 @@ namespace ForestOverlay.Game
     //    the serialize (~15 scene searches, ~0.14 s) run over several
     //    frames, ~4 ms of work or one step a frame (SavestateModule
     //    SnapshotsSpread); pickups last, the frame before the serialize.
-    // 23. REMOVED (T-0816): the game's separate particle camera off. Blood,
+    // 23. REMOVED (T-2211): the game's separate particle camera off. Blood,
     //    rain and smoke looked different - Game/CameraTrim (6).
     // 24-27. Four small garbage makers, exact (T-0203): the ocean's spectrum
     //    key, the cave spawn sort, the terrain texture read, the fish spawn
@@ -299,7 +299,7 @@ namespace ForestOverlay.Game
             config.Save();
             _fixes[_fixes.Count - 1].Note = "Changes the picture: from inside a cave, the ground and distant trees outside the mouth " +
                                             "are not drawn. Saves ~0.25 ms a frame in caves.";
-            // Removed (T-0816): it changed how blood, rain and smoke look. On by default from
+            // Removed (T-2211): it changed how blood, rain and smoke look. On by default from
             // v0.24.365: a saved true is dropped.
             DropKey(config, "ParticlesInMainCamera");
             // 15 was physics at 30 Hz: removed (author, 2026-10-02 - maks found

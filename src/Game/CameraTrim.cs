@@ -89,13 +89,14 @@ namespace ForestOverlay.Game
     //    endings show the outside). The billboards are found once per load
     //    (GameObject.Find, ~4 ms), not per entry.
     //
-    // 6. REMOVED (T-0816, 2026-12-24; on from v0.24.365): the game's particle
+    // 6. REMOVED (T-2211, 2026-12-24; on from v0.24.365): the game's particle
     //    camera (`OffScreenParticleCamera`, layer 1) off and its layer drawn
     //    by the main camera, ~0.3-0.37 ms a frame less. Drawn before the
     //    sun's haze instead of after, a blood burst had straight-edged dark
-    //    patches around it, and rain and smoke were fainter. The haze is a
-    //    pass over the finished picture by depth, which particles do not
-    //    write: only a render of their own after it looks right.
+    //    patches around it where the haze was missing, and rain and smoke
+    //    were fainter. No cheap way to keep both is known: the right picture
+    //    was only seen with the particles rendered after the haze, which is
+    //    the camera this saved.
     // ------------------------------------------------------------------
     public sealed class CameraTrim
     {
