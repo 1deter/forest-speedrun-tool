@@ -3163,7 +3163,7 @@ his to overturn.
     onPostRender, and when it was the camera they were hidden for,
     nothing came back before the next Update (see-through at the end of
     496 of 496 frames). Now a camera whose leftovers the next Update
-    finds is remembered as silent: from then on the next camera that
+    finds is remembered as silent: until it reports a draw again, the next camera that
     culls takes the hidden animals over and puts them back at its own
     draw. A camera is trusted until it fails, so a camera nested in an
     unknown main camera never takes over from it (that would draw the
