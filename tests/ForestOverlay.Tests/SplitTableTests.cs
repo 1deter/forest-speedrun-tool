@@ -192,6 +192,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ASmallGainKeepsItsColourAndALevelRunHasNone()   // T-2521
+        {
+            Assert.Equal(SplitColour.AheadGaining, SplitTable.ColourOf(-0.002f, -0.002f, 5f, 4f));
+            Assert.Equal(SplitColour.BehindLosing, SplitTable.ColourOf(0.002f, 0.002f, 5f, 4f));
+            Assert.Equal(SplitColour.None, SplitTable.ColourOf(0f, 0f, 5f, 4f));
+            Assert.Equal(SplitColour.None, SplitTable.ColourOf(0.0001f, 1f, 5f, 4f));
+            Assert.Equal(SplitColour.Gold, SplitTable.ColourOf(0f, -1f, 3f, 4f));   // the row's own best: gold whatever the total
+        }
+
+        [Fact]
         public void PrecisionIsZeroToThreeDecimals()
         {
             Assert.Equal("9", SplitTable.Time(9.4f, 0));
@@ -201,7 +211,11 @@ namespace ForestOverlay.Tests
             Assert.Equal("+0.057", SplitTable.Delta(0.0571f, 3));
             Assert.Equal("-1:02", SplitTable.Delta(-62.3f, 0));
             Assert.Equal("9.457", SplitTable.Time(9.457f, 7));       // clamped to 3
-            Assert.Equal("-0.00", SplitTable.Delta(-0.001f, 2));
+            Assert.Equal("0.00", SplitTable.Delta(-0.001f, 2));      // rounds to nothing: no sign (T-2521)
+            Assert.Equal("0.00", SplitTable.Delta(0.004f, 2));
+            Assert.Equal("0", SplitTable.Delta(-0.4f, 0));
+            Assert.Equal("-0.001", SplitTable.Delta(-0.001f, 3));
+            Assert.Equal("+0.01", SplitTable.Delta(0.006f, 2));
             Assert.Equal("0.05", SplitTable.Time(0.05f, 2));
             Assert.Equal("1:00:00", SplitTable.Time(3600f, 0));
             Assert.Equal("-12:03:04.5", SplitTable.Time(-43384.5f, 1));
