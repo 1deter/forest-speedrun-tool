@@ -1,6 +1,6 @@
 # PC tester "tester-1", 2026-12-24 from 00:35 UTC: v0.24.500's screens, T-1771.md items 8 to 10 in part
 
-Dev build of the frozen 4f14356a9 (calls itself v0.24.499), both files, main install, exe start, build id 12345678 read at the title, sends off, key and token empty. Follows `pc-2026-12-24-tester-1cq`. Stopped at the session's 250k context cap. **Nothing found that should hold the release. The tag and the runner's update (parts 2 and 3) are NOT DONE.**
+Dev build of the frozen 4f14356a9 (calls itself v0.24.499), both files, main install, exe start, build id 12345678 read at the title, sends off, key and token empty. Follows `pc-2026-12-24-tester-1cq`. Stopped at the session's 250k context cap. **Nothing found that should hold the release. v0.24.500 is tagged and out (below). The runner's update and smoke (part 3, T-1892) are NOT DONE.**
 
 | Step | Result |
 |---|---|
@@ -26,7 +26,7 @@ Dev build of the frozen 4f14356a9 (calls itself v0.24.499), both files, main ins
 - Two problem reports with one signature were held in my test config (00:36:14 at the title, 00:40:04). `restore.py go` removed them and my log before I had read them, so **their cause is not known**. The log had `SteamAPI_Init() failed` at the title, which may be it.
 
 ## How to go on
-1. The coordinator's commit to tag, then the release files, then the runner's update from v0.24.499 on the main install.
+1. T-1892: the runner's update from v0.24.499 on the main install, the timed spot with WATCH and ESC, a run page on the live site.
 2. If wanted before that, the run file alone (`dep.sh n500 run`): T-0700 1 to 6 and 8 to 10, T-1613 1. Then a new install at 2560x1440 (T-1651 1).
 - Scratchpad `C:\Users\user\AppData\Local\Temp\claude\s\823129900893\scratchpad`: copy, replace that id and `practical-matsumoto-d1b6e7`, take your own `bak`, build the test CLI. Order as in 1cm's run.md.
 - Save the log and `problems/held` before `restore.py go`.
@@ -35,3 +35,8 @@ Dev build of the frozen 4f14356a9 (calls itself v0.24.499), both files, main ins
 
 ## End
 Game closed; borrowed save out; config, plugins (v0.24.499's release files), patchers, saves, runner.txt and `steam_appid.txt` compared equal to the start; window 2560x1664 in the tools' registry view (the outside view not read). CONTRAST was dragged and put back to 100. Nothing sent. Steam runs, not restarted; its `Running` flag for the game reads 1 in the tools' view, as at my start, so look at it from the terminal panel before the update test.
+
+## The tag
+v0.24.500 on bfd882d35 (main, PR 185; its build, site and bot runs green; against 4f14356a9 only the version differs in `src`, `practice`, `patcher` and the project file). The build's files were there about 5 minutes after the push: `ForestOverlay.dll` 7b8055d5..., `ForestOverlay.Practice.dll` e7f28235..., both equal to `SHA256SUMS.txt`. Copies in the scratchpad's `rel500`. Not started in the game yet.
+
+The changelog says of the game's Options "the row you are on has a yellow thumb". That holds for the mouse, not for the pad (I-0990).
