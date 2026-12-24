@@ -1,6 +1,8 @@
 {
   "permissions": {
     "deny": [
+      "Read(//**/ForestOverlay/runner.txt)",
+      "Edit(//**/ForestOverlay/runner.txt)",
       "Artifact",
       "ReportFindings",
       "SearchPlugins",

@@ -6807,6 +6807,13 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
 - Scripts: ~1 ms real; the heaviest are camera work above.
   `PhysicsSfx.Update` runs 781 times a frame (0.09 ms).
 
+**The cascade camera reports a cull and no draw** (PC 2026-12-24,
+v0.24.508, a trace per camera): "Sunshine Cascade Camera 0" calls
+`Camera.onPreCull` and never `Camera.onPostRender`. Code that changes
+something from a camera's cull to that camera's draw cannot wait for
+this one (ReplayAnimals, T-2331). Whether it culls before or inside the
+main camera's cull is not traced yet.
+
 **Sunshine** (`TimeAndWeather/R10/Sunshine`, the game's sun-shadow
 system; bridge + IL, v0.24.125): 1 cascade, 256x256, 60 m, occluder
 layers 11 + 17 (mask 133120), `SunLight` = the Sun or the Moon. It is

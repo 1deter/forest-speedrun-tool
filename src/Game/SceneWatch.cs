@@ -90,7 +90,8 @@ namespace ForestOverlay.Game
             public int Level, Piece, Mesh, Material, Look, Keys, Moves, Mark, Shift;   // Moves: its keys since it last lay still
             public bool First, Still, Read;
             public Matrix4x4 World;
-            public Vector3 P, S;
+            public Vector3 P, S, Size, Middle;   // the last two of its mesh
+            public int Slant;             // drawn slanted: the order of its sides (Data/SkewedPlace); 0 = square
             public Turn Turn;
             public float ReadT, KeyT, CameT;
             public OffWait Wait;
@@ -842,7 +843,7 @@ namespace ForestOverlay.Game
             return g;
         }
 
-        // A renderer in two levels is drawn in both: it stands in the farther one's place too, so it has none.
+        // A renderer in two levels is drawn in both, so it has none. Past the last a replay goes on drawing it; no building is known to have one.
         private static void TakeLevel(object o, Group g, int level)
         {
             Renderer r = o as Renderer;
@@ -999,6 +1000,9 @@ namespace ForestOverlay.Game
                 Hide(set, one, t);
                 _first--;
                 one.Mesh = id;
+                one.Slant = 0;
+                one.Size = mesh.bounds.size;
+                one.Middle = mesh.bounds.center;
                 one.Piece = PieceOf(set, one, mesh, id);
                 if (one.Piece < 0) { one.Look = Hidden; return false; }
                 first = changed = true;
@@ -1027,7 +1031,7 @@ namespace ForestOverlay.Game
             else if (first || one.Shift != one.In.Shift || !Same(w, one.World))
             {
                 Matrix4x4 m = one.In.ToLocal * w;
-                if (!Local(m, out p, out turn, out s)) return Hide(set, one, t);
+                if (!Local(m, one, out p, out turn, out s)) return Hide(set, one, t);
                 one.World = w;
                 one.Shift = one.In.Shift;
                 moved |= (p - one.P).sqrMagnitude > PosTol * PosTol || Math.Abs(Turn.Dot(turn, one.Turn)) < TurnDot ||
@@ -1172,13 +1176,22 @@ namespace ForestOverlay.Game
         private static Turn TurnOf(Quaternion q) { return new Turn(q.x, q.y, q.z, q.w); }
 
         /// A piece's place, turn and size from its matrix; false when it has no size.
-        private static bool Local(Matrix4x4 m, out Vector3 p, out Turn turn, out Vector3 s)
+        private static bool Local(Matrix4x4 m, One one, out Vector3 p, out Turn turn, out Vector3 s)
         {
             Vector3 x = m.GetColumn(0), y = m.GetColumn(1), z = m.GetColumn(2);
             p = m.GetColumn(3);
             turn = Turn.None;
             s = new Vector3(x.magnitude, y.magnitude, z.magnitude);
             if (s.x < 0.0001f || s.y < 0.0001f || s.z < 0.0001f) return false;
+            Vector3 forward, up, size, shift;
+            if (one.Slant == 0 && SkewedPlace.Is(x, y, z, s)) one.Slant = SkewedPlace.Order(s, one.Size);
+            if (one.Slant != 0 && SkewedPlace.Of(one.Slant, x, y, z, one.Middle, out forward, out up, out size, out shift))
+            {
+                p += shift;
+                s = size;
+                turn = TurnOf(Quaternion.LookRotation(forward, up));
+                return true;
+            }
             if (Vector3.Dot(Vector3.Cross(y, z), x) < 0f) s.x = -s.x;   // mirrored
             turn = TurnOf(Quaternion.LookRotation(z, y));
             return true;

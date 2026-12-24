@@ -2,6 +2,7 @@
 
 From the desk sweep of 2026-12-24 (v0.24.506). 170 tasks, 66 of them starred.
 A star means the task holds evidence of a part and this step is missing. No star means the task holds no evidence from the game; for a few of these (T-1018, T-1218, T-1219, T-1281, T-1291) the notes show a part.
+Sections 9 and 10 (added after the bulk confirm of 2026-12-24, v0.24.510's base) hold 339 more; those tasks have a result, but not one that is in the clear.
 Each line is a pointer: the full steps are in the task's `verify` or in the note named. Uploads off, test config, own save slot.
 What was seen, with citations: `confirmation-sweep-table.md`.
 
@@ -77,6 +78,217 @@ What was seen, with citations: `confirmation-sweep-table.md`.
 - T-2330.md 5 to 8, a capture at a cave door. T-2330*
 - A game save on the surface after a cave. T-2090*
 - Doors, elevators, crates; cutscene people, sleeping. T-1211 T-1215
+
+## 9. Seen by a tester, not in the clear: 196
+
+Looked at again on 2026-12-24 for the bulk confirm. Only the part named here is missing; "general pass" means the evidence is one line for a whole build, so do the task's own steps once.
+An open finding or a commit needs a fix or a look at that part, not the whole test.
+
+- T-0262: the refusal text in a run not tried.
+- T-0451: Go to on the Practice tab not tried, one step could not be reached.
+- T-0471: the run mode journey failed in that test (its own fault, but the step is unseen).
+- T-0500: the guard half not tried.
+- T-0517: the survival book half not in the evidence.
+- T-0552: the official run half (attempt ends, a new one starts) not seen.
+- T-0554: the Race profile and a death in a run by hand not seen.
+- T-0743: 1366x768 not named; the pressed colour's opacity (I-0172) is open.
+- T-0744: I-0085 is open: a small edge with F2 as Options closes.
+- T-0746: I-0099 and I-0172 are open.
+- T-0748: run file alone not named; two choices open (I-0136, I-0153).
+- T-0749: split and undo with bound keys not named.
+- T-0752: a code fix came after the test (42c1154ee).
+- T-0756: the notice was not seen.
+- T-0757: I-0131 is open: no comparison with the mock on record.
+- T-0760: the grouped changelog not seen.
+- T-0761: notices raised by command, not by their causes; wording open (I-0162).
+- T-0767: the search was rebuilt after the test (T-1441, T-2190).
+- T-0772: a dragged panel and an off-screen place not seen.
+- T-0777: I-0173 is open: long pair names cut in one list.
+- T-0786: the test was partial; four findings open (I-0224 to I-0227).
+- T-0790: site 5 keeps fewer greeble slots than vanilla.
+- T-0793: T-2210 changed where it applies after the test.
+- T-0832: site 5 still 498 slots where the task wants 1198 to 1242.
+- T-0839: its own limit of 10 ms was not met in its evidence.
+- T-0877: ESC with F2 opened from the inventory not seen.
+- T-0878: the quick second pick and the fetch text not seen.
+- T-0880: 1920x1080 not measured.
+- T-0881: 1920x1080 not measured.
+- T-0883: the gap between sub-page words not measured.
+- T-0884: the evidence on the task is a FAIL; a pass on 0021d5ab is in the notes only.
+- T-0885: opening and stopping the live session from its new place not tried.
+- T-0893: a picked 70 % staying after a restart not seen.
+- T-0894: the warning when BACK does nothing not seen.
+- T-0895: the evidence has a FAIL and fixes came after; a pass on 0021d5ab is in the notes only.
+- T-0896: the evidence has a FAIL and a fix came after; a pass on 0021d5ab is in the notes only.
+- T-0898: 1920x1080 and the empty pane not measured.
+- T-0899: the word sizes not measured.
+- T-0900: Deaths and Views > REPLAY not named.
+- T-0902: 1920x1080 could not be set.
+- T-0905: the evidence on the task is the fault itself; the pass is in the notes only.
+- T-0909: the evidence on the task is the fault itself.
+- T-0910: the held list still read DRAWING ? (T-1004).
+- T-0912: the Speed page's m/s not seen.
+- T-0922: step 3 not tested.
+- T-0923: finish screen, 1440x1080 and 1024x768 not seen.
+- T-0934: no group ran into a second column in that save, so the repeated band was not seen.
+- T-0946: the live delta's path not run.
+- T-0970: the broken layout was never seen, so its cure is not shown.
+- T-0971: a run without recorded inputs not seen.
+- T-0972: the finished dock kept its blueprint in the last named test.
+- T-0974: a real click or ENTER, a run spot and a spot without a start state not tried.
+- T-0975: only a general pass on record, its long list of steps not named.
+- T-0977: the hand seen from behind only in third person.
+- T-0978: status is built, not released.
+- T-0979: the preview's light was tuned by hand in the test; I-0347 is open.
+- T-0980: only a general pass on record.
+- T-0982: the last named test FAILED (hand cut at the edge), then only a general pass.
+- T-0996: arrow keys and gamepad not tried (T-1039).
+- T-1000: only a general pass on record.
+- T-1004: only a general pass on record.
+- T-1010: code came after the test; a real key and a real send not tried.
+- T-1016: not proved that the new code ran.
+- T-1042: the list with opacity above 0 not seen.
+- T-1046: cannibal limbs and a cut zone plant not seen.
+- T-1063: a cliff climb and the glider crash not run.
+- T-1066: code came after the test; moving shapes come back.
+- T-1068: step 10's three rows not seen.
+- T-1072: code came after the test; three parts not checked.
+- T-1073: the free timer in PANEL at 0 % not seen.
+- T-1074: only a general pass on record.
+- T-1075: only a general pass on record.
+- T-1079: a load inside an official run not tested; I-0730 is open.
+- T-1090: only a general pass on record.
+- T-1100: reworked by T-1181 after the test.
+- T-1101: only a general pass on record, in part.
+- T-1102: real keys and the pause menu over a replay not tried.
+- T-1110: ENTER on ONLINE and parts with the run file alone not checked.
+- T-1130: the real ESC key not tried.
+- T-1131: the real F2 key and several notices not tried.
+- T-1135: failed when the start's bag has no spear; the later fix was tested as T-1350, not here.
+- T-1138: the last named test FAILED (typing a name), its fix has only a general pass.
+- T-1141: a commit came after the test (a log wording).
+- T-1143: only a general pass on record.
+- T-1149: stairs, crouching, swimming and ropes not looked at.
+- T-1150: only a general pass on record.
+- T-1151: only a general pass on record.
+- T-1152: the last named test FAILED on the surface, then only a general pass.
+- T-1171: only a general pass on record; I-0373 is open.
+- T-1172: a savestate's Full load in the first second left open.
+- T-1175: plain restarts 0.5 and 0.9 s apart not named.
+- T-1176: only a general pass on record.
+- T-1177: only a general pass on record.
+- T-1178: one small jump left (I-0384).
+- T-1179: zipline, elevator, keypad door, cutscene and run file alone not tried.
+- T-1180: a cave with a walking runner not checked; I-0481 is open.
+- T-1181: code came after the test.
+- T-1183: code came after the test; torch and fire in third person not checked.
+- T-1185: only the dive lamp and mouthpiece named.
+- T-1187: a burning weapon in your own hand not checked.
+- T-1190: bombs from a multi-thrower did not show, the fix has no test on the task.
+- T-1191: only a general pass on record.
+- T-1193: newest commits not reviewed.
+- T-1196: the book's sounds and your own fire not covered.
+- T-1212: newest commits not reviewed, code came after the test.
+- T-1216: a Full load while paused and flying while paused not tried.
+- T-1225: a cave, and your own map after ESC, not looked at; I-0533 is open.
+- T-1227: I-0432 is open.
+- T-1230: the finish frame was long in the test (T-1236 mended it, not measured here).
+- T-1231: deleting a packed run not tried; the hitch at the finish was mended as T-1236.
+- T-1250: blood, stagger and the paint key not seen.
+- T-1251: the reason given on a click not seen.
+- T-1252: some parts read from values, not seen.
+- T-1253: Views > REPLAY and KEY HINTS not opened.
+- T-1270: Edit HUD's Finish preview not looked at.
+- T-1271: newest commits not reviewed, code came after the test, one step FAILED.
+- T-1272: Edit HUD's frames not looked at.
+- T-1273: Edit HUD's Finish preview not looked at.
+- T-1280: status is built; ModAPI's own Start button not shown to work.
+- T-1284: steps b to f passed, a not named.
+- T-1285: no note names its steps.
+- T-1293: leaving the freecam from the window not named.
+- T-1294: the ends of the bar not named.
+- T-1296: the torch itself not tried.
+- T-1302: a quick load during the cave's loading not seen.
+- T-1321: I-0604 is open (a wrong comment in the code).
+- T-1340: the rows were not judged against the mock.
+- T-1342: newest commits not reviewed, code came after the test.
+- T-1343: code came after the test.
+- T-1346: RESTART bound to E and several start keys not tried.
+- T-1348: frame time not measured; I-0524 is open.
+- T-1349: Go during a replay left the replay's bag; mended as T-1550, frame time not measured.
+- T-1351: logs kept in the bag and worn suits not named.
+- T-1354: Go, and a save and load after it, not tried.
+- T-1355: a spot in the air not tried.
+- T-1363: co-op not tested.
+- T-1369: a chopped tree not tried.
+- T-1385: one part FAILED in the notes (a sapling, later read as the game's own).
+- T-1389: a checkpoint restart and ESC with a key down left.
+- T-1392: one of six parts left.
+- T-1401: the hint never showed.
+- T-1402: the last FLY rows at 1024x768 not seen; I-0572 is open.
+- T-1406: the search was rebuilt after the test (T-2190).
+- T-1413: an enemy dying meanwhile not made.
+- T-1416: run file alone not tested; I-0570 is open.
+- T-1418: the option switched off not tried.
+- T-1520: two blueprints in reach, FREE CAM and slow play not named.
+- T-1523: a new run and slow play not named.
+- T-1550: I-0617 is open: a log model stays on the shoulder.
+- T-1565: I-0620 is open.
+- T-1570: it tests the old search mode, taken out since (T-2190).
+- T-1571: I-0618 and I-0619 are open.
+- T-1580: a gate with two leaves, a real victim and a sprung noose not tried.
+- T-1581: a gate built and used in the run showed too early.
+- T-1582: step c FAILED (two outer logs).
+- T-1583: plants could not be compared at first; I-0630 is open.
+- T-1584: armour FAILED there (mended as T-1587); I-0633 is open.
+- T-1586: 4 of 129 kinds not built, and the tool changed after.
+- T-1587: after loading the save from before not tested.
+- T-1589: a real axe on a cross and a raft not tried; I-0640, I-0641 are open.
+- T-1593: the yacht not tried, the cannibals near S not proved.
+- T-1598: a real shark not tried.
+- T-1600: one joined part FAILED (armour).
+- T-1601: waits for denis's own look at the bar.
+- T-1602: an aborted run's file had nothing to read.
+- T-1605: I-0637 is open.
+- T-1607: I-0638 not settled.
+- T-1613: SEND's colour not seen.
+- T-1616: T-1613, a part of it, is open.
+- T-1622: I-0660 to I-0662 are open.
+- T-1624: a piece broken after a load not seen.
+- T-1671: step 6 of T-1670.md not done.
+- T-1713: two frames in 5 of 11 entries.
+- T-1750: the other windows of its list are owed.
+- T-1772: item 3 passed but for one frame.
+- T-1970: GAMEPLAY, CONTROLS and the pause menu not looked at.
+- T-2030: your own blueprints and the hand over a swatch not looked at.
+- T-2095: let through with known faults.
+- T-2099: T-2331 was taken out of it.
+- T-2101: gate 3 not in full.
+- T-2151: a full 600 s effigy not seen; I-1232 is open.
+- T-2154: one long frame of 322 ms unexplained.
+- T-2193: steps 6 to 10 of T-2193.md not done.
+- T-2230: the way out by a real ESC not seen; I-1390 is open.
+- T-2250: single frames, a count and a key prompt not covered.
+- T-2251: hits made by command, not by a cannibal.
+- T-2252: step 5 FAILED (T-2253).
+- T-2254: step 5 not done.
+- T-2270: two parts FAILED (T-2311 mends them).
+- T-2271: two parts FAILED (T-2311 mends them).
+- T-2295: the trap of step 6 had sprung before.
+- T-2297: steps 4, 6, 8, 9 not done.
+- T-2311: status is built, a commit came after the test.
+- T-2328: steps 2 and 3 failed.
+- T-2329: virginia, cowman and baby not tried, step 8 not done.
+- T-2331: FAILED, built again since.
+
+## 10. Seen, but only written in the testers' notes: 143
+
+`tasks.py` takes in-game proof for these from a tester only (T-0246 and T-0695 aside, which stay for the reason below). A tester who can stand by the cited note writes the evidence, or does the step again. Citations: `confirmation-sweep-table.md`, section 2.
+
+- The note names the task (78): T-0246 T-0579 T-0580 T-0581 T-0582 T-0583 T-0585 T-0586 T-0593 T-0594 T-0597 T-0600 T-0601 T-0603 T-0638 T-0644 T-0647 T-0693 T-0695 T-0696 T-0709 T-0726 T-0728 T-0731 T-0735 T-0736 T-0738 T-0740 T-0762 T-0763 T-0801 T-0803 T-0805 T-0806 T-0807 T-0808 T-0809 T-0810 T-0811 T-0812 T-0818 T-0819 T-0821 T-0822 T-0823 T-0824 T-0825 T-0826 T-0828 T-0829 T-0830 T-0835 T-0836 T-0840 T-0841 T-0845 T-0846 T-0847 T-0848 T-0849 T-0864 T-0875 T-0927 T-0947 T-0981 T-0993 T-0994 T-0995 T-0997 T-0999 T-1001 T-1002 T-1023 T-1026 T-1027 T-1044 T-1049 T-1053
+- The note does not name it, matched by content; do the step again (58): T-0588 T-0602 T-0699 T-0774 T-0775 T-0776 T-0781 T-0783 T-0784 T-0815 T-0861 T-0862 T-0863 T-0865 T-0866 T-0867 T-0879 T-0892 T-0901 T-0904 T-0906 T-0907 T-0911 T-0918 T-0924 T-0925 T-0942 T-0953 T-0954 T-0955 T-0956 T-0957 T-0958 T-0960 T-0962 T-0964 T-0969 T-1006 T-1009 T-1050 T-1052 T-1184 T-1188 T-1189 T-1194 T-1221 T-1232 T-1234 T-1238 T-1274 T-1290 T-1292 T-1356 T-1359 T-1421 T-1481 T-1521 T-1594
+- Removals of dead code, only the e2e suite ran over them (7): T-0564 T-0565 T-0566 T-0567 T-0660 T-0732 T-0733
+- T-0246: the vanilla start after the files are put back is not in the note. T-0695: the Peaceful setting and the plane spawn are not named in the note.
 
 ## Not for the PC
 - T-1712* stays off until the moderators decide.
