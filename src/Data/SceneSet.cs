@@ -83,7 +83,7 @@ namespace ForestOverlay.Data
         public const float For = 1f;       // seconds; the game's switch was seen to come "within a second"
         public const float Apart = 1.5f;   // not looked at for that long: what was found before says nothing
 
-        private bool _off;
+        private bool _off, _drawn;   // _drawn: it was seen on in its own level, and that level has not been left since
         private float _from, _seen;
 
         public bool Waiting { get { return _off; } }
@@ -91,7 +91,8 @@ namespace ForestOverlay.Data
         /// Found off at t: true once it is for sure, since `from`.
         public bool Off(float t, out float from)
         {
-            if (!_off || t < _seen || t - _seen > Apart) { _off = true; _from = t; }
+            if (t < _seen || t - _seen > Apart) _off = _drawn = false;
+            if (!_off) { _off = true; _from = t; }
             _seen = t;
             from = _from;
             if (t - _from < For) return false;
@@ -99,7 +100,22 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        public void On() { _off = false; }
+        /// Seen on at t; `own`: in its own level, not left on for a moment past the border.
+        public void On(float t, bool own)
+        {
+            _off = false;
+            _drawn = own;
+            _seen = t;
+        }
+
+        /// Its level is left, or no longer sure. True when it goes now (Went): it was on in this level and was taken off just
+        /// before. One not seen on in it was only late: the runner turned back at the border before the game had switched.
+        public bool Left()
+        {
+            if (!_drawn) _off = false;
+            _drawn = false;
+            return _off;
+        }
 
         /// It goes now, whatever for: when it was first found off, if it waits, else t. Never before `last`, its latest key.
         public float Went(float t, float last)

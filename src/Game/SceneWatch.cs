@@ -98,7 +98,7 @@ namespace ForestOverlay.Game
             public void Clear()
             {
                 R = null; Go = null; At = null; Filter = null; Skin = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
-                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Wait.On(); KeyT = 0f;
+                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Wait = new OffWait(); KeyT = 0f;
             }
         }
 
@@ -984,12 +984,10 @@ namespace ForestOverlay.Game
                     float from;
                     return one.Wait.Off(t, out from) ? Hide(set, one, Mathf.Max(from, one.KeyT)) : news;
                 }
-                // On the way out of its level, off a moment before: that was no late switch, only a jump is as quick.
-                if (one.Wait.Waiting && one.Look >= 0) return Hide(set, one, t);
-                one.Wait.On();
+                if (one.Wait.Left() && one.Look >= 0) return Hide(set, one, t);
                 if (!there || one.Look != Never) return false;
             }
-            else one.Wait.On();
+            else one.Wait.On(t, one.Group == null || LevelNow(one.Group) == one.Level);
             Mesh mesh = one.Skin != null ? one.Skin.sharedMesh : one.Filter != null ? one.Filter.sharedMesh : null;
             if (mesh == null) return Hide(set, one, t);
             float at = one.Look != Never ? t : one.First ? one.In.Kept.From : one.CameT;
