@@ -1,0 +1,8 @@
+using System; using System.Collections.Generic; using UnityEngine;
+public static class Bl1 {
+ static List<GameObject> Made=new List<GameObject>();
+ public static string List(string f,string w){ var s=new System.Text.StringBuilder(); foreach(ParticleSystem p in Resources.FindObjectsOfTypeAll(typeof(ParticleSystem))){ string n=p.transform.root.name+"/"+p.name; if(w!="all"&&n.ToLower().IndexOf(w)<0) continue; var r=p.GetComponent<Renderer>(); s.AppendLine(n+"|layer "+p.gameObject.layer+"|scene "+(p.gameObject.scene.name??"prefab")+"|active "+p.gameObject.activeInHierarchy+"|"+(r!=null&&r.sharedMaterial!=null?r.sharedMaterial.name+"/"+r.sharedMaterial.shader.name:"-")); } System.IO.File.WriteAllText(f,s.ToString()); return "ok "+s.Length; }
+ // a copy of a loaded particle prefab at a place, looping, on the layer it has
+ public static string Make(string root,float x,float y,float z){ foreach(ParticleSystem p in Resources.FindObjectsOfTypeAll(typeof(ParticleSystem))){ if(p.transform.root.name!=root||p.gameObject.scene.name!=null) continue; var g=(GameObject)UnityEngine.Object.Instantiate(p.transform.root.gameObject); foreach(MonoBehaviour m in g.GetComponentsInChildren<MonoBehaviour>(true)) if(m!=null) UnityEngine.Object.DestroyImmediate(m); g.transform.position=new Vector3(x,y,z); g.SetActive(true); string l=""; foreach(ParticleSystem q in g.GetComponentsInChildren<ParticleSystem>(true)){ q.gameObject.SetActive(true); var mm=q.main; mm.loop=true; q.Play(); l+=q.name+":"+q.gameObject.layer+" "; } Made.Add(g); return "made "+l; } return "none"; }
+ public static string Clear(){ int n=Made.Count; foreach(var g in Made) if(g!=null) UnityEngine.Object.Destroy(g); Made.Clear(); return "gone "+n; }
+}
