@@ -31,6 +31,37 @@ def decide(command, branch="feature"):
     return P.decide(bash(command), root=ROOT, branch=branch)
 
 
+class KeptRunners(unittest.TestCase):
+    def test_every_way_at_the_file_is_refused(self):
+        for cmd in (r"type %APPDATA%\ForestOverlay\runner.txt",
+                    'cat "$APPDATA/ForestOverlay/runner.txt"',
+                    "cut -d'|' -f2 \"$APPDATA/ForestOverlay/runner.txt\"",
+                    r"Get-Content $env:APPDATA\ForestOverlay\runner.txt | % { $_.Split('|')[1] }",
+                    r"$f = \"$env:APPDATA\ForestOverlay\runner.txt\"; Get-Content $f",
+                    'cd "$APPDATA/ForestOverlay" && awk -F"|" "{print $2}" runner.txt',
+                    "cd /c/Users/user/AppData/Roaming/ForestOverlay; cat *",
+                    'cp "$APPDATA/ForestOverlay/runner.txt" /tmp/x',
+                    r"Get-ChildItem $env:APPDATA\ForestOverlay | Get-Content",
+                    "python - <<'E'\nimport os\nprint(open(os.environ['APPDATA'] + '/ForestOverlay/runner.txt').read())\nE",
+                    "python -c \"print(open(r'C:\\Users\\user\\AppData\\Roaming\\ForestOverlay\\runner.txt').read())\"",
+                    'python scripts/runner-file.py list; cat "$APPDATA/ForestOverlay/runner.txt"'):
+            d = decide(cmd)
+            self.assertIsNotNone(d, cmd)
+            self.assertEqual("deny", d[0], cmd)
+            self.assertIn("scripts/runner-file.py list", d[1])
+
+    def test_the_script_and_words_about_the_file_pass(self):
+        for cmd in ("python scripts/runner-file.py list",
+                    'python scripts/runner-file.py list --folder "$APPDATA/ForestOverlay"',
+                    "python scripts/runner-file.py remove http://127.0.0.1:8791",
+                    'git grep -n "runner.txt" -- docs',
+                    "git commit -F - <<'E'\nrunner.txt is read by the script only\nE",
+                    'python scripts/tasks.py evidence T-2200 "runner.txt listed; no token"',
+                    'ls -la "$APPDATA/ForestOverlay"',
+                    "ls BepInEx/config/ForestOverlay && cat BepInEx/config/ForestOverlay/segments/my-segments.txt"):
+            self.assertIsNone(decide(cmd), cmd)
+
+
 class GithubApi(unittest.TestCase):
     def test_fetching_is_refused_with_the_rule(self):
         for cmd in ("curl -s https://api.github.com/repos/1deter/forest-speedrun-tool/releases/latest",

@@ -574,8 +574,11 @@ true` (memory only). **A test run that FINISHES uploads to the live site** (on a
 delete the test spot there after (`DELETE /api/admin/spots/<id>`, header
 `X-Admin-Token` = the User variable) - the 2026-10-01 import test had to be.
 **A fresh config is no longer a fresh runner** (T-1059): with no `Token` the runner comes back from
-`%APPDATA%\ForestOverlay\runner.txt` (one line per `[Site] Url`; back the file up and put it back
-with the config, never print it); for a truly new runner take the site's line out, on a local site only.
+`%APPDATA%\ForestOverlay\runner.txt` (one line per `[Site] Url`). **Never open that file any other way than
+`python scripts/runner-file.py`** (T-2200: it holds the author's live token, and a look at its address column
+printed it twice on 2026-12-24): `list` = the addresses with "token set" / "token empty", `remove
+http://127.0.0.1:<port>` = a local site's line out, game closed, for a truly new runner there or as clean-up;
+`--folder <folder>` for another copy, such as the Claude app's own. No copy, no backup: every other line stays.
 **Every run mode attempt uploads too** (start, checkpoints, log): delete a
 test one with `DELETE /api/admin/attempts/<id>` (`_modules[runmode]._attemptId`;
 the log line `Run mode: attempt n is a-...`). `restart` = F7 (`restart <id>`), `go <id>`; `select <id>` selects

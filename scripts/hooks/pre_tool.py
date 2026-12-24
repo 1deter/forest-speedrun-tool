@@ -11,6 +11,8 @@ with the call as JSON on stdin. It answers with a permission decision:
 - refuse a search over a whole drive, the filesystem root or the home folder
   (find / ls -R / grep -r / rg / Get-ChildItem -Recurse / dir /s / where /r /
   a Python walk, deeper than 2) and name where the files are (gotcha 99),
+- refuse to touch the kept runners (%APPDATA%/ForestOverlay/runner.txt: the
+  author's live token) any other way than scripts/runner-file.py (T-2200),
 - warn on Get-Content | Set-Content (router rule 8, gotcha 9),
 - warn once per 25k step when the session's context is past CONTEXT_CAP
   (250k, author 2026-10-11, T-0319): finish the step, hand off, end.
@@ -214,6 +216,42 @@ def wide_search(command, root, home=None):
     return None
 
 
+# The kept runners' file holds the author's live token; a look at its address
+# column printed it into a test session twice (2026-12-24, T-2200). Refused
+# whatever the command does with it: a copy or a variable is one step from a print.
+KEPT_FILE = re.compile(r"runner\.txt|runner\.\*", re.I)
+KEPT_FOLDER = re.compile(r"(?:APPDATA|Roaming)\W{0,3}[/\\]+ForestOverlay", re.I)
+KEPT_FREE = re.compile(r"^(?:git|gh)\s|^(?:python3?|py)\s+\S*scripts[/\\](?:tasks|runner-file)\.py\s", re.I)  # words about it
+KEPT_LOOK = re.compile(r"^(?:ls|dir|gci|Get-ChildItem|Test-Path)\s", re.I)
+KEPT_READ = re.compile(r"open\s*\(|read_|ReadAll|ReadLines|Get-Content|StreamReader|copy", re.I)
+
+
+def kept_runners(command):
+    if not (KEPT_FILE.search(command) or KEPT_FOLDER.search(command)):
+        return None
+    refusal = ("deny", "runner.txt holds the author's live website token, and looks at it have printed the token "
+                       "twice. Only `python scripts/runner-file.py list` (addresses, token set / empty) and "
+                       "`... remove <local address>` open it; `--folder <folder>` for another copy (T-2200).")
+    # A heredoc's text counts only when it is a script that reads (a note or a commit message may name the file).
+    for m in HEREDOC.finditer(command):
+        if KEPT_READ.search(m.group(0)) and (KEPT_FILE.search(m.group(0)) or KEPT_FOLDER.search(m.group(0))):
+            return refusal
+    quoted = []
+
+    def keep(m):
+        quoted.append(m.group(0))
+        return "\x00%d\x00" % (len(quoted) - 1)
+    masked = QUOTED.sub(keep, HEREDOC.sub("", command))
+    for seg in SEGMENT.split(masked):
+        text = re.sub(r"\x00(\d+)\x00", lambda q: quoted[int(q.group(1))], seg).strip()
+        if not (KEPT_FILE.search(text) or KEPT_FOLDER.search(text)) or KEPT_FREE.match(text):
+            continue
+        if KEPT_LOOK.match(text) and "|" not in masked:
+            continue
+        return refusal
+    return None
+
+
 def decide(payload, root=None, branch=None):
     """(decision, reason) or None. decision: deny | ask | warn."""
     tool = payload.get("tool_name", "")
@@ -226,7 +264,7 @@ def decide(payload, root=None, branch=None):
     if not command:
         return None
     cwd = payload.get("cwd")
-    return (github_api(command) or force_push(command, cwd, branch)
+    return (github_api(command) or force_push(command, cwd, branch) or kept_runners(command)
             or wide_search(command, root) or ps_round_trip(command, tool))
 
 

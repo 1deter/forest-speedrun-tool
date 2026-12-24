@@ -829,7 +829,7 @@ gate: the environment, as the paper recommends) or only prose.
 | Agent brief forest-researcher (430 w) | workflow | - | Opus | "stop at the cause" is T-0311's measured lever |
 | Agent brief forest-qa (216 w) | guardrail | - | Haiku | |
 | SessionStart report (~320 w each start and /clear) | fact (state) | - | main | 45% of its characters are two chore lists (25 merged branch names, 15 stale quality rows) |
-| PreToolUse denies (api.github.com, force push to main, wide search) | guardrail | hook | all | silent unless hit |
+| PreToolUse denies (api.github.com, force push to main, wide search, runner.txt) | guardrail | hook | all | silent unless hit |
 | PreToolUse context-cap warning (250k) | workflow | hook | main | a runtime reminder; author's cost cap (T-0319) |
 | Stop hook: uncommitted changes | workflow | hook | main | a runtime reminder each stop with changes |
 | Stop hook: version with no tag / tag not pushed | guardrail | hook | main | a half-done release |
