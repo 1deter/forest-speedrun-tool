@@ -185,9 +185,13 @@ namespace ForestOverlay.Data
             return say.Length == 0 ? Label(kind) : Label(kind) + ": " + say;
         }
 
-        // "+3 Stick, -1 AxeCrafted" -> "+3 Stick, -1 Crafted axe" (a name never holds a comma: ItemTally).
+        // "+3 Stick, -1 AxeCrafted (from 1:23)" -> "+3 Stick, -1 Crafted axe (from 1:23)" (a name never holds
+        // a comma: ItemTally; the time is when a merged line began, RunModeModule.Audit).
         private static string SayItems(string detail)
         {
+            int from = detail.LastIndexOf(" (from ", StringComparison.Ordinal);
+            string began = from < 0 ? "" : detail.Substring(from);
+            if (from >= 0) detail = detail.Substring(0, from);
             string[] parts = detail.Split(',');
             for (int i = 0; i < parts.Length; i++)
             {
@@ -195,14 +199,17 @@ namespace ForestOverlay.Data
                 int at = p.IndexOf(' ');
                 parts[i] = at > 0 && (p[0] == '+' || p[0] == '-') ? p.Substring(0, at + 1) + ItemWords.Say(p.Substring(at + 1)) : p;
             }
-            return string.Join(", ", parts);
+            return string.Join(", ", parts) + began;
         }
 
-        // BuildingTypes values; two are spelled wrong in the game.
+        // BuildingTypes values and blueprints' names, or one's part of an event name ("wall_ex"): the game's
+        // "Ex" and "Chunk" (a piece of a wall) say nothing to a player.
         private static string SayBuilding(string detail)
         {
-            if (detail.StartsWith("Ex_", StringComparison.Ordinal)) detail = detail.Substring(3);
-            if (detail.EndsWith("Ex", StringComparison.Ordinal) && detail.Length > 2) detail = detail.Substring(0, detail.Length - 2);
+            if (detail.StartsWith("Ex_", StringComparison.OrdinalIgnoreCase)) detail = detail.Substring(3);
+            if (detail.Length > 5 && detail.EndsWith("Chunk", StringComparison.OrdinalIgnoreCase)) detail = detail.Substring(0, detail.Length - 5);
+            if (detail.Length > 2 && (detail.EndsWith("Ex", StringComparison.Ordinal) || detail.EndsWith("_ex", StringComparison.Ordinal)))
+                detail = detail.Substring(0, detail.Length - 2);
             return ItemWords.Split(detail).Replace("azeebo", "azebo");
         }
 

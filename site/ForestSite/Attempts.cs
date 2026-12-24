@@ -375,6 +375,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (text == null && name.StartsWith("end-button", StringComparison.Ordinal)) text = "End button";
         if (text == null && name.StartsWith("item-", StringComparison.Ordinal)) { name = name.Substring(5); if (name.Length > 0) text = ItemWords.SaySlug(name); }
         if (text == null && name.StartsWith("crafted-", StringComparison.Ordinal)) text = ReplayActions.Words(RunAudit.Crafted, ItemWords.SaySlug(name.Substring(8)));
+        if (text == null && name.StartsWith("built-", StringComparison.Ordinal)) text = ReplayActions.Words(RunAudit.Built, name.Substring(6).Replace('-', '_'));
         if (name.Length == 0) return "";
         if (text == null && RunAudit.Label(name) is var label && label != name) text = label;
         text ??= char.ToUpperInvariant(name[0]) + name.Substring(1).Replace('-', ' ');

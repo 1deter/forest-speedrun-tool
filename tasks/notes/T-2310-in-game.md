@@ -14,3 +14,6 @@ step 2 will do.
    timeline (`Items: +1 Crafted axe`).
 4. Hover the crafted axe and a leaf shelter in the game (bag, book): write down the game's
    own names where they differ from ours.
+5. The local site's map of a run with a wall and a cabin: hovering them says `Wall (built)`,
+   `Log cabin (built)`. A hit by an enemy still uses the game's kind (`Regular male`): write
+   down the kinds seen with the enemy that hit.

@@ -53,6 +53,8 @@ namespace ForestOverlay.Tests
         [InlineData(RunAudit.Story, "RedManOnYacht", "Story red man on yacht", "Story: Red man on yacht")]
         [InlineData(RunAudit.Setting, "difficulty: HardSurvival", "Game setting changed difficulty: hard survival", "Game setting changed: difficulty: Hard survival")]
         [InlineData(RunAudit.Items, "+3 Stick, -1 AxeCrafted", "Items +3 stick, -1 crafted axe", "Items: +3 Stick, -1 Crafted axe")]
+        [InlineData(RunAudit.Items, "+1 BombTimed, +1 AxeCrafted (from 1:23)", "Items +1 timed bomb, +1 crafted axe (from 1:23)", "Items: +1 Timed bomb, +1 Crafted axe (from 1:23)")]
+        [InlineData(RunAudit.Built, "Ex_WallChunk", "Built wall", "Built: Wall")]
         [InlineData("cave-enter", "Cave 6 - Hanging", "Cave entered cave 6 - hanging", "Cave entered: Cave 6 - Hanging")]
         [InlineData(RunAudit.Death, null, "Death", "Death")]
         public void ADetailIsSaidInThePlayersWords(string kind, string detail, string bar, string list)

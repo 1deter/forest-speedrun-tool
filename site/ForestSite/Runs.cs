@@ -996,7 +996,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         {
             RunBuilding b = list[i];
             JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : R(ends[i]);
-            buildings.Add(new JsonArray(R(b.T), b.State, b.Kind, R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
+            buildings.Add(new JsonArray(R(b.T), b.State, RunAudit.Say(RunAudit.Built, b.Kind), R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
                                         R(b.Size.x), R(b.Size.y), R(b.Size.z), R(b.Center.x), R(b.Center.y), R(b.Center.z),
                                         R(b.Euler.x), R(b.Euler.z), until));
         }
