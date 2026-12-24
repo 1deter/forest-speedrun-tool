@@ -32,15 +32,6 @@ namespace ForestOverlay.Tests
             E(40f, "cave-exit", "Cave 5 - Submerged Cave"),
         };
 
-        [Theory]
-        [InlineData(true, "cave05", false, "")]       // pressed on the way in: they came from the surface
-        [InlineData(false, "cave05", true, "cave05")] // on the way out: from the cave the door has already cleared
-        [InlineData(false, "", true, "")]
-        public void ADoorsWalkBeganOnTheOtherSideOfIt(bool goingIn, string last, bool inCave, string cave)
-        {
-            Assert.True(CaveState.BeforeDoor(goingIn, last).Same(new CaveState(inCave, cave)));
-        }
-
         private static CaveState At(IList<RunEvent> events, float t, CaveState start)
         {
             return new ReplayWorld().At(events, t, start);

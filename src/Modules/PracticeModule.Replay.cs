@@ -68,6 +68,9 @@ namespace ForestOverlay.Modules
 
         public CaveState CaveNow() { return new CaveState(Ctx.Bridge.IsInCaves(), Ctx.Bridge.CurrentCaveId()); }
 
+        /// CaveNow, or in a cave door's walk the side it began on: where BackToDoor puts the runner.
+        public CaveState CaveSide() { return CaveDoorWalk.On ? new CaveState(MoveWatch.CaveWasIn, WorldEvents.LastCaveId) : CaveNow(); }
+
         /// The cave's number first, then the message a cave door sends: the
         /// other order loads all 15 cave scenes (bridge, 2026-12-22).
         public string SwitchCave(CaveState to)
@@ -78,15 +81,16 @@ namespace ForestOverlay.Modules
         }
 
         /// A WATCH pressed while a cave door walks the runner through: the walk is ended and they
-        /// stand where it began, on that side's cave state (I-1170). Nothing when none is on.
+        /// stand where it began, on that side's cave state (I-1170). Nothing when none is on. Only
+        /// once nothing can refuse the WATCH: it moves them.
         public void BackToDoor()
         {
             Vector3 at;
             Quaternion rot;
-            bool goingIn;
-            if (!CaveDoorWalk.From(out at, out rot, out goingIn)) return;
+            if (!CaveDoorWalk.From(out at, out rot)) return;
+            CaveState side = CaveSide();
+            Ctx.Practice.Mark("replay camera: back at a cave door");
             string note = CaveDoorWalk.End(Ctx.Bridge);
-            CaveState side = CaveState.BeforeDoor(goingIn, WorldEvents.LastCaveId);
             string state = Ctx.Bridge.SetCurrentCave(side.Cave);   // the number first, as SwitchCave
             if (Ctx.Bridge.IsInCaves() != side.InCave) state += (state.Length > 0 ? ", " : "") + Ctx.Bridge.ForceCaveState(side.InCave);
             string area = _areas.ForTeleport(at);

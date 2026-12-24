@@ -35,13 +35,21 @@ namespace ForestOverlay.Game
         /// A cave door is walking the player through now.
         public static bool On { get { return Action(MoveWatch.CaveWalk) != null; } }
 
-        /// Where the walk under way began (the door, on the side the player was) and whether it
-        /// goes into the cave. False = no walk.
-        public static bool From(out Vector3 at, out Quaternion rotation, out bool goingIn)
+        /// It put the weapon away as it began, into the inventory's memory (a swim's does not).
+        public static bool StashedWeapon
+        {
+            get
+            {
+                MonoBehaviour a = Action(MoveWatch.CaveWalk);
+                return a != null && !DeathSequence.IsTrue(DeathSequence.Get(a, "swimCave"));
+            }
+        }
+
+        /// Where the walk under way began: the door, on the side the player was. False = no walk.
+        public static bool From(out Vector3 at, out Quaternion rotation)
         {
             at = Vector3.zero;
             rotation = Quaternion.identity;
-            goingIn = false;
             try
             {
                 object walk = MoveWatch.CaveWalk;
@@ -50,7 +58,6 @@ namespace ForestOverlay.Game
                 if (door == null) return false;
                 at = door.transform.position;
                 rotation = door.transform.rotation;
-                goingIn = DeathSequence.IsTrue(DeathSequence.Get(walk, "enter"));
                 return true;
             }
             catch (Exception) { return false; }

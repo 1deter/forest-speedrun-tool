@@ -7489,8 +7489,11 @@ starts `doCave` on itself:
 - 1 s (swim 2.5 s), the loading line, 0.5 s, then `InACave` / `NotInACave`;
   waits for layer 0 or 2 tagged `enterCave`; `$PC` 5 holds the body to the
   animation while it stays tagged.
-- The let-go (IL_0733 on) undoes all of it but the swim's three, and returns
-  false. At `$PC` 5 the tags tested are the KEPT ones (`layer0`,
+- The let-go (IL_0733 on) undoes it and returns false, but for: the stashed
+  weapon, `enterCaveInt` (the Invoke's), layers 2 and 3, and in a swim layers 1
+  and 4, `smoothLock` and `ignoreOceanTriggers`. A door with
+  `ignoreLightingSwitch` opens in either cave state and never sends
+  `InACave` / `NotInACave`. At `$PC` 5 the tags tested are the KEPT ones (`layer0`,
   `<layer2>__0`), read before the yield: with both cleared the next `MoveNext`
   is the let-go and nothing else. `Game/CaveDoorWalk` ends a walk that way.
 - Nothing else ends it. `exitClimbMode` (`onRope` is true, so the rope's exit

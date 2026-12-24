@@ -56,6 +56,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ACaveDoorPutAwayTheRightHandAlone()
+        {
+            List<int> held = new List<int> { 48 };   // the lighter stays in the left hand
+            Assert.Equal(1, ResetPlan.AddPutAway(held, ResetPlan.RightHandOnly(new List<string> { "0:80", "1:56", null })));
+            Assert.Equal(new List<int> { 80, 48 }, held);
+            Assert.Empty(ResetPlan.RightHandOnly(null));
+        }
+
+        [Fact]
         public void AfterAReplayWhatWasHeldIsEquippedAndTheRestPutAway()
         {
             // The spear (56) at WATCH, the start's lighter (48) in the left hand after.

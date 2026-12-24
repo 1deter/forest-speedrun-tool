@@ -18,9 +18,6 @@ namespace ForestOverlay.Data
 
         public static CaveState Surface { get { return new CaveState(false, ""); } }
 
-        /// The side of a cave door its walk began on: in through it = the surface, out = the cave.
-        public static CaveState BeforeDoor(bool goingIn, string cave) { return new CaveState(!goingIn, cave); }
-
         public bool Same(CaveState other)
         {
             return InCave == other.InCave && string.Equals(Cave ?? "", other.Cave ?? "", StringComparison.Ordinal);

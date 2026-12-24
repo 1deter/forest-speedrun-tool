@@ -194,10 +194,9 @@ namespace ForestOverlay.Modules
                 if (_camOn) LogWatching(logName);
                 return _camOn;
             }
-            if (!_placeKept) _practice.BackToDoor();   // before the runner's cave state is read
             Vector3 first = src.Samples[0].P;
             CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", src.Events, PlayerTeleport.UnderGround(first));
-            bool move = ReplayWorld.MoveFor(want, _practice.CaveNow());
+            bool move = ReplayWorld.MoveFor(want, _practice.CaveSide());
             if (move)
             {
                 List<int> hands = _placeKept ? null : _practice.HandsNow();
@@ -212,7 +211,11 @@ namespace ForestOverlay.Modules
             // Every refusal before the wait closes the window, or its reason lands in a closed window
             // after up to 10 s of nothing (checker).
             // Only then: a WATCH on the surface plays at once, its refusals as before.
-            else if (WallsWaitWanted() && !CanRestoreFor(take)) return false;
+            else if (WallsWaitWanted() || CaveDoorWalk.On)
+            {
+                if (!CanRestoreFor(take)) return false;
+                _practice.BackToDoor();
+            }
             ++_watchSeq;
             PlayWhenWallsIn(take, logName, false);
             return _camOn || _watchPending;

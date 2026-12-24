@@ -52,6 +52,15 @@ namespace ForestOverlay.Data
             return added;
         }
 
+        /// The right hand's entry (slot 0) of `before`, if it has one.
+        public static List<string> RightHandOnly(List<string> before)
+        {
+            List<string> right = new List<string>();
+            for (int k = 0; before != null && k < before.Count; k++)
+                if (before[k] != null && before[k].StartsWith("0:", System.StringComparison.Ordinal)) right.Add(before[k]);
+            return right;
+        }
+
         /// The item ids of the hand slots (0 and 1) in "slot:id" entries
         /// (SavestateFile.HeldBefore); other slots (clothes) are skipped.
         public static List<int> HandIds(List<string> entries)
