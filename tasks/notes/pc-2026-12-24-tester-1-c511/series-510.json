@@ -1,0 +1,102 @@
+[
+ {
+  "load": 1,
+  "seconds": 6.36,
+  "stall": 3.31,
+  "longest": 0.17,
+  "heap": 461,
+  "private": 2911,
+  "ws": 2221,
+  "hands": "Axe Plane, SnowShoes (Equip refused 20x), Warmsuit (Equip refused 20x)."
+ },
+ {
+  "load": 2,
+  "seconds": 6.81,
+  "stall": 3.32,
+  "longest": 0.05,
+  "heap": 628,
+  "private": 3047,
+  "ws": 2354,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ },
+ {
+  "load": 3,
+  "seconds": 7.2,
+  "stall": 3.34,
+  "longest": 0.05,
+  "heap": 736,
+  "private": 3181,
+  "ws": 2488,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ },
+ {
+  "load": 4,
+  "seconds": 7.97,
+  "stall": 3.32,
+  "longest": 0.08,
+  "heap": 864,
+  "private": 3319,
+  "ws": 2620,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ },
+ {
+  "load": 5,
+  "seconds": 8.56,
+  "stall": 3.3,
+  "longest": 0.07,
+  "heap": 994,
+  "private": 3453,
+  "ws": 2757,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ },
+ {
+  "load": 6,
+  "seconds": 8.96,
+  "stall": 3.31,
+  "longest": 0.05,
+  "heap": 1123,
+  "private": 3580,
+  "ws": 2883,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ },
+ {
+  "load": 7,
+  "seconds": 9.21,
+  "stall": 3.3,
+  "longest": 0.35,
+  "heap": 1238,
+  "private": 3719,
+  "ws": 3020,
+  "hands": "Axe Plane, SnowShoes (Equip refused 18x), Warmsuit (Equip refused 18x)."
+ },
+ {
+  "load": 8,
+  "seconds": 10.02,
+  "stall": 3.32,
+  "longest": 0.05,
+  "heap": 1380,
+  "private": 3850,
+  "ws": 3150,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ },
+ {
+  "load": 9,
+  "seconds": 10.46,
+  "stall": 3.29,
+  "longest": 0.05,
+  "heap": 1509,
+  "private": 3985,
+  "ws": 3280,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ },
+ {
+  "load": 10,
+  "seconds": 6.24,
+  "stall": 3.33,
+  "longest": 0.05,
+  "heap": 602,
+  "private": 3429,
+  "ws": 2718,
+  "hands": "Axe Plane, SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x)."
+ }
+]
