@@ -171,6 +171,13 @@ namespace ForestOverlay.Game
             _play.Go(t, _changed);
             for (int i = 0; i < _changed.Count; i++) Apply(_changed[i], t);
             LookFor(eye);
+            // All changed views first: the game's pool can hand one burning plant's view to another within a frame, and
+            // dressed before it is undressed it would keep the burnt material as its own.
+            for (int i = 0; i < _burning.Count; i++)
+            {
+                Actor a = _actors[_burning[i]];
+                if (a.View != null && WorldStage.ViewOf(a.Lod) != a.View) Undress(a);
+            }
             for (int i = 0; i < _burning.Count; i++) Burn(_burning[i], t);
             if (_learnt) LightAgain(t);
             if (t < _last && _smokes.Count > 0) ClearSmoke();
