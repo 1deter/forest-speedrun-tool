@@ -39,10 +39,10 @@ namespace ForestOverlay.Game
         /// The game's flame objects on bodies the recorder saw burning: at a death the game
         /// hangs the same objects on the dead body, where Game/BodyWatch finds them (T-2271).
         public static readonly List<GameObject> Live = new List<GameObject>();
-        private const int MaxLive = 32;
+        private const int MaxLive = 128;   // 16 followed cannibals with 8 markers each
 
         /// A body burns: its flames are remembered. At each reading of a burning body
-        /// (a field read and a look through at most 32 a marker, no allocation).
+        /// (a field read and a look through at most 128 a marker, no allocation).
         public static void Note(Component[] spawners)
         {
             try
