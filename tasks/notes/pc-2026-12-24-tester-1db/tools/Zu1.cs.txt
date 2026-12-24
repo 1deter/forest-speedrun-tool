@@ -1,0 +1,19 @@
+// Zu1: with Zt1 armed, the game's CullingGrid (renderers on within 250 m of the body) works around the replay camera too.
+using System; using System.Reflection; using HarmonyLib; using UnityEngine; using ForestOverlay.Game;
+public static class Zu1 {
+  const BindingFlags B = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+  static FieldInfo tr, on, at; static Transform mine; static Transform was; static bool armed; static int n; static Harmony h;
+  static void Pre() { was = null; if (!armed || !(bool)on.GetValue(null)) return; was = (Transform)tr.GetValue(null); mine.position = (Vector3)at.GetValue(null); tr.SetValue(null, mine); n++; }
+  static void Post() { if (was != null) { tr.SetValue(null, was); was = null; } }
+  public static string Arm(bool now) {
+    if (h == null) {
+      Type z = null; foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) if (z == null) z = a.GetType("Zt1");
+      tr = GameBridge.FindGameType("TheForest.Utils.LocalPlayer").GetField("Transform", B); on = z.GetField("on", B); at = z.GetField("at", B);
+      MethodInfo u = GameBridge.FindGameType("TheForest.Utils.CullingGrid").GetMethod("Update", B);
+      if (tr == null || on == null || at == null || u == null) return "NOT ARMED";
+      GameObject g = new GameObject("Zu1"); UnityEngine.Object.DontDestroyOnLoad(g); mine = g.transform;
+      h = new Harmony("zu1"); h.Patch(u, new HarmonyMethod(typeof(Zu1).GetMethod("Pre", B)), new HarmonyMethod(typeof(Zu1).GetMethod("Post", B)));
+    }
+    armed = now; return "grid armed " + now + ", handed over " + n;
+  }
+}

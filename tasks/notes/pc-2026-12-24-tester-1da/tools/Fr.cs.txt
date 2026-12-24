@@ -1,0 +1,6 @@
+using System; using System.Collections.Generic; using System.Globalization; using System.Text; using UnityEngine;
+// frame times between Go and End, kept in memory
+public class Fr1:MonoBehaviour { static Fr1 me; static float[] u=new float[200000]; static int n; static bool on; static float t0;
+  public static string Go(){ if(me==null){ var g=new GameObject("Fr1"); DontDestroyOnLoad(g); me=g.AddComponent<Fr1>(); } n=0; t0=Time.unscaledTime; on=true; return "on"; }
+  void Update(){ if(on&&n<u.Length) u[n++]=Time.unscaledDeltaTime*1000f; }
+  public static string End(){ on=false; if(n<3) return "none"; var l=new List<float>(); for(int i=1;i<n;i++) l.Add(u[i]); float s=0; int w=0; for(int i=0;i<l.Count;i++){ s+=l[i]; if(l[i]>l[w]) w=i; } int m=l.Count; l.Sort(); var c=CultureInfo.InvariantCulture; return string.Format(c,"frames {0} mean {1:F4} median {2:F4} top {3:F1} {4:F1} {5:F1} longest at frame {6}",m,s/m,l[m/2],l[m-1],l[m-2],l[m-3],w); } }

@@ -1,0 +1,19 @@
+  run 0: up to its start             4 buildings, 1503 meshes; 25 readings, 0.299 ms each, worst 0.493 ms, 0 over 0.5 ms; sweep 50 m
+  first 3 s beside the fires         26 buildings, 2043 meshes; 103 readings, 0.208 ms each, worst 0.492 ms, 0 over 0.5 ms; sweep 50 m
+  10 s more                          26 buildings, 2043 meshes; 301 readings, 0.179 ms each, worst 0.399 ms, 0 over 0.5 ms; sweep 50 m
+  to the cabin, 6 s                  29 buildings, 2195 meshes; 185 readings, 0.168 ms each, worst 0.519 ms, 1 over 0.5 ms; sweep 50 m
+  10 s more                          29 buildings, 2195 meshes; 301 readings, 0.169 ms each, worst 0.363 ms, 0 over 0.5 ms; sweep 50 m
+  run 1: up to its start             4 buildings, 1503 meshes; 26 readings, 0.261 ms each, worst 0.388 ms, 0 over 0.5 ms; sweep 50 m
+  first 3 s beside the fires         26 buildings, 2043 meshes; 103 readings, 0.176 ms each, worst 0.409 ms, 0 over 0.5 ms; sweep 50 m
+  10 s more                          26 buildings, 2043 meshes; 296 readings, 0.178 ms each, worst 0.432 ms, 0 over 0.5 ms; sweep 50 m
+  to the cabin, 6 s                  29 buildings, 2195 meshes; 183 readings, 0.168 ms each, worst 0.442 ms, 0 over 0.5 ms; sweep 50 m
+  10 s more                          29 buildings, 2195 meshes; 298 readings, 0.167 ms each, worst 0.348 ms, 0 over 0.5 ms; sweep 50 m
+  run 2: up to its start             4 buildings, 1503 meshes; 26 readings, 0.260 ms each, worst 0.365 ms, 0 over 0.5 ms; sweep 50 m
+  first 3 s beside the fires         26 buildings, 2043 meshes; 104 readings, 0.176 ms each, worst 0.403 ms, 0 over 0.5 ms; sweep 50 m
+  10 s more                          26 buildings, 2043 meshes; 305 readings, 0.175 ms each, worst 0.328 ms, 0 over 0.5 ms; sweep 50 m
+  to the cabin, 6 s                  29 buildings, 2195 meshes; 190 readings, 0.169 ms each, worst 0.370 ms, 0 over 0.5 ms; sweep 50 m
+  the cabin breaks, 0.5 s            29 buildings, 2191 meshes; 323 readings, 0.183 ms each, worst 0.373 ms, 0 over 0.5 ms; sweep 50 m
+  after it, 15 s                     28 buildings, 2188 meshes; 441 readings, 0.176 ms each, worst 0.379 ms, 0 over 0.5 ms; sweep 50 m
+  after it, 15 s                     28 buildings, 2188 meshes; 438 readings, 0.174 ms each, worst 0.346 ms, 0 over 0.5 ms; sweep 50 m
+  after it, 15 s                     28 buildings, 2188 meshes; 434 readings, 0.173 ms each, worst 0.358 ms, 0 over 0.5 ms; sweep 50 m
+  after it, 15 s                     28 buildings, 2188 meshes; 435 readings, 0.173 ms each, worst 0.361 ms, 0 over 0.5 ms; sweep 50 m

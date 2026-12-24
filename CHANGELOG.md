@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.503 - 2026-12-24
+
+- New: The search menu (/) can do much more by typing: do and an action's name does what its key does, open goes to a page of Settings or Practice, savespot saves a spot, watch starts a replay, compare picks what you run against.
+- New: Official runs record your keys, quick slots, deaths and pauses, so their replay shows them as a practice run's does. For runs recorded from this version on.
+- Changed: While you watch a replay your own fires, food, effigies and rain collectors stand still and go on afterwards. Known: after some replays the meat in your bag can have up to about 30 seconds more or less left.
+- Changed: The MODE button is gone. There is one menu now, with the search menu on top of it; your settings are kept.
+- Fixed: With your own Esc menu open during a replay, the runner's menu and the replay bar no longer lie over it.
+- Fixed: In a replay a building that is repaired no longer loses pieces for a moment.
+- Fixed: In the game's Options the first step with the gamepad or the arrow keys after the mouse has moved lights its row too.
+
 ## v0.24.502 - 2026-12-24
 
 - New: Replays show the two colours of Ghost building tint as the runner had them in the Options. For runs recorded from this version on.
