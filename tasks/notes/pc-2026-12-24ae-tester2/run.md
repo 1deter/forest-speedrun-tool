@@ -36,3 +36,28 @@ Not the zones, and not each first walk after an edit. 12 walks (3 edits each, wi
 - A fresh cannibal doesn't come after a Full load, so step 4 stays before 4l and ends with a RESTART (a dead man takes no axe).
 
 Known: step 4 depends on cannibals who hit. Played several times in one game (`--keep-open`) more of them stand about, and it can say FAIL or NOT READ for that; a fresh start with the script as it is now passed 2 of 2.
+
+## Round 6, started
+
+`tests/rounds/06_timer.py` is new, made from the last tester's `r6.py` and `r61.py`: steps 1, 2, 4 and 6, 23 pictures, played once. Its way to put an option back was wrong in that play (three options stayed changed; the config was put back from a copy) and is fixed since; **the fix has not been played**. Because of it the pictures of steps 2, 4 and 6 have the DELTA column off and SAVED / LOST on: play it again for those.
+
+| Step | Seen |
+|---|---|
+| 1 no checkpoints (`shots/r6-finish-screens.jpg`, the first four) | right: the time once; no DELTA at the first run, gold with a minus, red with a plus; no line with the column off |
+| 2 five and 22 splits (the rest there, `shots/r6-timer.jpg`) | SPLIT heading, rules, PERSONAL BEST, END last, a bar and UP / DOWN SCROLL, the count 15 / 23, ABORTED in red with a grey time; SAVED / LOST amounts coloured, no word (`even` at 0) |
+| 4 decimals | the timer follows 0, 1 and 3; the finish screen doesn't, see below |
+| 6 windows (`shots/r6-decimals-windows.jpg`, the lower three) | 1600x900, 1280x720, 2560x1440: the finish screen's rules and key caps all there. The outline can't be judged from the made-smaller pictures |
+
+**Confirmed:** T-0994.
+**Open:** T-1274 (a run resumed at a checkpoint), T-1273 (the Edit HUD preview, the table off), T-0742 (1366x768, the DELTA column), T-0922, T-1290 (the timer at those sizes), T-0995 (look at the full-size pictures). Steps 3, 5 and 7 have no script.
+
+To look into, causes not traced:
+- `setting edit.results.decimals` 0, 1, 2, 3 with the finish screen up: the option takes each value, the big time and the splits keep three decimals. Whether that is meant is not known.
+- The timer's deltas that round to zero keep sign and colour: `-0.00` in gold and green, `+0.00` in red, at 0 decimals `-0`. T-0922 asks for grey with no sign on the Practice page; whether it holds for the timer is not known.
+
+## Handover (context cap, about 21:55 UTC)
+
+- **Next:** `play-round.py 6` again with the fix; then its steps 3, 5, 7; T-1355 on a rope; round 8 on.
+- **State:** game closed, no local site started, locks free, slot 5 equal to its copy, config as at the start, window 2560x1664, Steam started again. This checkout no longer drives copy 2: `python scripts/game-copy.py use 'C:\ForestCopies\2' --slot 5` in the next one.
+- Two older checkouts (`cool-morse-685aae`, `loving-tereshkova-46b125`) still claimed copy 2, which `use` refuses; `game-copy.py off` was run in both, their testers were done.
+- Copies made here: `C:\ForestCopies\t82` (under 100 MB, may go).
