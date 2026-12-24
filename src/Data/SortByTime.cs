@@ -7,6 +7,10 @@ namespace ForestOverlay.Data
     /// first alone. Those of one moment stay as they were.
     public static class SortByTime
     {
+        /// A piece with `left` seconds has turned by itself in the `since` seconds after its time was set:
+        /// setting it again would turn it once more.
+        public static bool TurnedSince(float left, float since) { return left <= since; }
+
         public static void Sort(IList all, Func<object, float> time)
         {
             for (int i = 1; i < all.Count; i++)

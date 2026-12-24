@@ -244,7 +244,9 @@ namespace ForestOverlay.Modules
                 PlayerBodyHide.Show();
                 ReplayEnemies.Back();
             }
-            if (_farCells != null) _farCells.Drop();   // it goes on after a replay, and nothing would take its place away
+            // Both go on after a replay, and nothing would end them now.
+            if (_farCells != null) _farCells.Drop();
+            if (_farViews != null) PutBack("far views", _farViews.Leave);
             _farUntil = 0f;
             _farHeld = false;
             if (_bodyHeld) _bodyHeld = false;

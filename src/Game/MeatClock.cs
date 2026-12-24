@@ -86,7 +86,8 @@ namespace ForestOverlay.Game
         }
 
         /// Sets those in `want` as they are `since` seconds later; how many of them have no command now.
-        public static int Write(Dictionary<object, Left> want, float since)
+        /// `again`: set before, so one whose time ran out in between has turned and goes on from there.
+        public static int Write(Dictionary<object, Left> want, float since, bool again)
         {
             if (want.Count == 0) return 0;
             IList all = Commands();
@@ -98,6 +99,7 @@ namespace ForestOverlay.Game
                     object one = all[i], view = one != null ? _view.GetValue(one) : null;
                     Left l;
                     if (view == null || !want.TryGetValue(view, out l)) continue;
+                    if (again && SortByTime.TurnedSince(l.Turns, since)) { set++; continue; }
                     _time.SetValue(one, Time.time + l.Turns - since);
                     all[i] = one;   // a copy until then, if it is a struct
                     _start.SetValue(view, Time.time - l.Began - since);

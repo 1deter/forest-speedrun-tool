@@ -19,5 +19,12 @@ namespace ForestOverlay.Tests
             SortByTime.Sort(all, delegate(object o) { return ((string)o)[0] - '0'; });
             Assert.Equal(to, string.Join(" ", all.ToArray()));
         }
+
+        [Theory]
+        [InlineData(0.5f, 1f, true)]    // turned while the hands were filled: it has a new stage by now
+        [InlineData(0.5f, 0.5f, true)]
+        [InlineData(20f, 1f, false)]
+        [InlineData(0.5f, 0f, false)]
+        public void WhatTurnedMeanwhileIsNotTurnedAgain(float left, float since, bool turned) { Assert.Equal(turned, SortByTime.TurnedSince(left, since)); }
     }
 }
