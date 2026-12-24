@@ -41,7 +41,8 @@ namespace ForestOverlay.Game
             public readonly List<Renderer> Worn = new List<Renderer>();
             public readonly List<Material> Was = new List<Material>();
             public readonly List<bool> Bare = new List<bool>();   // it had no property block
-            public float Share = -1f;
+            public BurnState State;                // as its last mark has it, since then
+            public float Since, Share;
             public GameObject Flame;
             public string FlameName;
         }
@@ -58,7 +59,8 @@ namespace ForestOverlay.Game
         private GameObject _nursery;
         private float _lookNext, _last;
         private int _lookAt;
-        private bool _searched, _said;
+        private bool _searched, _said, _darkens, _learnt;
+        private int _darkAt = -1;                  // the frame whose darkness is written
 
         private static bool _bound;
         private static Type _fire;
@@ -95,29 +97,32 @@ namespace ForestOverlay.Game
             if (_fire == null) { Say("the game's FireDamage was not found"); return; }
             _play = new WorldPlay(fires);
             _actors = new Actor[_play.Things.Count];
+            for (int i = 0; i < _actors.Length; i++) _actors[i] = new Actor();
             int plants = 0, found = 0, flames = 0;
             for (int i = 0; i < _actors.Length; i++)
             {
-                _actors[i] = new Actor();
                 if (_play.Things[i].Kind == WorldMark.Flame) { flames++; continue; }
                 plants++;
                 if (Find(i)) found++;
             }
+            if (plants > 0) { Camera.onPreCull += Darken; _darkens = true; }
             _log.LogInfo("Replay fires: " + plants + " plant(s) burn, " + found + " found here now, with " + flames + " flame(s)" + (_prefabs.Count > 0 ? "" : ", no flame of the game's found yet") + ".");
         }
 
         /// Everything as the game had it, every copy gone.
         public void Clear()
         {
+            if (_darkens) Camera.onPreCull -= Darken;
+            _darkens = false;
             for (int i = 0; _actors != null && i < _actors.Length; i++)
             {
+                if (_actors[i] == null) continue;
                 Undress(_actors[i]);
                 if (_actors[i].Flame != null) UnityEngine.Object.Destroy(_actors[i].Flame);
             }
             _actors = null;
             _play = null;
-            for (int i = 0; i < _smokes.Count; i++) if (_smokes[i] != null) UnityEngine.Object.Destroy(_smokes[i]);
-            _smokes.Clear();
+            ClearSmoke();
             foreach (KeyValuePair<string, Stack<GameObject>> s in _spare)
                 foreach (GameObject g in s.Value) if (g != null) UnityEngine.Object.Destroy(g);
             _spare.Clear();
@@ -128,7 +133,13 @@ namespace ForestOverlay.Game
             _nursery = null;
             _lookNext = _last = 0f;
             _lookAt = 0;
-            _searched = _said = false;
+            _searched = _said = _learnt = false;
+        }
+
+        private void ClearSmoke()
+        {
+            for (int i = 0; i < _smokes.Count; i++) if (_smokes[i] != null) UnityEngine.Object.Destroy(_smokes[i]);
+            _smokes.Clear();
         }
 
         private bool Find(int i)
@@ -146,7 +157,10 @@ namespace ForestOverlay.Game
         private void Learn(Component fire)
         {
             GameObject flame = fire != null && _flamePrefab != null ? WorldStage.Object(_flamePrefab.GetValue(fire)) : null;
-            if (flame != null) _prefabs[PropSet.KindOf(flame.name)] = flame;
+            if (flame == null) return;
+            string name = PropSet.KindOf(flame.name);
+            _learnt |= !_prefabs.ContainsKey(name);
+            _prefabs[name] = flame;
         }
 
         // --- every frame -------------------------------------------------------------------
@@ -158,6 +172,8 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _changed.Count; i++) Apply(_changed[i], t);
             LookFor(eye);
             for (int i = 0; i < _burning.Count; i++) Burn(_burning[i], t);
+            if (_learnt) LightAgain(t);
+            if (t < _last && _smokes.Count > 0) ClearSmoke();
             _last = t;
         }
 
@@ -174,10 +190,10 @@ namespace ForestOverlay.Game
             }
             BurnState s;
             bool burns = BurnState.TryRead(_play.StateOf(i), out s);
-            if (burns == _burning.Contains(i)) return;
-            if (burns) { _burning.Add(i); return; }
-            _burning.Remove(i);
-            Undress(a);
+            if (!burns) { if (_burning.Remove(i)) Undress(a); return; }
+            a.State = s;
+            a.Since = _play.Mark(n.Now).T;
+            if (!_burning.Contains(i)) _burning.Add(i);
         }
 
         // One not found yet: its part of the world may have come in since.
@@ -201,25 +217,34 @@ namespace ForestOverlay.Game
         {
             WorldThing n = _play.Things[i];
             Actor a = _actors[i];
-            BurnState s;
-            if (!BurnState.TryRead(_play.StateOf(i), out s)) return;
-            float since = _play.Mark(n.Now).T, share = s.ShareAt(t - since);
+            float share = a.State.ShareAt(t - a.Since);
+            a.Share = share;
             // Once, as the playhead passes it; not when it jumps over it.
-            if (t > _last && t - _last < 1f && share >= SmokeFrom && _last >= since && s.ShareAt(_last - since) < SmokeFrom) Smoke(n.P);
+            if (t > _last && t - _last < 1f && share >= SmokeFrom && _last >= a.Since && a.State.ShareAt(_last - a.Since) < SmokeFrom) Smoke(n.P);
             Transform view = WorldStage.ViewOf(a.Lod);
             if (view != a.View)
             {
                 Undress(a);
                 if (view != null) Dress(a, view);
             }
-            if (a.Worn.Count == 0) return;
-            for (int k = 0; k < a.Worn.Count; k++)
+        }
+
+        // Once a frame, before the first camera draws: a plant somebody walks through writes the whole of its own block in
+        // its Update (touchBendingCollisionGS), and that comes before or after ours. Its bending is kept.
+        private void Darken(Camera camera)
+        {
+            if (_darkAt == Time.frameCount || _actors == null) return;
+            _darkAt = Time.frameCount;
+            for (int i = 0; i < _burning.Count; i++)
             {
-                if (a.Worn[k] == null) continue;
-                // Read each time: the bending of a plant somebody walks through is in the same block.
-                a.Worn[k].GetPropertyBlock(Block);
-                Block.SetFloat(BurnAmount, share);
-                a.Worn[k].SetPropertyBlock(Block);
+                Actor a = _actors[_burning[i]];
+                for (int k = 0; k < a.Worn.Count; k++)
+                {
+                    if (a.Worn[k] == null) continue;
+                    a.Worn[k].GetPropertyBlock(Block);
+                    Block.SetFloat(BurnAmount, a.Share);
+                    a.Worn[k].SetPropertyBlock(Block);
+                }
             }
         }
 
@@ -310,6 +335,17 @@ namespace ForestOverlay.Game
             a.Flame.transform.position = n.P;
             a.Flame.SetActive(true);
             Start(a.Flame, age);
+        }
+
+        // A flame's prefab is known only now: those that burn already.
+        private void LightAgain(float t)
+        {
+            _learnt = false;
+            for (int i = 0; i < _actors.Length; i++)
+            {
+                WorldThing n = _play.Things[i];
+                if (n.Kind == WorldMark.Flame && _actors[i].Flame == null && _play.StateOf(i) == WorldMark.Lit) Light(_actors[i], n, t - _play.Mark(n.Now).T);
+            }
         }
 
         private void PutOut(Actor a)

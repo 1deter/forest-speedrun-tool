@@ -1109,7 +1109,7 @@ namespace ForestOverlay.Game
             int m = Listed(set, mesh, id);
             if (m < 0) return -1;
             int group = -1;
-            if (one.Group != null)
+            if (one.Group != null && (one.Group.Id >= 0 || one.Group.At != null))
             {
                 if (one.Group.Id < 0) one.Group.Id = set.Group(one.In.Kept.Id, one.In.ToLocal.MultiplyPoint3x4(one.Group.At.position), one.Group.Of.Far);
                 group = one.Group.Id;

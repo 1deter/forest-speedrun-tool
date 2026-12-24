@@ -78,6 +78,7 @@ namespace ForestOverlay.Game
         private static readonly List<string> TrunkNames = new List<string>();
 
         private const int MaxPending = 256;
+        private const int MaxTold = 4096;     // a great fire can end in one frame, and an end left out would burn on
         private const int SettleFrames = 3;   // a taken thing is gone by then, or it stays
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -275,7 +276,7 @@ namespace ForestOverlay.Game
         /// A change another watcher saw (Game/BurnWatch).
         internal static void Tell(string kind, string name, string state, Vector3 p, float at)
         {
-            if (Pending.Count >= MaxPending) return;
+            if (Pending.Count >= MaxTold) return;
             Change c;
             c.Kind = kind;
             c.Name = name;
