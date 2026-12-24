@@ -71,13 +71,12 @@ needs another's state set first is registered after it.
   `Data/CommandLine`, `CommandRunner`, `CommandSession` (tested).
 - **A new option, key or drawing names the feature it needs** (T-1250): a feature
   ticked off in OVERLAY FEATURES must leave nothing that looks available. The
-  module's `Feature` gates its tab, page, keys, HUD, screen, search rows and
+  module's `Feature` gates its tab, page, keys, HUD, screen, commands and
   Edit HUD rows. What it does **not** gate is `Tick`: whatever Tick applies or
   draws in the world tests `Host.FeatureShown(...)`, and a running thing stops
   in `FeatureTurnedOff`. A key of another feature sets `map.Registering` (and
-  `RegisteringAlso` when two offer it); run a bind's action by
-  `HotkeyMap.Run`, never `b.Action()`. A config section that is one
-  feature's goes in `FeatureSet.ConfigShows`. Code only borrowed from another
+  `RegisteringAlso` when two offer it); anything but its key that runs a
+  bind's action asks `HotkeyMap.Shown` first. Code only borrowed from another
   feature works with that one off (a replay flies without Views).
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.

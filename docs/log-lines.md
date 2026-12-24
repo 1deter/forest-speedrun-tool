@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1850 log calls.
+347 prefixes from 1851 log calls.
 
 ## `ActionRecorder`
 
@@ -1728,6 +1728,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- warning `OptionMenus: UICamera.currentScheme not found - a pad's first step after the mouse may light no row.`
 - warning `OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.`
 - info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
 - warning `OptionMenus: could not clear <s.Spec.Key>'s track: <ex.Message>`
