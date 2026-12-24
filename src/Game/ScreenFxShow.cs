@@ -176,6 +176,7 @@ namespace ForestOverlay.Game
                 if (_set.Blood != null) _set.Blood(s.Blood);
                 if (_bloodOn != null) _set.BloodDrawn(_bloodOn, _set.Drawn(_bloodOn, s.Blood));
                 if (_set.BloodDrawn != null && BagBlood != null) _set.BloodDrawn(BagBlood, _set.Drawn(BagBlood, s.Blood));
+                Switch(BagBlood, s.Blood > 0f);
                 if (_set.Frost) _set.Coverage(_fx.Frost, s.Frost);
                 if (_set.Water)
                 {

@@ -87,13 +87,6 @@ namespace ForestOverlay.Game
             Shields = true;
             HarmonyMethod skip = new HarmonyMethod(typeof(DeathTools).GetMethod("UnharmedPrefix", BindingFlags.Static | BindingFlags.NonPublic));
             MethodInfo[] all = stats.GetMethods(inst | BindingFlags.DeclaredOnly);
-            MethodInfo update = stats.GetMethod("Update", inst, null, Type.EmptyTypes, null);
-            _bloodNow = FastField.Static<float>(_bloodAmount);
-            _setBlood = FastField.StaticSetter<float>(_bloodAmount);
-            if (update != null && _bloodNow != null && _setBlood != null)
-                _harmony.Patch(update, new HarmonyMethod(typeof(DeathTools).GetMethod("StatsUpdatePrefix", BindingFlags.Static | BindingFlags.NonPublic)),
-                               new HarmonyMethod(typeof(DeathTools).GetMethod("StatsUpdatePostfix", BindingFlags.Static | BindingFlags.NonPublic)));
-            else _log.LogWarning("DeathHooks: PlayerStats.Update or BleedBehavior.BloodAmount not found - thirst still reddens the screen in noclip or a replay.");
             bool enemy = false;
             for (int i = 0; i < all.Length; i++)
             {
@@ -102,6 +95,13 @@ namespace ForestOverlay.Game
                 if ((all[i].Name == "Hit" && args == 3) || (all[i].Name == "Explosion" && args == 2)) _harmony.Patch(all[i], skip);
             }
             if (!enemy) _log.LogWarning("DeathHooks: PlayerStats.hitFromEnemy not found - a cannibal's hit in noclip or a replay still bloodies the player's skin.");
+            MethodInfo update = stats.GetMethod("Update", inst, null, Type.EmptyTypes, null);
+            _bloodNow = FastField.Static<float>(_bloodAmount);
+            _setBlood = FastField.StaticSetter<float>(_bloodAmount);
+            if (update != null && _bloodNow != null && _setBlood != null)
+                _harmony.Patch(update, new HarmonyMethod(typeof(DeathTools).GetMethod("StatsUpdatePrefix", BindingFlags.Static | BindingFlags.NonPublic)),
+                               new HarmonyMethod(typeof(DeathTools).GetMethod("StatsUpdatePostfix", BindingFlags.Static | BindingFlags.NonPublic)));
+            else _log.LogWarning("DeathHooks: PlayerStats.Update or BleedBehavior.BloodAmount not found - thirst still reddens the screen in noclip or a replay.");
         }
 
         private static Func<float> _bloodNow;

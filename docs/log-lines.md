@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1868 log calls.
+347 prefixes from 1869 log calls.
 
 ## `ActionRecorder`
 
@@ -2472,6 +2472,7 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, <why>.`
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the looks its items can have were not all read, <..>: <e.Message>`
+- warning `Replay inventory: the runner's blood is not drawn over it, <..>: <e.Message>`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
