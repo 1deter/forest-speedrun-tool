@@ -405,8 +405,8 @@ def in_the_world(r):
     f, g = first(r), r.g
     r.window(1920, 1080)
     y = on_place(r)
-    zone = (f.X + 14, y, f.Z)   # he looks west, the start zone is in the east
-    e2e.segments(r.context(), f.spot("e2e-r5-zone", f.X, y + 0.1, f.Z, start="zone %.2f %.2f %.2f 3" % zone))
+    zone = (f.X - 9, y, f.Z)   # he looks east, the start zone is in the west: open ground, in the east a bush hides it
+    e2e.segments(r.context(), f.spot("e2e-r5-zone", f.X, y + 0.1, f.Z, yaw=90, start="zone %.2f %.2f %.2f 3" % zone))
     g.run("select e2e-r5-zone", "go e2e-r5-zone", "wait 1")
     edit_page(r, "e2e-r5-zone", -2)
     r.shot("world-row")
