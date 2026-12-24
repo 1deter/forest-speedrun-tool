@@ -1,0 +1,133 @@
+# assembly : Assembly-CSharp.dll
+# mode     : type
+# needle   : touchBending
+
+=== touchBendingCollisionGS  :  UnityEngine.MonoBehaviour ===
+    field  Single stiffness
+    field  Single disturbance
+    field  Single duration
+    field  Boolean localSpace
+    field  Transform myTransform
+    field  Renderer myRenderer
+    field  MaterialPropertyBlock TouchMaterialBlock
+    field  Matrix4x4 myMatrix
+    field  Vector3 axis
+    field  Vector3 axis1
+    field  Boolean touched
+    field  Boolean doubletouched
+    field  Boolean left
+    field  Boolean finished
+    field  Boolean left1
+    field  Boolean finished1
+    field  Single intialTouchForce
+    field  Single touchBending
+    field  Single targetTouchBending
+    field  Single easingControl
+    field  Single intialTouchForce1
+    field  Single touchBending1
+    field  Single targetTouchBending1
+    field  Single easingControl1
+    field  Int32 Player_ID
+    field  touchBendingPlayerListener PlayerVars
+    field  Vector3 Player_Direction
+    field  Single Player_Speed
+    field  Int32 Player1_ID
+    field  touchBendingPlayerListener PlayerVars1
+    field  Vector3 Player_Direction1
+    field  Single Player_Speed1
+    field  Single timer
+    field  Single timer1
+    field  Single lerptime
+    field  Single scale
+    field  Single scale1
+    field  BushDamage bush
+    field  CutBush2 bush2
+    field  Single enableTime
+    method Void .ctor()
+    method Void Awake()
+    method Void OnEnable()
+    method Void OnDisable()
+    method Void OnSpawnedProxy()
+    method Void OnDespawnedProxy()
+    method Void OnTriggerEnter(Collider other)
+    method Void OnTriggerExit(Collider other)
+    method Void Update()
+    method Single Bounce(Single x)
+    method Single Bounce1(Single x)
+    method Void SwapTouchBending()
+    method Void ResetTouchBending()
+    method Boolean IsStructure(Collider col)
+
+=== touchBendingCollisionGSMultiple  :  UnityEngine.MonoBehaviour ===
+    field  Single stiffness
+    field  Single disturbance
+    field  Single duration
+    field  Boolean localSpace
+    field  Transform myTransform
+    field  Renderer myRenderer
+    field  MaterialPropertyBlock TouchMaterialBlock
+    field  Matrix4x4 myMatrix
+    field  Vector3 axis
+    field  Vector3 axis1
+    field  Boolean touched
+    field  Boolean doubletouched
+    field  Boolean left
+    field  Boolean finished
+    field  Boolean left1
+    field  Boolean finished1
+    field  Single intialTouchForce
+    field  Single touchBending
+    field  Single targetTouchBending
+    field  Single easingControl
+    field  Single intialTouchForce1
+    field  Single touchBending1
+    field  Single targetTouchBending1
+    field  Single easingControl1
+    field  Int32 Player_ID
+    field  touchBendingPlayerListener PlayerVars
+    field  Vector3 Player_Direction
+    field  Single Player_Speed
+    field  Int32 Player1_ID
+    field  touchBendingPlayerListener PlayerVars1
+    field  Vector3 Player_Direction1
+    field  Single Player_Speed1
+    field  Single timer
+    field  Single timer1
+    field  Single lerptime
+    field  Single scale
+    field  Single scale1
+    field  Renderer[] addRenderer
+    field  BushDamage bush
+    field  CutBush2 bush2
+    field  Single enableTime
+    method Void .ctor()
+    method Void Awake()
+    method Void OnEnable()
+    method Void OnDisable()
+    method Void OnSpawnedProxy()
+    method Void OnDespawnedProxy()
+    method Void OnTriggerEnter(Collider other)
+    method Void OnTriggerExit(Collider other)
+    method Void Update()
+    method Single Bounce(Single x)
+    method Single Bounce1(Single x)
+    method Void SwapTouchBending()
+    method Void ResetTouchBending()
+    method Boolean IsStructure(Collider col)
+
+=== touchBendingPlayerListener  :  UnityEngine.MonoBehaviour ===
+    field  Single maxSpeed
+    field  Single Player_DampSpeed
+    field  Transform myTransform
+    field  Vector3 Player_Position
+    field  Vector3 Player_OldPosition
+    field  Single Player_Speed
+    field  Single Player_NewSpeed
+    field  Vector3 Player_Direction
+    method Void .ctor()
+    method Void Awake()
+    method Void Start()
+    method Void LateUpdate()
+
+
+# 3 match(es)

@@ -1,0 +1,20 @@
+# assembly : Assembly-CSharp.dll
+# mode     : strings
+# needle   : touchBending
+
+touchBendingCollisionGS::OnSpawnedProxy
+    ldstr "_TouchBendingForce"  -> UnityEngine.Vector4::get_zero
+touchBendingCollisionGS::Update
+    ldstr "_TouchBendingForce"  -> UnityEngine.MaterialPropertyBlock::SetVector
+    ldstr "_TouchBendingForce"  -> UnityEngine.Vector4::Lerp
+touchBendingCollisionGS::ResetTouchBending
+    ldstr "_TouchBendingForce"  -> UnityEngine.Vector4::get_zero
+touchBendingCollisionGSMultiple::OnSpawnedProxy
+    ldstr "_TouchBendingForce"  -> UnityEngine.Vector4::get_zero
+touchBendingCollisionGSMultiple::Update
+    ldstr "_TouchBendingForce"  -> UnityEngine.MaterialPropertyBlock::SetVector
+    ldstr "_TouchBendingForce"  -> UnityEngine.Vector4::Lerp
+touchBendingCollisionGSMultiple::ResetTouchBending
+    ldstr "_TouchBendingForce"  -> UnityEngine.Vector4::get_zero
+
+# 6 match(es)

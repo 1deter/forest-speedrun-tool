@@ -15,3 +15,7 @@ No game started for either (tester-2 was playing on the copy). `il/dump.sh` make
   `FirstPersonCharacter-LockView.txt`, `-UnLockView.txt`, `CaveMapDrawer-*`.
 - `log-quickload-0.6s.txt`, `log-quickload-1.0s.txt`, `log-quickload-after-exit.txt` (v0.24.502's build d164887a2, whole lines).
 - `exceptions.txt`: all that was kept of the two stacks. The plugin's line cuts a stack, and the Unity log of that start is gone.
+
+## T-2153
+
+Answers in `tasks/notes/T-2153-answers.md`; listings and scripts in `il2/`.

@@ -1,0 +1,33 @@
+matrix at 116056 before: 00000000000080c100000000000000000000000000000000000000400ad7a33b0ad7233c060000000100000000010001
+0 Default not: 1 TransparentFX, 5 UI, 16 PropSmall, 20 Wall, 23 Inventory, 27 Camera, 28 PickUp, 30 SmallDynamic, 31 noCollide
+1 TransparentFX only: 3 , 6 , 7 , 11 treeMid, 12 treeSmall, 13 ReflectBig
+2 Ignore Raycast only: 0 Default, 3 , 6 , 7 , 10 enemyBody, 14 enemy, 15 Held, 18 Player, 29 Grab
+3 - meets all
+4 Water only: 0 Default, 3 , 6 , 7 , 9 Animal, 10 enemyBody, 14 enemy, 15 Held, 18 Player, 28 PickUp
+5 UI not: 0 Default, 1 TransparentFX, 2 Ignore Raycast, 4 Water, 5 UI, 9 Animal, 13 ReflectBig, 14 enemy, 15 Held, 17 Cave, 20 Wall, 26 Terrain, 27 Camera, 28 PickUp, 30 SmallDynamic
+6 - meets all
+7 - meets all
+8 HUD only: 0 Default, 3 , 5 UI, 6 , 7 , 8 HUD, 11 treeMid, 12 treeSmall, 18 Player, 19 Ocean, 21 Prop, 22 Book, 24 Poke, 25 Blocker, 31 noCollide
+9 Animal not: 1 TransparentFX, 2 Ignore Raycast, 5 UI, 8 HUD, 14 enemy, 16 PropSmall, 20 Wall, 23 Inventory, 27 Camera, 30 SmallDynamic
+10 enemyBody not: 1 TransparentFX, 8 HUD, 13 ReflectBig, 17 Cave, 18 Player, 19 Ocean, 21 Prop, 22 Book, 23 Inventory, 24 Poke, 27 Camera, 30 SmallDynamic, 31 noCollide
+11 treeMid not: 2 Ignore Raycast, 4 Water, 16 PropSmall, 17 Cave, 20 Wall, 23 Inventory, 27 Camera, 30 SmallDynamic
+12 treeSmall not: 2 Ignore Raycast, 4 Water, 13 ReflectBig, 16 PropSmall, 17 Cave, 19 Ocean, 20 Wall, 23 Inventory, 26 Terrain, 27 Camera, 29 Grab, 30 SmallDynamic, 31 noCollide
+13 ReflectBig only: 0 Default, 1 TransparentFX, 3 , 6 , 7 , 9 Animal, 11 treeMid, 14 enemy, 15 Held, 18 Player, 21 Prop, 28 PickUp, 29 Grab, 30 SmallDynamic, 31 noCollide
+14 enemy not: 1 TransparentFX, 5 UI, 8 HUD, 9 Animal, 15 Held, 19 Ocean, 22 Book, 23 Inventory, 27 Camera, 28 PickUp, 29 Grab, 30 SmallDynamic, 31 noCollide
+15 Held not: 1 TransparentFX, 5 UI, 8 HUD, 14 enemy, 15 Held, 16 PropSmall, 22 Book, 23 Inventory, 27 Camera, 30 SmallDynamic, 31 noCollide
+16 PropSmall only: 3 , 5 UI, 6 , 7 , 10 enemyBody, 14 enemy
+17 Cave only: 0 Default, 3 , 6 , 7 , 9 Animal, 14 enemy, 15 Held, 18 Player, 21 Prop, 28 PickUp, 29 Grab, 30 SmallDynamic, 31 noCollide
+18 Player not: 1 TransparentFX, 10 enemyBody, 16 PropSmall, 19 Ocean, 22 Book, 23 Inventory, 24 Poke, 27 Camera, 29 Grab, 30 SmallDynamic, 31 noCollide
+19 Ocean only: 0 Default, 3 , 5 UI, 6 , 7 , 8 HUD, 9 Animal, 11 treeMid, 15 Held, 19 Ocean, 21 Prop, 22 Book, 24 Poke, 25 Blocker, 31 noCollide
+20 Wall only: 3 , 6 , 7 , 10 enemyBody, 14 enemy, 15 Held, 18 Player, 20 Wall, 21 Prop, 25 Blocker, 29 Grab, 31 noCollide
+21 Prop not: 1 TransparentFX, 2 Ignore Raycast, 4 Water, 10 enemyBody, 16 PropSmall, 23 Inventory, 27 Camera, 30 SmallDynamic
+22 Book only: 0 Default, 3 , 5 UI, 6 , 7 , 8 HUD, 9 Animal, 11 treeMid, 12 treeSmall, 19 Ocean, 21 Prop, 22 Book, 24 Poke, 25 Blocker, 31 noCollide
+23 Inventory only: 3 , 5 UI, 6 , 7 
+24 Poke not: 1 TransparentFX, 2 Ignore Raycast, 4 Water, 10 enemyBody, 13 ReflectBig, 16 PropSmall, 17 Cave, 18 Player, 20 Wall, 23 Inventory, 27 Camera, 28 PickUp, 29 Grab, 30 SmallDynamic
+25 Blocker not: 1 TransparentFX, 2 Ignore Raycast, 4 Water, 13 ReflectBig, 16 PropSmall, 17 Cave, 23 Inventory, 27 Camera, 30 SmallDynamic
+26 Terrain not: 1 TransparentFX, 2 Ignore Raycast, 4 Water, 5 UI, 8 HUD, 12 treeSmall, 13 ReflectBig, 16 PropSmall, 17 Cave, 19 Ocean, 20 Wall, 22 Book, 23 Inventory, 27 Camera, 29 Grab
+27 Camera only: 3 , 6 , 7 
+28 PickUp not: 0 Default, 1 TransparentFX, 2 Ignore Raycast, 5 UI, 8 HUD, 14 enemy, 16 PropSmall, 19 Ocean, 20 Wall, 22 Book, 23 Inventory, 24 Poke, 27 Camera, 30 SmallDynamic, 31 noCollide
+29 Grab not: 1 TransparentFX, 4 Water, 8 HUD, 12 treeSmall, 14 enemy, 16 PropSmall, 18 Player, 19 Ocean, 22 Book, 23 Inventory, 24 Poke, 26 Terrain, 27 Camera, 30 SmallDynamic, 31 noCollide
+30 SmallDynamic only: 3 , 6 , 7 , 13 ReflectBig, 17 Cave, 26 Terrain, 30 SmallDynamic, 31 noCollide
+31 noCollide not: 0 Default, 1 TransparentFX, 2 Ignore Raycast, 4 Water, 10 enemyBody, 12 treeSmall, 14 enemy, 15 Held, 16 PropSmall, 18 Player, 23 Inventory, 27 Camera, 28 PickUp, 29 Grab

@@ -1,0 +1,2116 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : touchBending
+
+=== touchBendingCollisionGS::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.r4 10
+    IL_0006: stfld System.Single touchBendingCollisionGS::stiffness
+    IL_000b: ldarg.0
+    IL_000c: ldc.r4 0.3
+    IL_0011: stfld System.Single touchBendingCollisionGS::disturbance
+    IL_0016: ldarg.0
+    IL_0017: ldc.r4 5
+    IL_001c: stfld System.Single touchBendingCollisionGS::duration
+    IL_0021: ldarg.0
+    IL_0022: ldc.i4.1
+    IL_0023: stfld System.Boolean touchBendingCollisionGS::finished
+    IL_0028: ldarg.0
+    IL_0029: ldc.i4.1
+    IL_002a: stfld System.Boolean touchBendingCollisionGS::finished1
+    IL_002f: ldarg.0
+    IL_0030: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0035: ret
+
+=== touchBendingCollisionGS::Awake ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0007: stfld UnityEngine.Transform touchBendingCollisionGS::myTransform
+    IL_000c: ldarg.0
+    IL_000d: ldarg.0
+    IL_000e: call !!0 UnityEngine.Component::GetComponent<UnityEngine.Renderer>()
+    IL_0013: stfld UnityEngine.Renderer touchBendingCollisionGS::myRenderer
+    IL_0018: ldarg.0
+    IL_0019: ldarg.0
+    IL_001a: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_001f: callvirt !!0 UnityEngine.Component::GetComponent<BushDamage>()
+    IL_0024: stfld BushDamage touchBendingCollisionGS::bush
+    IL_0029: ldarg.0
+    IL_002a: ldarg.0
+    IL_002b: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0030: callvirt !!0 UnityEngine.Component::GetComponent<CutBush2>()
+    IL_0035: stfld CutBush2 touchBendingCollisionGS::bush2
+    IL_003a: ret
+
+=== touchBendingCollisionGS::OnEnable ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Single UnityEngine.Time::get_time()
+    IL_0006: ldc.r4 1
+    IL_000b: add
+    IL_000c: stfld System.Single touchBendingCollisionGS::enableTime
+    IL_0011: ldarg.0
+    IL_0012: call System.Void touchBendingCollisionGS::OnSpawnedProxy()
+    IL_0017: ret
+
+=== touchBendingCollisionGS::OnDisable ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void touchBendingCollisionGS::OnDespawnedProxy()
+    IL_0006: ret
+
+=== touchBendingCollisionGS::OnSpawnedProxy ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0006: brtrue IL_0016
+    IL_000b: ldarg.0
+    IL_000c: newobj System.Void UnityEngine.MaterialPropertyBlock::.ctor()
+    IL_0011: stfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0016: ldarg.0
+    IL_0017: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_001c: callvirt System.Void UnityEngine.MaterialPropertyBlock::Clear()
+    IL_0021: ldarg.0
+    IL_0022: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0027: ldstr "_TouchBendingForce"
+    IL_002c: call UnityEngine.Vector4 UnityEngine.Vector4::get_zero()
+    IL_0031: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0036: ldarg.0
+    IL_0037: ldfld UnityEngine.Renderer touchBendingCollisionGS::myRenderer
+    IL_003c: ldarg.0
+    IL_003d: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0042: callvirt System.Void UnityEngine.Renderer::SetPropertyBlock(UnityEngine.MaterialPropertyBlock)
+    IL_0047: ldarg.0
+    IL_0048: ldc.i4.0
+    IL_0049: stfld System.Boolean touchBendingCollisionGS::touched
+    IL_004e: ldarg.0
+    IL_004f: ldc.i4.0
+    IL_0050: stfld System.Boolean touchBendingCollisionGS::doubletouched
+    IL_0055: ret
+
+=== touchBendingCollisionGS::OnDespawnedProxy ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0006: callvirt System.Void UnityEngine.MaterialPropertyBlock::Clear()
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.Renderer touchBendingCollisionGS::myRenderer
+    IL_0011: ldarg.0
+    IL_0012: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0017: callvirt System.Void UnityEngine.Renderer::SetPropertyBlock(UnityEngine.MaterialPropertyBlock)
+    IL_001c: ret
+
+=== touchBendingCollisionGS::OnTriggerEnter ===
+    IL_0000: ldarg.1
+    IL_0001: callvirt !!0 UnityEngine.Component::GetComponent<touchBendingPlayerListener>()
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldfld BushDamage touchBendingCollisionGS::bush
+    IL_000d: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0012: brtrue IL_0027
+    IL_0017: ldarg.0
+    IL_0018: ldfld CutBush2 touchBendingCollisionGS::bush2
+    IL_001d: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0022: brfalse IL_0098
+    IL_0027: ldc.i4.0
+    IL_0028: stloc.1
+    IL_0029: ldarg.0
+    IL_002a: ldarg.1
+    IL_002b: call System.Boolean touchBendingCollisionGS::IsStructure(UnityEngine.Collider)
+    IL_0030: brfalse IL_0098
+    IL_0035: ldarg.0
+    IL_0036: ldfld BushDamage touchBendingCollisionGS::bush
+    IL_003b: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0040: brfalse IL_0066
+    IL_0045: ldloc.1
+    IL_0046: brfalse IL_005b
+    IL_004b: ldarg.0
+    IL_004c: ldfld BushDamage touchBendingCollisionGS::bush
+    IL_0051: callvirt System.Void BushDamage::DespawnBush()
+    IL_0056: br IL_0066
+    IL_005b: ldarg.0
+    IL_005c: ldfld BushDamage touchBendingCollisionGS::bush
+    IL_0061: callvirt System.Void BushDamage::CutDownReal()
+    IL_0066: ldarg.0
+    IL_0067: ldfld CutBush2 touchBendingCollisionGS::bush2
+    IL_006c: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0071: brfalse IL_0097
+    IL_0076: ldloc.1
+    IL_0077: brfalse IL_008c
+    IL_007c: ldarg.0
+    IL_007d: ldfld CutBush2 touchBendingCollisionGS::bush2
+    IL_0082: callvirt System.Void CutBush2::DespawnBush()
+    IL_0087: br IL_0097
+    IL_008c: ldarg.0
+    IL_008d: ldfld CutBush2 touchBendingCollisionGS::bush2
+    IL_0092: callvirt System.Void CutBush2::CutDown()
+    IL_0097: ret
+    IL_0098: ldloc.0
+    IL_0099: ldnull
+    IL_009a: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_009f: brfalse IL_023a
+    IL_00a4: ldloc.0
+    IL_00a5: callvirt System.Boolean UnityEngine.Behaviour::get_enabled()
+    IL_00aa: brfalse IL_023a
+    IL_00af: ldarg.0
+    IL_00b0: ldfld System.Boolean touchBendingCollisionGS::touched
+    IL_00b5: brtrue IL_016d
+    IL_00ba: ldarg.0
+    IL_00bb: ldarg.1
+    IL_00bc: callvirt System.Int32 UnityEngine.Object::GetInstanceID()
+    IL_00c1: stfld System.Int32 touchBendingCollisionGS::Player_ID
+    IL_00c6: ldarg.0
+    IL_00c7: ldloc.0
+    IL_00c8: stfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars
+    IL_00cd: ldarg.0
+    IL_00ce: ldarg.0
+    IL_00cf: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars
+    IL_00d4: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Direction
+    IL_00d9: stfld UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_00de: ldarg.0
+    IL_00df: ldarg.0
+    IL_00e0: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars
+    IL_00e5: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_00ea: stfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_00ef: ldarg.0
+    IL_00f0: ldarg.0
+    IL_00f1: ldfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_00f6: stfld System.Single touchBendingCollisionGS::intialTouchForce
+    IL_00fb: ldarg.0
+    IL_00fc: ldarg.0
+    IL_00fd: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars
+    IL_0102: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Direction
+    IL_0107: stfld UnityEngine.Vector3 touchBendingCollisionGS::axis
+    IL_010c: ldarg.0
+    IL_010d: ldc.r4 0
+    IL_0112: ldc.r4 90
+    IL_0117: ldc.r4 0
+    IL_011c: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(System.Single,System.Single,System.Single)
+    IL_0121: ldarg.0
+    IL_0122: ldfld UnityEngine.Vector3 touchBendingCollisionGS::axis
+    IL_0127: call UnityEngine.Vector3 UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_012c: stfld UnityEngine.Vector3 touchBendingCollisionGS::axis
+    IL_0131: ldarg.0
+    IL_0132: ldc.r4 0
+    IL_0137: stfld System.Single touchBendingCollisionGS::timer
+    IL_013c: ldarg.0
+    IL_013d: ldc.i4.1
+    IL_013e: stfld System.Boolean touchBendingCollisionGS::touched
+    IL_0143: ldarg.0
+    IL_0144: ldc.i4.0
+    IL_0145: stfld System.Boolean touchBendingCollisionGS::left
+    IL_014a: ldarg.0
+    IL_014b: ldc.r4 1
+    IL_0150: stfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_0155: ldarg.0
+    IL_0156: ldarg.0
+    IL_0157: ldfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_015c: stfld System.Single touchBendingCollisionGS::touchBending
+    IL_0161: ldarg.0
+    IL_0162: ldc.i4.0
+    IL_0163: stfld System.Boolean touchBendingCollisionGS::finished
+    IL_0168: br IL_023a
+    IL_016d: ldarg.0
+    IL_016e: ldfld System.Boolean touchBendingCollisionGS::doubletouched
+    IL_0173: brfalse IL_017e
+    IL_0178: ldarg.0
+    IL_0179: call System.Void touchBendingCollisionGS::SwapTouchBending()
+    IL_017e: ldarg.0
+    IL_017f: ldarg.1
+    IL_0180: callvirt System.Int32 UnityEngine.Object::GetInstanceID()
+    IL_0185: stfld System.Int32 touchBendingCollisionGS::Player1_ID
+    IL_018a: ldarg.0
+    IL_018b: ldloc.0
+    IL_018c: stfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars1
+    IL_0191: ldarg.0
+    IL_0192: ldarg.0
+    IL_0193: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars1
+    IL_0198: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Direction
+    IL_019d: stfld UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction1
+    IL_01a2: ldarg.0
+    IL_01a3: ldarg.0
+    IL_01a4: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars1
+    IL_01a9: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_01ae: stfld System.Single touchBendingCollisionGS::Player_Speed1
+    IL_01b3: ldarg.0
+    IL_01b4: ldarg.0
+    IL_01b5: ldfld System.Single touchBendingCollisionGS::Player_Speed1
+    IL_01ba: stfld System.Single touchBendingCollisionGS::intialTouchForce1
+    IL_01bf: ldarg.0
+    IL_01c0: ldarg.0
+    IL_01c1: ldfld UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction1
+    IL_01c6: stfld UnityEngine.Vector3 touchBendingCollisionGS::axis1
+    IL_01cb: ldarg.0
+    IL_01cc: ldc.r4 0
+    IL_01d1: ldc.r4 90
+    IL_01d6: ldc.r4 0
+    IL_01db: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(System.Single,System.Single,System.Single)
+    IL_01e0: ldarg.0
+    IL_01e1: ldfld UnityEngine.Vector3 touchBendingCollisionGS::axis1
+    IL_01e6: call UnityEngine.Vector3 UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_01eb: stfld UnityEngine.Vector3 touchBendingCollisionGS::axis1
+    IL_01f0: ldarg.0
+    IL_01f1: ldc.r4 0
+    IL_01f6: stfld System.Single touchBendingCollisionGS::timer1
+    IL_01fb: ldarg.0
+    IL_01fc: ldc.i4.0
+    IL_01fd: stfld System.Boolean touchBendingCollisionGS::left1
+    IL_0202: ldarg.0
+    IL_0203: ldc.r4 1
+    IL_0208: stfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_020d: ldarg.0
+    IL_020e: ldarg.0
+    IL_020f: ldfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_0214: stfld System.Single touchBendingCollisionGS::touchBending1
+    IL_0219: ldarg.0
+    IL_021a: ldc.i4.0
+    IL_021b: stfld System.Boolean touchBendingCollisionGS::finished1
+    IL_0220: ldarg.0
+    IL_0221: ldarg.0
+    IL_0222: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0227: ldarg.0
+    IL_0228: ldfld System.Single touchBendingCollisionGS::timer
+    IL_022d: sub
+    IL_022e: stfld System.Single touchBendingCollisionGS::lerptime
+    IL_0233: ldarg.0
+    IL_0234: ldc.i4.1
+    IL_0235: stfld System.Boolean touchBendingCollisionGS::doubletouched
+    IL_023a: ret
+
+=== touchBendingCollisionGS::OnTriggerExit ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 touchBendingCollisionGS::Player_ID
+    IL_0006: ldarg.0
+    IL_0007: ldfld System.Int32 touchBendingCollisionGS::Player1_ID
+    IL_000c: beq IL_0050
+    IL_0011: ldarg.1
+    IL_0012: callvirt System.Int32 UnityEngine.Object::GetInstanceID()
+    IL_0017: ldarg.0
+    IL_0018: ldfld System.Int32 touchBendingCollisionGS::Player_ID
+    IL_001d: bne.un IL_0039
+    IL_0022: ldarg.0
+    IL_0023: ldc.i4.1
+    IL_0024: stfld System.Boolean touchBendingCollisionGS::left
+    IL_0029: ldarg.0
+    IL_002a: ldc.r4 0
+    IL_002f: stfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_0034: br IL_004b
+    IL_0039: ldarg.0
+    IL_003a: ldc.i4.1
+    IL_003b: stfld System.Boolean touchBendingCollisionGS::left1
+    IL_0040: ldarg.0
+    IL_0041: ldc.r4 0
+    IL_0046: stfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_004b: br IL_0074
+    IL_0050: ldarg.0
+    IL_0051: ldc.i4.1
+    IL_0052: stfld System.Boolean touchBendingCollisionGS::left
+    IL_0057: ldarg.0
+    IL_0058: ldc.r4 0
+    IL_005d: stfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_0062: ldarg.0
+    IL_0063: ldc.i4.1
+    IL_0064: stfld System.Boolean touchBendingCollisionGS::left1
+    IL_0069: ldarg.0
+    IL_006a: ldc.r4 0
+    IL_006f: stfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_0074: ret
+
+=== touchBendingCollisionGS::Update ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean touchBendingCollisionGS::touched
+    IL_0006: brfalse IL_0604
+    IL_000b: ldarg.0
+    IL_000c: ldarg.0
+    IL_000d: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars
+    IL_0012: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_0017: stfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_001c: ldarg.0
+    IL_001d: ldarg.0
+    IL_001e: ldfld System.Single touchBendingCollisionGS::touchBending
+    IL_0023: ldarg.0
+    IL_0024: ldfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_0029: ldarg.0
+    IL_002a: ldfld System.Single touchBendingCollisionGS::timer
+    IL_002f: ldarg.0
+    IL_0030: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0035: div
+    IL_0036: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_003b: stfld System.Single touchBendingCollisionGS::touchBending
+    IL_0040: ldarg.0
+    IL_0041: ldarg.0
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Single touchBendingCollisionGS::timer
+    IL_0048: call System.Single touchBendingCollisionGS::Bounce(System.Single)
+    IL_004d: stfld System.Single touchBendingCollisionGS::easingControl
+    IL_0052: ldarg.0
+    IL_0053: ldfld System.Boolean touchBendingCollisionGS::doubletouched
+    IL_0058: brtrue IL_01b8
+    IL_005d: ldarg.0
+    IL_005e: ldfld System.Boolean touchBendingCollisionGS::finished
+    IL_0063: brfalse IL_0083
+    IL_0068: ldarg.0
+    IL_0069: ldfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_006e: ldc.r4 0
+    IL_0073: bne.un IL_0083
+    IL_0078: ldarg.0
+    IL_0079: call System.Void touchBendingCollisionGS::ResetTouchBending()
+    IL_007e: br IL_01b3
+    IL_0083: ldarg.0
+    IL_0084: ldfld UnityEngine.Vector3 touchBendingCollisionGS::axis
+    IL_0089: ldarg.0
+    IL_008a: ldfld System.Single touchBendingCollisionGS::intialTouchForce
+    IL_008f: ldarg.0
+    IL_0090: ldfld System.Single touchBendingCollisionGS::stiffness
+    IL_0095: mul
+    IL_0096: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_009b: ldarg.0
+    IL_009c: ldfld System.Single touchBendingCollisionGS::easingControl
+    IL_00a1: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_00a6: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_00ab: stloc.0
+    IL_00ac: ldarg.0
+    IL_00ad: ldflda UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_00b2: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_00b7: ldloc.0
+    IL_00b8: ldc.r4 1
+    IL_00bd: ldc.r4 1
+    IL_00c2: ldc.r4 1
+    IL_00c7: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_00cc: call System.Void UnityEngine.Matrix4x4::SetTRS(UnityEngine.Vector3,UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_00d1: ldarg.0
+    IL_00d2: ldfld System.Boolean touchBendingCollisionGS::localSpace
+    IL_00d7: brfalse IL_00f8
+    IL_00dc: ldarg.0
+    IL_00dd: ldarg.0
+    IL_00de: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_00e3: ldarg.0
+    IL_00e4: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00e9: callvirt UnityEngine.Matrix4x4 UnityEngine.Transform::get_localToWorldMatrix()
+    IL_00ee: call UnityEngine.Matrix4x4 UnityEngine.Matrix4x4::op_Multiply(UnityEngine.Matrix4x4,UnityEngine.Matrix4x4)
+    IL_00f3: stfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_00f8: ldarg.0
+    IL_00f9: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_00fe: ldstr "_RotMatrix"
+    IL_0103: ldarg.0
+    IL_0104: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_0109: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetMatrix(System.String,UnityEngine.Matrix4x4)
+    IL_010e: ldarg.0
+    IL_010f: ldarg.0
+    IL_0110: ldfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_0115: ldarg.0
+    IL_0116: ldfld System.Single touchBendingCollisionGS::easingControl
+    IL_011b: mul
+    IL_011c: ldarg.0
+    IL_011d: ldfld System.Single touchBendingCollisionGS::disturbance
+    IL_0122: mul
+    IL_0123: stfld System.Single touchBendingCollisionGS::scale
+    IL_0128: ldarg.0
+    IL_0129: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_012e: ldstr "_TouchBendingForce"
+    IL_0133: ldarg.0
+    IL_0134: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_0139: ldfld System.Single UnityEngine.Vector3::x
+    IL_013e: ldarg.0
+    IL_013f: ldfld System.Single touchBendingCollisionGS::scale
+    IL_0144: mul
+    IL_0145: ldarg.0
+    IL_0146: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_014b: ldfld System.Single UnityEngine.Vector3::y
+    IL_0150: ldarg.0
+    IL_0151: ldfld System.Single touchBendingCollisionGS::scale
+    IL_0156: mul
+    IL_0157: ldarg.0
+    IL_0158: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_015d: ldfld System.Single UnityEngine.Vector3::z
+    IL_0162: ldarg.0
+    IL_0163: ldfld System.Single touchBendingCollisionGS::scale
+    IL_0168: mul
+    IL_0169: ldc.r4 1
+    IL_016e: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_0173: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0178: ldarg.0
+    IL_0179: ldfld System.Boolean touchBendingCollisionGS::left
+    IL_017e: brfalse IL_019a
+    IL_0183: ldarg.0
+    IL_0184: dup
+    IL_0185: ldfld System.Single touchBendingCollisionGS::timer
+    IL_018a: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_018f: add
+    IL_0190: stfld System.Single touchBendingCollisionGS::timer
+    IL_0195: br IL_01b3
+    IL_019a: ldarg.0
+    IL_019b: dup
+    IL_019c: ldfld System.Single touchBendingCollisionGS::timer
+    IL_01a1: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_01a6: ldarg.0
+    IL_01a7: ldfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_01ac: mul
+    IL_01ad: add
+    IL_01ae: stfld System.Single touchBendingCollisionGS::timer
+    IL_01b3: br IL_0604
+    IL_01b8: ldarg.0
+    IL_01b9: ldfld System.Boolean touchBendingCollisionGS::finished
+    IL_01be: brfalse IL_0382
+    IL_01c3: ldarg.0
+    IL_01c4: ldfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_01c9: ldc.r4 0
+    IL_01ce: bne.un IL_0382
+    IL_01d3: ldarg.0
+    IL_01d4: call System.Void touchBendingCollisionGS::SwapTouchBending()
+    IL_01d9: ldarg.0
+    IL_01da: ldc.i4.0
+    IL_01db: stfld System.Boolean touchBendingCollisionGS::doubletouched
+    IL_01e0: ldarg.0
+    IL_01e1: ldarg.0
+    IL_01e2: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars
+    IL_01e7: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_01ec: stfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_01f1: ldarg.0
+    IL_01f2: ldarg.0
+    IL_01f3: ldfld System.Single touchBendingCollisionGS::touchBending
+    IL_01f8: ldarg.0
+    IL_01f9: ldfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_01fe: ldarg.0
+    IL_01ff: ldfld System.Single touchBendingCollisionGS::timer
+    IL_0204: ldarg.0
+    IL_0205: ldfld System.Single touchBendingCollisionGS::duration
+    IL_020a: div
+    IL_020b: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_0210: stfld System.Single touchBendingCollisionGS::touchBending
+    IL_0215: ldarg.0
+    IL_0216: ldarg.0
+    IL_0217: ldarg.0
+    IL_0218: ldfld System.Single touchBendingCollisionGS::timer
+    IL_021d: call System.Single touchBendingCollisionGS::Bounce(System.Single)
+    IL_0222: stfld System.Single touchBendingCollisionGS::easingControl
+    IL_0227: ldarg.0
+    IL_0228: ldfld System.Boolean touchBendingCollisionGS::finished
+    IL_022d: brfalse IL_024d
+    IL_0232: ldarg.0
+    IL_0233: ldfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_0238: ldc.r4 0
+    IL_023d: bne.un IL_024d
+    IL_0242: ldarg.0
+    IL_0243: call System.Void touchBendingCollisionGS::ResetTouchBending()
+    IL_0248: br IL_037d
+    IL_024d: ldarg.0
+    IL_024e: ldfld UnityEngine.Vector3 touchBendingCollisionGS::axis
+    IL_0253: ldarg.0
+    IL_0254: ldfld System.Single touchBendingCollisionGS::intialTouchForce
+    IL_0259: ldarg.0
+    IL_025a: ldfld System.Single touchBendingCollisionGS::stiffness
+    IL_025f: mul
+    IL_0260: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0265: ldarg.0
+    IL_0266: ldfld System.Single touchBendingCollisionGS::easingControl
+    IL_026b: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0270: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_0275: stloc.1
+    IL_0276: ldarg.0
+    IL_0277: ldflda UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_027c: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0281: ldloc.1
+    IL_0282: ldc.r4 1
+    IL_0287: ldc.r4 1
+    IL_028c: ldc.r4 1
+    IL_0291: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0296: call System.Void UnityEngine.Matrix4x4::SetTRS(UnityEngine.Vector3,UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_029b: ldarg.0
+    IL_029c: ldfld System.Boolean touchBendingCollisionGS::localSpace
+    IL_02a1: brfalse IL_02c2
+    IL_02a6: ldarg.0
+    IL_02a7: ldarg.0
+    IL_02a8: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_02ad: ldarg.0
+    IL_02ae: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_02b3: callvirt UnityEngine.Matrix4x4 UnityEngine.Transform::get_localToWorldMatrix()
+    IL_02b8: call UnityEngine.Matrix4x4 UnityEngine.Matrix4x4::op_Multiply(UnityEngine.Matrix4x4,UnityEngine.Matrix4x4)
+    IL_02bd: stfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_02c2: ldarg.0
+    IL_02c3: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_02c8: ldstr "_RotMatrix"
+    IL_02cd: ldarg.0
+    IL_02ce: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_02d3: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetMatrix(System.String,UnityEngine.Matrix4x4)
+    IL_02d8: ldarg.0
+    IL_02d9: ldarg.0
+    IL_02da: ldfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_02df: ldarg.0
+    IL_02e0: ldfld System.Single touchBendingCollisionGS::easingControl
+    IL_02e5: mul
+    IL_02e6: ldarg.0
+    IL_02e7: ldfld System.Single touchBendingCollisionGS::disturbance
+    IL_02ec: mul
+    IL_02ed: stfld System.Single touchBendingCollisionGS::scale
+    IL_02f2: ldarg.0
+    IL_02f3: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_02f8: ldstr "_TouchBendingForce"
+    IL_02fd: ldarg.0
+    IL_02fe: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_0303: ldfld System.Single UnityEngine.Vector3::x
+    IL_0308: ldarg.0
+    IL_0309: ldfld System.Single touchBendingCollisionGS::scale
+    IL_030e: mul
+    IL_030f: ldarg.0
+    IL_0310: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_0315: ldfld System.Single UnityEngine.Vector3::y
+    IL_031a: ldarg.0
+    IL_031b: ldfld System.Single touchBendingCollisionGS::scale
+    IL_0320: mul
+    IL_0321: ldarg.0
+    IL_0322: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_0327: ldfld System.Single UnityEngine.Vector3::z
+    IL_032c: ldarg.0
+    IL_032d: ldfld System.Single touchBendingCollisionGS::scale
+    IL_0332: mul
+    IL_0333: ldc.r4 1
+    IL_0338: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_033d: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0342: ldarg.0
+    IL_0343: ldfld System.Boolean touchBendingCollisionGS::left
+    IL_0348: brfalse IL_0364
+    IL_034d: ldarg.0
+    IL_034e: dup
+    IL_034f: ldfld System.Single touchBendingCollisionGS::timer
+    IL_0354: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0359: add
+    IL_035a: stfld System.Single touchBendingCollisionGS::timer
+    IL_035f: br IL_037d
+    IL_0364: ldarg.0
+    IL_0365: dup
+    IL_0366: ldfld System.Single touchBendingCollisionGS::timer
+    IL_036b: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0370: ldarg.0
+    IL_0371: ldfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_0376: mul
+    IL_0377: add
+    IL_0378: stfld System.Single touchBendingCollisionGS::timer
+    IL_037d: br IL_0604
+    IL_0382: ldarg.0
+    IL_0383: ldarg.0
+    IL_0384: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars1
+    IL_0389: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_038e: stfld System.Single touchBendingCollisionGS::Player_Speed1
+    IL_0393: ldarg.0
+    IL_0394: ldarg.0
+    IL_0395: ldfld System.Single touchBendingCollisionGS::touchBending1
+    IL_039a: ldarg.0
+    IL_039b: ldfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_03a0: ldarg.0
+    IL_03a1: ldfld System.Single touchBendingCollisionGS::timer1
+    IL_03a6: ldarg.0
+    IL_03a7: ldfld System.Single touchBendingCollisionGS::duration
+    IL_03ac: div
+    IL_03ad: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_03b2: stfld System.Single touchBendingCollisionGS::touchBending1
+    IL_03b7: ldarg.0
+    IL_03b8: ldarg.0
+    IL_03b9: ldarg.0
+    IL_03ba: ldfld System.Single touchBendingCollisionGS::timer1
+    IL_03bf: call System.Single touchBendingCollisionGS::Bounce1(System.Single)
+    IL_03c4: stfld System.Single touchBendingCollisionGS::easingControl1
+    IL_03c9: ldarg.0
+    IL_03ca: ldfld System.Boolean touchBendingCollisionGS::finished1
+    IL_03cf: brfalse IL_03f0
+    IL_03d4: ldarg.0
+    IL_03d5: ldfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_03da: ldc.r4 0
+    IL_03df: bne.un IL_03f0
+    IL_03e4: ldarg.0
+    IL_03e5: ldc.i4.0
+    IL_03e6: stfld System.Boolean touchBendingCollisionGS::doubletouched
+    IL_03eb: br IL_0604
+    IL_03f0: ldarg.0
+    IL_03f1: ldfld UnityEngine.Vector3 touchBendingCollisionGS::axis
+    IL_03f6: ldarg.0
+    IL_03f7: ldfld System.Single touchBendingCollisionGS::intialTouchForce
+    IL_03fc: ldarg.0
+    IL_03fd: ldfld System.Single touchBendingCollisionGS::stiffness
+    IL_0402: mul
+    IL_0403: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0408: ldarg.0
+    IL_0409: ldfld System.Single touchBendingCollisionGS::easingControl
+    IL_040e: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0413: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_0418: stloc.2
+    IL_0419: ldarg.0
+    IL_041a: ldfld UnityEngine.Vector3 touchBendingCollisionGS::axis1
+    IL_041f: ldarg.0
+    IL_0420: ldfld System.Single touchBendingCollisionGS::intialTouchForce1
+    IL_0425: ldarg.0
+    IL_0426: ldfld System.Single touchBendingCollisionGS::stiffness
+    IL_042b: mul
+    IL_042c: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0431: ldarg.0
+    IL_0432: ldfld System.Single touchBendingCollisionGS::easingControl1
+    IL_0437: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_043c: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_0441: stloc.3
+    IL_0442: ldloc.2
+    IL_0443: ldloc.3
+    IL_0444: call UnityEngine.Quaternion UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Quaternion)
+    IL_0449: stloc.2
+    IL_044a: ldarg.0
+    IL_044b: ldflda UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_0450: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0455: ldloc.2
+    IL_0456: ldc.r4 1
+    IL_045b: ldc.r4 1
+    IL_0460: ldc.r4 1
+    IL_0465: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_046a: call System.Void UnityEngine.Matrix4x4::SetTRS(UnityEngine.Vector3,UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_046f: ldarg.0
+    IL_0470: ldfld System.Boolean touchBendingCollisionGS::localSpace
+    IL_0475: brfalse IL_0496
+    IL_047a: ldarg.0
+    IL_047b: ldarg.0
+    IL_047c: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_0481: ldarg.0
+    IL_0482: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0487: callvirt UnityEngine.Matrix4x4 UnityEngine.Transform::get_localToWorldMatrix()
+    IL_048c: call UnityEngine.Matrix4x4 UnityEngine.Matrix4x4::op_Multiply(UnityEngine.Matrix4x4,UnityEngine.Matrix4x4)
+    IL_0491: stfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_0496: ldarg.0
+    IL_0497: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_049c: ldstr "_RotMatrix"
+    IL_04a1: ldarg.0
+    IL_04a2: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGS::myMatrix
+    IL_04a7: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetMatrix(System.String,UnityEngine.Matrix4x4)
+    IL_04ac: ldarg.0
+    IL_04ad: ldarg.0
+    IL_04ae: ldfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_04b3: ldarg.0
+    IL_04b4: ldfld System.Single touchBendingCollisionGS::easingControl
+    IL_04b9: mul
+    IL_04ba: ldarg.0
+    IL_04bb: ldfld System.Single touchBendingCollisionGS::disturbance
+    IL_04c0: mul
+    IL_04c1: stfld System.Single touchBendingCollisionGS::scale
+    IL_04c6: ldarg.0
+    IL_04c7: ldarg.0
+    IL_04c8: ldfld System.Single touchBendingCollisionGS::Player_Speed1
+    IL_04cd: ldarg.0
+    IL_04ce: ldfld System.Single touchBendingCollisionGS::easingControl1
+    IL_04d3: mul
+    IL_04d4: ldarg.0
+    IL_04d5: ldfld System.Single touchBendingCollisionGS::disturbance
+    IL_04da: mul
+    IL_04db: stfld System.Single touchBendingCollisionGS::scale1
+    IL_04e0: ldarg.0
+    IL_04e1: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_04e6: ldstr "_TouchBendingForce"
+    IL_04eb: ldarg.0
+    IL_04ec: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_04f1: ldfld System.Single UnityEngine.Vector3::x
+    IL_04f6: ldarg.0
+    IL_04f7: ldfld System.Single touchBendingCollisionGS::scale
+    IL_04fc: mul
+    IL_04fd: ldarg.0
+    IL_04fe: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_0503: ldfld System.Single UnityEngine.Vector3::y
+    IL_0508: ldarg.0
+    IL_0509: ldfld System.Single touchBendingCollisionGS::scale
+    IL_050e: mul
+    IL_050f: ldarg.0
+    IL_0510: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_0515: ldfld System.Single UnityEngine.Vector3::z
+    IL_051a: ldarg.0
+    IL_051b: ldfld System.Single touchBendingCollisionGS::scale
+    IL_0520: mul
+    IL_0521: ldc.r4 1
+    IL_0526: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_052b: ldarg.0
+    IL_052c: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction1
+    IL_0531: ldfld System.Single UnityEngine.Vector3::x
+    IL_0536: ldarg.0
+    IL_0537: ldfld System.Single touchBendingCollisionGS::scale1
+    IL_053c: mul
+    IL_053d: ldarg.0
+    IL_053e: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction1
+    IL_0543: ldfld System.Single UnityEngine.Vector3::y
+    IL_0548: ldarg.0
+    IL_0549: ldfld System.Single touchBendingCollisionGS::scale1
+    IL_054e: mul
+    IL_054f: ldarg.0
+    IL_0550: ldflda UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction1
+    IL_0555: ldfld System.Single UnityEngine.Vector3::z
+    IL_055a: ldarg.0
+    IL_055b: ldfld System.Single touchBendingCollisionGS::scale1
+    IL_0560: mul
+    IL_0561: ldc.r4 1
+    IL_0566: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_056b: ldarg.0
+    IL_056c: ldfld System.Single touchBendingCollisionGS::timer1
+    IL_0571: ldarg.0
+    IL_0572: ldfld System.Single touchBendingCollisionGS::lerptime
+    IL_0577: ldc.r4 0.0001
+    IL_057c: add
+    IL_057d: div
+    IL_057e: ldc.r4 8
+    IL_0583: mul
+    IL_0584: call UnityEngine.Vector4 UnityEngine.Vector4::Lerp(UnityEngine.Vector4,UnityEngine.Vector4,System.Single)
+    IL_0589: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_058e: ldarg.0
+    IL_058f: ldfld System.Boolean touchBendingCollisionGS::left
+    IL_0594: brfalse IL_05b0
+    IL_0599: ldarg.0
+    IL_059a: dup
+    IL_059b: ldfld System.Single touchBendingCollisionGS::timer
+    IL_05a0: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05a5: add
+    IL_05a6: stfld System.Single touchBendingCollisionGS::timer
+    IL_05ab: br IL_05c9
+    IL_05b0: ldarg.0
+    IL_05b1: dup
+    IL_05b2: ldfld System.Single touchBendingCollisionGS::timer
+    IL_05b7: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05bc: ldarg.0
+    IL_05bd: ldfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_05c2: mul
+    IL_05c3: add
+    IL_05c4: stfld System.Single touchBendingCollisionGS::timer
+    IL_05c9: ldarg.0
+    IL_05ca: ldfld System.Boolean touchBendingCollisionGS::left1
+    IL_05cf: brfalse IL_05eb
+    IL_05d4: ldarg.0
+    IL_05d5: dup
+    IL_05d6: ldfld System.Single touchBendingCollisionGS::timer1
+    IL_05db: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05e0: add
+    IL_05e1: stfld System.Single touchBendingCollisionGS::timer1
+    IL_05e6: br IL_0604
+    IL_05eb: ldarg.0
+    IL_05ec: dup
+    IL_05ed: ldfld System.Single touchBendingCollisionGS::timer1
+    IL_05f2: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05f7: ldarg.0
+    IL_05f8: ldfld System.Single touchBendingCollisionGS::Player_Speed1
+    IL_05fd: mul
+    IL_05fe: add
+    IL_05ff: stfld System.Single touchBendingCollisionGS::timer1
+    IL_0604: ldarg.0
+    IL_0605: ldfld UnityEngine.Renderer touchBendingCollisionGS::myRenderer
+    IL_060a: ldarg.0
+    IL_060b: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0610: callvirt System.Void UnityEngine.Renderer::SetPropertyBlock(UnityEngine.MaterialPropertyBlock)
+    IL_0615: ret
+
+=== touchBendingCollisionGS::Bounce ===
+    IL_0000: ldarg.1
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0007: div
+    IL_0008: ldc.r4 1
+    IL_000d: blt.un IL_003b
+    IL_0012: ldarg.0
+    IL_0013: ldfld System.Single touchBendingCollisionGS::easingControl
+    IL_0018: ldc.r4 0
+    IL_001d: bne.un IL_0034
+    IL_0022: ldarg.0
+    IL_0023: ldfld System.Boolean touchBendingCollisionGS::left
+    IL_0028: brfalse IL_0034
+    IL_002d: ldarg.0
+    IL_002e: ldc.i4.1
+    IL_002f: stfld System.Boolean touchBendingCollisionGS::finished
+    IL_0034: ldarg.0
+    IL_0035: ldfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_003a: ret
+    IL_003b: ldarg.1
+    IL_003c: ldc.r4 10
+    IL_0041: mul
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0048: div
+    IL_0049: call System.Single UnityEngine.Mathf::Sin(System.Single)
+    IL_004e: ldarg.1
+    IL_004f: ldc.r4 1.25
+    IL_0054: add
+    IL_0055: div
+    IL_0056: ldc.r4 8
+    IL_005b: mul
+    IL_005c: ldarg.0
+    IL_005d: ldfld System.Single touchBendingCollisionGS::touchBending
+    IL_0062: ldarg.1
+    IL_0063: ldarg.0
+    IL_0064: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0069: div
+    IL_006a: call System.Single UnityEngine.Mathf::Sqrt(System.Single)
+    IL_006f: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_0074: ret
+
+=== touchBendingCollisionGS::Bounce1 ===
+    IL_0000: ldarg.1
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0007: div
+    IL_0008: ldc.r4 1
+    IL_000d: blt.un IL_003b
+    IL_0012: ldarg.0
+    IL_0013: ldfld System.Single touchBendingCollisionGS::easingControl1
+    IL_0018: ldc.r4 0
+    IL_001d: bne.un IL_0034
+    IL_0022: ldarg.0
+    IL_0023: ldfld System.Boolean touchBendingCollisionGS::left1
+    IL_0028: brfalse IL_0034
+    IL_002d: ldarg.0
+    IL_002e: ldc.i4.1
+    IL_002f: stfld System.Boolean touchBendingCollisionGS::finished1
+    IL_0034: ldarg.0
+    IL_0035: ldfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_003a: ret
+    IL_003b: ldarg.1
+    IL_003c: ldc.r4 10
+    IL_0041: mul
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0048: div
+    IL_0049: call System.Single UnityEngine.Mathf::Sin(System.Single)
+    IL_004e: ldarg.1
+    IL_004f: ldc.r4 1.25
+    IL_0054: add
+    IL_0055: div
+    IL_0056: ldc.r4 8
+    IL_005b: mul
+    IL_005c: ldarg.0
+    IL_005d: ldfld System.Single touchBendingCollisionGS::touchBending1
+    IL_0062: ldarg.1
+    IL_0063: ldarg.0
+    IL_0064: ldfld System.Single touchBendingCollisionGS::duration
+    IL_0069: div
+    IL_006a: call System.Single UnityEngine.Mathf::Sqrt(System.Single)
+    IL_006f: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_0074: ret
+
+=== touchBendingCollisionGS::SwapTouchBending ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Int32 touchBendingCollisionGS::Player1_ID
+    IL_0007: stfld System.Int32 touchBendingCollisionGS::Player_ID
+    IL_000c: ldarg.0
+    IL_000d: ldarg.0
+    IL_000e: ldfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars1
+    IL_0013: stfld touchBendingPlayerListener touchBendingCollisionGS::PlayerVars
+    IL_0018: ldarg.0
+    IL_0019: ldarg.0
+    IL_001a: ldfld UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction1
+    IL_001f: stfld UnityEngine.Vector3 touchBendingCollisionGS::Player_Direction
+    IL_0024: ldarg.0
+    IL_0025: ldarg.0
+    IL_0026: ldfld System.Single touchBendingCollisionGS::Player_Speed1
+    IL_002b: stfld System.Single touchBendingCollisionGS::Player_Speed
+    IL_0030: ldarg.0
+    IL_0031: ldarg.0
+    IL_0032: ldfld System.Single touchBendingCollisionGS::intialTouchForce1
+    IL_0037: stfld System.Single touchBendingCollisionGS::intialTouchForce
+    IL_003c: ldarg.0
+    IL_003d: ldarg.0
+    IL_003e: ldfld System.Single touchBendingCollisionGS::touchBending1
+    IL_0043: stfld System.Single touchBendingCollisionGS::touchBending
+    IL_0048: ldarg.0
+    IL_0049: ldarg.0
+    IL_004a: ldfld System.Single touchBendingCollisionGS::targetTouchBending1
+    IL_004f: stfld System.Single touchBendingCollisionGS::targetTouchBending
+    IL_0054: ldarg.0
+    IL_0055: ldarg.0
+    IL_0056: ldfld System.Single touchBendingCollisionGS::easingControl1
+    IL_005b: stfld System.Single touchBendingCollisionGS::easingControl
+    IL_0060: ldarg.0
+    IL_0061: ldarg.0
+    IL_0062: ldfld System.Boolean touchBendingCollisionGS::left1
+    IL_0067: stfld System.Boolean touchBendingCollisionGS::left
+    IL_006c: ldarg.0
+    IL_006d: ldarg.0
+    IL_006e: ldfld System.Boolean touchBendingCollisionGS::finished1
+    IL_0073: stfld System.Boolean touchBendingCollisionGS::finished
+    IL_0078: ldarg.0
+    IL_0079: ldarg.0
+    IL_007a: ldfld UnityEngine.Vector3 touchBendingCollisionGS::axis1
+    IL_007f: stfld UnityEngine.Vector3 touchBendingCollisionGS::axis
+    IL_0084: ldarg.0
+    IL_0085: ldarg.0
+    IL_0086: ldfld System.Single touchBendingCollisionGS::timer1
+    IL_008b: stfld System.Single touchBendingCollisionGS::timer
+    IL_0090: ret
+
+=== touchBendingCollisionGS::ResetTouchBending ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0006: callvirt System.Void UnityEngine.MaterialPropertyBlock::Clear()
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGS::TouchMaterialBlock
+    IL_0011: ldstr "_TouchBendingForce"
+    IL_0016: call UnityEngine.Vector4 UnityEngine.Vector4::get_zero()
+    IL_001b: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0020: ldarg.0
+    IL_0021: ldc.i4.0
+    IL_0022: stfld System.Boolean touchBendingCollisionGS::touched
+    IL_0027: ldarg.0
+    IL_0028: ldc.i4.0
+    IL_0029: stfld System.Boolean touchBendingCollisionGS::doubletouched
+    IL_002e: ret
+
+=== touchBendingCollisionGS::IsStructure ===
+    IL_0000: ldarg.1
+    IL_0001: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0006: ldstr "Target"
+    IL_000b: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0010: brtrue IL_007e
+    IL_0015: ldarg.1
+    IL_0016: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_001b: ldstr "Multisled"
+    IL_0020: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0025: brtrue IL_007e
+    IL_002a: ldarg.1
+    IL_002b: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0030: ldstr "SLTier1"
+    IL_0035: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_003a: brtrue IL_007e
+    IL_003f: ldarg.1
+    IL_0040: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0045: ldstr "SLTier2"
+    IL_004a: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_004f: brtrue IL_007e
+    IL_0054: ldarg.1
+    IL_0055: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_005a: ldstr "SLTier3"
+    IL_005f: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0064: brtrue IL_007e
+    IL_0069: ldarg.1
+    IL_006a: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_006f: ldstr "structure"
+    IL_0074: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0079: brfalse IL_0080
+    IL_007e: ldc.i4.1
+    IL_007f: ret
+    IL_0080: ldc.i4.0
+    IL_0081: ret
+
+=== touchBendingCollisionGSMultiple::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.r4 10
+    IL_0006: stfld System.Single touchBendingCollisionGSMultiple::stiffness
+    IL_000b: ldarg.0
+    IL_000c: ldc.r4 0.3
+    IL_0011: stfld System.Single touchBendingCollisionGSMultiple::disturbance
+    IL_0016: ldarg.0
+    IL_0017: ldc.r4 5
+    IL_001c: stfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0021: ldarg.0
+    IL_0022: ldc.i4.1
+    IL_0023: stfld System.Boolean touchBendingCollisionGSMultiple::finished
+    IL_0028: ldarg.0
+    IL_0029: ldc.i4.1
+    IL_002a: stfld System.Boolean touchBendingCollisionGSMultiple::finished1
+    IL_002f: ldarg.0
+    IL_0030: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0035: ret
+
+=== touchBendingCollisionGSMultiple::Awake ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0007: stfld UnityEngine.Transform touchBendingCollisionGSMultiple::myTransform
+    IL_000c: ldarg.0
+    IL_000d: ldarg.0
+    IL_000e: call !!0 UnityEngine.Component::GetComponent<UnityEngine.Renderer>()
+    IL_0013: stfld UnityEngine.Renderer touchBendingCollisionGSMultiple::myRenderer
+    IL_0018: ldarg.0
+    IL_0019: ldarg.0
+    IL_001a: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_001f: callvirt !!0 UnityEngine.Component::GetComponent<BushDamage>()
+    IL_0024: stfld BushDamage touchBendingCollisionGSMultiple::bush
+    IL_0029: ldarg.0
+    IL_002a: ldarg.0
+    IL_002b: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0030: callvirt !!0 UnityEngine.Component::GetComponent<CutBush2>()
+    IL_0035: stfld CutBush2 touchBendingCollisionGSMultiple::bush2
+    IL_003a: ret
+
+=== touchBendingCollisionGSMultiple::OnEnable ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Single UnityEngine.Time::get_time()
+    IL_0006: ldc.r4 1
+    IL_000b: add
+    IL_000c: stfld System.Single touchBendingCollisionGSMultiple::enableTime
+    IL_0011: ldarg.0
+    IL_0012: call System.Void touchBendingCollisionGSMultiple::OnSpawnedProxy()
+    IL_0017: ret
+
+=== touchBendingCollisionGSMultiple::OnDisable ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void touchBendingCollisionGSMultiple::OnDespawnedProxy()
+    IL_0006: ret
+
+=== touchBendingCollisionGSMultiple::OnSpawnedProxy ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0006: brtrue IL_0016
+    IL_000b: ldarg.0
+    IL_000c: newobj System.Void UnityEngine.MaterialPropertyBlock::.ctor()
+    IL_0011: stfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0016: ldarg.0
+    IL_0017: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_001c: callvirt System.Void UnityEngine.MaterialPropertyBlock::Clear()
+    IL_0021: ldarg.0
+    IL_0022: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0027: ldstr "_TouchBendingForce"
+    IL_002c: call UnityEngine.Vector4 UnityEngine.Vector4::get_zero()
+    IL_0031: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0036: ldarg.0
+    IL_0037: ldfld UnityEngine.Renderer touchBendingCollisionGSMultiple::myRenderer
+    IL_003c: ldarg.0
+    IL_003d: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0042: callvirt System.Void UnityEngine.Renderer::SetPropertyBlock(UnityEngine.MaterialPropertyBlock)
+    IL_0047: ldarg.0
+    IL_0048: ldc.i4.0
+    IL_0049: stfld System.Boolean touchBendingCollisionGSMultiple::touched
+    IL_004e: ldarg.0
+    IL_004f: ldc.i4.0
+    IL_0050: stfld System.Boolean touchBendingCollisionGSMultiple::doubletouched
+    IL_0055: ret
+
+=== touchBendingCollisionGSMultiple::OnDespawnedProxy ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0006: callvirt System.Void UnityEngine.MaterialPropertyBlock::Clear()
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.Renderer touchBendingCollisionGSMultiple::myRenderer
+    IL_0011: ldarg.0
+    IL_0012: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0017: callvirt System.Void UnityEngine.Renderer::SetPropertyBlock(UnityEngine.MaterialPropertyBlock)
+    IL_001c: ret
+
+=== touchBendingCollisionGSMultiple::OnTriggerEnter ===
+    IL_0000: ldarg.1
+    IL_0001: callvirt !!0 UnityEngine.Component::GetComponent<touchBendingPlayerListener>()
+    IL_0006: stloc.0
+    IL_0007: ldc.i4.0
+    IL_0008: stloc.1
+    IL_0009: ldarg.0
+    IL_000a: ldfld BushDamage touchBendingCollisionGSMultiple::bush
+    IL_000f: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0014: brtrue IL_0029
+    IL_0019: ldarg.0
+    IL_001a: ldfld CutBush2 touchBendingCollisionGSMultiple::bush2
+    IL_001f: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0024: brfalse IL_0098
+    IL_0029: ldarg.0
+    IL_002a: ldarg.1
+    IL_002b: call System.Boolean touchBendingCollisionGSMultiple::IsStructure(UnityEngine.Collider)
+    IL_0030: brfalse IL_0098
+    IL_0035: ldarg.0
+    IL_0036: ldfld BushDamage touchBendingCollisionGSMultiple::bush
+    IL_003b: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0040: brfalse IL_0066
+    IL_0045: ldloc.1
+    IL_0046: brfalse IL_005b
+    IL_004b: ldarg.0
+    IL_004c: ldfld BushDamage touchBendingCollisionGSMultiple::bush
+    IL_0051: callvirt System.Void BushDamage::DespawnBush()
+    IL_0056: br IL_0066
+    IL_005b: ldarg.0
+    IL_005c: ldfld BushDamage touchBendingCollisionGSMultiple::bush
+    IL_0061: callvirt System.Void BushDamage::CutDownReal()
+    IL_0066: ldarg.0
+    IL_0067: ldfld CutBush2 touchBendingCollisionGSMultiple::bush2
+    IL_006c: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0071: brfalse IL_0097
+    IL_0076: ldloc.1
+    IL_0077: brfalse IL_008c
+    IL_007c: ldarg.0
+    IL_007d: ldfld CutBush2 touchBendingCollisionGSMultiple::bush2
+    IL_0082: callvirt System.Void CutBush2::DespawnBush()
+    IL_0087: br IL_0097
+    IL_008c: ldarg.0
+    IL_008d: ldfld CutBush2 touchBendingCollisionGSMultiple::bush2
+    IL_0092: callvirt System.Void CutBush2::CutDown()
+    IL_0097: ret
+    IL_0098: ldloc.0
+    IL_0099: ldnull
+    IL_009a: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_009f: brfalse IL_023a
+    IL_00a4: ldloc.0
+    IL_00a5: callvirt System.Boolean UnityEngine.Behaviour::get_enabled()
+    IL_00aa: brfalse IL_023a
+    IL_00af: ldarg.0
+    IL_00b0: ldfld System.Boolean touchBendingCollisionGSMultiple::touched
+    IL_00b5: brtrue IL_016d
+    IL_00ba: ldarg.0
+    IL_00bb: ldarg.1
+    IL_00bc: callvirt System.Int32 UnityEngine.Object::GetInstanceID()
+    IL_00c1: stfld System.Int32 touchBendingCollisionGSMultiple::Player_ID
+    IL_00c6: ldarg.0
+    IL_00c7: ldloc.0
+    IL_00c8: stfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars
+    IL_00cd: ldarg.0
+    IL_00ce: ldarg.0
+    IL_00cf: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars
+    IL_00d4: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Direction
+    IL_00d9: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_00de: ldarg.0
+    IL_00df: ldarg.0
+    IL_00e0: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars
+    IL_00e5: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_00ea: stfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_00ef: ldarg.0
+    IL_00f0: ldarg.0
+    IL_00f1: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_00f6: stfld System.Single touchBendingCollisionGSMultiple::intialTouchForce
+    IL_00fb: ldarg.0
+    IL_00fc: ldarg.0
+    IL_00fd: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars
+    IL_0102: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Direction
+    IL_0107: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis
+    IL_010c: ldarg.0
+    IL_010d: ldc.r4 0
+    IL_0112: ldc.r4 90
+    IL_0117: ldc.r4 0
+    IL_011c: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(System.Single,System.Single,System.Single)
+    IL_0121: ldarg.0
+    IL_0122: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis
+    IL_0127: call UnityEngine.Vector3 UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_012c: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis
+    IL_0131: ldarg.0
+    IL_0132: ldc.r4 0
+    IL_0137: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_013c: ldarg.0
+    IL_013d: ldc.i4.1
+    IL_013e: stfld System.Boolean touchBendingCollisionGSMultiple::touched
+    IL_0143: ldarg.0
+    IL_0144: ldc.i4.0
+    IL_0145: stfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_014a: ldarg.0
+    IL_014b: ldc.r4 1
+    IL_0150: stfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_0155: ldarg.0
+    IL_0156: ldarg.0
+    IL_0157: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_015c: stfld System.Single touchBendingCollisionGSMultiple::touchBending
+    IL_0161: ldarg.0
+    IL_0162: ldc.i4.0
+    IL_0163: stfld System.Boolean touchBendingCollisionGSMultiple::finished
+    IL_0168: br IL_023a
+    IL_016d: ldarg.0
+    IL_016e: ldfld System.Boolean touchBendingCollisionGSMultiple::doubletouched
+    IL_0173: brfalse IL_017e
+    IL_0178: ldarg.0
+    IL_0179: call System.Void touchBendingCollisionGSMultiple::SwapTouchBending()
+    IL_017e: ldarg.0
+    IL_017f: ldarg.1
+    IL_0180: callvirt System.Int32 UnityEngine.Object::GetInstanceID()
+    IL_0185: stfld System.Int32 touchBendingCollisionGSMultiple::Player1_ID
+    IL_018a: ldarg.0
+    IL_018b: ldloc.0
+    IL_018c: stfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars1
+    IL_0191: ldarg.0
+    IL_0192: ldarg.0
+    IL_0193: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars1
+    IL_0198: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Direction
+    IL_019d: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction1
+    IL_01a2: ldarg.0
+    IL_01a3: ldarg.0
+    IL_01a4: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars1
+    IL_01a9: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_01ae: stfld System.Single touchBendingCollisionGSMultiple::Player_Speed1
+    IL_01b3: ldarg.0
+    IL_01b4: ldarg.0
+    IL_01b5: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed1
+    IL_01ba: stfld System.Single touchBendingCollisionGSMultiple::intialTouchForce1
+    IL_01bf: ldarg.0
+    IL_01c0: ldarg.0
+    IL_01c1: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction1
+    IL_01c6: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis1
+    IL_01cb: ldarg.0
+    IL_01cc: ldc.r4 0
+    IL_01d1: ldc.r4 90
+    IL_01d6: ldc.r4 0
+    IL_01db: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(System.Single,System.Single,System.Single)
+    IL_01e0: ldarg.0
+    IL_01e1: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis1
+    IL_01e6: call UnityEngine.Vector3 UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_01eb: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis1
+    IL_01f0: ldarg.0
+    IL_01f1: ldc.r4 0
+    IL_01f6: stfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_01fb: ldarg.0
+    IL_01fc: ldc.i4.0
+    IL_01fd: stfld System.Boolean touchBendingCollisionGSMultiple::left1
+    IL_0202: ldarg.0
+    IL_0203: ldc.r4 1
+    IL_0208: stfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_020d: ldarg.0
+    IL_020e: ldarg.0
+    IL_020f: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_0214: stfld System.Single touchBendingCollisionGSMultiple::touchBending1
+    IL_0219: ldarg.0
+    IL_021a: ldc.i4.0
+    IL_021b: stfld System.Boolean touchBendingCollisionGSMultiple::finished1
+    IL_0220: ldarg.0
+    IL_0221: ldarg.0
+    IL_0222: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0227: ldarg.0
+    IL_0228: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_022d: sub
+    IL_022e: stfld System.Single touchBendingCollisionGSMultiple::lerptime
+    IL_0233: ldarg.0
+    IL_0234: ldc.i4.1
+    IL_0235: stfld System.Boolean touchBendingCollisionGSMultiple::doubletouched
+    IL_023a: ret
+
+=== touchBendingCollisionGSMultiple::OnTriggerExit ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 touchBendingCollisionGSMultiple::Player_ID
+    IL_0006: ldarg.0
+    IL_0007: ldfld System.Int32 touchBendingCollisionGSMultiple::Player1_ID
+    IL_000c: beq IL_0050
+    IL_0011: ldarg.1
+    IL_0012: callvirt System.Int32 UnityEngine.Object::GetInstanceID()
+    IL_0017: ldarg.0
+    IL_0018: ldfld System.Int32 touchBendingCollisionGSMultiple::Player_ID
+    IL_001d: bne.un IL_0039
+    IL_0022: ldarg.0
+    IL_0023: ldc.i4.1
+    IL_0024: stfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_0029: ldarg.0
+    IL_002a: ldc.r4 0
+    IL_002f: stfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_0034: br IL_004b
+    IL_0039: ldarg.0
+    IL_003a: ldc.i4.1
+    IL_003b: stfld System.Boolean touchBendingCollisionGSMultiple::left1
+    IL_0040: ldarg.0
+    IL_0041: ldc.r4 0
+    IL_0046: stfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_004b: br IL_0074
+    IL_0050: ldarg.0
+    IL_0051: ldc.i4.1
+    IL_0052: stfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_0057: ldarg.0
+    IL_0058: ldc.r4 0
+    IL_005d: stfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_0062: ldarg.0
+    IL_0063: ldc.i4.1
+    IL_0064: stfld System.Boolean touchBendingCollisionGSMultiple::left1
+    IL_0069: ldarg.0
+    IL_006a: ldc.r4 0
+    IL_006f: stfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_0074: ret
+
+=== touchBendingCollisionGSMultiple::Update ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean touchBendingCollisionGSMultiple::touched
+    IL_0006: brfalse IL_0604
+    IL_000b: ldarg.0
+    IL_000c: ldarg.0
+    IL_000d: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars
+    IL_0012: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_0017: stfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_001c: ldarg.0
+    IL_001d: ldarg.0
+    IL_001e: ldfld System.Single touchBendingCollisionGSMultiple::touchBending
+    IL_0023: ldarg.0
+    IL_0024: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_0029: ldarg.0
+    IL_002a: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_002f: ldarg.0
+    IL_0030: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0035: div
+    IL_0036: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_003b: stfld System.Single touchBendingCollisionGSMultiple::touchBending
+    IL_0040: ldarg.0
+    IL_0041: ldarg.0
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_0048: call System.Single touchBendingCollisionGSMultiple::Bounce(System.Single)
+    IL_004d: stfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_0052: ldarg.0
+    IL_0053: ldfld System.Boolean touchBendingCollisionGSMultiple::doubletouched
+    IL_0058: brtrue IL_01b8
+    IL_005d: ldarg.0
+    IL_005e: ldfld System.Boolean touchBendingCollisionGSMultiple::finished
+    IL_0063: brfalse IL_0083
+    IL_0068: ldarg.0
+    IL_0069: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_006e: ldc.r4 0
+    IL_0073: bne.un IL_0083
+    IL_0078: ldarg.0
+    IL_0079: call System.Void touchBendingCollisionGSMultiple::ResetTouchBending()
+    IL_007e: br IL_01b3
+    IL_0083: ldarg.0
+    IL_0084: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis
+    IL_0089: ldarg.0
+    IL_008a: ldfld System.Single touchBendingCollisionGSMultiple::intialTouchForce
+    IL_008f: ldarg.0
+    IL_0090: ldfld System.Single touchBendingCollisionGSMultiple::stiffness
+    IL_0095: mul
+    IL_0096: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_009b: ldarg.0
+    IL_009c: ldfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_00a1: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_00a6: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_00ab: stloc.0
+    IL_00ac: ldarg.0
+    IL_00ad: ldflda UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_00b2: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_00b7: ldloc.0
+    IL_00b8: ldc.r4 1
+    IL_00bd: ldc.r4 1
+    IL_00c2: ldc.r4 1
+    IL_00c7: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_00cc: call System.Void UnityEngine.Matrix4x4::SetTRS(UnityEngine.Vector3,UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_00d1: ldarg.0
+    IL_00d2: ldfld System.Boolean touchBendingCollisionGSMultiple::localSpace
+    IL_00d7: brfalse IL_00f8
+    IL_00dc: ldarg.0
+    IL_00dd: ldarg.0
+    IL_00de: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_00e3: ldarg.0
+    IL_00e4: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00e9: callvirt UnityEngine.Matrix4x4 UnityEngine.Transform::get_localToWorldMatrix()
+    IL_00ee: call UnityEngine.Matrix4x4 UnityEngine.Matrix4x4::op_Multiply(UnityEngine.Matrix4x4,UnityEngine.Matrix4x4)
+    IL_00f3: stfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_00f8: ldarg.0
+    IL_00f9: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_00fe: ldstr "_RotMatrix"
+    IL_0103: ldarg.0
+    IL_0104: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_0109: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetMatrix(System.String,UnityEngine.Matrix4x4)
+    IL_010e: ldarg.0
+    IL_010f: ldarg.0
+    IL_0110: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_0115: ldarg.0
+    IL_0116: ldfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_011b: mul
+    IL_011c: ldarg.0
+    IL_011d: ldfld System.Single touchBendingCollisionGSMultiple::disturbance
+    IL_0122: mul
+    IL_0123: stfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_0128: ldarg.0
+    IL_0129: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_012e: ldstr "_TouchBendingForce"
+    IL_0133: ldarg.0
+    IL_0134: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_0139: ldfld System.Single UnityEngine.Vector3::x
+    IL_013e: ldarg.0
+    IL_013f: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_0144: mul
+    IL_0145: ldarg.0
+    IL_0146: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_014b: ldfld System.Single UnityEngine.Vector3::y
+    IL_0150: ldarg.0
+    IL_0151: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_0156: mul
+    IL_0157: ldarg.0
+    IL_0158: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_015d: ldfld System.Single UnityEngine.Vector3::z
+    IL_0162: ldarg.0
+    IL_0163: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_0168: mul
+    IL_0169: ldc.r4 1
+    IL_016e: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_0173: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0178: ldarg.0
+    IL_0179: ldfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_017e: brfalse IL_019a
+    IL_0183: ldarg.0
+    IL_0184: dup
+    IL_0185: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_018a: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_018f: add
+    IL_0190: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_0195: br IL_01b3
+    IL_019a: ldarg.0
+    IL_019b: dup
+    IL_019c: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_01a1: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_01a6: ldarg.0
+    IL_01a7: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_01ac: mul
+    IL_01ad: add
+    IL_01ae: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_01b3: br IL_0604
+    IL_01b8: ldarg.0
+    IL_01b9: ldfld System.Boolean touchBendingCollisionGSMultiple::finished
+    IL_01be: brfalse IL_0382
+    IL_01c3: ldarg.0
+    IL_01c4: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_01c9: ldc.r4 0
+    IL_01ce: bne.un IL_0382
+    IL_01d3: ldarg.0
+    IL_01d4: call System.Void touchBendingCollisionGSMultiple::SwapTouchBending()
+    IL_01d9: ldarg.0
+    IL_01da: ldc.i4.0
+    IL_01db: stfld System.Boolean touchBendingCollisionGSMultiple::doubletouched
+    IL_01e0: ldarg.0
+    IL_01e1: ldarg.0
+    IL_01e2: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars
+    IL_01e7: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_01ec: stfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_01f1: ldarg.0
+    IL_01f2: ldarg.0
+    IL_01f3: ldfld System.Single touchBendingCollisionGSMultiple::touchBending
+    IL_01f8: ldarg.0
+    IL_01f9: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_01fe: ldarg.0
+    IL_01ff: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_0204: ldarg.0
+    IL_0205: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_020a: div
+    IL_020b: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_0210: stfld System.Single touchBendingCollisionGSMultiple::touchBending
+    IL_0215: ldarg.0
+    IL_0216: ldarg.0
+    IL_0217: ldarg.0
+    IL_0218: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_021d: call System.Single touchBendingCollisionGSMultiple::Bounce(System.Single)
+    IL_0222: stfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_0227: ldarg.0
+    IL_0228: ldfld System.Boolean touchBendingCollisionGSMultiple::finished
+    IL_022d: brfalse IL_024d
+    IL_0232: ldarg.0
+    IL_0233: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_0238: ldc.r4 0
+    IL_023d: bne.un IL_024d
+    IL_0242: ldarg.0
+    IL_0243: call System.Void touchBendingCollisionGSMultiple::ResetTouchBending()
+    IL_0248: br IL_037d
+    IL_024d: ldarg.0
+    IL_024e: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis
+    IL_0253: ldarg.0
+    IL_0254: ldfld System.Single touchBendingCollisionGSMultiple::intialTouchForce
+    IL_0259: ldarg.0
+    IL_025a: ldfld System.Single touchBendingCollisionGSMultiple::stiffness
+    IL_025f: mul
+    IL_0260: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0265: ldarg.0
+    IL_0266: ldfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_026b: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0270: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_0275: stloc.1
+    IL_0276: ldarg.0
+    IL_0277: ldflda UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_027c: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0281: ldloc.1
+    IL_0282: ldc.r4 1
+    IL_0287: ldc.r4 1
+    IL_028c: ldc.r4 1
+    IL_0291: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0296: call System.Void UnityEngine.Matrix4x4::SetTRS(UnityEngine.Vector3,UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_029b: ldarg.0
+    IL_029c: ldfld System.Boolean touchBendingCollisionGSMultiple::localSpace
+    IL_02a1: brfalse IL_02c2
+    IL_02a6: ldarg.0
+    IL_02a7: ldarg.0
+    IL_02a8: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_02ad: ldarg.0
+    IL_02ae: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_02b3: callvirt UnityEngine.Matrix4x4 UnityEngine.Transform::get_localToWorldMatrix()
+    IL_02b8: call UnityEngine.Matrix4x4 UnityEngine.Matrix4x4::op_Multiply(UnityEngine.Matrix4x4,UnityEngine.Matrix4x4)
+    IL_02bd: stfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_02c2: ldarg.0
+    IL_02c3: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_02c8: ldstr "_RotMatrix"
+    IL_02cd: ldarg.0
+    IL_02ce: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_02d3: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetMatrix(System.String,UnityEngine.Matrix4x4)
+    IL_02d8: ldarg.0
+    IL_02d9: ldarg.0
+    IL_02da: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_02df: ldarg.0
+    IL_02e0: ldfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_02e5: mul
+    IL_02e6: ldarg.0
+    IL_02e7: ldfld System.Single touchBendingCollisionGSMultiple::disturbance
+    IL_02ec: mul
+    IL_02ed: stfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_02f2: ldarg.0
+    IL_02f3: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_02f8: ldstr "_TouchBendingForce"
+    IL_02fd: ldarg.0
+    IL_02fe: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_0303: ldfld System.Single UnityEngine.Vector3::x
+    IL_0308: ldarg.0
+    IL_0309: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_030e: mul
+    IL_030f: ldarg.0
+    IL_0310: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_0315: ldfld System.Single UnityEngine.Vector3::y
+    IL_031a: ldarg.0
+    IL_031b: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_0320: mul
+    IL_0321: ldarg.0
+    IL_0322: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_0327: ldfld System.Single UnityEngine.Vector3::z
+    IL_032c: ldarg.0
+    IL_032d: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_0332: mul
+    IL_0333: ldc.r4 1
+    IL_0338: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_033d: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0342: ldarg.0
+    IL_0343: ldfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_0348: brfalse IL_0364
+    IL_034d: ldarg.0
+    IL_034e: dup
+    IL_034f: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_0354: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0359: add
+    IL_035a: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_035f: br IL_037d
+    IL_0364: ldarg.0
+    IL_0365: dup
+    IL_0366: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_036b: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0370: ldarg.0
+    IL_0371: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_0376: mul
+    IL_0377: add
+    IL_0378: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_037d: br IL_0604
+    IL_0382: ldarg.0
+    IL_0383: ldarg.0
+    IL_0384: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars1
+    IL_0389: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_038e: stfld System.Single touchBendingCollisionGSMultiple::Player_Speed1
+    IL_0393: ldarg.0
+    IL_0394: ldarg.0
+    IL_0395: ldfld System.Single touchBendingCollisionGSMultiple::touchBending1
+    IL_039a: ldarg.0
+    IL_039b: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_03a0: ldarg.0
+    IL_03a1: ldfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_03a6: ldarg.0
+    IL_03a7: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_03ac: div
+    IL_03ad: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_03b2: stfld System.Single touchBendingCollisionGSMultiple::touchBending1
+    IL_03b7: ldarg.0
+    IL_03b8: ldarg.0
+    IL_03b9: ldarg.0
+    IL_03ba: ldfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_03bf: call System.Single touchBendingCollisionGSMultiple::Bounce1(System.Single)
+    IL_03c4: stfld System.Single touchBendingCollisionGSMultiple::easingControl1
+    IL_03c9: ldarg.0
+    IL_03ca: ldfld System.Boolean touchBendingCollisionGSMultiple::finished1
+    IL_03cf: brfalse IL_03f0
+    IL_03d4: ldarg.0
+    IL_03d5: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_03da: ldc.r4 0
+    IL_03df: bne.un IL_03f0
+    IL_03e4: ldarg.0
+    IL_03e5: ldc.i4.0
+    IL_03e6: stfld System.Boolean touchBendingCollisionGSMultiple::doubletouched
+    IL_03eb: br IL_0604
+    IL_03f0: ldarg.0
+    IL_03f1: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis
+    IL_03f6: ldarg.0
+    IL_03f7: ldfld System.Single touchBendingCollisionGSMultiple::intialTouchForce
+    IL_03fc: ldarg.0
+    IL_03fd: ldfld System.Single touchBendingCollisionGSMultiple::stiffness
+    IL_0402: mul
+    IL_0403: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0408: ldarg.0
+    IL_0409: ldfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_040e: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0413: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_0418: stloc.2
+    IL_0419: ldarg.0
+    IL_041a: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis1
+    IL_041f: ldarg.0
+    IL_0420: ldfld System.Single touchBendingCollisionGSMultiple::intialTouchForce1
+    IL_0425: ldarg.0
+    IL_0426: ldfld System.Single touchBendingCollisionGSMultiple::stiffness
+    IL_042b: mul
+    IL_042c: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0431: ldarg.0
+    IL_0432: ldfld System.Single touchBendingCollisionGSMultiple::easingControl1
+    IL_0437: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_043c: call UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)
+    IL_0441: stloc.3
+    IL_0442: ldloc.2
+    IL_0443: ldloc.3
+    IL_0444: call UnityEngine.Quaternion UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Quaternion)
+    IL_0449: stloc.2
+    IL_044a: ldarg.0
+    IL_044b: ldflda UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_0450: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0455: ldloc.2
+    IL_0456: ldc.r4 1
+    IL_045b: ldc.r4 1
+    IL_0460: ldc.r4 1
+    IL_0465: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_046a: call System.Void UnityEngine.Matrix4x4::SetTRS(UnityEngine.Vector3,UnityEngine.Quaternion,UnityEngine.Vector3)
+    IL_046f: ldarg.0
+    IL_0470: ldfld System.Boolean touchBendingCollisionGSMultiple::localSpace
+    IL_0475: brfalse IL_0496
+    IL_047a: ldarg.0
+    IL_047b: ldarg.0
+    IL_047c: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_0481: ldarg.0
+    IL_0482: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0487: callvirt UnityEngine.Matrix4x4 UnityEngine.Transform::get_localToWorldMatrix()
+    IL_048c: call UnityEngine.Matrix4x4 UnityEngine.Matrix4x4::op_Multiply(UnityEngine.Matrix4x4,UnityEngine.Matrix4x4)
+    IL_0491: stfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_0496: ldarg.0
+    IL_0497: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_049c: ldstr "_RotMatrix"
+    IL_04a1: ldarg.0
+    IL_04a2: ldfld UnityEngine.Matrix4x4 touchBendingCollisionGSMultiple::myMatrix
+    IL_04a7: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetMatrix(System.String,UnityEngine.Matrix4x4)
+    IL_04ac: ldarg.0
+    IL_04ad: ldarg.0
+    IL_04ae: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_04b3: ldarg.0
+    IL_04b4: ldfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_04b9: mul
+    IL_04ba: ldarg.0
+    IL_04bb: ldfld System.Single touchBendingCollisionGSMultiple::disturbance
+    IL_04c0: mul
+    IL_04c1: stfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_04c6: ldarg.0
+    IL_04c7: ldarg.0
+    IL_04c8: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed1
+    IL_04cd: ldarg.0
+    IL_04ce: ldfld System.Single touchBendingCollisionGSMultiple::easingControl1
+    IL_04d3: mul
+    IL_04d4: ldarg.0
+    IL_04d5: ldfld System.Single touchBendingCollisionGSMultiple::disturbance
+    IL_04da: mul
+    IL_04db: stfld System.Single touchBendingCollisionGSMultiple::scale1
+    IL_04e0: ldarg.0
+    IL_04e1: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_04e6: ldstr "_TouchBendingForce"
+    IL_04eb: ldarg.0
+    IL_04ec: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_04f1: ldfld System.Single UnityEngine.Vector3::x
+    IL_04f6: ldarg.0
+    IL_04f7: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_04fc: mul
+    IL_04fd: ldarg.0
+    IL_04fe: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_0503: ldfld System.Single UnityEngine.Vector3::y
+    IL_0508: ldarg.0
+    IL_0509: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_050e: mul
+    IL_050f: ldarg.0
+    IL_0510: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_0515: ldfld System.Single UnityEngine.Vector3::z
+    IL_051a: ldarg.0
+    IL_051b: ldfld System.Single touchBendingCollisionGSMultiple::scale
+    IL_0520: mul
+    IL_0521: ldc.r4 1
+    IL_0526: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_052b: ldarg.0
+    IL_052c: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction1
+    IL_0531: ldfld System.Single UnityEngine.Vector3::x
+    IL_0536: ldarg.0
+    IL_0537: ldfld System.Single touchBendingCollisionGSMultiple::scale1
+    IL_053c: mul
+    IL_053d: ldarg.0
+    IL_053e: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction1
+    IL_0543: ldfld System.Single UnityEngine.Vector3::y
+    IL_0548: ldarg.0
+    IL_0549: ldfld System.Single touchBendingCollisionGSMultiple::scale1
+    IL_054e: mul
+    IL_054f: ldarg.0
+    IL_0550: ldflda UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction1
+    IL_0555: ldfld System.Single UnityEngine.Vector3::z
+    IL_055a: ldarg.0
+    IL_055b: ldfld System.Single touchBendingCollisionGSMultiple::scale1
+    IL_0560: mul
+    IL_0561: ldc.r4 1
+    IL_0566: newobj System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_056b: ldarg.0
+    IL_056c: ldfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_0571: ldarg.0
+    IL_0572: ldfld System.Single touchBendingCollisionGSMultiple::lerptime
+    IL_0577: ldc.r4 0.0001
+    IL_057c: add
+    IL_057d: div
+    IL_057e: ldc.r4 8
+    IL_0583: mul
+    IL_0584: call UnityEngine.Vector4 UnityEngine.Vector4::Lerp(UnityEngine.Vector4,UnityEngine.Vector4,System.Single)
+    IL_0589: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_058e: ldarg.0
+    IL_058f: ldfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_0594: brfalse IL_05b0
+    IL_0599: ldarg.0
+    IL_059a: dup
+    IL_059b: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_05a0: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05a5: add
+    IL_05a6: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_05ab: br IL_05c9
+    IL_05b0: ldarg.0
+    IL_05b1: dup
+    IL_05b2: ldfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_05b7: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05bc: ldarg.0
+    IL_05bd: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_05c2: mul
+    IL_05c3: add
+    IL_05c4: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_05c9: ldarg.0
+    IL_05ca: ldfld System.Boolean touchBendingCollisionGSMultiple::left1
+    IL_05cf: brfalse IL_05eb
+    IL_05d4: ldarg.0
+    IL_05d5: dup
+    IL_05d6: ldfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_05db: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05e0: add
+    IL_05e1: stfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_05e6: br IL_0604
+    IL_05eb: ldarg.0
+    IL_05ec: dup
+    IL_05ed: ldfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_05f2: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_05f7: ldarg.0
+    IL_05f8: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed1
+    IL_05fd: mul
+    IL_05fe: add
+    IL_05ff: stfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_0604: ldarg.0
+    IL_0605: ldfld UnityEngine.Renderer touchBendingCollisionGSMultiple::myRenderer
+    IL_060a: ldarg.0
+    IL_060b: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0610: callvirt System.Void UnityEngine.Renderer::SetPropertyBlock(UnityEngine.MaterialPropertyBlock)
+    IL_0615: ldc.i4.0
+    IL_0616: stloc.s V_4
+    IL_0618: br IL_064b
+    IL_061d: ldarg.0
+    IL_061e: ldfld UnityEngine.Renderer[] touchBendingCollisionGSMultiple::addRenderer
+    IL_0623: ldloc.s V_4
+    IL_0625: ldelem.ref
+    IL_0626: ldnull
+    IL_0627: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_062c: brfalse IL_0645
+    IL_0631: ldarg.0
+    IL_0632: ldfld UnityEngine.Renderer[] touchBendingCollisionGSMultiple::addRenderer
+    IL_0637: ldloc.s V_4
+    IL_0639: ldelem.ref
+    IL_063a: ldarg.0
+    IL_063b: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0640: callvirt System.Void UnityEngine.Renderer::SetPropertyBlock(UnityEngine.MaterialPropertyBlock)
+    IL_0645: ldloc.s V_4
+    IL_0647: ldc.i4.1
+    IL_0648: add
+    IL_0649: stloc.s V_4
+    IL_064b: ldloc.s V_4
+    IL_064d: ldarg.0
+    IL_064e: ldfld UnityEngine.Renderer[] touchBendingCollisionGSMultiple::addRenderer
+    IL_0653: ldlen
+    IL_0654: conv.i4
+    IL_0655: blt IL_061d
+    IL_065a: ret
+
+=== touchBendingCollisionGSMultiple::Bounce ===
+    IL_0000: ldarg.1
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0007: div
+    IL_0008: ldc.r4 1
+    IL_000d: blt.un IL_003b
+    IL_0012: ldarg.0
+    IL_0013: ldfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_0018: ldc.r4 0
+    IL_001d: bne.un IL_0034
+    IL_0022: ldarg.0
+    IL_0023: ldfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_0028: brfalse IL_0034
+    IL_002d: ldarg.0
+    IL_002e: ldc.i4.1
+    IL_002f: stfld System.Boolean touchBendingCollisionGSMultiple::finished
+    IL_0034: ldarg.0
+    IL_0035: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_003a: ret
+    IL_003b: ldarg.1
+    IL_003c: ldc.r4 10
+    IL_0041: mul
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0048: div
+    IL_0049: call System.Single UnityEngine.Mathf::Sin(System.Single)
+    IL_004e: ldarg.1
+    IL_004f: ldc.r4 1.25
+    IL_0054: add
+    IL_0055: div
+    IL_0056: ldc.r4 8
+    IL_005b: mul
+    IL_005c: ldarg.0
+    IL_005d: ldfld System.Single touchBendingCollisionGSMultiple::touchBending
+    IL_0062: ldarg.1
+    IL_0063: ldarg.0
+    IL_0064: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0069: div
+    IL_006a: call System.Single UnityEngine.Mathf::Sqrt(System.Single)
+    IL_006f: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_0074: ret
+
+=== touchBendingCollisionGSMultiple::Bounce1 ===
+    IL_0000: ldarg.1
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0007: div
+    IL_0008: ldc.r4 1
+    IL_000d: blt.un IL_003b
+    IL_0012: ldarg.0
+    IL_0013: ldfld System.Single touchBendingCollisionGSMultiple::easingControl1
+    IL_0018: ldc.r4 0
+    IL_001d: bne.un IL_0034
+    IL_0022: ldarg.0
+    IL_0023: ldfld System.Boolean touchBendingCollisionGSMultiple::left1
+    IL_0028: brfalse IL_0034
+    IL_002d: ldarg.0
+    IL_002e: ldc.i4.1
+    IL_002f: stfld System.Boolean touchBendingCollisionGSMultiple::finished1
+    IL_0034: ldarg.0
+    IL_0035: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_003a: ret
+    IL_003b: ldarg.1
+    IL_003c: ldc.r4 10
+    IL_0041: mul
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0048: div
+    IL_0049: call System.Single UnityEngine.Mathf::Sin(System.Single)
+    IL_004e: ldarg.1
+    IL_004f: ldc.r4 1.25
+    IL_0054: add
+    IL_0055: div
+    IL_0056: ldc.r4 8
+    IL_005b: mul
+    IL_005c: ldarg.0
+    IL_005d: ldfld System.Single touchBendingCollisionGSMultiple::touchBending1
+    IL_0062: ldarg.1
+    IL_0063: ldarg.0
+    IL_0064: ldfld System.Single touchBendingCollisionGSMultiple::duration
+    IL_0069: div
+    IL_006a: call System.Single UnityEngine.Mathf::Sqrt(System.Single)
+    IL_006f: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_0074: ret
+
+=== touchBendingCollisionGSMultiple::SwapTouchBending ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Int32 touchBendingCollisionGSMultiple::Player1_ID
+    IL_0007: stfld System.Int32 touchBendingCollisionGSMultiple::Player_ID
+    IL_000c: ldarg.0
+    IL_000d: ldarg.0
+    IL_000e: ldfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars1
+    IL_0013: stfld touchBendingPlayerListener touchBendingCollisionGSMultiple::PlayerVars
+    IL_0018: ldarg.0
+    IL_0019: ldarg.0
+    IL_001a: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction1
+    IL_001f: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::Player_Direction
+    IL_0024: ldarg.0
+    IL_0025: ldarg.0
+    IL_0026: ldfld System.Single touchBendingCollisionGSMultiple::Player_Speed1
+    IL_002b: stfld System.Single touchBendingCollisionGSMultiple::Player_Speed
+    IL_0030: ldarg.0
+    IL_0031: ldarg.0
+    IL_0032: ldfld System.Single touchBendingCollisionGSMultiple::intialTouchForce1
+    IL_0037: stfld System.Single touchBendingCollisionGSMultiple::intialTouchForce
+    IL_003c: ldarg.0
+    IL_003d: ldarg.0
+    IL_003e: ldfld System.Single touchBendingCollisionGSMultiple::touchBending1
+    IL_0043: stfld System.Single touchBendingCollisionGSMultiple::touchBending
+    IL_0048: ldarg.0
+    IL_0049: ldarg.0
+    IL_004a: ldfld System.Single touchBendingCollisionGSMultiple::targetTouchBending1
+    IL_004f: stfld System.Single touchBendingCollisionGSMultiple::targetTouchBending
+    IL_0054: ldarg.0
+    IL_0055: ldarg.0
+    IL_0056: ldfld System.Single touchBendingCollisionGSMultiple::easingControl1
+    IL_005b: stfld System.Single touchBendingCollisionGSMultiple::easingControl
+    IL_0060: ldarg.0
+    IL_0061: ldarg.0
+    IL_0062: ldfld System.Boolean touchBendingCollisionGSMultiple::left1
+    IL_0067: stfld System.Boolean touchBendingCollisionGSMultiple::left
+    IL_006c: ldarg.0
+    IL_006d: ldarg.0
+    IL_006e: ldfld System.Boolean touchBendingCollisionGSMultiple::finished1
+    IL_0073: stfld System.Boolean touchBendingCollisionGSMultiple::finished
+    IL_0078: ldarg.0
+    IL_0079: ldarg.0
+    IL_007a: ldfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis1
+    IL_007f: stfld UnityEngine.Vector3 touchBendingCollisionGSMultiple::axis
+    IL_0084: ldarg.0
+    IL_0085: ldarg.0
+    IL_0086: ldfld System.Single touchBendingCollisionGSMultiple::timer1
+    IL_008b: stfld System.Single touchBendingCollisionGSMultiple::timer
+    IL_0090: ret
+
+=== touchBendingCollisionGSMultiple::ResetTouchBending ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0006: callvirt System.Void UnityEngine.MaterialPropertyBlock::Clear()
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.MaterialPropertyBlock touchBendingCollisionGSMultiple::TouchMaterialBlock
+    IL_0011: ldstr "_TouchBendingForce"
+    IL_0016: call UnityEngine.Vector4 UnityEngine.Vector4::get_zero()
+    IL_001b: callvirt System.Void UnityEngine.MaterialPropertyBlock::SetVector(System.String,UnityEngine.Vector4)
+    IL_0020: ldarg.0
+    IL_0021: ldc.i4.0
+    IL_0022: stfld System.Boolean touchBendingCollisionGSMultiple::touched
+    IL_0027: ldarg.0
+    IL_0028: ldc.i4.0
+    IL_0029: stfld System.Boolean touchBendingCollisionGSMultiple::doubletouched
+    IL_002e: ret
+
+=== touchBendingCollisionGSMultiple::IsStructure ===
+    IL_0000: ldarg.1
+    IL_0001: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0006: ldstr "Target"
+    IL_000b: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0010: brtrue IL_007e
+    IL_0015: ldarg.1
+    IL_0016: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_001b: ldstr "Multisled"
+    IL_0020: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0025: brtrue IL_007e
+    IL_002a: ldarg.1
+    IL_002b: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0030: ldstr "SLTier1"
+    IL_0035: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_003a: brtrue IL_007e
+    IL_003f: ldarg.1
+    IL_0040: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0045: ldstr "SLTier2"
+    IL_004a: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_004f: brtrue IL_007e
+    IL_0054: ldarg.1
+    IL_0055: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_005a: ldstr "SLTier3"
+    IL_005f: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0064: brtrue IL_007e
+    IL_0069: ldarg.1
+    IL_006a: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_006f: ldstr "structure"
+    IL_0074: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0079: brfalse IL_0080
+    IL_007e: ldc.i4.1
+    IL_007f: ret
+    IL_0080: ldc.i4.0
+    IL_0081: ret
+
+=== touchBendingPlayerListener::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.r4 8
+    IL_0006: stfld System.Single touchBendingPlayerListener::maxSpeed
+    IL_000b: ldarg.0
+    IL_000c: ldc.r4 0.75
+    IL_0011: stfld System.Single touchBendingPlayerListener::Player_DampSpeed
+    IL_0016: ldarg.0
+    IL_0017: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_001c: ret
+
+=== touchBendingPlayerListener::Awake ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0007: stfld UnityEngine.Transform touchBendingPlayerListener::myTransform
+    IL_000c: ret
+
+=== touchBendingPlayerListener::Start ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0007: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_000c: stfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Position
+    IL_0011: ldarg.0
+    IL_0012: ldarg.0
+    IL_0013: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Position
+    IL_0018: stfld UnityEngine.Vector3 touchBendingPlayerListener::Player_OldPosition
+    IL_001d: ret
+
+=== touchBendingPlayerListener::LateUpdate ===
+    IL_0000: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0005: ldc.r4 1E-45
+    IL_000a: bgt.un IL_001b
+    IL_000f: ldarg.0
+    IL_0010: ldc.r4 0
+    IL_0015: stfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_001a: ret
+    IL_001b: ldarg.0
+    IL_001c: ldarg.0
+    IL_001d: ldfld UnityEngine.Transform touchBendingPlayerListener::myTransform
+    IL_0022: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0027: stfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Position
+    IL_002c: ldarg.0
+    IL_002d: ldarg.0
+    IL_002e: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Position
+    IL_0033: ldarg.0
+    IL_0034: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_OldPosition
+    IL_0039: call UnityEngine.Vector3 UnityEngine.Vector3::op_Subtraction(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_003e: stloc.0
+    IL_003f: ldloca.s V_0
+    IL_0041: call System.Single UnityEngine.Vector3::get_magnitude()
+    IL_0046: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_004b: div
+    IL_004c: ldarg.0
+    IL_004d: ldfld System.Single touchBendingPlayerListener::maxSpeed
+    IL_0052: div
+    IL_0053: stfld System.Single touchBendingPlayerListener::Player_NewSpeed
+    IL_0058: ldc.r4 1
+    IL_005d: ldc.r4 -20
+    IL_0062: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0067: mul
+    IL_0068: call System.Single UnityEngine.Mathf::Exp(System.Single)
+    IL_006d: sub
+    IL_006e: stloc.1
+    IL_006f: ldc.r4 0.25
+    IL_0074: ldloc.1
+    IL_0075: mul
+    IL_0076: stloc.2
+    IL_0077: ldloc.1
+    IL_0078: ldc.r4 0.125
+    IL_007d: mul
+    IL_007e: stloc.1
+    IL_007f: ldarg.0
+    IL_0080: ldfld System.Single touchBendingPlayerListener::Player_NewSpeed
+    IL_0085: ldarg.0
+    IL_0086: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_008b: bge.un IL_00b4
+    IL_0090: ldarg.0
+    IL_0091: ldarg.0
+    IL_0092: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_0097: ldarg.0
+    IL_0098: ldfld System.Single touchBendingPlayerListener::Player_NewSpeed
+    IL_009d: ldloc.1
+    IL_009e: ldarg.0
+    IL_009f: ldfld System.Single touchBendingPlayerListener::Player_DampSpeed
+    IL_00a4: mul
+    IL_00a5: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00aa: stfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_00af: br IL_00d3
+    IL_00b4: ldarg.0
+    IL_00b5: ldarg.0
+    IL_00b6: ldfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_00bb: ldarg.0
+    IL_00bc: ldfld System.Single touchBendingPlayerListener::Player_NewSpeed
+    IL_00c1: ldloc.2
+    IL_00c2: ldarg.0
+    IL_00c3: ldfld System.Single touchBendingPlayerListener::Player_DampSpeed
+    IL_00c8: mul
+    IL_00c9: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00ce: stfld System.Single touchBendingPlayerListener::Player_Speed
+    IL_00d3: ldarg.0
+    IL_00d4: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Position
+    IL_00d9: ldarg.0
+    IL_00da: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_OldPosition
+    IL_00df: call System.Boolean UnityEngine.Vector3::op_Inequality(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_00e4: brfalse IL_0105
+    IL_00e9: ldarg.0
+    IL_00ea: ldarg.0
+    IL_00eb: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Position
+    IL_00f0: ldarg.0
+    IL_00f1: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_OldPosition
+    IL_00f6: call UnityEngine.Vector3 UnityEngine.Vector3::op_Subtraction(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_00fb: call UnityEngine.Vector3 UnityEngine.Vector3::Normalize(UnityEngine.Vector3)
+    IL_0100: stfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Direction
+    IL_0105: ldarg.0
+    IL_0106: ldarg.0
+    IL_0107: ldfld UnityEngine.Vector3 touchBendingPlayerListener::Player_Position
+    IL_010c: stfld UnityEngine.Vector3 touchBendingPlayerListener::Player_OldPosition
+    IL_0111: ret
+
+
+# 32 match(es)
