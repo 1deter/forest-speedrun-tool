@@ -3158,6 +3158,19 @@ his to overturn.
     RESTART, a Quick load or the title beyond taking the hooks off. Not
     frozen: they move, sound and can be bumped into. A run with no
     recorded animal leaves them drawn, as before.
+    Seen in game on v0.24.508: the animals keep moving. One flaw there:
+    the game's "Sunshine Cascade Camera 0" calls onPreCull and never
+    onPostRender, and when it was the camera they were hidden for,
+    nothing came back before the next Update (see-through at the end of
+    496 of 496 frames). Now a camera whose leftovers the next Update
+    finds is remembered as silent: until it reports a draw again, the next camera that
+    culls takes the hidden animals over and puts them back at its own
+    draw. A camera is trusted until it fails, so a camera nested in an
+    unknown main camera never takes over from it (that would draw the
+    animals for a frame). Left: see-through until the next Update in
+    the one frame that finds a silent camera out, and in any frame where
+    a silent camera is the last to cull. A copy of the see-through material
+    (by its shader) is recognised as ours too.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
     the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).
@@ -3826,8 +3839,12 @@ finish counts as a new best.
   smoke, lights, what flies about, doors, lifts and crates of the world,
   rides, cutscenes. In a replay it draws no mesh of a building recorded whole.
 - **A replay chooses a building's level of detail itself**, by its own camera,
-  and draws the coarsest one however far: the game's switches follow the
+  and draws none past the last one's distance, as the game does (T-2500; until
+  then the coarsest stayed however far): the game's switches follow the
   watcher's body. A level the run never saw switched on is recorded as it hangs there.
+- **A slanted mesh** (turned under a stretched parent: a large raft's ropes) keeps
+  its middle and its longest side where the game draws them, the thin ones not (T-2501, `Data/SkewedPlace`):
+  a copy has a turn and a size only.
 - **The watcher's own building in the same place lets go of its meshes** and
   gets them back at the end; its renderers' switches are the game's, which goes
   on setting them by distance. One the run did not meet stays in sight.

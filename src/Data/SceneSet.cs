@@ -59,19 +59,21 @@ namespace ForestOverlay.Data
         }
 
         /// Of the levels the run has meshes of, the one for `level`: the finer first, it was never near enough
-        /// for the other. `level` itself when it has none at all.
+        /// for the other. `level` itself when it has none at all, or is past the last.
         public static int Known(int level, bool[] has)
         {
-            for (int i = System.Math.Min(level, has.Length - 1); i >= 0; i--) if (has[i]) return i;
+            if (level >= has.Length) return level;
+            for (int i = level; i >= 0; i--) if (has[i]) return i;
             for (int i = level + 1; i < has.Length; i++) if (has[i]) return i;
             return level;
         }
 
-        /// The level drawn from there; the last one however far: a base does not vanish.
+        /// The level drawn from there; Far.Length = none, past the last, as the game does it (seen at a log
+        /// holder and a food holder). One whose last distance could not be read stays however far.
         public int LevelAt(float distance)
         {
             for (int i = 0; i < Far.Length; i++) if (distance < Far[i]) return i;
-            return Far.Length - 1;
+            return Far.Length > 0 && Far[Far.Length - 1] > 0f ? Far.Length : Far.Length - 1;
         }
     }
 
