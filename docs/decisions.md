@@ -4315,8 +4315,11 @@ thread's pick, for him to change after a look:
 - **The cursor is the pointing hand** the player has there: the picture the
   game gives the system's cursor, 32 pixels high at any resolution.
 - **What was opened of the overlay itself is not in it**: then only the blurred
-  world and the cursor show. The ghost tint's swatches and a save's picture are
-  not either.
+  world and the cursor show. A save's picture is not either.
+- **The ghost tint's two swatches** are shown in the run's colour as the runner
+  saw them (T-2030, new runs).
+- **Under the watcher's own Esc menu** nothing of ours is drawn into the world
+  during a replay either, in every view (T-2030).
 - **Nothing is paused for the watcher**, and no new switch: it goes with the
   prompts and counts (`[Runs] ReplayPrompts`). Older runs have none.
 

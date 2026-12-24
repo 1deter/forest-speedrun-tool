@@ -55,6 +55,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/UiStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PauseShow.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HandPointer.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SwatchCopy.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SignStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HudMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSounds.cs" />

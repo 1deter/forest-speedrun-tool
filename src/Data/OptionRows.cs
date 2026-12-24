@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace ForestOverlay.Data
 {
@@ -131,6 +132,26 @@ namespace ForestOverlay.Data
         public static bool IsSwatchRow(string rowName, bool hasSwatchChild)
         {
             return hasSwatchChild || IsTintRow(rowName);
+        }
+
+        /// A swatch's colour as a run's recording keeps it (T-2030): both cubes have it, `a` is the second one's opacity.
+        /// A channel can be over 1 (Boost).
+        public static string SwatchText(float r, float g, float b, float a)
+        {
+            CultureInfo inv = CultureInfo.InvariantCulture;
+            return "swatch " + r.ToString("0.##", inv) + " " + g.ToString("0.##", inv) + " " + b.ToString("0.##", inv) + " " + a.ToString("0.##", inv);
+        }
+
+        /// The four numbers of SwatchText; null for any other text.
+        public static float[] SwatchColour(string text)
+        {
+            if (text == null || !text.StartsWith("swatch ", System.StringComparison.Ordinal)) return null;
+            string[] p = text.Split(' ');
+            if (p.Length != 5) return null;
+            float[] c = new float[4];
+            for (int i = 0; i < 4; i++)
+                if (!float.TryParse(p[i + 1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out c[i])) return null;
+            return c;
         }
 
         /// The choice drawn first (at the left) of a two-choice row, read in the game's arrow order:
