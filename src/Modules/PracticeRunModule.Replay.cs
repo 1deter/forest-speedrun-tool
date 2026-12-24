@@ -15,13 +15,9 @@ namespace ForestOverlay.Modules
     // time and place, and each structure placed / finished on its
     // building track (`b|`, Data/RunBuilding). Sources, all already
     // watched:
-    //   Ctx.Events     caves, clothing, passengers, ropes, keycard doors,
-    //                  the endgame, and the game's event bus (built,
-    //                  crafted, used, kills, hits, trees, bombs, sleep,
-    //                  story, endgame area) and rides - the general names
-    //                  only (Data/ReplayMarks.KindFor)
-    //   AuditWatch     the pause menu (PauseOpen / PauseToggles)
-    //   DeathHooks     deaths (a counter)
+    //   Game/EventMarker   the game's events, the pause menu, deaths; for a timed
+    //                  run the run file does it (RunTimerModule.Runner, T-1690),
+    //                  here for a recording
     //   Game/BuildWatch  blueprints placed and structures finished, with
     //                  their place, rotation and box
     //
@@ -68,22 +64,8 @@ namespace ForestOverlay.Modules
         private float _nextLabelPick;
         private GUIStyle _labelStyle, _labelShadow;
 
-        // Recording state, per recorder: the timed run's and a recording's (T-0344).
-        private sealed class WatchState
-        {
-            public int Deaths, Pauses;
-            public bool Paused;
-            public float PausedAt;
-
-            public void Sync()
-            {
-                Deaths = DeathHooks.Deaths;
-                Pauses = AuditWatch.PauseToggles;
-                Paused = AuditWatch.PauseOpen;
-                PausedAt = Time.unscaledTime;
-            }
-        }
-        private readonly WatchState _runWatch = new WatchState(), _takeWatch = new WatchState();
+        // The marks of a recording (T-0344). The timed run's are the run file's (RunTimerModule.Runner, T-1690).
+        private EventMarker _takeMarks;
 
         private readonly GUIContent _replayText = new GUIContent("");
         private readonly GUIContent _replayBuildText = new GUIContent("");
@@ -121,50 +103,22 @@ namespace ForestOverlay.Modules
 
         // --- recording -----------------------------------------------------------
 
-        /// The clock just started (or resumed): the tracks start empty.
+        /// The clock just started (or resumed): the building track starts empty.
         private void ReplayRunStarted()
         {
             if (_take.State != RunRecorder.RunState.Running) BuildWatch.Reset();   // a recording going keeps its pending ones
-            _runWatch.Sync();
         }
 
-        /// One of Ctx.Events as it is evaluated (before the occurrence
-        /// gate: a companion name is the one that carries the detail).
-        private void RecordReplayEvent(int at, Vector3 pos)
-        {
-            RecordReplayEvent(_timer.Run.Recorder, at, pos);
-        }
-
-        /// The same into `rec` (the timed run's recorder or a recording's).
-        private void RecordReplayEvent(RunRecorder rec, int at, Vector3 pos)
-        {
-            if (rec.State != RunRecorder.RunState.Running) return;
-            string text;
-            string detail = Ctx.Events.DetailAt(at);
-            string kind = ReplayMarks.KindFor(Ctx.Events.NameAt(at), detail, out text);
-            if (kind == null) return;
-            if ((kind == WorldEvents.CaveEnter || kind == WorldEvents.CaveExit) && !string.IsNullOrEmpty(detail))
-                text = WorldEvents.CaveLabel(detail) ?? detail;
-            if (kind == RunAudit.Built) text = BuildWatch.FinishedName(text);   // a dock is Stairs to the game (T-1170)
-            rec.RecordEvent(kind, text, pos);
-        }
-
-        /// Every frame, before Tick's early returns: the sources that are
-        /// not Ctx.Events, into the timed run and a recording (T-0344).
+        /// Every frame, before Tick's early returns: the buildings, into the
+        /// timed run and a recording, and the recording's marks (T-0344).
         private void TickReplayRecording()
         {
             bool running = _timer.Run.Recorder.State == RunRecorder.RunState.Running && _timer.Segment != null;
             bool taking = _take.State == RunRecorder.RunState.Running;
             BuildWatch.Recording = running || taking;
-            if (!running && !taking)
-            {
-                BuildWatch.Forget();
-                _runWatch.Sync();
-                _takeWatch.Sync();
-                return;
-            }
+            _takeMarks.Watch(taking, PlayerPosition());
+            if (!running && !taking) { BuildWatch.Forget(); return; }
 
-            Vector3 pos = PlayerPosition();
             BuildWatch.Tick();
             for (int i = 0; i < BuildWatch.Pending.Count; i++)
             {
@@ -172,35 +126,6 @@ namespace ForestOverlay.Modules
                 if (taking) _take.RecordBuilding(BuildWatch.Pending[i]);
             }
             BuildWatch.Pending.Clear();
-            WatchInto(_timer.Run.Recorder, running, _runWatch, pos);
-            WatchInto(_take, taking, _takeWatch, pos);
-        }
-
-        private static void WatchInto(RunRecorder rec, bool on, WatchState w, Vector3 pos)
-        {
-            if (!on) { w.Sync(); return; }
-            if (DeathHooks.Deaths != w.Deaths)
-            {
-                w.Deaths = DeathHooks.Deaths;
-                rec.RecordEvent(RunAudit.Death, null, pos);
-            }
-
-            if (AuditWatch.PauseToggles != w.Pauses)
-            {
-                w.Pauses = AuditWatch.PauseToggles;
-                bool open = AuditWatch.PauseOpen;
-                if (open != w.Paused)
-                {
-                    w.Paused = open;
-                    if (open)
-                    {
-                        w.PausedAt = Time.unscaledTime;
-                        rec.RecordEvent(RunAudit.PauseOpen, null, pos);
-                    }
-                    else
-                        rec.RecordEvent(RunAudit.PauseClose, "open " + (Time.unscaledTime - w.PausedAt).ToString("0.0") + " s", pos);
-                }
-            }
         }
 
         // --- playback --------------------------------------------------------------

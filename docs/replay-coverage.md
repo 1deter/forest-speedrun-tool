@@ -31,6 +31,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 |---|---|---|---|---|
 | Place, view, stance | yes | yes | yes | replay: the body and the camera trail the player as in the run (T-1626, not yet seen in game); a run recorded before it shows them on the player's position, 0.15 m ahead walking, 0.8 m running |
 | Body and arm animation (swing, block, jump, swim, climb) | yes | yes | yes | in an official run since T-1079, not seen in game yet; a landing, hit or knockback in progress is ended by a load, not resumed |
+| The keys, the quick slots, and marks for deaths, pauses and events (the replay bar) | yes | n/a | n/a | in an official run since T-1690, not seen in game yet |
 | Clothes, armour, warm suit | yes | yes | yes | T-1184; an older run's ghost wears what the watcher wears |
 | Armour pieces breaking off | yes, not seen in game yet | ? | ? | T-1184 |
 | Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (*Model*) |

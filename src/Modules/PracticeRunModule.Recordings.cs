@@ -121,12 +121,10 @@ namespace ForestOverlay.Modules
             _timer.FrameEnded += _take.BodyNow;
             _takeItems = new ItemCounter(ctx.Log, ctx.Inventory);   // its own: Fill keeps what it last saw
             _take.ItemSource = _takeItems.Fill;
-            // The inputs and the quick slots, for recordings and spot runs alike.
-            Func<string[]> names = ReadInputNames;
-            Func<bool[], bool> held = ActionRecorder.Read;
-            Func<int[], bool> slots = ctx.Inventory.QuickSlotIds;
-            _take.InputNames = names; _take.InputSource = held; _take.QuickSlotSource = slots;
-            _timer.Run.Recorder.InputNames = names; _timer.Run.Recorder.InputSource = held; _timer.Run.Recorder.QuickSlotSource = slots;
+            _take.InputNames = _timer.Runner.InputNames;   // the run file's too (T-1690)
+            _take.InputSource = _timer.Runner.Held;
+            _take.QuickSlotSource = _timer.Runner.QuickSlots;
+            _takeMarks = new EventMarker(_take, ctx.Events, ctx.Log);
 
             _itemNameFn = ItemName;
             _keyLabelFn = KeyLabel;
@@ -146,8 +144,6 @@ namespace ForestOverlay.Modules
             LoadRecordings();
             RefreshChoices();   // the tab may draw before the first Tick
         }
-
-        private string[] ReadInputNames() { return ActionRecorder.Names(Ctx.Log); }
 
         private void ShutdownRecorder()
         {
@@ -174,13 +170,13 @@ namespace ForestOverlay.Modules
             _take.ChannelSource = delegate { return Ctx.PlayerState.Channels; };
             _take.Route = "";
             if (_timer.Run.Recorder.State != RunRecorder.RunState.Running) BuildWatch.Reset();
-            _takeWatch.Sync();
             _takeEventsSeen = Ctx.Events.Count;
             Vector3 pos = PlayerPosition();
             int before;
             ActionRecorder.TakeMean(out before);   // the Done line's read cost: this recording's frames
             _take.Arm(pos, RecordingsAnchor);
             _take.ForceStart(pos);
+            _takeMarks.Start();
             Ctx.Practice.Mark("replay camera: recording");
             SetTakeStatus("Recording - press Done (Runs tab, Recordings) to stop.");
             Ctx.Log.LogInfo("Recording: started at (" + pos.x.ToString("0.0") + ", " + pos.y.ToString("0.0") + ", " + pos.z.ToString("0.0") + ").");
@@ -326,7 +322,7 @@ namespace ForestOverlay.Modules
             Vector3 pos = Ctx.Player.Transform.position;
             int events = Ctx.Events.Count;
             if (_takeEventsSeen > events) _takeEventsSeen = events;
-            while (_takeEventsSeen < events) RecordReplayEvent(_take, _takeEventsSeen++, pos);
+            while (_takeEventsSeen < events) _takeMarks.Event(_takeEventsSeen++, pos);
 
             Ctx.PlayerState.Resolve();
             _take.LoadingNow = GameLoading.Now;
