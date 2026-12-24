@@ -12,7 +12,7 @@ covering every pre-release since the last stable one.
 ## v0.24.510 - 2026-12-24
 
 - Fixed: In a replay a building goes out of sight at the distance where the game stops drawing it. Older runs too. Known: it goes at the exact distance, the game a few metres or a moment later.
-- Fixed: In a replay the ropes of a large raft lie where they did in the run. For runs recorded from this version on.
+- Fixed: In a replay the ropes of a large raft should lie where they did in the run. For runs recorded from this version on.
 - Fixed: While a replay hides your own animals, they have their own look back at the end of every frame. Known: the flames of your own burning animal still show.
 
 ## v0.24.509 - 2026-12-24
