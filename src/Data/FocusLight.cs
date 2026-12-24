@@ -9,7 +9,8 @@ namespace ForestOverlay.Data
     // the mouse's (one it creeps over is lit as a step: the same row).
     // A pad's first step can put the pointer somewhere else by itself (the
     // game takes the mouse away; I-1192): a jump that comes with a step, or
-    // right after one, is no hand on the mouse.
+    // right after one, is no hand on the mouse while the game says a pad
+    // steers. A click moves the focus too: that is the mouse's.
     // Pure; Modules/OptionMenusModule asks once a repaint.
     // ------------------------------------------------------------------
     public sealed class FocusLight
@@ -23,7 +24,8 @@ namespace ForestOverlay.Data
         public const float Settle = 0.25f;
 
         private int _target = -1;
-        private float _stepAt = float.NegativeInfinity;
+        private float _padStepAt = float.NegativeInfinity, _jumpAt = float.NegativeInfinity;
+        private bool _jumped;   // the pointer jumped after a pad's step: the game must still say pad once settled
         private bool _keys;
         private float _x = float.NaN, _y;
 
@@ -34,10 +36,20 @@ namespace ForestOverlay.Data
         {
             float dx = mouseX - _x, dy = mouseY - _y;
             bool first = float.IsNaN(_x), moved = first || dx * dx + dy * dy > Bump * Bump;
-            bool step = target != _target && !first && (!moved || pad);
+            bool turned = target != _target && !first;
+            // the jump and the step came together before the game said pad: a step once it does
+            bool late = pad && now - _jumpAt <= Settle;
+            bool settling = now - _padStepAt <= Settle;
             if (moved) { _x = mouseX; _y = mouseY; }
-            if (step) { _keys = true; _stepAt = now; }
-            else if (moved && now - _stepAt > Settle) _keys = false;
+            if (late || (turned && (!moved || pad)))
+            {
+                _keys = true;
+                _jumped = false;
+                _padStepAt = pad ? now : float.NegativeInfinity;
+            }
+            else if (moved && settling) _jumped = true;
+            else if (moved || (_jumped && !settling && !pad)) { _keys = false; _jumped = false; }
+            _jumpAt = turned && moved && !pad ? now : late ? float.NegativeInfinity : _jumpAt;
             _target = target;
             if (target < 0) _keys = false;
             return _keys ? target : Pointer;

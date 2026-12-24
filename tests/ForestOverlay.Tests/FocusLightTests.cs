@@ -54,5 +54,37 @@ namespace ForestOverlay.Tests
             Assert.Equal(4, l.Step(4, 960f, 540f, true, 3f));
             Assert.Equal(FocusLight.Pointer, l.Step(4, 1000f, 540f, true, 3.02f));   // a hand on the mouse, whatever the game says
         }
+
+        [Fact]
+        public void AClickThatMovesTheFocusLeavesTheMouseInCharge()
+        {
+            FocusLight l = new FocusLight();
+            l.Step(1000, 100f, 100f, false, 0f);
+            l.Step(1000, 300f, 100f, false, 1f);
+            l.Step(1001, 300f, 100f, false, 2f);          // slider B clicked, the mouse still
+            Assert.Equal(FocusLight.Pointer, l.Step(1001, 320f, 100f, false, 2.1f));
+            Assert.Equal(FocusLight.Pointer, l.Step(1001, 320f, 100f, false, 7f));
+        }
+
+        [Fact]
+        public void AHandOnTheMouseRightAfterAPadsStepHasItOnceSettled()
+        {
+            FocusLight l = new FocusLight();
+            l.Step(-1, 100f, 100f, false, 0f);
+            Assert.Equal(4, l.Step(4, 100f, 100f, true, 1f));
+            l.Step(4, 200f, 100f, false, 1.1f);            // moved by hand, then still
+            Assert.Equal(FocusLight.Pointer, l.Step(4, 200f, 100f, false, 1.3f));
+        }
+
+        [Fact]
+        public void TheGameMaySayPadARepaintLate()
+        {
+            FocusLight l = new FocusLight();
+            l.Step(5, 660f, 540f, false, 0f);
+            l.Step(4, 960f, 540f, false, 1f);
+            Assert.Equal(4, l.Step(4, 960f, 540f, true, 1.02f));
+            Assert.Equal(4, l.Step(4, 960f, 540f, true, 5f));
+            Assert.Equal(FocusLight.Pointer, l.Step(4, 980f, 540f, true, 5.02f));
+        }
     }
 }
