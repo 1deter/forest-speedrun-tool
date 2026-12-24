@@ -63,7 +63,7 @@ namespace ForestOverlay.Modules
         private int _ownNowFinished = -1;
         private string _ownNowFor;
         private int _ownNowVersion;
-        private bool _boardNoteShown;        // the tab has drawn "Back to Best: ..." (I-1503)
+        private string _boardNoteShown;      // the "Back to Best: ..." the tab drew (each one a new string; I-1503)
 
         /// The runner's own numbers for a category's new-game runs (best,
         /// last, average, best segments): null while they are being read
@@ -139,8 +139,8 @@ namespace ForestOverlay.Modules
             {
                 _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); TabOpenedNav();
                 // "Back to Best: ..." too once it was on screen (I-1503); one set while the tab was closed still shows
-                if (_timer != null && _boardNoteShown) _timer.ForgetBoardComparisonNote();
-                _boardNoteShown = false;
+                if (_timer != null && _boardNoteShown != null && ReferenceEquals(_timer.BoardComparisonNote, _boardNoteShown)) _timer.ForgetBoardComparisonNote();
+                _boardNoteShown = null;
             }   // a stale line from last time is not shown again
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
