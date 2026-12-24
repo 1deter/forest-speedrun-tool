@@ -10,7 +10,7 @@ Not counted: what is built or released outside that list, above all the gates of
 - Rounds 1 to 14 first (official runs, timing, saves). In the replay rounds, record the run once and watch it for every step.
 - A task closes only when its step was seen whole in this test, by the tester who saw it, with a shot or a log line. What the older evidence lacks is in `confirmation-sweep.md` section 9; what was seen before is in `confirmation-sweep-table.md`. A step that names a note or "check lines" means those lines word for word; "check lines" are in `bug-hunt-in-game.md`.
 - A fault: file it, leave its task open, go on with the round.
-- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). There so far: 1 (local website and boards by the script), 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510) and 6 (T-1355's start state on a rope is played in round 4).
+- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). There so far: 1 (local website and boards by the script), 2, 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510) and 6 (T-1355's start state on a rope is played in round 4).
 - Always: Dev build of the version to be released, test config with keys and tokens empty, one backup of the slot, uploads off or to the local site only, no second game while real keys or the mouse are used. "PC ALONE" = the other tester's game is closed. The Runs tab is there with the run file alone (`deploy.ps1 -NoPractice`), Practice and WATCH only with the practice file.
 
 ## The rounds at a glance
@@ -90,13 +90,14 @@ The run file alone, but T-1016's death with the command line open (step 4d of th
 ### Round 2. A clean run from a new game
 
 One run of about 3 minutes, local site, the practice file put back for the last step.
+The script ends its run by crafting a timed bomb, so steps 1 to 3 and the finish are one run. A save loaded in an open run ends it (run-mode.md), so step 3's load has a short run of its own, and T-1079-in-game.md 8 can't be played: the run is not recorded on. With the bridge on every run is NOT VALID: the code alone, without that line, is seen in the first official run without it.
 
 1. **PLAY, move the mouse under the cover**
    See: one steady loading screen with the logo filling, no black, the camera at control as if the mouse had not moved. Closes T-0949 T-0947.
 2. **First minute: look at the top left and the message list; pick up two listed items**
    See: FOREST OVERLAY in its fixed look, the line under it grey, no orange RUN MODE line, the 100% list ticks both. Closes T-0709 T-0600 T-0601 T-1358.
 3. **Pause menu for 5 s, a quick slot, one craft, then load a save inside the run (T-1079-in-game.md 8)**
-   See: over the load only title line, code and timer; the run is recorded on after it. Closes T-0779 T-1079.
+   See: over the load only title line, code and timer; the run ends there. Closes T-0779 T-1079.
 4. **Restart key: a tap before 30 s, a tap after 30 s, then a held key**
    See: the first restarts, the second does nothing, the hold fills and restarts. Closes T-0516.
 5. **Abort, look, press abort again, open Runs during the next run**

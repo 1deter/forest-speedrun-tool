@@ -687,6 +687,127 @@ class MenuGame(StandIn):
                 self.on_list = True
 
 
+class RunGame(MenuGame):
+    """An official run as round 2 plays it. `wrong`: "list" (100% list one behind), "slow" (a reading of 3 ms), "tap" (a late tap
+    restarts), "turn" (the mouse turns the camera under the cover), "mark" (no pause in the replay)."""
+
+    def __init__(self, root, *wrong):
+        super().__init__(root, *wrong)
+        self.round = P.find_round(2)
+        self.cat, self.number, self.under, self.view, self.found = "zz-two", 0, 0, [10.0, 90.0], 1
+        self.quick, self.mat, self.combining, self.hand, self.said, self.loads = [80, 0, 0, 0], [], "0", "80", "", 0
+        self.files, self.cam_on, self.is_practice = [], False, False
+        self.CATS, self.marks = list(self.round.SITE), {}
+        self.values.update({"practicerun _replayInputsCfg.Value": "True", "practicerun _replayActionsCfg.Value": "False", "practicerun _barAutoHideCfg.Value": "True",
+                            "mainwindow Host.Hotkeys.HoldSeconds.Value": "0.5"})
+
+    def board(self):
+        return []
+
+    def begin(self, cat):
+        self.attempt, self.state, self.elapsed, self.cat, self.scene, self.menu = True, "Running", 0.0, cat, "ForestMain_v08", False
+        self.card, self.under, self.found = False, 6, 1
+        self.number += 1
+
+    def done(self):
+        self.attempt, self.state, self.card = False, "Finished", True
+        kept = E.CONFIG / "runs" / "newgame-zz-two"
+        kept.mkdir(parents=True, exist_ok=True)
+        (kept / ("%d.fpk" % len(list(kept.glob("*"))))).write_text("run")
+        self.log("Replay keys: the run recorded 12 key change(s), 2 quick slot change(s), 4 thing(s) that happened.")
+        self.log("Replay runner: reading them took 90 us a frame, %s ms at the most, over 900 frames." % ("3.10" if "slow" in self.wrong else "0.40"))
+
+    def answer(self, w, line):
+        c = w[0]
+        if c == "newrun":
+            self.begin(w[1])
+            return []
+        if c == "axis":
+            return []
+        if c == "type" and w[1] == "QuickSelectCombine":
+            return ["#-31  Bag/BackPackCraft", "#-32  Bag/BackPack"]
+        if c == "press":
+            if w[1] == "Esc" and not self.menu:
+                self.marks.setdefault("PAUSE MENU OPENED", self.elapsed)
+            self.hand = str(self.quick[1]) if w[1] == "ItemSlot2" else self.hand
+        if c == "set" and "Slot" in w[2:3]:
+            return []
+        if c == "set" and w[1] == "#-32":
+            self.combining = w[3]
+            return []
+        if c == "set" and "practicerun" in w[2] and re.search(r"_clock|_camSnap", w[2]):
+            return []
+        return super().answer(w, line)
+
+    def look_up(self, key, w):
+        if key.endswith("RunStart.CoverNow"):
+            self.under -= 1
+            return str(self.under > 0)
+        if key.endswith("GameLoading Now"):
+            self.loads -= 1
+            if self.loads == 0:
+                self.attempt, self.state, self.card = False, "Idle", True   # in a game, the save's
+            return str(self.loads > 0)
+        m = re.match(r"practicerun _actions\[(\d+)\]\.(\w+)", key)
+        if m:
+            what = sorted(self.marks)[int(m.group(1))]
+            return '"%s"' % what if m.group(2) == "Upper" else str(self.marks[what])
+        more = {"runstab _nav.OnList": str(self.on_list), "camera Transform.eulerAngles": "(%.1f, %.1f, 0.0)" % tuple(self.view), "runmode Ctx.Run.Attempt": str(self.number),
+                "runmode Ctx.RunStart.GameLoadingShown": "False", "runmode _codeSub.text": '"F7 STARTS A NEW RUN"', "runtimer Status": '"%s"' % self.said,
+                "runtimer Run.Recorder.Elapsed": "%.3f" % self.elapsed, "#-31 QuickSelectCombine._isCraft": "True", "#-32 QuickSelectCombine._isCraft": "False",
+                "mainwindow Host.Hotkeys.HoldAfterSeconds.Value": "30", "practicerun _recFiles.Count": str(len(self.files)),
+                "practicerun _camOn": str(self.cam_on), "practicerun _actions.Count": "1" if "mark" in self.wrong else "2",
+                "static:TheForest.Utils.LocalPlayer Inventory._craftingCog.CanCraft": str(len(self.mat) in (3, 5)),
+                "static:TheForest.Utils.LocalPlayer Inventory._quickSelectItemIds[1]": str(self.quick[1]),
+                "static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId": self.hand,
+                "static:ForestOverlay.Core.PracticePack Loaded": str(self.is_practice)}
+        return more[key] if key in more else super().look_up(key, w)
+
+    def called(self, w, line):
+        m, where = w[2], w[2].split(".")[-1]
+        if where == "AddItem" and "Inventory" in m:
+            self.found += int(w[3]) in self.round.LISTED and not ("list" in self.wrong and w[3] == "63")
+        elif where == "FoundNow":
+            return ["FoundNow() returned %d" % self.found]
+        elif where == "Add" and "Cog" in m:
+            self.mat.append(int(w[3]))
+        elif where == "DoCraft":
+            if len(self.mat) == 5:
+                self.done()
+            else:
+                self.marks["CRAFTED AXE"] = self.elapsed
+            self.mat = []
+        elif where == "SetItemAsQuickSlot":
+            self.quick[int(w[3])] = int(self.combining)
+        elif where == "AbortRun":
+            self.said = "The run is over. The next run starts with a new game." if not self.attempt else "Run aborted."
+            self.attempt, self.state = False, "Idle"
+        elif where == "LoadSlotWithoutMenu":
+            self.loads = 4
+            return ["LoadSlotWithoutMenu() returned null"]
+        elif where == "Add" and "_recFiles" in m:
+            self.files.append(w[3])
+        elif where == "RemoveAt":
+            self.files.pop(int(w[3]))
+        elif where == "WatchRecording":
+            self.cam_on = self.files[int(w[3])].endswith("watched.fpk")
+        elif where == "EndReplayCamera":
+            self.cam_on = False
+        elif where == "OpenCategory":
+            self.on_list = False
+        elif where in ("CheckForValidRecipe", "Equip"):
+            pass
+        else:
+            return super().called(w, line)
+        return []
+
+    def real(self, *a):
+        if a[0] == "move":
+            self.view[1] += 5 if "turn" in self.wrong else 0
+        elif a[0] == "key" and (self.elapsed < 30 or a[3] > 1 or "tap" in self.wrong):
+            self.begin(self.cat)
+
+
 class Played(unittest.TestCase):
     stand_in, number = StandIn, "5"
 
@@ -927,11 +1048,38 @@ class Menus(Timer):
             self.assertIn(step, failed, wrong + "\n" + text)
 
 
+class Runs(Menus):
+    """Round 2, its local site left out."""
+    stand_in, number = RunGame, "2"
+    test_round_1_on_a_game_as_it_should_be = test_round_1_sees_what_is_wrong = None
+
+    def play(self, *wrong, args=(), running=False):
+        deploy = lambda files: setattr(self.game, "is_practice", files == "both")
+        with mock.patch.object(P, "deploy", deploy), mock.patch.object(E, "load_slot"):
+            return super().play(*wrong, args=args, running=running)
+
+    def test_round_2_on_a_game_as_it_should_be(self):
+        game, text, code = self.play()
+        self.assertEqual(code, 0, text)
+        self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM|note)")
+        self.assertEqual(game.files, [])
+        game, text, code = self.play(args=["--alone"])
+        self.assertEqual(code, 0, text)
+
+    def test_round_2_sees_what_is_wrong(self):
+        for wrong, step, args in (("list", "2c", ["2"]), ("slow", "6c", ["3", "6"]), ("mark", "7b", ["2", "3", "6", "7"]),
+                                  ("turn", "1ma", ["1m", "--alone"]), ("tap", "4b", ["4", "--alone"])):
+            failed, text = self.failing(wrong, args=["--only"] + args)
+            self.assertIn(step, failed, wrong + "\n" + text)
+
+
 for name in [n for n in dir(Timer) if n.startswith("test_round_6")]:
     setattr(Menus, name, None)
+    setattr(Runs, name, None)
 for name in [n for n in dir(Played) if n.startswith("test_")]:   # the machinery's own tests run on round 5 alone
     setattr(Timer, name, None)
     setattr(Menus, name, None)
+    setattr(Runs, name, None)
 
 
 class Lines(unittest.TestCase):
