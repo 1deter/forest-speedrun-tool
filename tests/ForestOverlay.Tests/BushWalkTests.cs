@@ -243,6 +243,8 @@ namespace ForestOverlay.Tests
             g.T = 5f;
             g.Play(1f);
             Assert.Equal(0f, g.Angle);
+            g.Play(4.5f);
+            Assert.True(g.Angle > 4f, "it lies: " + g.Angle);
         }
 
         [Fact]

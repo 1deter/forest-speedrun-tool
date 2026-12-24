@@ -125,9 +125,7 @@ namespace ForestOverlay.Game
         /// The replay is over: it walks out of its bush, which stands up by itself.
         public void Clear()
         {
-            _failed = false;
-            _met.Clear();
-            _metKind.Clear();
+            _failed = false;                // _met stays: another run's replay may come into the same bush at once
             _walk.Reset(Time.fixedTime);
             if (_on != null) Leave();
         }
