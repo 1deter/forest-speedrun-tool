@@ -1,0 +1,7 @@
+using System; using System.Reflection; using UnityEngine; using ForestOverlay.Game;
+public static class Go1 {
+  const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+  static object L(string n){ var t=GameBridge.FindGameType("TheForest.Utils.LocalPlayer"); var f=t.GetField(n,B); if(f!=null) return f.GetValue(null); return t.GetProperty(n,B).GetValue(null,null); }
+  // to a place, turned; no practice file needed
+  public static string To(float x,float y,float z,float yaw){ BuildProbe.Stand(x,z,yaw); var me=(Transform)L("Transform"); me.position=new Vector3(x,y,z); return "ok"; }
+}
