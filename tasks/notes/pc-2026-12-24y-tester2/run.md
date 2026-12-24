@@ -20,3 +20,8 @@ The dearest frame of each building, ms (`x_cost.py`; the counter set to 0 before
 
 So one frame per game start, not one per run, and no kind of building is dear. Not tried: a fresh start with the run file alone. Run O's 0.12 ms came after another try in the same game, so a first run after a start may show about 1 ms too.
 Finishing the floor was not measured here (the probe found nothing left to finish); run O finished one, with 0.12 ms as its most.
+
+## T-2328 step 4, the gate: PASS (`x_gate.py`, `x_gw.py`)
+- A spot run (both files in, not an official run): a defensive gate finished at about 5 s, shut at about 8 s, opened at about 12.5 s. Watched: no gate at 2 s, then the gate once; half way round at 8.5 and at 12.9 s, shut and open where the live pictures show it. `1 as models, 0 as boxes`.
+- The swing was started over the bridge (the game's own toggle call, then its state set by hand), not with the key. The wall door was not tried.
+- Logged at the gate's placing: a `NullReferenceException` in the game's `WallDefensiveGateArchitect.InitAdditionTrigger`. The probe placed the gate with no wall to aim at, the likely cause; not checked by hand.
