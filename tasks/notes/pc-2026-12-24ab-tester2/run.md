@@ -24,3 +24,8 @@ Run O (`a-c5e058c8412ae997`) on the local site of this commit, the run's own pag
 - Step 5: hovering says `12.2 s · Wall (blueprint)` and `2:28.1 · Wall (built)` (own page). Nowhere "chunk".
 - Step 6, by the spot's page: v0.24.507's run (1:40.588) has a floor of 21.5 x 12 there now where its `placed` had 6.6 x 6.2.
 - Not seen: a floor that stays a blueprint (every floor finishes itself 0.2 s after the probe puts it down; by hand it could not be placed, see the notes before). Whether its box covers a real floor's logs was not measured beside the game.
+
+## Gate 4: both files PASS, the run file alone still to do
+
+`e2e.py --by tester-2`, both files in: 7/7 passed (launch, restart, timed, restores, tabs, runmode, inventory_fps); slot unchanged, config put back.
+`runmode` there only checks that an official run is refused with the practice file loaded. **Left:** `launch` and `runmode` with the run file alone (needs the local site's address in the config).
