@@ -70,7 +70,10 @@ namespace ForestOverlay.Modules
         public SplitStats StatsNow()
         {
             int rows = SplitRows;
-            return rows > 0 ? SplitStats.Build(Attempts, rows - 1) : null;
+            if (rows <= 0) return null;
+            SplitStats s = SplitStats.Build(Attempts, rows - 1);
+            _l.StatsBuilt(s);   // the practice golds and the website's own best, as ResetSplits adds them
+            return s;
         }
         public float[] Times { get; private set; }
         private float[] _watchTimes = new float[0];   // the watched run's splits so far (replay bar)

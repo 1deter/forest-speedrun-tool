@@ -475,16 +475,14 @@ namespace ForestOverlay.Core
             // the mouse lights the row it moves over; the arrows light theirs
             Vector2 m = WinPx.Mouse;
             Vector2 ms = ScreenMouse();
-            Hot = -1;
             if (list.Contains(m))
             {
                 int slot = (int)((m.y - listTop) / h);
-                Hot = _pick.ItemAt(slot);
                 // moved on the screen, not the page scrolled under it: the runner lit this row
                 if (ms != _lastScreenMouse) _pick.Hover(slot);
             }
-            // the lit row, by the pointer or the arrows (I-1501: the map named the row under the pointer)
-            // (only one the runner lit: at the open the list's own row is the picked one, drawn as picked)
+            // Hot: the lit row, by the pointer or the arrows (I-1501: the map named the row under the
+            // pointer); only one the runner lit (at the open the list's own row is the picked one)
             Hot = _pick.UserLit ? _pick.ItemOfRow(_pick.Cursor) : -1;
             _lastScreenMouse = ms;
 

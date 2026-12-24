@@ -329,6 +329,7 @@ namespace ForestOverlay.Modules
                         : Time.unscaledTime < _cmpMsgUntil ? _cmpMsg
                         : _timer.BoardComparisonNote ?? "";
             float bottom = fy + DropdownMath.BoxH + 15f + _ddExtra;
+            if (note.Length > 0 && _timer != null && ReferenceEquals(note, _timer.BoardComparisonNote)) _boardNoteShown = true;
             if (note.Length > 0)
             {
                 if (_mNoteFor != note || _mNoteK != WinPx.K)

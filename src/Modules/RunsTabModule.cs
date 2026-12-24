@@ -62,6 +62,8 @@ namespace ForestOverlay.Modules
         private OwnRunData _ownNow;          // built after runs the timer's stats do not hold yet
         private int _ownNowFinished = -1;
         private string _ownNowFor;
+        private int _ownNowVersion;
+        private bool _boardNoteShown;        // the tab has drawn "Back to Best: ..." (I-1503)
 
         /// The runner's own numbers for a category's new-game runs (best,
         /// last, average, best segments): null while they are being read
@@ -91,10 +93,11 @@ namespace ForestOverlay.Modules
             // tab's own from every attempt now, once per finished run (I-1502: the best one run behind).
             if (_timer.FinishedRuns != _timer.StatsFinishedRuns)
             {
-                if (_ownNowFinished != _timer.FinishedRuns || _ownNowFor != _timer.LoadedSegmentId)
+                if (_ownNowFinished != _timer.FinishedRuns || _ownNowFor != _timer.LoadedSegmentId || _ownNowVersion != _timer.Stats.Version)
                 {
                     _ownNowFinished = _timer.FinishedRuns;
                     _ownNowFor = _timer.LoadedSegmentId;
+                    _ownNowVersion = _timer.Stats.Version;   // a change in place (the website's best landing)
                     SplitStats now = _timer.StatsNow();
                     _ownNow = now != null ? OwnRunData.From(now) : null;
                 }
@@ -135,7 +138,9 @@ namespace ForestOverlay.Modules
             if (showing && !_wasShowing)
             {
                 _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); TabOpenedNav();
-                if (_timer != null) _timer.ForgetBoardComparisonNote();   // "Back to Best: ..." too (I-1503)
+                // "Back to Best: ..." too once it was on screen (I-1503); one set while the tab was closed still shows
+                if (_timer != null && _boardNoteShown) _timer.ForgetBoardComparisonNote();
+                _boardNoteShown = false;
             }   // a stale line from last time is not shown again
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
