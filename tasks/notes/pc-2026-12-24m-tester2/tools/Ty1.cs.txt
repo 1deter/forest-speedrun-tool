@@ -1,0 +1,13 @@
+using System; using System.Collections.Generic; using System.Reflection; using System.Text; using UnityEngine; using ForestOverlay.Game;
+public class Ty1:MonoBehaviour {
+  const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+  static object G(object o,string n){ if(o==null) return null; Type t=o as Type; object i=t!=null?null:o; if(t==null) t=o.GetType(); for(;t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null) return f.GetValue(i); var p=t.GetProperty(n,B); if(p!=null) return p.GetValue(i,null);} return null; }
+  static void S(object o,string n,object v){ for(var t=o.GetType();t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null){ f.SetValue(o,v); return; } } throw new Exception("no "+n); }
+  static Type T(string n){ return GameBridge.FindGameType(n); }
+  static List<Array> All(){ var l=new List<Array>(); foreach(var m in UnityEngine.Object.FindObjectsOfType(T("GreebleZonesManager"))){ var d=G(m,"_greebleZonesData") as Array; if(d!=null) l.Add(d); } return l; }
+
+  static GameObject Near(string part,float x,float z,out string who){ GameObject b=null; float bd=1e9f; who=""; foreach(var d in All()) foreach(var q in d){ if(q==null) continue; var g=G(q,"GZ") as Component; if(g==null) continue; var ii=G(g,"instances") as GameObject[]; if(ii==null) continue; for(int i=0;i<ii.Length;i++){ var o=ii[i]; if(o==null||!o.activeInHierarchy||!o.name.Contains(part)) continue; var v=o.transform.position; float r=(v.x-x)*(v.x-x)+(v.z-z)*(v.z-z); if(r<bd){ bd=r; b=o; var by=G(q,"_instancesState") as byte[]; who=o.name+" "+v.ToString("F1")+" zone "+g.transform.position.ToString("F0")+"|"+i+" mark "+(by==null?"-":by[i].ToString("X2")); } } } return b; }
+  public static string See(string part,float x,float z){ string w; return Near(part,x,z,out w)==null?"none":w; }
+  public static string Take(string part,float x,float z){ string w; var o=Near(part,x,z,out w); if(o==null) return "none"; foreach(var n in new[]{"PickUp","BushDamage"}) foreach(var c in o.GetComponentsInChildren<Component>(true)) if(c!=null&&c.GetType().Name==n){ var m=c.GetType().GetMethod(n=="PickUp"?"Collect":"Hit",B); m.Invoke(c,n=="PickUp"?null:new object[]{5}); return n+" "+w; } string s=""; foreach(var c in o.GetComponentsInChildren<Component>(true)) if(c!=null) s+=c.GetType().Name+" "; return "no way in "+w+": "+s; }
+  public static string Mark(float zx,float zz,int i){ foreach(var d in All()) foreach(var q in d){ if(q==null) continue; var g=G(q,"GZ") as Component; if(g==null) continue; var v=g.transform.position; if(Mathf.Abs(v.x-zx)<.6f&&Mathf.Abs(v.z-zz)<.6f){ var by=G(q,"_instancesState") as byte[]; return by==null?"-":i<0?BitConverter.ToString(by):by[i].ToString("X2"); } } return "no zone"; }
+}
