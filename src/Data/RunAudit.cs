@@ -231,7 +231,7 @@ namespace ForestOverlay.Data
         }
 
         // The killed enemy's object (docs/game-notes.md, the bodies' and the babies' names), or the kind the game
-        // gives with a hit (EnemyType: regularMale, creepySpiderLady, creepyFat, creepyBaby, read live 2026-12-24).
+        // gives with a hit (EnemyType: regularMale, skinnyFemale, creepyArmsy, creepySpiderLady, creepyFat, creepyBaby, read live).
         // A cannibal is no more than that: the game's kind of one can be left over from another (game-notes, *Cannibal kinds*).
         private static string SayEnemy(string name)
         {

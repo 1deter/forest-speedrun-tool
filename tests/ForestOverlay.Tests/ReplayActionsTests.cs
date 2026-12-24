@@ -74,6 +74,19 @@ namespace ForestOverlay.Tests
             Assert.Equal(list, ReplayMarks.Label(e));
         }
 
+        [Fact]   // T-2329
+        public void HitsThatReadTheSameAreOneMark()
+        {
+            var events = new List<RunEvent>
+            {
+                E(1f, RunAudit.Hit, "regularMale"), E(1f, RunAudit.Hit, "regularMale"), E(2f, RunAudit.Hit, "skinnyFemale"),
+                E(3f, RunAudit.Hit, "creepyArmsy"), E(4f, RunAudit.Hit, null), E(5f, RunAudit.Hit, ""),
+            };
+            var g = new List<ReplayActions.Group>();
+            ReplayActions.Merge(events, g);
+            Assert.Equal(new[] { "HIT BY CANNIBAL \u00d73", "HIT BY ARMSY", "HIT BY AN ENEMY \u00d72" }, g.ConvertAll(m => m.Upper).ToArray());
+        }
+
         [Fact]
         public void AnItemsEventNameIsSaidToo()
         {

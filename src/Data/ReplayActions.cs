@@ -54,9 +54,11 @@ namespace ForestOverlay.Data
             if (g != null) Finish(g);
         }
 
+        // What reads the same is the same: a skinny cannibal's hit after a regular one's.
         private static bool Same(Group g, RunEvent e)
         {
-            return string.Equals(g.Kind, e.Kind ?? "", StringComparison.Ordinal) && string.Equals(g.Detail, e.Detail ?? "", StringComparison.Ordinal);
+            if (!string.Equals(g.Kind, e.Kind ?? "", StringComparison.Ordinal)) return false;
+            return string.Equals(g.Detail, e.Detail ?? "", StringComparison.Ordinal) || string.Equals(RunAudit.Say(g.Kind, g.Detail), RunAudit.Say(e.Kind, e.Detail), StringComparison.Ordinal);
         }
 
         private static void Finish(Group g)
