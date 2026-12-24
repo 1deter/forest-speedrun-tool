@@ -4155,12 +4155,12 @@ built for now". So it is in before 1.0.
 - **`/` is the command line**, the search menu there is. Its bind keeps the
   old search view's id, `panel.search`.
 - **The run file has open, set, hud, do, compare, run, bind / unbind, rebind,
-  alias / unalias and help**: no practice command and no game console command (rule 12).
+  alias / unalias, update, tool, reports and help**: no practice command and no game console command (rule 12).
 - **It is to have "full functionality of the tool via that command-line
   interface"**, for "quickly achieving things without navigating the UI" (the
   author, 2026-12-24). T-2192 lists what the tool does against what can be
-  typed (tasks/notes/T-2192.md) and adds the first part; what needs a choice
-  is in the inbox, I-1253 and I-1257.
+  typed (tasks/notes/T-2192.md) and adds the first part;
+  T-2194 to T-2198 add the rest of that table.
 
 The thread's own calls where the mock left it open, his to change:
 
@@ -4199,6 +4199,17 @@ The thread's own calls where the mock left it open, his to change:
   the page's tick sends at once, as a typed line can be a slip. Two spots of one name have their id behind it.
   The website's list is asked for when one of these is typed, not when the
   line opens.
+- `edit`, `renamespot`, `duplicatespot`, `starthere`, `cleartimes` and
+  `deletespot` (T-2197) are a spot's simple changes; splits, the end and zones
+  stay on the EDIT page, which `edit <spot>` opens: they are placed by looking
+  at them. The last three ask for Enter twice; `cleartimes` and `deletespot`
+  want the spot named, as a blank one could be another than meant. (The
+  thread's call, 2026-12-24, agreed by the coordinator; the author's to change.)
+- `update`, `tool <run | practice>` and `reports` (T-2198) open the page with
+  its question, which is answered there: a restart or a sent report can't be
+  taken back. `update` starts a check at once, as that asks nothing. The Enter
+  that ran the line is no answer until it was let go. The 100% list is `open
+  100% missing` and `open 100% all`. (Same call.)
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.

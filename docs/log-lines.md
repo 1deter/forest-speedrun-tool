@@ -2011,7 +2011,7 @@ Written by PlayerTeleport.cs; warning.
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
 Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Times.cs, PracticeModule.cs, PracticeRunModule.Edit.cs; info / warning.
 
-- info `Practice: '<s.Id>' renamed to '<set>'.`
+- info `Practice: '<s.Id>' renamed to '<name>'.`
 - info `Practice: '<title>' answered BACK, nothing changed.`
 - info `Practice: <row> is <..> on '<s.Name>'.`
 - info `Practice: <row> is <word> on '<ask.Name>', its zone replaced.`
@@ -3663,7 +3663,7 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - info `Update: download v<_checker.LatestVersion> (<by><..>).`
 - info `Update: relaunch route - <..>`
 - info `Update: restart box closed (<by>), nothing changed.`
-- info `Update: restart box opened, a run or the timer is going.`
+- info `Update: restart box opened<..>`
 - warning `Update: restart failed - <ex.Message>`
 - info `Update: restarting the game to install v<_checker.LatestVersion> (<by>).`
 

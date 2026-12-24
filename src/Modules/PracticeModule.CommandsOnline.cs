@@ -16,25 +16,25 @@ namespace ForestOverlay.Modules
             set.Add(this, 160, Feature.Online, new CommandDef
             {
                 Name = "downloadspot", Does = "Download an online spot", Keywords = "online website get",
-                Args = delegate { return OnlineArg(Downloadable, OnlineHint(), "No online spot to download"); },
+                Args = delegate { return SpotArg(Downloadable, null, OnlineHint(), "No online spot to download"); },
                 Run = DownloadTyped,
             });
             set.Add(this, 161, Feature.Online, new CommandDef
             {
                 Name = "sendspot", Does = "Put a spot online", Keywords = "online website share upload", Wipes = "Sends the spot and its saved runs to the website",
-                Args = delegate { return OnlineArg(Sendable, "", "No timed spot of this runner"); },
+                Args = delegate { return SpotArg(Sendable, BlankIsHere, "", "No timed spot of this runner"); },
                 Run = SendTyped,
             });
             set.Add(this, 162, Feature.Online, new CommandDef
             {
                 Name = "removespot", Does = "Remove a downloaded spot", Keywords = "online copy delete", Wipes = "Removes the downloaded copy and its start",
-                Args = delegate { return OnlineArg(Copies, "", "No downloaded spot"); },
+                Args = delegate { return SpotArg(Copies, null, "", "No downloaded spot"); },
                 Run = RemoveTyped,
             });
             set.Add(this, 163, Feature.Online, new CommandDef
             {
                 Name = "deleteonline", Does = "Take a spot off the website", Keywords = "online website spot remove", Wipes = "Deletes the spot and all its runs on the website",
-                Args = delegate { return OnlineArg(Deletable, OnlineHint(), "No spot of this runner online"); },
+                Args = delegate { return SpotArg(Deletable, null, OnlineHint(), "No spot of this runner online"); },
                 Run = DeleteTyped,
             });
         }
@@ -43,16 +43,17 @@ namespace ForestOverlay.Modules
 
         private delegate void Listing(List<string> names, List<string> ids, List<string> infos);
 
+        // `blank`: what the name left out means, null when it can't be.
         // `asking`: the website's list is not here yet, and why ("" it is, or is not needed).
-        private List<CommandArg> OnlineArg(Listing list, string asking, string none)
+        private List<CommandArg> SpotArg(Listing list, string blank, string asking, string none)
         {
-            bool any = Any(list), optional = list == Sendable;
+            bool any = Any(list);
             if (asking.Length > 0) none = asking;
             return new List<CommandArg>
             {
                 new CommandArg("spot", ArgKind.Pick)
                 {
-                    Optional = optional, Hint = !any ? none : optional ? "Blank: the spot you are on" : "",
+                    Optional = blank != null, Hint = !any ? none : blank ?? "",
                     Values = delegate { List<string> ids; return Listed(list, out ids); },
                     NoMatch = any ? null : none,
                 },
@@ -74,7 +75,7 @@ namespace ForestOverlay.Modules
 
         private List<CommandValue> Listed(Listing list, out List<string> ids)
         {
-            if (_community != null) _community.WebEnsureFresh();
+            if (_community != null && (list == Downloadable || list == Deletable || list == Sendable)) _community.WebEnsureFresh();
             List<string> names = new List<string>(), infos = new List<string>();
             ids = new List<string>();
             list(names, ids, infos);
@@ -182,7 +183,7 @@ namespace ForestOverlay.Modules
             Segment s = a.Count > 0 ? OwnById(IdOf(Sendable, a[0])) : TargetSpot;
             if (s == null) return CommandOutcome.Not(not, a.Count > 0 ? "that spot is gone" : NoticeRules.PickSpotFirst);
             if (SegmentLibrary.IsCommunity(s)) return CommandOutcome.Not(not, "it is a downloaded one");
-            if (!MayBeOnSite(s, IsFullRun(s))) return CommandOutcome.Not(not, "a full run is not an online spot");
+            if (!MayBeOnSite(s, IsFullRun(s))) return CommandOutcome.Not(not, s.CopyOfRun.Length > 0 ? "a copy of a full run can't go online" : "a full run can't go online");
             if (_upload == null) return CommandOutcome.Not(not, "sending is not there, see the log");
             if (_community != null && _community.WebSpotById(s.Id) != null) return CommandOutcome.Not(not, "it is online already");
             string said;

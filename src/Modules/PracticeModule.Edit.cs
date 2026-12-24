@@ -225,12 +225,17 @@ namespace ForestOverlay.Modules
             }
             else if (MenuRows.TextRow(x, ref y, w, k, NameText, s.Name, 60, false, out set) && set.Length > 0 && set != s.Name)
             {
-                Ctx.Log.LogInfo("Practice: '" + s.Id + "' renamed to '" + set + "'.");
-                s.Name = set;
-                _regroupAt = Time.realtimeSinceStartup + 0.6f;
-                Touch();
+                Rename(s, set);
             }
             return y;
+        }
+
+        private void Rename(Segment s, string name)
+        {
+            Ctx.Log.LogInfo("Practice: '" + s.Id + "' renamed to '" + name + "'.");
+            s.Name = name;
+            _regroupAt = Time.realtimeSinceStartup + 0.6f;
+            Touch(s);
         }
 
         private float DrawGroupPart(float x, float y, float w) { return DrawGroupRow(y, w, EditLook, _edSpot, _edFull); }

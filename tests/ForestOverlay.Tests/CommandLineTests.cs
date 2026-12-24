@@ -102,6 +102,22 @@ namespace ForestOverlay.Tests
             }
         }
 
+        [Fact]
+        public void ASpotThenItsNewName()
+        {
+            string[] spots = { "Labskip", "Cave 6", "Cave 6 skip" };
+            List<string> got = null;
+            CommandDef def = Def("renamespot", new List<CommandArg> { CommandArg.Words("spot", spots, null), new CommandArg("name", ArgKind.Text) }, a => { got = a.ToList(); return CommandOutcome.Quiet; });
+            CommandReader r = new CommandReader(new List<CommandDef> { def }, null);
+            Assert.True(CommandRunner.Run("renamespot Labskip Lab late", () => r, false, new List<CommandOutcome>()));
+            Assert.Equal(new[] { "Labskip", "Lab late" }, got);
+            Assert.True(CommandRunner.Run("renamespot \"Cave 6\" skip it", () => r, false, new List<CommandOutcome>()));
+            Assert.Equal(new[] { "Cave 6", "skip it" }, got);
+            Assert.True(CommandRunner.Run("renamespot \"Cave 6 skip\" In", () => r, false, new List<CommandOutcome>()));
+            Assert.Equal(new[] { "Cave 6 skip", "In" }, got);
+            Assert.False(CommandRunner.Run("renamespot Labskip", () => r, false, new List<CommandOutcome>()));
+        }
+
         // --- reading --------------------------------------------------------------------------
 
         [Fact]
