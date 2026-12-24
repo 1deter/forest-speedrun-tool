@@ -12,9 +12,10 @@ namespace ForestOverlay.Game
     // `go` of the fire marker's spawner, read from the copy before its
     // scripts are stripped) under the copy's own marker. It runs none of
     // the game's scripts: it is instantiated under an inactive holder (no
-    // Awake), every MonoBehaviour and collider on it is switched off, then
-    // it is put under the marker. What is left is its particles and its
-    // light. Its sound is not made here (the run's sounds are the sound
+    // Awake) and stripped there like a copy (ArmsReplica.Strip: scripts,
+    // colliders, bodies, sound sources go), then put under the copy's top
+    // object and moved to the marker each frame. What is left is its
+    // particles and its light. Its sound is not made here (the run's sounds are the sound
     // recorder's).
     // ------------------------------------------------------------------
     public static class ActorFlames
@@ -25,7 +26,6 @@ namespace ForestOverlay.Game
             public Transform At;
             public GameObject Prefab;
             public GameObject Flame;
-            public bool Woke;   // the marker was off and is switched on for the flame
         }
 
         private static GameObject _nursery;
@@ -53,45 +53,74 @@ namespace ForestOverlay.Game
             catch (Exception) { return null; }
         }
 
-        /// Flames on or off at a copy's markers.
-        public static void Set(Marker[] markers, bool on)
+        /// Flames that could not be made since the last look (the replay's end logs them), and the last reason.
+        public static int Failures;
+        public static string LastFailure = "";
+
+        /// Each frame a copy burns: its flames go where the markers are (the game's follow the
+        /// marker's place only, not the bone's turn).
+        public static void Follow(Marker[] markers)
         {
             for (int i = 0; i < markers.Length; i++)
             {
                 Marker m = markers[i];
+                if (m.Flame != null && m.At != null) m.Flame.transform.position = m.At.position;
+            }
+        }
+
+        /// Flames on or off at a copy's markers; `holder` is the copy's own top object.
+        public static void Set(Marker[] markers, bool on, Transform holder)
+        {
+            for (int i = 0; i < markers.Length; i++)
+            {
+                Marker m = markers[i];
+                GameObject flame = null;
                 try
                 {
                     if (!on)
                     {
                         if (m.Flame != null) UnityEngine.Object.Destroy(m.Flame);
                         m.Flame = null;
-                        if (m.Woke && m.At != null) m.At.gameObject.SetActive(false);
-                        m.Woke = false;
                         continue;
                     }
-                    if (m.Flame != null || m.At == null || m.Prefab == null) continue;
-                    // The marker is off on a body that does not burn; on the copy it carries no script any more.
-                    if (!m.At.gameObject.activeSelf) { m.At.gameObject.SetActive(true); m.Woke = true; }
+                    if (m.Flame != null || m.At == null || m.Prefab == null || holder == null) continue;
                     if (_nursery == null)
                     {
                         _nursery = new GameObject("ForestOverlay replay flames (off)");
                         _nursery.SetActive(false);
                         UnityEngine.Object.DontDestroyOnLoad(_nursery);
                     }
-                    // Under the inactive holder nothing of it wakes; its scripts go off before it does.
-                    GameObject flame = UnityEngine.Object.Instantiate(m.Prefab, _nursery.transform) as GameObject;
+                    // Under the inactive holder nothing of it wakes, and everything that could
+                    // is taken off there (a script that is only switched off still gets its Awake
+                    // when its object goes active): the copies' own strip, which leaves
+                    // transforms, renderers, particle systems and lights. A flame that keeps
+                    // anything else is not shown.
+                    flame = UnityEngine.Object.Instantiate(m.Prefab, _nursery.transform) as GameObject;
                     if (flame == null) continue;
-                    MonoBehaviour[] scripts = flame.GetComponentsInChildren<MonoBehaviour>(true);
-                    for (int k = 0; k < scripts.Length; k++) if (scripts[k] != null) scripts[k].enabled = false;
-                    Collider[] cols = flame.GetComponentsInChildren<Collider>(true);
-                    for (int k = 0; k < cols.Length; k++) if (cols[k] != null) cols[k].enabled = false;
-                    flame.transform.SetParent(m.At, false);
-                    flame.transform.localPosition = Vector3.zero;
-                    flame.transform.localRotation = Quaternion.identity;
+                    ArmsReplica.Strip(flame);
+                    int left = ArmsReplica.Remaining(flame);
+                    if (left > 0)
+                    {
+                        Failures++;
+                        LastFailure = m.Prefab.name + ": " + left + " component(s) could not be taken off";
+                        UnityEngine.Object.Destroy(flame);
+                        m.Prefab = null;   // not tried again on this copy
+                        continue;
+                    }
+                    // As the game's flame: in the world beside the body, at the marker's place
+                    // (Follow, each frame), with the prefab's own turn and size.
+                    flame.transform.SetParent(holder, false);
+                    flame.transform.position = m.At.position;
                     if (!flame.activeSelf) flame.SetActive(true);
                     m.Flame = flame;
                 }
-                catch (Exception) { }
+                catch (Exception e)
+                {
+                    Failures++;
+                    LastFailure = e.GetType().Name + ": " + e.Message;
+                    if (flame != null && m.Flame == null) UnityEngine.Object.Destroy(flame);   // none is left under the holder
+                    m.Prefab = null;
+                }
             }
         }
     }

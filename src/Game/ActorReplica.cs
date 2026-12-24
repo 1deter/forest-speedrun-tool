@@ -333,14 +333,18 @@ namespace ForestOverlay.Game
         /// object at each of the body's fire markers, its scripts off (ActorFlames).
         public void Burn(bool on)
         {
-            if (on == _burning || _fire == null) return;
-            _burning = on;
-            ActorFlames.Set(_fire, on);
+            if (_fire == null) return;
+            if (on != _burning)
+            {
+                _burning = on;
+                ActorFlames.Set(_fire, on, Holder != null ? Holder.transform : null);
+            }
+            if (on) ActorFlames.Follow(_fire);
         }
 
         public void Destroy()
         {
-            if (_fire != null) ActorFlames.Set(_fire, false);
+            if (_fire != null) ActorFlames.Set(_fire, false, null);
             _burning = false;
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
