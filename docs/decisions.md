@@ -3728,6 +3728,13 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
+- **A load puts the food on a fire back as it was** (T-2296, I-1207): the save has a
+  fire's fuel but not the food on it, so a start state's meat burnt from RESTART to
+  RESTART. The capture writes it down itself (`Game/FoodKeeper`, header line `food`).
+  A piece told by name and place, as it has no id in the save. What has cooked too far
+  is put on anew by the game's own method: its look has no way back. A Full load does the
+  same, or the first attempt would differ from the next. Left out: pots of stew, racks
+  (their food is in the save). Builders' call, not the author's word.
 - **The watcher's own fires, food and collectors stand still under a replay**
   (T-2150, T-2151, I-1190, I-1210): the game's time runs on, and a replay's rain is the
   game's own, so whatever goes by them and is saved would differ afterwards. Held where

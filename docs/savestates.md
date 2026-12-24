@@ -594,6 +594,23 @@ keeps its current fuel, not the captured one; a built fire burnt out before
 the capture and lit again since gets the unlit model, not the burnt one; a
 cannibal's burnt skin is not put back.
 
+The food on fires comes back as it was at the capture (T-2296, I-1207,
+`Game/FoodKeeper`): the fuel is in the save, the food is not (PC, 2026-12-24).
+The capture writes a `food` header line (Data/FireFood): each `Cook` beside a
+`Fire2`, its place, decay, raw / cooked / burnt, seconds on the fire and which
+of its two calls were to come; empty when none was. A frame after LoadNow, and
+after a Full load:
+- a piece still there (same name, within 5 cm) and no further than then gets
+  its age back and its calls anew, as the game's own load sets them; one
+  captured cooked or burnt is taken there by the game's own call;
+- one cooked, burnt, moved or eaten since is put on anew through
+  `Fire2.SpawnFoodPrefab`, at its captured place and turn;
+- one put on since is taken off.
+A file with no `food` line leaves it all alone. The log says `FoodKeeper:
+<what>: food on fires: N as old as at the capture, N put on anew, N taken off`.
+Not in it: food on a drying rack (in the save, the game's own load sets its
+age; one whose look changed since is not checked) and pots of stew.
+
 A kept animal's health, hurt skin and poison (T-0425; game-notes *An
 animal's health, hurt skin and poison*; `animalHealth` is not in the save).
 The capture writes an `animals` header line (Data/AnimalStates,

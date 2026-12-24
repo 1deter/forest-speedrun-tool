@@ -61,6 +61,7 @@ namespace ForestOverlay.Modules
         private AreaKeeper _area;
         private NatureKeeper _nature;
         private FireKeeper _fire;
+        private FoodKeeper _food;
         private AnimalKeeper _animals;
         private GreebleKeeper _greebles;
         private BreakableKeeper _breakables;
@@ -254,6 +255,7 @@ namespace ForestOverlay.Modules
             _nature = new NatureKeeper(ctx.Log);
             _nature.Install(OverlayPlugin.PluginGuid);
             _fire = new FireKeeper(ctx.Log);
+            _food = new FoodKeeper(ctx.Log);
             _fire.Install(OverlayPlugin.PluginGuid);
             _animals = new AnimalKeeper(ctx.Log);
             _greebles = new GreebleKeeper(ctx.Log);
@@ -589,6 +591,7 @@ namespace ForestOverlay.Modules
             public string Bushes = "", Spawned = "", Dropped = "";
             // Null until its step ran: no line rather than "none lit".
             public string Fires;
+            public string Food;
             public string Animals = "";
             public string AnimalPoses = "", AnimalZones = "", AnimalCounts = "";
             public List<string> CutBushes, Chopped, Greebles, Broken;
@@ -695,6 +698,7 @@ namespace ForestOverlay.Modules
                     p.CutBushes = _nature.CaptureCuts();
                     p.Chopped = _nature.CaptureChopped();
                     p.Fires = _fire.Capture();
+                    p.Food = _food.Capture();
                     p.Animals = _animals.Capture();
                     _animals.CaptureSpawns(out p.AnimalPoses, out p.AnimalZones, out p.AnimalCounts);
                     break;
@@ -820,6 +824,7 @@ namespace ForestOverlay.Modules
                 f.Dropped = dropped;
                 f.CutBushes = cutBushes;
                 f.Fires = p.Fires;
+                f.Food = p.Food;
                 f.Animals = p.Animals;
                 f.AnimalPoses = p.AnimalPoses; f.AnimalZones = p.AnimalZones; f.AnimalCounts = p.AnimalCounts;
                 f.Chopped = chopped;
@@ -1273,6 +1278,8 @@ namespace ForestOverlay.Modules
                 // Fire lit since the capture (FireKeeper, T-0419): before the
                 // bushes come back, so a copy never meets a live fire.
                 string fireNote = r.Ok ? _fire.Restore(file != null ? file.Bushes : "", file != null ? file.Fires : null) : "";
+                // How long the food on them had cooked is not in the save.
+                if (r.Ok && file != null) Ctx.Runner.StartCoroutine(Late(_food.Restore(file.Food, what)));
                 RestoreGarbage.Mark("fire");
                 // A kept animal's health, hurt skin and poison (T-0425);
                 // after the fire put-out, same world and launch only.
@@ -2373,6 +2380,8 @@ namespace ForestOverlay.Modules
                 catch (Exception ex) { stalagmites = "stalagmites: failed (" + ex.Message + ")"; }
                 Ctx.Log.LogInfo("Savestate after the load: " + (stalagmites.Length > 0 ? stalagmites : "stalagmites: nothing to do") + " (" + late + " broken as they spawned in the load).");
             }
+            // The save has none of the food on fires (FoodKeeper).
+            Ctx.Runner.StartCoroutine(Late(_food.Restore(f.Food, "after the load")));
             // A load builds the weather afresh (clear); the capture's back.
             string weatherNote = _weather.Restore(f.Weather);
             if (weatherNote.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + weatherNote + ".");

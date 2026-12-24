@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    public class FireFoodTests
+    {
+        private static FireFood.Piece At(float x, string name = "MeatCook", char state = FireFood.Raw)
+        {
+            return new FireFood.Piece { Place = new Vector3(x, 76.25f, -4.5f), Turn = new Vector3(0f, 120.5f, 0f), Decay = 2, State = state, Age = 2.625f, Calls = 3, Name = name };
+        }
+
+        [Fact]
+        public void ALineComesBackAsItWasAndIgnoresCulture()
+        {
+            var old = System.Threading.Thread.CurrentThread.CurrentCulture;
+            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+            try
+            {
+                string line = FireFood.Write(new List<FireFood.Piece> { At(431.125f), At(2f, "Rabbit Cook", FireFood.Burnt) });
+                List<FireFood.Piece> back = FireFood.Parse(line);
+                Assert.Equal(2, back.Count);
+                Assert.Equal(431.125f, back[0].Place.x);
+                Assert.Equal(120.5f, back[0].Turn.y);
+                Assert.Equal(2, back[0].Decay);
+                Assert.Equal(FireFood.Raw, back[0].State);
+                Assert.Equal(2.625f, back[0].Age);
+                Assert.Equal(FireFood.CookedToCome | FireFood.BurntToCome, back[0].Calls);
+                Assert.Equal("Rabbit Cook", back[1].Name);
+                Assert.Equal(FireFood.Burnt, back[1].State);
+            }
+            finally { System.Threading.Thread.CurrentThread.CurrentCulture = old; }
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("nonsense;1,2|3")]
+        [InlineData("1,2,3|0,0,0|0|x|1|3|Meat")]
+        [InlineData("1,2,3|0,0,0|0|r|NaN|3|Meat")]
+        [InlineData("1,2,3|0,0,0|0|r|-1|3|Meat")]
+        [InlineData("1,2,3|0,0,0|0|r|1|3|")]
+        public void WhatCannotBeReadIsLeftOut(string line) { Assert.Empty(FireFood.Parse(line)); }
+
+        [Fact]
+        public void ANameThatWouldBreakTheLineIsLeftOut()
+        {
+            Assert.Equal("", FireFood.Write(new List<FireFood.Piece> { At(1f, "a;b"), At(1f, "a|b"), At(1f, "") }));
+        }
+
+        [Fact]
+        public void APieceIsToldByNameAndPlaceTheNearestFirst()
+        {
+            List<FireFood.Piece> wanted = new List<FireFood.Piece> { At(1f), At(1.04f), At(5f) };
+            List<FireFood.Piece> live = new List<FireFood.Piece> { At(1.041f), At(1.001f), At(5f, "FishCook"), At(5.2f) };
+            Assert.Equal(new[] { 1, 0, -1 }, FireFood.Match(wanted, live));
+            Assert.Empty(FireFood.Match(new List<FireFood.Piece>(), live));
+            Assert.Equal(new[] { 0, -1 }, FireFood.Match(new List<FireFood.Piece> { At(1f), At(1f) }, new List<FireFood.Piece> { At(1f) }));
+        }
+
+        [Fact]
+        public void FoodOnlyGoesOnFromRawToBurnt()
+        {
+            Assert.True(FireFood.CanBecome(FireFood.Raw, FireFood.Raw));
+            Assert.True(FireFood.CanBecome(FireFood.Raw, FireFood.Burnt));
+            Assert.True(FireFood.CanBecome(FireFood.Cooked, FireFood.Burnt));
+            Assert.False(FireFood.CanBecome(FireFood.Cooked, FireFood.Raw));
+            Assert.False(FireFood.CanBecome(FireFood.Burnt, FireFood.Cooked));
+        }
+
+        [Fact]
+        public void ACallHasWhatItHadLeftAndNeverNothing()
+        {
+            Assert.Equal(22.5f, FireFood.Left(25f, 2.5f), 3);
+            Assert.Equal(0.01f, FireFood.Left(25f, 30f), 3);
+        }
+
+        [Fact]
+        public void TheNoteSaysNothingWhenThereWasNothing()
+        {
+            Assert.Equal("", FireFood.Describe(0, 0, 0, 0));
+            Assert.Equal("food on fires: 1 as old as at the capture, 2 put on anew, 1 taken off", FireFood.Describe(1, 2, 1, 0));
+            Assert.EndsWith("1 not put back (no such fire or food here)", FireFood.Describe(0, 0, 0, 1));
+        }
+    }
+}

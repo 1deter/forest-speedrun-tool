@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-348 prefixes from 1882 log calls.
+349 prefixes from 1887 log calls.
 
 ## `ActionRecorder`
 
@@ -807,6 +807,17 @@ Meaning: The player controller is not in the scene yet; binding retries.
 Written by GameBridge.cs; warning.
 
 - warning `FirstPersonCharacter not found yet - will keep retrying.`
+
+## `FoodKeeper`
+
+Meaning: The food on fires after a RESTART, Quick load or Full load (T-2296): how many pieces got the age they had at the capture, were put on anew (cooked, burnt or eaten since) or taken off (put on since); a warning when the game's names were not found or a step failed.
+Written by FoodKeeper.cs; info / warning.
+
+- info `FoodKeeper: <what>: <note>.`
+- warning `FoodKeeper: <what>: food not put back: <ex.Message>`
+- warning `FoodKeeper: <what>: the age of <..> not set: <ex.Message>`
+- warning `FoodKeeper: capture failed: <ex.Message>`
+- warning `FoodKeeper: not found:<missing> - the food on fires is not put back.`
 
 ## `ForestOverlay`
 

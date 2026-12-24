@@ -40,7 +40,7 @@ namespace ForestOverlay.Game
         private static readonly KnownOnes<MonoBehaviour> Food = new KnownOnes<MonoBehaviour>(), Effigies = new KnownOnes<MonoBehaviour>(), Spawners = new KnownOnes<MonoBehaviour>();
         private static StandStill _playing;     // the one whose replay plays, for the spawners' calls
         private static ManualLogSource _log;
-        private static bool _said;
+        private static bool _said, _noted;
 
         // A moment kept in a field, moved without garbage: this runs every frame.
         private sealed class Stamp
@@ -108,6 +108,7 @@ namespace ForestOverlay.Game
                 Patch(PartTable.FindType("CookStew"), "UpdateCookController", anew, ref missing);
                 string searched = "";
                 _foodNoted = Patch(_food, "Start", Prefix("NoteFood"), ref searched);
+                _noted = _foodNoted;
                 _effigiesNoted = Patch(_effigy, "Awake", Prefix("NoteEffigy"), ref searched);
                 _spawnersNoted = Patch(_animals, "callSpawnCreatures", Prefix("NoteSpawner"), ref searched);
                 SceneManager.sceneLoaded += OnLoaded;
@@ -125,6 +126,7 @@ namespace ForestOverlay.Game
             SceneManager.sceneUnloaded -= OnUnloaded;
             Calls.Clear();
             Food.Clear();
+            _noted = false;
             Effigies.Clear();
             Spawners.Clear();
             _steps.Uninstall();
@@ -304,6 +306,14 @@ namespace ForestOverlay.Game
                     if (all[i].IsInvoking(calls[k])) { Calls.Owes(all[i], calls[k], now); n++; }
             return n;
         }
+
+        // --- for Game/FoodKeeper --------------------------------------------------------
+
+        /// All food there is, into `into`: as noted, or searched for where the note could not be hooked.
+        public static void FoodNow(List<MonoBehaviour> into, Type cook) { Find(_noted, Food, cook, into); }
+
+        /// Its calls are about to be set anew: what a replay put off counts no more.
+        public static void ForgetCalls(MonoBehaviour food) { Calls.Forget(food); }
 
         // --- the game's own moments --------------------------------------------------------
 
