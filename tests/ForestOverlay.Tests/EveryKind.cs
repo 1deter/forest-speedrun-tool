@@ -95,7 +95,7 @@ namespace ForestOverlay.Tests
             sb.Append("ha|1|196/|1087174470|0.25|1.50000\nhm|1|-1708|0.1|0.2|-0.3|00000001ffff0000\nhv|1.3|Films/tape 1\nhv|2|\n");
             sb.Append("uc|26|/AlwaysOnHud#0/Buildings#0/DryingRack#0\nul|05 Got Item\nuw|0|0|abcdef01\nus|0|Meat 50%|bar|0.75|120|24|10|-3.5|0|1|0.5|ffee0080\nu|1.000|0|0\nu|2.000|0|\nup|1.000|0|-0.2500|0.1250|2.000\n");
             sb.Append("os|0|0.500|2|3\n");
-            sb.Append("wm|cut|bush|1|2.000|1.000|2.000|3.000\n");
+            sb.Append("wm|cut|bush|1|2.000|1.000|2.000|3.000\nwm|burn|bush|fire,0,8,1|2.000|1.000|2.000|3.000\nwm|flame|Fire|lit|2.000|1.000|2.500|3.000\n");
             sb.Append("nm|0|default|376|0.300|4.500|0.300\nnl|0|MainLog|21|1|1\nnt|0|Cross_Built|1|0.500|1.000|2.000|3.000|0.000|0.000|0.000|1.000\nng|0|0|1.000|2.000|3.000|20+70\nnp|0|0|0|0|0\n");
             for (int i = 0; i < seconds * 2; i++) sb.Append("nk|0|" + F(i / 2.0 + 0.5) + (i % 5 == 4 ? "|-1" : "|0|" + F(r.NextDouble()) + "|0.250|0.000|3|0.000|0.000|0.000|1") + "\n");
             sb.Append("nw|0|0.500|1.000|2.000|3.500|0.000|0.000|0.000|1.000\nnf|0|1\nne|0|" + F(seconds) + "\n");

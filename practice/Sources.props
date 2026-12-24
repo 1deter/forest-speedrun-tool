@@ -110,6 +110,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/StandStill.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BushVisitor.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BurnStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />

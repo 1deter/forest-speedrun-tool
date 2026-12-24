@@ -3609,6 +3609,11 @@ finish counts as a new best.
 - **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
   is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
   of the Take key: else the game may only have unloaded it.
+- **A burning plant is a picture too** (T-2292, new runs; `Game/BurnWatch`, `Game/BurnStage`): the run keeps
+  each flame with its place, start and end and how far the plant has burnt; the replay puts up stripped
+  copies of the game's flame and lends the live plant's renderers the burnt material. Nothing of the
+  watcher's is lit, so nothing spreads or is saved. Ends are looked for each frame, not hooked: there are too many
+  ways out of a fire. A burnt bush's pieces are a row of `Game/PartTable`, as a cut one's.
 - **What hangs on a rack or grows in a garden is in the run as a picture**
   (T-1583; thread's choice): the game makes a copy in that moment, so nothing in
   the watcher's world is it. Meshes and materials by name with their places

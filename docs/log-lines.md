@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1877 log calls.
+348 prefixes from 1881 log calls.
 
 ## `ActionRecorder`
 
@@ -2449,6 +2449,16 @@ Written by FarCells.cs, FarViews.cs; info / warning.
 - warning `Replay far views: GreebleZone.scheduledSpawnIndex not found, a save right after a replay may take plants near you for taken.`
 - info `Replay far views: a save during or right after a replay, <set> plant zone(s) written as they were before it.`
 - warning `Replay far views: plant zones not all kept, <..>: <e.Message>`
+
+## `Replay fires`
+
+Meaning: Bushes, saplings and trees that burn in a run and its replay (T-2292): what the recording watches, how many plants and flames a run holds, and which part of the picture is not shown and why.
+Written by BurnStage.cs, BurnWatch.cs; info / warning.
+
+- info `Replay fires: <plants> plant(s) burn, <found> found here now, with <flames> flame(s)<..>.`
+- warning `Replay fires: <what>.`
+- warning `Replay fires: a look at what burns failed, <..>: <e.Message>`
+- info `Replay fires: watching what burns (<hooks> hook(s))<..>.`
 
 ## `Replay icons`
 

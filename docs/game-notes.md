@@ -4930,6 +4930,15 @@ collider within `FireSpread` m. Who answers:
 - **The player** - `PlayerStats.Burn`: `IsLit`, `PlayerFlames`,
   `InvokeRepeating("HitFire", 0, 3)`, `Invoke("StopBurning", 10)`.
 
+**Burning plants, flame by flame** (IL, tasks/notes/T-2292-answers.md on claude/project-thread-zj7gso, 2026-12-24):
+`Ignite` lights the one of `FirePoints` nearest to the fire; a pass every `SpreadInterval` + 0 to 1 s lets each lit
+point light its nearest unlit one (`BurnPoint`: the pool's flame at the point's `Position`, upright, no parent, no size).
+Each `FireParticle` has fuel of its own and goes back to the pool at once, without a fade. `BurnMaterial`
+replaces the shared material of the `Renderer` beside the `FireDamage` (not if `Structure`), `AdditionalBurnMaterials`
+are more such pairs; `_BurnAmount` is written to their property blocks, used seconds / `FuelSeconds`, up to 0.99.
+`FinishedBurning` is virtual and `FireDamageTree`'s own does not call the base. Lit by a neighbour, a plant keeps its
+scene object, so distance can send its view back half burnt (the fire stops, the used seconds stay on the view).
+
 **After a Quick load** (live: each one captured, lit, restored):
 
 | Lit since the capture | Left by the Quick load |
