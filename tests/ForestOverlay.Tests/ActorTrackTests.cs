@@ -204,6 +204,44 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void FlamesOnABodyAreMarkedWhenTheyStartAndEndAndReadBack()
+        {
+            ActorSet set = new ActorSet();
+            Vector3 p = new Vector3(1f, 2f, 3f);
+            ActorSample s = Sample(5, "mutant_male", p, 0f, 111, 0f, 100);
+            set.Add(0f, new[] { s }, 1, true);
+            set.Add(0.1f, new[] { s }, 1, true);
+            s.Burning = true;
+            set.Add(0.2f, new[] { s }, 1, true);
+            set.Add(0.3f, new[] { s }, 1, true);       // still burning: nothing new
+            s.Burning = false;
+            set.Add(1.2f, new[] { s }, 1, true);
+            ActorTrack a = set.Actors[0];
+            int fire = 0;
+            for (int i = 0; i < a.Marks.Count; i++) if (a.Marks[i].What == ActorMark.Fire) fire++;
+            Assert.Equal(2, fire);
+            Assert.False(a.BurningAt(0.1f));
+            Assert.True(a.BurningAt(0.25f));
+            Assert.True(a.BurningAt(1.1f));
+            Assert.False(a.BurningAt(1.3f));
+
+            Attempt run = RunWithActors();
+            run.Actors = set;
+            Attempt back = AttemptFormat.Parse(AttemptFormat.Write(run).Split('\n'));
+            ActorTrack b = back.Actors.Actors[0];
+            Assert.True(b.BurningAt(0.25f));
+            Assert.False(b.BurningAt(1.3f));
+            Assert.False(b.BurningAt(0.1f));
+
+            // One first seen already burning is marked at its first reading.
+            ActorSet late = new ActorSet();
+            ActorSample t = Sample(6, "mutant_male", p, 0f, 111, 0f, 100);
+            t.Burning = true;
+            late.Add(0.5f, new[] { t }, 1, true);
+            Assert.True(late.Actors[0].BurningAt(0.5f));
+        }
+
+        [Fact]
         public void HealthDeathAndLeavingAreMarked()
         {
             ActorSet set = new ActorSet();

@@ -148,6 +148,7 @@ namespace ForestOverlay.Game
                     _look[i] = ActorLookParts.Parse(look);
                 }
                 r.Dress(look, _look[i]);
+                r.Burn(a.BurningAt(t));
                 float yaw;
                 a.Anim.YawAtTime(t, out yaw);
                 r.Place(p, yaw);

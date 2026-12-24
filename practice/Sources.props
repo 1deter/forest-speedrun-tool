@@ -44,6 +44,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorCast.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ActorFlames.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PropReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PropStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LoosePrefabs.cs" />

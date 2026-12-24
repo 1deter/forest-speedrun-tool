@@ -244,6 +244,7 @@ namespace ForestOverlay.Game
                 string[] keys = ActorSet.RendererKeys(names);
 
                 r.ReadFishTypes(body);
+                r._fire = ActorFlames.Markers(body);
                 ArmsReplica.Strip(body);
                 StripEffects(body);
                 r.Left = ArmsReplica.Remaining(body);
@@ -325,8 +326,22 @@ namespace ForestOverlay.Game
             }
         }
 
+        private ActorFlames.Marker[] _fire;   // where its flames go and what they are, read before the strip
+        private bool _burning;
+
+        /// Flames on the copy, as the run's actor had them at this moment: the game's own flame
+        /// object at each of the body's fire markers, its scripts off (ActorFlames).
+        public void Burn(bool on)
+        {
+            if (on == _burning || _fire == null) return;
+            _burning = on;
+            ActorFlames.Set(_fire, on);
+        }
+
         public void Destroy()
         {
+            if (_fire != null) ActorFlames.Set(_fire, false);
+            _burning = false;
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
             _root = null;
