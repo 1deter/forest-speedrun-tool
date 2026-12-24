@@ -45,7 +45,7 @@ namespace ForestOverlay.Game
         private static Func<object, int> _view;
         private static Func<Vector3> _cursor;
         private static Type _views;
-        private static int _world, _bag, _bookView;
+        private static int _world, _bag, _bookView, _pauseView = int.MinValue;
         private static readonly Dictionary<int, string> ViewNames = new Dictionary<int, string>();
 
         private static PropertyInfo _storage, _ingredients, _recipe;
@@ -59,6 +59,7 @@ namespace ForestOverlay.Game
         /// cursor was last on.
         public static bool BagOpen { get; private set; }
         public static bool AnyOpen { get; private set; }
+        public static bool PauseOpen { get; private set; }
         public static object Inventory { get; private set; }
         public static Behaviour Over { get { return _over; } }
 
@@ -118,6 +119,7 @@ namespace ForestOverlay.Game
             _world = Number("World", ref missing);
             _bag = Number("Inventory", ref missing);
             _bookView = Number("Book", ref missing);
+            _pauseView = Number("Pause", ref missing);
 
             Type input = GameBridge.FindGameType("TheForest.Utils.Input");
             PropertyInfo cursor = input != null ? input.GetProperty("mousePosition", Stat, null, typeof(Vector3), Type.EmptyTypes, null) : null;
@@ -182,7 +184,7 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             _over = null;
-            BagOpen = AnyOpen = false;
+            BagOpen = AnyOpen = PauseOpen = false;
             Inventory = null;
             _set = null;
             _book = null;
@@ -204,7 +206,7 @@ namespace ForestOverlay.Game
         /// RunRecorder.PropSource, at the end of the frame.
         public static void Read(RunRecorder run, float t, bool full)
         {
-            BagOpen = AnyOpen = false;
+            BagOpen = AnyOpen = PauseOpen = false;
             if (_off) return;
             object inv = _inventory();
             if (inv as UnityEngine.Object == null) return;
@@ -228,6 +230,7 @@ namespace ForestOverlay.Game
                 Inventory = inv;
                 BagOpen = bag;
                 AnyOpen = view != _world;
+                PauseOpen = view == _pauseView;
                 ReadMouse(set, t, view != _world);
                 if (bag) ReadHover(set, t); else ClearBag(set, t);
                 if (view == _bookView || _handOn) ReadHand(set, t);
@@ -244,7 +247,7 @@ namespace ForestOverlay.Game
             catch (Exception e)
             {
                 _offFor = set;   // not tried again each frame; what was open does not stay open in the replay
-                _open = BagOpen = AnyOpen = false;
+                _open = BagOpen = AnyOpen = PauseOpen = false;
                 set.Set(t, MenuTrack.View, "");
                 ReadMouse(set, t, false);
                 ClearBag(set, t);

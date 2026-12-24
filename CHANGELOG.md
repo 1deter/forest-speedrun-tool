@@ -9,6 +9,15 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.501 - 2026-12-24
+
+- New: Replays show the runner's pause menu and Options in first person, with the pointer and the values they changed. For runs recorded from this version on. Known: the two colours of Ghost building tint are missing.
+- New: Replays show the game's icons over buildings (house, hammer) as the runner saw them, in first person. For runs recorded from this version on.
+- Changed: In a replay, trees, bushes and small plants near the runner look as they do up close, also away from where you stand. Turn it off with ReplayFarViews in the config file. Known: more than about 400 metres away from you, small plants and some large trees can still be missing.
+- Fixed: After a replay your bombs and arrows have their own upgrades again, not those of the spot's start.
+- Fixed: Entering a cave on foot often freezes the game once instead of twice.
+- Fixed: Taking out an item for the first time in an official run no longer costs a small hitch.
+
 ## v0.24.500 - 2026-12-24
 
 - New: Official runs record how you look and move, so their replay shows the clothes, the item in your hands, jumps, crouches and swings, and the lighter's flame. For runs recorded from this version on.

@@ -34,6 +34,7 @@ on:
       - 'src/Data/MenuTrack.cs'
       - 'src/Data/PromptPicture.cs'
       - 'src/Data/PromptTrack.cs'
+      - 'src/Data/SignTrack.cs'
       - 'src/Data/PropTrack.cs'
       - 'src/Data/ReplayCamera.cs'
       - 'src/Data/ReplayLines.cs'

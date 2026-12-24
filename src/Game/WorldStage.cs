@@ -26,8 +26,8 @@ namespace ForestOverlay.Game
     // old one's renderers are on again before the pool hands it on.
     //
     // A placed pickup (a mushroom) is such a scene object too, and its far
-    // view is a bare model with no PickUp on it. The watcher's own body
-    // decides the view, not the replay's camera, so what the runner took at
+    // view is a bare model with no PickUp on it. Seen from
+    // far off, or with FarViews off, what the runner took at
     // their feet can stand there as the far view (T-1223). So the scene
     // object is what is looked for first; its near view, `High`, names the
     // item. Not where a view holds more than the pickup (berries on a bush):

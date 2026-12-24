@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-344 prefixes from 1841 log calls.
+347 prefixes from 1861 log calls.
 
 ## `ActionRecorder`
 
@@ -1901,11 +1901,10 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: endgame loaded in the background in play - <took>, <_cutsceneFrames> of the frames in a cutscene, <held><gaveUp>.`
 - info `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1).`
 - warning `Performance: <missing> not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).`
-- info `Performance: asset clean-up merged into the one running<..>.`
+- info `Performance: asset clean-up merged into the one running.`
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
 - info `Performance: building removals - <_navWaveRemovals> at once recalculated in <_navWaveBatches> places instead of one area of <..> x <..> m.`
 - warning `Performance: clearing the old 30 Hz physics switch failed: <ex.Message>`
-- info `Performance: one more asset clean-up - a scene unloaded while the merged one ran.`
 - info `Performance: skipped a cave entry's asset clean-up (<..> this session).`
 - info `Performance: skipped the endgame-animation asset clean-up at load (<AnimSweepsSkipped> this session).`
 - info `Performance: the old cave-surface switch (on by default before v0.24.402) is gone - the ground is drawn in caves again; 'Caves: don't draw the ground' is off.`
@@ -2400,9 +2399,11 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 
 - warning `Replay cards: not shown, <..>: <e.Message>`
 - warning `Replay cards: off, a frame failed: <..>: <e.Message>`
+- warning `Replay cards: <..> not shown, a copy failed: <..>: <e.Message>`
 - warning `Replay cards: not shown, not found in the game: its interface.`
 - warning `Replay cards: the game has no '<kind>' here, the runner's are not shown.`
-- warning `Replay cards: the lines at the bottom left are not shown, a copy failed: <..>: <e.Message>`
+- info `Replay cards: the pause menu's options pages were not found.`
+- warning `Replay cards: the pause menu's panels may lie in the wrong order.`
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
 - info `Replay cards: HudGui's fields on no card: <s>.`
@@ -2410,6 +2411,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: off for this run, a reading failed: <..>: <e.Message>`
 - info `Replay cards: off, not found: <_none>.`
 - warning `Replay cards: the lines at the bottom left are off until the next load, a reading failed: <..>: <e.Message>`
+- warning `Replay cards: the pause menu is off until the next load, a reading failed: <..>: <e.Message>`
 - info `Replay cards: watching <_pieces> piece(s), <Extra.Count> part(s) of the HUD found by what they stand on<..>.`
 - warning `Replay cards: a building's count and keys and the lines at the bottom left are not shown, <what>: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
@@ -2426,6 +2428,32 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 - info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
+## `Replay far views`
+
+Meaning: Far things in a replay (T-1226): why they are not shown near, and after a replay how many zones of small plants were put back as the watcher's save had them (0 is fine).
+Written by FarViews.cs; info / warning.
+
+- warning `Replay far views: <Status>, far things look as they do from where the watcher stands.`
+- warning `Replay far views: <Status>.`
+- info `Replay far views: <_back> far plant zone(s) put back on the second look.`
+- info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were, and the sticks around <trees> tree(s).`
+- info `Replay far views: a save during a replay, <set> plant zone(s) written as they were before it.`
+- warning `Replay far views: plant zones not all kept, <..>: <e.Message>`
+
+## `Replay icons`
+
+Meaning: The game's icons over buildings and blueprints for replays (T-1551: white house, hammer, flag): at the start whether they can be recorded, after a run how many it saw (a look = one set of pictures, colours and sizes), at a WATCH how many it has to show and whether the game has their pictures in memory yet.
+Written by HudMarks.cs, SignStage.cs, SignWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay icons: the watcher's own over their buildings may show too, the HUD's camera has no layer for them.`
+- warning `Replay icons: not shown, drawing them failed: <..>: <e.Message>`
+- info `Replay icons: ready, <set.Signs.Count> icon(s) over buildings, <_pictures.Count> picture(s), <_missing> not in the game yet.`
+- warning `Replay icons: some are not shown, pictures not in the game:<names>.`
+- info `Replay icons: <Status>.`
+- warning `Replay icons: one could not be read: <..>: <e.Message>`
+- warning `Replay icons: not shown, <what>: <..>: <e.Message>`
+- info `Replay icons: the run recorded <done.Signs.Signs.Count> icon(s) over buildings in <done.Signs.Looks.Count> look(s), <done.Signs.WayCount> place(s) on their way.`
+
 ## `Replay inventory`
 
 Meaning: The inventory screen a run recorded and a replay shows (T-1291): how much was recorded, the copy a replay made of it (milliseconds, camera, parts and materials this game has not got), or why it is not shown.
@@ -2439,7 +2467,6 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the looks its items can have were not all read, <..>: <e.Message>`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
-- warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
@@ -2466,6 +2493,16 @@ Written by HungStage.cs, PartStage.cs, PartWatch.cs; info / warning.
 - info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in, <_hung.Count> rack(s) and garden(s) changed<..>.`
 - info `Replay parts: <Status>.`
 - warning `Replay parts: something is missing from the recording, <..>: <e.Message>`
+
+## `Replay pause menu`
+
+Meaning: What goes with the runner's pause menu in a replay (T-1670): how many of the game's blurs are switched with it, or why it has no cursor. The menu itself is said by `Replay cards` (card 91).
+Written by PauseShow.cs; info / warning.
+
+- warning `Replay pause menu: no blur and no cursor, <what> failed: <..>: <e.Message>`
+- warning `Replay pause menu: no cursor, <none>.`
+- info `Replay pause menu: ready, <_blurs.Count> blur(s).`
+- warning `Replay pause menu: the arrow for the pointing hand, <hand>.`
 
 ## `Replay prompts`
 
@@ -2507,9 +2544,10 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 Meaning: The runner in a run's recording (T-1079; [Runs] RecordRunner): that a new player's body and held things were listed and how long that took (once per load, before a run), per finished run what was recorded and what reading it cost a frame (mean and longest), or that it is off or a reading failed and is left out until the next load (the timer goes on).
 Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
 
-- info `Replay runner: ready to record this player, listed in <..> ms before a run.`
+- info `Replay runner: ready to record this player and <_anim.Items> item(s), listed before a run in <..> ms, <..> ms at the most in one frame.`
 - warning `Replay runner: the animation is not recorded until the next load (<..> <ex.Message>).` (x2)
 - warning `Replay runner: the look is not recorded until the next load (<..> <ex.Message>).`
+- warning `Replay runner: the other items are listed as they are first held, one could not be listed before (<_anim.Stopped>).`
 - info `Replay runner: recording is off ([Runs] RecordRunner = false in the config file).`
 - info `Replay runner: the run recorded <done.Looks.Count> look(s), <..> animation key(s), <..> part(s) of the body, <..> screen change(s); reading them took <..> us a frame, <..> ms at the most, over <frames> frames.`
 

@@ -203,6 +203,10 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// Lists an item's parts before it is held; Forget: again when it next is.
+        public void List(Transform body, int id) { if (body == _root && !_failed) HeldParts(id); }
+        public void Forget(int id) { _heldParts.Remove(id); }
+
         private List<Part> HeldParts(int id)
         {
             List<Part> parts;

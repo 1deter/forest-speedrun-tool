@@ -317,7 +317,7 @@ namespace ForestOverlay.Game
 
         public bool Sails(int thing) { return _set != null && thing >= 0 && _set.Sails(thing); }
 
-        /// That building stands at t, or `reach` from where it last did the one a load brought back.
+        /// That building stands at t, or one a load brought back does (SceneSet.Stands).
         public bool Stands(int thing, float t, float reach) { return _set == null || thing < 0 || _set.Stands(thing, t, reach); }
 
         /// The very one of then, not one a load brought back.

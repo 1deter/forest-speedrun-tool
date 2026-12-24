@@ -37,6 +37,7 @@ namespace ForestOverlay.Modules
             _buildings.Covered = _sceneStage.Covers;
             _dialShow = new DialShow(ctx.Log);
             WorldPace.Released = EndReplaySky;
+            InitFarViews(ctx);
         }
 
         private void StartReplaySky(Attempt src)

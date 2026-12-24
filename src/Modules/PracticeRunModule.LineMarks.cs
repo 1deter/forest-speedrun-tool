@@ -157,7 +157,7 @@ namespace ForestOverlay.Modules
         {
             Event ev = Event.current;
             if (ev != null && ev.type == EventType.Repaint) _markPlaced = 0;
-            if (_markCount == 0 || _lines == null || !_lines.Show) return;
+            if (_markCount == 0 || _lines == null || !_lines.Show || DrawTarget.Covered) return;
             if (!MarkDrawn.Labels) return;
             if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) return;
             Event e = Event.current;
@@ -318,7 +318,7 @@ namespace ForestOverlay.Modules
         /// From DrawScreen: the dots under the labels. Repaint only.
         private void DrawLineMarkDots()
         {
-            if (_markCount == 0 || _lines == null || !_lines.Show) return;
+            if (_markCount == 0 || _lines == null || !_lines.Show || DrawTarget.Covered) return;
             if (MarkSettings.Mode == MarkSpec.Kind.Off) return;
             if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) return;
             Event e = Event.current;

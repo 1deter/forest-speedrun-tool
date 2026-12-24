@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Reflection;
 using BepInEx.Logging;
 using UnityEngine;
 
@@ -70,6 +72,23 @@ namespace ForestOverlay.Game
             for (int i = 0; i < all.Length; i++)
                 if (all[i] != null && all[i].GetType().FullName == BlurType) { _blurs[n] = all[i]; _wasOn[n] = all[i].enabled; n++; }
             if (log != null) log.LogInfo("PauseBlur: " + n + " blur(s) under " + root.name + " off while Edit HUD shows.");
+        }
+
+        /// Those the game itself switches with its pause menu, for a replay (Game/PauseShow): LocalPlayer's
+        /// PauseMenuBlur and PauseMenuBlurPsCam (HudGui.TogglePauseMenu; on the player's camera and on its
+        /// ParticleCam, live 2026-12-23), else all on the view's camera and below it.
+        public static List<Behaviour> OfPause(Camera view)
+        {
+            List<Behaviour> found = new List<Behaviour>();
+            foreach (string name in new[] { "PauseMenuBlur", "PauseMenuBlurPsCam" })
+            {
+                Behaviour b = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", name) as Behaviour;
+                if (b != null && b.GetType().FullName == BlurType) found.Add(b);
+            }
+            if (found.Count > 0 || view == null) return found;
+            Behaviour[] all = view.GetComponentsInChildren<Behaviour>(true);
+            for (int i = 0; i < all.Length; i++) if (all[i] != null && all[i].GetType().FullName == BlurType) found.Add(all[i]);
+            return found;
         }
 
         private static int Count(GameObject root)

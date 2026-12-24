@@ -53,6 +53,10 @@
     <PracticeSources Include="$(RepoRoot)src/Game/CursorStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BagStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/UiStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PauseShow.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HandPointer.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SignStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HudMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSounds.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SoundStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
@@ -104,6 +108,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FarViews.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AssetIndex.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />

@@ -7,10 +7,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The part of Data/AttemptLines that writes what a replay shows beside
     // the runner: things thrown, blasts, sounds, bodies, prompts, what was
-    // open, the inventory screen and its cards. One line a call, with a cursor per list,
+    // open, the inventory screen and its cards, the icons over places. One line a call, with a cursor per list,
     // while the run is still recorded; the formats stand at the top of
     // PropTrack, SoundTrack, BodyTrack, PromptTrack, MenuTrack, BagTrack,
-    // UiTrack.
+    // UiTrack, SignTrack.
     //
     // Held back until it can no longer change: the bar of a prompt being
     // held, and a prompt's size when it is not the one it came with (it may
@@ -19,7 +19,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     internal sealed class ReplayLines
     {
-        internal const int Sections = 8;
+        internal const int Sections = 9;
 
         // How far one thing is written.
         internal struct Item
@@ -51,10 +51,11 @@ namespace ForestOverlay.Data
         }
 
         private readonly Attempt _a;
-        private readonly Kind _props = new Kind(), _bodies = new Kind(), _prompts = new Kind(), _parts = new Kind();
+        private readonly Kind _props = new Kind(), _bodies = new Kind(), _prompts = new Kind(), _parts = new Kind(), _signs = new Kind();
         private readonly List<int> _running = new List<int>();   // sounds that run on and are not over
         private readonly List<int> _way = new List<int>();       // how many places of each are written
-        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves, _pictures, _told, _kinds;
+        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves, _pictures, _told, _kinds, _looks;
+        private bool _signsSaid;
         private readonly int[] _menuNext = new int[MenuTrack.Kinds];
 
         internal ReplayLines(Attempt attempt) { _a = attempt; }
@@ -71,7 +72,8 @@ namespace ForestOverlay.Data
                 case 4: return _a.Prompts != null && Prompt(to, _a.Prompts, last, ref idle);
                 case 5: return _a.Menus != null && _a.Menus.Line(to, ref _menus, _menuNext);
                 case 6: return _a.Bag != null && Bag(to, _a.Bag, ref idle);
-                default: return _a.Ui != null && Ui(to, _a.Ui);
+                case 7: return _a.Ui != null && Ui(to, _a.Ui);
+                default: return _a.Signs != null && Sign(to, _a.Signs, ref idle);
             }
         }
 
@@ -327,6 +329,41 @@ namespace ForestOverlay.Data
             else return false;
             return true;
         }
+
+        private bool Sign(RunText to, SignSet set, ref int idle)
+        {
+            if (!_signsSaid) { _signsSaid = true; to.Append("mv|1").End(); return true; }
+            if (_looks < set.LookLines.Count)   // before an icon that has it
+            {
+                to.Append("ml|").Whole(_looks).Append('|').Append(set.LookLines[_looks]).End();
+                _looks++;
+                return true;
+            }
+            if (!_signs.Next(set.Signs.Count)) return false;
+            int n = _signs.At;
+            SignTrack s = set.Signs[n];
+            Item w = _signs.Items[n];
+            if (!w.Opened)
+            {
+                w.Opened = true;
+                Cm(F(to.Append("mk|").Whole(n), s.From).Append('|').Whole(s.Look), s.P).End();
+            }
+            else if (s.Way != null && w.A < s.Way.Count)
+            {
+                PathKey k = s.Way[w.A++];
+                Cm(F(to.Append("mp|").Whole(n), k.T), k.P).End();
+            }
+            else if (s.Until < float.MaxValue)
+            {
+                w.Done = true;
+                F(to.Append("me|").Whole(n), s.Until).End();
+            }
+            else { idle++; _signs.At++; return true; }
+            _signs.Items[n] = w;
+            return true;
+        }
+
+        private static RunText Cm(RunText to, Vector3 v) { return to.Append('|').Fixed(v.x, 2).Append('|').Fixed(v.y, 2).Append('|').Fixed(v.z, 2); }
 
         // Three decimals, zeros too: a packed column of one shape is a third smaller than one without them.
         private static RunText F(RunText to, float v) { return to.Append('|').Fixed(v, 3); }

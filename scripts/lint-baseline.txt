@@ -31,6 +31,7 @@ findall	src/Game/RenderProbe.cs	UnityEngine.Object[] mats = Resources.FindObject
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] mats = Resources.FindObjectsOfTypeAll(typeof(Material));
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] rs = Resources.FindObjectsOfTypeAll(typeof(Renderer));
 findall	src/Game/SavestateBridge.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_ragdollifyType);
+findall	src/Game/SignStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Texture2D));
 findall	src/Game/SlidingDoorKeeper.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
 findall	src/Game/SlidingDoorKeeper.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
 findall	src/Game/SurvivalBookReader.cs	try { found = Resources.FindObjectsOfTypeAll(type); }

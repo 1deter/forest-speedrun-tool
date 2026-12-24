@@ -38,9 +38,7 @@ namespace ForestOverlay.Game
     //
     // THE GAME'S MARKS IN THE WORLD (the watcher's shelter) are old-style
     // screen pictures the HUD's camera draws, over the copy too. With the real
-    // inventory open they are gone, so the layer that draws them is off
-    // while the copy shows. The marks themselves are the game's: it switches
-    // them on again in every frame (seen on the PC).
+    // inventory open they are gone, so they are off while the copy shows (Game/HudMarks).
     // ------------------------------------------------------------------
     public sealed class BagStage
     {
@@ -70,8 +68,7 @@ namespace ForestOverlay.Game
         private IList<string> _names;
         private BagTrack _set;
         private MenuTrack _menus;
-        private Behaviour _marks;    // of the HUD's camera; held off by us
-        private bool _hidden;        // they were to be, whether there were any or not
+        private readonly HudMarks _marks = new HudMarks();
 
         public void Set(BagTrack set, MenuTrack menus, UiTrack cards, ManualLogSource log)
         {
@@ -402,28 +399,10 @@ namespace ForestOverlay.Game
             if (open)
                 for (int i = 0; i < _parts.Count; i++) Draw(_parts[i], t);
             if (_root.activeSelf != open) _root.SetActive(open);
-            HideMarks(open);
+            _marks.Hide(open, _log);
             _cursor.Show(_menus, t, open);
-            try { _cards.Show(t, open, null, 1f); }
+            try { _cards.Show(t, open, null, 1f, false); }
             catch (Exception e) { _cards.Clear(); e = e.InnerException ?? e; _log.LogWarning("Replay cards: off, a frame failed: " + e.GetType().Name + ": " + e.Message); }
-        }
-
-        private void HideMarks(bool hide)
-        {
-            if (hide == _hidden) return;
-            _hidden = hide;
-            if (!hide)
-            {
-                if (_marks != null) _marks.enabled = true;
-                _marks = null;
-                return;
-            }
-            Camera hud = UiWatch.HudCamera();
-            Behaviour marks = hud != null ? hud.GetComponent("GUILayer") as Behaviour : null;
-            if (marks == null) _log.LogWarning("Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.");
-            if (marks == null || !marks.enabled) return;
-            marks.enabled = false;
-            _marks = marks;
         }
 
         private void Draw(Shown s, float t)
@@ -491,7 +470,7 @@ namespace ForestOverlay.Game
 
         public void Clear()
         {
-            HideMarks(false);
+            _marks.Hide(false, _log);
             if (_root != null) UnityEngine.Object.Destroy(_root);
             _root = _bag = null;
             _cursor.Clear();
