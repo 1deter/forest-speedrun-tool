@@ -57,3 +57,13 @@ Every round from a fresh load of the same slot.
 - In: `CullingGridRenderer.OnEnable` registers its renderer in the cell of the place it has **at that moment** (no later move) and it takes that cell's state; `OnDisable` takes it out and switches it on.
 - Caves: nothing in the game's code switches the grid off there (only the console command `toggleCullingGrid`), and in a cave it was seen on, its circle at the player.
 - So two ways without swapping `LocalPlayer.Transform`: a transpiler on that one position read in `Update`, or none of `Update` at all while lent. A prefix that only writes `_circlePosition` does nothing: `Update` overwrites it first.
+
+## State and handover (this session reached its context cap)
+
+- Step 3 (frames, alone on the PC) NOT run. Worth it: nothing in 4 to 7 speaks against building. Look above all at the ESC frame and at the grid switching many cells in one frame at a jump.
+- Restored: v0.24.502's release files, config, runner.txt, saves folder equal to my backup, the borrowed slot out, my dumps moved to the scratchpad; game closed, game lock free, Steam left running.
+  The game started on saves folder 0 with Steam running each time (one start), so Steam needed no restart.
+- To go on: scratchpad `C:\Users\user\AppData\Local\Temp\claude\s\535058060499\scratchpad\r`. `slot1-base` = the slot with the far base (put it at `TheForest\0\SinglePlayer\Slot1`), then `bash sw.sh d503`, `python t/tools/load.py 1`, `python t/tools/lp.py`,
+  then load `zu/out/Zu1.dll` (as `t/tools/w2.py` does). `restore.py go` deleted the runs `zzo` (stops at 400 to 1600 m) and `zzr` (the rainy one) from the config: record again with `zg.py rec` and `recr.py` (a minute each; `recr.py` wants
+  `fil2.py`'s last line first, the rain takes 35 s). Frames: `call static:Zt1 Frames true` ... `false`.
+- `scripts/e2e.py` wants the bridge tool in `tools/BridgeMcp/bin/cli`: a copy of `bin/Release/net8.0` does.
