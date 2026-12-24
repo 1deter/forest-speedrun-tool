@@ -129,9 +129,9 @@ namespace ForestOverlay.Game
         private string _lastCave;                         // null = surface / unknown
         private int _caveAt = -1;
 
-        /// The cave the player was in last, or is in now ("" = none seen since startup). A door out
-        /// sets the game's own to none as its walk begins (Game/CaveDoorWalk needs which it was).
-        public static string LastCaveId = "";
+        /// The game's current cave at the last look, once a frame ("" = none). A cave door changes the
+        /// game's own as its walk begins; this still has the one before (MoveWatch.CaveWasId).
+        public static string PolledCaveId = "";
 
         /// Index in EventNames.Caves of the cave the game says the player is in, -1 for none /
         /// unknown (as of this frame's poll; read by Core/PerfFeed, T-0953).
@@ -293,12 +293,12 @@ namespace ForestOverlay.Game
         {
             if (_areaInfo == null || _cave == null) return;
             UnityEngine.Object owner = _areaInfo.GetValue(null) as UnityEngine.Object;
-            if (owner == null) { _areaOwner = null; _caveAt = -1; return; }
+            if (owner == null) { _areaOwner = null; _caveAt = -1; PolledCaveId = ""; return; }
 
             int at;
             string now = _caveIndex.TryGetValue(_caveGet(owner), out at) ? CaveIds[at] : null;
             _caveAt = now != null ? at : -1;
-            if (now != null) LastCaveId = now;
+            PolledCaveId = now ?? "";
 
             if (!ReferenceEquals(owner, _areaOwner))
             {

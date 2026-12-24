@@ -128,7 +128,7 @@ namespace ForestOverlay.Modules
             if (hands == null) return null;
             if (BookClose.IsOpen()) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
             // A cave door's walk has put the weapon away the same way (the right hand alone).
-            else if (CaveDoorWalk.StashedWeapon) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
+            else if (CaveDoorWalk.OnFoot) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
             return hands;
         }
 

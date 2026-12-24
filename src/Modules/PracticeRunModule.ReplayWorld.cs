@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
             DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
             _fromTitle = atTitle;
-            if (!_farHeld) _stoodBefore = atTitle || CaveDoorWalk.On || Ctx.Bridge.StandsOnGround();
+            if (!_farHeld) _stoodBefore = atTitle || CaveDoorWalk.OnFoot || Ctx.Bridge.StandsOnGround();
             _titleSpot = null;
             if (!atTitle)
             {

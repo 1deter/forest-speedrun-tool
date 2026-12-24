@@ -35,8 +35,9 @@ namespace ForestOverlay.Game
         /// A cave door is walking the player through now.
         public static bool On { get { return Action(MoveWatch.CaveWalk) != null; } }
 
-        /// It put the weapon away as it began, into the inventory's memory (a swim's does not).
-        public static bool StashedWeapon
+        /// The walk under way is a crawl or climb, not a swim's: the player stood at the door, and it
+        /// put the weapon away into the inventory's memory as it began.
+        public static bool OnFoot
         {
             get
             {
