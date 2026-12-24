@@ -157,6 +157,8 @@ namespace ForestOverlay.Modules
         // can first be seen: after the start's load, and again when a window over it closes.
         private float BarAlphaNow()
         {
+            // The watcher's own Esc menu has its entries there (T-2250). The bar's room stays, so nothing moves.
+            if (MenuClose.PauseMenuOpen()) { _barScrub = false; return 0f; }
             float now = Time.unscaledTime;
             bool loading = _savestates != null && (_savestates.Busy || _savestates.Settling);
             if (!loading && !_barSeen) { _barSeen = true; _tuck.Seen(now); }

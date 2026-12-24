@@ -126,6 +126,8 @@ namespace ForestOverlay.Modules
         private void TickReplayProps(Attempt src, float t, float played)
         {
             if (src == null || GameLoading.Now) return;
+            // Under the watcher's own Esc menu nothing of the runner's interface shows: it lay over that one's (T-2250).
+            bool own = MenuClose.PauseMenuOpen(), eyes = _camView == ReplayView.FirstPerson && !own;
             if (ReferenceEquals(_propsFor, src))
             {
                 try { _props.Show(t, played); }
@@ -139,7 +141,7 @@ namespace ForestOverlay.Modules
             }
             if (ReferenceEquals(_promptsFor, src))
             {
-                try { _prompts.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
+                try { _prompts.Show(t, eyes, _replayCam.Camera); }
                 catch (System.Exception e) { StopReplayPrompts("a frame failed", e); }
             }
             if (ReferenceEquals(_signsFor, src))
@@ -151,10 +153,10 @@ namespace ForestOverlay.Modules
             {
                 try
                 {
-                    bool menu = _camView == ReplayView.FirstPerson && _hud.Has(UiTrack.Pause);
+                    bool menu = eyes && _hud.Has(UiTrack.Pause);
                     if (menu && _pauseShow.At(t)) DrawTarget.CoveredFrame = Time.frameCount;
                     _pauseShow.Show(t, menu);
-                    _hud.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera, LinesAlphaNow(), _pauseShow.At(t));
+                    _hud.Show(t, eyes, _replayCam.Camera, own ? 0f : LinesAlphaNow(), _pauseShow.At(t));
                 }
                 catch (System.Exception e) { StopReplayHud("a frame failed", e); }
             }
