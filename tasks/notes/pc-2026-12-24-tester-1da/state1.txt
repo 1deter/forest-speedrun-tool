@@ -1,0 +1,15 @@
+s1 01G maxdt 0.333333343 cave 1.504 end 6.095/6.095 CTL 6.105 run 6.105 game 6.038 spikes [(365, 1.61), (369, 1.97)] priv 2679 n 2513
+s1 02M maxdt 0.333333343 cave 1.501 end 6.056/6.056 CTL 6.066 run 6.066 game 6.037 spikes [(362, 1.61)] priv 2675 n 2675
+s1 03S maxdt 0.333333343 cave 1.503 end 6.027/6.027 CTL 6.032 run 6.032 game 6.032 spikes [] priv 2690 n 2800
+s1 04G maxdt 0.333333343 cave 1.503 end 6.082/6.082 CTL 6.085 run 6.085 game 6.031 spikes [(359, 1.6), (362, 1.98)] priv 2683 n 2505
+s1 05M maxdt 0.333333343 cave 1.503 end 6.052/6.052 CTL 6.070 run 6.069 game 6.043 spikes [(359, 1.61)] priv 2682 n 2664
+s1 06S maxdt 0.333333343 cave 1.500 end 6.027/6.027 CTL 6.030 run 6.030 game 6.030 spikes [] priv 2692 n 2811
+s1 07G maxdt 0.333333343 cave 1.504 end 6.091/6.091 CTL 6.103 run 6.103 game 6.039 spikes [(362, 1.61), (369, 1.97)] priv 2675 n 2447
+s1 08M maxdt 0.333333343 cave 1.501 end 6.067/6.067 CTL 6.069 run 6.069 game 6.029 spikes [(374, 1.62)] priv 2681 n 2520
+s1 09S maxdt 0.333333343 cave 1.505 end 6.026/6.026 CTL 6.036 run 6.036 game 6.036 spikes [] priv 2693 n 2789
+s1 10G maxdt 0.333333343 cave 1.503 end 6.095/6.095 CTL 6.100 run 6.100 game 6.033 spikes [(366, 1.6), (368, 1.99)] priv 2681 n 2503
+s1 11M maxdt 0.333333343 cave 1.505 end 6.056/6.056 CTL 6.072 run 6.073 game 6.044 spikes [(361, 1.62)] priv 2676 n 2659
+s1 12S maxdt 0.333333343 cave 1.503 end 6.027/6.027 CTL 6.037 run 6.037 game 6.037 spikes [] priv 2690 n 2772
+s1 13G maxdt 0.333333343 cave 1.502 end 6.077/6.077 CTL 6.080 run 6.080 game 6.029 spikes [(359, 1.6), (358, 1.97)] priv 2682 n 2514
+s1 14M maxdt 0.333333343 cave 1.502 end 6.054/6.054 CTL 6.066 run 6.066 game 6.039 spikes [(360, 1.61)] priv 2683 n 2637
+s1 15S maxdt 0.333333343 cave 1.501 end 6.027/6.027 CTL 6.036 run 6.036 game 6.036 spikes [] priv 2693 n 2822
