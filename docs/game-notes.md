@@ -7231,13 +7231,22 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `wx-q1/q2` in the bridge folder. Put back by `Game/WeatherKeeper`
   (`weather` savestate header). `Wind` and `TerrainWetness` (which ease
   with `Raining`) have no live instance in the forest scene.
-- **Rain collectors** (`RainCollector`, IL, 2026-12-24, not seen live): `RainCheck`
-  runs about once a minute from the `WorkScheduler` cell it stands in: takes
-  off its `WaterSource._amount` what the time since `_lastUpdateTime` costs, and in
-  rain (whoever started it) switches the component on, which then adds water
-  every frame until the rain stops. `_amount` and `_lastUpdateTime` are
-  `[SerializeThis]`. Kept still in a replay by `Game/RainHold`. The full list of
-  what the scheduler runs: tasks/notes/T-2010-read1.md.
+- **What is saved and runs by the engine's time, not the game's clock** (IL,
+  2026-12-24, not seen live; whole: tasks/notes/T-2151-answers.md, and what the
+  `WorkScheduler` runs: tasks/notes/T-2010-read1.md):
+  - `TheForest.Buildings.World.RainCollector`: `RainCheck` (scheduler) takes off
+    `WaterSource._amount` what the clock's time since `_lastUpdateTime` costs, and sets
+    `enabled` = raining, whoever started the rain; `Update` then adds water.
+  - `Fire2._fuel`: down in `Update` alone. `FireStand`, `Fire`: `Drain` every 4 s.
+  - `Cook` (food on a fire, a rack, in a pot): Invokes `CookMe` and `OverCooked`, set
+    in `Start` and by a load from `_doneTime`; `CookStew.UpdateCookController` sets them
+    anew with every ingredient.
+  - Meat in the bag: `LocalPlayer.ItemDecayMachine._commands`, a time for each piece.
+  - `enableEffigy`: Invokes `ShutdownFire` and `die` as it is lit; its saved timer
+    starts when it is **built**, so a load shortens one lit late.
+  - `TreesapSource._amount` every 300 s, `mutantSpawnManager`'s counts every 160 s
+    (220 s after a load), `FireDamage` (what burns; a burning thing loads unburnt).
+  - The gardens, the water drying, hunger and thirst go by the clock.
 - **Fog distance** (`TheForestAtmosphere`, 2026-10-04, source + bridge):
   `FogCurrent` (not saved) is re-rolled by `ChangeFogAmount` every 600 s
   from 500 s after `Awake` - 700-2000 on the surface, 3000 in a cave, 900

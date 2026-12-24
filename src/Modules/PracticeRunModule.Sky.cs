@@ -15,7 +15,7 @@ namespace ForestOverlay.Modules
     {
         private BepInEx.Configuration.ConfigEntry<bool> _replayWorldCfg, _replayBuildingSceneCfg;
         private SkyStage _skyStage;
-        private RainHold _rainHold;
+        private StandStill _stand;   // the watcher's own fires, food and the like
         private Attempt _skyFor;
         private WorldStage _worldStage;
         private PartStage _partStage;
@@ -30,9 +30,8 @@ namespace ForestOverlay.Modules
             _replayWorldCfg = ctx.Config.Bind("Runs", "ReplayWorld", true,
                 "Replays: WATCH shows the time of day, the weather and the wind of the run, and what it took, cut and chopped. All is put back when it ends.");
             _skyStage = new SkyStage(ctx.Log);
-            _rainHold = new RainHold();
-            string missing = _rainHold.Install(OverlayPlugin.PluginGuid, GameBridge.FindGameType(RainHold.Collector));
-            if (missing.Length > 0) ctx.Log.LogWarning("Replay sky: a replay's rain may fill the watcher's own rain collectors, not found:" + missing + ".");
+            _stand = new StandStill();
+            _stand.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _worldStage = new WorldStage(ctx.Log);
             _replayBuildingSceneCfg = ctx.Config.Bind("Runs", "ReplayBuildingScene", true,
                 "Replays: WATCH shows the buildings near the runner mesh by mesh as the run drew them. Off = the older way, from models of what was built and used. Needs ReplayWorld.");
@@ -48,6 +47,7 @@ namespace ForestOverlay.Modules
         {
             EndReplaySky();
             if (src == null || MenuClose.Multiplayer()) return;
+            PutBack("own fires and food", _stand.Begin);   // before the first rain; whatever of the world is shown, the game's time runs
             _dialFor = src;
             _dialShow.Set(src);
             if (!_replayWorldCfg.Value) return;
@@ -67,6 +67,7 @@ namespace ForestOverlay.Modules
         private void TickReplaySky(Attempt src, float t)
         {
             if (src == null || GameLoading.Now) return;
+            _stand.Tick();
             if (ReferenceEquals(_dialFor, src))
             {
                 try { _dialShow.Show(t); }
@@ -135,6 +136,7 @@ namespace ForestOverlay.Modules
             if (_worldStage != null) PutBack("world", _worldStage.Clear);
             if (_partStage != null) PutBack("moving parts", _partStage.Clear);
             if (_sceneStage != null) PutBack("buildings", _sceneStage.Clear);
+            if (_stand != null) PutBack("own fires and food", _stand.End);   // once the watcher's own weather is back
         }
 
         private void PutBack(string what, System.Action step)

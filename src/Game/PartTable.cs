@@ -299,7 +299,7 @@ namespace ForestOverlay.Game
         // name then, from one walk over the game's types.
         private static Dictionary<string, Type> _byName;
 
-        private static Type FindType(string name)
+        public static Type FindType(string name)
         {
             Type t = GameBridge.FindGameType(name);
             if (t != null) return t;
