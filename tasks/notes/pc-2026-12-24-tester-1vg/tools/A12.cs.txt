@@ -1,0 +1,24 @@
+using System; using System.Collections; using System.Collections.Generic; using System.Text; using UnityEngine; using ForestOverlay.Game;
+public class A12P : MonoBehaviour { public List<Renderer> R=new List<Renderer>(); public List<string> Nm=new List<string>(); public List<Material> Own=new List<Material>();
+ public int N,Fx,Up,Lt; public int[] End=new int[16], Other=new int[16]; public string Bad=""; public int Trace=-1; public StringBuilder T=new StringBuilder(); string lastCull="",lastPost=""; int culls,posts;
+ public static bool X(Renderer r){ return r!=null&&r.sharedMaterial!=null&&r.sharedMaterial.name.StartsWith("Hidden/Internal-Colored"); }
+ string St(){ string s=""; for(int i=0;i<R.Count;i++) s+=X(R[i])?"X":"o"; return s; }
+ int Any(){ int n=0; for(int i=0;i<R.Count;i++) if(X(R[i])) n++; return n; }
+ void Pre(Camera c){ culls++; lastCull=c.name; if(Trace==1) T.Append("  cull "+c.name+" d"+c.depth+" "+St()+"\n"); }
+ void Post(Camera c){ posts++; lastPost=c.name; if(Trace==1) T.Append("  post "+c.name+" "+St()+"\n"); }
+ void OnEnable(){ Camera.onPreCull+=Pre; Camera.onPostRender+=Post; StartCoroutine(E()); } void OnDisable(){ Camera.onPreCull-=Pre; Camera.onPostRender-=Post; }
+ void FixedUpdate(){ if(Any()>0) Fx++; } void Update(){ if(Any()>0) Up++; if(Trace==1) T.Append(" Update "+St()+"\n"); } void LateUpdate(){ if(Any()>0) Lt++; if(Trace==1) T.Append(" Late "+St()+"\n"); }
+ IEnumerator E(){ var w=new WaitForEndOfFrame(); while(true){ yield return w; N++; int a=0; for(int i=0;i<R.Count;i++){ if(X(R[i])){ End[i]++; a++; } else if(R[i]!=null&&R[i].sharedMaterial!=Own[i]) Other[i]++; }
+   if(a>0&&Bad.Length<900) Bad+=" [n"+N+" f"+Time.frameCount+" lastcull "+lastCull+" lastpost "+lastPost+"]"; if(Trace==1){ T.Append(" END "+St()+"\n"); Trace=-1; } else if(Trace==2) Trace=1; culls=posts=0; } } }
+public static class A12 { static A12P P; static bool FirstOnly;
+ static List<GameObject> L(){ if(ActorReader.Last==null) new ActorReader(null); var l=new List<GameObject>(); ActorReader.Last.LiveAnimals(l); return l; }
+ public static string On(string kinds){ Off(); var o=new GameObject("A10"); o.SetActive(false); UnityEngine.Object.DontDestroyOnLoad(o); P=o.AddComponent<A12P>(); var l=L(); var c=Camera.main.transform.position; string s="";
+  foreach(var k in kinds.Split(',')){ GameObject b=null; float bd=1e9f; foreach(var g in l){ if(g==null||!g.activeInHierarchy||g.name.IndexOf(k)<0) continue; float d=Vector3.Distance(g.transform.position,c); if(d<bd){bd=d;b=g;} } if(b==null){ s+=k+"=none "; continue; }
+   foreach(var r in b.GetComponentsInChildren<SkinnedMeshRenderer>()) if(r.enabled&&P.R.Count<16&&r.sharedMaterial!=null){ P.R.Add(r); P.Nm.Add(b.name+"/"+r.name); P.Own.Add(r.sharedMaterial); s+=P.R.Count-1+":"+b.name+"/"+r.name+"="+r.sharedMaterial.name+" "; break; } }
+  o.SetActive(true); return s; }
+ public static string Get(){ string s="frames "+P.N+" endX"; for(int i=0;i<P.R.Count;i++) s+=" "+P.Nm[i]+"="+P.End[i]+(P.Other[i]>0?"(other "+P.Other[i]+")":"")+(P.R[i]==null?"(gone)":""); return s+" | Fixed "+P.Fx+" Update "+P.Up+" Late "+P.Lt+" | bad"+P.Bad; }
+ public static string GetF(string f){ System.IO.File.WriteAllText(f,Get()); return "ok"; } public static string Zero(){ P.N=P.Fx=P.Up=P.Lt=0; P.Bad=""; for(int i=0;i<16;i++) P.End[i]=P.Other[i]=0; return "ok"; }
+ public static string Trace(){ P.T.Length=0; P.Trace=2; return "ok"; } public static string Dump(string f){ System.IO.File.WriteAllText(f,P.T.ToString()); return "len "+P.T.Length; }
+ public static string Same(){ string s=""; for(int i=0;i<P.R.Count;i++) s+=P.R[i]==null?"gone ":P.R[i].sharedMaterial==P.Own[i]?"same ":"DIFF:"+P.R[i].sharedMaterial.name+" "; return s; }
+ public static string Near(string k,float r){ string s=""; var c=Camera.main.transform.position; foreach(var g in L()){ if(g==null||!g.activeInHierarchy||g.name.IndexOf(k)<0) continue; var rr=g.GetComponentInChildren<Renderer>(); var p=rr!=null?rr.bounds.center:g.transform.position; float d=Vector3.Distance(p,c); if(d<r) s+=d.ToString("0.0")+"|"+g.name.Replace(" ","_")+"|"+p.x.ToString("0.00")+"|"+p.y.ToString("0.00")+"|"+p.z.ToString("0.00")+"|layer"+(rr!=null?rr.gameObject.layer:-1)+"\n"; } return s; } public static string NearF(string k,float r,string f){ System.IO.File.WriteAllText(f,Near(k,r)); return "ok"; }
+ public static string Pool(string f){ var pt=GameBridge.FindGameType("PathologicalGames.PoolManager"); var d=pt.GetField("Pools",(System.Reflection.BindingFlags)28|System.Reflection.BindingFlags.Static).GetValue(null); var pool=d.GetType().GetProperty("Item").GetValue(d,new object[]{"creatures"}); var pf=pool.GetType().GetField("prefabs").GetValue(pool); var o=""; foreach(var k in (System.Collections.IEnumerable)pf) o+=k+"\n"; System.IO.File.WriteAllText(f,o); return "ok"; } public static string Off(){ if(P!=null) UnityEngine.Object.Destroy(P.gameObject); P=null; return "ok"; } }
