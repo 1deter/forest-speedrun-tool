@@ -93,6 +93,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void OneThatIsGoneOwesNothing()
+        {
+            World w = Cooking();
+            w.Replay(20f);
+            w.Late.Prune(on => !ReferenceEquals(on, w.Steak));   // others only
+            w.Run(20f);
+            Assert.Equal(new[] { "CookMe 45" }, w.Done);
+            w.Late.Prune(on => true);
+            w.Run(1000f);
+            Assert.Equal(new[] { "CookMe 45", "OverCooked 60" }, w.Done);
+        }
+
+        [Fact]
         public void NothingIsPutOffWithoutAReplay()
         {
             World w = Cooking();

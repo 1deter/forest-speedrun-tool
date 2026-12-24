@@ -32,12 +32,32 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static bool _said;
 
+        // A moment kept in a field, moved without garbage: this runs every frame.
+        private sealed class Stamp
+        {
+            private readonly Func<object, float> _get;
+            private readonly Action<object, float> _set;
+
+            public Stamp(FieldInfo f)
+            {
+                _get = FastField.Instance<float>(f);
+                _set = FastField.InstanceSetter<float>(f);
+                if (_get == null || _set == null) throw new MissingFieldException(f.DeclaringType.Name, f.Name);
+            }
+
+            public float Of(object on) { return _get(on); }
+            public void Later(object on, float by) { _set(on, _get(on) + by); }
+        }
+
         private readonly HeldSteps _steps = new HeldSteps();
         private Harmony _harmony;
         private Type _food, _effigy, _animals;
         private Func<object> _machine;
-        private FieldInfo _foodFrom, _timer, _timerFrom, _commands, _due, _meat, _meatFrom, _spawnNext;
+        private FieldInfo _timer, _commands;
+        private Stamp _foodFrom, _timerFrom, _spawnNext, _due, _meatFrom;
+        private Func<object, object> _timerOf, _meat;
         private readonly List<MonoBehaviour> _foods = new List<MonoBehaviour>(), _effigies = new List<MonoBehaviour>(), _spawners = new List<MonoBehaviour>();
+        private readonly List<object> _timers = new List<object>();
         private bool _on;
         private float _began, _last;
 
@@ -51,10 +71,11 @@ namespace ForestOverlay.Game
                 _food = PartTable.FindType("Cook");
                 _effigy = PartTable.FindType("enableEffigy");
                 _animals = PartTable.FindType("animalController");
-                _foodFrom = Need(_food, "_startTime", ref missing);
+                _foodFrom = Kept(_food, "_startTime", ref missing);
                 _timer = Need(_effigy, "timer", ref missing);
-                _timerFrom = _timer != null ? Need(_timer.FieldType, "_startTime", ref missing) : null;
-                _spawnNext = Need(_animals, "setSpawnDelay", ref missing);
+                _timerFrom = _timer != null ? Kept(_timer.FieldType, "_startTime", ref missing) : null;
+                _timerOf = _timer != null ? FastField.Instance<object>(_timer) : null;
+                _spawnNext = Kept(_animals, "setSpawnDelay", ref missing);
                 Type machine = PartTable.FindType("ItemDecayMachine");
                 _commands = Need(machine, "_commands", ref missing);
                 Type player = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
@@ -97,6 +118,16 @@ namespace ForestOverlay.Game
             return f;
         }
 
+        private static Stamp Kept(Type t, string name, ref string missing)
+        {
+            FieldInfo f = Need(t, name, ref missing);
+            if (f == null) return null;
+            try { if (f.FieldType == typeof(float) && !t.IsValueType) return new Stamp(f); }
+            catch (MissingFieldException) { }
+            missing += " " + t.Name + "." + name + " (" + f.FieldType.Name + ")";
+            return null;
+        }
+
         private static FieldInfo Field(Type t, string name)
         {
             for (; t != null; t = t.BaseType)
@@ -123,16 +154,27 @@ namespace ForestOverlay.Game
             HeldSteps.Held = true;
             _on = true;
             _began = _last = Time.time;
+            Calls.Prune(Gone);
             Calls.Begin(_began);
             Find(_food, _foods);
             Find(_effigy, _effigies);
             Find(_animals, _spawners);
+            // Nearly all of them wait for nothing: nobody hit their animals.
+            for (int i = _spawners.Count - 1; i >= 0; i--) if (_spawnNext == null || _spawnNext.Of(_spawners[i]) <= _began) _spawners.RemoveAt(i);
+            for (int i = 0; _timerOf != null && i < _effigies.Count; i++)
+            {
+                object timer = _timerOf(_effigies[i]);
+                if (timer != null) _timers.Add(timer);
+            }
         }
+
+        private static bool Gone(object on) { return on as MonoBehaviour == null; }
 
         private static void Find(Type t, List<MonoBehaviour> into)
         {
             into.Clear();
             if (t == null) return;
+            // One that is switched off just now is not in it: asking for those too walks all that is loaded (gotcha 11).
             UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(t);
             for (int i = 0; i < all.Length; i++)
             {
@@ -149,49 +191,40 @@ namespace ForestOverlay.Game
             _last = now;
             if (by <= 0f) return;
             // Each by itself: one that fails is left out from then on, not the others.
-            try { for (int i = 0; _foodFrom != null && i < _foods.Count; i++) if (_foods[i] != null) Later(_foodFrom, _foods[i], by); }
+            try { for (int i = 0; _foodFrom != null && i < _foods.Count; i++) if (_foods[i] != null) _foodFrom.Later(_foods[i], by); }
             catch (Exception e) { _foodFrom = null; Say(e); }
-            try { for (int i = 0; _timerFrom != null && i < _effigies.Count; i++) if (_effigies[i] != null) TimerLater(_effigies[i], by); }
+            try { for (int i = 0; _timerFrom != null && i < _timers.Count; i++) _timerFrom.Later(_timers[i], by); }
             catch (Exception e) { _timerFrom = null; Say(e); }
-            try
-            {
-                // Zero, or long over: there is nothing to wait for.
-                for (int i = 0; _spawnNext != null && i < _spawners.Count; i++)
-                    if (_spawners[i] != null && (float)_spawnNext.GetValue(_spawners[i]) > now - by) Later(_spawnNext, _spawners[i], by);
-            }
+            try { for (int i = 0; _spawnNext != null && i < _spawners.Count; i++) if (_spawners[i] != null) _spawnNext.Later(_spawners[i], by); }
             catch (Exception e) { _spawnNext = null; Say(e); }
             try { MeatLater(by); }
             catch (Exception e) { _commands = null; Say(e); }
-        }
-
-        private static void Later(FieldInfo f, object on, float by) { f.SetValue(on, (float)f.GetValue(on) + by); }
-
-        private void TimerLater(MonoBehaviour effigy, float by)
-        {
-            object timer = _timer.GetValue(effigy);
-            if (timer == null) return;
-            Later(_timerFrom, timer, by);
-            if (_timer.FieldType.IsValueType) _timer.SetValue(effigy, timer);
         }
 
         // Each piece of meat in the bag has a command: when it turns next. All of them by as much, so their order stays.
         private void MeatLater(float by)
         {
             object machine = _commands != null && _machine != null ? _machine() : null;
-            IList all = machine != null ? _commands.GetValue(machine) as IList : null;
+            if (machine == null) return;
+            object list = _commands.GetValue(machine);
+            IList all = list as IList;
+            if (all == null && list != null) throw new InvalidCastException(list.GetType().Name + " is no list");
             for (int i = 0; all != null && i < all.Count; i++)
             {
                 object one = all[i];
                 if (one == null) continue;
-                if (_due == null) { _due = Field(one.GetType(), "_decayTime"); _meat = Field(one.GetType(), "_diiv"); }
-                if (_due == null || _meat == null) throw new MissingFieldException(one.GetType().Name, "_decayTime / _diiv");
-                Later(_due, one, by);
-                if (one.GetType().IsValueType) all[i] = one;
-                object meat = _meat.GetValue(one);
-                if (meat == null) continue;
-                if (_meatFrom == null) _meatFrom = Field(meat.GetType(), "_decayStartTime");
-                if (_meatFrom == null) throw new MissingFieldException(meat.GetType().Name, "_decayStartTime");
-                Later(_meatFrom, meat, by);
+                if (_due == null)
+                {
+                    FieldInfo due = Field(one.GetType(), "_decayTime"), of = Field(one.GetType(), "_diiv"), from = of != null ? Field(of.FieldType, "_decayStartTime") : null;
+                    if (due == null || of == null || from == null) throw new MissingFieldException(one.GetType().Name, "_decayTime / _diiv / _decayStartTime");
+                    _meat = FastField.Instance<object>(of);
+                    _meatFrom = new Stamp(from);
+                    _due = new Stamp(due);
+                }
+                _due.Later(one, by);
+                if (one.GetType().IsValueType) all[i] = one;   // a copy until then
+                object meat = _meat(one);
+                if (meat != null) _meatFrom.Later(meat, by);
             }
         }
 
@@ -222,6 +255,7 @@ namespace ForestOverlay.Game
             _foods.Clear();
             _effigies.Clear();
             _spawners.Clear();
+            _timers.Clear();
         }
 
         private static int Owe(List<MonoBehaviour> all, string[] calls, float now)

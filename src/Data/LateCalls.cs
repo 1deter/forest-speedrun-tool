@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace ForestOverlay.Data
@@ -79,6 +80,14 @@ namespace ForestOverlay.Data
         {
             _owed.Remove(on);
             for (int i = _waits.Count - 1; i >= 0; i--) if (_waits[i].On.Equals(on)) _waits.RemoveAt(i);
+        }
+
+        /// Those that are gone for good owe nothing any more.
+        public void Prune(Predicate<object> gone)
+        {
+            List<object> old = null;
+            foreach (object on in _owed.Keys) if (gone(on)) { if (old == null) old = new List<object>(); old.Add(on); }
+            for (int i = 0; old != null && i < old.Count; i++) _owed.Remove(old[i]);
         }
 
         /// Another level: none of them is there any more.
