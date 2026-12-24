@@ -356,7 +356,8 @@ namespace ForestOverlay.Modules
             bool practice = resumedFrom >= 0;
             _resPractice = practice;
             string compareName = _timer.ComparisonName();
-            // Copies: the timer writes the next run's splits over its own.
+            // Copies: the timer writes the next run's splits over its own. Its Stats are shared: they are
+            // built anew, not written over, and JoinSiteOwn, which does write, skips a finished run.
             _resFrom = new Source
             {
                 Before = _timer.Stats, Compare = compare != null ? (float[])compare.Clone() : null, Times = (float[])_timer.Times.Clone(),

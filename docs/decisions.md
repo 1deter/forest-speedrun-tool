@@ -458,7 +458,8 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     (threads' choice, 2026-12-24, T-2521; the author's grey `0.00` of T-0922 is
     the Practice page's): timer, finish screen, line marks. Green `0.00` is a
     real gain too small for the decimals, gold still means the best segment;
-    level to the millisecond is uncoloured. More decimals than the option
+    level to the millisecond is uncoloured. The live delta (in its split's
+    cell, or placed) is rounded to 0.1 first, so its `0.0` is uncoloured. More decimals than the option
     says were not used: the column would change format row by row.
   - **The HUD is a column of values** (author, 2026-10-10, T-0018): every
     ticked value shows; by default in one column at the top left in the

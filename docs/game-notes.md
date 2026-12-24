@@ -6814,7 +6814,7 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
 v0.24.508, a trace per camera): "Sunshine Cascade Camera 0" calls
 `Camera.onPreCull` and never `Camera.onPostRender`. Code that changes
 something from a camera's cull to that camera's draw cannot wait for
-this one (ReplayAnimals, T-2520). Whether it culls before or inside the
+this one (ReplayAnimals, T-2331). Whether it culls before or inside the
 main camera's cull is not traced yet.
 
 **Sunshine** (`TimeAndWeather/R10/Sunshine`, the game's sun-shadow
