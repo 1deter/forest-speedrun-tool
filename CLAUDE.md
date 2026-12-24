@@ -169,21 +169,22 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-24 (project mode: merge thread, batch 44; v0.24.500
-  pre-release, .442-.500 wait for the promote):** released the runner's look in
-  official runs (T-1079), the replay camera (T-1626), a broken fire's flames
-  (T-1630), a gamepad in the run menus (T-0700, no real pad tried), 1440p sizes
-  (T-1651 to T-1653), the map at a cave door and the 2 s hitch (T-1710, T-1711),
-  the restart after an update (T-1750). Gates passed in game at 4f14356a9.
-  Known, older than this version: I-0667, I-0850, I-0890, I-0891, I-0930, I-0931
-  (fires and broken buildings, fixed for the version after next), I-0970 to I-0972.
-  Owed in game: T-1771.md items 8 to 10 (window sizes, T-1617.md, SEND's colour,
-  sliders, menus); T-1626 5 to 7, 9 to 12; T-1588.md 14, 4 on water, 22, the rest
-  of 23 and 24; a load inside an official run; T-1603 step 9; a stew in T-1552,
-  most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407,
-  T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387.
-  Next: the frozen build after this one, its PC list is tasks/notes/T-1772.md there. Parked:
-  docs/tasks.md.
+- **2026-12-24 (project mode: merge thread, batch 45; v0.24.501
+  pre-release, .442-.501 wait for the promote):** released the runner's pause
+  menu and the building icons in replays (T-1670, T-1671, T-1551), far things
+  (T-1226), own item upgrades back (T-1770), one clean-up at a cave door
+  (T-1713, 6 of 11 entries), items listed before a run (T-1691). Gates passed in
+  game at 93f7075f4.
+  Known: I-1050, I-1051, I-0890, I-0891, I-0930, I-0931 (all fixed for the next
+  version), I-1010 (plants and large trees 400 m and more away), I-0667, I-0850,
+  I-0875, I-0971. I-0972 is the game's own (updateCaveSpawns).
+  Owed in game: T-1551.md 3, 6, 7, 9; T-1670 short step 6; T-1710.md part 2;
+  T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's
+  colour, T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to
+  12; T-1588.md 14, 4 on water, 22; a load inside an official run; T-1603 step 9;
+  a stew in T-1552, most game commands of T-1443, T-1366 to T-1368, T-1388,
+  T-1394, T-1407, T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344,
+  ModAPI in T-1387. Next: the joined build after this one. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
