@@ -2222,9 +2222,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (the async endgame load) is filed for the speedrun.com moderators
   (T-0868, `needs moderators`), not closed.
 - **A cave entry's 0.4 s clean-up freeze: a Dev switch, off** (T-1712,
-  2026-12-23; the build's reading of the rule above, the author has not
-  been asked): skipping it takes a freeze out of play whose length is the
-  machine's, so it waits for the author and the moderators like T-0868.
+  2026-12-23): skipping it takes a freeze out of play whose length is the
+  machine's. The author would like it gone in runs (2026-12-24), as long as
+  the entry animation ends at the same real time: in a game that has run for
+  long the freeze can outlast the animation and run into time the player can
+  move. It stays off in runs until the moderators have decided; the numbers
+  for them: tasks/notes/T-1712-control.md.
   The held map's fade without garbage (T-1711) ships on: it only makes no
   garbage, like the ocean's and the terrain's, and what is drawn is the
   same.

@@ -6357,7 +6357,7 @@ showed two sweeps), and a scene that unloads while it waits should be gone
 before the walk (live, v0.24.501: a sweep by hand 10 s later frees
 nothing). In 5 of 11 entries the first walk was over 2 frames before the
 second call, so the first now leaves it to a call already queued (T-2090;
-that it is queued by then is read from the frames, live proof owed);
+live, d164887a2: queued by then in 11 of 11 entries, one frame each);
 until T-1713 the overlay's merge swept once more after
 it: two frames of 361-369 ms next to each other (PC, 2026-12-23).
 **Leaving**: `CaveOptimizer.Update` queues

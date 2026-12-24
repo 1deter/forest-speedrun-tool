@@ -1,0 +1,37 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using Mono.Cecil; using Mono.Cecil.Cil;
+class P{
+ static IEnumerable<TypeDefinition> Fl(TypeDefinition t){yield return t;foreach(var n in t.NestedTypes)foreach(var x in Fl(n))yield return x;}
+ static bool At(ICustomAttributeProvider p,string s)=>p.HasCustomAttributes&&p.CustomAttributes.Any(a=>a.AttributeType.Name.StartsWith(s));
+ static TypeDefinition Top(TypeDefinition t){while(t.DeclaringType!=null&&t.Name.Contains("<"))t=t.DeclaringType;return t;}
+ static void Main(string[] a){
+  var r=new DefaultAssemblyResolver();r.AddSearchDirectory(Path.GetDirectoryName(a[0]));
+  var m=AssemblyDefinition.ReadAssembly(a[0],new ReaderParameters{AssemblyResolver=r}).MainModule;
+  var ts=m.Types.SelectMany(Fl).ToList();
+  if(a.Length>1){foreach(var t in ts.Where(t=>a.Skip(1).Contains(t.Name)))Console.WriteLine(t.Name+": "+string.Join(",",t.CustomAttributes.Select(c=>c.AttributeType.Name))+" | "+string.Join(",",t.Fields.Where(f=>At(f,"DoNotSerialize")||f.IsNotSerialized).Select(f=>f.Name)));return;}
+  var ms=ts.SelectMany(t=>t.Methods).Where(x=>x.HasBody).ToList();
+  // roots: why a method runs by time
+  var why=new Dictionary<MethodDefinition,string>();
+  foreach(var x in ms)foreach(var i in x.Body.Instructions){
+   if(i.Operand is MethodReference mr){
+    if(mr.DeclaringType.Name=="Time"&&(mr.Name.Contains("ime"))&&!mr.Name.StartsWith("set_")&&mr.Name!="get_timeScale"&&!why.ContainsKey(x))why[x]=mr.Name.Substring(4);
+    if(mr.Name is "Invoke" or "InvokeRepeating" or "StartCoroutine"&&mr.Parameters.Count>0&&mr.Parameters[0].ParameterType.Name=="String"){
+     for(var p=i.Previous;p!=null;p=p.Previous)if(p.OpCode.Code==Code.Ldstr){var n=(string)p.Operand;var tt=Top(x.DeclaringType);
+      foreach(var c in Top(tt).Methods.Where(q=>q.Name==n&&q.HasBody))why[c]=mr.Name;break;}}
+    if(mr.Name.Contains("Register")&&mr.DeclaringType.Name=="WorkScheduler")for(var p=i.Previous;p!=null;p=p.Previous)if(p.OpCode.Code==Code.Ldftn&&p.Operand is MethodDefinition w){why[w]="WorkScheduler";break;}
+   }}
+  foreach(var x in ms)if(x.Name=="MoveNext"&&x.DeclaringType.Name.Contains("c__Iterator")&&!why.ContainsKey(x)&&x.Body.Instructions.Any(i=>i.Operand is MemberReference q&&(q.Name.Contains("WaitFor")||q.DeclaringType!=null&&q.DeclaringType.Name.Contains("WaitFor")||q.DeclaringType!=null&&q.DeclaringType.Name=="YieldPresets")))why[x]="coroutine";
+  var writers=new Dictionary<FieldDefinition,List<(MethodDefinition,string)>>();
+  foreach(var kv in why.ToList()){
+   var seen=new HashSet<MethodDefinition>{kv.Key};var q=new Queue<(MethodDefinition,int)>();q.Enqueue((kv.Key,0));
+   while(q.Count>0){var(x,d)=q.Dequeue();foreach(var i in x.Body.Instructions){
+     if(i.OpCode.Code==Code.Stfld){FieldDefinition f=null;try{f=((FieldReference)i.Operand).Resolve();}catch{}
+      if(f!=null&&f.Module==m){if(!writers.TryGetValue(f,out var l))writers[f]=l=new();l.Add((kv.Key,x==kv.Key?"":">"+x.Name));}}
+     if(d<2&&i.OpCode.Code is Code.Call or Code.Callvirt){MethodDefinition c=null;try{c=((MethodReference)i.Operand).Resolve();}catch{}
+      if(d<2&&c!=null&&c.HasBody&&c.Module==m&&seen.Add(c))q.Enqueue((c,d+1));}}}}
+  foreach(var t in ts.OrderBy(t=>t.FullName)){bool dnp=At(t,"DoNotSerializePublic");bool any=t.Fields.Any(f=>At(f,"SerializeThis"));
+   foreach(var f in t.Fields){if(f.IsStatic||f.Name.Contains("k__")&&!At(f,"SerializeThis"))continue;bool st=At(f,"SerializeThis");
+    bool pub=f.IsPublic&&!dnp&&!At(f,"DoNotSerialize")&&!f.IsNotSerialized;
+    if(!st&&!pub)continue;if(!writers.TryGetValue(f,out var l))continue;
+    var g=l.Select(w=>Top(w.Item1.DeclaringType).Name+"."+(w.Item1.Name=="MoveNext"?w.Item1.DeclaringType.Name:w.Item1.Name)+w.Item2+"["+why[w.Item1]+"]").Distinct().ToList();
+    Console.WriteLine((st?"S":any?"P":"p")+"\t"+t.FullName+"\t"+f.Name+"\t"+g.Count+"\t"+string.Join(" ",g.Take(4)));}}
+ }}
