@@ -90,7 +90,7 @@ namespace ForestOverlay.Game
             public int Level, Piece, Mesh, Material, Look, Keys, Moves, Mark, Shift;   // Moves: its keys since it last lay still
             public bool First, Still, Read;
             public Matrix4x4 World;
-            public Vector3 P, S;
+            public Vector3 P, S, Size;    // Size: of its mesh
             public Turn Turn;
             public float ReadT, KeyT, CameT;
             public OffWait Wait;
@@ -999,6 +999,7 @@ namespace ForestOverlay.Game
                 Hide(set, one, t);
                 _first--;
                 one.Mesh = id;
+                one.Size = mesh.bounds.size;
                 one.Piece = PieceOf(set, one, mesh, id);
                 if (one.Piece < 0) { one.Look = Hidden; return false; }
                 first = changed = true;
@@ -1027,7 +1028,7 @@ namespace ForestOverlay.Game
             else if (first || one.Shift != one.In.Shift || !Same(w, one.World))
             {
                 Matrix4x4 m = one.In.ToLocal * w;
-                if (!Local(m, out p, out turn, out s)) return Hide(set, one, t);
+                if (!Local(m, one.Size, out p, out turn, out s)) return Hide(set, one, t);
                 one.World = w;
                 one.Shift = one.In.Shift;
                 moved |= (p - one.P).sqrMagnitude > PosTol * PosTol || Math.Abs(Turn.Dot(turn, one.Turn)) < TurnDot ||
@@ -1172,13 +1173,20 @@ namespace ForestOverlay.Game
         private static Turn TurnOf(Quaternion q) { return new Turn(q.x, q.y, q.z, q.w); }
 
         /// A piece's place, turn and size from its matrix; false when it has no size.
-        private static bool Local(Matrix4x4 m, out Vector3 p, out Turn turn, out Vector3 s)
+        private static bool Local(Matrix4x4 m, Vector3 mesh, out Vector3 p, out Turn turn, out Vector3 s)
         {
             Vector3 x = m.GetColumn(0), y = m.GetColumn(1), z = m.GetColumn(2);
             p = m.GetColumn(3);
             turn = Turn.None;
             s = new Vector3(x.magnitude, y.magnitude, z.magnitude);
             if (s.x < 0.0001f || s.y < 0.0001f || s.z < 0.0001f) return false;
+            Vector3 forward, up, size;
+            if (SkewedPlace.Is(x, y, z, s) && SkewedPlace.Of(x, y, z, mesh, out forward, out up, out size))
+            {
+                s = size;
+                turn = TurnOf(Quaternion.LookRotation(forward, up));
+                return true;
+            }
             if (Vector3.Dot(Vector3.Cross(y, z), x) < 0f) s.x = -s.x;   // mirrored
             turn = TurnOf(Quaternion.LookRotation(z, y));
             return true;
