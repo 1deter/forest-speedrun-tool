@@ -450,9 +450,11 @@ namespace ForestOverlay.Game
         }
 
         /// A key nothing reads any more, taken out of the config file.
-        private static void DropKey(ConfigFile config, string key)
+        private void DropKey(ConfigFile config, string key)
         {
-            config.Remove(config.Bind("Performance", key, false, "Not read any more.").Definition);
+            ConfigEntry<bool> old = config.Bind("Performance", key, false, "Not read any more.");
+            if (old.Value) _log.LogInfo("Performance: the saved 'on' of '" + key + "' is dropped - the key is not read any more.");
+            config.Remove(old.Definition);
             config.Save();
         }
 
