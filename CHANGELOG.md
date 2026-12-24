@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.504 - 2026-12-24
+
+- New: The search menu (/) does more by typing: change a practice spot (edit, renamespot, duplicatespot, starthere, cleartimes, deletespot), its online copy (downloadspot, sendspot, removespot, deleteonline), values on the HUD, features and keys (hud, set feature, rebind), a run's difficulty and plane spawn, and it opens Updates, problem reports and the 100% list. What deletes or sends asks for ENTER twice. Known: ENTER typed while a DELETE box is open behind the menu answers the box and deletes the spot.
+- New: Replays show the flames on burning cannibals and animals, also while one dies and on its body. For runs recorded from this version on. Known: the flames can last a few seconds too long, and after a jump while paused they show only once it plays.
+- Fixed: In a replay a bush the runner stands in lies flat as it did in the run. Known: after a jump within the same bush it can stand up for a few seconds.
+- Fixed: The red edge after a hit follows the run also when the replay is paused or you jump in it. Known: the open bag can miss it.
+- Fixed: Cannibals and thirst no longer leave blood on your own character or screen while you watch a replay or fly in noclip.
+- Fixed: A Quick load, restart, Go or WATCH within a few seconds of going through a cave door puts you at the spot, no longer far away from it.
+- Fixed: WATCH no longer takes the short extra moment to start that v0.24.503 brought.
+
 ## v0.24.503 - 2026-12-24
 
 - New: The search menu (/) can do much more by typing: do and an action's name does what its key does, open goes to a page of Settings or Practice, savespot saves a spot, watch starts a replay, compare picks what you run against.
