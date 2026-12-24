@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1894 log calls.
+351 prefixes from 1890 log calls.
 
 ## `ActionRecorder`
 
@@ -1898,10 +1898,6 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: endgame screen camera back to rendering every frame (<why>).`
 - info `Performance: endgame screen camera left on - no screen showing 'EndPLane' found.`
 - info `Performance: grass controller's Update skipped while its camera is Unity's current one (a load) - a texture rebuild there crashes Unity.`
-- info `Performance: particle camera back on (<why>); mask <before> -> <..> (cleared <_pcamAdded>); sun shadows <..>.`
-- info `Performance: particle camera left on - <..>.`
-- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <..>; sun shadows <shadowsBefore> -> <..>.`
-- warning `Performance: particles in the main camera failed: <ex.Message>`
 - info `Performance: surface world back on the main camera (<why>; terrain, <back> tree billboards).`
 - warning `Performance: surface world off in caves failed: <ex.Message>`
 - info `Performance: surface world off on the main camera in the cave (<..>, <_billboardsOff.Count> tree billboards).`

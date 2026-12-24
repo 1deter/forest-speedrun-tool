@@ -2259,6 +2259,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   processor cores, and *No freeze when closing the inventory* (T-1020: fewer
   frames a second while the inventory is open, about 230 against 370).
   Every switch's evidence: tasks/notes/T-0816.md.
+- **The game's particle camera is back** (T-2211, 2026-12-24, by *No
+  Performance page*'s rule, coordinator's call; the author has not reviewed
+  it): `ParticlesInMainCamera` (T-0198, on since v0.24.365) saved about
+  0.3 to 0.37 ms a frame, but blood got straight-edged dark patches and rain
+  and smoke were fainter. Removed from both files; what it costs and why the
+  haze can't be kept cheaply: tasks/notes/T-0816.md.
 - **A cave entry's 0.4 s clean-up freeze: a Dev switch, off** (T-1712,
   2026-12-23): skipping it takes a freeze out of play whose length is the
   machine's. The author would like it gone in runs (2026-12-24), as long as
