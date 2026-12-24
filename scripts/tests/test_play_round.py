@@ -977,11 +977,11 @@ class SiteGame(RunGame):
         elif where == "CreateBuilding":
             self.made.append(w[3])
             self.log("Replay: %s placed at (0, 0, 0), yaw 0." % w[3])
-            self.runs[self.aid]["buildings"].append([1, "placed", w[3], 0, 0, 0, 0, 2, 2, 2])
+            self.runs[self.aid]["buildings"].append([1, "placed", w[3], 5 * len(self.made), 0, 0, 0, 2, 2, 2])
         elif where == "Build":
             self.log("Replay: %s built at (0, 0, 0), yaw 0." % self.made[-1])
             self.runs[self.aid]["log"].append("mark|5000|5000|built-%s|1" % self.made[-1])
-            self.runs[self.aid]["buildings"].append([2, "built", self.made[-1], 0, 0, 0, 0, 2, 2, 2])
+            self.runs[self.aid]["buildings"].append([2, "built", self.made[-1], 5 * len(self.made), 0, 0, 0, 2, 2, 2])
         elif m == "TreeHealth.Hit":
             if "cut" not in self.runs[self.aid]:
                 self.runs[self.aid]["cut"] = 1
