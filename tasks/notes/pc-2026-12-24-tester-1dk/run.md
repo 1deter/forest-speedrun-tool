@@ -5,8 +5,10 @@
 | Gate | State |
 |---|---|
 | 3, T-2296 steps 1 to 4, 7 | **PASS** on food, count, age, bag; the place of a piece put on anew is 0.28 m too low (below) |
-| 1, `e2e.py` whole | **PASS** 7/7 on 0e6a4fc17; cce96caf0 (without T-2331): running |
-| 1, `launch` + `runmode`, run file alone | cce96caf0: running |
+| 1, `e2e.py` whole | **PASS** 7/7 on 0e6a4fc17 and 7/7 on cce96caf0 (without T-2331, what ships) |
+| 1, `launch` + `runmode`, run file alone | **PASS** 2/2 on cce96caf0 |
+
+Gate 1's logs: `Replay fires: watching what burns (4 hook(s))`, no FoodKeeper warning. Two known lines: one `Steamworks is not initialized` exception a suite (exe start), and with the run file alone `Screen effects: not found` on the way out to the title (I-0850).
 
 ## Gate 3
 A raw `Cooking_GenericMeat` on an own lit fire at (650, 95.05, -693), captured at age 3.853 s, 4 pieces of meat (item 123) in the bag. "a+b" = the age set plus the time since.
@@ -32,3 +34,7 @@ Likely fix, not tried: set place and turn after `Start`, where `SetAge` runs. Th
 ## Tools
 Scratchpad `088443284984`: `t2/tools/food1.py setup` (captures under a new name each time), `food2.py 1|2|3`, `food4.py 4`, `food7.py full|old|fresh`, `food8.py` (bag, place), `pic.py <name>` (looks down 62 degrees: switch off the camera's `SimpleMouseRotator`, set the angle, shot).
 E2e on a local site: `lsite.py <checkout> 5085`, `tc.sh http://127.0.0.1:5085`, `E2E_SITE`, `E2E_TOKFILE`, `e2e.sh`.
+
+## End
+Main game closed, local site stopped. v0.24.505's release files, config, patchers, saves, `steam_appid.txt` and runner.txt compared equal to the start, borrowed save out, the real registry unchanged (2560x1664), Steam running, my locks free. Nothing sent to speedrun.com or the live site; my spot, savestates and held problem reports removed.
+Next: nothing left of gates 1 and 3; waiting for the commit to tag.
