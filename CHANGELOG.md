@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.505 - 2026-12-24
+
+- New: In a replay the small plants, trees and rocks near the runner are there however far away from you the runner is. Known: starting WATCH can take about 0.1 seconds longer, and after a replay that began about 500 metres away from you the first picture has no large trees near you. The flames on a burning cannibal can last a few seconds too long, and a run in which you were captured at your first death shows its start with cave lighting and no trees.
+- Changed: The replay bar, the event list and the website name what was crafted, killed and built in plain words, such as Crafted axe or Leaf shelter. Older runs too.
+- Fixed: While you type in the search menu no key or click reaches a box behind it, so ENTER no longer deletes a spot whose DELETE box was still open.
+- Fixed: After a replay the meat in your bag has as long left as it had before. Known: a restart does not set back food on a fire.
+- Fixed: Saving within a few seconds after a replay keeps the small plants around you.
+
 ## v0.24.504 - 2026-12-24
 
 - New: The search menu (/) does more by typing: change a practice spot (edit, renamespot, duplicatespot, starthere, cleartimes, deletespot), its online copy (downloadspot, sendspot, removespot, deleteonline), values on the HUD, features and keys (hud, set feature, rebind), a run's difficulty and plane spawn, and it opens Updates, problem reports and the 100% list. What deletes or sends asks for ENTER twice. Known: ENTER typed while a DELETE box is open behind the menu answers the box and deletes the spot.
