@@ -23,3 +23,11 @@ A new spot run (`zz7r.py`, `e2e-blueprints-192034`): the runner stands 4 m befor
 - **After it:** they are drawn again, the flames too. Log: 18 not drawn during the replay, 21 drawn again after it (three were added meanwhile or came near; not looked into), no exception.
 - Smoke was not looked at: this fire shows none that can be made out.
 - **Not a fault, but good to know:** in the replay of a run or RECORD that recorded no animals the watcher's own stay drawn, also right before the camera (seen in both). The code says so on purpose (`not touched (the run recorded none)`); a RECORD made with no animal near is such a one.
+
+## T-2310, 2's rest and 4: PASS
+
+Older runs of spot `zzn`, watched with ACTIONS on (`zz10.py`).
+
+- **2, the cannibal and the baby:** the list under the splits says `Enemy killed cannibal`, `Enemy killed virginia` and `Enemy killed mutant baby ×3`, seen on the screen a moment after each kill; the bar's own text for the baby is `ENEMY KILLED MUTANT BABY ×3` (read, the bar had hidden itself in the picture). The others in these runs: `Hit by an enemy ×14`, `Built wall`, `Built log cabin`. No underscore, nothing that reads like code.
+- **4, the game's own names:** the bag says `CRAFTED AXE`, as ours. **The book calls the leaf shelter `TEMPORARY SHELTER`** (page Shelters, the leaf roof, 14 sticks and leaves), ours says `Leaf shelter`. On the same page `LOG CABIN` as ours, and `HUNTING SHELTER`, `SMALL CABIN`. Seen in passing before: `ELECTRICAL TAPE` (ours Sticky tape), `WRISTWATCH` (Watch), `SNACK` (Chocolate bar). Which word to use is a design choice, not a fault.
+  The hover on the axe was called, not made with a mouse (`zz11.py`); the page was switched on by hand (`zz12.py`).
