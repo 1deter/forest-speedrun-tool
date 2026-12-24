@@ -31,6 +31,23 @@ namespace ForestOverlay.Data
                    cause == "keep loaded restart" || cause == "auto-restart";
         }
 
+        /// The last run's finish card goes as the wait begins (T-1355): it would lie over
+        /// the spot he asked for. Not after the auto-restart, which comes on its own
+        /// 1.2 s after the finish: there the card stays until the next clock starts.
+        public static bool ClosesCard(string cause)
+        {
+            return IsRestartCause(cause) && cause != "auto-restart";
+        }
+
+        /// An input ends the hold only once the clock runs (T-1389): the reading that starts
+        /// it does not see an input in a frame with a placement, nor before the frame after an
+        /// arming, and a key let go right then would leave him free with no clock.
+        /// `clockWaits`: the clock is armed and starts on the first input.
+        public static bool InputEnds(bool input, bool clockWaits)
+        {
+            return input && !clockWaits;
+        }
+
         /// Whether a restart holds (T-0570, author 2026-12-09): only when
         /// the clock is running already (`clockRunning`: a checkpoint
         /// restore resumes it) or the segment's start is the first-input
@@ -42,6 +59,18 @@ namespace ForestOverlay.Data
             if (clockRunning) return true;
             return start.Kind == TriggerKind.Event &&
                    TriggerEvaluator.EventMatches(start.EventName, TriggerParser.FirstInput);
+        }
+
+        /// Whether an arming primes the first input, so that a key already
+        /// down starts the clock (T-1346): a placement. An edit of a spot that
+        /// waits needs none, it is still primed. Not where the runner is on the move and the clock was
+        /// just stopped or is resumed: an abort with a key held would start
+        /// the next attempt at once, and so would an edit made during a run,
+        /// which re-arms when it finishes. There the next new press starts it.
+        public static bool PrimesFirstInput(string cause)
+        {
+            return cause != "abort" && cause != "reload" && cause != "checkpoints edited" && cause != "segment edit" &&
+                   cause != "checkpoint restore" && cause != "checkpoint restore failed";
         }
 
         /// Seconds of a cursor on screen with no window or pause menu of
@@ -66,6 +95,10 @@ namespace ForestOverlay.Data
             if (still) return scale != 0f ? World.Stop : World.Leave;
             return scale == 1f ? World.Stop : World.Leave;
         }
+
+        /// What he reads now is not his own: a replay plays over the wait and the game heals him
+        /// meanwhile (T-1363), or a restore has yet to set it.
+        public static bool HealthNotHis(bool watching, bool restoring) { return watching || restoring; }
 
         /// The health a held runner keeps (T-1271): the highest seen since the restore gave him
         /// his own back; nothing is kept (-1) while the restore still runs, whose health it is to

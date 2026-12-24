@@ -309,6 +309,13 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// The line for a check that failed while an earlier answer is still shown; `sayEmpty`: that
+        /// answer had no runs and nothing else on the page says so.
+        public static string CheckFailed(string error, bool sayEmpty)
+        {
+            return (sayEmpty ? "NO RUNS YET. " : "") + "CHECK FAILED: " + error + ".";
+        }
+
         /// The board rows a category page shows in a column `colH` tall (the list itself
         /// draws one more): the room left after the band, the headings, the link row, the
         /// status line (a second line for the Upload hint) and its CHECK NOW row, so BACK

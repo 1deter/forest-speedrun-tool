@@ -87,23 +87,29 @@ namespace ForestOverlay.Data
     {
         /// A run keeps at most this many changes: a stuck key or a long
         /// recording must not grow the file without end.
-        public const int MaxChanges = 20000;
+        /// Two hours at the busiest are about 100,000 (T-1365: 20,000 ran out in a long run).
+        public const int MaxChanges = 400000;
 
         public const string HeaderPrefix = "keys";
         public const string ChangePrefix = "kc";
 
         public readonly string[] Names;
-        public readonly List<KeyChange> Changes = new List<KeyChange>();
+        public readonly KeyList<KeyChange> Changes = new KeyList<KeyChange>();
+        private readonly bool[] _isDown;   // after the last change
 
         public KeyTrack(string[] names)
         {
             Names = names ?? new string[0];
+            _isDown = new bool[Names.Length];
         }
 
-        /// False when not kept (an index out of range, or the track is full).
+        /// False when not kept (an index out of range, or the track is full; the release
+        /// of a key that is down is kept even then, or it would stay lit to the replay's end).
         public bool Add(float t, int index, bool down)
         {
-            if (index < 0 || index >= Names.Length || Changes.Count >= MaxChanges) return false;
+            if (index < 0 || index >= Names.Length) return false;
+            if (Changes.Count >= MaxChanges && (down || !_isDown[index])) return false;
+            _isDown[index] = down;
             KeyChange c;
             c.T = t;
             c.Index = index;
@@ -158,22 +164,6 @@ namespace ForestOverlay.Data
 
         // --- the .run lines ---------------------------------------------------------
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            sb.Append(HeaderPrefix);
-            for (int i = 0; i < Names.Length; i++) sb.Append('|').Append(Clean(Names[i]));
-            sb.Append(nl);
-            for (int i = 0; i < Changes.Count; )
-            {
-                float t = Changes[i].T;
-                sb.Append(ChangePrefix).Append('|').Append(t.ToString("0.####", CultureInfo.InvariantCulture));
-                for (; i < Changes.Count && Changes[i].T == t; i++)
-                    sb.Append('|').Append(Changes[i].Index.ToString(CultureInfo.InvariantCulture))
-                      .Append('=').Append(Changes[i].Down ? '1' : '0');
-                sb.Append(nl);
-            }
-        }
-
         /// A `keys|` line, split on '|'.
         public static KeyTrack FromHeader(string[] p)
         {
@@ -201,7 +191,7 @@ namespace ForestOverlay.Data
             }
         }
 
-        private static string Clean(string s)
+        internal static string Clean(string s)
         {
             return string.IsNullOrEmpty(s) ? "" : s.Replace("|", "/").Replace("\r", "").Replace("\n", "");
         }
@@ -295,7 +285,7 @@ namespace ForestOverlay.Data
         public const string Prefix = "qs";
         public const int Slots = 4;
 
-        public readonly List<QuickSlotSample> Samples = new List<QuickSlotSample>();
+        public readonly KeyList<QuickSlotSample> Samples = new KeyList<QuickSlotSample>(4);
 
         /// Kept only when it differs from the last; false otherwise.
         public bool Add(float t, int[] ids)
@@ -326,19 +316,6 @@ namespace ForestOverlay.Data
                 if (Samples[mid].T <= t) lo = mid; else hi = mid - 1;
             }
             return lo;
-        }
-
-        public void Write(StringBuilder sb, char nl)
-        {
-            for (int i = 0; i < Samples.Count; i++)
-            {
-                QuickSlotSample q = Samples[i];
-                sb.Append(Prefix).Append('|').Append(q.T.ToString("0.###", CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S1.ToString(CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S2.ToString(CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S3.ToString(CultureInfo.InvariantCulture))
-                  .Append('|').Append(q.S4.ToString(CultureInfo.InvariantCulture)).Append(nl);
-            }
         }
 
         /// A `qs|` line, split on '|'.

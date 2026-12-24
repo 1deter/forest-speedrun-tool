@@ -1,0 +1,6 @@
+HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera/ActionIcons/IconHolder/IconsAndText/Held/RepairLogIcon up False
+  Icon #434978 self False up False [UISprite 'Log' ]
+  ActionIconSprite #402310 self False up False [UISprite 'Left_Mouse_Button' TweenScale ActionIconUISprite ]
+  Prefabs #332938 self False up False []
+    Sprite #335568 self True up False [UISprite 'white_circle' ]
+pooled 0 shown 0

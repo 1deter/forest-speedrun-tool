@@ -27,7 +27,7 @@ namespace ForestOverlay.Tests
             b.SpeedWordW = W("SPEED", 18f, s);
             b.SpeedW = W(speed, 18f, s);
             for (int i = 0; i < 3; i++) { b.ShowW[i] = W(ReplayBar.ShowWords[i], 18f, s); b.ShowCapW[i] = Cap((i + 1).ToString(), s); }
-            for (int i = 0; i < 4; i++) b.ViewW[i] = W(ReplayBar.ViewWords[i], 18f, s);
+            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = W(ReplayBar.ViewWords[i], 18f, s);
             b.ViewCapW = Cap("V", s);
             b.Hints = hints;
             b.Place();
@@ -47,6 +47,9 @@ namespace ForestOverlay.Tests
         [InlineData(1920, 1080)]
         [InlineData(1366, 768)]
         [InlineData(1024, 768)]
+        [InlineData(1728, 1080)]
+        [InlineData(2560, 1664)]
+        [InlineData(800, 768)]
         public void Speed_never_meets_the_right_group(int w, int h)
         {
             foreach (bool hints in new[] { true, false })
@@ -64,10 +67,21 @@ namespace ForestOverlay.Tests
             Assert.True(b.Action);
         }
 
-        [Fact]
-        public void At_4_3_the_right_group_takes_its_own_row()
+        // T-0923: the bar keeps its full size at 16:10 (only the key row shrinks): one row, its caps shown.
+        [Theory]
+        [InlineData(1728, 1080)]
+        [InlineData(2560, 1664)]
+        public void At_16_10_one_row_with_its_caps(int w, int h)
         {
-            ReplayBarLayout b = Bar(1024, 768, true, "PLACED STICK \u00d73", "0.25\u00d7");
+            ReplayBarLayout b = Bar(w, h, true, null, "0.25\u00d7");
+            Assert.False(b.TwoRows);
+            Assert.True(b.Caps);
+        }
+
+        [Fact]
+        public void On_a_narrow_screen_the_right_group_takes_its_own_row()
+        {
+            ReplayBarLayout b = Bar(800, 768, true, "PLACED STICK \u00d73", "0.25\u00d7");
             Assert.True(b.TwoRows);
             Assert.True(b.Caps);   // back on its own row, where they fit
         }
@@ -78,28 +92,119 @@ namespace ForestOverlay.Tests
             // A right group that fits only without its caps: one row, no caps.
             ReplayBarLayout b = new ReplayBarLayout { S = 1f, Left = 0f, Right = 1000f, ClockW = 100f, TotalW = 100f, SpeedWordW = 60f, SpeedW = 40f, ViewCapW = 30f };
             for (int i = 0; i < 3; i++) { b.ShowW[i] = 40f; b.ShowCapW[i] = 30f; }
-            for (int i = 0; i < 4; i++) b.ViewW[i] = 30f;
-            // without caps: 3*40 + 2*22 + 26 + 4*30 + 3*22 = 376 -> starts 624; with: + 4 * 40 = 536 -> 464
+            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = 81f;
+            // without caps: 3*40 + 2*22 + 26 + 2*81 + 22 = 374 -> starts 626; with: + 4 * 40 = 534 -> 466
             // SPEED centred: (1000 - 108) / 2 = 446 .. 554
             b.Place();
             Assert.False(b.TwoRows);
             Assert.False(b.Caps);
-            Assert.Equal(624f, b.RightX);
+            Assert.Equal(626f, b.RightX);
         }
 
         [Fact]
         public void Actions_greys_with_its_reason_when_the_list_cannot_show()
         {
-            Assert.Null(ReplayBar.ActionsBlocked(true, false));
-            Assert.Contains("SPLITS", ReplayBar.ActionsBlocked(false, false));
-            Assert.Contains("recording", ReplayBar.ActionsBlocked(true, true));
-            Assert.Contains("recording", ReplayBar.ActionsBlocked(false, true));
+            Assert.Null(ReplayBar.ActionsBlocked(true, false, true));
+            Assert.Contains("SPLITS", ReplayBar.ActionsBlocked(false, false, true));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(true, true, true));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(false, true, true));
+        }
+
+        // T-1251: an online run is watched with Timing off; the timer that lists them is gone.
+        [Fact]
+        public void Splits_and_actions_grey_with_Timing_off()
+        {
+            Assert.Null(ReplayBar.SplitsBlocked(true));
+            Assert.Contains("Timing is off", ReplayBar.SplitsBlocked(false));
+            Assert.Contains("Timing is off", ReplayBar.ActionsBlocked(true, false, false));
         }
 
         [Fact]
-        public void The_view_word_is_the_mocks_TOP()
+        public void Every_word_the_bar_measured_is_laid_out()
         {
-            Assert.Equal(new[] { "CHASE", "FIRST PERSON", "TOP", "FREE" }, ReplayBar.ViewWords);
+            // The bar copied four views after there were three, and WATCH broke on its first draw (2026-12-22).
+            float[] show = new float[ReplayBar.ShowWords.Length], caps = new float[ReplayBar.ShowWords.Length], views = new float[ReplayBar.ViewWords.Length];
+            for (int i = 0; i < show.Length; i++) { show[i] = 10f + i; caps[i] = 20f + i; }
+            for (int i = 0; i < views.Length; i++) views[i] = 30f + i;
+            ReplayBarLayout b = new ReplayBarLayout();
+            b.TakeWords(show, caps, views);
+            Assert.Equal(show, b.ShowW);
+            Assert.Equal(caps, b.ShowCapW);
+            Assert.Equal(views, b.ViewW);
+        }
+
+        [Fact]
+        public void The_views_are_the_player_and_the_free_cam()
+        {
+            Assert.Equal(new[] { "PLAYER", "FREE CAM" }, ReplayBar.ViewWords);
+            foreach (ReplayView v in System.Enum.GetValues(typeof(ReplayView)))
+                Assert.Equal(v == ReplayView.Free ? "FREE CAM" : "PLAYER", ReplayBar.ViewWords[ReplayBar.WordOf(v)]);
+        }
+
+        // --- the game's dial (T-1609) ---
+
+        [Fact]
+        public void A_row_level_with_the_dial_ends_a_gap_before_it()
+        {
+            // 1080 p: the dial from x 1646, y 840 to 1018; the track's band 1008 to 1040
+            Assert.Equal(1632f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, true, 1646f, 840f, 1018f, 14f));
+        }
+
+        [Fact]
+        public void A_row_under_or_over_the_dial_keeps_its_end()
+        {
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1034f, 1062f, true, 1646f, 840f, 1018f, 14f));
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 700f, 800f, true, 1646f, 840f, 1018f, 14f));
+        }
+
+        [Fact]
+        public void No_dial_or_one_right_of_the_row_or_one_that_would_take_half_the_row_changes_nothing()
+        {
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, false, 1646f, 840f, 1018f, 14f));
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, true, 1900f, 840f, 1018f, 14f));
+            Assert.Equal(1880f, ReplayBarLayout.RightBefore(40f, 1880f, 1008f, 1040f, true, 900f, 840f, 1018f, 14f));
+        }
+
+        [Theory]
+        [InlineData(1080f, 12f, 1f, 2f)]
+        [InlineData(960f, 11f, 1f, 2f)]
+        [InlineData(768f, 11f, 1f, 5f)]
+        public void A_marks_count_keeps_clear_of_the_cap_below_it(float screenH, float font, float ring, float lift)
+        {
+            float s = screenH / 1080f, line = System.Math.Max((float)System.Math.Round(12f * s), font + 2f);
+            Assert.Equal(lift, ReplayBarLayout.CountLift(s, font, line, ring));
+        }
+
+        [Fact]
+        public void A_marks_label_goes_over_the_key_row_only_where_the_row_reaches()
+        {
+            Assert.True(ReplayBarLayout.LabelMeetsRow(1300f, 330f, 46f, 1630f, 16f));    // FREE CAM at 1920
+            Assert.True(ReplayBarLayout.LabelMeetsRow(1310f, 330f, 46f, 1300f, 16f));    // too close
+            Assert.False(ReplayBarLayout.LabelMeetsRow(1400f, 230f, 46f, 1300f, 16f));   // PLAYER's shorter row
+            Assert.False(ReplayBarLayout.LabelMeetsRow(100f, 330f, 0f, 0f, 16f));        // no keys shown
+        }
+
+        [Fact]
+        public void The_dial_line_waits_for_a_second_reading_after_a_size_change()
+        {
+            Assert.False(ReplayBarLayout.DialLineDue(4, 0, true, 0f));
+            Assert.True(ReplayBarLayout.DialLineDue(4, 0, true, 1f));
+            Assert.False(ReplayBarLayout.DialLineDue(4, 4, true, 1f));    // once
+            Assert.True(ReplayBarLayout.DialLineDue(2, 0, false, 0f));    // the HUD is off: at once
+            Assert.False(ReplayBarLayout.DialLineDue(1, 0, false, 5f));
+        }
+
+        [Fact]
+        public void Only_a_box_at_the_lower_right_counts_as_the_dial()
+        {
+            Assert.True(ReplayBarLayout.DialPlausible(1646f, 840f, 1824f, 1018f, 1920f, 1080f));
+            Assert.True(ReplayBarLayout.DialPlausible(1170f, 600f, 1298f, 724f, 1366f, 768f));
+            Assert.False(ReplayBarLayout.DialPlausible(100f, 840f, 280f, 1018f, 1920f, 1080f));      // at the left
+            Assert.False(ReplayBarLayout.DialPlausible(1646f, 100f, 1824f, 280f, 1920f, 1080f));     // at the top
+            Assert.False(ReplayBarLayout.DialPlausible(1000f, 840f, 1824f, 1018f, 1920f, 1080f));    // too wide
+            Assert.False(ReplayBarLayout.DialPlausible(1646f, 840f, 2400f, 1018f, 1920f, 1080f));    // off the screen
+            Assert.False(ReplayBarLayout.DialPlausible(1824f, 840f, 1824f, 1018f, 1920f, 1080f));    // no size
+            Assert.False(ReplayBarLayout.DialPlausible(float.NaN, 840f, 1824f, 1018f, 1920f, 1080f));
         }
     }
 }

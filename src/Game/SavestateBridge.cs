@@ -492,9 +492,11 @@ namespace ForestOverlay.Game
         public string CurrentDifficulty { get { return DifficultyName(); } }
 
         /// The level data in the current slot's save file (what
-        /// LevelSerializer.Resume loads), or null with `error` set.
-        public string ReadSlotData(out string error)
+        /// LevelSerializer.Resume loads), or null with `error` set. `name`
+        /// is its SaveEntry's (a difficulty or "Creative"), "" when unread.
+        public string ReadSlotData(out string name, out string error)
         {
+            name = "";
             error = null;
             if (!Resolve() || _prefsGetString == null || _deserializeEntry == null || _entryData == null)
             {
@@ -512,6 +514,7 @@ namespace ForestOverlay.Game
 
                 object entry = _deserializeEntry.Invoke(null, new object[] { Convert.FromBase64String(b64) });
                 string data = entry != null ? _entryData.GetValue(entry) as string : null;
+                if (entry != null && _entryName != null) name = _entryName.GetValue(entry) as string ?? "";
                 if (string.IsNullOrEmpty(data)) error = "the save entry held no data";
                 return data;
             }
@@ -1053,7 +1056,8 @@ namespace ForestOverlay.Game
         public string RestoreWithLoad(string data, string difficulty, string baseDifficulty)
         {
             if (!Resolve() || _loadSavedLevel == null) return "LevelSerializer.LoadSavedLevel not found";
-            if (IsDeserializing) return "the game is already loading";
+            // A load inside a load leaves the physics step at the load's 9 s (T-1560).
+            if (IsDeserializing || GameLoading.UnderWay) return "the game is already loading";
             SlotReload.CountRestore();
 
             string prep = PrepareContinue(difficulty, baseDifficulty);
@@ -1646,6 +1650,16 @@ namespace ForestOverlay.Game
         /// T-0416: the capture's `dropped` line (Data/DroppedPoses), for the next in-place restore.
         public string DroppedAtCapture = "";
 
+        /// A Keep loaded restart's (no load runs): what the hands hold and
+        /// the player wears beside `wanted` goes into the bag, as before a
+        /// Quick load. The note; "" when nothing was to do.
+        public string EmptyChangedHands(List<int> wanted)
+        {
+            if (!Resolve()) return "";
+            DropDelayedEquip();
+            return StashChanged(wanted);
+        }
+
         // Empties each hand that holds something the capture did not. The
         // lighter's own routine still running: both, as nothing is settled.
         private string StashChanged(List<int> wanted)
@@ -1777,7 +1791,11 @@ namespace ForestOverlay.Game
         /// away, then `wanted` is equipped from the bag (Equip(id, false), as
         /// ReEquip); an item the start's inventory lacks is refused and not
         /// added. `done` gets the log note; never called once `stale`.
-        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        /// `beforeEquip` (may be null): run once the hands are emptied, before they are filled - the
+        /// replay sets the watcher's item counts back there (T-1350); its note goes into `done`'s.
+        /// `afterEquip` (may be null): run once the hands are filled and free (the watcher's carried
+        /// logs are lifted there, T-1351); not run when the put-away failed, as `beforeEquip`.
+        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done, Func<string> beforeEquip = null, Func<string> afterEquip = null)
         {
             yield return new WaitForSecondsRealtime(0.3f);
             // the restore's own equip first: it ends within a few seconds of the start (T-1142)
@@ -1811,6 +1829,7 @@ namespace ForestOverlay.Game
             start = Time.realtimeSinceStartup;
             while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
             if (stale()) yield break;
+            string bag = beforeEquip != null && error == null ? beforeEquip() : "";
 
             List<HandPlan.Step> steps = HandPlan.Build(null, wanted, HeldIds());
             bool[] equipped = new bool[steps.Count];
@@ -1834,7 +1853,16 @@ namespace ForestOverlay.Game
 
             StringBuilder sb = new StringBuilder(right || left ? (right && left ? "both hands emptied" : right ? "the right hand emptied" : "the left hand emptied") : "nothing put away");
             if (worn.Length > 0) sb.Append(", ").Append(worn);
+            if (bag.Length > 0) sb.Append(", ").Append(bag);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
+            if (afterEquip != null && error == null)
+            {
+                start = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
+                if (stale()) yield break;
+                string after = afterEquip();
+                if (after.Length > 0) sb.Append(", ").Append(after);
+            }
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
         }
@@ -2145,6 +2173,14 @@ namespace ForestOverlay.Game
         // the wait is bounded (HandPlan.EquipWait).
         private static int _equipping;
         private static float _equippingSince;
+
+        /// A restore is putting its captured items back in the hands now (bounded
+        /// as the replay's wait is): an item count that moves is the restore's
+        /// doing, not the runner's (the timer's item-change splits, T-1340).
+        public static bool HandsSettling
+        {
+            get { return HandPlan.EquipWait(_equipping, Time.realtimeSinceStartup - _equippingSince); }
+        }
 
         private static IEnumerator Equipping(IEnumerator steps)
         {

@@ -40,6 +40,9 @@ namespace ForestOverlay.Modules
         private readonly float[] _markDist = new float[CheckpointMarks.Max];
         private readonly float[] _markFade = new float[CheckpointMarks.Max];
         private readonly float[] _markX = new float[CheckpointMarks.Max];
+        // How many checkpoint labels this repaint placed (_markX / _markTop / ... by slot): the
+        // extra lines' name tags move up past them (T-1149: "Last run" printed over a label).
+        private int _markPlaced;
         private readonly float[] _markTop = new float[CheckpointMarks.Max];
         private readonly float[] _markW = new float[CheckpointMarks.Max];
         private readonly float[] _markH = new float[CheckpointMarks.Max];
@@ -76,6 +79,7 @@ namespace ForestOverlay.Modules
                             _markT[i] = float.NaN;
                             hint = 0;
                         }
+                        p.y = GhostBody.OverGround(p.y, TerrainGround.At(p)) - GhostBody.LineDrop;   // on the line: at the feet, over sunk sand
                         _lines.MarkerPos[i] = p;
                         _markDelta[i] = float.NaN;
                         _markSeg[i] = float.NaN;
@@ -151,7 +155,9 @@ namespace ForestOverlay.Modules
         /// text is cached in UpdateLineMarks.
         private void DrawLineMarkLabels()
         {
-            if (_markCount == 0 || _lines == null || !_lines.Show) return;
+            Event ev = Event.current;
+            if (ev != null && ev.type == EventType.Repaint) _markPlaced = 0;
+            if (_markCount == 0 || _lines == null || !_lines.Show || DrawTarget.Covered) return;
             if (!MarkDrawn.Labels) return;
             if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) return;
             Event e = Event.current;
@@ -162,17 +168,16 @@ namespace ForestOverlay.Modules
             {
                 _markStyle = UiKit.Style(GUI.skin.label);
                 _markStyle.alignment = TextAnchor.LowerLeft;
-                _markStyle.fontSize = 13;
                 _markStyle.wordWrap = false;
                 _markStyle.clipping = TextClipping.Overflow;
                 _markStyle.padding = new RectOffset(0, 0, 0, 0);
                 _markShadow = UiKit.Style(_markStyle);
-                // The step between wrapped rows at this font size, measured once.
-                _markRowStep = _markStyle.CalcSize(new GUIContent("A\nA")).y - _markStyle.CalcSize(new GUIContent("A")).y;
+                SizeMarkStyle();
             }
 
             // Which are in view, nearest first (insertion into the order).
             Vector3 eye = cam.transform.position;
+            float line = ReplayLabels.LineHeight * _labelS;
             float lift = (RunLineBehaviour.DotRadius + RunLineBehaviour.DotRing + 3f) * Screen.height / 1080f;
             int n = 0;
             for (int i = 0; i < _markCount; i++)
@@ -211,19 +216,20 @@ namespace ForestOverlay.Modules
                     }
                 }
                 // A taller label grows upward from the dot, so its bottom row stays where one row sat.
-                float lh = ReplayLabels.Height(_markRows[i]);
+                float lh = ReplayLabels.Height(_markRows[i]) * _labelS;
                 _markH[at] = lh;
                 _markTop[at] = Screen.height - sp.y - lift - lh;
-                float fg = _markFW[i] > 0f && _markDW[i] > 0f ? DeltaGap : 0f;
-                _markW[at] = Mathf.Max(_markTW[i], _markFW[i] + fg + _markDW[i]) + ReplayLabels.Padding;
+                float fg = _markFW[i] > 0f && _markDW[i] > 0f ? DeltaGap * _labelS : 0f;
+                _markW[at] = Mathf.Max(_markTW[i], _markFW[i] + fg + _markDW[i]) + ReplayLabels.Padding * _labelS;
                 _markShown[at] = true;
             }
             if (n == 0) return;
 
             // The replay camera's labels (placed just before, this repaint)
             // are obstacles too: a checkpoint label moves up past them.
-            ReplayLabels.Stack(_markX, _markTop, _markW, _markH, _markShown, n, ReplayLabels.Gap,
+            ReplayLabels.Stack(_markX, _markTop, _markW, _markH, _markShown, n, ReplayLabels.Gap * _labelS,
                                _boxX, _boxTop, _labelW, _labelH, _boxShown, _labelCount);
+            _markPlaced = n;
             for (int s = 0; s < n; s++)
             {
                 int m = _markOrder[s];
@@ -233,7 +239,7 @@ namespace ForestOverlay.Modules
                 // the pair centred on the dot, each piece wider than its text.
                 // Wrap: the delta sits after the first row, the other rows under it.
                 float tw = _markTW[m], dw = _markDW[m], fw = _markFW[m];
-                float gap = fw > 0f && dw > 0f ? DeltaGap : 0f;
+                float gap = fw > 0f && dw > 0f ? DeltaGap * _labelS : 0f;
                 float x0 = _markX[s] - Mathf.Max(tw, fw + gap + dw) * 0.5f;
                 if (tw > 0f) DrawMarkPiece(x0, _markTop[s], tw, _markH[s], _markText[m], Color.white, a);
                 if (dw > 0f)
@@ -243,7 +249,7 @@ namespace ForestOverlay.Modules
                     // line height, not LineHeight: put the delta's bottom on row 1's
                     // (wrap drew it 1-2 px high, T-0406 in game).
                     float row1Bottom = _markTop[s] + _markH[s] - (_markRows[m] - 1) * _markRowStep;
-                    DrawMarkPiece(x0 + fw + gap, row1Bottom - ReplayLabels.LineHeight, dw, ReplayLabels.LineHeight, _markDText[m], c, a);
+                    DrawMarkPiece(x0 + fw + gap, row1Bottom - line, dw, line, _markDText[m], c, a);
                 }
             }
         }
@@ -312,7 +318,7 @@ namespace ForestOverlay.Modules
         /// From DrawScreen: the dots under the labels. Repaint only.
         private void DrawLineMarkDots()
         {
-            if (_markCount == 0 || _lines == null || !_lines.Show) return;
+            if (_markCount == 0 || _lines == null || !_lines.Show || DrawTarget.Covered) return;
             if (MarkSettings.Mode == MarkSpec.Kind.Off) return;
             if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) return;
             Event e = Event.current;
@@ -339,12 +345,20 @@ namespace ForestOverlay.Modules
 
         private const float DeltaGap = 6f;
 
+        // The text's size on this screen, and the step between wrapped rows at it.
+        private void SizeMarkStyle()
+        {
+            _markStyle.fontSize = LabelPx;
+            _markShadow.fontSize = LabelPx;
+            _markRowStep = _markStyle.CalcSize(new GUIContent("A\nA")).y - _markStyle.CalcSize(new GUIContent("A")).y;
+        }
+
         private void DrawMarkPiece(float x, float top, float w, float h, GUIContent text, Color colour, float alpha)
         {
             colour.a = alpha;
             _markStyle.normal.textColor = colour;
             Rect r = new Rect(x, top, w + 40f, h);   // wider than the text: never clipped
-            WinPx.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), text, _markShadow);
+            WinPx.Label(new Rect(r.x + LabelShadow, r.y + LabelShadow, r.width, r.height), text, _markShadow);
             WinPx.Label(r, text, _markStyle);
         }
 

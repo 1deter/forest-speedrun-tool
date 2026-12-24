@@ -179,6 +179,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void UndoTakesTheNewestShapeAndLeavesNames()
+        {
+            string a = VolumeFilter.ShapeKey(Rock, 1f, 2f, 3f), b = VolumeFilter.ShapeKey(Lab, 4f, 5f, 6f);
+            string field = VolumeFilter.AddToExclude(VolumeFilter.AddToExclude(VolumeFilter.AddToExclude("", a), "TerrainBounds"), b);
+            Assert.Equal(2, VolumeFilter.ShapeKeyCount(field));
+            Assert.Equal(2, VolumeFilter.LastShapeKey(field));
+            field = VolumeFilter.RemoveAt(field, VolumeFilter.LastShapeKey(field));
+            Assert.Equal(a + ", TerrainBounds", field);
+            Assert.Equal(0, VolumeFilter.LastShapeKey(field));
+            field = VolumeFilter.RemoveAt(field, 0);
+            Assert.Equal("TerrainBounds", field);
+            Assert.Equal(-1, VolumeFilter.LastShapeKey(field));      // a name is the page's to remove
+            Assert.Equal(0, VolumeFilter.ShapeKeyCount(field));
+            Assert.Equal(-1, VolumeFilter.LastShapeKey(null));
+        }
+
+        [Fact]
         public void TwoShapesAtOnePlaceAreToldApartByPath()
         {
             ShapeKeys keys = ShapeKeys.Parse(new[] { VolumeFilter.ShapeKey(Rock, 1f, 2f, 3f), VolumeFilter.ShapeKey(Lab, 1f, 2f, 3f) });
@@ -213,6 +230,102 @@ namespace ForestOverlay.Tests
 
             Assert.Equal("HellCorridor / Collision", VolumeFilter.Label(VolumeFilter.ShapeKey(Lab, 1f, 2f, 3f)));
             Assert.Equal("Cave_Final_Collision/", VolumeFilter.Label("Cave_Final_Collision/"));
+        }
+            // T-1066 stage 2: NEXT steps along the crosshair's line, nearest first, round to the first.
+        [Fact]
+        public void NextStepsBehindAndRound()
+        {
+            float[] d = { 9f, 2f, 5f };
+            int[] id = { 30, 10, 20 };
+            ShapePick.Sort(d, id, 3);
+            Assert.Equal(new[] { 10, 20, 30 }, id);
+            Assert.Equal(new[] { 2f, 5f, 9f }, d);
+            Assert.Equal(0, ShapePick.At(3, 0));
+            Assert.Equal(2, ShapePick.At(3, 2));
+            Assert.Equal(0, ShapePick.At(3, 3));
+            Assert.Equal(-1, ShapePick.At(0, 1));
+        }
+
+        [Fact]
+        public void TheStepFollowsItsShapeOrFallsBack()
+        {
+            int[] id = { 10, 20, 30 };
+            Assert.Equal(0, ShapePick.Keep(id, 3, 20, 0));    // no NEXT pressed: the nearest
+            Assert.Equal(1, ShapePick.Keep(id, 3, 20, 1));    // still on the line
+            Assert.Equal(2, ShapePick.Keep(id, 3, 30, 1));    // one in front of it went (hidden): it stays lit
+            Assert.Equal(0, ShapePick.Keep(id, 3, 99, 2));    // the crosshair left it: the nearest again
+        }
+
+        // Presses as the module makes them: each pick is told what is lit and whether NEXT was pressed since.
+        [Fact]
+        public void EachPressOfNextGoesOneShapeDeeper()
+        {
+            int[] id = { 10, 20, 30 };
+            int step = 0, lit = 0;
+            step = ShapePick.Step(id, 3, lit, step, false); lit = id[step];
+            Assert.Equal(10, lit);
+            step = ShapePick.Step(id, 3, lit, step, true); lit = id[step];
+            Assert.Equal(20, lit);
+            step = ShapePick.Step(id, 3, lit, step, false); lit = id[step];
+            Assert.Equal(20, lit);                                   // the picks between presses hold it
+            step = ShapePick.Step(id, 3, lit, step, true); lit = id[step];
+            Assert.Equal(30, lit);
+            step = ShapePick.Step(id, 3, lit, step, true); lit = id[step];
+            Assert.Equal(10, lit);                                   // round to the nearest
+            // the big one in front is hidden while a small one is lit: the small one stays lit
+            int[] rest = { 20, 30 };
+            Assert.Equal(1, ShapePick.Step(rest, 2, 30, 2, false));
+            Assert.Equal(0, ShapePick.Step(rest, 0, 30, 2, true));
+        }
+
+        // T-1066 after the PC check: a moving shape is hidden as an object; UNDO walks objects and places back in order.
+        [Fact]
+        public void UndoWalksObjectsAndPlacesInOrder()
+        {
+            ObjectHides h = new ObjectHides();
+            int at; string key;
+            Assert.True(h.Hide(7, "creepy / pushCollider"));
+            Assert.False(h.Hide(7, "creepy / pushCollider"));   // one row, however often it is clicked
+            h.HidPlace("=a/b@1 2 3");
+            Assert.True(h.Hide(9, "deer / body"));
+            Assert.Equal(1, h.Undo(1, out at, out key)); Assert.Equal(1, at); h.RemoveAt(at);
+            Assert.Equal(0, h.Undo(1, out at, out key)); Assert.Equal("=a/b@1 2 3", key);
+            Assert.Equal(1, h.Undo(0, out at, out key)); Assert.Equal(0, at); h.RemoveAt(at);
+            Assert.Equal(-1, h.Undo(0, out at, out key));
+            Assert.Equal(0, h.Undo(2, out at, out key));         // places saved in an earlier session:
+            Assert.Null(key);                                    // the newest saved one
+        }
+
+        // A row taken away (its x, its object gone) leaves the order: UNDO stops at what is still hidden.
+        [Fact]
+        public void UndoSkipsRowsAlreadyShown()
+        {
+            ObjectHides h = new ObjectHides();
+            int at; string key;
+            h.Hide(1, "A"); h.HidPlace("=p@0 0 0"); h.Hide(2, "B");
+            h.RemoveAt(1);                                       // B's row goes
+            Assert.Equal(0, h.Undo(1, out at, out key));         // the place, not A
+            Assert.Equal("=p@0 0 0", key);
+            Assert.Equal(1, h.Undo(0, out at, out key)); Assert.Equal(0, at);
+
+            ObjectHides g = new ObjectHides();
+            g.Hide(1, "A"); g.HidPlace("=p@0 0 0");
+            g.PlaceShown("=P@0 0 0");                            // the place's x
+            Assert.Equal(1, g.Undo(0, out at, out key)); Assert.Equal(0, at);
+            g.Clear();
+            Assert.Equal(-1, g.Undo(0, out at, out key));
+        }
+
+        [Fact]
+        public void LargestShapesKeepsARowPerShape()
+        {
+            LargestShapes l = new LargestShapes(3);
+            l.Add(0, 5f); l.Add(1, 50f); l.Add(2, 5f); l.Add(3, 20f); l.Add(4, 1f);
+            Assert.Equal(3, l.Count);
+            Assert.Equal(new[] { 1, 3, 0 }, l.Slots);
+            Assert.Equal(new[] { 50f, 20f, 5f }, l.Sizes);
+            l.Clear();
+            Assert.Equal(0, l.Count);
         }
     }
 }

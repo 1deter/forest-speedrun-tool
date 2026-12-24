@@ -79,5 +79,18 @@ namespace ForestOverlay.Tests
             t.Cycle(); t.Tick(-1f);
             Assert.Equal(0f, t.Elapsed);
         }
+
+        /// A clock left on for two hours is not off by the rounding of each frame.
+        [Theory]
+        [InlineData(60)]
+        [InlineData(144)]
+        [InlineData(240)]
+        public void KeepsTimeOverHours(int fps)
+        {
+            var t = new FreeTimer();
+            t.Cycle();
+            for (int i = 0; i < 7200 * fps; i++) t.Tick(1f / fps);
+            Assert.InRange(t.Elapsed, 7199.99f, 7200.01f);
+        }
     }
 }

@@ -11,6 +11,7 @@ namespace ForestOverlay.Core
     // caps name the bound keys: a module sets an item's text when a bind's
     // name changes (by reference), so nothing is built per frame; the widths
     // and places are measured again only when a text or the screen changes.
+    // Too wide for the screen, the row alone shrinks to stay one row (T-0923).
     // Drawn at identity in screen pixels (Core/ModeHud).
     // ------------------------------------------------------------------
     public sealed class KeyRow
@@ -24,6 +25,10 @@ namespace ForestOverlay.Core
         private readonly int[] _row;
         private int _rows;
         private bool _dirty = true;
+        private bool _refit = true;     // the row's size is worked out again (not for a word, a detail or an item that comes and goes: the row would jump in size)
+        private ModeHud.KeyLook _look, _full;
+        private bool _wraps;            // wrapped once, it stays so until the size is worked out again (PAUSE / PLAY)
+        private int _frame = -100;
         private float _forH = -1f, _forW = -1f;
 
         public KeyRow(int count)
@@ -60,10 +65,18 @@ namespace ForestOverlay.Core
             Text(_word[i], word);
         }
 
-        public void Word(int i, string word) { Text(_word[i], word); }
+        /// (PAUSE / PLAY: a new word never makes a shrunk row larger again, or it would jump on every press.)
+        public void Word(int i, string word) { Quiet(_word[i], word); }
 
         /// The grey detail after the word ("1 M", "0°"); "" none.
-        public void Detail(int i, string detail) { Text(_detail[i], detail); }
+        public void Detail(int i, string detail) { Quiet(_detail[i], detail); }
+
+        private void Quiet(GUIContent c, string text)
+        {
+            bool refit = _refit;
+            Text(c, text);
+            _refit = refit;
+        }
 
         /// A cap from one bind's name; the cap text is made only when the name changes.
         public void Bind(int i, string name)
@@ -90,7 +103,7 @@ namespace ForestOverlay.Core
         {
             if (_shown[i] == on) return;
             _shown[i] = on;
-            _dirty = true;
+            _dirty = true;   // as a word: the row may get smaller, never larger again while it is used
         }
 
         /// A greyed item (the replay's RIGHT CLICK CURSOR while the cursor is locked).
@@ -101,30 +114,58 @@ namespace ForestOverlay.Core
             text = text ?? "";
             if (string.Equals(c.text, text, System.StringComparison.Ordinal)) return;
             c.text = text;
-            _dirty = true;
+            _dirty = _refit = true;
         }
 
         /// The block's height in pixels (all its rows), after a Draw or Measure.
-        public float Height { get { return KeyRowLayout.Height(_rows, ModeHud.S); } }
+        public float Height { get { return KeyRowLayout.Height(_rows, _look != null ? _look.S : ModeHud.S); } }
+
+        private float _end;
+
+        /// Where the row ends, in pixels from the screen's left; 0 (the default) its own
+        /// margin from the right edge. The replay's row ends before the game's dial (T-1609).
+        public float End
+        {
+            get { return _end; }
+            set
+            {
+                if (_end == value) return;
+                _end = value;
+                _dirty = _refit = true;
+            }
+        }
 
         /// Measures and places when something changed (no allocation otherwise).
         public void Measure()
         {
             ModeHud.Sync();
-            if (!_dirty && _forH == Screen.height && _forW == Screen.width) return;
+            // not on screen for a while: the mode was entered again, so the size starts fresh
+            int frame = Time.frameCount;
+            bool again = frame - _frame > 30;
+            _frame = frame;
+            if (again && (_wraps || !ReferenceEquals(_look, _full))) _dirty = _refit = true;
+            bool screen = _forH != Screen.height || _forW != Screen.width || !ReferenceEquals(_full, ModeHud.Full);
+            if (!_dirty && !screen) return;
             _dirty = false;
             _forH = Screen.height;
             _forW = Screen.width;
-            float s = ModeHud.S;
-            for (int i = 0; i < _n; i++)
+            _full = ModeHud.Full;
+            if (_refit || screen) { _look = _full; _wraps = false; }
+            _refit = false;
+            // the row starts at the mode's own left margin at every size
+            float left = Mathf.Round(KeyRowLayout.Left * ModeHud.S);
+            float end = _end > left ? Mathf.Min(_end, Screen.width - left) : Screen.width - left, room = end - left;
+            MeasureItems();
+            while (!_wraps && !KeyRowLayout.OneRow(_w, _shown, _n, room, _look.S))
             {
-                _cw[i] = ModeHud.CapWidth(_cap[i]);
-                _ww[i] = ModeHud.Width(ModeHud.Word, _word[i]);
-                _dw[i] = ModeHud.Width(ModeHud.Detail, _detail[i]);
-                _w[i] = KeyRowLayout.ItemWidth(_cw[i], _ww[i], _dw[i], s);
+                float less = KeyRowLayout.Smaller(_look.S, ModeHud.MinPx);
+                // not one row even at the smallest text that reads: it wraps, at the full size
+                bool least = less >= _look.S;
+                _look = least ? _full : ModeHud.LookAt(less);
+                MeasureItems();
+                _wraps = least;
             }
-            float left = Mathf.Round(KeyRowLayout.Left * s);
-            _rows = KeyRowLayout.Place(_w, _shown, _n, left, Screen.width - left, s, _x, _row);
+            _rows = KeyRowLayout.Place(_w, _shown, _n, left, end, _look.S, _x, _row);
             _left = Screen.width;
             _right = 0f;
             for (int i = 0; i < _n; i++)
@@ -134,6 +175,17 @@ namespace ForestOverlay.Core
                 if (_x[i] + _w[i] > _right) _right = _x[i] + _w[i];
             }
             if (_right <= 0f) _left = 0f;
+        }
+
+        private void MeasureItems()
+        {
+            for (int i = 0; i < _n; i++)
+            {
+                _cw[i] = ModeHud.CapWidth(_cap[i], _look);
+                _ww[i] = ModeHud.Width(_look.Word, _word[i]);
+                _dw[i] = ModeHud.Width(_look.Detail, _detail[i]);
+                _w[i] = KeyRowLayout.ItemWidth(_cw[i], _ww[i], _dw[i], _look.S);
+            }
         }
 
         private float _left, _right;
@@ -147,7 +199,7 @@ namespace ForestOverlay.Core
         public float Draw(float bottom)
         {
             Measure();
-            float s = ModeHud.S;
+            float s = _look.S;
             float rowH = Mathf.Round(KeyRowLayout.RowH * s), inner = Mathf.Round(KeyRowLayout.InnerGap * s);
             float top = Screen.height - bottom - Height;
             Event e = Event.current;
@@ -159,15 +211,15 @@ namespace ForestOverlay.Core
                 float y = Mathf.Round(KeyRowLayout.RowTop(_row[i], _rows, Screen.height, bottom, s));
                 float x = Mathf.Round(_x[i]);
                 Color old = GUI.color;
-                if (_dim[i]) GUI.color = new Color(1f, 1f, 1f, 0.7f);
-                ModeHud.DrawCap(new Rect(x, y + Mathf.Round((rowH - capH) * 0.5f), _cw[i], capH), _cap[i]);
+                if (_dim[i]) GUI.color = new Color(1f, 1f, 1f, 0.7f * old.a);
+                ModeHud.DrawCap(new Rect(x, y + Mathf.Round((rowH - capH) * 0.5f), _cw[i], capH), _cap[i], _look);
                 x += _cw[i] + inner;
                 if (_ww[i] > 0f)
                 {
-                    ModeHud.Outlined(new Rect(x, y, _ww[i] + 4f, rowH), _word[i], ModeHud.Word, _dim[i] ? ModeHud.Grey : Color.white);
+                    ModeHud.Outlined(new Rect(x, y, _ww[i] + 4f, rowH), _word[i], _look.Word, _dim[i] ? ModeHud.Grey : Color.white);
                     x += _ww[i] + inner;
                 }
-                if (_dw[i] > 0f) ModeHud.Outlined(new Rect(x, y, _dw[i] + 4f, rowH), _detail[i], ModeHud.Detail);
+                if (_dw[i] > 0f) ModeHud.Outlined(new Rect(x, y, _dw[i] + 4f, rowH), _detail[i], _look.Detail);
                 GUI.color = old;
             }
             return top;

@@ -133,20 +133,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ReplayView_ChaseSitsBehindTheGhost_FirstPersonAtItsEye()
+        public void ReplayView_ThirdPersonSitsBehindTheGhost_FirstPersonAtItsEye()
         {
             float gx, gy, gz;
             PreviewRigMath.PathPoint(ViewsPreviewMath.GhostAt, out gx, out gy, out gz);
             float px, py, pz, pitch, yaw;
-            PreviewRigMath.ReplayView(0, out px, out py, out pz, out pitch, out yaw);
+            PreviewRigMath.ReplayView(ReplayLook.ThirdPerson, out px, out py, out pz, out pitch, out yaw);
             Assert.True(py > 1.6f);
             Assert.True(System.Math.Abs(px - gx) + System.Math.Abs(pz - gz) > 2f);   // the real 7 m at the sample's scale
-            PreviewRigMath.ReplayView(1, out px, out py, out pz, out pitch, out yaw);
+            PreviewRigMath.ReplayView(ReplayLook.FirstPerson, out px, out py, out pz, out pitch, out yaw);
             PreviewRigMath.PathPoint(PreviewRigMath.FirstPersonAt, out gx, out gy, out gz);
             Assert.Equal(gx, px, 3);
             Assert.Equal(gz, pz, 3);
             Assert.Equal(ReplayCamera.DefaultEye, py, 3);
-            for (int v = 0; v < 4; v++)
+            for (int v = 0; v <= ReplayLook.Free; v++)
             {
                 PreviewRigMath.ReplayView(v, out px, out py, out pz, out pitch, out yaw);
                 Assert.InRange(pitch, -90f, 90f);
@@ -158,7 +158,7 @@ namespace ForestOverlay.Tests
         public void FirstPerson_SeesTheLineAheadAndNoMarkerUpClose()
         {
             float px, py, pz, pitch, yaw, x, y, z;
-            PreviewRigMath.ReplayView(1, out px, out py, out pz, out pitch, out yaw);
+            PreviewRigMath.ReplayView(ReplayLook.FirstPerson, out px, out py, out pz, out pitch, out yaw);
             Assert.InRange(pitch, 1f, 25f);
             float half = PreviewRigMath.FirstPersonFov * 0.5f;
             for (int i = PreviewRigMath.FirstPersonAt + 4; i < ViewsPreviewMath.PathPoints; i++)

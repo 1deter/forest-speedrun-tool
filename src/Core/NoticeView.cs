@@ -26,7 +26,7 @@ namespace ForestOverlay.Core
         private static readonly Color Red = new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f);
         private static readonly Color Yellow = MenuRows.Yellow;
         private static readonly Color Grey = new Color(0.706f, 0.706f, 0.706f, 1f);
-        private static readonly Color CapText = new Color(0.79f, 0.79f, 0.79f, 1f);
+        private static readonly Color CapText = Color.white;
         private static readonly Color CapEdge = new Color(0.53f, 0.53f, 0.53f, 1f);
 
         private readonly Notice _notice;

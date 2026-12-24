@@ -63,6 +63,22 @@ needs another's state set first is registered after it.
   frame (T-0957; a per-item scope is a page whose rows read the picked
   item, `PageBands` sets a page's band gaps). Still their own draw code:
   Views' WORLD, Edit HUD's Values link rows and profile row.
+- **A command of the command line is declared once** (T-1441): the module that
+  has the feature adds it in `Initialise` (`ctx.Commands.Add(this, order, new
+  CommandDef {...})`), its arguments read when asked, so they are the values of
+  now; `Run` returns a `CommandOutcome` (Quiet when the screen shows it,
+  Refused when the feature has said it). Reading and running a line:
+  `Data/CommandLine`, `CommandRunner`, `CommandSession` (tested).
+- **A new option, key or drawing names the feature it needs** (T-1250): a feature
+  ticked off in OVERLAY FEATURES must leave nothing that looks available. The
+  module's `Feature` gates its tab, page, keys, HUD, screen, search rows and
+  Edit HUD rows. What it does **not** gate is `Tick`: whatever Tick applies or
+  draws in the world tests `Host.FeatureShown(...)`, and a running thing stops
+  in `FeatureTurnedOff`. A key of another feature sets `map.Registering` (and
+  `RegisteringAlso` when two offer it); run a bind's action by
+  `HotkeyMap.Run`, never `b.Action()`. A config section that is one
+  feature's goes in `FeatureSet.ConfigShows`. Code only borrowed from another
+  feature works with that one off (a replay flies without Views).
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.
 - **If it can fail invisibly, show why on screen.** A dead toggle, an empty

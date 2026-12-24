@@ -1,3 +1,4 @@
+using ForestOverlay.Data;
 using UnityEngine;
 namespace ForestOverlay.Core
 {
@@ -73,6 +74,9 @@ namespace ForestOverlay.Core
         /// window has the focus, which it can lose until a click (T-0696). A key the tab takes is Used.
         public virtual void MenuKeysOutsideWindow() { }
 
+        /// The fullscreen menu: a gamepad's Up / Down / A on the open tab (T-0700); B is the window's, like Esc.
+        public virtual void MenuPad(PadKey k) { }
+
         /// True when this module writes game state and so must not be used
         /// in a submitted run. Surfaced to the user by the HUD.
         public virtual bool IsPracticeOnly { get { return false; } }
@@ -116,6 +120,10 @@ namespace ForestOverlay.Core
         /// window open (the replay bar, T-0369). Only counts while the
         /// module is live; the pointer is the window's, as with a panel.
         public virtual bool WantsMouse { get { return false; } }
+
+        /// The game's own menus read no input, with no window open (Game/MenuShield): the freecam
+        /// flying at the title screen, whose locked pointer sits on a title button (I-0492).
+        public virtual bool ShieldsGameMenus { get { return false; } }
 
         public bool PanelOpen;
 

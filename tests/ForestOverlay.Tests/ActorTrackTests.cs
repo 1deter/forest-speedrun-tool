@@ -50,6 +50,32 @@ namespace ForestOverlay.Tests
             return set;
         }
 
+        /// T-1230: the movement mix is the one thing rounded in the text; a float that has been an angle more coarsely.
+        [Fact]
+        public void OnlyTheMovementMixIsRounded()
+        {
+            ActorSet set = new ActorSet();
+            float[] speed = { 0.123f, 0.456f, -0.003f, 1.999f }, turn = { 10.128f, 150.26f, -3.14f, 0.04f };
+            for (int i = 0; i < speed.Length; i++)
+            {
+                ActorSample s = Sample(1, "mutant_male", new Vector3(1.234f + i, 2f, 3f), 90.1f, 111, 0.123f, 100);
+                s.Anim.Floats[0] = speed[i];
+                s.Anim.Floats[1] = turn[i];
+                set.Add(i, new[] { s }, 1, true);
+            }
+            RunText sb = new RunText(256);
+            new AttemptLines(new Attempt { Actors = set }).All(sb);
+            string text = sb.ToString();
+            Assert.Contains("|0=0.12:", text);
+            Assert.Contains("|1=10.13:", text);
+            Assert.Contains("|1=150.3:", text);
+            Assert.Contains("|1=-3.1:", text);                    // coarse from there on
+            Assert.Contains("|0=0.00:", text);                    // never "-0.00"
+            Assert.DoesNotContain("-0.00:", text);
+            Assert.Contains("|1.234|2.000|3.000|", text);
+            Assert.Contains("|111|0.123|1.0000|", text);
+        }
+
         [Fact]
         public void AStraightWalkIsKeyedOnceAndACurveStaysWithinTheThreshold()
         {
@@ -253,7 +279,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheCapStopsTheForestAndKeepsRoomForTheBoss()
         {
-            ActorSet set = new ActorSet();
+            ActorSet set = new ActorSet { KeyLimit = 20000, BossShare = 5000 };
             System.Random rng = new System.Random(3);
             float t = 0f;
             // A cannibal that jumps about every tick: a key (or more) each time.
@@ -264,7 +290,7 @@ namespace ForestOverlay.Tests
                 t += 1f / 30f;
             }
             Assert.True(set.FullAt >= 0f, "the cap is reached");
-            Assert.True(set.Keys <= ActorSet.MaxKeys - ActorSet.BossReserve + 8, "the forest stops at its part: " + set.Keys);
+            Assert.True(set.Keys <= 15000 + 8, "the forest stops at its part: " + set.Keys);
             // It left at the cap, and does not come back.
             Assert.True(set.Actors[0].GoneAt < float.MaxValue);
             int actors = set.Actors.Count;
@@ -276,6 +302,22 @@ namespace ForestOverlay.Tests
             set.Add(t + 1f, new[] { Sample(9, ActorTrack.BossPrefix + "girl", new Vector3(1f, 1f, 1f), 0f, 111, 0f, 370) }, 1, true);
             Assert.Equal(actors + 1, set.Actors.Count);
             Assert.True(set.Keys > before);
+        }
+
+        /// Two hours of a fight fit: enemies are never clipped (author, 2026-12-22, T-1233).
+        [Fact]
+        public void TwoHoursOfSixFightingCannibalsAreFarFromTheCap()
+        {
+            Assert.True(170 * 7200 * 2 < ActorSet.MaxKeys - ActorSet.BossReserve);   // 170 keys a second measured (T-1171)
+            ActorSet set = new ActorSet();
+            ActorSample[] one = { null };
+            for (int i = 0; i < 1500; i++)                                        // met and left behind, one after the other
+            {
+                one[0] = Sample(i, "mutant_male", new Vector3(i, 0f, 0f), 0f, 111, 0f, 100);
+                set.Add(i * 4.8f, one, 1, true);
+            }
+            Assert.Equal(1500, set.Actors.Count);
+            Assert.True(set.FullAt < 0f);
         }
 
         [Fact]
@@ -298,13 +340,13 @@ namespace ForestOverlay.Tests
         [Fact]
         public void AnimalsHaveTheirOwnShare_AndTheEnemiesGoOnPastIt()
         {
-            ActorSet set = new ActorSet();
+            ActorSet set = new ActorSet { AnimalKeyLimit = 4000 };
             ActorSample deer = Sample(1, ActorTrack.AnimalPrefix + "deerGo", Vector3.zero, 0f, 111, 0f, ActorSample.NoHealth);
             ActorSample man = Sample(2, "mutant_male", new Vector3(5f, 0f, 0f), 0f, 222, 0f, 100);
             ActorSample[] both = { deer, man };
             float t = 0f;
             // The deer jumps about (a key or more a tick); the cannibal stands.
-            for (int i = 0; i < ActorSet.AnimalKeys + 200 && set.Actors.Count < 2 || set.Actors.Count == 2 && set.Actors[0].GoneAt == float.MaxValue && i < 3 * ActorSet.AnimalKeys; i++)
+            for (int i = 0; i < 4000 + 200 && set.Actors.Count < 2 || set.Actors.Count == 2 && set.Actors[0].GoneAt == float.MaxValue && i < 3 * 4000; i++)
             {
                 deer.P = new Vector3(i % 2 == 0 ? 0f : 3f, 0f, i % 3);
                 deer.Anim.Yaw = (i * 37) % 360;
@@ -312,7 +354,7 @@ namespace ForestOverlay.Tests
                 t += 1f / 30f;
             }
             ActorTrack d = set.Actors[0], m = set.Actors[1];
-            Assert.True(d.KeyCount >= ActorSet.AnimalKeys);
+            Assert.True(d.KeyCount >= 4000);
             Assert.True(d.GoneAt < float.MaxValue);          // it left when its share ran out
             Assert.True(set.FullAt < 0f);                    // the recording itself is not full
 
@@ -330,17 +372,18 @@ namespace ForestOverlay.Tests
         [Fact]
         public void LookChangesPastTheCap_ReplaceTheLast_SoTheEndIsNeverStale()
         {
-            ActorSet set = new ActorSet();
+            const int limit = 32;
+            ActorSet set = new ActorSet { LookLimit = limit };
             ActorSample c = Sample(1, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
             c.Look = "2;1.00;far=m;";
             set.Add(0f, new[] { c }, 1, true);
-            for (int i = 1; i <= ActorSet.MaxLooks + 10; i++)
+            for (int i = 1; i <= limit + 10; i++)
             {
                 c.Look = "2;1.00;" + (i % 2 == 0 ? "far" : "full") + "=m" + i + ";";
                 set.Add(i * 0.1f, new[] { c }, 1, true);
             }
             ActorTrack t = set.Actors[0];
-            Assert.Equal(ActorSet.MaxLooks, t.Looks.Count);
+            Assert.Equal(limit, t.Looks.Count);
             Assert.Equal(c.Look, t.LookAt(1000f));
             Assert.Equal("2;1.00;far=m;", t.LookAt(0f));
         }
@@ -382,21 +425,22 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheActorCapStillLetsTheBossIn()
         {
-            ActorSet set = new ActorSet();
+            const int limit = 60;
+            ActorSet set = new ActorSet { ActorLimit = limit };
             float t = 0f;
-            for (int i = 0; i < ActorSet.MaxActors + 5; i++, t += 0.1f)
+            for (int i = 0; i < limit + 5; i++, t += 0.1f)
                 set.Add(t, new[] { Sample(100 + i, "mutant_male", Vector3.zero, 0f, 111, 0f, 100) }, 1, true);
-            Assert.Equal(ActorSet.MaxActors, set.Actors.Count);
+            Assert.Equal(limit, set.Actors.Count);
             Assert.True(set.FullAt >= 0f, "a refused actor is said in the file");
             set.Add(t, new[] { Sample(9, ActorTrack.BossPrefix + "girl", Vector3.zero, 0f, 111, 0f, 370) }, 1, true);
-            Assert.Equal(ActorSet.MaxActors + 1, set.Actors.Count);
-            Assert.True(set.Actors[ActorSet.MaxActors].Boss);
+            Assert.Equal(limit + 1, set.Actors.Count);
+            Assert.True(set.Actors[limit].Boss);
 
             // And the file with her past the cap reads back.
             Attempt a = RunWithActors();
             a.Actors = set;
             Attempt b = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n'));
-            Assert.Equal(ActorSet.MaxActors + 1, b.Actors.Actors.Count);
+            Assert.Equal(limit + 1, b.Actors.Actors.Count);
         }
 
         [Fact]
@@ -634,6 +678,8 @@ namespace ForestOverlay.Tests
             string text = "v|3\nxs|1|2|speed\nx|1|mutant_male|0\ns|0.5|1|2|3\nxp|1|0.5|1|2|3\nxfull|71.9\nw|1.5|panel|1|2|3\nxk|1|0.5|9\nend|1\n";
             string bare = ActorSet.StripActors(text);
             Assert.Equal("v|3\ns|0.5|1|2|3\nw|1.5|panel|1|2|3\nend|1\n", bare);
+            string more = "v|3\nc|1|2|deer_RAGDOLL\ncn|1|root\nchan|speed\no|1|2|bomb\nyn|0|hit\ny|1|2|0\nce|1|9\nqe|1|9\nm|1|v|Book\nmarks\nquick|1\nend|1\n";
+            Assert.Equal("v|3\nchan|speed\nmarks\nquick|1\nend|1\n", ActorSet.StripActors(more));
             Assert.Same(bare, ActorSet.StripActors(bare));                 // nothing to strip: the same text
             Assert.Equal("xray|1\r\nv|3", ActorSet.StripActors("xray|1\r\nx|1|a\r\nv|3"));   // not every x word, and CRLF
         }

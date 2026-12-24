@@ -99,14 +99,14 @@ namespace ForestOverlay.Modules
 
         // --- which runs the extras are, worked out a few times a second ---
 
-        private Attempt ExtraBestSegments(Attempt pb)
+        private Attempt ExtraBestSegments()
         {
             int n = _timer.Attempts.Count;
             Attempt last = n > 0 ? _timer.Attempts[n - 1] : null;
             if (n != _xBestCount || !ReferenceEquals(last, _xBestLast) || _xBestSeg != _timer.LoadedSegmentId)
             {
                 _xBestCount = n; _xBestLast = last; _xBestSeg = _timer.LoadedSegmentId;
-                _xBest = pb == null || pb.Splits == null ? null : BestSegmentsRun.Build(_timer.Attempts, pb.Splits.Length);
+                _xBest = _timer.Segment == null ? null : BestSegmentsRun.Build(_timer.Attempts, _timer.Segment.Checkpoints.Count);
             }
             return _xBest;
         }
@@ -122,7 +122,7 @@ namespace ForestOverlay.Modules
             _xDirty = false;
             if (!string.Equals(_xBoardKey, _boardKey)) { _xBoardKey = _boardKey; _xFailed.Clear(); _xFetching.Clear(); }
 
-            Attempt pb = _xPicks.Count > 0 ? RunCompare.Best(_timer.Attempts) : null;
+            Attempt pb = _xPicks.Count > 0 ? _timer.OwnBest() : null;
             int sig = 0;
             for (int i = 0; i < XN; i++)
             {
@@ -133,7 +133,14 @@ namespace ForestOverlay.Modules
                 int state = XOk;
                 if (tok == ExtraPicks.Pb) { run = pb; name = "Personal best"; }
                 else if (tok == ExtraPicks.Last) { run = _timer.Attempts.Count > 0 ? _timer.Attempts[_timer.Attempts.Count - 1] : null; name = "Last run"; }
-                else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(pb); name = "Best segments"; }
+                else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(); name = "Best segments"; }
+                else if (tok.StartsWith(ExtraPicks.RunnerPrefix) && !OnlineOn)
+                {
+                    // the pick is kept, nothing of it shows with Online off (I-0461)
+                    SetExtraRun(i, null, "", XOk);
+                    sig *= 6;
+                    continue;
+                }
                 else if (tok.StartsWith(ExtraPicks.RunnerPrefix))
                 {
                     string id = tok.Substring(ExtraPicks.RunnerPrefix.Length);
@@ -193,7 +200,7 @@ namespace ForestOverlay.Modules
             if (_xName[i] != name) { _xName[i] = name; _xTag[i].text = name; _xTagW[i] = -1f; }
             if (ReferenceEquals(_xRun[i], run)) return;
             _xRun[i] = run;
-            if (_xBuf[i] == null) _xBuf[i] = new LineBuffer();
+            if (_xBuf[i] == null) _xBuf[i] = new LineBuffer { Ground = LineGround };
             _xBuf[i].Clear();
             if (run != null) _xBuf[i].Sync(run.Samples);
             _xPickKey = -1;
@@ -208,17 +215,15 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FetchExtraRunRoutine(string key, BoardEntry e)
         {
-            long code = 0;
-            string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.RunFileUrl(SiteUrl, e.RunId), null, null, null, 30f,
-                delegate(long c, string b, string err) { code = c; body = b; error = err; }));
+            Attempt a = null;
+            string why = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, e.RunId), 30f,
+                delegate(long c, Attempt run, string err) { a = run; why = err; }));
             _xFetching.Remove(e.RunId);
             if (key != _boardKey) yield break;
 
-            Attempt a = code == 200 && body != null ? AttemptFormat.Parse(body.Replace("\r\n", "\n").Split('\n')) : null;
-            if (a == null || a.Samples.Count == 0)
+            if (a == null)
             {
-                string why = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
                 _xFailed.Add(e.RunId);
                 _xDirty = true;
                 Ctx.Log.LogWarning("Site run " + e.RunId + " (" + e.Name + "): " + why + " (as an extra line).");
@@ -277,7 +282,11 @@ namespace ForestOverlay.Modules
                 }
                 if (e - s < 2) continue;
                 int idx; float u, d; Vector3 p;
-                if (!LineAim.Nearest(pts, s, e, eye, fwd, right, up, near, out idx, out u, out p, out d)) continue;
+                // The lines are drawn LineDrop under their points (at the feet): the eye as far
+                // over them is the same aim, and the place found is moved down onto the drawn line.
+                Vector3 over = new Vector3(eye.x, eye.y + _lines.LineDrop, eye.z);
+                if (!LineAim.Nearest(pts, s, e, over, fwd, right, up, near, out idx, out u, out p, out d)) continue;
+                p.y -= _lines.LineDrop;
                 float px = d * k;
                 _xAimPos[i] = p;
                 _xAimPx[i] = px;
@@ -297,7 +306,7 @@ namespace ForestOverlay.Modules
         /// centre, and under the crosshair the name of the line aimed at.
         private void DrawExtraLineLabels()
         {
-            if (_lines == null || !_lines.Show || _lines.ExtraN == 0) return;
+            if (_lines == null || !_lines.Show || _lines.ExtraN == 0 || DrawTarget.Covered) return;
             Event ev = Event.current;
             if (ev == null || ev.type != EventType.Repaint) return;
             Camera cam = DrawTarget.View();
@@ -306,7 +315,7 @@ namespace ForestOverlay.Modules
             {
                 _xStyle = UiKit.Style(GUI.skin.label);
                 _xStyle.alignment = TextAnchor.LowerLeft;
-                _xStyle.fontSize = 13;
+                _xStyle.fontSize = LabelPx;
                 _xStyle.wordWrap = false;
                 _xStyle.clipping = TextClipping.Overflow;
                 _xStyle.padding = new RectOffset(0, 0, 0, 0);
@@ -315,7 +324,7 @@ namespace ForestOverlay.Modules
             float now = Time.unscaledTime;
             if (now >= _xAimAt || now < _xAimAt - 1f) { _xAimAt = now + 0.1f; AimUpdate(cam); }
 
-            float scale = Screen.height / 1080f;
+            float scale = Screen.height / 1080f, line = ReplayLabels.LineHeight * _labelS;
             Vector3 eye = cam.transform.position;
             float lift = (LineWidth * 0.5f + 4f) * scale + 4f;
             float baseA = Mathf.Clamp01(_lines.ExtraOpacity);
@@ -332,15 +341,17 @@ namespace ForestOverlay.Modules
                 _xSlot[n] = i;
                 _xFade[n] = fade * (_xTagBlocked[i] ? RunLineBehaviour.FaintShare : 1f) * baseA;
                 _xCx[n] = sp.x;
-                _xW[n] = _xTagW[i] + ReplayLabels.Padding;
-                _xH[n] = ReplayLabels.LineHeight;
-                _xTop[n] = Screen.height - sp.y - lift - ReplayLabels.LineHeight;
+                _xW[n] = _xTagW[i] + ReplayLabels.Padding * _labelS;
+                _xH[n] = line;
+                _xTop[n] = Screen.height - sp.y - lift - line;
                 _xShown[n] = true;
                 n++;
             }
             if (n > 0)
             {
-                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap);
+                // the checkpoint labels (placed just before, this repaint) stay put: a tag moves up past them
+                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap * _labelS,
+                                   _markX, _markTop, _markW, _markH, _markShown, _markPlaced);
                 for (int s = 0; s < n; s++)
                 {
                     int i = _xSlot[s];
@@ -361,7 +372,7 @@ namespace ForestOverlay.Modules
             }
             if (_xPickW < 0f) _xPickW = _xStyle.CalcSize(_xPickText).x;
             Color c = pk < XN ? RunLineBehaviour.ExtraColours[pk % RunLineBehaviour.ExtraColours.Length] : MainLineColour;
-            DrawExtraText(Screen.width * 0.5f - _xPickW * 0.5f, Screen.height * 0.5f + 28f * scale, _xPickW, ReplayLabels.LineHeight, _xPickText, c, 1f);
+            DrawExtraText(Screen.width * 0.5f - _xPickW * 0.5f, Screen.height * 0.5f + 28f * scale, _xPickW, line, _xPickText, c, 1f);
         }
 
         private void DrawExtraText(float x, float top, float w, float h, GUIContent text, Color colour, float alpha)
@@ -370,7 +381,7 @@ namespace ForestOverlay.Modules
             _xStyle.normal.textColor = colour;
             _xShadow.normal.textColor = new Color(0f, 0f, 0f, 0.85f * alpha);
             Rect r = new Rect(x, top, w + 40f, h);   // wider than the text: never clipped
-            WinPx.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), text, _xShadow);
+            WinPx.Label(new Rect(r.x + LabelShadow, r.y + LabelShadow, r.width, r.height), text, _xShadow);
             WinPx.Label(r, text, _xStyle);
         }
 

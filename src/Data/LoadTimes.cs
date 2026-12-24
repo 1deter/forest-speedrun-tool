@@ -30,7 +30,8 @@ namespace ForestOverlay.Data
         public int Loads { get; private set; }
 
         /// Seconds of the timer that were loads.
-        public float LoadTime { get; private set; }
+        public float LoadTime { get { return (float)_loadTime; } }
+        private double _loadTime;   // a double as the timer's own sum (T-1395)
 
         /// A load is under way (as of the last Tick).
         public bool InLoad { get; private set; }
@@ -43,7 +44,7 @@ namespace ForestOverlay.Data
         public void Reset()
         {
             Loads = 0;
-            LoadTime = 0f;
+            _loadTime = 0.0;
             InLoad = false;
         }
 
@@ -55,7 +56,7 @@ namespace ForestOverlay.Data
             {
                 if (!InLoad) Loads++;
                 InLoad = true;
-                if (dt > 0f) { LoadTime += dt; Ever += dt; }
+                if (dt > 0f) { _loadTime += dt; Ever += dt; }
             }
             else InLoad = false;
         }

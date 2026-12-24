@@ -87,6 +87,19 @@ namespace ForestOverlay.Modules
             if (++_mpFrame >= 30) { _mpFrame = 0; _multiplayer = MenuClose.Multiplayer(); }
         }
 
+        // The gamepad (T-0700): B is Esc's one level back, an open list has Up / Down / A, else the open tab.
+        private void TickPad()
+        {
+            if (!PanelOpen || !_fullscreenNow || _search || !Host.UiVisible) return;   // hidden by the show / hide key: nothing moves unseen
+            Game.PadInput.Poll(Ctx.Log);
+            PadKey k = Game.PadInput.Take();
+            if (k == PadKey.None) return;
+            if (k == PadKey.Back) { if (_pauseEntry != null) _pauseEntry.PadBack(); return; }
+            if (Dropdown.PadStep(k) || ModalOn) return;
+            List<OverlayModule> tabs = Host.Tabs();
+            if (_active < tabs.Count) tabs[_active].MenuPad(k);
+        }
+
         // --- the window: the whole screen, a black backdrop ---
 
         private GUIStyle _menuFrame;
@@ -404,14 +417,14 @@ namespace ForestOverlay.Modules
             float by = MenuFrame.BackTop;
             Rect back = new Rect(L, by, _mEscW + 12f + 12f + _mBackW + 4f, 26f);
             bool hot = back.Contains(WinPx.Mouse) && !Dropdown.AnyOpen;
-            Color keyTint = hot ? MHover : MDim;
+            Color keyTint = MenuRows.Hint(true, hot);
             Rect key = new Rect(L, by + 3f, _mEscW + 12f, 20f);
             Color was = GUI.color;
             GUI.color = new Color(keyTint.r, keyTint.g, keyTint.b, hot ? 0.86f : 0.28f);
             MFrameRect(key, GUI.color);
             GUI.color = was;
             MLabel(key, MEsc, 11, TextAnchor.MiddleCenter, keyTint);
-            MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, hot ? MHover : Color.white);
+            MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, keyTint);
             if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack("BACK");
             if (tabs.Count > 0) tabs[_active].DrawMenuFooter(new Rect(L, by, cw, 26f));
             }

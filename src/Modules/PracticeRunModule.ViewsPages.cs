@@ -38,6 +38,7 @@ namespace ForestOverlay.Modules
 
         private static readonly string[] GhostWords = { "MARKER", "FIGURE" };
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
+        private static readonly GUIContent TipAutoHide = new GUIContent("Hides after a few seconds, paused too; any replay key or the freed cursor brings it back.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
 
         // --- shared pieces ------------------------------------------------------------------
@@ -150,8 +151,10 @@ namespace ForestOverlay.Modules
                     .Rows(PageLook).TipWhen(BuildingsTip);
             settings.Tick(this, SettingGroups.Replay, 50, "views.replay.events", "Events", EventsNow, SetEvents)
                     .Rows(PageLook).TipWhen(EventsTip);
-            // WATCH for a comparison run lives only in the Practice tab (T-0981, decisions.md: the author's QA of v0.24.482)
-            settings.Part(this, SettingGroups.Replay, 60, "views.replay.watch", DrawWatchPart);
+            settings.Tick(this, SettingGroups.Replay, 55, "views.replay.autohide", "Auto-hide bar", BarAutoHideNow, SetBarAutoHide)
+                    .Rows(PageLook).Tip(TipAutoHide);
+            // the Dev build's value chooser (WATCH itself lives only in the Practice tab, T-0981)
+            settings.Part(this, SettingGroups.Replay, 60, "views.replay.values", DrawValuesPart);
 
             settings.Preview(this, SettingsPages.ViewsRunLines, PreviewRunLines);
             settings.Preview(this, SettingsPages.ViewsReplay, PreviewReplay);
@@ -182,8 +185,8 @@ namespace ForestOverlay.Modules
         private bool GhostNow() { return _ghostCfg.Value; }
         private void SetGhost(bool on) { _ghostCfg.Value = on; }
 
-        private int CameraNow() { return (int)_camView; }
-        private void SetCameraWord(int view) { SetView((ReplayView)view); }
+        private int CameraNow() { return ReplayBar.WordOf(_camView); }
+        private void SetCameraWord(int view) { SetView(view == 1 ? ReplayView.Free : PlayerView); }
         private int GhostLookNow() { return FigureLook ? 1 : 0; }
         private void SetGhostLook(int look) { _ghostLookCfg.Value = look == 1 ? GhostFigureLook : GhostMarker; }
         private float ReplayOpacityNow() { return Mathf.Round(ReplayOpacity * 100f); }
@@ -193,6 +196,12 @@ namespace ForestOverlay.Modules
         private GUIContent BuildingsTip() { return _replayBuildText.text.Length > 0 ? _replayBuildText : TipBuildings; }
         private bool EventsNow() { return _replayMarkersCfg.Value; }
         private void SetEvents(bool on) { _replayMarkersCfg.Value = on; }
+        private bool BarAutoHideNow() { return _barAutoHideCfg.Value; }
+        private void SetBarAutoHide(bool on)
+        {
+            _barAutoHideCfg.Value = on;
+            Ctx.Log.LogInfo("Replay camera: auto-hide bar set to " + (on ? "on" : "off") + ".");
+        }
         private GUIContent EventsTip() { return _replayText.text.Length > 0 ? _replayText : TipEvents; }
 
         // `bx`, `bw` below: the column's band extent; its rows sit BandPad inside it (T-0882).
@@ -259,7 +268,7 @@ namespace ForestOverlay.Modules
         }
 
         // The DEV-only value chooser under the mock's rows (T-0886); WATCH itself is in the Practice tab (T-0981)
-        private float DrawWatchPart(float bx, float y, float bw)
+        private float DrawValuesPart(float bx, float y, float bw)
         {
 #if DEV
             if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, bw - MenuRows.BandPad * 2f);   // the mock has no such block (T-0886; kept choice still drives the bar)
@@ -459,7 +468,7 @@ namespace ForestOverlay.Modules
         {
             ReplayLook l = _replayLook;
             l.View = (int)_camView; l.Figure = FigureLook; l.Buildings = _replayBuildingsCfg.Value;
-            l.Events = _replayMarkersCfg.Value; l.Opacity = ReplayOpacity;
+            l.Events = _replayMarkersCfg.Value; l.Line = _showLines; l.Opacity = ReplayOpacity;
             ViewsPreview.Replay(frame, l);
         }
     }

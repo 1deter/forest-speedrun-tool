@@ -232,6 +232,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, OptionRows.ValueRoom(-5f, 40f, 50f));
         }
 
+        // T-2030: the recording keeps the swatch's colour, raised ones over 1 too, whatever the PC's language
+        [Fact]
+        public void ASwatchsColourIsReadBackFromItsText()
+        {
+            string text = OptionRows.SwatchText(0f, 1.176f, 2.352f, 0.0784f);
+            Assert.Equal("swatch 0 1.18 2.35 0.08", text);
+            Assert.Equal(new[] { 0f, 1.18f, 2.35f, 0.08f }, OptionRows.SwatchColour(text));
+            Assert.Null(OptionRows.SwatchColour(null));
+            Assert.Null(OptionRows.SwatchColour(""));
+            Assert.Null(OptionRows.SwatchColour("swatch 1 2 3"));
+            Assert.Null(OptionRows.SwatchColour("swatch 1 2 3 x"));
+            Assert.Null(OptionRows.SwatchColour("ENGLISH"));
+        }
+
         [Fact]
         public void EscWhileTypingANumberIsOursNotTheGamesBack()
         {

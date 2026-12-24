@@ -33,7 +33,7 @@ using Microsoft.AspNetCore.RateLimiting;
 //                       Host header.
 // ------------------------------------------------------------------
 const int MaxBody = 4 * 1024 * 1024;
-const long MaxRunBody = 20L * 1024 * 1024;   // only /api/runs: a bundle is up to 16 MB (plugin MaxBundleBytes, T-0399)
+const long MaxRunBody = 20L * 1024 * 1024;   // only /api/runs: a bundle sent as text is up to 16 MB (plugins before T-1230); packed it unfolds to RunPack.MaxText at most, a run in parts to RunPack.MaxRun
 
 var builder = WebApplication.CreateBuilder(args);
 // No `Server: Kestrel` header: nothing to gain from naming the server
@@ -169,11 +169,12 @@ var contentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentType
 contentTypes.Mappings[".u16"] = "application/octet-stream";
 // The one-command installer (`irm https://forest.deter.cloud/install.ps1 | iex`).
 contentTypes.Mappings[".ps1"] = "text/plain; charset=utf-8";
+string indexHtml = Pages.Index(app.Environment.WebRootPath);
 app.UseStaticFiles(new StaticFileOptions
 {
     ContentTypeProvider = contentTypes,
     OnPrepareResponse = f =>
-        f.Context.Response.Headers.CacheControl = f.Context.Request.Query.ContainsKey("v")
+        f.Context.Response.Headers.CacheControl = f.Context.Request.Query.ContainsKey("v") && !Pages.AnotherBuilds(f.Context.Request, indexHtml)
             ? "public, max-age=31536000, immutable" : "no-cache",
 });
 // The map's aerial photo tiles (scripts/aerial-bake.py, uploaded by the
@@ -252,7 +253,6 @@ foreach (var (dir, path, meta) in new[] { (aerialDir, "/aerial", "/aerial/aerial
         return Task.CompletedTask;
     });
 }
-string indexHtml = Pages.Index(app.Environment.WebRootPath);
 
 // Run categories (phase 4): the presets once, speedrun.com a minute after
 // start and then daily (FOREST_SRC_SYNC=off: never - the tests).
@@ -309,6 +309,19 @@ _ = Task.Run(() =>
 
 static async Task<string> Body(HttpRequest r, long limit = MaxBody)
 {
+    var (bytes, length) = await RawBody(r, limit);
+    return BodyText(bytes, length);
+}
+
+// A leading UTF-8 byte-order mark is dropped, as StreamReader did (T-0642): files saved by PowerShell 5.1 carry one.
+static string BodyText(byte[] bytes, int length)
+{
+    int start = length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+    return Encoding.UTF8.GetString(bytes, start, length - start);
+}
+
+static async Task<(byte[] bytes, int length)> RawBody(HttpRequest r, long limit)
+{
     // Kestrel enforces its limit while reading; this also refuses by the declared length (and holds in the test server).
     if (r.ContentLength > limit) throw new Microsoft.AspNetCore.Http.BadHttpRequestException("request body too large", 413);
     // The declared length can be missing (chunked): count what is really read.
@@ -320,10 +333,7 @@ static async Task<string> Body(HttpRequest r, long limit = MaxBody)
         if (buffer.Length + n > limit) throw new Microsoft.AspNetCore.Http.BadHttpRequestException("request body too large", 413);
         buffer.Write(chunk, 0, n);
     }
-    // A leading UTF-8 byte-order mark is dropped, as StreamReader did (T-0642): files saved by PowerShell 5.1 carry one.
-    byte[] bytes = buffer.GetBuffer();
-    int start = buffer.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
-    return Encoding.UTF8.GetString(bytes, start, (int)buffer.Length - start);
+    return (buffer.GetBuffer(), (int)buffer.Length);
 }
 
 static string Bearer(HttpRequest r)
@@ -356,7 +366,8 @@ api.MapGet("/spots", () => Results.Json(runs.Spots())).RequireRateLimiting("read
 // The plugin's "Website spots" (src/Data/SiteSpots): the list as text, one
 // spot's segment as a .foseg, with the route's start state when the site has
 // one (T-0194). Read-only.
-api.MapGet("/spots.txt", () => Results.Text(runs.SpotsText(), "text/plain; charset=utf-8")).RequireRateLimiting("read");
+// `runner` = the game's own id, so its spots carry it (T-1321).
+api.MapGet("/spots.txt", (string runner) => Results.Text(runs.SpotsText(RunnerIds.Valid(runner) ? runner : null), "text/plain; charset=utf-8")).RequireRateLimiting("read");
 
 api.MapGet("/spots/{id}/foseg", (string id, string state) =>
     runs.SpotFoseg(id, state) is { } t ? Results.Text(t, "text/plain; charset=utf-8") : Problem(404, "no such spot")).RequireRateLimiting("read");
@@ -376,11 +387,13 @@ api.MapGet("/spots/{id}/{route}/board.txt", (string id, string route, string run
 api.MapGet("/runs/{id:long}", (long id, int? all) =>
     runs.Run(id, all == 1) is { } r ? Results.Json(r) : Problem(404, "no such run")).RequireRateLimiting("read");
 
-api.MapGet("/runs/{id:long}/file", (long id) =>
+// ?packed=1: the same text made small (src/Data/RunPack, T-1230), for the plugin.
+api.MapGet("/runs/{id:long}/file", (long id, int? packed) =>
 {
-    var (_, text) = runs.RunFile(id);
-    return text == null ? Problem(404, "no such run")
-        : Results.File(Encoding.UTF8.GetBytes(text), "text/plain; charset=utf-8", id + ".run");
+    byte[] file = runs.RunFile(id, packed == 1);
+    return file == null ? Problem(404, "no such run")
+        : packed == 1 ? Results.File(file, RunPack.ContentType, id + ".run.fpk")
+        : Results.File(file, "text/plain; charset=utf-8", id + ".run");
 }).RequireRateLimiting("read");
 
 // --- the plugin --------------------------------------------------------------
@@ -399,22 +412,49 @@ api.MapPost("/register", async (HttpRequest req) =>
     return token == null ? Problem(409, "this runner id is already registered") : Results.Json(new { token });
 }).RequireRateLimiting("register");
 
-// A .foseg (segment + attempts) in the body; Authorization: Bearer <token>.
+// A .foseg (segment + attempts) in the body, as text or packed
+// (src/Data/RunPack, told by its first bytes; T-1230); Authorization:
+// Bearer <token>. What is kept is the text, gzipped, or a run in parts
+// (src/Data/RunParts, T-1235) as it came.
 api.MapPost("/runs", async (HttpRequest req) =>
 {
     string runner = store.RunnerOf(Bearer(req));
     if (runner == null) return Problem(401, "unknown token");
     var size = req.HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
     if (size != null && !size.IsReadOnly) size.MaxRequestBodySize = MaxRunBody;
-    var res = runs.Upload(runner, await Body(req, MaxRunBody));
+    var (bytes, length) = await RawBody(req, MaxRunBody);
+    bool big = false;
+    Runs.UploadResult res = null;
+    try
+    {
+        if (length >= RunPack.HeaderBytes && RunPack.Is(bytes))
+        {
+            if (RunPack.TextLength(bytes) > Runs.BigRunText)
+            {
+                await runs.Big.WaitAsync(req.HttpContext.RequestAborted);
+                big = true;   // only once it has its turn: a client that hangs up while waiting has none to give back
+            }
+            try
+            {
+                Array.Resize(ref bytes, length);
+                RunParts parts = RunParts.Read(bytes);
+                if (parts != null) res = runs.Upload(runner, parts);
+                else bytes = RunPack.Unpack(bytes, RunPack.MaxText);
+                length = bytes.Length;
+            }
+            catch (FormatException ex) { return Problem(422, ex.Message); }
+        }
+        res ??= runs.Upload(runner, BodyText(bytes, length));
+    }
+    finally { if (big) runs.Big.Release(); }
     if (res.Error != null) return Problem(400, res.Error);
-    if (res.Added.Count == 0 && res.Existing.Count == 0) return Problem(422, string.Join("; ", res.Skipped));
+    if (res.Added.Count == 0 && res.Existing.Count == 0 && !res.SpotSent) return Problem(422, string.Join("; ", res.Skipped));
     // Only queued: the webhook never fails or slows an upload. Only for a
     // runner who switched posts on in the game (T-0479: ?discord=1, off by default).
     if (res.Pb is { } pb && req.Query["discord"] == "1")
         try { pbPosts.Post(pb, runner); }
         catch (Exception ex) { app.Logger.LogWarning("Discord webhook: {m}", ex.Message); }
-    return Results.Json(new { added = res.Added, existing = res.Existing, skipped = res.Skipped, startstate = res.StartState });
+    return Results.Json(new { added = res.Added, existing = res.Existing, skipped = res.Skipped, startstate = res.StartState, spot = res.SpotSent ? "taken" : null });
 }).RequireRateLimiting("upload");
 
 // A runner deleting their own spot (the game's Practice -> Share ->
@@ -451,7 +491,10 @@ api.MapPost("/runner/rekey", async (HttpRequest req) =>
 // with its token and opens /signin#code; the page spends the code for a
 // browser session (an HttpOnly cookie, 30 days) that sees the runner's own
 // private attempts (T-0650). The code rides in the fragment, so it is in no
-// request line, log or referrer.
+// request line, log or referrer. Before it spends the code the page asks
+// /signin/who whose it is and the visitor whether to sign in as them: a link
+// somebody sent must not sign its reader in as the sender unasked.
+const string OldSignInLink = "This sign-in link is used or too old. Make a new one in the game: Settings > General > Runs on the website.";
 api.MapPost("/runner/signin", (HttpRequest req) =>
 {
     string runner = store.RunnerOf(Bearer(req));
@@ -481,13 +524,21 @@ api.MapPost("/runner/src", async (HttpContext ctx) =>
     store.LogAdmin("runner " + runner, "POST /api/runner/src (" + who.id + ")", 200);
     return Results.Json(new { linked = true, id = who.id, name = who.name });
 }).RequireRateLimiting("signin");
+api.MapPost("/signin/who", async (HttpContext ctx) =>
+{
+    SignInRequest body;
+    try { body = await ctx.Request.ReadFromJsonAsync<SignInRequest>(); }
+    catch { return Problem(400, "expected JSON { code }"); }
+    if (store.SignInCodeRunner(body?.code) is not { } runner) return Problem(400, OldSignInLink);
+    return Results.Json(new { runner, name = store.SrcOf(runner)?.name is { Length: > 0 } n ? n : store.RunnerName(runner) });
+}).RequireRateLimiting("signin");
 api.MapPost("/signin", async (HttpContext ctx) =>
 {
     SignInRequest body;
     try { body = await ctx.Request.ReadFromJsonAsync<SignInRequest>(); }
     catch { return Problem(400, "expected JSON { code }"); }
     if (store.UseSignInCode(body?.code) is not { } s)
-        return Problem(400, "This sign-in link is used or too old. Make a new one in the game: Settings > Network > Sign in on the website.");
+        return Problem(400, OldSignInLink);
     ctx.Response.Cookies.Append(SessionCookie, s.token, SessionCookieOptions(ctx.Request, Store.SessionLife));
     return Results.Json(new { runner = s.runner, name = store.RunnerName(s.runner) });
 }).RequireRateLimiting("signin");
@@ -506,6 +557,14 @@ api.MapGet("/me", (HttpRequest req) =>
         keyPage = SpeedrunProfile.KeyPage,
     });
 }).RequireRateLimiting("read");
+// The account page's BEST RUNS (T-1283): the signed-in runner's best on every
+// published category's board, then on every spot, with its place there. The
+// places are the boards' own (CategoryBoardView, Runs.Spot).
+// `?spot=<id>`: that spot alone (its page marks the runner's own row by it).
+api.MapGet("/me/best", (HttpRequest req, string spot) =>
+    store.SessionRunner(req.Cookies[SessionCookie]) is { } runner
+        ? Results.Json(string.IsNullOrEmpty(spot) ? attempts.BestOf(runner, speedrunRuns).Concat(runs.BestOf(runner)) : runs.BestOf(runner, spot))
+        : Problem(401, "Sign in first.")).RequireRateLimiting("read");
 
 // Sign in with speedrun.com (T-0653): the runner pastes their speedrun.com
 // API key (speedrun.com has no OAuth); the site asks speedrun.com whose it
@@ -529,7 +588,7 @@ api.MapPost("/src/link", async (HttpContext ctx) =>
     string token = ctx.Request.Cookies[SessionCookie];
     string runner = store.Session(token)?.runner;
     if (string.IsNullOrEmpty(runner) || store.SessionRunner(token) == null)
-        return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
+        return Problem(401, "Sign in from the game first: Settings > General > Runs on the website.");
     var (error, who) = await SrcWho(ctx.Request);
     if (error != null) return error;
     store.LinkSrc(token, runner, who.id, who.name);
@@ -540,8 +599,13 @@ api.MapDelete("/src/link", (HttpContext ctx) =>
 {
     string token = ctx.Request.Cookies[SessionCookie];
     string runner = store.Session(token)?.runner;
-    if (string.IsNullOrEmpty(runner)) return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
-    bool had = store.UnlinkSrc(runner);
+    bool had;
+    if (!string.IsNullOrEmpty(runner)) had = store.UnlinkSrc(runner);
+    // Signed in with the key (no game here): the account's owner drops every
+    // link to it, and with them this sign-in (author, 2026-12-22: unlinking is
+    // possible on the site too).
+    else if (store.Session(token)?.src is { Length: > 0 } src) { runner = "speedrun.com " + src; had = store.UnlinkAccount(src) > 0; }
+    else return Problem(401, "Sign in first.");
     store.LogAdmin("runner " + runner, "DELETE /api/src/link", had ? 200 : 404);
     return Results.Json(new { unlinked = had });
 }).RequireRateLimiting("signin");
@@ -551,7 +615,7 @@ api.MapPost("/src/signin", async (HttpContext ctx) =>
     if (error != null) return error;
     if (!store.SrcLinked(who.id))
         return Problem(404, "No game is linked to the speedrun.com account " + who.name + " yet. Link it once from the game: " +
-                            "Settings > Network > Sign in on the website, then Link speedrun.com.");
+                            "Settings > General, SPEEDRUN.COM.");
     string token = store.NewSession("", who.id);
     ctx.Response.Cookies.Append(SessionCookie, token, SessionCookieOptions(ctx.Request, Store.SessionLife));
     string runner = store.SessionRunner(token);
@@ -730,7 +794,7 @@ bool MaySeeAttempt(HttpRequest r, string id)
 }
 
 api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
-    MaySeeAttempt(r, id) && attempts.View(id) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+    MaySeeAttempt(r, id) && attempts.View(id, store.SessionRunner(r.Cookies[SessionCookie]), speedrunRuns) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
 
 api.MapGet("/attempts/{id}/log", (HttpRequest r, string id) =>
     ForestOverlay.Data.AttemptChain.IsAttemptId(id) && MaySeeAttempt(r, id) && attempts.LogText(id) is { } t
@@ -769,6 +833,9 @@ api.MapGet("/categories.txt", (HttpContext c) =>
     if (Categories.Unchanged(c.Request.Headers.IfNoneMatch.ToString(), etag)) return Results.StatusCode(304);
     return Results.Text(text, "text/plain; charset=utf-8");
 }).RequireRateLimiting("read");
+// The RUNS page (T-1300): a line per published category, with the signed-in runner's best.
+api.MapGet("/categories", (HttpRequest req) =>
+    Results.Json(attempts.CategoryList(store.SessionRunner(req.Cookies[SessionCookie]), speedrunRuns))).RequireRateLimiting("read");
 // A published category's board (T-0545; src/Data/CategoryBoard): the run
 // file's Runs tab and the /category page. Unchanged = 304, no body. A
 // draft, hidden or unknown category, or a difficulty it does not have: 404.
@@ -784,6 +851,7 @@ api.MapGet("/categories/{id}/board.txt", (HttpContext c, string id, string diffi
     return Results.Text(text, "text/plain; charset=utf-8");
 }).RequireRateLimiting("read");
 // ?speedrun=1 (opt-in, T-0639): speedrun.com's verified runs ranked in; without it the board is as it was.
+// ?difficulty=default: the board the category opens on (Attempts.SiteBoard).
 api.MapGet("/categories/{id}/board", (string id, string difficulty, string view, string runner, string speedrun) =>
     attempts.CategoryBoardView(id, difficulty, view, runner, speedrun == "1" ? speedrunRuns : null) is { } b ? Results.Json(b) : Problem(404, "no such board")).RequireRateLimiting("read");
 api.MapGet("/categories/{id}/{version:int}", (string id, int version) =>
@@ -874,6 +942,8 @@ admin.MapGet("/flagged", () =>
 admin.MapGet("/runners", () => Results.Json(store.Runners()));
 // Runner performance sampling (T-0953): hitches by cause / place, loads, fps and p99 by area / CPU, across runners. Read-only.
 admin.MapGet("/perf", (string plugin) => Results.Json(store.Perf.Aggregate(plugin)));
+// Every spot, the new-game categories' too (/api/spots leaves those out).
+admin.MapGet("/spots", () => Results.Json(runs.Spots(newGame: true)));
 admin.MapDelete("/spots/{id}", (string id) =>
 {
     var (n, error) = store.DeleteSpot(id);
@@ -1042,14 +1112,22 @@ admin.MapPost("/runners/{id}/merge/{to}", (string id, string to) =>
 admin.MapPost("/runners/{id}/ban", (string id) => store.Ban(id, true) ? Results.Ok() : Problem(404, "no such runner"));
 admin.MapPost("/runners/{id}/unban", (string id) => store.Ban(id, false) ? Results.Ok() : Problem(404, "no such runner"));
 
-// Pages are paths the script routes (/spot/<id>, /about, /admin); any
-// other path is the app too, except under /api, which answers 404 as JSON.
-// The page routes are mapped by name as well: the fallback skips paths that
-// look like files, and old segment ids have dots (spot.my.new-spot-3).
+// Pages are paths the script routes (/spot/<id>, /practice, /admin), each
+// mapped here by name; any other path is the NOT FOUND page as a 404 (NoPage),
+// except under /api, which answers 404 as JSON. HEAD is mapped with GET: a
+// link checker asks that way, and the fallback would call every page missing.
+RouteHandlerBuilder MapPage(string path, Delegate page) => app.MapMethods(path, new[] { "GET", "HEAD" }, page);
 IResult Page(HttpContext c)
 {
     c.Response.Headers.CacheControl = "no-cache";
     return Results.Content(indexHtml, "text/html; charset=utf-8");
+}
+// An address with nothing at it: the same page, whose script says NOT FOUND, as a 404 (a search
+// engine or a link checker reads only the status).
+IResult NoPage(HttpContext c)
+{
+    c.Response.Headers.CacheControl = "no-cache";
+    return Results.Content(indexHtml, "text/html; charset=utf-8", statusCode: 404);
 }
 // A spot's page carries its name and best time as OpenGraph tags, so a link
 // pasted in Discord shows a preview (author, QA 2026-09-27). The script
@@ -1059,7 +1137,7 @@ IResult SpotPage(HttpContext c, string rest)
     c.Response.Headers.CacheControl = "no-cache";
     string id = (rest ?? "").Split('/')[0];
     JsonObject s = id.Length > 0 && id.Length <= 80 ? runs.Spot(id) : null;
-    if (s == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
+    if (s == null) return NoPage(c);
     var (title, description) = Pages.SpotSummary(s);
     string url = siteUrl + "/spot/" + Uri.EscapeDataString(id);
     return Results.Content(Pages.WithMeta(indexHtml, title, description, url), "text/html; charset=utf-8");
@@ -1068,35 +1146,40 @@ IResult SpotPage(HttpContext c, string rest)
 IResult AttemptPage(HttpContext c, string id)
 {
     c.Response.Headers.CacheControl = "no-cache";
+    if (!ForestOverlay.Data.AttemptChain.IsAttemptId(id)) return NoPage(c);
     // A private one (T-0650): the plain page, no preview - its script asks with the admin's token if there is one.
-    var a = ForestOverlay.Data.AttemptChain.IsAttemptId(id) && attempts.MaySee(id, null, false) ? attempts.View(id) : null;
+    // A missing one answers the same 200: a 404 for it alone would tell which private runs exist.
+    var a = attempts.MaySee(id, null, false) ? attempts.View(id) : null;
     if (a == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
     var j = System.Text.Json.JsonSerializer.SerializeToNode(a)!.AsObject();
     var (title, description) = Pages.AttemptSummary(j);
     string url = siteUrl + "/attempt/" + id;
     return Results.Content(Pages.WithMeta(indexHtml, title, description, url), "text/html; charset=utf-8");
 }
-app.MapGet("/", Page);
-app.MapGet("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
-app.MapGet("/admin/{**rest}", Page);
-app.MapGet("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
-app.MapGet("/about", Page);
+MapPage("/", Page);
+MapPage("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
+MapPage("/admin/{**rest}", Page);
+MapPage("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
+MapPage("/practice", Page);
+MapPage("/install", Page);
+MapPage("/signin", Page);
+MapPage("/about", () => Results.Redirect("/install", permanent: true));   // INSTALL's old name (T-1283)
 // A published category's full board (category.js; the Runs tab's website link).
-app.MapGet("/category/{id}", (HttpContext c, string id) =>
+MapPage("/category/{id}", (HttpContext c, string id) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     var cat = categories.Published().FirstOrDefault(x => x.Id == id);
-    if (cat == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
-    return Results.Content(Pages.WithMeta(indexHtml, cat.Name + " · Forest Practice Runs",
+    if (cat == null) return NoPage(c);
+    return Results.Content(Pages.WithMeta(indexHtml, cat.Name + " · Forest Overlay",
         "The " + cat.Name + " board: every verified run, fastest first.", siteUrl + "/category/" + id), "text/html; charset=utf-8");
 }).RequireRateLimiting("read");
 // Two YouTube runs side by side (compare.js): the whole comparison is in
 // the query, nothing stored - the link preview says what the page is.
-app.MapGet("/compare", (HttpContext c) =>
+MapPage("/compare", (HttpContext c) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     string url = siteUrl + "/compare";
-    return Results.Content(Pages.WithMeta(indexHtml, "Compare runs · Forest Practice Runs",
+    return Results.Content(Pages.WithMeta(indexHtml, "Compare runs · Forest Overlay",
         "Two YouTube runs side by side, frame-timed: each run's start, end and splits, played together.", url), "text/html; charset=utf-8");
 });
 // --- live sessions (LiveSessions, T-0488; docs/bridge.md *Live sessions*) -------
@@ -1176,7 +1259,7 @@ liveAdmin.MapPost("/{code}/close", (string code) =>
     live.CloseByAdmin(code) ? Results.NoContent() : Problem(404, "no such live session"));
 
 api.MapFallback(() => Problem(404, "no such endpoint"));
-app.MapFallback(Page);
+app.MapFallback(NoPage);
 
 app.Run();
 
@@ -1222,7 +1305,7 @@ public static class Pages
         }
         else sb.Append("No runs yet. ");
         sb.Append("Lines, ghosts and splits from ForestOverlay.");
-        return (name + " - Forest Practice Runs", sb.ToString());
+        return (name + " - Forest Overlay", sb.ToString());
     }
 
     /// An attempt's title and verdict for link previews.
@@ -1240,12 +1323,13 @@ public static class Pages
             _ => "Still running, or its log has not reached the site yet.",
         };
         if (a["finalTimerMs"] is JsonValue tv && tv.TryGetValue(out long timer) && timer > 0) said = Time(timer / 1000.0) + ". " + said;
-        return (title + " - Forest Practice Runs", said + " ForestOverlay run mode.");
+        return (title + " - Forest Overlay", said + " ForestOverlay run mode.");
     }
 
     private static string Time(double seconds)
     {
-        var t = TimeSpan.FromSeconds(seconds);
+        // Whole milliseconds first: 64.064 s is a hair under in binary, and the format cuts. A made-up log's timer can be past what a TimeSpan holds.
+        var t = TimeSpan.FromMilliseconds(Math.Round(Math.Min(seconds, 1e9) * 1000.0));
         return t.TotalHours >= 1 ? ((int)t.TotalHours) + ":" + t.ToString(@"mm\:ss\.fff") : ((int)t.TotalMinutes) + ":" + t.ToString(@"ss\.fff");
     }
 
@@ -1262,13 +1346,19 @@ public static class Pages
         html = System.Text.RegularExpressions.Regex.Replace(html, "<meta name=\"description\" content=\"[^\"]*\">", _ =>
             "<meta name=\"description\" content=\"" + d + "\">\n  " +
             "<meta property=\"og:type\" content=\"website\">\n  " +
-            "<meta property=\"og:site_name\" content=\"Forest Practice Runs\">\n  " +
+            "<meta property=\"og:site_name\" content=\"Forest Overlay\">\n  " +
             "<meta property=\"og:title\" content=\"" + t + "\">\n  " +
             "<meta property=\"og:description\" content=\"" + d + "\">\n  " +
             "<meta property=\"og:url\" content=\"" + u + "\">\n  " +
             "<meta name=\"twitter:card\" content=\"summary\">");
         return html;
     }
+
+    /// A page script asked for under another build's hash: a tab open since before a
+    /// deploy loads its 3D view late. Never kept for a year under that address, or a
+    /// roll back, which links it again, would get this build's file from the caches.
+    public static bool AnotherBuilds(HttpRequest r, string indexHtml) =>
+        r.Path.Value is { } p && p.LastIndexOf('/') == 0 && (p.EndsWith(".js") || p.EndsWith(".css")) && !indexHtml.Contains("\"" + p + "?v=" + r.Query["v"] + "\"");
 
     /// index.html with every local script / stylesheet link stamped with a
     /// hash of that file.

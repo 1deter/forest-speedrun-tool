@@ -130,7 +130,7 @@ namespace ForestOverlay.Core
         {
             HudLine l = HudLines.All[_valueLine];
             GUIContent idle = _editHost.HudLineIdle(l.Module, l.Label);
-            if (idle != null) y += UiText.Draw(x, y + 4f, w, idle, UiKit.HintStyle) + 6f;
+            if (idle != null) y += EditRows.Note(x, y + 4f, w, idle, false) + 6f;
             return y;
         }
     }

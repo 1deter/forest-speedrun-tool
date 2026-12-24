@@ -202,6 +202,7 @@ namespace ForestOverlay.Data
         public void Arm(Segment s, string route, Vector3 anchor, IItemCounts live, int eventCount, ITimerSink sink)
         {
             Segment = s;
+            _settleTail = _bagTail = 0;
             TriggerEvaluator.Reset(ref _startState);
             _resumedFrom = -1;   // a full run unless Resume says otherwise
             _skipDt = false;
@@ -230,12 +231,12 @@ namespace ForestOverlay.Data
         ///  - this frame's dt is not the run's: it is the length of the
         ///    frame before control. A clock started in this frame reads 0
         ///    at its end.
-        public void ArmedAtControl(Vector3 pos, IItemCounts live, int frameCount, bool startNow)
+        public void ArmedAtControl(PlayerBody body, IItemCounts live, int frameCount, bool startNow)
         {
             if (Recorder.State != RunRecorder.RunState.Armed || Segment == null) return;
             _controlFrame = frameCount;
-            if (startNow) StartNow(pos, live);
-            else TriggerEvaluator.Crossed(Segment.Start, ref _startState, pos, live, null, Baseline);
+            if (startNow) StartNow(body.At, live);
+            else TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, live, null, Baseline);
         }
 
         /// The feed was reset or nothing is armed: events up to now are not
@@ -268,18 +269,50 @@ namespace ForestOverlay.Data
 
         // --- the frame ----------------------------------------------------------
 
+        /// Set by the owner before each Frame: a restore is still putting the
+        /// captured items back in the hands, so an item count that moves now is
+        /// no change of the runner's (ItemSnapshot.Track; T-1340).
+        public bool ItemsSettling;
+
+        /// Frames the settling goes on after the owner last said so. The owner
+        /// reads it in Update, and the equips land in coroutines after Update: the
+        /// last one can end its restore in the same step, so the count it moved is
+        /// first seen a frame after the flag went off. Two frames cover it.
+        public const int SettleTail = 2;
+        private int _settleTail;
+        private bool Settling { get { return ItemsSettling || _settleTail > 0; } }
+
+        /// Set with ItemsSettling: the end of a replay is putting the watcher's own bag back
+        /// (T-1350), after the spot was armed again with the loaded start's bag in place. Until it
+        /// is there no item trigger is judged or primed (nor in the tail, as above); then what the
+        /// bag holds is the start count (T-1349).
+        public bool BagReturning;
+        private int _bagTail;
+
+        /// The bag is coming back in a frame that is not timed (another replay is on): the start
+        /// count is still owed when the frames go on.
+        public void BagReturningUnseen()
+        {
+            _bagTail = _settleTail = SettleTail + 1;
+        }
+
         /// One frame of an armed or running segment: the triggers, then the
         /// clock. Once with no event, or once per event that fired since the
         /// last frame - so two cutscenes starting in one frame both count.
         /// Events are instants: satisfied only in the pass that carries
         /// them, which gives the rising edge by itself.
-        public void Frame(Vector3 pos, float speed, float dt, bool loading, IItemCounts live,
+        public void Frame(PlayerBody body, float speed, float dt, bool loading, IItemCounts live,
                           ITimerEvents events, int frameCount, ITimerSink sink)
         {
             int count = events.Count;
             if (_eventsSeen > count) _eventsSeen = count;
+            if (BagReturning) _bagTail = SettleTail + 1;
+            if (_bagTail > 0 && --_bagTail == 0) Baseline.Retake(live, ReferencedItemIds);
+            if (ItemsSettling) _settleTail = SettleTail + 1;
+            if (_settleTail > 0) _settleTail--;
+            if (ReferencedItemIds.Count > 0) Baseline.Track(live, ReferencedItemIds, Settling);
 
-            if (_eventsSeen == count) Evaluate(pos, null, live, sink);
+            if (_eventsSeen == count) Evaluate(body, null, live, sink);
             while (_eventsSeen < count)
             {
                 // One occurrence under several names (cave-enter-cave06 +
@@ -287,17 +320,20 @@ namespace ForestOverlay.Data
                 // on once (OccurrenceGate).
                 int at = _eventsSeen++;
                 string fired = events.NameAt(at);
-                sink.EventSeen(at, pos);   // before the gate: the companion carries the detail
+                sink.EventSeen(at, body.At);   // before the gate: the companion carries the detail
                 if (!_occurrence.Evaluate(events.CompanionAt(at))) continue;
                 RunRecorder.RunState stateBefore = Recorder.State;
                 int splitsBefore = Splits.Count;
-                Evaluate(pos, fired, live, sink);
+                Evaluate(body, fired, live, sink);
                 if (Auto.Any && Recorder.State == RunRecorder.RunState.Running && Auto.OnEvent(fired))
-                    AutoSplit(pos, fired, live, frameCount, sink);
+                    AutoSplit(body, fired, live, frameCount, sink);
                 if (Recorder.State != stateBefore || Splits.Count != splitsBefore) _occurrence.Moved();
             }
-            if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running && Auto.OnItems(live))
-                AutoSplit(pos, "an item", live, frameCount, sink);
+            if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running)
+            {
+                if (Settling) Auto.Absorb(live);   // the restore's hands coming back split nothing
+                else if (Auto.OnItems(live)) AutoSplit(body, "an item", live, frameCount, sink);
+            }
 
             // The first frame after a checkpoint resume holds the restore.
             // Nor does the frame control arrived in count (ArmedAtControl).
@@ -306,24 +342,26 @@ namespace ForestOverlay.Data
             d = sink.ClockDt(d);
             // Load-removed time: the game's load state this frame.
             Recorder.LoadingNow = loading;
-            Recorder.Tick(pos, speed, d, null);
+            Recorder.Tick(body.At, speed, d, null);
         }
 
-        private void Evaluate(Vector3 pos, string firedEvent, IItemCounts live, ITimerSink sink)
+        private void Evaluate(PlayerBody body, string firedEvent, IItemCounts live, ITimerSink sink)
         {
+            IItemCounts items = _bagTail > 0 ? null : live;   // null: not the runner's bag yet
             if (Recorder.State == RunRecorder.RunState.Armed)
             {
                 // Crossing, not entering: the spawn usually sits inside
                 // the start zone, so the run begins when you leave it.
-                if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, pos, live, firedEvent, Baseline))
+                if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, items, firedEvent, Baseline))
                 {
-                    StartNow(pos, live);
+                    StartNow(body.At, live);
+                    Sequence.PrimeZone(body, Segment.Start, !_startState.InitialValue);
                     sink.Started();
                 }
             }
             else if (Recorder.State == RunRecorder.RunState.Running)
             {
-                switch (Sequence.Evaluate(pos, live, firedEvent, Baseline))
+                switch (Sequence.Evaluate(body, items, firedEvent, Baseline))
                 {
                     case SplitEvent.Split:
                         Splits.Add(Recorder.Elapsed);
@@ -342,12 +380,12 @@ namespace ForestOverlay.Data
         }
 
         /// The ASL splits once per update, whatever else also matched.
-        private void AutoSplit(Vector3 pos, string why, IItemCounts live, int frameCount, ITimerSink sink)
+        private void AutoSplit(PlayerBody body, string why, IItemCounts live, int frameCount, ITimerSink sink)
         {
             if (frameCount == _autoFrame) return;
             _autoFrame = frameCount;
             sink.AutoSplit(why);
-            Evaluate(pos, Segment.AutoSplitEvent, live, sink);
+            Evaluate(body, Segment.AutoSplitEvent, live, sink);
         }
 
         // --- starting, advancing, ending ------------------------------------------
@@ -356,6 +394,7 @@ namespace ForestOverlay.Data
         /// is held now is the autosplitter's baseline.
         public void StartNow(Vector3 pos, IItemCounts live)
         {
+            Baseline.MarkAll(live, ReferencedItemIds);   // item-change splits count from here (T-1340)
             Auto.Begin(live);
             Recorder.ForceStart(pos);
             Sequence.Begin(Segment.Checkpoints, Segment.End);
@@ -406,12 +445,14 @@ namespace ForestOverlay.Data
 
         /// A run from a checkpoint state (Data/CheckpointStates): the clock
         /// at `resumeAt`, the splits and item baseline of the run that
-        /// captured it, the first `index + 1` checkpoints done. Call after
+        /// captured it (`marks`: its item-change marks at that checkpoint, T-1340),
+        /// the first `index + 1` checkpoints done. Call after
         /// Arm. The first frame after adds no time (the restore holds it).
         public void Resume(int index, float resumeAt, float[] splits, IList<KeyValuePair<int, int>> baseline,
-                           Vector3 pos, IItemCounts live)
+                           IList<KeyValuePair<int, int>> marks, IList<int> moved, Vector3 pos, IItemCounts live)
         {
             Baseline.Load(baseline);
+            Baseline.LoadMarks(marks, moved);
             Splits.Clear();
             if (splits != null) Splits.AddRange(splits);
             Auto.Begin(live);

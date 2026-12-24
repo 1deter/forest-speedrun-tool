@@ -16,7 +16,10 @@ namespace ForestOverlay.Data
     //   POST /api/runs      a .foseg (segment + [attempt]s), Bearer token
     //                       200 stored (or already there), 400 / 422 refused
     //                       (another route version, not a bundle), 401 the
-    //                       token is not known, 429 too many
+    //                       token is not known, 429 too many. With
+    //                       ?discord=1 (the runner's Discord posts switch,
+    //                       T-0479) the site may post a new PB to Discord;
+    //                       POST /api/held/release takes the same
     //   POST /api/submissions  a .foseg (segment + start state, no
     //                       attempts), Bearer token -> {"id":n,"replaced":b}:
     //                       a spot for the author to approve as a community
@@ -67,6 +70,13 @@ namespace ForestOverlay.Data
             if (code == 401) return UploadOutcome.TokenBad;
             if (code == 400 || code == 413 || code == 422) return UploadOutcome.Refused;
             return UploadOutcome.RetryLater;
+        }
+
+        /// The same for an attempt's log: 409 = another log of that attempt is in
+        /// (never replaced) or its id is someone else's, so no retry helps.
+        public static UploadOutcome ClassifyLog(long code)
+        {
+            return Classify(code == 409 ? 422 : code);
         }
 
         /// Seconds to wait before retry n (1-based): 30 s doubling to 15 min.
@@ -212,6 +222,21 @@ namespace ForestOverlay.Data
             for (int i = 2; i < id.Length; i++)
                 if (!Uri.IsHexDigit(id[i])) return false;
             return true;
+        }
+
+        /// How many of `texts` from `from` on go into one upload: at least one, at most `most`, and no
+        /// further one once they hold `chars` together.
+        public static int BundleCount(IList<string> texts, int from, int most, int chars)
+        {
+            int n = 0;
+            long size = 0;
+            while (from + n < texts.Count && n < most)
+            {
+                size += texts[from + n].Length;
+                if (n > 0 && size > chars) break;
+                n++;
+            }
+            return n;
         }
 
         /// The `runner|<id>|<name>` line of a .run text; false when absent.

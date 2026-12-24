@@ -128,6 +128,23 @@ namespace ForestOverlay.Data
             return s == "-0.0" ? "0.0" : s;
         }
 
+        /// The field's newest one-shape fragment (the last in it), or -1: what UNDO takes out.
+        public static int LastShapeKey(string text)
+        {
+            string[] current = ParseExclude(text);
+            for (int i = current.Length - 1; i >= 0; i--) if (IsShapeKey(current[i])) return i;
+            return -1;
+        }
+
+        /// How many one-shape fragments the field holds.
+        public static int ShapeKeyCount(string text)
+        {
+            string[] current = ParseExclude(text);
+            int n = 0;
+            for (int i = 0; i < current.Length; i++) if (IsShapeKey(current[i])) n++;
+            return n;
+        }
+
         /// What a row shows for a fragment: "owner / name" for one shape, the
         /// fragment itself otherwise.
         public static string Label(string frag)
@@ -260,6 +277,143 @@ namespace ForestOverlay.Data
             for (int k = At(x, y, z, 0); k >= 0; k = At(x, y, z, k + 1))
                 if (PathIs(k, fullPath)) return true;
             return false;
+        }
+    }
+
+    /// The shapes a crosshair ray meets, nearest first, and the one NEXT has stepped to
+    /// (T-1066: small shapes inside a big one). Pure; the caller's arrays are sorted in place.
+    public static class ShapePick
+    {
+        /// Sorts the first `count` distances ascending, the ids with them (insertion: a ray meets few).
+        public static void Sort(float[] distance, int[] id, int count)
+        {
+            for (int i = 1; i < count; i++)
+            {
+                float d = distance[i];
+                int v = id[i], j = i - 1;
+                while (j >= 0 && distance[j] > d) { distance[j + 1] = distance[j]; id[j + 1] = id[j]; j--; }
+                distance[j + 1] = d;
+                id[j + 1] = v;
+            }
+        }
+
+        /// Which of `count` sorted hits is aimed at after `step` presses of NEXT: round to the first past the last; -1 with none.
+        public static int At(int count, int step)
+        {
+            if (count <= 0) return -1;
+            int at = step % count;
+            return at < 0 ? at + count : at;
+        }
+
+        /// The step kept when the shapes under the crosshair changed: 0 unless the stepped-to shape is still there.
+        public static int Keep(int[] id, int count, int steppedId, int step)
+        {
+            if (step == 0) return 0;
+            for (int i = 0; i < count; i++) if (id[i] == steppedId) return i;
+            return 0;
+        }
+
+        /// The step for this pick: where the lit shape is on the line now (Keep), and with a
+        /// press of NEXT since the last pick, the one behind it (round to the first).
+        public static int Step(int[] id, int count, int litId, int step, bool next)
+        {
+            if (count <= 0) return 0;
+            // a press on the nearest (step 0) starts from it, whatever is lit
+            int at = step == 0 ? 0 : Keep(id, count, litId, step);
+            return next ? At(count, at + 1) : at;
+        }
+    }
+
+    /// Shapes hidden as objects (T-1066, PC check 2026-12-22): a shape that moves (a creature's,
+    /// anything on a rigidbody) cannot be remembered by its place, so it is remembered by its
+    /// object for this session, newest last, with its row's label; and which kind each hide was,
+    /// so UNDO walks both kinds back in order. Pure.
+    public sealed class ObjectHides
+    {
+        public readonly System.Collections.Generic.List<int> Ids = new System.Collections.Generic.List<int>();
+        public readonly System.Collections.Generic.List<string> Labels = new System.Collections.Generic.List<string>();
+        // every hide of this session in order: an object's id, or 0 with the place's fragment
+        private readonly System.Collections.Generic.List<int> _orderId = new System.Collections.Generic.List<int>();
+        private readonly System.Collections.Generic.List<string> _orderKey = new System.Collections.Generic.List<string>();
+
+        public int Count { get { return Ids.Count; } }
+
+        /// False when it is hidden already.
+        public bool Hide(int id, string label)
+        {
+            if (id == 0 || Ids.Contains(id)) return false;
+            Ids.Add(id);
+            Labels.Add(label ?? "");
+            _orderId.Add(id);
+            _orderKey.Add(null);
+            return true;
+        }
+
+        /// A shape was hidden by its place (a saved fragment): kept for UNDO's order.
+        public void HidPlace(string key) { if (key == null) return; PlaceShown(key); _orderId.Add(0); _orderKey.Add(key); }
+
+        /// A place's row was taken away (its x): UNDO no longer stops at it.
+        public void PlaceShown(string key)
+        {
+            for (int i = _orderKey.Count - 1; i >= 0; i--)
+                if (_orderId[i] == 0 && string.Equals(_orderKey[i], key, StringComparison.OrdinalIgnoreCase)) { _orderId.RemoveAt(i); _orderKey.RemoveAt(i); }
+        }
+
+        /// An object's row goes (its x, UNDO, its object is gone), its place in the order with it.
+        public void RemoveAt(int i)
+        {
+            if (i < 0 || i >= Ids.Count) return;
+            int at = _orderId.LastIndexOf(Ids[i]);
+            if (at >= 0) { _orderId.RemoveAt(at); _orderKey.RemoveAt(at); }
+            Ids.RemoveAt(i);
+            Labels.RemoveAt(i);
+        }
+
+        public void Clear() { Ids.Clear(); Labels.Clear(); _orderId.Clear(); _orderKey.Clear(); }
+
+        /// What UNDO brings back, the newest hide of this session: 1 an object (`index` in Ids;
+        /// the caller removes it with RemoveAt), 0 a place (`key` its fragment, taken out of the
+        /// order here; null = the newest saved one, hidden in an earlier session, while `places`
+        /// one-shape fragments are left), -1 nothing.
+        public int Undo(int places, out int index, out string key)
+        {
+            index = -1;
+            key = null;
+            if (_orderId.Count > 0)
+            {
+                int last = _orderId.Count - 1;
+                if (_orderId[last] != 0) { index = Ids.IndexOf(_orderId[last]); return 1; }
+                key = _orderKey[last];
+                _orderId.RemoveAt(last);
+                _orderKey.RemoveAt(last);
+                return 0;
+            }
+            return places > 0 ? 0 : -1;
+        }
+    }
+
+    /// The largest drawn shapes, one row each (T-1066: LargestList keeps one row per name, and the
+    /// game's collision objects share theirs). Slots index the caller's own list. Pure, no allocation.
+    public sealed class LargestShapes
+    {
+        public readonly int[] Slots;
+        public readonly float[] Sizes;
+        public int Count { get; private set; }
+
+        public LargestShapes(int capacity) { Slots = new int[capacity]; Sizes = new float[capacity]; }
+
+        public void Clear() { Count = 0; }
+
+        public void Add(int slot, float size)
+        {
+            int cap = Slots.Length, at = Count;
+            while (at > 0 && Sizes[at - 1] < size) at--;
+            if (at >= cap) return;
+            int last = Count < cap ? Count : cap - 1;
+            for (int j = last; j > at; j--) { Slots[j] = Slots[j - 1]; Sizes[j] = Sizes[j - 1]; }
+            Slots[at] = slot;
+            Sizes[at] = size;
+            if (Count < cap) Count++;
         }
     }
 

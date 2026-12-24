@@ -7,8 +7,10 @@ namespace ForestOverlay.Data
     // .kl, author 2026-12-16: "key row items evenly spaced, no group gaps"):
     // one row at the bottom left, each item a cap, its word and an optional
     // grey detail ("GRID 1 M"), the items the same gap apart. A row wider
-    // than the screen wraps onto a row above, so nothing runs off the right
-    // edge (a 4:3 screen, a long bind). Sizes at the 1080 p reference, times
+    // than the screen squeezes its gaps, then shrinks - the row alone, the
+    // rest of the mode keeps its size (author, 2026-12-23, T-0923) - down to
+    // the smallest text that reads; when that is still too wide it wraps at its
+    // full size, so nothing runs off the right edge. Sizes at the 1080 p reference, times
     // the screen's scale. Pure, tested; Core/KeyRow draws it.
     // ------------------------------------------------------------------
     public static class KeyRowLayout
@@ -25,12 +27,28 @@ namespace ForestOverlay.Data
         /// The screen's scale from the 1080 p reference.
         public static float Scale(float screenH) { return Math.Max(0.5f, screenH / 1080f); }
 
-        /// The same, held to the 1920 p width of the mock's stage (T-0902): a 16:10 screen is
-        /// narrower than 16:9 at the same height, so the row would wrap; scaled by the width it
-        /// is the mock's picture, smaller. 16:9 and wider: the height's scale, unchanged.
-        public static float Scale(float screenH, float screenW)
+        /// The words' size at 1080 p, and the caps' (the mock's).
+        public const int WordPx = 15, CapPx = 14;
+
+        /// A text's size in whole pixels at a scale, never under `min`.
+        public static int TextPx(int px, float s, int min) { return Math.Max(min, (int)Math.Round(px * s)); }
+
+        /// Whether the shown items fit on one row with their gaps squeezed.
+        public static bool OneRow(float[] widths, bool[] shown, int count, float room, float s)
         {
-            return Math.Max(0.5f, Math.Min(screenH / 1080f, screenW / 1920f));
+            float sum = 0f;
+            int n = 0;
+            for (int i = 0; i < count; i++)
+                if (shown == null || shown[i]) { sum += widths[i]; n++; }
+            return n <= 1 || sum + (n - 1) * MinItemGap * s <= room + 0.01f;
+        }
+
+        /// The row's next smaller scale: its words one whole pixel smaller. The same scale back when
+        /// the text is at `min` already: it can shrink no further.
+        public static float Smaller(float s, int min)
+        {
+            int px = TextPx(WordPx, s, min) - 1;
+            return px < min ? s : Math.Min(s, px / (float)WordPx);
         }
 
         /// One item's width: the cap, the word, the detail (0 when none), the inner gaps between.
@@ -56,7 +74,7 @@ namespace ForestOverlay.Data
             if (shownCount > 1 && sum + (shownCount - 1) * gap > right - left)
             {
                 float squeezed = (right - left - sum) / (shownCount - 1);
-                if (squeezed >= MinItemGap * s) gap = squeezed;
+                if (squeezed >= MinItemGap * s - 0.01f) gap = squeezed;
             }
             float at = left;
             int r = 0;

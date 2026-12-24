@@ -273,6 +273,9 @@ namespace ForestOverlay.Data
             nameH = names ? room * 0.4f : 0f;
         }
 
+        /// The block's width at this pitch, the gap in step with it.
+        public float WidthAt(float pitch) { return PixelWidth(pitch, Gap * pitch / Pitch); }
+
         /// The block's pixel size at `pitch` (the last gap is not drawn).
         public float PixelWidth(float pitch, float gap) { return Width * pitch - gap; }
         public float PixelHeight(float pitch, float gap) { return Height * pitch - gap; }
@@ -289,6 +292,13 @@ namespace ForestOverlay.Data
         {
             x = Math.Max(0f, (vw - w) * 0.5f);
             y = Math.Max(0f, vh - h - Math.Max(16f, vh * 0.03f));
+        }
+
+        /// The block's top in a replay (T-1601): its own, or as high as it must go to end
+        /// `clear` above the screen's bottom edge (the room of the replay's bar and key row).
+        public static float LiftedY(float y, float h, float vh, float clear)
+        {
+            return Math.Min(y, vh - clear - h);
         }
 
         /// The new key pitch from dragging an edge or a corner of the block's
@@ -407,6 +417,20 @@ namespace ForestOverlay.Data
                 any = true;
             }
             return any;
+        }
+
+        /// True when DEFAULT KEYS would change something (I-0100): other keys (their order aside), or the mouse off.
+        public static bool DiffersFrom(IList<string> keys, IList<string> defaults, bool mouse)
+        {
+            if (!mouse || keys.Count != defaults.Count) return true;
+            for (int i = 0; i < defaults.Count; i++) if (!keys.Contains(defaults[i])) return true;
+            return false;
+        }
+
+        /// A key the block has no place for (I-0103). `code`: the KeyCode's name.
+        public static string CannotShow(string code)
+        {
+            return KeyNames.Runner(code) + " cannot be shown: the block has the main keys, the arrows and the mouse.";
         }
 
         /// The game's own keys for moving, jumping, sprinting and crouching,

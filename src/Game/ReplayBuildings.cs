@@ -28,7 +28,7 @@ namespace ForestOverlay.Game
     // live run (Modules/PracticeRunModule.Replay decides when).
     //
     // HOW THEY LOOK: a watched replay shows a finished one in its own
-    // materials (tinted below opacity 100, as the ghost: Game/FigureLook) and
+    // materials (solid at every opacity, as the ghost: Game/FigureLook) and
     // a placed one in the game's blueprint material. In the
     // live world all of them are blueprints, so none passes for a real one.
     // ------------------------------------------------------------------
@@ -133,7 +133,7 @@ namespace ForestOverlay.Game
         }
     }
 
-    public enum BuildingLook { None, Own, Tinted, Blueprint, Plain }
+    public enum BuildingLook { None, Own, Blueprint, Plain }
 
     /// The materials shared by a set of building copies: the blueprint's, and
     /// for the Views preview a plain one of each of the game's.
@@ -142,7 +142,6 @@ namespace ForestOverlay.Game
         private static readonly int TintId = Shader.PropertyToID("_TintColor");
 
         private readonly Dictionary<Material, Material> _plain = new Dictionary<Material, Material>();
-        private readonly Dictionary<Material, Color> _colours = new Dictionary<Material, Color>();   // each plain one's, untinted
         private Material _blueprint;
         private Material[][] _blueprints = new Material[0][];   // [n]: n of them, for a renderer with n materials
         private bool _gameBlueprint;
@@ -185,7 +184,6 @@ namespace ForestOverlay.Game
         {
             if (a == _opacity) return;
             _opacity = a;
-            foreach (KeyValuePair<Material, Color> kv in _colours) kv.Key.color = FigureLook.Tinted(kv.Value, a);
             TintBlueprint();
         }
 
@@ -196,9 +194,6 @@ namespace ForestOverlay.Game
             c.a = _blueprintAlpha * _opacity;
             if (_gameBlueprint) _blueprint.SetColor(TintId, c); else _blueprint.color = c;
         }
-
-        /// How strongly BuildingLook.Tinted tints: the opacity.
-        public float Tint { get { return _opacity; } }
 
         /// `n` times the blueprint material; null without one.
         public Material[] Blueprints(int n)
@@ -229,7 +224,6 @@ namespace ForestOverlay.Game
                 {
                     m = FigureLook.Plain(own[i], null);
                     _plain[own[i]] = m;
-                    if (m != null) { _colours[m] = m.color; m.color = FigureLook.Tinted(m.color, _opacity); }
                 }
                 f[i] = m != null ? m : own[i];
             }
@@ -239,9 +233,8 @@ namespace ForestOverlay.Game
 
         public void Destroy()
         {
-            foreach (KeyValuePair<Material, Color> kv in _colours) if (kv.Key != null) UnityEngine.Object.Destroy(kv.Key);
+            foreach (KeyValuePair<Material, Material> kv in _plain) if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
             _plain.Clear();
-            _colours.Clear();
             if (_blueprint != null) UnityEngine.Object.Destroy(_blueprint);
             _blueprint = null;
             _blueprints = new Material[0][];
@@ -255,18 +248,17 @@ namespace ForestOverlay.Game
         {
             public Renderer R;
             public Material[] Own, Plain;
-            public bool HasColour;
-            public Vector4 Colour;
             public bool Solid;
             public ShadowCastingMode Shadows;
             public bool Receives;
+            public int Layer;         // before it was finished
+            public bool Finished;     // a blueprint's piece already put in
         }
 
         public string Kind;            // null = put together from pieces
         public GameObject Holder;      // the recorded place and rotation
         private Part[] _parts;
         private BuildingLook _look;
-        private float _tint = 1f;
 
         public int Parts { get { return _parts.Length; } }
 
@@ -325,7 +317,6 @@ namespace ForestOverlay.Game
             p.R = r;
             p.Own = r.sharedMaterials;
             p.Solid = p.Own.Length == 1 && p.Own[0] != null && p.Own[0].renderQueue < (int)RenderQueue.AlphaTest && FigureLook.SubMeshes(r) == 1;
-            p.HasColour = FigureLook.ColourOf(r, out p.Colour);
             p.Shadows = r.shadowCastingMode;
             p.Receives = r.receiveShadows;
             return p;
@@ -376,27 +367,73 @@ namespace ForestOverlay.Game
         {
             if (Holder == null) return;
             bool on = look != BuildingLook.None;
-            float tint = look == BuildingLook.Tinted ? mats.Tint : 1f;
-            if (on && (look != _look || tint != _tint))
+            if (on && look != _look)
             {
                 _look = look;
-                _tint = tint;
-                bool real = look == BuildingLook.Own || look == BuildingLook.Tinted;
+                bool real = look == BuildingLook.Own;
                 for (int i = 0; i < _parts.Length; i++)
                 {
                     Part p = _parts[i];
                     if (p.R == null) continue;
                     Material[] m = p.Own;
-                    if (look == BuildingLook.Plain) m = p.Plain ?? (p.Plain = mats.Plain(p.Own, p.Solid));
+                    if (p.Finished && look == BuildingLook.Blueprint) m = p.Own;
+                    else if (look == BuildingLook.Plain) m = p.Plain ?? (p.Plain = mats.Plain(p.Own, p.Solid));
                     else if (look == BuildingLook.Blueprint) m = mats.Blueprints(p.Own.Length) ?? p.Own;
                     p.R.sharedMaterials = m;
-                    if (tint < 1f && p.HasColour) FigureLook.Tint(p.R, null, p.Colour, tint);
-                    else p.R.SetPropertyBlock(null);
-                    p.R.shadowCastingMode = real ? p.Shadows : ShadowCastingMode.Off;
-                    p.R.receiveShadows = real && p.Receives;
+                    p.R.SetPropertyBlock(null);
+                    p.R.shadowCastingMode = real || p.Finished ? p.Shadows : ShadowCastingMode.Off;
+                    p.R.receiveShadows = (real || p.Finished) && p.Receives;
                 }
             }
             if (Holder.activeSelf != on) Holder.SetActive(on);
+        }
+
+        /// The piece nearest to a point in the building's own frame; null when none is in reach.
+        public GameObject PieceAt(Vector3 local, float reach)
+        {
+            GameObject best = null;
+            float at = reach * reach;
+            Transform h = Holder.transform;
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                if (_parts[i].R == null) continue;
+                float d = (h.InverseTransformPoint(_parts[i].R.transform.position) - local).sqrMagnitude;
+                if (d < at) { at = d; best = _parts[i].R.gameObject; }
+            }
+            return best;
+        }
+
+        /// A piece found by its mesh's name alone can be another mesh of that name: the shape and look of the very one.
+        public void Wear(GameObject piece, Renderer like)
+        {
+            MeshFilter from = like.GetComponent<MeshFilter>(), to = piece.GetComponent<MeshFilter>();
+            if (from == null || to == null || from.sharedMesh == null) return;
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                Part p = _parts[i];
+                if (p.R == null || !ReferenceEquals(p.R.gameObject, piece)) continue;
+                to.sharedMesh = from.sharedMesh;
+                p.Own = like.sharedMaterials;
+                p.Plain = null;
+                p.Shadows = like.shadowCastingMode;
+                p.Receives = like.receiveShadows;
+                _look = BuildingLook.None;   // put on at the next Show
+            }
+        }
+
+        /// One piece of a blueprint looks finished, or as the rest again.
+        public void Finish(GameObject piece, bool on)
+        {
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                Part p = _parts[i];
+                if (p.R == null || p.Finished == on || !ReferenceEquals(p.R.gameObject, piece)) continue;
+                // As the game does it: a blueprint's own layer gets no sun.
+                if (on) p.Layer = piece.layer;
+                piece.layer = on ? PartTable.BuiltLayer : p.Layer;
+                p.Finished = on;
+                _look = BuildingLook.None;   // put on at the next Show
+            }
         }
 
         /// The materials it was given are gone (another set): put on again at the next Show.
@@ -444,6 +481,25 @@ namespace ForestOverlay.Game
         // Per model: the building it stands for now (-1 none), and where it stands.
         private int[] _now = new int[0], _at = new int[0];
         private bool _shown;
+
+        /// Another copy stands at a building's place, with its parts moving (Game/PartStage).
+        public Func<Attempt, int, bool> StandIn;
+        /// The run has every mesh of it (Game/SceneStage): no model at all.
+        public Func<Attempt, int, bool> Covered;
+
+        /// What draws a building of that run, once it is made; null for a box.
+        public BuildingModel ModelOf(Attempt run, int building)
+        {
+            if (!ReferenceEquals(run, _source) || _root == null || building >= _modelOf.Length || _modelOf[building] < 0) return null;
+            return _models[_modelOf[building]];
+        }
+
+        /// It was moved: back to its building's place at the next Show.
+        public void PlaceAgain(BuildingModel m)
+        {
+            int i = _models.IndexOf(m);
+            if (i >= 0 && i < _at.Length) _at[i] = -1;
+        }
 
         /// Per building of the run: drawn here, so it needs no box.
         public bool[] Modelled { get { return _modelled; } }
@@ -608,14 +664,14 @@ namespace ForestOverlay.Game
             for (int m = 0; m < _now.Length; m++) _now[m] = -1;
             for (int i = 0; i < _modelOf.Length; i++)
                 if (_modelOf[i] >= 0 && ReplayMarks.Shows(_source.Buildings[i], _until[i], t)) _now[_modelOf[i]] = i;
-            BuildingLook own = opacity >= GhostBody.SolidFrom ? BuildingLook.Own : BuildingLook.Tinted;
             for (int m = 0; m < _now.Length; m++)
             {
                 int i = _now[m];
-                if (i < 0 || opacity < GhostBody.GoneBelow) { _models[m].Show(BuildingLook.None, _mats); continue; }
+                if (i < 0 || opacity < GhostBody.GoneBelow || watched && Covered != null && Covered(_source, i)) { _models[m].Show(BuildingLook.None, _mats); continue; }
                 RunBuilding b = _source.Buildings[i];
                 if (_at[m] != i) { _at[m] = i; if (_models[m].Holder != null) _models[m].Place(b.P, Quaternion.Euler(b.Euler)); }
-                _models[m].Show(watched && b.State == RunBuilding.Built ? own : BuildingLook.Blueprint, _mats);
+                if (StandIn != null && watched && _models[m].Kind != null && StandIn(_source, i)) { _models[m].Show(BuildingLook.None, _mats); continue; }
+                _models[m].Show(watched && b.State == RunBuilding.Built ? BuildingLook.Own : BuildingLook.Blueprint, _mats);
             }
         }
 

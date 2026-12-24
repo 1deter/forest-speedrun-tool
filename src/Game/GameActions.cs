@@ -204,6 +204,21 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        /// The overlay's own menus (Game/PadInput): held on the player when `real`, or injected; nothing
+        /// while a replay or a blocked start owns the input. No allocation.
+        public static void HeldFor(int[] actions, int[] signs, bool real, bool[] into)
+        {
+            OtherInputMode mode = Other != null ? Other.Mode : OtherInputMode.None;
+            bool ours = mode == OtherInputMode.None || mode == OtherInputMode.Adding;
+            bool bound = ours && real && BindPlayer();
+            for (int i = 0; i < into.Length; i++)
+            {
+                int a = actions[i];
+                into[i] = ours && a >= 0 && a < _names.Length &&
+                          ((bound && (signs[i] > 0 ? _button(_ids[a]) : _negative(_ids[a]))) || (mode == OtherInputMode.Adding && Other.Held(_names[a], signs[i])));
+            }
+        }
+
         /// Held for many (action, sign) pairs at once (the recorder's
         /// frame, T-0344): the same answers as Held, the Rewired player
         /// looked up once for the lot instead of once per pair. No allocation.

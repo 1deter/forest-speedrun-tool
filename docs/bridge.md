@@ -67,7 +67,7 @@ inactive too, `max=N`, nearest first), `roots`, `types`, `members`
 `destroy` (mark practice; an `IEnumerator` method is started as a
 coroutine), and the overlay's own actions: `savestates`, `capture`,
 `restore <name> [load]` (wait until done), `spots`, `go`, `select`, `restart`
-(waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694; a run-spot category takes no difficulty or spawn and loads its official save, T-0638), `srcbox <src source> [seconds] [difficulty]` (opens the speedrun.com send box with a made-up run; needs the key and the Finished runs tick; ENTER sends to speedrun.com for real, so only with the author's OK, and the runner deletes the run after; T-1010), plus `wait` / `waitidle`; since
+(waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694; a run-spot category takes no difficulty or spawn and loads its official save, T-0638), `srcbox <src source> [seconds] [difficulty]` (opens the speedrun.com send box with a made-up run; needs the key and the Finished runs tick; ENTER sends to speedrun.com for real, so only with the author's OK, and the runner deletes the run after; T-1010. **Test it against the stand-in instead** (T-1033): `python scripts/fake-src.py --source <category>/<value>`, and in the Dev build's config `[Network] DevSrcApiUrl = http://127.0.0.1:8767` with a made-up `[Site] SpeedrunKey = standin1234`; the log then says `SrcSend: Dev override`, and the script's `/ctl/` addresses verify or reject a run and make a request fail), plus `wait` / `waitidle`; since
 v0.24.27-0.24.31 also `mark` (a magenta beacon through walls), `shot`
 (a screenshot into the bridge folder), `anim` / `anim watch N`
 (background) / `anim reset` (the player's animator); since v0.24.223-225
@@ -440,6 +440,21 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   author does not mind what happens to the slots (2026-12-22, decisions.md
   *Saves*).
 
+## Every blueprint against its replay (`scripts/all-blueprints.py`, T-1586)
+
+Builds each kind of the game's own list in one timed run, uses each once and
+compares the run with its replay, from everything drawn round each building
+(`Game/BuildProbe.Drawn`, Dev build), not from what the recorder wrote. About
+40 minutes for all, hands off; `--only Wall Fire` for some, `--compare
+<folder>` for the report again. It looks at the replay with everything still
+standing, after the save was loaded again, and after jumps back. The report
+names per blueprint what is missing, too much, moved, turned, of another size,
+material or layer; what was wrong there before the blueprint came is left
+out. Also in it: which kinds could not be built, which showed no change when
+used (those need a try by hand), and what reading every building's meshes
+costs. Not covered: sound, animation between two looks, a single stick put
+into a blueprint, racks and gardens filled by hand.
+
 ## The e2e suite (`scripts/e2e.py`, T-0010)
 
 The golden journeys as code (docs/harness.md 8a): launch + Slot 1 +
@@ -456,11 +471,15 @@ vX` after a release on the Dev build of the released commit (deployed
 with `scripts/deploy.ps1`; the release skill), `--evidence` records
 passed journeys' `TASKS` `--by e2e`. `--update` (install the release,
 then drive it) is refused: a release has no bridge.
-**Hygiene is code** (10b, 10c): Slot 1 copied to `Slot1.e2e-backup` and
+**Hygiene is code** (10b, 10c): Slot 1 (in every
+account's folder) copied to `Slot1.e2e-backup` and
 compared after, uploads off and back, god mode / infinite energy / the
-window as found, the config's values and `git status` compared, its own
+window as found, the config's values and `git status` compared (of a changed
+token or key only empty, set or changed is said, T-1239), its own
 files removed (`segments/e2e.txt`, `e2e-*` savestates, `runs/e2e-*`,
-run-mode reports naming an `e2e-` spot), its run mode attempts deleted
+run-mode reports naming an `e2e-` spot), the journey failed when the folder the
+game reads the slot from holds no save (Steam not running: it reads
+`TheForest\0\SinglePlayer` and starts a new game), its run mode attempts deleted
 from the site (`FOREST_SITE_ADMIN_TOKEN`) and from the Runs tab's
 `uploads/attempts/sent.txt`. A new crash folder beside `TheForest.exe`
 aborts the run, closes the game and names the dump; with the game closed
@@ -641,6 +660,21 @@ with `call static:System.GC CollectionCount 0` before and after.
 fingerprints the navmesh in a box (equal hash = the same paths for
 enemies); `call ..._modules[savestates]._bridge.CheckKeptLevelData` says whether
 the level data kept between restores still equals a fresh decompress.
+**A finish by step** (T-1237, Dev build): every saved finish logs
+`Finish memory: heap N of M MB, ...; <step> N ms [GC xN] ...` and, two seconds
+later, `Finish memory, the 2 s after: ...`: in which step a collection ran.
+With the tracker counting also each step's KB and every block of 32 KB or
+more by type, and the MB the main thread asked for since the last collection
+(only once one ran while it counted). `the rest` is the practice file's part (old recordings dropped).
+**A run by part** (T-1238, Dev build): every run of a second or more logs, as it
+finishes or is left, `Run memory: N s, heap A to B of M MB, GC xN at T s ...`: when in
+the run each collection came. With the tracker counting before the run starts
+also the main thread's KB/s and the MB of each part of the recording (sounds,
+bodies, enemies, packing ...), the MB before each collection, and `the game and
+the rest` (the recording's hooks inside the game's calls too, but for the sounds').
+Use an ordinary practice spot: a spot with a game save reads its state before the left run's line ends. For true sums start the game with `AllocationTrackerAtStartup`.
+Set the scene (enemies spawned and awake) before the restart: a spawn during
+the run asks for 5 to 18 MB in one frame (T-1237's logs, PC 2026-12-22).
 **Garbage by scenario** (T-0033): `ToggleAllocations` is a toggle that
 logs a report when it goes off and every 30 s while on - read
 `get static:ForestOverlay.Game.AllocationTracker Counting` first (two

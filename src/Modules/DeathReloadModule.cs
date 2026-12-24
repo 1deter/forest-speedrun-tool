@@ -188,7 +188,7 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // Called from inside PlayerStats.CheckDeath / Fell. Cheap, no throw.
+        // Called from inside PlayerStats.CheckDeath / Fell / DeathInWater. Cheap, no throw.
         // Run mode: no revive unless the category allows it; Reload save on
         // death follows the category - the game's own load, a QoL saving
         // menuing (author, 2026-10-02); Skip the title screen decides in a
@@ -267,7 +267,14 @@ namespace ForestOverlay.Modules
         /// mode ends the attempt at the death (author, 2026-12-04).
         public bool EndsAttempt { get; private set; }
 
-        public void ConsumeReload() { ReloadPending = false; }
+        /// The game has loaded, or a run start takes over: the title
+        /// screen's Continue is not pressed any more either.
+        public void ConsumeReload()
+        {
+            ReloadPending = false;
+            _pendingQuickLoad = false;
+            _pendingInGameLoad = false;   // not begun yet: it would start inside the run start's load (T-1560)
+        }
 
         private void OnHandled(DeathKind kind, DeathAction action)
         {
@@ -333,6 +340,7 @@ namespace ForestOverlay.Modules
 
             if (_pendingInGameLoad) LoadInGame();
             if (_pendingQuickLoad) DriveTitleScreen();
+            if (_whyLoaded.Waiting) SayWhyLoaded();
         }
 
         private void LoadInGame()
@@ -351,6 +359,7 @@ namespace ForestOverlay.Modules
                     return;
                 }
                 note = " - in place cannot apply: " + why;
+                _whyLoaded.Set(why, Time.unscaledTime);
             }
             LoadWithLoad(note);
         }
@@ -370,7 +379,17 @@ namespace ForestOverlay.Modules
                                 " s (a Quick load of the slot's save).");
                 return;
             }
+            _whyLoaded.Set("in place did not work, the log says why", Time.unscaledTime);
             LoadWithLoad(" - in place failed after " + took.ToString("0.0") + " s: " + error);
+        }
+
+        // A reload asked in place that used a load says why, once the player is back (I-0166).
+        private readonly AfterLoadNotice _whyLoaded = new AfterLoadNotice();
+
+        private void SayWhyLoaded()
+        {
+            string why = _whyLoaded.Due(PlayerRef.AtTitleScreen || PerfReads.InLoad(), Time.unscaledTime);
+            if (why != null) Ctx.Notice.Show(NoticeKind.Happened, "RELOADED WITH A LOAD", why);
         }
 
         /// The game's own load of the slot: from in game (Resume) or, with
@@ -507,6 +526,7 @@ namespace ForestOverlay.Modules
                 // A reload that failed says so on screen (T-0759: no status line on the page).
                 if (DeathRows.IsFailure(_status))
                 {
+                    _whyLoaded.Drop();   // nothing was reloaded
                     Ctx.Notice.Show(NoticeKind.NotDone, "SAVE NOT RELOADED", ReloadFailedWhy);
                     Ctx.Log.LogWarning("Deaths: reload failure shown in a notice: " + _status);
                 }

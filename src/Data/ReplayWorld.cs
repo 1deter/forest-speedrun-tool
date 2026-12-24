@@ -71,6 +71,47 @@ namespace ForestOverlay.Data
             return atTitle ? WatchStart.LoadAGameFirst : WatchStart.AsItIs;
         }
 
+        /// The cave state a run began in, for a WATCH that has no start
+        /// state to restore (tester-1, 2026-12-22: a cave run watched from
+        /// the surface played under the open sky). `spotCave` the spot's
+        /// cave ("" = surface or not known), `events` the run's track,
+        /// `startsUnderGround` its first position lies under the terrain.
+        /// The spot's cave first; else a run whose first cave event leaves
+        /// a cave began in that one; else under the ground = in a cave the
+        /// label does not name.
+        public static CaveState StartOf(string spotCave, IList<RunEvent> events, bool startsUnderGround)
+        {
+            if (!string.IsNullOrEmpty(spotCave)) return new CaveState(true, spotCave);
+            if (events != null)
+            {
+                for (int i = 0; i < events.Count; i++)
+                {
+                    RunEvent e = events[i];
+                    if (e.Kind == EventNames.CaveExit) return new CaveState(true, EventNames.CaveIdOf(e.Detail) ?? "");
+                    if (e.Kind == EventNames.CaveEnter) break;
+                }
+            }
+            return startsUnderGround ? new CaveState(true, "") : CaveState.Surface;
+        }
+
+        /// The runner must be moved for a run that began in `start` while
+        /// the world is `now`: another side of the ground, or another
+        /// numbered cave. A start in a cave with no number fits any cave
+        /// (a recording made inside a cave, with no spot: checker).
+        public static bool MoveFor(CaveState start, CaveState now)
+        {
+            if (start.InCave != now.InCave) return true;
+            return start.InCave && !string.IsNullOrEmpty(start.Cave) && !start.Same(now);
+        }
+
+        /// A restore begins while a WATCH's start is still loading: the WATCH is dropped when the
+        /// restore is not its own (I-0379). `begun`: the restores begun now; `asked`: that count
+        /// once the WATCH had asked for its own; `own`: it is asking right now.
+        public static bool DropsLoad(bool loading, bool own, int begun, int asked)
+        {
+            return loading && !own && begun != asked;
+        }
+
         /// The run has entered the endgame by the time last asked for: the
         /// lab is needed.
         public bool LabNeeded { get { return _lab; } }

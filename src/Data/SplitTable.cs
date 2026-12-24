@@ -66,6 +66,8 @@ namespace ForestOverlay.Data
         public DateTime PbSetUtc;
         public DateTime[] BestSegmentSetUtc;
         public int Completed;
+        /// Moves when the stats change in place (SiteBoard.ApplyOwn): what is worked out from them is stale.
+        public int Version;
         /// Completed attempts that carry a time for every row.
         public int WithSplits;
 
@@ -320,20 +322,35 @@ namespace ForestOverlay.Data
         public static string Time(float t, int decimals)
         {
             if (float.IsNaN(t) || float.IsInfinity(t)) return "-";
+            return t < 0f ? Text(-t, decimals, '-') : Text(t, decimals, '\0');
+        }
+
+        private static string Text(float t, int decimals, char sign)
+        {
             decimals = Math.Max(0, Math.Min(3, decimals));
-            bool neg = t < 0f;
-            if (neg) t = -t;
             long scale = Pow10(decimals);
             long u = (long)Math.Round(t * (double)scale);
             long whole = u / scale;
             long frac = u % scale;
             long h = whole / 3600, m = whole / 60 % 60, s = whole % 60;
-            string text;
-            if (h > 0) text = h + ":" + m.ToString("00") + ":" + s.ToString("00");
-            else if (m > 0) text = m + ":" + s.ToString("00");
-            else text = s.ToString(CultureInfo.InvariantCulture);
-            if (decimals > 0) text += "." + frac.ToString(new string('0', decimals));
-            return neg ? "-" + text : text;
+            // In one go: a panel behind its comparison makes several of these ten times a second (T-1358).
+            char[] buf = _text ?? (_text = new char[40]);
+            int at = buf.Length;
+            if (decimals > 0) { at = Digits(buf, at, frac, decimals); buf[--at] = '.'; }
+            at = Digits(buf, at, s, h > 0 || m > 0 ? 2 : 1);
+            if (h > 0 || m > 0) { buf[--at] = ':'; at = Digits(buf, at, m, h > 0 ? 2 : 1); }
+            if (h > 0) { buf[--at] = ':'; at = Digits(buf, at, h, 1); }
+            if (sign != '\0') buf[--at] = sign;
+            return new string(buf, at, buf.Length - at);
+        }
+
+        [ThreadStatic] private static char[] _text;
+
+        // `v` ending just before `at`, in at least `width` digits; returns its first place.
+        private static int Digits(char[] buf, int at, long v, int width)
+        {
+            for (; width > 0 || v > 0; width--, v /= 10) buf[--at] = (char)('0' + (int)(v % 10));
+            return at;
         }
 
         /// "+1.23", "-0.45", "+1:02.30" at 2 decimals; "" when unknown.
@@ -342,8 +359,7 @@ namespace ForestOverlay.Data
         public static string Delta(float d, int decimals)
         {
             if (float.IsNaN(d) || float.IsInfinity(d)) return "";
-            string sign = d < 0f ? "-" : "+";
-            return sign + Time(Math.Abs(d), decimals);
+            return Text(Math.Abs(d), decimals, d < 0f ? '-' : '+');
         }
 
         private static long Pow10(int n)

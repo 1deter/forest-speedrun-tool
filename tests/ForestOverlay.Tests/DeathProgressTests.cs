@@ -43,6 +43,26 @@ namespace ForestOverlay.Tests
             Assert.DoesNotContain(name, DeathProgress.Signs);
         }
 
+        // A drowning or a shark's kill shows nothing else for its first 7 s (T-1606).
+        [Fact]
+        public void ADeathInTheWater_IsASignAndCancelled()
+        {
+            Assert.Contains("KillMeFast", DeathProgress.Signs);
+            Assert.Contains("KillMeFast", DeathProgress.Cancelled);
+            Assert.Equal("KillMeFast pending", DeathProgress.Reason(false, false, false, false, "KillMeFast", false));
+        }
+
+        [Theory]
+        [InlineData(5, 5)]     // a drowning: one hide per hit
+        [InlineData(2, 2)]     // died with the book open: its hide too, nothing closes it later
+        [InlineData(1, 1)]
+        [InlineData(0, 1)]     // before the dead camera: harmless, the counter stops at 0
+        [InlineData(-1, 1)]    // unknown
+        public void EveryHideOfTheHudIsTakenBack(int hides, int shows)
+        {
+            Assert.Equal(shows, DeathProgress.HudShows(hides));
+        }
+
         [Fact]
         public void EverySign_IsCancelled()
         {

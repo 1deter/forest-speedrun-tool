@@ -29,6 +29,13 @@ namespace ForestOverlay.Game
     // GreebleZone.Spawn. Each record acts once; after that the zone is the
     // game's again (walk off and back and it re-rolls, as in vanilla).
     // Zones in GreebleZonesManager are in the save already and left alone.
+    //
+    // A REPLAY is such a trip too (T-1226, Game/FarViews): the watcher's
+    // trees go to the pool while the game looks from the runner. Lend reads
+    // the zones that stand (each again as the game first hides it, which is
+    // when what was taken from it is written down) and puts the waiting
+    // records aside, so no tree by the runner uses them up; Return gives
+    // both back the way a restore does.
     // ------------------------------------------------------------------
     public sealed class GreebleKeeper
     {
@@ -89,13 +96,14 @@ namespace ForestOverlay.Game
         {
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
-            Pending.Clear();
+            Clear();
         }
 
         /// Nothing waits once the game is left.
         public void Clear()
         {
             Pending.Clear();
+            _lent = null;
         }
 
         /// The live pooled zones as GreebleRecord entries; null when the
@@ -136,7 +144,16 @@ namespace ForestOverlay.Game
             Pending.AddRange(GreebleRecord.ParseAll(entries, out bad));
             if (!live) return "";
 
-            int set = 0, matched = 0;
+            int matched, set = GiveLive(out matched);
+            return "greebles: " + set + " tree zone(s) re-drawn as captured, " + matched + " already matched, " +
+                   Pending.Count + " waiting to spawn" + (bad > 0 ? ", " + bad + " unreadable" : "");
+        }
+
+        // The waiting records that have their zone standing act now.
+        private static int GiveLive(out int matched)
+        {
+            int set = 0;
+            matched = 0;
             UnityEngine.Object[] zones = UnityEngine.Object.FindObjectsOfType(_zone);
             for (int i = 0; i < zones.Length; i++)
             {
@@ -151,8 +168,79 @@ namespace ForestOverlay.Game
                 }
                 catch (Exception ex) { _log.LogWarning("GreebleKeeper: zone at " + z.transform.position + " failed: " + ex.Message); }
             }
-            return "greebles: " + set + " tree zone(s) re-drawn as captured, " + matched + " already matched, " +
-                   Pending.Count + " waiting to spawn" + (bad > 0 ? ", " + bad + " unreadable" : "");
+            return set;
+        }
+
+        // --- a replay ------------------------------------------------------------------
+
+        private sealed class LentZone
+        {
+            public readonly GreebleRecord Record = new GreebleRecord();
+            public bool Read;   // hidden since, its taken ones written down
+        }
+
+        private static Dictionary<int, LentZone> _lent;   // by the zone's instance id; null: no replay
+        private static readonly List<GreebleRecord> Aside = new List<GreebleRecord>();
+
+        /// The game looks from elsewhere from now on.
+        public static void Lend()
+        {
+            if (_zone == null || _spawn == null) return;
+            _lent = new Dictionary<int, LentZone>();
+            UnityEngine.Object[] zones = UnityEngine.Object.FindObjectsOfType(_zone);
+            for (int i = 0; i < zones.Length; i++)
+            {
+                Component z = zones[i] as Component;
+                if (!Pooled(z)) continue;
+                LentZone l = new LentZone();
+                Vector3 p = z.transform.position;
+                l.Record.X = p.x; l.Record.Y = p.y; l.Record.Z = p.z;
+                _lent[z.GetInstanceID()] = l;
+            }
+            Aside.Clear();
+            Aside.AddRange(Pending);
+            Pending.Clear();
+        }
+
+        /// The game has just hidden this zone.
+        public static void Hidden(Component z)
+        {
+            LentZone l;
+            if (_lent == null || z == null || !_lent.TryGetValue(z.GetInstanceID(), out l) || l.Read) return;
+            object data = _data.GetValue(z, null);
+            if (data == null) return;
+            byte[] states = _states.GetValue(data) as byte[];
+            l.Record.Seed = (int)_seed.GetValue(data);
+            l.Record.States = states != null ? (byte[])states.Clone() : new byte[0];
+            l.Read = l.Record.Seed != -1;   // -1: nothing was drawn yet
+        }
+
+        /// It looks from the watcher again: the zones it hid meanwhile get their sticks and rocks back, now
+        /// or as their tree comes in. How many wait or were drawn again.
+        public static int Return()
+        {
+            if (_lent == null) return 0;
+            Pending.Clear();
+            foreach (KeyValuePair<int, LentZone> one in _lent) if (one.Value.Read) Pending.Add(one.Value.Record);
+            int read = Pending.Count, matched;
+            _lent = null;
+            // One still waiting for a restore wins: its zone has drawn nothing since, what was read is the pool's.
+            for (int i = 0; i < Aside.Count; i++)
+            {
+                int at = GreebleRecord.IndexAt(Pending, Aside[i].X, Aside[i].Y, Aside[i].Z);
+                if (at < 0) Pending.Add(Aside[i]);
+                else Pending[at] = Aside[i];
+            }
+            Aside.Clear();
+            GiveLive(out matched);
+            return read;
+        }
+
+        /// Another world since: nothing of the old one waits.
+        public static void Drop()
+        {
+            _lent = null;
+            Aside.Clear();
         }
 
         /// How many waiting records acted as their zone spawned since the

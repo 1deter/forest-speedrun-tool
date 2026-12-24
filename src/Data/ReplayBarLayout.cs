@@ -29,7 +29,7 @@ namespace ForestOverlay.Data
         /// The action line's width; 0 when it does not show.
         public float ActionW;
         public float SpeedWordW, SpeedW;
-        public readonly float[] ShowW = new float[3], ShowCapW = new float[3], ViewW = new float[4];
+        public readonly float[] ShowW = new float[ReplayBar.ShowWords.Length], ShowCapW = new float[ReplayBar.ShowWords.Length], ViewW = new float[ReplayBar.ViewWords.Length];
         public float ViewCapW;
         /// KEY HINTS > Replay: the caps may show.
         public bool Hints = true;
@@ -39,13 +39,20 @@ namespace ForestOverlay.Data
         public bool Caps, TwoRows, Action;
         public float ActionX, SpeedX, RightX, RightW;
 
+        /// The words' measured widths, however many there are.
+        public void TakeWords(float[] show, float[] showCaps, float[] views)
+        {
+            for (int i = 0; i < ShowW.Length; i++) { ShowW[i] = show[i]; ShowCapW[i] = showCaps[i]; }
+            for (int i = 0; i < ViewW.Length; i++) ViewW[i] = views[i];
+        }
+
         /// The right group's width, with or without its caps.
         public float RightWidth(bool caps)
         {
             float s = S, w = 0f;
-            for (int i = 0; i < 3; i++) w += (i > 0 ? WordGap * s : 0f) + (caps ? ShowCapW[i] + CapGap * s : 0f) + ShowW[i];
+            for (int i = 0; i < ShowW.Length; i++) w += (i > 0 ? WordGap * s : 0f) + (caps ? ShowCapW[i] + CapGap * s : 0f) + ShowW[i];
             w += GroupGap * s + (caps ? ViewCapW + CapGap * s : 0f);
-            for (int i = 0; i < 4; i++) w += (i > 0 ? WordGap * s : 0f) + ViewW[i];
+            for (int i = 0; i < ViewW.Length; i++) w += (i > 0 ? WordGap * s : 0f) + ViewW[i];
             return w;
         }
 
@@ -77,6 +84,51 @@ namespace ForestOverlay.Data
                 Action = false;
                 SpeedX = SpeedAfter(LeftEnd(false));
             }
+        }
+
+        /// How far the timeline rises above the mock's 10 px over the clock row, so a count under a
+        /// mark keeps 2 px from a key cap below it (T-1617): the count's digits, `font` px in a line of `line` px
+        /// from the track's bottom, end `ring` px of outline lower; the 22 px cap stands 3 px into its 28 px row.
+        public static float CountLift(float s, float font, float line, float ring)
+        {
+            float foot = line * 0.5f + font * 0.4f + ring, cap = (float)Math.Round(10f * s) + (float)Math.Round(3f * s);
+            return Math.Max(0f, (float)Math.Ceiling(foot + 2f - cap));
+        }
+
+        /// Whether a mark's label, `x` to `x + w`, comes closer than `gap` to the key row standing
+        /// at its height; it is drawn above the row then (T-1617).
+        public static bool LabelMeetsRow(float x, float w, float rowLeft, float rowRight, float gap)
+        {
+            return rowRight > rowLeft && x < rowRight + gap && x + w > rowLeft - gap;
+        }
+
+        /// Whether to log that the dial was not measured. A reading of the wrong place just after the
+        /// screen changed size is the game still moving its HUD: only one a second later counts (T-1617).
+        public static bool DialLineDue(int why, int whyLogged, bool wrongPlace, float sinceSize)
+        {
+            return why > 1 && why != whyLogged && !(wrongPlace && sinceSize < 0.9f);
+        }
+
+        /// The least room left between the bar and the game's dial (1080 p).
+        public const float DialGap = 14f;
+
+        /// A measured box is the game's dial at the lower right (T-1609): whole, on the screen,
+        /// in its lower right quarter and no wider than a third of it. Anything else is not built on.
+        public static bool DialPlausible(float l, float t, float r, float b, float screenW, float screenH)
+        {
+            if (!(r > l) || !(b > t)) return false;   // also NaN
+            return l >= screenW * 0.5f && t >= screenH * 0.5f && r <= screenW + 1f && b <= screenH + 1f && r - l <= screenW / 3f;
+        }
+
+        /// Where a row of the bar ends (T-1609): `right`, or `gap` before the dial's left edge
+        /// when the row's band (top to bottom, y down) is level with the dial. Never less than
+        /// half the row: a dial that far left is no dial.
+        public static float RightBefore(float left, float right, float bandTop, float bandBottom, bool dial, float dialLeft, float dialTop, float dialBottom, float gap)
+        {
+            if (!dial || bandBottom < dialTop || bandTop > dialBottom) return right;
+            float x = (float)Math.Floor(dialLeft - gap);
+            if (x >= right) return right;
+            return x - left < (right - left) * 0.5f ? right : x;
         }
 
         // The right group from the right edge and SPEED in the centre on one row: true when

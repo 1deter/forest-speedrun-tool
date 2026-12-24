@@ -19,7 +19,7 @@ namespace ForestOverlay.Modules
         bool IRunTimerListener.NotRunnersRun { get { return TasRun; } }
         // The camera is ticked before the timer reads this, so the frame it
         // ends is the triggers' (the old order: camera, then the frame).
-        bool IRunTimerListener.SuspendTriggers { get { TickCameraOnce(); return _camOn || Time.frameCount <= _quietUntil; } }
+        bool IRunTimerListener.SuspendTriggers { get { TickCameraOnce(); return _camOn || _wallsWait || Time.frameCount <= _quietUntil; } }
 
         private int _camTickFrame = -1;
 
@@ -27,9 +27,20 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn || Time.frameCount == _camTickFrame) return;
             _camTickFrame = Time.frameCount;
-            TickReplayCamera();
+            // A frame that fails keeps the triggers off (the timer took the failure for "no replay",
+            // so an armed spot could start under it); the next frame tries again, and Esc still ends it.
+            try { TickReplayCamera(); }
+            catch (System.Exception e)
+            {
+                if (_camOn && ReferenceEquals(_camFailedFor, _camSource)) return;   // ended by it: always said
+                _camFailedFor = _camSource;
+                Ctx.Log.LogWarning("Replay camera: a frame failed: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+            }
         }
-        bool IRunTimerListener.WatchingComparison { get { return WatchingComparison; } }
+
+        private Attempt _camFailedFor;   // said once a run
+        Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
+        Segment IRunTimerListener.WatchedSpot { get { return _camOn && _watchTake ? _watchSpot : null; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
 
         void IRunTimerListener.SeekWatch(float t)
@@ -41,7 +52,6 @@ namespace ForestOverlay.Modules
         }
         bool IRunTimerListener.ReplayCameraOn { get { return _camOn; } }
         bool IRunTimerListener.CanRestartSpot { get { return true; } }
-        void IRunTimerListener.RestartSpot() { Restart(); }
         bool IRunTimerListener.TabShowing { get { return TabShowing; } }
 
         /// The clock stands until the first input after a restart (T-0497):
@@ -58,6 +68,8 @@ namespace ForestOverlay.Modules
         {
             return kind == Reference.Runner ? RunnerReference() : null;
         }
+
+        bool IRunTimerListener.SiteBestIsFaster(Attempt localBest, out Attempt run) { return SiteBestIsFaster(localBest, out run); }
 
         float[] IRunTimerListener.ExternalSplits(Reference kind)
         {
@@ -103,6 +115,8 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.Armed(string cause)
         {
+            // A Go too: nothing holds him there, a held key walks him off.
+            if (RestartHold.PrimesFirstInput(cause)) AwaitFirstInput();
             MaybeFetchBoard();
             WarmFigureForRun();
             _lssDirty = true;   // re-read the linked file if it changed
@@ -150,7 +164,7 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.Split(int row) { OnCheckpointSplit(row); }
 
-        void IRunTimerListener.StatsBuilt(SplitStats stats) { ApplyPracticeGolds(stats); }
+        void IRunTimerListener.StatsBuilt(SplitStats stats) { ApplyPracticeGolds(stats); SiteBoard.ApplyOwn(stats, SiteOwnNow()); }
 
         // --- the end of a run -----------------------------------------------------------
 
@@ -196,7 +210,8 @@ namespace ForestOverlay.Modules
             Segment s = _timer.Segment;
             if (s == null) return;
             List<Attempt> mine = _timer.Attempts;
-            HashSet<string> pins = PinsOf(s);
+            HashSet<string> pins;
+            if (!_timer.Store.TryLoadPins(s.Id, out pins)) return;   // a pinned one could be among them: at the next finish
             _dropPinned.Clear();
             int compared = -1;
             for (int i = 0; i < mine.Count; i++)
@@ -230,11 +245,13 @@ namespace ForestOverlay.Modules
         // The splits and results panels are Core (drawn before this).
         public override void DrawScreen()
         {
-            if (!ViewsOn) return;   // run lines, replay markers and bar are Views' (T-0786)
+            if (!ViewsOn && !_camOn) return;   // run lines are Views' (T-0786); a replay has its bar without it (T-1251)
+            FitLabels();
             DrawReplayLabels();
             DrawLineMarkDots();
             DrawLineMarkLabels();
             DrawExtraLineLabels();
+            DrawBlackScreen();
             DrawReplayBar();   // at identity, in screen pixels (T-0783)
         }
     }

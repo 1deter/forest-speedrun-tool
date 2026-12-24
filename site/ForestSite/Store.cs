@@ -8,12 +8,13 @@ namespace ForestSite;
 
 // ------------------------------------------------------------------
 // Everything the site keeps: a SQLite file for the index (runners, the
-// routes seen, runs, spot submissions) and the uploaded texts as gzip
-// files beside it. The .run text is kept verbatim - the site's parsed
+// routes seen, runs, spot submissions) and the uploaded texts, gzipped or
+// packed, beside it. The .run text is kept verbatim - the site's parsed
 // view is rebuilt from it, so a format change never needs a migration.
 //
 //   <data>/forest.db
-//   <data>/runs/<segment id>/<run id>.run.gz
+//   <data>/runs/<segment id>/<run id>.run.gz    (uploaded as text)
+//   <data>/runs/<segment id>/<run id>.run.fpk   (uploaded in parts, kept as it came: src/Data/RunParts, T-1235)
 //   <data>/submissions/<id>.foseg.gz
 //   <data>/startstates/<sha of segment id + route>.fosave.gz
 // ------------------------------------------------------------------
@@ -60,6 +61,9 @@ CREATE TABLE IF NOT EXISTS submissions (
         // it (2026-09-27): their later uploads carry its renames, and the
         // site shows who made it. Older databases get the column and the
         // first uploader of each route.
+        // T-1321: when the owner last sent the spot itself (its edits, with no run); '' = never.
+        if (!HasColumn(c, "routes", "sent"))
+            Exec(c, "ALTER TABLE routes ADD COLUMN sent TEXT NOT NULL DEFAULT '';");
         if (!HasColumn(c, "routes", "owner"))
         {
             Exec(c, "ALTER TABLE routes ADD COLUMN owner TEXT NOT NULL DEFAULT '';");
@@ -176,6 +180,14 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return code;
     }
 
+    /// Whose sign-in code this is, without spending it (the page asks "Sign in
+    /// as X?" first); null for what UseSignInCode refuses.
+    public string SignInCodeRunner(string code) =>
+        string.IsNullOrEmpty(code) || code.Length > 64 ? null
+            : Scalar("SELECT c.runner_id FROM sign_in_codes c JOIN runners r ON r.id = c.runner_id " +
+                     "WHERE c.code_hash = $h AND c.expires >= $now AND r.banned = 0",
+                     ("$h", Hash(code)), ("$now", Now())) as string;
+
     /// Spends a sign-in code: a new session token and its runner, or null
     /// for an unknown, used or expired code, or a banned runner.
     public (string token, string runner)? UseSignInCode(string code)
@@ -267,6 +279,16 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
     {
         bool had = Update("DELETE FROM src_links WHERE runner_id = $r", ("$r", runner)) == 1;
         Update("UPDATE runner_sessions SET src_id = '' WHERE runner_id = $r", ("$r", runner));
+        return had;
+    }
+
+    /// Drops every link to a speedrun.com account (its owner, signed in with
+    /// the key); returns how many. Sessions opened by it then name no runner.
+    public int UnlinkAccount(string srcId)
+    {
+        if (string.IsNullOrEmpty(srcId)) return 0;
+        int had = Update("DELETE FROM src_links WHERE src_id = $s", ("$s", srcId));
+        Update("UPDATE runner_sessions SET src_id = '' WHERE src_id = $s", ("$s", srcId));
         return had;
     }
 
@@ -390,11 +412,7 @@ UPDATE perf_summaries SET runner_id = $n WHERE runner_id = $o;";
         // rare, and only the text's runner line, never what the site shows.
         foreach (var (id, segment) in runIds)
         {
-            string path = RunPath(segment, id);
-            if (!File.Exists(path)) continue;
-            string text = ReadGz(path);
-            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, oldId, newId);
-            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+            RestampRun(segment, id, oldId, newId);
         }
         return (200, "moved with " + runIds.Count + (runIds.Count == 1 ? " run" : " runs"));
     }
@@ -462,11 +480,7 @@ DELETE FROM runners WHERE id = $o;"))
         // After the commit, as Rekey: only the text's runner line.
         foreach (var (id, segment) in runs)
         {
-            string path = RunPath(segment, id);
-            if (!File.Exists(path)) continue;
-            string text = ReadGz(path);
-            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, from, to);
-            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+            RestampRun(segment, id, from, to);
         }
         return (200, "joined with " + runs.Count + (runs.Count == 1 ? " run" : " runs"));
     }
@@ -567,6 +581,20 @@ DELETE FROM runners WHERE id = $o;"))
         cmd.ExecuteNonQuery();
     }
 
+    /// The site has the route, of a spot whose owner sent it (T-1321: its edits come by themselves).
+    public bool HasSentRoute(string segmentId, string route) =>
+        Exists("SELECT 1 FROM routes r WHERE r.segment_id = $s AND r.route = $r AND EXISTS " +
+               "(SELECT 1 FROM routes x WHERE x.segment_id = $s AND x.sent <> '')", ("$s", segmentId), ("$r", route));
+
+    /// The owner sent the spot as it is now (T-1321): `route` is its current one from here on
+    /// (Runs.Newer). `always` false: a run of theirs on a new route, which moves it only on a spot sent before.
+    public void SentRoute(string segmentId, string route, bool always)
+    {
+        Update("UPDATE routes SET sent = $now WHERE segment_id = $s AND route = $r AND community = 0" +
+               (always ? "" : " AND EXISTS (SELECT 1 FROM routes x WHERE x.segment_id = $s AND x.sent <> '')"),
+               ("$now", Now()), ("$s", segmentId), ("$r", route));
+    }
+
     /// Who a spot belongs to: its community route if it has one, else its
     /// first-seen route (owner, labels, block). Null for a new spot.
     public (string owner, bool community, string name, string category, string block)? SpotHolder(string segmentId)
@@ -602,7 +630,7 @@ DELETE FROM runners WHERE id = $o;"))
     /// re-upload of the same attempt), and whether it was new.
     public (long id, bool added) AddRun(string segmentId, string route, string runnerId, string runnerName,
                                         float duration, float[] splits, DateTime recorded, string text, bool flagged, bool modApi = false, string mods = "",
-                                        bool held = false)
+                                        bool held = false, byte[] packed = null)
     {
         using var c = Open();
         using var tx = c.BeginTransaction();
@@ -639,7 +667,12 @@ ON CONFLICT DO NOTHING RETURNING id";
         }
 
         long newId = (long)id;
-        WriteGz(RunPath(segmentId, newId), text);
+        if (packed == null) WriteGz(RunPath(segmentId, newId), text);
+        else
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PackedPath(segmentId, newId)));
+            File.WriteAllBytes(PackedPath(segmentId, newId), packed);
+        }
         tx.Commit();
 
         // The newest name is the one shown.
@@ -647,10 +680,39 @@ ON CONFLICT DO NOTHING RETURNING id";
         return (newId, true);
     }
 
-    public string RunText(string segmentId, long id)
+    /// The run's file: its text, or that packed as it was uploaded (RunPack.Is); null for none.
+    public byte[] RunBytes(string segmentId, long id)
+    {
+        string path = PackedPath(segmentId, id);
+        if (File.Exists(path)) return File.ReadAllBytes(path);
+        path = RunPath(segmentId, id);
+        return File.Exists(path) ? Encoding.UTF8.GetBytes(ReadGz(path)) : null;
+    }
+
+    /// The runner's new id in the run's file.
+    private void RestampRun(string segmentId, long id, string from, string to)
     {
         string path = RunPath(segmentId, id);
-        return File.Exists(path) ? ReadGz(path) : null;
+        if (File.Exists(path))
+        {
+            string text = ReadGz(path);
+            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, from, to);
+            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+            return;
+        }
+        path = PackedPath(segmentId, id);
+        var run = File.Exists(path) ? ForestOverlay.Data.RunParts.Read(File.ReadAllBytes(path)) : null;
+        if (run == null) return;
+        string head = ForestOverlay.Data.AttemptOwners.Restamp(run.Head, from, to);
+        if (ReferenceEquals(head, run.Head)) return;
+        run.Head = head;
+        File.WriteAllBytes(path, run.Packed());
+    }
+
+    private void DeleteRunFile(string segmentId, long id)
+    {
+        foreach (string path in new[] { RunPath(segmentId, id), PackedPath(segmentId, id) })
+            if (File.Exists(path)) File.Delete(path);
     }
 
     public bool HideRun(long id, bool hidden) =>
@@ -662,8 +724,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         if (seg == null) return false;
         Update("DELETE FROM runs WHERE id = $id", ("$id", id));
         Perf.Delete("run", id.ToString(CultureInfo.InvariantCulture));
-        string path = RunPath(seg, id);
-        if (File.Exists(path)) File.Delete(path);
+        DeleteRunFile(seg, id);
         return true;
     }
 
@@ -701,11 +762,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         int runs = Update("DELETE FROM runs WHERE segment_id = $s", ("$s", segmentId));
         if (routes == 0 && runs == 0) return (0, "no such spot");
         Perf.DeleteRuns(ids);
-        foreach (long id in ids)
-        {
-            string path = RunPath(segmentId, id);
-            if (File.Exists(path)) File.Delete(path);
-        }
+        foreach (long id in ids) DeleteRunFile(segmentId, id);
         string dir = Path.Combine(_dir, "runs", SafeName(segmentId));
         try { if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); }
         catch (IOException) { }
@@ -733,6 +790,21 @@ ON CONFLICT DO NOTHING RETURNING id";
     {
         string path = StartStatePath(segmentId, route);
         return File.Exists(path) ? ReadGz(path) : null;
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Ticks, long Length, string Hash)> _stateHashes = new();
+
+    /// A route's kept start state as a hash, "" for none. Read again only when
+    /// the file changes: the spot list asks for every spot's (I-0330).
+    public string StartStateHash(string segmentId, string route)
+    {
+        var file = new FileInfo(StartStatePath(segmentId, route));
+        if (!file.Exists) return "";
+        long ticks = file.LastWriteTimeUtc.Ticks, length = file.Length;
+        if (_stateHashes.TryGetValue(file.FullName, out var kept) && kept.Ticks == ticks && kept.Length == length) return kept.Hash;
+        string hash = Hash(ReadGz(file.FullName));
+        _stateHashes[file.FullName] = (ticks, length, hash);
+        return hash;
     }
 
     public void SaveStartState(string segmentId, string route, string text) =>
@@ -846,6 +918,9 @@ ON CONFLICT DO NOTHING RETURNING id";
     private string RunPath(string segmentId, long id) =>
         Path.Combine(_dir, "runs", SafeName(segmentId), id + ".run.gz");
 
+    private string PackedPath(string segmentId, long id) =>
+        Path.Combine(_dir, "runs", SafeName(segmentId), id + ".run.fpk");
+
     /// A segment id as a folder name (ids are `s-` + hex, older ones have
     /// dots and slashes).
     public static string SafeName(string id)
@@ -873,7 +948,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         return r.ReadToEnd();
     }
 
-    private static string Hash(string token) =>
+    internal static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
     private static string Now() => DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);

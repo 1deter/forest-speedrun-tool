@@ -62,6 +62,7 @@ namespace ForestOverlay.Modules
         }
 
         private bool _webLoaded;
+        private float _webReadAt;   // when the list held now was asked for
 
         /// The list was read at least once this session (Share's status line).
         public bool WebListKnown { get { return _webLoaded; } }
@@ -88,8 +89,7 @@ namespace ForestOverlay.Modules
         {
             get
             {
-                RunUploadModule up = Host.Find<RunUploadModule>();
-                return up != null ? up.SiteUrl : null;
+                return _upload != null ? _upload.SiteUrl : null;
             }
         }
 
@@ -101,13 +101,14 @@ namespace ForestOverlay.Modules
             WebBusy = true;
             _webAskedAt = Time.unscaledTime;
             WebStatus = "Asking the website...";
-            Ctx.Runner.StartCoroutine(WebListRoutine(SiteSpots.ListUrl(site)));
+            Ctx.Runner.StartCoroutine(WebListRoutine(SiteSpots.ListUrl(site, RunnerId())));
         }
 
         private IEnumerator WebListRoutine(string url)
         {
             long code = 0;
             string body = null, error = null;
+            float asked = Time.unscaledTime;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", url, null, null, null, 20f,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
             WebBusy = false;
@@ -139,6 +140,7 @@ namespace ForestOverlay.Modules
             }
             WebRelabel();
             _webLoaded = true;
+            _webReadAt = asked;
             _webFailLogged = false;
             _webRetryAt = 0f;
             WebStatus = list.Count == 0 ? "No runner spots on the website yet." : list.Count + " spot(s) on the website.";
@@ -152,13 +154,8 @@ namespace ForestOverlay.Modules
             string site = WebBase;
             if (string.IsNullOrEmpty(site)) return;
             PracticeModule practice = Host.Find<PracticeModule>();
-            Segment mine = practice != null ? practice.OwnById(entry.Spot.Id) : null;
+            if (practice != null && practice.OwnById(entry.Spot.Id) != null) return;   // it is here already
             bool owner = practice != null && SiteSpots.IsOwner(entry.Spot, RunnerId());
-            if (mine != null && !owner)
-            {
-                Say(entry, AlreadyLocal);
-                return;
-            }
             WebBusy = true;
             Say(entry, "");   // the copy lands in the list; only a failure is said (T-1068)
             Ctx.Runner.StartCoroutine(WebAddRoutine(entry, SiteSpots.FileUrl(site, entry.Spot.Id), owner));
@@ -187,7 +184,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Website spots: asked for '" + entry.Spot.Id + "', got '" + bundle.Segment.Id + "'.");
                 yield break;
             }
-            if (owner) { OwnArrived(entry, bundle); yield break; }
+            if (owner) { TakeOwn(entry, bundle); yield break; }
 
             WebStore(entry, bundle, entry.Added, false);
         }
@@ -270,105 +267,38 @@ namespace ForestOverlay.Modules
 
         private string RunnerId()
         {
-            RunUploadModule up = Host.Find<RunUploadModule>();
-            return up != null ? up.SiteRunnerId() : null;   // the old id until the move (T-0651)
+            return _upload != null ? _upload.SiteRunnerId() : null;   // the old id until the move (T-0651)
         }
 
-        /// The website's copy of the runner's own spot arrived: back into
-        /// their list when it is not there; when it is, the same says so and
-        /// a different one is asked about in the shared confirm box (T-0827).
-        private void OwnArrived(WebEntry entry, SegmentBundle bundle)
+        /// The runner's own spot from the website, back into their list (there is no local one): with the
+        /// website's start state. A read-only copy of it in website.txt goes.
+        private void TakeOwn(WebEntry entry, SegmentBundle bundle)
         {
             PracticeModule practice = Host.Find<PracticeModule>();
-            if (practice == null) return;
-            Segment mine = practice.OwnById(entry.Spot.Id);
-            if (mine == null) { TakeOwn(entry, bundle, null); return; }
-            entry.Mine = true;
-            WebRelabel();
-            if (SiteSpots.SameAsOwn(bundle.Segment, mine))
-            {
-                Say(entry, SameAsSite);
-                Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' is the same as the website's.");
-                return;
-            }
-            Say(entry, "");   // the box asks
-            Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' differs from the website's - Replace? asked.");
-            SegmentBundle fetched = bundle;
-            WebEntry ask = entry;
-            practice.AskReplaceOwn(delegate
-            {
-                PracticeModule p = Host.Find<PracticeModule>();
-                Segment now = p != null ? p.OwnById(ask.Spot.Id) : null;
-                if (now != null) TakeOwn(ask, fetched, now);
-            });
-        }
-
-        /// The website's copy into the runner's own list, same id: `mine`
-        /// (their entry, or null) is replaced keeping its start state; a
-        /// spot added back takes the website's start state. A read-only
-        /// copy of it in website.txt goes (the start state is the id's and
-        /// stays).
-        private void TakeOwn(WebEntry entry, SegmentBundle bundle, Segment mine)
-        {
-            PracticeModule practice = Host.Find<PracticeModule>();
-            if (practice == null) return;
+            if (practice == null || practice.OwnById(entry.Spot.Id) != null) return;   // made while this was asked for
             Segment incoming = bundle.Segment;
-            string state = mine != null ? KeepOwnStartState(incoming, mine, bundle.StartState) : WebStartState(bundle);
+            string state = WebStartState(bundle);
 
             List<Segment> all = WebRead();
             int before = all.Count;
             for (int i = all.Count - 1; i >= 0; i--)
                 if (string.Equals(all[i].Id, incoming.Id, StringComparison.OrdinalIgnoreCase)) all.RemoveAt(i);
-            string err = all.Count != before ? WebWrite(all) : null;
+            string err = all.Count != before || _webUnread != null ? WebWrite(all) : null;
             if (err != null) { Say(entry, "Not saved: " + err); return; }
 
             err = practice.TakeOwnFromWebsite(incoming);
             entry.Added = false;
             entry.Mine = true;
             WebRelabel();
-            // an own spot taken changes nothing on this pane, so the answer is said (check 11): what it is now, or the start's problem
-            if (err != null) Say(entry, "Not saved: " + err + ".");
-            else { string sp = StateProblem(state); Say(entry, sp.Length > 0 ? sp : mine != null ? SameAsSite : NowLocal); }
-            Ctx.Log.LogInfo("Website spots: own '" + incoming.Id + "' " + (mine != null ? "replaced by the website's" : "added back") +
+            Say(entry, err != null ? "Not saved: " + err + "." : StateProblem(state));
+            Ctx.Log.LogInfo("Website spots: own '" + incoming.Id + "' added back" +
                             (state.Length > 0 ? ", " + state : "") + (err != null ? " - not saved: " + err : "") + ".");
         }
-
-        /// T-0218: the runner's start state stays - the file (kept by its
-        /// id) and the route's hash; with no file here the website's is
-        /// written only when it is the one the route was timed from.
-        private string KeepOwnStartState(Segment incoming, Segment mine, string siteState)
-        {
-            incoming.StartState = mine.StartState;
-            SavestateModule savestates = Host.Find<SavestateModule>();
-            if (savestates == null) return "";
-            try
-            {
-                if (savestates.ReadStartStateText(mine) != null) return "the start state kept";
-                if (siteState != null && incoming.StartState.Length > 0)
-                {
-                    string perr;
-                    SavestateFile f = SavestateFile.Parse(siteState, out perr);
-                    if (f != null && f.StateMatches(incoming.StartState))
-                    {
-                        string err = savestates.WriteStartStateText(incoming, siteState);
-                        return err == null ? "start state" : "start state not written: " + err;
-                    }
-                }
-                return incoming.StartState.Length > 0 ? "no start saved: restarts only teleport" : "";
-            }
-            catch (Exception ex) { return "start state failed: " + ex.Message; }
-        }
-
-        public const string AlreadyLocal = "Already in LOCAL.";
-        public const string SameAsSite = "Same as the website's.", NowLocal = "Now in LOCAL.";
-
-        /// True for a line that says the spot has a local copy: it goes when that copy is deleted.
-        public static bool SaysLocal(string text) { return text == AlreadyLocal || text == SameAsSite || text == NowLocal; }
 
         /// What to say about a taken spot's start state: nothing when it came or was kept, else the reason as a sentence.
         private static string StateProblem(string state)
         {
-            if (string.IsNullOrEmpty(state) || state == "start state" || state == "the start state kept") return "";
+            if (string.IsNullOrEmpty(state) || state == "start state") return "";
             return char.ToUpperInvariant(state[0]) + state.Substring(1) + ".";
         }
 
@@ -418,7 +348,7 @@ namespace ForestOverlay.Modules
             int before = all.Count;
             for (int i = all.Count - 1; i >= 0; i--)
                 if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) all.RemoveAt(i);
-            if (all.Count == before) { entry.Added = false; WebRelabel(); return; }
+            if (all.Count == before && _webUnread == null) { entry.Added = false; WebRelabel(); return; }
             string err = WebWrite(all);
             if (err != null) { Say(entry, "Not saved: " + err); return; }
             // Its start state goes with it - unless the id is in the
@@ -438,6 +368,14 @@ namespace ForestOverlay.Modules
         /// Counts every change of the list or of a row's labels: the ONLINE page rebuilds its rows when it moves.
         public int WebVersion { get; private set; }
 
+        /// The best times' decimals: the timer's setting, kept by the Practice page (T-0922).
+        public int WebPlaces
+        {
+            get { return _webPlaces; }
+            set { if (_webPlaces == value) return; _webPlaces = value; WebRelabel(); }
+        }
+        private int _webPlaces = 2;
+
         private void WebRelabel()
         {
             WebVersion++;
@@ -445,34 +383,36 @@ namespace ForestOverlay.Modules
             {
                 SiteSpot s = WebSpots[i].Spot;
                 WebSpots[i].Title.text = s.Name;
-                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : Format(s.Best);
+                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : SpotClock.Time(s.Best, _webPlaces);
                 StringBuilder sb = new StringBuilder(s.Name);
                 if (s.By.Length > 0) sb.Append("  by ").Append(s.By);
                 sb.Append("  -  ").Append(s.Runs).Append(s.Runs == 1 ? " run" : " runs");
-                if (!float.IsNaN(s.Best)) sb.Append(", best ").Append(Format(s.Best));
+                if (!float.IsNaN(s.Best)) sb.Append(", best ").Append(SpotClock.Time(s.Best, _webPlaces));
                 if (WebSpots[i].Added) sb.Append("  [added]");
                 else if (WebSpots[i].Mine) sb.Append("  [in the local list]");
                 WebSpots[i].Label.text = sb.ToString();
             }
         }
 
-        private static string Format(float seconds)
-        {
-            int m = (int)(seconds / 60f);
-            return m + ":" + (seconds - m * 60f).ToString("00.00", System.Globalization.CultureInfo.InvariantCulture);
-        }
-
         private string WebPath { get { return Path.Combine(_segmentsDir, SiteSpots.SegmentFile); } }
+
+        private string _webUnread;   // why the last WebRead failed; its empty list must not be written back
 
         private List<Segment> WebRead()
         {
             List<Segment> list = new List<Segment>();
+            _webUnread = null;
             try
             {
+                SafeFile.RecoverToRead(WebPath);
                 if (File.Exists(WebPath))
                     list.AddRange(SegmentFormat.ParseAll(File.ReadAllLines(WebPath, Encoding.UTF8), null));
             }
-            catch (Exception ex) { Ctx.Log.LogWarning("Website spots: " + SiteSpots.SegmentFile + " unreadable: " + ex.Message); }
+            catch (Exception ex)
+            {
+                _webUnread = ex.Message;
+                Ctx.Log.LogWarning("Website spots: " + SiteSpots.SegmentFile + " unreadable: " + ex.Message);
+            }
             return list;
         }
 
@@ -488,13 +428,14 @@ namespace ForestOverlay.Modules
         /// Practice tab; an error text, or null.
         private string WebWrite(List<Segment> all)
         {
+            if (_webUnread != null) return _webUnread;
             try
             {
-                if (all.Count == 0) { if (File.Exists(WebPath)) File.Delete(WebPath); }
+                if (all.Count == 0) SafeFile.Delete(WebPath);
                 else
                 {
                     if (!Directory.Exists(_segmentsDir)) Directory.CreateDirectory(_segmentsDir);
-                    File.WriteAllText(WebPath, SiteSpots.SegmentFileText(all), Encoding.UTF8);
+                    SafeFile.WriteAllText(WebPath, SiteSpots.SegmentFileText(all), Encoding.UTF8);   // a full disk leaves the old file
                 }
                 PracticeModule practice = Host.Find<PracticeModule>();
                 if (practice != null) practice.ReloadCommunity();

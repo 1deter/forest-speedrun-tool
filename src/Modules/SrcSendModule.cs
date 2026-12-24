@@ -31,7 +31,10 @@ namespace ForestOverlay.Modules
     // window): category, difficulty, time, date and the video link; CTRL V
     // pastes the link, ENTER sends, ESC leaves. speedrun.com has no drafts:
     // a send goes to its moderators. A sent run is kept (speedrun-sent.txt)
-    // so the finish panel and the Runs tab say how it stands.
+    // so the finish panel and the Runs tab say how it stands. While it waits,
+    // the Runs tab's EDIT opens the box on it: DEL takes it off speedrun.com,
+    // another link sends it again (SrcSendModule.Edit, T-1033 / T-1037;
+    // docs/mocks/T-1033.html rev 2).
     //
     // The key is kept in the config ([Site] SpeedrunKey, taken out of
     // problem reports by ProblemRules.RedactConfig), only ever goes to
@@ -63,6 +66,9 @@ namespace ForestOverlay.Modules
                 "links your account on the website. Keep it private: it acts for you on speedrun.com. Never in problem reports.");
             _send = ctx.Config.Bind("Site", "SpeedrunSend", false,
                 "Offer to send a valid finished run to speedrun.com (the finish panel and the Runs tab). Needs the key. Off by default.");
+#if DEV
+            ReadStandIn(ctx);
+#endif
             _upload = Host.Find<RunUploadModule>();
             _main = Host.Find<MainWindowModule>();
             if (_main != null) _main.MenuBox = this;
@@ -78,7 +84,10 @@ namespace ForestOverlay.Modules
         {
             // F8: free in the game (docs/game-notes.md *The default bindings*: no F-key) and in both files
             // (the mock's F6 is the practice file's Save spot); a Settings > KEYS row like every key.
+            // Timing's, as the finish screen is (T-1253); the box itself also opens from the Runs tab.
+            map.Registering = ForestOverlay.Data.Feature.Timing;
             map.Add("run.resultsSrc", KeyCode.F8, "Finish screen: send the run to speedrun.com", FinishKey);
+            map.Registering = Feature;
             _finishBinding = map.Find("run.resultsSrc");
         }
 
@@ -108,22 +117,32 @@ namespace ForestOverlay.Modules
             if (_boxOpen && _main != null && !_main.PanelOpen)
             {
                 _boxOpen = false;
+                GiveUpLink();
                 Ctx.Log.LogInfo("SrcSend: box closed with the window.");
             }
             TickLink();
             TickStatus();
+            TickAlerts();
         }
 
         // --- the sent runs -----------------------------------------------------------
 
+        private bool _sentUnread;   // the file is there but could not be read: read before it is written over
+
         private void LoadSent()
         {
-            try { if (File.Exists(_sentPath)) _sent = SentRuns.Parse(File.ReadAllText(_sentPath, Encoding.UTF8)); }
-            catch (Exception ex) { Ctx.Log.LogWarning("SrcSend: the sent runs file not read - " + ex.Message); }
+            _sentUnread = false;
+            try
+            {
+                SafeFile.Recover(_sentPath);
+                if (File.Exists(_sentPath)) _sent.InsertRange(0, SentRuns.Parse(File.ReadAllText(_sentPath, Encoding.UTF8)));   // before any sent since: the newest wins
+            }
+            catch (Exception ex) { _sentUnread = true; Ctx.Log.LogWarning("SrcSend: the sent runs file not read - " + ex.Message); }
         }
 
         private void SaveSent()
         {
+            if (_sentUnread) { LoadSent(); if (_sentUnread) return; }
             try { SafeFile.WriteAllText(_sentPath, SentRuns.Write(_sent), new UTF8Encoding(false)); }
             catch (Exception ex) { Ctx.Log.LogWarning("SrcSend: the sent runs file not written - " + ex.Message); }
         }
@@ -141,7 +160,7 @@ namespace ForestOverlay.Modules
         public void WantStatus(string attemptId)
         {
             SentRun r = SentOf(attemptId);
-            if (r == null || r.Status != SrcSend.Waiting) return;
+            if (r == null || (r.Status != SrcSend.Waiting && r.Status != SrcSend.Rejected)) return;   // a moderator can change a rejection too
             if (NowMs() - r.CheckedMs < StatusEveryMs) return;
             _statusWanted = attemptId;
         }
@@ -154,26 +173,25 @@ namespace ForestOverlay.Modules
             if (r == null) return;
             _statusBusy = true;
             r.CheckedMs = NowMs();
-            Ctx.Runner.StartCoroutine(ReadStatus(r));
+            Ctx.Runner.StartCoroutine(ReadStatus(r, true));
         }
 
-        private IEnumerator ReadStatus(SentRun r)
+        // `shown`: for the Runs tab, which says how the run stands, so no notice about it is owed.
+        private IEnumerator ReadStatus(SentRun r, bool shown)
         {
             long code = 0; string body = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SrcSend.RunUrl(r.SrcRunId), null, null, null, Timeout,
                 delegate(long c, string b, string e) { code = c; body = b; }));
             _statusBusy = false;
             string status, reason;
+            if (r.Status == SrcSend.Deleted || _sending.Contains(r.AttemptId)) yield break;   // deleted while this was read
+            if (SrcEdit.Gone(code, body)) { Forget(r, r.LinkNext); yield break; }
             if (code != 200 || !SrcSend.ReadStatus(body, out status, out reason))
             {
                 Ctx.Log.LogWarning("SrcSend: run " + r.SrcRunId + "'s state on speedrun.com not read (HTTP " + code + ").");
                 yield break;
             }
-            if (status == r.Status && reason == r.Reason) { SaveSent(); yield break; }
-            r.Status = status;
-            r.Reason = reason;
-            SaveSent();
-            Ctx.Log.LogInfo("SrcSend: run " + r.SrcRunId + " on speedrun.com is now " + status + (reason.Length > 0 ? " - " + reason : "") + ".");
+            Stands(r, status, reason, body, shown);
         }
 
         private static long NowMs() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }

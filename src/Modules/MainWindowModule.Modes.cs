@@ -143,6 +143,26 @@ namespace ForestOverlay.Modules
             if (_layoutDirty && Event.current.type == EventType.Repaint && GUIUtility.hotControl == 0) SaveLayout(tabs);
         }
 
+        // The tab row changed: each panel stays its own tab's, and the list's names are made again.
+        private void SyncPanels(List<OverlayModule> was, List<OverlayModule> now)
+        {
+            _launchLabels.Clear();
+            if (_panelOpen.Count == 0) return;
+            bool[] open = new bool[now.Count];
+            Rect[] rects = new Rect[now.Count];
+            for (int i = 0; i < _panelOpen.Count; i++)
+            {
+                int at = TabKeep.Place(was, i, now);
+                if (at < 0) continue;
+                open[at] = _panelOpen[i];
+                rects[at] = _panelRects[i];
+            }
+            _panelOpen.Clear();
+            _panelRects.Clear();
+            _panelOpen.AddRange(open);
+            _panelRects.AddRange(rects);
+        }
+
         // --- the places across sessions (T-0772; Data/PanelLayout, panels.txt) ---
         private bool _layoutLoaded, _layoutDirty, _layoutWarned;
 
@@ -389,7 +409,7 @@ namespace ForestOverlay.Modules
         // or / (not from the pause list): the game's Esc read does not run while
         // a box has the keyboard, so the box is let go here - the first Esc
         // leaves it, the next closes the overlay (T-0578). The search view's own
-        // box is handled in DrawSearch; the pause path in Game/PauseMenuEntry.
+        // box is handled in SearchKeyDown; the pause path in Game/PauseMenuEntry.
         private void EscLeavesBox()
         {
             Event e = Event.current;
@@ -436,15 +456,6 @@ namespace ForestOverlay.Modules
         private int _belowShown = -1;
         private string _belowText = "";
 
-        /// The `/` key (any mode): a slash typed into a text box stays there.
-        private void SlashPressed()
-        {
-            // T-0576: a stale id with the window closed is no box; an open dropdown takes the slash as a letter (T-0512)
-            if (!SearchRank.SlashOpens(_search, PanelOpen, GUIUtility.keyboardControl != 0 || (PanelOpen && Dropdown.AnyOpen))) return;
-            if (!PanelOpen) OpenWindow();   // opening resets the search view, so the search starts after
-            BeginSearch();
-        }
-
         private void ResetSearch()
         {
             _search = false;
@@ -488,6 +499,8 @@ namespace ForestOverlay.Modules
             {
                 // The tab rows above already open every tab; the search key is this menu.
                 if (keys[i].Id.StartsWith("tab.") || keys[i].Id == "panel.main" || keys[i].Id == "panel.search") continue;
+                if (SearchLabels.IsHoldKey(keys[i].Id)) continue;   // ENTER would do nothing (I-0460)
+                if (!Host.Hotkeys.Shown(keys[i])) continue;   // its feature is off: nothing it starts could be used (T-1250)
                 string keyName = keys[i].Name;   // "" unbound, "Shift + \" a pair (T-0777)
                 if (keyName.Length == 0 && KeyPage.IsCut(keys[i].Id)) continue;   // cut from the 1.0 UI, shown only while bound (T-0782)
                 string label = SearchLabels.KeyRow(keys[i].Description, keyName);
@@ -507,6 +520,9 @@ namespace ForestOverlay.Modules
                     // a declared setting lists its own row (SettingsModule.AddSearchEntries, T-0958)
                     Setting claimed = Ctx.Settings != null ? Ctx.Settings.ClaimOf(e) : null;
                     if (claimed != null && settingsTab != null && settingsTab.OnSettingsPage(claimed)) continue;
+                    // a switch of a feature that is off is not offered: it would change nothing on screen (T-1250)
+                    // (the timer's rows on Edit HUD declare no feature of their own, their entries' section says it)
+                    if ((claimed != null && !Host.FeatureShown(claimed.Gate)) || !OverlayFeatures.ConfigShows(Ctx.Features, d.Section, d.Key)) continue;
                     if (d.Section == "HUD" && ItemValues.IsSlotKey(d.Key)) continue;   // a tracked item's slot: Edit HUD's rows (T-0752)
                     if (d.Section == "HUD")
                     {
@@ -529,6 +545,8 @@ namespace ForestOverlay.Modules
                     int hudLine = e.Definition.Section == "HUD" ? HudLines.IndexOfKey(e.Definition.Key) : -1;
                     // a line Edit HUD offers no row for is not offered here either (T-0806)
                     if (hudLine >= 0 && !HudLines.Offered(hudLine) && !HudLines.IsItemSlot(hudLine)) continue;
+                    if (hudLine >= 0 && !Host.ModuleShown(HudLines.All[hudLine].Module)) continue;   // nor one of a feature that is off (T-1250)
+                    if (Host.Hud != null && Host.Hud.Widgets.HeldByTimer(hudLine)) continue;   // nor the Run timer while the timer panel holds the clock
                     HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
                     if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
                     {
@@ -564,7 +582,13 @@ namespace ForestOverlay.Modules
             else if (kind == SearchLabels.KindKey)
             {
                 _search = false;
-                ((HotkeyMap.Binding)r).Action();
+                HotkeyMap.Binding b = (HotkeyMap.Binding)r;
+                if (!Host.Hotkeys.Run(b) && b.Mode != KeyModes.Global)
+                {
+                    // a mode's key does something in its mode only: its row on KEYS is what it can open
+                    SettingsModule keysPage = Host.Find<SettingsModule>();
+                    if (keysPage != null) keysPage.ShowKey(b.Id);
+                }
             }
             else if (kind == SearchLabels.KindAction)
             {
@@ -630,37 +654,47 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("UiMode: search left, focus released");
         }
 
+        // The search's keys, read by the window's function and by the OnGUI that declares it (DrawPanel):
+        // IMGUI hands a key to the window's function only while something in it has the focus, so once
+        // the first Esc had let go of the box no key came any more, Esc included (T-1570). Whichever
+        // gets the press uses it, so it acts once.
+        private void SearchKeyDown(Event e)
+        {
+            if (e == null || e.type != EventType.KeyDown) return;
+            if (_help) { HelpKeyDown(e); return; }
+            if (e.keyCode == KeyCode.DownArrow) { _selected = SearchRank.Move(_selected, 1, _sResult.Count); e.Use(); }
+            else if (e.keyCode == KeyCode.UpArrow) { _selected = SearchRank.Move(_selected, -1, _sResult.Count); e.Use(); }
+            else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+            {
+                e.Use();
+                if (_selected < _sResult.Count) Act(_selected);
+            }
+            else if (e.keyCode == KeyCode.Escape)
+            {
+                // In the pause menu the game's Esc read (Game/PauseMenuEntry) is the one path for a real
+                // key and an injected one alike. Outside it (F2 or /): the first Esc leaves the box, the
+                // next closes the overlay. Not the Esc that has just closed the help or left the box.
+                e.Use();
+                bool spent = Time.frameCount - _helpClosedFrame <= 1 || MenuRows.EscEndedTyping;
+                PauseBackStep step = SearchRank.Esc(_pauseEntry != null && _pauseEntry.OverlayOpen, spent, TextFocused());
+                if (step == PauseBackStep.LeaveTextBox) { _leaveAsked = true; ReleaseFocusIfAsked(); }
+                else if (step == PauseBackStep.CloseOverlay)
+                {
+                    MenuRows.NoteEscUsed();   // read by the game a frame later, it would open the pause menu
+                    Ctx.Log.LogInfo("UiMode: Esc closed the search");
+                    TogglePanel();
+                }
+            }
+        }
+
         private void DrawSearch()
         {
             EnsureRowStyles();
             float w = _windowRect.width - Pad * 2f;
             Event e = Event.current;
             if (_help) { DrawHelp(w); return; }
-            if (e != null && e.type == EventType.KeyDown)
-            {
-                if (e.keyCode == KeyCode.DownArrow) { _selected = SearchRank.Move(_selected, 1, _sResult.Count); e.Use(); }
-                else if (e.keyCode == KeyCode.UpArrow) { _selected = SearchRank.Move(_selected, -1, _sResult.Count); e.Use(); }
-                else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
-                {
-                    if (_selected < _sResult.Count) Act(_selected);
-                    e.Use();
-                }
-                else if (e.keyCode == KeyCode.Escape)
-                {
-                    // In the pause menu the game's Esc read (Game/PauseMenuEntry) is
-                    // the one path for a real key and an injected one alike.
-                    // Outside it (F2 or /): the first Esc leaves the box, the next
-                    // closes the overlay.
-                    // (Not the Esc that has just closed the help, read again here.)
-                    if (Time.frameCount - _helpClosedFrame > 1 && (_pauseEntry == null || !_pauseEntry.OverlayOpen))
-                    {
-                        if (TextFocused()) { _leaveAsked = true; ReleaseFocusIfAsked(); }
-                        else { e.Use(); TogglePanel(); return; }
-                    }
-                    e.Use();
-                }
-                if (!_search) return;
-            }
+            SearchKeyDown(e);
+            if (!_search || !PanelOpen) return;
 
             WinPx.Label(new Rect(Pad, 30f, w, 22f), "SEARCH", UiKit.Title);
             GUI.SetNextControlName("fo-search");
@@ -712,7 +746,6 @@ namespace ForestOverlay.Modules
                 if (below != _belowShown) { _belowShown = below; _belowText = below + " MORE BELOW"; }
                 WinPx.Label(new Rect(Pad, y, w, RowH), _belowText, _row);
             }
-            // The drag strip is the caller's, after the MODE button (T-0575).
         }
     
         // --- the search menu's key list, row tags and help (T-0582) ---
@@ -789,23 +822,37 @@ namespace ForestOverlay.Modules
             _queryShown = null;
         }
 
+        // The keys that close the help; true when this one did or was spent on it.
+        private bool HelpKeyDown(Event e)
+        {
+            if (e == null || e.type != EventType.KeyDown) return false;
+            if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.UpArrow)
+            {
+                _helpFirst += e.keyCode == KeyCode.DownArrow ? 1 : -1;   // DrawHelp holds it in the list
+                e.Use();
+                return false;
+            }
+            if (e.keyCode != KeyCode.Escape && e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter && e.keyCode != KeyCode.Backspace) return false;
+            // Esc as in SearchKeyDown: in the pause menu the game's Esc read
+            // (Game/PauseMenuEntry) is the one path, through TextFocused and
+            // ReleaseFocusIfAsked; here only outside it, once per press.
+            bool esc = e.keyCode == KeyCode.Escape;
+            bool pausePath = _pauseEntry != null && _pauseEntry.OverlayOpen;
+            if (!esc || (!pausePath && Time.frameCount - _helpClosedFrame > 1))
+            {
+                CloseHelp();
+                if (esc) MenuRows.NoteEscUsed();   // read by the game a frame later, it would close the search too
+            }
+            e.Use();
+            return true;
+        }
+
         private void DrawHelp(float w)
         {
             Event e = Event.current;
-            if (e != null && e.type == EventType.KeyDown &&
-                (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Backspace))
-            {
-                // Esc as in DrawSearch: in the pause menu the game's Esc read
-                // (Game/PauseMenuEntry) is the one path, through TextFocused and
-                // ReleaseFocusIfAsked; here only outside it, once per press.
-                bool esc = e.keyCode == KeyCode.Escape;
-                bool pausePath = _pauseEntry != null && _pauseEntry.OverlayOpen;
-                if (!esc || (!pausePath && Time.frameCount - _helpClosedFrame > 1)) CloseHelp();
-                e.Use();
-                return;
-            }
+            if (HelpKeyDown(e)) return;
             WinPx.Label(new Rect(Pad, 30f, w, 22f), HelpTitle, UiKit.Title);
-            WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, HelpDim());
+            WinPx.Label(new Rect(Pad, 54f, w, 18f), HelpBack, _row);
             float y = 76f;
             // The tags first: what Enter does on each kind of row.
             for (int k = 0; k <= SearchLabels.KindAction; k++)
@@ -821,11 +868,6 @@ namespace ForestOverlay.Modules
             if (e != null && e.type == EventType.ScrollWheel && e.delta.y != 0f)
             {
                 _helpFirst += e.delta.y > 0f ? 2 : -2;
-                e.Use();
-            }
-            if (e != null && e.type == EventType.KeyDown && (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.UpArrow))
-            {
-                _helpFirst += e.keyCode == KeyCode.DownArrow ? 1 : -1;
                 e.Use();
             }
             _helpFirst = Mathf.Clamp(_helpFirst, 0, Mathf.Max(0, count - fit));

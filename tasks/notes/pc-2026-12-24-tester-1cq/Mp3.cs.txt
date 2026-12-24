@@ -1,0 +1,8 @@
+using System; using System.IO; using System.Reflection; using UnityEngine;
+public static class Mp3 {
+  const BindingFlags B=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+  static Component C(){ foreach(var o in Resources.FindObjectsOfTypeAll(typeof(MonoBehaviour))) if(o.GetType().Name=="CaveMapDrawer" && ((Component)o).gameObject.scene.IsValid()) return (Component)o; return null; }
+  public static string Grid(string n){ var c=C(); var a=(bool[,])c.GetType().GetField(n,B).GetValue(c); string s=""; for(int y=0;y<a.GetLength(1);y++){ for(int x=0;x<a.GetLength(0);x++) s+=a[x,y]?"#":"."; s+="/"; } return s; }
+  public static string Wipe(string n){ var c=C(); var a=(bool[,])c.GetType().GetField(n,B).GetValue(c); Array.Clear(a,0,a.Length); foreach(var m in new[]{"Clear","Reload"}) c.GetType().GetMethod(m,B).Invoke(c,null); return "wiped"; }
+  public static string Clear(string n,int x,int y){ var c=C(); var a=(bool[,])c.GetType().GetField(n,B).GetValue(c); a[x,y]=false; return "ok"; }
+}

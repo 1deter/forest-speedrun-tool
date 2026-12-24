@@ -62,6 +62,28 @@ namespace ForestOverlay.Data
             if (a.Route.Length > 0 && a.Route != route) return false;
             return isOwn != null && isOwn(a.RunnerId);
         }
+
+        /// The spot's unfinished runs (unfinished.txt: aborted, restarted, left - always the runner's
+        /// own) as attempts for TIMES' ALL list, which folds a run of them into one grey line (mock
+        /// T-0712-practice "fast"; PC tester 2026-12-22: an aborted run showed "No attempts"). Not
+        /// finished, no recording; on the spot's current route as Shown has it.
+        public static void AddUnfinished(IList<UnfinishedAttempt> unfinished, string route, List<Attempt> into)
+        {
+            if (unfinished == null || into == null) return;
+            for (int i = 0; i < unfinished.Count; i++)
+            {
+                UnfinishedAttempt u = unfinished[i];
+                if (u == null) continue;
+                if ((u.Route ?? "").Length > 0 && u.Route != (route ?? "")) continue;
+                Attempt a = new Attempt();
+                a.Completed = false;
+                a.RecordedUtc = u.StartedUtc;
+                a.Duration = u.Duration;
+                a.Route = u.Route ?? "";
+                a.Splits = u.Splits != null ? (float[])u.Splits.Clone() : new float[0];
+                into.Add(a);
+            }
+        }
     }
 
     public static class AttemptDays
@@ -179,33 +201,47 @@ namespace ForestOverlay.Data
         }
     }
 
-    /// The TIMES page's time words (the T-0712 mock's precision: one decimal, minutes always).
+    /// The Practice page's time words: minutes always (the T-0712 mock), the places are the timer's Decimals
+    /// setting (author, 2026-12-23, T-0922), 0 to 3 of them.
     public static class SpotClock
     {
-        /// "0:19.9", "1:12.8", "14:32.1", "1:02:03.4"; "-" when unknown.
-        public static string Time(float t)
+        /// "0:19.94", "1:12.80", "14:32.10", "1:02:03.40" at 2 decimals; "-" when unknown.
+        public static string Time(float t, int decimals)
         {
             if (float.IsNaN(t) || float.IsInfinity(t)) return "-";
+            decimals = Places(decimals);
             bool neg = t < 0f;
-            if (neg) t = -t;
-            long u = (long)Math.Round(t * 10.0);
-            long whole = u / 10, frac = u % 10;
+            long scale = Scale(decimals), u = Units(t, decimals);
+            long whole = u / scale, frac = u % scale;
             long h = whole / 3600, m = whole / 60 % 60, s = whole % 60;
             string text = h > 0 ? h.ToString(CultureInfo.InvariantCulture) + ":" + m.ToString("00") + ":" + s.ToString("00")
                                 : m.ToString(CultureInfo.InvariantCulture) + ":" + s.ToString("00");
-            text += "." + frac.ToString(CultureInfo.InvariantCulture);
-            return neg ? "-" + text : text;
+            if (decimals > 0) text += "." + frac.ToString(CultureInfo.InvariantCulture).PadLeft(decimals, '0');
+            return neg && u != 0 ? "-" + text : text;
         }
 
-        /// "+0.7", "-1.4", "+1:02.3"; "" when unknown. Under a minute no minutes, as the mock's.
-        public static string Delta(float d)
+        /// "+0.70", "-1.40", "+1:02.30" at 2 decimals; "" when unknown. Under a minute no minutes, as the
+        /// mock's. One that rounds to nothing has no sign: "0.00".
+        public static string Delta(float d, int decimals)
         {
             if (float.IsNaN(d) || float.IsInfinity(d)) return "";
-            string sign = d < 0f ? "-" : "+";
-            float a = Math.Abs(d);
-            if (a < 60f) return sign + (Math.Round(a * 10.0) / 10.0).ToString("0.0", CultureInfo.InvariantCulture);
-            return sign + Time(a);
+            int sign = Sign(d, decimals);
+            return (sign < 0 ? "-" : sign > 0 ? "+" : "") + SplitTable.Time(Math.Abs(d), decimals);
         }
+
+        /// -1 ahead, 1 behind, 0 level: read off the shown text's rounding, so a colour never stands on a zero.
+        public static int Sign(float d, int decimals)
+        {
+            if (float.IsNaN(d) || float.IsInfinity(d) || Units(d, Places(decimals)) == 0) return 0;
+            return d < 0f ? -1 : 1;
+        }
+
+        private static int Places(int decimals) { return Math.Max(0, Math.Min(3, decimals)); }
+
+        private static long Scale(int places) { return places == 0 ? 1 : places == 1 ? 10 : places == 2 ? 100 : 1000; }
+
+        // the size of `t` in the last place shown
+        private static long Units(float t, int places) { return (long)Math.Round(Math.Abs(t) * (double)Scale(places)); }
     }
 
     /// Where a table's columns sit (the mock's spacing rule: a full gap after each column, the last one
@@ -327,6 +363,17 @@ namespace ForestOverlay.Data
             }
             KeptPick.Pick(order, kept, pins, dur, group);
             for (int i = 0; i < n; i++) if (kept[i] && group[i] == KeptPick.None && i != compared) into.Add(i);
+        }
+
+        /// An attempt's file without its recording, from the attempt in memory. Null when it has no position sample.
+        public static string Strip(Attempt a)
+        {
+            if (a.Samples.Count == 0) return null;
+            string[] head = AttemptFormat.Header(a).Split('\n');   // ends in a line end: its last one is empty
+            RunText last = new RunText(64);
+            AttemptLines.Sample(last, a.Samples[a.Samples.Count - 1]);
+            head[head.Length - 1] = last.ToString();
+            return Strip(head);
         }
 
         /// A run file's text without its recording: the header lines HeaderKeys names and the last position

@@ -71,6 +71,58 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Runs tab: category page opened - " + c.Name + ".");
         }
 
+        private string _goAttempt;
+
+        /// A notice's key (a rejected run, T-1034): `row` is the attempt; the tab opens on its category, on MINE, with it picked.
+        public override void ShowTarget(int page, string row) { if (!string.IsNullOrEmpty(row)) _goAttempt = row; }
+
+        private void GoToSentRun()
+        {
+            string id = _goAttempt;
+            _goAttempt = null;
+            SentRun sent = _src != null ? _src.SentOf(id) : null;
+            if (sent == null || _runMode == null) return;
+            RunCategory cat = CategoryOf(sent);
+            if (cat == null || (!ReferenceEquals(cat, _runMode.PickedCategory) && !_runMode.PickCategory(cat)))
+            {
+                Ctx.Log.LogInfo("Runs tab: the sent run not opened - " + (cat == null ? "its category is not in the list" : "a run is on") + ".");
+                return;
+            }
+            _nav.OpenPage();
+            SetView(CategoryBoard.Mine, cat);
+            _pickedId = id;
+            _openedId = id;
+            _soughtSent = sent;
+            Ctx.Log.LogInfo("Runs tab: opened on the sent run (" + cat.Name + ").");
+        }
+
+        private RunCategory CategoryOf(SentRun sent)
+        {
+            if (_runMode == null || sent.CategoryId.Length == 0) return null;
+            List<RunCategory> all = _runMode.Categories;
+            for (int i = 0; i < all.Count; i++) if (all[i].Id == sent.CategoryId) return all[i];
+            return null;
+        }
+
+        /// A notice's key can open this sent run here: its category is in the list, and MINE has runs (uploads on).
+        public bool CanShowSent(SentRun sent) { return _upload != null && _upload.SendOn && CategoryOf(sent) != null; }
+
+        private SentRun _soughtSent;
+
+        // The run a notice opened is not in MINE (the site sends the newest 50): its state is said in words instead
+        // of another run standing there without one.
+        private void SaySoughtSent(BoardState b)
+        {
+            if (_soughtSent == null || b.Data == null || b.View != CategoryBoard.Mine) return;
+            SentRun s = _soughtSent;
+            _soughtSent = null;
+            if (_pickedRun != null && _pickedRun.AttemptId == s.AttemptId) return;
+            if (s.Status != SrcSend.Rejected) return;
+            _pickMsg = SrcAlerts.Name(s) + " was rejected" + (s.Reason.Length > 0 ? ": " + s.Reason : ".");
+            _src.Opened(s);
+            Ctx.Log.LogInfo("Runs tab: the sent run is not among the runs shown.");
+        }
+
         private void GoToList()
         {
             _nav.OnList = true;
@@ -122,30 +174,47 @@ namespace ForestOverlay.Modules
             }
             KeyCode k = e.keyCode;
             bool enter = k == KeyCode.Return || k == KeyCode.KeypadEnter;
-            if (_nav.WarnOpen)
-            {
-                if (k == KeyCode.Backspace) { _nav.WarnOpen = false; Ctx.Log.LogInfo("Runs tab: not-valid warning closed, no run."); e.Use(); }
-                else if (enter) { if (WarnArmed) PlayAnyway("Enter"); e.Use(); }
-                return;
-            }
+            if (k == KeyCode.Backspace) { if (KeyBack()) e.Use(); }
+            else if (enter) { if (MenuStep(PadKey.Accept, "Enter")) e.Use(); }
+            else if (k == KeyCode.DownArrow || k == KeyCode.UpArrow) { if (MenuStep(k == KeyCode.DownArrow ? PadKey.Down : PadKey.Up, "")) e.Use(); }
+        }
+
+        /// The gamepad (T-0700): the keys' own steps. B comes through LeaveMenuLevel, as Esc does.
+        public override void MenuPad(PadKey k) { if (_runMode != null && k != PadKey.Back) MenuStep(k, "A"); }
+
+        private bool KeyBack()
+        {
+            if (_nav.WarnOpen) { _nav.WarnOpen = false; Ctx.Log.LogInfo("Runs tab: not-valid warning closed, no run."); }
+            else if (_nav.RulesOpen) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); }
+            else if (_nav.OnList) return false;
+            else GoToList();
+            return true;
+        }
+
+        // Up / Down / Enter on the box, the list or the page that is up; false when it has no use for it.
+        private bool MenuStep(PadKey k, string how)
+        {
+            bool enter = k == PadKey.Accept;
+            if (_nav.WarnOpen) { if (enter && WarnArmed) PlayAnyway(how); return enter; }
             if (_nav.RulesOpen)
             {
-                if (enter || k == KeyCode.Backspace) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); e.Use(); }
-                return;
+                if (enter) { _nav.RulesOpen = false; Ctx.Log.LogInfo("Runs tab: rules closed."); }
+                return enter;
             }
             if (_nav.OnList)
             {
-                if (k == KeyCode.DownArrow || k == KeyCode.UpArrow)
+                if (!enter)
                 {
-                    _nav.Focus = CategoryList.MoveFocus(_nav.Focus, k == KeyCode.DownArrow ? 1 : -1, _lrows.Length);
+                    _nav.Focus = CategoryList.MoveFocus(_nav.Focus, k == PadKey.Down ? 1 : -1, _lrows.Length);
                     _focusShow = true;
-                    e.Use();
+                    return true;
                 }
-                else if (enter && _nav.Focus >= 0 && _nav.Focus < _lrows.Length) { OpenCategory(_lrows[_nav.Focus].Cat); e.Use(); }
-                return;
+                if (_nav.Focus < 0 || _nav.Focus >= _lrows.Length) return false;
+                OpenCategory(_lrows[_nav.Focus].Cat);
+                return true;
             }
-            if (enter) { if (CategoryList.EnterPlays("", _runMode.AttemptOpen) && CanPlay()) PlayNow("Enter"); e.Use(); }
-            else if (k == KeyCode.Backspace) { GoToList(); e.Use(); }
+            if (enter && CategoryList.EnterPlays("", _runMode.AttemptOpen) && CanPlay()) PlayNow(how);
+            return enter;
         }
 
         // ------------------------------------------------------------------
@@ -180,7 +249,7 @@ namespace ForestOverlay.Modules
 
             // < CATEGORIES
             Rect cr = new Rect(0f, 0f, _crumbW, CrumbH);
-            T(cr.x, cr.y, cr.width, cr.height, CrumbText, 13, TextAnchor.MiddleLeft, Hover(cr) ? CHover : CWhite);
+            T(cr.x, cr.y, cr.width, cr.height, CrumbText, 13, TextAnchor.MiddleLeft, Hover(cr) ? CHover : CAct);
             if (Click(cr)) GoToList();
 
             // the name, RULES beside it in the title's font; PLAY is the footer's action, bottom right (T-1015)
@@ -197,7 +266,7 @@ namespace ForestOverlay.Modules
             }
             T(0f, ny, Math.Max(0f, _pgNameW), 40f, _pgName, 24, TextAnchor.MiddleLeft, CWhite);
             Rect rr = new Rect(_pgNameW + 28f, ny, _rulesW, 40f);
-            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CDim);
+            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CAct);
             if (Click(rr)) { _nav.RulesOpen = true; Ctx.Log.LogInfo("Runs tab: rules opened - " + cat.Name + "."); }
 
             // the setup row: difficulty, plane spawn, compare to
@@ -308,9 +377,9 @@ namespace ForestOverlay.Modules
             float tw = _footW, cw = cap ? _footCapW + 12f : 0f;
             Rect r = new Rect(area.xMax - tw - cw, cy - 13f, tw + cw, 26f);
             bool hot = enabled && MenuRows.Hot(r);
-            MenuRows.Text(new Rect(r.xMax - tw, r.y, tw, r.height), _footC, Size, TextAnchor.MiddleLeft, enabled ? (hot ? MenuRows.Hover : MenuRows.Yellow) : MenuRows.Grey, false);
+            MenuRows.Text(new Rect(r.xMax - tw, r.y, tw, r.height), _footC, Size, TextAnchor.MiddleLeft, enabled ? MenuRows.Hint(true, hot) : MenuRows.Grey, false);
             if (reason.Length > 0) return;
-            if (cap) MenuRows.KeyCap(r.x, cy, EnterCap, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim, MenuRows.CapSize);
+            if (cap) MenuRows.KeyCap(r.x, cy, EnterCap, enabled ? MenuRows.Hint(true, hot) : MenuRows.Grey, MenuRows.CapSize);
             if (enabled && MenuRows.Click(r)) PlayNow("PLAY");
         }
 
@@ -692,9 +761,8 @@ namespace ForestOverlay.Modules
                 FrameLines(panel, l, edge);   // no corner drawn twice (T-0962)
             }
             bool backClick = MenuRows.EscWord(back.x, back.y + 13f, BackText, 16);   // ESC + BACK at the bottom left (the kit)
-            // PLAY ANYWAY as the kit's action (T-0773): the ENTER cap and the bare words, yellow
-            bool playHot = Hover(play);
-            Color pt = playHot ? MenuRows.Hover : MenuRows.Yellow;
+            // PLAY ANYWAY as the kit's action (T-0773): the ENTER cap and the bare words
+            Color pt = MenuRows.Hint(true, Hover(play));
             float pcw = MenuRows.KeyCap(play.x, play.y + 13f, EnterCap, pt, MenuRows.CapSize);
             MenuRows.Text(new Rect(play.x + pcw + 12f, play.y, play.width - pcw - 12f, 26f), PlayAnywayC, 16, TextAnchor.MiddleLeft, pt, false);
             bool playClick = Click(play);

@@ -42,12 +42,12 @@ namespace ForestOverlay.Data
     public static class KeyPage
     {
         public const int None = -1, Runs = 0, Timer = 1, Overlay = 2, Tabs = 3, PracticeRuns = 4, Paint = 5, Other = 6,
-                         ZoneEditor = 7, Replay = 8, Fly = 9;
+                         ZoneEditor = 7, Replay = 8, Fly = 9, Commands = 10;
 
         public static readonly string[] Headings =
         {
             "RUNS", "TIMER", "OVERLAY", "OVERLAY TABS", "PRACTICE AND RUNS", "PAINT", "OTHER",
-            "ZONE EDITOR", "REPLAY", "FLY",
+            "ZONE EDITOR", "REPLAY", "FLY", "COMMANDS",
         };
 
         /// The width a row's label may take: the row less the reset slot, the
@@ -61,13 +61,13 @@ namespace ForestOverlay.Data
 
         /// Top to bottom: the left column, then the right.
         public static readonly int[] LeftRunFile = { Runs, Timer };
-        public static readonly int[] RightRunFile = { Overlay, Tabs, Other };
+        public static readonly int[] RightRunFile = { Overlay, Commands, Tabs, Other };
         /// With the practice file the practice and run keys are one group
         /// (the author's direction: runs merge into practice); the modes' keys
         /// (T-0776: PAINT, ZONE EDITOR, REPLAY, FLY) take the right column
         /// (mock T-0712-settings screen PRACTICE FILE: SCROLLED). HOLD TO
         /// RESTART OR ABORT sits right under PRACTICE AND RUNS.
-        public static readonly int[] LeftPractice = { PracticeRuns, Timer, Overlay, Tabs, Other };
+        public static readonly int[] LeftPractice = { PracticeRuns, Timer, Overlay, Commands, Tabs, Other };
         public static readonly int[] RightPractice = { Paint, ZoneEditor, Replay, Fly };
 
         // A group's rows in the mock's order (T-0712-settings keys, audit r3 I-0264): a runner's
@@ -75,7 +75,7 @@ namespace ForestOverlay.Data
         private static readonly string[] RowOrder =
         {
             "practice.goToSpot", "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison",
-            "run.resultsToggle", "run.resultsWebsite",
+            "run.resultsWatch", "run.resultsToggle", "run.resultsWebsite",
             "run.showTimer", "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
             // OVERLAY TABS in the tab row's order (Data/TabOrders, T-0888: they ran in reverse)
@@ -115,7 +115,9 @@ namespace ForestOverlay.Data
                 case KeyModes.Zone: return ZoneEditor;
                 case KeyModes.Replay: return Replay;
                 case KeyModes.Fly: return Fly;
+                case KeyModes.View: return Fly;   // read while flying freecam / noclip (T-1066)
             }
+            if (id.StartsWith("cmd.", StringComparison.Ordinal)) return Commands;   // the runner's own (bind, T-1442)
             if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
             if (id.StartsWith("timer.", StringComparison.Ordinal) || id == "run.showTimer") return Timer;
             if (id.StartsWith("run.", StringComparison.Ordinal) || id.StartsWith("practice.", StringComparison.Ordinal)
@@ -149,8 +151,9 @@ namespace ForestOverlay.Data
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
             "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done",
             "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
-            "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor", "replay.restart",
+            "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor",
             "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow",
+            "view.hide", "view.undo", "view.next", "view.panel",
             "live.stop", "live.click", "live.done", "live.reply",
         };
         private static readonly string[] LabelTexts =
@@ -160,11 +163,12 @@ namespace ForestOverlay.Data
             "Start / stop", "Reset", "Split", "Undo split",
             "Restart", "Save spot here", "Record / done", "Freecam", "Noclip", "Fullbright",
             "Paint", "Erase", "Undo",
-            "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
+            "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Command line",
             "Place", "Undo click", "Turn grid left", "Turn grid right", "Next zone", "Previous zone", "Grid size", "Remove zone", "Done",
             "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
-            "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor", "From the start",
+            "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor",
             "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow",
+            "Hide shape", "Undo hide", "Next shape behind", "Filter panel",
             "Live: stop", "Live: click steps", "Live: answer", "Live: reply",   // the Dev build's live-session keys (T-0888): short as the rest
         };
 
@@ -222,6 +226,13 @@ namespace ForestOverlay.Data
             if (float.IsNaN(v) || float.IsInfinity(v) || v < 0f) return false;
             value = v > max ? max : v;
             return true;
+        }
+
+        /// Typed text the row cannot keep: red while it is typed (I-0137). Nothing typed is not red.
+        public static bool Bad(string typed)
+        {
+            float v;
+            return !string.IsNullOrEmpty(typed) && !TryParse(typed, float.MaxValue, out v);
         }
 
         /// "0.5", "30", "1.25": no unit mark.

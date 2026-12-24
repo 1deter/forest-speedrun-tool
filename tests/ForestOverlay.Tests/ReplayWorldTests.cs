@@ -6,6 +6,16 @@ namespace ForestOverlay.Tests
 {
     public class ReplayWorldTests
     {
+        [Theory]
+        [InlineData(true, false, 5, 4, true)]    // a bridge restore or a death's reload over the load
+        [InlineData(true, false, 4, 4, false)]   // the WATCH's own, going on after the endgame came in
+        [InlineData(true, true, 5, 4, false)]    // the WATCH asking for its own
+        [InlineData(false, false, 5, 4, false)]  // nothing loading
+        public void ARestoreThatIsNotTheWatchsDropsItsLoad(bool loading, bool own, int begun, int asked, bool drops)
+        {
+            Assert.Equal(drops, ReplayWorld.DropsLoad(loading, own, begun, asked));
+        }
+
         private static RunEvent E(float t, string kind, string detail)
         {
             RunEvent e = new RunEvent();
@@ -129,6 +139,38 @@ namespace ForestOverlay.Tests
         public void The_lab_areas_line_asks_the_loader_for_the_lab()
         {
             Assert.True(CapturedAreas.HadEndgame(ReplayWorld.LabAreas));
+        }
+
+        [Fact]
+        public void A_run_with_no_start_state_begins_in_the_cave_its_spot_or_track_says()
+        {
+            // The spot's cave first, whatever the track says.
+            CaveState s = ReplayWorld.StartOf("cave06", InAndOut, false);
+            Assert.True(s.InCave);
+            Assert.Equal("cave06", s.Cave);
+            // A track that enters a cave first began outside.
+            Assert.False(ReplayWorld.StartOf("", InAndOut, false).InCave);
+            // A track that leaves a cave first began in it.
+            var outFirst = new List<RunEvent> { E(2f, "rope-grab", ""), E(5f, "cave-exit", "Cave 5 - Submerged Cave") };
+            CaveState o = ReplayWorld.StartOf("", outFirst, false);
+            Assert.True(o.InCave);
+            Assert.Equal(EventNames.CaveIdOf("Cave 5 - Submerged Cave"), o.Cave);
+            // No cave events: under the ground is a cave with no number, else the surface.
+            Assert.True(ReplayWorld.StartOf("", new List<RunEvent>(), true).InCave);
+            Assert.Equal("", ReplayWorld.StartOf("", null, true).Cave);
+            Assert.False(ReplayWorld.StartOf(null, null, false).InCave);
+        }
+
+        [Fact]
+        public void The_runner_is_moved_only_for_another_side_or_another_numbered_cave()
+        {
+            CaveState six = new CaveState(true, "cave06"), five = new CaveState(true, "cave05"), some = new CaveState(true, "");
+            Assert.True(ReplayWorld.MoveFor(six, CaveState.Surface));
+            Assert.True(ReplayWorld.MoveFor(CaveState.Surface, six));
+            Assert.True(ReplayWorld.MoveFor(five, six));
+            Assert.False(ReplayWorld.MoveFor(six, six));
+            Assert.False(ReplayWorld.MoveFor(some, six));      // a cave with no number fits the one the runner is in
+            Assert.False(ReplayWorld.MoveFor(CaveState.Surface, CaveState.Surface));
         }
     }
 }

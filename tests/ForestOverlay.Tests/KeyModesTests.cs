@@ -10,6 +10,10 @@ namespace ForestOverlay.Tests
         [InlineData("zone.place", KeyModes.Zone)]
         [InlineData("replay.pause", KeyModes.Replay)]
         [InlineData("fly.up", KeyModes.Fly)]
+        [InlineData("view.hide", KeyModes.View)]      // T-1066: aim and hide while flying
+        [InlineData("view.undo", KeyModes.View)]
+        [InlineData("view.next", KeyModes.View)]
+        [InlineData("view.panel", KeyModes.View)]
         [InlineData("paint.undo", KeyModes.Global)]   // paint reads beside the global keys
         [InlineData("practice.goToSpot", KeyModes.Global)]
         [InlineData("zone", KeyModes.Global)]
@@ -22,11 +26,33 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APairOfASwitchedOffFeatureHoldsNoKeyOff()
+        {
+            const int f7 = 288, shift = KeyChord.LeftShift;
+            int[] modes = { KeyModes.Global, KeyModes.Global };
+            for (int on = 0; on < 2; on++)
+            {
+                bool[] shown = { true, on == 1 };   // F7 alone; Shift + F7 of a feature on or off
+                int[] keys = { f7, f7 }, helds = { 0, shift };
+                for (int i = 0; i < 2; i++)
+                    if (!KeyModes.Counts(KeyModes.Global, modes[i], shown[i])) { keys[i] = 0; helds[i] = 0; }
+                Assert.Equal(on == 0, KeyChord.Fires(0, keys, helds, 2, k => k == f7 || k == shift));
+            }
+            Assert.True(KeyModes.Counts(KeyModes.Fly, KeyModes.Fly, false));   // a mode's key works whenever its mode reads it
+        }
+
+        [Fact]
         public void ModesReadTogetherAreTheSameModeOrFlyingInsideOne()
         {
             Assert.True(KeyModes.Together(KeyModes.Global, KeyModes.Global));
             Assert.True(KeyModes.Together(KeyModes.Replay, KeyModes.Replay));
             Assert.True(KeyModes.Together(KeyModes.Zone, KeyModes.Fly));
+            // T-1066: the view keys are read with the fly keys, never with the zone editor's or the
+            // replay's, so Mouse 1 can hide a shape and place a zone corner
+            Assert.True(KeyModes.Together(KeyModes.View, KeyModes.Fly));
+            Assert.False(KeyModes.Together(KeyModes.View, KeyModes.Zone));
+            Assert.False(KeyModes.Together(KeyModes.View, KeyModes.Replay));
+            Assert.False(KeyModes.Together(KeyModes.View, KeyModes.Global));
             Assert.True(KeyModes.Together(KeyModes.Fly, KeyModes.Replay));
             Assert.False(KeyModes.Together(KeyModes.Zone, KeyModes.Replay));
             Assert.False(KeyModes.Together(KeyModes.Global, KeyModes.Replay));
@@ -81,28 +107,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheReplayHelpNamesTheBoundKeys()
-        {
-            // The T-0776 review: the Runs tab's help reads the binds; T-0783's keys.
-            string[] replay = { "P", "Shift + J", "Shift + L", "J", "L", ",", ".", "Down", "Up", "V", "1", "2", "3", "Right mouse", "" };
-            string[] fly = { "W", "A", "S", "D", "Q", "E", "Left Shift" };
-            Assert.Equal(ReplayBar.KeyCount, replay.Length);
-            string help = ReplayBar.Help(replay, fly);
-            Assert.Contains("P play / pause, J / L 5 s back / on (Shift + J / Shift + L 1 s)", help);
-            Assert.Contains("V the next view, 1 / 2 / 3 the splits, inputs and actions, Right mouse frees the cursor", help);
-            Assert.Contains("- from the start, Esc stops.", help);
-            Assert.Contains("Free view: W A S D fly, Q / E down / up, Left Shift faster.", help);
-            Assert.DoesNotContain("Space", help);
-        }
-
-        [Fact]
         public void TheReplayKeyRowHasAWordPerItem()
         {
             Assert.Equal(ReplayBar.Items, ReplayBar.Words.Length);
             Assert.Equal("5 S", ReplayBar.Words[ReplayBar.ItemFive]);
             Assert.Equal("CURSOR", ReplayBar.Words[ReplayBar.ItemCursor]);
             Assert.Equal(3, ReplayBar.ShowWords.Length);
-            Assert.Equal(4, ReplayBar.ViewWords.Length);
+            Assert.Equal(2, ReplayBar.ViewWords.Length);
+            Assert.Equal("ZOOM", ReplayBar.Words[ReplayBar.ItemZoom]);
         }
 
         [Fact]

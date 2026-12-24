@@ -1,0 +1,25 @@
+"""am.py: T-1210 step 21 (a) + T-1603: lines, bare mannequin, head + arm, arm off; food holder: one on, two on, one off"""
+from setg2 import *
+o=val(q(["tab close","restart "+S,"waitidle 20","type MultiItemRack 200","type Craft_Structure 200"])); A=re.search(r"(#-?\d+)\s+ArmorM",o)[1]; F=re.search(r"(#-?\d+)\s+FoodH",o)[1]; Fi=re.search(r"(#-?\d+)\s+Ghost_Fire",o)
+if Fi: q(["call %s Craft_Structure.CancelBlueprint"%Fi[1]])
+add=lambda i,n=1:"call %sAddItem %d %d true false null"%(LP,i,n)
+print(val(q(["set static:Cheats GodMode true","set static:Cheats NoEnemies true","get %s MultiItemRack._storedItemIds[2]"%A,"get %s MultiItemRack._storedItemIds[4]"%A,"get %s MultiItemRack._storedItemIds"%F,"press Drop 4","wait .8",add(204,6),add(49),add(114),add(123),"call %sRemoveItem 57 12 true false"%LP,OFF,"wait 6"])))
+r=Script("am",S); up=['axis "Mouse Y" 1 .1',"wait .35"]; sid=["get %s MultiItemRack._storedItemIds[%d]"%(A,i) for i in (2,4)]; st="get %s MultiItemRack._storedItemIds"%F
+r.shot("start",.1)
+r.do("tp 604 95.6 -700 0 0","wait .5","~Bu Make Fire","wait .7","~Bu Place"); r.shot("blueprint, sliding in",.15); r.shot("blueprint",1)
+r.do("tp 612 95.3 -693.5 0 0","wait .5",*dn(.1)); r.do("press Build 4","wait .6"); r.shot("stick in",.2); r.do(*up)
+r.do("tp 640 95.6 -700 0 0","wait .5",add(57),"wait .15",add(57),"wait .15",add(57),add(208)); r.shot("3 sticks + 1",.2)
+r.do("press Inventory","wait 1.2"); r.shot("bag open",0); r.do("press Inventory","wait 1"); r.shot("bag closed",0)
+m=["tp 662.1 95.6 -711.2 180 0","wait .5"]
+r.do(*m); r.shot("mannequin bare",.1)
+r.do("set %s MultiItemRack.CurrentSlot 4"%A,"wait .1","press Craft","wait .6",*sid); r.shot("one piece",.1)
+r.do("set %s MultiItemRack.CurrentSlot 2"%A,"wait .1","press Craft","wait .6",*sid); r.shot("two pieces",.1)
+r.do("tp 660 96 -716.5 30 0","wait .4"); r.shot("two, back",.1); r.do(*m)
+r.do("set %s MultiItemRack.CurrentSlot 2"%A,"wait .1","press Take","wait .6",*sid); r.shot("one off",.1)
+f=["tp 630.2 96 -717 0 0","wait .5"]; r.do(*f); r.shot("food start",.1)
+r.do("tp 630.9 95.6 -711 180 0","wait .5","press Craft","wait .5",st,*f); r.shot("food 1",.1)
+r.do("tp 629.6 95.6 -711 180 0","wait .5","press Rotate","wait .2","press Craft","wait .5",st,*f); r.shot("food 2",.1)
+r.do("tp 629.6 95.6 -711 180 0","wait .5","press Take","wait .5",st,*f); r.shot("food 1 off",.1)
+r.do("tp 640 95.6 -700 0 0","wait .4",add(83),"set player PlayerTuts.bookStep1Done false","call player PlayerTuts.ShowStep1Tut"); r.shot("lines, tutorial",1)
+r.do("wait 1.5"); r.shot("lines, tutorial 2",0)
+r.go(w=130); sh(["am_l%d"%i for i in range(len(r.notes))],"am",5,390)

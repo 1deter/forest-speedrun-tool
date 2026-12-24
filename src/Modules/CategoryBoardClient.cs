@@ -26,6 +26,7 @@ namespace ForestOverlay.Modules
         public bool NoSite;
         /// Why the last request failed ("" = it did not).
         public string Error = "";
+        /// When Data was read (a failed check leaves it).
         public float FetchedAt = -999f;
         internal string Etag;
         internal float RetryAt;
@@ -146,12 +147,11 @@ namespace ForestOverlay.Modules
             CategoryBoardData data = code == 200 ? CategoryBoard.Parse(body) : null;
             if (data == null)
             {
-                b.Error = code == 0 ? "no answer from the website" + (error != null ? " (" + error + ")" : "")
+                b.Error = code == 0 ? "no answer from the website"
                         : code == 200 ? "the website's answer was not a board"
                         : "the website answered " + code;
                 b.RetryAt = now + RetryAfter;
-                b.FetchedAt = now;
-                _ctx.Log.LogWarning("Runs board: " + Describe(b) + " not read - " + b.Error + ".");
+                _ctx.Log.LogWarning("Runs board: " + Describe(b) + " not read - " + b.Error + (code == 0 && error != null ? " (" + error + ")" : "") + ".");
                 yield break;
             }
             b.Error = "";

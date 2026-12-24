@@ -374,9 +374,100 @@ namespace ForestOverlay.Game
             _itemDatabase = null;
             _itemByIdMethod = null;
 
+            // The game's own count of an item (docs/game-notes.md *Counting an
+            // item*): AmountOf(id, false) includes what is held, which the list's
+            // _amount does not (an equipped item reads 0 there).
+            _amountOf = null;
+            _nextTried = false;
+            _nextSlots = null;
+            _nextIdGet = null;
+            try
+            {
+                MethodInfo m = _inventoryType.GetMethod("AmountOf", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(int), typeof(bool) }, null);
+                if (m != null) _amountOf = (Func<int, bool, int>)Delegate.CreateDelegate(typeof(Func<int, bool, int>), _inventory, m);
+            }
+            catch (Exception) { _amountOf = null; }
+
             _log.LogInfo("PlayerInventory bound. items:" + (_possessedItemsField != null) +
                          " count:" + (_possessedCountField != null) +
-                         " db:" + (_itemDatabaseField != null));
+                         " db:" + (_itemDatabaseField != null) +
+                         " amountOf:" + (_amountOf != null));
+        }
+
+        private Func<int, bool, int> _amountOf;
+
+        /// How many of an item the player has, the held one included: the game's
+        /// AmountOf(id, false) on the bound inventory. -1 when it cannot be asked
+        /// (no inventory, a build without the method, the call threw): the caller
+        /// falls back to the stack list.
+        ///
+        /// AmountOf dips while the last one of an item is on its way to a hand that
+        /// holds something else (IL, 2026-12-22, T-1340: Equip takes 1 off _amount at
+        /// once, EquipSequence fills the slot only after the old item's
+        /// _unequipDelay; the item waits in _equipmentSlotsNext, which AmountOf does
+        /// not count). So an item waiting there and in no slot yet counts 1 more:
+        /// an equip never reads as a change.
+        public int OwnedCount(int itemId)
+        {
+            if (_amountOf == null || _inventory == null) return -1;
+            try
+            {
+                int n = _amountOf(itemId, false);
+                if (OnItsWayToAHand(itemId)) n++;
+                return n;
+            }
+            catch (Exception) { return -1; }   // asked again next time: one early throw (a load) must not cost the hands for the session
+        }
+
+        /// How many of an item the player has, in the bag or in a hand: OwnedCount,
+        /// else what Stacks lists (refresh it first). An equipped item's stack reads
+        /// 0, so whoever asks "does the player have it" asks here, not the stacks.
+        public int HeldNow(int itemId)
+        {
+            int owned = OwnedCount(itemId);
+            if (owned >= 0) return owned;
+            int listed = 0;
+            for (int s = 0; s < _stacks.Count; s++)
+                if (_stacks[s].Id == itemId) listed += _stacks[s].Amount;
+            return listed;
+        }
+
+        private Func<object, object> _nextSlots;   // bound once (FastField): asked every frame of a run with an item trigger
+        private Func<object, int> _nextIdGet;
+        private bool _nextTried;
+        private readonly int[] _heldNow = new int[8];
+
+        // In _equipmentSlotsNext and in no live slot. The field's element is read as
+        // the live slots' is (a view with _itemId) or as a plain id; found once per
+        // inventory type, and said in the log either way.
+        private bool OnItsWayToAHand(int itemId)
+        {
+            if (!_nextTried)
+            {
+                _nextTried = true;
+                BindingFlags f = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                FieldInfo next = _inventoryType.GetField("_equipmentSlotsNext", f);
+                Type el = next != null && next.FieldType.IsArray ? next.FieldType.GetElementType() : null;
+                FieldInfo id = el != null && el != typeof(int) ? el.GetField("_itemId", f) : null;
+                if (id != null) _nextIdGet = FastField.Instance<int>(id);
+                _nextSlots = el != null && (el == typeof(int) || id != null) ? FastField.Instance<object>(next) : null;
+                _log.LogInfo("Inventory: items on their way to a hand " + (_nextSlots != null ? "are counted (" + el.Name + "[])." : "cannot be read - an equip over a held item may read as one less for a moment."));
+            }
+            if (_nextSlots == null) return false;
+            Array a = _nextSlots(_inventory) as Array;
+            if (a == null) return false;
+            bool waiting = false;
+            int[] ids = a as int[];   // no boxing per element
+            for (int i = 0; i < a.Length && !waiting; i++)
+            {
+                if (ids != null) { waiting = ids[i] == itemId; continue; }
+                UnityEngine.Object o = a.GetValue(i) as UnityEngine.Object;
+                waiting = o != null && _nextIdGet != null && _nextIdGet(o) == itemId;
+            }
+            if (!waiting) return false;
+            int n = EquipmentIds(_heldNow);
+            for (int i = 0; i < n; i++) if (_heldNow[i] == itemId) return false;
+            return true;
         }
 
         // ------------------------------------------------------------------

@@ -774,22 +774,28 @@ namespace ForestOverlay.Game
         // Kept only once a renderer is shown: far away none is.
         private void Look(Slot s)
         {
+            s.S.Look = ReadLook(s.Renderers, ref s.Keys, s.At, s.S.Look);
+        }
+
+        /// The look of what these renderers show (`keys`: their names, made at
+        /// the first call); `was` when it is the same, or when none is shown.
+        public string ReadLook(Renderer[] rs, ref string[] keys, Transform at, string was)
+        {
             try
             {
-                Renderer[] rs = s.Renderers;
-                if (rs == null) return;
+                if (rs == null) return was;
                 int n = Math.Min(rs.Length, MaxRenderers);
-                if (s.Keys == null)
+                if (keys == null)
                 {
                     string[] names = new string[n];
                     for (int i = 0; i < n; i++) names[i] = rs[i] != null ? rs[i].name : "";
-                    s.Keys = ActorSet.RendererKeys(names);
+                    keys = ActorSet.RendererKeys(names);
                 }
                 _sb.Length = 0;
                 _sb.Append("2;");
                 // Digits by hand: the boss's look is read again every pass,
                 // and a number's ToString would allocate each time.
-                int hundredths = (int)Math.Round(Mathf.Clamp(s.At.lossyScale.y, 0f, 1000f) * 100f);
+                int hundredths = (int)Math.Round(Mathf.Clamp(at.lossyScale.y, 0f, 1000f) * 100f);
                 Digits(_sb, hundredths / 100);
                 _sb.Append('.').Append((char)('0' + hundredths / 10 % 10)).Append((char)('0' + hundredths % 10)).Append(';');
 
@@ -801,9 +807,9 @@ namespace ForestOverlay.Game
                     if (!Shown(r) || r is ParticleSystemRenderer || r is TrailRenderer) continue;
                     // The quad that bends the grass under a body is no part of its look (a cannibal's
                     // "AFS Grass Displacement", an animal's: PC 2026-12-22, never visible on a live one).
-                    if (s.Keys[i].IndexOf("isplacement", StringComparison.Ordinal) >= 0) continue;
+                    if (keys[i].IndexOf("isplacement", StringComparison.Ordinal) >= 0) continue;
                     if (shown > 0) _sb.Append(',');
-                    _sb.Append(s.Keys[i]).Append('=');
+                    _sb.Append(keys[i]).Append('=');
                     Material m = r.sharedMaterial;
                     if (m != null)
                     {
@@ -847,7 +853,7 @@ namespace ForestOverlay.Game
                     if (shaped == null && sk != null && sk.sharedMesh != null && sk.sharedMesh.blendShapeCount > 0) { shaped = sk; shapedAt = shown; }
                     shown++;
                 }
-                if (shown == 0) return;   // asked again at the next pass
+                if (shown == 0) return was;   // asked again at the next pass
 
                 _sb.Append(';');
                 if (shaped != null)
@@ -861,9 +867,9 @@ namespace ForestOverlay.Game
                         Digits(_sb, (int)Math.Round(Mathf.Clamp(shaped.GetBlendShapeWeight(i), 0f, 1000f)));
                     }
                 }
-                if (!Same(_sb, s.S.Look)) s.S.Look = _sb.ToString();
+                return Same(_sb, was) ? was : _sb.ToString();
             }
-            catch (Exception) { }
+            catch (Exception) { return was; }
         }
 
         private static void Hex2(StringBuilder sb, float v)

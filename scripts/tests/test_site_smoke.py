@@ -45,6 +45,28 @@ class PageProblems(unittest.TestCase):
         self.assertEqual(["HTTP 404: " + ORIGIN + "/api/spots/x"], out)
 
 
+class CompareProblems(unittest.TestCase):
+    PLAY = {"func": "playVideo", "state": 2, "arg": None}
+    SEEK = {"func": "seekTo", "state": 1, "arg": 12.0}
+
+    def video(self, time, *seen):
+        return {"time": time, "state": 1, "seen": list(seen)}
+
+    def test_together_is_fine(self):
+        before = [self.video(10, self.SEEK, self.PLAY), self.video(20, self.PLAY)]
+        after = [self.video(14.4, self.SEEK, self.PLAY), self.video(24.3, self.PLAY)]
+        self.assertEqual([], S.compare_problems(before, after, [600, 601]))
+
+    def test_a_seek_while_playing_fails(self):
+        before = [self.video(10), self.video(20)]
+        out = S.compare_problems(before, [self.video(14, self.SEEK), self.video(24)], [600, 601])
+        self.assertEqual(["video A was sought 1 time(s) while playing"], out)
+
+    def test_apart_stuck_and_a_wrong_step_fail(self):
+        out = S.compare_problems([self.video(10), self.video(20)], [self.video(15), self.video(21)], [600, 602])
+        self.assertEqual(3, len(out))
+
+
 class SiteEnv(unittest.TestCase):
     def test_no_webhook_no_sync_temp_data(self):
         os.environ["FOREST_DISCORD_WEBHOOK"] = "https://discord.example/hook"

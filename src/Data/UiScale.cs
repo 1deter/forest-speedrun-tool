@@ -18,6 +18,10 @@ namespace ForestOverlay.Data
     //   - sizes in pixels (option): F = 1, VW x VH is the screen itself.
     // A position keeps its place relative to the frame either way:
     // PosX(r) = r * VW / RefW (and Y), ToRefX / ToRefY go back for saving.
+    // The finish screen, the timer panel, the input overlay and the placed values
+    // go by the room beside them instead, so the middle and the right side hold on
+    // a screen of another shape: PosX(r, w), ToRefX(v, w) (T-1615, T-1619). Save x
+    // last, with the width it will be read back with.
     // A negative value is a sentinel (-1: centred / docked) and stays as is.
     // Pure and allocation free; linked into the tests.
     // ------------------------------------------------------------------
@@ -28,6 +32,16 @@ namespace ForestOverlay.Data
         public int RefW, RefH;
         /// True: sizes follow the screen height. False: sizes stay pixels.
         public bool SizesFollow = true;
+
+        /// The screen the default look was drawn at (the HUD mock, 1080 high).
+        public const int DefaultRefH = 1080;
+
+        /// The reference of a new install (T-1652): the defaults are 1080p pixels, so they are kept as made
+        /// on a 1080-high screen of this one's shape. An install that was there keeps the screen's own size.
+        public static int NewInstallRefW(int sw, int sh)
+        {
+            return sw < 1 || sh < 1 ? 1920 : Math.Max(1, (int)Math.Round((double)sw * DefaultRefH / sh));
+        }
 
         /// The GUI scale (1 when sizes are pixels or no reference yet).
         public float F = 1f;
@@ -107,6 +121,20 @@ namespace ForestOverlay.Data
         public float PosY(float r)
         {
             return r < 0f || !HasReference ? r : r * VH / RefH;
+        }
+
+        /// As PosX for a piece `w` wide, by the room it can move in, not its left edge: in the middle
+        /// at the reference it is in the middle on a screen of any shape, against a side it stays there.
+        public float PosX(float r, float w)
+        {
+            if (r < 0f || !HasReference || RefW - w < 1f) return PosX(r);
+            return VW > w ? r * (VW - w) / (RefW - w) : 0f;
+        }
+
+        /// The value to save for a piece `w` wide at `v` (PosX(r, w) backwards).
+        public float ToRefX(float v, float w)
+        {
+            return !HasReference || RefW - w < 1f || VW - w < 1f ? ToRefX(v) : v * (RefW - w) / (VW - w);
         }
 
         /// A virtual-screen x as the value to save.

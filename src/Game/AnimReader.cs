@@ -14,6 +14,7 @@ namespace ForestOverlay.Game
     // (the parameter list is read once per animator instance).
     // Unlike the look, it is read while freecam flies the view: the
     // animator is the player's either way.
+    // In the run file (T-1079): official runs record it too. It only reads.
     // ------------------------------------------------------------------
     public sealed class AnimReader
     {
@@ -23,8 +24,36 @@ namespace ForestOverlay.Game
         private readonly InventoryReader _inventory;
         private readonly int[] _held = new int[8];
 
-        public AnimReader(InventoryReader inventory)
+        private readonly HeldFxReader _fx;
+        private readonly BodyLookReader _look;
+        private readonly HeldUpgradesReader _upgrades;
+        private readonly HeldViewReader _view;
+
+        // What the hands and the body look like is listed once per player. Right after a load
+        // the inventory may have no models yet, and a list made then would stay empty.
+        private const float GiveUpAfter = 5f, AskEvery = 0.25f;
+        private readonly Dictionary<int, GameObject> _models = new Dictionary<int, GameObject>();
+        private float _since, _askAt;
+        private bool _listed;
+
+        // The same work before a run, a step a frame: the four readers' own lists, then every
+        // item's four (up to 2.3 ms at once as an item first came to the hand; PC, 2026-12-23).
+        private const int Readers = 4;
+        private readonly List<int> _items = new List<int>();
+        private readonly Dictionary<int, GameObject> _early = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, int> _nodes = new Dictionary<int, int>();   // objects in each when it was listed
+        private int _step;
+        private bool _stepsOff;
+
+        /// Why the listing ahead stopped before the last item; "" = it did not.
+        public string Stopped { get; private set; }
+
+        public AnimReader(InventoryReader inventory, BepInEx.Logging.ManualLogSource log)
         {
+            _fx = new HeldFxReader(log);
+            _look = new BodyLookReader(log);
+            _upgrades = new HeldUpgradesReader(log);
+            _view = new HeldViewReader(log);
             _inventory = inventory;
         }
 
@@ -60,6 +89,18 @@ namespace ForestOverlay.Game
                 return a as Animator;
             }
             catch (Exception) { return null; }
+        }
+
+        /// The player's position that the drawn body stands for (RunRecorder.BodySource): the
+        /// animator's object is player_BASE, which stands GhostBody.FeetBelow under the player and
+        /// is eased after them (ForceLocalPosZero). Read once the frame is drawn.
+        public static bool BodyPlace(out Vector3 position)
+        {
+            position = Vector3.zero;
+            Animator an = PlayerAnimator();
+            if (an == null) return false;
+            position = an.transform.position + new Vector3(0f, GhostBody.FeetBelow, 0f);
+            return true;
         }
 
         /// False when there is no player animator. `player` is the recorded
@@ -104,12 +145,117 @@ namespace ForestOverlay.Game
             int n = _inventory != null ? _inventory.EquipmentIds(_held) : 0;
             if (s.Held.Length != n) s.Held = new int[n];   // once: the slot count is fixed
             Array.Copy(_held, s.Held, n);
+            bool listed = Listed();
+            if (_nodes.Count > 0) for (int i = 0; i < n; i++) CheckEarly(_held[i]);
+            s.Fx = listed && player != null ? _fx.Read(player, _held, n) : null;
+            s.Look = listed ? _look.Read(an.transform, _held, n) : null;
+            s.Upgrades = listed ? _upgrades.Read(an.transform, _held, n) : null;
+            s.View = listed ? _view.Read(an.transform, _held, n) : null;
             return true;
+        }
+
+        private bool Listed()
+        {
+            if (_listed) return true;
+            float now = UnityEngine.Time.unscaledTime;
+            if (now < _askAt) return false;
+            _askAt = now + AskEvery;
+            HeldFx.LiveModels(_models);
+            _listed = _models.Count > 0 || now - _since > GiveUpAfter;
+            _models.Clear();
+            return _listed;
+        }
+
+        /// This player's own parts are listed.
+        public bool Prepared { get { return _step >= Readers; } }
+
+        /// The items listed ahead so far, and whether the last step was a new player's first.
+        public int Items { get { return Math.Max(0, _step / Readers - 1); } }
+        public bool FirstStep { get { return _step == 1; } }
+        public bool AllListed { get { return Prepared && (_stepsOff || _step >= Readers + _items.Count * Readers); } }
+
+        /// The next step of listing a new player's parts before a run needs them, `after` seconds
+        /// from when they were first seen; false when there was none to do. Not while a run is
+        /// recorded: what is left then is listed as it is needed.
+        public bool PrepareNext(Transform player, float after)
+        {
+            Animator an = PlayerAnimator();
+            if (an == null || player == null) return false;
+            if (!ReferenceEquals(an, _animator)) Bind(an);
+            if (AllListed || UnityEngine.Time.unscaledTime - _since < after || !Listed()) return false;
+            int step = _step++;
+            if (step < Readers)
+            {
+                if (step == 0) _fx.Read(player, _held, 0);
+                else if (step == 1) _look.Read(an.transform, _held, 0);
+                else if (step == 2) _upgrades.Read(an.transform, _held, 0);
+                else
+                {
+                    _view.Read(an.transform, _held, 0);
+                    HeldFx.LiveModels(_early);
+                    foreach (int item in _early.Keys) _items.Add(item);
+                }
+                return true;
+            }
+            int id = _items[step / Readers - 1];
+            GameObject model = _early[id];
+            if (model == null) return true;
+            try
+            {
+                switch (step % Readers)
+                {
+                    case 0: _nodes[id] = Nodes(model.transform); _fx.List(player, id); break;
+                    case 1: _look.List(an.transform, id); break;
+                    case 2: _upgrades.List(an.transform, id); break;
+                    default: _view.List(an.transform, id); break;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Only this head start is lost: the readers list the rest as it is held.
+                Stopped = ex.GetType().Name + " " + ex.Message;
+                _stepsOff = true;
+                _step = step / Readers * Readers;   // this item is not counted
+                ForgetItem(id);
+            }
+            return true;
+        }
+
+        /// An item listed ahead is in the hand for the first time: the game may have made more of
+        /// it since (its scripts first run then), so its objects are counted and, if they are
+        /// others in number, it is listed again.
+        private void CheckEarly(int id)
+        {
+            int was;
+            if (id < 0 || !_nodes.TryGetValue(id, out was)) return;
+            _nodes.Remove(id);
+            GameObject model;
+            if (!_early.TryGetValue(id, out model) || model == null || Nodes(model.transform) != was) ForgetItem(id);
+        }
+
+        private void ForgetItem(int id)
+        {
+            _fx.Forget(id); _look.Forget(id); _upgrades.Forget(id); _view.Forget(id);
+        }
+
+        private static int Nodes(Transform t)
+        {
+            int n = 1;
+            for (int i = 0; i < t.childCount; i++) n += Nodes(t.GetChild(i));
+            return n;
         }
 
         private void Bind(Animator an)
         {
             _animator = an;
+            _since = UnityEngine.Time.unscaledTime;
+            _askAt = 0f;
+            _listed = _stepsOff = false;
+            _step = 0;
+            Stopped = "";
+            _items.Clear();
+            _early.Clear();
+            _nodes.Clear();
             List<string> names = new List<string>();
             List<int> hashes = new List<int>();
             AnimatorControllerParameter[] ps = an.parameters;

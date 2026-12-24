@@ -20,11 +20,15 @@ namespace ForestOverlay.Data
     //   forest-spots 1
     //   spot|<id>|<runs>|<best s or ->|<by>|<name>
     //   owner|<id>|<runner id>
+    //   version|<id>|<version>
     //
     // The name is last so a '|' in it survives; an id with a '|' is skipped.
     // The owner line (T-0265) names the runner who first uploaded on the
     // spot (the one whose token can change or delete it); plugins before it
     // skip the line. Runner ids are public already (the board's lines).
+    // The version line (I-0330) is an opaque word that changes when the
+    // spot's .foseg (without ?state=) does, its `exported` time aside. The
+    // parser does not read it yet; every plugin so far skips the line.
     // ------------------------------------------------------------------
     public sealed class SiteSpot
     {
@@ -33,6 +37,8 @@ namespace ForestOverlay.Data
         public string By = "";
         /// The owner's runner id; "" when the site did not say.
         public string Owner = "";
+        /// Written by the site (I-0330); Parse does not read it yet.
+        public string Version = "";
         public int Runs;
         public float Best = float.NaN;
     }
@@ -45,9 +51,12 @@ namespace ForestOverlay.Data
         /// What the site keeps of a spot's name and category (Runs.Upload).
         public const int MaxName = 80, MaxCategory = 40;
 
-        public static string ListUrl(string baseUrl)
+        /// `runnerId`: this install's id, so the runner's spots from another linked install read as
+        /// theirs too (T-1321); null or empty = not sent.
+        public static string ListUrl(string baseUrl, string runnerId)
         {
-            return SiteProtocol.TrimUrl(baseUrl) + "/api/spots.txt";
+            return SiteProtocol.TrimUrl(baseUrl) + "/api/spots.txt" +
+                   (string.IsNullOrEmpty(runnerId) ? "" : "?runner=" + Uri.EscapeDataString(runnerId));
         }
 
         /// `state`: a run-spot category's `starthash` - the route that holds that
@@ -74,6 +83,8 @@ namespace ForestOverlay.Data
                   .Append('|').Append(Clean(s.By).Replace('|', ' ')).Append('|').Append(Clean(s.Name)).Append('\n');
                 if (!string.IsNullOrEmpty(s.Owner) && s.Owner.IndexOf('|') < 0)
                     sb.Append("owner|").Append(Clean(s.Id)).Append('|').Append(Clean(s.Owner)).Append('\n');
+                if (!string.IsNullOrEmpty(s.Version) && s.Version.IndexOf('|') < 0)
+                    sb.Append("version|").Append(Clean(s.Id)).Append('|').Append(Clean(s.Version)).Append('\n');
             }
             return sb.ToString();
         }
@@ -120,24 +131,14 @@ namespace ForestOverlay.Data
                    string.Equals(spot.Owner, runnerId, StringComparison.Ordinal);
         }
 
-        /// The website's copy of a spot says the same as the runner's own
-        /// (T-0218): the segment as the site keeps it - name and category
-        /// clipped, trimmed - with the start state hash left out, since the
-        /// runner's own start state is kept when they take the site's copy.
-        public static bool SameAsOwn(Segment site, Segment own)
-        {
-            if (site == null || own == null) return false;
-            return SegmentText(site) == SegmentText(own);
-        }
-
         /// A downloaded copy (website.txt, category Website) says the same as the website's spot now
-        /// (T-0983): the same compare as SameAsOwn with the category left out, and the start state's hash
-        /// too (a copy keeps the site's). False = the copy is stale. A start state that came late with the
+        /// (T-0983): the segment as the site keeps it - its name clipped, trimmed - with the category left
+        /// out, and the start state's hash (a copy keeps the site's). False = the copy is stale. A start state that came late with the
         /// same hash is CopyNeedsStore's.
         public static bool SameAsCopy(Segment site, Segment copy)
         {
             if (site == null || copy == null) return false;
-            return SegmentText(site, true) == SegmentText(copy, true) &&
+            return SegmentText(site) == SegmentText(copy) &&
                    string.Equals(site.StartState ?? "", copy.StartState ?? "", StringComparison.Ordinal);
         }
 
@@ -156,9 +157,7 @@ namespace ForestOverlay.Data
             return !string.Equals(siteState, localState, StringComparison.Ordinal);
         }
 
-        private static string SegmentText(Segment s) { return SegmentText(s, false); }
-
-        private static string SegmentText(Segment s, bool noCategory)
+        private static string SegmentText(Segment s)
         {
             StringBuilder sb = new StringBuilder();
             SegmentFormat.WriteSegment(sb, s, "\n");
@@ -169,7 +168,7 @@ namespace ForestOverlay.Data
                 string l = lines[i];
                 if (l.StartsWith("startstate =")) continue;
                 if (l.StartsWith("name     = ")) l = "name     = " + Clip(s.Name, MaxName);
-                else if (l.StartsWith("category = ")) l = noCategory ? "category = " : "category = " + Clip(s.Category, MaxCategory);
+                else if (l.StartsWith("category = ")) l = "category = ";
                 o.Append(l).Append('\n');
             }
             return o.ToString();

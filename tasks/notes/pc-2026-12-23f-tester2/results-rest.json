@@ -1,0 +1,240 @@
+{
+ "when": "2026-12-23 16:42",
+ "version": "0.24.495",
+ "kinds": {
+  "StickMarker": {
+   "t": {
+    "before": 17.8875,
+    "blueprint": 19.7759,
+    "built": 21.35,
+    "used": 23.6435,
+    "after": 24.6864
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "TrapRope": {
+   "t": {
+    "before": 50.1172,
+    "blueprint": 52.0096,
+    "built": 53.587,
+    "used": 55.8832,
+    "after": 56.9266
+   },
+   "use": "used: trapTrigger.SprungTrap BuildingHealth.LocalizedHit"
+  },
+  "DryingRack": {
+   "t": {
+    "before": 58.1915,
+    "blueprint": 60.0729,
+    "built": 61.6448,
+    "used": 63.9383,
+    "after": 64.9827
+   },
+   "use": "used: BuildingHealth.LocalizedHit",
+   "fail": "nothing stands there: nothing to aim; placed Ghost_DryingRack(Clone) at 373.86,-1021.67; nothing left to finish"
+  },
+  "ClimbingRope": {
+   "t": {
+    "before": 82.5683,
+    "blueprint": 84.4533,
+    "built": 86.0308,
+    "used": 88.332,
+    "after": 89.3889
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Decoration_deerSkin": {
+   "t": {
+    "before": 74.518,
+    "blueprint": 76.3945,
+    "built": 77.9673,
+    "used": 80.2643,
+    "after": 81.3098
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Decoration_skull": {
+   "t": {
+    "before": 155.4578,
+    "blueprint": 157.3423,
+    "built": 158.9194,
+    "used": 161.2276,
+    "after": 162.2722
+   },
+   "use": "nothing to use"
+  },
+  "TreeSapCollector": {
+   "t": {
+    "before": 90.6547,
+    "blueprint": 92.5366,
+    "built": 94.1093,
+    "used": 96.4058,
+    "after": 97.45
+   },
+   "use": "used: TreesapSource._fillRenderer#0"
+  },
+  "EffigyEx": {
+   "t": {
+    "before": 139.2973,
+    "blueprint": 141.1825,
+    "built": 142.7607,
+    "used": 145.0659,
+    "after": 146.1129
+   },
+   "use": "used: enableEffigy.receiveLightFire BuildingHealth.LocalizedHit"
+  },
+  "Decoration_Trophy": {
+   "t": {
+    "before": 163.5345,
+    "blueprint": 165.4201,
+    "built": 166.9928,
+    "used": 169.2897,
+    "after": 170.3345
+   },
+   "use": "nothing to use"
+  },
+  "Decoration_rabbitSkin": {
+   "t": {
+    "before": 171.8008,
+    "blueprint": 173.6828,
+    "built": 175.254,
+    "used": 177.5492,
+    "after": 178.5911
+   },
+   "use": "nothing to use"
+  },
+  "CeilingSkullLight": {
+   "t": {
+    "before": 179.8532,
+    "blueprint": 181.7359,
+    "built": 183.3063,
+    "used": 185.6033,
+    "after": 186.647
+   },
+   "use": "nothing to use"
+  },
+  "ArrowBasket": {
+   "t": {
+    "before": 9.8158,
+    "blueprint": 11.694,
+    "built": 13.2846,
+    "used": 15.5849,
+    "after": 16.6265
+   },
+   "use": "used: ItemHolder.ItemsRender#0 BuildingHealth.LocalizedHit ItemHolder.ItemsRender#0"
+  },
+  "Decoration_WallWeaponHolder": {
+   "t": {
+    "before": 1.7648,
+    "blueprint": 3.6521,
+    "built": 5.2253,
+    "used": 7.5159,
+    "after": 8.5574
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Decoration_WallPlantPot": {
+   "t": {
+    "before": 131.2227,
+    "blueprint": 133.1137,
+    "built": 134.6879,
+    "used": 136.9876,
+    "after": 138.0345
+   },
+   "use": "nothing to use"
+  },
+  "BoneBasket": {
+   "t": {
+    "before": 106.7603,
+    "blueprint": 108.6437,
+    "built": 110.218,
+    "used": 112.5135,
+    "after": 113.5607
+   },
+   "use": "used: ItemHolder.ItemsRender#0 BuildingHealth.LocalizedHit"
+  },
+  "Chair": {
+   "t": {
+    "before": 34.0063,
+    "blueprint": 35.8913,
+    "built": 37.4673,
+    "used": 39.7641,
+    "after": 40.809
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "DryingRackLite": {
+   "t": {
+    "before": 25.9429,
+    "blueprint": 27.8242,
+    "built": 29.3958,
+    "used": 31.7024,
+    "after": 32.7455
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "BoneChair": {
+   "t": {
+    "before": 147.3779,
+    "blueprint": 149.2588,
+    "built": 150.8363,
+    "used": 153.1439,
+    "after": 154.1927
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Decoration_BoneFrame": {
+   "t": {
+    "before": 123.1368,
+    "blueprint": 125.0255,
+    "built": 126.6046,
+    "used": 128.9066,
+    "after": 129.9561
+   },
+   "use": "nothing to use"
+  },
+  "Decoration_BoneChandelier": {
+   "t": {
+    "before": 66.4425,
+    "blueprint": 68.3262,
+    "built": 69.9112,
+    "used": 72.2125,
+    "after": 73.2577
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "Decoration_StickFrame": {
+   "t": {
+    "before": 98.7104,
+    "blueprint": 100.5938,
+    "built": 102.1654,
+    "used": 104.4601,
+    "after": 105.5031
+   },
+   "use": "nothing to use"
+  },
+  "Decoration_GroundWeaponHolder": {
+   "t": {
+    "before": 115.0273,
+    "blueprint": 116.9135,
+    "built": 118.4948,
+    "used": 120.8305,
+    "after": 121.8763
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  },
+  "MomEffigySitting": {
+   "t": {
+    "before": 42.069,
+    "blueprint": 43.9472,
+    "built": 45.518,
+    "used": 47.815,
+    "after": 48.8583
+   },
+   "use": "used: BuildingHealth.LocalizedHit"
+  }
+ },
+ "cost": "19 buildings, 4449 meshes; find 0.194 ms (worst 0.271), read 0.228 ms (worst 0.295) = 0.051 us a mesh, 100 meshes 0.005 ms; garbage 81 bytes a round (0)",
+ "length": "03:07.271",
+ "size": "30 KB (20261223_164250_187.271.run.fpk)"
+}

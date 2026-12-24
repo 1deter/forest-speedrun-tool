@@ -65,6 +65,7 @@ namespace ForestOverlay.Data
         public string Report = "";       // RunReport.Summary()
         /// The category's speedrun.com source ("" = none) and its difficulty as words ("" = any): the send (T-1010).
         public string Source = "";
+        public string CategoryId = "";   // the website's id of the category ("" none)
         public string Difficulty = "";
         /// Why it is not valid, a few words each, and when (T-0740;
         /// Data/NotValidWords): the panel lists them; empty = valid.
@@ -189,6 +190,12 @@ namespace ForestOverlay.Data
             if (d < 0f) return "New personal best by " + By(-d, decimals) + "! (was " + was + ")";
             if (d == 0f) return "Tied the personal best (" + was + ").";
             return By(d, decimals) + " behind the personal best (" + was + ").";
+        }
+
+        /// A finish of `final` is a new PB against `previousPb` (NaN: none yet), to the millisecond as PbVerdict says it.
+        public static bool BeatsPb(float final, float previousPb)
+        {
+            return float.IsNaN(previousPb) || Ms(final) < Ms(previousPb);
         }
 
         /// "vs Best segments: +2.34", "vs Last run: -0.50"; says so when the

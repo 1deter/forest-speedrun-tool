@@ -28,7 +28,7 @@ namespace ForestOverlay.Modules
     //     (I-0208); a click anywhere on the lit row acts.
     //   - the game's 11 slider rows (T-0996) in our slider style: the game's
     //     slider stays the input; its track, fill, ticks, number and box are
-    //     off, ours is a hairline track, a yellow fill, a thumb and the typed
+    //     off, ours is a grey hairline, a thumb and the typed
     //     number (no unit) over the game's bar; a small default mark on the
     //     two brightness rows and Contrast (GameSliders.ShowDefaultMark).
     // A pick sets the game's own value, exactly as an arrow would. Sets
@@ -60,6 +60,8 @@ namespace ForestOverlay.Modules
         private object[] _sOwner = new object[0];     // a slider row's typing identity
         private string[] _sText = new string[0];
         private float[] _sFor = new float[0];
+        private readonly FocusLight _light = new FocusLight();
+        private int _lit = FocusLight.Pointer;          // the row or slider the keys / a pad stepped to; else the pointer's
         private static readonly Color BarBack = new Color(0.467f, 0.467f, 0.467f, 1f);
         private float _titleW = -1f, _titleVerW, _titleK = -1f;
 
@@ -103,6 +105,13 @@ namespace ForestOverlay.Modules
             {
                 if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
                 else if (SliderTyping()) MenuRows.CancelTyping();   // the pad's Back (Esc's key event cancels it in OnGUI first)
+            }
+            // the gamepad on an open list (T-0700); with none, A opens a row in OptionMenus.PressBeforeUi. B is the game's Back (TakeEsc)
+            if (OptionMenus.MenuOpen && !OptionMenus.OverlayWindow)
+            {
+                PadInput.Poll(Ctx.Log);
+                PadKey pad = PadInput.Peek;
+                if (_dd.IsOpen && pad != PadKey.None && pad != PadKey.Back && Dropdown.PadStep(pad)) PadInput.Take();
             }
             // the menu closed (BACK, a scene change) or the row went: the list goes with it
             if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row) || !OptionRows.SameChoices(OptionMenus.Items(_row), _openChoices))) { Dropdown.CloseAll(); _row = -1; }
@@ -202,8 +211,10 @@ namespace ForestOverlay.Modules
             bool repaint = e.type == EventType.Repaint;
             bool listOpen = _dd.IsOpen;
             Vector2 m = WinPx.Mouse;
-            // the row the keys / pad are on is lit as the pointer lights one: the hover yellow, no outline (I-0208)
-            int keyRow = repaint && !listOpen ? OptionMenus.KeyRow() : -1;
+            // the row the keys / a pad stepped to is lit as the pointer lights one, and alone: the hover yellow, no
+            // outline (I-0208, T-1970). Read every repaint, a list open or not, so closing one is no step
+            if (repaint) _lit = _light.Step(OptionMenus.KeyTarget(), Input.mousePosition.x, Input.mousePosition.y);
+            bool pointer = _lit == FocusLight.Pointer;
             for (int i = 0; repaint && i < n; i++)
             {
                 Rect px;
@@ -215,7 +226,7 @@ namespace ForestOverlay.Modules
                 Rect box;
                 if (!OptionMenus.BoxOf(i, out box)) continue;
                 float boxW = box.width / k;
-                bool hover = !listOpen && (r.Contains(m) || i == keyRow);
+                bool hover = !listOpen && (pointer ? r.Contains(m) : i == _lit);
                 int count = OptionMenus.ChoiceCount(i);
                 if (OptionMenus.Swatch(i))
                 {
@@ -243,7 +254,7 @@ namespace ForestOverlay.Modules
             else if (!_dd.IsOpen) _row = -1;
         }
 
-        // The game's slider rows: our track, fill, thumb, default mark and typed number over the game's bar.
+        // The game's slider rows, the menu's own slider (the mock's: no fill, T-0789): our track, thumb, default mark and typed number over the game's bar.
         private void DrawSliders(float k, Event e, bool listOpen)
         {
             int n = OptionMenus.SliderCount;
@@ -253,25 +264,29 @@ namespace ForestOverlay.Modules
                 for (int j = 0; j < n; j++) _sOwner[j] = new object();
             }
             bool repaint = e.type == EventType.Repaint;
+            bool shut = OptionMenus.ShutOut;
             Vector2 m = WinPx.Mouse;
+            bool pointer = _lit == FocusLight.Pointer;   // DrawRows read it just before
             for (int i = 0; i < n; i++)
             {
                 if (!OptionMenus.SliderShown(i)) continue;
                 bool typingHere = MenuRows.TypingText(_sOwner[i]) != null;
+                if (shut && !repaint && !typingHere) continue;   // the press flies the freecam (I-0576)
                 if (!repaint && !typingHere && e.type != EventType.MouseDown && e.type != EventType.MouseUp) continue;
                 Rect bar;
                 if (!OptionMenus.SliderBar(i, out bar)) continue;
-                if (repaint) OptionMenus.HideSlider(i);
+                if (repaint) { OptionMenus.HideSlider(i); OptionMenus.WidenGrip(i); }
+                Rect grip;
+                bool onGrip = OptionMenus.SliderGrip(i, out grip) && new Rect(grip.x / k, grip.y / k, grip.width / k, grip.height / k).Contains(m);
                 GameSliders.Spec spec = OptionMenus.SliderSpec(i);
                 Rect b = new Rect(bar.x / k, bar.y / k, bar.width / k, bar.height / k);
                 float v = OptionMenus.SliderValue(i);
                 float cy = b.y + b.height * 0.5f;
                 if (repaint)
                 {
-                    bool hot = !listOpen && b.Contains(m);
+                    bool hot = !listOpen && !shut && (pointer ? onGrip : i == _lit - OptionMenus.SliderTarget);
                     float px = MenuRows.Px;
                     MenuRows.Fill(new Rect(b.x, cy, b.width, Mathf.Max(px, 1f)), BarBack);
-                    if (v > 0f) MenuRows.Fill(new Rect(b.x, cy - 0.5f, b.width * v, Mathf.Max(px, 1f) + 1f), MenuRows.Yellow);
                     MenuRows.Fill(new Rect(b.x + b.width * v - 1f, cy - 5.5f, 2f, 11f), hot ? MenuRows.Hover : MenuRows.White);
                     if (GameSliders.ShowDefaultMark)
                     {
@@ -292,6 +307,8 @@ namespace ForestOverlay.Modules
                 if (MenuRows.TypedValue(nr, _sOwner[i], _sText[i], ValueSize, listOpen, false, bad, out kept))
                 {
                     float nv;
+                    // a press on its own bar has just set the slider: that wins over the number half typed (T-1294)
+                    if (MenuRows.Pressed && onGrip && !shut) continue;
                     if (GameSliders.Changed(_sText[i], kept) && GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
                 }
             }

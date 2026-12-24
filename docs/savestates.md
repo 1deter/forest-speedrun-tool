@@ -111,8 +111,11 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   ropes share one path), the captured height set again once the climb
   idles (`... : on the rope at y 35.0.`); before, the top entry put the
   player near the top, or stuck in the ground low on a rope. The wall
-  climb (`PlayerClimbWallAction`) has no trigger in the game. Not
-  covered: the raft.
+  climb (`PlayerClimbWallAction`) has no trigger in the game. Rafts and
+  sleds nobody holds are put back where they stood (`Game/DriftKeeper`,
+  `rafts` header = `Data/DriftState`; T-1214, not yet seen in game); a
+  *Keep loaded* restart leaves them (author: "Player + endgame movers"). A
+  player who was rowing at capture stands on the raft, not at the oar.
   **Blueprints and menus** (v0.24.203, `Game/BlueprintKeeper`,
   `blueprints` header = `Data/BlueprintState`): the capture lists every
   placed blueprint's ingredient counts; a Quick load deletes a blueprint
@@ -181,13 +184,16 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   now sets `DeadTimes` 0 / `doneDragScene` false as a load does, and one
   that finds the death in progress (`Data/DeathProgress`, tested: `Dead`,
   hanging, the drag-away's cannibals, the death view, a pending
-  `BlackScreen` / `KillPlayer` / `GameOver`, a dead cam - each set only by
+  `BlackScreen` / `KillPlayer` / `KillMeFast` (a drowning or a shark's
+  kill, T-1606) / `GameOver`, a dead cam - each set only by
   the death chain in single player) ends it before anything else
   (`Game/DeathSequence`, game-notes *The death chain and a restore in
   place*): PlayerStats' coroutines and the chain's Invokes stopped, the
   cutscene clones and the rope destroyed, controls, look, body physics,
   animator, cameras (only what the chain changed) and HUD as the game's
-  wake-ups leave them. If anything still shows the death after that, or
+  wake-ups leave them (every hide of the HUD taken back: a drowning hides it
+  once per hit), health 100 if it was at 0, and no new death starts until the
+  restore is through (T-1606). If anything still shows the death after that, or
   a step throws, the restore is a Full load instead (author: only then).
   Go ends it the same way before it moves the player. Proved step by step over
   the bridge (the fall, the drag-away, the hanging, the dead cam) and
@@ -283,7 +289,8 @@ the Savestates test panel (author's call), not for a fault.
 - **The game's load instead** (`DeathPlan.InPlaceRefusal`, tested), with
   the reason on the `Quick-load: loading slot N from in game (no menu) -
   in place cannot apply: ...` line: run mode (docs/run-mode.md - a run's
-  reload is the game's own load), the save and the player on different
+  reload is the game's own load), a save of another difficulty or mode than
+  the game now (a Full load of a spot switched it), the save and the player on different
   sides of the vault door or the lab not loaded (game-notes *A save slot's
   data*), the save unreadable, a savestate action running; and when the
   in-place restore itself fails (`... - in place failed after N s: ...`,
@@ -300,12 +307,14 @@ the Savestates test panel (author's call), not for a fault.
 `Data/CheckpointStates` (pure, tested), `Modules/PracticeRunModule.Checkpoints`,
 `SavestateModule.CaptureCheckpointState` / `RestoreCheckpointState`.
 
-- **Capture at checkpoints** (Runs tab, `[Runs] CaptureAtCheckpoints`,
+- **Checkpoint states** (the tick on Practice > EDIT, `[Runs] CaptureAtCheckpoints`,
   **off** by default): each checkpoint a practice run fires by its trigger
   (not an F12 split) is captured to
   `savestates/segments/<safe id>.cp<N>.fosave` + `.cp<N>.meta` (N = 1 for
   the first). The meta holds the route, the run's split times up to N,
-  its item baseline (relative item triggers) and the clock **when the
+  its item baseline (relative item triggers), with a spot that has an
+  item-change trigger also what each such split counts from at that
+  checkpoint (a `marks` line, T-1340; left out otherwise) and the clock **when the
   level was serialized** (a few frames after the split - a resumed run
   counts them). **Newest wins**: holding every run's captures until a PB
   is known would cost files and hitches, and the state you want is the
@@ -420,6 +429,7 @@ RemoveItem <id> <n> true true` (`InventoryItemView.Update`). The build HUD
 tally: `static:TheForest.Buildings.Creation.BuildMission ActiveMissions`
 (per item, `_amountNeeded`).
 
+The whole list, beside what a replay shows: `docs/replay-coverage.md`.
 Not covered yet (no bridge call, or needs hands): achievements, the
 bestiary (same shape as the nature
 guide, not runner-facing), a built structure damaged or destroyed since
@@ -499,6 +509,15 @@ with on a timer; they are destroyed (which also cancels a bomb's pending
 blast). If the pools cannot be read, none are removed. The done line gains
 `, removed N thing(s) thrown since the capture (bomb x1, flare x2)` and
 `, moved N copy(ies) back to where they lay at the capture`.
+
+Going back and forth between captures of one world: a pickup taken before
+capture A and put back by restoring an older capture B is taken again when A
+is restored (`Data/TakenSpans`, by the `spawned` mark; before, it lay in the
+world while the restored inventory held it too). A cave panel broken at A and
+rebuilt for B goes again the same way (`PanelKeeper`, no sound or pieces).
+A bush too (`NatureKeeper`, by the `bushes` numbers), and one a restore cut for
+a file of another world is kept, so the next spot's file gets it back.
+Not yet seen in game.
 
 A dropped copy gone since the capture is made again (T-0418; after a Full load too, T-0422). The game
 despawns a `_Dynamic` copy on its own timer (`destroyAfter`: 60 s, then
@@ -621,7 +640,7 @@ frame or the two after it:
 | +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s); they spawn the frame after, ~20 ms for 18, the old ones go 1 s on |
 | +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
 | 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
-| 3.5 s | only when saplings were cut again from another world: their sticks, once they lie (one search) |
+| 3.5 s | only when a restore cut saplings again (another world's file, or an older restore had put them back): their sticks, once they lie (one search) |
 | ~1 s after the story scene is back | its taken pickups go, from the same search plus that scene's own |
 
 Gone from play: the "not at capture" listing, the body candidates and the

@@ -50,6 +50,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void VersionLine_IsWrittenAndSkippedByTheParser()
+        {
+            string text = SiteSpots.Write(new List<SiteSpot>
+            {
+                new SiteSpot { Id = "s-1", Name = "Mine", Owner = "r-00000000000000aa", Version = "0123456789abcdef" },
+            });
+            Assert.Contains("\nversion|s-1|0123456789abcdef\n", text);
+            SiteSpot back = Assert.Single(SiteSpots.Parse(text));
+            Assert.Equal("Mine", back.Name);
+            Assert.Equal("r-00000000000000aa", back.Owner);
+        }
+
+        [Fact]
         public void IsOwner_OnlyTheSameRunnerId()
         {
             SiteSpot s = new SiteSpot { Id = "s-1", Owner = "r-00000000000000aa" };
@@ -58,14 +71,6 @@ namespace ForestOverlay.Tests
             Assert.False(SiteSpots.IsOwner(s, null));
             Assert.False(SiteSpots.IsOwner(new SiteSpot { Id = "s-1" }, ""));
             Assert.False(SiteSpots.IsOwner(null, "r-00000000000000aa"));
-        }
-
-        [Fact]
-        public void SameAsOwn_IgnoresTheStartStateHash()
-        {
-            Segment site = Timed(); site.StartState = "abc";
-            Segment own = Timed(); own.StartState = "xyz";
-            Assert.True(SiteSpots.SameAsOwn(site, own));
         }
 
         private static Segment Timed()
@@ -77,33 +82,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void SameAsOwn_AsTheSiteKeepsIt()
+        public void SameAsCopy_AsTheSiteKeepsIt()
         {
             Segment own = Timed(), site = Timed();
-            Assert.True(SiteSpots.SameAsOwn(site, own));
+            Assert.True(SiteSpots.SameAsCopy(site, own));
 
-            // The start state is the runner's either way: not a difference.
-            own.StartState = "1a2b3c4d";
-            Assert.True(SiteSpots.SameAsOwn(site, own));
-            Assert.Equal("1a2b3c4d", own.StartState);
-
-            // The site trims and clips the name and category.
+            // The site trims and clips the name.
             own.Name = "  " + new string('n', 90);
             site.Name = new string('n', SiteSpots.MaxName);
-            Assert.True(SiteSpots.SameAsOwn(site, own));
+            Assert.True(SiteSpots.SameAsCopy(site, own));
             Assert.Equal(92, own.Name.Length);
 
             // A moved zone, a description or a rename is a difference.
             Segment moved = Timed();
             TriggerParser.Parse("zone 0 0 45 3", out moved.End);
-            Assert.False(SiteSpots.SameAsOwn(moved, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(moved, Timed()));
             Segment noted = Timed();
             noted.Notes = "jump at the rock";
-            Assert.False(SiteSpots.SameAsOwn(noted, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(noted, Timed()));
             Segment renamed = Timed();
             renamed.Name = "Dash 2";
-            Assert.False(SiteSpots.SameAsOwn(renamed, Timed()));
-            Assert.False(SiteSpots.SameAsOwn(null, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(renamed, Timed()));
+            Assert.False(SiteSpots.SameAsCopy(null, Timed()));
         }
 
         [Fact]
@@ -158,13 +158,16 @@ namespace ForestOverlay.Tests
             Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, false));          // local state unreadable
         }
 
-        [Fact]
-        public void ADownloadedCopyUpdatesItself_AnOwnSpotAsks()
+        [Theory]
+        [InlineData(59.996f, "1:00.00")]
+        [InlineData(119.997f, "2:00.00")]
+        [InlineData(59.99f, "0:59.99")]
+        [InlineData(62.35f, "1:02.35")]
+        [InlineData(5.004f, "0:05.00")]
+        [InlineData(4512f, "1:15:12.00")]
+        public void ABestTimeNeverReadsSixtySeconds(float seconds, string text)
         {
-            Assert.True(OnlineSpots.UpdatesItself(OnlineAction.Update, false));
-            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Update, true));
-            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Download, false));
-            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.None, false));
+            Assert.Equal(text, SpotClock.Time(seconds, 2));
         }
 
         [Fact]

@@ -1,0 +1,400 @@
+using System.Globalization;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // The buildings of a run as they were drawn (Data/SceneSet, T-1588).
+    public class SceneSetTests
+    {
+        private static Attempt Made()
+        {
+            Attempt a = new Attempt();
+            a.Samples.Add(new RunSample());
+            SceneSet s = a.Scene = new SceneSet();
+            int mesh = s.Mesh("Log|low", 282, new Vector3(0.5f, 4.25f, 0.5f)), look = s.Look(new[] { "MainLog", "Tip+2" }, 21, 1, true);
+            SceneThing n = s.Begin("Raft", 1.5f, true, new Vector3(1, 2, 3), Turn.None);
+            int g = s.Group(n.Id, new Vector3(1, 2, 3), new[] { 20f, 70f });
+            int p = s.Piece(n.Id, mesh, g, 1);
+            s.Key(new SceneKey { T = 1.5f, Piece = p, Look = look, P = new Vector3(0, 1, 0), R = new Turn(0, 1, 0, 0), S = new Vector3(1, 2, 1),
+                Bones = new[] { new HungBone { P = new Vector3(0, 0.5f, 0), Euler = new Vector3(0, 90, 0), Scale = new Vector3(1, 1, 1) } } });
+            s.Key(new SceneKey { T = 2.5f, Piece = p, Look = -1 });
+            n.Way.Add(1.5f, new Vector3(1, 2, 3), Turn.None);
+            n.Way.Add(3f, new Vector3(9, 2, 3), Turn.None);
+            s.Gone(n, 4f);
+            return a;
+        }
+
+        private static Attempt Read(string text) { return AttemptFormat.Parse(text.Split('\n')); }
+
+        [Fact]
+        public void ComesBackAsItWasKept()
+        {
+            string text = AttemptFormat.Write(Made());
+            SceneSet s = Read(text).Scene;
+            Assert.Equal("Log low", s.Meshes[0].Name);
+            Assert.Equal(new Vector3(0.5f, 4.25f, 0.5f), s.Meshes[0].Size);
+            Assert.Equal(2, s.Looks[0].Materials.Length);
+            Assert.True(s.Looks[0].Receives);
+            Assert.Equal(21, s.Looks[0].Layer);
+            Assert.Equal(1.5f, s.Things[0].From);
+            Assert.Equal(4f, s.Things[0].Until);
+            Assert.False(s.Things[0].ShownAt(1f));
+            Assert.True(s.Things[0].ShownAt(3.9f));
+            Assert.False(s.Things[0].ShownAt(4f));
+            Assert.Equal(new[] { 20f, 70f }, s.Groups[0].Far);
+            Assert.Equal(1, s.Pieces[0].Level);
+            Assert.Equal(new Vector3(1, 2, 1), s.Keys[0].S);
+            Assert.Equal(90f, s.Keys[0].Bones[0].Euler.y);
+            Assert.Equal(-1, s.Keys[1].Look);
+            Vector3 p;
+            Turn r;
+            Assert.True(s.Things[0].Way.At(3f, out p, out r));
+            Assert.Equal(9f, p.x);
+            Assert.Equal(text, AttemptFormat.Write(Read(text)));
+        }
+
+        // T-1630: flames go with the fire that is broken.
+        [Fact]
+        public void ABuildingStandsUntilItsEndAndAgainAfterALoad()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing fire = s.Begin("FireBuilt", 1f, true, new Vector3(5, 0, 0), Turn.None), beside = s.Begin("FireBuilt", 1f, true, new Vector3(7, 0, 0), Turn.None);
+            Assert.True(s.Stands(fire.Id, 100f, 0.5f));
+            s.Gone(fire, 10f);
+            Assert.True(s.Stands(fire.Id, 9.9f, 0.5f));
+            Assert.False(s.Stands(fire.Id, 10f, 0.5f));
+            Assert.False(s.Stands(fire.Id, 20f, 5f));   // the one beside it stood already
+            s.Begin("Ghost_Fire", 11f, true, new Vector3(5, 0, 0), Turn.None);
+            Assert.False(s.Stands(fire.Id, 20f, 0.5f));
+            SceneThing again = s.Begin("FireBuilt", 30f, false, new Vector3(5.1f, 0, 0), Turn.None);
+            Assert.False(s.Stands(fire.Id, 29f, 0.5f));
+            Assert.True(s.Stands(fire.Id, 31f, 0.5f));
+            s.Gone(again, 40f);
+            Assert.False(s.Stands(fire.Id, 41f, 0.5f));
+            Assert.True(s.Stands(beside.Id, 41f, 0.5f));
+        }
+
+        // I-0890: a broken fire stood there again from its break on, not from the load on.
+        [Fact]
+        public void ABrokenBuildingIsBackWithTheLoadAndNotBefore()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing fire = s.Begin("FireBuilt", 0f, true, Vector3.zero, Turn.None), hut = s.Begin("HutBuilt", 0f, true, new Vector3(9, 0, 0), Turn.None);
+            Assert.Equal(-1f, s.BackSince("FireBuilt", Vector3.zero, 5f, -1f));
+            s.Gone(fire, 21f);
+            Assert.Equal(27.6f, s.BackSince("FireBuilt", Vector3.zero, 27.6f, -1f));   // it alone came back
+            Assert.Equal(200f, s.BackSince("FireBuilt", Vector3.zero, 200f, -1f));
+            Assert.Equal(21f, s.BackSince("FireBuilt", Vector3.zero, 21.3f, -1f));   // another was put in its place: a repair
+            s.Gone(hut, 26f);
+            Assert.Equal(26f, s.BackSince("HutBuilt", new Vector3(9, 0, 0), 28f, 26f));    // it went with all of them: no gap
+            Assert.Equal(26f, s.BackSince("FireBuilt", Vector3.zero, 28f, 26f));
+            Assert.Equal(-1f, s.BackSince("FireBuilt", new Vector3(1, 0, 0), 28f, 26f));
+            Assert.Equal(-1f, s.BackSince("HutBuilt", Vector3.zero, 28f, 26f));
+        }
+
+        // T-1890: the flames stay until the last of a broken building goes.
+        [Fact]
+        public void TheLastOfABrokenBuildingGoesWhenTheRunSawItGo()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing pit = s.Begin("FireRockPit", 0f, false, Vector3.zero, Turn.None), raft = s.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            s.Gone(pit, 11.9f);
+            Assert.Equal(11.9f, s.OverAt(pit.Id, 10f), 2);
+            Assert.Equal(6f, s.OverAt(pit.Id, 5f), 2);      // it still stood long after: something on it was broken
+            Assert.Equal(11f, s.OverAt(raft.Id, 10f), 2);   // a fire on it: the raft stays
+            Assert.Equal(11f, s.OverAt(-1, 10f), 2);
+        }
+
+        // A raft is looked for where it was last, not where it was built.
+        [Fact]
+        public void OneThatSailedIsFoundWhereItWent()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing raft = s.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            raft.Way.Add(1f, Vector3.zero, Turn.None);
+            raft.Way.Add(5f, new Vector3(100, 0, 0), Turn.None);
+            s.Gone(raft, 6f);
+            s.Begin("RaftBuilt", 6f, false, new Vector3(90, 0, 5), Turn.None);
+            Assert.True(s.Stands(raft.Id, 7f, 30f));
+            Assert.False(s.Stands(raft.Id, 7f, 0.5f));
+        }
+
+        // A fire lit on a raft and broken after the raft has turned and gone on is one fire.
+        [Fact]
+        public void WhatStandsOnARaftGoesAlong()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing raft = s.Begin("RaftBuilt", 0f, true, new Vector3(10, 0, 0), Turn.None), hut = s.Begin("Hut", 0f, true, Vector3.zero, Turn.None);
+            float h = (float)System.Math.Sqrt(0.5);
+            Turn quarter = new Turn(0f, h, 0f, h);   // about up: what was ahead (z) is to the right (x)
+            raft.Way.Add(1f, new Vector3(10, 0, 0), Turn.None);
+            raft.Way.Add(5f, new Vector3(50, 1, 0), quarter);
+            raft.Way.End();
+            Vector3 p = new Vector3(10, 0.5f, 2);
+            Turn r = Turn.None;
+            Assert.True(s.Carry(raft.Id, 0.5f, raft.Id, 6f, 0.5f, ref p, ref r));
+            Assert.Equal(52f, p.x, 2);
+            Assert.Equal(1.5f, p.y, 2);
+            Assert.Equal(0f, p.z, 2);
+            Assert.Equal(1f, Turn.Dot(r, quarter), 3);
+            Assert.True(s.Carry(raft.Id, 6f, raft.Id, 0.5f, 0.5f, ref p, ref r));
+            Assert.Equal(2f, p.z, 2);
+            Assert.False(s.Carry(hut.Id, 0f, hut.Id, 6f, 0.5f, ref p, ref r));
+            Assert.True(s.Sails(raft.Id));
+            Assert.False(s.Sails(hut.Id));
+            hut.Way.Add(1f, Vector3.zero, Turn.None);
+            hut.Way.Add(2f, new Vector3(0, 0.02f, 0), Turn.None);
+            hut.Way.End();
+            Assert.False(s.Sails(hut.Id));
+        }
+
+        // After a load it stands on the raft that came back, not where the old one had gone.
+        [Fact]
+        public void WhatStoodOnARaftComesBackWithIt()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing raft = s.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            raft.Way.Add(1f, Vector3.zero, Turn.None);
+            raft.Way.Add(5f, new Vector3(20, 0, 0), Turn.None);
+            raft.Way.End();
+            s.Gone(raft, 30f);
+            SceneThing back = s.Begin("RaftBuilt", 32f, false, new Vector3(3, 0, 0), Turn.None);
+            Vector3 p = new Vector3(20, 0, 1);
+            Turn r = Turn.None;
+            Assert.True(s.Carry(raft.Id, 10f, raft.Id, 40f, 30f, ref p, ref r));
+            Assert.Equal(3f, p.x, 2);
+            Assert.Equal(1f, p.z, 2);
+            back.Way.Add(41f, new Vector3(3, 0, 0), Turn.None);
+            back.Way.Add(45f, new Vector3(3, 0, 8), Turn.None);
+            back.Way.End();
+            p = new Vector3(20, 0, 1);
+            Assert.True(s.Carry(raft.Id, 10f, raft.Id, 45f, 30f, ref p, ref r));
+            Assert.Equal(9f, p.z, 2);
+            // The game lights it before the raft is met again.
+            p = new Vector3(20, 0, 1);
+            Assert.True(s.Carry(raft.Id, 10f, back.Id, 31f, 30f, ref p, ref r));
+            Assert.Equal(3f, p.x, 2);
+            Assert.Equal(1f, p.z, 2);
+            // The same save loaded again: on the raft of now, not where the first one back had gone.
+            s.Gone(back, 50f);
+            s.Begin("RaftBuilt", 51f, false, new Vector3(3, 0, 0), Turn.None);
+            p = new Vector3(20, 0, 1);
+            Assert.True(s.Carry(raft.Id, 10f, back.Id, 55f, 30f, ref p, ref r));
+            Assert.Equal(1f, p.z, 2);
+            // Rowed far away before the load: saved on its way.
+            SceneSet far = new SceneSet();
+            SceneThing gone = far.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            gone.Way.Add(1f, Vector3.zero, Turn.None);
+            gone.Way.Add(5f, new Vector3(100, 0, 0), Turn.None);
+            gone.Way.End();
+            far.Gone(gone, 30f);
+            far.Begin("RaftBuilt", 32f, false, new Vector3(20, 0, 0.1f), Turn.None);
+            Assert.True(far.Stands(gone.Id, 40f, 30f));
+            Assert.False(far.Stands(gone.Id, 31f, 30f));
+            p = new Vector3(0, 0, 1);
+            Assert.True(far.Carry(gone.Id, 0.5f, gone.Id, 40f, 30f, ref p, ref r));
+            Assert.Equal(20f, p.x, 2);
+            far = new SceneSet();
+            gone = far.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            gone.Way.Add(1f, Vector3.zero, Turn.None);
+            gone.Way.Add(5f, new Vector3(100, 0, 0), Turn.None);
+            gone.Way.End();
+            far.Gone(gone, 30f);
+            far.Begin("RaftBuilt", 32f, false, new Vector3(20, 0, 9), Turn.None);
+            Assert.False(far.Stands(gone.Id, 40f, 30f));   // another one, off its way
+            // Another of that kind, nearer to the list's start but further off, is not taken for it.
+            SceneSet two = new SceneSet();
+            SceneThing old = two.Begin("RaftBuilt", 0f, true, Vector3.zero, Turn.None);
+            two.Gone(old, 30f);
+            two.Begin("RaftBuilt", 32f, false, new Vector3(12, 0, 0), Turn.None);
+            two.Begin("RaftBuilt", 32f, false, new Vector3(3, 0, 0), Turn.None).Way.Add(33f, new Vector3(3, 0, 0), Turn.None);
+            p = Vector3.zero;
+            Assert.True(two.Carry(old.Id, 10f, old.Id, 40f, 30f, ref p, ref r));
+            Assert.Equal(3f, p.x, 2);
+        }
+
+        [Fact]
+        public void ACommaCultureWritesTheSame()
+        {
+            string here = AttemptFormat.Write(Made());
+            CultureInfo was = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+                Assert.Equal(here, AttemptFormat.Write(Made()));
+                Assert.Equal(4.25f, Read(here).Scene.Meshes[0].Size.y);
+            }
+            finally { CultureInfo.CurrentCulture = was; }
+        }
+
+        [Theory]
+        [InlineData("nk|7|1.000|0|0|0|0|0|0|0|1|1")]       // no such piece
+        [InlineData("nk|0|1.000|5|0|0|0|0|0|0|1|1")]       // no such look
+        [InlineData("nk|0|1.000|0|0|0|0|0|0|0|1")]         // cut short
+        [InlineData("nk|0|NaN|0|0|0|0|0|0|0|1|1")]
+        [InlineData("nk|0|1.000|0|0|0|0|0|0|0|1|1|1 2")]   // a broken bone
+        [InlineData("np|1|3|0|-1|0")]                      // no such building
+        [InlineData("np|4|0|0|-1|0")]                      // a number left out
+        [InlineData("ng|1|0|0|0|0|x")]
+        [InlineData("nm|5|a|1|1|1|1")]
+        [InlineData("ne|9|1.000")]
+        [InlineData("nw|0|1.000|1")]
+        [InlineData("nz|0|1.000|1")]
+        [InlineData("nt")]
+        public void ABrokenLineIsSkipped(string line)
+        {
+            string text = AttemptFormat.Write(Made());
+            Assert.Equal(text, AttemptFormat.Write(Read(text + line + "\n")));
+        }
+
+        [Fact]
+        public void EachPiecesKeysComeByTimeAndThoseOfOneMomentInTheirOrder()
+        {
+            SceneSet s = new SceneSet();
+            s.Begin("Cross_Built", 1f, false, new Vector3(0, 0, 0), Turn.None);
+            for (int i = 0; i < 3; i++) s.Piece(0, 0, -1, 0);
+            float[] t = { 3f, 1f, 2f, 3f, 2f, 5f };
+            int[] of = { 2, 0, 2, 2, 2, 0 };
+            for (int i = 0; i < t.Length; i++) s.Key(new SceneKey { T = t[i], Piece = of[i] });
+            int[] start, order;
+            s.ByPiece(out start, out order);
+            Assert.Equal(new[] { 0, 2, 2, 6 }, start);
+            Assert.Equal(new[] { 1, 5, 2, 4, 0, 3 }, order);
+            Assert.True(s.Found(s.Keys[1]));
+            Assert.False(s.Found(s.Keys[2]));
+        }
+
+        [Fact]
+        public void ABuildingIsFoundWhereItStoodThen()
+        {
+            SceneSet s = Read(AttemptFormat.Write(Made())).Scene;
+            Assert.Equal(0, s.ThingAt("Raft", new Vector3(9, 2, 3), 3f, 1f));
+            Assert.Equal(-1, s.ThingAt("Raft", new Vector3(1, 2, 3), 3f, 1f));
+            Assert.Equal(0, s.ThingAt(null, new Vector3(1, 2, 3), 1.5f, 1f));
+            Assert.Equal(-1, s.ThingAt("Cross_Built", new Vector3(1, 2, 3), 1.5f, 1f));
+            Assert.Equal(-1, s.ThingAt("Raft", new Vector3(9, 2, 3), 6f, 1f));      // gone by then
+        }
+
+        [Fact]
+        public void TheLastLevelIsDrawnHoweverFar()
+        {
+            SceneGroup g = new SceneGroup { Far = new[] { 20f, 70f } };
+            Assert.Equal(0, g.LevelAt(5));
+            Assert.Equal(1, g.LevelAt(20));
+            Assert.Equal(1, g.LevelAt(900));
+        }
+
+        /// The game's switch comes 5 m late, either way: inside that nothing that is off is believed.
+        [Theory]
+        [InlineData(5, 0)]
+        [InlineData(13.9, 0)]
+        [InlineData(14.1, -1)]
+        [InlineData(25.9, -1)]
+        [InlineData(26.1, 1)]
+        [InlineData(65, -1)]
+        [InlineData(80, 2)]
+        public void ALevelIsSureOnlyAwayFromItsBorder(double distance, int level)
+        {
+            Assert.Equal(level, new SceneGroup { Far = new[] { 20f, 70f } }.Sure((float)distance, 6f));
+        }
+
+        /// A blueprint and the building made of it stand in one place, for a moment both.
+        [Fact]
+        public void AFinishedBuildingIsNotItsBlueprint()
+        {
+            Vector3 p = new Vector3(1, 2, 3);
+            SceneSet s = new SceneSet();
+            SceneThing blueprint = s.Begin("Ghost_Cross", 5f, true, p, Turn.None);
+            s.Gone(blueprint, 20.03f);
+            Assert.Equal(0, s.ThingAt(null, p, 5f, 0.3f, false));
+            Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));      // the finished one is not in the run
+            blueprint.From = 19.8f;                                      // placed and finished at once
+            Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));
+            blueprint.From = 5f;
+            blueprint.Until = float.MaxValue;
+            Assert.Equal(-1, s.ThingAt(null, p, 20f, 0.3f, true));      // nor when the recording stopped before
+            s.Gone(blueprint, 20.03f);
+            s.Begin("Cross_Built", 20f, true, p, Turn.None);
+            Assert.Equal(1, s.ThingAt(null, p, 20f, 0.3f, true));
+        }
+
+        [Fact]
+        public void ALevelTheRunNeverSawIsTheNextFinerOne()
+        {
+            Assert.Equal(1, SceneGroup.Known(1, new[] { true, true }));
+            Assert.Equal(0, SceneGroup.Known(1, new[] { true, false }));
+            Assert.Equal(2, SceneGroup.Known(0, new[] { false, false, true }));
+            Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
+        }
+
+        /// A trap beside a church where something moves too is read whole each time.
+        [Fact]
+        public void ASmallBuildingIsNotKeptWaitingByALargeOne()
+        {
+            Assert.Equal(2, SceneSet.Share(350, 2, 2));
+            Assert.Equal(174, SceneSet.Share(348, 2, 433));
+            Assert.Equal(348, SceneSet.Share(348, 1, 433));
+            Assert.Equal(1, SceneSet.Share(3, 9, 40));
+        }
+
+        /// Three numbers of a turn say as much as four, whichever is left out and whatever its sign; the first runs' four are read too.
+        [Theory]
+        [InlineData(0.8, -0.2, 0.3, 0.1)]
+        [InlineData(0.1, -0.9, 0.3, -0.2)]
+        [InlineData(0.5, 0.5, -0.5, 0.5)]
+        [InlineData(0.1, 0.2, -0.9, 0.3)]
+        [InlineData(0, 0, 0, -1)]
+        [InlineData(0.7071, 0, 0, 0.7071)]
+        public void ATurnComesBackFromThreeNumbers(double x, double y, double z, double w)
+        {
+            Turn r = new Turn((float)x, (float)y, (float)z, (float)w).Unit();
+            Attempt a = new Attempt();
+            a.Samples.Add(new RunSample());
+            SceneSet s = a.Scene = new SceneSet();
+            s.Begin("Wall", 0f, false, Vector3.zero, Turn.None);
+            s.Piece(0, s.Mesh("Log", 8, new Vector3(1, 1, 1)), -1, 0);
+            s.Look(new[] { "Wood" }, 0, 1, true);
+            s.Key(new SceneKey { R = r, S = new Vector3(-1, 1, 1) });
+            string text = AttemptFormat.Write(a);
+            SceneKey k = Read(text).Scene.Keys[0];
+            Assert.True(System.Math.Abs(Turn.Dot(r, k.R)) > 0.999999f);
+            Assert.Equal(-1f, k.S.x);
+            Assert.Equal(text, AttemptFormat.Write(Read(text)));
+            string first = string.Format(CultureInfo.InvariantCulture, "nk|0|0.000|0|0|0|0|{0:0.0000}|{1:0.0000}|{2:0.0000}|{3:0.0000}|1", r.X, r.Y, r.Z, r.W);
+            int at = text.IndexOf("nk|"), end = text.IndexOf('\n', at);
+            Assert.True(System.Math.Abs(Turn.Dot(r, Read(text.Substring(0, at) + first + text.Substring(end)).Scene.Keys[0].R)) > 0.999999f);
+        }
+
+        [Fact]
+        public void WhatNeverRestsCostsLessAndLess()
+        {
+            Assert.Equal(0f, SceneSet.Apart(10, 10, false));
+            Assert.Equal(0f, SceneSet.Apart(100, 0, false));    // the fifth opening like the first
+            Assert.True(SceneSet.Apart(100, 60, false) > SceneSet.Apart(20, 20, false));
+            Assert.Equal(0.05f, SceneSet.Apart(60, 60, true));
+            Assert.True(SceneSet.Apart(3000, 0, false) > SceneSet.Apart(700, 0, false));
+        }
+
+        /// A raft that rocks where it lies: its end 4 m out stays within 3 cm.
+        [Fact]
+        public void ARockingRaftKeepsItsRocking()
+        {
+            SceneThing n = new SceneSet().Begin("Raft", 0f, false, new Vector3(0, 0, 0), Turn.None);
+            System.Func<float, double> lean = t => 2.5 * System.Math.PI / 180 * System.Math.Sin(t * System.Math.PI / 2);
+            for (int i = 0; i < 1800; i++) n.Way.Add(i / 30f, new Vector3(0, 0, 0), new Turn((float)System.Math.Sin(lean(i / 30f) / 2), 0, 0, (float)System.Math.Cos(lean(i / 30f) / 2)));
+            n.Way.End();
+            double worst = 0;
+            for (int i = 0; i < 1790; i++)
+            {
+                Vector3 p;
+                Turn r;
+                n.Way.At(i / 30f, out p, out r);
+                worst = System.Math.Max(worst, System.Math.Abs(2 * System.Math.Asin(r.X) - lean(i / 30f)) * 4);
+            }
+            Assert.True(worst < 0.03, worst + " m");
+            Assert.True(n.Way.Keys.Count < 60 * 8, n.Way.Keys.Count + " keys");
+        }
+    }
+}

@@ -1,0 +1,22 @@
+"""rr.py: the recording for T-1603 step 1 + T-1210 step 21: blueprint lines, stick and log into old blueprints, pickups, full, bag, tutorial, armour on / off"""
+from setg2 import *
+o=val(q(["tab close","type MultiItemRack 200","type Craft_Structure 200"])); A=re.search(r"(#-?\d+)\s+ArmorM",o)[1]; Fi=re.search(r"(#-?\d+)\s+Ghost_Fire",o)
+if Fi: q(["call %s Craft_Structure.CancelBlueprint"%Fi[1]])
+add=lambda i,n=1:"call %sAddItem %d %d true false null"%(LP,i,n)
+q(["tp 618 95.6 -704 0 10","wait .4","~Bu Make Table","wait .8","~Bu Place","wait .8"])
+q(["set static:Cheats GodMode true","set static:Cheats NoEnemies true","press Drop 4","wait .8",add(204,6),"call %sRemoveItem 57 12 true false"%LP,OFF,"wait 6"])
+r=Script("rr",S); up=['axis "Mouse Y" 1 .1',"wait .35"]; sid=["get %s MultiItemRack._storedItemIds[%d]"%(A,i) for i in (2,4)]
+r.shot("start",.1)
+r.do("tp 604 95.6 -700 0 0","wait .5","~Bu Make Fire","wait .7","~Bu Place"); r.shot("fire blueprint, sliding in",.15); r.shot("fire blueprint",1)
+r.do("tp 612 95.3 -693.5 0 0","wait .5",*dn(.1)); r.shot("old holder before",.1); r.do("press Build 4","wait .6"); r.shot("stick in",.2); r.do(*up)
+r.do("tp 618.2 95.6 -702.6 0 0","wait .5",add(78),"wait .8",*dn(.05)); r.shot("table, log in hand",.1); r.do("press Build 4","wait .6"); r.shot("log in",.2); r.do(up[0].replace(" .1"," .05"),"wait .3")
+r.do("tp 640 95.6 -700 0 0","wait .5",add(57),"wait .15",add(57),"wait .15",add(57),add(208)); r.shot("3 sticks + 1",.2); r.shot("3 sticks later",1)
+r.do(add(83)); r.shot("cannot carry",.4)
+r.do("press Inventory","wait 1.2"); r.shot("bag open",0); r.do("press Inventory","wait 1"); r.shot("bag closed",0)
+r.do("set player PlayerTuts.bookStep1Done false","call player PlayerTuts.ShowStep1Tut"); r.shot("tutorial 1",.8); r.do("call player PlayerTuts.ShowSprint"); r.shot("tutorial sprint",.8)
+r.do("tp 662.1 95.6 -711.2 180 0","wait .5","get %s MultiItemRack.enabled"%A,"player"); r.shot("armour empty",.1)
+for k in (4,2): r.do("set %s MultiItemRack.CurrentSlot %d"%(A,k),"wait .1","press Craft","wait .6")
+r.do(*sid); r.shot("armour two",.1); r.do("set %s MultiItemRack.CurrentSlot 2"%A,"wait .1","press Take","wait .6",*sid); r.shot("armour one off",.1)
+r.do("tp 650 95.6 -693 0 0"); r.shot("lines late",6)
+r.go(w=130)
+sh(["rr_l%d"%i for i in range(len(r.notes))],"rr",4,480)

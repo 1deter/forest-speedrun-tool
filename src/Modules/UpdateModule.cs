@@ -30,6 +30,9 @@ namespace ForestOverlay.Modules
         public override int TabOrder { get { return TabOrders.Updates; } }
 
         private UpdateChecker _checker;
+        // The practice file's own fetches: at startup one runs beside the update check, and
+        // on the same checker each wrote over the other's state (the tab stood at CHECKING).
+        private UpdateChecker _packFetch;
         private bool _autoOpened;
 
         // The tab's view (T-0760, docs/mocks/T-0712-updates.html rev 5): built
@@ -65,6 +68,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
 
             _checker = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
+            _packFetch = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
 #if DEV
             // The T-0612 rig's arm U (T-0864): every update request to a
             // local server laid out like GitHub's (Data/UpdateUrls,
@@ -78,7 +82,7 @@ namespace ForestOverlay.Modules
                 ctx.Log.LogWarning("Update check: Network.DevUpdateBaseUrl ignored (" + devWhy + ") - GitHub used.");
             else if (devUrl != null)
             {
-                _checker.BaseOverride = devUrl;
+                _checker.BaseOverride = _packFetch.BaseOverride = devUrl;
                 ctx.Log.LogInfo("Update check: Dev override - update requests go to " + devUrl + " (Network.DevUpdateBaseUrl).");
             }
 #endif
@@ -119,7 +123,7 @@ namespace ForestOverlay.Modules
                                 (ctx.Runner == null ? "no coroutine runner" : "startup network checks are off") + "; tried again at the next launch.");
                 return;
             }
-            ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(ctx.PluginPath, delegate(string error)
+            ctx.Runner.StartCoroutine(_packFetch.FetchPracticeFile(ctx.PluginPath, delegate(string error)
             {
                 if (error != null) return;   // FetchPracticeFile logged why; due again at the next launch
                 checkedCfg.Value = true;
@@ -154,6 +158,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RefreshView();
+            LookAtRelaunch();
 
             // A release caught mid-publish has no DLL yet; ask again rather
             // than leaving the runner to guess that a check will work.
@@ -193,7 +198,9 @@ namespace ForestOverlay.Modules
             if (_checker.State != UpdateChecker.Status.UpdateAvailable) return;
 
             _autoOpened = true;
-            OpenMyTab();
+            // Not over a run: a release caught mid-publish is found minutes
+            // after the start, and the window takes the game's input.
+            if (!RunGoing) OpenMyTab();
             // A toast as well: the update line is one HUD value and can be off.
             if (Ctx.Notice != null) Ctx.Notice.ShowGo(NoticeKind.Waits, "v" + _checker.LatestVersion + " AVAILABLE", "", TabId, "Updates");
         }
@@ -318,8 +325,33 @@ namespace ForestOverlay.Modules
             }
         }
 
+        // This game was started by the relaunch script itself, not by Steam (T-1750): once at the
+        // title, logged with whether the game has Steam, and without it a notice says what to do.
+        private void LookAtRelaunch()
+        {
+            if (_relaunchLooked) return;
+            if (_relaunchBy == null)
+            {
+                _relaunchBy = System.Environment.GetEnvironmentVariable(ProfileSwitch.RelaunchVariable) ?? "";
+                if (_relaunchBy != ProfileSwitch.RelaunchByExe) { _relaunchLooked = true; return; }
+            }
+            if (!Game.PlayerRef.AtTitleScreen) return;
+            // The game asks Steam while the title loads: its answer is read a few seconds later.
+            if (_relaunchLookAt == 0f) { _relaunchLookAt = Time.unscaledTime + 5f; return; }
+            if (Time.unscaledTime < _relaunchLookAt) return;
+            _relaunchLooked = true;
+            bool? steam = Game.SteamState.Initialized();
+            Ctx.Log.LogInfo(ProfileSwitch.RelaunchedLine(steam));   // log: Update
+            if (ProfileSwitch.StartedWithoutSteam(_relaunchBy, steam))
+                Ctx.Notice.Show(NoticeKind.Waits, ProfileSwitch.WithoutSteamWhat, ProfileSwitch.WithoutSteamWhy, 20f);
+        }
+
+        private bool _relaunchLooked;
+        private string _relaunchBy;
+        private float _relaunchLookAt;
+
         // Waits for this game to exit, starts it through Steam, and starts
-        // the exe itself if Steam did not bring it up. Handed to explorer so
+        // the exe itself if Steam refuses or did not bring it up. Handed to explorer so
         // it is not this game's child: Steam drops a launch while a child of
         // the game lives, and the game's environment turns BepInEx off in a
         // child (ProfileSwitch.RelaunchScript). The patcher installs a staged
@@ -498,7 +530,7 @@ namespace ForestOverlay.Modules
                 _switching = true;
                 _downloading = true;
                 _percentShown = -1;
-                Ctx.Runner.StartCoroutine(_checker.FetchPracticeFile(Ctx.PluginPath, delegate(string error)
+                Ctx.Runner.StartCoroutine(_packFetch.FetchPracticeFile(Ctx.PluginPath, delegate(string error)
                 {
                     _downloading = false;
                     _percentShown = -1;
@@ -646,8 +678,8 @@ namespace ForestOverlay.Modules
             {
                 Rect r = new Rect(ax, y + 4f, aw, HeadH - 8f);
                 bool hot = MenuRows.Hot(r);
-                Color tint = hot ? MenuRows.Hover : _line.ActionYellow ? MenuRows.Yellow : MenuRows.White;
-                MenuRows.KeyCap(r.x, cy, EnterText, hot ? MenuRows.Hover : MenuRows.Dim);   // a key cap is dim, the word carries the colour (mock .act span, T-0990)
+                Color tint = MenuRows.Hint(true, hot);
+                MenuRows.KeyCap(r.x, cy, EnterText, tint);
                 MenuRows.Text(new Rect(r.x + _capW + 12f, y, _actW + 2f, HeadH), _actionText, ActSize, TextAnchor.MiddleLeft, tint, false);
                 if (MenuRows.Click(r)) DoAction("click");
             }
@@ -787,7 +819,7 @@ namespace ForestOverlay.Modules
             if (_switching)
             {
                 // the box stays while the practice file downloads, then the game restarts
-                int pct = (int)(_checker.Progress * 100f);
+                int pct = (int)(_packFetch.Progress * 100f);
                 if (pct != _percentShown)
                 {
                     _percentShown = pct;
@@ -799,15 +831,15 @@ namespace ForestOverlay.Modules
 
             float kw = MenuRows.Width(EscText, 10, false) + 12f, bkw = MenuRows.Width(BackText, ActSize, false);
             Rect back = new Rect(x, y, kw + 12f + bkw + 2f, 26f);
-            Color bt = MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
-            MenuRows.KeyCap(x, y + 13f, EscText, MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.Dim);   // dim caps, as the mock (T-0990)
+            Color bt = MenuRows.Hint(true, MenuRows.Hot(back));
+            MenuRows.KeyCap(x, y + 13f, EscText, bt);
             MenuRows.Text(new Rect(x + kw + 12f, y, bkw + 2f, 26f), BackText, ActSize, TextAnchor.MiddleLeft, bt, false);
             if (MenuRows.Click(back)) { CloseSwitch("BACK"); return; }
 
             float gw = MenuRows.Width(_boxGo, ActSize, false);
             Rect go = new Rect(x + iw - _capW - 12f - gw - 2f, y, _capW + 12f + gw + 2f, 26f);
-            Color gt = MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Yellow;
-            MenuRows.KeyCap(go.x, y + 13f, EnterText, MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Dim);
+            Color gt = MenuRows.Hint(true, MenuRows.Hot(go));
+            MenuRows.KeyCap(go.x, y + 13f, EnterText, gt);
             MenuRows.Text(new Rect(go.x + _capW + 12f, y, gw + 2f, 26f), _boxGo, ActSize, TextAnchor.MiddleLeft, gt, false);
             if (MenuRows.Click(go)) { BoxGoes("click"); return; }
             // a click in the box that hits nothing is the box's

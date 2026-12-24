@@ -39,6 +39,11 @@ namespace ForestOverlay.Game
         public float BuildMs;
         public Vector3 CamOffset;   // the view camera from Head, in the camera's frame
         public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
+        public HeldUpgradesCopy Upgrades;   // the runner's feathers and teeth on the weapons (T-1189)
+        public BodyLookCopy Dress;  // the runner's clothes, armour and blood instead of the watcher's (T-1184)
+        public HeldViewCopy View;   // the map's squares, the film, the held things' own animations (T-1218)
+        public HandBookCopy Book;   // the survival book while it opens and closes (T-1193)
+        public HeldFxCopy Fx;       // the held things' flames and lights as the run had them (T-1183)
 
         /// False once a scene load took the copy (it lives in the active scene).
         public bool Alive { get { return Holder != null && Anim != null; } }
@@ -48,13 +53,21 @@ namespace ForestOverlay.Game
         /// PoseLayers so the head is this frame's.
         public Vector3 EyeAt(Quaternion look)
         {
-            return Head != null ? Head.position + look * CamOffset : (Holder != null ? Holder.transform.position : Vector3.zero);
+            return EyeAt(look, CamOffset);
+        }
+
+        /// The same with the camera `offset` from the head, in its own frame.
+        public Vector3 EyeAt(Quaternion look, Vector3 offset)
+        {
+            return Head != null ? Head.position + look * offset : (Holder != null ? Holder.transform.position : Vector3.zero);
         }
 
         /// Off = the whole copy inactive: it costs nothing, and its animator
         /// starts over when it comes back.
         public void Show(bool on)
         {
+            if (!on && Fx != null) Fx.Quiet();
+            if (!on && View != null) View.Quiet();
             if (Holder != null && Holder.activeSelf != on) Holder.SetActive(on);
         }
 
@@ -94,13 +107,20 @@ namespace ForestOverlay.Game
             PlayerBodyHide.ShowOnCopy(src, body);
             r.MapHeld(src.transform, body.transform);
             r.FindLeftHand(src.transform, body.transform, log);
+            r.Fx = new HeldFxCopy(r.Look, log);
+            r.Fx.Rest(src, body);
+            r.FindLamp(src.transform, body.transform, log);
+            r.Dress = new BodyLookCopy(r.Look, log);
+            r.Upgrades = new HeldUpgradesCopy(r.Look, log);
+            r.View = new HeldViewCopy(log);
+            r.Book = new HandBookCopy(src.transform, body.transform, r.Look, log);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
 
             // The head the game's camera follows (camFollowHead.headJnt),
             // found by its path under player_BASE in the copy.
-            Transform liveHead = HeadJoint();
+            Transform liveHead = ScreenFx.HeadJoint();
             if (liveHead != null)
             {
                 string rel = RelativePath(src.transform, liveHead);
@@ -128,11 +148,11 @@ namespace ForestOverlay.Game
             r.BuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
             if (log != null)
                 log.LogInfo("Arms replica: built in " + r.BuildMs.ToString("0.0") + " ms, " + r.Stripped +
-                            " components stripped (" + r.Left + " left), " + r.Renderers + " renderers, " + r.HeldCount + " held models, head " + (r.Head != null ? r.Head.name : "not found") + ".");
+                            " components stripped (" + r.Left + " left), " + r.Renderers + " renderers, " + r.HeldCount + " held models" + (r.Shared.Count > 0 ? " (one for several items: " + string.Join(", ", r.Shared.ToArray()) + ")" : "") + ", head " + (r.Head != null ? r.Head.name : "not found") + ".");
             return r;
         }
 
-        /// The recorded player position and yaw (the "player" transform;
+        /// Where the run drew the body (ReplayCamera's GhostPose.Body, as a player position) and its yaw (the "player" transform;
         /// player_BASE keeps its local offset under the holder).
         public void Place(Vector3 playerPos, float yaw)
         {
@@ -249,7 +269,7 @@ namespace ForestOverlay.Game
 
         // The lighter: every runner has one from the start. Its state's name and
         // id are read off run 527 (live 2026-12-22, 11634c05: hash -1622478641).
-        private const int LighterItem = 48;
+        internal const int LighterItem = 48;
         private static readonly int LighterIdle = Animator.StringToHash("leftArm.lighterIdle");
 
         /// Standing still with the lighter up in the left hand, a pose that
@@ -285,6 +305,10 @@ namespace ForestOverlay.Game
 
         public void Destroy()
         {
+            if (Fx != null) Fx.Destroy();
+            if (Dress != null) Dress.Destroy();
+            if (Upgrades != null) Upgrades.Destroy();
+            if (View != null) View.Destroy();
             Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
@@ -297,15 +321,27 @@ namespace ForestOverlay.Game
         /// hidden (-1 = an empty hand). One id per equipment slot, as
         /// PlayerInventory._equipmentSlotsIds. A model not in the copy yet
         /// is copied on first use (a few ms; Prepare does it up front).
+        /// Several items can name one model (CaveMapHeld: 169 and 196; the meats,
+        /// the fish; live 2026-12-22), and what the watcher holds is in the copy
+        /// under all of their ids: a model stays on while any of its items is
+        /// held (T-1225: the runner's map was gone when the watcher held their own).
+        /// One that is a part of another item's model (none known) needs that one on
+        /// too, and while its own item is not held stands as it stood at the copy, as
+        /// it does in a model copied whole (CopyHeld).
         public void SetHeld(int[] itemIds)
         {
             for (int i = 0; i < itemIds.Length; i++)
                 if (itemIds[i] >= 0 && !_held.ContainsKey(itemIds[i])) CopyHeld(itemIds[i]);
             foreach (KeyValuePair<int, GameObject> kv in _held)
             {
+                if (kv.Value == null) continue;
                 bool on = false;
-                for (int i = 0; i < itemIds.Length; i++) if (itemIds[i] == kv.Key) on = true;
-                if (kv.Value != null && kv.Value.activeSelf != on) kv.Value.SetActive(on);
+                GameObject shown;
+                for (int i = 0; i < itemIds.Length && !on; i++)
+                    on = itemIds[i] >= 0 && _held.TryGetValue(itemIds[i], out shown) && shown != null && shown.transform.IsChildOf(kv.Value.transform);
+                bool rest;
+                if (!on && _parts.TryGetValue(kv.Key, out rest)) on = rest;
+                if (kv.Value.activeSelf != on) kv.Value.SetActive(on);
             }
             Look.Changed();
         }
@@ -318,10 +354,112 @@ namespace ForestOverlay.Game
                 if (itemIds[i] >= 0 && !_held.ContainsKey(itemIds[i])) CopyHeld(itemIds[i]);
         }
 
+        /// The run whose held things' states are shown (null = none recorded).
+        /// After Prepare: the copies are there.
+        public void UseFx(ForestOverlay.Data.HeldFxTrack track)
+        {
+            if (Fx == null || Body == null) return;
+            Fx.Use(track, delegate(int id) { GameObject g; return _liveHeld.TryGetValue(id, out g) ? g : null; },
+                   delegate(int id) { GameObject g; return _held.TryGetValue(id, out g) ? g : null; }, _srcRoot, Body.transform);
+        }
+
+        /// The run whose look the copy wears (null = the watcher's own). After Prepare.
+        public void UseLook(ForestOverlay.Data.BodyLookTrack track)
+        {
+            if (Dress != null && Body != null && _srcRoot != null) Dress.Use(track, _srcRoot, Body.transform, _held);
+        }
+
+        /// The run whose weapon upgrades show (null = the watcher's own). After Prepare.
+        public void UseUpgrades(ForestOverlay.Data.HeldUpgradeTrack track)
+        {
+            if (Upgrades != null && Body != null) Upgrades.Use(track, _held);
+        }
+
+        /// The run whose map, films and moving held things show (null = none). After Prepare.
+        public void UseView(ForestOverlay.Data.HeldViewTrack track)
+        {
+            if (View != null && Body != null) View.Use(track, _held);
+        }
+
+        /// The run whose book opens and closes in the hand (null = none).
+        public void UseBook(ForestOverlay.Data.MenuTrack track)
+        {
+            if (Book != null && Body != null) Book.Use(track);
+        }
+
+        /// Items in the copied body whose model is one object, for the log.
+        public readonly List<string> Shared = new List<string>();
+
+        private GameObject _lamp, _mouthpiece;
+        private Light _lamp1, _lamp2;
+        private Transform _onCamera;               // what the copy has of the view camera's things
+        private Renderer[] _mouthParts;
+        private float _lampFull1, _lampFull2, _lampNow = -1f;
+
+        // A dive's lamp hangs on the view camera, by the rebreather's mouthpiece (live, 2026-12-22:
+        // LookObject/MainCamNew/mouthpiece/Rebreather Point light). The copy has no camera and its
+        // LookObject never turns, so it is taken off there and put at the runner's eyes by PlaceLamp.
+        private void FindLamp(Transform src, Transform body, ManualLogSource log)
+        {
+            ScreenFx live = ScreenFx.OnlyLamp();
+            if (live == null)
+            {
+                if (log != null) log.LogWarning("Arms replica: the dive lamp was not found on the view camera, so replays show none.");
+                return;
+            }
+            GameObject at = new GameObject("ForestOverlay_LampAtEyes");
+            _onCamera = at.transform;
+            _onCamera.SetParent(Holder.transform, false);
+            _onCamera.localScale = live.Mouthpiece.transform.parent.lossyScale;
+            Transform mouth = Twin(src, body, live.Mouthpiece.transform), lamp = Twin(src, body, live.Lamp.transform);
+            Transform one = Twin(src, body, live.Lamp1.transform), two = Twin(src, body, live.Lamp2.transform);
+            if (mouth == null || lamp == null || one == null || two == null) return;
+            mouth.SetParent(_onCamera, false);
+            _mouthpiece = mouth.gameObject;
+            _lamp = lamp.gameObject;
+            _lamp1 = one.GetComponent<Light>();
+            _lamp2 = two.GetComponent<Light>();
+            // Copied as the watcher has it now: lit for seconds after a dive, or put out for a frame.
+            if (_lamp1 != null) _lamp1.enabled = true;
+            if (_lamp2 != null) _lamp2.enabled = true;
+            _lampFull1 = live.LampFull1; _lampFull2 = live.LampFull2;
+            _mouthParts = Array.FindAll(_mouthpiece.GetComponentsInChildren<Renderer>(true), r => r.enabled);
+            _mouthpiece.SetActive(false);
+            _lamp.SetActive(false);
+            Look.Add(_onCamera.gameObject);
+        }
+
+        private static Transform Twin(Transform src, Transform body, Transform of)
+        {
+            string path = BodyLook.Path(src, of);
+            return path != null ? BodyLook.Find(body, path) : null;
+        }
+
+        /// The runner's mouthpiece and dive lamp, with his view camera at `eyes` looking along
+        /// `look`. The mouthpiece itself is drawn for the runner's own eyes only.
+        public void PlaceLamp(Vector3 eyes, Quaternion look, ForestOverlay.Data.ScreenFxState s, bool ownEyes)
+        {
+            if (_mouthpiece == null) return;
+            bool worn = s.Mouthpiece || s.Lamp > 0f;   // runs before the mouthpiece was recorded: with the lamp
+            if (_mouthpiece.activeSelf != worn) _mouthpiece.SetActive(worn);
+            if (!worn) return;
+            _onCamera.position = eyes;
+            _onCamera.rotation = look;
+            for (int i = 0; i < _mouthParts.Length; i++) if (_mouthParts[i] != null && _mouthParts[i].enabled != ownEyes) _mouthParts[i].enabled = ownEyes;
+            if (s.Lamp != _lampNow)
+            {
+                _lampNow = s.Lamp;
+                if (_lamp1 != null) _lamp1.intensity = _lampFull1 * s.Lamp;
+                if (_lamp2 != null) _lamp2.intensity = _lampFull2 * s.Lamp;
+            }
+            if (_lamp.activeSelf != s.Lamp > 0f) _lamp.SetActive(s.Lamp > 0f);
+        }
+
         public int HeldCount { get { return _held.Count; } }
 
         private readonly Dictionary<int, GameObject> _held = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> _liveHeld = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, bool> _parts = new Dictionary<int, bool>();   // a model inside another item's: on at the copy
         private Transform _srcRoot;
 
         // Item id -> the live held model (InventoryItemView._itemId /
@@ -362,6 +500,19 @@ namespace ForestOverlay.Game
                     if (string.IsNullOrEmpty(rel)) continue;
                     Transform copy = copyRoot.Find(rel);
                     if (copy != null) _held[id] = copy.gameObject;
+                }
+                HashSet<GameObject> named = new HashSet<GameObject>();
+                foreach (KeyValuePair<int, GameObject> a in _held)
+                {
+                    string same = a.Key.ToString();
+                    bool shared = false;
+                    foreach (KeyValuePair<int, GameObject> b in _held)
+                    {
+                        if (a.Key == b.Key) continue;
+                        if (a.Value == b.Value) { shared = true; same += " = " + b.Key; }
+                        else if (a.Value.transform.IsChildOf(b.Value.transform)) _parts[a.Key] = a.Value.activeSelf;
+                    }
+                    if (shared && named.Add(a.Value)) Shared.Add(same);
                 }
             }
             catch (Exception) { }
@@ -408,6 +559,7 @@ namespace ForestOverlay.Game
                     copy.transform.SetParent(copyTarget, false);
                     copy.transform.localPosition = (Vector3)_fpPos.GetValue(fp, null);
                     copy.transform.localRotation = (Quaternion)_fpRot.GetValue(fp, null);
+                    Fx.Rest(live, copy);
                     _held[id] = copy;
                     Look.Add(copy);
                 }
@@ -437,20 +589,6 @@ namespace ForestOverlay.Game
 
         // ------------------------------------------------------------------
 
-        private static Transform HeadJoint()
-        {
-            try
-            {
-                Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
-                if (local == null) return null;
-                object follow = local.GetField("CamFollowHead").GetValue(null);
-                if (follow == null) return null;
-                object head = follow.GetType().GetField("headJnt").GetValue(follow);
-                return head as Transform;
-            }
-            catch (Exception) { return null; }
-        }
-
         private static string RelativePath(Transform root, Transform t)
         {
             List<string> parts = new List<string>();
@@ -465,7 +603,7 @@ namespace ForestOverlay.Game
         }
 
         // Everything but the transforms, the animator, renderers (with
-        // their mesh filters), particle systems and lights. Scripts first,
+        // their mesh filters), particle systems, lights and 3D texts. Scripts first,
         // and never one another component on its object still needs
         // (Needed): DestroyImmediate refuses those with a Unity error per
         // try ("Can't remove Camera because GUILayer depends on it" - the
@@ -545,7 +683,7 @@ namespace ForestOverlay.Game
         private static bool Keep(Component c)
         {
             return c is Transform || c is Animator || c is Renderer || c is MeshFilter ||
-                   c is ParticleSystem || c is Light;
+                   c is ParticleSystem || c is Light || c is TextMesh;
         }
     }
 }

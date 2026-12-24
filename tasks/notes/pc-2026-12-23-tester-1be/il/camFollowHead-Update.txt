@@ -1,0 +1,184 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : camFollowHead::Update
+
+=== camFollowHead::Update ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void camFollowHead::doCamFollow()
+    IL_0006: ret
+
+=== camFollowHead::updateCamPosition ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean camFollowHead::flying
+    IL_0006: brfalse IL_00cf
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.Transform camFollowHead::seatPos
+    IL_0011: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0016: brtrue IL_0092
+    IL_001b: call System.Boolean BoltNetwork::get_isClient()
+    IL_0020: brfalse IL_0044
+    IL_0025: call System.Boolean ForestVR::get_Enabled()
+    IL_002a: brtrue IL_0044
+    IL_002f: ldarg.0
+    IL_0030: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_0035: ldfld UnityEngine.Transform TriggerCutScene::clientStartCamPos
+    IL_003a: stfld UnityEngine.Transform camFollowHead::seatPos
+    IL_003f: br IL_0092
+    IL_0044: call System.Boolean ForestVR::get_Enabled()
+    IL_0049: brfalse IL_0082
+    IL_004e: call System.Boolean BoltNetwork::get_isClient()
+    IL_0053: brfalse IL_006d
+    IL_0058: ldarg.0
+    IL_0059: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_005e: ldfld UnityEngine.Transform TriggerCutScene::ClientSeatPosVR
+    IL_0063: stfld UnityEngine.Transform camFollowHead::seatPos
+    IL_0068: br IL_007d
+    IL_006d: ldarg.0
+    IL_006e: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_0073: ldfld UnityEngine.Transform TriggerCutScene::playerSeatPosVR
+    IL_0078: stfld UnityEngine.Transform camFollowHead::seatPos
+    IL_007d: br IL_0092
+    IL_0082: ldarg.0
+    IL_0083: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_0088: ldfld UnityEngine.Transform TriggerCutScene::playerSeatPos
+    IL_008d: stfld UnityEngine.Transform camFollowHead::seatPos
+    IL_0092: ldarg.0
+    IL_0093: ldfld UnityEngine.Transform camFollowHead::seatPos
+    IL_0098: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_009d: brfalse IL_00b8
+    IL_00a2: ldarg.0
+    IL_00a3: ldfld UnityEngine.Transform camFollowHead::thisTr
+    IL_00a8: ldarg.0
+    IL_00a9: ldfld UnityEngine.Transform camFollowHead::seatPos
+    IL_00ae: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00b3: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_00b8: ldarg.0
+    IL_00b9: ldfld System.Boolean camFollowHead::shakeBlock
+    IL_00be: brtrue IL_00ca
+    IL_00c3: ldarg.0
+    IL_00c4: ldc.i4.1
+    IL_00c5: stfld System.Boolean camFollowHead::shakeBlock
+    IL_00ca: br IL_01fa
+    IL_00cf: ldarg.0
+    IL_00d0: ldfld System.Boolean camFollowHead::aisle
+    IL_00d5: brfalse IL_015e
+    IL_00da: call System.Boolean BoltNetwork::get_isClient()
+    IL_00df: brfalse IL_0121
+    IL_00e4: call System.Boolean ForestVR::get_Enabled()
+    IL_00e9: brtrue IL_0121
+    IL_00ee: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_00f3: ldfld UnityEngine.Transform TriggerCutScene::clientAisleCamPos1
+    IL_00f8: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00fd: brfalse IL_011c
+    IL_0102: ldarg.0
+    IL_0103: ldfld UnityEngine.Transform camFollowHead::thisTr
+    IL_0108: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_010d: ldfld UnityEngine.Transform TriggerCutScene::clientAisleCamPos1
+    IL_0112: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0117: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_011c: br IL_0147
+    IL_0121: ldarg.0
+    IL_0122: ldfld UnityEngine.Transform camFollowHead::aislePos
+    IL_0127: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_012c: brfalse IL_0147
+    IL_0131: ldarg.0
+    IL_0132: ldfld UnityEngine.Transform camFollowHead::thisTr
+    IL_0137: ldarg.0
+    IL_0138: ldfld UnityEngine.Transform camFollowHead::aislePos
+    IL_013d: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0142: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_0147: ldarg.0
+    IL_0148: ldfld System.Boolean camFollowHead::shakeBlock
+    IL_014d: brtrue IL_0159
+    IL_0152: ldarg.0
+    IL_0153: ldc.i4.1
+    IL_0154: stfld System.Boolean camFollowHead::shakeBlock
+    IL_0159: br IL_01fa
+    IL_015e: ldarg.0
+    IL_015f: ldarg.0
+    IL_0160: ldfld UnityEngine.Transform camFollowHead::headJnt
+    IL_0165: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_016a: stfld UnityEngine.Vector3 camFollowHead::pos
+    IL_016f: ldarg.0
+    IL_0170: call System.Boolean camFollowHead::vrAllowFollow()
+    IL_0175: brfalse IL_01e9
+    IL_017a: ldarg.0
+    IL_017b: ldfld UnityEngine.Transform camFollowHead::thisTr
+    IL_0180: ldarg.0
+    IL_0181: ldfld UnityEngine.Vector3 camFollowHead::pos
+    IL_0186: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_018b: ldarg.0
+    IL_018c: ldfld playerScriptSetup camFollowHead::setup
+    IL_0191: ldfld UnityEngine.Transform playerScriptSetup::playerCam
+    IL_0196: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_019b: brfalse IL_01e4
+    IL_01a0: ldarg.0
+    IL_01a1: ldfld playerScriptSetup camFollowHead::setup
+    IL_01a6: ldfld UnityEngine.Transform playerScriptSetup::playerCam
+    IL_01ab: ldarg.0
+    IL_01ac: ldflda UnityEngine.Vector3 camFollowHead::playerCamPos
+    IL_01b1: ldfld System.Single UnityEngine.Vector3::x
+    IL_01b6: ldarg.0
+    IL_01b7: ldflda UnityEngine.Vector3 camFollowHead::playerCamPos
+    IL_01bc: ldfld System.Single UnityEngine.Vector3::y
+    IL_01c1: ldarg.0
+    IL_01c2: ldfld System.Single camFollowHead::offsetY
+    IL_01c7: add
+    IL_01c8: ldarg.0
+    IL_01c9: ldflda UnityEngine.Vector3 camFollowHead::playerCamPos
+    IL_01ce: ldfld System.Single UnityEngine.Vector3::z
+    IL_01d3: ldarg.0
+    IL_01d4: ldfld System.Single camFollowHead::offsetZ
+    IL_01d9: add
+    IL_01da: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_01df: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_01e4: br IL_01fa
+    IL_01e9: ldarg.0
+    IL_01ea: ldfld UnityEngine.Transform camFollowHead::thisTr
+    IL_01ef: ldarg.0
+    IL_01f0: ldfld UnityEngine.Vector3 camFollowHead::startCamPos
+    IL_01f5: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_01fa: ldarg.0
+    IL_01fb: call System.Void camFollowHead::doCamFollow()
+    IL_0200: ldarg.0
+    IL_0201: ldfld System.Boolean camFollowHead::flying
+    IL_0206: brtrue IL_029e
+    IL_020b: ldarg.0
+    IL_020c: ldfld System.Boolean camFollowHead::followAnim
+    IL_0211: brtrue IL_029e
+    IL_0216: ldarg.0
+    IL_0217: ldfld System.Boolean camFollowHead::lockXCam
+    IL_021c: brtrue IL_029e
+    IL_0221: ldarg.0
+    IL_0222: ldfld System.Boolean camFollowHead::lockYCam
+    IL_0227: brtrue IL_029e
+    IL_022c: ldarg.0
+    IL_022d: ldfld System.Boolean camFollowHead::smoothLock
+    IL_0232: brtrue IL_029e
+    IL_0237: ldarg.0
+    IL_0238: ldfld System.Boolean camFollowHead::smoothUnLock
+    IL_023d: brtrue IL_029e
+    IL_0242: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0247: ldfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_024c: brtrue IL_029e
+    IL_0251: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0256: ldfld System.Boolean playerAnimatorControl::endGameCutScene
+    IL_025b: brtrue IL_029e
+    IL_0260: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0265: ldfld System.Boolean playerAnimatorControl::upsideDown
+    IL_026a: brtrue IL_029e
+    IL_026f: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0274: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_0279: brtrue IL_029e
+    IL_027e: ldarg.0
+    IL_027f: ldfld UnityEngine.Animation camFollowHead::anim
+    IL_0284: callvirt System.Boolean UnityEngine.Animation::get_isPlaying()
+    IL_0289: brtrue IL_029e
+    IL_028e: ldarg.0
+    IL_028f: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0294: call UnityEngine.Quaternion UnityEngine.Quaternion::get_identity()
+    IL_0299: callvirt System.Void UnityEngine.Transform::set_localRotation(UnityEngine.Quaternion)
+    IL_029e: ret
+
+
+# 2 match(es)

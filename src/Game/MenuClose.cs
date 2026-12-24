@@ -28,6 +28,8 @@ namespace ForestOverlay.Game
     {
         private static FieldInfo _inventory;     // static LocalPlayer.Inventory
         private static PropertyInfo _view;       // PlayerInventory.CurrentView
+        private static Func<object, int> _viewNow;   // the same with no garbage: asked every frame in run mode
+        private static int _pause = -1;
         private static MethodInfo _togglePause;  // PlayerInventory.TogglePauseMenu()
         private static MethodInfo _close;        // PlayerInventory.Close()
         private static object _pauseView, _inventoryView, _lootView, _worldView, _bookView;
@@ -42,7 +44,7 @@ namespace ForestOverlay.Game
             {
                 if (!Resolve() || _pauseView == null) return false;
                 object inv = _inventory.GetValue(null);
-                return inv != null && Equals(_view.GetValue(inv, null), _pauseView);
+                return inv != null && _viewNow(inv) == _pause;
             }
             catch (Exception) { return false; }
         }
@@ -174,12 +176,13 @@ namespace ForestOverlay.Game
 
             _inventory = local.GetField("Inventory", stat);
             _view = inv.GetProperty("CurrentView", inst);
+            _viewNow = FastField.InstanceProperty<int>(_view);
             _togglePause = inv.GetMethod("TogglePauseMenu", inst, null, Type.EmptyTypes, null);
             _close = inv.GetMethod("Close", inst, null, Type.EmptyTypes, null);
             Type views = inv.GetNestedType("PlayerViews", BindingFlags.Public | BindingFlags.NonPublic);
             if (views != null)
             {
-                if (Enum.IsDefined(views, "Pause")) _pauseView = Enum.Parse(views, "Pause");
+                if (Enum.IsDefined(views, "Pause")) { _pauseView = Enum.Parse(views, "Pause"); _pause = Convert.ToInt32(_pauseView); }
                 if (Enum.IsDefined(views, "Book")) _bookView = Enum.Parse(views, "Book");
                 if (Enum.IsDefined(views, "World")) _worldView = Enum.Parse(views, "World");
                 if (Enum.IsDefined(views, "Inventory")) _inventoryView = Enum.Parse(views, "Inventory");

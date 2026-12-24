@@ -186,6 +186,7 @@ namespace ForestOverlay.Modules
 
         private void PaintFrame()
         {
+            if (!_painting) ReadAgain();
             PaintSet set = Current;
             if (!_painting)
             {
@@ -230,6 +231,7 @@ namespace ForestOverlay.Modules
 
         private void EraseFrame()
         {
+            if (!_erasing) ReadAgain();
             _erasing = true;
             Vector3 p, n;
             if (PaintDraw.Aim(Ctx.Player.Transform, Range, out p, out n))
@@ -297,17 +299,31 @@ namespace ForestOverlay.Modules
             _draw.Source = Current;
         }
 
+        /// The spot's paint could not be read when it was picked: tried again as a stroke begins.
+        private void ReadAgain()
+        {
+            if (!_unread || _spotId == null) return;
+            PaintSet read = Load(_spotId);
+            if (_unread) return;
+            _spotSet = read;
+            _savedVersion = read.Version;
+            _draw.Source = Current;
+        }
+
         private string PathFor(string id)
         {
             return Path.Combine(_folder, PaintSet.FileNameFor(id));
         }
 
+        private bool _unread;   // the spot's file stands but could not be read: never written over
+
         private PaintSet Load(string id)
         {
             string path = PathFor(id);
+            _unread = false;
             try
             {
-                string recovered = SafeFile.Recover(path);
+                string recovered = SafeFile.RecoverToRead(path);
                 if (recovered.Length > 0) Ctx.Log.LogInfo("Paint: " + recovered + " (" + path + ")");
                 if (!File.Exists(path)) return new PaintSet();
                 int bad;
@@ -317,6 +333,7 @@ namespace ForestOverlay.Modules
             }
             catch (Exception ex)
             {
+                _unread = true;
                 Ctx.Log.LogWarning("Paint: could not read " + path + ": " + ex.Message);
                 return new PaintSet();
             }
@@ -329,9 +346,10 @@ namespace ForestOverlay.Modules
             string path = PathFor(_spotId);
             try
             {
+                if (_unread) throw new IOException("this spot's paint file could not be read");
                 if (_spotSet.Count == 0)
                 {
-                    if (File.Exists(path)) File.Delete(path);
+                    SafeFile.Delete(path);
                 }
                 else
                 {

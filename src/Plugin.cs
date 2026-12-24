@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.490";
+        public const string PluginVersion = "0.24.501";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -108,12 +108,14 @@ namespace ForestOverlay
                 {
                     Logger.LogWarning("ModAPI: its Assembly-CSharp is not repaired this launch (the patcher was just installed) - overlay off until the game is restarted.");
                     _notice.Show(NoticeKind.Waits, ModApiWhat, ModApiWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
                 if (modApi == ModApi.Repair.Failed)
                 {
                     Logger.LogError("ModAPI: the patcher could not repair its Assembly-CSharp (see the 'ModAPI fix:' line above) - overlay off.");
                     _notice.Show(NoticeKind.NotDone, ModApiFailedWhat, ModApiFailedWhy, 20f);
+                    ForgetNewInstall();
                     return;
                 }
 
@@ -209,6 +211,16 @@ namespace ForestOverlay
             }
         }
 
+        // A new install that stopped before its modules (ModAPI) wrote only a
+        // default config: gone again, so the restart is still its first launch
+        // and not an update (no "NEW LOOK", no practice file fetched unasked).
+        private void ForgetNewInstall()
+        {
+            if (PracticePack.InstallExisted) return;
+            try { File.Delete(Config.ConfigFilePath); }
+            catch (Exception ex) { Logger.LogWarning("Could not put the new config file off to the next launch: " + ex.Message); }
+        }
+
         // ------------------------------------------------------------------
         // The whole registration surface. Adding a feature is one line.
         // ------------------------------------------------------------------
@@ -219,6 +231,7 @@ namespace ForestOverlay
         // is not loaded (T-0474; src/Practice/PracticePack.cs).
         private static void BuildModules(ModuleHost host, IModulePack pack)
         {
+            host.Register(ModuleKind.Core, () => new CommandLineModule());  // the typed command line (T-1441); before the window, so it reads its keys first
             host.Register(ModuleKind.Core, () => new MainWindowModule());   // the shell every tab lives in
             host.Register(ModuleKind.Core, () => new UpdateModule());       // info-only
             host.Register(ModuleKind.Core, () => new SettingsModule());     // info-only
@@ -233,7 +246,7 @@ namespace ForestOverlay
 #endif
             host.RegisterPack(pack, PackSlot.AfterCollectibles);            // debug views, practice, savestates
             host.Register(ModuleKind.Core, () => new RunTimerModule());     // the timer of record: attempts, splits panel, HUD run values (before PracticeRunModule, its listener)
-            host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its Restart button is practice's)
+            host.Register(ModuleKind.Core, () => new RunResultsModule());   // the results panel after a run (Core, T-0526; its RESTART and WATCH keys are practice's)
             host.RegisterPack(pack, PackSlot.AfterRunResults);              // practice runs
             host.Register(ModuleKind.Core, () => new DeathReloadModule());  // Settings > DEATHS: Reload save on death (Race: Automatically restart attempt on death)
 #if DEV
@@ -705,7 +718,7 @@ namespace ForestOverlay
             float x = HudLines.Clamp(_hudDragging ? _hudDragX : ui.PosX(s.X), colW, ui.VW);
             float y = HudLines.Clamp(_hudDragging ? _hudDragY : ui.PosY(s.Y), colH, ui.VH);
             Rect col = new Rect(x, y, colW, colH);
-            s.CornerNow = HudSnap.CornerAt(x, y, colW, ui.VW, 8f);
+            s.CornerNow = HudSnap.CornerAt(x, y, _hudDragging ? float.NaN : s.X, _hudDragging ? float.NaN : s.Y, colW, ui.VW, 8f);
 
             if (_mainWindow == null) _mainWindow = _host.Find<MainWindowModule>();
             Rect blocked = _mainWindow != null ? s.Virtual(_mainWindow.ScreenRect) : new Rect();

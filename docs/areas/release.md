@@ -67,7 +67,8 @@ build again before a bridge test, e2e or the post-release smoke
 `irm https://forest.deter.cloud/install.ps1 | iex` (T-0529; the script lives
 in the site, docs/website.md *The installer*): BepInEx 5.4 + the latest run
 file and practice file in one step (the practice file is optional: a failed
-download only warns, T-0474). The README leads with it.
+download only warns, T-0474), plus the update patcher, taken out of the run
+file (T-1280). The README leads with it.
 
 ## How updates work
 
@@ -211,9 +212,15 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   once, game closed.
 - **Installs older than v0.16.2 cannot download updates**; older than
   v0.19.2 can hit the post-release 404 (click Download again later).
-- **With ModAPI** (e.g. UltimateCheatmenu), the first launch after
-  installing or updating the plugin shows "ModAPI found. Restart the game
-  once" and keeps the overlay off; from the next launch both run.
+- **With ModAPI** (e.g. UltimateCheatmenu), an install by hand (the DLL
+  alone) shows "MODAPI FOUND, restart the game once" on the first launch and
+  keeps the overlay off; from the next launch both run. The site's installer
+  places the patcher itself, so it needs no restart (T-1280).
+- **"Game already running" from Steam after a restart to install**: Steam
+  still counts the closed game. Up to v0.24.499 the game came back about
+  two minutes later and could show empty save slots; close Steam, open it
+  again and start the game from it. Fixed by T-1750 (docs/game-notes.md
+  *Restarting the game from inside it*).
 - `gh` is not installed on this machine: release pages cannot be edited
   from here. CI writes every release's notes from `CHANGELOG.md`.
 

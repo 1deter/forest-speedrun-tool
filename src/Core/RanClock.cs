@@ -20,6 +20,10 @@ namespace ForestOverlay.Core
         private static float _now;
         private static int _frame = -1;
 
+        /// Below 1 while a replay runs the game slower (Game/WorldPace,
+        /// T-1216): the game's own waits take that much longer then.
+        public static float Rate = 1f;
+
         public static float Now
         {
             get { Tick(); return _now; }
@@ -30,7 +34,7 @@ namespace ForestOverlay.Core
             int frame = Time.frameCount;
             if (frame == _frame) return;
             _frame = frame;
-            if (Time.timeScale > 0f) _now += Time.unscaledDeltaTime;
+            if (Time.timeScale > 0f) _now += Time.unscaledDeltaTime * Rate;
         }
     }
 }

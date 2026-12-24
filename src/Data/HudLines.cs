@@ -144,8 +144,10 @@ namespace ForestOverlay.Data
             Off("practice", "Prac", "ShowPracticeStatus", "Practice messages",
               "The last practice action's result (teleport, restart, save)."),
             // The clock only (author, 2026-10-14, T-0336): it sits in the
-            // splits panel by default and shows here when popped out.
-            L("runtimer", "Run", "ShowRunTimer", "Run timer",
+            // splits panel by default and shows here when popped out. Off on a
+            // fresh install: nothing stands under the title line until the
+            // runner ticks it (author, 2026-12-23, T-0928).
+            Off("runtimer", "Run", "ShowRunTimer", "Run timer",
               "The run's clock, when the splits panel is off (it holds the clock while on)."),
             Off("runtimer", "Delta", "ShowRunDelta", "Live delta",
               "Ahead (-) or behind (+) right now. A dash off the comparison's path."),
@@ -339,18 +341,6 @@ namespace ForestOverlay.Data
         }
 
         // --- formatting -------------------------------------------------
-
-        /// One HUD line. Normal: the label padded to a column (today's
-        /// look). Compact: the label and the value with one space, and
-        /// a label-less line (pinned items) without its indent.
-        public static string Pair(string label, string value, bool compact)
-        {
-            if (label == null) label = "";
-            if (value == null) value = "";
-            if (!compact) return label.PadRight(7) + value;
-            if (label.Length == 0) return value.Trim();
-            return label + " " + value.Trim();
-        }
 
         /// The same in both forms since T-0603 (Compact had "FO v", a name
         /// the author dropped); the tool's full name since T-0709.

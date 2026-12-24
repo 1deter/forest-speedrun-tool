@@ -24,15 +24,20 @@ namespace ForestOverlay.Modules
         private readonly Func<int> _finishedRuns;
         private readonly Action<string> _log;     // main thread only (TakeResult), never the worker
 
-        private string _categoryId = "";
-        private OwnRunData _data;            // for _categoryId
-        private int _dataFinished = -1;
+        // One entry a category: the category list asks for all of them, over and over.
+        private sealed class Entry
+        {
+            public OwnRunData Data;
+            public int Finished;             // FinishedRuns when it was read (-2: read again)
+            public bool Failed;
+        }
+
+        private readonly Dictionary<string, Entry> _entries = new Dictionary<string, Entry>();
         private bool _reading;
         private OwnRunData _result;          // the worker's answer, under _gate
         private string _resultFor = "";
         private int _resultFinished;
         private string _resultError = "";
-        private string _failedFor = "";         // the category whose last read failed ("" none)
         private readonly object _gate = new object();
 
         /// `previousId`: the runner's id before the move (T-0478), or null.
@@ -51,7 +56,11 @@ namespace ForestOverlay.Modules
 
         /// The last read of this category's attempt files failed: its numbers
         /// are empty because they could not be read, not because there are none.
-        public bool Failed(string categoryId) { return categoryId != null && categoryId == _failedFor && categoryId == _categoryId; }
+        public bool Failed(string categoryId)
+        {
+            Entry e;
+            return categoryId != null && _entries.TryGetValue(categoryId, out e) && e.Failed;
+        }
 
         /// Take the worker's answer. Call it once per frame, from Tick: the
         /// answer then never lands between a frame's Layout and Repaint
@@ -67,12 +76,15 @@ namespace ForestOverlay.Modules
             int finished = _finishedRuns != null ? _finishedRuns() : 0;
 
             OwnRunData own = _loaded != null ? _loaded(categoryId) : null;
+            Entry e;
+            _entries.TryGetValue(categoryId, out e);
             if (own != null)
             {
-                _categoryId = categoryId; _data = own; _dataFinished = finished;
+                if (e == null) { e = new Entry(); _entries[categoryId] = e; }
+                e.Data = own; e.Finished = finished; e.Failed = false;
                 return own;
             }
-            if (categoryId == _categoryId && _data != null && _dataFinished == finished) return _data;
+            if (e != null && e.Finished == finished) return e.Data;
             if (!_reading)
             {
                 _reading = true;
@@ -81,12 +93,14 @@ namespace ForestOverlay.Modules
                 string previous = _previousId != null ? _previousId() : null;
                 ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, previous, at); });
             }
-            // The last answer, even for another category, is not shown as this one's.
-            return categoryId == _categoryId ? _data : null;
+            return e != null ? e.Data : null;   // this category's last numbers until the new ones are in
         }
 
         /// Read again at the next Get (the tab opened, a run was deleted).
-        public void Invalidate() { _dataFinished = -2; }
+        public void Invalidate()
+        {
+            foreach (KeyValuePair<string, Entry> e in _entries) e.Value.Finished = -2;
+        }
 
         private void TakeResult()
         {
@@ -96,11 +110,8 @@ namespace ForestOverlay.Modules
             lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; error = _resultError; _result = null; }
             if (r == null) return;
             _reading = false;
-            _failedFor = error.Length > 0 ? forId : "";
             if (error.Length > 0 && _log != null) _log(forId + " - " + error);
-            _categoryId = forId;
-            _data = r;
-            _dataFinished = finished;
+            _entries[forId] = new Entry { Data = r, Finished = finished, Failed = error.Length > 0 };
         }
 
         private void Read(string categoryId, string runner, string previous, int finished)
@@ -109,7 +120,7 @@ namespace ForestOverlay.Modules
             string error = "";
             try
             {
-                List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId));
+                List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId), false);
                 List<Attempt> own = new List<Attempt>();
                 for (int i = 0; i < all.Count; i++)
                     if (AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) own.Add(all[i]);

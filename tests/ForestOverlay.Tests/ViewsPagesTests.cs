@@ -16,6 +16,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheRowNeedsTwoPages()
+        {
+            Assert.False(ViewsPages.RowShown(false, false));
+            Assert.True(ViewsPages.RowShown(true, false));
+            Assert.True(ViewsPages.RowShown(false, true));
+        }
+
+        [Fact]
         public void Resolve_FallsBackToWorld()
         {
             Assert.Equal(ViewsPages.World, ViewsPages.Resolve(ViewsPages.Replay, true, false));
@@ -39,7 +47,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("", ViewsPages.HiddenReason(true, true, 1));
             Assert.Equal("", ViewsPages.HiddenReason(false, false, 2));
             Assert.Equal("Colliders and triggers off: nothing to hide.", ViewsPages.HiddenReason(false, false, 0));
-            Assert.Equal("No names hidden.", ViewsPages.HiddenReason(true, false, 0));
+            Assert.Equal("Nothing hidden.", ViewsPages.HiddenReason(true, false, 0));
         }
     }
 }

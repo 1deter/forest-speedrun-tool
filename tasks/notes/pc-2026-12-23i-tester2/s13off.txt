@@ -1,0 +1,22 @@
+  ok    slot 5 loaded in 31 s
+  129 kinds
+  14 kinds, 14 with a place
+clock running
+  Platform placed        0 frame(s) of 12 ms or more 
+  Platform finished      1 frame(s) of 12 ms or more: 27 ms  
+  LogCabin placed        0 frame(s) of 12 ms or more 
+  LogCabin finished      2 frame(s) of 12 ms or more: 42 ms , 13 ms  
+  Cross placed           0 frame(s) of 12 ms or more 
+  Cross finished         1 frame(s) of 12 ms or more: 28 ms  
+  Shelter placed         0 frame(s) of 12 ms or more 
+  Shelter finished       2 frame(s) of 12 ms or more: 33 ms , 30 ms  
+  Table placed           0 frame(s) of 12 ms or more 
+  Table finished         1 frame(s) of 12 ms or more: 27 ms  
+  Bed placed             0 frame(s) of 12 ms or more 
+  Bed finished           1 frame(s) of 12 ms or more: 27 ms  
+  cabin hit 1            1 frame(s) of 12 ms or more: 50 ms  
+  cabin hit 2            1 frame(s) of 12 ms or more: 40 ms  
+  cabin hit 3            1 frame(s) of 12 ms or more: 39 ms  
+  nothing                0 frame(s) of 12 ms or more 
+  first run: 0 buildings, 0 meshes; 0 readings, 0.000 ms each, worst 0.000 ms, 0 over 0.5 ms; sweep 50 m
+C:\Users\user\AppData\Local\Temp\claude\s\912636940942\scratchpad\s13off-202243

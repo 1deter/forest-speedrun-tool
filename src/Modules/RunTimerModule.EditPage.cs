@@ -109,7 +109,12 @@ namespace ForestOverlay.Modules
         private int DeltaDecimalsNow() { return Mathf.Clamp(DeltaDecimals.Value, 0, 3); }
         private void SetDeltaDecimals(int dd) { if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; } }
         private float OpacityNow() { return Opacity; }
-        private GUIContent OpacityShownNow() { return _opacityText; }
+        private GUIContent OpacityShownNow()
+        {
+            int op = Mathf.RoundToInt(Opacity * 100f);   // worded here, not where the page draws: the command line reads it from anywhere
+            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op + "%"; }   // the mock reads 62% (T-0895)
+            return _opacityText;
+        }
         private void SetOpacity(float op)
         {
             // Written half a second after the last move (FlushSplitSettings).
@@ -174,7 +179,7 @@ namespace ForestOverlay.Modules
             bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
             GUI.enabled = wasEnabled;
             UiKit.Hint(new Rect(0f, ldY, w, y - ldY), LiveDeltaTip);
-            if (!fits) y += UiText.Draw(18f, y, w - 18f, LiveDeltaNeedsText) + 4f;
+            if (!fits) y += EditRows.Note(18f, y, w - 18f, LiveDeltaNeedsText, false) + 4f;
             if (ld != _liveDeltaCfg.Value)
             {
                 _liveDeltaCfg.Value = ld;
@@ -279,7 +284,7 @@ namespace ForestOverlay.Modules
                 Rect p = _panelDrawn.width > 0f ? _panelDrawn : new Rect(ui.VW - 320f, 140f, 300f, 200f);
                 float y = p.yMax + 6f;
                 if (y > ui.VH - 60f) y = Mathf.Max(0f, p.y - 60f);
-                widgets.Detach(line, ui.ToRefX(p.x), ui.ToRefY(y), 2f);
+                widgets.DetachAt(line, p.x, y, 2f);
             }
             Ctx.Log.LogInfo("Splits panel: run timer on its own (the HUD's Run timer value).");
         }

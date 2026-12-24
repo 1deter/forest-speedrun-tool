@@ -24,7 +24,6 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
-        private AnimReader _animReader;
         private ArmsReplica _arms;
         private Attempt _armsFor;
         private bool _armsFailed;      // no copy until the next placement or replay
@@ -78,16 +77,27 @@ namespace ForestOverlay.Modules
             _arms.SetHeld(NoHeld);      // not the last run's, nor what the player held at the copy
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
+            _arms.UseView(null);
+            _arms.UseBook(null);
+            _arms.UseFx(null);
+            _arms.UseLook(null);
+            _arms.UseUpgrades(null);
+            _arms.PlaceLamp(Vector3.zero, Quaternion.identity, default(ScreenFxState), false);
             AnimTrack an = src.Anim;
             if (an == null || !an.HasPose) return;
             _armsHashes = new int[an.Floats.Length];
             for (int i = 0; i < _armsHashes.Length; i++) _armsHashes[i] = Animator.StringToHash(an.Floats[i]);
             _poseLayers = new AnimLayerState[an.Layers];
             _poseFloats = new float[an.Floats.Length];
+            _arms.UseBook(_replayBookCfg.Value ? src.Menus : null);
             if (bare) return;
             System.Collections.Generic.List<int> ids = new System.Collections.Generic.List<int>();
             an.AllHeldIds(ids);
             _arms.Prepare(ids);   // one hitch now, not mid-replay
+            _arms.UseFx(an.Fx);
+            _arms.UseLook(an.Look);
+            _arms.UseUpgrades(an.Upgrades);
+            _arms.UseView(an.View);
         }
 
         private void DestroyArms()
@@ -145,7 +155,7 @@ namespace ForestOverlay.Modules
 
         /// The ghost as the player's model at `t`, seen from outside. False:
         /// no copy (the caller draws the wire figure).
-        private bool ShowFigure(Attempt src, float t, Vector3 position, float yaw)
+        private bool ShowFigure(Attempt src, float t, Vector3 position, float yaw, float pitch)
         {
             if (src == null) return false;
             // Never built in the middle of a run: that is the hitch.
@@ -171,8 +181,11 @@ namespace ForestOverlay.Modules
                 if (t != _figureT) _arms.Walk(overall, forward, side, dt);
                 _figureT = t;
             }
+            ScreenFxState screen = src.Screen != null ? src.Screen.At(t) : default(ScreenFxState);
+            Quaternion look = Quaternion.Euler(pitch, yaw, screen.Roll);
+            _arms.PlaceLamp(_arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake), look, screen, false);
             // Its torch lights a replay as it did the run, never the runner's own world.
-            _arms.Look.Set(true, opacity, _camOn);
+            _arms.Look.Set(true, _camOn);
             return true;
         }
 
@@ -181,6 +194,7 @@ namespace ForestOverlay.Modules
         {
             AnimTrack an = src.Anim;
             float yaw;
+            if (an != null) t = an.FromFirst(t);
             if (an == null || !an.HasPose || !an.PoseAt(t, _poseLayers, _poseFloats, out yaw)) return false;
             _arms.Place(position, yaw);
             _arms.PoseLayers(_poseLayers, _armsHashes, _poseFloats);
@@ -190,20 +204,28 @@ namespace ForestOverlay.Modules
                 _armsHeldIdx = held;
                 _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
             }
+            _arms.Fx.Recorded = ReferenceEquals(_soundsFor, src) ? src.Sounds : null;
+            _arms.Dress.Show(t);
+            _arms.Book.Show(t);
+            _arms.Upgrades.Show(t);
+            _arms.View.Show(t, position, _camOn, _clock.Paused);
+            _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }
 
         /// First person: the copy posed at the clock's time; the camera goes
         /// to its head. False when the run has no recorded arms (then the view
         /// is the plain first person) or there is no copy.
-        private bool TickArms(GhostPose g, ref CamPose target)
+        private bool TickArms(GhostPose g, ScreenFxState screen, ref CamPose target)
         {
             Attempt src = Watched;
             if (src == null || src.Anim == null || !src.Anim.HasPose || !EnsureArms(src)) { HideFigure(); return false; }
             _arms.Show(true);
-            if (!PoseArms(src, _clock.T, g.P)) { HideFigure(); return false; }
-            _arms.Look.Set(false, 1f, true);
-            target.Position = _arms.EyeAt(Quaternion.Euler(target.Pitch, target.Yaw, 0f));
+            if (!PoseArms(src, _clock.T, g.Body)) { HideFigure(); return false; }
+            _arms.Look.Set(false, true);
+            Quaternion look = Quaternion.Euler(target.Pitch, target.Yaw, screen.Roll);
+            target.Position = src.Screen != null ? _arms.EyeAt(look, ScreenFxTrack.Rest + screen.Shake) : _arms.EyeAt(look);
+            _arms.PlaceLamp(target.Position, look, screen, true);
             return true;
         }
     }

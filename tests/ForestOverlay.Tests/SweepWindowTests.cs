@@ -27,6 +27,15 @@ namespace ForestOverlay.Tests
             Assert.False(w.WasPreQueued(8));
         }
 
+        [Theory]
+        [InlineData(true, true, true)]
+        [InlineData(true, false, false)]
+        [InlineData(false, true, false)]
+        public void OnlyACaveEntrysSweepIsSkippedAndOnlySwitchedOn(bool on, bool inCaves, bool skips)
+        {
+            Assert.Equal(skips, SweepWindow.SkipsEntry(on, inCaves));
+        }
+
         [Fact]
         public void PassesAfterClose()
         {

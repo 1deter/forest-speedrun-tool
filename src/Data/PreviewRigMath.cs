@@ -84,7 +84,7 @@ namespace ForestOverlay.Data
         {
             x = (ux - 0.5f) * 30f;
             z = (1f - uy) * 34f;
-            y = 0.12f;
+            y = GhostBody.LineAbove;   // the live lines' height over the feet
         }
 
         /// The sample path point `i` (the compared run) in metres.
@@ -152,7 +152,7 @@ namespace ForestOverlay.Data
         public const float HandTurn = 11f;
 
         /// The sample's houses and path are for a body ReplayCamera.DefaultHeight tall; the
-        /// game's is GhostBody.Height: the figure, and the chase behind it, are scaled by this.
+        /// game's is GhostBody.Height: the figure, and the third person behind it, are scaled by this.
         public const float FigureScale = ReplayCamera.DefaultHeight / GhostBody.Height;
 
         /// A fixed viewpoint: position and the point looked at.
@@ -166,9 +166,9 @@ namespace ForestOverlay.Data
             px = 0f; py = 9f; pz = -12f; tx = 0f; ty = 0f; tz = 10f;
         }
 
-        /// The replay's camera in the sample by its view (ReplayView as an int: 0 chase, 1 first
-        /// person, 2 trajectory, 3 free): the real chase and first-person poses of Data/ReplayCamera
-        /// for the sample ghost; the other two are fixed places. Angles are ReplayCamera's pitch
+        /// The replay's camera in the sample by its view (ReplayView as an int: 0 first
+        /// person, 1 third person, 2 free cam): the real first-person (Data/ReplayCamera) and
+        /// third-person (Data/OrbitView) poses for the sample ghost; the free cam is a fixed place. Angles are ReplayCamera's pitch
         /// (down positive) and yaw.
         public static void ReplayView(int view, out float px, out float py, out float pz, out float pitch, out float yaw)
         {
@@ -176,12 +176,13 @@ namespace ForestOverlay.Data
             PathPoint(ViewsPreviewMath.GhostAt, out gx, out gy, out gz);
             GhostPose g;
             g.P = new UnityEngine.Vector3(gx, 0f, gz);
+            g.Lag = UnityEngine.Vector3.zero;
             g.Yaw = GhostYaw();
             g.Pitch = 0f;
             g.Eye = ReplayCamera.DefaultEye;
             g.HasLook = false;
             CamPose c;
-            if (view == 1)
+            if (view == ReplayLook.FirstPerson)
             {
                 float tx, ty, tz;
                 PathPoint(FirstPersonAt, out gx, out gy, out gz);
@@ -191,13 +192,7 @@ namespace ForestOverlay.Data
                 g.Pitch = FirstPersonPitch;
                 c = ReplayCamera.FirstPerson(g);
             }
-            else if (view == 2)
-            {
-                c.Position = new UnityEngine.Vector3(gx - 14f, 11f, gz - 4f);
-                c.Pitch = 0f; c.Yaw = 0f;
-                ReplayCamera.LookAt(c.Position, new UnityEngine.Vector3(gx + 3f, 0f, gz + 6f), ref c.Pitch, ref c.Yaw);
-            }
-            else if (view == 3)
+            else if (view == ReplayLook.Free)
             {
                 c.Position = new UnityEngine.Vector3(gx + 9f, 5f, gz - 10f);
                 c.Pitch = 0f; c.Yaw = 0f;
@@ -205,9 +200,9 @@ namespace ForestOverlay.Data
             }
             else
             {
-                // The real chase around the body's middle, at the sample's scale.
+                // Third person zoomed out so that the whole ghost shows (it opens closer), around the body's middle, at the sample's scale.
                 g.P.y = GhostBody.FeetBelow * FigureScale;
-                c = ReplayCamera.Chase(g);
+                c = OrbitView.At(g.P, OrbitView.DefaultPitch, g.Yaw, OrbitView.DefaultDistance);
                 c.Position = g.P + (c.Position - g.P) * FigureScale;
             }
             px = c.Position.x; py = c.Position.y; pz = c.Position.z;
@@ -243,8 +238,9 @@ namespace ForestOverlay.Data
     /// The Replay page's settings as the preview reads them.
     public sealed class ReplayLook
     {
+        public const int FirstPerson = (int)ReplayView.FirstPerson, ThirdPerson = (int)ReplayView.ThirdPerson, Free = (int)ReplayView.Free;
         public int View;                        // ReplayView as an int
-        public bool Figure, Buildings, Events;
+        public bool Figure, Buildings, Events, Line;
         public float Opacity = 0.8f;
     }
 }

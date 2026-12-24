@@ -50,7 +50,7 @@ namespace ForestOverlay.Modules
                 string v = _lineBehindCfg == null ? null : _lineBehindCfg.Value;
                 for (int i = 0; i < BehindNames.Length; i++)
                     if (string.Equals(v, BehindNames[i], System.StringComparison.OrdinalIgnoreCase)) return i;
-                return 0;
+                return 1;   // an unknown value: the default, Faint (T-1149)
             }
         }
 
@@ -60,10 +60,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipGhost = new GUIContent(
             "Where the comparison run was at this run's time. The replay camera always shows it.");
         private static readonly GUIContent TipReplayOpacity = new GUIContent(
-            "The ghost, the replay's buildings and markers, and the comparison line while you watch it.");
+            "The marker ghost, placed blueprints, event markers and the run's line. The figure and finished buildings are always solid.");
         private static readonly GUIContent TipLineOpacity = new GUIContent("This run's line, the comparison's and the red one.");
         private static readonly GUIContent TipKeepDone = new GUIContent("On: the line of the run just finished stays drawn until the next run starts.");
-        private static readonly GUIContent TipOwnLive = new GUIContent("Draw your own line as you run. Off: it is hidden until the run ends.");
+        private static readonly GUIContent TipOwnLive = new GUIContent("Draws your line while you run. Off: only the finished run's line shows (needs Keep after finish).");
         private static readonly GUIContent TipLineWidth = new GUIContent("How thick the run lines and the ghost are drawn, in pixels on a 1080p screen.");
 
         private float LineOpacity { get { return _lineOpacityNow >= 0f ? _lineOpacityNow : _lineOpacity.Value; } }
@@ -79,14 +79,24 @@ namespace ForestOverlay.Modules
             _ghostCfg = ctx.Config.Bind("Runs", "Ghost", _showLinesCfg.Value,
                 "Draw the comparison run's ghost during a run (the replay camera always shows it).");
             _replayOpacity = ctx.Config.Bind("Runs", "ReplayOpacity", 1f,
-                "The ghost, the replay's buildings and markers, and the comparison line while the replay camera plays, 0.1 to 1. Below 1 the ghost and the finished buildings are tinted blue, the rest is fainter.");
+                "The marker ghost, the replay's blueprints and markers, and the comparison line while the replay camera plays, 0.1 to 1. The player figure and the finished buildings are always solid, in their own colours.");
             _lineAheadOn = ctx.Config.Bind("Runs", "RunLineAheadOnly", false,
                 "Draw only the next RunLineAheadSeconds of the comparison line, from where its ghost is.");
             _lineAhead = ctx.Config.Bind("Runs", "RunLineAheadSeconds", 5f, "How far ahead the comparison line reaches with RunLineAheadOnly (1-60 s).");
             _lineWidth = ctx.Config.Bind("Runs", "RunLineWidth", 3f,
                 "Run lines' and the ghost's width in pixels on a 1080p screen (scaled with the screen's height), 1-8.");
-            _lineBehindCfg = ctx.Config.Bind("Runs", "RunLineBehind", "Hidden",
+            _lineBehindCfg = ctx.Config.Bind("Runs", "RunLineBehind", ForestOverlay.Data.RunLineRules.BehindDefault,
                 "Run lines behind plants, rocks and the ground: Hidden (depth-tested), Faint (the hidden parts at a third of the opacity) or Through (drawn fully through).");
+            // Hidden was the default until T-1149 (lines at the feet vanished in tall grass): a value still on it moves once.
+            ConfigEntry<bool> behindMoved = ctx.Config.Bind("Runs", "RunLineBehindMoved", false,
+                "Set once the run lines' old Behind scenery default (Hidden) was moved to the new one (Faint); leave it.");
+            string behindNext = ForestOverlay.Data.RunLineRules.MoveOldBehind(_lineBehindCfg.Value, behindMoved.Value);
+            if (!behindMoved.Value) behindMoved.Value = true;
+            if (behindNext != _lineBehindCfg.Value)
+            {
+                _lineBehindCfg.Value = behindNext;
+                ctx.Log.LogInfo("Run lines: Behind scenery moved from the old default Hidden to " + behindNext + ".");
+            }
             _lineBySpeedCfg = ctx.Config.Bind("Runs", "RunLineBySpeed", false,
                 "Colour the comparison line along its length by the speed it was run at (green fast, amber, red slow) instead of one colour.");
             _markFieldsCfg = ctx.Config.Bind("Runs", "RunLineCheckpoints", MarkSpec.Default,

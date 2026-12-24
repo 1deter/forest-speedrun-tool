@@ -12,10 +12,18 @@ namespace ForestOverlay.Tests
         [Fact]
         public void Edit_hud_never_darkens_the_game()
         {
-            Assert.False(WindowRects.Backing(true, WindowMode.Edit));
-            Assert.True(WindowRects.Backing(true, WindowMode.Normal));
-            Assert.True(WindowRects.Backing(true, WindowMode.Ask));
-            Assert.False(WindowRects.Backing(false, WindowMode.Normal));
+            Assert.False(WindowRects.Backing(true, WindowMode.Edit, true));
+            Assert.False(WindowRects.Backing(false, WindowMode.Edit, true));
+            Assert.True(WindowRects.Backing(true, WindowMode.Normal, true));
+            Assert.False(WindowRects.Backing(false, WindowMode.Normal, true));
+        }
+
+        [Fact]
+        public void TheQuestionDarkensTheWorldHoweverItGotThere()
+        {
+            Assert.True(WindowRects.Backing(true, WindowMode.Ask, true));
+            Assert.True(WindowRects.Backing(false, WindowMode.Ask, true));    // opened at the title, then a save loaded
+            Assert.False(WindowRects.Backing(false, WindowMode.Ask, false));  // the title, a loading screen
         }
 
         // Walks the way DrawPanel does: switch, then place what has no rect yet.
@@ -50,7 +58,7 @@ namespace ForestOverlay.Tests
         {
             WindowRects w = new WindowRects();
             WinRect r = Step(w, Normal, false, true, Dialog);
-            r.X = 350f;                                   // dragged
+            r.X = 350f;                                   // placed again
             r = Step(w, r, true, true, EditR);
             Assert.Equal(EditR, r);
             r = Step(w, r, false, true, Dialog);          // edit ends, still unanswered
@@ -86,12 +94,24 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheQuestionIsCentredOnANewScreenAndKeepsItsPlaceWhenARowGoes()
+        public void InPlayTheQuestionIsCentred()
         {
-            WinRect dragged = new WinRect(350f, 210f, 440f, 150f);
-            Assert.Equal(new WinRect(350f, 210f, 440f, 120f), WindowRects.Question(dragged, false, false, 1024f, 300f, 440f, 120f));
-            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(dragged, false, true, 1024f, 300f, 440f, 150f));
-            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(new WinRect(0f, 0f, 0f, 0f), true, false, 1024f, 300f, 440f, 150f));
+            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(1024f, 300f, 440f, 150f, 0f));
+        }
+
+        // T-0938: the first-start box at the title, in 1080 p pixels (the menu ends at 509)
+        [Theory]
+        [InlineData(1920f, 580f)]    // 16:9: centred, as the mock
+        [InlineData(2560f, 900f)]    // wider: centred
+        [InlineData(1728f, 533f)]    // 16:10: 484 centred, so just clear of the menu
+        [InlineData(1440f, 533f)]    // 4:3: still on screen
+        [InlineData(1200f, 428.75f)]    // too narrow to clear it: as far right as the screen lets it
+        public void TheQuestionMovesRightOnlyWhereItCoversTheTitleMenu(float screenW, float x)
+        {
+            float u = EditHudLayout.Unit1080, h = 1080f / u;
+            WinRect r = WindowRects.Question(screenW / u, 300f, AskBoxLayout.Width, 150f, AskBoxLayout.TitleMenuRight(h));
+            Assert.InRange(r.X * u, x - 0.1f, x + 0.1f);
+            Assert.True(r.X + r.W <= screenW / u);
         }
     }
 }

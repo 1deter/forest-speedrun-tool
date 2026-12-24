@@ -93,13 +93,32 @@ namespace ForestOverlay.Modules
         private void FreeSplit()
         {
             if (FreeKeyRefused("split")) return;
-            if (Free.Split()) Ctx.Log.LogInfo("Free timer: split " + (Free.FirstNumber + Free.SplitCount - 1) + " at " + Clock(Free.Elapsed, 2) + ".");
+            if (!Free.Split()) return;
+            Ctx.Log.LogInfo("Free timer: split " + (Free.FirstNumber + Free.SplitCount - 1) + " at " + Clock(Free.Elapsed, 2) + ".");
+            SayFreeSplit("SPLIT");
         }
 
         private void FreeUndoSplit()
         {
             if (FreeKeyRefused("undo split")) return;
-            if (Free.UndoSplit()) Ctx.Log.LogInfo("Free timer: last split taken back.");
+            if (Free.SplitCount == 0) return;
+            string line = FreeSplitText();   // the one taken back
+            if (!Free.UndoSplit()) return;
+            Ctx.Log.LogInfo("Free timer: last split taken back.");
+            if (Look == TimerLook.ClockOnly) Ctx.Notice.Repeat("SPLIT UNDONE", line);
+        }
+
+        // The Clock only look draws no split rows, so the key's answer is a short notice (I-0147).
+        private void SayFreeSplit(string what)
+        {
+            if (Look == TimerLook.ClockOnly) Ctx.Notice.Repeat(what, FreeSplitText());
+        }
+
+        private string FreeSplitText()
+        {
+            int i = Free.SplitCount - 1, number = Free.FirstNumber + i, dec = TimeDecimals.Value;
+            float seg = Free.SegmentAt(i);
+            return NoticeRules.FreeSplitLine(number, Clock(Free.SplitAt(i), dec), float.IsNaN(seg) || number == 1 ? "" : Clock(seg, dec));
         }
 
         /// At the splits panel's place, in its look: a title, the splits
@@ -113,7 +132,7 @@ namespace ForestOverlay.Modules
             int rows = Free.SplitCount;
             bool clockOnly = look == TimerLook.ClockOnly;
             float h = clockOnly ? TimerH + 8f : PadTop + TitleH + 6f + rows * RowH + TimerH + 6f;
-            float px = HudUi.PosX(_panelX.Value), py = HudUi.PosY(_panelY.Value);
+            float px = HudUi.PosX(_panelX.Value, w), py = HudUi.PosY(_panelY.Value);
             float x = px < 0f ? HudUi.VW - w - RightMargin : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
             float y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             GUIStyle st = Free.Running ? _timerStyle : _timerGrey;

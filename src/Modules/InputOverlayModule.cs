@@ -136,9 +136,19 @@ namespace ForestOverlay.Modules
             widgets.RegisterProfileEntry(_pitchCfg, delegate (object v) { _pitchPending = false; _pitchNow = -1f; _pitchCfg.Value = (float)v; }, ProfileUnit.Size);
             widgets.RegisterProfileEntry(_opacityCfg, delegate (object v) { _opacityPending = false; _opacityNow = -1f; _opacityCfg.Value = (float)v; });
             widgets.RegisterProfileEntry(_colourCfg, null);
-            widgets.RegisterProfileEntry(_xCfg, null, ProfileUnit.X);
+            widgets.RegisterProfileX(_xCfg, StoredWidth);
             widgets.RegisterProfileEntry(_yCfg, null, ProfileUnit.Y);
             widgets.RegisterProfileEntry(_layoutCfg, null, ProfileUnit.InputTiles);
+        }
+
+        // The block's width in a profile file, by the keys and the size stored there.
+        private float StoredWidth(HudProfile p)
+        {
+            float pitch;
+            if (!float.TryParse(p.Get("Inputs.KeySize"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pitch)) pitch = KeyBlock.Pitch;
+            string keys = p.Get("Inputs.Keys");
+            KeyBlock block = InputKeyList.IsUnset(keys) ? _block : KeyBlock.Build(InputKeyList.Parse(keys), p.Get("Inputs.MouseButtons") != "false");
+            return block.IsEmpty ? 0f : block.WidthAt(KeyBlock.ClampPitch(pitch));
         }
 
         private bool Editing { get { return Host != null && Host.Hud.Widgets != null && Host.Hud.Widgets.Editing; } }
@@ -239,6 +249,7 @@ namespace ForestOverlay.Modules
                 _capturing = false;
                 if (_status.text.Length > 0) _status.text = "";   // a closed Edit HUD forgets its message
             }
+            else if (_capturing && !Host.Hud.Widgets.IsPicked(this)) _capturing = false;   // its page was left: the next key is not for the block
             if (_capturing) Host.Hotkeys.HoldCapture();
             if (_namesCfg.Value) GameActions.Ensure(Ctx.Log);
             EnsureBuilt();
@@ -401,7 +412,7 @@ namespace ForestOverlay.Modules
         {
             int r = InputKeyList.Add(_keys, key);
             if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already added."); return; }
-            if (r == 2) { SetStatus(key + " cannot be added."); return; }
+            if (r == 2) { SetStatus(InputKeyList.CannotShow(key)); return; }
             if (r == 3) { SetStatus("No room for another key."); return; }
             CommitKeys();
             EnsureBuilt();
@@ -416,6 +427,14 @@ namespace ForestOverlay.Modules
             EnsureBuilt();
             SetStatus("");
             Ctx.Log.LogInfo("Inputs: key " + key + " removed.");
+        }
+
+        private readonly SecondClick _defaultArm = new SecondClick();
+
+        private bool DefaultsDiffer()
+        {
+            GameActions.Ensure(Ctx.Log);
+            return InputKeyList.DiffersFrom(_keys, InputKeyList.Defaults(GameActions.Ready ? GameActions.Table : null), _mouseCfg.Value);
         }
 
         private void DefaultKeys()
@@ -525,13 +544,13 @@ namespace ForestOverlay.Modules
         private Rect BlockRect(UiScale ui, float pitch)
         {
             float scale = pitch / KeyBlock.Pitch;
-            float w = _block.PixelWidth(pitch, KeyBlock.Gap * scale), h = _block.PixelHeight(pitch, KeyBlock.Gap * scale);
+            float w = _block.WidthAt(pitch), h = _block.PixelHeight(pitch, KeyBlock.Gap * scale);
             float x, y;
             if (_resizing != 0) { x = _resizeX; y = _resizeY; }
             else if (_dragging) { x = _dragX; y = _dragY; }
-            else if (ReplayPlace(ui, h, out x, out y)) { }
             else if (_xCfg.Value < 0f || _yCfg.Value < 0f) KeyBlock.DefaultOrigin(ui.VW, ui.VH, w, h, out x, out y);
-            else { x = ui.PosX(_xCfg.Value); y = ui.PosY(_yCfg.Value); }
+            else { x = ui.PosX(_xCfg.Value, w); y = ui.PosY(_yCfg.Value); }
+            if (_resizing == 0 && !_dragging) y = ReplayLift(ui, h, y);
             // Kept ScreenMargin in from every edge, so the dashed frame (drawn
             // outside the block) stays whole: an old layout's origin near the
             // bottom put the taller block flush with it (tester run 36).
@@ -540,18 +559,16 @@ namespace ForestOverlay.Modules
             return new Rect(x, y, w, h);
         }
 
-        // In a replay with its bar up (T-0783, forest-ux I-0215; mock rp .inp: left 40, bottom 112 at
-        // 1080 p): the block sits at the bottom left, clear above the bar and its key row, whatever
-        // its saved place - which comes back when the replay ends (nothing is saved here).
-        private bool ReplayPlace(UiScale ui, float h, out float x, out float y)
+        // In a replay (T-1601, replacing T-0783's bottom-left place, mock rp .inp: that corner is the
+        // game's own lines', author 2026-12-23): the block keeps its own place and is only lifted clear
+        // of the room the bar and its key row take - the same room while they are away, so it never
+        // moves as they come and go. Nothing is saved here: its place is back when the replay ends.
+        private float ReplayLift(UiScale ui, float h, float y)
         {
-            x = y = 0f;
             ReplayShow r = Ctx.Replay;
-            if (r == null || !r.On || r.ClearBottom <= 0f || Editing) return false;
+            if (r == null || !r.On || r.ClearBottom <= 0f || Editing) return y;
             float f = ui.F > 0f ? ui.F : 1f;
-            x = Mathf.Round(KeyRowLayout.Left * KeyRowLayout.Scale(Screen.height, Screen.width)) / f;
-            y = ui.VH - r.ClearBottom / f - h;
-            return true;
+            return KeyBlock.LiftedY(y, h, ui.VH, r.ClearBottom / f);
         }
 
         public override void DrawScreen()
@@ -774,7 +791,7 @@ namespace ForestOverlay.Modules
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
             c.SaveOnConfigSet = false;
-            _xCfg.Value = Mathf.Round(ui.ToRefX(_dragX));
+            _xCfg.Value = Mathf.Round(ui.ToRefX(_dragX, _blockRect.width));
             _yCfg.Value = Mathf.Round(ui.ToRefY(_dragY));
             c.SaveOnConfigSet = saveEach;
             c.Save();
@@ -791,7 +808,7 @@ namespace ForestOverlay.Modules
             _pitchCfg.Value = _resizePitch;
             _pitchNow = -1f;
             _pitchPending = false;
-            _xCfg.Value = Mathf.Round(ui.ToRefX(_resizeX));
+            _xCfg.Value = Mathf.Round(ui.ToRefX(_resizeX, _block.WidthAt(_resizePitch)));
             _yCfg.Value = Mathf.Round(ui.ToRefY(_resizeY));
             c.SaveOnConfigSet = saveEach;
             c.Save();
@@ -807,6 +824,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent AddText = new GUIContent("ADD KEY");
         private static readonly GUIContent AddTip = new GUIContent("Press a key: it lands where it sits on a keyboard.");
         private static readonly GUIContent DefaultText = new GUIContent("DEFAULT KEYS");
+        private static readonly GUIContent DefaultSureText = new GUIContent("SURE?");
         private static readonly GUIContent DefaultTip = new GUIContent("The keys the game's own bindings use for moving, jumping, sprinting and crouching, and the mouse.");
         private static readonly GUIContent WaitingText = new GUIContent("Press the key to add");
         private static readonly GUIContent CancelText = new GUIContent("ESC CANCELS");
@@ -863,6 +881,8 @@ namespace ForestOverlay.Modules
         }
         private bool NamesNow() { return _namesCfg.Value; }
         private void SetNames(bool names) { if (names != _namesCfg.Value) { _namesCfg.Value = names; Ctx.Log.LogInfo("Inputs: action names " + (names ? "on" : "off") + "."); } }
+        // I-0102: ticked before the game's actions can be read (the title screen), the tick changes nothing yet: say so
+        private string NamesNote() { return _namesCfg.Value && !GameActions.Ready ? "Names show once a game is loaded" : null; }
         private bool MouseNow() { return _mouseCfg.Value; }
         private void SetMouse(bool mouse) { if (mouse != _mouseCfg.Value) { _mouseCfg.Value = mouse; Ctx.Log.LogInfo("Inputs: mouse buttons " + (mouse ? "on" : "off") + "."); } }
         private bool OnlyNow() { return _onlyPressed.Value; }
@@ -876,7 +896,8 @@ namespace ForestOverlay.Modules
             s.Fraction(this, SettingGroups.InputsTop, 10, "edit.inputs.size", "Size", SizeNow, SizeShownNow, 50f, 200f, SetSize).Rows(MenuRows.SideRow);
             s.Fraction(this, SettingGroups.InputsTop, 20, "edit.inputs.opacity", "Opacity", OpacityNow, OpacityShownNow, MinOpacity * 100f, 100f, SetOpacity).Rows(MenuRows.SideRow);
             s.Part(this, SettingGroups.InputsTop, 30, "edit.inputs.colour", ColourPart);
-            s.Tick(this, SettingGroups.InputsTop, 40, "edit.inputs.names", "Action names", NamesNow, SetNames).Rows(MenuRows.SideRow).Tip(NamesTip).TipRect(0f, 4f);
+            s.Tick(this, SettingGroups.InputsTop, 40, "edit.inputs.names", "Action names", NamesNow, SetNames).Rows(MenuRows.SideRow).Tip(NamesTip).TipRect(0f, 4f)
+                    .NoteWhen(NamesNote);
             s.Tick(this, SettingGroups.InputsTop, 50, "edit.inputs.mouse", "Mouse buttons", MouseNow, SetMouse).Rows(MenuRows.SideRow);
             s.Tick(this, SettingGroups.InputsTop, 60, "edit.inputs.only", "Only while pressed", OnlyNow, SetOnly).Rows(MenuRows.SideRow).Tip(OnlyTip).TipRect(0f, 4f);
             s.Part(this, SettingGroups.InputsKeys, 10, "edit.inputs.keys", KeysPart);
@@ -888,7 +909,7 @@ namespace ForestOverlay.Modules
             if (_capturing)
             {
                 WinPx.Label(new Rect(0f, y, w * 0.6f, EditRows.RowH - 4f), WaitingText, EditRows.Label);
-                WinPx.Label(new Rect(w * 0.6f, y, w * 0.4f, EditRows.RowH - 4f), CancelText, UiKit.HintStyle);
+                WinPx.Label(new Rect(w * 0.6f, y, w * 0.4f, EditRows.RowH - 4f), CancelText, EditRows.Label);
                 y += EditRows.RowH;
             }
             else
@@ -902,13 +923,24 @@ namespace ForestOverlay.Modules
                     Host.Hotkeys.HoldCapture();
                     SetStatus("");
                 }
-                if (EditRows.Word(defR.xMax, y, DefaultText, true)) DefaultKeys();
+                // I-0100: the list is replaced on a second click (a yellow SURE?) when it is not the default one
+                float now = Time.unscaledTime;
+                if (_defaultArm.Armed(now))
+                {
+                    MenuRows.Text(defR, DefaultSureText, EditRows.WordSize, TextAnchor.MiddleRight, MenuRows.Yellow, true);
+                    if (MenuRows.Click(defR) && _defaultArm.Click(now)) DefaultKeys();
+                }
+                else if (EditRows.Word(defR.xMax, y, DefaultText, true))
+                {
+                    if (!DefaultsDiffer()) DefaultKeys();
+                    else _defaultArm.Click(now);
+                }
                 UiKit.Hint(addR, AddTip);
                 UiKit.Hint(defR, DefaultTip);
                 y += EditRows.RowH;
             }
-            if (_keys.Count == 0) y += UiText.Draw(0f, y, w, NoKeysText, UiKit.HintStyle) + 2f;
-            if (_status.text.Length > 0) y += UiText.Draw(0f, y, w, _status, UiKit.HintStyle) + 4f;
+            if (_keys.Count == 0) y += EditRows.Note(0f, y, w, NoKeysText, false) + 2f;
+            if (_status.text.Length > 0) y += EditRows.Note(0f, y, w, _status, false) + 4f;
             return y;
         }
 

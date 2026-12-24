@@ -51,6 +51,15 @@ back. Under the pause menu `timeScale` is 0, so nothing falls there; its
 close runs `UnLockView`, which clears `isKinematic` (about 1 cm of fall
 before the next frame re-asserts it).
 
+**A body held kinematic falls in name only** (IL + live, 2026-12-22,
+T-1347). `FixedUpdate` clears `Grounded` at its end and only a collision's
+stay sets it again; a kinematic or sleeping body gets none. If a step runs
+unlocked after that, `HandleStartJumping` starts a fall (`jumping`,
+`jumpTimerStarted`, `jumpBool` 0.2 s later, `allowJump` off 0.25 s later) at
+an unchanged height, and with `Locked` on nothing lands him until release.
+The landing sound is `FirstPersonHeadBob`'s: more than 0.4 s since its
+`airborneStartTime`, which stands still under `Locked`.
+
 Writing `Locked` by hand skips the rigidbody handling (you sag through the
 floor), `CanJump`, and the cursor. Both also drive `Input.IsMouseLocked`, so
 apply the player lock **before** asserting the cursor in a frame.
@@ -130,7 +139,9 @@ T-1110; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
 there it writes Locked + hidden with `IsMouseLocked` false too, whenever its
 `_active` is false or the pointer is visible, and shows `HudGui.MouseSprite`.
 An overlay window over them got no clicks (seen in game); `Game/CursorShield`
-skips the method there while a window is open.
+skips the method there while a window is open, and in any view on a frame
+where the game locked the mouse after the window's `Update` freed it (one
+locked `LateUpdate` recentres the pointer; T-1016, from IL, not seen live yet).
 
 ### The inventory's 60 fps cap and the sprite cursor (IL + bridge + SendInput, 2026-12-12, T-0517)
 
@@ -242,6 +253,12 @@ player 0 with these maps, and which read (`Input.player.GetButton("Take")`
 / `"Back"` / `GetAxis("Vertical")`, the joystick itself, or Unity's
 `Input.GetKey("joystick button 0")`) sees A, B and the D-pad while the
 plugin's window holds `Menu`. The probe: tasks/notes/T-0700-pad-probe.txt.
+**Built on it anyway (T-0700, 2026-12-23):** `Game/PadInput` asks player 0
+for `Take`, `Back` and `Vertical` while `Input.IsGamePad`. If the probe shows
+another read, only that file changes.
+**A step in the game's Options (bridge, 2026-12-24, tester-1, injected
+`Vertical`):** `UICamera.selectedObject` is null after it; `hoveredObject`
+and `controllerNavigationObject` are the row.
 
 **Keys with two actions, and runners' rebinds (bridge + SendInput,
 2026-10-16, T-0361).** The shipped Default keyboard map binds some keys
@@ -425,9 +442,8 @@ Written from 22 places. The one that beats an external write every frame is
 **`InventoryItemView.Update`**. Also `HudGui.TogglePauseMenu` (ESC menu),
 `PlayerInventory.PauseTimeInInventory` / `.Close`, `MenuMain`, `LoadSave`.
 
-Do not try to freeze the game with `timeScale` (written before the
-correction below; the first-move hold does hold it at 0 since T-1179,
-not yet seen in game).
+Do not try to freeze the game with `timeScale` (written before the correction
+below; a replay and the first-move hold do, re-asserting it: T-1216, T-1179).
 
 **Correction (IL, v0.24.3):** `InventoryItemView.Update` writes
 `timeScale = 1` only when an item is **equipped from the open inventory**
@@ -575,6 +591,23 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   before and after `Equip`). `ItemIdByName` answers the `_name` form
   (`Soda` 109, `EnergyMix` 100, `BombTimed` 29, `Meds` 49, `Booze` 37,
   `Coins` 91, `Log` 78); a display name ("Energy Mix") answers 0.
+- **What `AmountOf` adds up, and when a pickup counts (IL, 2026-12-22,
+  T-1340; not proved live).** `AmountOf` -> `AmountOfNF`: the log item
+  answers `Logs.Amount`; else `_possessedItemCache[id]._amount` (0 with no
+  entry) **plus 1 when the item is in any of equipment slots 0 to 4**
+  (`HasInSlot`), so an item in a slot counts with no `_possessedItems`
+  entry. An item waiting in `_equipmentSlotsNext` is not counted
+  (`HasInSlotOrNextSlot` sees it). `PickUp.Collect` -> `MainEffect` always
+  calls `AddItem(_itemId, _amount, _preventAutoEquip, false, _properties)`.
+  A bag item (`Item._maxAmount >= 0`): `_amount` goes up in that call; when
+  it auto-equips, `Equip(id, false)` takes 1 off again in the same call and
+  the slot is set, so a single item reads `_amount` 0 until it is put away
+  (a reader of `_amount` alone, as the LiveSplit autosplitter, sees it only
+  then). A held-only item (`_maxAmount < 0`): `Equip(id, true)`, `_amount`
+  never written, not when put away either. **`AmountOf` dips**: equipping
+  the last one over another held item takes 1 off `_amount` at once and
+  fills the slot only after the old item's `_unequipDelay`
+  (`InventoryReader.OwnedCount` adds the waiting one back).
 - **Every writer of `InventoryItem._amount`** (ilscan `writes`):
   `InventoryItem` `Add` / `Remove` / `RemoveOverflow`; `PlayerInventory`
   `AddItemNF` / `RemoveItemNF` / `FixMaxAmountBonuses` /
@@ -582,6 +615,35 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   coroutine; plus `CoopSharableStorageProxy.RefreshStorage` (co-op
   storage, not the player). `Game/ItemCounter` postfixes all but the last
   to know when to re-read.
+- **An item's own upgrade** (`ActiveBonus`: 8 `StickyProjectile`, 10
+  `BurningAmmo`, 21 `PoisonnedAmmo`, 26 `BoneAmmo`, 29 `ModernAmmo`, -1 none;
+  IL, PC code read 2026-12-23, I-0616, tasks/notes/pc-2026-12-23l-tester2;
+  not yet proved live): on each *view*, `InventoryItemView.Properties`
+  (`ItemProperties._activeBonus`, `_activeBonusValue`), not on the
+  `_possessedItems` entry. Views: `PlayerInventory._inventoryItemViewsCache`
+  (id -> `List<InventoryItemView>`); the first `AmountOf(id)` of a list are
+  the owned ones. `AddItem` / `RemoveItem` without properties never touch it
+  (`ItemProperties.Any` is null). Writers: crafting
+  (`ApplyWeaponStatsUpgrades`, `SetMultiviewsBonus`), a throw (the thrown
+  view to -1), the bow, lighting a cloth, and the load
+  (`ActiveBonusMassSaver.OnDeserialized`: `view.Properties.Copy(saved)` on
+  the first views of the list). `ItemProperties.Clone()` is virtual (food
+  keeps its decay); `Copy(null)` clears to -1 / 0; only the view's
+  `ActiveBonus` setter also calls `_bonusListener.ToggleItemViewMat`.
+  `SortInventoryViewsByBonus` reorders a list.
+- **Bag upgrades** (IL, PC code read 2026-12-23, T-1354; not yet proved
+  live): `InventoryItem.MaxAmount = _maxAmount + _maxAmountBonus`; a
+  pouch's bonus sits on the item it makes room for. Only
+  `SetMaxAmountBonus` / `AddMaxAmountBonus` / `FixMaxAmountBonuses` write
+  `_maxAmountBonus`. `PlayerInventory.SetMaxAmountBonus(itemId, bonus)`
+  *sets* one item's bonus; with no `_possessedItemCache` entry it makes one
+  (`_amount` 0, cache and `_possessedItems`); it never changes an existing
+  `_amount`; it skips the log item (and does nothing there without Logs).
+  `FixMaxAmountBonuses()` zeroes every positive bonus and re-applies every
+  owned item's `_ownedStatEffect` (other effects could apply twice):
+  avoid. `RemoveItem` of a pouch subtracts its bonus by itself.
+  `_upgradeCounters` is the save form of `ItemsUpgradeCounters` (the
+  crafting cog's upgrades), not the bag.
 
 ### The backpack's 1-4 quick-select slots (IL + bridge, 2026-10-19, T-0344)
 
@@ -641,7 +703,8 @@ inventory mat) to `TheForest.Items.Special.LogControler`
   spine), whoosh; the first log also puts the weapon / utility away
   (`MemorizeItem` + `UnequipItemAtSlot`), sets the animator bools and
   enables the component (its `Update` drops a log on the drop key).
-- `PutDown(fake, drop, equipPrevious, preSpawned)`: not `fake` = take one
+- `PutDown(bool fake, bool drop, bool equipPrevious, GameObject preSpawned)`
+  (types read live on the PC, 2026-12-23): not `fake` = take one
   (`RemoveLog`: hide the model; at 0 clear the bools, re-equip); `drop` =
   spawn `_logPrefab` in front (a raycast to the ground). `FakeDrop(78)` =
   `PutDown(true, true, ...)`. Building / fires / repairs take through
@@ -935,7 +998,7 @@ shown as words from its own name.
 texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
 robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
 10 holdingaxe. Every pickup's `DrawingPickUp._id` N renders `TimmyPaper_N` (proven
-live, PC tester, 2026-12-22, `tasks/notes/pc-2026-12-22o-tester2`: all pickups with
+live, PC tester, 2026-12-22, pc-2026-12-22o-tester2 (tester notes, not in the repo): all pickups with
 cave scenes 15, 16, 19, 25 loaded; IL agrees, `TimmyDrawingsMats[_id]`). Ids with a
 pickup in the world: 1 2 3 5 6 8 9 10 (0 is only a prefab, 4 and 7 have none). Seen:
 2 is a wooden door with crosses in a cave, 3 is dad and Timmy with a plane above.
@@ -1030,7 +1093,7 @@ without touching the flag, and only `PlaceGhostRoutine` and
 `OpenBookSequence` clear it - so a blueprint pulled out without the book
 has to clear it too.
 
-**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
+**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, pc-2026-12-20d (tester notes, not in the repo), T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
 
 **The hands around a blueprint (IL + bridge, 2026-12-02, T-0487).**
 - Picking a page (`CreateGui.PollInput`) runs `CreateBuilding` and then
@@ -1189,12 +1252,21 @@ All in `PlayerStats` (IL):
 | `Fell` | `Health -= 200`; if `<= 0`, `Dead = true` → `KillPlayer`. No IL callers — sent by name, from fall triggers |
 | `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112) |
 | `CheckStats` / `RechargeHealth` | **The last stand re-arms**: `CheckStats` (every 2 s) starts `Invoke("RechargeHealth", 12)` while `Health <= 10` (not while `Run`); it sets `Health = 11` (`HealthTarget` stays). 11 is above the grey zone, so the next would-be-lethal enemy hit is clamped to 1 again. Bridge 2026-10-08 (T-0044, god mode off, `hitFromEnemy 28` calls): 100 -> 72 -> 44 -> 16 -> 1, 12-14 s later 11, another 28 -> 1, alive. Only a hit while `Health <= 10` kills - why "the bar was empty, then I died a few hits later" (author, Megan fight, 2026-09-27): Megan hits for 28 (live) |
-| `DeathInWater` | drowning; `Invoke("KillMeFast", 7)` — **always** a real death |
+| `DeathInWater(int)` | drowning (`CheckDeath` hands it 0) or a shark's kill (`HitShark` hands it the bite's 55), no other caller; `Dead` stays unset in single player; `Invoke("KillMeFast", 7)` — **always** a real death |
 | `KillMeFast` | death animation, `Invoke("GameOver", …)`, `KillPlayer` |
 | `KillPlayer` | `DeadTimes++`. SP: in the endgame and `IsFightingBoss` → `EndgameWakeUp`; `DeadTimes > 1` → dead cam, `Cheats.PermaDeath` deletes the save, `Invoke("GameOver", 6)`; otherwise the **capture** (wake in a cave) |
 | `GameOver` | `SceneManager.LoadScene("TitleScene")` |
 
 Full health is 100 (`Health`, `HealthTarget`).
+
+**God mode refills health** (IL, 2026-12-22, T-1181): `PlayerStats.Update`'s last instructions write
+`Health` = `HealthTarget` = 100 while `Cheats.GodMode` is on (nothing else: `Energy` / `Stamina`
+are `InfiniteEnergy`'s); `Hit` writes `Health` = 100 too. **All damage goes through
+`public void HealthChange(float amount)`** (one overload; adds `amount` to both) from
+`Hit(int, bool, DamageType)` (enemies, traps, falls, fire, poison, hunger, thirst, drowning,
+cold), `Explosion(float, bool)`, `Bleed` and `HitShark`; only `Fell` (-200) and scripted scenes
+(28 after a knock-out, 11 after the boss) write the fields past it. `Hit` and `Explosion` also
+spend armour, show blood and can infect. `Health` climbs to `HealthTarget` at 0.5 a second.
 
 **The blood overlay** is `BleedBehavior`: static `BloodAmount`, faded in
 `Update` by an amount scaled by static `BloodReductionRatio`.
@@ -1215,7 +1287,7 @@ known). A fresh launch has both. Its buttons still work on it
 looks it up by path (T-0247).
 
 The plugin's quick-load and practice revive (`Game/DeathHooks.cs`,
-`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath` and `Fell`, so nothing of the
+`Modules/DeathReloadModule.cs`, the revive in `Modules/DeathModule.cs`) prefix `CheckDeath`, `Fell` and `DeathInWater`, so nothing of the
 death sequence has run when they act.
 
 **The death chain and a restore in place** (decompiled `PlayerStats` +
@@ -1231,7 +1303,10 @@ off, `deathBool`, both FSMs `toDeath`, `Invoke("BlackScreen", 4)`) ->
 `hangingInCaveCutScene`: upside down, `hangingBool`, no rotator, the rope
 `CutScene/hangingPlayerRopeGo` parented to `hipsJnt`; the release is
 `releaseFromHanging` once the plane axe is in hand). A real death:
-`DeadCam` + `PlayerDeadCam`, `Invoke("GameOver", 6)`. **Not in the save:**
+`DeadCam` + `PlayerDeadCam`, `Invoke("GameOver", 6)`. In the water:
+`DeathInWater` (`Dead` stays unset) -> `Invoke("KillMeFast", 7)` -> the
+same cameras and `GameOver`; until then every hit calls `CheckDeath` again
+(bridge: 35 times in one drowning). **Not in the save:**
 `DeadTimes`, `doneDragScene`, `Dead` (bridge: set, capture, change,
 restore in place - the live value stays; a Full load gives 0 / false), so
 a restore in place after a capture made the next death a real one. **The
@@ -1771,7 +1846,17 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
 `AlwaysAnimate`, no root motion. The camera is in the same hierarchy
 (`player_BASE/LookObject/MainCamNew`); `camFollowHead.LateUpdate` puts
 `LookObject` on `headJnt` (`camFollowGo`), the camera 0.05 m behind it
-(`offsetZ`). The recorded position is the capsule's middle (4.7 high), the
+(`offsetZ`). **`player_BASE` itself is eased, not a plain child** (IL and
+live, 2026-12-23, T-1355): `ForceLocalPosZero.LateUpdate` keeps its own world
+`pos`, moves it to `target` (`followGo`) by `SmoothDamp` over 0.06 s and
+writes it to the body, so after a teleport at `timeScale` 0 body, head and
+camera stay at the old place. `ForcedUpdate()` (called by nothing in the
+game) puts them right at once; it leaves `velRef`, which the game's own
+`forcePositionUpdate` branch zeroes. So the drawn body and the camera trail the
+player by about speed x 0.06 s (0.15 m walking, 0.8 m running, falls too);
+not on a rope or under root motion (IL: there it is set, not eased), nor while
+the component is off (a ride, a cutscene). A run holds where the body was drawn
+since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
@@ -1779,7 +1864,7 @@ mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
 `char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
 head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
 layer 18 and hair / beard cast mode `On` is the whole person; it wears what
-the live player wears (a run file holds no clothes or face).
+the live player wears, unless the run holds the runner's own look (T-1184).
 
 - **Speed floats:** `overallSpeed` = horizontal speed / 5.71 (6.4 m/s =
   1.12, 12.8 = 2.24), `vSpeed` / `hSpeed` = forward / sideways, smoothed,
@@ -1863,6 +1948,94 @@ the live player wears (a run file holds no clothes or face).
   empty raised fist). It must go by the recorded states: the copy's own
   controller keeps starting a fade from `lighterIdle` to an idle state
   (seen live, 11634c05; that the run did not record that fade is inferred).
+- **Lights and fire in the hand** (IL 2026-12-22, nothing proved live; the
+  fuller read: `tasks/notes/pc-2026-12-22-il/lights.md`; T-1183):
+  - Lighter: lit = `LighterControler._lighterFlame.activeSelf`, no flag.
+    `SparkLighter` every 0.5 s while it is off: the strike sound
+    (`PlayerSfx.LighterSparkEvent`), then 1 in 2 lights it, the 10th always
+    (`_sparks` counts). `TurnLighterOff` 10 to 34 s later, and 1 hit in 4;
+    it strikes again by itself. No rule for rain or water in the class.
+  - A timed bomb's red `Point light` carries `FlickerRedLight` (`Assembly-UnityScript.dll`, no
+    namespace; IL): `Start` = `InvokeRepeating("Flicker", 0, FlickerSpeed)`; `Flicker` writes only
+    `Light.range = Random.Range(LightMinRange, LightMaxRange)`, the int one. Constructor: 0.1 s,
+    0, 10. Live 2026-12-22: range 0 to 9, intensity 0.8 all the time. `enabled = false` does not
+    stop it.
+  - `LightFlicker` (which light has it is prefab data): intensity =
+    `Lerp(_minIntensity, _maxIntensity, PerlinNoise(seed, time * _flickerSpeed))`.
+  - Flashlight: `BatteryBasedLight._mainLight.enabled` and `.intensity`,
+    `_fillLight` with it. Steady above a battery of 50, a new random value
+    every frame between 5 and 20, fades to 0 when empty.
+  - Burning weapon: `BurnableCloth.State` 5 or `BurnableItem._state` 2. The fire is
+    instantiated from `_weaponFirePrefab` under `_weaponFireSpawn` (else the
+    cloth), then `weaponFireParticleController` unparents its particles and
+    follows the weapon: a copy of the hand has none. Its light: particle
+    size 1.2 (x 0.75 swinging) x 3/7 (cloth, x 0.8 swinging) or 6/7 (item). It does not
+    shrink with the fuel.
+  - Molotov, flare: `LightableItemController.fire` / `LightableFlareController.fire`
+    and `flareHeldAnimSetup._flareLight`, by `activeSelf`; `isLit` and
+    `flareIsLit` turn true at the button, up to 2.35 s early.
+  - Player on fire: `PlayerStats.PlayerFlames.activeSelf`. Logs on the
+    shoulder: `LogControler._logsHeld[0]` and `[1]`, by `activeSelf`.
+- **How the player looks** (IL 2026-12-22, nothing proved live; T-1184):
+  - Clothes: `PlayerClothing.RefreshVisibleClothing` ends in
+    `CoopPlayerVariations.SetVariation(variation, hair, worn ids)`, on the
+    player's root (the parent of `player_BASE`): `sharedMesh`, `enabled` and
+    `sharedMaterials` of the hat, top and pants, objects on or off for the
+    T-shirt, arms, hands, shoes and hair. A full-body suit goes on the top's
+    renderer. Only the top's `bones` change:
+    `BoneGroups[ClothingItem._boneGroup].Bones`; its mesh is
+    `ClothingItem._meshLods[0]`.
+  - Blood, mud, red paint: materials of arms, hands, head and clothes
+    (`UpdateSkinVariation`: red, then blood, then mud, then clean). Wounds:
+    `_Damage1..4`, cold: `_Color`, both in the renderers' property blocks.
+    The game fills `_Color` with `SetColor`: `GetVector` then reads it linear, but `SetVector`
+    on that block turns the value linear once more (live 2026-12-22: 0.67 came back as 0.406;
+    on an empty block 0.67). `FigureLook.SetShaderColour` reads it back and picks.
+  - Armour: `PlayerStats.ToggleArmorPiece` switches the piece's object and sets
+    its `sharedMaterial`; a broken piece is switched off, no debris found.
+  - Weapon: `Bloodify` (`Bloody` / `Clean`) and `EquipmentPainting`, by
+    `sharedMaterial`. None of these classes uses `.material`.
+  - Upgrades on a weapon are every child of `CoopWeaponUpgrades._mirror` on the
+    held model (`UpgradeViewReceiver._mirrorHeld`), from
+    `LocalPlayer.Inventory._craftingCog._upgradeCog.SupportedItemsCache[id]._prefab`
+    (filled in `PlayerInventory.Awake`). `SpawnMirrored`: a plain `Instantiate`, `parent`
+    set keeping world size, local position and rotation from `_currentUpgrades`. Crafting
+    adds pieces one by one; only taking the weapon apart removes them, all at once; the
+    held model is never rebuilt. A load adds them 1.5 s later. All receivers:
+    `PlayerInventory._upgradeViewReceivers` (public list); `_mirror`, `_mirrorHeld` and
+    `_prefab` are public `Transform` fields.
+  - Not among them: poison (`ActiveBonus` 28) puts random pieces on by
+    `RandomWeaponUpgradeVisual`, from a pool; arrows pick a renderer by `ActiveBonus`
+    (`BowController.UpdateArrowRenderer`); paint swaps materials (`EquipmentPainting`).
+- **What is on the runner's screen** (IL 2026-12-22, nothing proved live; T-1185):
+  - Blood: public static float `BleedBehavior.BloodAmount`, fades by itself; a hit has
+    no other flash. Frost: public field `Frost.coverage` (`PlayerStats.FrostScript`).
+    `ImageEffectOptimizer.Update` enables each effect while its value is above 0.
+  - Low health: private `PlayerStats.DyingVision` (`Grayscale`), its `enabled` alone.
+  - Under water: `LocalPlayer.WaterViz.InWater` and `WaterLevel` (public fields).
+    `ImageEffectOptimizer.LateUpdate` copies `InWater` to `WaterBlurEffect.enabled`; that
+    effect works from its own camera, writes `WaterViz.ScreenCoverage`, and draws **no
+    picture at all** while enabled with `InWater` false or no `Buoyancy`.
+  - A dive's lamp (with or without a rebreather, by the code): `WaterViz.LightGO` (on or
+    off), `Light1`, `Light2`, full strength in private `intensityL1` / `intensityL2`. Out of the
+    water it shines 2 s more, then fades over `LightsDimDuration` (5 s) in a coroutine on game
+    time. Nobody writes `enabled`. It hangs on the view camera (live, 2026-12-22):
+    `player_BASE/LookObject/MainCamNew/mouthpiece/Rebreather Point light`; `mouthpiece` is off
+    without the rebreather, so then the lamp lights nothing. `WaterViz` is on the main camera.
+  - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
+    while the live player is in a closed cave area.
+  - `BleedBehavior.OnRenderImage` throws, and `WaterBlurEffect`'s draws nothing, before
+    their `Start` (it makes the material); `Frost` and `Grayscale` make theirs on
+    demand. All but `BleedBehavior` destroy the material in `OnDisable`, so one
+    switched every frame costs a new material a frame.
+  - Shake: animation clips on the camera's parent, so the camera's own place
+    and turn hold all of it.
+  - Field of view: the view camera's own goes from 95 (the player's setting) to 70 while
+    the book is open (live 2026-12-22, T-1344); what sets it was not read.
+  - These are gameplay too: `InWater` slows the swimmer, `ScreenCoverage` is what
+    drowning reads, `coverage` goes on from its value. Between LateUpdate and the end
+    of the frame only drawing reads them, plus `WaterEngine.OnRenderImage`, which
+    moves the fog's start towards its value by `InWater` (it finds its way back).
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean
@@ -2022,7 +2195,7 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
 
 The PC's reads for the replay plan (decisions.md *Replays: enemies,
 animals, the boss and breakables*); the full notes with the numbers are
-`tasks/notes/pc-2026-12-22k-tester2/run.md` on the tester's branch
+pc-2026-12-22k-tester2 (tester notes, not in the repo)
 `claude/project-thread-tx728f` (8ae06012; on main once the tester notes
 branches are merged). Seen on skinny and regular
 cannibals only; pale, painted, leader and a moving female are not checked.
@@ -3443,6 +3616,150 @@ on `Cut1.SetActive` before its `Destroy` - a panel that stayed up and
 panel once per instance and never rebuilds a copy without its pieces.
 A smash does ~50 (one break), a swing ~10.
 
+## The dial at the lower right (IL, 2026-12-22, not proved live)
+
+Read for T-1219 (used by `Game/DialReader`, `Game/DialShow`). The full notes:
+tasks/notes/pc-2026-12-22-il/health-dial.md.
+
+- The crouch eye (`EyeIcon_new`) is not under the dial's camera but under
+  `HudGui.ActionIconCams` (`AlwaysOnHud/ActionIconCamera`), the key prompts'
+  camera (seen live 2026-12-22): SHOW HUD does not switch it off.
+
+- `PlayerStats.Update` writes every piece itself, each frame, also at
+  timeScale 0: public `HudGui` fields, `UISprite.fillAmount`, or `SetActive`
+  on the low marks (`...Outline`) and the timers. Only the armour marks
+  (`ArmorNibbles`) are written on change, by `UpdateArmorNibbles`.
+- Fills: health, stamina, energy and the armour rings are the private
+  `...Result` fields (0.5 empty, 1 full); `Stomach` 0.21 to 0.81 as `Fullness`
+  goes 0.2 to 1, `StomachStarvation` the same for `Starvation`; `Hydration`
+  1 - `Thirst`.
+- Mark `i` of N shows `CurrentArmorTypes[(N - 1 - i + ArmorVis) mod N]`; with
+  the warm suit (16 in slot 0) all are on. Colour: `GetArmorSetColor(kind)`.
+- **Two are read back.** `AirReserve` found on out of water plays the gasp and
+  refills the lungs, each frame; `StomachStarvation` found on or off resets
+  the hunger's timers. So never switch the game's own.
+- `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
+- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; not
+  proved live): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
+  `EnergyBar`, `ColdArmorBar`, `ArmorBar`, `Stomach`, `Hydration`; `UIWidget.worldCorners`,
+  used live on the option menus' sprites) through `GuiCamC`. From a tester's
+  picture at 1400 x 787 (2026-12-23): about x 1200 to 1330, y 612 to 742. A
+  box not at the lower right is not built on.
+- The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
+  pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
+
+## What a night's picture goes by (2026-12-22)
+
+IL; read live by tester-3 on a88d7165 at clock 153.456, replay (`TimeOfDay`
+held at 87.5, only the light override at the run's time) against live.
+
+- **The moon's direction** follows `TimeOfDay`, not the light override
+  (`TheForestAtmosphere.Update`): live (0.447, -0.895, 0), in the replay flat,
+  (0.999, 0.044, 0). Grass 38.9 against 16.2.
+- **Exposure:** `ImageEffectOptimizer.Update` eases `postExposure` (3 s) to
+  `PlayerPreferences.GammaCavesAndNight` when `Clock.Dark` or in a cave, else
+  to `GammaWorldAndDay`: 2.5 and 2.3 on that PC.
+- **The moon's strength:** every 10 s `ChangeMoonLight` rolls the private
+  `MoonBrightness` (0.65 to 1), and `MoonLightIntensity` goes there by 0.01 a
+  second. Small: 38.9 against 36.9.
+- **Proved by a switch** (2026-12-22, a88d7165, a replay paused at night): the
+  moon turned to live's direction lifts the grass from 13.5 to 21.0, let go it
+  is 13.6. The sun goes by the light override, the moon by `TimeOfDay`
+  (`TheForestAtmosphere.Update`, IL_114f to IL_118a). The exposure is **not**
+  proved: `GammaWorldAndDay` set to 2.5 did not change the picture.
+- `Clock.GoDark` / `GoLight` switch `NightTimeSfx` / `DayTimeSfx`; a cave
+  entered sets `Clock.Dark`, and the next `Clock.Update` goes by the time again.
+
+## What moves, burns and breaks (IL, 2026-12-22, not proved live)
+
+Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full
+notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
+
+- **Items that share one held model** (live 2026-12-22, pc-2026-12-22zu-tester2 on claude/project-thread-xku605):
+  `CaveMapHeld` 169 and 196 (under `rightHandHeld`), `GenericMeatHeld` 123 and
+  181, `CodHeld` 7 ids; `CamTape_held` and `AmmoPos` too, without a
+  `FakeParent`. Going by the item, one switches off what the other needs.
+- **What a held thing shows** (T-1218; used by `Game/HeldView`):
+  - Timmy's drawings are one model; the picture is its own renderer's
+    `sharedMaterial`, `Prefabs.Instance.TimmyDrawingsMats[last of
+    DrawingsInventoryItemView._ids]`.
+  - The map: `CaveMapDrawer` (an object of its own under the player) colours
+    the corners of `_targetMeshFilter`'s mesh (`_colors`; walked by =
+    `_toColor`) and moves `_playerPositionPin`: x 0.5 to -0.5 over `_mapXmin`
+    to `_mapXmax`, y -0.5 to 0.5 over `_mapZmin` to `_mapZmax`; `_mapZmin` is
+    -1178.557 in caves, -1708 outside. Pieces: `MapInventoryItemView`, which
+    also moves the held model.
+  - The camcorder: `TheForest.Items.Special.CamCorderControler` (private static
+    `_instance`), `_videoPlayer` puts a `MovieTexture` from `Resources`
+    (`_tapesInfo[_loadedTapeIndex]._path`) in `_targetMaterial`'s
+    `_EmissionMap`; the sound is an FMOD event apart. A `MovieTexture` has
+    play, pause and stop, no time.
+- **A clothing pickup** is `TheForest.Player.Clothing.ClothingPickup` (its full
+  name; `Game/WorldWatch` finds it by that); it ends by its own `DoDestroy`,
+  not `PickUp`'s.
+
+- **Sliding door** `AutomatedDoorSystem`: `StartOpening` / `StartClosing` switch
+  the component on, `Update` moves `_alpha` 0 to 1 over `_duration`, private
+  `UpdateDoors()` only places the leaves from it. A card reader shuts its
+  door by writing `_state` and `enabled`, without `StartClosing`. `_locked`
+  keeps the triggers from starting it.
+- **Elevator** `ElevatorSystem.GotoRemotePoint`: the car `_rb` jumps once, the
+  rest is a wait; `_movingGos` / `_idleGos` switched. **Keypad door**
+  `activateKeypadDoor.doorAnimator`. **Built gate** `WallDefensiveGate`: leaves
+  `_target1/2` turned in 1 s by `ToggleDoorStatusAction`; the script is on
+  `ExLog_WallDefensiveGateTrigger(Clone)`, which draws only its icons, the leaves
+  (`GateChunk1`) hang beside it under `WallChunk`, `_target2` is null on a gate
+  with one leaf, and calling the method alone turns nothing (live 2026-12-23,
+  pc-2026-12-23b-tester2 on claude/project-thread-pzj9tw); one just built opens
+  itself once, without a `ToggleDoorStatusAction` our hook hears (live 2026-12-23,
+  pc-2026-12-23-tester-1bt on claude/project-thread-v44hlz); **built door**
+  `WallDoor._targetRb` (`CabinDoor`) is pushed open by the body and calls nothing;
+  it draws nothing: the planks and the bar hang under
+  `ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers` (live 2026-12-23,
+  pc-2026-12-23-tester-1bw on claude/project-thread-et3d2t).
+- **Racks and gardens hold copies made in that moment:** `WeaponRackSlot._storedItemGO`
+  (a stripped copy of the held or inventory item, with a random jitter),
+  `Garden.SpawnDirtPile` puts a pooled `GardenDirtPile` under one of `GrowSpots[]`
+  (IL, tasks/notes/pc-2026-12-22-il/world-1-trees-pickups.md). A hung bow is a
+  `SkinnedMeshRenderer` whose own transform is about 1 km off: its bones say
+  where it is. `MultiItemRack` (`ArmorMannequinBuilt`, `FoodHolderLarge_Built new`,
+  script on `Trigger`): `_slots` (`SlotInfo[]`), each with `_slotTr`, and by IL
+  `_items[]._renderers` (`RendererInfo[]`, a plain class with `_renderer`, whose own
+  object `UpdateRenderers` switches on, and `_mat`; all armour a slot can wear is
+  there, switched off (Unity's `GetComponentsInChildren(false)` returned them all the same:
+  it takes the very object it is called on, by Unity's manual and a bad recording); live and IL 2026-12-23,
+  pc-2026-12-23e-tester2 on claude/project-thread-hea888); `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
+  gets `Cook` objects by IL (the rest live 2026-12-23,
+  tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
+- **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
+  (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
+  `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
+  `glassShatterEvents.enableGlass`. All pushes are random. `SuitCase`,
+  `BreakWood`, `CutStalactite`, `CutPlant` are in `Assembly-UnityScript`,
+  which `GameBridge.FindGameType` does not search.
+- **Fire** `Fire2.On` / `Off`: `ModelUnlit`, `ModelLit` in `MaterialAlight` or
+  `MaterialBurnt`, `FlamesAll`; destroyed after going out twice. **Effigy**
+  `enableEffigy.receiveLightFire`, `fires[]`. **Trap** `trapTrigger`, one type for
+  all: `TriggerRabbitTrap` / `TriggerLargeTrap`, `anim`, the ropes; the swinging
+  rock is physics. A deadfall also drops by `SprungTrap` alone (live over the
+  bridge, pc-2026-12-23-tester-1bj). A spike trap set up plays `trapSet` backwards.
+- **Damage** turns the drawn pieces near a hit at random
+  (`LocalizedHitReal`, `LocalizedTierHit`); **collapse**
+  (`BuildingHealth.Collapse`) lets them go as bodies for 5 s.
+- **A piece put into a blueprint:** `Craft_Structure.AddIngrendient_Actual`;
+  `_requiredIngredients[]._subIngredients[]._renderers[]` get the sub
+  ingredient's `_material` in order, and layer 21 (IL). **Rabbit cage** `RabbitCage`: the first
+  n of `RabbitRender[]` are on (`AddRabbit`, `TakeRabbit`).
+- **Rides:** the raft moves by `RaftPush._rb` (`onRaft` as he takes the oar);
+  the sled's root hangs on the player while pushed; the glider in the hands
+  is `PlayerHangGliderAction.gliderHeld`, one put down is
+  `gliderSpawnPickup`; the crane's `_platformTr`.
+- **Cutscene props** follow the runner's own animation time and have no clock;
+  most are made from `Resources` `CutScene/...`. `AnimationSequence` stages and
+  `DoLateCompletion` write story progress: never call them for a picture.
+- **The black screen** is one of `Scene.Cams`' `SleepCam`, `DeadCam`,
+  `CaveDeadCam` being on.
+
 ## Trees, bushes and saplings (IL + bridge, 2026-09-25)
 
 **Trees.** A scene tree is `Nature_Spawned/<Kind>_<n>` with `LOD_Trees`,
@@ -3458,6 +3775,14 @@ fires `TreeHealth.OnTreeCutDown`) -> `DestroyTrunk`, which moves the
 object**. The fallen top breaks into `Pool_PickUps/Log(Clone)` pickups
 (item 78) over the next seconds. Bridge: `call <view> TreeHealth.Hit`
 chops like a player.
+
+**The models** (IL, 2026-12-22, not proved live): the standing view's
+`TreeHealth.Trunk` is the chopped model's prefab, made at the view's place
+with the view's `localScale` (unless `dontScaleTrunk`) by `DoSpawnCutTree`;
+the chopped one's `TrunkUpperSpawn` is the falling piece's prefab until
+`DoFallTree` writes the live piece over it. `TreeCutChunk.damage` 0 to 3
+shows `Fake1` to `Fake4`, 4 takes the chunk out. The fall is physics from a
+push along the player's forward (`nudgeTree`).
 
 **The save** (`MassDestructionSaveManager`, `mass_v016`): `OnSerializing`
 lists every `LOD_Trees` that is disabled with `CurrentView == null` as
@@ -3492,7 +3817,9 @@ and nulls `LodBase.CurrentLodTransform`; the LOD's next `RefreshLODs`
 sees it spawned with no view (`lodWasDestroyed`) and, as these answer
 `DestroyInsteadOfDisable = true`, **destroys the scene object**. None of
 them is in the save: a bush cut **before** a capture was back after its
-Full load. A copy of the scene object (under its parent with local values
+Full load. (A copy taken by a restore that cut a sapling again did not stand
+after the next restore, bridge 2026-12-23, cause not found; since T-1563 such a
+restore lays the scene object itself aside, inactive, and puts it back.) A copy of the scene object (under its parent with local values
 - `Instantiate` copies the local transform) spawns its own view and cuts
 like the original (bridge). `NatureKeeper` keeps such a copy under an
 inactive holder at each cut (prefixes on `BushDamage.CutDownReal` /
@@ -3509,7 +3836,8 @@ is recorded by scene path and place (`Nature_Spawned/GreenBush_40@x,y,z` -
 names repeat, so the nearest within 0.5 m); capture writes the ones still
 cut (`cutbushes`). After a Full load - and a Quick load from another
 world - each is cut again: `DespawnCurrent` if its view is up, then the
-LOD object destroyed, which is what the game's cut leaves. Scene bush
+LOD object laid aside, inactive (destroyed, as the game's cut does, when no
+restore is armed). Scene bush
 objects are there as soon as the load ends (`Nature_Spawned` is in
 `ForestMain_v08`). A sapling cut at capture drops its two sticks again after the re-cut (T-0067: `MyCut` instantiated at the burst pose; the ones taken before the capture are removed 3.5 s later).
 
@@ -3806,7 +4134,9 @@ section.
   `player/player_BASE/LookObject/MainCamNew` (iterations 3, blurSpread 0.5;
   its child `ParticleCam` has its own); `enabled = false` removes it live,
   and the unpause turns it off. Edit HUD switches it off while it shows
-  (`Game/PauseBlur`, T-0818).
+  (`Game/PauseBlur`, T-0818). Live, 2026-12-23: `TogglePauseMenu` switches the two
+  statics `LocalPlayer.PauseMenuBlur` and `PauseMenuBlurPsCam`; the cursor is the
+  system's with `VirtualCursor._mouseIcon` (`NewHUD_pointhand`, points at 45, 24).
 - **`Panel - Main`** (`UIPanel` depth 3, `MenuMain`, `TweenTransform` +
   `TweenAlpha`): `Title_Classic` (a `UITexture`, `TheForest_oldie2`, 440
   x 220), `BackingContainer/Title_Backing` (texture `cover` tinted
@@ -4005,6 +4335,13 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   `playerAnimatorControl.upsideDown` (IL; not checked live).
   `PlayerTuts` (hunger, thirst, low health, step tutorials) and
   `BuildMissionWidget` share the grid.
+- **A line's pieces** (widget dump over the bridge, 2026-12-23, T-1419):
+  `30 BuildMissionWidget(Clone)001/BM Show Container/BM Hide Container/BM
+  Crossoff 2 Container/BM Crossoff 1 Container/{BM_Gather, BM_Number, BM_Name}`
+  and `220 Tutorial_OpenBook/Tut ShowContainer/{Name, Name 2, Sprite tut,
+  Tutorial ActionIconSprite}`. Every container is a bare `UIWidget`; the
+  tutorial's key is a pooled icon under `ActionIconCamera` that stands on
+  `Tutorial ActionIconSprite`. What the crossing off moves: not read.
 - **How a line's text is drawn** (bridge + IL, 2026-10-16, T-0335): the
   game's template label has `effectStyle` None (plain yellow, no
   outline, shadow or backing plate - the container is a bare
@@ -4822,6 +5159,178 @@ non-player objects with their parent path and candidate count
 
 Killed enemies do **not** come back with an in-place restore (author,
 v0.22.0). A load restore is the reference for what should.
+
+### Bodies as a replay sees them (IL from a listing, 2026-12-22, T-1191; not proved live unless said elsewhere)
+
+- `clsragdollify.metgoragdoll(Vector3)` instantiates `vargamragdoll` at the
+  root of the scene, copies the pose bone by bone by name, dresses it and
+  returns it: animals, creepies, babies, the boss. Geese: `gooseRagdollify`.
+- Skinning: `SkinAnimal.SetSkinned()` 1.25 s after the hold swaps
+  `MyBody.material` for `SkinnedMat` (no mesh change); at 3 s the item is
+  given and the `SkinAnimal` object destroyed. The body stays until
+  `destroyAfter` takes it.
+- A cannibal plays its death; about 2.5 s after that `spawnDummy` makes
+  `dummyMutant` (`getAnimatorParams`) with its renderers off and swaps it in
+  after 5 fixed updates. Pose = the root's place and its joints' local turns.
+- Cutting: one `DamageCorpse` per part; `CutDown()` switches the part off and
+  a loose piece on, or instantiates one (`instantiateCutPrefab`).
+- An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
+  `BurntRagdoll`: no pose is copied.
+
+### What the HUD shows at a building (live and IL, 2026-12-23, T-1520)
+
+tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.GuiCamC`'s object.
+
+- The count: `HudGui.BuildingIngredientsFollow` = `~/AlwaysOnHud/Buildings/Ingredients`,
+  always there, switched by `Craft_Structure`; one object per kind of item in
+  `Grid Ingredients` (border, icon, label `1/93`), red (0.721, 0.138, 0.138) when
+  the player carries none. A trap's: `TrapReArmIngredientsFollow` beside it (off when read).
+- Its `UiFollowTarget` stands on `<blueprint>/Trigger/UiFollowTarget`, which
+  `SetUpIcons` puts by where the player stands and looks; depth 1 to 3. Behind the
+  player it stays on and is behind the camera.
+- `ActionIconCams` (perspective) draws it and all icons below
+  `~/AlwaysOnHud/ActionIconCamera/ActionIcons/IconHolder/IconsAndText` (`PlaceIcon`,
+  `RotateIcon`, `RepairMissingToolIcon` ...), not `GuiCamC` (orthographic).
+- Their keys are pooled `ActionIcon`s with `_inHud` true, standing on a piece of
+  them; C (take the blueprint away) has a hold bar, E (one log in) has none.
+- Holders: `HudGui.HolderWidgets[]` (`ItemDualActionWidget`, one for each kind; [2]
+  = `~/AlwaysOnHud/Buildings/LogHolderWidget`), each a `UiFollowTarget` on the
+  holder's `TakeIcon`; `LogHolder.Update` calls `Show(take, add, place)`.
+  `ItemHolder`, `MultiHolder` and `RabbitCage` use others (IL).
+- The ring of a repair: `IconsAndText/Held/RepairIcon` is a
+  `RoundStepProgressBarWidget`; `Show(step, max, canAdd)` makes its parts
+  (`Sprite(Clone)`, `white_circle`, filled, turned) at the first use, from `Prefabs/Sprite`.
+- The disk and the bed at a shelter are not the HUD's: `ShelterTrigger/BillBoardSave`
+  and `BillBoardSleep`, a MeshRenderer with `SheenBillboard` and a nameless mesh, on
+  the object their key stands on; they come and go with it. Live lists:
+  tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
+- The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
+  in the building, with no key at it (seen in game 2026-12-23).
+- A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`
+  (`ItemListWidget`; seen live 2026-12-23, its object not read). `HudGui` has more of
+  the kind (`RackWidgets`, `GardenWidgets`, `StewWidget`, `FireWidget`, `Multi*Widget`).
+- The tally bottom left is made when needed:
+  `HudGui.Grid/30 BuildMissionWidget(Clone)001`, carried / still needed.
+
+### Key prompts as a replay sees them (IL from a listing, 2026-12-22, T-1192; not proved live)
+
+- Every key icon comes from `TheForest.UI.ActionIconSystem.RegisterIcon` and
+  goes with `UnregisterIcon(Transform target, bool alt, bool big)`, both
+  public static; the `ActionIcon` they hand out is pooled.
+- `ActionIcon._follow` (`UiFollowTarget`) puts it on the screen: `_target` +
+  `_worldOffset` - camera up x `_verticalOffsetRatio`, through
+  `LocalPlayer.MainCam`'s viewport, depth held between `_minDepth` (1.45) and
+  `_maxDepth`, into `HudGui.ActionIconCams`' world (a perspective camera).
+  Before the clamp `_viewportOffsetWorld` is added; `_target2`, when set, is
+  a second place it changes to when that is nearer or the first off screen.
+- One hold at a time: `TheForest.Utils.Input.DelayedActionAlpha` (0 to 1, back
+  to 0 in the frame it completes); `ActionIcon._fillSprite.fillAmount` shows it.
+- `InputMappingIcons.UsesText(action)`: a key is text (`GetMappingFor`) over
+  `GetBackingFor`; mouse and pad buttons are a sprite named `GetMappingFor`.
+- `HudGui.CheckHudState()` sets `ActionIconCams.enabled` for the view shown.
+
+### The book and the inventory as a replay sees them (IL from a listing, 2026-12-22, T-1193 / T-1194; not proved live)
+
+- `survivalBookController.survivalBookReal` (the open book) is a root of the
+  scene, held at `localBookPosTr`; `survivalBookAnimated` shows while it opens
+  and closes. Real on = the frame layer 1 is in `upperBody.bookIdle`
+  (`realBookOpen`).
+- Seen live on 2026-12-22: the script is on `book_ANIM_base2` under
+  `rightHandHeld` (part of player_BASE), with an Animator of its own (one layer,
+  `toBookIdle` 1.05 s, `bookIdleToIdle` 1.25 s); the book in the hand is
+  `book_geo2` below it (`LocalPlayer.AnimatedBook`), two lights below that. Opening, from the
+  frame the view is Book: both on at 0.33 s, `book_geo2` off and `SurvivalBook`
+  on in one frame at 0.95 s. Closing: swapped at once, the view World at about
+  0.64 s, both off at about 1.0 s. Closed by opening the bag, it is on for
+  0.16 s and never seen.
+- Ticks are objects switched on, stats are `TextMesh`es and one tiled bar per
+  value, the map a mesh coloured per cell; all by scripts.
+- There is no "item under the cursor": `InventoryItemView.OnMouseEnterCollider`
+  sets `enabled`, `OnMouseExitCollider` clears it (`_hovered` stays on).
+- The mat is `PlayerInventory._craftingCog.Ingredients` (a set of
+  `ReceipeIngredient` `_itemID`, `_amount`); a made item becomes one of them.
+  A stash or tray opens as view `Inventory` too: `CurrentStorage` tells.
+- The inventory screen is models under `PlayerInventory._inventoryGO` (height 300
+  while open) seen by `LocalPlayer.InventoryCam`; looks are `sharedMaterial`s, a
+  second one of an item on the mat is a `(Clone)` at a random place. Its scripts
+  craft and equip from key presses, so a copy must be bare before it wakes.
+- The hovered item's card is `HudGui._inventoryItemInfoView._root` (clothes:
+  `_clothingItemInfoView._root`; on the mat `ClickToRemoveInfo`,
+  `ClickToEquipInfo`): shown 0.2 s after the cursor came, placed once beside the
+  item, never following the cursor. Its amount label reads `AmountOf` each frame.
+- The cursor of any menu: `TheForest.Utils.Input.mousePosition`; in the bag and
+  the book what is drawn is the sprite `HudGui.MouseSprite`.
+- Seen live on 2026-12-22 (T-1281): the mat's hints and backing are
+  `Camera_HUD/ToggleableHud/Inventory/CraftingMatIcons`, its grey cog
+  `.../Inventory/CraftingReceipeBacking` (child `Progress`), both drawn by
+  `Camera_HUD` (`HudGui.GuiCamC`); a key beside them is a pooled icon under
+  `.../Inventory/IconHolderInventory`. The house over a shelter
+  (`LeafHutBuilt(Clone)/LastBuiltLocation`, `OverlayIcon`) is a `GUITexture`,
+  drawn by that camera's `GUILayer` and switched on again every frame.
+- `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a
+  run's clock is unscaled and goes on.
+
+### The icons over buildings (IL and live, PC tester, 2026-12-23, T-1551)
+
+- `HomeIcon` on `<building>/HomeIconTrigger`; its `_iconGo` =
+  `<building>/LastBuiltLocation`: a `GUITexture` `Home_Outer` (white, alpha
+  0.196) with an `OverlayIcon`; its child of the same name is `Home_Inner`
+  (`HomeIcon._guiTex`), z +0.02. `pixelInset` (-29, -29, 58, 58) at every
+  distance (read at 1920x1080 only); no fade.
+- The inner colour is `HomeIcon.CurrentColor` with alpha 0.4 (a new hut: 1,
+  0.815, 0.164). `_color` 0 = no icon; the player turns it at the building.
+- Place: `TheForest.Buildings.World.OverlayIconManager.LateUpdate` ->
+  `OverlayIconType.Update` -> `OverlayIcon.DoUpdate`: the target in
+  `LocalPlayer.MainCam`'s own frame, z not under 0.1, back to the world, then
+  `WorldToViewportPoint` into `transform.position`. The target is the
+  trigger's place, taken when the icon registers.
+- Off: inside the building's own trigger (`GrabEnter` / `GrabExit`), with
+  `PlayerPreferences.ShowOverlayIcons` off, when the view is not World, and
+  when the icon's `IsInCaves` is not the player's.
+- Grouping (`PlayerPreferences.OverlayIconsGrouping`): those of one `Type`
+  within 70 m become one at the mean place, on the ground + 5 m; a second
+  level at 400 m. A group opens nearer than 25 m (75 m) + its reach, sliding
+  for 0.25 s. Not read live.
+- `OverlayIconTypes`: Home, Flag, Hammer (blueprints,
+  `Ghost_*/LastBuiltLocation`, never grouped).
+
+### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
+
+- `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every
+  bomb: thrown, from the multi-thrower, a barrel's, a trip wire's (its
+  `Bomb` component is off until tripped). The time left is stored nowhere.
+- `Bomb.Explode` unparents its `Explosion` object (already in the bomb, not
+  instantiated), switches it on, and destroys `DestroyTarget` or itself.
+- All of a blast's harm is in the `Explode` component's `Start`
+  (`RunExplode` at +0.1 s, `CleanUp` at 7 s). A copy without it is a picture.
+  The worm's blasts have an `Explode` and no `Bomb`.
+- Fuse and blast sounds are `FMOD_StudioEventEmitter` components: the event
+  is their `path` field, they start on enable and stop on disable.
+- The prefab without a bomb in the bag:
+  `PlayerInventory._inventoryItemViewsCache[id][0]._worldPrefab` (or
+  `_altWorldPrefab`); the multi-thrower's `Item._throwerProjectilePrefab`.
+  A sticky bomb is the same prefab with a `StickyBomb` added at the throw.
+- The blast's shake: `playerHitReactions.enableExplodeShake(distance)`, full
+  under 20 m, `20 / distance` to 100 m, `explodeShake` on the camera's
+  animation for 1.2 s.
+- **Loose things as a replay sees them** (T-1195). The methods that make one:
+  `PlayerInventory.ThrowProjectile`, `FireRangedWeapon`, `FakeDrop`,
+  `LogControler.PutDown`; `InventoryItemView.OnItemDropped(GameObject)` gets
+  the dropped one; a felled tree's log gets `logChecker.enableSpawnedfromTree`
+  (IL). None but the last two hand the object out, so the recorder makes an
+  empty object before the call and takes the scene roots with a lower instance
+  id after it (the ids and the roots are live, *Dropped copies and instance
+  ids*; the way to find them is not proved live yet).
+- A multi-thrower's shot is `MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed`
+  (dynamite `MTP_Dynamite(Clone)/Dynamite`): the shell has the Rigidbody, the
+  `MTP_*` prefab is what is seen (live, PC 2026-12-22).
+- Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
+  body is one native call, yet a patch on it sees them all (live, PC
+  2026-12-22: footsteps, landings, voices, swings, hits, bag, book, pickups,
+  a bomb's emitters, cannibals). 220 starts a minute in play, 1,800 in a
+  fight; reading path and place 0.016 to 0.031 ms. Not one-shots, so
+  something has to stop them: `bombs/tick`, `bombs/explosion`,
+  `mutant_running`, `mutant_sleeping`, `breathe_exert`, wind, water.
 
 ### What the game's own load keeps and what it rolls again (bridge, 2026-12-02, T-0468)
 
@@ -5851,7 +6360,16 @@ Take at a door) - an entry's worst frame. It runs no managed collection
 memory (the two surface scenes' assets). Refusing the two calls (the
 restore's `SweepWindow`, opened by hand) leaves an entry with no frame
 over 134 ms by tp and none of 50 ms on foot; the next sweep is no longer
-(413 ms after 5 skipped). **Leaving**: `CaveOptimizer.Update` queues
+(413 ms after 5 skipped). On foot the two calls
+fall into one waiting operation (one of T-0950's three entries came later and
+showed two sweeps), and a scene that unloads while it waits should be gone
+before the walk (live, v0.24.501: a sweep by hand 10 s later frees
+nothing). In 5 of 11 entries the first walk was over 2 frames before the
+second call, so the first now leaves it to a call already queued (T-2090;
+that it is queued by then is read from the frames, live proof owed);
+until T-1713 the overlay's merge swept once more after
+it: two frames of 361-369 ms next to each other (PC, 2026-12-23).
+**Leaving**: `CaveOptimizer.Update` queues
 `Invoke("CleanUp", 0.1)`, but `CleanUp` is an iterator method - the
 invoke only creates the enumerator, its body (the sweep) never runs: no
 `UnloadUnusedAssets` line in 20+ exits. `PlayerStats.dragAwayCutScene`
@@ -5876,6 +6394,11 @@ in 3 of 3 exits. The component is disabled until the player owns the map
 since the last one (heap 300-420 MB). A savestate restore's reload of the
 player does the same redraw: two collections of 176-182 ms, ~50 frames apart
 (profiler, 2026-12-22); `Game/CaveMapRedraw` draws it at once there (T-1046).
+Every newly visited cell runs the same routine once: ~3.7 MB at 300 fps in
+the second after it is found (IL). `Game/CaveMapFade` (`[Performance]
+CaveMapFadeNoGarbage`, T-1711) hands the routine the two lengths without the
+arrays, everywhere but in a restore's redraw, which skips the routine; not
+seen in game yet.
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene
@@ -6674,6 +7197,18 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   were the same pictures; since v0.24.178 the bake draws the sea from the
   heights. `ImageEffectOptimizer.Update` switches `Scene.OceanCeto` /
   `OceanFlat` by the Ocean quality option and off in a closed area.
+- **Clock, sway and lightning for a replay** (IL, 2026-12-22, not proved
+  live; used by `Game/SkyStage`, T-1212): `TheForestAtmosphere.Update` alone
+  turns the clock, by `RotationSpeed` x `GameTimeScale` (static; 0 holds it and
+  `DeltaTimeOfDay` too, `Animate = false` leaves that running).
+  `Clock` counts a day while `TimeOfDay` is in 266 to 270 and is dark
+  between 88 and 270, so writing it across those has effects;
+  `OverrideLightingTimeOfDay` + `LightingTimeOfDayOverrideValue` moves the sun
+  alone. The trees' and bushes' sway is three private counters of the foliage
+  script (`afs`: `domainTime_Wind`, `_2ndBending`, `_Grass`) and nothing else,
+  not the clock. Lightning comes once, as rain starts, never in snow or a
+  cave: `Scene.Clock.LightningFlashGroup` on for 0.5 s; `Lightning()` itself
+  also plays the thunder.
 - **Weather** (`TheForest.World.WeatherSystem`, `Scene.WeatherSystem`,
   2026-10-01): rolls rain and clouds on its own; an overcast sky
   (`CloudOvercastCurrentValue` 1, `State` Raining) lit the ground ~1.6x
@@ -6765,7 +7300,12 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   52); the game draws no terrain there, and the pit's floor, cliffs and
   water are models down to y -304 (`Cave_SH_Streaming ... sinkhole_floor`,
   `Nature_Placed/SinkHole`, `SinkHoleCenter` -274). A teleport to (120, 90,
-  20) falls into it (a death). The only other height-0 samples inland of
+  20) falls into it (a death). Its trigger (`CaveTriggers`, `IsOutsideArea`
+  True) only turns the player's terrain collision off, it never sends
+  `InACave` (IL, `tasks/notes/pc-2026-12-22j-tester2` on
+  `claude/project-thread-zs6jkm`): `IsInCaves` stays
+  false down there, and a move out has to make the ground solid again
+  (`PlayerStats.IgnoreCollisionWithTerrain(false)`, T-1593). The only other height-0 samples inland of
   the coast are under the open sea (the yacht's cove).
 - **The yacht moves at run time** (2026-10-01): the scene's `Yacht` root
   (level2, at about (469, 71, 1315)) is reparented under a spawned
@@ -6823,10 +7363,12 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   alpha is smoothness, not a cut-out. Foliage uses AFS shaders (alpha
   cut-out).
 
-## The game ships a debug console — 256 methods
+## The game ships a debug console — 185 commands
 
 `TheForest.DebugConsole` (static `Instance`, `_availableConsoleMethods`) is a
-full developer console in the retail build. Methods are instance methods named
+full developer console in the retail build (185 commands: the class has 256
+methods, 185 of them start with `_`; IL, 2026-12-22, the table with each
+command's words: `tasks/notes/console-commands-2026-12-22.tsv`). Methods are instance methods named
 `_<command>` taking a `String` or `Object`, invokable by reflection without the
 console UI.
 
@@ -6835,8 +7377,13 @@ view), `_speedyrun`, `_timescale`, `GotoPosition(Vector3)` (typed),
 `_additem` / `_spawnitem` / `_removeitem`, `_setDrawDistance`,
 `_eval(sCSCode)` (runtime C#).
 
-There is a `CheatsAllowedSet` gate on the console UI; reflection should
-sidestep it but that is **untested**.
+**It runs without the cheat** (bridge, 2026-12-22, `Cheats.DebugConsole` off):
+added to a GameObject that is not active, its `Awake` never runs, so it does
+not destroy itself, and its private commands can be invoked. `_caveLight`
+and `_checkDay` worked so; `_caveLight` leaves an inactive `CaveLight` under
+the player. By rule of the engine such a console starts no coroutine, and the
+fields `Awake` or the scene fills are empty: `Game/ConsoleCode` reads from
+each command's IL which ones need neither (T-1443).
 
 **No wireframe, trigger or collider view, and no freecam** — those are drawn by
 the plugin (`Game/DebugDraw.cs`, `Game/ZonePreview.cs`) with `GL` lines and
@@ -7767,6 +8314,28 @@ Why the tool switch's relaunch first came back without ForestOverlay
   the `.vbs` cannot be written. The `Update: relaunch route - ...` line says
   which route ran and why not the hidden one. Still to prove: no console window, the game back with
   BepInEx, `Running` going `0x0`.
+- **Steam can go on counting a game that has ended** (PC tester,
+  2026-12-23, v0.24.499; one PC, cause not proved): the process gone,
+  `Running` still `0x1`, every start refused ("Game already running",
+  `AppError_16`) until Steam is restarted. What an exe start does then:
+  without a `steam_appid.txt` in the folder the game asks Steam itself, is
+  refused and ends after about 10 s; with `SteamAppId` and `SteamGameId` =
+  242760 in its environment it stays up with Steam (build id 20229486, two
+  of two). With the file, right after a refused start: `SteamAPI_Init()
+  failed`, the title keeps the placeholder 12345678 and the game reads the
+  saves folder `0`, so the slots look empty.
+- **What the restart script does with that (T-1750, not yet proved
+  live)**: the old game still there after 60 s -> nothing is started, a
+  console window says to end it. `Running` still `0x1` 15 s after the game ended and steam.exe
+  there -> Steam is not asked, the exe starts at once with the two
+  variables. Steam not running at all -> the exe without them, so that the
+  game starts Steam. After an exe start it watches for 60 s (180 s where the game has to start Steam): not up for
+  20 s in a row -> a console window says to restart Steam and start the game
+  there. A game started with the two variables also carries `FORESTOVERLAY_RELAUNCH`
+  and logs at the title whether it has Steam (`SteamManager.Initialized`);
+  without it the notice STARTED WITHOUT STEAM says what to do. The exe
+  start without the variables has no such line or notice (that Steam would
+  hand the marker on to later games).
 
 ## The Options display mode row (IL, 2026-12-12, T-0587)
 
@@ -7827,7 +8396,7 @@ windowed, DX11, no VR); **IL** = read from the IL only.
 `TitleSceneMain/TitleScreen/Menu/Panel - Options` and on `HudGui/PauseMenu/
 LeftScreenAnchor/Panel - Options`. Its `Awake` (the first time OPTIONS is
 clicked - before that no `MenuOptions` exists in the scene) instantiates
-`_optionMenuPrefab` (`Option Panel_Graphics`; `_optionMenuPrefabPS4` is
+`_optionMenuPrefab` (a `Transform`: `Option Panel_Graphics`; `_optionMenuPrefabPS4` is
 the console one) as its child `Option Panel_Graphics(Clone)`: `UIPanel`,
 `MenuOptions`, `OptionMenuTweens`. Both instances hold the same 61
 `UIPopupList`s with the same `items` and 118 arrows (compared item by
@@ -8070,7 +8639,15 @@ rows, a row `Option - <name>` holding `Slider` (collider, `UISlider`, input),
 the fill and the bar's rectangle), `Slider/Thumb` (not seen), `BG`, `Label (n)`
 (`NumericOptionValueLabel`, the game's number) and, on the two brightness rows and
 Contrast, `defaultTop` / `defaultBot` (the ticks). `UISprite.enabled = false` /
-`UILabel.enabled = false` stops each drawing and the slider's mouse still works.
+`UILabel.enabled = false` stops each drawing and the slider's mouse still works at
+the title. **In the pause menu it does not once every sprite under `Slider` is off**
+(live, 2026-12-22, T-1341): `NGUITools.CalculateRaycastDepth(Slider)` is then
+2147483647 and `UICamera.hoveredObject` over it the root `HUD_Ngui` (nothing hit).
+IL: the depth is the least `raycastDepth` (`mDepth` + panel depth * 1000, whatever
+the alpha) of the enabled widgets under the collider, int.Max with none; `Raycast`
+leaves such a hit out of several in event type `UI_3D` (the pause menu's camera),
+and looks at no depth in `World_3D` (the title's). `isVisible` reads alpha only for
+a widget on the hit object itself.
 `UISlider.value` is 0..1; `set_value` returns when unchanged, else runs `onChange`
 (`MenuOptions.OnChange`, which stores and applies) only while the slider is active:
 a set on a page that is not shown does not store. Stored: Fov = 60 + 35 v, volumes

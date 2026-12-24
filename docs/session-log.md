@@ -2,6 +2,180 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-24 (merge thread, batch 45)
+
+- **2026-12-24 (project mode: merge thread, batch 44; v0.24.500
+  pre-release, .442-.500 wait for the promote):** released the runner's look in
+  official runs (T-1079), the replay camera (T-1626), a broken fire's flames
+  (T-1630), a gamepad in the run menus (T-0700, no real pad tried), 1440p sizes
+  (T-1651 to T-1653), the map at a cave door and the 2 s hitch (T-1710, T-1711),
+  the restart after an update (T-1750). Gates passed in game at 4f14356a9.
+  Known, older than this version: I-0667, I-0850, I-0890, I-0891, I-0930, I-0931
+  (fires and broken buildings, fixed for the version after next), I-0970 to I-0972.
+  Owed in game: T-1771.md items 8 to 10 (window sizes, T-1617.md, SEND's colour,
+  sliders, menus); T-1626 5 to 7, 9 to 12; T-1588.md 14, 4 on water, 22, the rest
+  of 23 and 24; a load inside an official run; T-1603 step 9; a stew in T-1552,
+  most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407,
+  T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387.
+  Next: the frozen build after this one, its PC list is tasks/notes/T-1772.md there. Parked:
+  docs/tasks.md.
+
+## Moved out 2026-12-24 (merge thread, batch 44)
+
+- **2026-12-23 (project mode: merge thread, batch 43; v0.24.499
+  pre-release, .442-.499 wait for the promote):** released the one recorder for
+  buildings in replays (T-1588, T-1622, T-1624) and the layout finds (T-1617 to
+  T-1619). Passed in game at a5228022c.
+  Known: a lit fire that breaks burns on in the replay (fix with the next
+  version); I-0640, I-0641, I-0643, I-0660 to I-0662, I-0666, I-0667.
+  Owed in game: T-1617.md 1 to 4 and 6 to 9; T-1588.md 4 on water, 8 by eye,
+  11, 14, 16, 18 after a load; SEND's colour (T-1613); RESTART TO INSTALL with
+  no second game; T-1603 step 9; a stew in T-1552, most game commands of
+  T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412, T-1417, the
+  rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next: T-1626 (the replay
+  camera), the fire fix. Parked: docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 43)
+
+- **2026-12-23 (project mode: merge thread, batch 42; v0.24.498
+  pre-release, .442-.498 wait for the promote):** released the replay bar
+  beside the dial (T-1609, T-1610), design slips (T-1612 to T-1615) and the
+  Run timer value an older HUD profile lost in v0.24.497 (T-1620). Passed in
+  game at 0bcee216e; T-1620's PC steps are run on the merge commit before the tag.
+  Known: no lines at exactly 0.000 of a replay (I-0643); I-0640, I-0641.
+  Owed in game: SEND's colour (T-1613); T-1603 step 9; a cross hit with a real
+  axe; a stew in T-1552, most game commands of T-1443, T-1366 to T-1368,
+  T-1388, T-1394, T-1407, T-1408, T-1412, T-1417, the rest of T-1210, T-1281,
+  T-1344, ModAPI in T-1387. Next: T-1588 (the building recorder), the layout
+  finds of tester parts 77 and 78. Parked: docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 42)
+
+- **2026-12-23 (project mode: merge thread, batch 41; v0.24.497
+  pre-release, .442-.497 wait for the promote):** released water deaths
+  (T-1606, T-1602), the replay bar that hides itself and the runner's
+  bottom-left lines (T-1601, T-1603, T-1608), armour and hit buildings in
+  replays (T-1587, T-1589), the design answers (T-0922, T-0923, T-0928,
+  T-0936 to T-0938, T-1605). Passed in game at 67531306a.
+  Known: no lines at exactly 0.000 of a replay (I-0643); I-0640, I-0641.
+  Owed in game: T-0936 on the empty Practice page, Runs and the send box;
+  T-0923's finish screen at 1440x1080 and 1024x768; T-0928 with the old config
+  put back; T-1603 step 9; a cross hit with a real axe; a stew in T-1552, most
+  game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
+  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
+  T-1609, T-1610 (replay bar), T-1588 (the building recorder).
+  Parked: docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 41)
+
+- **2026-12-23 (project mode: merge thread, batch 40; v0.24.496
+  pre-release, .442-.496 wait for the promote):** released a shark's kill as a
+  death (T-1598), the mouse after a death or a closed window (T-1016), bows,
+  food and drying racks (T-1584), old gates and blueprint sticks (T-1585) in
+  replays. Passed in game at 4e8df1e25.
+  Known: armour on a mannequin is not recorded (T-1584 stays open for it); a
+  restart within 7 s of a water death ends at the title (I-0631), one drowning
+  logs many deaths (I-0632), both fixed on `claude/project-thread-46cta3`.
+  Owed in game: a long run (T-1395, T-1595), a stew in T-1552, most game
+  commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
+  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
+  T-1606 and T-1602 (water deaths), T-1601, T-1603, T-1605, the design answers.
+  Parked: docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 40)
+
+- **2026-12-23 (project mode: merge thread, batch 39; v0.24.495
+  pre-release, .442-.495 wait for the promote):** released exact time on long
+  runs (T-1395, T-1595), sinkhole restarts (T-1593, PR 177), the used gate
+  and doors in replays (T-1582), weapons on racks and gardens (T-1583), the
+  command line's answers (T-1591), and our own patch no longer named as a mod
+  (T-1596, on the site T-1597). Passed in game at c8c603312 and 645778b6a.
+  Known: a bow on a rack is missing and a stick in a blueprint is black in
+  replays; a gate from before the run, shut since, keeps its outer logs shut.
+  Owed in game: a long run (T-1395, T-1595), plants in a garden, a stew in
+  T-1552, most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394,
+  T-1407, T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI
+  in T-1387. Next: T-1598 (a shark's kill ends the run), T-1584 (the bow).
+  Parked: docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 39)
+
+- **2026-12-23 (project mode: merge thread, batch 38; v0.24.494
+  pre-release, .442-.494 wait for the promote):** released the typed command
+  line (PR 172, T-1441 to T-1443, T-1590), the speedrun.com follow-ups
+  (T-1033, T-1034, T-1037), rack, garden, stew and fire icons in replays
+  (T-1552), what a run builds in replays (T-1580, T-1581), T-1565, T-1570 and
+  the website's PRs 174 and 175. Passed in game at b3065355 and 74a183ad.
+  Known: a gate built and used in the run shows too early and stands still
+  when watched while it stands; a door from before the run, open at WATCH,
+  shows open until its first use; I-0622 to I-0624. Owed in game: a stew in T-1552, most
+  game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
+  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387, smoke
+  T-1572 steps 3 to 5. Next: T-1395, exact time on long runs. Parked:
+  docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 38)
+
+- **2026-12-23 (project mode: merge thread, batch 37; v0.24.493
+  pre-release, .442-.493 wait for the promote):** released PRs 119, 139,
+  141, 142, 145, 153, 166, 171, the bug hunts (T-1360 to T-1369, T-1380 to
+  T-1395, T-1560 to T-1564) and the overlay sweep (T-1400 to T-1417). The
+  website redesign (PR 156) went live before it. Passed in game at fa20b25b.
+  Known: the house over a building the run built (T-1551) is missing in
+  replays. Not a fix: T-1563, the sapling was the game's own draw distance.
+  Owed in game: T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412,
+  T-1417, the wall gate, clean cannibal and own map in replays (T-1227,
+  T-1352, T-1225), most of T-1210, T-1281, T-1344, ModAPI in T-1387. Next:
+  the command line, speedrun.com follow-ups and rack icons, joined as T-1571
+  on `claude/project-thread-fkgxi3` after this merge. Parked: docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 37)
+
+- **2026-12-23 (project mode: merge thread, batch 36; v0.24.492
+  pre-release, .442-.492 wait for the promote):** released PRs 119, 139,
+  141, 142, 145, 147, 148 (installer next to ModAPI), 150 to 153, 158, 159,
+  161, 162, 165, 169: replays with the inventory, book, prompts, trees,
+  doors, fish and birds; one PLAYER view; first-input start, item change
+  splits, zones by the body, ONLINE's own spots. Passed in game at febe9378.
+  Known: a defensive wall's gate, a clean cannibal and the dive lamp are
+  wrong in replays, a map stays hidden while the watcher holds one, logs and
+  bag upgrades are not given back, a lit lighter shows late after a Full
+  load. All are fixed in the next version, already
+  joined; it comes to `claude/project-thread-fkgxi3` after this merge.
+  Website redesign: PR 156, on its own. Owed in game: a cut bush through a
+  chain of restores (T-0555 stops the e2e), a checkpoint restart, Esc out of
+  WATCH with a key down (T-1389), T-1343 linked. Parked: docs/tasks.md.
+
+## Moved out 2026-12-23 (merge thread, batch 36)
+
+- **2026-12-22 (project mode: merge thread, batch 35; v0.24.491
+  pre-release, .442-.491 wait for the promote):** released PRs 137 to 139
+  and 141 to 146, and PR 119's first-move wait (T-1271): bombs, bodies,
+  sounds, held lights, the clock and weather in replays, the world standing
+  with a paused replay, three views, lines at the feet, packed runs, feature
+  switches. The combined build passed in game. Known: a hitch of 0.1 to
+  0.3 s after the finish of runs with several cannibals, replayed nights are
+  darker, a lit lighter shows late after a Full load, a cave run watched from
+  the surface can lack the cave's walls (spot with no start state),
+  multi-thrower bombs do not show in a replay. Next batch is joined and tested on
+  `claude/project-thread-fkgxi3` after this merge (T-1291, T-1292). PR 148
+  waits for its PC check. Still owed in game: T-1038 with a real Esc key and
+  at the title, T-1042 at night, the site's Follow view at a cave spot.
+  Parked: docs/tasks.md.
+
+## Moved out 2026-12-22 (merge thread, batch 35)
+
+- **2026-12-22 (project mode: merge thread, batch 34; v0.24.490
+  pre-release, .442-.490 wait for the promote):** released PR 119 up to
+  338bf46a (enemies, animals, the boss and panel breaks in replays, recorded
+  by default: T-1074 / 1075 / 1090 / 1150-1152 / 1171-1177) and PRs 129 to
+  136 (replay put-back, WATCH and Esc, spot sounds, KEY REMAPS); the
+  combined build passed in game. Known: I-0382 (enemies vanish after a cave
+  to surface load, seen once), I-0383 (quick load slower after 15 min),
+  I-0379 / I-0380. Still owed in game: T-1038 with a real Esc key and at the
+  title, T-1042 at night, T-1068's three rows that need a board with runs. Next: PR 119's newer commits, PRs 137, 138.
+  Parked: docs/tasks.md.
+
 ## Moved out 2026-12-22 (merge thread, batch 34)
 
 - **2026-12-22 (project mode: merge thread, batch 33; v0.24.489

@@ -29,8 +29,9 @@ namespace ForestOverlay.Core
             public string Id;
             public string Description;
             public Action Action;
-            /// The overlay feature of the module that registered it (T-0786): off, the key does nothing and is not listed.
-            public Data.Feature Feature;
+            /// The overlay features that use it (FeatureSet.Bit, or-ed; 0 = always): with all of them off the
+            /// key does nothing and is listed nowhere (T-0786). Several for a shared bind (Share, T-1251).
+            public int Features;
             /// The mode that reads it (Data/KeyModes, by the id's prefix, T-0776):
             /// Global binds are dispatched; a mode's are read by its module.
             public int Mode;
@@ -38,6 +39,8 @@ namespace ForestOverlay.Core
             /// with a held key (T-0777). A string since T-0777; the KeyCode values
             /// written before read as single keys.
             public ConfigEntry<string> Entry;
+            /// A command line's own bind (AddOwn), which has no config entry: its key was changed.
+            public Action Changed;
             public KeyCode Default;
             /// The default's held key (None: a single key).
             public KeyCode DefaultHeld;
@@ -93,7 +96,12 @@ namespace ForestOverlay.Core
             {
                 if (key == KeyCode.None) held = KeyCode.None;
                 if (Entry != null) Entry.Value = Text(held, key);
-                else { _parsed = true; _held = held; _key = key; _name = Name(held, key); }
+                else if (Changed == null || key != Key || held != Held)
+                {
+                    _parsed = true; _held = held; _key = key; _name = Name(held, key);
+                    // a line's key: the one it has is the one it was given, there is no default to go back to
+                    if (Changed != null) { Default = key; DefaultHeld = held; Changed(); }
+                }
             }
 
             public void SetDefault() { Set(DefaultHeld, Default); }
@@ -157,7 +165,17 @@ namespace ForestOverlay.Core
         private int _typingFrame = -10;
 
         public void HoldTyping() { _typingFrame = Time.frameCount; }
+        private bool TypingNow { get { return Time.frameCount - _typingFrame <= 1; } }
+
+        /// Its letter is going into a text line now (HoldTyping): a key a module reads itself is not down.
+        private bool TypedAway(Binding b) { return TypingNow && Data.HotkeyGate.TypesText((int)b.Key); }
         public void ReleaseCapture() { _captureFrame = -10; }
+
+        // A replay showing re-asserts this every frame: the restart keys do nothing
+        // (Data/HotkeyGate.Restarts), the overlay's window open or not. A frame stamp, so it lapses by itself.
+        private int _noRestartFrame = -10;
+
+        public void HoldRestarts() { _noRestartFrame = Time.frameCount; }
 
         // The key a rebind just consumed. IMGUI delivers the KeyDown event
         // during OnGUI, which runs AFTER Update - so without this, the very
@@ -199,13 +217,36 @@ namespace ForestOverlay.Core
         /// The feature of the module whose keys are being registered (ModuleHost sets it around RegisterHotkeys).
         public Data.Feature Registering;
 
-        /// Whether a feature shows (ModuleHost sets it; null: all do).
-        public Func<Data.Feature, bool> FeatureShown;
+        /// A second feature that uses the keys being registered (None: no other): REPLAY's are Timing's and Online's.
+        public Data.Feature RegisteringAlso;
+
+        private int FeaturesNow { get { return Registering == Data.Feature.None ? 0 : Data.FeatureSet.Bit(Registering) | Data.FeatureSet.Bit(RegisteringAlso); } }
+
+        /// A bind registered before is also this registration's (fly's: freecam, the zone editor, a replay):
+        /// it shows while any of their features is on.
+        public void Share(Binding b)
+        {
+            if (b == null || b.Features == 0) return;
+            b.Features = FeaturesNow == 0 ? 0 : b.Features | FeaturesNow;
+        }
+
+        /// Whether any of a set of features shows (ModuleHost sets it; null: all do).
+        public Func<int, bool> FeaturesShown;
 
         /// A bind of a feature that is off does nothing (T-0786).
         public bool Shown(Binding b)
         {
-            return b == null || b.Feature == Data.Feature.None || FeatureShown == null || FeatureShown(b.Feature);
+            return b == null || b.Features == 0 || FeaturesShown == null || FeaturesShown(b.Features);
+        }
+
+        /// Runs a bind's action from somewhere other than its key (the search menu): never one of a feature
+        /// that is off, whose keys and screen are gone with it (T-1250: freecam started that way could not be
+        /// flown), nor a mode's, which its mode reads. False when it did not run.
+        public bool Run(Binding b)
+        {
+            if (b == null || b.Action == null || b.Mode != KeyModes.Global || !Shown(b)) return false;
+            b.Action();
+            return true;
         }
 
         public void Add(string id, KeyCode defaultKey, string description, Action action)
@@ -223,7 +264,7 @@ namespace ForestOverlay.Core
             b.Default = defaultKey;
             b.DefaultHeld = defaultKey == KeyCode.None ? KeyCode.None : defaultHeld;
             b.Mode = KeyModes.Of(id);
-            b.Feature = Registering;
+            b.Features = FeaturesNow;
 
             if (_config != null)
             {
@@ -234,6 +275,27 @@ namespace ForestOverlay.Core
             }
 
             _bindings.Add(b);
+        }
+
+        /// The ids of the binds a runner makes on the command line (T-1442).
+        public const string OwnPrefix = "cmd.";
+
+        /// Goes up when an own bind comes or goes: a list of the binds is made again.
+        public int Version { get; private set; }
+
+        /// A bind the runner made: `description` is its line. Not kept in the config (its owner keeps it).
+        /// Never from inside Dispatch, which walks the list.
+        public Binding AddOwn(string id, KeyCode held, KeyCode key, string description, Action action)
+        {
+            Binding b = new Binding { Id = id, Description = description, Action = action, Default = key, DefaultHeld = held, Mode = KeyModes.Of(id) };
+            _bindings.Add(b);
+            Version++;
+            return b;
+        }
+
+        public void RemoveOwn(Binding b)
+        {
+            if (_bindings.Remove(b)) Version++;
         }
 
         /// Where the migrated binds are logged (ModuleHost sets it; null: not logged).
@@ -273,7 +335,7 @@ namespace ForestOverlay.Core
 
         // Every bind's key and held key as ints for Data/KeyChord.Fires, refilled per check (no allocation
         // once the arrays fit). Only the binds read together with the asking one's mode count
-        // (Data/KeyModes.Together); the rest read as none.
+        // (Data/KeyModes.Counts); the rest read as none.
         private int[] _keys = new int[0], _helds = new int[0], _allKeys = new int[0], _modes = new int[0];
         private static readonly Func<int, bool> KeyDown = IsKeyDown;
         private static bool IsKeyDown(int code) { return Input.GetKey((KeyCode)code); }
@@ -287,7 +349,7 @@ namespace ForestOverlay.Core
                 Binding b = _bindings[i];
                 _modes[i] = b.Mode;
                 _allKeys[i] = (int)b.Key;
-                bool with = KeyModes.Together(mode, b.Mode);
+                bool with = KeyModes.Counts(mode, b.Mode, Shown(b));
                 _keys[i] = with ? _allKeys[i] : 0;
                 _helds[i] = with ? (int)b.Held : 0;
             }
@@ -325,17 +387,18 @@ namespace ForestOverlay.Core
 
         /// The bind is held down now: its key, with its held key for a pair; a single key
         /// not while a pair on it is held (T-0777). For the keys a module reads itself
-        /// (paint, peek, the live session's click).
+        /// (paint, peek, the live session's click). A mode's key works whenever its mode reads
+        /// it: whatever opened the mode, no tick can leave it open with dead keys (T-1251).
         public bool IsHeld(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || !Shown(b) || !Input.GetKey(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKey(b.Key) || TypedAway(b)) return false;
             return HeldFits(b);
         }
 
         /// The bind was pressed this frame (as IsHeld).
         public bool IsPressed(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || !Shown(b) || !Input.GetKeyDown(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKeyDown(b.Key) || TypedAway(b)) return false;
             return HeldFits(b);
         }
 
@@ -346,7 +409,7 @@ namespace ForestOverlay.Core
         /// its held key down, and wins over a single key on its key (Data/KeyChord).
         public void Dispatch(bool windowOpen, bool typing)
         {
-            typing = typing || Time.frameCount - _typingFrame <= 1;
+            typing = typing || TypingNow;
             if (_swallowed != KeyCode.None && !Input.GetKey(_swallowed))
                 _swallowed = KeyCode.None;
 
@@ -359,6 +422,7 @@ namespace ForestOverlay.Core
             FillKeys(KeyModes.Global);
             for (int m = 0; m < KeyModes.Count; m++) _modeOpen[m] = ModeOpen(m);
             float dt = Time.unscaledDeltaTime;
+            bool noRestart = Time.frameCount - _noRestartFrame <= 1;
             for (int i = 0; i < _bindings.Count; i++)
             {
                 Binding b = _bindings[i];
@@ -367,7 +431,8 @@ namespace ForestOverlay.Core
                 KeyCode key = (KeyCode)_keys[i];
                 if (key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 if (key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
-                // An open mode owns its keys (ui-pass round 5): R rewinds a replay, it does not restart.
+                if (noRestart && Data.HotkeyGate.Restarts(b.Id)) { if (b.Hold != null) b.Hold.Cancel(); continue; }
+                // An open mode owns its keys (ui-pass round 5): Space pauses a replay, it does nothing else.
                 if (KeyModes.Owned(_keys[i], _allKeys, _modes, _bindings.Count, _modeOpen)) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 bool allowed = Data.HotkeyGate.Allows(b.Id, windowOpen, typing, Data.HotkeyGate.TypesText(_keys[i]));
                 if (b.Hold != null)

@@ -69,6 +69,8 @@ namespace ForestOverlay.Tests
             Assert.True(StartStrip.FollowsSelection("C", true, "A"));
             // Restart C, then a Reload re-makes C under its id: still the current spot.
             Assert.False(StartStrip.FollowsSelection("C", true, "C"));
+            // C asked for with C picked, B picked while C's load runs, then C placed: B.
+            Assert.True(StartStrip.FollowsSelection("B", true, "C"));
             // Nothing selected, or a selection with no spawn: the current spot.
             Assert.False(StartStrip.FollowsSelection(null, false, "A"));
             Assert.False(StartStrip.FollowsSelection("D", false, "A"));

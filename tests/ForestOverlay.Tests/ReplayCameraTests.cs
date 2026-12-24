@@ -183,28 +183,6 @@ namespace ForestOverlay.Tests
         // --- the views ---------------------------------------------------------------
 
         [Fact]
-        public void ChaseIsBehindAboveAndLooksAtTheGhost()
-        {
-            GhostPose g = default(GhostPose);
-            g.P = new Vector3(10f, 5f, 10f);
-            g.Yaw = 90f;   // facing east
-            CamPose c = ReplayCamera.Chase(g);
-            Assert.True(c.Position.x < g.P.x - 3f);
-            Assert.True(c.Position.y > g.P.y + 1f);
-            Assert.Equal(g.P.z, c.Position.z, 3);
-            Assert.Equal(90f, c.Yaw, 2);
-            Assert.True(c.Pitch > 0f && c.Pitch < 45f);   // looking a little down
-
-            // The whole body is in a 60 degree view (T-0979): head and feet within 30 of the middle.
-            for (int s = -1; s <= 1; s += 2)
-            {
-                float pitch = 0f, yaw = 0f;
-                ReplayCamera.LookAt(c.Position, g.P + new Vector3(0f, s * GhostBody.FeetBelow, 0f), ref pitch, ref yaw);
-                Assert.InRange(pitch - c.Pitch, -29f, 29f);
-            }
-        }
-
-        [Fact]
         public void FirstPersonIsAtTheRecordedEye()
         {
             GhostPose g = default(GhostPose);
@@ -216,57 +194,6 @@ namespace ForestOverlay.Tests
             Assert.Equal(89f, c.Pitch, 3);
             g.HasLook = false;
             Assert.Equal(2f + ReplayCamera.DefaultEye, ReplayCamera.FirstPerson(g).Position.y, 3);
-        }
-
-        [Fact]
-        public void TrajectoryFramesThePathSideOn()
-        {
-            // A boost: 20 m/s east and up, falling back - an arc.
-            Attempt a = new Attempt();
-            for (int i = 0; i <= 180; i++)
-            {
-                float t = i / 30f;
-                RunSample s;
-                s.T = t;
-                s.P = new Vector3(20f * t, 15f * t - 8f * t * t, 0f);
-                s.Speed = 20f;
-                a.Samples.Add(s);
-            }
-            a.Duration = 6f;
-            Vector3[] window = new Vector3[64];
-            int count;
-            const float vfov = 60f, aspect = 16f / 9f;
-            CamPose c = ReplayCamera.Trajectory(a, 2f, ReplayCamera.TrajectoryBack, ReplayCamera.TrajectoryAhead, vfov, aspect, 90f, window, out count);
-            Assert.True(count > 10 && count <= window.Length);
-
-            // Side-on: the camera is off to the side of the travel (z), not behind it.
-            Assert.True(Math.Abs(c.Position.z) > 20f);
-            Vector3 f = ReplayCamera.Direction(c.Pitch, c.Yaw);
-            Vector3 r = ReplayCamera.Right(c.Yaw);
-            Vector3 u = ReplayCamera.Up(c.Pitch, c.Yaw);
-            double tanV = Math.Tan(vfov * 0.5 * Math.PI / 180.0), tanH = tanV * aspect;
-            for (int i = 0; i < count; i++)
-            {
-                Vector3 d = window[i] - c.Position;
-                float depth = Dot(d, f);
-                Assert.True(depth > 0f);
-                Assert.True(Math.Abs(Dot(d, r)) / depth <= tanH, "point " + i + " off the side");
-                Assert.True(Math.Abs(Dot(d, u)) / depth <= tanV, "point " + i + " off the top / bottom");
-            }
-            Assert.Equal(0f, window[0].x, 2);           // from t - 2 = 0
-            Assert.Equal(120f, window[count - 1].x, 1); // to the run's end (t + 4 = 6)
-        }
-
-        [Fact]
-        public void TrajectoryOfAStandingRunKeepsItsDistance()
-        {
-            Attempt a = new Attempt();
-            for (int i = 0; i < 10; i++) { RunSample s; s.T = i / 30f; s.P = new Vector3(5f, 0f, 5f); s.Speed = 0f; a.Samples.Add(s); }
-            a.Duration = 0.3f;
-            int count;
-            CamPose c = ReplayCamera.Trajectory(a, 0.1f, 2f, 4f, 60f, 1.5f, 0f, new Vector3[8], out count);
-            float dx = c.Position.x - 5f, dz = c.Position.z - 5f;
-            Assert.True(Math.Sqrt(dx * dx + dz * dz) >= ReplayCamera.TrajectoryMinDistance - 0.01);
         }
 
         // --- smoothing and the clock --------------------------------------------------
@@ -313,6 +240,38 @@ namespace ForestOverlay.Tests
             c.TogglePause();   // play at the end: from the start
             Assert.False(c.Paused);
             Assert.Equal(0f, c.T, 3);
+        }
+
+        /// Hours into a run a replay still plays at the speed picked, and every
+        /// frame counts as playing: a running sound is not cut (T-1595).
+        [Theory]
+        [InlineData(60)]
+        [InlineData(144)]
+        [InlineData(240)]
+        public void ClockKeepsItsSpeedLateInALongRun(int fps)
+        {
+            float[] starts = { 5000f, 7200f, 9000f };
+            for (int speed = 0; speed < ReplayClock.Speeds.Length; speed++)
+                foreach (float at in starts)
+                {
+                    var c = new ReplayClock { SpeedIndex = speed };
+                    c.Start(12000f, at);
+                    float by, sum = 0f, prev = c.T;
+                    for (int i = 0; i < 100 * fps; i++)
+                    {
+                        float played = c.Advance(1f / fps);
+                        Assert.True(PropPlay.Runs(prev, c.T, played), speed + " at " + c.T);
+                        Assert.Equal(EffectMove.Advance, PropPlay.Effect(4000f, 7000f, true, prev, c.T, played, out by));
+                        sum += by;
+                        prev = c.T;
+                    }
+                    Assert.InRange(c.T - at - 100f * c.Speed, -0.002f, 0.002f);
+                    Assert.InRange(sum - (c.T - at), -0.01f, 0.01f);
+                    c.TogglePause();
+                    Assert.Equal(0f, c.Advance(1f / fps));
+                    Assert.Equal(EffectMove.Hold, PropPlay.Effect(4000f, 7000f, true, prev, c.T, 0f, out by));
+                    Assert.False(PropPlay.Runs(prev, c.T, 0f));
+                }
         }
 
         [Fact]
@@ -416,6 +375,15 @@ namespace ForestOverlay.Tests
             Assert.Same(s, ReplayBar.TickTimes(s, 3));
             Assert.Null(ReplayBar.TickTimes(s, 4));
             Assert.Null(ReplayBar.TickTimes(null, 3));
+        }
+
+        [Fact]
+        public void The_view_key_and_its_cap_go_to_the_next_view_word_and_round()
+        {
+            Assert.Equal(1, ReplayBar.NextWord(0, ReplayBar.ViewWords.Length));
+            Assert.Equal(0, ReplayBar.NextWord(ReplayBar.ViewWords.Length - 1, ReplayBar.ViewWords.Length));
+            Assert.Equal(1, ReplayBar.NextWord(-1, 2));
+            Assert.Equal(0, ReplayBar.NextWord(0, 0));
         }
     }
 }

@@ -135,6 +135,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void KindsOfAVeryLongRun_AreCountedAsEachAgainstEach()
+        {
+            System.Random r = new System.Random(4);
+            List<ActorTrack> a = new List<ActorTrack>();
+            for (int i = 0; i < 300; i++)
+            {
+                float from = r.Next(0, 200);                                      // many at the same moment
+                a.Add(Track(i % 3 == 0 ? "mutant_male" : "mutant_female", from, from + r.Next(0, 9)));
+            }
+            List<string> kinds = new List<string>();
+            List<int> most = new List<int>();
+            ActorPlay.Kinds(a, kinds, most);
+            for (int k = 0; k < kinds.Count; k++)
+            {
+                int want = 0;
+                foreach (ActorTrack x in a)
+                    want = System.Math.Max(want, a.FindAll(delegate(ActorTrack o) { return o.Kind == kinds[k] && o.From <= x.From && x.From < o.GoneAt; }).Count);
+                Assert.Equal(System.Math.Min(want, ActorPlay.MaxCopiesPerKind), most[k]);
+            }
+        }
+
+        [Fact]
         public void OnlyARunWithEnemies_HidesTheLiveOnes()
         {
             List<ActorTrack> a = new List<ActorTrack>();

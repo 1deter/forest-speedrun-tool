@@ -7,11 +7,12 @@ temp data folder (no Discord webhook, no speedrun.com sync), seeds it over
 the API - a runner, the run in site/ForestSite.Tests/smoke-run.foseg (its
 test keeps it uploadable), a started attempt (private, so its API and page are opened with the admin
 token) - then opens each page in
-headless Chromium (Python Playwright): /, /about, /compare, the spot page
-and the attempt page. A page passes when it renders its content (no
+headless Chromium (Python Playwright): every page in PAGES below. A page passes when it renders its content (no
 "Loading", no .error) with no console error, no page exception (CSP
 violations are console errors) and no failed same-origin request. The API
-is checked too. Exit 0 = all passed; the report names each failure.
+is checked too, pages left while they load draw nothing over the next (check_leaving),
+and /compare plays two stand-in videos (check_compare).
+Exit 0 = all passed; the report names each failure.
 
 CI: .github/workflows/site.yml runs it before Publish, so a broken page
 stops the deploy (docs/harness.md 8c, T-0011). Setup once:
@@ -33,6 +34,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site", "ForestSite")
+PLAYER = os.path.join(ROOT, "site", "ForestSite.Tests", "compare-player.html")   # stands in for YouTube's embed
 FIXTURE = os.path.join(ROOT, "site", "ForestSite.Tests", "smoke-run.foseg")
 SPOT = "s-5a0ce0000001"   # the fixture's segment
 RUNNER = "r-00000000000000aa"  # the fixture run's runner (an upload must come from its owner)
@@ -42,12 +44,19 @@ ADMIN = secrets.token_hex(16)   # this run's owner token (the temp site's only a
 BOARD = "smoke-board"      # a category published after the API checks (its board page)
 
 # (path, text the rendered page must show); {spot} / {attempt} filled in.
+NO_PAGE = "/practice/no-such-page"
 PAGES = [
-    ("/", "Test dash"),
-    ("/about", None),
-    ("/compare", None),
+    ("/", "Smoke board"),
+    ("/practice", "Test dash"),
+    ("/practice?q=tdash", "Test dash"),   # the search: letters in order
+    ("/install", "Open PowerShell and paste"),
+    ("/about", "Open PowerShell and paste"),   # INSTALL's old name: redirected
+    ("/signin", "Paste the key"),
+    (NO_PAGE, "Nothing at this address."),   # answers 404
+    ("/admin", "Submissions"),
+    ("/compare", "Paste a YouTube link"),
     ("/spot/{spot}", "Test dash"),
-    ("/attempt/{attempt}", "Run attempt"),
+    ("/attempt/{attempt}", "In progress"),
     ("/category/" + BOARD, "Smoke board"),
 ]
 
@@ -238,25 +247,252 @@ def check_pages(base, attempt, headed):
             problems = []
             try:
                 resp = page.goto(url, wait_until="networkidle", timeout=WAIT_PAGE * 1000)
-                if resp is None or resp.status != 200:
+                if resp is None or resp.status != (404 if path == NO_PAGE else 200):
                     problems.append("status %s" % (resp.status if resp else "none"))
                 page.wait_for_function(
                     "() => { const v = document.getElementById('view');"
                     " return v && v.children.length > 0 && !v.querySelector('.loading'); }",
                     timeout=WAIT_PAGE * 1000)
-                err = page.query_selector("#view .error")
-                if err:
-                    problems.append("shows an error: " + err.inner_text()[:200])
+                said = [e.inner_text().strip() for e in page.query_selector_all("#view .error")]
+                said = [e for e in said if e]   # a form keeps its empty message line
+                if said:
+                    problems.append("shows an error: " + said[0][:200])
                 # text_content: inner_text follows CSS text-transform (the h1s are upper case)
-                if want and want not in (page.text_content("#view") or ""):
+                # the frame: the header with who is signed in, on every page
+                if not page.locator(".top .acct").inner_text():
+                    problems.append("the header does not say who is signed in")
+                if want and want not in (page.text_content("#view") or "") + (page.evaluate("[...document.querySelectorAll('#view input')].map(i => i.placeholder).join(' ')")):
                     problems.append("no %r on the page" % want)
             except Exception as e:  # a timeout names the page, the run goes on
                 problems.append("did not render: " + str(e).splitlines()[0])
+            if path == NO_PAGE:   # its own 404, which Chromium also writes to the console
+                bad_status = [(u, st) for u, st in bad_status if u != url]
+                console = [m for m in console if not (m.startswith("Failed to load resource") and "404" in m)]
             problems += page_problems(console, errors, failed, bad_status, answered, base)
             results.append((path, problems))
             page.close()
         browser.close()
     return results
+
+
+def check_leaving(base, attempt, headed):
+    """A page left before its answer came must not draw over the next one, a
+    map page left must keep nothing, and a refusal without words says so."""
+    from playwright.sync_api import sync_playwright
+    problems, errors = [], []
+    with sync_playwright() as p:
+        browser = launch(p, headed)
+        page = browser.new_page()
+        page.add_init_script("localStorage.setItem('forest-admin-token', %s)" % json.dumps(ADMIN))
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        try:
+            for path, slow in (("/attempt/" + attempt, "**/api/attempts/*"), ("/admin/bot", "**/api/admin/bot")):
+                held = []
+                page.route(slow, lambda r: held.append(r))
+                page.goto(base + path, timeout=WAIT_PAGE * 1000)
+                end = time.time() + WAIT_PAGE
+                while not held and time.time() < end:
+                    page.wait_for_timeout(50)
+                page.locator(".tabs a[data-tab=install]").click()
+                for r in held:
+                    r.abort() if "attempts" in slow else r.continue_()
+                page.wait_for_timeout(500)
+                page.unroute(slow)
+                if not held or "Open PowerShell and paste" not in page.text_content("#view"):
+                    problems.append("%s, left while it loaded, drew over INSTALL" % path)
+            page.goto(base + "/spot/" + SPOT, timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".spotgrid")
+            page.locator(".tabs a[data-tab=install]").click()
+            kept = page.evaluate("RunMap.terrain.maps.size")
+            if kept:
+                problems.append("%d map(s) kept after leaving a spot" % kept)
+            if not page.evaluate("apiError(new Response(null, { status: 429 })).then(e => e.message)"):
+                problems.append("a refusal without words shows nothing")
+        except Exception as e:
+            problems.append("did not run: " + str(e).splitlines()[0])
+        browser.close()
+    return problems + ["exception: " + e for e in errors]
+
+
+def check_signin_link(base, headed):
+    """The game's link asks "Sign in as X?" before anybody is signed in:
+    CANCEL signs nobody in, SIGN IN does, a runner already in is not asked,
+    another runner's link asks again."""
+    from playwright.sync_api import sync_playwright
+    problems, errors, tokens, codes = [], [], {}, []
+    for runner, name in (("r-00000000000000c1", "Link one"), ("r-00000000000000c2", "Link two")):
+        st, text = http(base, "POST", "/api/register", {"runner": runner, "name": name})
+        if st != 200:
+            return ["register %s: %d %s" % (name, st, text[:200])]
+        tokens[name] = json.loads(text)["token"]
+
+    with sync_playwright() as p:
+        browser = launch(p, headed)
+        page = browser.new_page()
+        page.set_default_timeout(WAIT_PAGE * 1000)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+
+        def follow(name):
+            code = json.loads(http(base, "POST", "/api/runner/signin", token=tokens[name])[1])["code"]
+            codes.append(code)
+            page.goto("about:blank")   # a link that only changes the fragment loads nothing
+            page.goto(base + "/signin#" + code)
+
+        def expect(step, heading, signed_in):
+            try:
+                page.wait_for_function("t => (document.querySelector('#view h1') || {}).textContent === t", arg=heading)
+            except Exception:
+                problems.append("%s: no heading %r but %r" % (step, heading, page.text_content("#view")[:120]))
+            who = page.evaluate("fetch('/api/me').then(r => r.json()).then(m => m.name)")
+            if who != signed_in:
+                problems.append("%s: signed in as %r, expected %r" % (step, who, signed_in))
+
+        try:
+            follow("Link one")
+            expect("the link", "Sign in as Link one?", None)
+            page.get_by_role("button", name="Cancel", exact=True).click()
+            expect("CANCEL", "Sign in", None)
+            follow("Link one")
+            page.locator("#view").get_by_role("button", name="Sign in", exact=True).click()
+            expect("SIGN IN", "Link one", "Link one")
+            follow("Link one")
+            expect("the same runner's link", "Link one", "Link one")
+            follow("Link two")
+            expect("another runner's link", "Sign in as Link two?", "Link one")
+            http(base, "POST", "/api/signin", {"code": codes[-1]})   # spent elsewhere while the question is open
+            page.locator("#view").get_by_role("button", name="Sign in", exact=True).click()
+            expect("a link spent meanwhile", "Link one", "Link one")
+            if "used or too old" not in page.locator("#view .error:not([hidden])").inner_text():
+                problems.append("a link spent meanwhile: no message")
+        except Exception as e:
+            problems.append("did not run: " + str(e).splitlines()[0])
+        browser.close()
+    return problems + ["exception: " + e for e in errors]
+
+
+def compare_problems(before, after, marked):
+    """The failures of /compare's two videos: `before` / `after` = per video
+    { time, state, seen } when both had started and seconds later, one of them
+    having stalled in between; `marked` = the frames the page showed for A
+    before and after one step forward."""
+    out = []
+    for name, b, a in zip("AB", before, after):
+        sought = [c for c in a["seen"][len(b["seen"]):] if c["func"] == "seekTo"]
+        if sought:
+            out.append("video %s was sought %d time(s) while playing" % (name, len(sought)))
+        if a["time"] - b["time"] < 2:
+            out.append("video %s moved %.2f s in 6 s" % (name, a["time"] - b["time"]))
+    # Lined up at their starts: A's at 10 s, B's at 20 s.
+    apart = abs((after[0]["time"] - 10) - (after[1]["time"] - 20))
+    if apart > 0.25:
+        out.append("the videos are %.2f s apart after a stall" % apart)
+    if marked[1] != marked[0] + 1:
+        out.append("a step forward went from frame %d to %d" % tuple(marked))
+    return out
+
+
+def check_compare(base, headed):
+    """Two stand-in videos on /compare, B stalling once: played together they
+    end up together and neither is sought on the way (T-1480; the old page's
+    seeks made the two chase each other)."""
+    from playwright.sync_api import sync_playwright
+    problems, console, errors = [], [], []
+    with sync_playwright() as p:
+        browser = launch(p, headed)
+        page = browser.new_page()
+        page.on("console", lambda m: console.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        with open(PLAYER, encoding="utf-8") as f:
+            html = f.read()
+        page.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(content_type="text/html", body=html))
+        try:
+            page.goto(base + "/compare?a=plays-fine0~60~10000&b=stalls-once~60~20000", timeout=WAIT_PAGE * 1000)
+
+            def videos():
+                return [f.evaluate("() => ({ ...place, seen })") for f in page.frames if "youtube-nocookie" in f.url]
+
+            def until(what, ok, seconds=10):
+                end = time.time() + seconds
+                while time.time() < end:
+                    if ok(videos()):
+                        return
+                    page.wait_for_timeout(100)
+                raise RuntimeError(what)
+
+            def frame():
+                return int(page.locator(".cfacts dd b").first.evaluate("b => b.firstChild.data.replace(/ /g, '')"))
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the first frames did not show", lambda v: all(x["state"] == 2 and x["time"] >= 10 for x in v))
+            page.keyboard.press("Space")
+            until("the videos did not start together", lambda v: all(x["state"] == 1 for x in v))
+            before = videos()
+            page.wait_for_timeout(6000)
+            after = videos()
+            page.keyboard.press("Space")
+            until("the videos did not pause", lambda v: all(x["state"] == 2 for x in v))
+            page.wait_for_timeout(500)
+            marked = [frame()]
+            shown = int(videos()[0]["picture"] * 60)
+            page.locator(".cfacts .steps button").nth(2).click()   # A: +1
+            page.wait_for_timeout(500)
+            marked.append(frame())
+            problems = compare_problems(before, after, marked)
+            if marked[0] != shown:
+                problems.append("paused at frame %d with the picture of frame %d" % (marked[0], shown))
+            # Stepped while playing: the frame said is the one on screen.
+            page.keyboard.press("Space")
+            until("the videos did not play on", lambda v: all(x["state"] == 1 for x in v))
+            # ... and stepped right after PLAY, before the player has answered it.
+            for wait in (700, 30, 130, 200):
+                page.wait_for_timeout(wait)
+                for _ in range(3):
+                    page.locator(".cfacts .steps button").nth(2).click()
+                page.wait_for_timeout(100)   # drawn on the next frame
+                said = frame()
+                page.wait_for_timeout(900)
+                shown = int(videos()[0]["time"] * 60)
+                if said != shown or frame() != shown:
+                    problems.append("stepped %d ms into playing: said frame %d, then %d, on screen %d" % (wait, said, frame(), shown))
+                page.keyboard.press("Space")
+            # Lined up at a split: the videos go there and the bar says so.
+            page.goto(base + "/compare?a=plays-fine0~60~10000~~14000&b=stalls-once~60~20000~~25000&n=Cave", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the videos of a split did not show", lambda v: all(x["state"] == 2 and x["time"] >= 10 for x in v))
+            for pick, label, at in ((1, "From Cave", (14, 25)), (0, "From start", (10, 20))):
+                page.locator("[aria-controls=from]").click()
+                page.locator("#from button").nth(pick).click()
+                page.wait_for_timeout(600)
+                places, says = [x["time"] for x in videos()], page.text_content("[aria-controls=from]")
+                if says != label or any(abs(p - want) > 0.05 for p, want in zip(places, at)):
+                    problems.append("%s: the bar says %r, the videos stand at %s" % (label, says, places))
+            # No starts yet, 60 and 30 fps: stepped together they keep their offset.
+            page.goto(base + "/compare?a=plays-fine0~60&b=stalls-once~30", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the first frames did not show again",
+                  lambda v: all(x["state"] == 2 and any(c["func"] == "unMute" for c in x["seen"]) for x in v))
+            for _ in range(20):
+                page.keyboard.press(".")
+            page.wait_for_timeout(500)
+            frames = page.eval_on_selector_all(".cfacts dd:nth-of-type(1) b", "bs => bs.map(b => b.firstChild.data)")
+            if frames != ["20", "10"]:
+                problems.append("20 steps of both, 60 and 30 fps, went to frames %s, not 20 and 10" % " and ".join(frames))
+            # Played to its end, one press of PLAY starts it over.
+            page.goto(base + "/compare?a=ends-early0~60", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe")
+            page.wait_for_timeout(500)
+            until("the short video did not show", lambda v: v and v[0]["state"] == 2 and any(c["func"] == "unMute" for c in v[0]["seen"]))
+            page.keyboard.press("Space")
+            until("the short video did not end", lambda v: v[0]["state"] == 0)
+            page.wait_for_timeout(300)
+            page.keyboard.press("Space")
+            until("an ended video did not play again on one press", lambda v: v[0]["state"] == 1 and v[0]["time"] > 0.5, 5)
+        except Exception as e:
+            problems.append("did not play: " + str(e).splitlines()[0])
+        browser.close()
+    return problems + page_problems(console, errors, [], [], set(), base)
 
 
 def main(argv=None):
@@ -290,6 +526,9 @@ def main(argv=None):
                     fails += check_api(base, attempt)
                     fails += publish_board(base)
                     results = check_pages(base, attempt, a.headed)
+                    results.append(("pages left early", check_leaving(base, attempt, a.headed)))
+                    results.append(("/signin, the game's link", check_signin_link(base, a.headed)))
+                    results.append(("/compare, playing", check_compare(base, a.headed)))
         finally:
             proc.terminate()
             try:

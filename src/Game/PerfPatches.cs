@@ -5,9 +5,9 @@ using System.Reflection;
 using System.Reflection.Emit;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace ForestOverlay.Game
 {
@@ -48,9 +48,16 @@ namespace ForestOverlay.Game
     //    a sweep 0.1 s after their scenes unload - two full walks of every
     //    loaded object at once (bridge, 2026-09-26: 660 ms and 1.02 s,
     //    frames of 361 / 368 ms). A request while a sweep is still running
-    //    gets that sweep's operation (callers only wait on it). A scene
-    //    unloaded after the running sweep began earns one sweep after it,
-    //    so nothing is left unswept - only the overlap goes.
+    //    gets that sweep's operation (callers only wait on it). The
+    //    operation waits in Unity's queue and does its whole walk in its
+    //    last frame (IntegrateMainThread, game-notes T-0612, T-0950), so a
+    //    scene that unloads while it waits is swept with it: the second
+    //    sweep that used to follow for it only repeated the ~0.36 s frame
+    //    at every cave entry on foot (T-1713). Often the first walk is over
+    //    before the second call gets its turn (5 of 11 entries), which
+    //    by the frames was queued by then (not seen yet): so while the other loader's DelayedCleanUp is queued the
+    //    first is left out, and the second walks for both (T-2090,
+    //    Data/SweepTurn; should it never come, the first runs after all).
     // 7, 13, 14. REMOVED in T-0473 (author 2026-11-17): the experimental
     //    save-load hand-over, half-rate sun shadows and no grass bending in caves.
     // 8. The endgame load of our restores in the background (on by
@@ -161,6 +168,11 @@ namespace ForestOverlay.Game
     //    captured families set up once and at once instead of the game's
     //    roll first and ours 1.5 s on (SetupHold), the leftover pickups
     //    found in one search right after the restore, not four 0.5 s on.
+    // 31. The held map's fade without garbage (T-1711): Game/CaveMapFade.
+    // 32. A cave entry's asset sweep (T-1712): Dev build only, off. The
+    //    surface scenes' unload asks for the same clean-up as in 19, one
+    //    frame of 376-430 ms about a second after the door; skipped, their
+    //    ~45 MB stay in memory until the game's next sweep (T-0950).
     // ------------------------------------------------------------------
     public sealed class PerfPatches
     {
@@ -220,7 +232,8 @@ namespace ForestOverlay.Game
                 ApplyAtmosphere, RemoveAtmosphere);
             Add(config, "MergeAssetUnloads", "Loads: merge overlapping asset clean-ups",
                 "When the game asks for an unused-asset clean-up while one is still running (entering a cave asks twice), " +
-                "share the running one instead of walking everything again (saves a ~0.4 s hitch on entering a cave).",
+                "share the running one instead of walking everything again, and leave one out while the next is already asked for " +
+                "(saves a ~0.4 s hitch on entering a cave).",
                 ApplyUnloads, RemoveUnloads);
             Add(config, "VRSwitcherNoLayout", "VR switcher: no GUI layout pass",
                 "Skip Unity's GUI layout pass for the game's VR switcher, which draws nothing outside VR (saves ~50 KB/s of garbage).",
@@ -324,6 +337,11 @@ namespace ForestOverlay.Game
                 "frame for a second; clearing it up froze the game twice for ~0.18 s just as you set off. Draw the finished map " +
                 "in one go.",
                 delegate { return CaveMapRedraw.Apply(_harmony, _log); }, delegate { CaveMapRedraw.Remove(_harmony); });
+            Add(config, "CaveMapFadeNoGarbage", "Caves: fade the held map in without garbage",
+                "Entering or leaving a cave, the game redraws the map you carry and copies the whole drawing twice per cell per " +
+                "frame for a second, only to count its points; clearing that up froze the game up to four times for ~0.1 s. " +
+                "Count the points without the copies; the map looks and fades the same.",
+                delegate { return CaveMapFade.Apply(_harmony); }, delegate { CaveMapFade.Remove(_harmony); });
             Add(config, "CheckpointCaptureLean", "Checkpoint states: capture without the save's memory clean-up",
                 "Capture at checkpoints took each state through the game's save text, which first walks every loaded asset to " +
                 "free unused ones (a ~0.35 s frame) and runs two or three full garbage collections (~0.08 s each), and its " +
@@ -382,6 +400,14 @@ namespace ForestOverlay.Game
                 "you load. Nothing changes in game.",
                 delegate { return TitlePrefabs.Apply(_harmony, _log); }, delegate { TitlePrefabs.Remove(_harmony); }, false);
             _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0795): ~1.8 s off a load from the title.";
+
+            // 32 (T-1712): Dev build only, off: it takes a freeze out of play,
+            // so whether runs may have it is a question for the author.
+            Add(config, "CaveEntrySkipSweep", "Caves: skip the asset clean-up on the way in",
+                "About a second after you enter a cave the game walks every loaded asset to free the surface's (one frame of ~0.4 s). " +
+                "Skip that walk; the ~45 MB go at the game's next clean-up.",
+                ApplyCaveSweep, RemoveCaveSweep, false);
+            _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-1712): no ~0.4 s freeze after a cave's door.";
 #endif
 
             for (int i = 0; i < _fixes.Count; i++)
@@ -452,15 +478,7 @@ namespace ForestOverlay.Game
 #if DEV
             TitlePrefabs.Tick();
 #endif
-            if (!_unloadTrailing || _unloadRunning == null) return;
-            bool done;
-            try { done = _unloadRunning.isDone; }
-            catch (Exception) { done = true; }
-            if (!done) return;
-            _unloadTrailing = false;
-            _unloadSceneSince = false;
-            _unloadRunning = Resources.UnloadUnusedAssets();
-            _log.LogInfo("Performance: one more asset clean-up - a scene unloaded while the merged one ran.");
+            TickOwedSweep();
         }
 
         public void Shutdown()
@@ -569,8 +587,6 @@ namespace ForestOverlay.Game
         private MethodInfo _unloadMethod;
         private static PerfPatches _self;
         private static AsyncOperation _unloadRunning;
-        private static bool _unloadSceneSince;
-        private static bool _unloadTrailing;
 
         private string ApplyUnloads()
         {
@@ -582,20 +598,55 @@ namespace ForestOverlay.Game
             _harmony.Patch(_unloadMethod,
                 new HarmonyMethod(typeof(PerfPatches).GetMethod("UnloadPrefix", BindingFlags.Static | BindingFlags.NonPublic)),
                 new HarmonyMethod(typeof(PerfPatches).GetMethod("UnloadPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
-            SceneManager.sceneUnloaded += OnSceneUnloaded;
+            // One walk for the two: without these it still merges what overlaps.
+            Type scene = GameType("TheForest.Utils.Scene");
+            const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            _greebles = scene != null ? scene.GetField("GreebleZonesManager", stat) : null;
+            _loaders = scene != null ? scene.GetField("SceneLoaders", stat) : null;
+            string missing = PatchSweeps();
+            if (missing.Length == 0 && (_greebles == null || _loaders == null)) missing = "Scene.GreebleZonesManager / SceneLoaders";
+            _oneSweep = missing.Length == 0;
+            if (!_oneSweep) _log.LogWarning("Performance: " + missing + " not found - two asset clean-ups in a row are merged only while they overlap.");
             return "";
         }
 
         private void RemoveUnloads()
         {
             if (_unloadMethod != null) _harmony.Unpatch(_unloadMethod, HarmonyPatchType.All, _harmony.Id);
-            SceneManager.sceneUnloaded -= OnSceneUnloaded;
-            _unloadTrailing = false;
+            if (Turn.Due(false)) Resources.UnloadUnusedAssets();
+            _oneSweep = false;
+            UnpatchSweeps();
         }
 
-        private static void OnSceneUnloaded(Scene s)
+        private static bool _oneSweep;
+        private static FieldInfo _greebles, _loaders;   // Scene.GreebleZonesManager, Scene.SceneLoaders (IL)
+        private static readonly ForestOverlay.Data.SweepTurn Turn = new ForestOverlay.Data.SweepTurn();
+
+        // Whether a loader other than this one has its clean-up queued.
+        private static bool SweepQueued(object but)
         {
-            if (_unloadRunning != null) _unloadSceneSince = true;
+            if (Queued(_greebles.GetValue(null), but)) return true;
+            Array loaders = _loaders.GetValue(null) as Array;
+            if (loaders != null)
+                for (int i = 0; i < loaders.Length; i++) if (Queued(loaders.GetValue(i), but)) return true;
+            return false;
+        }
+
+        private static bool Queued(object loader, object but)
+        {
+            MonoBehaviour mb = loader as MonoBehaviour;
+            return mb != null && !ReferenceEquals(mb, but) && mb.IsInvoking("DelayedCleanUp");
+        }
+
+        private void TickOwedSweep()
+        {
+            if (!Turn.Owed) return;
+            bool queued = false;
+            try { queued = SweepQueued(null); }
+            catch (Exception) { }
+            if (!Turn.Due(queued)) return;
+            _unloadRunning = Resources.UnloadUnusedAssets();
+            _log.LogInfo("Performance: the asset clean-up left for a later one runs now - the later one did not come.");
         }
 
         private static bool UnloadPrefix(ref AsyncOperation __result)
@@ -604,9 +655,7 @@ namespace ForestOverlay.Game
             {
                 if (_unloadRunning == null || _unloadRunning.isDone) return true;
                 __result = _unloadRunning;
-                if (_unloadSceneSince) _unloadTrailing = true;
-                if (_self != null) _self._log.LogInfo("Performance: asset clean-up merged into the one running" +
-                                                      (_unloadTrailing ? " (one more after it: a scene unloaded meanwhile)" : "") + ".");
+                if (_self != null) _self._log.LogInfo("Performance: asset clean-up merged into the one running.");
                 return false;
             }
             catch (Exception) { return true; }
@@ -614,31 +663,25 @@ namespace ForestOverlay.Game
 
         private static void UnloadPostfix(AsyncOperation __result)
         {
-            if (__result == null || ReferenceEquals(__result, _unloadRunning)) return;
+            if (__result == null) return;
+            Turn.Swept();
             _unloadRunning = __result;
-            _unloadSceneSince = false;
         }
 
         // ------------------------------------------------------------------
         // 19. The restore's own asset sweep (T-0279, T-0504)
         private readonly List<MethodInfo> _sweepMethods = new List<MethodInfo>();
 
-        private string _sweepNote = "";
+        private string _sweepNote = "", _sweepMissing = "";
+#pragma warning disable 0649   // set in the Dev build only
+        private static bool _caveSweepOff;   // 32 is on
+#pragma warning restore 0649
 
         private string ApplyStreamingSweep()
         {
             _sweepNote = "";
             RestoreSkipStreamingSweep = true;
-            string missing = "";
-            string[] types = { "GreebleZonesManager", "TheForest.World.SceneUnloadInCave" };
-            for (int i = 0; i < types.Length; i++)
-            {
-                Type t = GameType(types[i]);
-                MethodInfo m = t == null ? null : t.GetMethod("DelayedCleanUp", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
-                if (m == null) { missing += (missing.Length > 0 ? ", " : "") + types[i] + ".DelayedCleanUp"; continue; }
-                _harmony.Patch(m, new HarmonyMethod(typeof(PerfPatches).GetMethod("SweepPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
-                _sweepMethods.Add(m);
-            }
+            string missing = PatchSweeps();
             // The cancel path in the restore still works without the prefixes,
             // so the fix stays on (and removable); say what is not covered.
             if (missing.Length > 0)
@@ -650,19 +693,84 @@ namespace ForestOverlay.Game
         private void RemoveStreamingSweep()
         {
             RestoreSkipStreamingSweep = false;
+            SweepWindow.Close();
+            UnpatchSweeps();
+        }
+
+        // Both loaders' DelayedCleanUp, for 5, 19 and 32; what was not found.
+        private string PatchSweeps()
+        {
+            if (_sweepMethods.Count > 0) return _sweepMissing;
+            _sweepMissing = "";
+            string[] types = { "GreebleZonesManager", "TheForest.World.SceneUnloadInCave" };
+            for (int i = 0; i < types.Length; i++)
+            {
+                Type t = GameType(types[i]);
+                MethodInfo m = t == null ? null : t.GetMethod("DelayedCleanUp", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                if (m == null) { _sweepMissing += (_sweepMissing.Length > 0 ? ", " : "") + types[i] + ".DelayedCleanUp"; continue; }
+                _harmony.Patch(m, new HarmonyMethod(typeof(PerfPatches).GetMethod("SweepPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+                _sweepMethods.Add(m);
+            }
+            return _sweepMissing;
+        }
+
+        // Once none needs them.
+        private void UnpatchSweeps()
+        {
+            if (RestoreSkipStreamingSweep || _caveSweepOff || _oneSweep) return;
             for (int i = 0; i < _sweepMethods.Count; i++) _harmony.Unpatch(_sweepMethods[i], HarmonyPatchType.Prefix, _harmony.Id);
             _sweepMethods.Clear();
-            SweepWindow.Close();
         }
 
         private static bool SweepPrefix(MonoBehaviour __instance)
         {
             try
             {
-                return !SweepWindow.Blocks(__instance.GetInstanceID(), Time.realtimeSinceStartup);
+                if (SweepWindow.Blocks(__instance.GetInstanceID(), Time.realtimeSinceStartup)) return false;
+#if DEV
+                if (ForestOverlay.Data.SweepWindow.SkipsEntry(_caveSweepOff, _caveSweepOff && _sweepInCaves()))
+                {
+                    _sweepLog.LogInfo("Performance: skipped a cave entry's asset clean-up (" + (++CaveSweepsSkipped) + " this session).");
+                    return false;
+                }
+#endif
+                if (_oneSweep && Turn.Waits(SweepQueued(__instance)))
+                {
+                    if (_self != null) _self._log.LogInfo("Performance: asset clean-up left to the one queued after it.");
+                    return false;
+                }
+                return true;
             }
             catch (Exception) { return true; }
         }
+
+#if DEV
+        // 32. A cave entry's asset sweep (T-1712)
+        private static Func<bool> _sweepInCaves;
+        private static ManualLogSource _sweepLog;
+        public static int CaveSweepsSkipped { get; private set; }
+
+        private string ApplyCaveSweep()
+        {
+            PropertyInfo p = null;
+            Type lp = GameType("TheForest.Utils.LocalPlayer");
+            if (lp != null) p = lp.GetProperty("IsInCaves", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            MethodInfo get = p != null ? p.GetGetMethod(true) : null;
+            if (get == null || get.ReturnType != typeof(bool)) return "LocalPlayer.IsInCaves not found";
+            _sweepInCaves = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), get);
+            _sweepLog = _log;
+            string missing = PatchSweeps();
+            if (missing.Length > 0) { UnpatchSweeps(); return missing + " not found"; }
+            _caveSweepOff = true;
+            return "";
+        }
+
+        private void RemoveCaveSweep()
+        {
+            _caveSweepOff = false;
+            UnpatchSweeps();
+        }
+#endif
 
         // ------------------------------------------------------------------
         // 10. The endgame-animation sweep at load
@@ -755,6 +863,8 @@ namespace ForestOverlay.Game
         {
             public Bounds Area;
             public Vector3 Pos;
+            public int Tracker;               // the sceneTracker whose coroutine it is
+            public float Since;               // game time, as its wait
             public readonly List<int> Roots = new List<int>();
         }
 
@@ -806,6 +916,11 @@ namespace ForestOverlay.Game
                                  "(already recalculated); this one covers its own place.");
                 }
                 int id = __0 != null ? __0.GetInstanceID() : 0;
+                // A load ends the old world's coroutine: its batch never runs, so nothing may join it.
+                UnityEngine.Object owner = __instance as UnityEngine.Object;
+                int tracker = owner != null ? owner.GetInstanceID() : 0;
+                for (int i = _navBatches.Count - 1; i >= 0; i--)
+                    if (!NavBatchRule.Waiting(_navBatches[i].Tracker, tracker, Time.time - _navBatches[i].Since, NavBatchWait)) _navBatches.RemoveAt(i);
                 NavBatch join = null;
                 for (int i = 0; i < _navBatches.Count; i++)
                 {
@@ -823,7 +938,7 @@ namespace ForestOverlay.Game
                     __result = Nothing();
                     return false;
                 }
-                NavBatch batch = new NavBatch { Area = __2, Pos = __1 };
+                NavBatch batch = new NavBatch { Area = __2, Pos = __1, Tracker = tracker, Since = Time.time };
                 if (id != 0) batch.Roots.Add(id);
                 _navBatches.Add(batch);
                 _navWaveBatches++;

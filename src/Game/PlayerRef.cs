@@ -26,6 +26,7 @@ namespace ForestOverlay.Game
         public CharacterController Controller;
         public string Source = "searching...";
 
+        private CapsuleCollider _capsule;   // the body's collider, for its height (crouch)
         private Vector3 _lastPosition;
         private float _nextSearchTime;
 
@@ -68,6 +69,17 @@ namespace ForestOverlay.Game
         private static int _titleCheckedFor;
         public Vector3 Velocity { get; private set; }
         public float Speed { get { return Velocity.magnitude; } }
+
+        /// The space the body takes now, for the zones (Data/PlayerBody).
+        public Data.PlayerBody Body
+        {
+            get
+            {
+                if (Transform == null) return Vector3.zero;
+                return Data.PlayerBody.Of(Transform.position,
+                    _capsule != null ? _capsule.center.y + _capsule.height * 0.5f : float.NaN);
+            }
+        }
 
         /// Horizontal speed. This is the number that actually matters for
         /// movement tech - vertical velocity from falling otherwise
@@ -126,6 +138,7 @@ namespace ForestOverlay.Game
             Transform = found.transform;
             Rigidbody = found.GetComponentInChildren<Rigidbody>();
             Controller = found.GetComponentInChildren<CharacterController>();
+            _capsule = found.GetComponent<CapsuleCollider>();
             _lastPosition = Transform.position;
             Source = source;
 

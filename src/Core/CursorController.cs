@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using ForestOverlay.Game;
 using UnityEngine;
 
@@ -55,6 +56,7 @@ namespace ForestOverlay.Core
         private bool _active;
         private bool _hadLockedCursor = true;
         private bool _hadPauseMenu;
+        private bool _lockedByUs;   // EnsureLocked or Release locked the pointer and HandBack has not settled it yet (T-1293, T-1016)
 
         public CursorController(ManualLogSource log)
         {
@@ -140,7 +142,24 @@ namespace ForestOverlay.Core
         {
             Resolve();
             if (_isMouseLockedProp == null) return;
-            if (!ReadGameLocked()) WriteGameLocked(true);
+            if (ReadGameLocked()) return;
+            WriteGameLocked(true);
+            _lockedByUs = true;
+        }
+
+        /// Every frame, after Acquire / Release: once no view is flown any more, a pointer
+        /// EnsureLocked took, or Release locked again, goes back to the game's menu that needs it
+        /// (Data/CursorHandback), however the view or the window ended. `inPlay`: the game's player is there.
+        public void HandBack(bool flying, bool inPlay)
+        {
+            if (!_lockedByUs) return;   // the usual frame
+            MouseHandback next = CursorHandback.Next(flying, PlayerRef.AtTitleScreen,
+                MenuClose.PauseMenuOpen() || MenuClose.InventoryOrBookOpen(), inPlay);
+            if (next == MouseHandback.Wait) return;
+            _lockedByUs = false;
+            if (next != MouseHandback.Free || !ReadGameLocked()) return;
+            WriteGameLocked(false);
+            _log.LogInfo("Cursor: the mouse is the game menu's again.");
         }
 
         public void Release()
@@ -158,7 +177,10 @@ namespace ForestOverlay.Core
                 // own pause open frees the mouse and its close locks it.
                 bool pauseNow = MenuClose.PauseMenuOpen();
                 bool relock = pauseNow ? false : (_hadPauseMenu || _hadLockedCursor);
-                if (relock) WriteGameLocked(true);
+                // The snapshot can be another place's: a death or a quit under the open window ends at
+                // the title, where nothing would free it again. HandBack, right after, settles it by
+                // where the runner is now (T-1016).
+                if (relock) { WriteGameLocked(true); _lockedByUs = true; }
                 return;
             }
 

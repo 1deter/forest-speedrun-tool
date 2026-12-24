@@ -169,6 +169,7 @@ namespace ForestOverlay.Core
             _text = new GUIContent[_items.Length];
             _mark = new GUIContent[_items.Length];
             _rich = new GUIContent[_items.Length];
+            _richCutFor = new string[0];   // the cuts were of the old rows' texts
             _group = new GUIContent[_items.Length];
             for (int i = 0; i < _items.Length; i++)
             {
@@ -297,6 +298,16 @@ namespace ForestOverlay.Core
             }
             if (e.type != EventType.KeyDown) return;
             _open.Key(e);
+        }
+
+        /// A gamepad's step while a list is open (T-0700): Up / Down light a row, A picks it. B is the
+        /// window's, like Esc. False with no list open.
+        public static bool PadStep(PadKey k)
+        {
+            if (_open == null || _open._drawnFrame < Time.frameCount - 2) return false;
+            ListKey lk = k == PadKey.Up ? ListKey.Up : k == PadKey.Down ? ListKey.Down : k == PadKey.Accept ? ListKey.Enter : ListKey.None;
+            if (lk != ListKey.None) _open._pick.Key(lk, '\0');
+            return true;
         }
 
         // A key while this list is open. Esc is left to the window (EscLeavesBox / the pause
@@ -487,7 +498,7 @@ namespace ForestOverlay.Core
                 {
                     // a FreeText list says what Enter does with the letters (mock new2: ENTER KEEP)
                     GUIContent none = !FreeText ? _noMatch : _pick.TypedIsPick || _freeHint.text.Length == 0 ? _keepHint : _freeHint;
-                    Tinted(new Rect(tx, r.y, textR - tx, h), none, _inRow, MenuRows.Grey);
+                    Tinted(new Rect(tx, r.y, textR - tx, h), none, _inRow, FreeText ? MenuRows.White : MenuRows.Grey);   // what Enter does is a key hint
                     continue;
                 }
                 if (_items[it].Header)
@@ -501,18 +512,12 @@ namespace ForestOverlay.Core
                 if (on && e != null && e.type == EventType.Repaint) MenuRows.Fill(r, new Color(1f, 1f, 1f, 0.08f));
                 float cx = Chip(it, tx, r.y, h);
                 Rect tr = new Rect(cx, r.y, textR - cx, h);
-                if (typed && !_pick.Plain(it))
-                {
-                    string s = _pick.LitText(it);
-                    if (!ReferenceEquals(_rich[it].text, s)) _rich[it].text = s;
-                    WinPx.Label(tr, _rich[it], on ? _inRichOn : _inRichOff);
-                }
                 GUIContent mk = _mark[it].text.Length > 0 ? _mark[it] : typed ? _group[it] : null;
-                if (!(typed && !_pick.Plain(it)))
-                {
-                    float markW = mk != null && mk.text.Length > 0 ? WinPx.CalcSize(_inMark, mk).x + MarkGap : 0f;
+                float markW = mk != null && mk.text.Length > 0 ? WinPx.CalcSize(_inMark, mk).x + MarkGap : 0f;
+                if (typed && !_pick.Plain(it))
+                    WinPx.Label(tr, RichFitted(it, tr.width - markW, on ? _inRichOn : _inRichOff), on ? _inRichOn : _inRichOff);   // lit letters, cut with "..." too (T-1146)
+                else
                     WinPx.Label(tr, RowFitted(it, tr.width - markW, on ? _inRowOn : _inRow), on ? _inRowOn : _inRow);   // a long choice ends in "..." (T-1144)
-                }
                 if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _inMark);
             }
             if (scrolls)
@@ -587,6 +592,30 @@ namespace ForestOverlay.Core
         }
 
         private float RowTextWidth(string t) { _measure.text = t; return WinPx.CalcSize(_rowStyle, _measure).x; }
+
+        // A typed row with its letters lit, as it fits `room`: the cut is measured on its plain text
+        // (the markup has no width) and the markup kept up to it (DropdownFilter.CutLit, T-1146).
+        // Kept until the lit text, the room or the size changes.
+        private GUIContent RichFitted(int it, float room, GUIStyle style)
+        {
+            string lit = _pick.LitText(it);
+            if (_richCutFor.Length != _text.Length) { _richCutFor = new string[_text.Length]; _richCutRoom = new float[_text.Length]; }
+            if (ReferenceEquals(_richCutFor[it], lit) && Mathf.Abs(_richCutRoom[it] - room) <= 0.5f && _richCutK == WinPx.K && _richCutSize == _size) return _rich[it];
+            if (_richCutK != WinPx.K || _richCutSize != _size) { for (int k = 0; k < _richCutFor.Length; k++) _richCutFor[k] = null; _richCutK = WinPx.K; _richCutSize = _size; }
+            _richCutFor[it] = lit;
+            _richCutRoom[it] = room;
+            string plain = _pick.Text(it);
+            _rowStyle = style;
+            if (_rowWidth == null) _rowWidth = RowTextWidth;
+            string cut = TextCut.Ellipsis(plain, room, _rowWidth);
+            _rich[it].text = ReferenceEquals(cut, plain) ? lit : DropdownFilter.CutLit(lit, cut.Length - 3);
+            return _rich[it];
+        }
+
+        private string[] _richCutFor = new string[0];
+        private float[] _richCutRoom = new float[0];
+        private float _richCutK;
+        private int _richCutSize = -1;
 
         private GUIContent[] _rowCut = new GUIContent[0];
         private float[] _rowCutRoom = new float[0];

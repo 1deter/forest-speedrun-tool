@@ -166,7 +166,7 @@ namespace ForestOverlay.Modules
         /// was aborted), as LiveSplit keeps it until a reset; else 0.
         public float TimerSeconds(bool running)
         {
-            if (_l.WatchingComparison) return _l.WatchClock;   // watching a replay: its time (author, 2026-10-16)
+            if (_l.WatchedRun != null) return _l.WatchClock;   // watching a replay: its time (author, 2026-10-16)
             if (running) return Run.Recorder.Elapsed;
             if (_aborted) return _abortedAt;
             int n = Times.Length;
@@ -259,7 +259,7 @@ namespace ForestOverlay.Modules
 
         public bool PanelShowing
         {
-            get { return _splitsPanel != null && _splitsPanel.Value && Timing && Segment != null && _shownRows > 0 && !_sample; }
+            get { return _splitsPanel != null && _splitsPanel.Value && Timing && (Segment != null || ViewSpot != null) && _shownRows > 0 && !_sample; }
         }
 
         // The panel's name as an Edit HUD piece (snapping, T-0020).
@@ -332,7 +332,7 @@ namespace ForestOverlay.Modules
             if (_resizeMode != 0) { x = _resizeX; y = _resizeY; }
             else
             {
-                float px = _dragging ? _dragX : HudUi.PosX(_panelX.Value);
+                float px = _dragging ? _dragX : HudUi.PosX(_panelX.Value, w);
                 float py = _dragging ? _dragY : HudUi.PosY(_panelY.Value);
                 // PanelX < 0 means "against the right edge" - but only as a
                 // saved setting: a drag past the left edge must stop at 0, not
@@ -511,7 +511,7 @@ namespace ForestOverlay.Modules
             _dragging = false;
             if (HudEditing) Host.Hud.Widgets.EndSnap();
             float w = Mathf.Clamp(_panelWidth.Value, MinPanelW, HudUi.VW);
-            _panelX.Value = HudUi.ToRefX(Mathf.Clamp(_dragX, 0f, Mathf.Max(0f, HudUi.VW - w)));   // saved in reference pixels
+            _panelX.Value = HudUi.ToRefX(Mathf.Clamp(_dragX, 0f, Mathf.Max(0f, HudUi.VW - w)), w);   // saved in reference pixels
             _panelY.Value = HudUi.ToRefY(Mathf.Max(0f, _dragY));
             Ctx.Log.LogInfo("Splits panel moved to (" + Mathf.RoundToInt(_panelX.Value) + ", " + Mathf.RoundToInt(_panelY.Value) + ").");
         }
@@ -587,7 +587,7 @@ namespace ForestOverlay.Modules
             c.SaveOnConfigSet = false;
             // A panel against the right edge stays there unless its right
             // edge was the one dragged.
-            _panelX.Value = _resizeDocked && (_resizeMode & 1) == 0 ? -1f : Mathf.Round(HudUi.ToRefX(_resizeX));
+            _panelX.Value = _resizeDocked && (_resizeMode & 1) == 0 ? -1f : Mathf.Round(HudUi.ToRefX(_resizeX, Mathf.Clamp(_liveW, MinPanelW, HudUi.VW)));
             _panelY.Value = Mathf.Round(HudUi.ToRefY(_resizeY));
             _panelWidth.Value = _liveW;
             _panelRows.Value = _liveRows;

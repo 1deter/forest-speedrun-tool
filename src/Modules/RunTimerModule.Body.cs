@@ -153,6 +153,8 @@ namespace ForestOverlay.Modules
                 if (item >= 0)
                 {
                     if (!_lines2[item].Value) continue;
+                    // Another spot shown for a replay (T-1284): PB chance and playtime are your own spot's.
+                    if (_viewing && (item == (int)Line.PbChance || item == (int)Line.Playtime)) continue;
                     if (!any)
                     {
                         y += 6f;
@@ -223,7 +225,7 @@ namespace ForestOverlay.Modules
 
         private float ActionLines(int r, int rows, float ix, float iw, float y, bool draw)
         {
-            Attempt a = ReferenceAttempt;
+            Attempt a = _l.WatchedRun;
             if (a == null) return y;
             int count = a.Events != null ? a.Events.Count : 0;
             if (!ReferenceEquals(a, _rActionsFor) || count != _rActionsCount)
@@ -255,7 +257,7 @@ namespace ForestOverlay.Modules
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.MouseDown || e.button != 0 || !Cursor.visible || !row.Contains(e.mousePosition)) return;
-            Attempt a = ReferenceAttempt;
+            Attempt a = _l.WatchedRun;
             if (a == null) return;
             float t = 0f;
             if (r > 0)
@@ -267,10 +269,10 @@ namespace ForestOverlay.Modules
             _l.SeekWatch(t);
         }
 
-        /// The timer as a replay shows it (T-0783): watching the comparison, not laying the HUD out.
+        /// The timer as a replay shows it (T-0783): watching a run of the spot (the comparison or one WATCHed, T-1147), not laying the HUD out.
         private bool ReplayForm
         {
-            get { return Ctx.Replay != null && Ctx.Replay.On && _l.WatchingComparison && !HudEditing; }
+            get { return Ctx.Replay != null && Ctx.Replay.On && _l.WatchedRun != null && !HudEditing; }
         }
 
         private CollectiblesModule _hundred;
@@ -279,7 +281,7 @@ namespace ForestOverlay.Modules
             get
             {
                 if (_hundred == null) _hundred = Host.Find<CollectiblesModule>();
-                return _hundred;
+                return _hundred != null && Host.FeatureShown(_hundred.Feature) ? _hundred : null;   // 100% off: no lines of it (T-1252)
             }
         }
 

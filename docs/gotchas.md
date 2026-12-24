@@ -1413,3 +1413,51 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     without a word. Bind a method with `Data/MethodPick.Find` (name and
     parameter type names) or typed `GetMethod`, and catch and log a throw in
     the bind.
+
+138. **A hold at the title screen has no player to release.**
+    (2026-12-22, T-1293.) `PlayerRef.Found` is true at the title (the menu's
+    FakeCave), so a freecam there held "the player": the host locked the
+    mouse to steer the view, and in play the player's own `UnLockView`
+    settles the mouse at the end. The title has no `FirstPersonCharacter`,
+    so nothing did, and the author's mouse stayed frozen. The host now hands
+    back what it locked, however the view ended, by where the runner is at
+    that moment (`Data/CursorHandback`), not by a memory of before: a load
+    or a quit in between makes that memory wrong.
+
+139. **A game control we draw over needs one of its own widgets left on.**
+    (2026-12-22, T-1341.) The game's sliders stayed the input under our
+    drawing, with every sprite of theirs switched off. NGUI takes a
+    collider's depth from the enabled widgets under it; with none it is
+    int.Max, and in the pause menu the pointer then hit nothing (the title
+    still took it, and only the title had been tried with a real mouse).
+    Make one sprite clear (alpha 0) instead of switching it off, and try a
+    replaced control with a real mouse in both menus.
+
+140. **A camera's `ViewportToWorldPoint` is some pixels off far from the
+    origin.** (2026-12-22, T-1281.) The replay's copies of the item card,
+    prompts and cursor stood 2000 to 2400 m below the world, out of every
+    other camera's sight. The place that Unity 5.6 gave there was 4 to 8 px of
+    1080 too low, and 0 off at y 0 (live, the same camera settings). A copy
+    stands near the origin now, turned away from the game's interface
+    (`GameHud.StandCopy`), and its place comes from the field of view in the
+    camera's own frame (`GameHud.Before`).
+
+141. **Never start a load inside a load.** (2026-12-23, T-1560.)
+    `LevelLoader.Load` sets `Time.fixedDeltaTime` to 9 for the load and puts
+    back the value it found (IL). F7 about 3 s into a death's reload began a
+    second load; the game came up with the step at 9 (seen in game at
+    e394938e), so the player could not walk, the attempt was flagged, and
+    every later load found and kept the 9 until the game was restarted.
+    `LevelSerializer.IsDeserializing` was false at that moment: it does not
+    cover the whole load. `GameLoading.UnderWay` does; a run start waits for
+    it (`Game/RunStartLoad`), a restore is refused, and a run start puts a
+    left-over 9 back (`Data/NestedLoad`).
+
+142. **The sinkhole takes the ground away without the cave flag.**
+    (2026-12-23, T-1593.) Its trigger turns the player's terrain collision
+    off and never sends `InACave` (IL), so `IsInCaves` read false, a restart
+    at a surface spot had no cave state to switch, and the player fell
+    through the ground there (live, 2 of 2). Unity 5.6 cannot read an
+    ignored pair back, so a move to the surface asks for solid ground every
+    time (`PlayerTeleport.SyncCaveState`). `NotInACave` would do it too, but
+    sets the enemy families up again.

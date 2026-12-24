@@ -54,6 +54,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void DefaultKeysAsksOnlyWhenItWouldChangeSomething()
+        {
+            string[] def = { "W", "A" };
+            Assert.False(InputKeyList.DiffersFrom(new[] { "A", "W" }, def, true));
+            Assert.True(InputKeyList.DiffersFrom(new[] { "A", "W" }, def, false));   // it turns the mouse on
+            Assert.True(InputKeyList.DiffersFrom(new[] { "A" }, def, true));
+            Assert.True(InputKeyList.DiffersFrom(new[] { "A", "E" }, def, true));
+        }
+
+        [Fact]
+        public void AKeyWithNoPlaceIsNamedAsARunnerSaysIt()
+        {
+            Assert.Equal("Keypad + cannot be shown: the block has the main keys, the arrows and the mouse.", InputKeyList.CannotShow("KeypadPlus"));
+        }
+
+        [Fact]
         public void AnOffOverlaysPageStillReadsItsKeys()
         {
             // T-0837: the Show tick left the page, so an off overlay's page must still list and add keys
@@ -300,6 +316,14 @@ namespace ForestOverlay.Tests
             Assert.Equal(0.8f, KeyBlock.Alpha(false, 0.8f));
             Assert.Equal(1f, KeyBlock.Alpha(true, 0.8f));
             Assert.Equal(1f, KeyBlock.Alpha(true, 0.1f));
+        }
+
+        [Fact]
+        public void In_a_replay_the_block_is_lifted_only_when_it_reaches_the_bars_room()
+        {
+            Assert.Equal(300f, KeyBlock.LiftedY(300f, 200f, 1080f, 120f));   // clear already: its own place
+            Assert.Equal(760f, KeyBlock.LiftedY(850f, 200f, 1080f, 120f));   // ends 120 above the bottom edge
+            Assert.Equal(760f, KeyBlock.LiftedY(760f, 200f, 1080f, 120f));
         }
     }
 }

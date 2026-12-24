@@ -9,6 +9,174 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.501 - 2026-12-24
+
+- New: Replays show the runner's pause menu and Options in first person, with the pointer and the values they changed. For runs recorded from this version on. Known: the two colours of Ghost building tint are missing.
+- New: Replays show the game's icons over buildings (house, hammer) as the runner saw them, in first person. For runs recorded from this version on.
+- Changed: In a replay, trees, bushes and small plants near the runner look as they do up close, also away from where you stand. Turn it off with ReplayFarViews in the config file. Known: more than about 400 metres away from you, small plants and some large trees can still be missing.
+- Fixed: After a replay your bombs and arrows have their own upgrades again, not those of the spot's start.
+- Fixed: Entering a cave on foot often freezes the game once instead of twice.
+- Fixed: Taking out an item for the first time in an official run no longer costs a small hitch.
+
+## v0.24.500 - 2026-12-24
+
+- New: Official runs record how you look and move, so their replay shows the clothes, the item in your hands, jumps, crouches and swings, and the lighter's flame. For runs recorded from this version on.
+- New: A gamepad moves the category list and page on the Runs tab and the lists in the game's Options: up, down, A and B. Known: not yet tried with a real gamepad.
+- Changed: The sliders in the game's Options look like the ones in Settings, and the row you are on has a yellow thumb.
+- Changed: On screens above 1080p, the names and times shown in the world grow with the screen, and a new install starts with a HUD of the right size. An existing layout stays as it is.
+- Changed: RESTART TO INSTALL comes back in about 20 seconds with your own saves when Steam still thinks the game is running. This works from the next update on, because the restart to this one is still done by the old version.
+- Fixed: Entering or leaving a cave with the map no longer freezes the game several times in a row. One freeze as you enter is left.
+- Fixed: A small hitch every two seconds is gone.
+- Fixed: In a replay the camera stands where the runner's was. It ran ahead of it before. For runs recorded from this version on.
+- Fixed: In a replay flames, light and smoke go out when the fire breaks. Known: a fire that was already burning before the run can stay dark or go out too early, and a broken building can show again before a load brings it back.
+- Fixed: With the freecam on at the title, a click on a slider's number no longer starts typing.
+
+## v0.24.499 - 2026-12-23
+
+- New: Replays show every building near the runner as it stood in the run, piece by piece: put up, hit, opened, rowed or falling apart. For runs recorded from this version on. Known: when a lit fire is broken, its flames and light burn on in the replay.
+- Changed: On a screen of another shape than the one you made your layout on, the timer, the input overlay and single values keep their distance to the nearest side or the middle. One you placed there before may sit a little differently and need one more drag.
+- Changed: The notes in Edit HUD are a little smaller than the rows they belong to.
+- Fixed: In a replay the pieces that fly off a broken building keep the shape and size they had, and all sticks of a sprung deadfall trap fall.
+- Fixed: In a replay the label of a mark on the timeline no longer covers the keys, and the count under a mark no longer touches one.
+- Fixed: The page titles in Edit HUD no longer lose the foot of their letters.
+
+## v0.24.498 - 2026-12-23
+
+- Changed: In a replay the bar's timeline and its keys end before the game's stat dial, and a key turns gold together with its word under the mouse.
+- Changed: The first-start box can no longer be dragged, and the game darkens behind it.
+- Changed: The actions on the Runs tab are white, and gold under the mouse, like on every other tab.
+- Fixed: CHECK NOW on the Runs tab says when a check failed, and keeps the time of the last one that worked.
+- Fixed: The finish screen keeps its place on every screen shape. One you dragged on a screen of another shape than the layout was made on may need to be dragged once more.
+- Fixed: The notes in Edit HUD use the same font as the rows.
+- Fixed: Updating no longer turns off the Run timer value when your HUD profile file has no line for it. If v0.24.497 turned yours off, tick it again in Edit HUD > VALUES.
+
+## v0.24.497 - 2026-12-23
+
+- New: Replays show the game's lines at the bottom left (GATHER LOGS, items taken, tutorials) as the runner saw them, for runs recorded from this version on. Known: paused at exactly 0.000 they are missing.
+- New: Replays show armour on a mannequin as it was in the run, for runs recorded from this version on.
+- Changed: The replay bar hides itself while the run plays and comes back with a pause, a key or a right click. Turn it off with Views > REPLAY > Auto-hide bar.
+- Changed: Times on the Practice page follow the timer's Decimals setting, and a difference that rounds to zero is grey without a sign.
+- Changed: Key hints are white, and gold only under the mouse. On narrower screens a row of them gets smaller before it wraps. Known: on the replay bar the key itself stays white under the mouse.
+- Changed: The Speed value shows the bare number, and a fresh install shows no HUD values until you tick them.
+- Changed: Edit HUD's headings and sliders look like the ones in Settings.
+- Fixed: Restarting a spot after a shark's kill or a drowning no longer ends at the title screen.
+- Fixed: One drowning counts as one death.
+- Fixed: In a replay a building that was hit is no longer a heap of copies of itself. Known: a raft that was hit and then steered shows unhit.
+- Fixed: A stick or a log put into an old blueprint during the run appears in the replay at its moment, also while it is still in there.
+- Fixed: In Edit HUD the Run timer value is greyed while the timer panel already shows the clock.
+- Fixed: The first-start box no longer covers the title menu on 16:10 screens.
+
+## v0.24.496 - 2026-12-23
+
+- Fixed: Replays show bows on a weapon rack, food on a food holder, and meat or fish on a drying rack as they were in the run. Known: some buildings far from where you stand can be missing.
+- Fixed: A shark's kill ends the run's time, like any other death. Known: a restart in the first seconds after a shark's kill or a drowning can still end at the title screen.
+- Fixed: The pointer no longer jumps to the middle of the screen when you die behind an open window.
+- Fixed: The mouse works on the title screen when a window you opened in the game is closed there.
+- Fixed: In a replay all logs of an old gate move with it, and a stick put into a blueprint has its own colour. Known: a stick that is still in the blueprint when you watch shows from the start.
+- Fixed: Plants in a garden, unchecked in v0.24.495, are now checked in the game.
+
+## v0.24.495 - 2026-12-23
+
+- Changed: The run timer keeps exact time on long runs, at any frame rate. Runs over about 30 minutes read slightly differently from before; saved times stay as they are. Known: no long run has been timed in the game yet.
+- Changed: "set" in the command line answers with the new value.
+- Fixed: Watching a replay no longer marks the session as modded. The website leaves that mark out for runs made in v0.24.492 to v0.24.494.
+- Fixed: Restarting a spot from inside the sinkhole no longer drops you through the ground.
+- Fixed: A gate built and used in the run moves in the replay at the right moments, also while it still stands. Doors from before the run start as the run found them. Known: a gate from before the run that you have shut since keeps its two outer logs in the shut place.
+- Fixed: Replays show weapons on a rack and plants in a garden as they were in the run. Known: a bow on a rack is missing, a stick put into a blueprint is drawn black, and plants have not been checked in the game yet.
+- Fixed: A slowed-down replay of a run over an hour should play at the right speed and keep its sounds. Not checked in the game yet.
+
+## v0.24.494 - 2026-12-23
+
+- New: Press / to type a command: open a tab, change a setting, start a run. In the practice file also go to a place or a spot, restart, noclip, the freecam, give items, heal, spawn creatures, and set the time of day or the game's speed.
+- New: The practice file's command line also lists the game's own console commands. Known: only some of them have been tried so far.
+- New: Put a command on a key with "bind", or give it a name with "alias". Both are kept, and the keys are listed in Settings > KEYS.
+- New: A run you sent to speedrun.com can be deleted from the game, or sent again with another video link, until a moderator has checked it.
+- New: The title screen tells you when a run you sent was verified or rejected on speedrun.com.
+- New: Replays show the icons at drying racks, weapon racks, gardens, stews and fires. Known: the ones at a stew have not been checked in the game yet.
+- Changed: The speedrun.com box shows the difficulty a run was played on.
+- Changed: The website asks "Sign in as" with your name before a sign-in link from the game signs you in.
+- Fixed: Gates, doors and traps built during a run look and move in a replay as they did in the run, and no longer show before they were built. Known: a gate built and used in the run shows too early and stands still if you watch while it is still there; after a load it is right.
+- Fixed: The defensive wall's gate, the clean cannibal and the runner's map in replays, listed as unchecked in v0.24.493, are now checked in the game. Known: a door from before the run that stands open when you press WATCH shows open until the run first uses it.
+- Fixed: Esc closes the search again after it has let go of the text box.
+- Fixed: Saving or deleting a spot no longer loses or brings back spots after a crash left a spare copy behind.
+
+## v0.24.493 - 2026-12-23
+
+- New: Replays show the icons at buildings: how many logs are in, a building's progress, what a holder or a trap takes, and its keys. Known: the house over a building the run itself built is missing, and so are the icons at drying racks and other racks.
+- New: Replays show the survival book opening and closing in the runner's hand.
+- New: Replays use the field of view the run was played with.
+- New: A spot's ALL list shows its unfinished runs, folded into one line.
+- Changed: Checkpoints and the end no longer offer a key as their trigger. Old spots with one keep working, and the free timer keeps its split key.
+- Changed: Views > RUN LINES off hides the watched run's line too, and the runner's figure keeps its own colours at any opacity.
+- Changed: Recording a run asks for less memory.
+- Changed: The replay key says why it can't play, and a replay that ends by itself says so.
+- Fixed: After a replay you have your carried logs and bag upgrades back, also after a Go or a savestate taken right after it.
+- Fixed: Dynamite in a replayed inventory has its own colour, and the runner's dive lamp shines.
+- Fixed: Replays should now show a defensive wall's gate moving, a clean cannibal without blood, and the runner's map while you hold your own. These three have not been checked in the game yet.
+- Fixed: After a Full load the lit lighter shows at once while the spot waits for the first move.
+- Fixed: Pressing the start key while a death's reload is running no longer leaves you unable to walk. The run waits for the load.
+- Fixed: A run that ends in a death or a reset stops its clock there, not after the next load.
+- Fixed: A restart soon after a load ends at the right spot and difficulty.
+- Fixed: Spots, times and HUD profiles survive a busy, read-only or damaged file. A delete that can't be saved changes nothing.
+- Fixed: The restart key takes the spot you picked while another one was loading.
+- Fixed: Cleared times stay cleared, and a spot you untick as timed stops at once.
+- Fixed: Runs count for their own category, and a category this version can't read says so instead of starting.
+- Fixed: The Updates tab no longer stays at CHECKING, a slow download finishes, and the restart is offered once both files are in.
+- Fixed: The pause menu is no longer empty after SAVE HERE, F2 and BACK.
+- Fixed: Settings > KEYS labels fit at small window sizes, and typed values and HUD changes are kept when you switch page or profile.
+- Fixed: A click while you fly the freecam at the title no longer presses the game's buttons.
+
+## v0.24.492 - 2026-12-23
+
+- New: Replays show the game's own inventory, survival book and key prompts as the runner had them, with their mouse.
+- New: Replays show trees, bushes and pickups as they were cut or taken, doors, elevators and crates as they moved, fires, traps and building damage. Known: a defensive wall's gate does not move yet.
+- New: Replays show fish, sharks and birds, arrows, spears and other thrown or dropped things, and the sled, raft and glider.
+- New: Replays show the runner's own clothes, armour, blood and weapon upgrades, the blood and frost on their screen, and their health dial. Known: a clean cannibal can look bloody, and the runner's dive lamp stays dark.
+- New: Replays show maps, drawings and tapes the runner looked at. Known: a map stays hidden while you hold your own.
+- New: The finish screen has a WATCH key (F9) that plays the run you just finished.
+- New: A spot's start can be the first input: the clock starts when you move, look or act. New timed spots start this way.
+- New: In noclip or the freecam with colliders shown, aim at a shape to see its name, and hide it with a click. Known: a hidden shape that moves comes back.
+- New: Practice > ONLINE sends the edits of your own spots by itself, can delete them, and shows your last attempts beside the top times.
+- New: Everyone who uploads runs can open them on the website from Settings > General, with no speedrun.com account needed.
+- Changed: A replay has two views, PLAYER and FREE CAM. PLAYER starts in first person, and the mouse wheel zooms out to third person.
+- Changed: While you watch a run the timer shows that run's time and splits.
+- Changed: WATCH during a timed run ends that run and plays the other one.
+- Changed: An item split fires on any change of that item, at the moment you take or use it. Equipping it does not split.
+- Changed: Zones fire as soon as any part of your body touches them, so a finish can come up to 0.1 s earlier than before.
+- Changed: Your best time on the website counts as your personal best.
+- Changed: A spot with no checkpoints shows its time once on the finish screen.
+- Changed: Runs of up to two hours can be saved and uploaded.
+- Fixed: After a replay you have your own inventory back, also when WATCH loaded the spot's start. Known: carried logs and bag upgrades are not given back yet.
+- Fixed: Watching a cave run from the surface shows the cave's walls.
+- Fixed: The game no longer freezes for 0.1 to 0.3 s after the finish of a run.
+- Fixed: A replayed night is as bright as the run's.
+- Fixed: A key held or let go at a restart starts the clock with your first movement, and never moves you with the clock at zero.
+- Fixed: The first move at a spot no longer starts with a short fall.
+- Fixed: RESTART shows the spot at once instead of the old place until the first key.
+- Fixed: The mouse works again after the freecam at the title screen.
+- Fixed: The game's settings sliders take a click anywhere on the bar, also in the pause menu.
+- Fixed: Thin lines of the HUD no longer go missing at small HUD sizes.
+- Fixed: Installing next to ModAPI needs no extra restart of the game.
+
+## v0.24.491 - 2026-12-22
+
+- New: Replays show thrown bombs and their explosions, the bodies of killed animals and cannibals, and play the run's sounds. Bombs shot from the multi-thrower do not show yet.
+- New: Replays follow the run's time of day, sun, clouds, rain and fog. Known: a replayed night is darker than the run was.
+- New: While a replay is paused or finished the whole world stands still, and it runs at the replay's speed.
+- New: Replays show the runner's lighter, flashlight and burning torches as they were in the run, and your own lights stay out.
+- New: While a practice spot waits for the first move, cannibals and animals wait too, and hits before the first move cost no health. Known: after a Full load a lit lighter shows late.
+- Changed: A replay has three views: FIRST PERSON, THIRD PERSON, which only you turn and zoom, and FREE. Known: a cave run watched from the surface can play without the cave's walls when its spot has no start state.
+- Changed: Run lines are drawn at the feet, out of the way of the camera.
+- Changed: Saved and uploaded runs are packed, a fight to about a fourteenth of its size. Known: after a run with several cannibals the game can hitch for 0.1 to 0.3 s at the finish.
+- Changed: A feature switched off under OVERLAY FEATURES no longer shows in the search, Edit HUD, Views or in the game.
+- Changed: Space at the end of a replay plays it again. The restart key does nothing in a replay.
+- Fixed: Noclip and replays leave your health as it was.
+- Fixed: Enemies in a replay no longer run on and snap back where the run had a freeze.
+- Fixed: Watching an older run shows that run's time and splits.
+- Fixed: The finish card no longer covers the game's Options page.
+- Fixed: The lines of key caps and frames no longer go missing at some HUD sizes, and the finish screen has its SPLIT heading.
+- Fixed: The last checkpoint and the finish no longer play both sounds on top of each other.
+
 ## v0.24.490 - 2026-12-22
 
 - New: Runs record the cannibals, animals and the endgame boss near you, and a replay shows them where they were. Runs from before this version have none.

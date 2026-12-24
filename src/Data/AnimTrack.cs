@@ -64,6 +64,13 @@ namespace ForestOverlay.Data
         public float[] P = new float[0];
         public float[] Floats = new float[0];
         public int[] Held = new int[0];
+        /// What the held things' parts do (null = this animator has no hands to read).
+        public HeldFxSample Fx;
+        /// What the body looks like (null = not read).
+        public BodyLookSample Look;
+        /// What is stuck on the held weapons (null = not read).
+        public HeldUpgradeSample Upgrades;
+        public HeldViewSample View;
 
         public void Size(int layers, string[] floatNames)
         {
@@ -114,10 +121,18 @@ namespace ForestOverlay.Data
         public string[] Floats = new string[0];
         public int Layers;
 
-        public readonly List<AnimLayerKey> LayerKeys = new List<AnimLayerKey>();
-        public readonly List<AnimFloatKey> FloatKeys = new List<AnimFloatKey>();
-        public readonly List<AnimYawKey> YawKeys = new List<AnimYawKey>();
-        public readonly List<AnimHeld> HeldChanges = new List<AnimHeld>();
+        public readonly KeyList<AnimLayerKey> LayerKeys = new KeyList<AnimLayerKey>();
+        public readonly KeyList<AnimFloatKey> FloatKeys = new KeyList<AnimFloatKey>();
+        public readonly KeyList<AnimYawKey> YawKeys = new KeyList<AnimYawKey>();
+        public readonly KeyList<AnimHeld> HeldChanges = new KeyList<AnimHeld>(4);
+        /// The held things' flames, lights and parts (T-1183); null = none recorded (an older run).
+        public HeldFxTrack Fx;
+        /// Clothes, armour, blood (T-1184); null = none recorded.
+        public BodyLookTrack Look;
+        /// Feathers, teeth and so on on the weapons (T-1189); null = none recorded.
+        public HeldUpgradeTrack Upgrades;
+        /// The held things' own animations, the map's squares, the film (T-1218); null = none recorded.
+        public HeldViewTrack View;
 
         // Recording.
         private readonly AnimLayerState[] _prev;
@@ -145,6 +160,19 @@ namespace ForestOverlay.Data
             _lastFloatKey = new int[Floats.Length];
             _floatScale = new float[Floats.Length];
             for (int i = 0; i < _lastFloatKey.Length; i++) _lastFloatKey[i] = -1;
+        }
+
+        /// A run is read for the first time one frame after its clock began. Until then the replay
+        /// shows that first reading (T-1364: nothing held and no body for as long as it stood at 0.000).
+        public const float FirstReading = 0.5f;
+
+        /// `t`, or the first reading's time when that comes later. A track that starts later than a
+        /// first frame does (FirstReading) has nothing to show before it, as before.
+        public float FromFirst(float t)
+        {
+            float first = LayerKeys.Count > 0 ? LayerKeys[0].T : 0f;
+            // + 0.001: the keys beside it carry the same reading's time, rounded or not.
+            return t < first + 0.001f && first > 0f && first <= FirstReading ? first + 0.001f : t;
         }
 
         /// True when there is a pose to show.
@@ -220,6 +248,26 @@ namespace ForestOverlay.Data
 
             if (s.Held != null && s.Held.Length > 0 && HeldDiffers(s.Held))
                 AddHeld(KeyTime(t), (int[])s.Held.Clone());
+            if (s.Fx != null && s.Fx.Count > 0)
+            {
+                if (Fx == null) Fx = new HeldFxTrack();
+                Fx.Add(t, s.Fx);
+            }
+            if (s.Look != null && s.Look.Count > 0)
+            {
+                if (Look == null) Look = new BodyLookTrack();
+                Look.Add(t, s.Look);
+            }
+            if (s.View != null)
+            {
+                if (View == null) View = new HeldViewTrack();
+                View.Add(t, s.View);
+            }
+            if (s.Upgrades != null && s.Upgrades.Count > 0)
+            {
+                if (Upgrades == null) Upgrades = new HeldUpgradeTrack();
+                Upgrades.Add(t, s.Upgrades);
+            }
         }
 
         /// One reading of the yaw alone (an actor followed without its

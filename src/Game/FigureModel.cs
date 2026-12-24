@@ -28,10 +28,8 @@ namespace ForestOverlay.Game
         private readonly bool _firstPerson;
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly List<Material> _mats = new List<Material>();
-        private readonly List<Color> _colours = new List<Color>();   // each one's, untinted
         private Animator _madeFrom;    // the player the still is of
         private Animator _failedFor;   // the player a copy could not be made of
-        private float _alpha = -1f;
 
         /// Feet (first person: the eye) at its origin, facing +z, Data/GhostBody.Height tall.
         public GameObject Root;
@@ -55,17 +53,6 @@ namespace ForestOverlay.Game
             if (_firstPerson) NewRoot(parent); else StandIn(parent);
         }
 
-        public void Opacity(float a)
-        {
-            if (a == _alpha) return;
-            _alpha = a;
-            for (int i = 0; i < _mats.Count; i++)
-            {
-                if (_mats[i] == null) continue;
-                _mats[i].color = FigureLook.Tinted(_colours[i], a);
-            }
-        }
-
         private bool Bake(Animator live, Transform parent)
         {
             float t0 = Time.realtimeSinceStartup;
@@ -76,7 +63,7 @@ namespace ForestOverlay.Game
             try
             {
                 NewRoot(parent);
-                r.Look.Set(!_firstPerson, 1f, false);
+                r.Look.Set(!_firstPerson, false);
                 r.Place(new Vector3(0f, PreviewBase - 50f, 0f), 0f);
                 if (_firstPerson) r.HoldLighter(); else r.Walk(0f, 0f, 0f, 0.1f);
                 Vector3 origin = _firstPerson ? r.EyeAt(Quaternion.Euler(PreviewRigMath.FirstPersonPitch, 0f, 0f))
@@ -116,7 +103,7 @@ namespace ForestOverlay.Game
                     for (int m = 0; m < own.Length; m++)
                     {
                         mats[m] = FigureLook.Plain(own[m], block);
-                        if (mats[m] != null) { _mats.Add(mats[m]); _colours.Add(mats[m].color); }
+                        if (mats[m] != null) _mats.Add(mats[m]);
                         else ok = false;
                     }
                     if (!ok) continue;
@@ -157,7 +144,6 @@ namespace ForestOverlay.Game
             Root.hideFlags = HideFlags.HideAndDontSave;
             Root.layer = _layer;
             Root.transform.SetParent(parent, false);
-            _alpha = -1f;
         }
 
         private GameObject Piece(string name, Mesh mesh, Material[] mats)
@@ -201,7 +187,6 @@ namespace ForestOverlay.Game
             grey.SetInt("_ZWrite", 0);
             grey.color = new Color(0.91f, 0.91f, 0.91f, 1f);
             _mats.Add(grey);
-            _colours.Add(grey.color);
             Material[] mats = { grey, depth };
             for (int i = 0; i + 5 < Shapes.Length; i += 6)
             {
@@ -222,9 +207,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _mats.Count; i++) if (_mats[i] != null) UnityEngine.Object.Destroy(_mats[i]);
             _meshes.Clear();
             _mats.Clear();
-            _colours.Clear();
             _madeFrom = null;
-            _alpha = -1f;
         }
     }
 }

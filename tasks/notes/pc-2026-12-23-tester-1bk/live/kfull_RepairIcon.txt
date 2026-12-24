@@ -1,0 +1,8 @@
+HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera/ActionIcons/IconHolder/IconsAndText/Held/RepairIcon up True
+  Icon #435772 self True up True [UISprite 'Repair_Tool' ]
+  ActionIconSprite #368988 self True up True [UISprite 'Mouse_L' TweenScale ActionIconUISprite ]
+  Prefabs #349610 self False up False []
+    Sprite #320844 self True up False [UISprite 'white_circle' ]
+  Sprite(Clone) #-168018 self True up True [UISprite 'white_circle' ]
+  Sprite(Clone) #-168024 self True up True [UISprite 'white_circle' ]
+pooled 0 shown 2

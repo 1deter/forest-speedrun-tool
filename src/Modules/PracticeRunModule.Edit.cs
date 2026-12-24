@@ -92,7 +92,7 @@ namespace ForestOverlay.Modules
         /// run, whose comparison must not change under it.
         private float DrawBoardState(float x, float y, float w, RowLook k, Segment s)
         {
-            if (s == null || _timer.Segment == null || !ReferenceEquals(_timer.Segment, s)) return y;
+            if (!OnlineOn || s == null || _timer.Segment == null || !ReferenceEquals(_timer.Segment, s)) return y;
             if (!ReferenceEquals(_boardText.text, _boardState)) _boardText.text = _boardState;
             bool check = !Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running;
             float aw = check ? MenuRows.ActionWidth(CheckNowWord, k.Value) : 0f;

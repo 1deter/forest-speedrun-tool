@@ -155,6 +155,100 @@ namespace ForestOverlay.Tests
         }
 
 
+        // T-1251: something several features use is there while any of them is on.
+        [Fact]
+        public void ASharedControlShowsWhileAnyOfItsFeaturesIsOn()
+        {
+            var s = new FeatureSet();
+            Assert.True(s.ShowsAny(0, true));                          // nobody's: always
+            Assert.False(s.ShowsAny(FeatureSet.Replays, true));
+            Assert.True(s.ShowsAny(FeatureSet.Replays, false));        // the run file hides nothing
+            s.Set(Feature.Views, true);
+            Assert.False(s.ShowsAny(FeatureSet.Replays, true));        // a replay is not Views'
+            s.Set(Feature.Online, true);
+            Assert.True(s.ShowsAny(FeatureSet.Replays, true));
+            s.Set(Feature.Online, false);
+            s.Set(Feature.Timing, true);
+            Assert.True(s.ShowsAny(FeatureSet.Replays, true));
+        }
+
+        [Fact]
+        public void EveryFeatureHasABitOfItsOwn()
+        {
+            Assert.Equal(0, FeatureSet.Bit(Feature.None));
+            int all = 0;
+            for (int i = 1; i <= FeatureSet.Count; i++)
+            {
+                int bit = FeatureSet.Bit((Feature)i);
+                Assert.Equal(0, all & bit);
+                all |= bit;
+            }
+        }
+
+        // T-1250: a plain config row of a feature that is off is not offered in the search menu.
+        // `needs`: every one of them must be on.
+        [Theory]
+        [InlineData("Splits", "Look", new[] { Feature.Timing })]
+        [InlineData("DebugViews", "MaxVolumeSize", new[] { Feature.Views })]
+        [InlineData("Paint", "Size", new[] { Feature.Paint })]
+        [InlineData("Inventory", "ItemCaps", new[] { Feature.Game })]
+        [InlineData("Community", "UpdateOnStartup", new[] { Feature.Online })]
+        [InlineData("100%", "TimerLines", new[] { Feature.Collect, Feature.Timing })]
+        [InlineData("100%", "TotalsOnHud", new[] { Feature.Collect, Feature.Timing })]
+        [InlineData("Practice", "ZoneDisplay", new[] { Feature.Timing })]
+        [InlineData("Runs", "CompareTo", new[] { Feature.Timing })]
+        [InlineData("Runs", "AutoRestartAtEnd", new[] { Feature.Timing })]
+        [InlineData("Runs", "SegmentSounds", new[] { Feature.Timing })]
+        [InlineData("Runs", "RunLines", new[] { Feature.Timing, Feature.Views })]
+        [InlineData("Runs", "RunLineWidth", new[] { Feature.Timing, Feature.Views })]
+        [InlineData("Runs", "KeepFailedRunLine", new[] { Feature.Timing, Feature.Views })]
+        [InlineData("Runs", "Ghost", new[] { Feature.Timing, Feature.Views })]
+        public void AConfigEntryNeedsItsFeatures(string section, string key, Feature[] needs)
+        {
+            Assert.True(new FeatureSet().ConfigShows(section, key, false));   // the run file hides nothing
+            foreach (Feature off in needs)
+            {
+                FeatureSet s = AllBut(off);
+                Assert.False(s.ConfigShows(section, key, true));
+                s.Set(off, true);
+                Assert.True(s.ConfigShows(section, key, true));
+            }
+            var only = new FeatureSet();
+            foreach (Feature f in needs) only.Set(f, true);
+            Assert.True(only.ConfigShows(section, key, true));                // and no other
+        }
+
+        [Fact]
+        public void AReplaysEntriesNeedAPlaceToWatchFrom()
+        {
+            var s = new FeatureSet();
+            s.Set(Feature.Views, true);
+            Assert.False(s.ConfigShows("Runs", "ReplaySplits", true));
+            Assert.False(s.ConfigShows("Runs", "ReplayOpacity", true));
+            s.Set(Feature.Online, true);
+            Assert.True(s.ConfigShows("Runs", "ReplaySplits", true));
+            Assert.True(s.ConfigShows("Runs", "ReplayOpacity", true));
+            s.Set(Feature.Views, false);
+            Assert.True(s.ConfigShows("Runs", "ReplaySplits", true));     // the bar needs no Views (T-1251)
+            Assert.False(s.ConfigShows("Runs", "ReplayOpacity", true));   // its look page is there
+        }
+
+        [Fact]
+        public void AnEntryOfNobodysIsAlwaysOffered()
+        {
+            var s = new FeatureSet();
+            Assert.True(s.ConfigShows("Runs", "RunnerName", true));
+            Assert.True(s.ConfigShows("Display", "Mode", true));
+            Assert.True(s.ConfigShows("Practice", "Other", true));
+        }
+
+        private static FeatureSet AllBut(Feature off)
+        {
+            var s = new FeatureSet();
+            for (int i = 1; i <= FeatureSet.Count; i++) s.Set((Feature)i, (Feature)i != off);
+            return s;
+        }
+
         // T-0812 (mock T-0712-first-open): 760 px wide at 1080 p, the page under it drawn on a repaint only.
         [Fact]
         public void TheBoxIsTheMocksWidthAndThePageUnderItTakesNoInput()

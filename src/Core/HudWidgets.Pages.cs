@@ -45,6 +45,30 @@ namespace ForestOverlay.Core
             _elements.Insert(at, element);
         }
 
+        /// Whether a module shows (ModuleHost sets it; null: all do): an element or a value of a feature that
+        /// is off is not offered, as nothing would draw it (T-1253). Its tick stays as left.
+        public Func<string, bool> ModuleShown;
+
+        private bool Offered(IHudElement e)
+        {
+            OverlayModule m = e as OverlayModule;
+            return m == null || ModuleShown == null || ModuleShown(m.Id);
+        }
+
+        private bool LineShown(int i) { return ModuleShown == null || ModuleShown(HudLines.All[i].Module); }
+
+        /// Whether the timer panel draws the run's clock now (RunTimerModule sets it): the Run timer value
+        /// then draws nothing, so its row is greyed with the reason and it counts as no value.
+        public Func<bool> ClockInTimer;
+
+        /// The value at `i` is the Run timer while the timer panel holds the clock. Its tick stays as left.
+        public bool HeldByTimer(int i)
+        {
+            return i >= 0 && i == RunTimerLine && ClockInTimer != null && ClockInTimer();
+        }
+
+        private static readonly int RunTimerLine = HudLines.IndexOfKey("ShowRunTimer");
+
         /// The left edge, in HUD units, of the left-most element drawn now
         /// in the right half of the screen and reaching into its top 60 %
         /// (the timer at the top right), or -1: what a panel drawn from the
@@ -56,7 +80,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _elements.Count; i++)
             {
                 IHudElement e = _elements[i];
-                if (!e.ElementOn) continue;
+                if (!e.ElementOn || !Offered(e)) continue;
                 Rect r = e.ElementRect;
                 if (r.y > hudHeight * 0.6f) continue;
                 left = PanelRoom.Fold(left, hudWidth, r.x, r.width, r.height);
@@ -119,6 +143,7 @@ namespace ForestOverlay.Core
 
         private static readonly GUIContent EditHudTitle = new GUIContent("Edit HUD");
         private static readonly GUIContent ValuesRowText = new GUIContent("Values");
+        private static readonly GUIContent ClockInTimerText = new GUIContent("Shown in the Timer");
         private readonly GUIContent _valuesCount = new GUIContent("");
         private int _valuesCountFor = -1;
         private static readonly GUIContent ProfileRowText = new GUIContent("Profile");
@@ -184,7 +209,7 @@ namespace ForestOverlay.Core
 
         // --- ESC: a level at a time (MainWindowModule asks, T-0773) -----------------------
 
-        private const int FootSize = 13;
+        private const int FootSize = EditHudLayout.FootSize;
         private static readonly GUIContent DoneWord = new GUIContent("DONE"), BackWord = new GUIContent("BACK");
 
         /// Something ESC closes before it leaves Edit HUD: a typed value, the rename, an open
@@ -227,6 +252,7 @@ namespace ForestOverlay.Core
                     y = DrawValuesRow(y, w, settings);
                 }
                 if (el == null) break;
+                if (!Offered(el)) continue;
                 bool on = el.ElementOn, ticked;
                 if (EditRows.ListLink(ref y, w, on ? 1 : 0, el.ElementName, el.ElementSummary, false, out ticked)) { _picked = el; GoTo(Page.Element); }
                 if (ticked != on)
@@ -260,10 +286,10 @@ namespace ForestOverlay.Core
         private float DrawValuesRow(float y, float w, HudSettings settings)
         {
             // A tick for the values: on while any is ticked; off hides them
-            // all, on brings them back (the defaults when none were kept).
+            // all, on brings them back (with none kept it opens their page to pick from).
             int n = 0;
             for (int i = 0; i < HudLines.All.Length; i++)
-                if (Toggled(settings, i) && settings.Shows(i)) n++;
+                if (Toggled(settings, i) && LineShown(i) && !HeldByTimer(i) && settings.Shows(i)) n++;   // what is on screen; the tick switches the rest along
             if (n != _valuesCountFor)
             {
                 _valuesCountFor = n;
@@ -276,8 +302,7 @@ namespace ForestOverlay.Core
             if (ticked != n > 0)
             {
                 // Off keeps the set the runner had (in the profile, so it
-                // survives a restart); on brings it back, or the title line
-                // when there is none.
+                // survives a restart); on brings it back.
                 string kept = _valuesOffCfg.Value ?? "";
                 bool any = false;
                 if (!ticked)
@@ -290,17 +315,18 @@ namespace ForestOverlay.Core
                 else
                 {
                     for (int i = 0; i < HudLines.All.Length; i++)
-                        if (Toggled(settings, i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
+                        if (Toggled(settings, i) && LineShown(i) && !HeldByTimer(i) && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey)) any = true;
+                    // nothing kept that would show: a new profile starts with no value (T-0928), so there is nothing to bring back
+                    if (!any) { GoTo(Page.Values); return y; }
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
                     if (!Toggled(settings, i)) continue;
-                    // nothing kept: the lines a new profile starts with (the title is fixed, no row, T-0782)
-                    bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].DefaultOn);
+                    bool on = ticked && EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey);
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
                 }
                 _valuesOffCfg.Value = ticked ? "" : kept;
-                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? (any ? "on again (the ones shown before)" : "on (the default ones)") : "off") + ".");
+                if (_log != null) _log.LogInfo("Edit HUD: values " + (ticked ? "on again (the ones shown before)" : "off") + ".");
             }
             return y;
         }
@@ -330,11 +356,17 @@ namespace ForestOverlay.Core
             for (int i = 0; i < HudLines.All.Length; i++)
             {
                 HudLine l = HudLines.All[i];
-                if (l.Locked || !HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
+                if (l.Locked || !HudLines.Offered(i) || !LineShown(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 // plain rows, no group bands (T-0806, mock T-0712-edithud VALUES)
                 bool shown = settings.Shows(i);
                 bool ticked;
                 float rowY = y;
+                if (HeldByTimer(i))
+                {
+                    EditRows.DeadLink(ref y, w, shown ? 1 : 0, _toggleNames[i]);
+                    y += EditRows.Note(EditRows.LinkTextX, y, w - EditRows.LinkTextX, ClockInTimerText, false) + 4f;
+                    continue;
+                }
                 GUIContent where = IsFree(i) ? FreeWord : IsDocked(i) ? TimerWord : NoWord;
                 bool open = EditRows.Link(ref y, w, shown ? 1 : 0, _toggleNames[i], where, false, out ticked);
                 UiKit.HintAbove(new Rect(0f, rowY, w, EditRows.LinkH), _descriptions[i]);
@@ -356,6 +388,7 @@ namespace ForestOverlay.Core
             if (i < 0 || i >= HudLines.All.Length) { GoTo(Page.Values); return y; }
             bool item = HudLines.IsItemSlot(i);
             if (item && settings.ItemName(i - HudLines.ItemFirst).Length == 0) { GoTo(Page.Values); return y; }   // removed
+            if (HeldByTimer(i)) { GoTo(Page.Values); return y; }   // its row there says why
             if (EditRows.Title(ref y, w, item ? ItemContent(settings, i - HudLines.ItemFirst) : NameOf(i), true)) { GoTo(Page.Values); return y; }
 
             // no Show tick: the Values list's row tick switches it (mock T-0712-edithud value, T-0837)
@@ -435,7 +468,7 @@ namespace ForestOverlay.Core
             float x = c.width > 0f ? c.xMax + 24f : 200f;
             float y = c.width > 0f ? c.y : 60f;
             if (x > ui.VW - 120f) x = Mathf.Max(0f, c.x - 160f);
-            Detach(line, Mathf.Round(ui.ToRefX(x)), Mathf.Round(ui.ToRefY(y)));
+            Detach(line, Mathf.Round(ui.ToRefX(x, LeastWidth(1f))), Mathf.Round(ui.ToRefY(y)));
         }
 
         private void SetScale(HudWidgetLayout wl, float scale)
@@ -479,7 +512,7 @@ namespace ForestOverlay.Core
                 _profileDd.Close();
                 if (_renameShown.text != _renameText) _renameShown.text = _renameText;
                 MenuRows.ValueRow(0f, ref y, w, new RowLook(h, 13, 13), ProfileRowText, _renameShown, true, false, false);
-                if (_renameProblem != null) y += UiText.Draw(0f, y, w, _renameProblemText) + 4f;
+                if (_renameProblem != null) y += EditRows.Note(0f, y, w, _renameProblemText, true) + 4f;
                 return y + 4f;
             }
             Color lt = _profileDd.LabelTint(MenuRows.White);
@@ -509,7 +542,7 @@ namespace ForestOverlay.Core
             y += ActH;
             _actsAt = new Rect(0f, actsTop, w, y - actsTop);
             y += 4f;
-            if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText) + 4f;
+            if (_profileStatus.Length > 0) y += EditRows.Note(0f, y, w, _profileStatusText, true) + 4f;
             return y;
         }
 
@@ -539,7 +572,7 @@ namespace ForestOverlay.Core
         private bool DrawFoot(float y, float w, GUIContent word)
         {
             float cy = y + FootH * 0.5f;
-            bool esc = MenuRows.EscWord(0f, cy, word, FootSize, EditHudLayout.FootCapSize, EditHudLayout.FootCapH, EditHudLayout.FootCapPad);   // the mock's cap: it fits the foot (T-0969)
+            bool esc = MenuRows.EscWord(0f, cy, word, FootSize, EditHudLayout.FootCapSize, EditHudLayout.FootCapH, EditHudLayout.FootCapPad, EditHudLayout.FootWordGap);   // the mock's cap: it fits the foot (T-0969)
             if (!PracticePack.Loaded || _profileOpen || _renaming) return esc;
             const float ChevW = 14f;
             float nw = MenuRows.Width(_activeText, FootSize, false), sw = MenuRows.Width(ProfileSmall, MenuRows.CapSize, false);

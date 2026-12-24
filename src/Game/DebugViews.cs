@@ -56,6 +56,65 @@ namespace ForestOverlay.Game
 
         private Material _material;
         private readonly List<Collider> _found = new List<Collider>();
+        // T-1066: the shape under the crosshair (the module picks it), drawn in AimColour.
+        public Collider Aimed;
+        public static readonly Color AimColour = new Color(1f, 1f, 1f, 1f);
+        private readonly Dictionary<int, bool> _foundIds = new Dictionary<int, bool>();
+        private static readonly RaycastHit[] NoHits = new RaycastHit[0];
+
+        /// The row under the pointer in the filter panel: drawn in AimColour, a hidden one too.
+        public Collider Lit;
+        /// 0..1: colliders and triggers filled in their colour, cut off by scenery in front (T-1066); 0 = lines alone.
+        public float Shade;
+        /// The largest drawn shapes, a row each (the panel's LARGEST DRAWN); ShapeAt gives a row's collider.
+        public readonly LargestShapes Shapes = new LargestShapes(12);
+        public Collider ShapeAt(int row) { int i = row >= 0 && row < Shapes.Count ? Shapes.Slots[row] : -1; return i >= 0 && i < _found.Count ? _found[i] : null; }
+        /// The colliders a one-shape fragment hid in the last gather (the panel lights a HIDDEN row's).
+        public readonly List<Collider> HiddenShapes = new List<Collider>();
+
+        /// The player (T-1066, PC check 2026-12-22): his own shapes are drawn as lines as before,
+        /// but the crosshair passes through them, LARGEST DRAWN leaves them out and they are not
+        /// filled (in noclip the camera sits inside them: the fill tinted the whole view).
+        public Transform Self;
+        /// Shapes hidden as objects this session, by instance id (Data/ObjectHides: one that moves).
+        public readonly Dictionary<int, bool> HiddenObjects = new Dictionary<int, bool>();
+        private readonly Dictionary<int, bool> _ownIds = new Dictionary<int, bool>();
+
+        private const int MaxPick = 32;
+        private readonly float[] _pickAt = new float[MaxPick];
+        private readonly int[] _pickId = new int[MaxPick];
+
+        /// The drawn shape a ray meets within `max` metres, or null: the nearest, or the one
+        /// NEXT has stepped to behind it (`next`: pressed since the last pick, so one deeper,
+        /// round to the first; the step falls to 0 when the lit shape, `steppedId`, has left
+        /// the ray). Triggers count (they are
+        /// drawn); a shape the filter hides is passed through; a shape the ray starts inside
+        /// is not met. Allocates the hit list: call it on a throttle, not per frame.
+        public Collider Pick(Vector3 origin, Vector3 direction, float max, int steppedId, bool next, ref int step)
+        {
+            if (_found.Count == 0) return null;
+            RaycastHit[] hits;
+            try { hits = Physics.RaycastAll(origin, direction, max, ~0, QueryTriggerInteraction.Collide); }
+            catch (Exception) { hits = NoHits; }
+            int n = 0;
+            for (int i = 0; i < hits.Length && n < MaxPick; i++)
+            {
+                Collider c = hits[i].collider;
+                if (c == null) continue;
+                int id = c.GetInstanceID();
+                if (!_foundIds.ContainsKey(id)) continue;
+                _pickAt[n] = hits[i].distance;
+                _pickId[n++] = id;
+            }
+            if (n == 0) { step = 0; return null; }
+            ShapePick.Sort(_pickAt, _pickId, n);
+            step = ShapePick.Step(_pickId, n, steppedId, step, next);
+            int want = _pickId[ShapePick.At(n, step)];
+            for (int i = 0; i < hits.Length; i++)
+                if (hits[i].collider != null && hits[i].collider.GetInstanceID() == want) return hits[i].collider;
+            return null;
+        }
+
         private string[] _keysFor;
         private ShapeKeys _keys;
         private float _nextRefresh;
@@ -174,11 +233,11 @@ namespace ForestOverlay.Game
                     if (mc == null) continue;
                     Mesh mesh = mc.sharedMesh;
                     if (mesh == null) continue;
-                    int want = mc.isTrigger ? 1 : 0;
+                    int want = ReferenceEquals(mc, Aimed) || (Lit != null && ReferenceEquals(mc, Lit)) ? 2 : mc.isTrigger ? 1 : 0;
                     if (want != colour)
                     {
                         colour = want;
-                        _meshMaterial.SetColor("_Color", want == 1 ? TriggerColour : SolidColour);
+                        _meshMaterial.SetColor("_Color", want == 2 ? AimColour : want == 1 ? TriggerColour : SolidColour);
                         _meshMaterial.SetPass(0);
                     }
                     // Every submesh: the collider uses them all, the
@@ -204,7 +263,10 @@ namespace ForestOverlay.Game
         private void Refresh()
         {
             _found.Clear();
+            _foundIds.Clear();
             Largest.Clear();
+            Shapes.Clear();
+            HiddenShapes.Clear();
             HiddenBySize = 0;
             HiddenByName = 0;
             if (Origin == null && Sample == null) return;
@@ -217,6 +279,8 @@ namespace ForestOverlay.Game
                 catch (Exception) { return; }
             }
 
+            _ownIds.Clear();
+            Transform self = Sample != null ? null : Self;
             bool byName = Exclude != null && Exclude.Length > 0;
             bool byPath = byName && VolumeFilter.NeedsPath(Exclude);
             bool byLayer = byName && VolumeFilter.NeedsLayer(Exclude);
@@ -244,17 +308,20 @@ namespace ForestOverlay.Game
                     largest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
                 }
                 if (MaxSize > 0f && largest > MaxSize) { HiddenBySize++; continue; }
+                if (HiddenObjects.Count > 0 && HiddenObjects.ContainsKey(c.GetInstanceID())) { HiddenByName++; continue; }
+                bool own = self != null && c.transform.IsChildOf(self);
+                if (own) _ownIds[c.GetInstanceID()] = true;
 
                 // Hidden as one shape: the place first (numbers), the path only on a match.
                 if (keys != null)
                 {
                     Vector3 at = c.bounds.center;
-                    if (keys.At(at.x, at.y, at.z, 0) >= 0 && keys.Hides(FullPathOf(c.transform), at.x, at.y, at.z)) { HiddenByName++; continue; }
+                    if (keys.At(at.x, at.y, at.z, 0) >= 0 && keys.Hides(FullPathOf(c.transform), at.x, at.y, at.z)) { HiddenByName++; HiddenShapes.Add(c); continue; }
                 }
 
                 // Reading a Unity name allocates, so only when it is needed.
                 bool ranks = Largest.WouldRank(largest);
-                if (!byName && !ranks) { _found.Add(c); continue; }
+                if (!byName && !ranks) { _found.Add(c); if (!own) Shapes.Add(_found.Count - 1, largest); continue; }
 
                 string name = c.name;
                 if (byName)
@@ -265,15 +332,20 @@ namespace ForestOverlay.Game
                 }
 
                 _found.Add(c);
+                if (!own) Shapes.Add(_found.Count - 1, largest);
                 if (ranks) Largest.Add(name, largest);
             }
 
             _checksLeft = ChecksPerRefresh;
+            _foundIds.Clear();
             for (int i = 0; i < _found.Count; i++)
             {
+                int id = _found[i].GetInstanceID();
+                if (!_ownIds.ContainsKey(id)) _foundIds[id] = true;   // the crosshair picks among these
                 MeshCollider mc = _found[i] as MeshCollider;
                 if (mc != null) CheckMesh(mc);
             }
+            if (!ReferenceEquals(Aimed, null) && (Aimed == null || !_foundIds.ContainsKey(Aimed.GetInstanceID()))) Aimed = null;
         }
 
         /// Root first, every level: a shape's path in its one-shape fragment
@@ -307,7 +379,7 @@ namespace ForestOverlay.Game
             try
             {
                 if (Target != null) return;   // the preview's copy is refreshed by RefreshNow
-                if (!ShowColliders && !ShowTriggers) { _found.Clear(); return; }
+                if (!ShowColliders && !ShowTriggers) { _found.Clear(); _foundIds.Clear(); Shapes.Clear(); HiddenShapes.Clear(); Aimed = null; return; }
                 if (Time.unscaledTime < _nextRefresh) return;
                 _nextRefresh = Time.unscaledTime + RefreshInterval;
                 Refresh();
@@ -320,7 +392,7 @@ namespace ForestOverlay.Game
         private void OnEnable() { try { if (Target == null) LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.OnEnable", ex); } }
         private void OnDisable() { try { LatePass.Unregister(this); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.OnDisable", ex); } }
         private void LateUpdate() { try { if (Target == null) LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.LateUpdate", ex); } }
-        public bool WantsLateDraw { get { return _found.Count > 0; } }
+        public bool WantsLateDraw { get { return _found.Count > 0 || Lit != null; } }
         public void DrawLate(Camera camera) { DrawLines(); }
 
         private void OnRenderObject()
@@ -372,36 +444,166 @@ namespace ForestOverlay.Game
             GL.MultMatrix(pull);
             GL.Begin(GL.LINES);
 
+            _meshQueued.Clear();
+            bool lit = Lit != null;
             for (int i = 0; i < _found.Count; i++)
             {
                 Collider c = _found[i];
                 if (c == null) continue;
-
-                GL.Color(c.isTrigger ? TriggerColour : SolidColour);
-
-                // The real shape for boxes, spheres and capsules (runners:
-                // "more detailed hitboxes", v0.24.199); a mesh collider is
-                // drawn as its mesh's wireframe after the lines (within a
-                // budget), else its world bounds.
-                BoxCollider box = c as BoxCollider;
-                SphereCollider sphere = box == null ? c as SphereCollider : null;
-                CapsuleCollider capsule = box == null && sphere == null ? c as CapsuleCollider : null;
-                if (box != null) DrawBox(box);
-                else if (sphere != null) DrawSphere(sphere);
-                else if (capsule != null) DrawCapsule(capsule);
-                else if (c is MeshCollider && QueueMesh((MeshCollider)c)) { }
-                else
-                {
-                    Bounds b = c.bounds;
-                    DrawWireBox(b.center, b.extents);
-                }
+                bool white = ReferenceEquals(c, Aimed) || (lit && ReferenceEquals(c, Lit));
+                if (white && lit && ReferenceEquals(c, Lit)) lit = false;   // drawn here: not again below
+                GL.Color(white ? AimColour : c.isTrigger ? TriggerColour : SolidColour);
+                DrawShape(c);
             }
+            // a row's shape that the filter hides (the panel's HIDDEN list): shown while its row is under the pointer
+            if (lit) { GL.Color(AimColour); DrawShape(Lit); }
 
             GL.End();
             GL.PopMatrix();
             DrawMeshWires(pull);
+            if (Shade > 0f && Target == null) DrawFills();
             _meshDraws.Clear();
             if (Target == null) DrawTarget.Record(start, _lines * 2 + _meshVerts);
+        }
+
+        // The real shape for boxes, spheres and capsules (runners: "more detailed hitboxes",
+        // v0.24.199); a mesh collider is drawn as its mesh's wireframe after the lines (within a
+        // budget), else its world bounds. Inside GL.Begin(GL.LINES), the colour set.
+        private void DrawShape(Collider c)
+        {
+            BoxCollider box = c as BoxCollider;
+            SphereCollider sphere = box == null ? c as SphereCollider : null;
+            CapsuleCollider capsule = box == null && sphere == null ? c as CapsuleCollider : null;
+            if (box != null) DrawBox(box);
+            else if (sphere != null) DrawSphere(sphere);
+            else if (capsule != null) DrawCapsule(capsule);
+            else if (c is MeshCollider && QueueMesh((MeshCollider)c)) _meshQueued[c.GetInstanceID()] = true;
+            else
+            {
+                Bounds b = c.bounds;
+                DrawWireBox(b.center, b.extents);
+            }
+        }
+
+        // --- shading (T-1066): the drawn shapes filled, see-through, in their colour ---------
+        // Always tested against the scene's depth, whatever Behind scenery says: the fill ends
+        // where the ground or a wall is in front, which is the line the runner wants to see.
+        // Pulled 0.2 % toward the eye so a collision mesh lying in its own rock is not eaten.
+        private readonly Dictionary<int, bool> _meshQueued = new Dictionary<int, bool>();
+        private const float FillAlpha = 0.45f;   // at Shade 1
+        private const int FillSegments = 12, FillRings = 3;
+
+        private void DrawFills()
+        {
+            Camera view = DrawTarget.View();
+            if (view == null) return;
+            const float k = 0.998f;
+            Matrix4x4 pull = Matrix4x4.TRS(view.transform.position * (1f - k), Quaternion.identity, new Vector3(k, k, k));
+            float a = Mathf.Clamp01(Shade) * FillAlpha;
+            Color solid = new Color(SolidColour.r, SolidColour.g, SolidColour.b, a);
+            Color trigger = new Color(TriggerColour.r, TriggerColour.g, TriggerColour.b, a);
+            bool was = GL.wireframe;
+            GL.wireframe = false;
+            try
+            {
+                _material.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.LessEqual);
+                _material.SetPass(0);
+                GL.PushMatrix();
+                GL.MultMatrix(pull);
+                GL.Begin(GL.QUADS);
+                for (int i = 0; i < _found.Count; i++)
+                {
+                    Collider c = _found[i];
+                    if (c == null || (_ownIds.Count > 0 && _ownIds.ContainsKey(c.GetInstanceID()))) continue;
+                    GL.Color(c.isTrigger ? trigger : solid);
+                    BoxCollider box = c as BoxCollider;
+                    SphereCollider sphere = box == null ? c as SphereCollider : null;
+                    CapsuleCollider capsule = box == null && sphere == null ? c as CapsuleCollider : null;
+                    if (box != null) FillBox(box.transform.localToWorldMatrix, box.center, box.size * 0.5f);
+                    else if (sphere != null)
+                    {
+                        Transform t = sphere.transform;
+                        Vector3 at = t.TransformPoint(sphere.center);
+                        FillCapsule(at, at, t.up, t.right, t.forward, sphere.radius * MaxAbs(t.lossyScale));
+                    }
+                    else if (capsule != null)
+                    {
+                        Vector3 p, q, axis, u, v;
+                        float r;
+                        CapsuleEnds(capsule, out p, out q, out axis, out u, out v, out r);
+                        FillCapsule(p, q, axis, u, v, r);
+                    }
+                    else if (_meshQueued.ContainsKey(c.GetInstanceID())) { }   // its mesh, below
+                    else
+                    {
+                        Bounds b = c.bounds;
+                        FillBox(Matrix4x4.identity, b.center, b.extents);
+                    }
+                }
+                GL.End();
+                GL.PopMatrix();
+
+                if (_meshDraws.Count == 0 || _meshMaterial == null) return;
+                _meshMaterial.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.LessEqual);
+                int colour = -1;
+                for (int i = 0; i < _meshDraws.Count; i++)
+                {
+                    MeshCollider mc = _meshDraws[i];
+                    if (mc == null || (_ownIds.Count > 0 && _ownIds.ContainsKey(mc.GetInstanceID()))) continue;
+                    Mesh mesh = mc.sharedMesh;
+                    if (mesh == null) continue;
+                    int want = mc.isTrigger ? 1 : 0;
+                    if (want != colour)
+                    {
+                        colour = want;
+                        _meshMaterial.SetColor("_Color", want == 1 ? trigger : solid);
+                        _meshMaterial.SetPass(0);
+                    }
+                    Matrix4x4 m = pull * mc.transform.localToWorldMatrix;
+                    int subs = mesh.subMeshCount;
+                    for (int sm = 0; sm < subs; sm++) Graphics.DrawMeshNow(mesh, m, sm);
+                }
+            }
+            finally { GL.wireframe = was; }
+        }
+
+        private static void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            GL.Vertex(a); GL.Vertex(b); GL.Vertex(c); GL.Vertex(d);
+        }
+
+        private static void FillBox(Matrix4x4 m, Vector3 c, Vector3 e)
+        {
+            Vector3 p000 = m.MultiplyPoint3x4(c + new Vector3(-e.x, -e.y, -e.z));
+            Vector3 p001 = m.MultiplyPoint3x4(c + new Vector3(-e.x, -e.y, e.z));
+            Vector3 p010 = m.MultiplyPoint3x4(c + new Vector3(-e.x, e.y, -e.z));
+            Vector3 p011 = m.MultiplyPoint3x4(c + new Vector3(-e.x, e.y, e.z));
+            Vector3 p100 = m.MultiplyPoint3x4(c + new Vector3(e.x, -e.y, -e.z));
+            Vector3 p101 = m.MultiplyPoint3x4(c + new Vector3(e.x, -e.y, e.z));
+            Vector3 p110 = m.MultiplyPoint3x4(c + new Vector3(e.x, e.y, -e.z));
+            Vector3 p111 = m.MultiplyPoint3x4(c + new Vector3(e.x, e.y, e.z));
+            Quad(p000, p001, p011, p010); Quad(p100, p101, p111, p110);
+            Quad(p000, p001, p101, p100); Quad(p010, p011, p111, p110);
+            Quad(p000, p010, p110, p100); Quad(p001, p011, p111, p101);
+        }
+
+        // A capsule's surface between the dome centres a and b (a sphere: a == b): the side, then each dome in rings.
+        private static void FillCapsule(Vector3 a, Vector3 b, Vector3 axis, Vector3 u, Vector3 v, float r)
+        {
+            const float turn = Mathf.PI * 2f / FillSegments, rise = Mathf.PI * 0.5f / FillRings;
+            for (int i = 0; i < FillSegments; i++)
+            {
+                Vector3 d0 = u * Mathf.Cos(i * turn) + v * Mathf.Sin(i * turn);
+                Vector3 d1 = u * Mathf.Cos((i + 1) * turn) + v * Mathf.Sin((i + 1) * turn);
+                if (a != b) Quad(a + d0 * r, a + d1 * r, b + d1 * r, b + d0 * r);
+                for (int j = 0; j < FillRings; j++)
+                {
+                    float c0 = Mathf.Cos(j * rise) * r, s0 = Mathf.Sin(j * rise) * r;
+                    float c1 = Mathf.Cos((j + 1) * rise) * r, s1 = Mathf.Sin((j + 1) * rise) * r;
+                    Quad(a + d0 * c0 + axis * s0, a + d1 * c0 + axis * s0, a + d1 * c1 + axis * s1, a + d0 * c1 + axis * s1);
+                    Quad(b + d0 * c0 - axis * s0, b + d1 * c0 - axis * s0, b + d1 * c1 - axis * s1, b + d0 * c1 - axis * s1);
+                }
+            }
         }
 
         private const int Segments = 16;
@@ -435,19 +637,27 @@ namespace ForestOverlay.Game
             Ring(c, t.forward, t.right, r);
         }
 
-        private static void DrawCapsule(CapsuleCollider k)
+        // A capsule's dome centres a and b, its axis, the two directions across it, and its world radius.
+        private static void CapsuleEnds(CapsuleCollider k, out Vector3 a, out Vector3 b, out Vector3 axis, out Vector3 u, out Vector3 v, out float r)
         {
             Transform t = k.transform;
             Vector3 s = t.lossyScale;
-            Vector3 axis, u, v;
             float along, across;
             if (k.direction == 0) { axis = t.right; u = t.up; v = t.forward; along = Mathf.Abs(s.x); across = Mathf.Max(Mathf.Abs(s.y), Mathf.Abs(s.z)); }
             else if (k.direction == 2) { axis = t.forward; u = t.right; v = t.up; along = Mathf.Abs(s.z); across = Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.y)); }
             else { axis = t.up; u = t.right; v = t.forward; along = Mathf.Abs(s.y); across = Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.z)); }
             Vector3 c = t.TransformPoint(k.center);
-            float r = k.radius * across;
+            r = k.radius * across;
             float half = Mathf.Max(0f, k.height * along * 0.5f - r);
-            Vector3 a = c + axis * half, b = c - axis * half;
+            a = c + axis * half;
+            b = c - axis * half;
+        }
+
+        private static void DrawCapsule(CapsuleCollider k)
+        {
+            Vector3 a, b, axis, u, v;
+            float r;
+            CapsuleEnds(k, out a, out b, out axis, out u, out v, out r);
             Ring(a, u, v, r); Ring(b, u, v, r);
             Line(a + u * r, b + u * r); Line(a - u * r, b - u * r);
             Line(a + v * r, b + v * r); Line(a - v * r, b - v * r);
@@ -631,6 +841,7 @@ namespace ForestOverlay.Game
         private Vector3 _pos;
         private float _yaw;
         private float _pitch;
+        private float _roll;
 
         /// Set when Begin / End has something to say (logged by the module).
         public string LastReport = "";
@@ -704,8 +915,10 @@ namespace ForestOverlay.Game
             Vector3 e = t.eulerAngles;
             _yaw = e.y;
             _pitch = e.x > 180f ? e.x - 360f : e.x;
+            _roll = 0f;
 
             DrawTarget.FreeCam = _camera;
+            DrawTarget.StandIn = _standIn;
             LastReport = Owner + ": flying '" + source.name + "', " + _moved.Count
                 + " child(ren) left at the player, " + _paused.Count + " script(s) paused";
             return true;
@@ -716,22 +929,28 @@ namespace ForestOverlay.Game
 
         /// Puts the flown camera at a pose (the aerial capture, the bridge);
         /// held there by LateUpdate like a flown one.
-        public void Place(Vector3 position, float pitch, float yaw)
+        public void Place(Vector3 position, float pitch, float yaw) { Place(position, pitch, yaw, 0f); }
+
+        /// `roll`: a lean to the side, kept until the next Place or Upright.
+        public void Place(Vector3 position, float pitch, float yaw, float roll)
         {
+            _roll = roll;
             _pos = position;
             _pitch = pitch;
             _yaw = yaw;
             if (_camera != null)
             {
                 _camera.transform.position = position;
-                _camera.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+                _camera.transform.rotation = Quaternion.Euler(pitch, yaw, roll);
             }
         }
+
+        public void Upright() { _roll = 0f; }
 
         public void End()
         {
             if (InUse == this) InUse = null;
-            if (_camera != null) DrawTarget.FreeCam = null;
+            if (_camera != null) { DrawTarget.FreeCam = null; DrawTarget.StandIn = null; }
             Camera cam = _camera;
             _camera = null;
 
@@ -813,7 +1032,7 @@ namespace ForestOverlay.Game
                 if (_camera == null) return;
                 Transform t = _camera.transform;
                 t.position = _pos;
-                t.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+                t.rotation = Quaternion.Euler(_pitch, _yaw, _roll);
             }
             catch (Exception ex) { Lifecycle.Fail("FreeCamBehaviour.LateUpdate", ex); }
         }
@@ -960,6 +1179,12 @@ namespace ForestOverlay.Game
         public Vector3[] FailedLine;
         public int FailedCount;
 
+        /// How far under their points the run lines are drawn (metres): the
+        /// live lines GhostBody.LineDrop, from the recorded capsule centre
+        /// to just over the feet; the preview's are on its ground already (0).
+        /// The ghost's marker stands on the line; the figure has its own feet.
+        public float LineDrop;
+
         public bool HasGhost;
         public Vector3 GhostPosition;
 
@@ -969,11 +1194,6 @@ namespace ForestOverlay.Game
         public bool DrawFigure;
         public readonly Vector3[] FigureVerts = new Vector3[ForestOverlay.Data.GhostFigure.Vertices];
         public int FigureCount;
-
-        /// The replay camera's trajectory view: the stretch of the
-        /// comparison it frames, drawn bright over the line.
-        public readonly Vector3[] PathWindow = new Vector3[96];
-        public int PathCount;
 
         /// Checkpoint markers on the comparison line (T-0371): where its run
         /// reached each split and its end. A dot with a dark ring each
@@ -1023,7 +1243,6 @@ namespace ForestOverlay.Game
         public static readonly Color CurrentColour = new Color(1f, 0.95f, 0.35f, 0.9f);
         public static readonly Color GhostColour = new Color(1f, 0.35f, 0.75f, 1f);
         public static readonly Color FailedColour = new Color(1f, 0.3f, 0.25f, 0.75f);
-        private static readonly Color PathColour = new Color(1f, 1f, 1f, 0.95f);
 
         // ------------------------------------------------------------------
         // Ribbons, not GL lines (T-0368): a GL line is always 1 px on D3D11,
@@ -1071,7 +1290,7 @@ namespace ForestOverlay.Game
         private void OnEnable() { try { if (Target == null) LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnEnable", ex); } }
         private void OnDisable() { try { LatePass.Unregister(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnDisable", ex); } }
         private void LateUpdate() { try { if (Target == null) LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.LateUpdate", ex); } }
-        public bool WantsLateDraw { get { return Show && (ReferenceCount >= 2 || CurrentCount >= 2 || FailedCount >= 2 || HasGhost || PathCount >= 2 || ExtraN > 0); } }
+        public bool WantsLateDraw { get { return Show && (ReferenceCount >= 2 || CurrentCount >= 2 || FailedCount >= 2 || HasGhost || ExtraN > 0); } }
         public void DrawLate(Camera camera) { DrawLines(camera); }
 
         private void OnRenderObject()
@@ -1115,13 +1334,13 @@ namespace ForestOverlay.Game
             LastPoints = 0;
             _ribbon.Begin();
 
+            float drop = LineDrop;
             AddLine(ReferenceLine, ReferenceStart, ReferenceCount, Faded(ReferenceColour, ReferenceOpacity),
-                    BySpeed ? ReferenceSpeeds : null);
+                    BySpeed ? ReferenceSpeeds : null, drop);
             for (int x = 0; x < ExtraN && x < ExtraLine.Length; x++)
-                AddLine(ExtraLine[x], 0, ExtraCount[x], Faded(ExtraColours[x % ExtraColours.Length], ExtraOpacity));
-            AddLine(CurrentLine, 0, CurrentCount, Faded(CurrentColour, Opacity));
-            AddLine(FailedLine, 0, FailedCount, Faded(FailedColour, Opacity));
-            AddLine(PathWindow, 0, PathCount, PathColour);
+                AddLine(ExtraLine[x], 0, ExtraCount[x], Faded(ExtraColours[x % ExtraColours.Length], ExtraOpacity), null, drop);
+            AddLine(CurrentLine, 0, CurrentCount, Faded(CurrentColour, Opacity), null, drop);
+            AddLine(FailedLine, 0, FailedCount, Faded(FailedColour, Opacity), null, drop);
 
             if (HasGhost)
             {
@@ -1135,7 +1354,7 @@ namespace ForestOverlay.Game
                 {
                     // A small upright marker reads better than a dot at
                     // distance, and shows height difference at a glance.
-                    MarkerLines(GhostPosition, 0.45f, 1.8f);
+                    MarkerLines(new Vector3(GhostPosition.x, GhostPosition.y - drop, GhostPosition.z), 0.45f, 1.8f);
                     for (int i = 0; i < _marker.Length; i += 2) AddLine(_marker, i, i + 2, ghost);
                 }
             }
@@ -1170,16 +1389,17 @@ namespace ForestOverlay.Game
 
         /// One polyline into the meshes: its strips (Data/RibbonPath), a row
         /// of six vertices per point (Game/RibbonMesh).
-        private void AddLine(Vector3[] points, int start, int count, Color colour) { AddLine(points, start, count, colour, null); }
+        private void AddLine(Vector3[] points, int start, int count, Color colour) { AddLine(points, start, count, colour, null, 0f); }
 
         /// `speeds` (index-aligned with points, or null): the colour's red,
         /// green and blue follow SpeedRamp per point, the alpha stays.
-        private void AddLine(Vector3[] points, int start, int count, Color colour, float[] speeds)
+        /// `drop`: drawn that many metres under the points (LineDrop).
+        private void AddLine(Vector3[] points, int start, int count, Color colour, float[] speeds, float drop)
         {
             if (points == null || count - start < 2) return;
 
             _path.Clear();
-            _path.Add(points, speeds, start, count);
+            _path.Add(points, speeds, start, count, drop);
             LastPoints += _path.Count;
 
             Color32 full = colour;

@@ -61,7 +61,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             UiFont.Resolve(ctx.Log);
             _modeCfg = ctx.Config.Bind("UI", "Mode", UiMode.Window,
-                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu; / opens it in any mode).");
+                "How the overlay shows itself: Window (one window with tabs), Panels (a list, each tab its own panel) or Search (a search menu).");
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
@@ -71,6 +71,7 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            TickPad();
             if (_pauseEntry != null)
             {
                 if (Host != null && Host.ToGameOnClose == null) Host.ToGameOnClose = _pauseEntry.ToGameOnClose;   // T-0809
@@ -94,9 +95,14 @@ namespace ForestOverlay.Modules
         private void CloseFromPause() { ResetSearch(); if (PanelOpen) TogglePanel(); }
         private bool WindowShown() { return PanelOpen; }
 
+        /// A question, a box or Edit HUD has the screen: the command line does not open over it.
+        public bool HoldsTheScreen
+        {
+            get { return PanelOpen && (Asking || ModalOn || (Host.Hud.Widgets != null && Host.Hud.Widgets.Editing)); }
+        }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            map.Add("panel.search", KeyCode.Slash, "Search every setting, tab and key", SlashPressed);
             map.Add("panel.main", KeyCode.F2, "Open Forest Overlay", F2Pressed);
         }
 
@@ -131,14 +137,31 @@ namespace ForestOverlay.Modules
         public bool IsShowing(OverlayModule module)
         {
             if (!PanelOpen) return false;
-            List<OverlayModule> tabs = Host.Tabs();
+            List<OverlayModule> tabs = _tabsSeen ?? Host.Tabs();   // the row _active counts in
             return _active < tabs.Count && ReferenceEquals(tabs[_active], module);
+        }
+
+        // The tab row _active (and the Panels look's open panels) count in. A feature ticked on or
+        // off adds or takes a tab: the places move with their tabs, so ticking Views on Settings
+        // leaves Settings open. Between draws only: a page being drawn keeps its row to its end.
+        private List<OverlayModule> _tabsSeen;
+
+        private void SyncTabs()
+        {
+            List<OverlayModule> now = Host.Tabs();
+            if (ReferenceEquals(now, _tabsSeen)) return;
+            List<OverlayModule> was = _tabsSeen;
+            _tabsSeen = now;
+            if (was == null) return;
+            _active = Mathf.Max(0, TabKeep.Place(was, _active, now));
+            SyncPanels(was, now);
         }
 
         /// Opens the window focused on a given module's tab. Used by the
         /// optional per-feature hotkeys.
         public void OpenAt(OverlayModule module)
         {
+            SyncTabs();
             List<OverlayModule> tabs = Host.Tabs();
 
             for (int i = 0; i < tabs.Count; i++)
@@ -153,6 +176,7 @@ namespace ForestOverlay.Modules
 
         public override void DrawPanel(int windowId)
         {
+            SyncTabs();
             // The screen in window units. A resolution change keeps the
             // rect's units, so the window keeps its look and its place
             // relative to the screen's height.
@@ -168,9 +192,8 @@ namespace ForestOverlay.Modules
                 _windowPlaced = true;
             }
 
-            // Keep at least the title bar on screen: a resolution change or
-            // a drag past the edge would otherwise leave an open window
-            // nobody can see.
+            // Keep at least the title bar on screen: a resolution change
+            // would otherwise leave an open window nobody can see.
             _windowRect.x = Mathf.Clamp(_windowRect.x, 40f - _windowRect.width, sw - 40f);
             _windowRect.y = Mathf.Clamp(_windowRect.y, 0f, sh - 30f);
 
@@ -190,7 +213,7 @@ namespace ForestOverlay.Modules
             if (_fullscreenNow) { DrawFullscreen(windowId); return; }
             // Edit HUD shows the game as it looks in play: no backing (T-0805,
             // mock T-0712-edithud: the game is not darkened).
-            if (WindowRects.Backing(_pauseEntry != null && _pauseEntry.OverlayOpen, want)) DrawBacking();
+            if (WindowRects.Backing(_pauseEntry != null && _pauseEntry.OverlayOpen, want, !Game.PlayerRef.AtTitleScreen && !Game.GameLoading.Now)) DrawBacking();
             if (want == WindowMode.Edit) _editLookFrame = Time.frameCount;   // the game's pause blur goes too (T-0818, Tick)
             if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
             // The normal window fits the screen on every tab, like the game's
@@ -207,25 +230,26 @@ namespace ForestOverlay.Modules
                 PlaceEditList(sw, sh);
             }
             // The question is sized to its text: placed on entry, again when
-            // the screen changes; a row answered resizes it where it was dragged.
-            if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
+            // the screen changes or a row is answered. At the title it keeps clear of the game's menu
+            // (T-0938), in play it is centred. Like every other box it cannot be dragged (T-1612).
+            bool askTitle = _asking && Game.PlayerRef.AtTitleScreen;
+            if (_asking && (_rects.NeedsPlacing || _askTitle != askTitle || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
                 float qw = Mathf.Min(AskBoxLayout.Width, sw - 40f);
                 float qh;
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                WinRect z = WindowRects.Question(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height),
-                                                 _rects.NeedsPlacing, _askSw != sw || _askSh != sh, sw, AskBoxLayout.Top(sh, qh), qw, qh);
+                WinRect z = WindowRects.Question(sw, AskBoxLayout.Top(sh, qh), qw, qh, askTitle ? AskBoxLayout.TitleMenuRight(sh) : 0f);
                 _windowRect = new Rect(z.X, z.Y, z.W, z.H);
                 _rects.Placed();
-                _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
+                _askTitle = askTitle; _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
             }
 
             if (_contentsFn == null) _contentsFn = DrawContentsWatched;
             // Drawn at identity in screen pixels (T-0360): a scaled matrix
-            // stretched every glyph. The rect goes in as pixels and comes back
-            // (a drag) as units; the contents convert through WinPx.
+            // stretched every glyph. The rect goes in as pixels; the contents
+            // convert through WinPx.
             GUIStyle frame = WindowStyle();
             WinPx.K = _f;
             Rect px;
@@ -244,17 +268,17 @@ namespace ForestOverlay.Modules
                 if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
                 hudw.RenameKeys();   // the profile's new name, whatever window has the focus (T-1138)
             }
+            if (want == WindowMode.Normal && _search)
+            {
+                SearchKeyDown(Event.current);   // its keys too, focused or not (T-1570)
+                if (!_search || !PanelOpen) return;   // that key left the search: the next event draws what is there now
+            }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
             // Edit HUD and the question draw their own frame: no title bar (mocks edithud, settings FIRST START)
             bool bare = want == WindowMode.Edit || want == WindowMode.Ask;
-            Rect moved = GUI.Window(windowId, px, _contentsFn, bare ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : want == WindowMode.Ask ? GUIStyle.none : frame);
+            GUI.Window(windowId, px, _contentsFn, bare ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : want == WindowMode.Ask ? GUIStyle.none : frame);
             if (want == WindowMode.Edit) DrawEditKeys();
-            if (moved.x != px.x || moved.y != px.y)
-            {
-                _windowRect.x = moved.x / _f;
-                _windowRect.y = moved.y / _f;
-            }
         }
 
         // Edit HUD's list (T-0743; mock docs/mocks/T-0712-edithud.html rev 1b):
@@ -427,6 +451,7 @@ namespace ForestOverlay.Modules
 
         private void DrawContents(int id)
         {
+            SyncTabs();   // a key of the first-open box may have ticked a feature since DrawPanel
             if (_fullscreenNow) { DrawMenuContents(); return; }
             HudWidgets hudw = Host.Hud.Widgets;
             bool editing = hudw != null && hudw.Editing;
@@ -456,7 +481,6 @@ namespace ForestOverlay.Modules
             if (_asking && Asking)
             {
                 DrawSendQuestion();
-                DragStrip();
                 return;
             }
 
@@ -465,7 +489,6 @@ namespace ForestOverlay.Modules
                 DrawSearch();
                 DrawModeButton(_windowRect.width - 8f);
                 UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
-                DragStrip();
                 return;
             }
 
@@ -475,7 +498,6 @@ namespace ForestOverlay.Modules
             {
                 WinPx.Label(new Rect(Pad, 30f, _windowRect.width - Pad * 2f, 40f),
                           "No tabs registered.");
-                DragStrip();
                 return;
             }
 
@@ -500,7 +522,6 @@ namespace ForestOverlay.Modules
             else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 
-            // Before DragWindow, so the click is the button's.
             // Both buttons are sized to their text (at 1280x720 the fixed 78 clipped "EDIT HUD").
             float hudW = WinPx.CalcSize(GUI.skin.button, EditHudText).x + 16f;
             Rect hudBtn = new Rect(_windowRect.width - 8f - hudW, 4f, hudW, 20f);
@@ -508,16 +529,6 @@ namespace ForestOverlay.Modules
             if (WinPx.Button(hudBtn, EditHudText) && hudw != null) hudw.Editing = true;
             UiKit.Hint(hudBtn, EditHudTip);
             UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
-
-            DragStrip();
-        }
-
-        // The drag strip: the question and the HUD editor can be dragged; the
-        // normal window fits the screen and stays put.
-        private void DragStrip()
-        {
-            if (_rects.Now == WindowMode.Normal) return;
-            WinPx.DragWindow(new Rect(0, 0, _windowRect.width, 22));
         }
 
         // The first-start box (T-0748, mock docs/mocks/T-0712-settings.html rev 5a, FIRST START):
@@ -540,6 +551,7 @@ namespace ForestOverlay.Modules
 
         private bool _asking;
         private float _askF, _askSw, _askSh;
+        private bool _askTitle;
         private readonly WindowRects _rects = new WindowRects();
 
         // The title, a row per tick, the footer.

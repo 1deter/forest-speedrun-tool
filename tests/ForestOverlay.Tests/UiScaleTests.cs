@@ -23,6 +23,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(137f, s.ToRefX(137f));
         }
 
+        [Theory]
+        [InlineData(1920, 1080, 1920, 1f)]
+        [InlineData(2560, 1440, 1920, 4f / 3f)]
+        [InlineData(3440, 1440, 2580, 4f / 3f)]
+        [InlineData(2560, 1664, 1662, 1664f / 1080f)]
+        public void ANewInstallKeepsTheDefaultsTheSizeTheyHaveAt1080p(int sw, int sh, int refW, float f)
+        {
+            Assert.Equal(refW, UiScale.NewInstallRefW(sw, sh));
+            UiScale s = At(UiScale.NewInstallRefW(sw, sh), UiScale.DefaultRefH, sw, sh, true);
+            Assert.Equal(f, s.F, 4);
+            Assert.Equal(1080f, s.VH, 1);
+            Assert.InRange(s.PosX(100f), 99.9f, 100.1f);   // a default place is where the mock has it
+        }
+
         [Fact]
         public void NoReferenceYetIsPlainPixels()
         {
@@ -43,6 +57,38 @@ namespace ForestOverlay.Tests
             // Drawn in the virtual screen then scaled by F: the same fraction of the frame.
             Assert.Equal(480f / 1920f, s.PosX(480f) * s.F / 2560f, 4);
             Assert.Equal(270f / 1080f, s.PosY(270f) * s.F / 1440f, 4);
+        }
+
+        // The finish screen put in the middle at 1920x1080 stood 60 px right of it at 1440x1080.
+        [Theory]
+        [InlineData(1440, 1080, true)]
+        [InlineData(1024, 768, true)]
+        [InlineData(2560, 1080, true)]
+        [InlineData(1024, 768, false)]
+        public void APieceInTheMiddleIsInTheMiddleOnAnyShape(int sw, int sh, bool follow)
+        {
+            UiScale s = At(1920, 1080, sw, sh, follow);
+            Assert.Equal((s.VW - 480f) / 2f, s.PosX(720f, 480f), 2);
+            Assert.Equal(0f, s.PosX(0f, 480f));
+            Assert.Equal(s.VW - 480f, s.PosX(1440f, 480f), 2);        // against the right side
+            Assert.Equal(300f, s.ToRefX(s.PosX(300f, 480f), 480f), 2);
+            Assert.Equal(-1f, s.PosX(-1f, 480f));
+        }
+
+        [Fact]
+        public void ASavedPlaceReadsBackOnlyWithTheWidthItWasSavedWith()
+        {
+            // so a resize saves its place with the width the panel is drawn at after it, not the mouse's
+            UiScale s = At(1920, 1080, 1440, 1080, true);
+            Assert.Equal(540f, s.PosX(s.ToRefX(540f, 360f), 360f), 2);
+            Assert.Equal(531f, s.PosX(s.ToRefX(540f, 300f), 360f), 0);
+        }
+
+        [Fact]
+        public void APieceAsWideAsTheScreenStartsAtItsLeft()
+        {
+            Assert.Equal(0f, At(1920, 1080, 800, 1080, true).PosX(720f, 900f));
+            Assert.Equal(137f, At(1920, 1080, 1920, 1080, true).PosX(137f, 480f), 3);
         }
 
         [Fact]

@@ -21,6 +21,9 @@ namespace ForestOverlay.Data
             return page == World || (page == RunLines && runLinesPart) || (page == Replay && replayPart);
         }
 
+        /// The page row is a choice between two or more pages: with WORLD alone there is none (I-0241).
+        public static bool RowShown(bool runLinesPart, bool replayPart) { return runLinesPart || replayPart; }
+
         /// The page to show: the wanted one when it is on, else WORLD.
         public static int Resolve(int wanted, bool runLinesPart, bool replayPart)
         {
@@ -42,7 +45,7 @@ namespace ForestOverlay.Data
         {
             if (names > 0) return "";
             if (!colliders && !triggers) return "Colliders and triggers off: nothing to hide.";
-            return "No names hidden.";
+            return "Nothing hidden.";
         }
     }
 }

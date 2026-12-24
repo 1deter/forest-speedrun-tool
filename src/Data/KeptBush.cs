@@ -39,5 +39,17 @@ namespace ForestOverlay.Data
             if (seq == Standing) return Fate.Back;   // gone after every capture
             return seq <= since ? Fate.Stay : Fate.Back;
         }
+
+        /// As above for a copy with a past: `earlier` its cuts older restores
+        /// undid (null = none) - one that spans this capture's mark means it
+        /// was gone then too; `cutForFile` a restore cut it for a file's
+        /// `cutbushes`, and this file (of another world) lists it as well.
+        public static Fate AtRestore(int seq, int since, bool gone, bool burning, TakenSpans earlier, bool cutForFile)
+        {
+            Fate f = AtRestore(seq, since, gone, burning);
+            if (f != Fate.Back) return f;
+            if (since < 0) return cutForFile ? Fate.Stay : Fate.Back;
+            return earlier != null && earlier.Covers(since) ? Fate.Stay : Fate.Back;
+        }
     }
 }

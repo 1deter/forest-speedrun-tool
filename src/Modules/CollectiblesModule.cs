@@ -151,8 +151,9 @@ namespace ForestOverlay.Modules
 
         private static readonly Color Found = new Color(1f, 1f, 1f, 1f);
         private static readonly Color Missing = new Color(0.478f, 0.478f, 0.478f, 1f);
-        // The timer's ahead green (SplitStyles.Palette), one green everywhere.
-        private static readonly Color Green = SplitStyles.Palette[(int)SplitColour.AheadGaining];
+        // The timer's ahead green (SplitStyles.Palette), one green everywhere; read each time, as a
+        // runner's own split colour is written into the palette after this type is set up (I-0127).
+        private static Color Green { get { return SplitStyles.Palette[(int)SplitColour.AheadGaining]; } }
         private static readonly Color Band = new Color(1f, 1f, 1f, 0.09f);
         private static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
         private static readonly Color Yellow = MenuRows.Yellow;
@@ -202,9 +203,28 @@ namespace ForestOverlay.Modules
 
         private static void Nothing() { }
 
+        private readonly SeenScope _seenScope = new SeenScope();
+        private static readonly System.Func<bool> IsNewGame = RunIntegrity.IsNewGame;
+
+        // The finds of the game before do not count in this one: the list
+        // starts empty with a new attempt or a new game, and what the player
+        // holds is ticked by the refresh right after.
+        private void ForgetLastGame()
+        {
+            bool title = PlayerRef.AtTitleScreen;
+            if (!_seenScope.Over(Ctx.Run.Attempt, title, Ctx.Player.Found && !title, IsNewGame)) return;
+            int had = _list.SeenCount;
+            _list.ForgetSeen();
+            _listSrc.Reset();   // the first reading is silent
+            _blocks = null;
+            _nextRefresh = 0f;
+            if (had > 0) Ctx.Log.LogInfo("Collection list: " + had + " item(s) found in the last game forgotten - a new one began.");
+        }
+
         public override void Tick()
         {
             float now = Time.unscaledTime;
+            ForgetLastGame();
             bool held = PeekHeld;
             if (held && !_peeking) _nextRefresh = 0f;   // the freshest reading at the press
             bool refreshed = TickRefresh(now);
@@ -352,7 +372,6 @@ namespace ForestOverlay.Modules
             Ctx.Inventory.Resolve();
             Ctx.Inventory.Refresh();
 
-            IList<ItemStack> stacks = Ctx.Inventory.Stacks;
             IList<CollectionEntry> entries = _list.Entries;
 
             for (int i = 0; i < entries.Count; i++)
@@ -360,9 +379,7 @@ namespace ForestOverlay.Modules
                 CollectionEntry e = entries[i];
                 if (e.ItemId < 0) continue;
 
-                int held = 0;
-                for (int s = 0; s < stacks.Count; s++)
-                    if (stacks[s].Id == e.ItemId) held += stacks[s].Amount;
+                int held = Ctx.Inventory.HeldNow(e.ItemId);   // the one in the hands too
 
                 // Latched: the highest count seen, so the checklist
                 // cannot un-tick itself when something is used up.
@@ -390,17 +407,10 @@ namespace ForestOverlay.Modules
             // 100-percent.txt must not change an official run's verdict.
             CollectionList ruling = CollectionList.FromText(new Core.BepLog(Ctx.Log), ShippedData.ReadEmbedded("collectibles/100-percent.txt"));
             if (Ctx.Inventory.Catalog.Count > 0) ruling.Resolve(FindItemId);
-            IList<ItemStack> stacks = Ctx.Inventory.Stacks;
             List<string> open = new List<string>();
             for (int i = 0; i < _book.Todo.Count; i++)
                 if (!_book.Todo[i].Done) open.Add(_book.Todo[i].Name);
-            HundredPercent.Result r = HundredPercent.Evaluate(ruling.Entries, delegate(int id)
-            {
-                int held = 0;
-                for (int s = 0; s < stacks.Count; s++)
-                    if (stacks[s].Id == id) held += stacks[s].Amount;
-                return held;
-            }, _book.Todo.Count, open,
+            HundredPercent.Result r = HundredPercent.Evaluate(ruling.Entries, Ctx.Inventory.HeldNow, _book.Todo.Count, open,
                _nature.Entries.Count, _nature.Entries.Count - _nature.TickedCount,
                _passengers.Seats.Count, _passengers.Seats.Count - _passengers.FoundCount);
             string detail = HundredPercent.Detail(r);
@@ -750,6 +760,9 @@ namespace ForestOverlay.Modules
         // the cursor is never unlocked and no input is taken (T-0752).
         public override void DrawScreen()
         {
+            // A replay shows its timer, inputs and bar alone (mock T-0712-modes rp); the finish screen
+            // stays off one by itself (RunResultsModule.Finished).
+            if (Ctx.Replay != null && Ctx.Replay.On) return;
             float now = Time.unscaledTime;
             bool peek = _peeking;
             bool toast = _notice.Visible(now);

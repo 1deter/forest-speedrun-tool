@@ -25,15 +25,16 @@ namespace ForestOverlay.Modules
     // through a second FreeCamBehaviour, the freecam's tested handling
     // (gotchas 56 / 58: no camera copied, none switched off; the gameplay
     // children parked on a stand-in, the look scripts paused). Views:
-    //   chase         behind and above, smoothed
-    //   first person  at the recorded eye with the recorded look (a run
-    //                 with no look track: where it moved, level)
-    //   trajectory    side-on, framing the next 4 / last 2 s of the path,
-    //                 the framed stretch drawn white - for boosts / ziplines
-    //   free          the runner flies it on FLY's keys (Settings > KEYS;
+    //   PLAYER, first person: how every replay opens, at the recorded eye with the recorded look
+    //                 (a run with no look track: where it moved, level)
+    //   PLAYER, third person (scrolled out): centred on the ghost; the mouse turns it around them and
+    //                 the wheel zooms, and past the closest is first person again; never by itself (Data/OrbitView)
+    //   FREE CAM      the runner flies it on FLY's keys (Settings > KEYS;
     //                 by default W A S D, Q / E, Shift / Ctrl; the mouse
     //                 looks while the cursor is locked - RIGHT CLICK frees
     //                 it for the bar; T-0344, T-0776, T-0783)
+    // (Two views, the author, 2026-12-22.)
+    // The restart keys do nothing while it is on (HotkeyMap.HoldRestarts).
     // The player is held while it is on (HoldsPlayer: LockView + the game's
     // input map, gotcha 1). It ends on Esc, its key, the tab's button,
     // run mode, a new run starting, or the camera torn down by a load.
@@ -59,47 +60,44 @@ namespace ForestOverlay.Modules
             new[]
             {
                 "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
-                "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor", "replay.restart",
+                "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor",
             },
             new[]
             {
                 KeyCode.None, KeyCode.LeftShift, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None,
-                KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None,
+                KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None,
             },
             new[]
             {
                 KeyCode.Space, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Comma, KeyCode.Period,
-                KeyCode.DownArrow, KeyCode.UpArrow, KeyCode.V, KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Mouse1, KeyCode.R,
+                KeyCode.DownArrow, KeyCode.UpArrow, KeyCode.V, KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Mouse1,
             },
             new[]
             {
                 "Replay: play / pause", "Replay: back 1 s", "Replay: forward 1 s", "Replay: back 5 s", "Replay: forward 5 s",
                 "Replay: back a frame", "Replay: forward a frame", "Replay: slower", "Replay: faster",
                 "Replay: next view", "Replay: show / hide the splits", "Replay: show / hide the inputs", "Replay: show / hide the actions",
-                "Replay: free / lock the cursor", "Replay: from the start",
+                "Replay: free / lock the cursor",
             });
         private readonly ModeKeys _replayFly = FlyKeys.Make();
         private FreeCamBehaviour _replayCam;
+        private ScreenFxShow _screenFx;
+        private PlayerLightsHide _lightsHide;
         private bool _camOn;
-        private ReplayView _camView = ReplayView.Chase;
+        private ReplayView _camView = ReplayView.FirstPerson;
+        private readonly OrbitView _orbit = new OrbitView();   // PLAYER: first or third person, and third person's angle and zoom
         private readonly ReplayClock _clock = new ReplayClock();
         private Attempt _camSource;
         private CamPose _camPose;
         private bool _camSnap;
         private float _ghostYaw;
+        private float _runView, _bookShare;   // the run's normal field of view (0 = not recorded); 1 = its book is open, eased
+        private Attempt _viewOf;
+        private int _viewFrame;
+        private float _viewT;
         private float _nextCameraText;
 
-        private static readonly GUIContent ArmsRecordedText = new GUIContent("First person: arms recorded - the replay shows the runner's own arms and held item.");
-        private static readonly GUIContent ArmsOlderText = new GUIContent("First person: arms not recorded (an older run) - the view shows where the runner looked, no arms.");
-
-        private readonly GUIContent _camStatusText = new GUIContent("");
-
-        private static readonly GUIContent CameraHeading = new GUIContent(
-            "Replay camera - Experimental, a practice view (it holds you still while it plays):");
-        // The help names the bound keys (T-0776): built with the bar's key line (SyncBarHint), on a change.
-        private readonly GUIContent _cameraHelp = new GUIContent("");
-
-        public override bool HoldsPlayer { get { return _camOn; } }
+        public override bool HoldsPlayer { get { return _camOn || _wallsWait; } }   // and while its cave comes in (T-1302)
         public override bool ModeOn { get { return _camOn || WatchOnItsWay; } }   // WATCH's load too: its Esc is the mode's (T-1143)
         public override bool ModeHidesHud { get { return false; } }   // SPLITS / INPUTS are the replay's own (T-0810)
 
@@ -117,39 +115,13 @@ namespace ForestOverlay.Modules
             _ghostLookCfg = ctx.Config.Bind("Runs", "GhostLook", GhostFigureLook,
                 "The comparison run's ghost: Figure (the player's own model, moving as the run did) or Marker (the old post).");
             _replayCam = _lineHost.AddComponent<FreeCamBehaviour>();
+            _lightsHide = _lineHost.AddComponent<PlayerLightsHide>();
             _replayCam.KeyHeld = _replayFly.HeldFn;
             _replayCam.Owner = "the replay camera";
             _replayCam.InputEnabled = false;
             InitReplayBar(ctx);
-            _timer.Run.Recorder.LookSource = ReadLook;
-            _animReader = new AnimReader(ctx.Inventory);
-            _timer.Run.Recorder.AnimSource = ReadAnim;
-        }
-
-        /// The arms' animator state read while a run records (the `ak|` /
-        /// `af|` / `ay|` / `ah|` track): the layers every frame, the rest
-        /// with the position (`floats`).
-        private bool ReadAnim(AnimSnapshot snap, bool floats)
-        {
-            if (!Ctx.Player.Found) return false;
-            return _animReader.Read(snap, Ctx.Player.Transform, floats);
-        }
-
-        /// The look sampled with each position (the run's `l|` track): the
-        /// view camera's angles and height above the player. None while the
-        /// view is flown away (freecam, the replay camera).
-        private bool ReadLook(out float yaw, out float pitch, out float eye)
-        {
-            yaw = 0f; pitch = 0f; eye = 0f;
-            if (DrawTarget.FreeCam != null || !Ctx.Player.Found) return false;
-            Camera cam = DrawTarget.View();
-            if (cam == null) return false;
-            Transform t = cam.transform;
-            Vector3 e = t.eulerAngles;
-            yaw = ReplayCamera.Wrap180(e.y);
-            pitch = ReplayCamera.Wrap180(e.x);
-            eye = t.position.y - Ctx.Player.Transform.position.y;
-            return true;
+            _screenFx = _lineHost.AddComponent<ScreenFxShow>();
+            _screenFx.Log = ctx.Log;
         }
 
         // --- on / off ----------------------------------------------------------------
@@ -158,45 +130,59 @@ namespace ForestOverlay.Modules
         public void ToggleReplayCamera()
         {
             if (_camOn) { EndReplayCamera("turned off"); return; }
-            RequestReplay(false, _timer.Segment, null);
+            // The key never ends a run (T-1285: only the WATCH click does; a key hit by accident would cost one).
+            _keyWatch = true;
+            try { RequestReplay(false, _timer.Segment, null); }
+            finally { _keyWatch = false; }
         }
 
         /// `take`: the recorder's last recording, else the comparison run.
         private void StartReplayCamera(bool take)
         {
             _camAskedTake = take;   // where its messages show
-            if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
+            if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return; }   // Refuse has its own notice
             if (take)
             {
-                if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return; }
-                if (_watchRun == null || _watchRun.Samples.Count < 2) { SetCamStatus("That recording has no path to play."); return; }
+                if (_take.State == RunRecorder.RunState.Running) { CamRefused("Recording - press Done first.", "recording, press Done first"); return; }
+                if (_watchRun == null || _watchRun.Samples.Count < 2) { CamRefused("That recording has no path to play.", "that recording has no path"); return; }
             }
             else
             {
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return; }
-                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return; }
+                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", NoComparisonRun); return; }
             }
             CloseGameViews();
-            if (!Ctx.Player.Found) { SetCamStatus("No player yet."); return; }
+            if (!Ctx.Player.Found) { CamRefused("No player yet.", "no player yet"); return; }
             Camera cam = Camera.main;
-            if (cam == null) { SetCamStatus("No main camera."); return; }
+            if (cam == null) { CamRefused("No main camera.", "no camera yet"); return; }
             // The arms' copy is made before the camera is flown (its offset from the head is read off the live view camera).
             _watchTake = take;
             _armsFailed = false;
             DestroyArms();   // a fresh copy: what the player wears now
+            _orbit.Forget();
+            if (_camView == ReplayView.ThirdPerson) _camView = PlayerView;   // every replay opens in first person (or the free cam)
             if (_camView == ReplayView.FirstPerson || FigureLook) EnsureArms(Watched);
             if (!_replayCam.Begin(cam))
             {
                 _watchTake = false;
                 DestroyArms();
-                SetCamStatus("Replay camera: " + _replayCam.LastReport + " - switch it off first.");
+                CamRefused("Replay camera: " + _replayCam.LastReport + " - switch it off first.", NoticeRules.Grey(_replayCam.LastReport) + ", switch it off first");
+                return;
+            }
+            // Nothing else refused: a run going is ended now (T-1285), never before a refusal.
+            if (!EndRunForWatch())
+            {
+                _replayCam.End();
+                _watchTake = false;
+                DestroyArms();
+                CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first");
                 return;
             }
             _replayCam.InputEnabled = false;
 
             Attempt src = Watched;
             _camOn = true;
+            KeepStatsInPlace();
             _camRestores = ReplayEnemies.Restores;
             _camSource = src;
             _clock.Start(ReplayCamera.EndOf(src), 0f);
@@ -210,11 +196,15 @@ namespace ForestOverlay.Modules
             Ctx.Practice.Mark("replay camera");
             StartReplayKeys(src);   // the input overlay plays the run's keys
             StartReplayActors(src);
+            StartReplaySky(src);
+            WorldPace.Settle();   // the start's last pieces come in on game time
+            StartReplayProps(src);
             SetCamStatus("");
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
-                            src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
+                            src.Looks.Count + " look sample(s), " + (src.BodyLag != null ? src.BodyLag.Keys.Count : 0) + " body place(s), " + (src.Screen != null ? src.Screen.Keys.Count : 0) + " screen change(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
             _cursorFree = false;   // locked: the key row names RIGHT CLICK CURSOR (T-0783)
+            ResetBarTuck();
             // WATCH takes the screen as the zone editor does: the window and the pause menu under it close,
             // so no Esc is needed to see the replay, and that Esc no longer ends it (T-0976 / T-0978,
             // author QA 2026-12-19 #7 / #12). Esc then belongs to the replay (ESC DONE).
@@ -223,6 +213,9 @@ namespace ForestOverlay.Modules
                 Host.CloseAllToGame();
                 Ctx.Log.LogInfo("Replay camera: the overlay closed to the game.");
             }
+            // The pause menu alone (the finish screen's WATCH pressed in it): a start state's restore
+            // closed it already, a replay in the world as it is did not (T-1295).
+            if (MenuClose.PauseMenuOpen()) Ctx.Log.LogInfo("Replay camera: " + MenuClose.IfOpen() + ".");
             TickReplayCamera();
         }
 
@@ -232,6 +225,8 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn) return;
             _camOn = false;
+            WorldPace.Release();   // first: what follows may wait in game time
+            bool loaded = !_replayCam.Active || ReplayEnemies.Restores != _camRestores;
             _worldFollows = false;
             _watchTake = false;
             GameActions.ReplayHeld = null;
@@ -240,50 +235,62 @@ namespace ForestOverlay.Modules
             _replayCam.InputEnabled = false;
             _replayCam.LookOff = false;
             _cursorFree = false;
-            _replayCam.End();
-            PlayerBodyHide.Show();   // every way out, before a frame of play
+            // Each by itself (PutBack): nothing tries again once the camera is off, so one that fails must not
+            // keep the enemies, the body or his health from coming back (T-1360).
+            PutBack("camera", _replayCam.End);
+            PutBack("far views", EndFarViews);
+            PutBack("runner's body", PlayerBodyHide.Show);   // every way out, before a frame of play
+            PutBack("runner's lights", _lightsHide.Show);    // and before a new copy is made of him (WATCH pressed again, in OnGUI)
             _runnerHidLogged = false;
-            GameHudLines.Show();
+            PutBack("bottom-left lines", GameHudLines.Show);
+            PutBack("key prompts", PromptStage.ShowGame);
+            PutBack("held sounds", HeldSounds.Release);
             if (Ctx.Replay != null) Ctx.Replay.On = false;
-            HideFigure();   // kept for the next run while it is wanted (WarmFigure)
-            EndReplayActors();
+            PutBack("figure", HideFigure);   // kept for the next run while it is wanted (WarmFigure)
+            PutBack("enemies", EndReplayActors);
+            EndReplaySky();
+            PutBack("props", EndReplayProps);
+            PutBack("copies", ActorReplica.Forget);   // materials can unload with a scene, also after a run with bodies alone
+            _orbit.Forget();
+            if (_camView == ReplayView.ThirdPerson) _camView = PlayerView;   // as the next one opens: Views > REPLAY's preview
             _camSource = null;
-            if (_lines != null) _lines.PathCount = 0;
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
-            SetCamStatus("Replay camera off (" + why + ").");
+            string unasked = NoticeRules.ReplayEndedWhy(why);
+            if (unasked != null) Ctx.Notice.Show(NoticeKind.Happened, "REPLAY ENDED", unasked);
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
-            if (end == ReplayEnd.PutBack) PutRunnerBack();
+            PutBack("runner's health", delegate { StatsBack(end, loaded); });
+            if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBack); PutBack("armed spot", PrimeAgain); }
             else if (end == ReplayEnd.Stay) _placeKept = false;
+            LetBodyGo(end == ReplayEnd.PutBack);
         }
 
-        /// A refused start of the comparison replay: its status line, and a notice too - the replay key
-        /// has no row on screen since WATCH left Views > REPLAY (T-0981), so it said nothing (forest-ux I-0333).
+        private const string NoComparisonRun = "no comparison run, finish one of this spot first";
+        private bool _camCallerShows;   // WATCH on an attempt: its caller shows the returned words itself
+
+        /// A replay that did not start: its words for the caller (WATCH on an attempt), else a notice
+        /// (the replay key has no row on screen, and a start that loads answers after the click).
         private void CamRefused(string status, string grey)
         {
             SetCamStatus(status);
-            if (!_camAskedTake) Ctx.Notice.Show(NoticeKind.NotDone, "REPLAY NOT STARTED", grey);
+            Ctx.Log.LogInfo("Replay camera: not started - " + grey + ".");
+            if (!_camCallerShows) Ctx.Notice.Show(NoticeKind.NotDone, "REPLAY NOT STARTED", grey);
         }
 
-        /// Under the button that was clicked: the recorder's Watch, else the camera section's.
+        /// The recorder's line (the recordings and the attempts' WATCH); the comparison run has none.
         private void SetCamStatus(string text)
         {
-            GUIContent c = _camAskedTake ? _takeStatus : _camStatusText;
-            if (text != c.text) c.text = text;
+            if (_camAskedTake && text != _takeStatus.text) _takeStatus.text = text;
         }
+
+        /// What PLAYER shows now.
+        private ReplayView PlayerView { get { return _orbit.Inside ? ReplayView.FirstPerson : ReplayView.ThirdPerson; } }
 
         private void SetView(ReplayView v)
         {
             if (v == _camView) return;
-            // Out of the free view: the next view flies from where the runner left the camera.
-            if (_camView == ReplayView.Free && _replayCam.Camera != null)
-            {
-                Transform t = _replayCam.Camera.transform;
-                _camPose.Position = t.position;
-                _camPose.Pitch = ReplayCamera.Wrap180(t.eulerAngles.x);
-                _camPose.Yaw = t.eulerAngles.y;
-            }
             _camView = v;
-            _camSnap = v == ReplayView.FirstPerson;   // the others fly there
+            _camSnap = true;
+            _replayCam.Upright();   // the free view starts level, whatever shook the runner
             Ctx.Log.LogInfo("Replay camera: view " + ReplayCamera.Label(v) + ".");
         }
 
@@ -293,32 +300,36 @@ namespace ForestOverlay.Modules
         private void TickReplayCamera()
         {
             if (!_camOn) return;
-            if (!_replayCam.Active) { EndReplayCamera("the camera changed (a load)", ReplayEnd.Stay); return; }
+            if (!_replayCam.Active) { EndReplayCamera(NoticeRules.EndCameraChanged, ReplayEnd.Stay); return; }
             // A restore under the replay ends it as it begins (OnRestoreDuringReplay); this is the
             // same end for one that got past that: no cave switch after it, no way back to the
             // WATCH place, the spot and the hands as the load left them (I-0375, I-0352).
-            if (ReplayEnemies.Restores != _camRestores) { LeaveReplayToTheRunner("a state was restored"); return; }
+            if (ReplayEnemies.Restores != _camRestores) { LeaveReplayToTheRunner(NoticeRules.EndRestored); return; }
             if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off", ReplayEnd.Stay); return; }
             if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode", ReplayEnd.Stay); return; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started", ReplayEnd.Stay); return; }
-            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera("no player / segment", ReplayEnd.Stay); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera(NoticeRules.EndRunStarted, ReplayEnd.Stay); return; }
+            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera(NoticeRules.EndNoPlayer, ReplayEnd.Stay); return; }
             Attempt src = Watched;
-            if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? "no recording" : "no comparison run"); return; }
+            if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? NoticeRules.EndNoRecording : NoticeRules.EndNoComparison); return; }
             if (!ReferenceEquals(_camSource, src))
             {
                 // Compare to changed: the new run, from the same time.
                 _camSource = src;
-                _clock.Start(ReplayCamera.EndOf(src), _clock.T);
+                _clock.Switch(ReplayCamera.EndOf(src));
                 _clockRunsFrom = Time.frameCount + 2;   // new copies: the same long frame as at the start
                 _camSnap = true;
                 StartReplayKeys(src);
                 StartReplayActors(src);
+                StartReplaySky(src);
+                StartReplayProps(src);
             }
 
             // The game's own actions do nothing while the replay shows (T-1102); not under the
             // pause menu, whose buttons the game reads the same way.
             if (!MenuClose.PauseMenuOpen()) ReplayButtons.Hold(Ctx.Log, OverlayPlugin.PluginGuid);
+            else DrawTarget.CoveredFrame = Time.frameCount;   // nothing of ours in the world under it (T-2030)
 
+            if (Host != null) Host.Hotkeys.HoldRestarts();
             bool panel = Host != null && Host.AnyPanelOpen();
             bool free = _camView == ReplayView.Free;
             if (!panel)
@@ -332,6 +343,7 @@ namespace ForestOverlay.Modules
                 }
                 ReadCameraKeys();
                 free = _camView == ReplayView.Free;
+                if (!free) ReadOrbit();
             }
             // The free view flies on the runner's keys - not while the window takes them.
             _replayCam.InputEnabled = free && !panel;
@@ -340,7 +352,10 @@ namespace ForestOverlay.Modules
 
             float dt = Time.frameCount < _clockRunsFrom ? 0f : Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
-            if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
+            // Held still while the playhead is dragged. Any other way the clock moved is a jump (Data/PropPlay).
+            float played = _barScrub ? 0f : _clock.Advance(dt);
+            // The world stands with the replay and runs at its speed (T-1216).
+            WorldPace.Hold(_clock.Paused || _barScrub, _clock.Speed, _savestates != null && (_savestates.Busy || _savestates.Settling), Ctx.Log);
             if (src.Keys != null)
             {
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
@@ -350,60 +365,86 @@ namespace ForestOverlay.Modules
             FollowWorld(src);
             HideRunner();
             if (GameHudLines.Hide()) Ctx.Log.LogInfo("Replay camera: the game's bottom-left lines off screen.");
+            HeldSounds.Hold(Ctx.Player.Transform, Ctx.Log);
+            if (PromptStage.HideGame()) Ctx.Log.LogInfo("Replay camera: the game's own key prompts hidden.");
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;
             _ghostYaw = g.Yaw;
 
-            Camera cam = _replayCam.Camera;
             CamPose target;
             float rate;
-            int window = 0;
+            // The runner's own screen in the first person; the others are nobody's eyes: clear, the watcher's own effects too.
+            ScreenFxState screen = _camView == ReplayView.FirstPerson && src.Screen != null ? src.Screen.At(_clock.T) : default(ScreenFxState);
             switch (_camView)
             {
                 case ReplayView.FirstPerson:
                     target = ReplayCamera.FirstPerson(g);
                     rate = g.HasLook ? 0f : 8f;   // a recorded look as it was; a heading turns smoothly
-                    if (TickArms(g, ref target)) rate = 0f;
+                    if (TickArms(g, screen, ref target)) rate = 0f;
                     break;
-                case ReplayView.Trajectory:
-                    target = ReplayCamera.Trajectory(src, _clock.T, ReplayCamera.TrajectoryBack, ReplayCamera.TrajectoryAhead,
-                                                     cam != null ? cam.fieldOfView : 60f, cam != null ? cam.aspect : 16f / 9f,
-                                                     g.Yaw, _lines.PathWindow, out window);
-                    rate = ReplayCamera.TrajectoryRate;
+                case ReplayView.ThirdPerson:
+                    target = _orbit.Around(g);
+                    rate = 0f;   // with the ghost, never behind it
                     break;
-                case ReplayView.Free:
+                default:
                     target = _camPose;   // the runner flies it (FreeCamBehaviour)
                     rate = 0f;
                     break;
-                default:
-                    target = ReplayCamera.Chase(g);
-                    rate = ReplayCamera.ChaseRate;
-                    break;
             }
-            _lines.PathCount = window;
 
             if (!free)
             {
                 _camPose = _camSnap ? target : ReplayCamera.Smooth(_camPose, target, rate, dt);
-                _replayCam.Place(_camPose.Position, _camPose.Pitch, _camPose.Yaw);
+                _replayCam.Place(_camPose.Position, _camPose.Pitch, _camPose.Yaw, screen.Roll);
             }
             _camSnap = false;
+            _screenFx.Show(_replayCam.Camera, screen, ViewNow(src, screen));
+            LendFarViews();
 
             TickReplayActors(src, _clock.T);
+            TickReplaySky(src, _clock.T);
+            TickReplayProps(src, _clock.T, played);
             UpdateLines();
             UpdateReplay();
             RefreshCameraText();
         }
 
-        private DeathModule _deaths;
+        // As the run zoomed, on top of the watcher's own field of view (Data/ScreenFxTrack.ViewFor); 0 = as it is.
+        private float ViewNow(Attempt src, ScreenFxState screen)
+        {
+            // Eased only while this view plays on: not after another view, a jump or a new WATCH.
+            float went = Mathf.Abs(_clock.T - _viewT);
+            bool cut = _viewFrame != Time.frameCount - 1 || went > 0.25f;
+            _viewFrame = Time.frameCount;
+            _viewT = _clock.T;
+            bool first = !ReferenceEquals(_viewOf, src);
+            if (first)
+            {
+                _viewOf = src;
+                _runView = src.Screen != null ? src.Screen.NormalView(_clock.Duration, src.Menus) : 0f;
+            }
+            if (screen.View <= 0f || _runView <= 0f) { _viewFrame = 0; return 0f; }
+            float book = src.Menus != null && src.Menus.ValueAt(MenuTrack.View, _clock.T) == "Book" ? 1f : 0f;
+            _bookShare = first || cut ? book : Mathf.MoveTowards(_bookShare, book, went * 4f);
+            return ScreenFxTrack.ViewFor(_screenFx.OwnView(_replayCam.Camera), _runView, screen.View, _bookShare);
+        }
 
-        /// Nobody watching gets hurt (T-1100): noclip's hold, asked every frame the camera is on; the
-        /// runner's own god mode is back when the asking stops, however the replay ended.
+        private DeathModule _deaths;
+        private Noclip _air;   // its hold on the breath alone, never a flight
+        private int _airFrame = -1000;
+
+        /// Nobody watching gets hurt (T-1100): noclip's hold, asked every frame the camera is on. No
+        /// god mode, whose Update refills health; it lapses when the asking stops, however the replay ended.
         private void HoldUnharmed()
         {
             if (_deaths == null && Host != null) _deaths = Host.Find<DeathModule>();
-            if (_deaths != null) _deaths.HoldGodMode();
+            if (_deaths != null) _deaths.HoldUnharmed();
+            // From what he has in the first frame asked, the wait for a cave's walls included: like the
+            // hold above it lapses when the asking stops, and the next replay reads his air afresh.
+            if (_air == null) _air = new Noclip(Ctx.Bridge, Ctx.Log);
+            _air.KeepAir(Time.frameCount - _airFrame > 1);
+            _airFrame = Time.frameCount;
         }
 
         private bool _runnerHidLogged;
@@ -411,7 +452,9 @@ namespace ForestOverlay.Modules
         /// The runner's own body stands where the restore left it: not drawn while the camera is on.
         private void HideRunner()
         {
-            int n = PlayerBodyHide.Hide(_replayCam.Camera != null ? _replayCam.Camera.transform : null);
+            Transform keep = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
+            int n = PlayerBodyHide.Hide(keep);
+            _lightsHide.Hide(keep);
             if (n == 0 || _runnerHidLogged) return;
             _runnerHidLogged = true;
             Ctx.Log.LogInfo("Replay camera: the runner's body hidden, " + n + " renderer(s).");
@@ -421,7 +464,14 @@ namespace ForestOverlay.Modules
         {
             // A pair (Shift + Left: 1 s) wins over the single key on it (Data/KeyChord).
             ModeKeys k = _replayKeys;
-            if (k.Pressed(ReplayBar.Pause)) _clock.TogglePause();
+            // Any of the bar's keys brings the bar back up (T-1601), and acts as always.
+            for (int i = 0; i < ReplayBar.KeyCount; i++)
+                if (k.Pressed(i)) { TouchBar(); break; }
+            if (k.Pressed(ReplayBar.Pause))
+            {
+                if (_clock.AtEnd) _camSnap = true;   // from the start: cut there, no glide back
+                _clock.TogglePause();
+            }
             if (k.Pressed(ReplayBar.Back)) BarStep(-SeekStep);
             if (k.Pressed(ReplayBar.Forward)) BarStep(SeekStep);
             if (k.Pressed(ReplayBar.Back5)) BarStep(-SeekStepShift);
@@ -435,12 +485,20 @@ namespace ForestOverlay.Modules
             }
             if (k.Pressed(ReplayBar.Faster)) _clock.Faster();
             if (k.Pressed(ReplayBar.Slower)) _clock.Slower();
-            if (k.Pressed(ReplayBar.View)) SetView((ReplayView)(((int)_camView + 1) % 4));
+            if (k.Pressed(ReplayBar.View)) SetCameraWord(ReplayBar.NextWord(CameraNow(), ReplayBar.ViewWords.Length));
             if (k.Pressed(ReplayBar.Splits)) ToggleShow(0);
             if (k.Pressed(ReplayBar.Inputs)) ToggleShow(1);
             if (k.Pressed(ReplayBar.Actions)) ToggleShow(2);
             if (k.Pressed(ReplayBar.Cursor)) ToggleCursor();
-            if (k.Pressed(ReplayBar.Restart)) { _clock.Seek(-_clock.Duration); _clock.Paused = false; _camSnap = true; }
+        }
+
+        // The player view: the wheel moves it in and out; in third person the mouse turns it while
+        // the cursor is locked, as in the free cam.
+        private void ReadOrbit()
+        {
+            const float look = FreeCamBehaviour.LookSensitivity;
+            if (!_cursorFree && !_orbit.Inside) _orbit.Turn(Input.GetAxis("Mouse X") * look, Input.GetAxis("Mouse Y") * look);
+            if (_orbit.Wheel(Input.mouseScrollDelta.y)) SetView(PlayerView);
         }
 
         // Throttled text for the replay bar (never built in OnGUI). No HUD line: the bar shows
@@ -472,18 +530,16 @@ namespace ForestOverlay.Modules
             bool pose = ReplayCamera.PoseAt(Watched, t, _ghostYaw, out g);
             if (pose) _ghostYaw = g.Yaw;
             _lines.GhostPosition = exact && pose ? g.P : position;
+            Vector3 body = _lines.GhostPosition + g.Lag;   // the figure stands where the run drew it, the marker where the player was
             bool inside = _camOn && _camView == ReplayView.FirstPerson;   // the camera is the ghost: TickArms has the copy
             if (inside) _figureShown = true;
-            else if (FigureLook && pose) _figureShown = ShowFigure(Watched, t, _lines.GhostPosition, g.Yaw);
+            else if (FigureLook && pose) _figureShown = ShowFigure(Watched, t, body, g.Yaw, g.Pitch);
             _lines.HasGhost = !_figureShown;
             _lines.DrawFigure = FigureLook && pose && !_figureShown;
             _lines.FigureCount = _lines.DrawFigure
-                ? GhostFigure.Build(_lines.GhostPosition - new Vector3(0f, GhostBody.FeetBelow, 0f), g.Yaw, g.Pitch, ReplayCamera.FigureHeight(g), _lines.FigureVerts)
+                ? GhostFigure.Build(body - new Vector3(0f, GhostBody.FeetBelow, 0f), g.Yaw, g.Pitch, ReplayCamera.FigureHeight(g), _lines.FigureVerts)
                 : 0;
         }
 
-        // --- the Runs tab --------------------------------------------------------------------
-
-        // The next control's rect, wrapping to a new row when it would pass `right`.
     }
 }

@@ -102,6 +102,8 @@ namespace ForestOverlay.Data
 
         /// The head after the last line, lowercase hex.
         public string Head { get { return Hex(_head); } }
+        /// The same as bytes, never written to again: a new array each line.
+        public byte[] HeadBytes { get { return _head; } }
 
         /// The log so far (folded lines only).
         public string Text { get { return _text.ToString(); } }

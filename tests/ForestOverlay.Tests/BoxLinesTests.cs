@@ -93,6 +93,109 @@ namespace ForestOverlay.Tests
                     }
         }
 
+        // The HUD draws through a scaling matrix (k 1 in WinPx): a key cap on the finish screen
+        // lost its top edge (author's picture, 2026-12-22). Every edge pixel of the box's fill is
+        // lit once by the frame, nothing else, at HUD scales under and over one and sub-pixel
+        // places, the cap's own size (18 high) and others.
+        [Theory]
+        [InlineData(0.7f)]
+        [InlineData(0.9f)]
+        [InlineData(1f)]
+        [InlineData(1.2f)]
+        [InlineData(1.40625f)]   // 1080p, HUD scale 1
+        [InlineData(1.875f)]
+        public void UnderTheHudsMatrixAFrameLightsEveryEdgePixelOnce(float f)
+        {
+            float[] heights = { 18f, 19.5f, 24f, 31.25f };
+            float[] offsets = { 0f, 0.3f, 0.5f, 0.77f };
+            var rects = new float[16];
+            for (int step = 0; step < 60; step++)
+                foreach (float hgt in heights)
+                    foreach (float off in offsets)
+                    {
+                        float ux = 3f + step * 0.37f, uy = 5f + step * 0.61f, uw = 30.4f;
+                        // the fill as the matrix puts it on the screen
+                        float fx = ux * f + off, fy = uy * f + off, fw = (ux + uw) * f + off - fx, fh = (uy + hgt) * f + off - fy;
+                        int ox = 4 - (int)fx, oy = 4 - (int)fy;
+                        var fill = new int[(int)fw + 10, (int)fh + 10];
+                        Cover(fill, fx, fy, fw, fh, ox, oy);
+                        int n = BoxLines.FrameScaled(ux, uy, uw, hgt, 1f, f, off, f, off, rects);
+                        Assert.Equal(4, n);
+                        var hits = new int[fill.GetLength(0), fill.GetLength(1)];
+                        for (int r = 0; r < n; r++)
+                            Cover(hits, rects[r * 4] * f + off, rects[r * 4 + 1] * f + off, rects[r * 4 + 2] * f, rects[r * 4 + 3] * f, ox, oy);
+                        int t = (int)System.Math.Max(1.0, System.Math.Floor(f + 0.5));
+                        int w = hits.GetLength(0), h = hits.GetLength(1);
+                        for (int a = 0; a < w; a++)
+                            for (int b = 0; b < h; b++)
+                            {
+                                bool lit = fill[a, b] == 1;
+                                bool edge = lit && (a < t || b < t || a + t >= w || b + t >= h
+                                    || fill[a - t, b] == 0 || fill[a + t, b] == 0 || fill[a, b - t] == 0 || fill[a, b + t] == 0);
+                                Assert.True(hits[a, b] == (edge ? 1 : 0),
+                                    "f " + f + " step " + step + " h " + hgt + " off " + off + ": pixel " + (a - 4) + "," + (b - 4) + " drawn " + hits[a, b] + " times, fill " + fill[a, b]);
+                            }
+                    }
+        }
+
+        // A one-unit rule under the HUD's matrix (T-1290): always at least one pixel, the pixels a
+        // fill lights when it lights any, and the pixel its middle is in when it lights none.
+        [Theory]
+        [InlineData(10.2f, 10.95f, 10f, 1f)]    // 0.75 px between two centres: lit none, its middle's pixel
+        [InlineData(10.6f, 11.35f, 10f, 1f)]    // past 10.5, short of 11.5: its middle 10.975
+        [InlineData(10.4f, 11.15f, 10f, 1f)]    // covers the centre 10.5
+        [InlineData(10f, 11.2f, 10f, 1f)]
+        [InlineData(10.5f, 12.5f, 10f, 2f)]
+        [InlineData(3.3f, 20.7f, 3f, 18f)]
+        public void ASpanOnTheScreenLightsItsPixelsAndNeverNone(float a, float b, float first, float count)
+        {
+            float n;
+            float s0 = BoxLines.SpanPx(a, b, out n);
+            Assert.Equal(first, s0);
+            Assert.Equal(count, n);
+        }
+
+        [Fact]
+        public void EveryOneUnitRuleUnderAHudScaleLightsOnePixelRow()
+        {
+            foreach (float f in new[] { 0.6f, 0.675f, 0.75f, 0.8f, 0.9f, 0.99f, 1.2f, 1.459f })
+                for (int i = 0; i < 400; i++)
+                {
+                    float y = 3f + i * 0.173f, off = (i % 7) * 0.13f;
+                    float n;
+                    BoxLines.SpanPx(y * f + off, (y + 1f) * f + off, out n);
+                    Assert.True(n >= 1f && n <= System.Math.Ceiling(f), "f " + f + " i " + i + ": " + n);
+                }
+        }
+
+        // The HUD draws the lines as screen pixels with no matrix (a rect under one unit lost a side in
+        // game between scales 1 and 1.5): every value whole, the same pixels FrameScaled maps to.
+        [Theory]
+        [InlineData(0.75f)]
+        [InlineData(1.2f)]
+        [InlineData(1.25f)]
+        [InlineData(1.40625f)]
+        [InlineData(1.459f)]
+        public void TheHudsLinesInPixelsAreWholeAndTheSameAsThroughTheMatrix(float f)
+        {
+            var px = new float[16];
+            var units = new float[16];
+            for (int step = 0; step < 60; step++)
+                foreach (float off in new[] { 0f, 0.3f, 0.77f })
+                {
+                    float ux = 3f + step * 0.37f, uy = 5f + step * 0.61f;
+                    int n = BoxLines.FramePixels(ux, uy, 30.4f, 19.5f, 1f, f, off, f, off, px);
+                    Assert.Equal(4, n);
+                    Assert.Equal(n, BoxLines.FrameScaled(ux, uy, 30.4f, 19.5f, 1f, f, off, f, off, units));
+                    for (int i = 0; i < n * 4; i++)
+                    {
+                        Assert.Equal(System.Math.Round(px[i]), px[i]);
+                        float back = (i % 4) < 2 ? units[i] * f + off : units[i] * f;
+                        Assert.True(System.Math.Abs(back - px[i]) < 0.001f, "f " + f + " step " + step + ": " + back + " vs " + px[i]);
+                    }
+                }
+        }
+
         [Theory]
         [InlineData(1f, 1.40625f, 1f)]      // 1.4 px: one whole pixel
         [InlineData(1f, 1.875f, 2f)]

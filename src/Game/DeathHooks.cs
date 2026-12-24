@@ -34,6 +34,9 @@ namespace ForestOverlay.Game
     //                 else Dead = true -> FallDownDead -> ... KillPlayer.
     //                 Reached from Hit and Explosion; returns at once
     //                 under GodMode.
+    //   HitShark    - a shark's bite: at Health < 1 it calls DeathInWater
+    //                 itself, past CheckDeath (T-1598). DeathInWater(int) has
+    //                 these two callers only: CheckDeath hands it 0, a bite 55.
     //   Fell        - Health -= 200; if <= 0, Dead = true -> KillPlayer.
     //                 Sent by name (no IL callers), from fall triggers.
     //   KillPlayer  - DeadTimes++; SP: fighting the boss -> EndgameWakeUp;
@@ -41,7 +44,7 @@ namespace ForestOverlay.Game
     //                 else the capture (wake up in a cave).
     //   GameOver    - SceneManager.LoadScene("TitleScene").
     //
-    // A prefix on CheckDeath and Fell asks the module what to do, before
+    // A prefix on CheckDeath, Fell and DeathInWater (a shark's) asks the module what to do, before
     // any of the death sequence has run:
     //   Normal     - let the game die as usual.
     //   Revive     - practice only: health and blood reset, death skipped;
@@ -89,14 +92,15 @@ namespace ForestOverlay.Game
         public static Action ChainStarted;
         public static Action Forgotten;
 
-        /// Noclip is flying the player (the practice file's DeathModule sets it each frame): the two ways to
-        /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing (noclip, a replay).
+        /// Noclip or a replay has the player (the practice file's DeathModule sets it each frame): nothing
+        /// takes health and nothing kills, a fall trigger's Fell and CheckDeath here, the rest in Game/DeathTools.
         public static bool Unharmed;
 
         /// A practice spot holds the player until the first move (the practice file's run module
         /// stamps the frame while it does; it lapses by itself two frames after the last stamp):
         /// no way to die counts: CheckDeath, Fell and (Game/DeathTools) a shark's bite do nothing. Not the game's god mode, which
         /// puts health to 100 every Update: a spot captured at 40 health must start at 40.
+        /// A restore that ended a death stamps it too, until it is through (SavestateModule).
         public static int HeldFrame = -1000;
         public static bool Held() { return Time.frameCount - HeldFrame <= 2; }
 
@@ -217,7 +221,8 @@ namespace ForestOverlay.Game
                 int n = 0;
                 n += Patch(stats, "CheckDeath", "CheckDeathPrefix");
                 n += Patch(stats, "Fell", "FellPrefix");
-                Status = n + "/2 death hooks" + (_gameOver == null ? ", no GameOver - quick-load off" : "");
+                n += Patch(stats, "DeathInWater", "DeathInWaterPrefix");
+                Status = n + "/3 death hooks" + (_gameOver == null ? ", no GameOver - quick-load off" : "");
             }
             catch (Exception ex)
             {
@@ -262,10 +267,24 @@ namespace ForestOverlay.Game
                 if (health > 0f) return true;
                 if (IsDead(__instance)) return true;
                 if (GodMode()) return true;
+                if (Unharmed) return false;
+                if (Dying(__instance)) return true;
 
                 // Drowning is always a real death (DeathInWater ->
                 // KillMeFast -> GameOver), whatever DeadTimes says.
                 return Handle(__instance, IsSwimming() ? ClassifyRealOnly() : Classify(__instance));
+            }
+            catch (Exception) { return true; }
+        }
+
+        // __0: the bite's damage; 0 = from CheckDeath, whose prefix has asked already.
+        private static bool DeathInWaterPrefix(object __instance, int __0)
+        {
+            if (__0 == 0) return true;
+            try
+            {
+                if (IsDead(__instance) || Dying(__instance)) return true;
+                return Handle(__instance, ClassifyRealOnly());
             }
             catch (Exception) { return true; }
         }
@@ -277,7 +296,7 @@ namespace ForestOverlay.Game
             {
                 float health = (float)_health.GetValue(__instance);
                 if (health - 200f > 0f) return true;
-                if (IsDead(__instance)) return true;
+                if (IsDead(__instance) || Dying(__instance)) return true;
 
                 return Handle(__instance, Classify(__instance));
             }
@@ -382,6 +401,15 @@ namespace ForestOverlay.Game
         {
             FieldInfo dead = stats.GetType().GetField("Dead", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             return dead != null && (bool)dead.GetValue(stats);
+        }
+
+        // A death in the water leaves Dead unset in single player, and every hit until the
+        // title came here as another death (35 for one drowning, T-1602): KillMeFast is due
+        // 7 s after it, GameOver 6 s after that. A restore calls both off (DeathSequence).
+        private static bool Dying(object stats)
+        {
+            MonoBehaviour body = stats as MonoBehaviour;
+            return body != null && (body.IsInvoking("KillMeFast") || body.IsInvoking("GameOver"));
         }
 
         private static FieldInfo _godModeField;

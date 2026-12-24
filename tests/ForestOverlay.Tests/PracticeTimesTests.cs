@@ -50,6 +50,31 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void UnfinishedRunsOfTheRouteJoinTheAttemptsAsUnfinished()
+        {
+            var t = new DateTime(2026, 12, 22, 19, 0, 0, DateTimeKind.Utc);
+            var list = new List<UnfinishedAttempt>
+            {
+                new UnfinishedAttempt { StartedUtc = t, Route = "r1", Duration = 12.5f, Splits = new[] { 4f } },
+                new UnfinishedAttempt { StartedUtc = t.AddMinutes(1), Route = "", Duration = 3f },
+                new UnfinishedAttempt { StartedUtc = t.AddMinutes(2), Route = "old", Duration = 9f },
+                null,
+            };
+            var into = new List<Attempt> { new Attempt { Completed = true } };
+            OwnRuns.AddUnfinished(list, "r1", into);
+            Assert.Equal(3, into.Count);                  // the finished one, then the two on this route
+            Assert.False(into[1].Completed);
+            Assert.Equal(t, into[1].RecordedUtc);
+            Assert.Equal(12.5f, into[1].Duration);
+            Assert.Equal(new[] { 4f }, into[1].Splits);
+            Assert.NotSame(list[0].Splits, into[1].Splits);
+            Assert.Equal(0, into[1].Samples.Count);      // no recording: never kept, never watched
+            Assert.Equal(t.AddMinutes(1), into[2].RecordedUtc);
+            OwnRuns.AddUnfinished(null, "r1", into);
+            Assert.Equal(3, into.Count);
+        }
+
+        [Fact]
         public void FooterKeepsNewSpotForThePressThatEndedTheFind()
         {
             Assert.True(SpotFind.FooterMakesSpot(true, false, true));    // typing
@@ -260,13 +285,11 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void OnlineActionFollowsWhatIsHere()
+        public void DownloadIsForASpotThatIsNotHere()
         {
-            Assert.Equal(OnlineAction.Download, OnlineSpots.ActionFor(false, false, false));
-            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(true, false, false));   // a read-only copy is here
-            Assert.Equal(OnlineAction.None, OnlineSpots.ActionFor(false, true, false));     // another runner's id in the own list
-            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(false, true, true));    // the runner's own spot
-            Assert.Equal(OnlineAction.Download, OnlineSpots.ActionFor(false, false, true)); // ... its local copy deleted
+            Assert.True(OnlineSpots.CanDownload(false, false));
+            Assert.False(OnlineSpots.CanDownload(true, false));   // a read-only copy is here
+            Assert.False(OnlineSpots.CanDownload(false, true));   // the runner's own spot
         }
 
         [Fact]
@@ -329,18 +352,38 @@ namespace ForestOverlay.Tests
         // --- the TIMES page, T-0896 / T-0897 -----------------------------------------------------
 
         [Fact]
-        public void TimesAreTheMocksPrecision()
+        public void TimesFollowTheDecimalsSetting()
         {
-            Assert.Equal("0:19.9", SpotClock.Time(19.94f));
-            Assert.Equal("0:10.9", SpotClock.Time(10.918f));     // the old line said 10.918 and the row 10.92
-            Assert.Equal("1:12.8", SpotClock.Time(72.8f));
-            Assert.Equal("14:32.1", SpotClock.Time(872.1f));
-            Assert.Equal("1:02:03.4", SpotClock.Time(3723.4f));
-            Assert.Equal("-", SpotClock.Time(float.NaN));
-            Assert.Equal("+0.7", SpotClock.Delta(0.7f));
-            Assert.Equal("-1.4", SpotClock.Delta(-1.4f));
-            Assert.Equal("+1:02.3", SpotClock.Delta(62.3f));
-            Assert.Equal("", SpotClock.Delta(float.NaN));
+            Assert.Equal("0:19.9", SpotClock.Time(19.94f, 1));
+            Assert.Equal("0:19.94", SpotClock.Time(19.94f, 2));
+            Assert.Equal("0:10.918", SpotClock.Time(10.918f, 3));
+            Assert.Equal("0:20", SpotClock.Time(19.94f, 0));
+            Assert.Equal("1:00.00", SpotClock.Time(59.999f, 2));   // never "0:60.00"
+            Assert.Equal("0:07.05", SpotClock.Time(7.05f, 2));     // the zero after the point stays
+            Assert.Equal("14:32.1", SpotClock.Time(872.1f, 1));
+            Assert.Equal("1:02:03.4", SpotClock.Time(3723.4f, 1));
+            Assert.Equal("-", SpotClock.Time(float.NaN, 2));
+            // the two attempts the review could not tell apart
+            Assert.NotEqual(SpotClock.Time(72.84f, 2), SpotClock.Time(72.79f, 2));
+            Assert.Equal("+0.7", SpotClock.Delta(0.7f, 1));
+            Assert.Equal("-1.40", SpotClock.Delta(-1.4f, 2));
+            Assert.Equal("+1:02.3", SpotClock.Delta(62.3f, 1));
+            Assert.Equal("-1", SpotClock.Delta(-1.4f, 0));
+            Assert.Equal("", SpotClock.Delta(float.NaN, 2));
+        }
+
+        [Theory]
+        [InlineData(0.04f, 1, "0.0", 0)]
+        [InlineData(-0.04f, 1, "0.0", 0)]
+        [InlineData(-0.04f, 2, "-0.04", -1)]
+        [InlineData(0.004f, 2, "0.00", 0)]
+        [InlineData(0.004f, 3, "+0.004", 1)]
+        [InlineData(-0.4f, 0, "0", 0)]
+        [InlineData(0f, 2, "0.00", 0)]
+        public void ADeltaThatRoundsToZeroIsNeutral(float d, int decimals, string text, int sign)
+        {
+            Assert.Equal(text, SpotClock.Delta(d, decimals));
+            Assert.Equal(sign, SpotClock.Sign(d, decimals));
         }
 
         [Fact]

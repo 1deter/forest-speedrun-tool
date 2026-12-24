@@ -109,8 +109,21 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   progress, weight by their rates) would drift more than 0.02; the 35
   blend-tree floats (`af|`) and the body's yaw (`ay|`) read with the
   position (30 Hz) and keyed when their extrapolation drifts (0.003 /
-  0.5 deg); the held items (`ah|`) from the live equipment slots. About
-  48-64 KB a minute (a run file is ~250-320 KB a minute without it).
+  0.5 deg); the held items (`ah|`) from the live equipment slots, and what
+  their parts do (`hp|` / `hs|`, T-1183, `Data/HeldFxTrack`): the lighter's
+  flame, the flashlight, fire on a weapon, a lit molotov or flare, logs on the
+  shoulder, as switches when they change; and how the runner looked (`la|` to `ls|`,
+  T-1184, `Data/BodyLookTrack`): the body's visible meshes (not the book in the hand) and materials by
+  name, wounds and skin colour, when they change; what is stuck on the held weapons
+  (`hc|` / `hu|`, T-1189, `Data/HeldUpgradeTrack`): each piece's kind and place as it
+  comes on; what a held thing shows (`ha|` / `hm|` / `hv|`, T-1218,
+  `Data/HeldViewTrack`): its own animation, the map's drawn squares, the
+  camcorder's film; and the effects on their screen
+  (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, a dive's lamp,
+  the camera's lean and shake, and its field of view (T-1344), when they change; and how far
+  the drawn body trailed the position (`bl|`, T-1626, `Data/BodyLagTrack`). About
+  48-64 KB a minute (a run file is ~250-320 KB a minute without it); 3-19 KB packed
+  (decisions.md *The runner in an official run*). Recorded by the run file since T-1079.
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
   the live arms: tasks/notes/T-0387.md. Playback in game: a copy of the
   player's body (`Game/ArmsReplica`) posed per frame with a crossfade
@@ -199,22 +212,22 @@ in game): a ghost with a body and the replay camera** (*Order* items 1,
   own camera through a second `FreeCamBehaviour` (gotchas 56 / 58: nothing
   copied or switched off; `FreeCamBehaviour.InUse` refuses a second flyer,
   so freecam and the replay camera exclude each other). Views
-  (`Data/ReplayCamera`, tested): **chase** (7 m behind, 4.5 before T-0979, above, looking
-  at the chest, smoothed at rate 6), **first person** (the recorded eye
-  and look, not smoothed; no look track = the heading, level), and
-  **trajectory** (side-on to the path from 2 s before to 4 s after,
-  distance fitted to the camera's fov / aspect, smoothed at rate 2.5; the
-  framed stretch drawn white). The player is held (HoldsPlayer) and no
+  (T-1180, T-1188, two since 2026-12-22, PLAYER and FREE CAM: decisions.md *The replay's views*;
+  `Data/ReplayCamera`, `Data/OrbitView`, tested): **first person** (the default: the
+  recorded eye and look, not smoothed; no look track = the heading, level),
+  **third person** (the wheel out from first person, back in past its closest; centred on the ghost's chest; opens 2 m behind; the mouse
+  turns it, the wheel zooms 2 to 60 m, nothing else does; no wall test) and
+  **free** (flown on FLY's keys). The player is held (HoldsPlayer) and no
   triggers are read while it is on, so no run arms or starts. Keys with
   the window closed: Space, Left / Right (Shift 5 s), `,` / `.`, Up /
-  Down, 1 2 3 / V, R, Esc. Ends on Esc, its key, F9 off, run mode, a run
+  Down, 1 2 3 / V, Esc; Space at the end plays it again, and the restart
+  keys do nothing (`HotkeyMap.HoldRestarts`). Ends on Esc, its key, F9 off, run mode, a run
   starting, or a load tearing the camera down. Log lines `Replay camera:
   on / view / off`; HUD `Replay`.
 - **Bridge check:** a segment with a finished run (practice mode on, Go
   to it), then `call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleReplayCamera`,
-  `wait 2`, `shot replay-chase`; `set ..._modules[practicerun]._camView FirstPerson`,
-  `shot replay-fp`; `set ..._camView Trajectory`, `wait 2`, `shot
-  replay-traj`; `set ..._clock.Paused true` + `set ..._clock.T <s>` to
+  `wait 2`, `shot replay-fp`; `set ..._modules[practicerun]._camView ThirdPerson`,
+  `wait 1`, `shot replay-tp`; `set ..._clock.Paused true` + `set ..._clock.T <s>` to
   pick the moment; `call ..._modules[practicerun].ToggleReplayCamera` ends it
   (check `_camOn` false and the view back on the player). A run recorded
   on this version first, for the look track (`l|` lines in
@@ -249,8 +262,8 @@ look (each shown renderer by name with its material and tint, read
 again 5 times a second and each change kept), `dead` and `gone`, and one `w|` line per
 cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
 `Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
-in the run file so official runs carry it). At most 120,000 keys a run,
-15,000 of them the boss's alone (about 10 minutes of six fighting cannibals). Older readers and the site skip the `x*`
+in the run file so official runs carry it). For the whole run: the cap (3,000,000
+keys, about five hours of six fighting cannibals, T-1233) only guards the memory. Older readers and the site skip the `x*`
 and `w` lines. WATCH plays them back (T-1075, built 2026-12-22, not yet
 seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
 the live enemies hidden and frozen for a replay that has recorded enemies
@@ -261,6 +274,24 @@ breaks made with the game's own call and put back
 fish and birds are not. The flag is on by default (T-1176), after the PC measured the frame cost and
 the file's growth. The plan, the limits and the PC's steps: decisions.md
 *Replays: enemies, animals, the boss and breakables*.
+
+**Bombs and explosions** (T-1190, built 2026-12-22, not yet seen in game):
+each lit bomb's way as few keys and each blast, in `o*` lines
+(`Data/PropTrack`, `Game/PropWatch` and `ThrowWatch`, run file); WATCH shows copies that can
+hurt nobody, on the replay's clock (`Game/PropReplica`, `Game/PropStage`).
+**Sounds** (T-1196, built 2026-12-22, not yet heard in game): every sound the
+game starts near the runner, in `y*` lines (`Data/SoundTrack`,
+`Game/SoundWatch`); WATCH plays the same events (`Game/SoundStage`).
+**Dead bodies** (T-1191, built 2026-12-22, not yet seen in game): bone by
+bone with their look, in `c*` lines (`Data/BodyTrack`, `Game/BodyWatch`),
+shown by `Game/BodyStage`.
+**Key prompts** (T-1192, built 2026-12-22, not yet seen in game): action,
+place, time and hold bar, in `q*` lines (`Data/PromptTrack`,
+`Game/PromptWatch`), shown in FIRST PERSON by `Game/PromptStage`.
+**Book and inventory** (T-1193, T-1194, built 2026-12-22, not yet seen in
+game): `m` lines (`Data/MenuTrack`, `Game/MenuWatch`); the open book is shown
+by `Game/BookStage`, the inventory by nothing yet.
+What replays still miss: `replay-coverage.md`.
 
 **Decided (author, 2026-10-03):**
 1. The audit log is for verifiers and runners alike; its point is a
