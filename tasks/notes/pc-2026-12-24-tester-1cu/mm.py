@@ -1,6 +1,6 @@
 """mm.py <label> <entries>: on foot through the Cave 5 door; 10 s after each entry a clean-up by hand, memory and object counts before / after"""
 import sys; sys.path.insert(0,r"../mp"); from br import *
-D=r"C:\Users\user\AppData\Local\Temp\claude\s\800718688494\scratchpad\mem\out\Mem1.dll"
+D=r"C:\Users\user\AppData\Local\Temp\claude\s\<scratchpad id>\scratchpad\mem\out\Mem1.dll"
 t=bridge(["types Mem1"])
 if "Mem1" not in t.replace("types Mem1",""): bridge(["call static:System.Reflection.Assembly LoadFrom "+D])
 bridge(["set BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._allTypes null","call BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._typeCache.Clear","set static:Cheats GodMode true"])
