@@ -49,3 +49,14 @@ A large raft standing whole beside it: 14 of its rope meshes are turned by about
 **Broken by a bomb with the runner 40 m away: PASS.** The timed bomb thrown at the medium log cabin (its `_hp` lowered first: one bomb takes 90 to 600 of 1000).
 Seen from 40 m throughout: 90 flying pieces compared, 0 wrong, furthest 0.34 m. In a second run the runner was put 5 m from it 1.7 s after the break: 59 pieces,
 0 wrong, furthest 0.22 m; the logs lie in the same places and go at the same time (`pics/bomb-then-near.jpg`, run left).
+
+## Handover (stopped at the context cap, about 17:32 UTC)
+- **Not begun:** T-2310-in-game.md 2 (a cannibal's and a baby's name), 4, 5; T-2153.md 3's rest and 8.
+- **State:** my game closed, `game-2` free, no local site started, `runner.txt` not touched, nothing sent. Config and `segments/e2e.txt` put back, my 16 runs
+  removed from copy 2, Slot 5 equal to `saves-backup-t75-start`. `Slot1.e2e-backup` in folder 0 is not mine (tester 1 was working).
+- **To go on:** in this checkout (`keen-lichterman-bbcb45`) `game-copy.py off`, in the new one `use C:\ForestCopies\2 --slot 5`; build the bridge
+  (`dotnet build tools/BridgeMcp -c Release -o tools/BridgeMcp/bin/cli`); put the checkout's name in `C:\ForestCopies\t73\tools\g.py` and `ins.py`; take the lock; `rel.py`, `sl.py`.
+  `zrun.sh <out name> <script>` keeps the output in `C:\ForestCopies\t75\out`. Keep each script under a minute: load the save in a call of its own.
+- For T-2310: `o_en.py`'s `enemy()` puts a cannibal in (`spawnMutants.amount_male`; a baby is `amount_baby`), `o_hit.py` lets it hit. The local site's tools and data:
+  `C:\ForestCopies\t73\site\t\tools\lsite.py`, `ldata`. Wall and cabin: `zz43.py`'s `put` with `WallEx` and `LogCabin`.
+- Lists of what is drawn name a holder of logs `ItemHolder`, not `LogHolder`; `press Fire1` needs 10 frames to swing.
