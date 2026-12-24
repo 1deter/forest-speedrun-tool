@@ -25,7 +25,16 @@ Run O (`a-c5e058c8412ae997`) on the local site of this commit, the run's own pag
 - Step 6, by the spot's page: v0.24.507's run (1:40.588) has a floor of 21.5 x 12 there now where its `placed` had 6.6 x 6.2.
 - Not seen: a floor that stays a blueprint (every floor finishes itself 0.2 s after the probe puts it down; by hand it could not be placed, see the notes before). Whether its box covers a real floor's logs was not measured beside the game.
 
-## Gate 4: both files PASS, the run file alone still to do
+## Gate 4: PASS
 
 `e2e.py --by tester-2`, both files in: 7/7 passed (launch, restart, timed, restores, tabs, runmode, inventory_fps); slot unchanged, config put back.
-`runmode` there only checks that an official run is refused with the practice file loaded. **Left:** `launch` and `runmode` with the run file alone (needs the local site's address in the config).
+`runmode` there only checks that an official run is refused with the practice file loaded.
+
+**Gate 4, the run file alone: PASS.** `e2e.py launch runmode` with `ForestOverlay.Practice.dll` not in the plugins folder, the local site's address: 2/2, a clean official new-game run, known Steam build, no NOT OK but the bridge's flag. (A first try ran with the practice file still in, as the deploy had been cut short; it passed too and doesn't count for this.)
+
+## Gate 1, the rest: PASS
+
+- **Blood on a body and on the runner's screen** (`f8.py`, a spot run, `rp.py`: the run beside its replay): a cannibal with the game's own skin damage on all four places (`EnemyHealth.setSkinDamage`, not blows with a weapon) has the same red patches
+  on head, chest and back in the replay; the blood on the runner's screen after its hits is there with the same shapes at the same moments, and gone where it was gone in the run. The axe in hand too.
+- **The death that drags the player away, a Quick load during it** (`d_drag.py zzs`): `Death (Capture, GameDeath)`, the player on their back being dragged at 5.1 s, then the restart: `ended the game's death (dead; removed 2 cutscene object(s))`,
+  done in 284 ms, no exception. After it: trees, grass, the camp fire's flames and the torch drawn, the camera's mask -134218019, Dead false, death count 0, the player walks, and 8 s later nothing has changed. One death, at one place, by day.
