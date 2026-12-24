@@ -1040,8 +1040,8 @@ section**, apart from the runners' spots.
   on the run's timer. "No route in this run's log" with fewer than two
   positions. The **buildings and markers** on it (T-2327) come after the page stands from
   `GET /api/attempts/<id>/marks` -> `{ events, buildings }`, as `/api/runs/<id>` gives them:
-  `Runs.MarksOf` finds the saved run (`runs`) of the same runner, timer (2 ms) and end
-  (60 s), under the attempt's spot or `newgame-<category>`. Both empty with no such run, or
+  `Runs.MarksOf` finds the saved run (`runs`) of the same runner, timer (2 ms) whose clock
+  started during the attempt (`recorded` is a run's start; 10 s of slack), under the attempt's spot or `newgame-<category>`. Both empty with no such run, or
   one held back or hidden; 404 for an unfinished, private or unknown attempt.
 - **The attempt page's splits and place** (T-1303, `Attempts.View`):
   `splits` - `{name, timerMs}` per `split` line; a log's splits have no

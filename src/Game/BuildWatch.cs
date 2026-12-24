@@ -303,7 +303,7 @@ namespace ForestOverlay.Game
                 w.Reading = null;
                 w.Root = null;
                 Waiting blueprint = w.Finished ? BlueprintOf(w) : null;
-                if (blueprint != null) blueprint.Pieces.Box = w.Pieces.Box;   // they stand alike
+                if (blueprint != null && w.Pieces.Box.Any) blueprint.Pieces.Box = w.Pieces.Box;   // they stand alike
                 if (read.Items.Count == 0 || _runPieces + read.Items.Count > MaxRunPieces) continue;
                 _runPieces += read.Items.Count;
                 w.Pieces.Take(read);
@@ -491,9 +491,9 @@ namespace ForestOverlay.Game
             b.Kind = kind;
             b.P = t.position;
             b.Euler = t.rotation.eulerAngles;
-            // A blueprint with its logs under it is measured with them, a few a frame: a wall is placed as many at once.
+            // The pieces of a wall come many at once, so each is measured with its logs alone, a few a frame.
             int meshes = 0;
-            bool measured = !logs && LocalBox(ghost, out b.Center, out b.Size, out meshes);
+            bool measured = !(logs && Has(ghost, _pieces)) && LocalBox(ghost, out b.Center, out b.Size, out meshes);
             if (!measured)
             {
                 b.Size = BuildingBox.DefaultSize(kind);

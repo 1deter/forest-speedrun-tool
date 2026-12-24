@@ -59,6 +59,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFinishedRunHasTheBoxOfItsLogsBeforeItsFileIsRead()   // T-2327
+        {
+            RunRecorder r = new RunRecorder();
+            r.Arm(new Vector3(0f, 0f, 0f), "s-test");
+            r.ForceStart(new Vector3(0f, 0f, 0f));
+            r.Tick(new Vector3(1f, 0f, 0f), 2f, 0.5f);
+            RunBuilding b = Floor(new Vector3(0f, 0f, 0f));
+            Assert.True(r.RecordBuilding(b));
+            b.Pieces.Box.Add(new Vector3(2f, 0f, 9f), Half, Up, Along);
+            Assert.Equal(new Vector3(1f, 1f, 18f), r.Finish().Buildings[0].Size);
+        }
+
+        [Fact]
         public void AnOldBoxGrowsToWhereItsLogsStart()   // T-2327
         {
             RunBuilding b = Floor(new Vector3(-8f, 0f, 1f), new Vector3(14f, 0f, 19f));

@@ -2779,14 +2779,14 @@ public sealed class AttemptTests : IDisposable
         string token = await Register(Runner);
         async Task Up(int n, long timerMs, string reason = "finished") =>
             Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(n) + "/log",
-                new StringContent(FinishedLog(AId(n), "any-normal", timerMs, reason), Encoding.UTF8, "text/plain"))).StatusCode);
-        async Task Save(string segment, float duration, int minute, string kind)
+                new StringContent(FinishedLog(AId(n), "any-normal", timerMs, reason, endMs: timerMs + 30_000), Encoding.UTF8, "text/plain"))).StatusCode);
+        async Task Save(string segment, float duration, int second, string kind)
         {
             var seg = new Segment { Id = segment, Name = segment, Category = "Test" };
             seg.Start = new Trigger { Kind = TriggerKind.Zone, Position = new UnityEngine.Vector3(0, 0, 0), Radius = 3 };
             seg.End = new Trigger { Kind = TriggerKind.Zone, Position = new UnityEngine.Vector3(0, 0, 40), Radius = 3 };
             var run = new Attempt { AnchorLabel = segment, Route = seg.RouteFingerprint(), Duration = duration, Completed = true, RunnerId = Runner, RunnerName = "Runner",
-                                    RecordedUtc = new DateTime(2026, 10, 4, 12, minute, 4, DateTimeKind.Utc) };   // the log ends at 12:00:03.1
+                                    RecordedUtc = new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc).AddSeconds(second) };   // when its clock started; the attempt began at 12:00:00
             for (int i = 0; i <= 10; i++) run.Samples.Add(new RunSample { T = duration / 10 * i, P = new UnityEngine.Vector3(0, 0, 4 * i), Speed = 6 });
             run.Events.Add(new RunEvent { T = 1f, Kind = RunAudit.Built, Detail = kind, P = new UnityEngine.Vector3(1, 2, 3) });
             run.Buildings.Add(new RunBuilding { T = 1f, State = RunBuilding.Built, Kind = kind, P = new UnityEngine.Vector3(4, 5, 6), Size = new UnityEngine.Vector3(1, 1, 1) });
@@ -2802,13 +2802,14 @@ public sealed class AttemptTests : IDisposable
         }
 
         string own = OwnRunData.SegmentId("any-normal");
-        await Up(1, 2_000);
+        await Up(1, 600_000);                                // ten minutes, its clock started within the first 30 s
         Assert.Equal("", await Marks(1));                    // no run saved
-        await Save(own, 2.0f, 20, "Raft");                   // the same timer, another time of day
-        await Save(own, 2.5f, 0, "Bed");                     // another timer
-        await Save("s-0123456789ab", 2.0f, 0, "Fire");       // another spot
+        await Save(own, 600f, 60, "Raft");                   // the same timer, started too late to be it
+        await Save(own, 600f, -60, "Sled");                  // and too early
+        await Save(own, 600.5f, 20, "Bed");                  // another timer
+        await Save("s-0123456789ab", 600f, 20, "Fire");      // another spot
         Assert.Equal("", await Marks(1));
-        await Save(own, 2.0f, 0, "LogCabin");
+        await Save(own, 600f, 25, "LogCabin");
         Assert.Equal("Built: Log cabin,Log cabin", await Marks(1));
 
         // An unfinished run is private, and its answer says no more than a missing one's.

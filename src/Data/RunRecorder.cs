@@ -998,6 +998,12 @@ namespace ForestOverlay.Data
             if (Current.Parts != null) Current.Parts.End();
             if (Current.Scene != null) Current.Scene.End();
             if (Current.Menus != null) Current.Menus.End();
+            for (int i = 0; i < Current.Buildings.Count; i++)
+            {
+                RunBuilding b = Current.Buildings[i];
+                b.Fit();   // a run watched before it is read from its file has the same boxes
+                Current.Buildings[i] = b;
+            }
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;
 

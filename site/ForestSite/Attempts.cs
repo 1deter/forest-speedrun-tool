@@ -314,9 +314,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     }
 
     /// The saved run a finished attempt became, for Runs.MarksOf: whose, the segments it can be
-    /// saved under (its spot, a category's new game), its timer and when it ended by the runner's own
-    /// clock. Null: not finished, or its log does not say when.
-    public sealed record SavedRun(string Runner, string[] Segments, long TimerMs, DateTime EndedUtc);
+    /// saved under (its spot, a category's new game), its timer and, by the runner's own clock, the
+    /// first and the last moment that timer can have started. Null: not finished, or its log does not say when.
+    public sealed record SavedRun(string Runner, string[] Segments, long TimerMs, DateTime FirstUtc, DateTime LastUtc);
 
     public SavedRun RunOf(string id)
     {
@@ -325,7 +325,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (!DateTime.TryParse(JudgedLog(id, row)?.Started, CultureInfo.InvariantCulture,
                                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime started)) return null;
         string category = ForestOverlay.Data.OwnRunData.SegmentId(PublishedCategory(row.Category)?.Id ?? row.Category);
-        return new SavedRun(row.Runner, new[] { row.Spot ?? "", category }, row.FinalTimerMs.Value, started.AddMilliseconds(row.EndMs.Value));
+        return new SavedRun(row.Runner, new[] { row.Spot ?? "", category }, row.FinalTimerMs.Value,
+                            started, started.AddMilliseconds(Math.Max(0, row.EndMs.Value - row.FinalTimerMs.Value)));
     }
 
     // --- a run's page: its splits, its place, its comparisons (T-1303) --------------

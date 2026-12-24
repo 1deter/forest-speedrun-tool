@@ -734,13 +734,13 @@ public sealed class Runs
         finally { if (big) Big.Release(); }
     }
 
-    /// How far a saved run's end may be from its attempt's (s): both are read from the runner's
-    /// clock, the run's as it is saved, in whole seconds.
-    private const double SameEnd = 60;
+    /// How far out of its attempt a saved run's clock may have started (s): both times are the runner's
+    /// clock in whole seconds, and the timer may run a little apart from it.
+    private const double SameStart = 10;
 
     /// What a run's page draws beside its route (T-2327): the markers and the buildings of the run its attempt was
     /// saved as. Nothing carries the attempt's id into the .run, so it is the runner's run with the same
-    /// timer to the millisecond that ended at the same time; both lists are empty when there is none,
+    /// timer to the millisecond whose clock started during the attempt (`recorded` is a run's start); both lists are empty when there is none,
     /// or when it is hidden or held back.
     public JsonObject MarksOf(Attempts.SavedRun of)
     {
@@ -769,9 +769,9 @@ public sealed class Runs
         cmd.Parameters.AddWithValue("$a", of.Segments[0]);
         cmd.Parameters.AddWithValue("$b", of.Segments[1]);
         cmd.Parameters.AddWithValue("$d", of.TimerMs / 1000.0);
-        double Apart(RunRow r) => DateTime.TryParse(r.Recorded, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime at)
-            ? Math.Abs((at - of.EndedUtc).TotalSeconds) : double.MaxValue;
-        return ReadRuns(cmd).Where(r => Apart(r) <= SameEnd).OrderBy(Apart).FirstOrDefault();
+        bool Within(RunRow r) => DateTime.TryParse(r.Recorded, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime at)
+            && at >= of.FirstUtc.AddSeconds(-SameStart) && at <= of.LastUtc.AddSeconds(SameStart);
+        return ReadRuns(cmd).FirstOrDefault(Within);
     }
 
     /// The most position samples a page gets (and the last one): 20 minutes of them. Of a longer run it gets every second,
