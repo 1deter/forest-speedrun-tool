@@ -329,21 +329,33 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
         }
 
-        // The game switches a building's meshes a moment after the runner has crossed the border.
+        // The game switches a building's looks a moment after the runner has crossed the border.
         [Fact]
-        public void AMeshThatIsOffRightAfterItsLevelCameIsNotBelievedYet()
+        public void AMeshIsOffOnceItHasStayedOff()
         {
-            LevelWait w = new LevelWait();
-            w.Now(0, 10f);
-            Assert.False(w.Over(10.2f));
-            Assert.True(w.Over(11f));
-            w.Now(0, 11f);
-            Assert.True(w.Over(11f));     // still the same one
-            w.Now(-1, 12f);
-            w.Now(1, 12.4f);              // past the border for sure
-            Assert.False(w.Over(12.6f));
-            w.Now(1, 12.8f);
-            Assert.True(w.Over(12.9f));
+            OffWait w = new OffWait();
+            float from;
+            Assert.False(w.Off(10f, out from));
+            Assert.False(w.Off(10.7f, out from));
+            w.On();                                   // the switch only came late
+            Assert.False(w.Off(12f, out from));
+            Assert.False(w.Off(12.9f, out from));
+            Assert.True(w.Off(13.1f, out from));
+            Assert.Equal(12f, from);                  // it went then, not a second later
+            Assert.False(w.Off(14f, out from));       // the next one anew
+        }
+
+        // Away for a while and back: that it was off before is no news of now.
+        [Fact]
+        public void AMeshNotLookedAtForAWhileStartsAnew()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.False(w.Off(10f, out from));
+            Assert.False(w.Off(20f, out from));
+            Assert.True(w.Off(21f, out from));
+            Assert.Equal(20f, from);
+            Assert.False(w.Off(5f, out from));        // another run
         }
 
         /// A trap beside a church where something moves too is read whole each time.

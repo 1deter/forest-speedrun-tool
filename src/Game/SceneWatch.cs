@@ -24,8 +24,8 @@ namespace ForestOverlay.Game
     //
     // LOD_GroupToggle and LOD_SimpleToggle switch renderers by the
     // runner's distance. That is not a change of the building: a renderer that
-    // is off is believed only while its level is the one drawn, and has been for a moment:
-    // the switch comes late, and in a replay the wall was gone until it had come.
+    // is off is believed only while its level is the one drawn, and once it has stayed off
+    // for a second (OffWait): the switch comes late, and in a replay the wall was gone until it had come.
     //
     // A skull on a wall, a path's stones have no collider, so no sweep meets
     // them (tasks/notes/pc-2026-12-23h-tester2: exactly those were missing):
@@ -56,7 +56,6 @@ namespace ForestOverlay.Game
             public readonly SceneGroup Of = new SceneGroup();
             public int Id = -1;
             public int Asked = -1, Level;         // -1: just between two
-            public LevelWait Wait;
         }
 
         private sealed class Thing
@@ -94,11 +93,12 @@ namespace ForestOverlay.Game
             public Vector3 P, S;
             public Turn Turn;
             public float ReadT, KeyT, CameT;
+            public OffWait Wait;
 
             public void Clear()
             {
                 R = null; Go = null; At = null; Filter = null; Skin = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
-                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false;
+                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Wait.On(); KeyT = 0f;
             }
         }
 
@@ -932,14 +932,12 @@ namespace ForestOverlay.Game
             n.Posed = _tick;
         }
 
-        private static int LevelNow(Group g, float t)
+        private static int LevelNow(Group g)
         {
             if (g.Asked == _tick) return g.Level;
             g.Asked = _tick;
             Vector3 to = g.At.position - _player.Transform.position;
-            g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
-            g.Wait.Now(g.Level, t);
-            return g.Level;
+            return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
         }
 
         // Destroyed: a repair does it to all of them at once and puts up new ones, which the next list is to find.
@@ -964,16 +962,19 @@ namespace ForestOverlay.Game
             bool there = one.Go.activeInHierarchy, seen = there && one.R.enabled;
             if (!seen)
             {
-                bool by = one.Group != null && LevelNow(one.Group, t) != one.Level;   // off by the distance alone
+                bool by = one.Group != null && LevelNow(one.Group) != one.Level;   // off by the distance alone
                 if (!by)
                 {
-                    // The game may only not have switched it on yet. What stood as the run began has had its time.
-                    bool old = one.First && one.Look == Never;
-                    if (one.Group != null && !old && !one.Group.Wait.Over(t)) return false;
-                    return Hide(set, one, t);
+                    // One without a level that was never on is off by the game's will: a log not put in yet.
+                    if (one.Look == Hidden || one.Look == Never && one.Group == null) return Hide(set, one, t);
+                    bool news = !one.Wait.Waiting && one.Look != Never;
+                    float from;
+                    return one.Wait.Off(t, out from) ? Hide(set, one, Mathf.Max(from, one.KeyT)) : news;
                 }
+                one.Wait.On();
                 if (!there || one.Look != Never) return false;
             }
+            else one.Wait.On();
             Mesh mesh = one.Skin != null ? one.Skin.sharedMesh : one.Filter != null ? one.Filter.sharedMesh : null;
             if (mesh == null) return Hide(set, one, t);
             float at = one.Look != Never ? t : one.First ? one.In.Kept.From : one.CameT;

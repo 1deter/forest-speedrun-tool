@@ -75,25 +75,31 @@ namespace ForestOverlay.Data
         }
     }
 
-    /// Since when a building's level by distance has been the same one: the game switches its meshes only at
-    /// the scheduler's next turn, so one that is off right after a change says nothing yet (T-2293).
-    public struct LevelWait
+    /// A mesh found switched off: the game switches a building's looks by distance a moment after the runner
+    /// has crossed the border, so it is off for sure only once it has stayed so, and then it went as it was
+    /// first found off (T-2293).
+    public struct OffWait
     {
-        public const float For = 0.5f;   // seconds
+        public const float For = 1f;       // seconds; the game's switch was seen to come "within a second"
+        public const float Apart = 1.5f;   // not looked at for that long: what was found before says nothing
 
-        private int _level;
-        private float _since;
-        private bool _known;
+        private bool _off;
+        private float _from, _seen;
 
-        public void Now(int level, float t)
+        public bool Waiting { get { return _off; } }
+
+        /// Found off at t: true once it is for sure, since `from`.
+        public bool Off(float t, out float from)
         {
-            if (_known && level == _level) return;
-            _known = true;
-            _level = level;
-            _since = t;
+            if (!_off || t < _seen || t - _seen > Apart) { _off = true; _from = t; }
+            _seen = t;
+            from = _from;
+            if (t - _from < For) return false;
+            _off = false;
+            return true;
         }
 
-        public bool Over(float t) { return t - _since >= For; }
+        public void On() { _off = false; }
     }
 
     public struct ScenePiece
