@@ -143,6 +143,7 @@ namespace ForestOverlay.Game
             Clear();
             if (set == null || set.Empty) return;
             Bind();
+            FarCells.AfterDraw = KeepDark;
             _play = new WorldPlay(set);
             _actors = new Actor[_play.Things.Count];
             int pickups = 0, bushes = 0, trees = 0;
@@ -207,6 +208,7 @@ namespace ForestOverlay.Game
         /// Everything drawn again, every copy gone.
         public void Clear()
         {
+            FarCells.AfterDraw = null;
             for (int i = 0; _actors != null && i < _actors.Length; i++)
             {
                 Reveal(_actors[i]);
@@ -509,6 +511,8 @@ namespace ForestOverlay.Game
             return v != null && v.gameObject.activeInHierarchy ? v : null;
         }
 
+        private static readonly Type _gridded = PartTable.FindType("CullingGridRenderer");
+
         private void Hide(Actor a)
         {
             Transform v = ViewOf(a);
@@ -522,7 +526,9 @@ namespace ForestOverlay.Game
             v.GetComponentsInChildren<Renderer>(false, _read);
             for (int i = 0; i < _read.Count; i++)
             {
-                if (!_read[i].enabled) continue;
+                // One the game's grid keeps dark for its distance: it would light it again as the camera comes near (Game/FarCells).
+                bool grid = !_read[i].enabled && _gridded != null && _read[i].GetComponent(_gridded) != null;
+                if (!_read[i].enabled && !grid) continue;
                 _read[i].enabled = false;
                 a.Off.Add(_read[i]);
             }
@@ -534,6 +540,16 @@ namespace ForestOverlay.Game
             for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null) a.Off[i].enabled = true;
             a.Off.Clear();
             a.View = null;
+        }
+
+        // The grid goes with the camera and lights whatever is in its reach, what the run felled too.
+        private void KeepDark()
+        {
+            for (int i = 0; i < _hidden.Count; i++)
+            {
+                List<Renderer> off = _actors[_hidden[i]].Off;
+                for (int k = 0; k < off.Count; k++) if (off[k] != null && off[k].enabled) off[k].enabled = false;
+            }
         }
 
         private void LookAgain()

@@ -258,6 +258,7 @@ namespace ForestOverlay.Modules
         {
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
             _farViews.Uninstall();
+            _farCells.Uninstall();
             _stand.Uninstall();
             _bushes.Remove();
             DestroyArms();

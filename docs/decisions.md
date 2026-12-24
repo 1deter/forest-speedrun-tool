@@ -3696,7 +3696,12 @@ finish counts as a new best.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
-  136 ms), so loose stones and what follows the body beyond about 480 m stay out.
+  136 ms), so loose stones on open ground stay out. Two more scripts go by the body and are
+  handed the camera's place as well (T-2010, `Game/FarCells`, same switch): which cells are
+  asked for plants, rocks and trees at all (from 480 m on there were none), and how far large
+  trees are drawn (from about 400 m on there were none). After the replay the places it went
+  through are asked again bit by bit, every other frame, never the whole map at once: that
+  was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
   The plant zones' seeds and taken plants are in the watcher's save: they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one

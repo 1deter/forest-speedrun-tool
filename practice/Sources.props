@@ -114,6 +114,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FarViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FarCells.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AssetIndex.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1871 log calls.
+347 prefixes from 1874 log calls.
 
 ## `ActionRecorder`
 
@@ -2435,8 +2435,11 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
 ## `Replay far views`
 
 Meaning: Far things in a replay (T-1226): why they are not shown near, and after a replay how many zones of small plants were put back as the watcher's save had them (0 is fine).
-Written by FarViews.cs; info / warning.
+Written by FarCells.cs, FarViews.cs; info / warning.
 
+- info `Replay far views: all places of the replay asked again.`
+- warning `Replay far views: not all stands far from the watcher, not found:<missing>.`
+- warning `Replay far views: the trees round the watcher come a frame later, <..>`
 - warning `Replay far views: <Status>, far things look as they do from where the watcher stands.`
 - warning `Replay far views: <Status>.`
 - info `Replay far views: <_back> far plant zone(s) put back on the second look.`
