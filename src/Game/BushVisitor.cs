@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Core;
 using ForestOverlay.Data;
 using UnityEngine;
 
@@ -181,17 +182,32 @@ namespace ForestOverlay.Game
         {
             public BushVisitor Of;
 
-            private void FixedUpdate() { Of.BeforeStep(); }
+            private void FixedUpdate()
+            {
+                try { Of.BeforeStep(); }
+                catch (Exception e) { Lifecycle.Fail("Feet.FixedUpdate", e); }
+            }
 
-            private void OnTriggerEnter(Collider other) { Of.Met(other); }
+            private void OnTriggerEnter(Collider other)
+            {
+                try { Of.Met(other); }
+                catch (Exception e) { Lifecycle.Fail("Feet.OnTriggerEnter", e); }
+            }
 
-            private IEnumerator Start()
+            private void Start()
+            {
+                try { StartCoroutine(After()); }
+                catch (Exception e) { Lifecycle.Fail("Feet.Start", e); }
+            }
+
+            private IEnumerator After()
             {
                 WaitForFixedUpdate step = new WaitForFixedUpdate();
                 while (true)
                 {
                     yield return step;
-                    Of.AfterStep();
+                    try { Of.AfterStep(); }
+                    catch (Exception e) { Lifecycle.Fail("Feet.After", e); }
                 }
             }
         }

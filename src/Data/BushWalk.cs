@@ -17,7 +17,7 @@ namespace ForestOverlay.Data
 
         public const float JumpFar = 3f;       // metres in one frame: no walk
         public const float JumpLong = 0.9f;    // seconds of the run in one frame (the Forward key: 1)
-        public const float StepFar = 0.5f;     // the same over a pause: its first frame of play is one frame's walk, more was stepped or dragged
+        public const float StepFar = 1.2f;     // the same over a pause: play begins with two frames' walk (8 m/s, twice the pace, 30 fps: 1.1), more was stepped or dragged
         public const float StepLong = 0.3f;
         public const float Settle = 0.1f;      // the game's seconds it stands unseen
         public const float HoldFor = 2f;       // the game's seconds a bush may still come round it (near views take 0.5 to 1)
