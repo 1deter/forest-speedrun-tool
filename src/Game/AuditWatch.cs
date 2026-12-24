@@ -308,7 +308,8 @@ namespace ForestOverlay.Game
                     detail = e.Text;
                     break;
                 default:
-                    detail = e.Param == Param.Name ? Describe(e, p) : null;
+                    // Who was killed, what kind hit.
+                    detail = e.Param == Param.Name || e.Param == Param.Enum ? Describe(e, p) : null;
                     break;
             }
 

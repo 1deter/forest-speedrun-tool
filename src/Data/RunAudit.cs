@@ -167,7 +167,8 @@ namespace ForestOverlay.Data
                 case Crafted: case Used: return ItemWords.Say(detail);
                 case Items: return SayItems(detail);
                 case Built: return SayBuilding(detail);
-                case Story: case Hit: return ItemWords.Split(detail);
+                case Story: return ItemWords.Split(detail);
+                case Hit: return SayHit(detail);
                 case Setting:   // "difficulty: HardSurvival"
                 {
                     int at = detail.IndexOf(": ", StringComparison.Ordinal);
@@ -213,7 +214,25 @@ namespace ForestOverlay.Data
             return ItemWords.Split(detail).Replace("azeebo", "azebo");
         }
 
-        // The killed enemy's object (docs/game-notes.md, the bodies' and the babies' names).
+        // One enemy's kind, or an attempt log's burst: "3 hits (regularMale, creepyFat)" -> "3 hits (Cannibal, Cowman)".
+        private static string SayHit(string detail)
+        {
+            int from = detail.IndexOf(" (", StringComparison.Ordinal);
+            if (!char.IsDigit(detail[0])) return SayEnemy(detail);
+            if (from < 0 || detail[detail.Length - 1] != ')') return detail;
+            string[] kinds = detail.Substring(from + 2, detail.Length - from - 3).Split(',');
+            List<string> said = new List<string>();
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                string one = SayEnemy(kinds[i].Trim());
+                if (!said.Contains(one)) said.Add(one);
+            }
+            return detail.Substring(0, from + 2) + string.Join(", ", said.ToArray()) + ")";
+        }
+
+        // The killed enemy's object (docs/game-notes.md, the bodies' and the babies' names), or the kind the game
+        // gives with a hit (EnemyType: regularMale, creepySpiderLady, creepyFat, creepyBaby, read live 2026-12-24).
+        // A cannibal is no more than that: the game's kind of one can be left over from another (game-notes, *Cannibal kinds*).
         private static string SayEnemy(string name)
         {
             string n = name.ToLowerInvariant();
@@ -222,10 +241,11 @@ namespace ForestOverlay.Data
             if (n.IndexOf("creepy", StringComparison.Ordinal) >= 0)
             {
                 if (n.IndexOf("fat", StringComparison.Ordinal) >= 0) return "Cowman";
-                if (n.IndexOf("female", StringComparison.Ordinal) >= 0) return "Virginia";
-                if (n.IndexOf("male", StringComparison.Ordinal) >= 0) return "Armsy";
+                if (n.IndexOf("female", StringComparison.Ordinal) >= 0 || n.IndexOf("spider", StringComparison.Ordinal) >= 0) return "Virginia";
+                if (n.IndexOf("male", StringComparison.Ordinal) >= 0 || n.IndexOf("armsy", StringComparison.Ordinal) >= 0) return "Armsy";
+                return ItemWords.Split(name);
             }
-            if (n.StartsWith("mutant_male", StringComparison.Ordinal) || n.StartsWith("mutant_female", StringComparison.Ordinal)) return "Cannibal";
+            if (n.IndexOf("male", StringComparison.Ordinal) >= 0) return "Cannibal";   // "female" too
             return ItemWords.Split(name);
         }
 

@@ -76,6 +76,8 @@ namespace ForestOverlay.Data
             if (say.Length == 0) return label;
             // "Crafted axe" is the item's name: not "Crafted crafted axe".
             if (say.StartsWith(label + " ", StringComparison.OrdinalIgnoreCase)) return say;
+            // "Hit by cannibal", not "Hit by an enemy cannibal".
+            if (kind == RunAudit.Hit) label = "Hit by";
             return label + " " + say.ToLowerInvariant();
         }
 

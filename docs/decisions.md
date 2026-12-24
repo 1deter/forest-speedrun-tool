@@ -3362,7 +3362,9 @@ stood, walked and ran. Build choices of the thread, open to change:
   thread, 2026-12-24, T-2310; the bar said "Crafted axecrafted"): `RunAudit.Say`, at every
   place that shows one, the website's too, so older runs read right. Items by
   `ItemWords`, as everywhere else; buildings, story and settings split into words;
-  an enemy by what its object is called ("Cannibal", "Armsy", "Virginia", "Cowman").
+  an enemy by what its object is called ("Cannibal", "Armsy", "Virginia", "Cowman"),
+  one that hits the runner by the game's kind, in the same names (T-2329; every run records it since,
+  only the attempt log had it before).
 
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 
