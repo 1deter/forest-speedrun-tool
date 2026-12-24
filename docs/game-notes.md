@@ -5238,7 +5238,7 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
 - A `SheenBillboard` sets no size, turn or material of its own: all corners of its quad lie at one
   point and the shader sizes it from the global vector `_SheenGlobals`, which
-  `SheenBillboardSettings.Update` sets every frame. What else the shader uses is not known (I-1197).
+  `SheenBillboardSettings.Update` sets every frame. What else the shader uses is not known.
 - The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
   in the building, with no key at it (seen in game 2026-12-23).
 - A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`
