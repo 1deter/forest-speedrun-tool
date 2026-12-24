@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             _s = new CommandSession(ctx.Commands.Reader) { KeyOf = KeyOf };
             _window = Host.Find<MainWindowModule>();
+            ctx.Commands.CloseLine = delegate { if (PanelOpen) TogglePanel(); };
             ctx.Commands.Add(this, 10, new CommandDef
             {
                 Name = "open", Does = "Open a menu tab or page", Keywords = "tab menu page", Examples = new[] { "open settings", "open settings keys" },
@@ -91,6 +92,7 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            if (_enterDown && !Input.GetKey(KeyCode.Return) && !Input.GetKey(KeyCode.KeypadEnter)) _enterDown = false;
             if (PanelOpen)
             {
                 // the menu opened over it (F2, a notice's key): one of the two has the keys
@@ -159,7 +161,7 @@ namespace ForestOverlay.Modules
         private CommandOutcome Open(IList<string> a)
         {
             if (_window == null) return CommandOutcome.Not("TAB NOT OPENED", "no menu");
-            if (PanelOpen) TogglePanel();   // Shift + Enter: the tab takes the screen, whether the menu was open or not
+            Ctx.Commands.CloseLine();   // Shift + Enter: the tab takes the screen, whether the menu was open or not
             if (a[0] == EditHud) { _window.BeginHudEdit(); return CommandOutcome.Quiet; }
             List<OverlayModule> tabs = Host.Tabs();
             for (int i = 0; i < tabs.Count; i++)
@@ -316,7 +318,7 @@ namespace ForestOverlay.Modules
             {
                 case KeyCode.Escape: if (!_s.Escape()) TogglePanel(); return;
                 case KeyCode.Return:
-                case KeyCode.KeypadEnter: Enter(e.shift); return;
+                case KeyCode.KeypadEnter: if (!_enterDown) { _enterDown = true; Enter(e.shift); } return;
                 case KeyCode.Tab: _s.Accept(); return;
                 case KeyCode.UpArrow: _s.Move(-1); return;
                 case KeyCode.DownArrow: _s.Move(1); return;
@@ -336,6 +338,9 @@ namespace ForestOverlay.Modules
             }
             if (c >= ' ') _s.Type(c.ToString());
         }
+
+        // Windows repeats a held key: a held Enter is one, never the second a wiping command waits for.
+        private bool _enterDown;
 
         private void Enter(bool stay)
         {

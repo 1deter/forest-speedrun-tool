@@ -403,7 +403,7 @@ namespace ForestOverlay.Modules
                 Segment e = _sorted[i];
 
                 if (SegmentLibrary.IsCommunity(e) != online) continue;   // LOCAL and ONLINE are two lists
-                bool full = !online && !string.IsNullOrEmpty(e.RunCategory) && IsRunSpot(e);
+                bool full = !online && IsFullRun(e);
                 if (full != (pass == 0)) continue;
                 string group = full ? FullRunsGroup : e.Category;
                 _pageSpots++;
@@ -2229,7 +2229,7 @@ namespace ForestOverlay.Modules
             // way to restart without its category (a plain spot only teleports), so that
             // copy keeps the category and stays a full run, which the Edit frame never
             // offers On the site either.
-            bool srcFull = !SegmentLibrary.IsCommunity(src) && !string.IsNullOrEmpty(src.RunCategory) && IsRunSpot(src);
+            bool srcFull = IsFullRun(src);
             SpotStart.MarkCopy(s, src, srcFull);
             s.NewGameDifficulty = src.NewGameDifficulty;
             s.NewGameSpawn = src.NewGameSpawn;
@@ -2673,7 +2673,10 @@ namespace ForestOverlay.Modules
 
         // The state includes where you stand, so the spawn moves here too -
         // a restart then restores and teleports to the same place.
-        private void CaptureStartNow(Segment s)
+        private void CaptureStartNow(Segment s) { CaptureStartNow(s, null); }
+
+        /// `done`: null, or why it was not saved.
+        private void CaptureStartNow(Segment s, Action<string> done)
         {
             if (!ReferenceEquals(s, _selected) && !_library.All.Contains(s)) return;   // deleted since the ask
             bool hadStart = s.HasSpawn && _savestates.HasStartState(s);   // a spot with no start keeps the new place
@@ -2692,7 +2695,7 @@ namespace ForestOverlay.Modules
             _savestates.CaptureStartState(s, delegate(string error)
             {
                 RefreshStartStateLabel(s);
-                if (error != null && !hadStart) { StartStatus("Not saved: " + error); return; }
+                if (error != null && !hadStart) { StartStatus("Not saved: " + error); if (done != null) done(error); return; }
                 if (error != null)
                 {
                     // The start is still the old one, so its place is too: a restart restores the
@@ -2703,11 +2706,14 @@ namespace ForestOverlay.Modules
                     s.Cave = cave;
                     Touch(s);
                     StartStatus("Not saved: " + error);
+                    if (done != null) done(error);
                     return;
                 }
 
                 Touch(s);
-                StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1068)
+                string unsaved = SaveStartStateChange(s);
+                StartStatus(unsaved);   // the Start row's word changes; only a failure is said (T-1068)
+                if (done != null) done(unsaved);
             });
         }
 

@@ -66,6 +66,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            DeclareCommands(ctx.Commands);
 
             _checker = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
             _packFetch = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
@@ -158,6 +159,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RefreshView();
+            TickEnter();
             LookAtRelaunch();
 
             // A release caught mid-publish has no DLL yet; ask again rather
@@ -286,6 +288,54 @@ namespace ForestOverlay.Modules
         }
 
         // ---- The one action (ENTER or a click) ----
+
+        // The command line's `update` and `tool` (T-2198): the tab with its question open; the runner answers it there.
+        private void DeclareCommands(CommandSet set)
+        {
+            set.Add(this, 170, new CommandDef
+            {
+                Name = "update", Does = "Look for an update, or install it", Keywords = "version download restart check new",
+                Run = delegate
+                {
+                    if (_switching) return CommandOutcome.Not("UPDATES NOT OPENED", "it is switching");
+                    ToTab();
+                    if (_line.Action == UpdateAction.Check) DoAction("typed");   // it asks nothing
+                    else if (_line.Action == UpdateAction.Restart) OpenRestartBox();
+                    return CommandOutcome.Quiet;
+                },
+            });
+            set.Add(this, 171, new CommandDef
+            {
+                Name = "tool", Does = "Switch to the run or the practice tool", Keywords = "profile race official switch",
+                Args = delegate { return new List<CommandArg> { CommandArg.Words("run | practice", new[] { "run", "practice" }, RunToolLoaded ? "run" : "practice") }; },
+                Run = delegate(IList<string> a)
+                {
+                    const string not = "NOT SWITCHED";
+                    bool toRun = a[0] == "run";
+                    if (toRun == RunToolLoaded) return CommandOutcome.Not(not, "the " + a[0] + " tool is on");
+                    if (_switching) return CommandOutcome.Not(not, "it is switching");
+                    ToTab();
+                    if (toRun || !PackNotLoaded()) OpenSwitch();   // else the tab says why it is not offered
+                    return CommandOutcome.Quiet;
+                },
+            });
+        }
+
+        private void ToTab()
+        {
+            Ctx.Commands.CloseLine();
+            _enterDown = true;
+            if (_confirmSwitch && !_switching) CloseSwitch("typed");   // another question may be open there
+            OpenMyTab();
+        }
+
+        // The Enter that ran the line may still be held: Windows repeats it, and it is no answer here.
+        private bool _enterDown;
+        private void TickEnter()
+        {
+            if (!TabShowing) _enterDown = true;
+            else if (!Input.GetKey(KeyCode.Return) && !Input.GetKey(KeyCode.KeypadEnter)) _enterDown = false;
+        }
 
         private void DoAction(string by)
         {
@@ -483,7 +533,7 @@ namespace ForestOverlay.Modules
             _boxGo.text = RestartGo.text;
             _boxLinesForW = -1f;
             _confirmSwitch = true;
-            Ctx.Log.LogInfo("Update: restart box opened, a run or the timer is going.");
+            Ctx.Log.LogInfo("Update: restart box opened" + (RunGoing ? ", a run or the timer is going." : "."));
         }
 
         // The box's ENTER / click.
@@ -595,6 +645,7 @@ namespace ForestOverlay.Modules
             // a text box elsewhere keeps its keys
             if (GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().Length > 0) return;
             e.Use();
+            if (_enterDown) return;
             if (_confirmSwitch) { if (!_switching) BoxGoes("Enter"); return; }
             DoAction("Enter");
         }
