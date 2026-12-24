@@ -223,6 +223,7 @@ namespace ForestOverlay.Modules
             _aerial.PlayerPosition = () => Ctx.Player.Found ? Ctx.Player.Transform.position : Vector3.zero;
             _aerial.MovePlayer = to =>
             {
+                CaveDoorWalk.End(Ctx.Bridge);
                 Ctx.Bridge.SyncCaveState(to);
                 // As Go and the bridge's tp: the endgame's area and flags (and a ride)
                 // outlive a plain move (gotcha 34).

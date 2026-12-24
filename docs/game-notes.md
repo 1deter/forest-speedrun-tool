@@ -7491,6 +7491,36 @@ every crawl / swim entrance; `activateCave` needs the look raycast -
 `set <trigger> activateCave.enabled true` + `press Take` drives one). Falling through the terrain from there is
 `InACave`'s terrain collision being ignored.
 
+**The walk through a cave door** (IL, 2026-12-24, I-1170; dump in
+`tasks/notes/pc-2026-12-24-tester-1cx` at 9cca607d4). `activateCave.Update`
+on Take: `SetCurrentCave(CaveNum)`, `enterCave(enterPos)` / `exitCave(exitPos)`,
+and on itself `disable-` / `enableCaveBlackRoutine`. `playerEnterCaveAction`
+starts `doCave` on itself:
+- `$PC` 0: `enteringACave`, FSM `noControl`, controller and both rotators off,
+  body and head colliders triggers, `lockGravity`, `useRootMotion`, `onRope`,
+  **`Transform.parent = posGo`** at local (0, 0.02, 0); weapon memorized and
+  stashed (not in a swim); `enterCaveInt` 1 in / 2 out; layer weights 1 to 4 to 0;
+  `Invoke("resetCaveParams", 2.4)` (`enterCaveInt` 0). Swim: `smoothLock`,
+  `Buoyancy.ignoreOceanTriggers = enter`, layer 2 at 1.
+- 1 s (swim 2.5 s), the loading line, 0.5 s, then `InACave` / `NotInACave`;
+  waits for layer 0 or 2 tagged `enterCave`; `$PC` 5 holds the body to the
+  animation while it stays tagged.
+- The let-go (IL_0733 on) undoes it and returns false, but for: the stashed
+  weapon, `enterCaveInt` (the Invoke's), layers 2 and 3, and in a swim layers 1
+  and 4, `smoothLock` and `ignoreOceanTriggers`. A door with
+  `ignoreLightingSwitch` opens in either cave state and never sends
+  `InACave` / `NotInACave`. At `$PC` 5 the tags tested are the KEPT ones (`layer0`,
+  `<layer2>__0`), read before the yield: with both cleared the next `MoveNext`
+  is the let-go and nothing else. `Game/CaveDoorWalk` ends a walk that way.
+- Nothing else ends it. `exitClimbMode` (`onRope` is true, so the rope's exit
+  answers) undoes part and leaves the coroutine and the parent.
+- **While the parent stands**, a position written as local (the save's) lands
+  that far from the entrance. Two exceptions follow from it:
+  `exitClimb.OnTriggerStay` reads `other.transform.root`'s inventory (the root
+  is the entrance: null); `CaveMapDrawer.Update` on the surface past the
+  end of the map in x (clamped to the grid's end, by the IL) reveals row -1, a
+  negative index for `RevealMapRoutine`.
+
 **Axe / wall clips and log boosts** (not read in depth). Both look like
 PhysX depenetration: the capsule grows back from crouch
 (`DisableCrouch` / `ScaleCapsuleForCrouching`) or is squeezed by a log wall,

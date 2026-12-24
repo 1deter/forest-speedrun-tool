@@ -127,6 +127,8 @@ namespace ForestOverlay.Modules
             List<int> hands = _bridge.HeldAndWorn();
             if (hands == null) return null;
             if (BookClose.IsOpen()) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
+            // A cave door's walk has put the weapon away the same way (the right hand alone).
+            else if (CaveDoorWalk.OnFoot) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
             return hands;
         }
 
@@ -1013,6 +1015,9 @@ namespace ForestOverlay.Modules
         {
             if (_busy) { if (after != null) after("a savestate action is still running"); return; }
             if (RefusedAtTitle("restore", after)) return;
+            // A cave door walking the player through carried on after it and threw them out (I-1170).
+            string door = CaveDoorWalk.End(Ctx.Bridge);
+            if (door.Length > 0) Ctx.Log.LogInfo("Savestate restore " + what + ": " + door + ".");
             // The game's own death in progress: its timers and cutscenes
             // carried on through the restore - the menu, the capture, the
             // hanging rope (runner maks, T-0248). Ended first; one that
@@ -3116,6 +3121,8 @@ namespace ForestOverlay.Modules
             // door) is replayed by the restore; a teleport cannot.
             if (f.CutsceneAt >= 0f) return "its start state was captured in a cutscene";
             if (!_player.Has) return "the player's state was not taken";
+            // The door has already told the game another cave, which the start state's file puts right.
+            if (CaveDoorWalk.On) return "a cave door was walking the player through";
 
             // A replay ends before this touches the world, as for a restore: it puts back the lifts it moved (T-1368).
             ReplayEnemies.StateRestored();

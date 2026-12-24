@@ -142,6 +142,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerTeleport.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RideTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RopeTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CaveDoorWalk.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneCache.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SetupHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LoadStep.cs" />

@@ -326,7 +326,9 @@ namespace ForestOverlay.Modules
             if (a.Count > 3 && !BridgeCommand.TryParseFloat(a[3], out yaw)) return "yaw must be a number";
 
             Vector3 to = new Vector3(x, y, z);
+            string door = CaveDoorWalk.End(Ctx.Bridge);
             string cave = Ctx.Bridge.SyncCaveState(to);
+            if (door.Length > 0) cave = door + (cave.Length > 0 ? ", " + cave : "");
             // As Go: the endgame's area and flags outlive leaving it.
             if (_areas == null) _areas = new AreaKeeper(Ctx.Log);
             string area = _areas.ForTeleport(to);
