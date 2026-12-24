@@ -173,6 +173,15 @@ namespace ForestOverlay.Data
             return most < 0 ? 0f : views[most];
         }
 
+        /// What the game's blood effect draws of `blood` once it has caught up with it (game-notes, *The blood
+        /// overlay*): `lowest` is its least amount, `clear` to `full` the strength it goes between.
+        public static float BloodDrawn(float blood, float lowest, float clear, float full)
+        {
+            float b = Math.Min(1f, Math.Max(0f, blood));
+            b = lowest + b * (1f - lowest);
+            return Math.Min(1f, Math.Max(0f, clear + b * (full - clear)));
+        }
+
         /// The field of view for a watcher whose own is `own`, where the runner's was `view` and
         /// normally `normal`. The runner's zoom is kept, not their setting: twice as large there is
         /// twice as large here. `menu` 0..1: the book is open, which the game shows at a view of its

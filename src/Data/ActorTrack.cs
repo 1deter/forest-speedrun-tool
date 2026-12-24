@@ -15,13 +15,14 @@ namespace ForestOverlay.Data
     }
 
     /// Something about an actor at T: its health (Value), its animator's
-    /// speed (Value = speed x 1000), dead, gone.
+    /// speed (Value = speed x 1000), dead, gone, flames on its body (Value 1 = burning, 0 = out).
     public struct ActorMark
     {
         public const string Health = "hp";
         public const string Speed = "speed";
         public const string Dead = "dead";
         public const string Gone = "gone";
+        public const string Fire = "fire";
 
         public float T;
         public string What;
@@ -66,6 +67,8 @@ namespace ForestOverlay.Data
         public string Look = "";
         public Vector3 P;
         public int Health = NoHealth;
+        /// Flames on its body now: the game's own flame object exists (it outlives the burn by 7 s on a cannibal).
+        public bool Burning;
         /// Animator.speed (a cannibal's was 1.2, PC 2026-12-22): the
         /// playback needs it to replay a crossfade at the right length.
         public float Speed = 1f;
@@ -113,6 +116,7 @@ namespace ForestOverlay.Data
         internal float Prev2T = -1f;
         internal bool PrevLate;       // the last reading came after a gap over LongGap
         internal int LastHealth = ActorSample.NoHealth;
+        internal bool LastBurning;
         internal int LastSpeed = 1000;
         internal string LastLook;
         internal bool Dead;
@@ -171,6 +175,15 @@ namespace ForestOverlay.Data
             for (int i = 0; i < Marks.Count && Marks[i].T <= t; i++)
                 if (Marks[i].What == ActorMark.Speed) speed = Marks[i].Value / 1000f;
             return speed;
+        }
+
+        /// Flames on its body at t (the last fire mark at or before; none = not burning).
+        public bool BurningAt(float t)
+        {
+            bool on = false;
+            for (int i = 0; i < Marks.Count && Marks[i].T <= t; i++)
+                if (Marks[i].What == ActorMark.Fire) on = Marks[i].Value != 0;
+            return on;
         }
 
         /// Its health at t (the last reading at or before); false = none read.
@@ -468,6 +481,7 @@ namespace ForestOverlay.Data
                     }
                     int speed = (int)Math.Round(s.Speed * 1000f);
                     if (speed != a.LastSpeed) { a.LastSpeed = speed; Mark(a, t, ActorMark.Speed, speed); }
+                    if (s.Burning != a.LastBurning) { a.LastBurning = s.Burning; Mark(a, t, ActorMark.Fire, s.Burning ? 1 : 0); }
                     if (s.Health != ActorSample.NoHealth && s.Health != a.LastHealth)
                     {
                         a.LastHealth = s.Health;

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-349 prefixes from 1857 log calls.
+349 prefixes from 1870 log calls.
 
 ## `ActionRecorder`
 
@@ -604,6 +604,8 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: PlayerStats.HealthChange(float) not found - noclip and replays use god mode, which refills health.`
 - warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
+- warning `DeathHooks: PlayerStats.Update or BleedBehavior.BloodAmount not found - thirst still reddens the screen in noclip or a replay.`
+- warning `DeathHooks: PlayerStats.hitFromEnemy not found - a cannibal's hit in noclip or a replay still bloodies the player's skin.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
 - warning `DeathHooks: landing hook unavailable: <ex.Message>`
@@ -2011,7 +2013,7 @@ Written by PlayerTeleport.cs; warning.
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
 Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Times.cs, PracticeModule.cs, PracticeRunModule.Edit.cs; info / warning.
 
-- info `Practice: '<s.Id>' renamed to '<set>'.`
+- info `Practice: '<s.Id>' renamed to '<name>'.`
 - info `Practice: '<title>' answered BACK, nothing changed.`
 - info `Practice: <row> is <..> on '<s.Name>'.`
 - info `Practice: <row> is <word> on '<ask.Name>', its zone replaced.`
@@ -2257,11 +2259,13 @@ Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info 
 ## `Replay actors`
 
 Meaning: Recording the cannibals and animals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out or left in (and why), and that they are allowed again when it ends.
-Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
+Written by ActorCast.cs, ActorFire.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
+- info `Replay actors: reading fire - cannibals:<..> animals:<..>.`
 - warning `Replay actors: <Status>.`
 - info `Replay actors: <_gooseCtrls.Length> goose flock(s) found in this level.`
+- info `Replay actors: a burning body is followed (<s.S.Kind>, <s.Fires.Length> fire marker(s)); its flames are recorded.`
 - warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
 - warning `Replay actors: birds and geese could not be bound: <e.Message>`
@@ -2272,6 +2276,7 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- warning `Replay actors: <ActorFlames.Failures> flame(s) on a burning copy could not be shown (the last: <ActorFlames.LastFailure>).`
 - info `Replay actors: <ActorReplica.TintsRewritten> copy tint(s) read back off after SetVector and were written as a colour (T-1342's guard acted).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
 - info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
@@ -2292,6 +2297,7 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - warning `Replay bodies: '<b.Kind>' could not be read on: <..>: <e.Message>`
 - warning `Replay bodies: <MaxBodies> lay here before the run, <_missed> more are not in the replay.`
 - warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
+- info `Replay bodies: a body took over a burning one's flames ('<b.Kind>', <name> on <..>); they are recorded.`
 - info `Replay bodies: watching - <Status>.`
 - warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
 - info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
@@ -2341,6 +2347,7 @@ Meaning: The replay camera: on (which run, how many samples), off and why, or a 
 Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, RunTimerModule.Actors.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
+- info `Replay camera: <note>, the runner back at the door, <..>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
 - info `Replay camera: off - <why>, at <..> s.`
@@ -2472,6 +2479,7 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, <why>.`
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the looks its items can have were not all read, <..>: <e.Message>`
+- warning `Replay inventory: the runner's blood is not drawn over it, <..>: <e.Message>`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
 - warning `Replay inventory: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
@@ -2534,6 +2542,7 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 - warning `Replay prompts: <what>.`
 - warning `Replay prompts: not shown, not found in the game: <..><_missing>.`
 - warning `Replay prompts: not shown, the game has no icon to copy here.`
+- info `Replay prompts: the game has more than one material '<p.Material>'; one of them is shown.`
 - info `Replay prompts: <Status>.`
 - info `Replay prompts: <t.Name>.<name> is <..>, left out.`
 - warning `Replay prompts: one could not be read: <..>: <e.Message>`
@@ -2615,8 +2624,11 @@ Written by ThrowWatch.cs; info / warning.
 ## `Replay world`
 
 Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
-Written by StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay world: bushes stay upright round the runner, <..>: <e.Message>`
+- warning `Replay world: bushes stay upright round the runner, touchBendingPlayerListener is not as expected.`
+- info `Replay world: WATCH searches the scene, 9 ms each, for want of<searched>.`
 - warning `Replay world: some of the watcher's own things run on under a replay, <..>: <e.Message>`
 - warning `Replay world: some of the watcher's own things run on under a replay, not found:<missing>.`
 - info `Replay world: the watcher's own stood still for <..> s of the game's time, <_foods.Count> on a fire or rack, <_effigies.Count> effigies, <late> call(s) put off.`
@@ -3120,6 +3132,7 @@ Written by LogStore.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `Savestate restore <what> in place: starting.`
 - warning `Savestate restore <what>: <death> - a Full load instead.`
 - info `Savestate restore <what>: <death>.`
+- info `Savestate restore <what>: <door>.`
 - info `Savestate restore <what>: <n> world pickup(s) not at capture (<sb>) - moved, or new since the capture.`
 - info `Savestate restore <what>: <note>.`
 - info `Savestate restore <what>: <slotNote>.`
@@ -3681,7 +3694,7 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - info `Update: download v<_checker.LatestVersion> (<by><..>).`
 - info `Update: relaunch route - <..>`
 - info `Update: restart box closed (<by>), nothing changed.`
-- info `Update: restart box opened, a run or the timer is going.`
+- info `Update: restart box opened<..>`
 - warning `Update: restart failed - <ex.Message>`
 - info `Update: restarting the game to install v<_checker.LatestVersion> (<by>).`
 

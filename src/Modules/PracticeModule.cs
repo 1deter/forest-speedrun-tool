@@ -359,6 +359,7 @@ namespace ForestOverlay.Modules
             UpdatePreview();
             TickEdit();
             TickOnline();
+            TickOnlineCommands();
 
             if (_regroupAt > 0f && Time.realtimeSinceStartup >= _regroupAt)
             {
@@ -402,7 +403,7 @@ namespace ForestOverlay.Modules
                 Segment e = _sorted[i];
 
                 if (SegmentLibrary.IsCommunity(e) != online) continue;   // LOCAL and ONLINE are two lists
-                bool full = !online && !string.IsNullOrEmpty(e.RunCategory) && IsRunSpot(e);
+                bool full = !online && IsFullRun(e);
                 if (full != (pass == 0)) continue;
                 string group = full ? FullRunsGroup : e.Category;
                 _pageSpots++;
@@ -932,10 +933,13 @@ namespace ForestOverlay.Modules
             string menu = onlyMove ? "" : MenuClose.IfOpen();
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
 
+            // First: a cave door walking the player through holds and moves them until it is done (I-1170).
+            string door = CaveDoorWalk.End(Ctx.Bridge);
             // Before moving, as the game's own Goto does: a spot inside a
             // cave needs the cave state (no terrain collision, cave
             // lighting), or you arrive under the terrain in the dark.
             cave = Ctx.Player.Found && syncCave ? Ctx.Bridge.SyncCaveState(to) : "";
+            if (door.Length > 0) cave = door + (cave.Length > 0 ? ", " + cave : "");
             // The endgame's area and overlook flag (the red elevator's ride)
             // outlive leaving the endgame (AreaKeeper). A restore sets its own.
             string area = syncCave ? _areas.ForTeleport(to) : "";
@@ -2225,7 +2229,7 @@ namespace ForestOverlay.Modules
             // way to restart without its category (a plain spot only teleports), so that
             // copy keeps the category and stays a full run, which the Edit frame never
             // offers On the site either.
-            bool srcFull = !SegmentLibrary.IsCommunity(src) && !string.IsNullOrEmpty(src.RunCategory) && IsRunSpot(src);
+            bool srcFull = IsFullRun(src);
             SpotStart.MarkCopy(s, src, srcFull);
             s.NewGameDifficulty = src.NewGameDifficulty;
             s.NewGameSpawn = src.NewGameSpawn;
@@ -2669,7 +2673,10 @@ namespace ForestOverlay.Modules
 
         // The state includes where you stand, so the spawn moves here too -
         // a restart then restores and teleports to the same place.
-        private void CaptureStartNow(Segment s)
+        private void CaptureStartNow(Segment s) { CaptureStartNow(s, null); }
+
+        /// `done`: null, or why it was not saved.
+        private void CaptureStartNow(Segment s, Action<string> done)
         {
             if (!ReferenceEquals(s, _selected) && !_library.All.Contains(s)) return;   // deleted since the ask
             bool hadStart = s.HasSpawn && _savestates.HasStartState(s);   // a spot with no start keeps the new place
@@ -2688,7 +2695,7 @@ namespace ForestOverlay.Modules
             _savestates.CaptureStartState(s, delegate(string error)
             {
                 RefreshStartStateLabel(s);
-                if (error != null && !hadStart) { StartStatus("Not saved: " + error); return; }
+                if (error != null && !hadStart) { StartStatus("Not saved: " + error); if (done != null) done(error); return; }
                 if (error != null)
                 {
                     // The start is still the old one, so its place is too: a restart restores the
@@ -2699,11 +2706,14 @@ namespace ForestOverlay.Modules
                     s.Cave = cave;
                     Touch(s);
                     StartStatus("Not saved: " + error);
+                    if (done != null) done(error);
                     return;
                 }
 
                 Touch(s);
-                StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1068)
+                string unsaved = SaveStartStateChange(s);
+                StartStatus(unsaved);   // the Start row's word changes; only a failure is said (T-1068)
+                if (done != null) done(unsaved);
             });
         }
 
@@ -2791,8 +2801,16 @@ namespace ForestOverlay.Modules
         /// own (named, as an export does) for the website.
         private void UploadSaved(Segment s)
         {
+            string said;
+            UploadSaved(s, out said);
+            _shareStatus.text = said;
+        }
+
+        /// False: nothing was queued, `said` is why.
+        private bool UploadSaved(Segment s, out string said)
+        {
             FlushAutosave();
-            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return; }
+            if (_unsaved.Contains(s) || !s.IsValid) { said = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return false; }
             string id, name;
             OwnRunner(out id, out name);
             string previous = PreviousRunner();
@@ -2802,12 +2820,14 @@ namespace ForestOverlay.Modules
                 if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), id, previous))
                     mine.Add(AttemptFormat.WithRunner(AttemptOwners.Restamp(texts[i], previous, id), id, name));
             _shareFor = s; _shareForId = s.Id;
-            string said = _upload.EnqueueSavedFor(s, mine);
-            _shareStatus.text = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            said = _upload.EnqueueSavedFor(s, mine);
+            said = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            _shareStatus.text = said;
             _sitePending = _upload.PendingFor(s.Id);
-            _shareQueued = _sitePending > 0 ? _shareStatus.text : null;   // a refusal queued nothing and stays
+            _shareQueued = _sitePending > 0 ? said : null;   // a refusal queued nothing and stays
             _siteNext = 0f;
             _siteCountNext = 0f;
+            return s.IsTimed && mine.Count > 0;
         }
 
         private const string DeleteSitePrompt = "The spot and all its runs there. The local spot stays.";

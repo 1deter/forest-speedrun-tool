@@ -1046,19 +1046,22 @@ namespace ForestOverlay.Modules
         /// Asks the site to remove a spot - only its owner's token can
         /// (the runner who first uploaded on it). Its queued uploads go with
         /// it; a refusal keeps them.
-        public void DeleteFromSite(string segmentId, Action<string> report)
+        public void DeleteFromSite(string segmentId, Action<string> report) { DeleteFromSite(segmentId, report, null); }
+
+        /// `done`: after the last report, true when the spot is not on the website (any more).
+        public void DeleteFromSite(string segmentId, Action<string> report, Action<bool> done)
         {
-            if (_deleting) { report("Still deleting."); return; }
-            if (string.IsNullOrEmpty(_token.Value)) { report("Not on the website."); return; }
+            if (_deleting) { report("Still deleting."); if (done != null) done(false); return; }
+            if (string.IsNullOrEmpty(_token.Value)) { report("Not on the website."); if (done != null) done(true); return; }
             _deleting = true;
             report("Deleting...");
-            Ctx.Runner.StartCoroutine(SendDelete(segmentId, report));
+            Ctx.Runner.StartCoroutine(SendDelete(segmentId, report, done));
         }
 
         /// A spot is off the website (its id): what shows it lets go.
         public Action<string> SpotGone;
 
-        private IEnumerator SendDelete(string segmentId, Action<string> report)
+        private IEnumerator SendDelete(string segmentId, Action<string> report, Action<bool> done)
         {
             while (_busy) yield return null;   // a send on its way could bring it back; the others wait (Tick)
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
@@ -1074,6 +1077,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Delete: '" + segmentId + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
                             (dropped > 0 ? ", " + dropped + " queued file(s) dropped" : "") + ": " + text);
             if (gone && SpotGone != null) SpotGone(segmentId);
+            if (done != null) done(gone);
         }
 
         /// Deletes the queued upload files of one segment; how many.

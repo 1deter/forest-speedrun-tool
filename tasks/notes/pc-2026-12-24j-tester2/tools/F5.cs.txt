@@ -1,0 +1,16 @@
+using System; using System.Collections.Generic; using System.Reflection; using System.Text; using UnityEngine; using ForestOverlay.Game;
+public static class Fp5 {
+  const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+  public static object G(object o,string n){ if(o==null) return null; Type t=o as Type; object i=t!=null?null:o; if(t==null) t=o.GetType(); for(;t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null) return f.GetValue(i); var p=t.GetProperty(n,B); if(p!=null) return p.GetValue(i,null);} return null; }
+  public static Type T(string n){ return GameBridge.FindGameType(n); }
+  static object mod;
+  public static string Clock(){ if(mod==null) foreach(var c in UnityEngine.Object.FindObjectsOfType<MonoBehaviour>()) if(c.GetType().Name=="OverlayPlugin") foreach(var m in (System.Collections.IEnumerable)G(G(c,"_host"),"_modules")) if(G(m,"_camOn")!=null&&G(m,"_timer")!=null) mod=m;
+    if((bool)G(mod,"_camOn")) return "R "+((float)G(G(mod,"_clock"),"T")).ToString("0.000"); return "L "+((float)G(G(G(G(mod,"_timer"),"Run"),"Recorder"),"Elapsed")).ToString("0.000"); }
+  static object St(){ return G(T("TheForest.Utils.LocalPlayer"),"Stats"); }
+  public static string Blood(){ var t=T("BleedBehavior"); var s=new StringBuilder(Clock()+" B "+((float)G(t,"BloodAmount")).ToString("0.0000")+" hp "+((float)G(St(),"Health")).ToString("0.0")+" th "+((float)G(St(),"Thirst")).ToString("0.00"));
+    foreach(MonoBehaviour b in Resources.FindObjectsOfTypeAll(t)) if(b.gameObject.scene.IsValid()) s.Append(" | "+b.name+(b.isActiveAndEnabled?" on ":" off ")+((float)G(b,"prevBloodAmount")).ToString("0.0000")); return s.ToString(); }
+  public static string Skin(){ var s=new StringBuilder(); var r=G(St(),"MyBody") as Renderer; if(r==null) return "FAIL body"; var p=new MaterialPropertyBlock(); r.GetPropertyBlock(p); for(int i=1;i<5;i++) s.Append(p.GetFloat("_Damage"+i).ToString("0.000")+" "); return s+"armor "+G(St(),"Armor")+" hp "+G(St(),"Health")+" "+r.name; }
+  public static string Rec(string f,float e){ Stop(); var c=new GameObject("Fp5Rec").AddComponent<Fp5Rec>(); c.F=f; c.E=e; System.IO.File.WriteAllText(f,""); return "ok"; }
+  public static string Stop(){ foreach(var g in UnityEngine.Object.FindObjectsOfType<Fp5Rec>()) UnityEngine.Object.DestroyImmediate(g.gameObject); return "stopped"; }
+}
+public class Fp5Rec:MonoBehaviour { public string F; public float E; float next; void LateUpdate(){ if(Time.unscaledTime<next) return; next=Time.unscaledTime+E; System.IO.File.AppendAllText(F,Fp5.Blood()+"\n"); } }

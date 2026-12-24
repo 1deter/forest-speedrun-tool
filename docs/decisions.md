@@ -2228,6 +2228,19 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   long the freeze can outlast the animation and run into time the player can
   move. It stays off in runs until the moderators have decided; the numbers
   for them: tasks/notes/T-1712-control.md.
+  Measured 2026-12-24 (v0.24.502 Dev, Cave 5 door, seconds from *Take* to
+  control, median of 5; the run timer shows the same):
+
+  | | The game's own | As shipped (T-1713, T-2090) | No clean-up (T-1712) |
+  |---|---|---|---|
+  | New game, no save loaded since the start | 6.100 | 6.069 | 6.036 |
+  | A save loaded once | 6.032 | 6.034 | 6.035 |
+  | Leaked, 9 full loads, freezes of about 1.5 s | 6.035 | 6.039 | 6.037 |
+
+  Only the first row is a real difference. Worked out, not measured: in a
+  leaked game control comes later from about 2.2 s a freeze with the game's
+  own two, 4.4 s as shipped. No switch for official runs alone is built (the
+  author: a hundredth per machine is no problem).
   The held map's fade without garbage (T-1711) ships on: it only makes no
   garbage, like the ocean's and the terrain's, and what is drawn is the
   same.
@@ -2899,6 +2912,40 @@ his to overturn.
     four, 0 where none was written, so older recordings come out clean
     too. Known: each change of them writes that actor's look again, and
     an actor keeps 1000 looks (32 until T-1233).
+  - **Flames on a burning body** (T-2270, 2026-12-24; the tester saw
+    burning cannibals without flames in the replay). Recorded as a mark
+    on the actor, `fire` 1 / 0: "a flame of the game's stands at one of
+    its fire markers" (`spawnParticleController.spawnedPrefab`), not
+    `onFire`, because a cannibal's flame outlives the burn by about 7 s.
+    On the copy: an instance of the same flame prefab (the marker's
+    `go`), stripped like a copy before it wakes (scripts, colliders,
+    bodies, sound sources: a script only switched off would still get
+    its Awake), under the copy's top object and moved to the marker's
+    place each frame as the game's flame is; particles and light only.
+    One that dies burning: T-2271 below. One flag an actor, not one a marker: the game lights
+    them together. The sound is left to the sound recorder. Cost: a few
+    field reads an actor a reading, markers found once when it is taken.
+  - **Flames on one that died burning** (T-2271, 2026-12-24; game-notes
+    *Flames at a death*). At the swap the game hangs the same flame
+    objects on bones of the dead body. The actor recorder remembers the
+    flame objects of every body it saw start to burn (`ActorFire.Live`);
+    the body recorder looks in a body's first 3 s whether one of them
+    has become its child, then only asks whether it is still there. In
+    the run: `cf|id|t|n|bone|flame|x y z|turn` when flame n comes
+    (place and turn against the nearest part above it that the recording
+    follows), `cf|id|t|n` when it goes; at most 8 a body. On the body's
+    copy: the same stripped flame as a living copy's, as a child of that
+    bone. By identity, not by a type or a name search, so an animal's
+    flame is recorded if the game lets it live through the swap and is
+    not if it destroys it there (expected: the marker's `animal` flag is
+    True live, T-0424, so an animal's body has no flames in the run
+    either). The flame takes the copy bone's size, none is recorded
+    (B2 asks). A still body over 12 m away is read twice a second, so
+    its flames can go out up to 0.5 s late.
+    Not covered: flames a bat's or bird's body lights by itself
+    (`setupCreepyFire.enableFire`), a body that burnt before the run
+    began, and flames left behind without a parent when the burn length
+    ended before the swap (they end with the living copy).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
@@ -3474,6 +3521,8 @@ a lake's water and the camera's shake and lean, when they change.
 - **FIRST PERSON** shows them as they were. **THIRD PERSON and FREE CAM** show a clear
   screen (builder's choice: they are nobody's eyes).
 - The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
+  Thirst no longer reddens their screen meanwhile (nor in noclip), and a paused or
+  jumped replay shows the blood of its moment, not of the one before (T-2252).
 - The lamp a dive switches on is the runner's too, at their eyes in every view, and the rebreather's
   mouthpiece it hangs on is seen in first person, as in the run. The watcher's own, still
   fading after a dive, is out of every view (tester, 2026-12-22: a whole replay went cyan).
@@ -3725,10 +3774,20 @@ finish counts as a new best.
   what takes the time of a frame is skipped (`Game/HeldSteps`); what goes by a kept
   moment has that moved along each frame, and what comes by an Invoke is put off by as
   long as the replay took (`Game/StandStill`, `Data/LateCalls`: how long an Invoke still
-  has can't be asked). Not held: the runner's own values (put back otherwise), a trap
+  has can't be asked). Which food, effigies and spawners there are is noted as the game
+  wakes them, so WATCH searches nothing (T-2154: three searches were 27 ms). Not held: the runner's own values (put back otherwise), a trap
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
+- **Bushes give way to the replay's runner through the game's own code** (T-2153,
+  I-1193): nothing is recorded, so old runs have it too. An object with a small trigger
+  and the game's `touchBendingPlayerListener` goes where the runner went
+  (`Game/BushVisitor`, `Data/BushWalk`), on the one layer that meets the bushes and hardly
+  anything else. A bush takes strength and direction once, as somebody comes in: after a
+  jump on the bar, or steps while paused, it leaves and comes in the way the run did; for
+  2 s a bush that comes up round it still gets that, as near views take up to a second
+  (lent for the physics step alone: a bush that lies goes by the speed of every frame). Paused, a bush
+  stays as it is until the replay plays: letting the world run for it would show.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
@@ -4179,13 +4238,13 @@ built for now". So it is in before 1.0.
 
 - **`/` is the command line**, the search menu there is. Its bind keeps the
   old search view's id, `panel.search`.
-- **The run file has open, set, do, compare, run, bind / unbind, alias /
-  unalias and help**: no practice command and no game console command (rule 12).
+- **The run file has open, set, hud, do, compare, run, bind / unbind, rebind,
+  alias / unalias, update, tool, reports and help**: no practice command and no game console command (rule 12).
 - **It is to have "full functionality of the tool via that command-line
   interface"**, for "quickly achieving things without navigating the UI" (the
   author, 2026-12-24). T-2192 lists what the tool does against what can be
-  typed (tasks/notes/T-2192.md) and adds the first part; what needs a choice
-  is in the inbox, I-1253 to I-1257.
+  typed (tasks/notes/T-2192.md) and adds the first part;
+  T-2194 to T-2198 add the rest of that table.
 
 The thread's own calls where the mock left it open, his to change:
 
@@ -4204,8 +4263,37 @@ The thread's own calls where the mock left it open, his to change:
   asked for restart or abort: the line was typed. What does nothing now says
   so ("no run is on"), where the key itself stays silent.
 - `open` also takes a page of Settings or Practice: `open settings keys`.
+- `hud <name> [on | off]` (T-2196) is Edit HUD's ticks: the timer, the finish
+  screen, the inputs, each value and item, and an item with no row yet is
+  added. Where a value stands and its text stay Edit HUD's.
+- `set feature <name>` is an OVERLAY FEATURES tick; "feature" in front, as the
+  bare name ("paint", "game") is a page's too.
+- `rebind <action> <key>` is a row of Settings > KEYS, a mode's keys with the
+  mode in front (`rebind replay pause p`); `none` clears it, `default` gives it
+  back. A key that is taken is given all the same and that is said, as the page
+  does; `bind`, which makes a new key, refuses one.
 - `savespot [name]`, `watch [spot]` (the best own run saved on this PC) and
   `compare <run>` (the page's own list) are the Practice page's by typing.
+- `run <category> [difficulty] [plane spawn]` (T-2194): the two its page has,
+  in either order; left out, each is what the page has picked. What is typed
+  becomes the page's pick, as a click there does.
+- `downloadspot`, `sendspot`, `removespot` and `deleteonline` (T-2195) are the
+  Practice page's DOWNLOAD, On the site, REMOVE and DELETE ONLINE. The last
+  three ask for Enter twice, and so never run from a key: sending too, though
+  the page's tick sends at once, as a typed line can be a slip. Two spots of one name have their id behind it.
+  The website's list is asked for when one of these is typed, not when the
+  line opens.
+- `edit`, `renamespot`, `duplicatespot`, `starthere`, `cleartimes` and
+  `deletespot` (T-2197) are a spot's simple changes; splits, the end and zones
+  stay on the EDIT page, which `edit <spot>` opens: they are placed by looking
+  at them. The last three ask for Enter twice; `cleartimes` and `deletespot`
+  want the spot named, as a blank one could be another than meant. (The
+  thread's call, 2026-12-24, agreed by the coordinator; the author's to change.)
+- `update`, `tool <run | practice>` and `reports` (T-2198) open the page with
+  its question, which is answered there: a restart or a sent report can't be
+  taken back. `update` starts a check at once, as that asks nothing. The Enter
+  that ran the line is no answer until it was let go. The 100% list is `open
+  100% missing` and `open 100% all`. (Same call.)
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.

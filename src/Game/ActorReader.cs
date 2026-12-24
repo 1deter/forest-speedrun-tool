@@ -89,6 +89,7 @@ namespace ForestOverlay.Game
             public string[] Keys;       // its renderers' names as the look writes them (made once)
             public int[] Floats;        // the float parameters' hashes
             public object Health;       // the EnemyHealth, or null
+            public Component[] Fires;   // its fire markers' spawners (ActorFire), or null
             public bool Last;           // switched off: its last reading was handed over
             public readonly ActorSample S = new ActorSample();
         }
@@ -674,6 +675,8 @@ namespace ForestOverlay.Game
             s.Renderers = go.GetComponentsInChildren<Renderer>(true);
             s.Keys = null;
             s.Health = null;
+            s.Fires = ActorFire.Spawners(go, _log);
+            s.S.Burning = false;
             if (_typeSetup != null && _health != null)
             {
                 Component setup = go.GetComponent(_typeSetup);
@@ -715,11 +718,27 @@ namespace ForestOverlay.Game
             s.Keys = null;
             s.At = null;
             s.Health = null;
+            s.Fires = null;
             s.Floats = null;
         }
 
+        private bool _fireSaid;   // the first burning body of a session is logged
+
         private void ReadHealth(Slot s)
         {
+            if (s.Used && s.Fires != null)
+            {
+                bool burning = ActorFire.Burning(s.Fires);
+                if (burning && !s.S.Burning && !_fireSaid && _log != null)
+                {
+                    _fireSaid = true;
+                    _log.LogInfo("Replay actors: a burning body is followed (" + s.S.Kind + ", " + s.Fires.Length + " fire marker(s)); its flames are recorded.");
+                }
+                // At every reading while it burns, not only when it starts: lit again within the
+                // 7 s its flames outlive a burn, its markers make new flame objects.
+                if (burning) ActorFire.Note(s.Fires);
+                s.S.Burning = burning;
+            }
             if (!s.Used || _healthValue == null) return;
             if ((s.Health as UnityEngine.Object) == null) return;
             try { s.S.Health = _healthValue(s.Health); }

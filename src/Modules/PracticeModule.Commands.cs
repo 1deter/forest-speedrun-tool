@@ -43,6 +43,8 @@ namespace ForestOverlay.Modules
                 Args = delegate { return new List<CommandArg> { new CommandArg("spot", ArgKind.Pick) { Optional = true, Hint = "Blank: the spot you are on", Values = TimedSpotNames } }; },
                 Run = WatchBest,
             });
+            DeclareSpotCommands(set);
+            DeclareOnlineCommands(set);
             set.AddFound(this, 10, delegate(string q) { return CommandReader.FoundRows("spot", false, q, SpotNames(), 3); });
         }
 
@@ -85,13 +87,14 @@ namespace ForestOverlay.Modules
         }
 
         private const int NameMax = 60;   // as the EDIT page's Name row
+        private const string NameTooLong = "a name is up to 60 letters";
 
         private CommandOutcome SaveNamed(IList<string> a)
         {
             const string not = "SPOT NOT SAVED";
             if (!InPlay) return CommandOutcome.Not(not, NoticeRules.LoadGameFirst);
-            string name = a.Count > 0 ? a[0].Trim().Trim('"').Trim() : "";
-            if (name.Length > NameMax) return CommandOutcome.Not(not, "a name is up to " + NameMax + " letters");
+            string name = a.Count > 0 ? TypedName(a[0]) : "";
+            if (name.Length > NameMax) return CommandOutcome.Not(not, NameTooLong);
             Segment s = SaveSpotHere(name);
             if (s == null) return CommandOutcome.Not(not, NoticeRules.LoadGameFirst);
             if (_status.Length > 0) return CommandOutcome.Not(not, "its file could not be written");

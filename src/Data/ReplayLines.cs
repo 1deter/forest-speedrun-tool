@@ -25,7 +25,7 @@ namespace ForestOverlay.Data
         internal struct Item
         {
             public bool Opened, Bones, Done;
-            public int A, B, C;
+            public int A, B, C, D;
             public float Size;           // a prompt's, as last written
             public Vector3[] Placed;     // a body's bones as last written; null = none yet
             public bool[] Seen;
@@ -181,6 +181,18 @@ namespace ForestOverlay.Data
             {
                 BodyTrack.BloodKey d = b.Blood[w.C++];
                 R(F(to.Append("cd|").Whole(b.Id), d.T), d.Damage).End();
+            }
+            else if (w.D < b.FireMarks.Count)
+            {
+                BodyTrack.FireMark m = b.FireMarks[w.D++];
+                F(to.Append("cf|").Whole(b.Id), m.T).Append('|').Whole(m.Slot);
+                if (m.On)
+                {
+                    BodyTrack.Fire f = b.Fires[m.Slot];
+                    to.Append('|').Whole(f.Bone).Append('|').Append(AttemptFormat.Clean(f.Prefab));
+                    R(V(to, f.P), f.R);
+                }
+                to.End();
             }
             else if (b.Until < float.MaxValue)
             {

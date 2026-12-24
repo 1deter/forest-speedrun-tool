@@ -97,7 +97,8 @@ B2. Kill a cannibal while it burns (douse with a molotov, then hit). Look at
     animation, just after the body lies as a dummy, 10 s later. Each time:
     does the object still exist, what is its parent (name and path from the
     body's root, or "none"), is it at the body. How many seconds after the
-    death do the flames go out?
+    death do the flames go out? And each time the flame's `lossyScale` and
+    its parent's (the copy gives the flame the bone's size; none is recorded).
 B3. The same for a rabbit or lizard killed while burning, and for a creepy
     if one is at hand.
 B4. Sound: record a timed run with one burn that is survived and one death

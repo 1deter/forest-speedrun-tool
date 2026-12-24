@@ -170,6 +170,11 @@ namespace ForestOverlay.Modules
             int hidden = ReplayEnemies.Back();
             if (hidden >= 0)
                 Ctx.Log.LogInfo("Replay actors: the replay ended - " + hidden + " live enemies switched back on as they were.");
+            if (ActorFlames.Failures > 0)
+            {
+                Ctx.Log.LogWarning("Replay actors: " + ActorFlames.Failures + " flame(s) on a burning copy could not be shown (the last: " + ActorFlames.LastFailure + ").");
+                ActorFlames.Failures = 0;
+            }
             if (ActorReplica.TintsRewritten > 0)
             {
                 Ctx.Log.LogInfo("Replay actors: " + ActorReplica.TintsRewritten + " copy tint(s) read back off after SetVector and were written as a colour (T-1342's guard acted).");

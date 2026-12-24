@@ -122,7 +122,7 @@ namespace ForestOverlay.Modules
             if (_confirm.Open == false && _selected != null && Time.unscaledTime >= _edFullAt)
             {
                 _edFullAt = Time.unscaledTime + 0.5f;
-                _edFull = !SegmentLibrary.IsCommunity(_selected) && !string.IsNullOrEmpty(_selected.RunCategory) && IsRunSpot(_selected);
+                _edFull = IsFullRun(_selected);
             }
             if (_selected != null && !SegmentLibrary.IsCommunity(_selected)) _runs.TickEdit();
         }
@@ -185,7 +185,14 @@ namespace ForestOverlay.Modules
             Segment s = _edSpot;
             return s != null && Host.FeatureShown(ForestOverlay.Data.Feature.Timing) && (s.IsTimed || s.Start.IsSet || s.End.IsSet);
         }
-        private bool EditOnSiteShown() { return _edSpot != null && !_edFull && _edSpot.CopyOfRun.Length == 0 && _upload != null; }
+        private bool EditOnSiteShown() { return _edSpot != null && MayBeOnSite(_edSpot, _edFull) && _upload != null; }
+
+        /// The runner's own full run spot.
+        private bool IsFullRun(Segment s) { return !SegmentLibrary.IsCommunity(s) && !string.IsNullOrEmpty(s.RunCategory) && IsRunSpot(s); }
+
+        /// A full run, or a copy of one, is never On the site (T-0762): the row's test and `sendspot`'s.
+        private static bool MayBeOnSite(Segment s, bool full) { return !full && s.CopyOfRun.Length == 0; }
+
         private bool EditMoreShown() { return _edSpot != null && PracticeMock.ShowMore; }
         private bool EditZonesShown() { return EditTimedShown() && ZoneEditorShown && _edSpot.IsTimed; }
 
@@ -218,12 +225,17 @@ namespace ForestOverlay.Modules
             }
             else if (MenuRows.TextRow(x, ref y, w, k, NameText, s.Name, 60, false, out set) && set.Length > 0 && set != s.Name)
             {
-                Ctx.Log.LogInfo("Practice: '" + s.Id + "' renamed to '" + set + "'.");
-                s.Name = set;
-                _regroupAt = Time.realtimeSinceStartup + 0.6f;
-                Touch();
+                Rename(s, set);
             }
             return y;
+        }
+
+        private void Rename(Segment s, string name)
+        {
+            Ctx.Log.LogInfo("Practice: '" + s.Id + "' renamed to '" + name + "'.");
+            s.Name = name;
+            _regroupAt = Time.realtimeSinceStartup + 0.6f;
+            Touch(s);
         }
 
         private float DrawGroupPart(float x, float y, float w) { return DrawGroupRow(y, w, EditLook, _edSpot, _edFull); }

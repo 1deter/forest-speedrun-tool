@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using BepInEx.Logging;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -15,8 +16,15 @@ namespace ForestOverlay.Game
         internal Action<object, bool> InWater;
         internal Func<object, float> CoverNow;
         internal bool Frost, Water;                 // both ways are there
+        internal Action<object, float> BloodDrawn;  // what the effect draws, which else runs after Blood on game time
+        internal Func<object, float> BloodDrawnNow;
 
         private object _frost, _water;
+        private Func<float> _lowest;
+        private Func<object, float> _clear, _full;
+
+        /// The strength the effect `on` comes to at this much blood.
+        internal float Drawn(object on, float blood) { return ScreenFxTrack.BloodDrawn(blood, _lowest(), _clear(on), _full(on)); }
         private bool _bound;
 
         /// After fx.Bind, each time: does nothing while it found the same.
@@ -28,6 +36,12 @@ namespace ForestOverlay.Game
             _water = fx.Water;
             Type t = GameBridge.FindGameType("BleedBehavior");
             Blood = FastField.StaticSetter<float>(t != null ? t.GetField("BloodAmount", HeldFx.Any) : null);
+            FieldInfo drawn = t != null ? t.GetField("prevBloodAmount", HeldFx.Any) : null;
+            BloodDrawnNow = FastField.Instance<float>(drawn);
+            _lowest = FastField.Static<float>(t != null ? t.GetField("minBloodAmount", HeldFx.Any) : null);
+            _clear = FastField.Instance<float>(t != null ? t.GetField("minAlpha", HeldFx.Any) : null);
+            _full = FastField.Instance<float>(t != null ? t.GetField("maxAlpha", HeldFx.Any) : null);
+            BloodDrawn = BloodDrawnNow != null && _lowest != null && _clear != null && _full != null ? FastField.InstanceSetter<float>(drawn) : null;
             Coverage = _frost == null ? null : FastField.InstanceSetter<float>(_frost.GetType().GetField("coverage", HeldFx.Any));
             Frost = Coverage != null;
             t = _water == null ? null : _water.GetType();
@@ -36,7 +50,7 @@ namespace ForestOverlay.Game
             CoverNow = t == null ? null : FastField.InstanceProperty<float>(t.GetProperty("ScreenCoverage", HeldFx.Any));
             WaterCover = t == null ? null : FastField.InstancePropertySetter<float>(t.GetProperty("ScreenCoverage", HeldFx.Any));
             Water = InWater != null && WaterLevel != null && CoverNow != null && WaterCover != null;
-            string missing = (fx.Blood != null && Blood == null ? " blood;" : "") + (_frost != null && !Frost ? " frost;" : "") + (_water != null && !Water ? " water;" : "");
+            string missing = (fx.Blood != null && Blood == null ? " blood;" : "") + (fx.Blood != null && BloodDrawn == null ? " blood in a paused replay;" : "") + (_frost != null && !Frost ? " frost;" : "") + (_water != null && !Water ? " water;" : "");
             if (missing.Length > 0 && log != null) log.LogWarning("Screen effects: cannot be set after a game update, so not shown:" + missing);
         }
     }
@@ -57,6 +71,10 @@ namespace ForestOverlay.Game
     //
     // ImageEffectOptimizer.Update still switches blood and frost off each frame the
     // watcher has none of his own: they come back before the drawing, Frost with a new material.
+    //
+    // THE BLOOD the effect draws is a value of its own that runs after BloodAmount on game time, and stays
+    // while the effect is off (IL, 2026-12-24): paused, the red of the moment left stayed on (I-1196). So
+    // that one is written too, on the inventory's copied camera as well, and the player's own put back.
     //
     // The dive's lamp is not here: it hangs on the camera, which a replay flies away without it
     // (FreeCamBehaviour's stand-in), so the runner's is the copy's (ArmsReplica.PlaceLamp) and the
@@ -81,11 +99,15 @@ namespace ForestOverlay.Game
         private bool _values, _effects, _failed;   // the run's are in place
 
         // The player's own.
-        private float _blood, _frost, _level, _cover;
+        private float _blood, _bloodDrawn, _frost, _level, _cover;
+        private Behaviour _bloodOn;                // the effect _bloodDrawn is from
         private bool _inWater;
         private float _view, _viewSet, _viewOwn;   // asked for (0 = none), on the camera, the game's
         private Camera _viewOn;                    // the camera that has the run's; null = none
         private bool _saidView;
+
+        /// The blood effect of the inventory's copied camera; null = none.
+        internal Behaviour BagBlood;
 
         /// This frame shows `s`, through the field of view `view` (0 = as it is). From Update.
         internal void Show(Camera camera, ScreenFxState s, float view)
@@ -152,6 +174,9 @@ namespace ForestOverlay.Game
                 bool started = ReferenceEquals(_startedOn, _camera);
                 ScreenFxState s = started ? _want : default(ScreenFxState);
                 if (_set.Blood != null) _set.Blood(s.Blood);
+                if (_bloodOn != null) _set.BloodDrawn(_bloodOn, _set.Drawn(_bloodOn, s.Blood));
+                if (_set.BloodDrawn != null && BagBlood != null) _set.BloodDrawn(BagBlood, _set.Drawn(BagBlood, s.Blood));
+                Switch(BagBlood, s.Blood > 0f);
                 if (_set.Frost) _set.Coverage(_fx.Frost, s.Frost);
                 if (_set.Water)
                 {
@@ -204,6 +229,8 @@ namespace ForestOverlay.Game
         {
             if (_values) return;   // still the run's: what was kept stands
             if (_fx.Blood != null) _blood = _fx.Blood();
+            _bloodOn = _set.BloodDrawn != null ? _fx.BloodEffect : null;
+            if (_bloodOn != null) _bloodDrawn = _set.BloodDrawnNow(_bloodOn);
             if (_set.Frost) _frost = _fx.Coverage(_fx.Frost);
             if (!_set.Water) return;
             _inWater = _fx.InWater(_fx.Water);
@@ -216,6 +243,7 @@ namespace ForestOverlay.Game
             if (!_values) return;
             _values = false;
             if (_set.Blood != null) _set.Blood(_blood);
+            if (_bloodOn != null) _set.BloodDrawn(_bloodOn, _bloodDrawn);
             if (_set.Frost) _set.Coverage(_fx.Frost, _frost);
             if (!_set.Water) return;
             _set.InWater(_fx.Water, _inWater);

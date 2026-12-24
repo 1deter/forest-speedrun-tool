@@ -2,6 +2,11 @@
 
 For denis and the speedrun.com moderators. v0.24.502 Dev build or later, alone on the PC, `tp` / `foot.py` as in T-1713.md.
 
+**Measured 2026-12-24**: the table is in docs/decisions.md (*A cave entry's 0.4 s clean-up freeze*), every row in
+`tasks/notes/pc-2026-12-24-tester-1da/run.md` (claude/project-thread-nobl9b, c49244992) and `...-1cy/run.md` (state 2, claude/project-thread-0o4mzu).
+What the code said held: only a new game with no save loaded differs, 0.03 s as shipped, 0.06 s with no clean-up. Step 4 was
+left out: the tester found no cave door that is walked through.
+
 ## From the code and earlier reads (not measured for this question)
 
 - `MergeAssetUnloads` (T-1713, T-2090) works in official runs too: nothing in it asks for run mode, and the run file has it on.

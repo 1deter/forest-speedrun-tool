@@ -43,6 +43,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorCast.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ActorFlames.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PropReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PropStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LoosePrefabs.cs" />
@@ -106,6 +107,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSteps.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/StandStill.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BushVisitor.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
@@ -142,6 +144,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerTeleport.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RideTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RopeTools.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CaveDoorWalk.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneCache.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SetupHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LoadStep.cs" />

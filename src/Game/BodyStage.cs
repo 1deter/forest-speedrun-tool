@@ -34,6 +34,9 @@ namespace ForestOverlay.Game
             public ActorLookParts Look;
             public Turn Blood;
             public float ShownT = -1f;
+            // The flames of the body it shows (T-2271), by their number in its recording:
+            public readonly GameObject[] Flames = new GameObject[BodyTrack.MaxFires];
+            public readonly bool[] FlameFailed = new bool[BodyTrack.MaxFires];
         }
 
         private readonly List<Copy> _copies = new List<Copy>();
@@ -58,6 +61,12 @@ namespace ForestOverlay.Game
             _dist = new float[set.Bodies.Count];
             _on = new bool[set.Bodies.Count];
             ReadPrefabs(set);
+            // A burnt body's flames (T-2271): a flame no living copy has shown yet is looked up
+            // among the loaded fire markers, here at the start and once (the same walk as above).
+            bool flames = false;
+            for (int i = 0; i < set.Bodies.Count && !flames; i++)
+                for (int k = 0; k < set.Bodies[i].Fires.Count && !flames; k++) flames = !ActorFlames.Knows(set.Bodies[i].Fires[k].Prefab);
+            if (flames) Read("spawnParticleController", "go", true);
             ActorReplica.ReadMaterials();
             string missing = "";
             float ms = 0f;
@@ -123,7 +132,9 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        private static void Read(string type, string field)
+        private static void Read(string type, string field) { Read(type, field, false); }
+
+        private static void Read(string type, string field, bool flame)
         {
             Type t = GameBridge.FindGameType(type);
             FieldInfo f = t != null ? t.GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) : null;
@@ -136,6 +147,7 @@ namespace ForestOverlay.Game
                 Component c = v as Component;
                 if (g == null && c != null) g = c.gameObject;
                 if (g == null) continue;
+                if (flame) { ActorFlames.Learn(g); continue; }
                 string kind = PropSet.KindOf(g.name);
                 GameObject had;
                 if (!_prefabs.TryGetValue(kind, out had) || had == null) _prefabs[kind] = g;
@@ -155,7 +167,7 @@ namespace ForestOverlay.Game
                 if (!c.R.Alive) { c.Body = -1; continue; }
                 BodyTrack b = _set.Bodies[c.Body];
                 string look = b.ShownAt(t) ? b.LookAt(t) : null;
-                if (look == null) { c.R.Show(false); c.ShownT = -1f; continue; }   // gone, or not to be seen yet
+                if (look == null) { Douse(c); c.R.Show(false); c.ShownT = -1f; continue; }   // gone, or not to be seen yet
                 bool fresh = c.ShownT < 0f;
                 c.R.Show(true);
                 // Lying still before and now: nothing to set.
@@ -171,6 +183,40 @@ namespace ForestOverlay.Game
                 Turn blood = b.BloodAt(t);
                 bool other = blood.X != c.Blood.X || blood.Y != c.Blood.Y || blood.Z != c.Blood.Z || blood.W != c.Blood.W;
                 if (other || (dressed && b.Blood.Count > 0)) Bleed(c, blood);
+                if (b.Fires.Count > 0) Burn(c, b, t);
+            }
+        }
+
+        // The game's own flame on the bone the run's body carried it on, while it burnt there.
+        private static void Burn(Copy c, BodyTrack b, float t)
+        {
+            for (int s = 0; s < b.Fires.Count && s < c.Flames.Length; s++)
+            {
+                if (!b.FireAt(s, t))
+                {
+                    if (c.Flames[s] != null) UnityEngine.Object.Destroy(c.Flames[s]);
+                    c.Flames[s] = null;
+                    continue;
+                }
+                if (c.Flames[s] != null || c.FlameFailed[s]) continue;
+                BodyTrack.Fire f = b.Fires[s];
+                Transform bone = f.Bone < c.Bones.Length ? c.Bones[f.Bone] : null;
+                GameObject flame = bone != null ? ActorFlames.Make(f.Prefab, bone) : null;
+                if (flame == null) { c.FlameFailed[s] = true; continue; }   // not tried again each frame
+                Turn r = f.R.Unit();
+                flame.transform.localPosition = f.P;
+                flame.transform.localRotation = new Quaternion(r.X, r.Y, r.Z, r.W);
+                c.Flames[s] = flame;
+            }
+        }
+
+        private static void Douse(Copy c)
+        {
+            for (int s = 0; s < c.Flames.Length; s++)
+            {
+                if (c.Flames[s] != null) UnityEngine.Object.Destroy(c.Flames[s]);
+                c.Flames[s] = null;
+                c.FlameFailed[s] = false;
             }
         }
 
@@ -237,7 +283,7 @@ namespace ForestOverlay.Game
                     if (c.R.Kind != _kinds[k] || c.Body < 0) continue;
                     bool keep = false;
                     for (int m = 0; m < picked && !keep; m++) if (_picked[m] == c.Body) { keep = true; _picked[m] = -1; }
-                    if (!keep) { c.Body = -1; c.R.Show(false); c.ShownT = -1f; }
+                    if (!keep) { Douse(c); c.Body = -1; c.R.Show(false); c.ShownT = -1f; }
                 }
                 for (int m = 0; m < picked; m++)
                 {
@@ -255,6 +301,7 @@ namespace ForestOverlay.Game
 
         private void Give(Copy c, int body)
         {
+            Douse(c);
             c.Body = body;
             c.ShownT = -1f;
             c.LookKey = null;
