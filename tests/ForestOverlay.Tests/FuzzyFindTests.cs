@@ -17,7 +17,7 @@ namespace ForestOverlay.Tests
         [InlineData("settings", "Size, cm", "PAINT", "BRUSH")]
         public void ASettingsRowIsFoundByItsLabelAndItsPage(string query, string label, string page, string group)
         {
-            Assert.True(FuzzyFind.Score(query, SearchLabels.SettingWords(page, group) + " " + label) >= 0);
+            Assert.True(FuzzyFind.Score(query, "settings " + page + " " + group + " " + label) >= 0);
         }
 
         [Fact]

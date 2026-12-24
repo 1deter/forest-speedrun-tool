@@ -112,29 +112,11 @@ namespace ForestOverlay.Tests
     public class WindowFitTests
     {
         [Fact]
-        public void Fit_LeavesAMarginAllRound()
-        {
-            WinRect r = WindowRects.Fit(1366f, 768f);
-            Assert.Equal(WindowRects.FitMargin, r.X);
-            Assert.Equal(WindowRects.FitMargin, r.Y);
-            Assert.Equal(1366f - WindowRects.FitMargin * 2f, r.W);
-            Assert.Equal(768f - WindowRects.FitMargin * 2f, r.H);
-        }
-
-        [Fact]
-        public void Fit_NeverBelowAUsableMinimum()
-        {
-            WinRect r = WindowRects.Fit(200f, 150f);
-            Assert.True(r.W >= 320f);
-            Assert.True(r.H >= 240f);
-        }
-
-        [Fact]
         public void SideBySide_OnlyWhenTheBodyIsWideEnough()
         {
             // A 16:9 screen (1366 wide) has room; a 4:3 one (1024) stacks the picked run under the board.
-            Assert.True(WindowRects.SideBySide(WindowRects.Fit(1366f, 768f).W - 24f));
-            Assert.False(WindowRects.SideBySide(WindowRects.Fit(1024f, 768f).W - 24f));
+            Assert.True(WindowRects.SideBySide(1366f - 72f));
+            Assert.False(WindowRects.SideBySide(1024f - 72f));
         }
     }
 

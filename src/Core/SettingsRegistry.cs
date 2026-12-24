@@ -792,7 +792,7 @@ namespace ForestOverlay.Core
         public bool IsShown(Setting s)
         {
             if (!IsLive(s)) return false;
-            // read outside a draw (the search menu, the bridge): a row whose test needs its page's
+            // read outside a draw (the command line, the bridge): a row whose test needs its page's
             // scope (Edit HUD's picked value) may throw there; it is not shown, and not dropped
             try { return Shows(s); }
             catch (Exception) { return false; }

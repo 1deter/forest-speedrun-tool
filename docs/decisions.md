@@ -79,10 +79,10 @@ frame of the one default overlay (the fullscreen menu and the HUD), one
 at a time, each polished to a high standard before the next - "focus on
 getting one thing done at a really nice detail and high quality, and
 then we can build off that". The frames, their state and the order:
-[`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search menu and
-the panels mode (the mod-menu style windows) wait until after 1.0**
-(T-0713, held `after v1`; groundwork notes: docs/post-v1/; the MODE picker stays hidden, *The fullscreen
-menu as built*): they are built on the polished overlay later.
+[`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search mode and
+the panels mode (the mod-menu style windows) are legacy designs** since
+2026-12-24 (*One UI, the search menu on top*; notes: docs/legacy/); until
+then they waited for after 1.0 (T-0713).
 **The testing goal** (author, same day, for the exhaustive test T-0227
 and all QA before 1.0): everything sound and bulletproof - reliable
 systems that never change gameplay for the worse against vanilla; the
@@ -104,7 +104,6 @@ ideas go to an inbox with a limit on open work (T-0609).
 a lighter repo), T-0291 (a light build without the practice tools), T-0293
 (icons for the HUD flags, author 2026-10-11), T-0298 (the overlay built
 into the game's own menus / status, an experiment, author 2026-10-11),
-T-0713 (the search menu and the panels mode, author 2026-12-13) and
 the P4 idea list (TAS, route optimiser, 1v1, the exact
 3D world, research cards).
 
@@ -1520,6 +1519,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   game-imitating window, the overlay of draggable sections (modular
   panels) and the search menu (the redesign's three ways in) - and are
   sunset later by how much runners use each (usage data: inbox).
+  (Replaced 2026-12-24: *One UI, the search menu on top*.)
 - **The one window is a fullscreen menu, before further development**
   (author, 2026-12-11, after the slice-2 review; T-0622): not a window
   almost the screen's size that cannot move, but a fullscreen menu like
@@ -1564,9 +1564,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   - Plain black backdrop, like the game's Options. A small title row:
     name + version at the left, EDIT HUD at the right in the same size,
     weight and baseline, both 72 units in from their edge.
-  - No MODE picker: only the one window until the panels and the search
-    menu are redesigned - after 1.0 (author, 2026-12-13; T-0713, was
-    inbox I-0032).
+  - No MODE picker: only the one window. The panels and search modes are
+    legacy (author, 2026-12-24, *One UI, the search menu on top*).
   - Tabs at the game's tab size, stepping down when the row does not fit
     (the practice file); the row is centred on a fixed line so the space
     above and below stays even.
@@ -4151,11 +4150,10 @@ closes (Shift + Enter stays); the game never pauses while it is open; the
 list scrolls by the wheel; no `game` in front of the game's commands. On
 rev 2 (`docs/mocks/T-0713-command-line.html`), 2026-12-23: "command line is
 fine for now - i'll give more design feedback later as i use it. just get it
-built for now". So it is in before 1.0, an exception to *the search menu
-waits*; the panels mode still waits (T-0713).
+built for now". So it is in before 1.0.
 
-- **`/` is the command line** in every mode; the old search view is left only
-  in the hidden `[UI] Mode = Search`. Its bind keeps the id `panel.search`.
+- **`/` is the command line**, the search menu there is. Its bind keeps the
+  old search view's id, `panel.search`.
 - **The run file has open, set, run, bind / unbind, alias / unalias and
   help**: no practice command and no game console command (rule 12).
 
@@ -4392,3 +4390,19 @@ hut the run built. The thread's pick, for the author to change after a look:
   also when it was opened at the title (T-1612; the coordinator asked for one
   behaviour everywhere, the author has not said which).
 - **The HUD outline stays 2 px at 1080p** (I-0335), to be looked at again.
+
+## One UI, the search menu on top (author, 2026-12-24, project chat; T-2190)
+
+- **The MODE button and the modes behind it are gone.** The author: "get rid
+  of the MODE button, and just keep the search menu as a feature extension of
+  the current UI (the idea behind it is to have faster typing functionality
+  for quickly achieving things without navigating the UI, having full
+  functionality of the tool via that command-line interface)". The search
+  menu is `/`, *The command line*, unchanged.
+- **The panels mode and the search mode are legacy designs**: archived in
+  `docs/legacy/`, not planned (T-0713 closed).
+- A config with `[UI] Mode = Panels` or `Search` opens the one UI. The entry
+  and `panels.txt` are left in the runner's files, read by nothing.
+- **The small grey mark at the game's default** under the brightness and
+  contrast sliders stays as built (the author, same message: "i think just
+  keep it"; I-0340).

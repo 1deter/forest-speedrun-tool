@@ -1,4 +1,11 @@
-# The panels mode after v1 (T-0713 groundwork)
+# Legacy: the panels mode
+
+> **Legacy design** (author, 2026-12-24; decisions.md *One UI, the search menu
+> on top*). Kept as a record, not planned and not in the tool. The code was
+> taken out in v0.24.503 (T-2190); it last stood in commit `d164887a2`
+> (`src/Modules/MainWindowModule.Modes.cs`, `src/Data/PanelLayout.cs`, `PanelPlace.cs`). Mock: [`T-0482.html`](../mocks/T-0482.html).
+
+The note as it stood (T-0713 groundwork):
 
 Short design note (T-0767, 2026-12-16). The panels mode (the mod-menu
 style windows) waits for after 1.0 (decisions.md *The fullscreen menu as

@@ -1,11 +1,11 @@
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // The search menu's matcher (T-0482, mode 3: a key such as /, type a
-    // few letters, Enter acts). The query's letters must appear in the
-    // label in order (case ignored); a lower score is a better match:
+    // The matcher of the practice spots' Find box (T-0482). The query's
+    // letters must appear in the label in order (case ignored); a lower
+    // score is a better match:
     // a prefix beats a word start beats letters spread over the label.
-    // Pure; the menu's UI is not built yet.
+    // Pure.
     // ------------------------------------------------------------------
     public static class FuzzyFind
     {
