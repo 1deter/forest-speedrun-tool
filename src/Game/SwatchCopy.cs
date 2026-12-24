@@ -14,7 +14,7 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class SwatchCopy
     {
-        private const int Layer = 31;   // no other camera is to see them here, as in Game/TintPictures
+        private const int Layer = 31;   // nothing of the game's is on it. The view camera draws it too, but they are 5 cm at the world's origin
         private static readonly int TintId = Shader.PropertyToID("_TintColor");
 
         private readonly GameObject[] _cubes = new GameObject[2];
