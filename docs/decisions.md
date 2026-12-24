@@ -3725,8 +3725,9 @@ finish counts as a new best.
   and the game's `touchBendingPlayerListener` goes where the runner went
   (`Game/BushVisitor`, `Data/BushWalk`), on the one layer that meets the bushes and hardly
   anything else. A bush takes strength and direction once, as somebody comes in: after a
-  jump on the bar it leaves, waits for the bushes of the new place, and comes in the way
-  the run did. Paused, a bush stays as it is until the replay plays.
+  jump on the bar, or steps while paused, it leaves and comes in the way the run did; for
+  2 s it keeps that way and speed, as near views take up to a second. Paused, a bush
+  stays as it is until the replay plays: letting the world run for it would show.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 

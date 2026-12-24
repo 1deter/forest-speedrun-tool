@@ -32,8 +32,11 @@ namespace ForestOverlay.Game
         private readonly ManualLogSource _log;
         private readonly BushWalk _walk = new BushWalk();
         private Type _type;
-        private FieldInfo _speed, _way;
-        private bool _looked, _off;
+        private Action<object, float> _setSpeed;
+        private Action<object, Vector3> _setWay;
+        private float _speed;                   // how the run came in, for the place _from
+        private Vector3 _way, _from;
+        private bool _looked, _off, _failed;
         private GameObject _on;
         private Transform _at;
         private Collider _body;
@@ -44,14 +47,14 @@ namespace ForestOverlay.Game
         /// The runner is at `p` at the replay's `t`.
         public void Show(IList<RunSample> samples, float t, Vector3 p)
         {
-            if (_off) return;
+            if (_off || _failed) return;
             try { if (_on != null || Make()) Go(samples, t, p); }
             catch (Exception e)
             {
-                // The rest of the replay's world goes on.
-                _off = true;
+                // The rest of the replay's world goes on; the next replay tries again.
                 _log.LogWarning("Replay world: bushes stay upright round the runner, " + e.GetType().Name + ": " + e.Message);
                 Clear();
+                _failed = true;
             }
         }
 
@@ -68,20 +71,30 @@ namespace ForestOverlay.Game
                     _listener.enabled = true;
                     break;
                 case BushWalk.Step.Enter:
-                    Vector3 way;
-                    float speed;
-                    BushWalk.CameIn(samples, t, out way, out speed);
-                    _way.SetValue(_listener, way);
-                    _speed.SetValue(_listener, speed);
+                    CameIn(samples, t, p);
                     _body.enabled = true;
                     break;
             }
+            if (_walk.Held)
+            {
+                // Somebody who stands is asked for once: that look goes far back.
+                if ((p - _from).sqrMagnitude > 0.01f) CameIn(samples, t, p);
+                _setWay(_listener, _way);
+                _setSpeed(_listener, _speed);
+            }
             _at.position = p;
+        }
+
+        private void CameIn(IList<RunSample> samples, float t, Vector3 p)
+        {
+            _from = p;
+            BushWalk.CameIn(samples, t, out _way, out _speed);
         }
 
         /// The replay is over: it walks out of its bush, which stands up by itself.
         public void Clear()
         {
+            _failed = false;
             _walk.Reset(Time.fixedTime);
             if (_on != null) Leave();
         }
@@ -107,14 +120,16 @@ namespace ForestOverlay.Game
             {
                 _looked = true;
                 _type = PartTable.FindType("touchBendingPlayerListener");
-                _speed = _type != null ? _type.GetField("Player_Speed") : null;
-                _way = _type != null ? _type.GetField("Player_Direction") : null;
-                if (_speed == null || _way == null || _speed.FieldType != typeof(float) || _way.FieldType != typeof(Vector3) || !typeof(Behaviour).IsAssignableFrom(_type))
+                FieldInfo speed = _type != null ? _type.GetField("Player_Speed") : null;
+                FieldInfo way = _type != null ? _type.GetField("Player_Direction") : null;
+                if (speed == null || way == null || speed.FieldType != typeof(float) || way.FieldType != typeof(Vector3) || !typeof(Behaviour).IsAssignableFrom(_type))
                 {
                     _log.LogWarning("Replay world: bushes stay upright round the runner, touchBendingPlayerListener is not as expected.");
                     _off = true;
                     return false;
                 }
+                _setSpeed = FastField.InstanceSetter<float>(speed);
+                _setWay = FastField.InstanceSetter<Vector3>(way);
             }
             // It goes with its scene, as the bushes do; the next frame makes another.
             GameObject on = new GameObject("ForestOverlay.BushVisitor");
