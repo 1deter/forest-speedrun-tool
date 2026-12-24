@@ -1269,7 +1269,11 @@ cold), `Explosion(float, bool)`, `Bleed` and `HitShark`; only `Fell` (-200) and 
 spend armour, show blood and can infect. `Health` climbs to `HealthTarget` at 0.5 a second.
 
 **The blood overlay** is `BleedBehavior`: static `BloodAmount`, faded in
-`Update` by an amount scaled by static `BloodReductionRatio`.
+`Update` by an amount scaled by static `BloodReductionRatio`. What it draws is a value of its
+own, `prevBloodAmount`, moved towards `BloodAmount` (through `minBloodAmount`, `minAlpha`,
+`maxAlpha`) in `OnRenderImage` by `updateSpeed` 20 x `Time.deltaTime`: at time scale 0 it
+stands still, and it is kept while the effect is off (IL, 2026-12-24, I-1196). Thirst's damage
+in `PlayerStats.Update` calls `Hit` and then adds 0.6 itself; `KnockOut` adds 1.
 `PlayerStats.Awake` resets them to `0` / `1`; `KillPlayer` sets the ratio to
 3, `hitFallDown` to 1.
 
@@ -5200,6 +5204,9 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   and `BillBoardSleep`, a MeshRenderer with `SheenBillboard` and a nameless mesh, on
   the object their key stands on; they come and go with it. Live lists:
   tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
+- A `SheenBillboard` sets no size, turn or material of its own: all corners of its quad lie at one
+  point and the shader sizes it from the global vector `_SheenGlobals`, which
+  `SheenBillboardSettings.Update` sets every frame. What else the shader uses is not known (I-1197).
 - The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
   in the building, with no key at it (seen in game 2026-12-23).
 - A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`

@@ -95,7 +95,21 @@ namespace ForestOverlay.Game
                 if ((all[i].Name == "Hit" && args == 3) || (all[i].Name == "Explosion" && args == 2)) _harmony.Patch(all[i], skip);
             }
             if (!enemy) _log.LogWarning("DeathHooks: PlayerStats.hitFromEnemy not found - a cannibal's hit in noclip or a replay still bloodies the player's skin.");
+            MethodInfo update = stats.GetMethod("Update", inst, null, Type.EmptyTypes, null);
+            _bloodNow = FastField.Static<float>(_bloodAmount);
+            _setBlood = FastField.StaticSetter<float>(_bloodAmount);
+            if (update != null && _bloodNow != null && _setBlood != null)
+                _harmony.Patch(update, new HarmonyMethod(typeof(DeathTools).GetMethod("StatsUpdatePrefix", BindingFlags.Static | BindingFlags.NonPublic)),
+                               new HarmonyMethod(typeof(DeathTools).GetMethod("StatsUpdatePostfix", BindingFlags.Static | BindingFlags.NonPublic)));
+            else _log.LogWarning("DeathHooks: PlayerStats.Update or BleedBehavior.BloodAmount not found - thirst still reddens the screen in noclip or a replay.");
         }
+
+        private static Func<float> _bloodNow;
+        private static Action<float> _setBlood;
+
+        // Thirst's damage is a Hit, skipped, and then 0.6 of screen blood by PlayerStats.Update itself (IL, 2026-12-24; T-2252).
+        private static void StatsUpdatePrefix(out float __state) { __state = DeathHooks.Unharmed ? _bloodNow() : -1f; }
+        private static void StatsUpdatePostfix(float __state) { if (__state >= 0f && _bloodNow() > __state) _setBlood(__state); }
 
         private static bool HealthChangePrefix(float __0) { return !(DeathHooks.Unharmed && __0 < 0f); }
 

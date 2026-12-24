@@ -280,5 +280,16 @@ namespace ForestOverlay.Tests
             t.Read(line.Split('|'));
             return t;
         }
+
+        // I-1196: written where the game's effect would come to, or a paused replay kept the red of the moment before
+        [Fact]
+        public void TheBloodIsDrawnWhereTheGamesOwnValueComesTo()
+        {
+            Assert.Equal(0f, ScreenFxTrack.BloodDrawn(0f, 0f, 0f, 1f));
+            Assert.Equal(0.254f, ScreenFxTrack.BloodDrawn(0.254f, 0f, 0f, 1f), 5);
+            Assert.Equal(1f, ScreenFxTrack.BloodDrawn(1.6f, 0f, 0f, 1f));       // two hits: no redder than full
+            Assert.Equal(0.6f, ScreenFxTrack.BloodDrawn(0.5f, 0.2f, 0f, 1f), 5);
+            Assert.Equal(0.5f, ScreenFxTrack.BloodDrawn(0.5f, 0f, 0.2f, 0.8f), 5);
+        }
     }
 }
