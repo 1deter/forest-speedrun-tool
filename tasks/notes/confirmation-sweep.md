@@ -1,7 +1,7 @@
 # PC list: released tasks with a step nobody has seen in the game
 
 From the desk sweep of 2026-12-24 (v0.24.506). 170 tasks, 66 of them starred.
-A star means a part was seen and only this step is missing; no star means no evidence from the game at all.
+A star means the task holds evidence of a part and this step is missing. No star means the task holds no evidence from the game; for a few of these (T-1018, T-1218, T-1219, T-1281, T-1291) the notes show a part.
 Each line is a pointer: the full steps are in the task's `verify` or in the note named. Uploads off, test config, own save slot.
 What was seen, with citations: `confirmation-sweep-table.md`.
 
