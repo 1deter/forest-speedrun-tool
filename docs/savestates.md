@@ -604,7 +604,8 @@ after a Full load:
   its age back and its calls anew, as the game's own load sets them; one
   captured cooked or burnt is taken there by the game's own call;
 - one cooked, burnt, moved or eaten since is put on anew through
-  `Fire2.SpawnFoodPrefab`, at its captured place and turn;
+  `Fire2.SpawnFoodPrefab`, at its captured place and turn, set once its `Start`
+  has run: that casts down and lays it lower (T-2298);
 - one put on since is taken off.
 A file with no `food` line leaves it all alone. The log says `FoodKeeper:
 <what>: food on fires: N as old as at the capture, N put on anew, N taken off`.
