@@ -320,6 +320,9 @@ namespace ForestOverlay.Game
         /// That building stands at t, or one a load brought back does (SceneSet.Stands).
         public bool Stands(int thing, float t, float reach) { return _set == null || thing < 0 || _set.Stands(thing, t, reach); }
 
+        /// When the last of a building goes that was broken at t (SceneSet.OverAt).
+        public float OverAt(int thing, float t) { return _set != null ? _set.OverAt(thing, t) : t + SceneSet.EmptyFor; }
+
         /// The very one of then, not one a load brought back.
         public bool Same(int thing, float t) { return _set == null || thing < 0 || t < _set.Things[thing].Until; }
 

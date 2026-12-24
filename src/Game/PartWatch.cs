@@ -75,6 +75,8 @@ namespace ForestOverlay.Game
             public string Path;
             public float Began, Changed;      // Time.unscaledTime
             public bool Fresh = true;         // no reading in the run's time yet
+            public float Burnt = -1f;         // it burnt as it was met, since then: what is on goes into the run as it is
+            public bool Stood;                // from before the run: it burnt all the time
             public bool New;                  // just built: each log goes into the run as it stands
             public bool Looked;               // for what the call put into the world
             public bool Scene;                // it puts a cutscene's props into the world
@@ -135,6 +137,7 @@ namespace ForestOverlay.Game
         private static readonly List<Component> Parts = new List<Component>();
         private static readonly List<PartKind> NewKinds = new List<PartKind>();
         private static readonly List<PartKind> NearKinds = new List<PartKind>();
+        private static readonly List<PartKind> FireKinds = new List<PartKind>();
         private static readonly Dictionary<Type, PartKind> NearOf = new Dictionary<Type, PartKind>();
         private static readonly List<MonoBehaviour> Scripts = new List<MonoBehaviour>();
         // What a runner takes that went since the last reading.
@@ -168,11 +171,13 @@ namespace ForestOverlay.Game
                 HashSet<MethodInfo> hooked = new HashSet<MethodInfo>();
                 NearKinds.Clear();
                 NewKinds.Clear();
+                FireKinds.Clear();
                 NearOf.Clear();
                 for (int i = 0; i < kinds.Count; i++)
                 {
                     if (kinds[i].Near) NearKinds.Add(kinds[i]);
                     if (kinds[i].New) NewKinds.Add(kinds[i]);
+                    if (kinds[i].Burns != null) FireKinds.Add(kinds[i]);
                     for (int m = 0; m < kinds[i].Methods.Length; m++)
                     {
                         int n = 0;
@@ -468,7 +473,16 @@ namespace ForestOverlay.Game
             {
                 f.Fresh = false;
                 float began = Mathf.Max(0f, t - (now - f.Began));
-                for (int i = 0; i < f.Slots.Count; i++) f.Slots[i].LastT = began;
+                for (int i = 0; i < f.Slots.Count; i++)
+                {
+                    Slot s = f.Slots[i];
+                    s.LastT = f.Stood ? 0f : began;
+                    if (f.Burnt < 0f || s.Sort != PartTrack.Switch || s.At == null || TrackOf(f, s, set) == null) continue;
+                    // Known before a load: it burns again from when it was met, not earlier than what the run says of it last.
+                    int n = s.Track.Steps.Count;
+                    s.Track.AddStep(n > 0 ? Mathf.Max(f.Burnt, s.Track.Steps[n - 1].T) : s.LastT, (int)s.V);
+                    s.LastT = began;
+                }
             }
             bool looking = now - f.Began <= (f.Scene ? SceneFor : LookFor);
             if (looking) Look(f, set, t);
@@ -504,7 +518,7 @@ namespace ForestOverlay.Game
             if (s.Off && s.At != null)
             {
                 s.Off = false;
-                string look = SceneWatch.LookOff(s.At), member, none;
+                string look = SceneWatch.LookOff(s.At, s.LastT), member, none;
                 int n;
                 PartTable.Split(s.Key, out member, out none, out n);
                 if (look != null) s.Key = PartTable.Key(member, look, n);
@@ -816,6 +830,33 @@ namespace ForestOverlay.Game
                     return true;
                 }
             return false;
+        }
+
+        /// A building was met in the run (Game/SceneWatch) at `from`, `stood`: there before it. No call tells of a fire that burns already.
+        public static void Met(Transform root, float from, bool stood)
+        {
+            if (!Recording) return;
+            try
+            {
+                for (int i = 0; i < FireKinds.Count; i++)
+                {
+                    PartKind kind = FireKinds[i];
+                    Component[] all = root.GetComponentsInChildren(kind.Type, true);
+                    for (int k = 0; k < all.Length; k++)
+                    {
+                        PartTable.Objects(all[k], kind.Burns, Objects);
+                        bool burns = false;
+                        for (int n = 0; n < Objects.Count && !burns; n++) burns = Objects[n] != null && Objects[n].activeInHierarchy;
+                        if (!burns) continue;
+                        int had = Now.Count;
+                        Began(all[k], kind);
+                        if (Now.Count == had) continue;   // its call was heard, or there is no room
+                        Now[had].Burnt = from;
+                        Now[had].Stood = stood;
+                    }
+                }
+            }
+            catch (Exception e) { Say(e); }
         }
 
         private static bool Followed(Transform root)
