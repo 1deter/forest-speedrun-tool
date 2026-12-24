@@ -35,4 +35,4 @@ Not the zones, and not each first walk after an edit. 12 walks (3 edits each, wi
 - Step 7w's zone was behind a bush.
 - A fresh cannibal doesn't come after a Full load, so step 4 stays before 4l and ends with a RESTART (a dead man takes no axe).
 
-Known: step 4 depends on cannibals who hit. Played several times in one game (`--keep-open`) more of them stand about, and it can say FAIL or NOT READ for that; a fresh start passed 3 of 3.
+Known: step 4 depends on cannibals who hit. Played several times in one game (`--keep-open`) more of them stand about, and it can say FAIL or NOT READ for that; a fresh start with the script as it is now passed 2 of 2.
