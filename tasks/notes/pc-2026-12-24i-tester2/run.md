@@ -33,6 +33,6 @@ The game's flames were written every 0.1 s in the run and in the replay (place, 
 - B2: exists in the death animation, parent none; at the swap (about 6 s after the kill) child of `mutant_male_Dummy` `char_Spine2`, `char_LeftArm`, `char_RightUpLeg`; still there 10 s later.
   Size 1.10, parent's 1.10. Visibly out 11.6 s after lighting, object gone after 20 s. A singed one's swap comes after its burn: its flames stay parentless.
 - B3: lizard: the flame goes with the live animal, none on the body. Creepy: parents `char_bnd_Spine1_jnt`, `_Spine5_jnt`, `_R_Front_Feeler_1_jnt`, `_L_Hip_Split_jnt`, size 1.45, parent's 1.10.
-- B4: the crackle is `event:/fire/burn_flesh`, one that runs, 4 starts in run B, recorded. The replay starts it too, at the body's place (sound calls counted: 3 in 16.5 to 26.6 s, the run 2 there and one at 25.9).
+- B4: the crackle is `event:/fire/burn_flesh`, one that runs, 4 starts in run B, recorded. The replay starts it too, at the body's place (starts counted between 16.5 and 26.6 s: 3 in the replay, 3 in the run file; the death cry 6 and 6).
   Counted, not heard by ear; how long each lasts was not compared.
 - B5: the dying one keeps its flames through the death animation and has them on the body at the swap.
