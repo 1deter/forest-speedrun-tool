@@ -4181,6 +4181,9 @@ The thread's own calls where the mock left it open, his to change:
 - `open` also takes a page of Settings or Practice: `open settings keys`.
 - `savespot [name]`, `watch [spot]` (the best own run saved on this PC) and
   `compare <run>` (the page's own list) are the Practice page's by typing.
+- `run <category> [difficulty] [plane spawn]` (T-2194): the two its page has,
+  in either order; left out, each is what the page has picked. What is typed
+  becomes the page's pick, as a click there does.
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.

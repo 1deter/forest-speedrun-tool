@@ -153,6 +153,13 @@ namespace ForestOverlay.Modules
             get { RefreshNewGamePick(); return StripNewGame ? _ngDifficulty : ""; }
         }
 
+        /// What `cat`'s page has picked, whichever category is picked now.
+        public void PicksOf(RunCategory cat, out string difficulty, out string spawn)
+        {
+            NewGamePick.Get(_ngPicksCfg.Value, cat, out difficulty, out spawn);
+            difficulty = RunsBoard.StripDifficulty(cat, difficulty);
+        }
+
         /// Sets the difficulty (one of DifficultyChoices). False while run mode is on.
         public bool SetDifficulty(string difficulty)
         {
