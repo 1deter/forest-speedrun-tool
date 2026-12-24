@@ -129,6 +129,14 @@ namespace ForestOverlay.Game
         private string _lastCave;                         // null = surface / unknown
         private int _caveAt = -1;
 
+        // Where the first death puts the runner: `SetCurrentCave(1)` in PlayerStats.KillPlayer (IL).
+        private const string CaptureCave = "cave02";
+        private int _deathsMoved;
+        /// First deaths that have put the runner in Cave 2, since startup, and the cave the last one
+        /// took them from (null: the surface).
+        public static int Captures { get; private set; }
+        public static string CapturedFrom { get; private set; }
+
         /// Index in EventNames.Caves of the cave the game says the player is in, -1 for none /
         /// unknown (as of this frame's poll; read by Core/PerfFeed, T-0953).
         public int CurrentCaveIndex { get { return Live ? _caveAt : -1; } }
@@ -308,7 +316,18 @@ namespace ForestOverlay.Game
             // A teleport / restore changed it (v0.24.193: a Go sets the
             // spot's cave): not walking through a cave mouth. The mouth's
             // own snap is (T-0242).
-            if (_jumped && !RopeClimb.IsEnteringCave()) return;
+            if (_jumped && !RopeClimb.IsEnteringCave())
+            {
+                // The first death's own: no event either (the runner entered nothing, a split would
+                // fire), but a run's track keeps it (T-2297).
+                if (now == CaptureCave && DeathHooks.Deaths != _deathsMoved && DeathHooks.LastKind == DeathKind.Capture && DeathHooks.LastAction == DeathAction.Normal)
+                {
+                    _deathsMoved = DeathHooks.Deaths;
+                    CapturedFrom = was;
+                    Captures++;
+                }
+                return;
+            }
             if (was != null)
             {
                 GameEvents.RecordWorld(CaveExit + "-" + was, null, true);

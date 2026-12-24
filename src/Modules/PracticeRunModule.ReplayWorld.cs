@@ -69,6 +69,9 @@ namespace ForestOverlay.Modules
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
         private CaveState _startCave, _appliedCave;
+        private Attempt _trackOf;
+        private int _trackCount;
+        private IList<RunEvent> _track;
         private readonly ReplayWorld _world = new ReplayWorld();
         private Segment _armedBefore;     // the spot that was armed at WATCH, else null
         private Segment _spotBefore;      // the timer's spot at WATCH, armed or not (T-1284: shown again after a Full load)
@@ -195,7 +198,7 @@ namespace ForestOverlay.Modules
                 return _camOn;
             }
             Vector3 first = src.Samples[0].P;
-            CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", src.Events, PlayerTeleport.UnderGround(first));
+            CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", CaveTrack(src), PlayerTeleport.UnderGround(first));
             bool move = ReplayWorld.MoveFor(want, _practice.CaveNow());
             if (move)
             {
@@ -441,13 +444,26 @@ namespace ForestOverlay.Modules
             if (logName != null) Ctx.Log.LogInfo("Recording: watching " + logName + ".");
         }
 
+        // The run's events with a capture's cave entry, which older runs do not have; worked out once a run.
+        private IList<RunEvent> CaveTrack(Attempt src)
+        {
+            if (!ReferenceEquals(src, _trackOf) || _trackCount != src.Events.Count)
+            {
+                _trackOf = src;
+                _trackCount = src.Events.Count;
+                _track = ReplayWorld.WithCapture(src.Events, src.Samples, PlayerTeleport.UnderGround);
+                if (!ReferenceEquals(_track, src.Events)) Ctx.Log.LogInfo("Replay camera: this run's first death captured the runner, taken from its path.");
+            }
+            return _track;
+        }
+
         /// Every frame of the replay: the caves and the lab as the run had them at this time.
         private void FollowWorld(Attempt src)
         {
             // Not while the playhead is dragged: each switch is a long frame, so one when it is let go.
             if (!_worldFollows || _barScrub) return;
 
-            CaveState want = _world.At(src.Events, _clock.T, _startCave);
+            CaveState want = _world.At(CaveTrack(src), _clock.T, _startCave);
             if (!want.Same(_appliedCave))
             {
                 _appliedCave = want;

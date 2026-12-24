@@ -71,13 +71,14 @@ namespace ForestOverlay.Modules
         // Recording state, per recorder: the timed run's and a recording's (T-0344).
         private sealed class WatchState
         {
-            public int Deaths, Pauses;
+            public int Deaths, Pauses, Captures;
             public bool Paused;
             public float PausedAt;
 
             public void Sync()
             {
                 Deaths = DeathHooks.Deaths;
+                Captures = WorldEvents.Captures;
                 Pauses = AuditWatch.PauseToggles;
                 Paused = AuditWatch.PauseOpen;
                 PausedAt = Time.unscaledTime;
@@ -183,6 +184,13 @@ namespace ForestOverlay.Modules
             {
                 w.Deaths = DeathHooks.Deaths;
                 rec.RecordEvent(RunAudit.Death, null, pos);
+            }
+            if (WorldEvents.Captures != w.Captures)
+            {
+                // No event of the game's, so no split: the track alone says where the runner woke (T-2297).
+                w.Captures = WorldEvents.Captures;
+                if (WorldEvents.CapturedFrom != null) rec.RecordEvent(WorldEvents.CaveExit, WorldEvents.CaveLabel(WorldEvents.CapturedFrom), pos);
+                rec.RecordEvent(WorldEvents.CaveEnter, WorldEvents.CaveLabel(ReplayWorld.CaptureCave), pos);
             }
 
             if (AuditWatch.PauseToggles != w.Pauses)
