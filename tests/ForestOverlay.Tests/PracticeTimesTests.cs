@@ -8,6 +8,13 @@ namespace ForestOverlay.Tests
     public class PracticeTimesTests
     {
         [Fact]
+        public void EachOnlineSpotHasANameToType()
+        {
+            Assert.Equal(new[] { "Labskip", "cave 6 id2", "Cave 6 id3", "id4" },
+                         ForestOverlay.Data.OnlineSpots.Named(new[] { "Labskip ", "cave 6", "Cave 6", null }, new[] { "id1", "id2", "id3", "id4" }));
+        }
+
+        [Fact]
         public void EnterTakesTheActionOnlyOnTheOnlinePageWithNothingTyping()
         {
             Assert.True(OnlineSpots.EnterTakesAction(true, true, false, false));

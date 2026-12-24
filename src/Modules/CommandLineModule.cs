@@ -17,8 +17,8 @@ namespace ForestOverlay.Modules
     // the game's input off as with the menu, and it needs the pause menu in
     // a run. What is typed is Data/CommandSession's; what can be typed is
     // Ctx.Commands (Core/CommandSet), each command declared by its module.
-    // This file reads the keys, draws, and has the three commands that belong
-    // to no other module: open, set and do (every key's action by name, T-2192).
+    // This file reads the keys, draws, and has the commands that belong to no
+    // other module: open, set, do (every key's action by name, T-2192), hud and rebind (T-2196).
     // ------------------------------------------------------------------
     public sealed partial class CommandLineModule : OverlayModule
     {
@@ -59,8 +59,10 @@ namespace ForestOverlay.Modules
                 Run = DoAction,
             });
             DeclareOwn(ctx.Commands);
+            DeclareHudAndKeys(ctx.Commands);
             ctx.Commands.AddFound(this, 20, delegate(string q) { return CommandReader.FoundRows("do", false, q, ActionNames(), 3); });
             ctx.Commands.AddFound(this, 30, delegate(string q) { return CommandReader.FoundRows("set", true, q, SettingValues(), 3); });
+            ctx.Commands.AddFound(this, 35, delegate(string q) { return CommandReader.FoundRows("hud", false, q, Host.Hud.Widgets.TypedNames(Host, false), 2); });
             ctx.Commands.AddFound(this, 40, delegate(string q) { return CommandReader.FoundRows("open", false, q, TabNames(), 2); });
         }
 
@@ -96,6 +98,7 @@ namespace ForestOverlay.Modules
                 if (window && !_windowWas) { TogglePanel(); return; }
                 _windowWas = window;
                 Host.Hotkeys.HoldTyping();
+                if (_valuesSeen != Ctx.Commands.ValuesVersion) { _valuesSeen = Ctx.Commands.ValuesVersion; _s.Refresh(); }
                 MenuRows.NoteEscUsed();   // the game reads an Esc a frame later; it is this line's
             }
             if (_run != null)
@@ -110,6 +113,7 @@ namespace ForestOverlay.Modules
             if (_helpFor != null) ShowHelp();
         }
 
+        private int _valuesSeen;
         private readonly List<string> _pressed = new List<string>();
 
         // --- running a line -------------------------------------------------------------------
@@ -229,7 +233,7 @@ namespace ForestOverlay.Modules
                 if (!SettingNames.Offers(page) || string.IsNullOrEmpty(s.Def.Label) || !reg.HoldsValue(s)) continue;
                 if (tab != null && tab.OnSettingsPage(s) ? !tab.OffersSearchRow(s) : !reg.IsShown(s) || !Host.FeatureShown(SettingNames.PageFeature(page))) continue;
                 shown.Add(s);
-                names.Add(SettingNames.Of(page, s.Def.Label));
+                names.Add(SettingNames.Of(s.Def.Group, s.Def.Label));
             }
             List<KeyValuePair<string, Setting>> l = new List<KeyValuePair<string, Setting>>();
             for (int i = 0; i < shown.Count; i++) l.Add(new KeyValuePair<string, Setting>(SettingNames.Apart(names, i, shown[i].Def.Group.Heading), shown[i]));

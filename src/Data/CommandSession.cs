@@ -89,6 +89,15 @@ namespace ForestOverlay.Data
             Update();
         }
 
+        /// What can be typed changed by itself. Not under a row the runner moved to, nor a line that waits for Enter again.
+        public void Refresh()
+        {
+            if (_reader == null || _moved || _confirm.Length > 0) return;
+            _reader = _make();
+            Sel = -1;
+            Update();
+        }
+
         public void Type(string s) { if (_edit.Insert(s)) Changed(); }
         public void Backspace(bool word) { if (_edit.Backspace(word)) Changed(); }
         public void Delete(bool word) { if (_edit.Delete(word)) Changed(); }

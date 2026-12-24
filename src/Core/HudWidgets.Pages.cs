@@ -255,11 +255,7 @@ namespace ForestOverlay.Core
                 if (!Offered(el)) continue;
                 bool on = el.ElementOn, ticked;
                 if (EditRows.ListLink(ref y, w, on ? 1 : 0, el.ElementName, el.ElementSummary, false, out ticked)) { _picked = el; GoTo(Page.Element); }
-                if (ticked != on)
-                {
-                    el.SetElementOn(ticked);
-                    if (_log != null) _log.LogInfo("Edit HUD: " + el.ElementName.text + " " + (ticked ? "on" : "off") + ".");
-                }
+                if (ticked != on) SwitchElement(el, ticked);
             }
 
             // ESC DONE at the bottom left, the profile (the practice file's: T-0482, rule 12) at
@@ -272,6 +268,15 @@ namespace ForestOverlay.Core
             }
             return y;   // the foot is DrawEditor's (the keys are a row along the screen's bottom, MainWindowModule, T-0813)
         }
+
+        private void SwitchElement(IHudElement el, bool on)
+        {
+            el.SetElementOn(on);
+            if (_log != null) _log.LogInfo("Edit HUD: " + el.ElementName.text + " " + (on ? "on" : "off") + ".");
+        }
+
+        // The Values page lists the line: the rest are not this build's, or their module's feature is off.
+        private bool ValueListed(int i) { return !HudLines.All[i].Locked && HudLines.Offered(i) && LineShown(i); }
 
         private ConfigEntry<string> _valuesOffCfg;
         private readonly List<string> _keptKeys = new List<string>();
@@ -355,8 +360,7 @@ namespace ForestOverlay.Core
             if (EditRows.Title(ref y, w, ValuesRowText, true)) { GoTo(Page.List); return y; }
             for (int i = 0; i < HudLines.All.Length; i++)
             {
-                HudLine l = HudLines.All[i];
-                if (l.Locked || !HudLines.Offered(i) || !LineShown(i)) continue;   // Dev-only lines in a Release build (T-0557)
+                if (!ValueListed(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 // plain rows, no group bands (T-0806, mock T-0712-edithud VALUES)
                 bool shown = settings.Shows(i);
                 bool ticked;
