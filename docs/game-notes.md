@@ -6354,8 +6354,11 @@ over 134 ms by tp and none of 50 ms on foot; the next sweep is no longer
 (413 ms after 5 skipped). On foot the two calls
 fall into one waiting operation (one of T-0950's three entries came later and
 showed two sweeps), and a scene that unloads while it waits should be gone
-before the walk (read from the stack and the frames, live proof owed:
-tasks/notes/T-1713.md); until T-1713 the overlay's merge swept once more after
+before the walk (live, v0.24.501: a sweep by hand 10 s later frees
+nothing). In 5 of 11 entries the first walk was over 2 frames before the
+second call, so the first now leaves it to a call already queued (T-2090;
+that it is queued by then is read from the frames, live proof owed);
+until T-1713 the overlay's merge swept once more after
 it: two frames of 361-369 ms next to each other (PC, 2026-12-23).
 **Leaving**: `CaveOptimizer.Update` queues
 `Invoke("CleanUp", 0.1)`, but `CleanUp` is an iterator method - the
