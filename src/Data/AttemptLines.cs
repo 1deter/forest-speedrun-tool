@@ -303,7 +303,7 @@ namespace ForestOverlay.Data
             {
                 ActorMark m = a.Marks[w.Marks++];
                 Of(to, "xe|", a, m.T).Append('|').Append(m.What);
-                if (m.What == ActorMark.Health || m.What == ActorMark.Speed) to.Append('|').Whole(m.Value);
+                if (m.What == ActorMark.Health || m.What == ActorMark.Speed || m.What == ActorMark.Fire) to.Append('|').Whole(m.Value);
                 to.End();
             }
             else if (w.Looks < (last ? a.Looks.Count : Math.Min(a.Looks.Count, set.LookLimit - 1)))

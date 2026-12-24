@@ -2899,6 +2899,40 @@ his to overturn.
     four, 0 where none was written, so older recordings come out clean
     too. Known: each change of them writes that actor's look again, and
     an actor keeps 1000 looks (32 until T-1233).
+  - **Flames on a burning body** (T-2270, 2026-12-24; the tester saw
+    burning cannibals without flames in the replay). Recorded as a mark
+    on the actor, `fire` 1 / 0: "a flame of the game's stands at one of
+    its fire markers" (`spawnParticleController.spawnedPrefab`), not
+    `onFire`, because a cannibal's flame outlives the burn by about 7 s.
+    On the copy: an instance of the same flame prefab (the marker's
+    `go`), stripped like a copy before it wakes (scripts, colliders,
+    bodies, sound sources: a script only switched off would still get
+    its Awake), under the copy's top object and moved to the marker's
+    place each frame as the game's flame is; particles and light only.
+    One that dies burning: T-2271 below. One flag an actor, not one a marker: the game lights
+    them together. The sound is left to the sound recorder. Cost: a few
+    field reads an actor a reading, markers found once when it is taken.
+  - **Flames on one that died burning** (T-2271, 2026-12-24; game-notes
+    *Flames at a death*). At the swap the game hangs the same flame
+    objects on bones of the dead body. The actor recorder remembers the
+    flame objects of every body it saw start to burn (`ActorFire.Live`);
+    the body recorder looks in a body's first 3 s whether one of them
+    has become its child, then only asks whether it is still there. In
+    the run: `cf|id|t|n|bone|flame|x y z|turn` when flame n comes
+    (place and turn against the nearest part above it that the recording
+    follows), `cf|id|t|n` when it goes; at most 8 a body. On the body's
+    copy: the same stripped flame as a living copy's, as a child of that
+    bone. By identity, not by a type or a name search, so an animal's
+    flame is recorded if the game lets it live through the swap and is
+    not if it destroys it there (expected: the marker's `animal` flag is
+    True live, T-0424, so an animal's body has no flames in the run
+    either). The flame takes the copy bone's size, none is recorded
+    (B2 asks). A still body over 12 m away is read twice a second, so
+    its flames can go out up to 0.5 s late.
+    Not covered: flames a bat's or bird's body lights by itself
+    (`setupCreepyFire.enableFire`), a body that burnt before the run
+    began, and flames left behind without a parent when the burn length
+    ended before the swap (they end with the living copy).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.

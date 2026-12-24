@@ -58,6 +58,7 @@ namespace ForestOverlay.Tests
                     if (frame % 4 == 0) x.Anim.FloatKeys.Add(new AnimFloatKey { T = t, Index = frame % 8 / 4, Value = (float)Math.Round(n(frame % 8 == 0 ? 2 : 100), 1), Rate = 0.5f });
                     if (frame % 5 == 0) x.Anim.YawKeys.Add(new AnimYawKey { T = t, Yaw = 10, Rate = 1 });
                     if (frame % 60 == 0) x.Marks.Add(new ActorMark { T = t, What = ActorMark.Health, Value = 100 - i });
+                    if (frame % 150 == 75) x.Marks.Add(new ActorMark { T = t, What = ActorMark.Fire, Value = frame / 150 % 2 });
                     if (frame % 170 == 0) x.Looks.Add(new ActorLook { T = t, Look = "2;1;burnt" });
                 }
             }

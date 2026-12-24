@@ -38,6 +38,12 @@ namespace ForestOverlay.Tests
             set.Look(b, 15.2f, "2;1.00;Deer=DeerSkinned;");
             set.Blood(b, 10f, new Turn(0f, 0f, 0f, 0f));
             set.Blood(b, 12f, new Turn(1f, 0.5f, 0f, 0.251f));
+            // It died burning: two of the game's flames came over with it, one burnt out, one was still on when it went.
+            Assert.Equal(0, set.Fire(b, 10f, 1, "EnemyFireBody", new Vector3(0f, 0.25f, 0f), Yaw(90f)));
+            Assert.Equal(1, set.Fire(b, 10.1f, 2, "EnemyFireBody", Vector3.zero, Turn.None));
+            Assert.Equal(-1, set.Fire(b, 10.1f, 9, "EnemyFireBody", Vector3.zero, Turn.None));   // no such bone
+            set.FireOut(b, 17.5f, 0);
+            set.FireOut(b, 18f, 0);   // once
             set.Gone(b, 60f);
             return set;
         }
@@ -59,6 +65,20 @@ namespace ForestOverlay.Tests
             Assert.Equal("2;1.00;Deer=DeerSkinned;", b.LookAt(15.2f));
             Assert.Equal(0f, b.BloodAt(11f).X);
             Assert.Equal(0.25f, b.BloodAt(12f).W, 3);
+            Assert.Equal(2, b.Fires.Count);
+            Assert.Equal(3, b.FireMarks.Count);
+            Assert.Equal(1, b.Fires[0].Bone);
+            Assert.Equal("EnemyFireBody", b.Fires[0].Prefab);
+            Assert.Equal(0.25f, b.Fires[0].P.y, 3);
+            Assert.Equal(90f, YawOf(b.Fires[0].R), 0);
+            Assert.False(b.FireAt(0, 9.9f));
+            Assert.True(b.FireAt(0, 10f));
+            Assert.True(b.FireAt(0, 17.4f));
+            Assert.False(b.FireAt(0, 17.5f));
+            Assert.False(b.FireAt(1, 10f));
+            Assert.True(b.FireAt(1, 59f));
+            Assert.False(b.FireAt(1, 60f));   // the body went
+            Assert.False(b.FireAt(2, 12f));
             Assert.True(b.ShownAt(10f));
             Assert.False(b.ShownAt(9.9f));
             Assert.False(b.ShownAt(60f));
@@ -97,9 +117,11 @@ namespace ForestOverlay.Tests
         public void BrokenLinesAreSkipped()
         {
             BodySet set = new BodySet();
-            foreach (string line in new[] { "c|0|1|deer", "cb|0|1|0=0:0:0:1", "cn|0|a,b", "cb|0|2|7=0:0:0:1|x=1|1=0:0:0:1:1:2:3", "cb|0|1|0=0:0:0:1", "cl|0", "cd|0|3|1", "ce|5|2", "c|7|1|x", "cb|0|3|0=NaN:0:0:1" })
+            foreach (string line in new[] { "c|0|1|deer", "cb|0|1|0=0:0:0:1", "cn|0|a,b", "cb|0|2|7=0:0:0:1|x=1|1=0:0:0:1:1:2:3", "cb|0|1|0=0:0:0:1", "cl|0", "cd|0|3|1", "ce|5|2", "c|7|1|x", "cb|0|3|0=NaN:0:0:1",
+                "cf|0|1", "cf|0|1|0", "cf|0|1|3|0|Flame|0|0|0|0|0|0|1", "cf|0|1|0|9|Flame|0|0|0|0|0|0|1", "cf|0|1|0|0|Flame|x|0|0|0|0|0|1" })
                 set.Parse(line.Split('|'));
             Assert.Single(set.Bodies);
+            Assert.Empty(set.Bodies[0].Fires);
             Vector3 p; Turn r;
             Assert.True(set.Bodies[0].BoneAt(1, 2f, out p, out r));
             Assert.Equal(3f, p.z);

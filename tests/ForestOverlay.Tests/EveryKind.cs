@@ -14,7 +14,7 @@ namespace ForestOverlay.Tests
         public static readonly string[] Kinds =
         {
             "anim", "ak", "af", "ay", "ah", "hp", "hs", "xs", "x", "xp", "xk", "xf", "xy", "xe", "xl", "xfull", "w",
-            "o", "op", "oe", "ob", "yn", "y", "yp", "ye", "c", "cn", "cb", "cl", "cd", "ce", "wc", "ww",
+            "o", "op", "oe", "ob", "yn", "y", "yp", "ye", "c", "cn", "cb", "cl", "cd", "cf", "ce", "wc", "ww",
             "bl", "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "nm", "nl", "nt", "ng", "np", "nk", "nw", "nf", "ne", "qm", "q", "qi", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp", "hu", "hc", "ha", "hm", "hv", "uc", "ul", "uw", "us", "u", "up", "mv", "ml", "mk", "mp", "me",
         };
 
@@ -82,7 +82,7 @@ namespace ForestOverlay.Tests
                     sb.Append("|" + b + "=" + string.Format(Q(r), ":") + (i < 3 ? ":" + F(300 + b) + ":" + F(104) + ":" + F(-848.5 - b) : ""));
                 sb.Append("\n");
             }
-            sb.Append("cl|0|0.000|1.00;2f:3=4\ncd|0|1.000|0.250|0.000|-0.500|1.000\nce|0|" + F(seconds) + "\n");
+            sb.Append("cl|0|0.000|1.00;2f:3=4\ncd|0|1.000|0.250|0.000|-0.500|1.000\ncf|0|1.000|0|1|EnemyFireBody|0.000|0.250|0.000|0.000|0.707|0.000|0.707\ncf|0|2.500|0\nce|0|" + F(seconds) + "\n");
 
             foreach (string name in new[] { "clock", "fog", "dim", "overcast", "opacity", "alpha", "cover", "wind", "sway1", "sway2", "sway3", "time", "level" })
                 for (int i = 0; i < seconds * 2; i++) sb.Append("wc|" + name + "|" + F(i / 2.0) + "|" + F(name == "time" ? 123456 + i / 2.0 : r.NextDouble() * 300 - 20) + "\n");
