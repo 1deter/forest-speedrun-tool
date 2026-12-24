@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.502 - 2026-12-24
+
+- New: Replays show the two colours of Ghost building tint as the runner had them in the Options. For runs recorded from this version on.
+- Changed: With your own Esc menu open during a replay, no run lines, markers or names are drawn over it.
+- Fixed: Entering a cave on foot now freezes the game once instead of twice. Known: a Quick load within about a second of going through a cave door can put you far from the spot; load again.
+- Fixed: In a replay a fire that was already burning before the run burns, and goes out when it is broken as it did in the run. For runs recorded from this version on.
+- Fixed: In a replay a broken building stays broken until a load brings it back, and a log that comes off is no longer drawn twice. Known: a damaged building that is repaired can lose some of its pieces for a moment.
+- Fixed: In the game's Options, a step with the gamepad or the arrow keys lights the row you are on, and only that one. Known: the first step after the mouse has moved lights nothing.
+- Fixed: Edit HUD > Values > Corner marks TOP LEFT on every screen size while the values are at their usual place.
+
 ## v0.24.501 - 2026-12-24
 
 - New: Replays show the runner's pause menu and Options in first person, with the pointer and the values they changed. For runs recorded from this version on. Known: the two colours of Ghost building tint are missing.

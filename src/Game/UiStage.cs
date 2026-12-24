@@ -45,6 +45,8 @@ namespace ForestOverlay.Game
             public Quaternion Own;       // as the game has it turned
             public bool Turned;
             public Transform Base;       // what its place is from; null = the card
+            public Transform Model;      // the game's own box of the ghost tint row
+            public SwatchCopy Swatch;    // made when the run first shows it
         }
 
         private sealed class Card
@@ -70,6 +72,7 @@ namespace ForestOverlay.Game
         private UiTrack _set;
         private ManualLogSource _log;
         private bool _saidPicture;
+        private readonly Dictionary<Component, Transform> _boxes = new Dictionary<Component, Transform>();   // copies in the ghost tint row, with the game's own
 
         /// The cards over the inventory, or with `world` those at a building. Nothing said when the run holds none.
         public void Set(UiTrack set, bool world, ManualLogSource log)
@@ -270,6 +273,7 @@ namespace ForestOverlay.Game
                 if (order != null && _depth != null) _depth.SetValue(copy, (int)_depth.GetValue(copy, null) + (panel != null ? 1000 * (int)order.GetValue(panel, null) : 0), null);
                 pieces.Add(copy);
                 its.Add(paths[i]);
+                if (!_label.IsInstanceOfType(copy) && SwatchCopy.RowOf(of, menu.transform) != null) _boxes[copy] = of;
             }
         }
 
@@ -317,7 +321,7 @@ namespace ForestOverlay.Game
 
         // The pieces the game made while playing (the ring of a repair): copies of another piece of the card, hung on
         // something above that one (UiWatch names them "<its name>(Clone)"). The watcher's own game may not have made them yet.
-        private static void Made(Card c, Dictionary<uint, int> widgets, List<Component> pieces)
+        private void Made(Card c, Dictionary<uint, int> widgets, List<Component> pieces)
         {
             Dictionary<Transform, string> names = new Dictionary<Transform, string>();
             int had = pieces.Count;
@@ -353,7 +357,7 @@ namespace ForestOverlay.Game
 
         // The key icons the run says stood on a place of the card: of every place and every kind
         // of icon, the ones whose pieces the run has.
-        private static void Keys(Card c, Dictionary<uint, int> widgets)
+        private void Keys(Card c, Dictionary<uint, int> widgets)
         {
             List<Component> models = PromptStage.IconModels();
             Transform[] places = c.Body.GetComponentsInChildren<Transform>(true);
@@ -386,7 +390,7 @@ namespace ForestOverlay.Game
         }
 
         // The pieces the run drew become the card's; the others stay off.
-        private static void Take(Card c, List<Component> found, List<uint> paths, Dictionary<uint, int> widgets)
+        private void Take(Card c, List<Component> found, List<uint> paths, Dictionary<uint, int> widgets)
         {
             for (int i = 0; i < found.Count; i++)
             {
@@ -403,6 +407,7 @@ namespace ForestOverlay.Game
                 p.C = found[i];
                 p.On = on;
                 p.Own = found[i].transform.localRotation;
+                _boxes.TryGetValue(found[i], out p.Model);
                 if (c.Of == UiTrack.Lines) p.Base = UiWatch.BaseOf(found[i].transform, c.Body);
                 c.Pieces.Add(p);
                 widgets.Remove(paths[i]);
@@ -438,6 +443,7 @@ namespace ForestOverlay.Game
                 c.Moved = true;   // kept while the card is not up: its place may be behind the eyes
                 if (p.On.enabled != state >= 0) p.On.enabled = state >= 0;
                 if (state >= 0) Fill(p, _set.States[state], alpha);
+                if (p.Model != null) Swatch(c, p, state >= 0 ? OptionRows.SwatchColour(_set.States[state].Text) : null);
             }
             any &= alpha > 0f;
             Vector3 v = Vector3.zero;
@@ -452,6 +458,25 @@ namespace ForestOverlay.Game
                 c.Moved = false;
             }
             if (c.Root.activeSelf != any) c.Root.SetActive(any);
+        }
+
+        // The two cubes of the ghost tint row, in the run's colour; null = none.
+        private void Swatch(Card c, Piece p, float[] colour)
+        {
+            if (p.Swatch == null)
+            {
+                if (colour == null) return;
+                string none;
+                try { p.Swatch = SwatchCopy.Make(p.Model, c.Root.transform, c.Body, c.Cam, out none); }
+                catch (Exception e) { none = e.GetType().Name + ": " + e.Message; }
+                if (p.Swatch == null)
+                {
+                    p.Model = null;
+                    _log.LogWarning("Replay cards: the ghost building tint's swatch is not shown, " + none + ".");
+                    return;
+                }
+            }
+            p.Swatch.Colour(colour);
         }
 
         // Its colour. What hangs on another piece fades with that one, as in the game's own fades.
@@ -504,6 +529,7 @@ namespace ForestOverlay.Game
             Vector3 whole = c.Body.lossyScale, up = t.parent.lossyScale;
             t.position = (p.Base != null ? p.Base : c.Body).TransformPoint(s.P);
             t.localScale = new Vector3(Over(s.Sx * whole.x, up.x), Over(s.Sy * whole.y, up.y), 1f);
+            if (p.Swatch != null) p.Swatch.Place(s.P, s.Sx);
         }
 
         private static float Over(float whole, float parent) { return Mathf.Abs(parent) > 1e-9f ? whole / parent : 1f; }
@@ -564,8 +590,13 @@ namespace ForestOverlay.Game
 
         public void Clear()
         {
-            for (int i = 0; i < _cards.Count; i++) if (_cards[i].Root != null) UnityEngine.Object.Destroy(_cards[i].Root);
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                for (int k = 0; k < _cards[i].Pieces.Count; k++) if (_cards[i].Pieces[k].Swatch != null) _cards[i].Pieces[k].Swatch.Clear();
+                if (_cards[i].Root != null) UnityEngine.Object.Destroy(_cards[i].Root);
+            }
             _cards.Clear();
+            _boxes.Clear();
             _pictures.Clear();
             _set = null;
             _saidPicture = false;

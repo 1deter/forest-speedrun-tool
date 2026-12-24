@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1861 log calls.
+347 prefixes from 1865 log calls.
 
 ## `ActionRecorder`
 
@@ -1901,12 +1901,15 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: endgame loaded in the background in play - <took>, <_cutsceneFrames> of the frames in a cutscene, <held><gaveUp>.`
 - info `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1).`
 - warning `Performance: <missing> not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).`
+- warning `Performance: <missing> not found - two asset clean-ups in a row are merged only while they overlap.`
+- info `Performance: asset clean-up left to the one queued after it.`
 - info `Performance: asset clean-up merged into the one running.`
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
 - info `Performance: building removals - <_navWaveRemovals> at once recalculated in <_navWaveBatches> places instead of one area of <..> x <..> m.`
 - warning `Performance: clearing the old 30 Hz physics switch failed: <ex.Message>`
 - info `Performance: skipped a cave entry's asset clean-up (<..> this session).`
 - info `Performance: skipped the endgame-animation asset clean-up at load (<AnimSweepsSkipped> this session).`
+- info `Performance: the asset clean-up left for a later one runs now - the later one did not come.`
 - info `Performance: the old cave-surface switch (on by default before v0.24.402) is gone - the ground is drawn in caves again; 'Caves: don't draw the ground' is off.`
 - info `Performance: the removed 30 Hz physics switch was on - physics back at 60 Hz (fixed step <..> s).`
 - info `Performance: the sun post-process was switched on again - kept its material instead of making a new one (the game does this every frame in the endgame).`
@@ -2402,6 +2405,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: <..> not shown, a copy failed: <..>: <e.Message>`
 - warning `Replay cards: not shown, not found in the game: its interface.`
 - warning `Replay cards: the game has no '<kind>' here, the runner's are not shown.`
+- warning `Replay cards: the ghost building tint's swatch is not shown, <none>.`
 - info `Replay cards: the pause menu's options pages were not found.`
 - warning `Replay cards: the pause menu's panels may lie in the wrong order.`
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
@@ -2541,10 +2545,10 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 
 ## `Replay runner`
 
-Meaning: The runner in a run's recording (T-1079; [Runs] RecordRunner): that a new player's body and held things were listed and how long that took (once per load, before a run), per finished run what was recorded and what reading it cost a frame (mean and longest), or that it is off or a reading failed and is left out until the next load (the timer goes on).
+Meaning: The runner in a run's recording (T-1079; [Runs] RecordRunner): that a new player's body and held things were listed and how long that took (once per load, before a run; "a memory clean-up fell in it" explains a longest frame of about 100 ms, without those words the slow step is still to be found, T-2070), per finished run what was recorded and what reading it cost a frame (mean and longest), or that it is off or a reading failed and is left out until the next load (the timer goes on).
 Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
 
-- info `Replay runner: ready to record this player and <_anim.Items> item(s), listed before a run in <..> ms, <..> ms at the most in one frame.`
+- info `Replay runner: ready to record this player and <_anim.Items> item(s), listed before a run in <..> ms, <..> ms at the most in one frame<..>`
 - warning `Replay runner: the animation is not recorded until the next load (<..> <ex.Message>).` (x2)
 - warning `Replay runner: the look is not recorded until the next load (<..> <ex.Message>).`
 - warning `Replay runner: the other items are listed as they are first held, one could not be listed before (<_anim.Stopped>).`

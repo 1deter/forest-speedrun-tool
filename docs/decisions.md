@@ -2223,9 +2223,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (the async endgame load) is filed for the speedrun.com moderators
   (T-0868, `needs moderators`), not closed.
 - **A cave entry's 0.4 s clean-up freeze: a Dev switch, off** (T-1712,
-  2026-12-23; the build's reading of the rule above, the author has not
-  been asked): skipping it takes a freeze out of play whose length is the
-  machine's, so it waits for the author and the moderators like T-0868.
+  2026-12-23): skipping it takes a freeze out of play whose length is the
+  machine's. The author would like it gone in runs (2026-12-24), as long as
+  the entry animation ends at the same real time: in a game that has run for
+  long the freeze can outlast the animation and run into time the player can
+  move. It stays off in runs until the moderators have decided; the numbers
+  for them: tasks/notes/T-1712-control.md.
   The held map's fade without garbage (T-1711) ships on: it only makes no
   garbage, like the ocean's and the terrain's, and what is drawn is the
   same.
@@ -3667,9 +3670,18 @@ finish counts as a new best.
   fire without putting it out, so the replay asks whether the run's building still
   stands (`SceneSet.Stands`; one that a load brings back counts), and for one on a raft, or
   in a run without the building lines, whether the call that broke it was over a second ago.
+  Until the last of a broken building goes (`SceneSet.OverAt`, 0.6 to 1.9 s in game) only its
+  meshes are hidden here, its flames and light stay (T-1890). A fire that burns as
+  the run meets it is written down as burning, from the run's start when it stood there
+  before (`PartWatch.Met`): no call tells of it, and the watcher's world may not have it.
   A flame is no piece that comes off, and a piece begins when the game lets go of it.
   What stands on a raft goes along with it (`SceneSet.Carry`), so a fire lit in one place and
   broken in another is one fire.
+- **What a load brings back is there from the load on** (T-1891): a building that was
+  broken before stands again from when it is met (`SceneSet.BackSince`; such places are
+  looked at in turn, two every 0.2 s), one that went with all the others from that moment, and one the game
+  replaces within a second (a trap set again, a repair) from when the old one went: without a gap.
+  A log that comes off is no longer drawn with its building from the moment it flies.
 - **Bones are compared by turn too**, not by place alone: a stick that falls
   over about its end turns in its place (the deadfall trap).
 - **Buildings without a collider** (a skull, a skin, a path's stones) are found
@@ -4315,8 +4327,11 @@ thread's pick, for him to change after a look:
 - **The cursor is the pointing hand** the player has there: the picture the
   game gives the system's cursor, 32 pixels high at any resolution.
 - **What was opened of the overlay itself is not in it**: then only the blurred
-  world and the cursor show. The ghost tint's swatches and a save's picture are
-  not either.
+  world and the cursor show. A save's picture is not either.
+- **The ghost tint's two swatches** are shown in the run's colour as the runner
+  saw them (T-2030, new runs).
+- **Under the watcher's own Esc menu** nothing of ours is drawn into the world
+  during a replay either, in every view (T-2030).
 - **Nothing is paused for the watcher**, and no new switch: it goes with the
   prompts and counts (`[Runs] ReplayPrompts`). Older runs have none.
 

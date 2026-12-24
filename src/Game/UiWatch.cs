@@ -981,6 +981,7 @@ namespace ForestOverlay.Game
                 s.H = _height(p.C);
                 tint = card == UiTrack.Pause ? seen : _color(p.C);
                 if (p.Label) s.Text = number ?? (card == UiTrack.Pause ? OptionMenus.Shown(p.C, _text(p.C)) : _text(p.C));
+                else if (card == UiTrack.Pause) s.Text = OptionMenus.SwatchOf(p.C);   // of a box, as a picture has no words
                 if (p.Sprite) { s.Pic = _spriteName(p.C); s.Fill = _fill(p.C); }
                 if (p.Texture)
                 {

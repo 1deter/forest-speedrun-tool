@@ -60,7 +60,8 @@ namespace ForestOverlay.Modules
         private object[] _sOwner = new object[0];     // a slider row's typing identity
         private string[] _sText = new string[0];
         private float[] _sFor = new float[0];
-        private int _mouseSlider = -1;                // the slider the mouse picked: the key focus is on it too
+        private readonly FocusLight _light = new FocusLight();
+        private int _lit = FocusLight.Pointer;          // the row or slider the keys / a pad stepped to; else the pointer's
         private static readonly Color BarBack = new Color(0.467f, 0.467f, 0.467f, 1f);
         private float _titleW = -1f, _titleVerW, _titleK = -1f;
 
@@ -210,8 +211,10 @@ namespace ForestOverlay.Modules
             bool repaint = e.type == EventType.Repaint;
             bool listOpen = _dd.IsOpen;
             Vector2 m = WinPx.Mouse;
-            // the row the keys / pad are on is lit as the pointer lights one: the hover yellow, no outline (I-0208)
-            int keyRow = repaint && !listOpen ? OptionMenus.KeyRow() : -1;
+            // the row the keys / a pad stepped to is lit as the pointer lights one, and alone: the hover yellow, no
+            // outline (I-0208, T-1970). Read every repaint, a list open or not, so closing one is no step
+            if (repaint) _lit = _light.Step(OptionMenus.KeyTarget(), Input.mousePosition.x, Input.mousePosition.y);
+            bool pointer = _lit == FocusLight.Pointer;
             for (int i = 0; repaint && i < n; i++)
             {
                 Rect px;
@@ -223,7 +226,7 @@ namespace ForestOverlay.Modules
                 Rect box;
                 if (!OptionMenus.BoxOf(i, out box)) continue;
                 float boxW = box.width / k;
-                bool hover = !listOpen && (r.Contains(m) || i == keyRow);
+                bool hover = !listOpen && (pointer ? r.Contains(m) : i == _lit);
                 int count = OptionMenus.ChoiceCount(i);
                 if (OptionMenus.Swatch(i))
                 {
@@ -263,17 +266,7 @@ namespace ForestOverlay.Modules
             bool repaint = e.type == EventType.Repaint;
             bool shut = OptionMenus.ShutOut;
             Vector2 m = WinPx.Mouse;
-            // the slider the keys / pad are on has its thumb lit, as a < > row its value (I-0208); one the
-            // mouse has picked is not: its thumb is lit under the pointer only
-            int key = -1;
-            if (repaint)
-            {
-                // read every time, a list open or not: a pick is forgotten only when the focus moved on
-                key = OptionMenus.KeySlider();
-                if (key != _mouseSlider) _mouseSlider = -1;
-                if (key >= 0 && (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))) _mouseSlider = key;
-                if (key == _mouseSlider) key = -1;
-            }
+            bool pointer = _lit == FocusLight.Pointer;   // DrawRows read it just before
             for (int i = 0; i < n; i++)
             {
                 if (!OptionMenus.SliderShown(i)) continue;
@@ -291,7 +284,7 @@ namespace ForestOverlay.Modules
                 float cy = b.y + b.height * 0.5f;
                 if (repaint)
                 {
-                    bool hot = !listOpen && !shut && (onGrip || i == key);
+                    bool hot = !listOpen && !shut && (pointer ? onGrip : i == _lit - OptionMenus.SliderTarget);
                     float px = MenuRows.Px;
                     MenuRows.Fill(new Rect(b.x, cy, b.width, Mathf.Max(px, 1f)), BarBack);
                     MenuRows.Fill(new Rect(b.x + b.width * v - 1f, cy - 5.5f, 2f, 11f), hot ? MenuRows.Hover : MenuRows.White);
