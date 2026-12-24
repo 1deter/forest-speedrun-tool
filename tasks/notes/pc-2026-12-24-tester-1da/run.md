@@ -51,3 +51,19 @@ G / M / S in turn, 5 entries each. Seconds from the frame of *Take*, median (ran
 
 Restored: v0.24.502's release files, config, runner.txt and saves equal to the backup, borrowed save out, window 2560x1664 in the real registry view.
 Not started: `T-2010.md` (waits for the coordinator's yes). To set up again: `r\sw.sh <d502|d503>` in this session's scratchpad (765247320262) closes, deploys, sets the test config and starts.
+
+# T-2010 probe: prepared, NOT started (this session reached its 250k context cap)
+
+The game was not started for it; the install is as under "Restored" above, the game lock is free again. No answer about step 3 yet: no step was run. Coordinator's order: all but step 3, on the install with
+v0.24.503's Dev build, tester-2 on the copy at the same time, game lock held, input lock for real mouse and keys; a save that turns out different: say so at once.
+
+- Scratchpad `C:\Users\user\AppData\Local\Temp\claude\s\765247320262\scratchpad\r`. Copy it without `bak` and `src503`, replace `765247320262` and `infallible-kapitsa-51a5d6` in the scripts, take your own `bak`
+  (config, plugins, patchers, saves, runner.txt, steam_appid.txt), build the two bridge tools in a new worktree.
+- **Built, no errors**: `zt\out\Zt1.dll` (against v0.24.503's DLLs, `t\dll\d503`). Not loaded yet, so `Arm` is unproven.
+- Start: `python scripts/loop.py lock take game --by <name>`; `steam.exe -shutdown`; `slot1-out` as `0\SinglePlayer\Slot1`; `bash sw.sh d503` (it calls `m.py close` first, starts, prints `TheForest/0/`
+  when the saves folder is 0); `t/tools/load.py 1`. The test config is put in place by `sw.sh`.
+- Load a probe DLL: the three bridge lines in `cr.py` `load()`. The others are in `mp\zs`, `mp\zp`, `mp\zq`, `mp\zr` (`out`), `Zs1.Left`, `Zp1.Snap`, `Zp1.Go`.
+- Step 1: `call static:Zt1 Toggles <file>`. Step 2: `t/tools/zf.py rec`, then `see` (it imports `z5`, `zl`); `ot.py` needs the run `20261224_014811_24.968.run.fpk`, still in
+  `...\s\558762254940\scratchpad\keep501b\zz7\` (spot zz7, `zl.spots()`), to be put into the test config's `runs\zz7`.
+- Steps 4 and 5 need a new rainy run and a base by the far end; nothing prepared. `scripts/save-diff.py` is in the repo.
+- At the end: `python restore.py` (lists), `python restore.py go`, the borrowed `Slot1` out, then `launch_out.py steam` from the terminal panel.
