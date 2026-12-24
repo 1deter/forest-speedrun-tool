@@ -87,13 +87,14 @@ namespace ForestOverlay.Game
             }
         }
 
-        /// RunRecorder.ScreenSource; none while the view is flown away.
+        /// RunRecorder.ScreenSource; none while the view is flown away. Read under the open inventory
+        /// too, whose camera draws the player's blood; the look (above) cannot turn meanwhile.
         public bool Screen(out ScreenFxState s)
         {
             s = default(ScreenFxState);
             if (DrawTarget.FreeCam != null || !_player.Found) return false;
             long start = Stopwatch.GetTimestamp();
-            bool read = _screen.Read(DrawTarget.View(), out s);   // says itself what fails
+            bool read = _screen.Read(DrawTarget.PlayerCamera(), out s);   // says itself what fails
             Took(start);
             return read;
         }

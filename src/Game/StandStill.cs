@@ -40,7 +40,7 @@ namespace ForestOverlay.Game
         private static readonly KnownOnes<MonoBehaviour> Food = new KnownOnes<MonoBehaviour>(), Effigies = new KnownOnes<MonoBehaviour>(), Spawners = new KnownOnes<MonoBehaviour>();
         private static StandStill _playing;     // the one whose replay plays, for the spawners' calls
         private static ManualLogSource _log;
-        private static bool _said;
+        private static bool _said, _noted;
 
         // A moment kept in a field, moved without garbage: this runs every frame.
         private sealed class Stamp
@@ -108,6 +108,7 @@ namespace ForestOverlay.Game
                 Patch(PartTable.FindType("CookStew"), "UpdateCookController", anew, ref missing);
                 string searched = "";
                 _foodNoted = Patch(_food, "Start", Prefix("NoteFood"), ref searched);
+                _noted = _foodNoted;
                 _effigiesNoted = Patch(_effigy, "Awake", Prefix("NoteEffigy"), ref searched);
                 _spawnersNoted = Patch(_animals, "callSpawnCreatures", Prefix("NoteSpawner"), ref searched);
                 SceneManager.sceneLoaded += OnLoaded;
@@ -125,6 +126,7 @@ namespace ForestOverlay.Game
             SceneManager.sceneUnloaded -= OnUnloaded;
             Calls.Clear();
             Food.Clear();
+            _noted = false;
             Effigies.Clear();
             Spawners.Clear();
             _steps.Uninstall();
@@ -305,6 +307,20 @@ namespace ForestOverlay.Game
             return n;
         }
 
+        // --- for Game/FoodKeeper --------------------------------------------------------
+
+        /// All food there is, into `into`: as noted, or searched for where the note could not be hooked.
+        public static void FoodNow(List<MonoBehaviour> into, Type cook) { Find(_noted, Food, cook, into); }
+
+        /// The game has still to make this call: set in Unity, or it came under the replay and waits for the end.
+        public static bool ToCome(MonoBehaviour food, string name) { return food.IsInvoking(name) || Calls.Waits(food, name); }
+
+        /// Our own call of what comes by Invoke, not to be put off.
+        public static bool LetThrough;
+
+        /// Its calls are about to be set anew: what a replay put off counts no more.
+        public static void ForgetCalls(MonoBehaviour food) { Calls.Forget(food); }
+
         // --- the game's own moments --------------------------------------------------------
 
         private static void OnLoaded(Scene scene, LoadSceneMode mode) { PruneAll(); }
@@ -337,6 +353,7 @@ namespace ForestOverlay.Game
         private static bool Comes(MonoBehaviour __instance, MethodBase __originalMethod)
         {
             float again;
+            if (LetThrough) return true;
             if (Calls.Comes(__instance, __originalMethod.Name, Time.time, out again)) return true;
             if (again > 0f) __instance.Invoke(__originalMethod.Name, again);
             return false;

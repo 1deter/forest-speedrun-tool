@@ -4332,7 +4332,8 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   the grid that is in no dictionary is never expired by the game.
 - **Signatures** (live read 2026-12-20, T-1020): `PlayerInventory.Open(IItemStorage)`
   (one parameter; a lookup with no parameters misses it), `Close()`. Open turns
-  `LocalPlayer.MainCam` off; Unity drops the grass patches once no camera has
+  `LocalPlayer.MainCam` off (only `enabled`, and with it `Camera.main` is null until `Close`, but for our opt-in camera hold:
+  what reads the player's camera meanwhile takes `DrawTarget.PlayerCamera`, I-1205); Unity drops the grass patches once no camera has
   drawn the terrain (layer 26) for ~100 frames and rebuilds them on the next
   draw (~128 ms). The inventory is drawn by `INVENTORY/BackPackVisuals/Camera/Camera`
   (depth 20, clears with a colour, layer 23 only).
@@ -4943,6 +4944,15 @@ collider within `FireSpread` m. Who answers:
 - **The player** - `PlayerStats.Burn`: `IsLit`, `PlayerFlames`,
   `InvokeRepeating("HitFire", 0, 3)`, `Invoke("StopBurning", 10)`.
 
+**Burning plants, flame by flame** (IL, tasks/notes/T-2292-answers.md on claude/project-thread-zj7gso, 2026-12-24):
+`Ignite` lights the one of `FirePoints` nearest to the fire; a pass every `SpreadInterval` + 0 to 1 s lets each lit
+point light its nearest unlit one (`BurnPoint`: the pool's flame at the point's `Position`, upright, no parent, no size).
+Each `FireParticle` has fuel of its own and goes back to the pool at once, without a fade. `BurnMaterial`
+replaces the shared material of the `Renderer` beside the `FireDamage` (not if `Structure`), `AdditionalBurnMaterials`
+are more such pairs; `_BurnAmount` is written to their property blocks, used seconds / `FuelSeconds`, up to 0.99.
+`FinishedBurning` is virtual and `FireDamageTree`'s own does not call the base. Lit by a neighbour, a plant keeps its
+scene object, so distance can send its view back half burnt (the fire stops, the used seconds stay on the view).
+
 **After a Quick load** (live: each one captured, lit, restored):
 
 | Lit since the capture | Left by the Quick load |
@@ -5023,6 +5033,21 @@ transfer: their body gets `enableFire` (`setupCreepyFire`: the body's own
 stopped in the flame code; `onFireEventInstance` is a creepy's and the
 boss's (started in `Burn`, stopped by `disableBurn`, `OnDisable`, and in
 `Die` for the boss only), an animal's only for a deer.
+
+**A flame object, live (bridge, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24i-tester2/run.md on claude/project-thread-49tq62).**
+`EnemyFireBody(Clone)`: Transform, ParticleSystem, ParticleSystemRenderer,
+`enemyParticleFireController`, `destroyTimer`; no children, no Light, no
+FMOD emitter, no AudioSource. A regular cannibal has 3 fire markers. A
+flame is visibly out (0 live particles) well before its object goes: a
+4 s singe shows for 7.4 s, a doused burn for about 11.6 s, the object
+lives 14 to 21 s. While alive the flame has no parent; at the swap
+(about 6 s after the kill) it is a child of the dummy's `char_Spine2`,
+`char_LeftArm`, `char_RightUpLeg` with its own size kept (1.10 on a bone
+of 1.10; a creepy's 1.45 on 1.10, on `char_bnd_Spine1_jnt`,
+`_Spine5_jnt`, `_R_Front_Feeler_1_jnt`, `_L_Hip_Split_jnt`). A singed
+one's swap comes after its burn: its flames stay parentless. A lizard's
+flame goes with the live animal, none on its body. The crackle is
+`event:/fire/burn_flesh`, one that runs.
 
 **Streaming comes back by itself.** `ForcedUnload(bool)` on
 `GreebleZonesManager` and `SceneUnloadInCave` only sets `_forcedUnload`;

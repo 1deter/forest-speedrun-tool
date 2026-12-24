@@ -90,7 +90,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Fish, sharks | no | no (T-0429) | respawn | *Enemies* (I-0370) |
 | Birds, a bird on the hand, geese | no | no (T-0429) | respawn | *Enemies* (I-0370) |
 | Worms | no | ? | ? | *Enemies* (I-0370) |
-| Burning, poisoned or bloody enemies | partly | partly | partly | the burnt skin, its shading and fresh blood show (T-1352); the flames and their light on a burning cannibal or animal are recorded and shown (T-2270, seen in game 2026-12-24; they end a few seconds late and need play after a paused jump, T-2311); the flames the game moves onto the body of one that dies burning are recorded and shown on the body's copy (T-2271, seen in game 2026-12-24); the flames' sound (T-2272, waits for a live answer: the game's own fire loops are in the sound recording already), the flames a bat's or bird's body lights by itself, and a burn already running in a spot's start state or before the run are not (*Enemies*, T-0424, T-0426) |
+| Burning, poisoned or bloody enemies | partly | partly | partly | the burnt skin, its shading and fresh blood show (T-1352); the flames and their light on a burning cannibal or animal are recorded and shown (T-2270, seen in game 2026-12-24); the flames the game moves onto the body of one that dies burning are recorded and shown on the body's copy (T-2271, seen in game 2026-12-24); in v0.24.504 right in start, place and count but out too late, not there after a jump while paused, 10% too large on a body: fixed in T-2311, v0.24.506; the flames' sound is the game's `event:/fire/burn_flesh`, recorded and started in the replay as often as in the run (PC 2026-12-24, counted, not compared by ear; T-2272 closed with no build); the flames a bat's or bird's body lights by itself, and a burn already running in a spot's start state or before the run are not (*Enemies*, T-0424, T-0426) |
 | Megan: the girl, the change, the fight | yes | yes | yes | her body after the fight: *Enemies* |
 | Timmy and the other people in cutscenes | mostly | cutscene replayed | cutscene replayed | Timmy, Megan carried and at the machine, the two who drag the runner (T-1215, not yet seen in game); the red man and the opening's people missing (I-0424) |
 
@@ -111,8 +111,9 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Elevators | yes | yes | yes | the car and its doors (T-1211, not yet seen in game) |
 | The endgame: artifact, terminals, key cards used, power | partly | partly | partly | Timmy's machine, the end screens, the plane, the artifact put down (T-1211, not yet seen in game); slide shows and card readers' lamps (T-1220, the same); the artifact's colour and light switches missing (I-0426) |
 | Caves and lab loaded where the runner is | yes | yes | yes | |
-| Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bushes and trees missing (I-0427) |
+| Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bodies missing (I-0427); burning bushes, saplings and trees with their flames, darkening, smoke and burnt pieces in new runs (T-2292, not yet seen in game) |
 | Traps set and sprung | mostly | ? | ? | sprung as recorded, a spike trap built in the run also as it is set (T-1213, T-1580, not yet seen in game); trip wires (T-1220, the same); a trap set again stands sprung until then (I-0427) |
+| Food on a fire: raw, cooked, burnt, how long it still takes | partly | yes | yes | the picture as any part of a building's; T-2296 (Game/FoodKeeper) puts its age back, not yet seen in game; pots of stew are left as they are |
 | Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap (T-1220, the same); weapon racks (guns seen in game) and garden beds since T-1583, a bow and the food and drying racks since T-1584 (all seen in game), armour since T-1587 (not yet seen in game), new runs only; one that stood before the run is not drawn when the watcher stood about 25 m or more away (T-1226's gap by the look of it, not proved); on a raft that rides on, what hangs on its rack stays where the rack last stood still |
 | Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | a raft built in the run that floated on by itself and still stands is seen too early and twice; they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
@@ -151,6 +152,7 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 | The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1296, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |
+| The watcher's own live animals are drawn beside the run's (T-2331: hiding them made the game stop them, taken out) | *Enemies* |
 | The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |
 
 ## The check at the end

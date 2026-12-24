@@ -696,6 +696,11 @@ namespace ForestOverlay.Game
                 {
                     r.Message = "serialization stayed suspended for 5 s";
                 }
+                // Asked for before the door was, some frames ago (SavestateModule.CaptureTo asks too).
+                else if (CaveDoorWalk.On)
+                {
+                    r.Message = Data.NoticeRules.InADoor;
+                }
                 else
                 {
                     // The game's save drops a held glider into the world

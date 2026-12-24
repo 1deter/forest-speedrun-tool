@@ -66,6 +66,13 @@ namespace ForestOverlay.Data
             all[name] = was + t - _from;
         }
 
+        /// This call came meanwhile and waits.
+        public bool Waits(object on, string name)
+        {
+            for (int i = 0; i < _waits.Count; i++) if (_waits[i].On.Equals(on) && _waits[i].Name == name) return true;
+            return false;
+        }
+
         /// Those that came meanwhile, to be set anew.
         public Call[] End()
         {

@@ -594,6 +594,23 @@ keeps its current fuel, not the captured one; a built fire burnt out before
 the capture and lit again since gets the unlit model, not the burnt one; a
 cannibal's burnt skin is not put back.
 
+The food on fires comes back as it was at the capture (T-2296, I-1207,
+`Game/FoodKeeper`): the fuel is in the save, the food is not (PC, 2026-12-24).
+The capture writes a `food` header line (Data/FireFood): each `Cook` beside a
+`Fire2`, its place, decay, raw / raw but stopped (its fire went out) / cooked / burnt,
+seconds on the fire and which of its two calls were to come; empty when none was. A frame after LoadNow, and
+after a Full load:
+- a piece still there (same name, within 5 cm) and no further than then gets
+  its age back and its calls anew, as the game's own load sets them; one
+  captured cooked or burnt is taken there by the game's own call;
+- one cooked, burnt, moved or eaten since is put on anew through
+  `Fire2.SpawnFoodPrefab`, at its captured place and turn;
+- one put on since is taken off.
+A file with no `food` line leaves it all alone. The log says `FoodKeeper:
+<what>: food on fires: N as old as at the capture, N put on anew, N taken off`.
+Not in it: food on a drying rack (in the save, the game's own load sets its
+age; one whose look changed since is not checked) and pots of stew.
+
 A kept animal's health, hurt skin and poison (T-0425; game-notes *An
 animal's health, hurt skin and poison*; `animalHealth` is not in the save).
 The capture writes an `animals` header line (Data/AnimalStates,
@@ -732,6 +749,15 @@ scenes that loaded, and a removal pass runs only when some came on.
   WATCH in the walk first puts the runner back at the door, on the side they
   came from (`PracticeModule.BackToDoor`), and ESC returns them there. A Full
   load builds a new player.
+- **No capture in a cave door's walk** (T-2330). A state captured 5.5 s after
+  Take came back 2.5 m under the cave floor (PC tester, 2026-12-24): the walk
+  carries the player there, as the entrance's child, with their colliders off.
+  A capture, SAVE HERE and a new spot now refuse until the door lets go
+  (`NoticeRules.InADoor`). The walk is tested again as the
+  level is read, some frames after the ask. A checkpoint state waits for it instead, since a
+  cave's enter / exit split fires as the walk begins, and resumes at the clock
+  read then; none when the run ends or reaches the next checkpoint first. A
+  state captured in a walk by an older version is still wrong: capture it again.
 - **A restore from the water** (T-0572). The game's swim exit
   (`disableSwimming`: `EquipPreviousUtility` + `EquipPreviousWeapon`) ran
   in the loader's frames once LoadNow moved the player to land and put

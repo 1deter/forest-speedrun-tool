@@ -1,0 +1,11 @@
+from nm3lib import *
+kb=lambda: sum(1 for l in Q.LOGF.read_text("utf-8","replace").splitlines()[-4000:] if "kill-enemy" in l and "Game event" in l)
+R("set static:Cheats NoEnemies false","set static:Cheats Creative false","set static:Cheats GodMode true","select zzn","go zzn","wait 1","tab close"); go(226,-706,8); time.sleep(1.2); print(Q.g(M+"._timer.Status")); m=mark()
+R("tp 226 %.1f -725 180"%(gy(226,-725)+2.4),"wait .3"); x,y,zz=pos(); R("call static:Kd1 Spawn amount_male=1 %.1f %.1f"%(x+3,zz-5),"wait 3","shot n_b")
+print(*kinds(),sep="\n"); a=kb(); t0=time.time(); kill("mutant_male")
+while kb()==a and time.time()-t0<15: time.sleep(.5)
+print("male kill logged",kb()-a,"after",round(time.time()-t0,1)); R("shot n_male"); R("call static:Kd1 Spawn amount_baby=1 %.1f %.1f"%(x+2,zz-3),"wait 2"); a=kb(); t0=time.time(); kill("baby")
+while kb()==a and time.time()-t0<10: time.sleep(.5)
+print("baby kill logged",kb()-a,"after",round(time.time()-t0,1)); a=kb(); t0=time.time(); kill("female_creepy")
+while kb()==a and time.time()-t0<8: time.sleep(.5)
+R("shot n_baby","set static:Cheats NoEnemies true","tp %.2f %.2f %.2f 0"%(p[0],p[1]+91,p[2]),"wait 1.5"); since(m,"finished|xception|Game event|not recorded"); shot("n_b","n_male","n_baby"); sheet(["n_b","n_male","n_baby"],"nm4.jpg",800,2)

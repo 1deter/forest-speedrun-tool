@@ -131,11 +131,87 @@ namespace ForestOverlay.Game
             if (flame == null) return null;
             ArmsReplica.Strip(flame);
             int left = ArmsReplica.Remaining(flame);
-            if (left == 0) return flame;
+            if (left == 0)
+            {
+                // The flame burns for as long as the recording says, not for the prefab's own
+                // length (I-1200: it ran out after 11.4 s and began anew on the dead body).
+                ParticleSystem[] all = flame.GetComponentsInChildren<ParticleSystem>(true);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    ParticleSystem.MainModule m = all[i].main;
+                    m.loop = true;
+                }
+                return flame;
+            }
             Failures++;
             LastFailure = prefab.name + ": " + left + " component(s) could not be taken off";
             UnityEngine.Object.Destroy(flame);
             return null;
+        }
+
+        private const float WarmMost = 5f;
+        private const float FadeGuess = 2f;   // read on the PC: a life of 4 at a simulation speed of 2
+
+        /// The flame as it looks after making particles for `burnt` seconds and then none for
+        /// `quiet` seconds, worked out at once: for one made in the middle of a burn, on a dead
+        /// body, or met by a jump or a step while the replay is paused (I-1201). It goes on
+        /// from there, making particles only if `quiet` is 0.
+        public static void State(GameObject flame, float burnt, float quiet)
+        {
+            if (flame == null) return;
+            ParticleSystem ps = flame.GetComponent<ParticleSystem>();
+            if (ps == null) return;
+            Making(flame, true);
+            ps.Simulate(Mathf.Clamp(burnt, 0.02f, WarmMost), true, true);
+            if (quiet > 0f)
+            {
+                Making(flame, false);
+                ps.Simulate(quiet, true, false);
+            }
+            ps.Play(true);
+        }
+
+        /// New particles or none; the ones there live on and fade as in the game.
+        public static void Making(GameObject flame, bool on)
+        {
+            if (flame == null) return;
+            ParticleSystem[] all = flame.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                ParticleSystem.EmissionModule e = all[i].emission;
+                e.enabled = on;
+            }
+        }
+
+        /// How long its last particles take to fade once it makes no more.
+        public static float Fade(GameObject flame)
+        {
+            ParticleSystem ps = flame != null ? flame.GetComponent<ParticleSystem>() : null;
+            if (ps == null) return FadeGuess;
+            // In real seconds: a particle's life is counted in the system's own time, which this
+            // flame runs at twice the clock's (PC 2026-12-24 on v0.24.506: startLifetime 4,
+            // simulationSpeed 2, so it fades in 2 s; without the division the copy's flames
+            // stopped 2.0 s early, 17.62 against 19.60 s).
+            ParticleSystem.MainModule main = ps.main;
+            float speed = main.simulationSpeed;
+            float life = main.startLifetime.constantMax / (speed > 0.01f ? speed : 1f);
+            return life > 0.05f && life < 30f ? life : FadeGuess;
+        }
+
+        public static void State(Marker[] markers, float burnt, float quiet)
+        {
+            for (int i = 0; i < markers.Length; i++) State(markers[i].Flame, burnt, quiet);
+        }
+
+        public static void Making(Marker[] markers, bool on)
+        {
+            for (int i = 0; i < markers.Length; i++) Making(markers[i].Flame, on);
+        }
+
+        public static float Fade(Marker[] markers)
+        {
+            for (int i = 0; i < markers.Length; i++) if (markers[i].Flame != null) return Fade(markers[i].Flame);
+            return FadeGuess;
         }
 
         /// Flames on or off at a copy's markers; `holder` is the copy's own top object.
