@@ -151,8 +151,9 @@ namespace ForestOverlay.Core
         /// The value's last drawn place (value and chevron; the page's own units).
         public Rect Box { get { return _box; } }
 
-        /// While open: the open list's place and the choice under the pointer (-1 none), as
-        /// of its last draw - for a picture beside the list (the Runs tab's spawn map, T-0605).
+        /// While open: the open list's place and the lit choice (-1 none) - the row the pointer or
+        /// the arrow keys lit, as of its last draw - for a picture beside the list (the Runs tab's
+        /// spawn map, T-0605; the arrows' row too, I-1501).
         public Rect MenuRect { get; private set; }
         public int Hot { get; private set; }
 
@@ -482,6 +483,9 @@ namespace ForestOverlay.Core
                 // moved on the screen, not the page scrolled under it: the runner lit this row
                 if (ms != _lastScreenMouse) _pick.Hover(slot);
             }
+            // the lit row, by the pointer or the arrows (I-1501: the map named the row under the pointer)
+            // (only one the runner lit: at the open the list's own row is the picked one, drawn as picked)
+            Hot = _pick.UserLit ? _pick.ItemOfRow(_pick.Cursor) : -1;
             _lastScreenMouse = ms;
 
             DrawOpenValue(row, e);

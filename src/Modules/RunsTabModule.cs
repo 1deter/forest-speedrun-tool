@@ -59,6 +59,9 @@ namespace ForestOverlay.Modules
         private SplitStats _ownStatsFor;
         private int _ownStatsVersion;
         private OwnRunData _ownFromStats;
+        private OwnRunData _ownNow;          // built after runs the timer's stats do not hold yet
+        private int _ownNowFinished = -1;
+        private string _ownNowFor;
 
         /// The runner's own numbers for a category's new-game runs (best,
         /// last, average, best segments): null while they are being read
@@ -84,6 +87,19 @@ namespace ForestOverlay.Modules
         private OwnRunData OwnFromTimer(string categoryId)
         {
             if (_timer.Stats == null || _timer.LoadedSegmentId != OwnRunData.SegmentId(categoryId)) return null;
+            // A run finished since the timer built its stats (they wait for the next run's start): the
+            // tab's own from every attempt now, once per finished run (I-1502: the best one run behind).
+            if (_timer.FinishedRuns != _timer.StatsFinishedRuns)
+            {
+                if (_ownNowFinished != _timer.FinishedRuns || _ownNowFor != _timer.LoadedSegmentId)
+                {
+                    _ownNowFinished = _timer.FinishedRuns;
+                    _ownNowFor = _timer.LoadedSegmentId;
+                    SplitStats now = _timer.StatsNow();
+                    _ownNow = now != null ? OwnRunData.From(now) : null;
+                }
+                if (_ownNow != null) return _ownNow;
+            }
             if (!ReferenceEquals(_ownStatsFor, _timer.Stats) || _ownStatsVersion != _timer.Stats.Version)
             {
                 _ownStatsFor = _timer.Stats;
@@ -116,7 +132,11 @@ namespace ForestOverlay.Modules
         /// the two sections is built only then, and at once when the tab opens.
         public void TabShown(bool showing)
         {
-            if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); TabOpenedNav(); }   // a stale line from last time is not shown again
+            if (showing && !_wasShowing)
+            {
+                _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); TabOpenedNav();
+                if (_timer != null) _timer.ForgetBoardComparisonNote();   // "Back to Best: ..." too (I-1503)
+            }   // a stale line from last time is not shown again
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
             if (showing && _goAttempt != null) GoToSentRun();   // after the tab opened its own way
