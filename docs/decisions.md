@@ -3672,8 +3672,9 @@ finish counts as a new best.
   What stands on a raft goes along with it (`SceneSet.Carry`), so a fire lit in one place and
   broken in another is one fire.
 - **What a load brings back is there from the load on** (T-1891): a building that was
-  broken before stands again from when it is met (`SceneSet.BackSince`; its place is
-  looked at every 0.2 s for a minute), one that went with all the others from that moment, without a gap.
+  broken before stands again from when it is met (`SceneSet.BackSince`; such places are
+  looked at in turn, two every 0.2 s), one that went with all the others from that moment, and one the game
+  replaces within a second (a trap set again, a repair) from when the old one went: without a gap.
   A log that comes off is no longer drawn with its building from the moment it flies.
 - **Bones are compared by turn too**, not by place alone: a stick that falls
   over about its end turns in its place (the deadfall trap).

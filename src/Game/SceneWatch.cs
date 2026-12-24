@@ -43,8 +43,8 @@ namespace ForestOverlay.Game
         private const float Snap = 1.5f;          // further than this between two readings is no movement
         private const float LevelEdge = 6f;       // the game's switch comes 5 m late (game-notes, LOD_GroupToggle)
         private const float MadeFor = 1f, SameSpot = 0.0025f;
-        private const float WatchFor = 60f, WatchEvery = 0.2f;
-        private const int MaxWatched = 64;
+        private const float WatchFor = 600f, WatchEvery = 0.2f;
+        private const int MaxWatched = 32, WatchedAtOnce = 2;
         private const float StillFor = 0.5f;
         private const int NamesATick = 40, LastRoots = 60;
         private const float MadeReach = 15f;
@@ -100,7 +100,7 @@ namespace ForestOverlay.Game
         }
 
         // Where a building went: a load can put it up again, and the sweep would meet it seconds late.
-        private struct Went { public Vector3 P; public float Until; }
+        private struct Went { public Vector3 P; public float At; }
         private struct Made { public Vector3 P; public float T, Until; public Transform Root; public int Looks, Mark; public bool Placed; }
 
         private const int Never = -2, Hidden = -1;
@@ -345,24 +345,35 @@ namespace ForestOverlay.Game
             }
         }
 
-        // One place after the other.
+        // The one that went last at every reading for a moment, as the game may put another in its place; the others in turn.
         private static void LookWent(SceneSet set, float t)
         {
-            if (WentNow.Count == 0 || Time.unscaledTime < _wentNext) return;
-            _wentNext = Time.unscaledTime + WatchEvery;
-            if (++_wentAt >= WentNow.Count) _wentAt = 0;
-            Went w = WentNow[_wentAt];
-            if (Time.unscaledTime > w.Until) { WentNow.RemoveAt(_wentAt); return; }
-            int n = Physics.OverlapSphereNonAlloc(w.P, 4f, Hits, ~0, QueryTriggerInteraction.Collide);
-            for (int k = 0; k < n; k++)
+            if (WentNow.Count == 0) return;
+            float now = Time.unscaledTime;
+            if (now - WentNow[WentNow.Count - 1].At <= SceneSet.Replaced) { LookWent(set, t, WentNow.Count - 1); return; }
+            if (now < _wentNext) return;
+            _wentNext = now + WatchEvery;
+            for (int i = 0; i < WatchedAtOnce && i < WentNow.Count; i++)
+            {
+                if (--_wentAt < 0 || _wentAt >= WentNow.Count) _wentAt = WentNow.Count - 1;
+                LookWent(set, t, _wentAt);
+            }
+        }
+
+        private static void LookWent(SceneSet set, float t, int at)
+        {
+            Went w = WentNow[at];
+            bool back = Time.unscaledTime - w.At > WatchFor;
+            int n = back ? 0 : Physics.OverlapSphereNonAlloc(w.P, 4f, Hits, ~0, QueryTriggerInteraction.Collide);
+            for (int k = 0; k < n && !back; k++)
             {
                 Transform root = Hits[k].transform.root;
-                if ((root.position - w.P).sqrMagnitude > SameSpot || Roots.Contains(root.GetInstanceID())) continue;
-                Found(set, root, t, false);
-                if (!Roots.Contains(root.GetInstanceID())) continue;   // a blueprint in the runner's hands
-                WentNow.RemoveAt(_wentAt);
-                return;
+                if ((root.position - w.P).sqrMagnitude > SameSpot) continue;
+                if (!Roots.Contains(root.GetInstanceID())) Found(set, root, t, false);
+                // Met now, or by the sweep before; what else lies there is no building.
+                for (int i = Things.Count - 1; i >= 0 && !back; i--) back = ReferenceEquals(Things[i].Root, root);
             }
+            if (back) WentNow.RemoveAt(at);
         }
 
         // The newest things stand at the end of the scene's roots.
@@ -461,6 +472,9 @@ namespace ForestOverlay.Game
                     _first = FirstATick;
                     _lastT = t;
                     LookMade(set, t);
+                    Went w = new Went();
+                    w.At = -2f * WatchFor;   // long over
+                    WentNow.Add(w);
                     LookWent(set, t);
                     Found(set, root.transform, t, true);
                     Look(set, t);
@@ -600,7 +614,7 @@ namespace ForestOverlay.Game
                 if (MadeNow[i].T >= 0f && (MadeNow[i].P - p).sqrMagnitude <= SameSpot && (!made || MadeNow[i].T > from)) { made = true; from = MadeNow[i].T; }
             // A save loaded in the run: the same building stood here before, and went.
             float back = told ? -1f : set.BackSince(kind, p, t, _load);
-            if (back >= 0f) { made = true; from = back; }
+            if (back >= 0f) { from = made ? Mathf.Max(from, back) : back; made = true; }
             // Not there at the last whole sweep: it came since.
             if (!made && !stood) made = (p - _knownFrom).sqrMagnitude < _knownReach * _knownReach && _knownReach > 0f;
             Thing n = new Thing();
@@ -662,7 +676,7 @@ namespace ForestOverlay.Game
             {
                 Went w;
                 w.P = n.Kept.P;
-                w.Until = Time.unscaledTime + WatchFor;
+                w.At = Time.unscaledTime;
                 WentNow.Add(w);
             }
             for (int i = 0; i < n.Ones.Count; i++) Drop(n.Ones[i]);

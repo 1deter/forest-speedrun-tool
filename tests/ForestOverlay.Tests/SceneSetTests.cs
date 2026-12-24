@@ -86,6 +86,7 @@ namespace ForestOverlay.Tests
             s.Gone(fire, 21f);
             Assert.Equal(27.6f, s.BackSince("FireBuilt", Vector3.zero, 27.6f, -1f));   // it alone came back
             Assert.Equal(200f, s.BackSince("FireBuilt", Vector3.zero, 200f, -1f));
+            Assert.Equal(21f, s.BackSince("FireBuilt", Vector3.zero, 21.3f, -1f));   // another was put in its place: a repair
             s.Gone(hut, 26f);
             Assert.Equal(26f, s.BackSince("HutBuilt", new Vector3(9, 0, 0), 28f, 26f));    // it went with all of them: no gap
             Assert.Equal(26f, s.BackSince("FireBuilt", Vector3.zero, 28f, 26f));
