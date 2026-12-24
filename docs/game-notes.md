@@ -5037,7 +5037,9 @@ boss's (started in `Burn`, stopped by `disableBurn`, `OnDisable`, and in
 **A flame object, live (bridge, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24i-tester2/run.md on claude/project-thread-49tq62).**
 `EnemyFireBody(Clone)`: Transform, ParticleSystem, ParticleSystemRenderer,
 `enemyParticleFireController`, `destroyTimer`; no children, no Light, no
-FMOD emitter, no AudioSource. A regular cannibal has 3 fire markers. A
+FMOD emitter, no AudioSource. Its ParticleSystem: `startLifetime` 4,
+`simulationSpeed` 2, so a particle lives 2 real seconds (live, 2026-12-24).
+A regular cannibal has 3 fire markers. A
 flame is visibly out (0 live particles) well before its object goes: a
 4 s singe shows for 7.4 s, a doused burn for about 11.6 s, the object
 lives 14 to 21 s. While alive the flame has no parent; at the swap
@@ -5048,6 +5050,15 @@ of 1.10; a creepy's 1.45 on 1.10, on `char_bnd_Spine1_jnt`,
 one's swap comes after its burn: its flames stay parentless. A lizard's
 flame goes with the live animal, none on its body. The crackle is
 `event:/fire/burn_flesh`, one that runs.
+
+**An animal that is not seen stops animating (IL + live, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24s-tester2/run.md on claude/project-thread-lbkwvk).**
+`animalAI.Update` switches the animator off when the animal's renderer
+is not visible, it is over 10 m away and more than 90 degrees off the
+player's facing; crocodiles are exempt. Live: with every renderer off at
+each camera's cull, raccoon, squirrel, deer and boar stood still (boars'
+animator off in 44 of 48 samples, 0 of 53 in the control) and moved again
+at once when the renderers were left alone; none vanished. The geese's
+`newGooseAi` reads "visible" too (IL, not tested live).
 
 **Streaming comes back by itself.** `ForcedUnload(bool)` on
 `GreebleZonesManager` and `SceneUnloadInCave` only sets `_forcedUnload`;

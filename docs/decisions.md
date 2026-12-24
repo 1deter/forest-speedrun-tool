@@ -2957,7 +2957,7 @@ his to overturn.
   - **When a flame is out** (T-2311, 2026-12-24; PC: I-1200 to I-1202 on
     v0.24.504). The first build went by the flame OBJECT and burnt too
     long: the game's flame stops making particles when the burn ends,
-    they fade in about 3.4 s, and the object lives on for seconds (a
+    they fade in 2 s (a life of 4 at a simulation speed of 2; first taken for 3.4 s from a singe's length), and the object lives on for seconds (a
     singed cannibal: out at 17.4 s in the run, 20.6 s in the replay; a
     body 20.2 against 29.0 s). Now "burning" is "a marker's flame still
     has particles" (`particleCount`, with the flame that ran out
@@ -2965,7 +2965,7 @@ his to overturn.
     and on the body (`cf` ends then; a flame that came over burnt out
     gets no line). The copy's flame loops, so the prefab's own length
     (11.4 s) no longer ends it or starts it anew; it stops making
-    particles one fade (its `startLifetime`, else 3.4 s) before the
+    particles one fade (its `startLifetime` over its `simulationSpeed`: 4 over 2 = 2 s, read on the PC; the first build left the speed out and the flames went out 2.0 s early on v0.24.506) before the
     recorded end (emission off, never `Stop`, so it can be worked out
     and played on) and is destroyed at the end. A flame made in the
     middle of a burn or on a dead body, and every flame whenever the
@@ -3104,13 +3104,27 @@ his to overturn.
     them back on first, then the replay stops its own enemies and breaks
     and leaves the restored world alone (if that restore fails, panels
     the replay had broken stay broken until the next one that works).
+  - *The watcher's own animals* (T-2331, 2026-12-24; the author 03:20
+    UTC: hiding what would interfere with the replay "makes complete
+    sense"; PC I-1206: live birds were drawn in a replay, one hung
+    before the paused camera). Where the run recorded animals, the
+    watcher's live land animals, fish, sharks, birds and geese are not
+    drawn. Hide only, and by another way than the enemies': each of
+    their renderers gets a material that draws nothing as a camera
+    begins to cull and its own back when that camera has drawn
+    (`Game/ReplayAnimals`; the first build switched the renderer off,
+    and on v0.24.506 the PC saw raccoons, squirrels, deer and boars
+    stand still: the game's `animalAI` stops the animator of an animal
+    that is not visible, over 10 m away and behind the player, and a
+    renderer off at every cull is never visible; it came out of 506), so
+    between frames everything is as the game left it, the game's own
+    model switching goes on, and there is nothing to put back at ESC,
+    RESTART, a Quick load or the title beyond taking the hooks off. Not
+    frozen: they move, sound and can be bumped into. A run with no
+    recorded animal leaves them drawn, as before.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
-    live animals, the enemies' FMOD sounds while hidden (not listened to
-    yet), a hit by the player on a hidden one (its colliders are off).
-    Live animals were tried and taken out before a release (T-2331, PC
-    2026-12-24): with their renderers off for every camera's cull the game
-    counts them as off screen, and those over 10 m away behind the body
-    have their animator switched off and stand still.
+    the enemies' FMOD sounds while hidden (not listened to yet), a hit
+    by the player on a hidden one (its colliders are off).
   First game run (9fe335e2): unseen for the first 1.4 s, then every
   freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
   *field* in the game's PlayMaker 1.6.0.0, and the code asked for a
