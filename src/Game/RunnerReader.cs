@@ -29,6 +29,7 @@ namespace ForestOverlay.Game
         private float _prepareAt, _screenAt;
         private long _ticks, _frame, _worst;
         private long _listed, _listedWorst;
+        private int _worstGcs;   // the game's memory clean-ups in the listing's longest frame
         private int _frames, _frameNow = -1;
 
         public RunnerReader(PlayerRef player, InventoryReader inventory, ManualLogSource log)
@@ -102,6 +103,7 @@ namespace ForestOverlay.Game
                 return;
             }
             long start = Stopwatch.GetTimestamp();
+            int gcs = System.GC.CollectionCount(0);
             try
             {
                 bool stepped = _anim.PrepareNext(_player.Transform, PrepareAfter);
@@ -114,14 +116,15 @@ namespace ForestOverlay.Game
                 }
                 if (stepped)
                 {
-                    if (_anim.FirstStep) _listed = _listedWorst = 0;   // a load may have cut the last player's short
+                    if (_anim.FirstStep) { _listed = _listedWorst = 0; _worstGcs = 0; }   // a load may have cut the last player's short
                     long took = Stopwatch.GetTimestamp() - start;
                     _listed += took;
-                    if (took > _listedWorst) _listedWorst = took;
+                    if (took > _listedWorst) { _listedWorst = took; _worstGcs = System.GC.CollectionCount(0) - gcs; }
                     if (_anim.AllListed)
                     {
                         _log.LogInfo("Replay runner: ready to record this player and " + _anim.Items + " item(s), listed before a run in " +
-                                     Ms(_listed).ToString("0.0") + " ms, " + Ms(_listedWorst).ToString("0.00") + " ms at the most in one frame.");
+                                     Ms(_listed).ToString("0.0") + " ms, " + Ms(_listedWorst).ToString("0.00") + " ms at the most in one frame" +
+                                     (_worstGcs > 0 ? " (a memory clean-up fell in it)." : "."));
                         if (_anim.Stopped.Length > 0)
                             _log.LogWarning("Replay runner: the other items are listed as they are first held, one could not be listed before (" + _anim.Stopped + ").");
                     }
