@@ -21,7 +21,7 @@ r.journey(name).
 
 The screen gets one line per thing seen, then the tasks. Everything else (each bridge call and its reply) is in
 tests/e2e/reports/round05-<time>/log.txt, the pictures on sheet1.jpg ... beside it. Evidence is recorded by the
-tester who read the result, not by this script. A result is kept while the plugin's sources stay as they are, so --alone and
+tester who read the result, not by this script. A result is kept while the installed plugin is from the same sources, so --alone and
 --only add to what was played before.
 
 The game, its locks and the clean-up are the e2e suite's (scripts/e2e.py): slot backup, uploads off, config
@@ -345,6 +345,31 @@ def build_id():
     return "%s %s" % (e2e.expected_version(), h.hexdigest()[:12])
 
 
+def installed():
+    """The plugin files in the game's folder, as one hash."""
+    h = hashlib.sha1()
+    for p in sorted((e2e.GAME_ROOT / "BepInEx" / "plugins").glob("ForestOverlay*.dll")):
+        h.update(p.name.encode() + p.read_bytes())
+    return h.hexdigest()[:12]
+
+
+def note_deploy():
+    """Which sources the installed files were made from: a rebuild of the same sources gives other files."""
+    e2e.REPORTS.mkdir(parents=True, exist_ok=True)
+    (e2e.REPORTS / "deployed.json").write_text(json.dumps({"files": installed(), "build": build_id()}), encoding="utf-8")
+
+
+def played_build():
+    """What this run was played on: the sources deployed by a round, else the installed files themselves."""
+    try:
+        d = json.loads((e2e.REPORTS / "deployed.json").read_text(encoding="utf-8"))
+        if d["files"] == installed():
+            return d["build"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return "files " + installed()
+
+
 def read_kept(number, build):
     try:
         data = json.loads(kept_file(number).read_text(encoding="utf-8"))
@@ -452,6 +477,7 @@ def play(mod, steps, a, folder, say):
         if not a.no_deploy:
             say("deploying this checkout's Dev build (%s) ..." % ("both files" if mod.FILES == "both" else "the run file alone"))
             deploy(mod.FILES)
+            note_deploy()
         say("starting the game, loading slot %d ..." % e2e.SLOT)
         try:
             game.call("game", {"action": "launch", "via": "exe"})   # Steam would start it on an account's saves
@@ -519,7 +545,7 @@ def play(mod, steps, a, folder, say):
 
 def report(a, mod, lines, played, problems, folder, say):
     version = e2e.expected_version()
-    build = build_id()
+    build = played_build()
     kept = read_kept(a.number, build)
     for sid in played:
         kept[sid] = [l for l in lines if l["step"] == sid]

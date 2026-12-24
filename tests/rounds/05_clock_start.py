@@ -17,6 +17,8 @@ LIGHTER_HELD = "get static:TheForest.Utils.LocalPlayer Inventory.LeftHand._itemI
 HITS = "get " + e2e.PLUGIN + " %s._hitsBack"   # what this wait has put back (PracticeRunModule.RestartHold)
 AXE, LIGHTER = "80", "48"
 ARMS = r"held at capture, equipped again for the animator: ([^|\r\n]*)"
+# From the load's end to the world's stop: the hands get 0.5 s to land and up to 0.6 s to come up. The fault is a wait of 3 s.
+STOPS = 1.6
 MIDDLE = (0.2, 0.15, 0.8, 1.0)   # the hands and what they hold
 
 
@@ -257,7 +259,7 @@ def lighter(r):
         late = re.search(r"came up ([\d.]+) s later", line or "")
         r.read("Full load %d, lighter and axe: the hands' line" % (i + 1), "both named, up within 0.6 s, not 'after 3 s'", line,
                lambda v: "Lighter" in v and "Axe" in v and "after 3 s" not in v and (not late or float(late.group(1)) <= 0.6))
-        r.read("Full load %d: the world stops after the load" % (i + 1), "within 1 s", gap, lambda v: v <= 1.0)
+        r.read("Full load %d: the world stops after the load" % (i + 1), "within %g s" % STOPS, gap, lambda v: v <= STOPS)
         b = g.run(HAND, LIGHTER_HELD)
         r.read("Full load %d: right hand, left hand in the wait" % (i + 1), "80, 48", ", ".join(str(value(x)) for x in b),
                lambda v: v == "80, 48")
@@ -267,14 +269,14 @@ def lighter(r):
 
     make_state(r, "e2e-r5-axe", here, hands=True, load=True)
     gap, line, stood = load_wait(r, "e2e-r5-axe")
-    r.read("only the axe: no stall of 3 s", "'after 3 s' not said, the world stops within 1 s", [line, gap] if gap is not None else None,
-           lambda v: "after 3 s" not in v[0] and v[1] <= 1.0)
+    r.read("only the axe: no stall of 3 s", "'after 3 s' not said, the world stops within %g s" % STOPS,
+           [line, gap] if line and gap is not None else None, lambda v: "after 3 s" not in v[0] and v[1] <= STOPS)
     make_state(r, "e2e-r5-empty", here, hands=True, axe=False, load=True)
     if value(g.run(HAND)[0]) in (AXE, LIGHTER):
         r.stop("the hands were not empty for the third state")
     gap, line, stood = load_wait(r, "e2e-r5-empty")
-    r.read("empty hands: the world waits, no stall of 3 s", "it stands 1 s after 'in game', 'after 3 s' not said", [stood, line or "no hands' line"],
-           lambda v: v[0] and "after 3 s" not in v[1])
+    r.read("empty hands: the world waits, no stall of 3 s", "'after 3 s' not said, the world stops within %g s" % STOPS,
+           [line or "no hands' line", gap] if gap is not None else None, lambda v: "after 3 s" not in v[0] and v[1] <= STOPS)
 
     old_hold(r)
     gap, line, stood = load_wait(r, "e2e-r5-lit")

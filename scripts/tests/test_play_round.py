@@ -417,6 +417,8 @@ class Played(unittest.TestCase):
     def test_the_world_that_stops_late_fails(self):
         text = self.play("stall")[1]
         self.assertRegex(text, r"(?m)^FAIL .*Full load 1: the world stops after the load .* read 2\.\d+")
+        late = [l for l in text.splitlines() if "world stops" in l]
+        self.assertEqual((len(late), {l.split()[0] for l in late}), (5, {"FAIL"}), "every load's stop, empty hands too")
         self.assertRegex(self.verdict(text, "T-1418"), "^open")
 
     def test_a_backup_left_from_before_stops_it_and_closes_the_game(self):
@@ -465,6 +467,12 @@ class Played(unittest.TestCase):
         self.assertRegex(self.verdict(text, "T-1355"), r"open +T-1355: step 3c not played")
         with mock.patch.object(P, "build_id", lambda: "other sources"):
             text = self.play(args=["--only", "3s"])[1]
+        self.assertRegex(self.verdict(text, "T-1355"), "step 3 not played")
+        self.play(args=["--only", "3"])
+        plugins = E.GAME_ROOT / "BepInEx" / "plugins"
+        plugins.mkdir(parents=True)
+        (plugins / "ForestOverlay.dll").write_bytes(b"put there by hand")   # not what the round deployed
+        text = self.play(running=True, args=["--only", "3s"])[1]
         self.assertRegex(self.verdict(text, "T-1355"), "step 3 not played")
 
     def test_a_held_lock_stops_it_before_the_game(self):
