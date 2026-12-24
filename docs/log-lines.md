@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-349 prefixes from 1869 log calls.
+349 prefixes from 1870 log calls.
 
 ## `ActionRecorder`
 
@@ -2628,6 +2628,7 @@ Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatc
 
 - warning `Replay world: bushes stay upright round the runner, <..>: <e.Message>`
 - warning `Replay world: bushes stay upright round the runner, touchBendingPlayerListener is not as expected.`
+- info `Replay world: WATCH searches the scene, 9 ms each, for want of<searched>.`
 - warning `Replay world: some of the watcher's own things run on under a replay, <..>: <e.Message>`
 - warning `Replay world: some of the watcher's own things run on under a replay, not found:<missing>.`
 - info `Replay world: the watcher's own stood still for <..> s of the game's time, <_foods.Count> on a fire or rack, <_effigies.Count> effigies, <late> call(s) put off.`
