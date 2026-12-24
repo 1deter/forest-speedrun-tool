@@ -278,6 +278,91 @@ namespace ForestOverlay.Game
         /// The most it took in one frame since the timed run began, ms.
         public static double Worst { get { return _worst; } }
 
+        // --- before a run ------------------------------------------------------------
+
+        private static bool _warm;
+
+        /// Each frame while no run goes: what the first building would have to do for the first time is done now, once
+        /// (0.97 and 1.21 ms in one frame of a run otherwise, T-2327).
+        public static void Prepare(PlayerRef player)
+        {
+            if (_warm || Recording || player == null || !player.Found || PlayerRef.AtTitleScreen) return;
+            _warm = true;
+            float began = Time.realtimeSinceStartup;
+            ManualLogSource log = _log;
+            string failed = null;
+            try
+            {
+                _log = null;   // the made-up building says nothing
+                Warm(player.Transform.position);
+            }
+            catch (Exception e) { failed = e.GetType().Name + ": " + e.Message; }
+            finally
+            {
+                _log = log;
+                Reset();
+            }
+            if (log == null) return;
+            if (failed == null) log.LogInfo("Replay buildings: ready to read one in " + ((Time.realtimeSinceStartup - began) * 1000f).ToString("0.0") + " ms.");
+            else log.LogWarning("Replay buildings: getting ready to read one failed, " + failed);
+        }
+
+        // Compiled, and gone through once with two logs that nobody sees.
+        private static void Warm(Vector3 here)
+        {
+            const BindingFlags all = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            Type[] types = { typeof(BuildWatch), typeof(Waiting), typeof(BuildingPieceReader), typeof(PieceReading), typeof(BuildingPieces), typeof(BuildingBox), typeof(HungReader) };
+            for (int i = 0; i < types.Length; i++)
+            {
+                MethodInfo[] methods = types[i].GetMethods(all);
+                for (int k = 0; k < methods.Length; k++)
+                    if (!methods[k].IsAbstract && !methods[k].ContainsGenericParameters) methods[k].MethodHandle.GetFunctionPointer();
+            }
+            // The game's names for its kinds, looked up by the first ToString.
+            if (_craftType != null) Enum.ToObject(_craftType.FieldType, 1).ToString();
+            if (_blueprintType != null) Enum.ToObject(_blueprintType.FieldType, 1).ToString();
+            for (int i = 0; i < _single.Count; i++) BuiltIn(_single[i]);
+            for (int i = 0; i < _pieces.Count; i++) BuiltIn(_pieces[i]);
+
+            GameObject root = new GameObject("Ghost_Warm(Clone)");
+            Mesh mesh = new Mesh();
+            try
+            {
+                root.transform.position = here;
+                mesh.vertices = new[] { Vector3.zero, Vector3.up, Vector3.right };
+                for (int i = 0; i < 2; i++)
+                {
+                    GameObject log = new GameObject("log");
+                    log.transform.parent = root.transform;
+                    log.transform.localPosition = new Vector3(i, 0f, 0f);
+                    log.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    log.AddComponent<MeshRenderer>();
+                }
+                Laid(root);
+                Read(typeof(Transform).GetProperty("hasChanged"), root.transform);
+                Began();
+                Add(root, null, RunBuilding.Built, false);
+                Add(root, null, RunBuilding.Placed, true);
+                for (int round = 0; round < 2; round++)   // its blueprint, then the finished one, which takes the blueprint's place
+                {
+                    if (round > 0)
+                    {
+                        Waiting w = new Waiting();
+                        w.P = here; w.Kind = "Warm"; w.Pieces = new BuildingPieces(); w.Finished = true;
+                        Read(w, root.transform);
+                    }
+                    for (int i = 0; i < _reading.Count; i++) { _reading[i].Frame = -1; Said(_reading[i], Vector3.one, 2); }
+                    ReadLogs();
+                }
+                Ended();
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(mesh);
+            }
+        }
+
         // --- the logs --------------------------------------------------------------
 
         // In the order they were made, some a frame.
@@ -316,8 +401,12 @@ namespace ForestOverlay.Game
         {
             if (!box.Any || TooLarge(box.Size)) return;
             w.Pieces.Box = box;
-            if (_log != null) _log.LogInfo("Replay: " + w.Kind + (w.Finished ? " " + RunBuilding.Built : " " + RunBuilding.Placed) + " at " + w.P.ToString("F1") +
-                                           " is " + box.Size.ToString("F1") + " by its " + meshes + " log(s).");
+            if (_log != null) _log.LogInfo("Replay: " + Said(w, box.Size, meshes));
+        }
+
+        private static string Said(Waiting w, Vector3 size, int meshes)
+        {
+            return w.Kind + (w.Finished ? " " + RunBuilding.Built : " " + RunBuilding.Placed) + " at " + w.P.ToString("F1") + " is " + size.ToString("F1") + " by its " + meshes + " log(s).";
         }
 
         private static bool TooLarge(Vector3 size) { return size.x > MaxSize || size.y > MaxSize || size.z > MaxSize || size.sqrMagnitude < 0.0001f; }
@@ -469,12 +558,18 @@ namespace ForestOverlay.Game
         // WasBuilt (ICoopStructure's, or the class's own property), else the field.
         private static bool IsBuilt(Component c)
         {
-            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            PropertyInfo p = c.GetType().GetProperty("WasBuilt", inst);
-            if (p != null) return (bool)p.GetValue(c, null);
-            FieldInfo f = c.GetType().GetField("_wasBuilt", inst);
+            PropertyInfo p = BuiltIn(c.GetType());
+            if (p != null) return Read(p, c);
+            FieldInfo f = c.GetType().GetField("_wasBuilt", Inst);
             return f != null && (bool)f.GetValue(c);
         }
+
+        private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private static PropertyInfo BuiltIn(Type type) { return type.GetProperty("WasBuilt", Inst); }
+
+        // Its getter, not GetValue: that makes a caller of its own for each class it first meets.
+        private static bool Read(PropertyInfo p, object of) { return (bool)p.GetGetMethod(true).Invoke(of, null); }
 
         // `logs`: a blueprint's are under it now. A finished one's come later (PiecesPostfix).
         private static void Add(GameObject ghost, string kind, string state, bool logs)
