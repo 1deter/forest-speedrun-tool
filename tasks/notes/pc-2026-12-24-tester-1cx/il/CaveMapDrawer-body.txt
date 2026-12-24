@@ -1,0 +1,1653 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : CaveMapDrawer
+
+=== TheForest.Items.World.CaveMapDrawer::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.r4 1
+    IL_0006: ldc.r4 0
+    IL_000b: ldc.r4 0
+    IL_0010: ldc.r4 0
+    IL_0015: newobj System.Void UnityEngine.Color::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_001a: stfld UnityEngine.Color TheForest.Items.World.CaveMapDrawer::_fromColor
+    IL_001f: ldarg.0
+    IL_0020: ldc.r4 1
+    IL_0025: ldc.r4 1
+    IL_002a: ldc.r4 1
+    IL_002f: ldc.r4 1
+    IL_0034: newobj System.Void UnityEngine.Color::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_0039: stfld UnityEngine.Color TheForest.Items.World.CaveMapDrawer::_toColor
+    IL_003e: ldarg.0
+    IL_003f: ldc.i4.s 10
+    IL_0041: stfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0046: ldarg.0
+    IL_0047: ldc.r4 350
+    IL_004c: stfld System.Single TheForest.Items.World.CaveMapDrawer::_gridCellWorldSize
+    IL_0051: ldarg.0
+    IL_0052: ldc.r4 -1750
+    IL_0057: stfld System.Single TheForest.Items.World.CaveMapDrawer::_gridCellOffset
+    IL_005c: ldarg.0
+    IL_005d: ldc.r4 1443.252
+    IL_0062: stfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmin
+    IL_0067: ldarg.0
+    IL_0068: ldc.r4 -1305.252
+    IL_006d: stfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmax
+    IL_0072: ldarg.0
+    IL_0073: ldc.r4 -1178.557
+    IL_0078: stfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmin
+    IL_007d: ldarg.0
+    IL_007e: ldc.r4 1470.557
+    IL_0083: stfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmax
+    IL_0088: ldarg.0
+    IL_0089: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_008e: ret
+
+=== TheForest.Items.World.CaveMapDrawer::Awake ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_0007: callvirt !!0 UnityEngine.Component::GetComponent<UnityEngine.Renderer>()
+    IL_000c: stfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_renderer
+    IL_0011: ldarg.0
+    IL_0012: call System.Void TheForest.Items.World.CaveMapDrawer::Clear()
+    IL_0017: ldarg.0
+    IL_0018: ldc.i4.0
+    IL_0019: call System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_001e: ldsfld System.Boolean LevelSerializer::IsDeserializing
+    IL_0023: brtrue IL_0052
+    IL_0028: ldarg.0
+    IL_0029: ldstr "CheckMapOwnerchip"
+    IL_002e: ldc.r4 1
+    IL_0033: ldc.r4 1
+    IL_0038: call System.Void UnityEngine.MonoBehaviour::InvokeRepeating(System.String,System.Single,System.Single)
+    IL_003d: ldarg.0
+    IL_003e: ldstr "CheckMaterialToggle"
+    IL_0043: ldc.r4 1
+    IL_0048: ldc.r4 2
+    IL_004d: call System.Void UnityEngine.MonoBehaviour::InvokeRepeating(System.String,System.Single,System.Single)
+    IL_0052: ret
+
+=== TheForest.Items.World.CaveMapDrawer::Update ===
+    IL_0000: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0005: brfalse IL_001a
+    IL_000a: ldarg.0
+    IL_000b: ldc.r4 -1178.557
+    IL_0010: stfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmin
+    IL_0015: br IL_0025
+    IL_001a: ldarg.0
+    IL_001b: ldc.r4 -1708
+    IL_0020: stfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmin
+    IL_0025: ldarg.0
+    IL_0026: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmin
+    IL_002b: ldarg.0
+    IL_002c: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmax
+    IL_0031: sub
+    IL_0032: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_0037: stloc.0
+    IL_0038: ldarg.0
+    IL_0039: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmin
+    IL_003e: ldarg.0
+    IL_003f: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmax
+    IL_0044: sub
+    IL_0045: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_004a: stloc.1
+    IL_004b: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0050: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0055: stloc.3
+    IL_0056: ldloca.s V_3
+    IL_0058: ldfld System.Single UnityEngine.Vector3::x
+    IL_005d: ldarg.0
+    IL_005e: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmin
+    IL_0063: sub
+    IL_0064: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_0069: ldloc.0
+    IL_006a: div
+    IL_006b: stloc.2
+    IL_006c: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0071: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0076: stloc.s V_5
+    IL_0078: ldloca.s V_5
+    IL_007a: ldfld System.Single UnityEngine.Vector3::z
+    IL_007f: ldarg.0
+    IL_0080: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmin
+    IL_0085: sub
+    IL_0086: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_008b: ldloc.1
+    IL_008c: div
+    IL_008d: stloc.s V_4
+    IL_008f: ldc.r4 0
+    IL_0094: ldarg.0
+    IL_0095: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_009a: conv.r4
+    IL_009b: ldloc.2
+    IL_009c: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00a1: stloc.s V_6
+    IL_00a3: ldc.r4 0
+    IL_00a8: ldarg.0
+    IL_00a9: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_00ae: conv.r4
+    IL_00af: ldloc.s V_4
+    IL_00b1: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00b6: stloc.s V_7
+    IL_00b8: ldloc.s V_6
+    IL_00ba: call System.Int32 UnityEngine.Mathf::RoundToInt(System.Single)
+    IL_00bf: stloc.s V_8
+    IL_00c1: ldloc.s V_7
+    IL_00c3: call System.Int32 UnityEngine.Mathf::RoundToInt(System.Single)
+    IL_00c8: stloc.s V_9
+    IL_00ca: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_00cf: brtrue IL_00f3
+    IL_00d4: ldloc.s V_6
+    IL_00d6: ldloc.s V_6
+    IL_00d8: conv.i4
+    IL_00d9: conv.r4
+    IL_00da: sub
+    IL_00db: ldc.r4 0.25
+    IL_00e0: bge.un IL_00f3
+    IL_00e5: ldloc.s V_8
+    IL_00e7: ldc.i4.1
+    IL_00e8: ble IL_00f3
+    IL_00ed: ldc.i4.m1
+    IL_00ee: br IL_00f4
+    IL_00f3: ldc.i4.0
+    IL_00f4: stloc.s V_10
+    IL_00f6: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_00fb: brtrue IL_011f
+    IL_0100: ldloc.s V_7
+    IL_0102: ldloc.s V_7
+    IL_0104: conv.i4
+    IL_0105: conv.r4
+    IL_0106: sub
+    IL_0107: ldc.r4 0.25
+    IL_010c: bge.un IL_011f
+    IL_0111: ldloc.s V_9
+    IL_0113: ldc.i4.1
+    IL_0114: ble IL_011f
+    IL_0119: ldc.i4.m1
+    IL_011a: br IL_0120
+    IL_011f: ldc.i4.0
+    IL_0120: stloc.s V_11
+    IL_0122: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0127: brtrue IL_0154
+    IL_012c: ldloc.s V_6
+    IL_012e: ldloc.s V_6
+    IL_0130: conv.i4
+    IL_0131: conv.r4
+    IL_0132: sub
+    IL_0133: ldc.r4 0.75
+    IL_0138: ble.un IL_0154
+    IL_013d: ldarg.0
+    IL_013e: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0143: ldloc.s V_8
+    IL_0145: sub
+    IL_0146: ldc.i4.1
+    IL_0147: sub
+    IL_0148: conv.r4
+    IL_0149: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_014e: conv.i4
+    IL_014f: br IL_0155
+    IL_0154: ldc.i4.0
+    IL_0155: stloc.s V_12
+    IL_0157: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_015c: brtrue IL_0189
+    IL_0161: ldloc.s V_7
+    IL_0163: ldloc.s V_7
+    IL_0165: conv.i4
+    IL_0166: conv.r4
+    IL_0167: sub
+    IL_0168: ldc.r4 0.75
+    IL_016d: ble.un IL_0189
+    IL_0172: ldarg.0
+    IL_0173: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0178: ldloc.s V_9
+    IL_017a: sub
+    IL_017b: ldc.i4.1
+    IL_017c: sub
+    IL_017d: conv.r4
+    IL_017e: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_0183: conv.i4
+    IL_0184: br IL_018a
+    IL_0189: ldc.i4.0
+    IL_018a: stloc.s V_13
+    IL_018c: ldloc.s V_8
+    IL_018e: ldc.i4.0
+    IL_018f: ble IL_019b
+    IL_0194: ldloc.s V_10
+    IL_0196: br IL_019c
+    IL_019b: ldc.i4.0
+    IL_019c: stloc.s V_14
+    IL_019e: br IL_0273
+    IL_01a3: ldloc.s V_9
+    IL_01a5: ldc.i4.0
+    IL_01a6: ble IL_01b2
+    IL_01ab: ldloc.s V_11
+    IL_01ad: br IL_01b3
+    IL_01b2: ldc.i4.0
+    IL_01b3: stloc.s V_15
+    IL_01b5: br IL_0264
+    IL_01ba: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_01bf: brfalse IL_0217
+    IL_01c4: ldarg.0
+    IL_01c5: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_01ca: ldloc.s V_9
+    IL_01cc: ldloc.s V_15
+    IL_01ce: add
+    IL_01cf: ldloc.s V_8
+    IL_01d1: ldloc.s V_14
+    IL_01d3: add
+    IL_01d4: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_01d9: brtrue IL_0212
+    IL_01de: ldarg.0
+    IL_01df: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_01e4: ldloc.s V_9
+    IL_01e6: ldloc.s V_15
+    IL_01e8: add
+    IL_01e9: ldloc.s V_8
+    IL_01eb: ldloc.s V_14
+    IL_01ed: add
+    IL_01ee: ldc.i4.1
+    IL_01ef: call System.Void System.Boolean[0...,0...]::Set(System.Int32,System.Int32,System.Boolean)
+    IL_01f4: ldarg.0
+    IL_01f5: ldc.i4.1
+    IL_01f6: call System.Void TheForest.Items.World.CaveMapDrawer::CheckCaveAreas(System.Boolean)
+    IL_01fb: ldarg.0
+    IL_01fc: ldarg.0
+    IL_01fd: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0202: ldloc.s V_8
+    IL_0204: sub
+    IL_0205: ldloc.s V_14
+    IL_0207: add
+    IL_0208: ldloc.s V_9
+    IL_020a: ldloc.s V_15
+    IL_020c: add
+    IL_020d: call System.Void TheForest.Items.World.CaveMapDrawer::ToggleMeshAt(System.Int32,System.Int32)
+    IL_0212: br IL_025e
+    IL_0217: ldarg.0
+    IL_0218: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_021d: ldloc.s V_9
+    IL_021f: ldloc.s V_15
+    IL_0221: add
+    IL_0222: ldloc.s V_8
+    IL_0224: ldloc.s V_14
+    IL_0226: add
+    IL_0227: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_022c: brtrue IL_025e
+    IL_0231: ldarg.0
+    IL_0232: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_0237: ldloc.s V_9
+    IL_0239: ldloc.s V_15
+    IL_023b: add
+    IL_023c: ldloc.s V_8
+    IL_023e: ldloc.s V_14
+    IL_0240: add
+    IL_0241: ldc.i4.1
+    IL_0242: call System.Void System.Boolean[0...,0...]::Set(System.Int32,System.Int32,System.Boolean)
+    IL_0247: ldarg.0
+    IL_0248: ldarg.0
+    IL_0249: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_024e: ldloc.s V_8
+    IL_0250: sub
+    IL_0251: ldloc.s V_14
+    IL_0253: add
+    IL_0254: ldloc.s V_9
+    IL_0256: ldloc.s V_15
+    IL_0258: add
+    IL_0259: call System.Void TheForest.Items.World.CaveMapDrawer::ToggleMeshAt(System.Int32,System.Int32)
+    IL_025e: ldloc.s V_15
+    IL_0260: ldc.i4.1
+    IL_0261: add
+    IL_0262: stloc.s V_15
+    IL_0264: ldloc.s V_15
+    IL_0266: ldloc.s V_13
+    IL_0268: ble IL_01ba
+    IL_026d: ldloc.s V_14
+    IL_026f: ldc.i4.1
+    IL_0270: add
+    IL_0271: stloc.s V_14
+    IL_0273: ldloc.s V_14
+    IL_0275: ldloc.s V_12
+    IL_0277: ble IL_01a3
+    IL_027c: ldloca.s V_16
+    IL_027e: ldc.r4 0.5
+    IL_0283: ldc.r4 -0.5
+    IL_0288: ldloc.2
+    IL_0289: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_028e: ldc.r4 -0.5
+    IL_0293: ldc.r4 0.5
+    IL_0298: ldloc.s V_4
+    IL_029a: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_029f: ldc.r4 0
+    IL_02a4: call System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_02a9: ldarg.0
+    IL_02aa: ldloc.s V_16
+    IL_02ac: call System.Void TheForest.Items.World.CaveMapDrawer::PlantPlayerPositionPin(UnityEngine.Vector3)
+    IL_02b1: ret
+
+=== TheForest.Items.World.CaveMapDrawer::CheckCaveAreas ===
+    IL_0000: ldc.i4.0
+    IL_0001: stloc.0
+    IL_0002: br IL_0108
+    IL_0007: ldarg.0
+    IL_0008: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_000d: ldloc.0
+    IL_000e: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Item(System.Int32)
+    IL_0013: ldfld System.Boolean TheForest.Items.World.CaveMapDrawer/Area::_completed
+    IL_0018: brtrue IL_0104
+    IL_001d: ldarg.0
+    IL_001e: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_0023: ldloc.0
+    IL_0024: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Item(System.Int32)
+    IL_0029: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Coords> TheForest.Items.World.CaveMapDrawer/Area::_coords
+    IL_002e: callvirt System.Int32 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Coords>::get_Count()
+    IL_0033: conv.r4
+    IL_0034: ldc.r4 10
+    IL_0039: div
+    IL_003a: call System.Int32 UnityEngine.Mathf::CeilToInt(System.Single)
+    IL_003f: ldc.i4.1
+    IL_0040: add
+    IL_0041: stloc.1
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_0048: ldloc.0
+    IL_0049: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Item(System.Int32)
+    IL_004e: ldc.i4.1
+    IL_004f: stfld System.Boolean TheForest.Items.World.CaveMapDrawer/Area::_completed
+    IL_0054: ldc.i4.0
+    IL_0055: stloc.2
+    IL_0056: br IL_00b7
+    IL_005b: ldarg.0
+    IL_005c: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_0061: ldloc.0
+    IL_0062: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Item(System.Int32)
+    IL_0067: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Coords> TheForest.Items.World.CaveMapDrawer/Area::_coords
+    IL_006c: ldloc.2
+    IL_006d: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Coords>::get_Item(System.Int32)
+    IL_0072: stloc.3
+    IL_0073: ldarg.0
+    IL_0074: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_0079: ldloc.3
+    IL_007a: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/Coords::y
+    IL_007f: ldc.i4.s 20
+    IL_0081: ldloc.3
+    IL_0082: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/Coords::x
+    IL_0087: sub
+    IL_0088: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_008d: brtrue IL_00b3
+    IL_0092: ldloc.1
+    IL_0093: dup
+    IL_0094: ldc.i4.1
+    IL_0095: sub
+    IL_0096: stloc.1
+    IL_0097: brtrue IL_00b3
+    IL_009c: ldarg.0
+    IL_009d: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_00a2: ldloc.0
+    IL_00a3: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Item(System.Int32)
+    IL_00a8: ldc.i4.0
+    IL_00a9: stfld System.Boolean TheForest.Items.World.CaveMapDrawer/Area::_completed
+    IL_00ae: br IL_00d3
+    IL_00b3: ldloc.2
+    IL_00b4: ldc.i4.1
+    IL_00b5: add
+    IL_00b6: stloc.2
+    IL_00b7: ldloc.2
+    IL_00b8: ldarg.0
+    IL_00b9: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_00be: ldloc.0
+    IL_00bf: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Item(System.Int32)
+    IL_00c4: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Coords> TheForest.Items.World.CaveMapDrawer/Area::_coords
+    IL_00c9: callvirt System.Int32 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Coords>::get_Count()
+    IL_00ce: blt IL_005b
+    IL_00d3: ldarg.1
+    IL_00d4: brfalse IL_0104
+    IL_00d9: ldarg.0
+    IL_00da: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_00df: ldloc.0
+    IL_00e0: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Item(System.Int32)
+    IL_00e5: ldfld System.Boolean TheForest.Items.World.CaveMapDrawer/Area::_completed
+    IL_00ea: brfalse IL_0104
+    IL_00ef: ldsfld TheForest.Tools.EventRegistry TheForest.Tools.EventRegistry::Player
+    IL_00f4: ldsfld System.Object TheForest.Tools.TfEvent::ExploredCaveArea
+    IL_00f9: ldloc.0
+    IL_00fa: box System.Int32
+    IL_00ff: callvirt System.Void TheForest.Tools.EventRegistry::Publish(System.Object,System.Object)
+    IL_0104: ldloc.0
+    IL_0105: ldc.i4.1
+    IL_0106: add
+    IL_0107: stloc.0
+    IL_0108: ldloc.0
+    IL_0109: ldarg.0
+    IL_010a: ldfld System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area> TheForest.Items.World.CaveMapDrawer::_caveAreas
+    IL_010f: callvirt System.Int32 System.Collections.Generic.List`1<TheForest.Items.World.CaveMapDrawer/Area>::get_Count()
+    IL_0114: blt IL_0007
+    IL_0119: ret
+
+=== TheForest.Items.World.CaveMapDrawer::OnDeserialized ===
+    IL_0000: newobj System.Void TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== TheForest.Items.World.CaveMapDrawer::Reload ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_0006: brtrue IL_000c
+    IL_000b: ret
+    IL_000c: ldc.i4.0
+    IL_000d: stloc.0
+    IL_000e: br IL_0072
+    IL_0013: ldc.i4.0
+    IL_0014: stloc.1
+    IL_0015: br IL_0062
+    IL_001a: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_001f: brfalse IL_0036
+    IL_0024: ldarg.0
+    IL_0025: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_002a: ldloc.1
+    IL_002b: ldloc.0
+    IL_002c: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_0031: br IL_0043
+    IL_0036: ldarg.0
+    IL_0037: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_003c: ldloc.1
+    IL_003d: ldloc.0
+    IL_003e: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_0043: stloc.2
+    IL_0044: ldloc.2
+    IL_0045: brtrue IL_004f
+    IL_004a: br IL_005e
+    IL_004f: ldarg.0
+    IL_0050: ldarg.0
+    IL_0051: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0056: ldloc.0
+    IL_0057: sub
+    IL_0058: ldloc.1
+    IL_0059: call System.Void TheForest.Items.World.CaveMapDrawer::ToggleMeshAt(System.Int32,System.Int32)
+    IL_005e: ldloc.1
+    IL_005f: ldc.i4.1
+    IL_0060: add
+    IL_0061: stloc.1
+    IL_0062: ldloc.1
+    IL_0063: ldarg.0
+    IL_0064: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0069: blt IL_001a
+    IL_006e: ldloc.0
+    IL_006f: ldc.i4.1
+    IL_0070: add
+    IL_0071: stloc.0
+    IL_0072: ldloc.0
+    IL_0073: ldarg.0
+    IL_0074: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0079: blt IL_0013
+    IL_007e: ret
+
+=== TheForest.Items.World.CaveMapDrawer::CheckMapOwnerchip ===
+    IL_0000: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0005: ldnull
+    IL_0006: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_000b: brfalse IL_0023
+    IL_0010: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0015: ldarg.0
+    IL_0016: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_caveMapItemId
+    IL_001b: ldc.i4.1
+    IL_001c: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::Owns(System.Int32,System.Boolean)
+    IL_0021: br.s IL_0024
+    IL_0023: ldc.i4.0
+    IL_0024: stloc.0
+    IL_0025: ldarg.0
+    IL_0026: call System.Boolean UnityEngine.Behaviour::get_enabled()
+    IL_002b: brtrue IL_0036
+    IL_0030: ldloc.0
+    IL_0031: brtrue IL_0037
+    IL_0036: ret
+    IL_0037: ldarg.0
+    IL_0038: ldc.i4.1
+    IL_0039: call System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_003e: ldarg.0
+    IL_003f: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_0044: brtrue IL_004f
+    IL_0049: ldarg.0
+    IL_004a: call System.Void TheForest.Items.World.CaveMapDrawer::InitializeVisitedAreas()
+    IL_004f: ldarg.0
+    IL_0050: ldstr "CheckMapOwnerchip"
+    IL_0055: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_005a: ret
+
+=== TheForest.Items.World.CaveMapDrawer::InitializeVisitedAreas ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0007: ldc.i4.1
+    IL_0008: add
+    IL_0009: ldarg.0
+    IL_000a: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_000f: ldc.i4.1
+    IL_0010: add
+    IL_0011: newobj System.Void System.Boolean[0...,0...]::.ctor(System.Int32,System.Int32)
+    IL_0016: stfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_001b: ldarg.0
+    IL_001c: ldarg.0
+    IL_001d: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0022: ldc.i4.1
+    IL_0023: add
+    IL_0024: ldarg.0
+    IL_0025: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_002a: ldc.i4.1
+    IL_002b: add
+    IL_002c: newobj System.Void System.Boolean[0...,0...]::.ctor(System.Int32,System.Int32)
+    IL_0031: stfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_0036: ldarg.0
+    IL_0037: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmin
+    IL_003c: ldarg.0
+    IL_003d: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmax
+    IL_0042: sub
+    IL_0043: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_0048: stloc.0
+    IL_0049: ldarg.0
+    IL_004a: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmin
+    IL_004f: ldarg.0
+    IL_0050: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmax
+    IL_0055: sub
+    IL_0056: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_005b: stloc.1
+    IL_005c: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0061: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0066: stloc.3
+    IL_0067: ldloca.s V_3
+    IL_0069: ldfld System.Single UnityEngine.Vector3::x
+    IL_006e: ldarg.0
+    IL_006f: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapXmin
+    IL_0074: sub
+    IL_0075: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_007a: ldloc.0
+    IL_007b: div
+    IL_007c: stloc.2
+    IL_007d: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0082: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0087: stloc.s V_5
+    IL_0089: ldloca.s V_5
+    IL_008b: ldfld System.Single UnityEngine.Vector3::z
+    IL_0090: ldarg.0
+    IL_0091: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_mapZmin
+    IL_0096: sub
+    IL_0097: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_009c: ldloc.1
+    IL_009d: div
+    IL_009e: stloc.s V_4
+    IL_00a0: ldc.r4 0
+    IL_00a5: ldarg.0
+    IL_00a6: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_00ab: conv.r4
+    IL_00ac: ldloc.2
+    IL_00ad: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00b2: stloc.s V_6
+    IL_00b4: ldc.r4 0
+    IL_00b9: ldarg.0
+    IL_00ba: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_00bf: conv.r4
+    IL_00c0: ldloc.s V_4
+    IL_00c2: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00c7: stloc.s V_7
+    IL_00c9: ldloc.s V_6
+    IL_00cb: call System.Int32 UnityEngine.Mathf::RoundToInt(System.Single)
+    IL_00d0: stloc.s V_8
+    IL_00d2: ldloc.s V_7
+    IL_00d4: call System.Int32 UnityEngine.Mathf::RoundToInt(System.Single)
+    IL_00d9: stloc.s V_9
+    IL_00db: ldloc.s V_6
+    IL_00dd: ldloc.s V_6
+    IL_00df: conv.i4
+    IL_00e0: conv.r4
+    IL_00e1: sub
+    IL_00e2: ldc.r4 0.5
+    IL_00e7: bge.un IL_00fc
+    IL_00ec: ldloc.s V_8
+    IL_00ee: ldc.i4.1
+    IL_00ef: sub
+    IL_00f0: conv.r4
+    IL_00f1: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_00f6: conv.i4
+    IL_00f7: br IL_00fd
+    IL_00fc: ldc.i4.0
+    IL_00fd: stloc.s V_10
+    IL_00ff: ldloc.s V_7
+    IL_0101: ldloc.s V_7
+    IL_0103: conv.i4
+    IL_0104: conv.r4
+    IL_0105: sub
+    IL_0106: ldc.r4 0.5
+    IL_010b: bge.un IL_0120
+    IL_0110: ldloc.s V_9
+    IL_0112: ldc.i4.1
+    IL_0113: sub
+    IL_0114: conv.r4
+    IL_0115: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_011a: conv.i4
+    IL_011b: br IL_0121
+    IL_0120: ldc.i4.0
+    IL_0121: stloc.s V_11
+    IL_0123: ldloc.s V_6
+    IL_0125: ldloc.s V_6
+    IL_0127: conv.i4
+    IL_0128: conv.r4
+    IL_0129: sub
+    IL_012a: ldc.r4 0.5
+    IL_012f: ble.un IL_014b
+    IL_0134: ldarg.0
+    IL_0135: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_013a: ldloc.s V_8
+    IL_013c: sub
+    IL_013d: ldc.i4.1
+    IL_013e: sub
+    IL_013f: conv.r4
+    IL_0140: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_0145: conv.i4
+    IL_0146: br IL_014c
+    IL_014b: ldc.i4.0
+    IL_014c: stloc.s V_12
+    IL_014e: ldloc.s V_7
+    IL_0150: ldloc.s V_7
+    IL_0152: conv.i4
+    IL_0153: conv.r4
+    IL_0154: sub
+    IL_0155: ldc.r4 0.5
+    IL_015a: ble.un IL_0176
+    IL_015f: ldarg.0
+    IL_0160: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0165: ldloc.s V_9
+    IL_0167: sub
+    IL_0168: ldc.i4.1
+    IL_0169: sub
+    IL_016a: conv.r4
+    IL_016b: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_0170: conv.i4
+    IL_0171: br IL_0177
+    IL_0176: ldc.i4.0
+    IL_0177: stloc.s V_13
+    IL_0179: ldloc.s V_8
+    IL_017b: ldc.i4.0
+    IL_017c: ble IL_0188
+    IL_0181: ldloc.s V_10
+    IL_0183: br IL_0189
+    IL_0188: ldc.i4.0
+    IL_0189: stloc.s V_14
+    IL_018b: br IL_0203
+    IL_0190: ldloc.s V_9
+    IL_0192: ldc.i4.0
+    IL_0193: ble IL_019f
+    IL_0198: ldloc.s V_11
+    IL_019a: br IL_01a0
+    IL_019f: ldc.i4.0
+    IL_01a0: stloc.s V_15
+    IL_01a2: br IL_01f4
+    IL_01a7: ldarg.0
+    IL_01a8: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_01ad: ldloc.s V_9
+    IL_01af: ldloc.s V_15
+    IL_01b1: add
+    IL_01b2: ldloc.s V_8
+    IL_01b4: ldloc.s V_14
+    IL_01b6: add
+    IL_01b7: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_01bc: brtrue IL_01ee
+    IL_01c1: ldarg.0
+    IL_01c2: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_01c7: ldloc.s V_9
+    IL_01c9: ldloc.s V_15
+    IL_01cb: add
+    IL_01cc: ldloc.s V_8
+    IL_01ce: ldloc.s V_14
+    IL_01d0: add
+    IL_01d1: ldc.i4.1
+    IL_01d2: call System.Void System.Boolean[0...,0...]::Set(System.Int32,System.Int32,System.Boolean)
+    IL_01d7: ldarg.0
+    IL_01d8: ldarg.0
+    IL_01d9: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_01de: ldloc.s V_8
+    IL_01e0: sub
+    IL_01e1: ldloc.s V_14
+    IL_01e3: add
+    IL_01e4: ldloc.s V_9
+    IL_01e6: ldloc.s V_15
+    IL_01e8: add
+    IL_01e9: call System.Void TheForest.Items.World.CaveMapDrawer::ToggleMeshAt(System.Int32,System.Int32)
+    IL_01ee: ldloc.s V_15
+    IL_01f0: ldc.i4.1
+    IL_01f1: add
+    IL_01f2: stloc.s V_15
+    IL_01f4: ldloc.s V_15
+    IL_01f6: ldloc.s V_13
+    IL_01f8: ble IL_01a7
+    IL_01fd: ldloc.s V_14
+    IL_01ff: ldc.i4.1
+    IL_0200: add
+    IL_0201: stloc.s V_14
+    IL_0203: ldloc.s V_14
+    IL_0205: ldloc.s V_12
+    IL_0207: ble IL_0190
+    IL_020c: ret
+
+=== TheForest.Items.World.CaveMapDrawer::CheckCompassOwnerchip ===
+    IL_0000: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0005: ldnull
+    IL_0006: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_000b: brtrue IL_0021
+    IL_0010: ldarg.0
+    IL_0011: ldfld UnityEngine.GameObject TheForest.Items.World.CaveMapDrawer::_compass
+    IL_0016: ldnull
+    IL_0017: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_001c: brfalse IL_0022
+    IL_0021: ret
+    IL_0022: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0027: ldc.i4.1
+    IL_0028: ldarg.0
+    IL_0029: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_compassItemId
+    IL_002e: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_0033: brtrue IL_004b
+    IL_0038: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_003d: ldarg.0
+    IL_003e: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_compassItemId
+    IL_0043: ldc.i4.1
+    IL_0044: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::Owns(System.Int32,System.Boolean)
+    IL_0049: br.s IL_004c
+    IL_004b: ldc.i4.0
+    IL_004c: stloc.0
+    IL_004d: ldloc.0
+    IL_004e: ldarg.0
+    IL_004f: ldfld UnityEngine.GameObject TheForest.Items.World.CaveMapDrawer::_compass
+    IL_0054: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0059: beq IL_006a
+    IL_005e: ldarg.0
+    IL_005f: ldfld UnityEngine.GameObject TheForest.Items.World.CaveMapDrawer::_compass
+    IL_0064: ldloc.0
+    IL_0065: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_006a: ret
+
+=== TheForest.Items.World.CaveMapDrawer::CheckMaterialToggle ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean TheForest.Items.World.CaveMapDrawer::_togglingMaterial
+    IL_0006: brtrue IL_002c
+    IL_000b: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0010: ldnull
+    IL_0011: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_0016: brtrue IL_002c
+    IL_001b: ldarg.0
+    IL_001c: ldfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_renderer
+    IL_0021: ldnull
+    IL_0022: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_0027: brfalse IL_002d
+    IL_002c: ret
+    IL_002d: ldarg.0
+    IL_002e: ldfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_renderer
+    IL_0033: callvirt UnityEngine.Material UnityEngine.Renderer::get_sharedMaterial()
+    IL_0038: ldarg.0
+    IL_0039: ldfld UnityEngine.Material TheForest.Items.World.CaveMapDrawer::_caveMap
+    IL_003e: callvirt System.Boolean System.Object::Equals(System.Object)
+    IL_0043: stloc.0
+    IL_0044: ldloc.0
+    IL_0045: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_004a: bne.un IL_0050
+    IL_004f: ret
+    IL_0050: ldarg.0
+    IL_0051: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_0056: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_005b: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0060: brfalse IL_0097
+    IL_0065: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_006a: ldc.i4.0
+    IL_006b: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_0070: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0075: ldc.i4.1
+    IL_0076: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::StashEquipedWeapon(System.Boolean)
+    IL_007b: ldarg.0
+    IL_007c: ldc.i4.1
+    IL_007d: stfld System.Boolean TheForest.Items.World.CaveMapDrawer::_togglingMaterial
+    IL_0082: ldarg.0
+    IL_0083: ldstr "MaterialToggle"
+    IL_0088: ldc.r4 0.5
+    IL_008d: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_0092: br IL_009d
+    IL_0097: ldarg.0
+    IL_0098: call System.Void TheForest.Items.World.CaveMapDrawer::MaterialToggle()
+    IL_009d: ret
+
+=== TheForest.Items.World.CaveMapDrawer::MaterialToggle ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_renderer
+    IL_0006: ldnull
+    IL_0007: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_000c: brtrue IL_0022
+    IL_0011: ldarg.0
+    IL_0012: ldfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_rendererBG
+    IL_0017: ldnull
+    IL_0018: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_001d: brfalse IL_0023
+    IL_0022: ret
+    IL_0023: ldarg.0
+    IL_0024: ldc.i4.0
+    IL_0025: stfld System.Boolean TheForest.Items.World.CaveMapDrawer::_togglingMaterial
+    IL_002a: ldarg.0
+    IL_002b: ldfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_renderer
+    IL_0030: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0035: brfalse IL_0045
+    IL_003a: ldarg.0
+    IL_003b: ldfld UnityEngine.Material TheForest.Items.World.CaveMapDrawer::_caveMap
+    IL_0040: br IL_004b
+    IL_0045: ldarg.0
+    IL_0046: ldfld UnityEngine.Material TheForest.Items.World.CaveMapDrawer::_worldMap
+    IL_004b: callvirt System.Void UnityEngine.Renderer::set_sharedMaterial(UnityEngine.Material)
+    IL_0050: ldarg.0
+    IL_0051: ldfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_rendererBG
+    IL_0056: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_005b: brfalse IL_006b
+    IL_0060: ldarg.0
+    IL_0061: ldfld UnityEngine.Material TheForest.Items.World.CaveMapDrawer::_caveMapBG
+    IL_0066: br IL_0071
+    IL_006b: ldarg.0
+    IL_006c: ldfld UnityEngine.Material TheForest.Items.World.CaveMapDrawer::_worldMapBG
+    IL_0071: callvirt System.Void UnityEngine.Renderer::set_sharedMaterial(UnityEngine.Material)
+    IL_0076: ldarg.0
+    IL_0077: call System.Void TheForest.Items.World.CaveMapDrawer::Clear()
+    IL_007c: ldarg.0
+    IL_007d: call System.Void TheForest.Items.World.CaveMapDrawer::Reload()
+    IL_0082: ret
+
+=== TheForest.Items.World.CaveMapDrawer::CheckMesh ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_0006: ldnull
+    IL_0007: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_000c: brfalse IL_0012
+    IL_0011: ret
+    IL_0012: ldarg.0
+    IL_0013: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_0018: ldnull
+    IL_0019: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_001e: brfalse IL_003f
+    IL_0023: ldarg.0
+    IL_0024: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_0029: ldarg.0
+    IL_002a: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_002f: callvirt UnityEngine.Mesh UnityEngine.MeshFilter::get_mesh()
+    IL_0034: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_0039: brfalse IL_003f
+    IL_003e: ret
+    IL_003f: ldarg.0
+    IL_0040: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_0045: ldarg.0
+    IL_0046: call !!0 UnityEngine.Component::GetComponent<UnityEngine.MeshFilter>()
+    IL_004b: callvirt UnityEngine.Mesh UnityEngine.MeshFilter::get_sharedMesh()
+    IL_0050: callvirt System.Void UnityEngine.MeshFilter::set_mesh(UnityEngine.Mesh)
+    IL_0055: ldarg.0
+    IL_0056: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_005b: callvirt UnityEngine.Mesh UnityEngine.MeshFilter::get_mesh()
+    IL_0060: dup
+    IL_0061: callvirt System.String UnityEngine.Object::get_name()
+    IL_0066: ldc.i4.0
+    IL_0067: ldc.i4 100000
+    IL_006c: call System.Int32 UnityEngine.Random::Range(System.Int32,System.Int32)
+    IL_0071: stloc.0
+    IL_0072: ldloca.s V_0
+    IL_0074: constrained. System.Int32
+    IL_007a: callvirt System.String System.Object::ToString()
+    IL_007f: call System.String System.String::Concat(System.String,System.String)
+    IL_0084: callvirt System.Void UnityEngine.Object::set_name(System.String)
+    IL_0089: ldarg.0
+    IL_008a: ldarg.0
+    IL_008b: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_0090: callvirt UnityEngine.Mesh UnityEngine.MeshFilter::get_mesh()
+    IL_0095: stfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_009a: ret
+
+=== TheForest.Items.World.CaveMapDrawer::WorldToGridRounded ===
+    IL_0000: ldarg.1
+    IL_0001: ldarg.0
+    IL_0002: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_gridCellOffset
+    IL_0007: sub
+    IL_0008: ldarg.0
+    IL_0009: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_gridCellWorldSize
+    IL_000e: div
+    IL_000f: call System.Int32 UnityEngine.Mathf::FloorToInt(System.Single)
+    IL_0014: ret
+
+=== TheForest.Items.World.CaveMapDrawer::ToggleMeshAt ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void TheForest.Items.World.CaveMapDrawer::CheckMesh()
+    IL_0006: ldarg.0
+    IL_0007: ldarg.0
+    IL_0008: ldarg.1
+    IL_0009: ldarg.0
+    IL_000a: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_000f: ldc.i4.1
+    IL_0010: add
+    IL_0011: mul
+    IL_0012: ldarg.2
+    IL_0013: add
+    IL_0014: call System.Collections.IEnumerator TheForest.Items.World.CaveMapDrawer::RevealMapRoutine(System.Int32)
+    IL_0019: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_001e: pop
+    IL_001f: ret
+
+=== TheForest.Items.World.CaveMapDrawer::RevealMapRoutine ===
+    IL_0000: newobj System.Void TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.1
+    IL_0008: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::index
+    IL_000d: ldloc.0
+    IL_000e: ldarg.0
+    IL_000f: stfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0014: ldloc.0
+    IL_0015: ret
+
+=== TheForest.Items.World.CaveMapDrawer::Clear ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void TheForest.Items.World.CaveMapDrawer::CheckMesh()
+    IL_0006: ldarg.0
+    IL_0007: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_000c: callvirt UnityEngine.Color[] UnityEngine.Mesh::get_colors()
+    IL_0011: ldlen
+    IL_0012: conv.i4
+    IL_0013: ldarg.0
+    IL_0014: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_0019: callvirt UnityEngine.Vector3[] UnityEngine.Mesh::get_vertices()
+    IL_001e: ldlen
+    IL_001f: conv.i4
+    IL_0020: beq IL_0042
+    IL_0025: ldarg.0
+    IL_0026: ldarg.0
+    IL_0027: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_002c: callvirt UnityEngine.Vector3[] UnityEngine.Mesh::get_vertices()
+    IL_0031: ldlen
+    IL_0032: conv.i4
+    IL_0033: newarr UnityEngine.Color
+    IL_0038: stfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_003d: br IL_0053
+    IL_0042: ldarg.0
+    IL_0043: ldarg.0
+    IL_0044: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_0049: callvirt UnityEngine.Color[] UnityEngine.Mesh::get_colors()
+    IL_004e: stfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_0053: ldc.i4.0
+    IL_0054: stloc.0
+    IL_0055: br IL_0088
+    IL_005a: ldarg.0
+    IL_005b: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_0060: ldloc.0
+    IL_0061: ldelema UnityEngine.Color
+    IL_0066: ldc.r4 0
+    IL_006b: ldc.r4 0
+    IL_0070: ldc.r4 0
+    IL_0075: ldc.r4 0
+    IL_007a: newobj System.Void UnityEngine.Color::.ctor(System.Single,System.Single,System.Single,System.Single)
+    IL_007f: stobj UnityEngine.Color
+    IL_0084: ldloc.0
+    IL_0085: ldc.i4.1
+    IL_0086: add
+    IL_0087: stloc.0
+    IL_0088: ldloc.0
+    IL_0089: ldarg.0
+    IL_008a: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_008f: ldlen
+    IL_0090: conv.i4
+    IL_0091: blt IL_005a
+    IL_0096: ldarg.0
+    IL_0097: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_009c: ldarg.0
+    IL_009d: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_00a2: callvirt System.Void UnityEngine.Mesh::set_colors(UnityEngine.Color[])
+    IL_00a7: ret
+
+=== TheForest.Items.World.CaveMapDrawer::PlantPlayerPositionPin ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.MeshFilter TheForest.Items.World.CaveMapDrawer::_targetMeshFilter
+    IL_0006: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_000b: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0010: brfalse IL_0040
+    IL_0015: ldarg.0
+    IL_0016: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_001b: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0020: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0025: brtrue IL_003b
+    IL_002a: ldarg.0
+    IL_002b: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_0030: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0035: ldc.i4.1
+    IL_0036: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_003b: br IL_0066
+    IL_0040: ldarg.0
+    IL_0041: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_0046: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_004b: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0050: brfalse IL_0066
+    IL_0055: ldarg.0
+    IL_0056: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_005b: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0060: ldc.i4.0
+    IL_0061: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0066: ldarg.0
+    IL_0067: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_006c: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0071: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0076: brfalse IL_0087
+    IL_007b: ldarg.0
+    IL_007c: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_0081: ldarg.1
+    IL_0082: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_0087: ret
+
+=== TheForest.Items.World.CaveMapDrawer::PlayerPositionPinAnim ===
+    IL_0000: newobj System.Void TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.1
+    IL_0008: stfld UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::targetPos
+    IL_000d: ldloc.0
+    IL_000e: ldarg.0
+    IL_000f: stfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_0014: ldloc.0
+    IL_0015: ret
+
+=== TheForest.Items.World.CaveMapDrawer/Area::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean TheForest.Items.World.CaveMapDrawer/Area::_showDebug
+    IL_0007: ldarg.0
+    IL_0008: ldc.r4 1443.252
+    IL_000d: stfld System.Single TheForest.Items.World.CaveMapDrawer/Area::_mapXmin
+    IL_0012: ldarg.0
+    IL_0013: ldc.r4 -1305.252
+    IL_0018: stfld System.Single TheForest.Items.World.CaveMapDrawer/Area::_mapXmax
+    IL_001d: ldarg.0
+    IL_001e: ldc.r4 -1178.557
+    IL_0023: stfld System.Single TheForest.Items.World.CaveMapDrawer/Area::_mapZmin
+    IL_0028: ldarg.0
+    IL_0029: ldc.r4 1470.557
+    IL_002e: stfld System.Single TheForest.Items.World.CaveMapDrawer/Area::_mapZmax
+    IL_0033: ldarg.0
+    IL_0034: call System.Void System.Object::.ctor()
+    IL_0039: ret
+
+=== TheForest.Items.World.CaveMapDrawer/Coords::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_0249
+    IL_001c: br IL_02b9
+    IL_0021: ldarg.0
+    IL_0022: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0027: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_002c: brfalse IL_0054
+    IL_0031: ldarg.0
+    IL_0032: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0037: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_003c: ldc.i4.0
+    IL_003d: callvirt System.Int32 System.Array::GetLength(System.Int32)
+    IL_0042: ldarg.0
+    IL_0043: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0048: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_004d: ldc.i4.1
+    IL_004e: add
+    IL_004f: beq IL_022e
+    IL_0054: ldarg.0
+    IL_0055: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_005a: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_005f: ldc.i4.1
+    IL_0060: add
+    IL_0061: ldarg.0
+    IL_0062: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0067: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_006c: ldc.i4.1
+    IL_006d: add
+    IL_006e: newobj System.Void System.Boolean[0...,0...]::.ctor(System.Int32,System.Int32)
+    IL_0073: stloc.1
+    IL_0074: ldarg.0
+    IL_0075: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_007a: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_007f: brfalse IL_0133
+    IL_0084: ldarg.0
+    IL_0085: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_008a: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_008f: ldc.i4.0
+    IL_0090: callvirt System.Int32 System.Array::GetLength(System.Int32)
+    IL_0095: ldarg.0
+    IL_0096: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_009b: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_00a0: ldc.i4.1
+    IL_00a1: add
+    IL_00a2: call System.Int32 UnityEngine.Mathf::Min(System.Int32,System.Int32)
+    IL_00a7: stloc.2
+    IL_00a8: ldarg.0
+    IL_00a9: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_00ae: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_00b3: ldc.i4.1
+    IL_00b4: callvirt System.Int32 System.Array::GetLength(System.Int32)
+    IL_00b9: ldarg.0
+    IL_00ba: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_00bf: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_00c4: ldc.i4.1
+    IL_00c5: add
+    IL_00c6: call System.Int32 UnityEngine.Mathf::Min(System.Int32,System.Int32)
+    IL_00cb: stloc.3
+    IL_00cc: ldc.i4.0
+    IL_00cd: stloc.s V_4
+    IL_00cf: br IL_010e
+    IL_00d4: ldc.i4.0
+    IL_00d5: stloc.s V_5
+    IL_00d7: br IL_0100
+    IL_00dc: ldloc.1
+    IL_00dd: ldloc.s V_4
+    IL_00df: ldloc.s V_5
+    IL_00e1: ldarg.0
+    IL_00e2: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_00e7: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_00ec: ldloc.s V_4
+    IL_00ee: ldloc.s V_5
+    IL_00f0: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_00f5: call System.Void System.Boolean[0...,0...]::Set(System.Int32,System.Int32,System.Boolean)
+    IL_00fa: ldloc.s V_5
+    IL_00fc: ldc.i4.1
+    IL_00fd: add
+    IL_00fe: stloc.s V_5
+    IL_0100: ldloc.s V_5
+    IL_0102: ldloc.3
+    IL_0103: blt IL_00dc
+    IL_0108: ldloc.s V_4
+    IL_010a: ldc.i4.1
+    IL_010b: add
+    IL_010c: stloc.s V_4
+    IL_010e: ldloc.s V_4
+    IL_0110: ldloc.2
+    IL_0111: blt IL_00d4
+    IL_0116: leave IL_0133
+    IL_011b: stloc.s V_6
+    IL_011d: ldstr "Error copying cave map data: "
+    IL_0122: ldloc.s V_6
+    IL_0124: call System.String System.String::Concat(System.Object,System.Object)
+    IL_0129: call System.Void UnityEngine.Debug::LogError(System.Object)
+    IL_012e: leave IL_0133
+    IL_0133: ldarg.0
+    IL_0134: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0139: ldloc.1
+    IL_013a: stfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_visitedAreas
+    IL_013f: ldarg.0
+    IL_0140: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0145: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_014a: ldc.i4.1
+    IL_014b: add
+    IL_014c: ldarg.0
+    IL_014d: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0152: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_0157: ldc.i4.1
+    IL_0158: add
+    IL_0159: newobj System.Void System.Boolean[0...,0...]::.ctor(System.Int32,System.Int32)
+    IL_015e: stloc.1
+    IL_015f: ldarg.0
+    IL_0160: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0165: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_016a: brfalse IL_0222
+    IL_016f: ldarg.0
+    IL_0170: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0175: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_017a: ldc.i4.0
+    IL_017b: callvirt System.Int32 System.Array::GetLength(System.Int32)
+    IL_0180: ldarg.0
+    IL_0181: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0186: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_018b: ldc.i4.1
+    IL_018c: add
+    IL_018d: call System.Int32 UnityEngine.Mathf::Min(System.Int32,System.Int32)
+    IL_0192: stloc.s V_7
+    IL_0194: ldarg.0
+    IL_0195: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_019a: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_019f: ldc.i4.1
+    IL_01a0: callvirt System.Int32 System.Array::GetLength(System.Int32)
+    IL_01a5: ldarg.0
+    IL_01a6: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_01ab: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer::_gridSize
+    IL_01b0: ldc.i4.1
+    IL_01b1: add
+    IL_01b2: call System.Int32 UnityEngine.Mathf::Min(System.Int32,System.Int32)
+    IL_01b7: stloc.s V_8
+    IL_01b9: ldc.i4.0
+    IL_01ba: stloc.s V_9
+    IL_01bc: br IL_01fc
+    IL_01c1: ldc.i4.0
+    IL_01c2: stloc.s V_10
+    IL_01c4: br IL_01ed
+    IL_01c9: ldloc.1
+    IL_01ca: ldloc.s V_9
+    IL_01cc: ldloc.s V_10
+    IL_01ce: ldarg.0
+    IL_01cf: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_01d4: ldfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_01d9: ldloc.s V_9
+    IL_01db: ldloc.s V_10
+    IL_01dd: call System.Boolean System.Boolean[0...,0...]::Get(System.Int32,System.Int32)
+    IL_01e2: call System.Void System.Boolean[0...,0...]::Set(System.Int32,System.Int32,System.Boolean)
+    IL_01e7: ldloc.s V_10
+    IL_01e9: ldc.i4.1
+    IL_01ea: add
+    IL_01eb: stloc.s V_10
+    IL_01ed: ldloc.s V_10
+    IL_01ef: ldloc.s V_8
+    IL_01f1: blt IL_01c9
+    IL_01f6: ldloc.s V_9
+    IL_01f8: ldc.i4.1
+    IL_01f9: add
+    IL_01fa: stloc.s V_9
+    IL_01fc: ldloc.s V_9
+    IL_01fe: ldloc.s V_7
+    IL_0200: blt IL_01c1
+    IL_0205: leave IL_0222
+    IL_020a: stloc.s V_11
+    IL_020c: ldstr "Error copying cave map data: "
+    IL_0211: ldloc.s V_11
+    IL_0213: call System.String System.String::Concat(System.Object,System.Object)
+    IL_0218: call System.Void UnityEngine.Debug::LogError(System.Object)
+    IL_021d: leave IL_0222
+    IL_0222: ldarg.0
+    IL_0223: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0228: ldloc.1
+    IL_0229: stfld System.Boolean[0...,0...] TheForest.Items.World.CaveMapDrawer::_worldVisitedAreas
+    IL_022e: ldarg.0
+    IL_022f: ldnull
+    IL_0230: stfld System.Object TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$current
+    IL_0235: ldarg.0
+    IL_0236: ldfld System.Boolean TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$disposing
+    IL_023b: brtrue.s IL_0244
+    IL_023d: ldarg.0
+    IL_023e: ldc.i4.1
+    IL_023f: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$PC
+    IL_0244: br IL_02bb
+    IL_0249: ldarg.0
+    IL_024a: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_024f: ldfld UnityEngine.Renderer TheForest.Items.World.CaveMapDrawer::_renderer
+    IL_0254: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0259: brtrue IL_026e
+    IL_025e: ldarg.0
+    IL_025f: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0264: ldfld UnityEngine.Material TheForest.Items.World.CaveMapDrawer::_caveMap
+    IL_0269: br IL_0279
+    IL_026e: ldarg.0
+    IL_026f: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0274: ldfld UnityEngine.Material TheForest.Items.World.CaveMapDrawer::_worldMap
+    IL_0279: callvirt System.Void UnityEngine.Renderer::set_sharedMaterial(UnityEngine.Material)
+    IL_027e: ldarg.0
+    IL_027f: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_0284: ldstr "CheckMapOwnerchip"
+    IL_0289: ldc.r4 1
+    IL_028e: ldc.r4 1
+    IL_0293: call System.Void UnityEngine.MonoBehaviour::InvokeRepeating(System.String,System.Single,System.Single)
+    IL_0298: ldarg.0
+    IL_0299: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$this
+    IL_029e: ldstr "CheckMaterialToggle"
+    IL_02a3: ldc.r4 1
+    IL_02a8: ldc.r4 2
+    IL_02ad: call System.Void UnityEngine.MonoBehaviour::InvokeRepeating(System.String,System.Single,System.Single)
+    IL_02b2: ldarg.0
+    IL_02b3: ldc.i4.m1
+    IL_02b4: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$PC
+    IL_02b9: ldc.i4.0
+    IL_02ba: ret
+    IL_02bb: ldc.i4.1
+    IL_02bc: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$current
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$current
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::$PC
+    IL_000e: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_0152
+    IL_001c: br IL_01aa
+    IL_0021: ldarg.0
+    IL_0022: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0027: stfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<time>__0
+    IL_002c: ldarg.0
+    IL_002d: ldarg.0
+    IL_002e: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0033: ldfld UnityEngine.Color TheForest.Items.World.CaveMapDrawer::_fromColor
+    IL_0038: stfld UnityEngine.Color TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<defaultColor>__0
+    IL_003d: br IL_0152
+    IL_0042: ldarg.0
+    IL_0043: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0048: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_004d: callvirt UnityEngine.Color[] UnityEngine.Mesh::get_colors()
+    IL_0052: ldlen
+    IL_0053: conv.i4
+    IL_0054: ldarg.0
+    IL_0055: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_005a: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_005f: callvirt UnityEngine.Vector3[] UnityEngine.Mesh::get_vertices()
+    IL_0064: ldlen
+    IL_0065: conv.i4
+    IL_0066: beq IL_008d
+    IL_006b: ldarg.0
+    IL_006c: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0071: ldarg.0
+    IL_0072: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0077: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_007c: callvirt UnityEngine.Vector3[] UnityEngine.Mesh::get_vertices()
+    IL_0081: ldlen
+    IL_0082: conv.i4
+    IL_0083: newarr UnityEngine.Color
+    IL_0088: stfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_008d: ldarg.0
+    IL_008e: ldarg.0
+    IL_008f: ldflda UnityEngine.Color TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<defaultColor>__0
+    IL_0094: ldfld System.Single UnityEngine.Color::a
+    IL_0099: ldarg.0
+    IL_009a: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_009f: ldflda UnityEngine.Color TheForest.Items.World.CaveMapDrawer::_toColor
+    IL_00a4: ldfld System.Single UnityEngine.Color::a
+    IL_00a9: ldarg.0
+    IL_00aa: ldfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<time>__0
+    IL_00af: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00b4: stfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<a>__1
+    IL_00b9: ldarg.0
+    IL_00ba: ldfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<a>__1
+    IL_00bf: ldarg.0
+    IL_00c0: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_00c5: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_00ca: ldarg.0
+    IL_00cb: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::index
+    IL_00d0: ldelema UnityEngine.Color
+    IL_00d5: ldfld System.Single UnityEngine.Color::a
+    IL_00da: ble.un IL_0105
+    IL_00df: ldarg.0
+    IL_00e0: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_00e5: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_00ea: ldarg.0
+    IL_00eb: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::index
+    IL_00f0: ldelema UnityEngine.Color
+    IL_00f5: ldarg.0
+    IL_00f6: ldfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<a>__1
+    IL_00fb: stfld System.Single UnityEngine.Color::a
+    IL_0100: br IL_010a
+    IL_0105: br IL_01aa
+    IL_010a: ldarg.0
+    IL_010b: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0110: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_0115: ldarg.0
+    IL_0116: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_011b: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_0120: callvirt System.Void UnityEngine.Mesh::set_colors(UnityEngine.Color[])
+    IL_0125: ldarg.0
+    IL_0126: ldarg.0
+    IL_0127: ldfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<time>__0
+    IL_012c: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0131: add
+    IL_0132: stfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<time>__0
+    IL_0137: ldarg.0
+    IL_0138: ldnull
+    IL_0139: stfld System.Object TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$current
+    IL_013e: ldarg.0
+    IL_013f: ldfld System.Boolean TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$disposing
+    IL_0144: brtrue.s IL_014d
+    IL_0146: ldarg.0
+    IL_0147: ldc.i4.1
+    IL_0148: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$PC
+    IL_014d: br IL_01ac
+    IL_0152: ldarg.0
+    IL_0153: ldfld System.Single TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::<time>__0
+    IL_0158: ldc.r4 1
+    IL_015d: blt IL_0042
+    IL_0162: ldarg.0
+    IL_0163: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0168: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_016d: ldarg.0
+    IL_016e: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::index
+    IL_0173: ldelema UnityEngine.Color
+    IL_0178: ldarg.0
+    IL_0179: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_017e: ldfld UnityEngine.Color TheForest.Items.World.CaveMapDrawer::_toColor
+    IL_0183: stobj UnityEngine.Color
+    IL_0188: ldarg.0
+    IL_0189: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_018e: ldfld UnityEngine.Mesh TheForest.Items.World.CaveMapDrawer::_mesh
+    IL_0193: ldarg.0
+    IL_0194: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$this
+    IL_0199: ldfld UnityEngine.Color[] TheForest.Items.World.CaveMapDrawer::_colors
+    IL_019e: callvirt System.Void UnityEngine.Mesh::set_colors(UnityEngine.Color[])
+    IL_01a3: ldarg.0
+    IL_01a4: ldc.i4.m1
+    IL_01a5: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$PC
+    IL_01aa: ldc.i4.0
+    IL_01ab: ret
+    IL_01ac: ldc.i4.1
+    IL_01ad: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$current
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$current
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::$PC
+    IL_000e: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_018b
+    IL_001c: br IL_01cd
+    IL_0021: ldarg.0
+    IL_0022: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_0027: ldc.r4 0
+    IL_002c: stfld System.Single TheForest.Items.World.CaveMapDrawer::_pinAlpha
+    IL_0031: ldarg.0
+    IL_0032: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0037: stfld UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<velocity>__0
+    IL_003c: ldarg.0
+    IL_003d: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0042: stfld UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<animVelocity>__0
+    IL_0047: ldarg.0
+    IL_0048: ldarg.0
+    IL_0049: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_004e: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_0053: ldc.i4.0
+    IL_0054: callvirt UnityEngine.Transform UnityEngine.Transform::GetChild(System.Int32)
+    IL_0059: stfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_005e: br IL_018b
+    IL_0063: ldarg.0
+    IL_0064: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_0069: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_pinAlpha
+    IL_006e: ldc.r4 0.5
+    IL_0073: bge.un IL_00d5
+    IL_0078: ldarg.0
+    IL_0079: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_007e: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localPosition()
+    IL_0083: stloc.1
+    IL_0084: ldloca.s V_1
+    IL_0086: ldfld System.Single UnityEngine.Vector3::y
+    IL_008b: ldc.r4 0.99
+    IL_0090: bge.un IL_00c5
+    IL_0095: ldarg.0
+    IL_0096: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_009b: ldarg.0
+    IL_009c: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_00a1: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localPosition()
+    IL_00a6: call UnityEngine.Vector3 UnityEngine.Vector3::get_up()
+    IL_00ab: ldarg.0
+    IL_00ac: ldflda UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<animVelocity>__0
+    IL_00b1: ldc.r4 0.35
+    IL_00b6: call UnityEngine.Vector3 UnityEngine.Vector3::SmoothDamp(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.Vector3&,System.Single)
+    IL_00bb: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_00c0: br IL_00d0
+    IL_00c5: ldarg.0
+    IL_00c6: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_00cb: stfld UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<animVelocity>__0
+    IL_00d0: br IL_011d
+    IL_00d5: ldarg.0
+    IL_00d6: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_00db: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localPosition()
+    IL_00e0: stloc.2
+    IL_00e1: ldloca.s V_2
+    IL_00e3: ldfld System.Single UnityEngine.Vector3::y
+    IL_00e8: ldc.r4 0
+    IL_00ed: ble.un IL_011d
+    IL_00f2: ldarg.0
+    IL_00f3: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_00f8: ldarg.0
+    IL_00f9: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_00fe: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localPosition()
+    IL_0103: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0108: ldarg.0
+    IL_0109: ldflda UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<animVelocity>__0
+    IL_010e: ldc.r4 0.25
+    IL_0113: call UnityEngine.Vector3 UnityEngine.Vector3::SmoothDamp(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.Vector3&,System.Single)
+    IL_0118: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_011d: ldarg.0
+    IL_011e: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_0123: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_0128: ldarg.0
+    IL_0129: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_012e: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_0133: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localPosition()
+    IL_0138: ldarg.0
+    IL_0139: ldfld UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::targetPos
+    IL_013e: ldarg.0
+    IL_013f: ldflda UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<velocity>__0
+    IL_0144: ldc.r4 0.49
+    IL_0149: call UnityEngine.Vector3 UnityEngine.Vector3::SmoothDamp(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.Vector3&,System.Single)
+    IL_014e: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_0153: ldarg.0
+    IL_0154: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_0159: dup
+    IL_015a: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_pinAlpha
+    IL_015f: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0164: ldc.r4 2
+    IL_0169: mul
+    IL_016a: add
+    IL_016b: stfld System.Single TheForest.Items.World.CaveMapDrawer::_pinAlpha
+    IL_0170: ldarg.0
+    IL_0171: ldnull
+    IL_0172: stfld System.Object TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$current
+    IL_0177: ldarg.0
+    IL_0178: ldfld System.Boolean TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$disposing
+    IL_017d: brtrue.s IL_0186
+    IL_017f: ldarg.0
+    IL_0180: ldc.i4.1
+    IL_0181: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$PC
+    IL_0186: br IL_01cf
+    IL_018b: ldarg.0
+    IL_018c: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_0191: ldfld System.Single TheForest.Items.World.CaveMapDrawer::_pinAlpha
+    IL_0196: ldc.r4 1
+    IL_019b: blt IL_0063
+    IL_01a0: ldarg.0
+    IL_01a1: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::<pinAnim>__0
+    IL_01a6: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_01ab: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_01b0: ldarg.0
+    IL_01b1: ldfld TheForest.Items.World.CaveMapDrawer TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$this
+    IL_01b6: ldfld UnityEngine.Transform TheForest.Items.World.CaveMapDrawer::_playerPositionPin
+    IL_01bb: ldarg.0
+    IL_01bc: ldfld UnityEngine.Vector3 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::targetPos
+    IL_01c1: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_01c6: ldarg.0
+    IL_01c7: ldc.i4.m1
+    IL_01c8: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$PC
+    IL_01cd: ldc.i4.0
+    IL_01ce: ret
+    IL_01cf: ldc.i4.1
+    IL_01d0: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$current
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$current
+    IL_0006: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::$PC
+    IL_000e: ret
+
+=== TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+
+# 38 match(es)

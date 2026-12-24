@@ -1,0 +1,158 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : activateCave::Update
+
+=== activateCave::Update ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean activateCave::ignoreLightingSwitch
+    IL_0006: brtrue IL_0037
+    IL_000b: ldarg.0
+    IL_000c: ldfld System.Boolean activateCave::entry
+    IL_0011: brfalse IL_0021
+    IL_0016: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_001b: brfalse IL_0021
+    IL_0020: ret
+    IL_0021: ldarg.0
+    IL_0022: ldfld System.Boolean activateCave::entry
+    IL_0027: brtrue IL_0037
+    IL_002c: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0031: brtrue IL_0037
+    IL_0036: ret
+    IL_0037: ldarg.0
+    IL_0038: ldfld System.Boolean activateCave::swimCave
+    IL_003d: brfalse IL_005a
+    IL_0042: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0047: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_004c: brtrue IL_005a
+    IL_0051: ldarg.0
+    IL_0052: ldc.i4.0
+    IL_0053: ldc.i4.1
+    IL_0054: call System.Void activateCave::ShowIcon(System.Boolean,System.Boolean)
+    IL_0059: ret
+    IL_005a: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_005f: ldc.i4.0
+    IL_0060: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0065: stloc.0
+    IL_0066: ldloca.s V_0
+    IL_0068: ldstr "enterCave"
+    IL_006d: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_0072: brtrue IL_00dd
+    IL_0077: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_007c: ldc.i4.2
+    IL_007d: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0082: stloc.1
+    IL_0083: ldloca.s V_1
+    IL_0085: ldstr "enterCave"
+    IL_008a: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_008f: brtrue IL_00dd
+    IL_0094: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0099: ldc.i4.2
+    IL_009a: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_009f: stloc.2
+    IL_00a0: ldloca.s V_2
+    IL_00a2: ldstr "explode"
+    IL_00a7: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_00ac: brtrue IL_00dd
+    IL_00b1: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_00b6: ldc.i4.2
+    IL_00b7: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_00bc: stloc.3
+    IL_00bd: ldloca.s V_3
+    IL_00bf: ldstr "death"
+    IL_00c4: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_00c9: brtrue IL_00dd
+    IL_00ce: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00d3: ldfld System.Boolean playerAnimatorControl::knockedDown
+    IL_00d8: brfalse IL_00e6
+    IL_00dd: ldarg.0
+    IL_00de: ldc.i4.0
+    IL_00df: ldc.i4.0
+    IL_00e0: call System.Void activateCave::ShowIcon(System.Boolean,System.Boolean)
+    IL_00e5: ret
+    IL_00e6: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_00eb: ldfld System.Boolean FirstPersonCharacter::PushingSled
+    IL_00f0: brfalse IL_00f6
+    IL_00f5: ret
+    IL_00f6: ldstr "Take"
+    IL_00fb: call System.Boolean TheForest.Utils.Input::GetButtonDown(System.String)
+    IL_0100: brfalse IL_0229
+    IL_0105: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_010a: ldstr "setLightingSwitch"
+    IL_010f: ldarg.0
+    IL_0110: ldfld System.Boolean activateCave::ignoreLightingSwitch
+    IL_0115: box System.Boolean
+    IL_011a: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_011f: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_0124: ldstr "setSwimCave"
+    IL_0129: ldarg.0
+    IL_012a: ldfld System.Boolean activateCave::swimCave
+    IL_012f: box System.Boolean
+    IL_0134: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_0139: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_013e: ldstr "setIgnoreOcean"
+    IL_0143: ldarg.0
+    IL_0144: ldfld System.Boolean activateCave::ignoreOceanTriggers
+    IL_0149: box System.Boolean
+    IL_014e: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_0153: ldsfld TheForest.Utils.LocalPlayer/SavedDataFields TheForest.Utils.LocalPlayer::SavedData
+    IL_0158: ldfld TheForest.Player.Data.BoolData TheForest.Utils.LocalPlayer/SavedDataFields::ExitedEndgame
+    IL_015d: call System.Boolean TheForest.Player.Data.BoolData::op_Implicit(TheForest.Player.Data.BoolData)
+    IL_0162: brfalse IL_016e
+    IL_0167: ldarg.0
+    IL_0168: ldc.i4.0
+    IL_0169: stfld System.Boolean activateCave::goodbyeTimmyCutscene
+    IL_016e: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_0173: ldstr "setGoodbyeTimmyState"
+    IL_0178: ldarg.0
+    IL_0179: ldfld System.Boolean activateCave::goodbyeTimmyCutscene
+    IL_017e: box System.Boolean
+    IL_0183: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_0188: ldsfld TheForest.Player.ActiveAreaInfo TheForest.Utils.LocalPlayer::ActiveAreaInfo
+    IL_018d: ldarg.0
+    IL_018e: ldfld CaveNames activateCave::CaveNum
+    IL_0193: callvirt System.Void TheForest.Player.ActiveAreaInfo::SetCurrentCave(CaveNames)
+    IL_0198: ldarg.0
+    IL_0199: ldfld System.Boolean activateCave::entry
+    IL_019e: brfalse IL_01df
+    IL_01a3: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_01a8: ldstr "enterCave"
+    IL_01ad: ldarg.0
+    IL_01ae: ldfld UnityEngine.GameObject activateCave::enterPos
+    IL_01b3: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_01b8: ldarg.0
+    IL_01b9: ldfld caveEntranceManager activateCave::caveManager
+    IL_01be: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01c3: brfalse IL_01da
+    IL_01c8: ldarg.0
+    IL_01c9: ldarg.0
+    IL_01ca: ldfld caveEntranceManager activateCave::caveManager
+    IL_01cf: callvirt System.Collections.IEnumerator caveEntranceManager::disableCaveBlackRoutine()
+    IL_01d4: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_01d9: pop
+    IL_01da: br IL_0216
+    IL_01df: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_01e4: ldstr "exitCave"
+    IL_01e9: ldarg.0
+    IL_01ea: ldfld UnityEngine.GameObject activateCave::exitPos
+    IL_01ef: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_01f4: ldarg.0
+    IL_01f5: ldfld caveEntranceManager activateCave::caveManager
+    IL_01fa: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01ff: brfalse IL_0216
+    IL_0204: ldarg.0
+    IL_0205: ldarg.0
+    IL_0206: ldfld caveEntranceManager activateCave::caveManager
+    IL_020b: callvirt System.Collections.IEnumerator caveEntranceManager::enableCaveBlackRoutine()
+    IL_0210: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_0215: pop
+    IL_0216: ldarg.0
+    IL_0217: ldc.i4.0
+    IL_0218: ldc.i4.0
+    IL_0219: call System.Void activateCave::ShowIcon(System.Boolean,System.Boolean)
+    IL_021e: ldarg.0
+    IL_021f: ldfld UnityEngine.Events.UnityEvent activateCave::OnActivated
+    IL_0224: callvirt System.Void UnityEngine.Events.UnityEvent::Invoke()
+    IL_0229: ret
+
+
+# 1 match(es)

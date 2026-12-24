@@ -1,0 +1,14 @@
+# assembly : Assembly-CSharp.dll
+# mode     : writes
+# needle   : enteringACave
+
+TheForest.Player.Actions.PlayerClimbRopeAction::enterClimbRope
+    STORE stfld playerAnimatorControl::enteringACave
+TheForest.Player.Actions.PlayerClimbRopeAction::enterClimbRopeTop
+    STORE stfld playerAnimatorControl::enteringACave
+TheForest.Player.Actions.PlayerClimbRopeAction::resetClimbRope
+    STORE stfld playerAnimatorControl::enteringACave
+playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::enteringACave
+
+# 4 match(es)

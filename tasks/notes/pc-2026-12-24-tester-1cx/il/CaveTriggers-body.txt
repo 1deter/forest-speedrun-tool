@@ -1,0 +1,676 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : CaveTriggers
+
+=== CaveTriggers::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.m1
+    IL_0002: stfld CaveNames CaveTriggers::ForwardCaveNum
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld CaveNames CaveTriggers::BackwardCaveNum
+    IL_000e: ldarg.0
+    IL_000f: newobj System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::.ctor()
+    IL_0014: stfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_0019: ldarg.0
+    IL_001a: newobj System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::.ctor()
+    IL_001f: stfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_0024: ldarg.0
+    IL_0025: ldstr "climbToIdle"
+    IL_002a: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_002f: stfld System.Int32 CaveTriggers::climbOutHash
+    IL_0034: ldarg.0
+    IL_0035: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_003a: ret
+
+=== CaveTriggers::Awake ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0007: callvirt !!0 UnityEngine.Component::GetComponent<caveEntranceManager>()
+    IL_000c: stfld caveEntranceManager CaveTriggers::caveManager
+    IL_0011: ldarg.0
+    IL_0012: ldc.i4.0
+    IL_0013: call System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0018: ret
+
+=== CaveTriggers::Update ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_0006: callvirt System.Int32 System.Collections.Generic.List`1<UnityEngine.Transform>::get_Count()
+    IL_000b: ldc.i4.1
+    IL_000c: sub
+    IL_000d: stloc.0
+    IL_000e: br IL_019c
+    IL_0013: ldarg.0
+    IL_0014: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_0019: ldloc.0
+    IL_001a: callvirt !0 System.Collections.Generic.List`1<UnityEngine.Transform>::get_Item(System.Int32)
+    IL_001f: stloc.1
+    IL_0020: ldloc.1
+    IL_0021: ldnull
+    IL_0022: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_0027: brfalse IL_0039
+    IL_002c: ldarg.0
+    IL_002d: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_0032: ldloc.0
+    IL_0033: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::RemoveAt(System.Int32)
+    IL_0038: ret
+    IL_0039: ldarg.0
+    IL_003a: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_003f: ldloc.1
+    IL_0040: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0045: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformPoint(UnityEngine.Vector3)
+    IL_004a: stloc.2
+    IL_004b: ldloca.s V_2
+    IL_004d: ldc.r4 0
+    IL_0052: stfld System.Single UnityEngine.Vector3::x
+    IL_0057: ldloca.s V_2
+    IL_0059: ldc.r4 0
+    IL_005e: stfld System.Single UnityEngine.Vector3::y
+    IL_0063: ldarg.0
+    IL_0064: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0069: ldloc.2
+    IL_006a: callvirt UnityEngine.Vector3 UnityEngine.Transform::TransformPoint(UnityEngine.Vector3)
+    IL_006f: stloc.3
+    IL_0070: ldloc.3
+    IL_0071: ldarg.0
+    IL_0072: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0077: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_007c: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0081: stloc.s V_4
+    IL_0083: ldc.r4 4.9
+    IL_0088: stloc.s V_5
+    IL_008a: ldarg.0
+    IL_008b: ldfld System.Boolean CaveTriggers::climbEntrance
+    IL_0090: brfalse IL_009c
+    IL_0095: ldc.r4 0.3
+    IL_009a: stloc.s V_5
+    IL_009c: ldloc.s V_4
+    IL_009e: ldloc.s V_5
+    IL_00a0: bge.un IL_016c
+    IL_00a5: ldarg.0
+    IL_00a6: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_00ab: ldloc.0
+    IL_00ac: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::RemoveAt(System.Int32)
+    IL_00b1: ldarg.0
+    IL_00b2: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_00b7: ldloc.1
+    IL_00b8: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::Add(!0)
+    IL_00bd: ldloc.1
+    IL_00be: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_00c3: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_00c8: brfalse IL_011a
+    IL_00cd: ldloca.s V_2
+    IL_00cf: ldfld System.Single UnityEngine.Vector3::z
+    IL_00d4: ldc.r4 0
+    IL_00d9: bge.un IL_011a
+    IL_00de: ldsfld TheForest.Player.ActiveAreaInfo TheForest.Utils.LocalPlayer::ActiveAreaInfo
+    IL_00e3: ldarg.0
+    IL_00e4: ldfld CaveNames CaveTriggers::ForwardCaveNum
+    IL_00e9: callvirt System.Void TheForest.Player.ActiveAreaInfo::SetCurrentCave(CaveNames)
+    IL_00ee: ldarg.0
+    IL_00ef: ldfld System.Boolean CaveTriggers::climbEntrance
+    IL_00f4: brfalse IL_011a
+    IL_00f9: ldarg.0
+    IL_00fa: ldfld caveEntranceManager CaveTriggers::caveManager
+    IL_00ff: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0104: brfalse IL_011a
+    IL_0109: ldarg.0
+    IL_010a: ldfld caveEntranceManager CaveTriggers::caveManager
+    IL_010f: ldstr "disableCaveBlackRoutine"
+    IL_0114: callvirt UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.String)
+    IL_0119: pop
+    IL_011a: ldarg.0
+    IL_011b: ldfld System.Boolean CaveTriggers::IsOutsideArea
+    IL_0120: brtrue IL_014c
+    IL_0125: ldloca.s V_2
+    IL_0127: ldfld System.Single UnityEngine.Vector3::z
+    IL_012c: ldc.r4 0
+    IL_0131: bge.un IL_0147
+    IL_0136: ldloc.1
+    IL_0137: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_013c: ldstr "InACave"
+    IL_0141: ldc.i4.1
+    IL_0142: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_0147: br IL_0167
+    IL_014c: ldloc.1
+    IL_014d: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0152: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_0157: brfalse IL_0167
+    IL_015c: ldsfld PlayerStats TheForest.Utils.LocalPlayer::Stats
+    IL_0161: ldc.i4.1
+    IL_0162: callvirt System.Void PlayerStats::IgnoreCollisionWithTerrain(System.Boolean)
+    IL_0167: br IL_0198
+    IL_016c: ldloc.1
+    IL_016d: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0172: ldarg.0
+    IL_0173: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0178: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_017d: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0182: ldc.r4 7
+    IL_0187: ble.un IL_0198
+    IL_018c: ldarg.0
+    IL_018d: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_0192: ldloc.0
+    IL_0193: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::RemoveAt(System.Int32)
+    IL_0198: ldloc.0
+    IL_0199: ldc.i4.1
+    IL_019a: sub
+    IL_019b: stloc.0
+    IL_019c: ldloc.0
+    IL_019d: ldc.i4.0
+    IL_019e: bge IL_0013
+    IL_01a3: ldarg.0
+    IL_01a4: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_01a9: callvirt System.Int32 System.Collections.Generic.List`1<UnityEngine.Transform>::get_Count()
+    IL_01ae: ldc.i4.1
+    IL_01af: sub
+    IL_01b0: stloc.s V_6
+    IL_01b2: br IL_0373
+    IL_01b7: ldarg.0
+    IL_01b8: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_01bd: ldloc.s V_6
+    IL_01bf: callvirt !0 System.Collections.Generic.List`1<UnityEngine.Transform>::get_Item(System.Int32)
+    IL_01c4: stloc.s V_7
+    IL_01c6: ldloc.s V_7
+    IL_01c8: ldnull
+    IL_01c9: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_01ce: brfalse IL_01e1
+    IL_01d3: ldarg.0
+    IL_01d4: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_01d9: ldloc.s V_6
+    IL_01db: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::RemoveAt(System.Int32)
+    IL_01e0: ret
+    IL_01e1: ldarg.0
+    IL_01e2: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_01e7: ldloc.s V_7
+    IL_01e9: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_01ee: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformPoint(UnityEngine.Vector3)
+    IL_01f3: stloc.s V_8
+    IL_01f5: ldloca.s V_8
+    IL_01f7: ldc.r4 0
+    IL_01fc: stfld System.Single UnityEngine.Vector3::x
+    IL_0201: ldloca.s V_8
+    IL_0203: ldc.r4 0
+    IL_0208: stfld System.Single UnityEngine.Vector3::y
+    IL_020d: ldarg.0
+    IL_020e: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0213: ldloc.s V_8
+    IL_0215: callvirt UnityEngine.Vector3 UnityEngine.Transform::TransformPoint(UnityEngine.Vector3)
+    IL_021a: stloc.s V_9
+    IL_021c: ldloc.s V_9
+    IL_021e: ldarg.0
+    IL_021f: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0224: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0229: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_022e: stloc.s V_10
+    IL_0230: ldc.i4.0
+    IL_0231: stloc.s V_11
+    IL_0233: ldloc.s V_7
+    IL_0235: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_023a: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_023f: brfalse IL_025e
+    IL_0244: ldarg.0
+    IL_0245: ldfld System.Boolean CaveTriggers::climbEntrance
+    IL_024a: brfalse IL_025e
+    IL_024f: ldloc.s V_10
+    IL_0251: ldc.r4 2
+    IL_0256: ble.un IL_025e
+    IL_025b: ldc.i4.1
+    IL_025c: stloc.s V_11
+    IL_025e: ldloc.s V_10
+    IL_0260: ldc.r4 6.48
+    IL_0265: bgt IL_0271
+    IL_026a: ldloc.s V_11
+    IL_026c: brfalse IL_036d
+    IL_0271: ldloc.s V_11
+    IL_0273: brfalse IL_029b
+    IL_0278: ldloc.s V_10
+    IL_027a: conv.r8
+    IL_027b: ldc.r8 6.48
+    IL_0284: ble.un IL_0296
+    IL_0289: ldarg.0
+    IL_028a: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_028f: ldloc.s V_6
+    IL_0291: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::RemoveAt(System.Int32)
+    IL_0296: br IL_02a8
+    IL_029b: ldarg.0
+    IL_029c: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_02a1: ldloc.s V_6
+    IL_02a3: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::RemoveAt(System.Int32)
+    IL_02a8: ldloc.s V_7
+    IL_02aa: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_02af: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_02b4: brfalse IL_02da
+    IL_02b9: ldloca.s V_8
+    IL_02bb: ldfld System.Single UnityEngine.Vector3::z
+    IL_02c0: ldc.r4 0
+    IL_02c5: bge.un IL_02da
+    IL_02ca: ldsfld TheForest.Player.ActiveAreaInfo TheForest.Utils.LocalPlayer::ActiveAreaInfo
+    IL_02cf: ldarg.0
+    IL_02d0: ldfld CaveNames CaveTriggers::BackwardCaveNum
+    IL_02d5: callvirt System.Void TheForest.Player.ActiveAreaInfo::SetCurrentCave(CaveNames)
+    IL_02da: ldarg.0
+    IL_02db: ldfld System.Boolean CaveTriggers::IsOutsideArea
+    IL_02e0: brtrue IL_0340
+    IL_02e5: ldloca.s V_8
+    IL_02e7: ldfld System.Single UnityEngine.Vector3::z
+    IL_02ec: ldc.r4 0
+    IL_02f1: bge.un IL_0340
+    IL_02f6: ldarg.0
+    IL_02f7: ldfld System.Boolean CaveTriggers::climbEntrance
+    IL_02fc: brfalse IL_0333
+    IL_0301: ldarg.0
+    IL_0302: ldfld caveEntranceManager CaveTriggers::caveManager
+    IL_0307: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_030c: brfalse IL_0333
+    IL_0311: ldloc.s V_7
+    IL_0313: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0318: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_031d: brfalse IL_0333
+    IL_0322: ldarg.0
+    IL_0323: ldfld caveEntranceManager CaveTriggers::caveManager
+    IL_0328: ldstr "enableCaveBlackRoutine"
+    IL_032d: callvirt UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.String)
+    IL_0332: pop
+    IL_0333: ldloc.s V_7
+    IL_0335: ldstr "NotInACave"
+    IL_033a: ldc.i4.1
+    IL_033b: callvirt System.Void UnityEngine.Component::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_0340: ldloc.s V_7
+    IL_0342: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0347: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_034c: brfalse IL_036d
+    IL_0351: ldloca.s V_8
+    IL_0353: ldfld System.Single UnityEngine.Vector3::z
+    IL_0358: ldc.r4 0
+    IL_035d: bge.un IL_036d
+    IL_0362: ldsfld PlayerStats TheForest.Utils.LocalPlayer::Stats
+    IL_0367: ldc.i4.0
+    IL_0368: callvirt System.Void PlayerStats::IgnoreCollisionWithTerrain(System.Boolean)
+    IL_036d: ldloc.s V_6
+    IL_036f: ldc.i4.1
+    IL_0370: sub
+    IL_0371: stloc.s V_6
+    IL_0373: ldloc.s V_6
+    IL_0375: ldc.i4.0
+    IL_0376: bge IL_01b7
+    IL_037b: ldarg.0
+    IL_037c: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_0381: callvirt System.Int32 System.Collections.Generic.List`1<UnityEngine.Transform>::get_Count()
+    IL_0386: brtrue IL_03a2
+    IL_038b: ldarg.0
+    IL_038c: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_0391: callvirt System.Int32 System.Collections.Generic.List`1<UnityEngine.Transform>::get_Count()
+    IL_0396: brtrue IL_03a2
+    IL_039b: ldarg.0
+    IL_039c: ldc.i4.0
+    IL_039d: call System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_03a2: call System.Void CaveTriggers::CheckPlayersInCave()
+    IL_03a7: ret
+
+=== CaveTriggers::OnTriggerEnter ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean CaveTriggers::IsEntryControlled
+    IL_0006: brtrue IL_008c
+    IL_000b: ldarg.1
+    IL_000c: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0011: callvirt System.String UnityEngine.GameObject::get_tag()
+    IL_0016: ldstr "Player"
+    IL_001b: callvirt System.Boolean System.String::StartsWith(System.String)
+    IL_0020: brfalse IL_008c
+    IL_0025: ldarg.0
+    IL_0026: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_002b: ldarg.1
+    IL_002c: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0031: callvirt System.Boolean System.Collections.Generic.List`1<UnityEngine.Transform>::Contains(!0)
+    IL_0036: brtrue IL_008c
+    IL_003b: ldarg.0
+    IL_003c: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_0041: ldarg.1
+    IL_0042: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0047: callvirt System.Boolean System.Collections.Generic.List`1<UnityEngine.Transform>::Contains(!0)
+    IL_004c: brtrue IL_008c
+    IL_0051: ldarg.0
+    IL_0052: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0057: ldarg.1
+    IL_0058: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_005d: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0062: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformPoint(UnityEngine.Vector3)
+    IL_0067: stloc.0
+    IL_0068: ldloca.s V_0
+    IL_006a: ldc.r4 0
+    IL_006f: stfld System.Single UnityEngine.Vector3::y
+    IL_0074: ldarg.0
+    IL_0075: ldc.i4.1
+    IL_0076: call System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_007b: ldarg.0
+    IL_007c: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_0081: ldarg.1
+    IL_0082: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0087: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::Add(!0)
+    IL_008c: ldarg.1
+    IL_008d: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0092: ldstr "PlayerNet"
+    IL_0097: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_009c: brfalse IL_0108
+    IL_00a1: ldarg.0
+    IL_00a2: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_00a7: ldarg.1
+    IL_00a8: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00ad: callvirt System.Boolean System.Collections.Generic.List`1<UnityEngine.Transform>::Contains(!0)
+    IL_00b2: brtrue IL_0108
+    IL_00b7: ldarg.0
+    IL_00b8: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersExitingTrigger
+    IL_00bd: ldarg.1
+    IL_00be: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00c3: callvirt System.Boolean System.Collections.Generic.List`1<UnityEngine.Transform>::Contains(!0)
+    IL_00c8: brtrue IL_0108
+    IL_00cd: ldarg.0
+    IL_00ce: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00d3: ldarg.1
+    IL_00d4: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00d9: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00de: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformPoint(UnityEngine.Vector3)
+    IL_00e3: stloc.1
+    IL_00e4: ldloca.s V_1
+    IL_00e6: ldc.r4 0
+    IL_00eb: stfld System.Single UnityEngine.Vector3::y
+    IL_00f0: ldarg.0
+    IL_00f1: ldc.i4.1
+    IL_00f2: call System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_00f7: ldarg.0
+    IL_00f8: ldfld System.Collections.Generic.List`1<UnityEngine.Transform> CaveTriggers::playersEnteringTrigger
+    IL_00fd: ldarg.1
+    IL_00fe: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0103: callvirt System.Void System.Collections.Generic.List`1<UnityEngine.Transform>::Add(!0)
+    IL_0108: ldarg.0
+    IL_0109: ldfld System.Boolean CaveTriggers::IsOutsideArea
+    IL_010e: brfalse IL_0179
+    IL_0113: ldarg.1
+    IL_0114: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0119: ldstr "Multisled"
+    IL_011e: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0123: brtrue IL_013d
+    IL_0128: ldarg.1
+    IL_0129: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_012e: ldstr "enemyRoot"
+    IL_0133: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0138: brfalse IL_0179
+    IL_013d: ldarg.1
+    IL_013e: ldstr "killEnemyInSinkHole"
+    IL_0143: ldc.i4.1
+    IL_0144: callvirt System.Void UnityEngine.Component::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_0149: ldnull
+    IL_014a: stloc.2
+    IL_014b: call UnityEngine.Terrain UnityEngine.Terrain::get_activeTerrain()
+    IL_0150: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0155: brfalse IL_0165
+    IL_015a: call UnityEngine.Terrain UnityEngine.Terrain::get_activeTerrain()
+    IL_015f: callvirt !!0 UnityEngine.Component::GetComponent<UnityEngine.TerrainCollider>()
+    IL_0164: stloc.2
+    IL_0165: ldloc.2
+    IL_0166: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_016b: brtrue IL_0171
+    IL_0170: ret
+    IL_0171: ldloc.2
+    IL_0172: ldarg.1
+    IL_0173: ldc.i4.1
+    IL_0174: call System.Void UnityEngine.Physics::IgnoreCollision(UnityEngine.Collider,UnityEngine.Collider,System.Boolean)
+    IL_0179: ret
+
+=== CaveTriggers::CaveDoorRoutine ===
+    IL_0000: newobj System.Void CaveTriggers/<CaveDoorRoutine>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld CaveTriggers CaveTriggers/<CaveDoorRoutine>c__Iterator0::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== CaveTriggers::CheckPlayersInCave ===
+    IL_0000: ldsfld UnityEngine.GameObject[] TheForest.Utils.Scene::CaveGrounds
+    IL_0005: brfalse IL_0118
+    IL_000a: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_000f: brtrue IL_0028
+    IL_0014: ldsfld sceneTracker TheForest.Utils.Scene::SceneTracker
+    IL_0019: ldfld System.Collections.Generic.List`1<UnityEngine.GameObject> sceneTracker::allPlayersInCave
+    IL_001e: callvirt System.Int32 System.Collections.Generic.List`1<UnityEngine.GameObject>::get_Count()
+    IL_0023: ldc.i4.0
+    IL_0024: cgt
+    IL_0026: br.s IL_0029
+    IL_0028: ldc.i4.1
+    IL_0029: stloc.0
+    IL_002a: ldloc.0
+    IL_002b: brtrue IL_00d1
+    IL_0030: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0035: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_003a: brfalse IL_00d1
+    IL_003f: ldsfld UnityEngine.Transform TheForest.Utils.Scene::SinkHoleCenter
+    IL_0044: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0049: stloc.2
+    IL_004a: ldloca.s V_2
+    IL_004c: ldfld System.Single UnityEngine.Vector3::x
+    IL_0051: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0056: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_005b: stloc.3
+    IL_005c: ldloca.s V_3
+    IL_005e: ldfld System.Single UnityEngine.Vector3::y
+    IL_0063: ldsfld UnityEngine.Transform TheForest.Utils.Scene::SinkHoleCenter
+    IL_0068: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_006d: stloc.s V_4
+    IL_006f: ldloca.s V_4
+    IL_0071: ldfld System.Single UnityEngine.Vector3::z
+    IL_0076: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_007b: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0080: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0085: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_008a: stloc.1
+    IL_008b: ldloc.1
+    IL_008c: ldc.r4 190
+    IL_0091: blt IL_00cf
+    IL_0096: ldloc.1
+    IL_0097: ldc.r4 230
+    IL_009c: bge.un IL_00cc
+    IL_00a1: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_00a6: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00ab: stloc.s V_5
+    IL_00ad: ldloca.s V_5
+    IL_00af: ldfld System.Single UnityEngine.Vector3::y
+    IL_00b4: call UnityEngine.Terrain UnityEngine.Terrain::get_activeTerrain()
+    IL_00b9: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_00be: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00c3: callvirt System.Single UnityEngine.Terrain::SampleHeight(UnityEngine.Vector3)
+    IL_00c8: clt
+    IL_00ca: br.s IL_00cd
+    IL_00cc: ldc.i4.0
+    IL_00cd: br.s IL_00d0
+    IL_00cf: ldc.i4.1
+    IL_00d0: stloc.0
+    IL_00d1: ldc.i4.0
+    IL_00d2: stloc.s V_6
+    IL_00d4: br IL_010a
+    IL_00d9: ldsfld UnityEngine.GameObject[] TheForest.Utils.Scene::CaveGrounds
+    IL_00de: ldloc.s V_6
+    IL_00e0: ldelem.ref
+    IL_00e1: stloc.s V_7
+    IL_00e3: ldloc.s V_7
+    IL_00e5: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00ea: brfalse IL_0104
+    IL_00ef: ldloc.s V_7
+    IL_00f1: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_00f6: ldloc.0
+    IL_00f7: beq IL_0104
+    IL_00fc: ldloc.s V_7
+    IL_00fe: ldloc.0
+    IL_00ff: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0104: ldloc.s V_6
+    IL_0106: ldc.i4.1
+    IL_0107: add
+    IL_0108: stloc.s V_6
+    IL_010a: ldloc.s V_6
+    IL_010c: ldsfld UnityEngine.GameObject[] TheForest.Utils.Scene::CaveGrounds
+    IL_0111: ldlen
+    IL_0112: conv.i4
+    IL_0113: blt IL_00d9
+    IL_0118: ret
+
+=== CaveTriggers/<CaveDoorRoutine>c__Iterator0::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== CaveTriggers/<CaveDoorRoutine>c__Iterator0::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 CaveTriggers/<CaveDoorRoutine>c__Iterator0::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 CaveTriggers/<CaveDoorRoutine>c__Iterator0::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0029,IL_00f5,IL_0168,IL_019b
+    IL_0024: br IL_01d6
+    IL_0029: ldarg.0
+    IL_002a: ldarg.0
+    IL_002b: ldfld CaveTriggers CaveTriggers/<CaveDoorRoutine>c__Iterator0::$this
+    IL_0030: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0035: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_003a: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_003f: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformPoint(UnityEngine.Vector3)
+    IL_0044: stfld UnityEngine.Vector3 CaveTriggers/<CaveDoorRoutine>c__Iterator0::<localPosition>__0
+    IL_0049: ldarg.0
+    IL_004a: ldarg.0
+    IL_004b: ldflda UnityEngine.Vector3 CaveTriggers/<CaveDoorRoutine>c__Iterator0::<localPosition>__0
+    IL_0050: ldfld System.Single UnityEngine.Vector3::z
+    IL_0055: ldc.r4 0
+    IL_005a: clt
+    IL_005c: stfld System.Boolean CaveTriggers/<CaveDoorRoutine>c__Iterator0::<enteringCave>__0
+    IL_0061: ldarg.0
+    IL_0062: ldflda UnityEngine.Vector3 CaveTriggers/<CaveDoorRoutine>c__Iterator0::<localPosition>__0
+    IL_0067: dup
+    IL_0068: ldfld System.Single UnityEngine.Vector3::z
+    IL_006d: ldarg.0
+    IL_006e: ldfld System.Boolean CaveTriggers/<CaveDoorRoutine>c__Iterator0::<enteringCave>__0
+    IL_0073: brfalse IL_0082
+    IL_0078: ldc.r4 -1.25
+    IL_007d: br IL_0087
+    IL_0082: ldc.r4 -1.5
+    IL_0087: mul
+    IL_0088: stfld System.Single UnityEngine.Vector3::z
+    IL_008d: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0092: ldc.i4.0
+    IL_0093: callvirt System.Void HudGui::ShowHud(System.Boolean)
+    IL_0098: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_009d: ldfld HudGui/LoadingScreen HudGui::Loading
+    IL_00a2: ldfld UnityEngine.GameObject HudGui/LoadingScreen::_cam
+    IL_00a7: ldc.i4.1
+    IL_00a8: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_00ad: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00b2: ldfld HudGui/LoadingScreen HudGui::Loading
+    IL_00b7: ldfld UnityEngine.GameObject HudGui/LoadingScreen::_message
+    IL_00bc: ldc.i4.0
+    IL_00bd: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_00c2: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00c7: ldfld HudGui/LoadingScreen HudGui::Loading
+    IL_00cc: ldfld TweenAlpha HudGui/LoadingScreen::_backgroundTween
+    IL_00d1: callvirt System.Void UITweener::PlayForward()
+    IL_00d6: ldarg.0
+    IL_00d7: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointFiveSeconds
+    IL_00dc: stfld System.Object CaveTriggers/<CaveDoorRoutine>c__Iterator0::$current
+    IL_00e1: ldarg.0
+    IL_00e2: ldfld System.Boolean CaveTriggers/<CaveDoorRoutine>c__Iterator0::$disposing
+    IL_00e7: brtrue.s IL_00f0
+    IL_00e9: ldarg.0
+    IL_00ea: ldc.i4.1
+    IL_00eb: stfld System.Int32 CaveTriggers/<CaveDoorRoutine>c__Iterator0::$PC
+    IL_00f0: br IL_01d8
+    IL_00f5: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::GameObject
+    IL_00fa: ldarg.0
+    IL_00fb: ldfld System.Boolean CaveTriggers/<CaveDoorRoutine>c__Iterator0::<enteringCave>__0
+    IL_0100: brfalse IL_010f
+    IL_0105: ldstr "InACave"
+    IL_010a: br IL_0114
+    IL_010f: ldstr "NotInACave"
+    IL_0114: ldc.i4.1
+    IL_0115: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_011a: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_011f: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_0124: brtrue IL_0149
+    IL_0129: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_012e: ldarg.0
+    IL_012f: ldfld CaveTriggers CaveTriggers/<CaveDoorRoutine>c__Iterator0::$this
+    IL_0134: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0139: ldarg.0
+    IL_013a: ldfld UnityEngine.Vector3 CaveTriggers/<CaveDoorRoutine>c__Iterator0::<localPosition>__0
+    IL_013f: callvirt UnityEngine.Vector3 UnityEngine.Transform::TransformPoint(UnityEngine.Vector3)
+    IL_0144: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_0149: ldarg.0
+    IL_014a: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointFiveSeconds
+    IL_014f: stfld System.Object CaveTriggers/<CaveDoorRoutine>c__Iterator0::$current
+    IL_0154: ldarg.0
+    IL_0155: ldfld System.Boolean CaveTriggers/<CaveDoorRoutine>c__Iterator0::$disposing
+    IL_015a: brtrue.s IL_0163
+    IL_015c: ldarg.0
+    IL_015d: ldc.i4.2
+    IL_015e: stfld System.Int32 CaveTriggers/<CaveDoorRoutine>c__Iterator0::$PC
+    IL_0163: br IL_01d8
+    IL_0168: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_016d: ldfld HudGui/LoadingScreen HudGui::Loading
+    IL_0172: ldfld TweenAlpha HudGui/LoadingScreen::_backgroundTween
+    IL_0177: callvirt System.Void UITweener::PlayReverse()
+    IL_017c: ldarg.0
+    IL_017d: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointFiveSeconds
+    IL_0182: stfld System.Object CaveTriggers/<CaveDoorRoutine>c__Iterator0::$current
+    IL_0187: ldarg.0
+    IL_0188: ldfld System.Boolean CaveTriggers/<CaveDoorRoutine>c__Iterator0::$disposing
+    IL_018d: brtrue.s IL_0196
+    IL_018f: ldarg.0
+    IL_0190: ldc.i4.3
+    IL_0191: stfld System.Int32 CaveTriggers/<CaveDoorRoutine>c__Iterator0::$PC
+    IL_0196: br IL_01d8
+    IL_019b: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_01a0: ldfld HudGui/LoadingScreen HudGui::Loading
+    IL_01a5: ldfld UnityEngine.GameObject HudGui/LoadingScreen::_cam
+    IL_01aa: ldc.i4.0
+    IL_01ab: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_01b0: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_01b5: ldfld HudGui/LoadingScreen HudGui::Loading
+    IL_01ba: ldfld UnityEngine.GameObject HudGui/LoadingScreen::_message
+    IL_01bf: ldc.i4.0
+    IL_01c0: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_01c5: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_01ca: callvirt System.Void HudGui::CheckHudState()
+    IL_01cf: ldarg.0
+    IL_01d0: ldc.i4.m1
+    IL_01d1: stfld System.Int32 CaveTriggers/<CaveDoorRoutine>c__Iterator0::$PC
+    IL_01d6: ldc.i4.0
+    IL_01d7: ret
+    IL_01d8: ldc.i4.1
+    IL_01d9: ret
+
+=== CaveTriggers/<CaveDoorRoutine>c__Iterator0::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object CaveTriggers/<CaveDoorRoutine>c__Iterator0::$current
+    IL_0006: ret
+
+=== CaveTriggers/<CaveDoorRoutine>c__Iterator0::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object CaveTriggers/<CaveDoorRoutine>c__Iterator0::$current
+    IL_0006: ret
+
+=== CaveTriggers/<CaveDoorRoutine>c__Iterator0::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean CaveTriggers/<CaveDoorRoutine>c__Iterator0::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 CaveTriggers/<CaveDoorRoutine>c__Iterator0::$PC
+    IL_000e: ret
+
+=== CaveTriggers/<CaveDoorRoutine>c__Iterator0::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+
+# 12 match(es)

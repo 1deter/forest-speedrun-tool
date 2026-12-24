@@ -1,0 +1,78 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : CaveDoor::OnTriggerExit
+
+=== CaveDoor::OnTriggerExit ===
+    IL_0000: ldarg.1
+    IL_0001: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0006: ldstr "Player"
+    IL_000b: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0010: brfalse IL_00ba
+    IL_0015: ldarg.0
+    IL_0016: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_001b: ldarg.1
+    IL_001c: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0021: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0026: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformPoint(UnityEngine.Vector3)
+    IL_002b: stloc.0
+    IL_002c: ldloca.s V_0
+    IL_002e: ldfld System.Single UnityEngine.Vector3::z
+    IL_0033: ldc.r4 0
+    IL_0038: bge.un IL_00b5
+    IL_003d: ldarg.0
+    IL_003e: ldfld UnityEngine.GameObject CaveDoor::Ocean
+    IL_0043: ldc.i4.1
+    IL_0044: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0049: call UnityEngine.Terrain UnityEngine.Terrain::get_activeTerrain()
+    IL_004e: callvirt !!0 UnityEngine.Component::GetComponent<UnityEngine.Collider>()
+    IL_0053: callvirt System.Boolean UnityEngine.Collider::get_enabled()
+    IL_0058: brfalse IL_0094
+    IL_005d: ldarg.1
+    IL_005e: callvirt !!0[] UnityEngine.Component::GetComponents<UnityEngine.Collider>()
+    IL_0063: stloc.2
+    IL_0064: ldc.i4.0
+    IL_0065: stloc.3
+    IL_0066: br IL_008b
+    IL_006b: ldloc.2
+    IL_006c: ldloc.3
+    IL_006d: ldelem.ref
+    IL_006e: stloc.1
+    IL_006f: ldloc.1
+    IL_0070: callvirt System.Boolean UnityEngine.Collider::get_enabled()
+    IL_0075: brfalse IL_0087
+    IL_007a: ldarg.1
+    IL_007b: ldarg.0
+    IL_007c: ldfld UnityEngine.Collider CaveDoor::terrain
+    IL_0081: ldc.i4.0
+    IL_0082: call System.Void UnityEngine.Physics::IgnoreCollision(UnityEngine.Collider,UnityEngine.Collider,System.Boolean)
+    IL_0087: ldloc.3
+    IL_0088: ldc.i4.1
+    IL_0089: add
+    IL_008a: stloc.3
+    IL_008b: ldloc.3
+    IL_008c: ldloc.2
+    IL_008d: ldlen
+    IL_008e: conv.i4
+    IL_008f: blt IL_006b
+    IL_0094: ldarg.1
+    IL_0095: ldarg.0
+    IL_0096: ldfld UnityEngine.Collider CaveDoor::terrain
+    IL_009b: ldc.i4.0
+    IL_009c: call System.Void UnityEngine.Physics::IgnoreCollision(UnityEngine.Collider,UnityEngine.Collider,System.Boolean)
+    IL_00a1: ldsfld PlayerStats TheForest.Utils.LocalPlayer::Stats
+    IL_00a6: callvirt System.Void PlayerStats::NotInACave()
+    IL_00ab: ldsfld playerAiInfo TheForest.Utils.LocalPlayer::AiInfo
+    IL_00b0: callvirt System.Void playerAiInfo::NotInACave()
+    IL_00b5: br IL_00da
+    IL_00ba: ldarg.1
+    IL_00bb: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_00c0: ldstr "PlayerNet"
+    IL_00c5: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_00ca: brfalse IL_00da
+    IL_00cf: ldarg.1
+    IL_00d0: ldstr "NotInACave"
+    IL_00d5: callvirt System.Void UnityEngine.Component::SendMessage(System.String)
+    IL_00da: ret
+
+
+# 1 match(es)

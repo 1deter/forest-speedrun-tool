@@ -1,0 +1,128 @@
+# assembly : Assembly-CSharp.dll
+# mode     : type
+# needle   : CaveMapDrawer
+
+=== TheForest.Items.World.CaveMapDrawer  :  UnityEngine.MonoBehaviour ===
+    field  Color _fromColor
+    field  Color _toColor
+    field  Material _caveMap
+    field  Material _caveMapBG
+    field  Material _worldMap
+    field  Material _worldMapBG
+    field  MeshFilter _targetMeshFilter
+    field  Renderer _rendererBG
+    field  Transform _playerPositionPin
+    field  GameObject _compass
+    field  Int32 _gridSize
+    field  Single _gridCellWorldSize
+    field  Single _gridCellOffset
+    field  Single _mapXmin
+    field  Single _mapXmax
+    field  Single _mapZmin
+    field  Single _mapZmax
+    field  Renderer _landmarksRoot
+    field  List`1 _caveAreas
+    field  Int32 _caveMapItemId
+    field  Int32 _compassItemId
+    field  Boolean _showVisitedAreaGrid
+    field  Int32 _textX
+    field  Int32 _textY
+    field  Boolean _test
+    field  Boolean _clear
+    field  Boolean _showCaveAreasColors
+    field  Boolean[0...,0...] _visitedAreas
+    field  Boolean[0...,0...] _worldVisitedAreas
+    field  Renderer _renderer
+    field  Mesh _mesh
+    field  Single _pinAlpha
+    field  Boolean _togglingMaterial
+    field  Color[] _colors
+    method Void .ctor()
+    method Void Awake()
+    method Void Update()
+    method Void CheckCaveAreas(Boolean sendExploredCaveEvent)
+    method IEnumerator OnDeserialized()
+    method Void Reload()
+    method Void CheckMapOwnerchip()
+    method Void InitializeVisitedAreas()
+    method Void CheckCompassOwnerchip()
+    method Void CheckMaterialToggle()
+    method Void MaterialToggle()
+    method Void CheckMesh()
+    method Int32 WorldToGridRounded(Single worldPosition)
+    method Void ToggleMeshAt(Int32 x, Int32 y)
+    method IEnumerator RevealMapRoutine(Int32 index)
+    method Void Clear()
+    method Void PlantPlayerPositionPin(Vector3 localPos)
+    method IEnumerator PlayerPositionPinAnim(Vector3 targetPos)
+
+=== TheForest.Items.World.CaveMapDrawer/Area  :  System.Object ===
+    field  String _name
+    field  Color _color
+    field  List`1 _coords
+    field  Boolean _completed
+    field  Boolean _showDebug
+    field  Single _mapXmin
+    field  Single _mapXmax
+    field  Single _mapZmin
+    field  Single _mapZmax
+    field  Renderer _landmark
+    method Void .ctor()
+
+=== TheForest.Items.World.CaveMapDrawer/Coords  :  System.Object ===
+    field  Int32 x
+    field  Int32 y
+    method Void .ctor()
+
+=== TheForest.Items.World.CaveMapDrawer/<OnDeserialized>c__Iterator0  :  System.Object ===
+    field  CaveMapDrawer $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+=== TheForest.Items.World.CaveMapDrawer/<RevealMapRoutine>c__Iterator1  :  System.Object ===
+    field  Single <time>__0
+    field  Color <defaultColor>__0
+    field  Single <a>__1
+    field  Int32 index
+    field  CaveMapDrawer $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+=== TheForest.Items.World.CaveMapDrawer/<PlayerPositionPinAnim>c__Iterator2  :  System.Object ===
+    field  Vector3 <velocity>__0
+    field  Vector3 <animVelocity>__0
+    field  Transform <pinAnim>__0
+    field  Vector3 targetPos
+    field  CaveMapDrawer $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+
+# 6 match(es)

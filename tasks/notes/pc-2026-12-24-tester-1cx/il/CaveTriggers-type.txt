@@ -1,0 +1,40 @@
+# assembly : Assembly-CSharp.dll
+# mode     : type
+# needle   : CaveTriggers
+
+=== CaveTriggers  :  UnityEngine.MonoBehaviour ===
+    field  caveEntranceManager caveManager
+    field  Boolean IsEntryControlled
+    field  Boolean IsOutsideArea
+    field  Boolean IsInnerArea
+    field  CaveNames ForwardCaveNum
+    field  CaveNames BackwardCaveNum
+    field  List`1 playersEnteringTrigger
+    field  List`1 playersExitingTrigger
+    field  Boolean climbEntrance
+    field  Int32 climbOutHash
+    method Void .ctor()
+    method Void Awake()
+    method Void Update()
+    method Void OnTriggerEnter(Collider other)
+    method IEnumerator CaveDoorRoutine()
+    method Void CheckPlayersInCave()  [static]
+
+=== CaveTriggers/<CaveDoorRoutine>c__Iterator0  :  System.Object ===
+    field  Vector3 <localPosition>__0
+    field  Boolean <enteringCave>__0
+    field  CaveTriggers $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+
+# 2 match(es)

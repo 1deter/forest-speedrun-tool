@@ -1,0 +1,56 @@
+# assembly : Assembly-CSharp.dll
+# mode     : type
+# needle   : exitClimb
+
+=== exitClimb  :  UnityEngine.MonoBehaviour ===
+    field  GameObject WoodenPlanksGo
+    field  PlayerInventory Player
+    field  BoxCollider collider
+    field  Boolean triggerCoolDown
+    field  Boolean forceAddLedge
+    field  Types climbType
+    method Void .ctor()
+    method Void Start()
+    method Void SpawnWoodenPlatform()
+    method Void OnTriggerStay(Collider other)
+    method Void resetCoolDown()
+    method Void OnDestroy()
+    method IEnumerator pulseCollider()
+
+=== exitClimb/Types  :  System.Enum ===
+    field  Int32 value__
+    field  Types ropeClimb  [static]
+    field  Types wallClimb  [static]
+
+=== exitClimb/<pulseCollider>c__Iterator0  :  System.Object ===
+    field  exitClimb $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+=== playerAnimatorControl/<fixExitClimbPosition>c__Iterator0  :  System.Object ===
+    field  Single <t>__0
+    field  Vector3 groundPos
+    field  playerAnimatorControl $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+
+# 4 match(es)

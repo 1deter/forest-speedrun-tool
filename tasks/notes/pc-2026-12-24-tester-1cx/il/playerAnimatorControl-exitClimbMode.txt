@@ -1,0 +1,145 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl::exitClimbMode
+
+=== playerAnimatorControl::exitClimbMode ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_0006: brfalse IL_01e9
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.SphereCollider playerAnimatorControl::playerHeadCollider
+    IL_0011: ldc.i4.1
+    IL_0012: callvirt System.Void UnityEngine.Collider::set_enabled(System.Boolean)
+    IL_0017: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::GameObject
+    IL_001c: callvirt !!0 UnityEngine.GameObject::GetComponent<UnityEngine.Rigidbody>()
+    IL_0021: ldc.i4.1
+    IL_0022: callvirt System.Void UnityEngine.Rigidbody::set_freezeRotation(System.Boolean)
+    IL_0027: ldarg.0
+    IL_0028: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_002d: ldc.r4 0
+    IL_0032: ldarg.0
+    IL_0033: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0038: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localEulerAngles()
+    IL_003d: stloc.0
+    IL_003e: ldloca.s V_0
+    IL_0040: ldfld System.Single UnityEngine.Vector3::y
+    IL_0045: ldc.r4 0
+    IL_004a: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_004f: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_0054: ldarg.0
+    IL_0055: ldfld UnityEngine.Rigidbody playerAnimatorControl::controller
+    IL_005a: ldc.i4.1
+    IL_005b: callvirt System.Void UnityEngine.Rigidbody::set_useGravity(System.Boolean)
+    IL_0060: ldarg.0
+    IL_0061: ldfld UnityEngine.Rigidbody playerAnimatorControl::controller
+    IL_0066: ldc.i4.0
+    IL_0067: callvirt System.Void UnityEngine.Rigidbody::set_isKinematic(System.Boolean)
+    IL_006c: ldarg.0
+    IL_006d: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0072: ldc.i4.4
+    IL_0073: ldc.r4 1
+    IL_0078: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_007d: ldarg.0
+    IL_007e: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_0083: callvirt PlayMakerFSM TheForest.Items.Inventory.PlayerInventory::get_PM()
+    IL_0088: callvirt HutongGames.PlayMaker.FsmVariables PlayMakerFSM::get_FsmVariables()
+    IL_008d: ldstr "climbBool"
+    IL_0092: callvirt HutongGames.PlayMaker.FsmBool HutongGames.PlayMaker.FsmVariables::GetFsmBool(System.String)
+    IL_0097: ldc.i4.0
+    IL_0098: callvirt System.Void HutongGames.PlayMaker.FsmBool::set_Value(System.Boolean)
+    IL_009d: ldarg.0
+    IL_009e: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_00a3: callvirt PlayMakerFSM TheForest.Items.Inventory.PlayerInventory::get_PM()
+    IL_00a8: callvirt HutongGames.PlayMaker.FsmVariables PlayMakerFSM::get_FsmVariables()
+    IL_00ad: ldstr "climbTopBool"
+    IL_00b2: callvirt HutongGames.PlayMaker.FsmBool HutongGames.PlayMaker.FsmVariables::GetFsmBool(System.String)
+    IL_00b7: ldc.i4.0
+    IL_00b8: callvirt System.Void HutongGames.PlayMaker.FsmBool::set_Value(System.Boolean)
+    IL_00bd: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_00c2: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_00c7: ldfld System.Single FirstPersonCharacter::minCamRotationRange
+    IL_00cc: ldc.r4 0
+    IL_00d1: newobj System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)
+    IL_00d6: stfld UnityEngine.Vector2 SimpleMouseRotator::rotationRange
+    IL_00db: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_00e0: ldc.i4.1
+    IL_00e1: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_00e6: ldarg.0
+    IL_00e7: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_00ec: brtrue IL_00fc
+    IL_00f1: ldarg.0
+    IL_00f2: ldfld System.Boolean playerAnimatorControl::cliffClimb
+    IL_00f7: brfalse IL_0112
+    IL_00fc: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_0101: ldc.i4.1
+    IL_0102: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0107: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_010c: ldc.i4.1
+    IL_010d: stfld System.Boolean SimpleMouseRotator::resetOriginalRotation
+    IL_0112: ldarg.0
+    IL_0113: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_0118: ldfld PlayMakerFSM playerScriptSetup::pmControl
+    IL_011d: ldstr "toExitClimb"
+    IL_0122: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_0127: ldarg.0
+    IL_0128: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_012d: ldstr "climbTypeInt"
+    IL_0132: callvirt System.Int32 UnityEngine.Animator::GetInteger(System.String)
+    IL_0137: stloc.1
+    IL_0138: ldloc.1
+    IL_0139: brtrue IL_0163
+    IL_013e: ldarg.0
+    IL_013f: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_0144: brfalse IL_015e
+    IL_0149: ldarg.0
+    IL_014a: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_014f: callvirt UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::get_SpecialActions()
+    IL_0154: ldstr "resetClimbRope"
+    IL_0159: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_015e: br IL_0194
+    IL_0163: ldloc.1
+    IL_0164: ldc.i4.1
+    IL_0165: bne.un IL_0194
+    IL_016a: ldarg.0
+    IL_016b: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_0170: callvirt UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::get_SpecialActions()
+    IL_0175: ldstr "resetClimbWall"
+    IL_017a: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_017f: ldarg.0
+    IL_0180: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_0185: callvirt UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::get_SpecialActions()
+    IL_018a: ldstr "resetClimbCliff"
+    IL_018f: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_0194: ldarg.0
+    IL_0195: ldfld System.Boolean playerAnimatorControl::upsideDown
+    IL_019a: brtrue IL_01aa
+    IL_019f: ldsfld VRPlayerControl TheForest.Utils.LocalPlayer::vrPlayerControl
+    IL_01a4: ldc.i4.0
+    IL_01a5: stfld System.Boolean VRPlayerControl::useGhostMode
+    IL_01aa: ldarg.0
+    IL_01ab: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_01b0: ldstr "exitClimbTopBool"
+    IL_01b5: ldc.i4.0
+    IL_01b6: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_01bb: ldarg.0
+    IL_01bc: ldc.i4.0
+    IL_01bd: stfld System.Boolean playerAnimatorControl::onRope
+    IL_01c2: ldarg.0
+    IL_01c3: ldc.i4.0
+    IL_01c4: stfld System.Boolean playerAnimatorControl::onRopeHeightCheck
+    IL_01c9: ldarg.0
+    IL_01ca: ldc.i4.0
+    IL_01cb: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_01d0: ldarg.0
+    IL_01d1: ldstr "enableCliffReset"
+    IL_01d6: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_01db: ldarg.0
+    IL_01dc: ldc.i4.0
+    IL_01dd: stfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_01e2: ldarg.0
+    IL_01e3: ldc.i4.0
+    IL_01e4: stfld System.Boolean playerAnimatorControl::cliffClimb
+    IL_01e9: ret
+
+
+# 1 match(es)

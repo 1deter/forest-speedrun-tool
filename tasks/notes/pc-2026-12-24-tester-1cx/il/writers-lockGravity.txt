@@ -1,0 +1,92 @@
+# assembly : Assembly-CSharp.dll
+# mode     : writes
+# needle   : lockGravity
+
+playerAnimatorControl::disableLockGravity
+    STORE stfld playerAnimatorControl::lockGravity
+playerAnimatorControl::lockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+playerAnimatorControl::unlockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbCliffAction::enterClimbCliff
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbCliffAction::exitClimbCliffGround
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbCliffAction::resetClimbCliff
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbRopeAction::enterClimbRope
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbRopeAction::enterClimbRopeTop
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbRopeAction::exitClimbRopeGround
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbRopeAction::resetClimbRope
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbRopeAction/<stickToRope>c__Iterator2::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbWallAction::enterClimbWall
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbWallAction::enterClimbWallTop
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbWallAction::exitClimbWallTop
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbWallAction::exitClimbWallGround
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerClimbWallAction::resetClimbWall
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerEndCrashAction::lockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerEndCrashAction::unlockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerEndCrashAction/<doEndPlaneCrashRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerEndCrashAction/<doShutDownRoutine>c__Iterator1::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerEpilogueAction::UpFromCouch
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerGirlTransformAction::lockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerGirlTransformAction::unlockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerGirlTransformAction/<doGirlTransformRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+PlayerGoodbyeTimmyAction/<goodbyeTimmyRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerPickupTimmyAction::lockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerPickupTimmyAction::unlockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerPickupTimmyAction/<pickupTimmyRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerSitAction::UpFromBench
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerSitAction::forceDisableBench
+    STORE stfld playerAnimatorControl::lockGravity
+TheForest.Player.Actions.PlayerSitAction/<lockPlayerToBench>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+playerCraneClimbAction::ExitCraneClimb
+    STORE stfld playerAnimatorControl::lockGravity
+playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+playerEnterRockThrowerAction::exitThrower
+    STORE stfld playerAnimatorControl::lockGravity
+playerEnterRockThrowerAction/<doThrower>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+playerOpenKeypadDoorAction::lockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+playerOpenKeypadDoorAction::unlockPlayerParams
+    STORE stfld playerAnimatorControl::lockGravity
+playerOpenKeypadDoorAction/<openDoorRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+playerZipLineAction::ExitZipLine
+    STORE stfld playerAnimatorControl::lockGravity
+PlayerStats/<dragAwayCutScene>c__Iterator7::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+PlayerStats/<hangingInCaveCutScene>c__Iterator8::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+PlayerStats/<releaseFromHanging>c__Iterator9::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+TriggerCutScene/<startPlayerInPlane>c__Iterator7::MoveNext
+    STORE stfld playerAnimatorControl::lockGravity
+
+# 43 match(es)

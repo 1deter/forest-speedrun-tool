@@ -1,0 +1,59 @@
+# needle   : enterCave
+
+activateCave::Update
+    ldstr "enterCave"  -> UnityEngine.AnimatorStateInfo::IsTag
+    ldstr "enterCave"  -> UnityEngine.GameObject::SendMessage
+netAnimatorSetup::.ctor
+    ldstr "enterCave"  -> UnityEngine.Animator::StringToHash
+PlayerGoodbyeTimmyAction::.ctor
+    ldstr "enterCave"  -> UnityEngine.Animator::StringToHash
+playerEnterCaveAction::.ctor
+    ldstr "enterCave"  -> UnityEngine.Animator::StringToHash
+playerEnterCaveAction::resetCaveParams
+    ldstr "enterCaveInt"  -> BoltSetReflectedShim::SetIntegerReflected
+playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+    ldstr "enterCaveInt"  -> BoltSetReflectedShim::SetIntegerReflected
+PlayerStats::.ctor
+    ldstr "enterCave"  -> UnityEngine.Animator::StringToHash
+
+# 7 match(es)
+# needle   : exitCave
+
+activateCave::Update
+    ldstr "exitCave"  -> UnityEngine.GameObject::SendMessage
+
+# 1 match(es)
+# needle   : doCave
+
+
+# 0 match(es)
+# needle   : setLightingSwitch
+
+activateCave::Update
+    ldstr "setLightingSwitch"  -> UnityEngine.GameObject::SendMessage
+
+# 1 match(es)
+# needle   : setGoodbyeTimmyState
+
+activateCave::Update
+    ldstr "setGoodbyeTimmyState"  -> UnityEngine.GameObject::SendMessage
+
+# 1 match(es)
+# needle   : setIgnoreOcean
+
+activateCave::Update
+    ldstr "setIgnoreOcean"  -> UnityEngine.GameObject::SendMessage
+
+# 1 match(es)
+# needle   : resetCaveParams
+
+playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+    ldstr "resetCaveParams"  -> UnityEngine.MonoBehaviour::Invoke
+
+# 1 match(es)
+# needle   : setSwimCave
+
+activateCave::Update
+    ldstr "setSwimCave"  -> UnityEngine.GameObject::SendMessage
+
+# 1 match(es)

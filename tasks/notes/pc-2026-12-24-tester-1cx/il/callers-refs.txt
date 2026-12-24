@@ -1,0 +1,59 @@
+# assembly : Assembly-CSharp.dll
+# mode     : refs
+# needle   : playerEnterCaveAction
+
+playerEnterCaveAction::.ctor
+    stfld playerEnterCaveAction::enterCaveHash
+    stfld playerEnterCaveAction::enterSwimCaveHash
+    stfld playerEnterCaveAction::exitSwimCaveHash
+playerEnterCaveAction::setLightingSwitch
+    stfld playerEnterCaveAction::ignoreLighting
+playerEnterCaveAction::setGoodbyeTimmyState
+    stfld playerEnterCaveAction::timmyCutscene
+playerEnterCaveAction::setIgnoreOcean
+    stfld playerEnterCaveAction::ignoreOceanTriggersOnEntry
+playerEnterCaveAction::enterCave
+    call playerEnterCaveAction::doCave
+playerEnterCaveAction::exitCave
+    call playerEnterCaveAction::doCave
+playerEnterCaveAction::doCave
+    newobj playerEnterCaveAction/<doCave>c__Iterator0::.ctor
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::enter
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::posGo
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::$this
+playerEnterCaveAction::setSwimCave
+    stfld playerEnterCaveAction::swimCave
+playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::$this
+    ldfld playerEnterCaveAction::swimCave
+    ldfld playerEnterCaveAction::ignoreOceanTriggersOnEntry
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::enter
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::posGo
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::<standPos>__0
+    ldflda playerEnterCaveAction/<doCave>c__Iterator0::<standPos>__0
+    ldfld playerEnterCaveAction::timmyCutscene
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::<timer>__1
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::$current
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::$disposing
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::<timer>__1
+    ldfld playerEnterCaveAction::ignoreLighting
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::<hasLog1>__0
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::<hasLog2>__0
+    stfld playerEnterCaveAction::layer0
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::<layer2>__0
+    ldflda playerEnterCaveAction::layer0
+    ldfld playerEnterCaveAction::enterCaveHash
+    ldflda playerEnterCaveAction/<doCave>c__Iterator0::<layer2>__0
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::<hasLog1>__0
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::<hasLog2>__0
+playerEnterCaveAction/<doCave>c__Iterator0::System.Collections.Generic.IEnumerator<object>.get_Current
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::$current
+playerEnterCaveAction/<doCave>c__Iterator0::System.Collections.IEnumerator.get_Current
+    ldfld playerEnterCaveAction/<doCave>c__Iterator0::$current
+playerEnterCaveAction/<doCave>c__Iterator0::Dispose
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::$disposing
+    stfld playerEnterCaveAction/<doCave>c__Iterator0::$PC
+
+# 12 match(es)

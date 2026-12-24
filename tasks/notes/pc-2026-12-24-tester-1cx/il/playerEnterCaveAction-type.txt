@@ -1,0 +1,47 @@
+# assembly : Assembly-CSharp.dll
+# mode     : type
+# needle   : playerEnterCaveAction
+
+=== playerEnterCaveAction  :  UnityEngine.MonoBehaviour ===
+    field  AnimatorStateInfo layer0
+    field  Int32 enterCaveHash
+    field  Int32 enterSwimCaveHash
+    field  Int32 exitSwimCaveHash
+    field  Boolean ignoreLighting
+    field  Boolean swimCave
+    field  Boolean timmyCutscene
+    field  Boolean ignoreOceanTriggersOnEntry
+    method Void .ctor()
+    method Void Start()
+    method Void setLightingSwitch(Boolean b)
+    method Void setGoodbyeTimmyState(Boolean t)
+    method Void setIgnoreOcean(Boolean s)
+    method Void enterCave(GameObject go)
+    method Void exitCave(GameObject go)
+    method IEnumerator doCave(GameObject posGo, Boolean enter)
+    method Void resetCaveParams()
+    method Void setSwimCave(Boolean onoff)
+
+=== playerEnterCaveAction/<doCave>c__Iterator0  :  System.Object ===
+    field  Boolean enter
+    field  GameObject posGo
+    field  Vector3 <standPos>__0
+    field  Single <timer>__1
+    field  Boolean <hasLog1>__0
+    field  Boolean <hasLog2>__0
+    field  AnimatorStateInfo <layer2>__0
+    field  playerEnterCaveAction $this
+    field  Object $current
+    field  Boolean $disposing
+    field  Int32 $PC
+    prop   Object System.Collections.Generic.IEnumerator<object>.Current
+    prop   Object System.Collections.IEnumerator.Current
+    method Void .ctor()
+    method Boolean MoveNext()
+    method Object System.Collections.Generic.IEnumerator<object>.get_Current()
+    method Object System.Collections.IEnumerator.get_Current()
+    method Void Dispose()
+    method Void Reset()
+
+
+# 2 match(es)

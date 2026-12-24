@@ -1,0 +1,48 @@
+# assembly : Assembly-CSharp.dll
+# mode     : writes
+# needle   : useRootMotion
+
+playerAnimatorControl::enableUseRootMotion
+    STORE stfld playerAnimatorControl::useRootMotion
+playerAnimatorControl::enterClimbMode
+    STORE stfld playerAnimatorControl::useRootMotion
+playerAnimatorControl::exitClimbMode
+    STORE stfld playerAnimatorControl::useRootMotion
+playerAnimatorControl::lockPlayerParams
+    STORE stfld playerAnimatorControl::useRootMotion
+playerAnimatorControl::unlockPlayerParams
+    STORE stfld playerAnimatorControl::useRootMotion
+playerHitReactions/<enableExplodeCamera>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+TheForest.Player.Actions.PlayerEndCrashAction/<doEndPlaneCrashRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+TheForest.Player.Actions.PlayerEndCrashAction/<doShutDownRoutine>c__Iterator1::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+TheForest.Player.Actions.PlayerGirlPickupAction/<girlToMachineRoutine>c__Iterator2::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+TheForest.Player.Actions.PlayerGirlTransformAction::unlockPlayerParams
+    STORE stfld playerAnimatorControl::useRootMotion
+TheForest.Player.Actions.PlayerGirlTransformAction/<doGirlTransformRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+PlayerGoodbyeTimmyAction/<goodbyeTimmyRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+TheForest.Player.Actions.PlayerPickupTimmyAction/<pickupTimmyRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+playerEnterRockThrowerAction::exitThrower
+    STORE stfld playerAnimatorControl::useRootMotion
+playerOpenKeypadDoorAction/<openDoorRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+playerPlaceArtifactAction/<placeArtifactRoutine>c__Iterator0::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+PlayerStats/<dragAwayCutScene>c__Iterator7::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+PlayerStats/<hangingInCaveCutScene>c__Iterator8::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+PlayerStats/<releaseFromHanging>c__Iterator9::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+TriggerCutScene/<startPlayerInPlane>c__Iterator7::MoveNext
+    STORE stfld playerAnimatorControl::useRootMotion
+
+# 21 match(es)

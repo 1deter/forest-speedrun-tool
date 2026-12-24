@@ -1,0 +1,1164 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerGoodbyeTimmyAction::.ctor
+
+=== PlayerGoodbyeTimmyAction::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldstr "enterCave"
+    IL_0006: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_000b: stfld System.Int32 PlayerGoodbyeTimmyAction::enterCaveHash
+    IL_0010: ldarg.0
+    IL_0011: ldstr "goodbyeTimmy"
+    IL_0016: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_001b: stfld System.Int32 PlayerGoodbyeTimmyAction::goodbyeTimmyHash
+    IL_0020: ldarg.0
+    IL_0021: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0026: ret
+
+
+# 1 match(es)
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerStats::.ctor
+
+=== PlayerStats::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.r4 37
+    IL_0006: stfld System.Single PlayerStats::BodyTemp
+    IL_000b: ldarg.0
+    IL_000c: ldc.i4.s 70
+    IL_000e: stfld System.Int32 PlayerStats::HeartRate
+    IL_0013: ldarg.0
+    IL_0014: ldc.i4.s 10
+    IL_0016: stfld System.Int32 PlayerStats::GreyZoneThreshold
+    IL_001b: ldarg.0
+    IL_001c: ldc.r4 100
+    IL_0021: stfld System.Single PlayerStats::Stamina
+    IL_0026: ldarg.0
+    IL_0027: ldc.r4 100
+    IL_002c: stfld System.Single PlayerStats::Energy
+    IL_0031: ldarg.0
+    IL_0032: ldc.r4 100
+    IL_0037: stfld System.Single PlayerStats::BatteryCharge
+    IL_003c: ldarg.0
+    IL_003d: ldc.r4 1
+    IL_0042: stfld System.Single PlayerStats::SoundRangeDampFactor
+    IL_0047: ldarg.0
+    IL_0048: ldc.r4 1
+    IL_004d: stfld System.Single PlayerStats::Flammable
+    IL_0052: ldarg.0
+    IL_0053: ldc.r4 -1
+    IL_0058: stfld System.Single PlayerStats::DaySurvived
+    IL_005d: ldarg.0
+    IL_005e: ldc.r4 0.5
+    IL_0063: stfld System.Single PlayerStats::NextSleepTime
+    IL_0068: ldarg.0
+    IL_0069: ldc.r4 180
+    IL_006e: stfld System.Single PlayerStats::StarvationCurrentDuration
+    IL_0073: ldarg.0
+    IL_0074: ldc.r4 10
+    IL_0079: stfld System.Single PlayerStats::ThirstCurrentDuration
+    IL_007e: ldarg.0
+    IL_007f: ldc.r4 1
+    IL_0084: stfld System.Single PlayerStats::HitRumbleStrength
+    IL_0089: ldarg.0
+    IL_008a: ldc.r4 0.1
+    IL_008f: stfld System.Single PlayerStats::HitRumbleDuration
+    IL_0094: ldarg.0
+    IL_0095: ldc.i4 3000
+    IL_009a: stfld System.Int32 PlayerStats::Hunger
+    IL_009f: ldarg.0
+    IL_00a0: ldstr "getup"
+    IL_00a5: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00aa: stfld System.Int32 PlayerStats::getupHash
+    IL_00af: ldarg.0
+    IL_00b0: ldstr "enterCave"
+    IL_00b5: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00ba: stfld System.Int32 PlayerStats::enterCaveHash
+    IL_00bf: ldarg.0
+    IL_00c0: ldstr "eatMeat"
+    IL_00c5: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00ca: stfld System.Int32 PlayerStats::eatMeatHash
+    IL_00cf: ldarg.0
+    IL_00d0: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_00d5: ret
+
+
+# 1 match(es)
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : activateCave::Update
+
+=== activateCave::Update ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean activateCave::ignoreLightingSwitch
+    IL_0006: brtrue IL_0037
+    IL_000b: ldarg.0
+    IL_000c: ldfld System.Boolean activateCave::entry
+    IL_0011: brfalse IL_0021
+    IL_0016: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_001b: brfalse IL_0021
+    IL_0020: ret
+    IL_0021: ldarg.0
+    IL_0022: ldfld System.Boolean activateCave::entry
+    IL_0027: brtrue IL_0037
+    IL_002c: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0031: brtrue IL_0037
+    IL_0036: ret
+    IL_0037: ldarg.0
+    IL_0038: ldfld System.Boolean activateCave::swimCave
+    IL_003d: brfalse IL_005a
+    IL_0042: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0047: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_004c: brtrue IL_005a
+    IL_0051: ldarg.0
+    IL_0052: ldc.i4.0
+    IL_0053: ldc.i4.1
+    IL_0054: call System.Void activateCave::ShowIcon(System.Boolean,System.Boolean)
+    IL_0059: ret
+    IL_005a: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_005f: ldc.i4.0
+    IL_0060: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0065: stloc.0
+    IL_0066: ldloca.s V_0
+    IL_0068: ldstr "enterCave"
+    IL_006d: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_0072: brtrue IL_00dd
+    IL_0077: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_007c: ldc.i4.2
+    IL_007d: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0082: stloc.1
+    IL_0083: ldloca.s V_1
+    IL_0085: ldstr "enterCave"
+    IL_008a: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_008f: brtrue IL_00dd
+    IL_0094: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0099: ldc.i4.2
+    IL_009a: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_009f: stloc.2
+    IL_00a0: ldloca.s V_2
+    IL_00a2: ldstr "explode"
+    IL_00a7: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_00ac: brtrue IL_00dd
+    IL_00b1: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_00b6: ldc.i4.2
+    IL_00b7: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_00bc: stloc.3
+    IL_00bd: ldloca.s V_3
+    IL_00bf: ldstr "death"
+    IL_00c4: call System.Boolean UnityEngine.AnimatorStateInfo::IsTag(System.String)
+    IL_00c9: brtrue IL_00dd
+    IL_00ce: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00d3: ldfld System.Boolean playerAnimatorControl::knockedDown
+    IL_00d8: brfalse IL_00e6
+    IL_00dd: ldarg.0
+    IL_00de: ldc.i4.0
+    IL_00df: ldc.i4.0
+    IL_00e0: call System.Void activateCave::ShowIcon(System.Boolean,System.Boolean)
+    IL_00e5: ret
+    IL_00e6: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_00eb: ldfld System.Boolean FirstPersonCharacter::PushingSled
+    IL_00f0: brfalse IL_00f6
+    IL_00f5: ret
+    IL_00f6: ldstr "Take"
+    IL_00fb: call System.Boolean TheForest.Utils.Input::GetButtonDown(System.String)
+    IL_0100: brfalse IL_0229
+    IL_0105: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_010a: ldstr "setLightingSwitch"
+    IL_010f: ldarg.0
+    IL_0110: ldfld System.Boolean activateCave::ignoreLightingSwitch
+    IL_0115: box System.Boolean
+    IL_011a: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_011f: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_0124: ldstr "setSwimCave"
+    IL_0129: ldarg.0
+    IL_012a: ldfld System.Boolean activateCave::swimCave
+    IL_012f: box System.Boolean
+    IL_0134: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_0139: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_013e: ldstr "setIgnoreOcean"
+    IL_0143: ldarg.0
+    IL_0144: ldfld System.Boolean activateCave::ignoreOceanTriggers
+    IL_0149: box System.Boolean
+    IL_014e: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_0153: ldsfld TheForest.Utils.LocalPlayer/SavedDataFields TheForest.Utils.LocalPlayer::SavedData
+    IL_0158: ldfld TheForest.Player.Data.BoolData TheForest.Utils.LocalPlayer/SavedDataFields::ExitedEndgame
+    IL_015d: call System.Boolean TheForest.Player.Data.BoolData::op_Implicit(TheForest.Player.Data.BoolData)
+    IL_0162: brfalse IL_016e
+    IL_0167: ldarg.0
+    IL_0168: ldc.i4.0
+    IL_0169: stfld System.Boolean activateCave::goodbyeTimmyCutscene
+    IL_016e: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_0173: ldstr "setGoodbyeTimmyState"
+    IL_0178: ldarg.0
+    IL_0179: ldfld System.Boolean activateCave::goodbyeTimmyCutscene
+    IL_017e: box System.Boolean
+    IL_0183: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_0188: ldsfld TheForest.Player.ActiveAreaInfo TheForest.Utils.LocalPlayer::ActiveAreaInfo
+    IL_018d: ldarg.0
+    IL_018e: ldfld CaveNames activateCave::CaveNum
+    IL_0193: callvirt System.Void TheForest.Player.ActiveAreaInfo::SetCurrentCave(CaveNames)
+    IL_0198: ldarg.0
+    IL_0199: ldfld System.Boolean activateCave::entry
+    IL_019e: brfalse IL_01df
+    IL_01a3: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_01a8: ldstr "enterCave"
+    IL_01ad: ldarg.0
+    IL_01ae: ldfld UnityEngine.GameObject activateCave::enterPos
+    IL_01b3: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_01b8: ldarg.0
+    IL_01b9: ldfld caveEntranceManager activateCave::caveManager
+    IL_01be: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01c3: brfalse IL_01da
+    IL_01c8: ldarg.0
+    IL_01c9: ldarg.0
+    IL_01ca: ldfld caveEntranceManager activateCave::caveManager
+    IL_01cf: callvirt System.Collections.IEnumerator caveEntranceManager::disableCaveBlackRoutine()
+    IL_01d4: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_01d9: pop
+    IL_01da: br IL_0216
+    IL_01df: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_01e4: ldstr "exitCave"
+    IL_01e9: ldarg.0
+    IL_01ea: ldfld UnityEngine.GameObject activateCave::exitPos
+    IL_01ef: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_01f4: ldarg.0
+    IL_01f5: ldfld caveEntranceManager activateCave::caveManager
+    IL_01fa: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01ff: brfalse IL_0216
+    IL_0204: ldarg.0
+    IL_0205: ldarg.0
+    IL_0206: ldfld caveEntranceManager activateCave::caveManager
+    IL_020b: callvirt System.Collections.IEnumerator caveEntranceManager::enableCaveBlackRoutine()
+    IL_0210: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_0215: pop
+    IL_0216: ldarg.0
+    IL_0217: ldc.i4.0
+    IL_0218: ldc.i4.0
+    IL_0219: call System.Void activateCave::ShowIcon(System.Boolean,System.Boolean)
+    IL_021e: ldarg.0
+    IL_021f: ldfld UnityEngine.Events.UnityEvent activateCave::OnActivated
+    IL_0224: callvirt System.Void UnityEngine.Events.UnityEvent::Invoke()
+    IL_0229: ret
+
+
+# 1 match(es)
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : netAnimatorSetup::.ctor
+
+=== netAnimatorSetup::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldstr "eatMeat"
+    IL_0006: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_000b: stfld System.Int32 netAnimatorSetup::eatMeatHash
+    IL_0010: ldarg.0
+    IL_0011: ldstr "birdOnHand"
+    IL_0016: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_001b: stfld System.Int32 netAnimatorSetup::birdOnHandHash
+    IL_0020: ldarg.0
+    IL_0021: ldstr "drawBow"
+    IL_0026: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_002b: stfld System.Int32 netAnimatorSetup::drawBowHash
+    IL_0030: ldarg.0
+    IL_0031: ldstr "drawBowIdle"
+    IL_0036: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_003b: stfld System.Int32 netAnimatorSetup::drawBowIdleHash
+    IL_0040: ldarg.0
+    IL_0041: ldstr "releaseBow 0"
+    IL_0046: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_004b: stfld System.Int32 netAnimatorSetup::releaseBow0Hash
+    IL_0050: ldarg.0
+    IL_0051: ldstr "releaseBow"
+    IL_0056: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_005b: stfld System.Int32 netAnimatorSetup::releaseBowHash
+    IL_0060: ldarg.0
+    IL_0061: ldstr "bowIdle"
+    IL_0066: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_006b: stfld System.Int32 netAnimatorSetup::bowIdleHash
+    IL_0070: ldarg.0
+    IL_0071: ldstr "lightBow"
+    IL_0076: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_007b: stfld System.Int32 netAnimatorSetup::lightBowHash
+    IL_0080: ldarg.0
+    IL_0081: ldstr "getup"
+    IL_0086: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_008b: stfld System.Int32 netAnimatorSetup::getupHash
+    IL_0090: ldarg.0
+    IL_0091: ldstr "skinAnimal"
+    IL_0096: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_009b: stfld System.Int32 netAnimatorSetup::skinAnimalHash
+    IL_00a0: ldarg.0
+    IL_00a1: ldstr "clientWakOnPlane"
+    IL_00a6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00ab: stfld System.Int32 netAnimatorSetup::wakeOnPlaneHash
+    IL_00b0: ldarg.0
+    IL_00b1: ldstr "death"
+    IL_00b6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00bb: stfld System.Int32 netAnimatorSetup::deathHash
+    IL_00c0: ldarg.0
+    IL_00c1: ldstr "girlPickupIdle"
+    IL_00c6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00cb: stfld System.Int32 netAnimatorSetup::heldGirlHash
+    IL_00d0: ldarg.0
+    IL_00d1: ldstr "idleToGirlPickup"
+    IL_00d6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00db: stfld System.Int32 netAnimatorSetup::idleToGirlHash
+    IL_00e0: ldarg.0
+    IL_00e1: ldstr "idleStick"
+    IL_00e6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00eb: stfld System.Int32 netAnimatorSetup::stickIdleHash
+    IL_00f0: ldarg.0
+    IL_00f1: ldstr "injuredLoop"
+    IL_00f6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_00fb: stfld System.Int32 netAnimatorSetup::injuredLoopHash
+    IL_0100: ldarg.0
+    IL_0101: ldstr "enterClimb"
+    IL_0106: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_010b: stfld System.Int32 netAnimatorSetup::enterClimbHash
+    IL_0110: ldarg.0
+    IL_0111: ldstr "climbIdle"
+    IL_0116: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_011b: stfld System.Int32 netAnimatorSetup::climbIdleHash
+    IL_0120: ldarg.0
+    IL_0121: ldstr "climbing"
+    IL_0126: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_012b: stfld System.Int32 netAnimatorSetup::climbingHash
+    IL_0130: ldarg.0
+    IL_0131: ldstr "axeCombo1"
+    IL_0136: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_013b: stfld System.Int32 netAnimatorSetup::axeCombo1Hash
+    IL_0140: ldarg.0
+    IL_0141: ldstr "idleToZip"
+    IL_0146: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_014b: stfld System.Int32 netAnimatorSetup::toZipHash
+    IL_0150: ldarg.0
+    IL_0151: ldstr "zipIdle"
+    IL_0156: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_015b: stfld System.Int32 netAnimatorSetup::zipIdleHash
+    IL_0160: ldarg.0
+    IL_0161: ldstr "throwerIdle"
+    IL_0166: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_016b: stfld System.Int32 netAnimatorSetup::throwerIdleHash
+    IL_0170: ldarg.0
+    IL_0171: ldstr "toThrowerIdle"
+    IL_0176: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_017b: stfld System.Int32 netAnimatorSetup::toThrowerIdleHash
+    IL_0180: ldarg.0
+    IL_0181: ldstr "throwerRelease"
+    IL_0186: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_018b: stfld System.Int32 netAnimatorSetup::throwerReleaseHash
+    IL_0190: ldarg.0
+    IL_0191: ldstr "bowPull_VR"
+    IL_0196: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_019b: stfld System.Int32 netAnimatorSetup::bowAimVrhash
+    IL_01a0: ldarg.0
+    IL_01a1: ldstr "moving"
+    IL_01a6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_01ab: stfld System.Int32 netAnimatorSetup::moveHash
+    IL_01b0: ldarg.0
+    IL_01b1: ldstr "enterCave"
+    IL_01b6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_01bb: stfld System.Int32 netAnimatorSetup::enterCaveHash
+    IL_01c0: ldarg.0
+    IL_01c1: ldstr "goodbyeTimmy"
+    IL_01c6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_01cb: stfld System.Int32 netAnimatorSetup::goodbyeTimmyHash
+    IL_01d0: ldarg.0
+    IL_01d1: ldstr "openKeypadDoor"
+    IL_01d6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_01db: stfld System.Int32 netAnimatorSetup::openKeypadDoorHash
+    IL_01e0: ldarg.0
+    IL_01e1: ldstr "landHeavy"
+    IL_01e6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_01eb: stfld System.Int32 netAnimatorSetup::landHeavyHash
+    IL_01f0: ldarg.0
+    IL_01f1: ldstr "pullCraneLoop"
+    IL_01f6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_01fb: stfld System.Int32 netAnimatorSetup::pullCraneHash
+    IL_0200: ldarg.0
+    IL_0201: ldstr "startThrower"
+    IL_0206: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_020b: stfld System.Int32 netAnimatorSetup::startThrowerHash
+    IL_0210: ldarg.0
+    IL_0211: ldstr "climbOut"
+    IL_0216: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_021b: stfld System.Int32 netAnimatorSetup::climbOutHash
+    IL_0220: ldarg.0
+    IL_0221: ldstr "knockBack"
+    IL_0226: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_022b: stfld System.Int32 netAnimatorSetup::knockBackHash
+    IL_0230: ldarg.0
+    IL_0231: ldstr "swimming"
+    IL_0236: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_023b: stfld System.Int32 netAnimatorSetup::swimmingHash
+    IL_0240: ldarg.0
+    IL_0241: ldstr "explode"
+    IL_0246: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_024b: stfld System.Int32 netAnimatorSetup::explodeHash
+    IL_0250: ldarg.0
+    IL_0251: ldstr "reloadFlintLock"
+    IL_0256: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_025b: stfld System.Int32 netAnimatorSetup::reloadFlintHash
+    IL_0260: ldarg.0
+    IL_0261: ldstr "flaregunReload"
+    IL_0266: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_026b: stfld System.Int32 netAnimatorSetup::reloadFlareHash
+    IL_0270: ldarg.0
+    IL_0271: ldstr "zip"
+    IL_0276: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_027b: stfld System.Int32 netAnimatorSetup::zipHash
+    IL_0280: ldarg.0
+    IL_0281: ldstr "gliderIdleGrounded"
+    IL_0286: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_028b: stfld System.Int32 netAnimatorSetup::gliderIdleGroundedHash
+    IL_0290: ldarg.0
+    IL_0291: ldstr "toGliderIdleFlying"
+    IL_0296: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_029b: stfld System.Int32 netAnimatorSetup::toGliderIdleFlyingHash
+    IL_02a0: ldarg.0
+    IL_02a1: ldstr "gliderFlyingForward"
+    IL_02a6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_02ab: stfld System.Int32 netAnimatorSetup::gliderFlyingHash
+    IL_02b0: ldarg.0
+    IL_02b1: ldstr "carryLog"
+    IL_02b6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_02bb: stfld System.Int32 netAnimatorSetup::carryLogHash
+    IL_02c0: ldarg.0
+    IL_02c1: ldstr "flareGunIdle"
+    IL_02c6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_02cb: stfld System.Int32 netAnimatorSetup::flareGunIdleHash
+    IL_02d0: ldarg.0
+    IL_02d1: ldstr "flareIdle"
+    IL_02d6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_02db: stfld System.Int32 netAnimatorSetup::flareHeldHash
+    IL_02e0: ldarg.0
+    IL_02e1: ldstr "flintlockIdle"
+    IL_02e6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_02eb: stfld System.Int32 netAnimatorSetup::flintlockIdlehash
+    IL_02f0: ldarg.0
+    IL_02f1: ldstr "holdMap"
+    IL_02f6: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_02fb: stfld System.Int32 netAnimatorSetup::mapHeldHash
+    IL_0300: ldarg.0
+    IL_0301: ldstr "molotovIdle"
+    IL_0306: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_030b: stfld System.Int32 netAnimatorSetup::molotovIdleHash
+    IL_0310: ldarg.0
+    IL_0311: ldstr "rockIdle"
+    IL_0316: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_031b: stfld System.Int32 netAnimatorSetup::rockIdleHash
+    IL_0320: ldarg.0
+    IL_0321: ldstr "shellHeldIdle"
+    IL_0326: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_032b: stfld System.Int32 netAnimatorSetup::shellIdleHash
+    IL_0330: ldarg.0
+    IL_0331: ldstr "spearIdle"
+    IL_0336: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_033b: stfld System.Int32 netAnimatorSetup::spearIdleHash
+    IL_0340: ldarg.0
+    IL_0341: ldstr "ballIdle"
+    IL_0346: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_034b: stfld System.Int32 netAnimatorSetup::tennisBallIdleHash
+    IL_0350: ldarg.0
+    IL_0351: ldstr "slingShotIdle"
+    IL_0356: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_035b: stfld System.Int32 netAnimatorSetup::slingShotIdleHash
+    IL_0360: ldarg.0
+    IL_0361: ldstr "toSlingShotAim"
+    IL_0366: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_036b: stfld System.Int32 netAnimatorSetup::toSlingShotAimHash
+    IL_0370: ldarg.0
+    IL_0371: ldstr "slingShotAimIdle"
+    IL_0376: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_037b: stfld System.Int32 netAnimatorSetup::slingShotAimIdleHash
+    IL_0380: ldarg.0
+    IL_0381: ldstr "slingShotShoot"
+    IL_0386: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_038b: stfld System.Int32 netAnimatorSetup::slingShotShootHash
+    IL_0390: ldarg.0
+    IL_0391: ldstr "idleToAim"
+    IL_0396: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_039b: stfld System.Int32 netAnimatorSetup::idleToAimHash
+    IL_03a0: ldarg.0
+    IL_03a1: call System.Void Bolt.EntityEventListener`1<IPlayerState>::.ctor()
+    IL_03a6: ret
+
+
+# 1 match(es)
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+
+=== playerEnterCaveAction/<doCave>c__Iterator0::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0031,IL_03ad,IL_03e1,IL_0424,IL_04a9,IL_06f8
+    IL_002c: br IL_09be
+    IL_0031: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0036: ldc.i4.1
+    IL_0037: stfld System.Boolean playerAnimatorControl::enteringACave
+    IL_003c: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_0041: ldfld PlayMakerFSM playerScriptSetup::pmControl
+    IL_0046: callvirt HutongGames.PlayMaker.FsmVariables PlayMakerFSM::get_FsmVariables()
+    IL_004b: ldstr "noControl"
+    IL_0050: callvirt HutongGames.PlayMaker.FsmBool HutongGames.PlayMaker.FsmVariables::GetFsmBool(System.String)
+    IL_0055: ldc.i4.1
+    IL_0056: callvirt System.Void HutongGames.PlayMaker.FsmBool::set_Value(System.Boolean)
+    IL_005b: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0060: ldstr "stickBlock"
+    IL_0065: ldc.i4.0
+    IL_0066: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_006b: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0070: ldc.i4.0
+    IL_0071: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0076: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_007b: ldc.i4.0
+    IL_007c: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0081: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_0086: ldc.r4 0
+    IL_008b: ldc.r4 0
+    IL_0090: newobj System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)
+    IL_0095: stfld UnityEngine.Vector2 SimpleMouseRotator::rotationRange
+    IL_009a: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_009f: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00a4: ldc.r4 0
+    IL_00a9: ldc.r4 0
+    IL_00ae: ldc.r4 0
+    IL_00b3: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_00b8: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_00bd: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_00c2: ldc.i4.0
+    IL_00c3: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_00c8: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00cd: ldfld UnityEngine.CapsuleCollider playerAnimatorControl::playerCollider
+    IL_00d2: ldc.i4.1
+    IL_00d3: callvirt System.Void UnityEngine.Collider::set_isTrigger(System.Boolean)
+    IL_00d8: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00dd: ldfld UnityEngine.SphereCollider playerAnimatorControl::playerHeadCollider
+    IL_00e2: ldc.i4.1
+    IL_00e3: callvirt System.Void UnityEngine.Collider::set_isTrigger(System.Boolean)
+    IL_00e8: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_00ed: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_00f2: callvirt System.Void UnityEngine.Rigidbody::set_velocity(UnityEngine.Vector3)
+    IL_00f7: ldsfld VRPlayerControl TheForest.Utils.LocalPlayer::vrPlayerControl
+    IL_00fc: ldc.i4.1
+    IL_00fd: stfld System.Boolean VRPlayerControl::useGhostMode
+    IL_0102: ldsfld VRPlayerControl TheForest.Utils.LocalPlayer::vrPlayerControl
+    IL_0107: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_010c: ldstr "useSteppedGhostMode"
+    IL_0111: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_0116: call System.Boolean ForestVR::get_Enabled()
+    IL_011b: brtrue IL_0146
+    IL_0120: ldarg.0
+    IL_0121: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0126: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_012b: brfalse IL_013b
+    IL_0130: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_0135: ldc.i4.1
+    IL_0136: stfld System.Boolean camFollowHead::smoothLock
+    IL_013b: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_0140: ldc.i4.1
+    IL_0141: stfld System.Boolean camFollowHead::followAnim
+    IL_0146: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_014b: ldc.i4.1
+    IL_014c: stfld System.Boolean playerAnimatorControl::lockGravity
+    IL_0151: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0156: callvirt System.Void FirstPersonCharacter::disableToggledCrouch()
+    IL_015b: ldarg.0
+    IL_015c: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0161: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_0166: brtrue IL_0181
+    IL_016b: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0170: ldc.i4.0
+    IL_0171: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_0176: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_017b: ldc.i4.0
+    IL_017c: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::StashEquipedWeapon(System.Boolean)
+    IL_0181: ldarg.0
+    IL_0182: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0187: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_018c: brfalse IL_01b1
+    IL_0191: ldarg.0
+    IL_0192: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0197: ldfld System.Boolean playerEnterCaveAction::ignoreOceanTriggersOnEntry
+    IL_019c: brfalse IL_01b1
+    IL_01a1: ldsfld Buoyancy TheForest.Utils.LocalPlayer::Buoyancy
+    IL_01a6: ldarg.0
+    IL_01a7: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::enter
+    IL_01ac: stfld System.Boolean Buoyancy::ignoreOceanTriggers
+    IL_01b1: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_01b6: ldc.i4.1
+    IL_01b7: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_01bc: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_01c1: ldc.i4.1
+    IL_01c2: stfld System.Boolean playerAnimatorControl::onRope
+    IL_01c7: ldarg.0
+    IL_01c8: ldarg.0
+    IL_01c9: ldfld UnityEngine.GameObject playerEnterCaveAction/<doCave>c__Iterator0::posGo
+    IL_01ce: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_01d3: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_01d8: stfld UnityEngine.Vector3 playerEnterCaveAction/<doCave>c__Iterator0::<standPos>__0
+    IL_01dd: ldarg.0
+    IL_01de: ldflda UnityEngine.Vector3 playerEnterCaveAction/<doCave>c__Iterator0::<standPos>__0
+    IL_01e3: dup
+    IL_01e4: ldfld System.Single UnityEngine.Vector3::y
+    IL_01e9: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_01ee: ldfld UnityEngine.CapsuleCollider playerAnimatorControl::playerCollider
+    IL_01f3: callvirt System.Single UnityEngine.CapsuleCollider::get_height()
+    IL_01f8: ldc.r4 2
+    IL_01fd: div
+    IL_01fe: add
+    IL_01ff: stfld System.Single UnityEngine.Vector3::y
+    IL_0204: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0209: ldarg.0
+    IL_020a: ldfld UnityEngine.GameObject playerEnterCaveAction/<doCave>c__Iterator0::posGo
+    IL_020f: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0214: callvirt System.Void UnityEngine.Transform::set_parent(UnityEngine.Transform)
+    IL_0219: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_021e: ldc.r4 0
+    IL_0223: ldc.r4 0.01945
+    IL_0228: ldc.r4 0
+    IL_022d: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0232: callvirt System.Void UnityEngine.Transform::set_localPosition(UnityEngine.Vector3)
+    IL_0237: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_023c: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0241: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_0246: ldarg.0
+    IL_0247: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_024c: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_0251: brfalse IL_0266
+    IL_0256: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_025b: ldstr "swimmingBool"
+    IL_0260: ldc.i4.1
+    IL_0261: callvirt System.Void UnityEngine.Animator::SetBool(System.String,System.Boolean)
+    IL_0266: ldarg.0
+    IL_0267: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::enter
+    IL_026c: brfalse IL_0286
+    IL_0271: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0276: ldstr "enterCaveInt"
+    IL_027b: ldc.i4.1
+    IL_027c: call System.Void BoltSetReflectedShim::SetIntegerReflected(UnityEngine.Animator,System.String,System.Int32)
+    IL_0281: br IL_0296
+    IL_0286: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_028b: ldstr "enterCaveInt"
+    IL_0290: ldc.i4.2
+    IL_0291: call System.Void BoltSetReflectedShim::SetIntegerReflected(UnityEngine.Animator,System.String,System.Int32)
+    IL_0296: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_029b: ldc.i4.1
+    IL_029c: ldc.r4 0
+    IL_02a1: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_02a6: ldarg.0
+    IL_02a7: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_02ac: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_02b1: brfalse IL_02cb
+    IL_02b6: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_02bb: ldc.i4.2
+    IL_02bc: ldc.r4 1
+    IL_02c1: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_02c6: br IL_02db
+    IL_02cb: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_02d0: ldc.i4.2
+    IL_02d1: ldc.r4 0
+    IL_02d6: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_02db: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_02e0: ldc.i4.3
+    IL_02e1: ldc.r4 0
+    IL_02e6: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_02eb: ldarg.0
+    IL_02ec: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_02f1: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_02f6: brfalse IL_0317
+    IL_02fb: ldarg.0
+    IL_02fc: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0301: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0306: ldc.i4.4
+    IL_0307: callvirt System.Collections.IEnumerator playerAnimatorControl::smoothDisableLayerNew(System.Int32)
+    IL_030c: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_0311: pop
+    IL_0312: br IL_0327
+    IL_0317: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_031c: ldc.i4.4
+    IL_031d: ldc.r4 0
+    IL_0322: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0327: ldarg.0
+    IL_0328: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_032d: ldfld System.Boolean playerEnterCaveAction::timmyCutscene
+    IL_0332: brfalse IL_0347
+    IL_0337: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_033c: ldstr "goodbyeTimmy"
+    IL_0341: ldc.i4.1
+    IL_0342: callvirt System.Void UnityEngine.Animator::SetBool(System.String,System.Boolean)
+    IL_0347: ldarg.0
+    IL_0348: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_034d: ldstr "resetCaveParams"
+    IL_0352: ldc.r4 2.4
+    IL_0357: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_035c: ldarg.0
+    IL_035d: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0362: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_0367: brfalse IL_03c2
+    IL_036c: ldarg.0
+    IL_036d: call System.Single UnityEngine.Time::get_time()
+    IL_0372: ldc.r4 2.5
+    IL_0377: add
+    IL_0378: stfld System.Single playerEnterCaveAction/<doCave>c__Iterator0::<timer>__1
+    IL_037d: br IL_03ad
+    IL_0382: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0387: ldstr "swimmingBool"
+    IL_038c: ldc.i4.1
+    IL_038d: callvirt System.Void UnityEngine.Animator::SetBool(System.String,System.Boolean)
+    IL_0392: ldarg.0
+    IL_0393: ldnull
+    IL_0394: stfld System.Object playerEnterCaveAction/<doCave>c__Iterator0::$current
+    IL_0399: ldarg.0
+    IL_039a: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::$disposing
+    IL_039f: brtrue.s IL_03a8
+    IL_03a1: ldarg.0
+    IL_03a2: ldc.i4.1
+    IL_03a3: stfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_03a8: br IL_09c0
+    IL_03ad: call System.Single UnityEngine.Time::get_time()
+    IL_03b2: ldarg.0
+    IL_03b3: ldfld System.Single playerEnterCaveAction/<doCave>c__Iterator0::<timer>__1
+    IL_03b8: blt IL_0382
+    IL_03bd: br IL_03e1
+    IL_03c2: ldarg.0
+    IL_03c3: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitOneSecond
+    IL_03c8: stfld System.Object playerEnterCaveAction/<doCave>c__Iterator0::$current
+    IL_03cd: ldarg.0
+    IL_03ce: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::$disposing
+    IL_03d3: brtrue.s IL_03dc
+    IL_03d5: ldarg.0
+    IL_03d6: ldc.i4.2
+    IL_03d7: stfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_03dc: br IL_09c0
+    IL_03e1: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_03e6: ldfld UnityEngine.GameObject HudGui::LoadingCavesInfo
+    IL_03eb: ldc.i4.1
+    IL_03ec: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_03f1: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_03f6: ldfld UISprite HudGui::LoadingCavesFill
+    IL_03fb: ldc.r4 0
+    IL_0400: callvirt System.Void UIBasicSprite::set_fillAmount(System.Single)
+    IL_0405: ldarg.0
+    IL_0406: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointFiveSeconds
+    IL_040b: stfld System.Object playerEnterCaveAction/<doCave>c__Iterator0::$current
+    IL_0410: ldarg.0
+    IL_0411: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::$disposing
+    IL_0416: brtrue.s IL_041f
+    IL_0418: ldarg.0
+    IL_0419: ldc.i4.3
+    IL_041a: stfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_041f: br IL_09c0
+    IL_0424: ldarg.0
+    IL_0425: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_042a: ldfld System.Boolean playerEnterCaveAction::ignoreLighting
+    IL_042f: brtrue IL_0459
+    IL_0434: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::GameObject
+    IL_0439: ldarg.0
+    IL_043a: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::enter
+    IL_043f: brfalse IL_044e
+    IL_0444: ldstr "InACave"
+    IL_0449: br IL_0453
+    IL_044e: ldstr "NotInACave"
+    IL_0453: ldc.i4.1
+    IL_0454: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_0459: ldarg.0
+    IL_045a: ldc.i4.0
+    IL_045b: stfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::<hasLog1>__0
+    IL_0460: ldarg.0
+    IL_0461: ldc.i4.0
+    IL_0462: stfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::<hasLog2>__0
+    IL_0467: ldarg.0
+    IL_0468: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_046d: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0472: ldc.i4.0
+    IL_0473: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0478: stfld UnityEngine.AnimatorStateInfo playerEnterCaveAction::layer0
+    IL_047d: ldarg.0
+    IL_047e: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0483: ldc.i4.2
+    IL_0484: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0489: stfld UnityEngine.AnimatorStateInfo playerEnterCaveAction/<doCave>c__Iterator0::<layer2>__0
+    IL_048e: ldarg.0
+    IL_048f: ldnull
+    IL_0490: stfld System.Object playerEnterCaveAction/<doCave>c__Iterator0::$current
+    IL_0495: ldarg.0
+    IL_0496: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::$disposing
+    IL_049b: brtrue.s IL_04a4
+    IL_049d: ldarg.0
+    IL_049e: ldc.i4.4
+    IL_049f: stfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_04a4: br IL_09c0
+    IL_04a9: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_04ae: ldc.i4.3
+    IL_04af: ldc.r4 0
+    IL_04b4: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_04b9: ldarg.0
+    IL_04ba: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_04bf: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_04c4: ldc.i4.0
+    IL_04c5: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_04ca: stfld UnityEngine.AnimatorStateInfo playerEnterCaveAction::layer0
+    IL_04cf: ldarg.0
+    IL_04d0: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_04d5: ldc.i4.2
+    IL_04d6: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_04db: stfld UnityEngine.AnimatorStateInfo playerEnterCaveAction/<doCave>c__Iterator0::<layer2>__0
+    IL_04e0: ldarg.0
+    IL_04e1: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_04e6: ldflda UnityEngine.AnimatorStateInfo playerEnterCaveAction::layer0
+    IL_04eb: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_04f0: ldarg.0
+    IL_04f1: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_04f6: ldfld System.Int32 playerEnterCaveAction::enterCaveHash
+    IL_04fb: beq IL_051b
+    IL_0500: ldarg.0
+    IL_0501: ldflda UnityEngine.AnimatorStateInfo playerEnterCaveAction/<doCave>c__Iterator0::<layer2>__0
+    IL_0506: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_050b: ldarg.0
+    IL_050c: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0511: ldfld System.Int32 playerEnterCaveAction::enterCaveHash
+    IL_0516: bne.un IL_0520
+    IL_051b: br IL_0525
+    IL_0520: br IL_048e
+    IL_0525: br IL_06f8
+    IL_052a: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_052f: ldc.i4.1
+    IL_0530: stfld System.Boolean playerAnimatorControl::lockGravity
+    IL_0535: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_053a: ldc.i4.0
+    IL_053b: callvirt System.Void UnityEngine.Rigidbody::set_useGravity(System.Boolean)
+    IL_0540: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0545: ldc.i4.1
+    IL_0546: callvirt System.Void UnityEngine.Rigidbody::set_isKinematic(System.Boolean)
+    IL_054b: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0550: ldc.i4.1
+    IL_0551: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_0556: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_055b: ldc.i4.1
+    IL_055c: stfld System.Boolean playerAnimatorControl::onRope
+    IL_0561: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0566: ldc.i4.0
+    IL_0567: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_056c: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0571: ldarg.0
+    IL_0572: ldfld UnityEngine.GameObject playerEnterCaveAction/<doCave>c__Iterator0::posGo
+    IL_0577: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_057c: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_0581: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_0586: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_058b: ldc.i4.3
+    IL_058c: ldc.r4 0
+    IL_0591: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0596: ldarg.0
+    IL_0597: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_059c: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_05a1: ldc.i4.0
+    IL_05a2: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_05a7: stfld UnityEngine.AnimatorStateInfo playerEnterCaveAction::layer0
+    IL_05ac: ldarg.0
+    IL_05ad: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_05b2: ldc.i4.2
+    IL_05b3: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_05b8: stfld UnityEngine.AnimatorStateInfo playerEnterCaveAction/<doCave>c__Iterator0::<layer2>__0
+    IL_05bd: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_05c2: callvirt TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_05c7: callvirt System.Boolean TheForest.Items.Special.LogControler::get_HasLogs()
+    IL_05cc: brfalse IL_0627
+    IL_05d1: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_05d6: ldfld UnityEngine.GameObject playerScriptSetup::heldLog1
+    IL_05db: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_05e0: brfalse IL_05fc
+    IL_05e5: ldarg.0
+    IL_05e6: ldc.i4.1
+    IL_05e7: stfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::<hasLog1>__0
+    IL_05ec: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_05f1: ldfld UnityEngine.GameObject playerScriptSetup::heldLog1
+    IL_05f6: ldc.i4.0
+    IL_05f7: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_05fc: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_0601: ldfld UnityEngine.GameObject playerScriptSetup::heldLog2
+    IL_0606: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_060b: brfalse IL_0627
+    IL_0610: ldarg.0
+    IL_0611: ldc.i4.1
+    IL_0612: stfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::<hasLog2>__0
+    IL_0617: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_061c: ldfld UnityEngine.GameObject playerScriptSetup::heldLog2
+    IL_0621: ldc.i4.0
+    IL_0622: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0627: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_062c: ldfld UISprite HudGui::LoadingCavesFill
+    IL_0631: callvirt System.Single UIBasicSprite::get_fillAmount()
+    IL_0636: ldc.r4 1
+    IL_063b: bge.un IL_06ae
+    IL_0640: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0645: ldfld UISprite HudGui::LoadingCavesFill
+    IL_064a: ldc.r4 0.1
+    IL_064f: ldarg.0
+    IL_0650: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0655: ldflda UnityEngine.AnimatorStateInfo playerEnterCaveAction::layer0
+    IL_065a: call System.Single UnityEngine.AnimatorStateInfo::get_normalizedTime()
+    IL_065f: ldc.r4 0.25
+    IL_0664: sub
+    IL_0665: ldc.r4 0.45
+    IL_066a: div
+    IL_066b: call System.Single UnityEngine.Mathf::Max(System.Single,System.Single)
+    IL_0670: callvirt System.Void UIBasicSprite::set_fillAmount(System.Single)
+    IL_0675: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_067a: ldfld UISprite HudGui::LoadingCavesFill
+    IL_067f: callvirt System.Single UIBasicSprite::get_fillAmount()
+    IL_0684: ldc.r4 1
+    IL_0689: blt.un IL_06ae
+    IL_068e: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0693: ldfld UnityEngine.GameObject HudGui::LoadingCavesInfo
+    IL_0698: ldc.i4.0
+    IL_0699: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_069e: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_06a3: ldfld UIGrid HudGui::Grid
+    IL_06a8: ldc.i4.1
+    IL_06a9: callvirt System.Void UIGrid::set_repositionNow(System.Boolean)
+    IL_06ae: ldarg.0
+    IL_06af: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_06b4: ldfld System.Boolean playerEnterCaveAction::timmyCutscene
+    IL_06b9: brfalse IL_06dd
+    IL_06be: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_06c3: ldc.i4.0
+    IL_06c4: stfld System.Boolean playerAnimatorControl::enteringACave
+    IL_06c9: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_06ce: ldstr "goodbyeTimmyRoutine"
+    IL_06d3: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_06d8: br IL_09be
+    IL_06dd: ldarg.0
+    IL_06de: ldnull
+    IL_06df: stfld System.Object playerEnterCaveAction/<doCave>c__Iterator0::$current
+    IL_06e4: ldarg.0
+    IL_06e5: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::$disposing
+    IL_06ea: brtrue.s IL_06f3
+    IL_06ec: ldarg.0
+    IL_06ed: ldc.i4.5
+    IL_06ee: stfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_06f3: br IL_09c0
+    IL_06f8: ldarg.0
+    IL_06f9: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_06fe: ldflda UnityEngine.AnimatorStateInfo playerEnterCaveAction::layer0
+    IL_0703: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0708: ldarg.0
+    IL_0709: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_070e: ldfld System.Int32 playerEnterCaveAction::enterCaveHash
+    IL_0713: beq IL_052a
+    IL_0718: ldarg.0
+    IL_0719: ldflda UnityEngine.AnimatorStateInfo playerEnterCaveAction/<doCave>c__Iterator0::<layer2>__0
+    IL_071e: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0723: ldarg.0
+    IL_0724: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0729: ldfld System.Int32 playerEnterCaveAction::enterCaveHash
+    IL_072e: beq IL_052a
+    IL_0733: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0738: ldfld UnityEngine.GameObject HudGui::LoadingCavesInfo
+    IL_073d: ldc.i4.0
+    IL_073e: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0743: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0748: ldfld UIGrid HudGui::Grid
+    IL_074d: ldc.i4.1
+    IL_074e: callvirt System.Void UIGrid::set_repositionNow(System.Boolean)
+    IL_0753: ldarg.0
+    IL_0754: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0759: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_075e: brfalse IL_0773
+    IL_0763: ldarg.0
+    IL_0764: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0769: ldfld System.Boolean playerEnterCaveAction::ignoreOceanTriggersOnEntry
+    IL_076e: brfalse IL_0773
+    IL_0773: ldarg.0
+    IL_0774: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_0779: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_077e: brtrue IL_07b9
+    IL_0783: ldarg.0
+    IL_0784: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::<hasLog1>__0
+    IL_0789: brfalse IL_079e
+    IL_078e: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_0793: ldfld UnityEngine.GameObject playerScriptSetup::heldLog1
+    IL_0798: ldc.i4.1
+    IL_0799: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_079e: ldarg.0
+    IL_079f: ldfld System.Boolean playerEnterCaveAction/<doCave>c__Iterator0::<hasLog2>__0
+    IL_07a4: brfalse IL_07b9
+    IL_07a9: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_07ae: ldfld UnityEngine.GameObject playerScriptSetup::heldLog2
+    IL_07b3: ldc.i4.1
+    IL_07b4: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_07b9: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_07be: ldfld UnityEngine.CapsuleCollider playerAnimatorControl::playerCollider
+    IL_07c3: ldc.i4.0
+    IL_07c4: callvirt System.Void UnityEngine.Collider::set_isTrigger(System.Boolean)
+    IL_07c9: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_07ce: ldfld UnityEngine.SphereCollider playerAnimatorControl::playerHeadCollider
+    IL_07d3: ldc.i4.0
+    IL_07d4: callvirt System.Void UnityEngine.Collider::set_isTrigger(System.Boolean)
+    IL_07d9: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_07de: ldfld PlayMakerFSM playerScriptSetup::pmControl
+    IL_07e3: callvirt HutongGames.PlayMaker.FsmVariables PlayMakerFSM::get_FsmVariables()
+    IL_07e8: ldstr "noControl"
+    IL_07ed: callvirt HutongGames.PlayMaker.FsmBool HutongGames.PlayMaker.FsmVariables::GetFsmBool(System.String)
+    IL_07f2: ldc.i4.0
+    IL_07f3: callvirt System.Void HutongGames.PlayMaker.FsmBool::set_Value(System.Boolean)
+    IL_07f8: ldarg.0
+    IL_07f9: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_07fe: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_0803: brtrue IL_081c
+    IL_0808: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_080d: ldfld PlayMakerFSM playerScriptSetup::pmControl
+    IL_0812: ldstr "toReset2"
+    IL_0817: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_081c: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0821: ldsfld sceneTracker TheForest.Utils.Scene::SceneTracker
+    IL_0826: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_082b: callvirt System.Void UnityEngine.Transform::set_parent(UnityEngine.Transform)
+    IL_0830: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0835: ldnull
+    IL_0836: callvirt System.Void UnityEngine.Transform::set_parent(UnityEngine.Transform)
+    IL_083b: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0840: ldc.r4 1
+    IL_0845: ldc.r4 1
+    IL_084a: ldc.r4 1
+    IL_084f: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0854: callvirt System.Void UnityEngine.Transform::set_localScale(UnityEngine.Vector3)
+    IL_0859: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_085e: ldc.r4 0
+    IL_0863: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0868: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localEulerAngles()
+    IL_086d: stloc.1
+    IL_086e: ldloca.s V_1
+    IL_0870: ldfld System.Single UnityEngine.Vector3::y
+    IL_0875: ldc.r4 0
+    IL_087a: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_087f: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_0884: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_0889: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_088e: ldc.r4 0
+    IL_0893: ldc.r4 0
+    IL_0898: ldc.r4 0
+    IL_089d: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_08a2: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_08a7: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_08ac: ldc.i4.1
+    IL_08ad: stfld System.Boolean SimpleMouseRotator::resetOriginalRotation
+    IL_08b2: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_08b7: ldc.i4.0
+    IL_08b8: stfld System.Boolean camFollowHead::followAnim
+    IL_08bd: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_08c2: ldc.i4.1
+    IL_08c3: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_08c8: ldarg.0
+    IL_08c9: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_08ce: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_08d3: brfalse IL_08e3
+    IL_08d8: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_08dd: ldc.i4.1
+    IL_08de: stfld System.Boolean SimpleMouseRotator::resetOriginalRotation
+    IL_08e3: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_08e8: ldc.r4 0
+    IL_08ed: ldc.r4 999
+    IL_08f2: newobj System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)
+    IL_08f7: stfld UnityEngine.Vector2 SimpleMouseRotator::rotationRange
+    IL_08fc: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_0901: ldc.i4.1
+    IL_0902: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0907: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_090c: ldc.i4.1
+    IL_090d: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0912: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0917: ldc.i4.0
+    IL_0918: stfld System.Boolean playerAnimatorControl::onRope
+    IL_091d: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0922: ldc.i4.0
+    IL_0923: stfld System.Boolean playerAnimatorControl::lockGravity
+    IL_0928: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_092d: ldfld UnityEngine.Rigidbody playerAnimatorControl::controller
+    IL_0932: ldc.i4.1
+    IL_0933: callvirt System.Void UnityEngine.Rigidbody::set_useGravity(System.Boolean)
+    IL_0938: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_093d: ldfld UnityEngine.Rigidbody playerAnimatorControl::controller
+    IL_0942: ldc.i4.0
+    IL_0943: callvirt System.Void UnityEngine.Rigidbody::set_isKinematic(System.Boolean)
+    IL_0948: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_094d: ldc.i4.0
+    IL_094e: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_0953: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_0958: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_095d: ldfld System.Single FirstPersonCharacter::minCamRotationRange
+    IL_0962: ldc.r4 0
+    IL_0967: newobj System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)
+    IL_096c: stfld UnityEngine.Vector2 SimpleMouseRotator::rotationRange
+    IL_0971: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0976: ldc.i4.0
+    IL_0977: stfld System.Boolean playerAnimatorControl::enteringACave
+    IL_097c: ldsfld VRPlayerControl TheForest.Utils.LocalPlayer::vrPlayerControl
+    IL_0981: ldc.i4.0
+    IL_0982: stfld System.Boolean VRPlayerControl::useGhostMode
+    IL_0987: ldarg.0
+    IL_0988: ldfld playerEnterCaveAction playerEnterCaveAction/<doCave>c__Iterator0::$this
+    IL_098d: ldfld System.Boolean playerEnterCaveAction::swimCave
+    IL_0992: brtrue IL_09b7
+    IL_0997: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_099c: ldc.i4.1
+    IL_099d: ldc.r4 1
+    IL_09a2: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_09a7: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_09ac: ldc.i4.4
+    IL_09ad: ldc.r4 1
+    IL_09b2: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_09b7: ldarg.0
+    IL_09b8: ldc.i4.m1
+    IL_09b9: stfld System.Int32 playerEnterCaveAction/<doCave>c__Iterator0::$PC
+    IL_09be: ldc.i4.0
+    IL_09bf: ret
+    IL_09c0: ldc.i4.1
+    IL_09c1: ret
+
+
+# 1 match(es)
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerEnterCaveAction::.ctor
+
+=== playerEnterCaveAction::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldstr "enterCave"
+    IL_0006: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_000b: stfld System.Int32 playerEnterCaveAction::enterCaveHash
+    IL_0010: ldarg.0
+    IL_0011: ldstr "enterSwimCave"
+    IL_0016: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_001b: stfld System.Int32 playerEnterCaveAction::enterSwimCaveHash
+    IL_0020: ldarg.0
+    IL_0021: ldstr "exitSwimCave"
+    IL_0026: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_002b: stfld System.Int32 playerEnterCaveAction::exitSwimCaveHash
+    IL_0030: ldarg.0
+    IL_0031: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0036: ret
+
+
+# 1 match(es)
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerEnterCaveAction::resetCaveParams
+
+=== playerEnterCaveAction::resetCaveParams ===
+    IL_0000: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0005: ldstr "enterCaveInt"
+    IL_000a: ldc.i4.0
+    IL_000b: call System.Void BoltSetReflectedShim::SetIntegerReflected(UnityEngine.Animator,System.String,System.Int32)
+    IL_0010: ret
+
+
+# 1 match(es)

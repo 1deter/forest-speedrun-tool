@@ -1,0 +1,26 @@
+# assembly : Assembly-CSharp.dll
+# mode     : type
+# needle   : activateCave
+
+=== activateCave  :  UnityEngine.MonoBehaviour ===
+    field  caveEntranceManager caveManager
+    field  GameObject Sheen
+    field  GameObject MyPickUp
+    field  GameObject enterPos
+    field  GameObject exitPos
+    field  CaveNames CaveNum
+    field  Boolean entry
+    field  Boolean ignoreLightingSwitch
+    field  Boolean swimCave
+    field  Boolean ignoreOceanTriggers
+    field  Boolean goodbyeTimmyCutscene
+    field  UnityEvent OnActivated
+    method Void .ctor()
+    method Void Start()
+    method Void GrabEnter(GameObject grabber)
+    method Void ShowIcon(Boolean value, Boolean sheenValue)
+    method Void GrabExit(GameObject grabber)
+    method Void Update()
+
+
+# 1 match(es)
