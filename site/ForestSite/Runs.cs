@@ -769,7 +769,7 @@ public sealed class Runs
         var events = new JsonArray();
         if (a != null)
             foreach (RunEvent e in a.Events)
-                events.Add(new JsonArray(R(e.T), e.Kind, Clip(RunAudit.Label(e.Kind) + (string.IsNullOrEmpty(e.Detail) ? "" : ": " + e.Detail), 80),
+                events.Add(new JsonArray(R(e.T), e.Kind, Clip(RunAudit.Line(e.Kind, e.Detail), 80),
                                          R(e.P.x), R(e.P.y), R(e.P.z), RunAudit.Group(e.Kind)));
         o["events"] = events;
         o["buildings"] = a != null ? BuildingsJson(a.Buildings) : new JsonArray();

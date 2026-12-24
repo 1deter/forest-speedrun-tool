@@ -3303,6 +3303,12 @@ stood, walked and ran. Build choices of the thread, open to change:
   clock starts, by T-1691's rule. With the run file alone a finished dock is marked
   as Stairs, the game's own word (its blueprint's name is the practice file's, `Game/BuildWatch`).
 
+- **A mark is recorded in the game's words and shown in the player's** (project
+  thread, 2026-12-24, T-2310; the bar said "Crafted axecrafted"): `RunAudit.Say`, at every
+  place that shows one, the website's too, so older runs read right. Items by
+  `ItemWords`, as everywhere else; buildings, story and settings split into words;
+  an enemy by what its object is called ("Cannibal", "Armsy", "Virginia", "Cowman").
+
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 
 The author chose "All of it, bombs first" (bombs and explosions, bodies,

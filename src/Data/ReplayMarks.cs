@@ -34,8 +34,7 @@ namespace ForestOverlay.Data
         /// "Crafted: Bomb", cut to LabelChars.
         public static string Label(RunEvent e)
         {
-            string label = RunAudit.Label(e.Kind);
-            string s = string.IsNullOrEmpty(e.Detail) ? label : label + ": " + e.Detail;
+            string s = RunAudit.Line(e.Kind, e.Detail);
             return s.Length > LabelChars ? s.Substring(0, LabelChars - 3) + "..." : s;
         }
 

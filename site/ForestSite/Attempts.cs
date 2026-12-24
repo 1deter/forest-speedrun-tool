@@ -373,7 +373,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             }
         if (text == null && name.StartsWith("keycard-door-", StringComparison.Ordinal)) text = "Keycard door";
         if (text == null && name.StartsWith("end-button", StringComparison.Ordinal)) text = "End button";
-        if (text == null && name.StartsWith("item-", StringComparison.Ordinal)) name = name.Substring(5);
+        if (text == null && name.StartsWith("item-", StringComparison.Ordinal)) { name = name.Substring(5); if (name.Length > 0) text = ItemWords.SaySlug(name); }
+        if (text == null && name.StartsWith("crafted-", StringComparison.Ordinal)) text = ReplayActions.Words(RunAudit.Crafted, ItemWords.SaySlug(name.Substring(8)));
         if (name.Length == 0) return "";
         if (text == null && RunAudit.Label(name) is var label && label != name) text = label;
         text ??= char.ToUpperInvariant(name[0]) + name.Substring(1).Replace('-', ' ');
@@ -1335,7 +1336,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (events == null) return list;
         foreach (var e in events)
             if (RunAudit.InReport(e.Kind))
-                list.Add(new EventNote(e.Kind, RunAudit.Label(e.Kind), RunAudit.Group(e.Kind), e.RealMs, e.TimerMs, e.Detail,
+                list.Add(new EventNote(e.Kind, RunAudit.Label(e.Kind), RunAudit.Group(e.Kind), e.RealMs, e.TimerMs, RunAudit.Say(e.Kind, e.Detail),
                                        e.HasPos, e.X, e.Y, e.Z));
         if (moves == null || list.Count == 0) return list;
         var all = list.Select((n, i) => (n, i)).ToList();
