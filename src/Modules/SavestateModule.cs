@@ -502,6 +502,14 @@ namespace ForestOverlay.Modules
                 if (after != null) after("capture unavailable: no player (load a game first)");
                 return;
             }
+            // A cave door is walking the player through: they are its child, held, their colliders off and
+            // mostly under the floor, and the save keeps all of it (T-2330). A checkpoint's caller waits.
+            if (CaveDoorWalk.On)
+            {
+                SetStatus("not captured: " + NoticeRules.InADoor);
+                if (after != null) after(NoticeRules.InADoor);
+                return;
+            }
             if (!_bridge.Resolve())
             {
                 SetStatus("capture unavailable: " + _bridge.Status);
@@ -2675,7 +2683,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Refuse("savestates", "start state from a game save")) return Ctx.Run.RefusedText("Saving the game for a spot");
             return _gameSave.Start(delegate(string error)
             {
-                if (error == null) error = StartStateFromSlot(s);
+                if (error == null) error = CaveDoorWalk.On ? NoticeRules.InADoor : StartStateFromSlot(s);
                 if (done != null) done(error);
             });
         }

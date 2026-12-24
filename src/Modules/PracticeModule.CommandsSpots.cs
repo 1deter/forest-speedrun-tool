@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
+using ForestOverlay.Game;
 
 namespace ForestOverlay.Modules
 {
@@ -145,6 +146,7 @@ namespace ForestOverlay.Modules
             if (_savestates == null) return CommandOutcome.Not(not, "savestates are not there, see the log");
             if (!InPlay) return CommandOutcome.Not(not, NoticeRules.LoadGameFirst);
             if (_savestates.Busy) return CommandOutcome.Not(not, NoticeRules.LoadRunning);
+            if (CaveDoorWalk.On) return CommandOutcome.Not(not, NoticeRules.InADoor);
             if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
             CaptureStartNow(s, delegate(string error)
             {
