@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-349 prefixes from 1859 log calls.
+349 prefixes from 1860 log calls.
 
 ## `ActionRecorder`
 
@@ -604,6 +604,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: PlayerStats.HealthChange(float) not found - noclip and replays use god mode, which refills health.`
 - warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
+- warning `DeathHooks: PlayerStats.hitFromEnemy not found - a cannibal's hit in noclip or a replay still bloodies the player's skin.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
 - warning `DeathHooks: landing hook unavailable: <ex.Message>`
