@@ -60,6 +60,41 @@ namespace ForestOverlay.Data
             return d.Trim().ToLowerInvariant();
         }
 
+        // `rebind` takes every row of Settings > KEYS: these have no name in `do`.
+        private static readonly string[] RowIds =
+        {
+            "practice.goToSpot", "practice.saveSpot", "debug.freecam", "debug.noclip", "debug.fullbright", "paint.paint", "paint.erase",
+            "collectibles.peek", "run.resultsUp", "run.resultsDown", "panel.main", "panel.search",
+        };
+        private static readonly string[] RowNames =
+        {
+            "restart spot", "save spot", "freecam", "noclip", "fullbright", "paint", "erase paint",
+            "show what is missing", "scroll finish screen up", "scroll finish screen down", "open forest overlay", "open command line",
+        };
+
+        /// A key's row by name (T-2196): `do`'s name where it has one, a mode's with the mode in front ("replay pause").
+        public static string RowName(string id, string description)
+        {
+            int at = Array.IndexOf(RowIds, id);
+            if (at >= 0) return RowNames[at];
+            string mode = "";
+            switch (KeyModes.Of(id))
+            {
+                case KeyModes.Zone: mode = "zone "; break;
+                case KeyModes.Replay: mode = "replay "; break;
+                case KeyModes.Fly:
+                case KeyModes.View: mode = "fly "; break;   // one group on the page
+            }
+            return mode.Length > 0 ? mode + KeyPage.Label(id, description).ToLowerInvariant() : Name(id, description);
+        }
+
+        /// Settings > KEYS has a row for it. Not the lines on keys: those are bind's and unbind's.
+        public static bool HasRow(string id, bool practice, bool bound)
+        {
+            int group = KeyPage.Of(id, practice, bound);
+            return group != KeyPage.None && group != KeyPage.Commands;
+        }
+
         private static bool In(string[] list, string id) { return Array.IndexOf(list, id) >= 0; }
     }
 }

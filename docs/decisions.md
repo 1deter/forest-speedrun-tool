@@ -4154,8 +4154,8 @@ built for now". So it is in before 1.0.
 
 - **`/` is the command line**, the search menu there is. Its bind keeps the
   old search view's id, `panel.search`.
-- **The run file has open, set, do, compare, run, bind / unbind, alias /
-  unalias and help**: no practice command and no game console command (rule 12).
+- **The run file has open, set, hud, do, compare, run, bind / unbind, rebind,
+  alias / unalias and help**: no practice command and no game console command (rule 12).
 - **It is to have "full functionality of the tool via that command-line
   interface"**, for "quickly achieving things without navigating the UI" (the
   author, 2026-12-24). T-2192 lists what the tool does against what can be
@@ -4179,6 +4179,15 @@ The thread's own calls where the mock left it open, his to change:
   asked for restart or abort: the line was typed. What does nothing now says
   so ("no run is on"), where the key itself stays silent.
 - `open` also takes a page of Settings or Practice: `open settings keys`.
+- `hud <name> [on | off]` (T-2196) is Edit HUD's ticks: the timer, the finish
+  screen, the inputs, each value and item, and an item with no row yet is
+  added. Where a value stands and its text stay Edit HUD's.
+- `set feature <name>` is an OVERLAY FEATURES tick; "feature" in front, as the
+  bare name ("paint", "game") is a page's too.
+- `rebind <action> <key>` is a row of Settings > KEYS, a mode's keys with the
+  mode in front (`rebind replay pause p`); `none` clears it, `default` gives it
+  back. A key that is taken is given all the same and that is said, as the page
+  does; `bind`, which makes a new key, refuses one.
 - `savespot [name]`, `watch [spot]` (the best own run saved on this PC) and
   `compare <run>` (the page's own list) are the Practice page's by typing.
 - `run <category> [difficulty] [plane spawn]` (T-2194): the two its page has,

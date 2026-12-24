@@ -90,6 +90,31 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void EveryRowOfKeysHasANameOfItsOwn()
+        {
+            string[] rest =
+            {
+                "practice.goToSpot", "practice.saveSpot", "debug.freecam", "debug.noclip", "debug.fullbright", "paint.paint", "paint.erase", "collectibles.peek",
+                "run.resultsUp", "run.resultsDown", "panel.main", "panel.search",
+                "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done",
+                "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
+                "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor",
+                "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow", "view.hide", "view.undo", "view.next", "view.panel",
+            };
+            List<string> names = Offered.Concat(rest).Select(id => KeyActions.RowName(id, "x")).ToList();
+            Assert.Equal(names.Count, names.Distinct().Count());
+            Assert.DoesNotContain("x", names);
+            Assert.Equal("replay pause", KeyActions.RowName("replay.pause", ""));
+            Assert.Equal("fly hide shape", KeyActions.RowName("view.hide", ""));
+            Assert.Equal("open settings tab", KeyActions.RowName("tab.settings", "Open Settings tab"));
+            Assert.Equal(KeyActions.Name("run.abort", ""), KeyActions.RowName("run.abort", ""));
+            foreach (string id in rest) Assert.True(KeyActions.HasRow(id, true, false), id);
+            Assert.False(KeyActions.HasRow("cmd.1", true, true));
+            Assert.False(KeyActions.HasRow("rec.toggle", true, false));
+            Assert.False(KeyActions.HasRow("debug.trajectory", true, true));   // beside its switch
+        }
+
+        [Fact]
         public void WhatTakesTheScreenClosesTheMenu()
         {
             Assert.True(KeyActions.TakesScreen("run.restartCheckpoint"));

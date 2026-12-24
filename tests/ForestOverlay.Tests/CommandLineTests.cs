@@ -479,6 +479,8 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal("god mode", SettingNames.Of(SettingsPages.Game, "God mode"));
             Assert.Equal("timer backdrop", SettingNames.Of(SettingsPages.EditTimer, "Backdrop"));
+            Assert.Equal("feature timing", SettingNames.Of(SettingGroups.Features, "Timing"));
+            Assert.Equal("timer backdrop", SettingNames.Of(SettingGroups.TimerLayout, "Backdrop"));
             Assert.False(SettingNames.Offers(SettingsPages.PracticeEditLeft));
             string[] names = { "size", "size", "fov" };
             Assert.Equal("paint size", SettingNames.Apart(names, 0, "PAINT"));

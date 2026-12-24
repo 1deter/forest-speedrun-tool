@@ -271,9 +271,15 @@ namespace ForestOverlay.Core
             if (_addPick < 0 || _addPick >= _found.Count) return;
             string name = _catGame[_found[_addPick]];
             CloseAdd();
+            AddItem(settings, name);
+        }
+
+        // `name`: the game's. False: no free slot, or it is there.
+        private bool AddItem(HudSettings settings, string name)
+        {
             settings.ItemNames(_slotNames);
             int slot = ItemValues.FreeSlot(_slotNames);
-            if (slot < 0 || ItemValues.SlotOf(_slotNames, name) >= 0) return;
+            if (slot < 0 || ItemValues.SlotOf(_slotNames, name) >= 0) return false;
             string key = ItemValues.ShowKey(slot);
             settings.SetItem(slot, name, false, true);
             _layout.Remove(key);
@@ -281,6 +287,7 @@ namespace ForestOverlay.Core
             Rebuild();
             Save();
             if (_log != null) _log.LogInfo("Edit HUD: item value " + name + " added.");
+            return true;
         }
 
         private bool EnsureCatalog(ModuleHost host)

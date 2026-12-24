@@ -29,6 +29,12 @@ namespace ForestOverlay.Data
             return piece + label.ToLowerInvariant();
         }
 
+        /// An overlay feature's tick is "feature timing": its bare name is a tab's or a page's.
+        public static string Of(SettingGroup group, string label)
+        {
+            return ReferenceEquals(group, SettingGroups.Features) ? "feature " + label.ToLowerInvariant() : Of(group.Page, label);
+        }
+
         /// names[i], or with its group's heading in front when another setting has the same.
         public static string Apart(IList<string> names, int i, string heading)
         {
