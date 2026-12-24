@@ -329,6 +329,7 @@ namespace ForestOverlay.Game
             try
             {
                 root.transform.position = here;
+                mesh.name = "log";   // one without a name is not kept
                 mesh.vertices = new[] { Vector3.zero, Vector3.up, Vector3.right };
                 for (int i = 0; i < 2; i++)
                 {
@@ -341,6 +342,9 @@ namespace ForestOverlay.Game
                 Laid(root);
                 Read(typeof(Transform).GetProperty("hasChanged"), root.transform);
                 Began();
+                ForRun.Add(default(RunBuilding));
+                PlacedKind[0] = "Warm";
+                Waiting last = null;
                 Add(root, null, RunBuilding.Built, false);
                 Add(root, null, RunBuilding.Placed, true);
                 for (int round = 0; round < 2; round++)   // its blueprint, then the finished one, which takes the blueprint's place
@@ -350,11 +354,13 @@ namespace ForestOverlay.Game
                         Waiting w = new Waiting();
                         w.P = here; w.Kind = "Warm"; w.Pieces = new BuildingPieces(); w.Finished = true;
                         Read(w, root.transform);
+                        last = w;
                     }
                     for (int i = 0; i < _reading.Count; i++) { _reading[i].Frame = -1; Said(_reading[i], Vector3.one, 2); }
                     ReadLogs();
                 }
                 Ended();
+                if (last.Pieces.Items.Count != 2 || _drawn.Count != 0) throw new InvalidOperationException("its logs were not taken");
             }
             finally
             {
