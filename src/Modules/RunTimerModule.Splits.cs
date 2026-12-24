@@ -60,6 +60,21 @@ namespace ForestOverlay.Modules
         /// The stats and this run's split times (the results panel, the line
         /// marks and the checkpoint states read them).
         public SplitStats Stats { get; private set; }
+
+        /// FinishedRuns when Stats was built: Stats is the one from before the runs since (golds
+        /// and the finish's PB are judged against it), so the Runs tab builds its own (I-1502).
+        public int StatsFinishedRuns { get; private set; }
+
+        /// Stats from every attempt now, the runs finished since the last build included; null with
+        /// no segment.
+        public SplitStats StatsNow()
+        {
+            int rows = SplitRows;
+            if (rows <= 0) return null;
+            SplitStats s = SplitStats.Build(Attempts, rows - 1);
+            _l.StatsBuilt(s);   // the practice golds and the website's own best, as ResetSplits adds them
+            return s;
+        }
         public float[] Times { get; private set; }
         private float[] _watchTimes = new float[0];   // the watched run's splits so far (replay bar)
         // The timer's load seconds when each row was reached (NaN = not
@@ -456,6 +471,7 @@ namespace ForestOverlay.Modules
             _statsKey = Segment == null ? "" : Segment.Id + "|" + ArmedRoute + "|" + SplitRows;
             int rows = SplitRows;
             Stats = rows > 0 ? SplitStats.Build(Attempts, rows - 1) : null;
+            StatsFinishedRuns = FinishedRuns;
             _pbSinceStats = false;   // built from every attempt, the last best included
             _cpSoundPending = false;   // a restart just after a split: its checkpoint sound is not played (T-1148 checker)
             _l.StatsBuilt(Stats);   // golds from checkpoint practice
@@ -722,6 +738,9 @@ namespace ForestOverlay.Modules
         /// What the Runs tab says under Compare to after the comparison fell
         /// back to Best ("" none); cleared when another comparison is picked.
         public string BoardComparisonNote { get; private set; }
+
+        /// The Runs tab opened again: the note was for the pick that caused it, not for later (I-1503).
+        public void ForgetBoardComparisonNote() { BoardComparisonNote = ""; }
 
         /// The comparison cannot change while an attempt is open ("Compare
         /// and Watch: after this run").
