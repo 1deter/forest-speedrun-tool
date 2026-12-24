@@ -1,0 +1,5 @@
+using System; using System.Collections; using System.Collections.Generic; using System.Reflection; using UnityEngine; using ForestOverlay.Game;
+public static class Kd1 { const BindingFlags B=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
+ public static string Spawn(string opts,float x,float z){ var pre=Resources.Load("instantMutantSpawner") as GameObject; if(pre==null) return "FAIL no prefab"; float y=Terrain.activeTerrain.SampleHeight(new Vector3(x,0,z))+Terrain.activeTerrain.transform.position.y+1f;
+  var g=(GameObject)UnityEngine.Object.Instantiate(pre,new Vector3(x,y,z),Quaternion.identity); var c=g.GetComponent(GameBridge.FindGameType("spawnMutants")); foreach(var o in opts.Split(',')){ var w=o.Split('='); var f=c.GetType().GetField(w[0],B); f.SetValue(c,f.FieldType==typeof(bool)?(object)(w[1]=="1"):(object)int.Parse(w[1])); } return "spawner "+g.activeInHierarchy; }
+}
