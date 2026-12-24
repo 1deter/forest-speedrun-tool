@@ -357,6 +357,7 @@ namespace ForestOverlay.Modules
 
         private void DrawContentsWatched(int id)
         {
+            if (Host.InputTaken()) return;   // the command line is over it: no key reaches a box here (I-1172)
             StallWatch.At(StallWatch.Hook.Window, Index);
             WinPx.K = _f;   // every control below draws in pixels (T-0360)
             try { DrawContents(id); }

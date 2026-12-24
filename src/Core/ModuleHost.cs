@@ -836,6 +836,22 @@ namespace ForestOverlay.Core
             return null;
         }
 
+        // The open command line has every key and click before anything of ours (I-1172): Plugin.OnGUI asks before it
+        // draws, and each window's function too, as IMGUI hands a focused window its events before OnGUI (gotcha 128).
+        private OverlayModule _inputOwner;
+        private Func<bool> _inputFirst;
+
+        public void InputGoesFirst(OverlayModule owner, Func<bool> takes) { _inputOwner = owner; _inputFirst = takes; }
+
+        /// True: this event is the command line's, whoever asks leaves it alone.
+        public bool InputTaken()
+        {
+            Event e = Event.current;
+            if (_inputFirst == null || e == null || e.type == EventType.Repaint || e.type == EventType.Layout || !IsLive(_inputOwner)) return false;
+            try { return _inputFirst(); }
+            catch (Exception ex) { _inputOwner.PanelOpen = false; Disable(_inputOwner, "its keys", ex); return false; }
+        }
+
         public void DrawPanels()
         {
             // The overlay skin (Core/UiKit) only around the panels: the HUD,
