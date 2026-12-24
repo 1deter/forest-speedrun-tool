@@ -162,26 +162,29 @@ namespace ForestOverlay.Tests
             Assert.False(ReplayWorld.StartOf(null, null, false).InCave);
         }
 
-        private static List<RunSample> Path(params float[] tAndX)
+        private static readonly Vector3 Hangs = new Vector3(-682f, 104f, 1101f), Away = new Vector3(400f, 80f, -300f);
+
+        // Away until `woke`, by the capture's place (or `to`) from then on.
+        private static List<RunSample> Path(float woke, Vector3 to)
         {
             var all = new List<RunSample>();
-            for (int i = 0; i < tAndX.Length; i += 2) all.Add(new RunSample { T = tAndX[i], P = new Vector3(tAndX[i + 1], 0f, 0f) });
+            for (int i = 0; i <= 70; i++) all.Add(new RunSample { T = i, P = (i < woke ? Away : to) + new Vector3(i * 0.1f, 0f, 0f) });
             return all;
         }
 
-        private const string Two = "Cave 2 - Hanging Cave";
+        private const string Two = "Cave 2 - Hanging Cave", Five = "Cave 5 - Submerged Cave";
 
         [Fact]
         public void A_run_from_before_with_a_capture_gets_its_cave_entry_from_the_path()
         {
             var events = new List<RunEvent> { E(1f, "crafted", "Bomb"), E(10f, "death", ""), E(12f, "pause-open", ""), E(60f, "cave-exit", Two) };
-            var path = Path(0f, 0f, 9f, 5f, 11f, 6f, 25f, 900f, 60f, 950f);
-            IList<RunEvent> all = ReplayWorld.WithCapture(events, path, null);
+            IList<RunEvent> all = ReplayWorld.WithCapture(events, Path(25f, Hangs), false);
             Assert.Equal(5, all.Count);
             Assert.Equal(4, events.Count);   // the run itself stays
             Assert.Equal("cave-enter", all[3].Kind);
             Assert.Equal(25f, all[3].T);
             Assert.False(ReplayWorld.StartOf("", all, false).InCave);
+            Assert.True(ReplayWorld.ChangesCave(all));   // so it follows, for a watcher on the surface too
             var w = new ReplayWorld();
             Assert.False(w.At(all, 24f, CaveState.Surface).InCave);
             Assert.Equal("cave02", w.At(all, 30f, CaveState.Surface).Cave);
@@ -189,38 +192,46 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void A_fall_captures_in_the_same_moment()
+        public void A_fall_captures_in_the_same_moment_and_a_run_may_end_there()
         {
-            var events = new List<RunEvent> { E(10f, "death", ""), E(60f, "cave-exit", Two) };
-            Assert.Equal(3, ReplayWorld.WithCapture(events, Path(0f, 0f, 9.9f, 5f, 10f, 900f, 60f, 950f), null).Count);
+            Assert.Equal(2, ReplayWorld.WithCapture(new List<RunEvent> { E(10f, "death", "") }, Path(10f, Hangs), false).Count);
         }
 
         [Fact]
-        public void A_run_that_ended_in_the_capture_cave_is_told_by_the_ground_above()
+        public void A_run_that_began_in_a_cave_and_is_captured()
         {
-            var events = new List<RunEvent> { E(10f, "death", "") };
-            var path = Path(0f, 0f, 9f, 5f, 25f, 900f);
-            Assert.Equal(2, ReplayWorld.WithCapture(events, path, p => p.x > 800f).Count);
-            Assert.Same(events, ReplayWorld.WithCapture(events, path, p => false));
+            // In Cave 2 by its track: as before.
+            var two = new List<RunEvent> { E(10f, "death", ""), E(60f, "cave-exit", Two) };
+            Assert.Same(two, ReplayWorld.WithCapture(two, Path(25f, Hangs), true));
+            Assert.Equal("cave02", ReplayWorld.StartOf("", two, true).Cave);
+            // Gone into Cave 5 before: that one until the capture.
+            var five = new List<RunEvent> { E(5f, "cave-enter", Five), E(10f, "death", ""), E(60f, "cave-exit", Two) };
+            IList<RunEvent> all = ReplayWorld.WithCapture(five, Path(25f, Hangs), false);
+            var w = new ReplayWorld();
+            Assert.Equal("cave05", w.At(all, 20f, CaveState.Surface).Cave);
+            Assert.Equal("cave02", w.At(all, 30f, CaveState.Surface).Cave);
+            // Recorded with it, out of Cave 5.
+            var with = new List<RunEvent> { E(10f, "death", ""), E(25f, "cave-exit", Five), E(25f, "cave-enter", Two), E(60f, "cave-exit", Two) };
+            Assert.Equal("cave05", ReplayWorld.StartOf("", with, true).Cave);
+            Assert.Same(with, ReplayWorld.WithCapture(with, Path(25f, Hangs), true));
         }
 
         [Fact]
         public void Nothing_is_added_without_a_capture()
         {
-            var path = Path(0f, 0f, 9f, 5f, 25f, 900f, 60f, 950f);
-            // No death: it did begin in Cave 2.
-            var began = new List<RunEvent> { E(60f, "cave-exit", Two) };
-            Assert.Same(began, ReplayWorld.WithCapture(began, path, p => true));
-            // No jump, or one after the walk out.
-            var died = new List<RunEvent> { E(10f, "death", ""), E(20f, "cave-exit", Two) };
-            Assert.Same(died, ReplayWorld.WithCapture(died, path, p => true));
-            // Out of another cave.
-            var other = new List<RunEvent> { E(10f, "death", ""), E(60f, "cave-exit", "Cave 5 - Submerged Cave") };
-            Assert.Same(other, ReplayWorld.WithCapture(other, path, p => true));
-            // Recorded with it.
+            var path = Path(25f, Hangs);
+            var began = new List<RunEvent> { E(60f, "cave-exit", Two) };   // no death
+            Assert.Same(began, ReplayWorld.WithCapture(began, path, false));
+            var died = new List<RunEvent> { E(10f, "death", ""), E(20f, "cave-exit", Two) };   // out before the jump
+            Assert.Same(died, ReplayWorld.WithCapture(died, path, false));
+            // A revive puts the runner at the spot, in another cave.
+            var revived = new List<RunEvent> { E(5f, "cave-enter", Five), E(10f, "death", "") };
+            Assert.Same(revived, ReplayWorld.WithCapture(revived, Path(10f, new Vector3(100f, -40f, 200f)), false));
             var with = new List<RunEvent> { E(10f, "death", ""), E(25f, "cave-enter", Two), E(60f, "cave-exit", Two) };
-            Assert.Same(with, ReplayWorld.WithCapture(with, path, p => true));
-            Assert.Null(ReplayWorld.WithCapture(null, path, null));
+            Assert.Same(with, ReplayWorld.WithCapture(with, path, false));
+            Assert.Null(ReplayWorld.WithCapture(null, path, false));
+            Assert.False(ReplayWorld.ChangesCave(null));
+            Assert.False(ReplayWorld.ChangesCave(new List<RunEvent> { E(1f, "death", "") }));
         }
 
         [Fact]

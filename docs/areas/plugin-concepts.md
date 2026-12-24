@@ -572,7 +572,7 @@ concept before changing its feature. Where the code lives:
   first reading (one frame in) it shows that reading (T-1364). A recording with no
   spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is,
-  but in the cave state the run began in: when that is not the runner's, the
+  but in the cave state the run began in: when that is not the runner's, or the run goes in or out of a cave (T-2297), the
   held runner goes to the run's first place in it, the caves follow the run
   and the runner is put back after (T-1302). In a cave the camera waits up to
   10 s for the cave's walls around the held runner (`AreaReport.CavePiecesNear`,

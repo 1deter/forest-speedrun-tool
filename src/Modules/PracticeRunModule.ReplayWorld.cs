@@ -185,7 +185,7 @@ namespace ForestOverlay.Modules
         }
 
         /// No start state to restore, in a game (T-1302): the run plays where the world is, in the
-        /// cave state it began in. When that is not the runner's, the held runner goes to the run's
+        /// cave state it began in. When that is not the runner's, or the run changes it, the held runner goes to the run's
         /// first place in it (PracticeModule.PlaceForReplay) and is put back after; the caves then
         /// follow the run as after a restore. In a cave the camera waits for the walls.
         private bool PlayAsItIs(bool take, Segment spot, string logName)
@@ -199,7 +199,8 @@ namespace ForestOverlay.Modules
             }
             Vector3 first = src.Samples[0].P;
             CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", CaveTrack(src), PlayerTeleport.UnderGround(first));
-            bool move = ReplayWorld.MoveFor(want, _practice.CaveNow());
+            // Also when it goes into a cave later on: the runner's own state is kept and given back with their place.
+            bool move = ReplayWorld.MoveFor(want, _practice.CaveNow()) || ReplayWorld.ChangesCave(CaveTrack(src));
             if (move)
             {
                 List<int> hands = _placeKept ? null : _practice.HandsNow();
@@ -451,7 +452,7 @@ namespace ForestOverlay.Modules
             {
                 _trackOf = src;
                 _trackCount = src.Events.Count;
-                _track = ReplayWorld.WithCapture(src.Events, src.Samples, PlayerTeleport.UnderGround);
+                _track = ReplayWorld.WithCapture(src.Events, src.Samples, src.Samples.Count > 0 && PlayerTeleport.UnderGround(src.Samples[0].P));
                 if (!ReferenceEquals(_track, src.Events)) Ctx.Log.LogInfo("Replay camera: this run's first death captured the runner, taken from its path.");
             }
             return _track;
