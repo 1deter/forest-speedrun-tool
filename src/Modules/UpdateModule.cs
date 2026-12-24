@@ -297,6 +297,7 @@ namespace ForestOverlay.Modules
                 Name = "update", Does = "Look for an update, or install it", Keywords = "version download restart check new",
                 Run = delegate
                 {
+                    if (_switching) return CommandOutcome.Not("UPDATES NOT OPENED", "it is switching");
                     ToTab();
                     if (_line.Action == UpdateAction.Check) DoAction("typed");   // it asks nothing
                     else if (_line.Action == UpdateAction.Restart) OpenRestartBox();

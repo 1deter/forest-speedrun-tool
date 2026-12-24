@@ -92,6 +92,7 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
+            if (_enterDown && !Input.GetKey(KeyCode.Return) && !Input.GetKey(KeyCode.KeypadEnter)) _enterDown = false;
             if (PanelOpen)
             {
                 // the menu opened over it (F2, a notice's key): one of the two has the keys
@@ -317,7 +318,7 @@ namespace ForestOverlay.Modules
             {
                 case KeyCode.Escape: if (!_s.Escape()) TogglePanel(); return;
                 case KeyCode.Return:
-                case KeyCode.KeypadEnter: Enter(e.shift); return;
+                case KeyCode.KeypadEnter: if (!_enterDown) { _enterDown = true; Enter(e.shift); } return;
                 case KeyCode.Tab: _s.Accept(); return;
                 case KeyCode.UpArrow: _s.Move(-1); return;
                 case KeyCode.DownArrow: _s.Move(1); return;
@@ -337,6 +338,9 @@ namespace ForestOverlay.Modules
             }
             if (c >= ' ') _s.Type(c.ToString());
         }
+
+        // Windows repeats a held key: a held Enter is one, never the second a wiping command waits for.
+        private bool _enterDown;
 
         private void Enter(bool stay)
         {
