@@ -12,16 +12,26 @@ namespace ForestOverlay.Game
     // 869 readings, and one hung in front of the paused camera.
     //
     // HIDE ONLY, and nothing of theirs is changed for longer than a
-    // camera's draw: each renderer of theirs that is on is switched off
-    // as a camera begins to cull (Camera.onPreCull) and on again when that
-    // same camera has drawn (Camera.onPostRender). Cameras it draws inside
-    // itself meanwhile (the game's shadow cameras render from the main
-    // camera's own pre-cull) find them off and do not put them back. Between frames every
-    // renderer is as the game left it, so the game's own switching (a
-    // goose's near and far model, a bird parked at 0,0,0) goes on
-    // untouched and there is no state to put back at ESC, RESTART, a
-    // Quick load or the title: Back() only stops the hooks. They still
-    // move, sound and collide: not covered.
+    // camera's draw: as a camera begins to cull (Camera.onPreCull) each of
+    // their renderers gets a material that draws nothing, and its own
+    // materials back when that same camera has drawn (onPostRender).
+    // Cameras it draws inside itself meanwhile (the game's shadow cameras
+    // render from the main camera's own pre-cull) find them hidden and put
+    // nothing back. Between frames every renderer is as the game left it,
+    // so there is no state to put back at ESC, RESTART, a Quick load or
+    // the title: Back() only stops the hooks.
+    //
+    // NOT `enabled = false` (the first build, PC 2026-12-24 on v0.24.506):
+    // a renderer that is off for every cull is never "visible", and the
+    // game's animalAI switches the animator off for an animal that is not
+    // visible, over 10 m away and behind the player: raccoons, squirrels,
+    // deer and boars stood still for the whole replay. A renderer that is
+    // on and drawn with a material that leaves the picture as it is stays
+    // visible to the game. The material: the engine's own
+    // Hidden/Internal-Colored (the overlay draws with it everywhere) with
+    // blend "nothing of mine, all of what is there", no depth write; it
+    // has no shadow pass, so no shadow either.
+    // They still move, sound and collide: not covered.
     //
     // Which animals: Game/ActorReader.LiveAnimals (the creatures pool's
     // animals, fish and sharks; the birds; the geese), asked twice a
@@ -35,14 +45,50 @@ namespace ForestOverlay.Game
         private sealed class One
         {
             public GameObject Root;
-            public Renderer[] Parts;   // every renderer under it, read once (inactive children too)
+            public Renderer[] Parts;     // every renderer under it, read once (inactive children too)
+            public Material[][] Own;     // each one's own materials, as last read
+        }
+
+        private struct Swapped
+        {
+            public One Of;
+            public int Part;
         }
 
         private static readonly List<One> _held = new List<One>();
         private static readonly List<GameObject> _live = new List<GameObject>();
-        private static readonly List<Renderer> _off = new List<Renderer>();   // switched off for the camera drawing now
+        private static readonly List<Swapped> _off = new List<Swapped>();   // drawn as nothing for the camera drawing now
+        private static readonly List<Material[]> _blank = new List<Material[]>();   // by length: that many of the material below
+        private static Material _nothing;
         private static bool _on;
         private static float _nextSweep;
+
+        // The material that leaves the picture as it is; null = this game has no such shader.
+        private static Material Nothing()
+        {
+            if (_nothing != null) return _nothing;
+            Shader shader = Shader.Find("Hidden/Internal-Colored");
+            if (shader == null) return null;
+            _nothing = new Material(shader);
+            _nothing.hideFlags = HideFlags.HideAndDontSave;
+            _nothing.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+            _nothing.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            _nothing.SetInt("_ZWrite", 0);
+            _nothing.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+            _nothing.SetColor("_Color", new Color(0f, 0f, 0f, 0f));
+            return _nothing;
+        }
+
+        private static Material[] Blank(int n)
+        {
+            while (_blank.Count <= n)
+            {
+                Material[] m = new Material[_blank.Count];
+                for (int i = 0; i < m.Length; i++) m[i] = _nothing;
+                _blank.Add(m);
+            }
+            return _blank[n];
+        }
 
         /// Animals hidden now (for the log and the tests of the PC).
         public static int Count { get { return _held.Count; } }
@@ -53,6 +99,7 @@ namespace ForestOverlay.Game
             if (_on) return "already hidden";
             // With recording switched off there is no reader yet: one of its own, for its lists only.
             if (ActorReader.Last == null) new ActorReader(null);
+            if (Nothing() == null) return "left in (no shader to hide them with)";
             _on = true;
             Camera.onPreCull += BeforeCull;
             Camera.onPostRender += AfterDraw;
@@ -100,6 +147,7 @@ namespace ForestOverlay.Game
                     had = new One();
                     had.Root = go;
                     had.Parts = go.GetComponentsInChildren<Renderer>(true);
+                    had.Own = new Material[had.Parts.Length][];
                     _held.Add(had);
                 }
             }
@@ -126,9 +174,23 @@ namespace ForestOverlay.Game
                     for (int k = 0; k < a.Parts.Length; k++)
                     {
                         Renderer r = a.Parts[k];
-                        if (r == null || !r.enabled) continue;
-                        r.enabled = false;
-                        _off.Add(r);
+                        if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                        // Its own materials, read again only when the game has changed the first
+                        // (asking for the list makes a new array each time).
+                        Material first = r.sharedMaterial;
+                        if (ReferenceEquals(first, _nothing)) continue;   // hidden already
+                        Material[] own = a.Own[k];
+                        if (own == null || own.Length == 0 || !ReferenceEquals(own[0], first))
+                        {
+                            own = r.sharedMaterials;
+                            a.Own[k] = own;
+                        }
+                        if (own.Length == 0) continue;
+                        r.sharedMaterials = Blank(own.Length);
+                        Swapped w;
+                        w.Of = a;
+                        w.Part = k;
+                        _off.Add(w);
                     }
                 }
             }
@@ -144,7 +206,12 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; i < _off.Count; i++)
             {
-                try { if (_off[i] != null) _off[i].enabled = true; }
+                try
+                {
+                    One a = _off[i].Of;
+                    Renderer r = a.Parts[_off[i].Part];
+                    if (r != null && ReferenceEquals(r.sharedMaterial, _nothing)) r.sharedMaterials = a.Own[_off[i].Part];
+                }
                 catch (Exception) { }
             }
             _off.Clear();
