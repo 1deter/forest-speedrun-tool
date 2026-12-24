@@ -151,7 +151,9 @@ namespace ForestOverlay.Game
                 float yaw;
                 a.Anim.YawAtTime(t, out yaw);
                 r.Place(p, yaw);
-                r.Burn(a.BurningAt(t));   // after the copy is placed: a flame is made where the copy now is
+                float lit, outAt;
+                bool burns = a.BurnAt(t, out lit, out outAt);
+                r.Burn(burns, t - lit, outAt - t);   // after the copy is placed: a flame is made where the copy now is
                 _dist[i] = (p - viewer).sqrMagnitude;
             }
 

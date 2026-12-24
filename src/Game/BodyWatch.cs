@@ -46,6 +46,7 @@ namespace ForestOverlay.Game
             public float NextPose, NextLook, MovedAt;
             // The game's flames hanging on it (T-2271), and their numbers in the track:
             public GameObject[] Flames;
+            public ParticleSystem[] FlameParticles;
             public int[] FlameSlot;
             public int FlameN;
         }
@@ -273,10 +274,14 @@ namespace ForestOverlay.Game
             for (int i = b.FlameN - 1; i >= 0; i--)
             {
                 GameObject g = b.Flames[i];
-                if (g != null && g.activeInHierarchy) continue;
+                // Out when its particles are: the object stays on the body for seconds after (I-1200).
+                ParticleSystem ps = b.FlameParticles[i];
+                if (g != null && g.activeInHierarchy && (ps == null || ps.particleCount > 0)) continue;
                 set.FireOut(b.Track, t, b.FlameSlot[i]);
                 b.FlameN--;
                 b.Flames[i] = b.Flames[b.FlameN];
+                b.FlameParticles[i] = b.FlameParticles[b.FlameN];
+                b.FlameParticles[b.FlameN] = null;
                 b.FlameSlot[i] = b.FlameSlot[b.FlameN];
                 b.Flames[b.FlameN] = null;
             }
@@ -291,6 +296,8 @@ namespace ForestOverlay.Game
                 bool held = false;
                 for (int k = 0; k < b.FlameN && !held; k++) held = b.Flames[k] == g;
                 if (held || b.FlameN >= BodyTrack.MaxFires || !g.activeInHierarchy) continue;
+                ParticleSystem shows = g.GetComponent<ParticleSystem>();
+                if (shows != null && shows.particleCount == 0) continue;   // burnt out before it came over: nothing to see
                 // The nearest part above it that the recording follows (the root always is one).
                 int bone = -1;
                 for (Transform at = f.parent; at != null && bone < 0; at = at.parent)
@@ -307,8 +314,9 @@ namespace ForestOverlay.Game
                 if (clone > 0) name = name.Substring(0, clone);
                 int slot = set.Fire(b.Track, t, bone, name, p, new Turn(q.x, q.y, q.z, q.w));
                 if (slot < 0) continue;
-                if (b.Flames == null) { b.Flames = new GameObject[BodyTrack.MaxFires]; b.FlameSlot = new int[BodyTrack.MaxFires]; }
+                if (b.Flames == null) { b.Flames = new GameObject[BodyTrack.MaxFires]; b.FlameSlot = new int[BodyTrack.MaxFires]; b.FlameParticles = new ParticleSystem[BodyTrack.MaxFires]; }
                 b.Flames[b.FlameN] = g;
+                b.FlameParticles[b.FlameN] = shows;
                 b.FlameSlot[b.FlameN] = slot;
                 b.FlameN++;
                 if (!_flameSaid && _log != null)

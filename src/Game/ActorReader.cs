@@ -90,6 +90,7 @@ namespace ForestOverlay.Game
             public int[] Floats;        // the float parameters' hashes
             public object Health;       // the EnemyHealth, or null
             public Component[] Fires;   // its fire markers' spawners (ActorFire), or null
+            public GameObject[] FireSeen, FireSpent;   // a marker's flame that showed, and the one that ran out
             public bool Last;           // switched off: its last reading was handed over
             public readonly ActorSample S = new ActorSample();
         }
@@ -676,6 +677,8 @@ namespace ForestOverlay.Game
             s.Keys = null;
             s.Health = null;
             s.Fires = ActorFire.Spawners(go, _log);
+            s.FireSeen = s.Fires != null ? new GameObject[s.Fires.Length] : null;
+            s.FireSpent = s.Fires != null ? new GameObject[s.Fires.Length] : null;
             s.S.Burning = false;
             if (_typeSetup != null && _health != null)
             {
@@ -719,6 +722,7 @@ namespace ForestOverlay.Game
             s.At = null;
             s.Health = null;
             s.Fires = null;
+            s.FireSeen = s.FireSpent = null;
             s.Floats = null;
         }
 
@@ -728,7 +732,7 @@ namespace ForestOverlay.Game
         {
             if (s.Used && s.Fires != null)
             {
-                bool burning = ActorFire.Burning(s.Fires);
+                bool burning = ActorFire.Burning(s.Fires, s.FireSeen, s.FireSpent);
                 if (burning && !s.S.Burning && !_fireSaid && _log != null)
                 {
                     _fireSaid = true;

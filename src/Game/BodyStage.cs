@@ -37,6 +37,8 @@ namespace ForestOverlay.Game
             // The flames of the body it shows (T-2271), by their number in its recording:
             public readonly GameObject[] Flames = new GameObject[BodyTrack.MaxFires];
             public readonly bool[] FlameFailed = new bool[BodyTrack.MaxFires];
+            public readonly bool[] FlameQuiet = new bool[BodyTrack.MaxFires];   // makes no new particles: its last moments
+            public readonly float[] FlameFade = new float[BodyTrack.MaxFires];
         }
 
         private readonly List<Copy> _copies = new List<Copy>();
@@ -198,14 +200,34 @@ namespace ForestOverlay.Game
                     c.Flames[s] = null;
                     continue;
                 }
-                if (c.Flames[s] != null || c.FlameFailed[s]) continue;
                 BodyTrack.Fire f = b.Fires[s];
+                if (c.Flames[s] != null)
+                {
+                    // As in the run: no new particles for the last moments before it was out.
+                    bool quiet = f.Until - t <= c.FlameFade[s];
+                    if (quiet != c.FlameQuiet[s])
+                    {
+                        c.FlameQuiet[s] = quiet;
+                        ActorFlames.Emit(c.Flames[s], !quiet);
+                    }
+                    continue;
+                }
+                if (c.FlameFailed[s]) continue;
                 Transform bone = f.Bone < c.Bones.Length ? c.Bones[f.Bone] : null;
                 GameObject flame = bone != null ? ActorFlames.Make(f.Prefab, bone) : null;
                 if (flame == null) { c.FlameFailed[s] = true; continue; }   // not tried again each frame
                 Turn r = f.R.Unit();
                 flame.transform.localPosition = f.P;
                 flame.transform.localRotation = new Quaternion(r.X, r.Y, r.Z, r.W);
+                // The game's flame keeps its own size when it is hung on the bone (PC, I-1202: 1.10
+                // on a bone of 1.10, the copy's was 1.21): the bone's size is taken out again.
+                Vector3 own = flame.transform.localScale, bones = bone.lossyScale;
+                if (bones.x > 0.001f && bones.y > 0.001f && bones.z > 0.001f)
+                    flame.transform.localScale = new Vector3(own.x / bones.x, own.y / bones.y, own.z / bones.z);
+                // It burnt on the living one before it came over: whole from its first frame here.
+                ActorFlames.Warm(flame, 5f);
+                c.FlameFade[s] = ActorFlames.Fade(flame);
+                c.FlameQuiet[s] = false;
                 c.Flames[s] = flame;
             }
         }

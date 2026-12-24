@@ -239,6 +239,29 @@ namespace ForestOverlay.Tests
             t.Burning = true;
             late.Add(0.5f, new[] { t }, 1, true);
             Assert.True(late.Actors[0].BurningAt(0.5f));
+
+            // The copy asks for the burn's span: since when, and when its flames are out
+            // (it makes no new particles in the last moments before that, I-1200).
+            float from, until;
+            Assert.False(a.BurnAt(0.1f, out from, out until));
+            Assert.True(a.BurnAt(0.25f, out from, out until));
+            Assert.Equal(0.2f, from, 2);
+            Assert.Equal(1.2f, until, 2);
+            Assert.False(a.BurnAt(1.3f, out from, out until));
+            // Burnt to the end of its track (it died burning): no end.
+            Assert.True(late.Actors[0].BurnAt(0.7f, out from, out until));
+            Assert.Equal(0.5f, from, 2);
+            Assert.Equal(float.MaxValue, until);
+            // Twice: the second burn's own span.
+            s.Burning = true;
+            set.Add(2f, new[] { s }, 1, true);
+            s.Burning = false;
+            set.Add(3f, new[] { s }, 1, true);
+            Assert.True(a.BurnAt(0.5f, out from, out until));
+            Assert.Equal(1.2f, until, 2);
+            Assert.True(a.BurnAt(2.5f, out from, out until));
+            Assert.Equal(2f, from, 2);
+            Assert.Equal(3f, until, 2);
         }
 
         [Fact]

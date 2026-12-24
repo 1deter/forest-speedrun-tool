@@ -331,16 +331,36 @@ namespace ForestOverlay.Game
 
         /// Flames on the copy, as the run's actor had them at this moment: the game's own flame
         /// object at the place of each of the body's fire markers, stripped of its scripts (ActorFlames).
-        public void Burn(bool on)
+        /// `since`: how long it has burnt by now; `left`: how long until its flames are out in the run.
+        public void Burn(bool on, float since, float left)
         {
             if (_fire == null) return;
             if (on != _burning)
             {
                 _burning = on;
                 ActorFlames.Set(_fire, on, Holder != null ? Holder.transform : null);
+                _emitting = on;
+                if (on)
+                {
+                    ActorFlames.Follow(_fire);
+                    _fade = ActorFlames.Fade(_fire);
+                    // Met in the middle of its burn (a jump on the bar, a copy taken late): whole at once.
+                    if (since > 0.3f) ActorFlames.Warm(_fire, since);
+                }
             }
-            if (on) ActorFlames.Follow(_fire);
+            if (!on) return;
+            // The run's flames made no new particles for the last moments before they were out.
+            bool emit = left > _fade;
+            if (emit != _emitting)
+            {
+                _emitting = emit;
+                ActorFlames.Emit(_fire, emit);
+            }
+            ActorFlames.Follow(_fire);
         }
+
+        private bool _emitting;
+        private float _fade;
 
         /// Once the copy's bones are posed this frame: its flames go to their markers.
         public void FollowFlames()

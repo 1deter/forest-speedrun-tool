@@ -5015,6 +5015,21 @@ stopped in the flame code; `onFireEventInstance` is a creepy's and the
 boss's (started in `Burn`, stopped by `disableBurn`, `OnDisable`, and in
 `Die` for the boss only), an animal's only for a deer.
 
+**A flame object, live (bridge, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24i-tester2/run.md on claude/project-thread-49tq62).**
+`EnemyFireBody(Clone)`: Transform, ParticleSystem, ParticleSystemRenderer,
+`enemyParticleFireController`, `destroyTimer`; no children, no Light, no
+FMOD emitter, no AudioSource. A regular cannibal has 3 fire markers. A
+flame is visibly out (0 live particles) well before its object goes: a
+4 s singe shows for 7.4 s, a doused burn for about 11.6 s, the object
+lives 14 to 21 s. While alive the flame has no parent; at the swap
+(about 6 s after the kill) it is a child of the dummy's `char_Spine2`,
+`char_LeftArm`, `char_RightUpLeg` with its own size kept (1.10 on a bone
+of 1.10; a creepy's 1.45 on 1.10, on `char_bnd_Spine1_jnt`,
+`_Spine5_jnt`, `_R_Front_Feeler_1_jnt`, `_L_Hip_Split_jnt`). A singed
+one's swap comes after its burn: its flames stay parentless. A lizard's
+flame goes with the live animal, none on its body. The crackle is
+`event:/fire/burn_flesh`, one that runs.
+
 **Streaming comes back by itself.** `ForcedUnload(bool)` on
 `GreebleZonesManager` and `SceneUnloadInCave` only sets `_forcedUnload`;
 `SceneUnloadInCave.Awake` registers `CheckInCave` with
