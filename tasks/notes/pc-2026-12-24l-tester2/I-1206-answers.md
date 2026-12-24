@@ -18,6 +18,7 @@ too high to be that copy; it fits a **live bird of the watcher's own world**, wh
 - It has the same shape and place in every picture, though the copy is posed differently at each of these times. The replay was paused for all of them, so game time stood still.
 - Its tip is 95.6 or higher if it is as far off as the copy: 1.4 m above the copy's highest point.
 - Live birds in a replay: during 30 s of WATCH of `e2e-hitC3`, 6 live birds, renderer on in 869 of 869 readings, one crow 15 m from the camera. A live crow put 1.5 m before the camera of the paused replay (moved by hand) is drawn there, large, and stays.
+- `d_4.png` (5.26 s) also shows a crow hanging in the air at the upper left that the run's picture (5.27 s) and today's replay at 5.3 s do not have.
 - Not proved: nobody read the live birds in the session of the old pictures, so that the wing was one of them is by exclusion.
 
 What this means for the replay: the watcher's own live birds (`docs/decisions.md`, "Not covered: live animals") can be seen in it. Other animals were not looked at.
