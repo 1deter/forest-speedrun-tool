@@ -54,8 +54,8 @@ namespace ForestOverlay.Game
     //    scene that unloads while it waits is swept with it: the second
     //    sweep that used to follow for it only repeated the ~0.36 s frame
     //    at every cave entry on foot (T-1713). Often the first walk is over
-    //    before the second call, already queued, gets its turn (4 of 7
-    //    entries): so while the other loader's DelayedCleanUp is queued the
+    //    before the second call gets its turn (5 of 11 entries), which
+    //    by the frames was queued by then (not seen yet): so while the other loader's DelayedCleanUp is queued the
     //    first is left out, and the second walks for both (T-2090,
     //    Data/SweepTurn; should it never come, the first runs after all).
     // 7, 13, 14. REMOVED in T-0473 (author 2026-11-17): the experimental
@@ -232,7 +232,8 @@ namespace ForestOverlay.Game
                 ApplyAtmosphere, RemoveAtmosphere);
             Add(config, "MergeAssetUnloads", "Loads: merge overlapping asset clean-ups",
                 "When the game asks for an unused-asset clean-up while one is still running (entering a cave asks twice), " +
-                "share the running one instead of walking everything again (saves a ~0.4 s hitch on entering a cave).",
+                "share the running one instead of walking everything again, and leave one out while the next is already asked for " +
+                "(saves a ~0.4 s hitch on entering a cave).",
                 ApplyUnloads, RemoveUnloads);
             Add(config, "VRSwitcherNoLayout", "VR switcher: no GUI layout pass",
                 "Skip Unity's GUI layout pass for the game's VR switcher, which draws nothing outside VR (saves ~50 KB/s of garbage).",
