@@ -13,10 +13,12 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class BushWalk
     {
-        public enum Step { Follow, Leave, Stand, Enter }
+        public enum Step { Follow, Keep, Leave, Stand, Enter }
 
         public const float JumpFar = 3f;       // metres in one frame: no walk
         public const float JumpLong = 0.9f;    // seconds of the run in one frame (the Forward key: 1)
+        public const float StepFar = 0.5f;     // the same over a pause: its first frame of play is one frame's walk, more was stepped or dragged
+        public const float StepLong = 0.3f;
         public const float Settle = 0.1f;      // the game's seconds it stands unseen
         public const float HoldFor = 2f;       // the game's seconds a bush may still come round it (near views take 0.5 to 1)
         public const float Reach = 1.2f;       // metres: about where the runner came into the bush they stand in
@@ -32,28 +34,63 @@ namespace ForestOverlay.Data
         private bool _stood;
         private Vector3 _p;
 
-        /// Whoever meets it now takes the way the run came in, not the way it stands or leapt here.
+        /// A bush that comes up round it now is to take the way the run came in, not the way it stands.
         public bool Held { get { return _at == At.In && _now < _holdTo; } }
+
+        // Only a bush that is just met may take that: the others go by the listener's speed in
+        // every frame, and one that lies still would spring up again. So the speed is lent for
+        // the step of the physics alone, and stays lent only if a bush took it.
+        private bool _lent, _met;
+        private float _own;
+
+        /// Before a step of the physics, `own` the listener's speed. True = lend it the run's.
+        public bool Lend(float own)
+        {
+            _lent = Held;
+            _own = own;
+            _met = false;
+            return _lent;
+        }
+
+        /// A bush met it in this step.
+        public void Meet() { _met = true; }
+
+        /// After the step. True = give the listener its own speed back.
+        public bool Return(out float own)
+        {
+            own = _own;
+            bool back = _lent && !_met;
+            _lent = false;
+            return back;
+        }
 
         /// It is out of every bush: a new replay, or its object is new.
         public void Reset(float fixedNow)
         {
             _at = At.Out;
             _leftFixed = fixedNow;
+            _stood = false;
         }
 
         /// What to do in this frame. `now` and `fixedNow` are the game's time and the time of its last physics step.
         public Step Next(float t, Vector3 p, float now, float fixedNow)
         {
-            bool stands = now <= _now, moved = t != _t || (p - _p).sqrMagnitude > 0f;
-            // Stepped or dragged while the game's time stands: no walk either, the listener sees none of it.
-            bool jump = _at != At.Out && (t < _t - 0.001f || t - _t > JumpLong || (p - _p).sqrMagnitude > JumpFar * JumpFar || (stands && moved));
+            bool stands = now <= _now;
+            _now = now;
+            if (stands && _at == At.In)
+            {
+                // No bush and no listener sees a move now: what was moved shows once the time runs.
+                _stood = true;
+                return Step.Keep;
+            }
+            float far = _stood ? StepFar : JumpFar;
+            bool jump = _at != At.Out && (t < _t - 0.001f || t - _t > (_stood ? StepLong : JumpLong) || (p - _p).sqrMagnitude > far * far);
             _t = t;
             _p = p;
-            _now = now;
             if (jump)
             {
                 bool inside = _at == At.In;
+                _stood = false;
                 _at = At.Out;
                 _leftFixed = fixedNow;
                 if (inside) return Step.Leave;
@@ -70,16 +107,15 @@ namespace ForestOverlay.Data
             if (_at == At.Standing)
             {
                 // Two frames in which time ran: by then the listener has the leap here behind it.
-                if (!stands) _ran++;
-                if (stands || _ran < 2 || now - _stoodAt < Settle) return Step.Stand;
+                _ran = stands ? 0 : _ran + 1;
+                if (_ran < 2 || now - _stoodAt < Settle) return Step.Stand;
                 _at = At.In;
                 _holdTo = now + HoldFor;
-                _stood = false;
                 return Step.Enter;
             }
-            // The listener's speed falls to nothing in a pause: the way goes on as it was.
-            if (_stood && !stands) _holdTo = now + HoldFor;
-            _stood = stands;
+            // The listener's speed falls to nothing in a pause and grows slowly: the next bush is not to feel it.
+            if (_stood) _holdTo = now + HoldFor;
+            _stood = false;
             return Step.Follow;
         }
 

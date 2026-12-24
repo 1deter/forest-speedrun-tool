@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
@@ -31,7 +32,8 @@ namespace ForestOverlay.Game
 
         private readonly ManualLogSource _log;
         private readonly BushWalk _walk = new BushWalk();
-        private Type _type;
+        private Type _type, _bush, _bushes;
+        private Func<object, float> _getSpeed;
         private Action<object, float> _setSpeed;
         private Action<object, Vector3> _setWay;
         private float _speed;                   // how the run came in, for the place _from
@@ -62,6 +64,8 @@ namespace ForestOverlay.Game
         {
             switch (_walk.Next(t, p, Time.time, Time.fixedTime))
             {
+                case BushWalk.Step.Keep:
+                    return;
                 case BushWalk.Step.Leave:
                     Leave();
                     return;
@@ -72,16 +76,13 @@ namespace ForestOverlay.Game
                     break;
                 case BushWalk.Step.Enter:
                     CameIn(samples, t, p);
+                    _setWay(_listener, _way);
+                    _setSpeed(_listener, _speed);
                     _body.enabled = true;
                     break;
             }
-            if (_walk.Held)
-            {
-                // Somebody who stands is asked for once: that look goes far back.
-                if ((p - _from).sqrMagnitude > 0.01f) CameIn(samples, t, p);
-                _setWay(_listener, _way);
-                _setSpeed(_listener, _speed);
-            }
+            // For the steps of the physics (Feet). Somebody who stands is asked for once: that look goes far back.
+            if (_walk.Held && (p - _from).sqrMagnitude > 0.01f) CameIn(samples, t, p);
             _at.position = p;
         }
 
@@ -120,6 +121,8 @@ namespace ForestOverlay.Game
             {
                 _looked = true;
                 _type = PartTable.FindType("touchBendingPlayerListener");
+                _bush = PartTable.FindType("touchBendingCollisionGS");
+                _bushes = PartTable.FindType("touchBendingCollisionGSMultiple");
                 FieldInfo speed = _type != null ? _type.GetField("Player_Speed") : null;
                 FieldInfo way = _type != null ? _type.GetField("Player_Direction") : null;
                 if (speed == null || way == null || speed.FieldType != typeof(float) || way.FieldType != typeof(Vector3) || !typeof(Behaviour).IsAssignableFrom(_type))
@@ -128,6 +131,7 @@ namespace ForestOverlay.Game
                     _off = true;
                     return false;
                 }
+                _getSpeed = FastField.Instance<float>(speed);
                 _setSpeed = FastField.InstanceSetter<float>(speed);
                 _setWay = FastField.InstanceSetter<Vector3>(way);
             }
@@ -145,12 +149,51 @@ namespace ForestOverlay.Game
             still.useGravity = false;
             _listener = (Behaviour)on.AddComponent(_type);
             _listener.enabled = false;
+            on.AddComponent<Feet>().Of = this;
             _body = ball;
             _at = on.transform;
             _on = on;
             on.SetActive(true);
             _walk.Reset(Time.fixedTime);
             return true;
+        }
+
+        private void BeforeStep()
+        {
+            if (!_walk.Lend(_getSpeed(_listener))) return;
+            _setWay(_listener, _way);
+            _setSpeed(_listener, _speed);
+        }
+
+        private void Met(Collider other)
+        {
+            if ((_bush != null && other.GetComponent(_bush) != null) || (_bushes != null && other.GetComponent(_bushes) != null)) _walk.Meet();
+        }
+
+        private void AfterStep()
+        {
+            float own;
+            if (_walk.Return(out own)) _setSpeed(_listener, own);
+        }
+
+        // Round each step of the physics: that is when a bush meets it.
+        private sealed class Feet : MonoBehaviour
+        {
+            public BushVisitor Of;
+
+            private void FixedUpdate() { Of.BeforeStep(); }
+
+            private void OnTriggerEnter(Collider other) { Of.Met(other); }
+
+            private IEnumerator Start()
+            {
+                WaitForFixedUpdate step = new WaitForFixedUpdate();
+                while (true)
+                {
+                    yield return step;
+                    Of.AfterStep();
+                }
+            }
         }
     }
 }

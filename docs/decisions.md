@@ -3726,7 +3726,8 @@ finish counts as a new best.
   (`Game/BushVisitor`, `Data/BushWalk`), on the one layer that meets the bushes and hardly
   anything else. A bush takes strength and direction once, as somebody comes in: after a
   jump on the bar, or steps while paused, it leaves and comes in the way the run did; for
-  2 s it keeps that way and speed, as near views take up to a second. Paused, a bush
+  2 s a bush that comes up round it still gets that, as near views take up to a second
+  (lent for the physics step alone: a bush that lies goes by the speed of every frame). Paused, a bush
   stays as it is until the replay plays: letting the world run for it would show.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
