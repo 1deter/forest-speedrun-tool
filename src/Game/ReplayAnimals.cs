@@ -230,6 +230,8 @@ namespace ForestOverlay.Game
 
         private static void AfterDraw(Camera cam)
         {
+            // A camera that says it has drawn is waited for again (it may have missed one report).
+            if (cam != null && _silent.Count > 0) _silent.Remove(cam.GetInstanceID());
             // The camera they were hidden for has drawn; or they are held by one that never
             // says so (it cannot be waited for) and another camera has just drawn.
             if (ReferenceEquals(_by, cam) || (_by != null && _off.Count > 0 && _silent.Contains(_by.GetInstanceID()))) PutBack();
