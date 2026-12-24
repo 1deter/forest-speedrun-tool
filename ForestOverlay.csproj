@@ -63,7 +63,6 @@
       src/Game/FsmExport.cs;
       src/Game/GameProfiler.cs;
       src/Game/LoadTiming.cs;
-      src/Game/LoadWaitSpeed.cs;
       src/Game/TitlePrefabs.cs;
       src/Game/MemoryCensus.cs;
       src/Game/BuildProbe.cs;

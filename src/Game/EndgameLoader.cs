@@ -139,8 +139,9 @@ namespace ForestOverlay.Game
         // once the scene is in. While it runs, backgroundLoadingPriority
         // is High (the player is held anyway), then set back.
         //
-        // IN A RUN (switch EndgameAsyncAtVaultDoorOptIn: Dev build only, off,
-        // since T-0816; on for runners from v0.24.111 to v0.24.507). The
+        // IN PLAY (fix EndgameAsyncAtVaultDoor: only with the practice file,
+        // never in an official run, since T-2210; in runs too from v0.24.111
+        // to v0.24.507; off while PerfPatches.GameLoads is on). The
         // game's own load in a run (live wiring + bridge, 2026-09-26): the
         // forward crossing of LoadEndgame sends EnterEndgame (IsInEndgame);
         // the vault door's onDoorOpen then starts DelayedLoad (4.35 s,
@@ -155,7 +156,7 @@ namespace ForestOverlay.Game
         // the game started it is 0.3333 and the freeze is nearly all added
         // (not measured: tasks/notes/T-0816.md). Async measured: 1.09 s, 293 frames, longest 12 ms,
         // all inside the cutscene, no hold.
-        // With the switch a load that is not ours goes async only when it
+        // With the fix on a load that is not ours goes async only when it
         // starts inside a cutscene (the door's); the rest of the routine is
         // unchanged, as for restores. If the load outlasts the cutscene, the
         // player is pinned where they stand until it is in, as

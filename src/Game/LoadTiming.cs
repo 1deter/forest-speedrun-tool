@@ -89,7 +89,7 @@ namespace ForestOverlay.Game
             }
             else missing += " PerfTimerLogger";
 
-            Type act = ActivationIterator();
+            Type act = LoadWaitSpeed.ActivationIterator();
             if (act != null)
             {
                 _actPc = act.GetField("$PC", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -267,17 +267,6 @@ namespace ForestOverlay.Game
         private static long _actSince;
         private static int _actFrames;
         private static readonly StringBuilder _actLine = new StringBuilder();
-
-        /// The compiler's iterator class of LoadSave.Activation (shared with PerfPatches).
-        public static Type ActivationIterator()
-        {
-            Type ls = GameBridge.FindGameType("LoadSave");
-            if (ls == null) return null;
-            Type[] nested = ls.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic);
-            for (int i = 0; i < nested.Length; i++)
-                if (nested[i].Name.StartsWith("<Activation>", StringComparison.Ordinal)) return nested[i];
-            return null;
-        }
 
         // What the iterator waits on in each state (IL, v0.24.95).
         private static string ActName(int pc)
