@@ -158,6 +158,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RefreshView();
+            LookAtRelaunch();
 
             // A release caught mid-publish has no DLL yet; ask again rather
             // than leaving the runner to guess that a check will work.
@@ -324,8 +325,33 @@ namespace ForestOverlay.Modules
             }
         }
 
+        // This game was started by the relaunch script itself, not by Steam (T-1750): once at the
+        // title, logged with whether the game has Steam, and without it a notice says what to do.
+        private void LookAtRelaunch()
+        {
+            if (_relaunchLooked) return;
+            if (_relaunchBy == null)
+            {
+                _relaunchBy = System.Environment.GetEnvironmentVariable(ProfileSwitch.RelaunchVariable) ?? "";
+                if (_relaunchBy != ProfileSwitch.RelaunchByExe) { _relaunchLooked = true; return; }
+            }
+            if (!Game.PlayerRef.AtTitleScreen) return;
+            // The game asks Steam while the title loads: its answer is read a few seconds later.
+            if (_relaunchLookAt == 0f) { _relaunchLookAt = Time.unscaledTime + 5f; return; }
+            if (Time.unscaledTime < _relaunchLookAt) return;
+            _relaunchLooked = true;
+            bool? steam = Game.SteamState.Initialized();
+            Ctx.Log.LogInfo(ProfileSwitch.RelaunchedLine(steam));   // log: Update
+            if (ProfileSwitch.StartedWithoutSteam(_relaunchBy, steam))
+                Ctx.Notice.Show(NoticeKind.Waits, ProfileSwitch.WithoutSteamWhat, ProfileSwitch.WithoutSteamWhy, 20f);
+        }
+
+        private bool _relaunchLooked;
+        private string _relaunchBy;
+        private float _relaunchLookAt;
+
         // Waits for this game to exit, starts it through Steam, and starts
-        // the exe itself if Steam did not bring it up. Handed to explorer so
+        // the exe itself if Steam refuses or did not bring it up. Handed to explorer so
         // it is not this game's child: Steam drops a launch while a child of
         // the game lives, and the game's environment turns BepInEx off in a
         // child (ProfileSwitch.RelaunchScript). The patcher installs a staged

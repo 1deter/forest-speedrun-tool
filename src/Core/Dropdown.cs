@@ -300,6 +300,16 @@ namespace ForestOverlay.Core
             _open.Key(e);
         }
 
+        /// A gamepad's step while a list is open (T-0700): Up / Down light a row, A picks it. B is the
+        /// window's, like Esc. False with no list open.
+        public static bool PadStep(PadKey k)
+        {
+            if (_open == null || _open._drawnFrame < Time.frameCount - 2) return false;
+            ListKey lk = k == PadKey.Up ? ListKey.Up : k == PadKey.Down ? ListKey.Down : k == PadKey.Accept ? ListKey.Enter : ListKey.None;
+            if (lk != ListKey.None) _open._pick.Key(lk, '\0');
+            return true;
+        }
+
         // A key while this list is open. Esc is left to the window (EscLeavesBox / the pause
         // path), which closes the list with CloseAll.
         private void Key(Event e)

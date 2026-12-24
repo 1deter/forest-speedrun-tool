@@ -29,10 +29,10 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Place, view, stance | yes | yes | yes | |
-| Body and arm animation (swing, block, jump, swim, climb) | partly | yes | yes | an official run records no animation or look (T-1079, *Model*); a landing, hit or knockback in progress is ended by a load, not resumed |
-| Clothes, armour, warm suit | partly | yes | yes | the ghost wears what the watcher wears now, not what the runner wore (*Model*) |
-| Armour pieces breaking off | no | ? | ? | *Model* |
+| Place, view, stance | yes | yes | yes | replay: the body and the camera trail the player as in the run (T-1626, not yet seen in game); a run recorded before it shows them on the player's position, 0.15 m ahead walking, 0.8 m running |
+| Body and arm animation (swing, block, jump, swim, climb) | yes | yes | yes | in an official run since T-1079, not seen in game yet; a landing, hit or knockback in progress is ended by a load, not resumed |
+| Clothes, armour, warm suit | yes | yes | yes | T-1184; an older run's ghost wears what the watcher wears |
+| Armour pieces breaking off | yes, not seen in game yet | ? | ? | T-1184 |
 | Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (*Model*) |
 | Wet, cold, shivering, burning body | partly | partly | partly | the shiver is in the animation; frost and fire on the body are not. A load sets warm and not burning, whatever was captured (**nobody**) |
 | Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, seen in game at 45c5a6e9); the crouch eye beside it was missing (T-1224, the fix is not yet seen in game); its red flash at a hunger or thirst hit is not shown |
@@ -45,7 +45,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
 | Which item each hand holds | yes | yes | yes | |
-| Lighter flame, flashlight beam, torch and burning weapon | no | ? | ? | *Model* |
+| Lighter flame, flashlight beam, torch and burning weapon | yes | ? | ? | T-1183 |
 | Flashlight battery, chainsaw fuel | as numbers at most | ? | ? | *Model* for the look; the amount after a load is **nobody's** |
 | Upgrades on a weapon (feathers, booze, teeth) | ? | yes | yes | saved by the game; whether the ghost's weapon shows them is not checked (*Model*) |
 | Poison or fire on the arrow, which arrow is on the bow | no | ? | ? | **nobody** |
@@ -96,7 +96,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, what flies off a broken one wears its own mesh and a sprung deadfall's third stick falls (T-1624, not yet seen in game), crooked logs after a hit (a heap of whole copies until T-1589, not yet seen in game; a raft that was steered in the run is shown unhit), collapse, also of what the run built (T-1213, not yet seen in game); a stick put in is brown (T-1585, seen in game) and a ghost before that, also when it is still in the live blueprint (T-1587, not yet seen in game); from T-1588 on every building near the runner is recorded mesh by mesh, whatever is done to it, and seen from any distance (seen in game 2026-12-23; the double sled, glider and stones it still had are T-1622, not yet seen in game) |
+| Buildings and blueprints, by the runner | mostly | yes | yes | logs put in one by one, what flies off a broken one wears its own mesh and a sprung deadfall's third stick falls (T-1624, seen in game), a broken fire's flames and light go with it (T-1630, not yet seen in game), crooked logs after a hit (a heap of whole copies until T-1589, not yet seen in game; a raft that was steered in the run is shown unhit), collapse, also of what the run built (T-1213, not yet seen in game); a stick put in is brown (T-1585, seen in game) and a ghost before that, also when it is still in the live blueprint (T-1587, not yet seen in game); from T-1588 on every building near the runner is recorded mesh by mesh, whatever is done to it, and seen from any distance (seen in game 2026-12-23; the double sled, glider and stones it still had are T-1622, not yet seen in game) |
 | Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
 | Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |

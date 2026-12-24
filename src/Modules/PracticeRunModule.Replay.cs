@@ -252,8 +252,8 @@ namespace ForestOverlay.Modules
             {
                 int lines, longest;
                 _labelText[g].text = ReplayLabels.Text(_markerLabels, _labelIdx, _groupOf, count, g, ReplayLabels.MaxLines, out lines, out longest);
-                _labelW[g] = ReplayLabels.Width(longest);
-                _labelH[g] = ReplayLabels.Height(lines);
+                _labelW[g] = ReplayLabels.Width(longest) * _labelS;
+                _labelH[g] = ReplayLabels.Height(lines) * _labelS;
                 Vector3 p = src.Events[_labelIdx[_groupFirst[g]]].P;
                 _labelPos[g] = new Vector3(p.x, p.y + ReplayBehaviour.MarkerHeight + 0.4f, p.z);
             }
@@ -309,6 +309,30 @@ namespace ForestOverlay.Modules
             _replay.SetSource(null);
         }
 
+        // The size of every label in the world (these, the checkpoints', the lines' names): ReplayLabels.Scale.
+        private float _labelS = 1f;
+        private int _labelsFor;
+
+        private int LabelPx { get { return Mathf.RoundToInt(ReplayLabels.TextPx * _labelS); } }
+
+        /// From DrawScreen: another screen height sizes the labels again and measures them afresh.
+        private void FitLabels()
+        {
+            if (Screen.height == _labelsFor) return;
+            _labelsFor = Screen.height;
+            _labelS = ReplayLabels.Scale(_labelsFor);
+            _pickedCount = -1;   // the boxes, at the next pick
+            if (_labelStyle != null) { _labelStyle.fontSize = LabelPx; _labelShadow.fontSize = LabelPx; }
+            if (_markStyle != null) SizeMarkStyle();
+            if (_xStyle != null) { _xStyle.fontSize = LabelPx; _xShadow.fontSize = LabelPx; }
+            for (int i = 0; i < _markTW.Length; i++) _markTW[i] = -1f;
+            for (int i = 0; i < _xTagW.Length; i++) _xTagW[i] = -1f;
+            _xPickW = -1f;
+        }
+
+        // The labels' dark copy: 1 px down and right at 1080p.
+        private float LabelShadow { get { return Mathf.Round(_labelS); } }
+
         /// From DrawScreen: the labels over the nearest markers. Repaint
         /// only; text cached in UpdateReplay.
         private void DrawReplayLabels()
@@ -322,7 +346,7 @@ namespace ForestOverlay.Modules
             {
                 _labelStyle = UiKit.Style(GUI.skin.label);
                 _labelStyle.alignment = TextAnchor.LowerCenter;
-                _labelStyle.fontSize = 13;
+                _labelStyle.fontSize = LabelPx;
                 _labelStyle.wordWrap = false;
                 _labelStyle.clipping = TextClipping.Overflow;
                 _labelStyle.padding = new RectOffset(0, 0, 0, 0);
@@ -339,14 +363,14 @@ namespace ForestOverlay.Modules
                 _boxX[k] = sp.x;
                 _boxTop[k] = Screen.height - sp.y - _labelH[k];
             }
-            ReplayLabels.Stack(_boxX, _boxTop, _labelW, _labelH, _boxShown, _labelCount, ReplayLabels.Gap);
+            ReplayLabels.Stack(_boxX, _boxTop, _labelW, _labelH, _boxShown, _labelCount, ReplayLabels.Gap * _labelS);
             for (int k = 0; k < _labelCount; k++)
             {
                 if (!_boxShown[k]) continue;
                 // Drawn wider than the estimate, centred: never clipped.
-                float w = _labelW[k] + 160f;
+                float w = _labelW[k] + 160f * _labelS;
                 Rect r = new Rect(_boxX[k] - w * 0.5f, _boxTop[k], w, _labelH[k]);
-                WinPx.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), _labelText[k], _labelShadow);
+                WinPx.Label(new Rect(r.x + LabelShadow, r.y + LabelShadow, r.width, r.height), _labelText[k], _labelShadow);
                 WinPx.Label(r, _labelText[k], _labelStyle);
             }
         }

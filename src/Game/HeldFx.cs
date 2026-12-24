@@ -24,21 +24,21 @@ namespace ForestOverlay.Game
     // Any other part a held model switches (a flare's cap, a bow's arrow) is
     // read the same way, by its place under the model.
     // ------------------------------------------------------------------
-    internal static class HeldFx
+    public static class HeldFx
     {
-        internal const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        public const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         /// Parts a held model may have before the rest is left out (its root first).
         private const int MaxPerItem = 96;
 
-        internal static readonly Type Cloth = GameType("TheForest.Items.World.BurnableCloth");
-        internal static readonly Type Burnable = GameType("TheForest.Items.World.BurnableItem");
-        internal static readonly Type Battery = GameType("TheForest.Items.World.BatteryBasedLight");
-        internal static readonly Type Lightable = GameType("TheForest.Items.World.LightableItemController");
-        internal static readonly Type LightableFlare = GameType("TheForest.Items.World.LightableFlareController");
-        internal static readonly Type HeldFlare = GameType("flareHeldAnimSetup");
-        internal static readonly Type Flicker = GameType("TheForest.Player.LightFlicker");
-        internal static readonly Type FlickerPlain = GameType("FlickerLight");
+        public static readonly Type Cloth = GameType("TheForest.Items.World.BurnableCloth");
+        public static readonly Type Burnable = GameType("TheForest.Items.World.BurnableItem");
+        public static readonly Type Battery = GameType("TheForest.Items.World.BatteryBasedLight");
+        public static readonly Type Lightable = GameType("TheForest.Items.World.LightableItemController");
+        public static readonly Type LightableFlare = GameType("TheForest.Items.World.LightableFlareController");
+        public static readonly Type HeldFlare = GameType("flareHeldAnimSetup");
+        public static readonly Type Flicker = GameType("TheForest.Player.LightFlicker");
+        public static readonly Type FlickerPlain = GameType("FlickerLight");
 
         private const int ClothBurning = 5, ItemBurning = 2;
         private static readonly Func<object, int> ClothState = StateOf(Cloth);
@@ -59,7 +59,7 @@ namespace ForestOverlay.Game
         }
 
         /// What is missing after a game update, for one log line ("" = all there).
-        internal static string Missing()
+        public static string Missing()
         {
             string m = "";
             if (Cloth == null || ClothState == null) m += " BurnableCloth.State";
@@ -71,12 +71,11 @@ namespace ForestOverlay.Game
             if (LightableFlare == null) m += " LightableFlareController";
             for (int i = 0; Cloth != null && i < ClothFields.Length; i++)
                 if (Cloth.GetField(ClothFields[i], Any) == null) m += " BurnableCloth." + ClothFields[i];
-            if (!HeldSound.CanStart) m += " FMOD_StudioEventEmitter.CreateStartOnAwakeEmitter";
             return m;
         }
 
         /// One part of a live held model.
-        internal sealed class Part
+        public sealed class Part
         {
             public string Key;
             public GameObject Go;
@@ -107,7 +106,7 @@ namespace ForestOverlay.Game
         /// The parts of `root` that can be seen or lit, or hold one that can,
         /// the root first. Two with the same path: the first (Transform.Find
         /// finds no other). Not what is stuck on a weapon (Game/HeldUpgrades).
-        internal static List<Part> PartsOf(GameObject root, int id, bool rootOnly)
+        public static List<Part> PartsOf(GameObject root, int id, bool rootOnly)
         {
             List<Part> parts = new List<Part>();
             string head = id.ToString(CultureInfo.InvariantCulture) + "/";
@@ -153,7 +152,7 @@ namespace ForestOverlay.Game
         }
 
         /// `t`'s path under `root`; "" for the root, null when it is not under it.
-        internal static string Path(Transform root, Transform t)
+        public static string Path(Transform root, Transform t)
         {
             string path = "";
             for (; t != null && t != root; t = t.parent) path = path.Length == 0 ? t.name : t.name + "/" + path;
@@ -162,7 +161,7 @@ namespace ForestOverlay.Game
 
         // --- what is on the player, not in a slot --------------------------------
 
-        internal static object Local(string name)
+        public static object Local(string name)
         {
             Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
             if (local == null) return null;
@@ -172,14 +171,14 @@ namespace ForestOverlay.Game
             return p != null ? p.GetValue(null, null) : null;
         }
 
-        internal static T Field<T>(object o, string name) where T : class
+        public static T Field<T>(object o, string name) where T : class
         {
             if (o == null) return null;
             FieldInfo f = o.GetType().GetField(name, Any);
             return f == null ? null : f.GetValue(o) as T;
         }
 
-        internal static float Number(object o, string name, float fallback)
+        public static float Number(object o, string name, float fallback)
         {
             FieldInfo f = o == null ? null : o.GetType().GetField(name, Any);
             object v = f == null ? null : f.GetValue(o);
@@ -187,7 +186,7 @@ namespace ForestOverlay.Game
         }
 
         /// The lighter's LighterControler: LocalPlayer.Inventory.DefaultLight, else on LocalPlayer.SpecialItems.
-        internal static Component Lighter()
+        public static Component Lighter()
         {
             object inv = Local("Inventory");
             Component light = Field<Component>(inv, "DefaultLight");
@@ -203,7 +202,7 @@ namespace ForestOverlay.Game
         }
 
         /// The live object behind one of HeldFxTrack's own ids, or null.
-        internal static GameObject Special(int id)
+        public static GameObject Special(int id)
         {
             try
             {
@@ -224,7 +223,7 @@ namespace ForestOverlay.Game
         }
 
         /// The event the lighter's strikes play, and where the player's sounds come from.
-        internal static string StrikeSound(out Transform at)
+        public static string StrikeSound(out Transform at)
         {
             at = null;
             try
@@ -240,7 +239,7 @@ namespace ForestOverlay.Game
         // --- the inventory's held models --------------------------------------------
 
         /// Item id -> its live held model (InventoryItemView._itemId / _held).
-        internal static void LiveModels(Dictionary<int, GameObject> into)
+        public static void LiveModels(Dictionary<int, GameObject> into)
         {
             into.Clear();
             Array views = Field<Array>(Local("Inventory"), "_itemViews");
@@ -268,7 +267,7 @@ namespace ForestOverlay.Game
     /// parts are listed once, when the item first comes to the hand (well
     /// under a millisecond, inside its equip); a tick then reads switches and
     /// allocates nothing.
-    internal sealed class HeldFxReader
+    public sealed class HeldFxReader
     {
         private readonly ManualLogSource _log;
         private readonly HeldFxSample _sample = new HeldFxSample();

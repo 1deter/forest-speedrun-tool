@@ -258,6 +258,83 @@ namespace ForestOverlay.Data
         /// It goes at t: a blueprint as its building is finished.
         public static bool EndsAt(SceneThing n, float t) { return System.Math.Abs(n.Until - t) <= AtOnce; }
 
+        /// It stands at t: until its end, and again once a load has put up another in its place,
+        /// within `reach` of where it last was, or anywhere on the way it went: a load puts it back where it was saved.
+        public bool Stands(int thing, float t, float reach) { return Standing(thing, t, reach) >= 0; }
+
+        /// The one that stands there then: itself, or the one a load has put up in its place; -1 for none.
+        private int Standing(int thing, float t, float reach)
+        {
+            SceneThing n = Things[thing];
+            if (t < n.Until) return thing;
+            Vector3 last, p;
+            Turn r;
+            int best = -1;
+            float near = float.MaxValue;
+            if (!n.Way.At(n.Until, out last, out r)) last = n.P;
+            for (int i = 0; i < Things.Count; i++)
+            {
+                SceneThing o = Things[i];
+                if (i == thing || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
+                if (!o.Way.At(o.From, out p, out r)) p = o.P;
+                float d = (p - last).sqrMagnitude, way = OffWay(thing, i, p);
+                if (way <= OnWay * OnWay && way < d) d = way;
+                else if (d > reach * reach) continue;
+                if (d >= near) continue;
+                near = d;
+                best = i;
+            }
+            return best;
+        }
+
+        private const float OnWay = 0.5f;
+        private readonly Dictionary<long, float> _offWay = new Dictionary<long, float>();   // asked every frame of a replay
+
+        // How far p, where building `other` was met, is from the way of `thing`, squared.
+        private float OffWay(int thing, int other, Vector3 p)
+        {
+            long key = ((long)thing << 32) + other;
+            float d;
+            if (_offWay.TryGetValue(key, out d)) return d;
+            d = float.MaxValue;
+            KeyList<PathKey> keys = Things[thing].Way.Keys;
+            for (int i = 0; i < keys.Count; i++)
+            {
+                Vector3 a = keys[i].P, along = keys[System.Math.Min(i + 1, keys.Count - 1)].P - a;
+                float l = along.sqrMagnitude, f = l > 0f ? Vector3.Dot(p - a, along) / l : 0f;
+                d = System.Math.Min(d, (a + along * System.Math.Max(0f, System.Math.Min(1f, f)) - p).sqrMagnitude);
+            }
+            _offWay[key] = d;
+            return d;
+        }
+
+        /// Where something on that building that stood so at `from` is at `to`: it goes along with a raft,
+        /// and with the one a load has put in its place, within `reach`. `onto`: the one of that name it is
+        /// known to stand on by then, met yet or not; else the same. False when the building never moved.
+        public bool Carry(int thing, float from, int onto, float to, float reach, ref Vector3 p, ref Turn r)
+        {
+            int now = Standing(onto, to, reach);
+            SceneThing n = Things[thing], o = Things[now >= 0 ? now : onto];
+            if (o.Name != n.Name) return false;
+            if (n.Way.Keys.Count == 0 && o.Way.Keys.Count == 0) return false;
+            Vector3 a, b;
+            Turn q, u;
+            if (!n.Way.At(from, out a, out q)) { a = n.P; q = n.R.Unit(); }
+            if (!o.Way.At(to, out b, out u)) { b = o.P; u = o.R.Unit(); }
+            Turn by = Turn.Of(u, q.Back());
+            p = b + by.Rotate(p - a);
+            r = Turn.Of(by, r).Unit();
+            return true;
+        }
+
+        /// It went further than a metre: no building that only settled.
+        public bool Sails(int thing)
+        {
+            KeyList<PathKey> keys = Things[thing].Way.Keys;
+            for (int i = 1; i < keys.Count; i++) if ((keys[i].P - keys[0].P).sqrMagnitude > 1f) return true;
+            return false;
+        }
+
         /// Which building of the run stood there when something of it was recorded: the nearest of
         /// that name whose middle is within `reach` of `p`, there at t or put up just then. -1: none.
         public int ThingAt(string name, Vector3 p, float t, float reach) { return ThingAt(name, p, t, reach, false); }

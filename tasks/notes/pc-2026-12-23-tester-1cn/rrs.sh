@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; [ -n "$(python mypid.py)" ] && python m.py game '{"action":"close"}' | tail -1; python cfg.py set Runs.RecordRunner=$1; bash fl.sh; python -c "from h import *; RES(1920,1080)"; python nr1.py | grep -a "started\|Replay\|refused" | cut -c1-100

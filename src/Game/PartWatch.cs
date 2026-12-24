@@ -49,6 +49,7 @@ namespace ForestOverlay.Game
             public PartTrack Track;
             public bool Done;
             public bool Off;                  // comes off a building: its key says how it looks
+            public Transform Home;            // that building, until then
             // Hung: where its things stood when the picture was made, and at the last look.
             public int Where, Seen, Still;
             public bool Met;
@@ -336,7 +337,7 @@ namespace ForestOverlay.Game
                 if (sort == "cut" || sort == "swing")
                 {
                     PartTable.Bodies(g, Bodies);
-                    for (int b = 0; b < Bodies.Count; b++) Add(f, sort == "cut" ? PartTrack.Piece : PartTrack.Move, PartTable.Key(key, null, b), Bodies[b]).Off = sort == "cut" && f.Kind.Built;
+                    for (int b = 0; b < Bodies.Count; b++) Add(f, sort == "cut" ? PartTrack.Piece : PartTrack.Move, PartTable.Key(key, null, b), Bodies[b], sort == "cut" && f.Kind.Built);
                     continue;
                 }
                 if (sort == "held") key = PartTable.Key(key, null, -1);   // whole, whatever bodies are in it
@@ -359,6 +360,13 @@ namespace ForestOverlay.Game
                 if (s.Animator == null && s.Legacy == null) f.Slots.Remove(s);
                 else ReadClip(s);
             }
+        }
+
+        private static void Add(Follow f, string sort, string key, Transform at, bool off)
+        {
+            Slot s = Add(f, sort, key, at);
+            s.Off = off;
+            if (off) s.Home = at.root;
         }
 
         private static Slot Add(Follow f, string sort, string key, Transform at)
@@ -604,6 +612,8 @@ namespace ForestOverlay.Game
         // blueprint, a splinter until it comes off. What burns or shines and what is ridden stays here.
         private static bool InBuilding(Follow f, Slot s)
         {
+            // Not off it yet: the game lets go a moment after the call, and never of a flame or smoke, which goes with the building.
+            if (s.Home != null && s.At != s.Home && ReferenceEquals(s.At.root, s.Home) && (SceneWatch.Goes || !HasMesh(s.At))) return true;
             if (!f.Kind.Built && !f.Kind.Each && s.Sort != PartTrack.Hung || f.Kind.Ridden) return false;
             if (s.Sort == PartTrack.Hung) return SceneWatch.Holds(f.Owner != null ? f.Owner.transform : null);
             if (s.Sort != PartTrack.Move && s.Sort != PartTrack.Size && s.Sort != PartTrack.Piece && (s.Sort != PartTrack.Switch || s.Skins != null && f.Kind.Owner != PartTable.Blueprint)) return false;
@@ -619,6 +629,12 @@ namespace ForestOverlay.Game
                 s.Drawn = more ? NoMesh : s.At.GetComponentsInChildren<Renderer>(true);
             }
             return SceneWatch.Draws(s.Drawn);
+        }
+
+        private static bool HasMesh(Transform at)
+        {
+            Renderer r = at.GetComponent<Renderer>();
+            return r is MeshRenderer || r is SkinnedMeshRenderer;
         }
 
         private static bool ReadHung(Follow f, Slot s, PartSet set, float t)

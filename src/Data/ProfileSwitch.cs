@@ -18,6 +18,32 @@ namespace ForestOverlay.Data
         /// game as running, the game's child processes included).
         public const string SteamAppKey = @"HKCU\Software\Valve\Steam\Apps\" + SteamAppId;
 
+        /// Set in the environment of a game the relaunch script started itself with Steam's ids:
+        /// that game says so at the title when it has no Steam (StartedWithoutSteam).
+        public const string RelaunchVariable = "FORESTOVERLAY_RELAUNCH";
+        public const string RelaunchByExe = "exe";
+        /// The script's own arguments for its two windows: the game is not running, the old one never closed.
+        private const string LostArgument = "lost", HungArgument = "hung";
+
+        /// The notice of a relaunched game with no Steam: it reads another saves folder, so the
+        /// runner's slots look empty.
+        public const string WithoutSteamWhat = "STARTED WITHOUT STEAM";
+        public const string WithoutSteamWhy = "your saves don't show, close the game, restart Steam and start it there";
+
+        /// Whether that notice is due: the script started this game (`relaunch` = the variable's
+        /// value) and the game says Steam is not there. Unknown (null) shows nothing.
+        public static bool StartedWithoutSteam(string relaunch, bool? steam)
+        {
+            return relaunch == RelaunchByExe && steam == false;
+        }
+
+        /// The log line of a game the script started itself.
+        public static string RelaunchedLine(bool? steam)
+        {
+            return "Update: the restart started the game itself, not through Steam; Steam in the game: " +
+                   (steam == null ? "unknown" : steam.Value ? "yes" : "NO (the saves folder is another one)") + ".";
+        }
+
         /// The tool actually running: the run tool unless the practice file
         /// is loaded - the Practice profile without it (not installed,
         /// another version, failed) runs as the run tool (T-0637).
@@ -89,9 +115,25 @@ namespace ForestOverlay.Data
         /// proved live 2026-12-09, docs/game-notes.md *Restarting the game*).
         /// It reopens itself minimized, clears the Doorstop variables anyway,
         /// waits (up to a minute) until process `pid` is gone, then until
-        /// Steam no longer marks the app running (up to 15 s), asks Steam to
-        /// start it, and starts the exe itself only when the game is not up
-        /// 90 s later, or when Steam is not running 10 s after the ask.
+        /// Steam no longer marks the app running (up to 15 s), and asks Steam
+        /// to start it. It starts the exe itself when
+        ///  - Steam still marks the closed game running after those 15 s: Steam
+        ///    refuses every start then ("Game already running") until it is
+        ///    restarted, so it is not asked (T-1750). A game the runner started
+        ///    by hand meanwhile is left alone;
+        ///  - the game is not up 90 s after the ask;
+        ///  - Steam is not running 10 s after the ask.
+        /// In the first two the exe gets SteamAppId / SteamGameId, as Steam
+        /// gives them: without them (or a steam_appid.txt, which is never
+        /// written) the game asks Steam again, is refused and ends. In the
+        /// third it does not: the game then starts Steam by itself, and with
+        /// them it would run without Steam and read another saves folder.
+        /// Nor does it get RelaunchVariable, which that Steam would hand on to
+        /// every later game.
+        /// After an exe start it watches until the game has been up for 20 s;
+        /// not so within 60 s (180 s where the game has to start Steam), a
+        /// window says what to do. An old game still there after the first
+        /// minute gets its own window and nothing is started beside it.
         /// Deletes itself. CRLF on every OS; the caller writes it as UTF-8
         /// without a BOM, read after `chcp 65001` (a non-ASCII exe path).
         ///
@@ -107,6 +149,8 @@ namespace ForestOverlay.Data
             {
                 "@echo off",
                 "chcp 65001 >nul",
+                "if \"%~1\"==\"" + LostArgument + "\" goto saylost",
+                "if \"%~1\"==\"" + HungArgument + "\" goto sayhung",
                 hidden ? "rem started hidden" : "if not \"%~1\"==\"min\" (start \"\" /min cmd /c \"\"%~f0\" min\" & exit /b)",
                 "set DOORSTOP_DISABLE=",
                 "set DOORSTOP_INITIALIZED=",
@@ -119,18 +163,28 @@ namespace ForestOverlay.Data
                 "tasklist /fi \"PID eq " + pid + "\" /nh | find \" " + pid + " \" >nul",
                 "if errorlevel 1 goto gone",
                 "set /a n+=1",
-                "if %n% geq 60 goto gone",
+                "if %n% geq 60 goto hung",
                 "ping -n 2 127.0.0.1 >nul",
                 "goto wait",
+                ":hung",
+                "start \"Forest Overlay\" cmd /c \"\"%~f0\" " + HungArgument + "\"",
+                "exit /b",
                 ":gone",
+                "set w=180",
                 "set n=0",
                 ":idle",
                 "reg query \"" + SteamAppKey + "\" /v Running 2>nul | find \"0x1\" >nul",
                 "if errorlevel 1 goto steam",
                 "set /a n+=1",
-                "if %n% geq 15 goto steam",
+                "if %n% geq 15 goto stuck",
                 "ping -n 2 127.0.0.1 >nul",
                 "goto idle",
+                ":stuck",
+                "tasklist /fi \"IMAGENAME eq steam.exe\" /nh | find /i \"steam.exe\" >nul",
+                "if errorlevel 1 goto steam",
+                "tasklist /fi \"IMAGENAME eq " + name + "\" /nh | find /i \"" + name + "\" >nul",
+                "if errorlevel 1 goto exe",
+                "goto done",
                 ":steam",
                 "start \"\" " + RelaunchUrl,
                 "set n=0",
@@ -139,12 +193,46 @@ namespace ForestOverlay.Data
                 "tasklist /fi \"IMAGENAME eq " + name + "\" /nh | find /i \"" + name + "\" >nul",
                 "if not errorlevel 1 goto done",
                 "set /a n+=1",
-                "if %n% equ 10 (tasklist /fi \"IMAGENAME eq steam.exe\" /nh | find /i \"steam.exe\" >nul || goto exe)",
+                "if %n% equ 10 (tasklist /fi \"IMAGENAME eq steam.exe\" /nh | find /i \"steam.exe\" >nul || goto plain)",
                 "if %n% geq 90 goto exe",
                 "goto up",
                 ":exe",
+                "set SteamAppId=" + SteamAppId,
+                "set SteamGameId=" + SteamAppId,
+                "set " + RelaunchVariable + "=" + RelaunchByExe,
+                "set w=60",
+                ":plain",
                 "cd /d \"" + dir + "\"",
                 "start \"\" \"" + exe + "\"",
+                "set n=0",
+                "set s=0",
+                ":watch",
+                "ping -n 2 127.0.0.1 >nul",
+                "set /a s+=1",
+                "tasklist /fi \"IMAGENAME eq " + name + "\" /nh | find /i \"" + name + "\" >nul",
+                "if errorlevel 1 set s=0",
+                "if %s% geq 20 goto done",
+                "set /a n+=1",
+                "if %n% lss %w% goto watch",
+                "start \"Forest Overlay\" cmd /c \"\"%~f0\" " + LostArgument + "\"",
+                "exit /b",
+                ":sayhung",
+                "echo.",
+                "echo   The Forest did not close, so it was not restarted.",
+                "echo.",
+                "echo   1. End The Forest in Task Manager: Ctrl + Shift + Esc.",
+                "echo   2. Start The Forest from your Steam library.",
+                "goto say",
+                ":saylost",
+                "echo.",
+                "echo   The Forest is not running after the restart.",
+                "echo.",
+                "echo   1. Close Steam: Steam menu, Exit.",
+                "echo   2. Open Steam and start The Forest from your library.",
+                ":say",
+                "echo.",
+                "echo   Press any key to close this window.",
+                "pause >nul",
                 ":done",
                 "del \"%~f0\"",
                 ""

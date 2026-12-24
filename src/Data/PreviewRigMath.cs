@@ -176,6 +176,7 @@ namespace ForestOverlay.Data
             PathPoint(ViewsPreviewMath.GhostAt, out gx, out gy, out gz);
             GhostPose g;
             g.P = new UnityEngine.Vector3(gx, 0f, gz);
+            g.Lag = UnityEngine.Vector3.zero;
             g.Yaw = GhostYaw();
             g.Pitch = 0f;
             g.Eye = ReplayCamera.DefaultEye;

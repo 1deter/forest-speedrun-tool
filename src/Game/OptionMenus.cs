@@ -177,6 +177,10 @@ namespace ForestOverlay.Game
         /// True while an overlay window is open (set by MenuShield): the option menus under it are left alone.
         public static bool OverlayWindow;
 
+        /// A module shuts the game's menus out without a window (the freecam at the title): the rows stay
+        /// drawn, a press is not theirs (I-0576).
+        public static bool ShutOut;
+
         /// True while an option menu is enabled (title or pause menu).
         public static bool MenuOpen { get { return _menu != null; } }
 
@@ -963,6 +967,21 @@ namespace ForestOverlay.Game
         /// it as the pointer would (I-0208). Once per repaint, no allocation.
         public static int KeyRow() { return _menu == null ? -1 : Focus(1); }
 
+        /// The slider the key / pad navigation is on, -1 for none; a click selects it too. Once per repaint, no allocation.
+        public static int KeySlider()
+        {
+            if (_menu == null || Sliders.Count == 0 || _selected == null) return -1;
+            try
+            {
+                GameObject go = (_selected is PropertyInfo ? ((PropertyInfo)_selected).GetValue(null, null) : ((FieldInfo)_selected).GetValue(null)) as GameObject;
+                if (go == null) return -1;
+                for (int i = 0; i < Sliders.Count; i++)
+                    if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return i;
+            }
+            catch (Exception) { }
+            return -1;
+        }
+
         // tries = 1: the key focus only; 2: then the pointer when the key focus is on nothing
         private static int Focus(int tries)
         {
@@ -998,9 +1017,10 @@ namespace ForestOverlay.Game
                 catch (Exception) { }
                 return false;
             }
-            bool press = UnityEngine.Input.GetMouseButtonDown(0);
+            bool press = UnityEngine.Input.GetMouseButtonDown(0), pad = false;
             bool enter = !press && (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter));
-            if (!press && !enter) return false;
+            if (!press && !enter) { PadInput.Poll(_log); pad = PadInput.Peek == PadKey.Accept; }   // A opens a row as Enter does (T-0700)
+            if (!press && !enter && !pad) return false;
             if (NguiPopupOpen()) return false;   // NGUI's own list (LANGUAGE) is over the rows: the press is its own
             try
             {
@@ -1013,8 +1033,9 @@ namespace ForestOverlay.Game
                 if (i < 0 || !Shown(i)) return false;
                 List<string> items = Items(i);
                 if (items == null || items.Count < 2) return false;
-                if (OptionRows.IsFlip(items.Count)) Set(i, OptionRows.Flipped(Index(i), items.Count), press ? "click" : "Enter");
+                if (OptionRows.IsFlip(items.Count)) Set(i, OptionRows.Flipped(Index(i), items.Count), press ? "click" : pad ? "A" : "Enter");
                 else { _pending = i; _pendingFrame = Time.frameCount; }
+                if (pad) PadInput.Take();
                 return true;
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not open a row: " + ex.Message); return false; }

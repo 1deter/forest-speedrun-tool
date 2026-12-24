@@ -156,6 +156,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void LabelsGrowWithAHigherScreenAndNeverShrink()
+        {
+            Assert.Equal(1f, ReplayLabels.Scale(768));
+            Assert.Equal(1f, ReplayLabels.Scale(1080));
+            Assert.Equal(4f / 3f, ReplayLabels.Scale(1440), 4);
+            Assert.Equal(2f, ReplayLabels.Scale(2160));
+        }
+
+        [Fact]
         public void SizesFollowTheText()
         {
             Assert.Equal(ReplayLabels.LineHeight * 3, ReplayLabels.Height(3));

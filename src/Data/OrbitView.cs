@@ -87,7 +87,7 @@ namespace ForestOverlay.Data
         public CamPose Around(GhostPose g)
         {
             if (!_set) { _set = true; Yaw = g.Yaw; Pitch = DefaultPitch; }
-            return At(g.P, Pitch, Yaw, Distance);
+            return At(g.Body, Pitch, Yaw, Distance);
         }
     }
 }

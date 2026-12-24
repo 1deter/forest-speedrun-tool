@@ -24,6 +24,10 @@ namespace ForestOverlay.Game
         /// Set by FreeCamBehaviour while it is active.
         public static Camera FreeCam;
 
+        /// Holds, at the player, what hangs on the view camera while it is flown (set
+        /// beside FreeCam); null = nothing is flown.
+        public static Transform StandIn;
+
         private static int _frame = -1;
         private static Camera _main;
 

@@ -216,6 +216,11 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   alone) shows "MODAPI FOUND, restart the game once" on the first launch and
   keeps the overlay off; from the next launch both run. The site's installer
   places the patcher itself, so it needs no restart (T-1280).
+- **"Game already running" from Steam after a restart to install**: Steam
+  still counts the closed game. Up to v0.24.499 the game came back about
+  two minutes later and could show empty save slots; close Steam, open it
+  again and start the game from it. Fixed by T-1750 (docs/game-notes.md
+  *Restarting the game from inside it*).
 - `gh` is not installed on this machine: release pages cannot be edited
   from here. CI writes every release's notes from `CHANGELOG.md`.
 

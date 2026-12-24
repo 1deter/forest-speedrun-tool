@@ -45,6 +45,8 @@ namespace ForestOverlay.Data
     //   l|<t>|<yaw>|<pitch>|<eye>          where the runner looked, 30 Hz
     //                                       (the replay camera; eye = the
     //                                       camera's height above s's point)
+    //   bl|<t>|<x>|<y>|<z>                 how far the drawn body was from s's point
+    //                                       (T-1626, Data/BodyLagTrack), when it changes
     //   sx|<t>|<flags>|<blood>|<frost>|<water>|<roll>|<x>|<y>|<z>|<lamp>|<view>   the runner's screen: blood,
     //                                       frost, grey, under water, the camera's shake, a dive's lamp, the mouthpiece (T-1185) and
     //                                       field of view (T-1344,
@@ -489,6 +491,11 @@ namespace ForestOverlay.Data
             {
                 if (a.Bodies == null) a.Bodies = new BodySet();
                 a.Bodies.Parse(p);
+            }
+            else if (p[0] == BodyLagTrack.Prefix)
+            {
+                if (a.BodyLag == null) a.BodyLag = new BodyLagTrack();
+                a.BodyLag.Read(p);
             }
             else if (p[0] == ScreenFxTrack.Prefix)
             {
