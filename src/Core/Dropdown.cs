@@ -120,6 +120,13 @@ namespace ForestOverlay.Core
         /// The widest the value may be, 0 = no cap: a longer one is cut at its left.
         public float MaxWidth;
 
+        /// Where the value starts, from the row's left, for a field whose label sits in the row
+        /// (the Runs page's DIFFICULTY / PLANE SPAWN / COMPARE TO): the value, its grey mark
+        /// (SUGGESTED) and the chevron follow it, so every value sits the same gap after its label
+        /// whatever its length (denis 2026-12-24: CAVE 2 sat far right of PLANE SPAWN). Below 0
+        /// (the default): the value is right-aligned on the row, as on a settings row.
+        public float ValueAt = -1f;
+
         /// A row being added: it opens with no pick and is the typing line (letters at its left).
         public bool Adding;
 
@@ -395,6 +402,7 @@ namespace ForestOverlay.Core
 
         private void DrawClosed(Rect row, Event e, bool offers)
         {
+            if (ValueAt >= 0f) { DrawClosedLeft(row, e, offers); return; }
             float side = offers ? ChevronSide(row.height) : -ChevronGap;   // no chevron: the value at the edge
             float right = row.xMax - Edge;
             float vw = ValueWidth(_value);
@@ -411,6 +419,28 @@ namespace ForestOverlay.Core
             if (offers) Chevron.Draw(right - side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
         }
 
+        // DrawClosed for a value at ValueAt: value, mark and chevron from the left, cut to the row.
+        private void DrawClosedLeft(Rect row, Event e, bool offers)
+        {
+            float side = offers ? ChevronSide(row.height) : -ChevronGap;
+            float right = row.xMax - Edge;
+            float vx = Mathf.Min(row.x + ValueAt, right);
+            GUIContent mk = _selected >= 0 && _selected < _mark.Length && _mark[_selected].text.Length > 0 ? _mark[_selected] : null;
+            float mw = mk != null ? WinPx.CalcSize(_inMark, mk).x : 0f;
+            float room = Mathf.Max(0f, right - side - ChevronGap - vx);
+            float vw = Mathf.Min(ValueWidth(_value), room);
+            if (mk != null && vw + ClosedMarkGap + mw > room) mk = null;   // no room for the mark: the name keeps it
+            float end = vx + vw + (mk != null ? ClosedMarkGap + mw : 0f);
+            _box = new Rect(vx, row.y, end + ChevronGap + Mathf.Max(side, 0f) - vx, row.height);
+            if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
+            bool hot = offers && GUI.enabled && !AnyOpen && row.Contains(WinPx.Mouse);
+            bool dim = DimEmpty && _selected < 0;
+            Color tint = !GUI.enabled || dim ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White;
+            Tinted(new Rect(vx, row.y, vw, row.height), Fitted(_value, vw), _inValue, tint);
+            if (mk != null) WinPx.Label(new Rect(vx + vw + ClosedMarkGap, row.y, mw, row.height), mk, _inMark);
+            if (offers) Chevron.Draw(end + ChevronGap + side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
+        }
+
         // The open row and its choices; returns the chosen item, else -1.
         private int OpenRow(Rect row, Event e)
         {
@@ -420,9 +450,11 @@ namespace ForestOverlay.Core
             float listTop = ListTop(row);
             // the lit band hangs BandPad left of the text; a row at the page's edge has no room for it, so
             // the text moves in by what is missing and the band starts at the edge (T-1013)
-            float shift = DropdownMath.TextShift(row.x, BandPad);
-            float tx = row.x + shift;
-            Rect list = new Rect(row.x - BandPad + shift, listTop, row.width + BandPad - shift, slots * h);
+            // a value at ValueAt: the list hangs under the value, its choices start where the value does
+            float lx = ValueAt >= 0f ? Mathf.Min(row.x + ValueAt, row.xMax) : row.x;
+            float shift = DropdownMath.TextShift(lx, BandPad);
+            float tx = lx + shift;
+            Rect list = new Rect(lx - BandPad + shift, listTop, row.xMax - lx + BandPad - shift, slots * h);
             MenuRect = list;
             float barRoom = scrolls ? FlatBar.Width + 6f : 0f;
             // in screen points for BeginFrame's wheel (it runs in the page's group, maybe not this one)
@@ -537,9 +569,11 @@ namespace ForestOverlay.Core
             float vw = c == GUIContent.none ? 0f : ValueWidth(c);
             float right = row.xMax - Edge - CaretW;
             float addX = row.x + DropdownMath.TextShift(row.x, BandPad);   // the typed line starts where the list's text does
-            float vx = Adding ? addX : Mathf.Max(row.x, right - vw);
-            if (MaxWidth > 0f && !Adding && vw > MaxWidth) vx = right - MaxWidth;
-            float vr = Adding ? Mathf.Min(addX + vw, right) : right;
+            bool left = Adding || ValueAt >= 0f;
+            if (!Adding && ValueAt >= 0f) addX = Mathf.Min(row.x + ValueAt, right);   // as it sat closed
+            float vx = left ? addX : Mathf.Max(row.x, right - vw);
+            if (MaxWidth > 0f && !left && vw > MaxWidth) vx = right - MaxWidth;
+            float vr = left ? Mathf.Min(addX + vw, right) : right;
             _box = new Rect(vx, row.y, row.xMax - Edge - vx, row.height);
             if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
             float ch = _size + 4f;
@@ -550,7 +584,7 @@ namespace ForestOverlay.Core
         }
 
         private string _typedFor, _emptyFor, _emptyUpper = "";
-        private const float BandPad = 6f, CaretW = 6f, MarkGap = 12f;
+        private const float BandPad = 6f, CaretW = 6f, MarkGap = 12f, ClosedMarkGap = 6f;
 
         private float ValueWidth(GUIContent c) { return WinPx.CalcSize(_inValue, c).x; }
 
