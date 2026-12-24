@@ -940,6 +940,7 @@ namespace ForestOverlay.Game
         {
             if (g.Asked == _tick) return g.Level;
             g.Asked = _tick;
+            if (g.At == null) return g.Level;     // broken off what still stands: its drawn pieces fly on without it
             Vector3 to = g.At.position - _player.Transform.position;
             return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
         }
