@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.506 - 2026-12-24
+
+- New: Replays show bushes, saplings and trees that burn. For runs recorded from this version on. Known, in replays: your own live birds and animals show beside the run's, and an eaten piece of food can leave its icon over the fire. Hits by enemies do not say who hit.
+- Changed: A capture or a new spot is refused while a cave door moves you, with a word why. A checkpoint reached in that moment is captured right after it.
+- Fixed: RESTART, Quick load and Full load put the food on a fire back as it was, raw, cooked or burnt. Known: a piece put back can lie about 0.3 metres too low.
+- Fixed: In a replay the flames on a burning cannibal or animal go out when they did in the run, and show at once after a jump while paused. For runs recorded from this version on.
+- Fixed: In a replay a bush you jump back into lies down at once and stays so.
+- Fixed: In a replay the open bag is red after a hit as it was in the run. For runs recorded from this version on.
+- Fixed: In a replay a broken building should no longer throw white boxes, and a wall should no longer vanish for a moment as the runner walks away from it. For runs recorded from this version on.
+
 ## v0.24.505 - 2026-12-24
 
 - New: In a replay the small plants, trees and rocks near the runner are there however far away from you the runner is. Known: starting WATCH can take about 0.1 seconds longer, and after a replay that began about 500 metres away from you the first picture has no large trees near you. The flames on a burning cannibal can last a few seconds too long, and a run in which you were captured at your first death shows its start with cave lighting and no trees.
