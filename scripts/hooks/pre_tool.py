@@ -11,6 +11,8 @@ with the call as JSON on stdin. It answers with a permission decision:
 - refuse a search over a whole drive, the filesystem root or the home folder
   (find / ls -R / grep -r / rg / Get-ChildItem -Recurse / dir /s / where /r /
   a Python walk, deeper than 2) and name where the files are (gotcha 99),
+- refuse to touch the kept runners (%APPDATA%/ForestOverlay/runner.txt: the
+  author's live token) any other way than scripts/runner-file.py (T-2200),
 - warn on Get-Content | Set-Content (router rule 8, gotcha 9),
 - warn once per 25k step when the session's context is past CONTEXT_CAP
   (250k, author 2026-10-11, T-0319): finish the step, hand off, end.
@@ -214,6 +216,68 @@ def wide_search(command, root, home=None):
     return None
 
 
+# The kept runners' file holds the author's live token; a look at its address
+# column printed it into a test session twice (2026-12-24, T-2200). Refused
+# whatever the command does with it: a copy or a variable is one step from a print.
+# A guard against the slip, not a lock: a command built to hide the path gets by.
+KEPT_FILE = re.compile(r"(?<![\w-])runner\.(?:txt|\*)", re.I)
+ROAMING = r"(?:(?<!LOCAL)APPDATA(?![/\\]+Local)|AppData[/\\]+Roaming|[/\\]Roaming(?=[/\\]))"
+KEPT_FOLDER = re.compile(ROAMING + r".*?(?<!config[/\\])\bForestOverlay(?![.\w])", re.I | re.S)
+KEPT_ROOT = re.compile(ROAMING + r"[%}\"']*[/\\*.]*[\"']?(?=[\s;&|)]|$)", re.I)
+KEPT_WORDS = re.compile(r"^git\s(?!.*--no-index)|^gh\s|"   # they write about the file, or are the script itself
+                        r"^(?:&\s*)?[\"']?(?:[^\s\"']*[/\\])?(?:python[\d.]*|py)(?:\.exe)?[\"']?(?:\s+-(?:u|B|I|3))*\s+"
+                        r"[\"']?(?:[^\"'<>]*[/\\])?scripts[/\\](?:tasks|runner-file|bump(?!.*\s-f))\.py[\"']?(?:\s|$)", re.I | re.S)
+PS_QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")   # a backslash escapes nothing in PowerShell
+KEPT_LOOK = re.compile(r"^(?:ls|dir|gci|Get-ChildItem|Test-Path)\s", re.I)
+KEPT_GREP = re.compile(r"^(?:grep|egrep|rg|findstr|Select-String|sls)\s", re.I)
+SUBSTITUTED = re.compile(r"\$\([^)]*\)|`[^`]*`")
+SHELL_TEXT = re.compile(r"\b(?:bash|sh|zsh|pwsh|powershell)\b[^\n]*<<|<<[^\n]*\.(?:sh|ps1|bat|cmd)\b|\.(?:sh|ps1|bat|cmd)[\"']?\s*<<|"
+                        r"<<[^\n]*\|\s*(?:bash|sh|zsh|pwsh|powershell)\b", re.I)
+
+
+def kept(text):
+    return KEPT_FILE.search(text) or KEPT_FOLDER.search(text)
+
+
+def kept_runners(command, tool="Bash"):
+    if not kept(command) and not KEPT_ROOT.search(command):
+        return None
+    if tool != "PowerShell":
+        command = re.sub(r"\\\r?\n", " ", command)   # a line carried on
+    refusal = ("deny", "runner.txt holds the author's live website token, and looks at it have printed the token "
+                       "twice. Only `python scripts/runner-file.py list` (addresses, token set / empty) and "
+                       "`... remove <local address>` open it; `--folder <folder>` for another copy. Looking for the "
+                       "words in the repo: git grep (T-2200).")
+    # A heredoc is text about the file (a note, a commit message) unless a shell runs it, or a script that goes to the folder.
+    for m in HEREDOC.finditer(command):
+        line = command[command.rfind("\n", 0, m.start()) + 1:m.end()]
+        if kept(m.group(0)) and (SHELL_TEXT.search(line) or
+                                 re.search(r"\bpy(?:thon[\d.]*)?\b[^\n]*<<|<<[^\n]*\|\s*py", line) and re.search(ROAMING, line, re.I)):
+            return refusal
+    quoted = []
+
+    def keep(m):
+        quoted.append(m.group(0))
+        return "\x00%d\x00" % (len(quoted) - 1)
+    plain = HEREDOC.sub("", command)
+    masked = (PS_QUOTED if tool == "PowerShell" else QUOTED).sub(keep, plain)
+    # A listing is free when nothing else in the command could use what it lists.
+    alone = not re.search(r"\||\$\(|`", masked) and len(KEPT_FILE.findall(plain)) < 2 and len(re.findall(ROAMING, plain, re.I)) < 2
+    segments = [re.sub(r"\x00(\d+)\x00", lambda q: quoted[int(q.group(1))], seg).strip() for seg in SEGMENT.split(masked)]
+    rest = []
+    for text in segments:
+        if alone and KEPT_LOOK.match(text) or KEPT_WORDS.match(text):
+            if any(kept(m.group(0)) for m in SUBSTITUTED.finditer(text)):
+                return refusal
+        else:
+            rest.append(text)
+    # A search through the whole of %APPDATA% prints the line it finds.
+    if any(KEPT_GREP.match(t) for t in rest) and any(KEPT_ROOT.search(t) for t in rest):
+        return refusal
+    # Together: `cd <folder>` and `cat *` are two commands.
+    return refusal if kept("\n".join(rest)) else None
+
+
 def decide(payload, root=None, branch=None):
     """(decision, reason) or None. decision: deny | ask | warn."""
     tool = payload.get("tool_name", "")
@@ -226,7 +290,7 @@ def decide(payload, root=None, branch=None):
     if not command:
         return None
     cwd = payload.get("cwd")
-    return (github_api(command) or force_push(command, cwd, branch)
+    return (github_api(command) or force_push(command, cwd, branch) or kept_runners(command, tool)
             or wide_search(command, root) or ps_round_trip(command, tool))
 
 

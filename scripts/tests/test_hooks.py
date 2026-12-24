@@ -31,6 +31,85 @@ def decide(command, branch="feature"):
     return P.decide(bash(command), root=ROOT, branch=branch)
 
 
+class KeptRunners(unittest.TestCase):
+    def test_every_way_at_the_file_is_refused(self):
+        for cmd in (r"type %APPDATA%\ForestOverlay\runner.txt",
+                    'cat "$APPDATA/ForestOverlay/runner.txt"',
+                    "cut -d'|' -f2 \"$APPDATA/ForestOverlay/runner.txt\"",
+                    r"Get-Content $env:APPDATA\ForestOverlay\runner.txt | % { $_.Split('|')[1] }",
+                    r"$f = \"$env:APPDATA\ForestOverlay\runner.txt\"; Get-Content $f",
+                    'cd "$APPDATA/ForestOverlay" && awk -F"|" "{print $2}" runner.txt',
+                    "cd /c/Users/user/AppData/Roaming/ForestOverlay; cat *",
+                    'cp "$APPDATA/ForestOverlay/runner.txt" /tmp/x',
+                    r"Get-ChildItem $env:APPDATA\ForestOverlay | Get-Content",
+                    "python - <<'E'\nimport os\nprint(open(os.environ['APPDATA'] + '/ForestOverlay/runner.txt').read())\nE",
+                    "python -c \"print(open(r'C:\\Users\\user\\AppData\\Roaming\\ForestOverlay\\runner.txt').read())\"",
+                    'python scripts/runner-file.py list; cat "$APPDATA/ForestOverlay/runner.txt"',
+                    'cd "$APPDATA" && cat ForestOverlay/*',
+                    "bash <<'E'\ncat \"$APPDATA/ForestOverlay/runner.txt\"\nE",
+                    "cat > /tmp/x.sh <<'E'\ncut -d'|' -f2 \"$APPDATA/ForestOverlay/runner.txt\"\nE",
+                    r"Get-Content (Join-Path $env:APPDATA 'ForestOverlay\*')",
+                    "python - <<'E'\nimport os\nd = os.path.join(os.environ['APPDATA'], 'ForestOverlay')\n"
+                    "for f in os.listdir(d): print(open(os.path.join(d, f)).read())\nE",
+                    'grep -rn 8791 "$APPDATA"',
+                    'grep -rn 8791 "$APPDATA"/*',
+                    'cd "$APPDATA" && grep -rn 8791 ForestOverlay',
+                    'cd "$APPDATA" && grep -rn 8791 .',
+                    r"Select-String -Path $env:APPDATA\ForestOverlay\runner.txt -Pattern http",
+                    r"Select-String -LiteralPath runner.txt -Pattern http",
+                    r"Select-String -Path $env:APPDATA\ForestOverlay\* -Pattern http",
+                    'grep "$APPDATA/ForestOverlay/runner.txt" -e http',
+                    'ls "$(cat "$APPDATA/ForestOverlay/runner.txt")"',
+                    'ls "$(cat $APPDATA/ForestOverlay/runner.txt)"',
+                    'cat $(ls "$APPDATA/ForestOverlay/runner.txt")',
+                    'cat `ls "$APPDATA/ForestOverlay/runner.txt"`',
+                    'python scripts/bump.py 0.24.511 -f "$APPDATA/ForestOverlay/runner.txt"',
+                    "cat <<E | python -\nprint(open('$APPDATA/ForestOverlay/runner.txt').read())\nE",
+                    "cat <<E | bash\ncat $APPDATA/ForestOverlay/runner.txt\nE",
+                    'grep -n deter "$APPDATA/ForestOverlay/runner.txt"',
+                    'git diff --no-index /dev/null "$APPDATA/ForestOverlay/runner.txt"',
+                    'python scripts/tasks.py evidence T-2200 "$(cat "$APPDATA/ForestOverlay/runner.txt")"',
+                    'python scripts/tasks.py evidence T-2200 "$(cat $APPDATA/ForestOverlay/runner.txt)"'):
+            d = decide(cmd)
+            self.assertIsNotNone(d, cmd)
+            self.assertEqual("deny", d[0], cmd)
+            self.assertIn("scripts/runner-file.py list", d[1])
+
+    def test_powershell_quotes_and_line_ends(self):
+        file, folder = r"$env:APPDATA\ForestOverlay\runner.txt", "$env:APPDATA\\ForestOverlay\\"
+        ps = lambda c: P.decide({"tool_name": "PowerShell", "tool_input": {"command": c}, "cwd": "."}, root=ROOT)
+        for cmd in ("ls %s\nGet-Content %s" % (folder, file), 'ls "%s"; Get-Content "%s"' % (folder, file),
+                    "Get-Content " + file, "Get-Content (ls %s)" % folder, "(Get-Item %s) | gc" % file,
+                    "Select-String -Path %s -Pattern http" % file):
+            self.assertEqual("deny", (ps(cmd) or ("passed",))[0], cmd)
+        for cmd in ("ls " + folder, 'ls "%s"' % folder, 'python scripts\\runner-file.py list --folder "%s"' % folder.rstrip("\\")):
+            self.assertIsNone(ps(cmd), cmd)
+
+    def test_the_script_and_words_about_the_file_pass(self):
+        for cmd in ("python scripts/runner-file.py list",
+                    'python scripts/runner-file.py list --folder "$APPDATA/ForestOverlay"',
+                    "python scripts/runner-file.py remove http://127.0.0.1:8791",
+                    'git grep -n "runner.txt" -- docs',
+                    "git commit -F - <<'E'\nrunner.txt is read by the script only\nE",
+                    'python scripts/tasks.py evidence T-2200 "runner.txt listed; no token"',
+                    'ls -la "$APPDATA/ForestOverlay"',
+                    'python "scripts/runner-file.py" list --folder "$APPDATA/ForestOverlay"',
+                    'python -u scripts/runner-file.py list --folder "$APPDATA/ForestOverlay"',
+                    'python3.12 C:/x/scripts/runner-file.py list --folder "$APPDATA/ForestOverlay"',
+                    r"& python scripts\runner-file.py list --folder $env:APPDATA\ForestOverlay",
+                    'python scripts/tasks.py evidence T-2200 \\\n  "runner.txt listed"',
+                    'python scripts/bump.py 0.24.511 "Fixed: runner.txt is kept"',
+                    'cd "$APPDATA" && ls',
+                    'grep -n x "$HOME/AppData/LocalLow/SKS/a.log"',
+                    "dotnet test > /tmp/test-runner.txt; tail -5 /tmp/test-runner.txt",
+                    "git commit -F - <<'E'\nno copy of runner.txt, no open()\nE",
+                    'cp -r "$HOME/AppData/LocalLow/SKS/TheForest/0" /tmp/b && ls "$G/BepInEx/config/ForestOverlay"',
+                    'cat "$LOCALAPPDATA/x.log"; cat "$G/BepInEx/config/ForestOverlay/segments/a.txt"',
+                    'ls "$APPDATA"',
+                    "ls BepInEx/config/ForestOverlay && cat BepInEx/config/ForestOverlay/segments/my-segments.txt"):
+            self.assertIsNone(decide(cmd), cmd)
+
+
 class GithubApi(unittest.TestCase):
     def test_fetching_is_refused_with_the_rule(self):
         for cmd in ("curl -s https://api.github.com/repos/1deter/forest-speedrun-tool/releases/latest",

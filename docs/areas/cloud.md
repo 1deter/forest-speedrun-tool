@@ -157,7 +157,7 @@ being neglected", the redundant ones decided by a Fable second opinion,
 | `forest-dev`, `forest-site`, `forest-knowledge` | kept, optional | run thread, one at a time in the checkout (`forest-knowledge`: the bot is paused) |
 | Lints, `.githooks/pre-commit`, CI on the pull request | kept; ran (`session-start.py` turns the hooks on) | machine |
 | `prepush.py` (CI's steps before a push to main) | never runs: a thread never pushes main | `thread-check.py` names the same steps (`--plan`); CI on the pull request runs build.yml's; the site and bot suites are the thread's to run |
-| PreToolUse refusals (api.github.com, forced push, wide search) | kept | machine |
+| PreToolUse refusals (api.github.com, forced push, wide search, runner.txt) | kept | machine |
 | PreToolUse context cap (250k) | redundant: a thread compacts by itself and the coordinator starts the next | off in the cloud |
 | Stop hook | kept; its no-accept line **could not fire** (threads push as they go) | fixed: counts every commit of the branch in the cloud |
 | SessionStart report: git, tasks | kept (the short cloud report) | every thread |
