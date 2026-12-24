@@ -109,17 +109,6 @@ namespace ForestOverlay.Tests
         }
     }
 
-    public class WindowFitTests
-    {
-        [Fact]
-        public void SideBySide_OnlyWhenTheBodyIsWideEnough()
-        {
-            // A 16:9 screen (1366 wide) has room; a 4:3 one (1024) stacks the picked run under the board.
-            Assert.True(WindowRects.SideBySide(1366f - 72f));
-            Assert.False(WindowRects.SideBySide(1024f - 72f));
-        }
-    }
-
     public class SuggestedSpawnTests
     {
         private static RunCategory Cat(string difficulty, string spawn)

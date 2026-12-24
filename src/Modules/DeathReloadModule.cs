@@ -547,9 +547,6 @@ namespace ForestOverlay.Modules
             settings.Choice(this, SettingGroups.Deaths, 30, "deaths.boss", "Boss fight", Words(KeepReload), BossPicked, SetBoss).Off(ReloadRowsOff).Shown(Practice);
             settings.Choice(this, SettingGroups.Deaths, 40, "deaths.reload", "Reload", Words(InPlaceLoad), InPlacePicked, SetInPlace).Off(InPlaceOff).Shown(Practice);
             // The practice toggles (god mode, no blood, no stagger) are Settings > GAME's PLAYER (T-0781).
-            settings.Claim("deaths.ondeath", _choiceCfg);   // the search rows (T-0958)
-            settings.Claim("deaths.capture", _quickLoadCaptureCfg);
-            settings.Claim("deaths.boss", _quickLoadBossCfg);
         }
 
         private static string[] Words(GUIContent[] c)

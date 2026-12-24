@@ -103,6 +103,14 @@ namespace ForestOverlay.Modules
             DeclareViews(ctx.Settings);
             DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows that are this module's (T-0957)
 
+            // the command line's compare, before the timer's own four (T-2192)
+            ctx.Commands.Add(this, 130, ForestOverlay.Data.Feature.Timing, new CommandDef
+            {
+                Name = "compare", Does = "Compare your run to", Keywords = "comparison against splits delta runner", Examples = new[] { "compare best segments" },
+                Args = delegate { return new List<CommandArg> { CommandArg.Of("run", CompareNames) }; },
+                Run = CompareNamed,
+            });
+
             _timer = Host.Find<RunTimerModule>();
             // an item coming back to the hands after a restore is no item-change split (T-1340)
             if (_timer != null) _timer.HandsSettling = HandsSettlingNow;
@@ -217,6 +225,7 @@ namespace ForestOverlay.Modules
             map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
             map.Add("run.resultsWatch", KeyCode.F9, "Finish screen: watch the run", WatchFinishedRun);
             map.Add("run.replayCamera", KeyCode.None, "Replay camera", ToggleReplayCamera);
+            map.ForLine("run.resultsWatch", delegate { return _camOn || WatchLoading ? "a replay is on" : _results == null || _results.RunToWatch == null ? "no finished run on screen" : null; }, null);
             map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
             map.Registering = ForestOverlay.Data.Feature.Timing;
@@ -660,6 +669,36 @@ namespace ForestOverlay.Modules
             _cmpItems = new DropdownItem[KindItems.Length + _runnerItems.Length];
             System.Array.Copy(KindItems, _cmpItems, KindItems.Length);
             System.Array.Copy(_runnerItems, 0, _cmpItems, KindItems.Length, _runnerItems.Length);
+        }
+
+        // The Compare to list by name, the one picked marked as `set` marks its value.
+        private List<CommandValue> CompareNames()
+        {
+            if (!ReferenceEquals(_cmpItemsFor, _runnerItems)) BuildCompareItems();
+            List<CommandValue> l = new List<CommandValue>();
+            for (int i = 0; i < _cmpItems.Length; i++) l.Add(new CommandValue(_cmpItems[i].Text, i == ComparePicked ? "NOW" : ""));
+            return l;
+        }
+
+        private CommandOutcome CompareNamed(IList<string> a)
+        {
+            for (int i = 0; i < _cmpItems.Length; i++)
+            {
+                if (_cmpItems[i].Text != a[0]) continue;
+                PickCompare(i);
+                return CommandOutcome.Done("COMPARE TO", NoticeRules.Grey(_timer.ComparisonName()));
+            }
+            return CommandOutcome.Not("COMPARISON NOT CHANGED", "that runner is gone");
+        }
+
+        // The picked row of Compare to's list; -1 for one that is not in it.
+        private int ComparePicked
+        {
+            get
+            {
+                Reference kind = _timer.ReferenceKind;
+                return kind == Reference.Runner ? (_runnerPick >= 0 && _runnerPick < _runnerItems.Length ? 4 + _runnerPick : -1) : (int)kind < 4 ? (int)kind : -1;
+            }
         }
 
         // RUN LINES' band tick: a click, not per frame.

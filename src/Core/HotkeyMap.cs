@@ -54,6 +54,11 @@ namespace ForestOverlay.Core
             /// The ring is red (Abort run), else the accent yellow.
             public bool Red;
 
+            /// The command line's `do` (T-2192): why the action would do nothing now, for a key that is
+            /// silent then (null: it can, or says it itself), and what to run in place of Action (null: Action).
+            public Func<string> NotNow;
+            public Action Typed;
+
             // The parsed entry, redone only when its text changes (by reference).
             private string _parsedFrom;
             private KeyCode _key, _held;
@@ -176,6 +181,18 @@ namespace ForestOverlay.Core
         private int _noRestartFrame = -10;
 
         public void HoldRestarts() { _noRestartFrame = Time.frameCount; }
+
+        /// A replay shows, or its start loads: what restarts waits.
+        public bool RestartsHeld { get { return Time.frameCount - _noRestartFrame <= 1; } }
+
+        /// What the command line's `do` needs besides the key's action (Binding.NotNow, Typed).
+        public void ForLine(string id, Func<string> notNow, Action typed)
+        {
+            Binding b = Find(id);
+            if (b == null) return;
+            b.NotNow = notNow;
+            b.Typed = typed;
+        }
 
         // The key a rebind just consumed. IMGUI delivers the KeyDown event
         // during OnGUI, which runs AFTER Update - so without this, the very
@@ -412,7 +429,7 @@ namespace ForestOverlay.Core
             FillKeys(KeyModes.Global);
             for (int m = 0; m < KeyModes.Count; m++) _modeOpen[m] = ModeOpen(m);
             float dt = Time.unscaledDeltaTime;
-            bool noRestart = Time.frameCount - _noRestartFrame <= 1;
+            bool noRestart = RestartsHeld;
             for (int i = 0; i < _bindings.Count; i++)
             {
                 Binding b = _bindings[i];

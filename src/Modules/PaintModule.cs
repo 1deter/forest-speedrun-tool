@@ -102,6 +102,7 @@ namespace ForestOverlay.Modules
             map.Add("paint.paint", KeyCode.Mouse3, "Paint (hold)", Nothing);
             map.Add("paint.erase", KeyCode.Mouse4, "Erase paint (hold)", Nothing);
             map.Add("paint.undo", KeyCode.X, "Undo the last paint stroke", UndoKey);
+            map.ForLine("paint.undo", delegate { return Active ? null : NoticeRules.LoadGameFirst; }, Undo);   // no aiming needed
             for (int i = 0; i < map.Bindings.Count; i++)
             {
                 HotkeyMap.Binding b = map.Bindings[i];
@@ -467,7 +468,6 @@ namespace ForestOverlay.Modules
         {
             settings.Part(this, SettingGroups.PaintKeys, 10, "paint.keys", DrawKeyRows).Shown(HasSettings);
             settings.Part(this, SettingGroups.Brush, 10, "paint.colour", DrawColourRow);
-            settings.Claim("paint.size", _sizeCfg);   // its search row (T-0958)
             settings.Slider(this, SettingGroups.Brush, 20, "paint.size", "Size, cm", SizeCm, SetSizeCm,
                             PaintSet.MinSize * 100f, 50f, PaintSet.MaxSize * 100f, 1f, 0, null)
                     .Rows(MenuRows.PageRow.WithSlider(MenuRows.SliderMockW));

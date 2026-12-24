@@ -1253,10 +1253,13 @@ namespace ForestOverlay.Modules
         private bool SaveKeyTyping { get { return _finding || MenuRows.KitTyping || MenuRows.TypingNow || GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen; } }
 
         /// Saves where you stand as a new entry and selects it.
-        private void QuickSaveSpot()
+        private void QuickSaveSpot() { SaveSpotHere(""); }
+
+        /// `name` "": the time of day. The spot, or null with no game loaded; `_status` says when its file was not written.
+        private Segment SaveSpotHere(string name)
         {
-            Segment s = NewFromHere("spot " + DateTime.Now.ToString("HH:mm:ss"));
-            if (s == null) return;
+            Segment s = NewFromHere(name.Length > 0 ? name : "spot " + DateTime.Now.ToString("HH:mm:ss"));
+            if (s == null) return null;
 
             _library.Add(s);
             _selected = s;
@@ -1268,6 +1271,7 @@ namespace ForestOverlay.Modules
             // memory would vanish on the next reload.
             // the new row in the list says it; only a failure is said (T-1068)
             _status = WriteFile(s.SourceFile) ? "" : SpotNotSaved;
+            return s;
         }
 
         private Segment NewFromHere(string name)

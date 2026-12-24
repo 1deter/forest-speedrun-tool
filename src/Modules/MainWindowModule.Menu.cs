@@ -30,9 +30,6 @@ namespace ForestOverlay.Modules
         private bool _multiplayer;
         private int _mpFrame;
 
-        /// True while the fullscreen menu is the open window's look.
-        public bool FullscreenMenu { get { return PanelOpen && _fullscreenNow; } }
-
         // Opening: F2 and the per-feature hotkeys pause the game first, so the menu is a real pause
         // (single player; multiplayer keeps time running and the title row says so).
         private void OpenWindow()
@@ -384,7 +381,7 @@ namespace ForestOverlay.Modules
                 }
 
                 // --- the tab's area; a tab taller than it scrolls inside it (the tabs' own scroll views) ---
-                // A tab that insets its own content by the old window's padding is pulled onto the one left edge (T-0628).
+                // A tab that insets its own content is pulled onto the one left edge (T-0628).
                 float inset = tabs[_active].MenuInset;
                 float bodyTop = tabs[_active].MenuBodyTop;
                 Rect body = new Rect(L - inset, MenuFrame.ContentTop + bodyTop, cw + inset, MenuFrame.ContentHeight - bodyTop);

@@ -203,12 +203,19 @@ namespace ForestOverlay.Core
         /// row to light (Ctx.Lit). Called before the tab opens; a tab with no pages ignores it.
         public virtual void ShowTarget(int page, string row) { }
 
+        /// The pages the command line's `open` offers after the tab's own name ("settings keys", T-2192),
+        /// in small letters, null in the place of one that is not there now; null for a tab with none.
+        public virtual string[] PageNames() { return null; }
+
+        /// Goes to PageNames()[page]. Called before the tab opens.
+        public virtual void ShowPage(int page) { }
+
         /// The fullscreen menu's footer for this tab, on BACK's line at the right
         /// (the Runs tab's two switches). `area` is the line's rectangle in menu units.
         public virtual void DrawMenuFooter(Rect area) { }
 
-        /// Units this tab insets its own content from its area's left edge (the old window's
-        /// padding); the fullscreen menu shifts the area left by it so every tab starts on the
+        /// Units this tab insets its own content from its area's left edge; the
+        /// fullscreen menu shifts the area left by it so every tab starts on the
         /// one 72-unit edge.
         public virtual float MenuInset { get { return 0f; } }
 

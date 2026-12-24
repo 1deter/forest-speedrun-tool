@@ -96,6 +96,9 @@ namespace ForestOverlay.Core
         /// they mean all of it.
         public bool UiVisible = true;
 
+        /// The frame a window's opening showed the hidden UI again.
+        public int ShownForWindowFrame { get; private set; }
+
         /// Practice-only. Uses the game's own FirstPersonCharacter.Locked,
         /// because Time.timeScale is re-asserted by the game every frame
         /// and an external write to it does nothing. Also switches the
@@ -731,6 +734,7 @@ namespace ForestOverlay.Core
             if (m.PanelOpen && !UiVisible)
             {
                 UiVisible = true;
+                ShownForWindowFrame = Time.frameCount;
                 _ctx.Log.LogInfo("UI shown again: a window was opened while all UI was hidden.");
             }
 

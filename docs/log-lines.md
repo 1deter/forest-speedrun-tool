@@ -309,6 +309,7 @@ Written by CommandSet.cs, CommandLineModule.Own.cs, CommandLineModule.cs; info /
 - warning `Command line: <OwnCommands.FileName> not written: <ex.Message>`
 - info `Command line: <_own.Names.Count> named, <_keys.Count> on keys<..>`
 - info `Command line: <..><line><..>`
+- error `Command line: do <b.Id> threw: <ex>`
 - info `Command line: opened.`
 
 ## `Community`
@@ -2929,7 +2930,6 @@ Meaning: A runner action on the run file's Runs tab (T-0545): the board filter t
 Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.cs, RunsTabModule.SpawnMap.cs, RunsTabModule.cs; info / warning.
 
 - info `Runs tab: <..> shown - <..>.`
-- info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: board filter - <view> (<cat.Id>).`
 - info `Runs tab: board run picked - <..>, <..> (<b.CategoryId>).`
 - warning `Runs tab: speedrun.com link refused - <url>.`

@@ -347,7 +347,6 @@ namespace ForestOverlay.Modules
         private void DeclareSettings(SettingsRegistry settings)
         {
             settings.BandNote(this, SettingGroups.World, WorldNote);
-            settings.Claim("game.fastbuild", _fastBuildCfg);   // its search row (T-0958)
             settings.Tick(this, SettingGroups.World, 10, "game.fastbuild", "Fast building", FastBuildShown, FlipFastBuild)
                     .Off(FastBuildHeld)
                     .NoteWhen(FastBuildNote);

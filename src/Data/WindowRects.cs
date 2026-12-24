@@ -15,12 +15,6 @@ namespace ForestOverlay.Data
     /// editing wins over the question, the question over the normal window.
     public sealed class WindowRects
     {
-        /// The Runs tab's body width from which the board and the picked run
-        /// sit side by side; narrower, the picked run goes under the board.
-        public const float SideBySideMin = 1000f;
-
-        public static bool SideBySide(float bodyWidth) { return bodyWidth >= SideBySideMin; }
-
         private WinRect _normal, _edit, _ask;
         private bool _editPlaced, _askPlaced;
         private WindowMode _now = WindowMode.Normal;

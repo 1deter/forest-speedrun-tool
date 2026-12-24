@@ -76,9 +76,8 @@ namespace ForestOverlay.Modules
             MenuRows.RowLine(x, y, w);
             MenuRows.Text(new Rect(x, y, w * 0.4f, k.H), CompareText, k.Label, TextAnchor.MiddleLeft, _cmpDd.LabelTint(MenuRows.White), false);
             Reference kind = _timer.ReferenceKind;
-            int cmpAt = kind == Reference.Runner ? (_runnerPick >= 0 && _runnerPick < _runnerItems.Length ? 4 + _runnerPick : -1) : (int)kind < 4 ? (int)kind : -1;
             _cmpDd.DimEmpty = kind == Reference.Runner;   // a runner no longer on the board: the stored name, grey
-            int picked = _cmpDd.Draw(new Rect(x, y, w, k.H), cmpAt,
+            int picked = _cmpDd.Draw(new Rect(x, y, w, k.H), ComparePicked,
                                      kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : kind == Reference.Runner ? _runnerPickName ?? "" : "");
             if (picked >= 0) PickCompare(picked);
             y += _cmpDd.Height;

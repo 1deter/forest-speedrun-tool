@@ -292,7 +292,6 @@ namespace ForestOverlay.Modules
                 "After an in-place restore, enemies as after a load: the game's own family setup respawns enemies " +
                 "killed since the capture (where the game places them, not exactly where they stood), and dead " +
                 "bodies left since the capture are cleared. Nothing is spawned when the game has enemies off.");
-            ctx.Settings.Claim("game.enemies", _respawnEnemies);   // its search row (T-0958)
         }
 
         public override void Shutdown()

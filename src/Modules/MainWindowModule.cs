@@ -29,7 +29,6 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
-        private const float Pad = 8f;
 
         public override string Id { get { return "mainwindow"; } }
         public override string DisplayName { get { return "ForestOverlay"; } }
@@ -119,13 +118,6 @@ namespace ForestOverlay.Modules
         // relative to the screen at every resolution. Drawn in pixels
         // through WinPx (T-0360), never under a scaled matrix.
         private float _f = 1f;
-
-        /// True when the window's tab body is wide enough for the Runs tab's
-        /// side-by-side layout (board | picked run); false: stack them.
-        public bool RunsSideBySide
-        {
-            get { return WindowRects.SideBySide(_windowRect.width - Pad * 2f); }
-        }
 
         public bool IsShowing(OverlayModule module)
         {
