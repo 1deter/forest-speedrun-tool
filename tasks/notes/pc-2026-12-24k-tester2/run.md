@@ -2,7 +2,7 @@
 
 f3e457d8e, Dev build (calls itself v0.24.503), copy 2, build id 12345678, slot 5. Uploads off, keys empty. Goes on from `pc-2026-12-24j-tester2/run.md`. Files: `C:\ForestCopies\t63`.
 
-**Every way out of a replay below was the module's `ToggleReplayCamera`, not a real ESC**: `alone` is refused while another tester holds a game lock.
+**Every way out of a replay below was the module's `ToggleReplayCamera`, not a real ESC**, but one: `alone` is refused while another tester holds a game lock. **The real key, 10:20 UTC: PASS** (`resc.py`, run E): in the bush at 40.5 s, the body burning, one ESC: replay off, at 650, 95.05, -693, no flame object, blood 0, the own pause menu not open, time scale 1, no exception.
 
 ## T-2252 3, 4 and T-2251 1 to 4: PASS (run `e2e-hitC3`)
 
@@ -36,10 +36,13 @@ WATCH by `/ watch e2e seamE` 0.6 s after RESTART (Take), every time.
 
 In the esc case the first leave (with all the jumps) was at 44.6 s, after the flames were out; it was done again at 39 s.
 
-## Left, in this order
+## Left, in this order (nothing of these begun)
 
-1. I-1206 part B (`I-1206-answers.md` here has part A), first when the game may start again.
-2. Not blocking: questions 15 and 16 of `I-1196-questions.md`; the three on the house's size (end of `T-2252.md`); T-2153 3's rest and 8.
+1. **I-1206 part B**, B1 to B4 of `I-1206-questions.md` (ba46d44b5); part A is in `I-1206-answers.md` here. The enemies thread waits for it. The crow sat at 649.889, 93.358, -691.565.
+2. **Questions 15 and 16** of `I-1196-questions.md`, and the three on the house's size (end of `T-2252.md`). The menus thread waits for the numbers.
+3. **T-2153** 3's rest (half and double pace, a pause while walking inside a bush), and 8.
+
+Real input: `bash al.sh resc.py`; `sendinput.py` brings the game to the front itself.
 
 ## Set up again
 
