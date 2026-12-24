@@ -20,7 +20,7 @@ namespace ForestOverlay.Game
     // about 7 s, on an animal it goes with the marker. So "burning" for a
     // replay is "a marker's spawnedPrefab exists", and a copy (PC 2026-12-24:
     // burning cannibals had no flames in the replay) gets an instance of the
-    // same `go` under its own marker.
+    // same `go` at its own marker's place.
     //
     // This file is the recorder's half (the run file). The copy's flames are
     // Game/ActorFlames (the practice file).

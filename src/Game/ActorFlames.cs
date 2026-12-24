@@ -10,7 +10,7 @@ namespace ForestOverlay.Game
     //
     // A copy's flame is an instance of the game's own flame prefab (the
     // `go` of the fire marker's spawner, read from the copy before its
-    // scripts are stripped) under the copy's own marker. It runs none of
+    // scripts are stripped) at the place of the copy's own marker. It runs none of
     // the game's scripts: it is instantiated under an inactive holder (no
     // Awake) and stripped there like a copy (ArmsReplica.Strip: scripts,
     // colliders, bodies, sound sources go), then put under the copy's top

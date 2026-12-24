@@ -148,10 +148,10 @@ namespace ForestOverlay.Game
                     _look[i] = ActorLookParts.Parse(look);
                 }
                 r.Dress(look, _look[i]);
-                r.Burn(a.BurningAt(t));
                 float yaw;
                 a.Anim.YawAtTime(t, out yaw);
                 r.Place(p, yaw);
+                r.Burn(a.BurningAt(t));   // after the copy is placed: a flame is made where the copy now is
                 _dist[i] = (p - viewer).sqrMagnitude;
             }
 
@@ -168,6 +168,8 @@ namespace ForestOverlay.Game
                 Pose(_turn, t);
                 break;
             }
+            // Flames go to their markers once the bones are posed.
+            for (int i = 0; i < n; i++) if (_shown[i] && _on[i] != null) _on[i].FollowFlames();
         }
 
         private void Pose(int i, float t)

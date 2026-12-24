@@ -330,7 +330,7 @@ namespace ForestOverlay.Game
         private bool _burning;
 
         /// Flames on the copy, as the run's actor had them at this moment: the game's own flame
-        /// object at each of the body's fire markers, its scripts off (ActorFlames).
+        /// object at the place of each of the body's fire markers, stripped of its scripts (ActorFlames).
         public void Burn(bool on)
         {
             if (_fire == null) return;
@@ -340,6 +340,12 @@ namespace ForestOverlay.Game
                 ActorFlames.Set(_fire, on, Holder != null ? Holder.transform : null);
             }
             if (on) ActorFlames.Follow(_fire);
+        }
+
+        /// Once the copy's bones are posed this frame: its flames go to their markers.
+        public void FollowFlames()
+        {
+            if (_burning && _fire != null) ActorFlames.Follow(_fire);
         }
 
         public void Destroy()
