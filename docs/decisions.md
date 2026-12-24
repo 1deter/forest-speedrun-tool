@@ -3099,6 +3099,10 @@ his to overturn.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
     live animals, the enemies' FMOD sounds while hidden (not listened to
     yet), a hit by the player on a hidden one (its colliders are off).
+    Live animals were tried and taken out before a release (T-2331, PC
+    2026-12-24): with their renderers off for every camera's cull the game
+    counts them as off screen, and those over 10 m away behind the body
+    have their animator switched off and stand still.
   First game run (9fe335e2): unseen for the first 1.4 s, then every
   freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
   *field* in the game's PlayMaker 1.6.0.0, and the code asked for a
