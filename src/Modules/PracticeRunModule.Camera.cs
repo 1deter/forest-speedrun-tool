@@ -327,6 +327,7 @@ namespace ForestOverlay.Modules
             // The game's own actions do nothing while the replay shows (T-1102); not under the
             // pause menu, whose buttons the game reads the same way.
             if (!MenuClose.PauseMenuOpen()) ReplayButtons.Hold(Ctx.Log, OverlayPlugin.PluginGuid);
+            else DrawTarget.CoveredFrame = Time.frameCount;   // nothing of ours in the world under it (T-2030)
 
             if (Host != null) Host.Hotkeys.HoldRestarts();
             bool panel = Host != null && Host.AnyPanelOpen();

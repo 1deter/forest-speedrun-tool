@@ -106,6 +106,7 @@ namespace ForestOverlay.Data
     //
     // The last card is the game's pause menu (T-1670), its options pages too. The game draws it in
     // panels that slide and fade by themselves, so its pieces have the colour they were seen in.
+    // The text of the ghost tint's box there is its swatch's colour (OptionRows.SwatchText, T-2030).
     // ------------------------------------------------------------------
     public sealed class UiTrack
     {

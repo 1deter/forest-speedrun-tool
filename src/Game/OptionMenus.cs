@@ -770,6 +770,37 @@ namespace ForestOverlay.Game
             return game;
         }
 
+        /// The colour of the tint row's two cubes, which no interface piece shows, as text for that row's box
+        /// (OptionRows.SwatchText); null for any other piece, and while they are not drawn.
+        public static string SwatchOf(Component box)
+        {
+            for (int i = 0; i < Rows.Count; i++)
+            {
+                Row r = Rows[i];
+                if (!r.Swatch || r.Holder == null || !ReferenceEquals(r.Box, box)) continue;
+                for (int j = 0; j < 2; j++)
+                {
+                    if (_seenOn[j] == null || !_seenOn[j].transform.IsChildOf(r.Holder))
+                    {
+                        Transform t = r.Holder.Find(j == 0 ? "Cube" : "Cube (1)");
+                        _seenOn[j] = t == null ? null : t.GetComponent<Renderer>();
+                    }
+                    if (_seenOn[j] == null || !_seenOn[j].enabled || !_seenOn[j].gameObject.activeInHierarchy) return null;
+                }
+                Material full = _seenOn[0].sharedMaterial, faint = _seenOn[1].sharedMaterial;   // never .material (TintPictures)
+                if (full == null || faint == null || !full.HasProperty(TintId) || !faint.HasProperty(TintId)) return null;
+                Color c = full.GetColor(TintId);
+                c.a = faint.GetColor(TintId).a;
+                if (_seenText == null || c != _seenColour) { _seenColour = c; _seenText = OptionRows.SwatchText(c.r, c.g, c.b, c.a); }
+                return _seenText;
+            }
+            return null;
+        }
+
+        private static readonly Renderer[] _seenOn = new Renderer[2];
+        private static Color _seenColour;
+        private static string _seenText;
+
         private static bool _backOnSaid;
         private static string _valuePaths = "";
 

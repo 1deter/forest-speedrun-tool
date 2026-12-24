@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1861 log calls.
+347 prefixes from 1862 log calls.
 
 ## `ActionRecorder`
 
@@ -2402,6 +2402,7 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunT
 - warning `Replay cards: <..> not shown, a copy failed: <..>: <e.Message>`
 - warning `Replay cards: not shown, not found in the game: its interface.`
 - warning `Replay cards: the game has no '<kind>' here, the runner's are not shown.`
+- warning `Replay cards: the ghost building tint's swatch is not shown, <none>.`
 - info `Replay cards: the pause menu's options pages were not found.`
 - warning `Replay cards: the pause menu's panels may lie in the wrong order.`
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
