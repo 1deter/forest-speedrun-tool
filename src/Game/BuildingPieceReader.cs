@@ -10,8 +10,8 @@ namespace ForestOverlay.Game
     // Walls, fences, floors, roofs, stairs, docks, foundations: the game
     // lays their logs out from the points the player set, each a copy of a
     // log prefab, so no model of them exists (T-0972). Read here into a run's
-    // record (Read), and found again for its replay by the meshes' names
-    // (PieceMeshes).
+    // record (PieceReading), and found again for its replay by the meshes'
+    // names (Game/PieceMeshes, practice file).
     //
     // IL (2026-12-22, TheForest.Buildings.Creation): the *Architect classes
     // make them in CreateStructure(bool isRepair), one frame after the
@@ -41,29 +41,50 @@ namespace ForestOverlay.Game
 
         public const string Namespace = "TheForest.Buildings.Creation.";
 
-        /// Every mesh shown under `root`, in the frame of `p` / `rotation`.
-        /// False (and nothing in `into`) when there is none or too many.
-        public static bool Read(Transform root, Vector3 p, Quaternion rotation, BuildingPieces into)
-        {
-            into.Clear();
-            Matrix4x4 toLocal = Matrix4x4.TRS(p, rotation, Vector3.one).inverse;
-            HashSet<Renderer> far = FarLevels(root.gameObject);
-            MeshRenderer[] rs = root.GetComponentsInChildren<MeshRenderer>(false);
-            for (int i = 0; i < rs.Length; i++)
-            {
-                if (!rs[i].enabled || far.Contains(rs[i])) continue;
-                MeshFilter f = rs[i].GetComponent<MeshFilter>();
-                if (f == null || f.sharedMesh == null || Marker(rs[i].transform, root)) continue;
-                Vector3 at, euler, s;
-                if (!HungReader.Local(toLocal * rs[i].transform.localToWorldMatrix, out at, out euler, out s)) continue;
-                if (into.Add(f.sharedMesh.name, at, euler, s)) continue;
-                if (into.Items.Count >= BuildingPieces.Max) { into.Clear(); return false; }
-            }
-            return into.Items.Count > 0;
-        }
-
         /// What a LODGroup shows from afar only (the run file's Game/HungReader needs it too).
         public static HashSet<Renderer> FarLevels(GameObject go) { return HungReader.FarLevels(go); }
+    }
+
+    /// The logs under a building, some a frame: 300 at once would be felt (T-2328, no reading in a run takes 1 ms).
+    public sealed class PieceReading
+    {
+        /// Whole once Step says so; empty when there was none, or too many.
+        public readonly BuildingPieces Read = new BuildingPieces();
+
+        private readonly Transform _root;
+        private readonly Matrix4x4 _toLocal;
+        private readonly HashSet<Renderer> _far;
+        private readonly MeshRenderer[] _all;
+        private int _at;
+
+        /// Every mesh shown under `root`, in the frame of `p` / `rotation`.
+        public PieceReading(Transform root, Vector3 p, Quaternion rotation)
+        {
+            _root = root;
+            _toLocal = Matrix4x4.TRS(p, rotation, Vector3.one).inverse;
+            _far = BuildingPieceReader.FarLevels(root.gameObject);
+            _all = root.GetComponentsInChildren<MeshRenderer>(false);
+        }
+
+        /// Looks at up to `left` more meshes; true when there is nothing more to do.
+        public bool Step(ref int left)
+        {
+            if (_root == null) { Read.Clear(); return true; }
+            for (; _at < _all.Length; _at++)
+            {
+                if (left-- <= 0) return false;
+                MeshRenderer r = _all[_at];
+                if (r == null || !r.enabled || _far.Contains(r)) continue;
+                MeshFilter f = r.GetComponent<MeshFilter>();
+                Mesh mesh = f != null ? f.sharedMesh : null;
+                if (mesh == null || Marker(r.transform, _root)) continue;
+                Vector3 at, euler, s;
+                if (!HungReader.Local(_toLocal * r.transform.localToWorldMatrix, out at, out euler, out s)) continue;
+                if (Read.Add(mesh.name, at, euler, s)) continue;
+                if (Read.Items.Count >= BuildingPieces.Max) { Read.Clear(); return true; }
+            }
+            return true;
+        }
 
         // A blueprint's own markers: the ring to build at, "last built here".
         private static bool Marker(Transform t, Transform root)
@@ -71,121 +92,6 @@ namespace ForestOverlay.Game
             for (; t != null && t != root; t = t.parent)
                 if (t.name == "Trigger" || t.name == "LastBuiltLocation") return true;
             return false;
-        }
-    }
-
-    /// Mesh name -> the game's mesh and materials, over everything the game
-    /// builds with: the finished buildings and the log prefabs their scripts
-    /// hold. Read once per loaded game, when a replay first needs it.
-    public static class PieceMeshes
-    {
-        public sealed class Entry
-        {
-            public Mesh Mesh;
-            public Material[] Materials;
-        }
-
-        private static Dictionary<string, Entry> _index;
-        private static object _indexFor;
-        private static readonly Dictionary<Type, List<FieldInfo>> Fields = new Dictionary<Type, List<FieldInfo>>();
-
-        /// Null while no game is loaded.
-        public static Dictionary<string, Entry> Index()
-        {
-            object prefabs = BuildingPrefabs.Instance();
-            if (prefabs == null) return null;
-            if (_index != null && ReferenceEquals(_indexFor, prefabs)) return _index;
-            Dictionary<string, Entry> index = new Dictionary<string, Entry>();
-            HashSet<int> seen = new HashSet<int>();
-            Queue<GameObject> next = new Queue<GameObject>();
-
-            // The finished ones first: the first mesh of a name wins, and a
-            // blueprint's has the blueprint's material.
-            List<GameObject> built = new List<GameObject>(), ghosts = new List<GameObject>();
-            BuildingPrefabs.All(built, ghosts);
-            for (int i = 0; i < built.Count; i++) next.Enqueue(built[i]);
-            Walk(next, seen, index);
-            List<GameObject> late = new List<GameObject>();
-            List<FieldInfo> own = FieldsOf(prefabs.GetType());
-            for (int i = 0; i < own.Count; i++)
-            {
-                List<GameObject> into = own[i].Name.IndexOf("Ghost", StringComparison.Ordinal) >= 0 ? late : null;
-                Gather(own[i].GetValue(prefabs), into, next);
-            }
-            Walk(next, seen, index);
-            for (int i = 0; i < late.Count; i++) next.Enqueue(late[i]);
-            for (int i = 0; i < ghosts.Count; i++) next.Enqueue(ghosts[i]);
-            Walk(next, seen, index);
-            _index = index;
-            _indexFor = prefabs;
-            return index;
-        }
-
-        private static void Walk(Queue<GameObject> next, HashSet<int> seen, Dictionary<string, Entry> index)
-        {
-            while (next.Count > 0)
-            {
-                GameObject go = next.Dequeue();
-                if (go == null || !seen.Add(go.GetInstanceID())) continue;
-                MeshFilter[] fs = go.GetComponentsInChildren<MeshFilter>(true);
-                for (int i = 0; i < fs.Length; i++)
-                {
-                    if (fs[i].sharedMesh == null) continue;
-                    string name = fs[i].sharedMesh.name;
-                    MeshRenderer r = fs[i].GetComponent<MeshRenderer>();
-                    if (r == null || string.IsNullOrEmpty(name) || index.ContainsKey(name)) continue;
-                    Material[] mats = r.sharedMaterials;
-                    if (mats.Length == 0 || mats[0] == null) continue;
-                    Entry e = new Entry();
-                    e.Mesh = fs[i].sharedMesh;
-                    e.Materials = mats;
-                    index[name] = e;
-                }
-                MonoBehaviour[] ms = go.GetComponentsInChildren<MonoBehaviour>(true);
-                for (int i = 0; i < ms.Length; i++)
-                {
-                    if (ms[i] == null) continue;
-                    Type t = ms[i].GetType();
-                    if (t.Namespace == null || !t.Namespace.StartsWith("TheForest.Buildings", StringComparison.Ordinal)) continue;
-                    List<FieldInfo> f = FieldsOf(t);
-                    for (int k = 0; k < f.Count; k++) Gather(f[k].GetValue(ms[i]), null, next);
-                }
-            }
-        }
-
-        /// The prefabs a field holds: into `list`, or the queue without one.
-        private static void Gather(object value, List<GameObject> list, Queue<GameObject> next)
-        {
-            Array many = value as Array;
-            if (many != null)
-            {
-                for (int i = 0; i < many.Length; i++) Gather(many.GetValue(i), list, next);
-                return;
-            }
-            GameObject g = value as GameObject;
-            Component c = value as Component;
-            if (g == null && c != null) g = c.gameObject;
-            if (g == null) return;
-            if (list != null) list.Add(g); else next.Enqueue(g);
-        }
-
-        // The fields that can hold a prefab, base classes included.
-        private static List<FieldInfo> FieldsOf(Type t)
-        {
-            List<FieldInfo> found;
-            if (Fields.TryGetValue(t, out found)) return found;
-            found = new List<FieldInfo>();
-            for (Type b = t; b != null && b != typeof(MonoBehaviour) && b != typeof(object); b = b.BaseType)
-            {
-                FieldInfo[] fs = b.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-                for (int i = 0; i < fs.Length; i++)
-                {
-                    Type ft = fs[i].FieldType.IsArray ? fs[i].FieldType.GetElementType() : fs[i].FieldType;
-                    if (typeof(GameObject).IsAssignableFrom(ft) || typeof(Component).IsAssignableFrom(ft)) found.Add(fs[i]);
-                }
-            }
-            Fields[t] = found;
-            return found;
         }
     }
 }

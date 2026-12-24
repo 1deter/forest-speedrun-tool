@@ -207,6 +207,7 @@ namespace ForestOverlay.Modules
             InitRunner(ctx);
             InitActors(ctx);
             InitWorld(ctx);
+            InitBuildings(ctx);
         }
 
         public override void Shutdown()
@@ -214,6 +215,7 @@ namespace ForestOverlay.Modules
             ItemCounter.Uninstall();
             ShutdownActors();
             ShutdownWorld();
+            ShutdownBuildings();
             Store.SwapReady();
             RecordUnfinished("the game closed");
         }
@@ -635,6 +637,7 @@ namespace ForestOverlay.Modules
             TickActors();
             TickSounds();
             TickWorld();
+            TickBuildings();
             Asked("what happened");
             PackLive();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
@@ -832,6 +835,7 @@ namespace ForestOverlay.Modules
                 Started = Store.SetStarted(Segment.Id, Started);
             }
             _marks.Start();
+            BuildWatch.RunBegan();
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
             if (_upload != null && !_l.NotRunnersRun && _upload.PerfStarting(false)) Ctx.Perf.Start(_perfSampler, SplitRows);
@@ -1025,6 +1029,7 @@ namespace ForestOverlay.Modules
             LogRunner(done);
             LogActors(done);
             LogWorld(done);
+            LogBuildings(done);
             FinishStep("header and performance");
             Attempts.Add(done);
             PlayedFinished += done.Duration;

@@ -155,15 +155,15 @@ unknown lines, old runs parse with empty tracks; tested in
   2,000 a run, deaths and pauses beyond that too.
 - `b|t|state|kind|x|y|z|rx|ry|rz|cx|cy|cz|sx|sy|sz` - a blueprint placed
   or a structure finished: place, rotation, and its box in its own frame
-  from the blueprint's meshes (`Game/BuildWatch`, read-only prefixes on
+  from the blueprint's meshes (`Game/BuildWatch`, in the run file since T-2328, read-only prefixes on
   `Create.ClearReferences` and `Craft_Structure.Build`; game-notes *A
   blueprint placed / a structure finished*), else a default box per kind
-  (`ReplayMarks.DefaultSize`). At most 500 a run. One `Replay:` log line
+  (`BuildingBox.DefaultSize`). At most 500 a run. One `Replay:` log line
   per structure.
 - `bp|mesh|x,y,z,rx,ry,rz[,s | ,sx,sy,sz]|...` after a `b|` line - the logs
   of a wall, floor, roof, fence, stairs, dock or foundation, in the
   building's own frame, by the name of the game's mesh (`Data/BuildingPieces`,
-  `Game/BuildingPieceReader`, T-0972): about 30 bytes a log, at most 300 a
+  `Game/BuildingPieceReader`, T-0972; read some a frame, from the frame after they are laid): about 30 bytes a log, at most 300 a
   building and 6,000 a run. A placed wall is one `b|` line per piece the
   game splits it into (before T-0972: one default box at the cursor, which
   a replay now drops when a piece near it is finished).

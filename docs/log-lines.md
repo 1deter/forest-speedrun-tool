@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-349 prefixes from 1876 log calls.
+349 prefixes from 1877 log calls.
 
 ## `ActionRecorder`
 
@@ -2329,7 +2329,7 @@ Written by BreakWatch.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs;
 ## `Replay buildings`
 
 Meaning: Building capture for replays: installed or why not.
-Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.World.cs; info / warning.
+Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.Buildings.cs, RunTimerModule.World.cs; info / warning.
 
 - info `Replay buildings: <Status>.`
 - info `Replay buildings: <things> of the run's <_things.Length> building(s) with <_shown.Length> mesh(es) made in <..> ms, <_own.Count> that stand here are not drawn meanwhile.`
@@ -2339,6 +2339,7 @@ Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.World.cs;
 - info `Replay buildings: ready for a run in <..> ms.`
 - warning `Replay buildings: the rest of the run goes without, <..>: <e.Message>`
 - warning `Replay buildings: the run holds no more changes of them, from <..> s on they stand as they were.`
+- info `Replay buildings: <done.Buildings.Count> placed or finished in the run; reading them took <..> ms at the most in a frame.`
 - info `Replay buildings: the run recorded <done.Scene.Things.Count> building(s), <done.Scene.Pieces.Count> mesh(es), <done.Scene.Keys.Count> change(s).`
 
 ## `Replay camera`
