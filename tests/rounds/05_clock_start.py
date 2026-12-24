@@ -277,7 +277,7 @@ def load_wait(r, sid):
 
 def lighter(r):
     f, g = first(r), r.g
-    r.cheats(NoEnemies=False)   # on, with enemies in the state, the world would not wait (pc-2026-12-23-tester-1bl)
+    r.cheats(GodMode=True, NoEnemies=False)   # step 4's cannibals are still about; NoEnemies on, with enemies in the state, the world would not wait (pc-2026-12-23-tester-1bl)
     y = on_place(r)
     here = (f.X, y, f.Z)
     make_state(r, "e2e-r5-lit", here, hands=True, lighter=True, load=True)
@@ -463,9 +463,9 @@ def frames(r):
 STEPS = [
     ("3", "RESTART: the picture is at the spawn at once", ["T-1355"], picture, False),
     ("3s", "RESTART with a start state", ["T-1355", "T-1271"], start_states, False),
-    ("4l", "lighter and axe after a Full load", ["T-1418", "T-1271"], lighter, False),
-    # after 4l: its cannibals stay and may have killed him, and a dead man takes no axe
+    # 4 before 4l: after a Full load the spawner gave no cannibal
     ("4", "attackers beside him in the wait", ["T-1271"], fights, False),
+    ("4l", "lighter and axe after a Full load", ["T-1418", "T-1271"], lighter, False),
     ("7", "EDIT at 1024x768: the Clock row, the kinds, an old key checkpoint", ["T-1359", "T-1356", "T-1340"], edit_rows, False),
     ("3c", "RESTART by the mouse and the real key, ESC out of WATCH", ["T-1355"], clicks, True),
     ("7w", "EDIT IN THE WORLD with the zone behind him", ["T-1421"], in_the_world, True),
