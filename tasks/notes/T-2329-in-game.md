@@ -4,7 +4,7 @@ The practice file in, the bridge for the enemies, the local site only.
 
 1. A spot run in which a cannibal hits you, then one of the mutants (armsy, virginia, cowman or a baby). The log:
    `Game event: hit-by-enemy (regularMale)`, for the mutant its own kind (`creepySpiderLady`, `creepyFat`, `creepyBaby`,
-   `creepyArmsy`). The line is written once in 2 s, so leave a pause between them.
+   `creepyArmsy`; if Megan hits you anywhere, write down her word). The line is written once in 2 s, so leave a pause between them.
 2. The run's file: each `e|...|hit|...` line ends with that kind, not empty.
 3. WATCH it, ACTIONS on: `HIT BY CANNIBAL`, `HIT BY VIRGINIA` and so on in the bar and the list, the
    label at the place `Hit by an enemy: Cannibal`. Hits by an armsy and a cannibal stand apart;

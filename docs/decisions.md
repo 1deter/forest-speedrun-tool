@@ -3364,7 +3364,8 @@ stood, walked and ran. Build choices of the thread, open to change:
   `ItemWords`, as everywhere else; buildings, story and settings split into words;
   an enemy by what its object is called ("Cannibal", "Armsy", "Virginia", "Cowman"),
   one that hits the runner by the game's kind, in the same names (T-2329; every run records it since,
-  only the attempt log had it before).
+  only the attempt log had it before). In the bar, actions that read the same within 10 s are
+  one mark with a count, whatever the game's words were.
 
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 

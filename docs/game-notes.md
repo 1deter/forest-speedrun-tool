@@ -945,7 +945,7 @@ the general one as its **companion** (one occurrence: a run moves on once,
 | `used`, `used-<item>` | `UsedItem` (`InventoryItemView.UseEdible`, the decaying view, `EdiblePickUp.MainEffect` - eating / drinking from the world too) | as crafted |
 | `kill-enemy` | `KilledEnemy` (`EnemyHealth.Die` / `dieExplode` / `DieTrap`) | - (the object name in the log) |
 | `kill-animal`, `kill-<animal>` | `KilledRabbit` / `Lizard` / `Raccoon` / `Deer` / `Turtle` / `Bird` / `Shark` | the animal. **A shark ragdolls 3.3 s after `KilledShark`** (IL + bridge, 2026-12-12, T-0536): `Fish.Die` (from `Fish.Hit` / `Fish.Explosion`) publishes it at once and, for `typeShark`, ends with `Invoke("doRagDoll", 3.3f)` (`ragdoll.metgoragdoll()` + `Destroy`; no other caller). `shark_base(Clone)` at the spawner (1437.7, 37.36, 680.6), `health` 30: `Fish.Hit 1000` in frame 29256 logged `kill-animal (shark) frame 29256`, the object lived through frame 29354 and was destroyed by 29356 with `shark_RAGDOLL_base(Clone)` in its place - 99 frames at 30 fps. Speedrun.com's Shark% ends "when the shark ragdolls": that is `doRagDoll`, not the kill. |
-| `hit-by-enemy` | `EnemyContact` (`PlayerStats.hitFromEnemy`) | - |
+| `hit-by-enemy` | `EnemyContact` (`PlayerStats.hitFromEnemy`) | - (the log carries the enemy's kind, `EnemyType`) |
 | `tree-cut` | `CutTree` (`TreeHealth.DoFallTree` / `DoFallTreeExplosion`) | - |
 | `bomb` | `UsedBomb` (`Bomb.Explode`) | - |
 | `slept` | `Slept` (`PlayerStats.GoToSleep`) | - |
