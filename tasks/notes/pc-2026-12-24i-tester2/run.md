@@ -36,3 +36,43 @@ The game's flames were written every 0.1 s in the run and in the replay (place, 
 - B4: the crackle is `event:/fire/burn_flesh`, one that runs, 4 starts in run B, recorded. The replay starts it too, at the body's place (starts counted between 16.5 and 26.6 s: 3 in the replay, 3 in the run file; the death cry 6 and 6).
   Counted, not heard by ear; how long each lasts was not compared.
 - B5: the dying one keeps its flames through the death animation and has them on the body at the swap.
+
+## Item 5, run B (`e2e-bush3`, 32 s, one walk; two green bushes, 5 s and more standing in the second)
+
+Each bush's own numbers (visitor in it or not, bend) every 0.05 to 0.1 s in the run and the replay, and pictures.
+
+| T-2153 | State |
+|---|---|
+| Log | PASS: no `bushes stay upright`. `ForestOverlay.BushVisitor`: layer 1, tag `EditorOnly` |
+| 1 | PASS: entered and left at the same moments (0.1 s); the pictures standing in it at 15.5 and 18.9 s look the same as the run's. The bend differs in size (1.5 against 0.7 standing in the second), not seen in the pictures. **No fern**: none near the door bends by this script |
+| 2 | Into the bush from outside: PASS, bent within 0.5 s (80% after 0.4 s). Back to before the first: the one left stands up. **Within the same bush: looks wrong, I-1203**: it swings up straight in about 1 s, stands there swaying, and at 4.5 s snaps back to fully bent in one step |
+| 3, in part | Paused it holds still. Stepped in from before the bush while paused, then played: bent within 0.5 s, PASS. Paused, jumped from the bush to before it and back in, played: as I-1203. Half and double pace, and a pause while walking inside a bush: NOT DONE |
+| 4 | PASS: WATCH from about 140 m off, straight into the standing part: bent after 0.5 s, 2 s was enough |
+| 5, in part | ESC and RESTART in the bush: replay off, the visitor parked, the first bush back at 0, no bush missing in the list. **Not judged**: the second bush seen upright up close (my own body stood in its sphere). A Quick load in the replay: NOT DONE |
+| 6 | NOT DONE |
+| 7 | The player's own: object `player`, layer 18, tag `Player`, capsule of radius 0.66, height 4.7, centre 0. Ours is a sphere of 0.5 |
+| 8 | NOT DONE |
+
+**For item 9:** after a replay `ForestOverlay.BushVisitor` is NOT gone: it is parked at 0, -5000, 0 with its listener off, until the scene goes. The code means it so (`BushVisitor.Clear`); T-2095's text "gone" is wrong there.
+
+## Left, in this order
+
+1. **Item 5**: T-2153 5 (the second bush looked at from 3 to 4 m, own body outside; Quick load in the replay), 6; then 3's rest and 8.
+2. **Item 7**, NEW RUN C: T-2252 1 to 6, T-2251 1 to 4, questions 15 to 17 of `I-1196-questions.md`, the three additions on the house's size at the end of `T-2252.md`. Not begun.
+3. **Item 9**, NEW RUN E. Not begun.
+
+New ids used: I-1200 to I-1203. None of T-2130 on.
+
+## Set up again
+
+`game-copy.py use C:\ForestCopies\2 --slot 5`; `import e2e; e2e.ensure_cli()`; the checkout's path in `t61\tools\g.py` line 3 and `t61\al.sh`. Take game-2, `python launch.py` (about 20 s), `python ld.py` (about 15 s).
+- `fa.py`: `fdll()` once per game start (loads `t61\probe\out\Fp4.dll`), `begin(ID, yaw)`, `snap`, `finish`, `spawn`. `e2e.segments` never changes a segment that is there: a new place needs a new id.
+- After `select`, `restart` and `SelectComparison Best`, or WATCH plays the run before.
+- `Fp4`: `Rec` / `BRec <file> <seconds>` (flames / bushes with the clock), `Douse`, `Burn`, `Kill`, `Where`, `Snd <file>`. `Douse` before `Burn`, else it is only the 4 s singe.
+- A `tp` in front of a bush spoils its bend: walk. 6.25 m/s; `axis Vertical 1 <s>`.
+- Own corpses stay in the world and show in the replay: load the slot anew before a run.
+
+## End
+
+Copy 2 closed, locks free. Slot5 unchanged. Uploads off, both keys empty. Backups: `saves-backup-t61-start`, `t61\config-start`. Left in copy 2: spots and runs `e2e-burnA`, `e2e-burnB`, `e2e-bush`, `e2e-bush2`, `e2e-bush3`.
+The window size (2560x1664) is still to be put back when the last tester ends.
