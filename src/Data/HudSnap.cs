@@ -56,18 +56,22 @@ namespace ForestOverlay.Data
 
         /// Which quick snap the column sits at now (T-0581: Edit HUD shows
         /// the active corner): 1 top left, 2 top right, 0 neither. Within
-        /// CornerSlack: the snap rounds to whole reference units, the default
-        /// place is 2 off the snap's, and a place moves a little with the
-        /// screen's shape (T-1971).
-        public const float CornerSlack = 6f;
-        public static int CornerAt(float x, float y, float colW, float screenW, float margin)
+        /// CornerSlack: the snap rounds to whole reference units and the default
+        /// place is 2 off the snap's. `savedX`, `savedY`: the place in reference
+        /// units (NaN while it is dragged) - one saved in the top-left corner is
+        /// still there on a screen of another shape, where it is drawn a little
+        /// further in (T-1971).
+        public const float CornerSlack = 2.05f;   // 2, and what a scaled place is off by
+        public static int CornerAt(float x, float y, float savedX, float savedY, float colW, float screenW, float margin)
         {
-            if (System.Math.Abs(y - margin) > CornerSlack) return 0;
+            if (!Near(y, margin) && !Near(savedY, margin)) return 0;
             float right = CornerX(true, colW, screenW, margin);
-            if (System.Math.Abs(x - right) <= CornerSlack && right > margin) return 2;
-            if (System.Math.Abs(x - margin) <= CornerSlack) return 1;
+            if (Near(x, right) && right > margin) return 2;
+            if (Near(x, margin) || Near(savedX, margin)) return 1;
             return 0;
         }
+
+        private static bool Near(float v, float at) { return System.Math.Abs(v - at) <= CornerSlack; }   // false for NaN
 
         /// The screen's lines, as fractions of its width / height.
         public static readonly float[] ScreenStops = { 0.25f, 0.5f, 0.75f };

@@ -6,7 +6,7 @@ namespace ForestOverlay.Data
     // new row under the key focus with the mouse still is a step of the
     // keys; from then on that row alone is lit until the mouse moves. The
     // game's focus also follows the mouse, so a change while it moves is
-    // the mouse's. Pure; Modules/OptionMenusModule asks once a repaint.
+    // the mouse's (one it creeps over is lit as a step: the same row). Pure; Modules/OptionMenusModule asks once a repaint.
     // ------------------------------------------------------------------
     public sealed class FocusLight
     {
@@ -24,7 +24,7 @@ namespace ForestOverlay.Data
         public int Step(int target, float mouseX, float mouseY)
         {
             float dx = mouseX - _x, dy = mouseY - _y;
-            bool first = float.IsNaN(_x), moved = first || (_keys ? dx * dx + dy * dy > Bump * Bump : dx != 0f || dy != 0f);
+            bool first = float.IsNaN(_x), moved = first || dx * dx + dy * dy > Bump * Bump;
             if (moved) { _keys = false; _x = mouseX; _y = mouseY; }
             else if (target != _target) _keys = true;
             _target = target;

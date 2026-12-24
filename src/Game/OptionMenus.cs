@@ -1023,13 +1023,19 @@ namespace ForestOverlay.Game
         }
 
         /// The row the key navigation (or the pointer) is on, -1 for none.
-        // The key focus (UICamera.selectedObject), then what the game has hovered: a pad's step leaves the
-        // first empty and is on the second (bridge, 2026-12-24, tasks/notes/pc-2026-12-24-tester-1cr/run.md).
         private static int FocusedRow()
         {
-            GameObject go = Focused(_selected);
-            if (go == null) go = Focused(_hovered);   // the key focus on something else: the pointer does not count
+            GameObject go = FocusObject();
             return go == null ? -1 : HolderOf(go);
+        }
+
+        // The key focus (UICamera.selectedObject); with none, what the game has hovered: a pad's step leaves
+        // the first empty and is on the second (docs/game-notes.md *Gamepad maps*). One answer for the row
+        // that is lit and the row Enter / A acts on.
+        private static GameObject FocusObject()
+        {
+            GameObject go = Focused(_selected);
+            return go != null ? go : Focused(_hovered);
         }
 
         /// KeyTarget's numbers from here on are sliders.
@@ -1040,15 +1046,12 @@ namespace ForestOverlay.Game
         public static int KeyTarget()
         {
             if (_menu == null) return -1;
-            for (int k = 0; k < 2; k++)
-            {
-                GameObject go = Focused(k == 0 ? _selected : _hovered);
-                if (go == null) continue;
-                int row = HolderOf(go);
-                if (row >= 0) return row;
-                for (int i = 0; i < Sliders.Count; i++)
-                    if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return SliderTarget + i;
-            }
+            GameObject go = FocusObject();
+            if (go == null) return -1;
+            int row = HolderOf(go);
+            if (row >= 0) return row;
+            for (int i = 0; i < Sliders.Count; i++)
+                if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return SliderTarget + i;
             return -1;
         }
 

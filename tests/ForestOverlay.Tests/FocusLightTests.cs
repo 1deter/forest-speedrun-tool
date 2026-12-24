@@ -16,7 +16,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, l.Step(3, 501f, 301f));
             Assert.Equal(FocusLight.Pointer, l.Step(3, 520f, 300f));
             Assert.Equal(FocusLight.Pointer, l.Step(3, 520f, 300f));
-            Assert.Equal(4, l.Step(4, 520f, 300f));
+            Assert.Equal(4, l.Step(4, 521f, 300f));      // a step and a bump at once
         }
 
         [Fact]
