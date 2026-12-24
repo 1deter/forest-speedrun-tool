@@ -1,0 +1,33 @@
+== 504 round 1
+  WATCH, 4 s                     1 frame(s) of 22 ms or more: 367 ms (frame 6775) | f['8297']
+   on True
+  jump to 1600 m                 1 frame(s) of 22 ms or more: 224 ms (frame 8421) | f['10050']
+  jump back                      1 frame(s) of 22 ms or more: 124 ms (frame 10128) | f['11663']
+  58 s of playing, 1,000 m       2 frame(s) of 22 ms or more: 23 ms (frame 20198), 99 ms (frame 27935) | f['33101']
+   T 63.4033 cam (-949.72, 150.04, -692.97)
+  jump to 1600 m playing         3 frame(s) of 22 ms or more: 31 ms (frame 33155), 88 ms (frame 33156), 50 ms (frame 33157) | f['34975']
+  ESC, 0.6 s                     1 frame(s) of 22 ms or more: 163 ms (frame 35131) | f['35381']
+  60 s after ESC, walking        3 frame(s) of 22 ms or more: 42 ms (frame 35686), 36 ms (frame 47191), 24 ms (frame 57834) | f['57889']
+  LOG Replay far views: 4 of 1688 plant zone(s) put back as they were, and the sticks around 0 tree(s).
+== 504 round 2
+  WATCH, 4 s                     1 frame(s) of 22 ms or more: 250 ms (frame 59208) | f['60634']
+   on True
+  jump to 1600 m                 1 frame(s) of 22 ms or more: 217 ms (frame 60767) | f['62255']
+  jump back                      1 frame(s) of 22 ms or more: 118 ms (frame 62333) | f['63759']
+  58 s of playing, 1,000 m       1 frame(s) of 22 ms or more: 101 ms (frame 76120) | f['84897']
+   T 63.1352 cam (-857.03, 134.49, -692.8)
+  jump to 1600 m playing         3 frame(s) of 22 ms or more: 31 ms (frame 85025), 76 ms (frame 85026), 67 ms (frame 85027) | f['86664']
+  ESC, 0.6 s                     1 frame(s) of 22 ms or more: 163 ms (frame 86820) | f['87068']
+  60 s after ESC, walking        1 frame(s) of 22 ms or more: 34 ms (frame 89564) | f['109282']
+  LOG Replay far views: 4 of 1688 plant zone(s) put back as they were, and the sticks around 2 tree(s).
+== 504 round 3
+  WATCH, 4 s                     1 frame(s) of 22 ms or more: 253 ms (frame 110588) | f['111972']
+   on True
+  jump to 1600 m                 2 frame(s) of 22 ms or more: 216 ms (frame 112103), 23 ms (frame 112104) | f['113573']
+  jump back                      1 frame(s) of 22 ms or more: 119 ms (frame 113650) | f['115114']
+  58 s of playing, 1,000 m       2 frame(s) of 22 ms or more: 101 ms (frame 124804), 35 ms (frame 129749) | f['135772']
+   T 63.1466 cam (-877.5, 137.91, -692.9)
+  jump to 1600 m playing         3 frame(s) of 22 ms or more: 33 ms (frame 135894), 88 ms (frame 135895), 51 ms (frame 135896) | f['137597']
+  ESC, 0.6 s                     1 frame(s) of 22 ms or more: 160 ms (frame 137747) | f['137985']
+  60 s after ESC, walking        0 frame(s) of 22 ms or more | f['160519']
+  LOG Replay far views: 4 of 1688 plant zone(s) put back as they were, and the sticks around 2 tree(s).

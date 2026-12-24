@@ -259,7 +259,7 @@ namespace ForestOverlay.Modules
             if (unasked != null) Ctx.Notice.Show(NoticeKind.Happened, "REPLAY ENDED", unasked);
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
             PutBack("runner's health", delegate { StatsBack(end, loaded); });
-            if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBack); PutBack("armed spot", PrimeAgain); }
+            if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBack); PutBack("trees where they stand", _farCells.DrawNow); PutBack("armed spot", PrimeAgain); }
             else if (end == ReplayEnd.Stay) _placeKept = false;
             LetBodyGo(end == ReplayEnd.PutBack);
         }

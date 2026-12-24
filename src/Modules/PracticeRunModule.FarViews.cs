@@ -25,6 +25,7 @@ namespace ForestOverlay.Modules
 
         private BepInEx.Configuration.ConfigEntry<bool> _farViewsCfg;
         private FarViews _farViews;
+        private FarCells _farCells;     // what stands there at all
         private bool _farHeld, _farStood, _stoodBefore;   // held for this; stood on something then, at WATCH
         private float _farUntil, _comingUntil;            // unscaled; game time
         private Vector3 _nearAt, _restsAt;                // the near views are in there; the camera's last place
@@ -36,6 +37,8 @@ namespace ForestOverlay.Modules
                 "Replays: trees, bushes, rocks and small plants near the runner look as they do up close, also far from where you stand. Off = as they look from where you stand. Needs ReplayWorld.");
             _farViews = new FarViews(ctx.Log);
             _farViews.Install(OverlayPlugin.PluginGuid);
+            _farCells = new FarCells(ctx.Log);
+            _farCells.Install(OverlayPlugin.PluginGuid);
         }
 
         /// Once the camera stands for this frame.
@@ -46,6 +49,7 @@ namespace ForestOverlay.Modules
             bool on = _farViews.Lent;
             _farViews.Lend(at);
             if (!_farViews.Lent) return;
+            _farCells.Lend(at);
             if (!on) { _nearAt = _restsAt = at; _farStood = Ctx.Bridge.StandsOnGround(); }
             if ((at - _restsAt).sqrMagnitude > 0.25f) { _restsAt = at; _restsFrom = Time.unscaledTime; }
             // While it plays the views follow the camera, and only a jump is further than that in one frame.
@@ -66,6 +70,7 @@ namespace ForestOverlay.Modules
             // Put back where they stood at WATCH, not where the start had them.
             if (_placeKept) _farStood = _stoodBefore;
             if (_farHeld) _comingUntil = Time.time + ComeIn;
+            PutBack("far cells", _farCells.Return);
             _farViews.Return();
         }
 
@@ -90,6 +95,7 @@ namespace ForestOverlay.Modules
         private void TickFarViews()
         {
             _farViews.Tick();
+            _farCells.Tick(PlayerPosition());
             if (!_farHeld || _camOn) return;
             if (!_farStood || !Ctx.Player.Found || Time.unscaledTime >= _farUntil || Ctx.Bridge.StandsOnGround()) FreeBody();
             else Ctx.Bridge.HoldBody();
