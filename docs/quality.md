@@ -226,8 +226,8 @@ Paths: `src/Modules/GameFixesModule.cs` `src/Game/{InventoryFrameRate,InventoryC
   `Perf` / `Frame` / `Load timing` lines read by hand; idle garbage and the
   load leak confirmed (v0.23.3-7, v0.24.244); the e2e `launch` journey
   loads but measures nothing; the post-load heap A/B (T-0034) confirmed
-  live 2026-10-18; T-0198 (ParticleCam) and T-0203 (four garbage
-  patches) A/B-measured and confirmed live 2026-10-19.
+  live 2026-10-18; T-0203 (four garbage patches) A/B-measured and
+  confirmed live 2026-10-19 (T-0198, ParticleCam, is out again: T-2211).
 - Legibility **B**: `PerfPatches.cs` 1,056 (2026-12-13; was 1,159) (over 1,000 since T-0072 /
   T-0277), `MemoryCensus.cs` 765; all seven performance gotchas are
   judgement.

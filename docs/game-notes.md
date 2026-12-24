@@ -1873,7 +1873,7 @@ since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
-mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
+mask (-134218019: layers 1, 5, 8 and 27 off, 1 drawn by ParticleCam) leaves out; `char_HairStyle1` and
 `char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
 head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
 layer 18 and hair / beard cast mode `On` is the whole person; it wears what
@@ -6758,8 +6758,9 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
   nearly always has something to draw; not worth a skip. Also: it sets
   the Sun's and Moon's shadows to None and back to **Soft** every frame,
   whatever they were. The component can be **switched off** with layer 1
-  OR-ed into MainCamNew's mask instead (T-0198, plugin switch
-  `ParticlesInMainCamera`; tasks/notes/T-0198.md).
+  OR-ed into MainCamNew's mask instead (T-0198; the plugin did so from
+  v0.24.365 until T-2211: the particles then miss the haze and blood
+  gets straight-edged dark patches; tasks/notes/T-0198.md).
   **No skip is safe** (T-0030, 2026-10-08, v0.24.254,
   bridge + the game files): an offline census (UnityPy, every level /
   sharedassets / resources / AssetBundles file) finds ~4.7k renderers on
