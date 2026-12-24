@@ -1,0 +1,63 @@
+Runs RecordWorld = true
+on1 state Running RecordWorld watched True
+plants 26
+calm           ms/frame 2.58 2.58 2.60 | mean 2.585 | >=12 ms: ['11187', '178', '44', '64', '31', '26', '1832']
+light          ms/frame 2.80 2.85 2.90 2.85 2.86 | mean 2.853 | >=12 ms: ['34']
+flames at 5 s 29 plants 26 ['29', '30']
+burning on     ms/frame 2.85 2.86 2.78 2.72 2.75 2.74 | mean 2.783 | >=12 ms: []
+burning plants left 6
+after          ms/frame 2.70 2.69 2.70 2.65 | mean 2.683 | >=12 ms: []
+rec 26.5997
+
+plants after 2
+Runs RecordWorld = false
+off1 state Running RecordWorld watched False
+plants 26
+calm           ms/frame 2.53 2.50 2.50 | mean 2.509 | >=12 ms: ['11041', '209', '42', '62', '27', '1828', '62']
+light          ms/frame 2.74 2.75 2.87 2.75 2.82 | mean 2.784 | >=12 ms: ['33']
+flames at 5 s 29 plants 26 ['0', '0']
+burning on     ms/frame 2.75 2.97 2.69 2.66 2.68 2.67 | mean 2.732 | >=12 ms: []
+burning plants left 6
+after          ms/frame 2.59 2.56 2.54 2.52 | mean 2.551 | >=12 ms: []
+rec 26.9683
+
+plants after 2
+Runs RecordWorld = false
+off2 state Running RecordWorld watched False
+plants 26
+calm           ms/frame 2.50 2.53 2.53 | mean 2.519 | >=12 ms: ['11055', '207', '54', '58', '27', '1868', '61']
+light          ms/frame 2.80 2.79 2.85 2.85 2.82 | mean 2.821 | >=12 ms: ['17', '33']
+flames at 5 s 27 plants 26 ['0', '0']
+burning on     ms/frame 2.84 2.81 2.64 2.62 2.67 2.63 | mean 2.698 | >=12 ms: ['13']
+burning plants left 6
+after          ms/frame 2.56 2.54 2.57 2.55 | mean 2.557 | >=12 ms: []
+rec 26.9685
+
+plants after 2
+Runs RecordWorld = true
+module practicerun
+camOn True length 26.802
+T 1.0221       ms/frame 2.94 2.97 3.01 2.83 2.80 | mean 2.909 | >=12 ms: []
+T 6.2966       ms/frame 2.76 2.79 2.97 3.00 3.07 | mean 2.912 | >=12 ms: []
+T 13.4935      ms/frame 3.07 2.99 2.94 2.99 2.92 | mean 2.980 | >=12 ms: ['17']
+T 18.972       ms/frame 2.94 2.91 2.87 2.83 2.81 | mean 2.870 | >=12 ms: []
+camOn False
+Replay world: the run changed 0 pickup(s), 27 bush(es), 0 tree(s); 27 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall.
+Replay fires: 29 plant(s) burn, 29 found here now, with 96 flame(s).
+plants 26
+on2 state Running RecordWorld watched True
+plants 26
+calm           ms/frame 2.78 2.77 2.83 | mean 2.796 | >=12 ms: ['49', '31', '22', '19', '31', '13']
+light          ms/frame 3.00 3.07 3.23 3.01 3.01 | mean 3.060 | >=12 ms: ['34']
+flames at 5 s 27 plants 26 ['29', '30']
+burning on     ms/frame 2.98 2.97 2.92 2.92 2.94 2.93 | mean 2.945 | >=12 ms: []
+burning plants left 6
+after          ms/frame 2.88 2.84 2.82 2.85 | mean 2.848 | >=12 ms: []
+rec 26.7987
+Replay world: the watcher's own stood still for 26.0 s of the game's time, 42 on a fire or rack, 0 effigies, 30 call(s) put off.
+Replay world: the game's time is its own again (x1).
+Replay world: the run recorded 277 change(s) and 105 moving part(s) of the world.
+Run 'zz506cost': finished in 00:27.000 - 0 split time(s) saved, runner 'deter' (r-f4d6f67f067a4ce7); load-removed 00:27.000 (no loads).
+plants after 2
+Runs RecordWorld = true
+DONE
