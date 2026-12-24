@@ -2957,7 +2957,7 @@ his to overturn.
     and on the body (`cf` ends then; a flame that came over burnt out
     gets no line). The copy's flame loops, so the prefab's own length
     (11.4 s) no longer ends it or starts it anew; it stops making
-    particles one fade (its `startLifetime`, else 3.4 s) before the
+    particles one fade (its `startLifetime` over its `simulationSpeed`: 4 over 2 = 2 s, read on the PC; the first build left the speed out and the flames went out 2.0 s early on v0.24.506) before the
     recorded end (emission off, never `Stop`, so it can be worked out
     and played on) and is destroyed at the end. A flame made in the
     middle of a burn or on a dead body, and every flame whenever the
