@@ -30,7 +30,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 
 | Area | Grade | Verification | Legibility | Stability | Gaps | Tasks | Reviewed |
 |---|---|---|---|---|---|---|---|
-| Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450, T-0532 | 2026-12-20 |
+| Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450 | 2026-12-20 |
 | Timed runs | B | B | B | A | B | - | 2026-12-20 |
 | Practice | C | A | C | A | B | T-0046, T-0432, T-0728 | 2026-12-20 |
 | Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-20 |
@@ -91,6 +91,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Data/DriftState.cs` `src/Data/Taken
 - Re-graded 2026-11-30 (weekly cleanup): `SavestateModule.cs` now 2,786 and `SavestateBridge.cs` 2,416 lines, `PickupKeeper.cs` 1,186 and `EnemyKeeper.cs` 1,025; since 2026-10-21 only T-0494's golds touched it. New open bugs: the held axe stays lowered after restoring a capture taken mid-blueprint (T-0487, P1) and a checkpoint restart loses a pulled-out blueprint (T-0493, P2). Grades unchanged (C). 2026-12-03: T-0493 closed, not reproduced (author: refile if it recurs); grades unchanged (C).
 - Re-graded 2026-12-08 (weekly cleanup): T-0474 moved the teleport, ride, rope and death writes to the practice file, T-0472 the dev keepers to the Dev build, T-0554 greyed Race's reset on death; `SavestateModule.cs` 2,865 and `SavestateBridge.cs` 2,459 lines. Open: the Full load pickups step can remove an untaken pickup (T-0532, P2). Grades unchanged (C).
 - Re-graded 2026-12-20 (weekly cleanup): T-0532 (a Full load keeps layer rocks, v0.24.482) and the registry's GAME rows (T-0955, T-0958) since; `SavestateModule.cs` 2,890 and `SavestateBridge.cs` 2,459 lines. Grades unchanged.
+- 2026-12-24: T-0532 confirmed and dropped from the row (its fix was in the grade above already); the area was not read again, grades and date stay.
 - 2026-12-21: T-1046 / T-1047 (the work after a Quick load moved into the restore, held items equipped at its end). Grades unchanged until the in-game A/B.
 
 ### Timed runs

@@ -1,6 +1,11 @@
 # Released tasks and where their evidence from the game is
 
-Made by the desk sweep of 2026-12-24 at v0.24.506. **No task's state was changed.** These are candidates for `confirmed`, read by a cloud thread that saw no game; nothing here is a tester's sign-off.
+Made by the desk sweep of 2026-12-24 at v0.24.506. These were candidates for `confirmed`, read by a cloud thread that saw no game; nothing here is a tester's sign-off.
+
+**Confirmed on 2026-12-24 (author, 18:11 UTC: bulk is fine where the result is positive and all is in the clear): 92.** Each was read again first: every step seen, no failed or unseen part, no open finding against it, no commit after the test. 91 rest on the tester's evidence on the task; T-1011 on a citation written as overlay-thread's:
+T-0532 T-0755 T-0758 T-0769 T-0778 T-0797 T-0859 T-0882 T-0886 T-0887 T-0888 T-0889 T-0890 T-0891 T-0897 T-0929 T-0930 T-0931 T-0932 T-0933 T-0935 T-0937 T-0938 T-0967 T-0976 T-1011 T-1014 T-1030 T-1033 T-1034 T-1037 T-1047 T-1055 T-1067 T-1081 T-1105 T-1106 T-1133 T-1134 T-1136 T-1137 T-1139 T-1140 T-1142 T-1144 T-1145 T-1146 T-1147 T-1148 T-1170 T-1236 T-1295 T-1320 T-1341 T-1347 T-1350 T-1361 T-1362 T-1364 T-1365 T-1382 T-1390 T-1393 T-1403 T-1405 T-1409 T-1411 T-1414 T-1415 T-1419 T-1522 T-1560 T-1561 T-1562 T-1564 T-1590 T-1591 T-1596 T-1606 T-1608 T-1609 T-1610 T-1612 T-1614 T-1615 T-1620 T-1623 T-1691 T-1711 T-1770 T-1971 T-2191.
+All others stay as they were; the reason for each is in `confirmation-sweep.md`, sections 9 and 10.
+
 `x.md:12 at abc123` is a note that is on a branch only, at that commit. "(matched)" marks a note that does not name the task: this sweep matched it by what was tested (65 rows; weakest are the seven removals of dead code, T-0564 to T-0567, T-0660, T-0732, T-0733, which rest on the e2e suite alone). "review owed" marks a task with commits its accepted review did not see. Line numbers in tasks.jsonl are those of main c05e2d502.
 What has a step missing: `confirmation-sweep.md`.
 
