@@ -131,6 +131,14 @@ namespace ForestOverlay.Game
             if (s != null) into.Add(s);
         }
 
+        /// The game's live flame object at one fire marker, null while there is none
+        /// (one field read, no allocation).
+        public static GameObject FlameOf(Component spawner)
+        {
+            try { return _spawned != null && spawner != null ? _spawned(spawner) as GameObject : null; }
+            catch (Exception) { return null; }
+        }
+
         /// A live body's fire spawners, read once when the recorder takes it; null = none.
         public static Component[] Spawners(GameObject body, ManualLogSource log)
         {

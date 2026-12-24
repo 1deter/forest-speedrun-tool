@@ -3171,6 +3171,13 @@ his to overturn.
     the one frame that finds a silent camera out, and in any frame where
     a silent camera is the last to cull. A copy of the see-through material
     (by its shader) is recognised as ours too.
+    Passed in game on v0.24.510 (1 see-through frame end in the first
+    replay after a start, 0 in the second). T-2502 (I-1245): a hidden
+    animal that burns kept its flames in the air, because the game's
+    flame is an object of its own; each hidden animal's fire markers
+    are now asked every frame for their live flame, which is hidden
+    the same way. Not covered: the flames on a body of the watcher's
+    world that died burning.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
     the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).
