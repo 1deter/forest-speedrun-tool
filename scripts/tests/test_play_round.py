@@ -182,6 +182,8 @@ class StandIn:
             return "%.3f" % (self.frame * 0.02)
         if key == "practicerun _restartHold.Holding":
             return str(self.held)
+        if key == "practicerun _holdDeaths":
+            return "-1" if "death" in self.wrong else "0"
         if key == "practicerun _hitsBack":
             return str(self.back)
         if key == "practicerun _timer.Status":
@@ -203,7 +205,7 @@ class StandIn:
         if key == "zoneeditor _cam.Camera.transform.position":
             return self.vec(self.pos)
         if key == "zoneeditor _cam.Camera.transform.eulerAngles":
-            return "(30.00, %.2f, 0.00)" % (270 if "behind" in self.wrong else 90)
+            return "(30.00, %.2f, 0.00)" % (90 if "behind" in self.wrong else 270)
         if key == "runresults _resultsOpen":
             return str(self.card)
         if key == "static:ForestOverlay.Core.PracticePack Loaded":
@@ -223,7 +225,7 @@ class StandIn:
             self.angry = self.angry or "aggression" in key
             return []
         if key == "player PlayerStats.Health":
-            self.values["health"] = value
+            self.values["health"], self.calm = value, 2
         elif key != "player PlayerStats.HealthTarget":
             self.values[key]   # known, else KeyError
             self.values[key] = value.capitalize() if value in ("true", "false") else value
@@ -404,11 +406,15 @@ class Played(unittest.TestCase):
 
     def test_no_cannibal_or_no_hit_is_not_a_pass(self):
         game, text, code = self.play("enemies")
-        self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal within 7 m")
+        self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him within 40 s")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
         game, text, code = self.play("hits")
         self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 5 waits")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
+
+    def test_a_death_in_a_wait_fails(self):
+        text = self.play("death")[1]
+        self.assertRegex(text, r"(?m)^FAIL .*deaths in the 5 waits .* read 5$")
 
     def test_the_3_s_stall_and_a_key_kind_fail(self):
         self.assertRegex(self.verdict(self.play("arms")[1], "T-1418"), "^open .*FAIL")
@@ -416,7 +422,7 @@ class Played(unittest.TestCase):
 
     def test_the_world_that_stops_late_fails(self):
         text = self.play("stall")[1]
-        self.assertRegex(text, r"(?m)^FAIL .*Full load 1: the world stops after the load .* read 2\.\d+")
+        self.assertRegex(text, r"(?m)^FAIL .*Full load 1: the world stops after the load .* read 3\.\d+")
         late = [l for l in text.splitlines() if "world stops" in l]
         self.assertEqual((len(late), {l.split()[0] for l in late}), (5, {"FAIL"}), "every load's stop, empty hands too")
         self.assertRegex(self.verdict(text, "T-1418"), "^open")

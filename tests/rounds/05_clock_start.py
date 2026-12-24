@@ -201,10 +201,12 @@ def fight(r, health):
     stand, moved, hits, died = [], [], 0, 0
     try:
         for _ in range(5):
-            # deaths from the restore's end on: he is free between two waits, and at 40 health one hit there kills him
-            b = g.run("restart " + sid, DEATHS, "wait 1", HEALTH, HITS % g.mod("practicerun"), DEATHS, timeout=240)
-            died += int(f.number(b[5]) - f.number(b[1]))
-            b = b[3:5]
+            # deaths since this wait began, by the plugin's own note of the count at its start: he is free between two
+            # waits, and at 40 health one hit there kills him
+            b = g.run("restart " + sid, "wait 1", HEALTH, HITS % g.mod("practicerun"), DEATHS,
+                      "get %s %s._holdDeaths" % (e2e.PLUGIN, g.mod("practicerun")), timeout=240)
+            died += int(f.number(b[4]) - f.number(b[5]))
+            b = b[2:4]
             stand.append(f.number(b[0]))
             hits += int(f.number(b[1]))
             b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH)
@@ -232,10 +234,6 @@ def hurt(g, health, seconds=15):
         if now < health - 0.5 or time.time() > end:
             return now
         time.sleep(0.15)
-
-
-def deaths(g):
-    return int(g.get("static:ForestOverlay.Game.DeathHooks", "Deaths"))
 
 
 def fights(r):
