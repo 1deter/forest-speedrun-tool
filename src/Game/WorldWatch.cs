@@ -78,6 +78,7 @@ namespace ForestOverlay.Game
         private static readonly List<string> TrunkNames = new List<string>();
 
         private const int MaxPending = 256;
+        private const int MaxTold = 4096;     // a great fire can end in one frame, and an end left out would burn on
         private const int SettleFrames = 3;   // a taken thing is gone by then, or it stays
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -272,6 +273,34 @@ namespace ForestOverlay.Game
                 LeavingNow.Add(l);
         }
 
+        /// A change another watcher saw (Game/BurnWatch).
+        internal static void Tell(string kind, string name, string state, Vector3 p, float at)
+        {
+            if (Pending.Count >= MaxTold) return;
+            Change c;
+            c.Kind = kind;
+            c.Name = name;
+            c.State = state;
+            c.P = p;
+            c.At = at;
+            Pending.Add(c);
+        }
+
+        /// What a bush or a tree is called in a run, by its scene object.
+        internal static string SceneName(Component lod, out bool tree)
+        {
+            Component id = _treeIdType != null && _treeId != null ? lod.GetComponent(_treeIdType) : null;
+            tree = id != null;
+            return tree ? ((int)_treeId.GetValue(id)).ToString(CultureInfo.InvariantCulture) : TransformPath.Of(lod.transform);
+        }
+
+        /// The scene object of the tree a script of its view sits on; null for none.
+        internal static Component TreeLod(Component of)
+        {
+            Component health = _treeHealth != null && _lodTree != null ? of.GetComponentInParent(_treeHealth) : null;
+            return health != null ? _lodTree.GetValue(health) as Component : null;
+        }
+
         // A tree's id and place from its view's TreeHealth; false for one without (a sapling, a greeble).
         private static bool TreeOf(Component health, out int id, out Vector3 p)
         {
@@ -345,13 +374,7 @@ namespace ForestOverlay.Game
 
         private static void Tree(int id, Vector3 p, string state)
         {
-            Change c;
-            c.Kind = WorldMark.Tree;
-            c.Name = id.ToString(CultureInfo.InvariantCulture);
-            c.State = state;
-            c.P = p;
-            c.At = Time.unscaledTime;
-            Pending.Add(c);
+            Tell(WorldMark.Tree, id.ToString(CultureInfo.InvariantCulture), state, p, Time.unscaledTime);
         }
 
         private static void CutPrefix(object __instance)
@@ -365,14 +388,16 @@ namespace ForestOverlay.Game
                 Type t = view.GetType();
                 if (!LodFields.TryGetValue(t, out f)) LodFields[t] = f = t.GetField("LodBase", Inst);
                 Component lod = f != null ? f.GetValue(__instance) as Component : null;
-                if (lod == null || !CutSeen.Add(lod.GetInstanceID())) return;
-                Change c;
-                c.Kind = WorldMark.Bush;
-                c.Name = TransformPath.Of(lod.transform);
-                c.State = WorldMark.Gone;
-                c.P = lod.transform.position;
-                c.At = Time.unscaledTime;
-                Pending.Add(c);
+                string name;
+                Vector3 p;
+                if (lod == null)
+                {
+                    // One that burns has let go of its scene object. Cut twice in one go, it is told twice: the same end.
+                    if (BurnWatch.SceneOf(view, out name, out p)) Tell(WorldMark.Bush, name, WorldMark.Gone, p, Time.unscaledTime);
+                    return;
+                }
+                if (!CutSeen.Add(lod.GetInstanceID())) return;
+                Tell(WorldMark.Bush, TransformPath.Of(lod.transform), WorldMark.Gone, lod.transform.position, Time.unscaledTime);
             }
             catch (Exception) { }
         }

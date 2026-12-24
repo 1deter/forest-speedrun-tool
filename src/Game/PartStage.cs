@@ -111,6 +111,7 @@ namespace ForestOverlay.Game
             public Component Mine;        // the live owner, while a stand-in is made for it
             public float Away;            // a gate's log: how far from its recorded place it is here
             public GameObject Target;
+            public Component From;        // whose member it is
             // As found, for the way back.
             public Transform Parent;
             public Vector3 Place;
@@ -1121,6 +1122,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _objects.Count; i++)
             {
                 if (_objects[i] == null || a.Prefab != null && PropSet.KindOf(_objects[i].name) != a.Prefab) continue;
+                a.From = owner;
                 if (a.Index < 0) return _objects[i];
                 PartTable.Bodies(_objects[i], _bodies);
                 if (a.Index < _bodies.Count) return _bodies[a.Index].gameObject;
@@ -1487,6 +1489,7 @@ namespace ForestOverlay.Game
                         return;
                     }
                     if (a.Target != null) _scene.Dress(a.Target, a.Copy);
+                    if (a.Target != null && a.Kind.Owner == PartTable.Plant) BurnStage.Char(a.Copy, a.Target, a.From);
                     a.Plays = a.Reel != null ? a.Copy.GetComponentInChildren<Animator>() : null;
                     if (a.Plays != null) { a.Plays.fireEvents = false; a.Plays.speed = 0f; }
                 }

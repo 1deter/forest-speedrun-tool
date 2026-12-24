@@ -21,8 +21,17 @@ namespace ForestOverlay.Data
         /// TreeLook's.
         public const string Tree = "tree";
 
+        /// A plant that burns. Name = as a bush's or a tree's; its state is BurnState's.
+        public const string Burn = "burn";
+
+        /// One flame on a plant. Name = its prefab; "lit" until "gone".
+        public const string Flame = "flame";
+
         /// The state of a thing that is not there any more.
         public const string Gone = "gone";
+        public const string Lit = "lit";
+
+        public static bool IsFire(string kind) { return kind == Burn || kind == Flame; }
 
         public float T;
         public string Kind;
@@ -84,6 +93,14 @@ namespace ForestOverlay.Data
 
         /// In time order.
         public readonly KeyList<WorldMark> Marks = new KeyList<WorldMark>(4);
+
+        /// The fires alone (Game/BurnStage), or all but them (Game/WorldStage).
+        public WorldSet Only(bool fires)
+        {
+            WorldSet s = new WorldSet();
+            for (int i = 0; i < Marks.Count; i++) if (WorldMark.IsFire(Marks[i].Kind) == fires) s.Marks.Add(Marks[i]);
+            return s;
+        }
 
         public bool Empty { get { return Marks.Count == 0; } }
 

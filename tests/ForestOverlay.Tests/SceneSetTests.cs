@@ -329,6 +329,80 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
         }
 
+        // The game switches a building's looks a moment after the runner has crossed the border.
+        [Fact]
+        public void AMeshIsOffOnceItHasStayedOff()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.False(w.Off(10f, out from));
+            Assert.False(w.Off(10.7f, out from));
+            w.On(11f, true);                          // the switch only came late
+            Assert.False(w.Off(12f, out from));
+            Assert.False(w.Off(12.9f, out from));
+            Assert.True(w.Off(13.1f, out from));
+            Assert.Equal(12f, from);                  // it went then, not a second later
+            Assert.False(w.Off(14f, out from));       // the next one anew
+        }
+
+        // Destroyed, knocked off or left behind at the border while it waits.
+        [Fact]
+        public void WhatGoesForGoodWhileItWaitsWentAsItWasFoundOff()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.Equal(9f, w.Went(9f, 3f));         // it was on
+            w.Off(10f, out from);
+            Assert.Equal(10f, w.Went(10.6f, 3f));
+            Assert.False(w.Waiting);
+            Assert.Equal(11f, w.Went(11f, 10f));
+            w.Off(12f, out from);
+            Assert.Equal(12.1f, w.Went(12.6f, 12.1f));   // never before its latest key
+        }
+
+        // Turned round at the border, or jumped out and back, before the game had switched: nothing went.
+        [Fact]
+        public void AMeshNotYetSwitchedOnAsItsLevelIsLeftAgainHasNotGone()
+        {
+            OffWait w = new OffWait();
+            float from;
+            w.On(9f, false);                          // still on past its border
+            w.Off(10f, out from);
+            Assert.False(w.Left());
+            Assert.False(w.Waiting);
+            w.On(11f, true);
+            Assert.False(w.Left());                   // on, and out of its level: the game's switch comes
+            w.Off(11.5f, out from);                   // back, not switched on again yet
+            Assert.False(w.Left());
+        }
+
+        [Fact]
+        public void AMeshTakenOffJustBeforeItsLevelIsLeftHasGone()
+        {
+            OffWait w = new OffWait();
+            float from;
+            w.On(9.8f, true);
+            w.Off(10f, out from);
+            Assert.True(w.Left());
+            Assert.Equal(10f, w.Went(10.4f, 3f));
+            w.On(12f, true);
+            w.Off(20f, out from);                     // not looked at in between: it may have been out and back
+            Assert.False(w.Left());
+        }
+
+        // Away for a while and back: that it was off before is no news of now.
+        [Fact]
+        public void AMeshNotLookedAtForAWhileStartsAnew()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.False(w.Off(10f, out from));
+            Assert.False(w.Off(20f, out from));
+            Assert.True(w.Off(21f, out from));
+            Assert.Equal(20f, from);
+            Assert.False(w.Off(5f, out from));        // another run
+        }
+
         /// A trap beside a church where something moves too is read whole each time.
         [Fact]
         public void ASmallBuildingIsNotKeptWaitingByALargeOne()

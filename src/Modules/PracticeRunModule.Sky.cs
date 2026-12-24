@@ -19,6 +19,7 @@ namespace ForestOverlay.Modules
         private BushVisitor _bushes;   // the runner's way through the bushes
         private Attempt _skyFor;
         private WorldStage _worldStage;
+        private BurnStage _burnStage;
         private PartStage _partStage;
         private SceneStage _sceneStage;
         private Attempt _worldFor;
@@ -35,6 +36,7 @@ namespace ForestOverlay.Modules
             _stand.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _bushes = new BushVisitor(ctx.Log);
             _worldStage = new WorldStage(ctx.Log);
+            _burnStage = new BurnStage(ctx.Log, _worldStage);
             _replayBuildingSceneCfg = ctx.Config.Bind("Runs", "ReplayBuildingScene", true,
                 "Replays: WATCH shows the buildings near the runner mesh by mesh as the run drew them. Off = the older way, from models of what was built and used. Needs ReplayWorld.");
             _sceneStage = new SceneStage(ctx.Log);
@@ -60,6 +62,7 @@ namespace ForestOverlay.Modules
             try
             {
                 _worldStage.Set(src.World, src.Props);
+                _burnStage.Set(src.World);
                 if (_replayBuildingSceneCfg.Value) _sceneStage.Set(src);
                 _partStage.Set(src);
             }
@@ -90,6 +93,7 @@ namespace ForestOverlay.Modules
             try
             {
                 _worldStage.Show(t, eye);
+                _burnStage.Show(t, eye);
                 _partStage.Show(t, eye);
                 _sceneStage.Show(t, eye);
                 _bushes.Show(src.Samples, t, ReplayCamera.PositionAt(src.Samples, t));
@@ -104,6 +108,7 @@ namespace ForestOverlay.Modules
             _worldFor = null;
             _blackNow = false;
             PutBack("bushes", _bushes.Clear);
+            PutBack("burning plants", _burnStage.Clear);
             _worldStage.Clear();
             _partStage.Clear();
             _sceneStage.Clear();
@@ -137,6 +142,7 @@ namespace ForestOverlay.Modules
             // Each by itself: one that fails must not leave the others' changes in the world (T-1360).
             if (_dialShow != null) PutBack("dial", _dialShow.Clear);
             if (_skyStage != null) PutBack("sky", _skyStage.Release);
+            if (_burnStage != null) PutBack("burning plants", _burnStage.Clear);
             if (_worldStage != null) PutBack("world", _worldStage.Clear);
             if (_partStage != null) PutBack("moving parts", _partStage.Clear);
             if (_sceneStage != null) PutBack("buildings", _sceneStage.Clear);

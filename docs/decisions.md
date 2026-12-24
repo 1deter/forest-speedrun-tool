@@ -3673,6 +3673,11 @@ finish counts as a new best.
 - **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
   is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
   of the Take key: else the game may only have unloaded it.
+- **A burning plant is a picture too** (T-2292, new runs; `Game/BurnWatch`, `Game/BurnStage`): the run keeps
+  each flame with its place, start and end and how far the plant has burnt; the replay puts up stripped
+  copies of the game's flame and lends the live plant's renderers the burnt material. Nothing of the
+  watcher's is lit, so nothing spreads or is saved. Ends are looked for each frame, not hooked: there are too many
+  ways out of a fire. A burnt bush's pieces are a row of `Game/PartTable`, as a cut one's.
 - **What hangs on a rack or grows in a garden is in the run as a picture**
   (T-1583; thread's choice): the game makes a copy in that moment, so nothing in
   the watcher's world is it. Meshes and materials by name with their places
@@ -3757,6 +3762,12 @@ finish counts as a new best.
   and puts up new ones in the same frame, the recorder finds a hundred of the new at
   a reading. What went or came with the first that went is written at that one's time
   (`SceneSet.SwapAt`), rather than all read at once, which would be felt.
+- **A mesh that is off went only once it has stayed off for a second** (T-2293), and is then written at the
+  time it was first found off: the game switches near and far looks a moment after the border, and the
+  replay had no wall until it came. Only meshes with a level by distance wait; one of those off for less
+  than a second (a log taken and put straight back) never goes. If its level is left while it waits, it
+  went only if it was on in that level: else the runner turned back before the game had switched. A new object that takes the place of one
+  switched off came at that moment (as at a repair).
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
@@ -3781,6 +3792,13 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
+- **A load puts the food on a fire back as it was** (T-2296, I-1207): the save has a
+  fire's fuel but not the food on it, so a start state's meat burnt from RESTART to
+  RESTART. The capture writes it down itself (`Game/FoodKeeper`, header line `food`).
+  A piece told by name and place, as it has no id in the save. What has cooked too far
+  is put on anew by the game's own method: its look has no way back. A Full load does the
+  same, or the first attempt would differ from the next. Left out: pots of stew, racks
+  (their food is in the save). Builders' call, not the author's word.
 - **The watcher's own fires, food and collectors stand still under a replay**
   (T-2150, T-2151, I-1190, I-1210): the game's time runs on, and a replay's rain is the
   game's own, so whatever goes by them and is saved would differ afterwards. Held where
@@ -3802,7 +3820,8 @@ finish counts as a new best.
   anything else. A bush takes strength and direction once, as somebody comes in: after a
   jump on the bar, or steps while paused, it leaves and comes in the way the run did; for
   2 s a bush that comes up round it still gets that, as near views take up to a second
-  (lent for the physics step alone: a bush that lies goes by the speed of every frame). Paused, a bush
+  (lent for the physics step alone: a bush that lies goes by the speed of every frame). A bush it jumped out of
+  is told that its five seconds of swaying are over (T-2295): it draws a new visitor only then. Paused, a bush
   stays as it is until the replay plays: letting the world run for it would show.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)

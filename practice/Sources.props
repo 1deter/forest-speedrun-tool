@@ -83,6 +83,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ElevatorRides.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/EnemyKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FireKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FoodKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FullCapacityWatch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameConsole.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ConsoleCode.cs" />
@@ -110,6 +111,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/StandStill.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BushVisitor.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BurnStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />
@@ -200,6 +202,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ExtraLines.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/KeptBush.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LitFires.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/FireFood.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PositionKey.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RibbonPath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />
