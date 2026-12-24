@@ -5030,6 +5030,15 @@ one's swap comes after its burn: its flames stay parentless. A lizard's
 flame goes with the live animal, none on its body. The crackle is
 `event:/fire/burn_flesh`, one that runs.
 
+**An animal that is not seen stops animating (IL + live, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24s-tester2/run.md on claude/project-thread-lbkwvk).**
+`animalAI.Update` switches the animator off when the animal's renderer
+is not visible, it is over 10 m away and more than 90 degrees off the
+player's facing; crocodiles are exempt. Live: with every renderer off at
+each camera's cull, raccoon, squirrel, deer and boar stood still (boars'
+animator off in 44 of 48 samples, 0 of 53 in the control) and moved again
+at once when the renderers were left alone; none vanished. The geese's
+`newGooseAi` reads "visible" too (IL, not tested live).
+
 **Streaming comes back by itself.** `ForcedUnload(bool)` on
 `GreebleZonesManager` and `SceneUnloadInCave` only sets `_forcedUnload`;
 `SceneUnloadInCave.Awake` registers `CheckInCave` with
