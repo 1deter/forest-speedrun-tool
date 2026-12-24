@@ -124,7 +124,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _library.All.Count; i++)
             {
                 Segment s = _library.All[i];
-                if (SegmentLibrary.IsCommunity(s) != copies || (!copies && !s.IsTimed)) continue;
+                if (SegmentLibrary.IsCommunity(s) != copies || (!copies && (!s.IsTimed || !MayBeOnSite(s, IsFullRun(s))))) continue;
                 names.Add(s.Name); ids.Add(s.Id);
                 infos.Add(!copies && _community != null && _community.WebSpotById(s.Id) != null ? "ONLINE" : "");
             }
@@ -182,6 +182,7 @@ namespace ForestOverlay.Modules
             Segment s = a.Count > 0 ? OwnById(IdOf(Sendable, a[0])) : TargetSpot;
             if (s == null) return CommandOutcome.Not(not, a.Count > 0 ? "that spot is gone" : NoticeRules.PickSpotFirst);
             if (SegmentLibrary.IsCommunity(s)) return CommandOutcome.Not(not, "it is a downloaded one");
+            if (!MayBeOnSite(s, IsFullRun(s))) return CommandOutcome.Not(not, "a full run is not an online spot");
             if (_upload == null) return CommandOutcome.Not(not, "sending is not there, see the log");
             if (_community != null && _community.WebSpotById(s.Id) != null) return CommandOutcome.Not(not, "it is online already");
             string said;

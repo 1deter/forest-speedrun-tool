@@ -85,6 +85,23 @@ namespace ForestOverlay.Tests
             Assert.Equal("get Labskip", s.Enter().Trim(), true);
         }
 
+        [Fact]
+        public void AFeatureSavedUnderItsOldNameStillRuns()
+        {
+            Assert.Null(SettingNames.Renamed("set timer backdrop 80"));
+            Assert.Null(SettingNames.Renamed("set timingx on"));
+            Assert.Null(SettingNames.Renamed("open timing"));
+            List<string> ran = new List<string>();
+            CommandReader r = new CommandReader(new List<CommandDef> { new CommandDef { Name = "set", Args = w => new List<CommandArg> { CommandArg.Words("setting", Enumerable.Range(0, FeatureSet.Count).Select(i => "feature " + FeatureSet.Name(FeatureSet.At(i)).ToLowerInvariant()).ToArray(), null), CommandArg.Switch(true, false) }, Run = a => { ran.Add(string.Join("=", a)); return CommandOutcome.Quiet; } } }, null);
+            for (int i = 0; i < FeatureSet.Count; i++)
+            {
+                string name = FeatureSet.Name(FeatureSet.At(i)).ToLowerInvariant();
+                ran.Clear();
+                Assert.True(CommandRunner.Run("set " + CommandReader.Quoted(name) + " off", () => r, false, new List<CommandOutcome>()), name);
+                Assert.Equal("feature " + name + "=off", Assert.Single(ran), true);
+            }
+        }
+
         // --- reading --------------------------------------------------------------------------
 
         [Fact]
