@@ -19,6 +19,11 @@ There is no way to say pass without a value: a step that stops says NOT READ wit
 stay open. A step that can guard the feature for good is a journey of the e2e suite (tests/e2e/), played here by
 r.journey(name).
 
+More a round may hold: START = "title" (its steps begin at the title screen, no save is loaded), PRACTICE = the ids
+of the steps that need the practice file though FILES is "run" (played last, the game deployed and started again),
+SITE and BOARDS = a local website of its own (scripts/round_site.py; r.site). tests/rounds/<name>.py without a
+number is a helper of several rounds: r.shared(name).
+
 The screen gets one line per thing seen, then the tasks. Everything else (each bridge call and its reply) is in
 tests/e2e/reports/round05-<time>/log.txt, the pictures on sheet1.jpg ... beside it. Evidence is recorded by the
 tester who read the result, not by this script. A result is kept while the installed plugin is from the same sources, so --alone and
@@ -46,6 +51,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e2e  # noqa: E402
+import round_site  # noqa: E402
 
 ROUNDS = e2e.ROOT / "tests" / "rounds"
 PASS, FAIL, LOOK, NOT_READ, BY_HAND = "pass", "FAIL", "look", "NOT READ", "by hand"
@@ -77,7 +83,7 @@ class Round:
 
     def __init__(self, game, log, folder, say, number):
         self.g, self.log, self.folder, self.say, self.number = game, log, folder, say, number
-        self.lines, self.step, self._undo, self._tried = [], None, [], 0
+        self.lines, self.step, self._undo, self.site, self.launched = [], None, [], None, False
 
     # --- what a step says --------------------------------------------------
 
@@ -144,6 +150,15 @@ class Round:
         self.undo("set %s %s %s" % (e2e.PLUGIN, path, plain(old)))
         self.g.run("set %s %s %s" % (e2e.PLUGIN, path, plain(value)))
 
+    def option(self, name, value):
+        """A declared setting by its id (the bridge's `setting`), its first value back when the step ends."""
+        back = ("setting %s restore" % name,)
+        if self.g.run("setting " + name)[0].error:
+            self.stop("no setting " + name)
+        self.g.run("setting %s %s" % (name, value), "wait 0.3")
+        if back not in self._undo:
+            self._undo.append(back)
+
     def cheats(self, **values):
         """The game's own cheat flags for this step: GodMode, NoEnemies, InfiniteEnergy."""
         for name, on in sorted(values.items()):
@@ -198,6 +213,16 @@ class Round:
     def load(self, name):
         """A journey's module (tests/e2e/<name>.py), for its helpers."""
         return load_file(e2e.JOURNEYS / (name + ".py"), "e2e_" + name)
+
+    def shared(self, name):
+        """tests/rounds/<name>.py, what several rounds use."""
+        return load_file(ROUNDS / (name + ".py"), "rounds_" + name)
+
+    def restart_game(self):
+        """The game closed and started again, up to the title screen (the test save's folder checked once more)."""
+        self.g.call("game", {"action": "close"})
+        self.g.call("game", {"action": "launch", "via": "exe"})
+        test_save(self.g)
 
     def context(self, journey=None):
         return e2e.Context(self.g, self.log, journey)
@@ -467,18 +492,52 @@ def answers(game):
         return False
 
 
-def play(mod, steps, a, folder, say):
-    """The steps, with the game started before and put back after. Returns (lines, problems)."""
+def play_all(mod, steps, a, folder, say):
+    """The steps in one or two starts of the game (PRACTICE), inside the round's own website when it has one."""
+    apart = getattr(mod, "PRACTICE", ())
+    parts = [(mod.FILES, [s for s in steps if s[0] not in apart]), ("both", [s for s in steps if s[0] in apart])]
+    lines, played, problems, ready = [], set(), [], None
+    e2e.ensure_cli()
+    closed = "game: not running" in LoggedGame().call("status")
+    if hasattr(mod, "SITE"):
+        if not closed:
+            raise e2e.Abort("this round starts the game on a config of its own: close the game first")
+        if a.keep_open:
+            raise e2e.Abort("this round puts the config back once the game is closed: not with --keep-open")
+    settings = round_site.Settings(closed, say)
+    try:
+        if hasattr(mod, "SITE"):
+            say("starting the round's local website ...")
+            ready = round_site.Prepared(mod, folder)
+        for files, part in parts:
+            if part:
+                got = play(mod, part, a, folder, say, files, ready)
+                lines += got[0]
+                played |= got[1]
+                problems += got[2]
+    finally:
+        if ready:
+            problems += ready.close()
+        shut = False
+        with contextlib.suppress(e2e.Fail, e2e.Abort):
+            shut = "game: not running" in LoggedGame().call("status")
+        problems += settings.back(shut)
+    return lines, played, problems
+
+
+def play(mod, steps, a, folder, say, files, ready):
+    """The steps, with the game started before and put back after. Returns (lines, steps played, problems)."""
     game, log = LoggedGame(), e2e.Log()
     e2e.SLOT = a.slot or e2e.SLOT
     e2e.ensure_cli()
     launched = "game: not running" in game.call("status")
     if launched:
         if not a.no_deploy:
-            say("deploying this checkout's Dev build (%s) ..." % ("both files" if mod.FILES == "both" else "the run file alone"))
-            deploy(mod.FILES)
+            say("deploying this checkout's Dev build (%s) ..." % ("both files" if files == "both" else "the run file alone"))
+            deploy(files)
             note_deploy()
-        say("starting the game, loading slot %d ..." % e2e.SLOT)
+        title = getattr(mod, "START", "") == "title"
+        say("starting the game%s ..." % ("" if title else ", loading slot %d" % e2e.SLOT))
         try:
             game.call("game", {"action": "launch", "via": "exe"})   # Steam would start it on an account's saves
         except (e2e.Fail, e2e.Abort):
@@ -486,16 +545,18 @@ def play(mod, steps, a, folder, say):
                 game.call("game", {"action": "close"})   # half started: never left running without the lock
             raise
     keep, r = e2e.Hygiene(game), Round(game, log, folder, say, a.number)
+    r.site, r.launched = ready.site if ready else None, launched
     problems, begun, played = [], False, set()
     try:
-        right_build(game, log, mod.FILES)
+        right_build(game, log, files)
         begin(keep)
         begun = True
         t = r.context()
         if e2e.in_game(game):
             e2e.to_title(t)
         test_save(game)
-        e2e.load_slot(t, e2e.SLOT)
+        if getattr(mod, "START", "") != "title":
+            e2e.load_slot(t, e2e.SLOT)
         for sid, what, tasks, fn, alone in steps:
             r.step, r.alone, before = sid, alone, len(r.lines)
             print("\n#### step %s: %s" % (sid, what), flush=True)
@@ -533,7 +594,11 @@ def play(mod, steps, a, folder, say):
             except Exception as e:   # said, and the game below is closed all the same
                 traceback.print_exc(file=sys.stdout)
                 problems.append("the clean-up stopped: %s: %s" % (type(e).__name__, short(e, 300)))
-            problems += keep.problems
+            for p in keep.problems:
+                if not p.startswith("the plugin's config changed"):
+                    problems.append(p)
+                elif not ready:   # play_all writes the file back; said, for the step that forgot it
+                    say("note: " + p)
             print("\n".join("hygiene: " + l for l in keep.lines), flush=True)
         if launched and not a.keep_open:
             try:
@@ -610,7 +675,7 @@ def main(argv=None):
         folder.mkdir(parents=True, exist_ok=True)
         say("round %d, %s: %d step(s)" % (a.number, mod.NAME, len(steps)))
         with open(folder / "log.txt", "w", encoding="utf-8", buffering=1) as f, contextlib.redirect_stdout(f):
-            lines, played, problems = play(mod, steps, a, folder, say)
+            lines, played, problems = play_all(mod, steps, a, folder, say)
         return report(a, mod, lines, played, problems, folder, say)
     except L.LoopError as e:
         say("round: cannot start - %s" % str(e).replace("\n", " / "))

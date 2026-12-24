@@ -64,7 +64,8 @@ component (`GameObject` = itself, `Comp[1]` = the second), then fields /
 properties, `[n]` indexes lists and `[<id>]` picks the item whose `Id` is that (`_modules[upload]`; an unknown id lists the valid ones). `find` / `type` (radius, `all` =
 inactive too, `max=N`, nearest first), `roots`, `types`, `members`
 (live `ilscan type`), `inspect`, `fields`, `get`, `set` / `call` /
-`destroy` (mark practice; an `IEnumerator` method is started as a
+`destroy` (a value `@<target>::<path>` is the object that stands there, e.g. a
+list's row for a method that takes one; they mark practice; an `IEnumerator` method is started as a
 coroutine), and the overlay's own actions: `savestates`, `capture`,
 `restore <name> [load]` (wait until done), `spots`, `go`, `select`, `restart`
 (waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694; a run-spot category takes no difficulty or spawn and loads its official save, T-0638), `srcbox <src source> [seconds] [difficulty]` (opens the speedrun.com send box with a made-up run; needs the key and the Finished runs tick; ENTER sends to speedrun.com for real, so only with the author's OK, and the runner deletes the run after; T-1010. **Test it against the stand-in instead** (T-1033): `python scripts/fake-src.py --source <category>/<value>`, and in the Dev build's config `[Network] DevSrcApiUrl = http://127.0.0.1:8767` with a made-up `[Site] SpeedrunKey = standin1234`; the log then says `SrcSend: Dev override`, and the script's `/ctl/` addresses verify or reject a run and make a request fail), plus `wait` / `waitidle`; since
@@ -509,6 +510,11 @@ beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
 the game is `scripts/tests/test_play_round.py`; what can guard the feature
 for good goes into a journey (`08_first_move.py`), played by the round too.
+The settings file is copied before the round's first change and written back
+once the game is closed; a round that was killed leaves the copy
+(`<config>.round-kept`) for the next one, which puts it back and says so. A
+round with `SITE` starts a local website of its own (`scripts/round_site.py`).
+The tester reads *Playing a round* in `.claude/agents/forest-tester.md`.
 
 ## Working with the game (bridge recipes)
 

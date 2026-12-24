@@ -415,7 +415,7 @@ exports the bot reads.
 
 ### Harness
 
-Paths: `scripts/{agent-cost,audit,cleanup,lint,log-catalogue,loop,merge-keepboth,play-round,prepush,runner-file,session-start,tasks,thread-check,watch-deploy}.py` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md`
+Paths: `scripts/{agent-cost,audit,cleanup,lint,log-catalogue,loop,merge-keepboth,play-round,prepush,round_site,runner-file,session-start,tasks,thread-check,watch-deploy}.py` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md`
 
 The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
 - Verification **A**: tasks, loop, lint, hooks, session and log

@@ -622,7 +622,7 @@ namespace ForestOverlay.Modules
             "roots [filter] [max=N] | types <text> | members <Type> [filter]",
             "inspect <target> [depth] | fields <target> [path] | get <target> <path>",
             "set <target> <path> <value> | call <target> <path.Method> [args] | destroy <target>   (practice)",
-            "  values: numbers, true/false, enum names, x,y,z, null, #handle; an IEnumerator method starts as a coroutine",
+            "  values: numbers, true/false, enum names, x,y,z, null, #handle, @<target>::<path> (the object that stands there); an IEnumerator method starts as a coroutine",
             "notice [seconds] <text>   - text on the game screen for the player (1-30 s, 8 by default)",
             "uploads [on|off|restore]   - website uploads: read, set both sends, or put back what the first on|off of this session replaced; the answer names both switches before -> after",
             "setting [prefix.] | setting <id> [value|restore] | setting restore   - any declared setting (T-0958): list them (id = value, what it takes; a prefix such as game. lists those), read one, set it as a click would (on|off, a choice's word or its place, a number, up|down, click), or put back the value before this session's first change of it (restore: one, or every one changed)",

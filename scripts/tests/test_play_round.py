@@ -319,7 +319,150 @@ class StandIn:
             self.place(self.current, auto=True)
 
 
+class TimerGame(StandIn):
+    """What round 6 asks for besides: he walks 4.5 m a second while the axis is held, a wait or a call takes its time, the
+    live delta is his time against the best run's at the same place. `wrong`: "delta" (never one), "sign", "options"
+    (the card over OPTIONS), "columns" (never wider), "kept" (the backdrop is not kept)."""
+
+    def __init__(self, root, *wrong):
+        super().__init__(root, *wrong)
+        self.now, self.walks, self.t0, self.path, self.best, self.at_end, self.done = 0.0, 0.0, None, [], None, 638.0, 0
+        self.menu, self.cave, self.editing, self.scroll, self.free, self.resumed, self.keys = 0, False, False, 0, ["Hidden", 0], -1, {}
+        self.names = ["run.x", "timer.free.startStop", "timer.free.split", "timer.free.undoSplit"]
+        self.options = dict({"edit.results.col%d" % i: "on" if i < 2 else "off" for i in range(5)}, **{
+            "edit.results.decimals": "2", "edit.timer.decimals": "2", "edit.timer.look": "PANEL", "edit.timer.backdrop": "86%"})
+        self.found, self.kept_drop = dict(self.options), 0.86
+        self.values.update({"practicerun _cpCapture.Value": "False", "runtimer _liveDeltaCfg.Value": "True", "runresults _resRowsCfg.Value": "10",
+                            "runtimer ReferenceKind": "Last", "runtimer _panelOpacity.Value": "0.86"})
+
+    def pass_by(self, seconds):
+        step = 0.05
+        for _ in range(max(1, int(round(seconds / step)))):
+            self.now += step
+            if self.walks > 0:
+                self.walks -= step
+                self.held = False
+                if self.t0 is None:
+                    self.t0 = self.now
+                self.pos[0] -= 4.5 * step
+            if self.t0 is not None and not self.card:
+                self.path.append((self.pos[0], self.now - self.t0))
+                if self.current != "e2e-r6-cave" and self.pos[0] <= self.at_end:
+                    self.over()
+
+    def over(self):
+        self.card, self.walks = True, 0.0
+        if self.best is None or self.path[-1][1] < self.best[-1][1]:
+            self.best = self.path
+
+    def delta(self):
+        if self.t0 is None or not self.best or self.pos[2] > -690 and self.current != "e2e-r6-cave" or "delta" in self.wrong:
+            return "NaN"
+        d = self.now - self.t0 - min(self.best, key=lambda p: (abs(p[0] - self.pos[0]), -p[1]))[1]
+        return "%.1f" % (-d if "sign" in self.wrong else d)
+
+    def place(self, sid, auto=False):
+        super().place(sid, auto)
+        text = (E.CONFIG / "segments" / "e2e.txt").read_text(encoding="utf-8")
+        self.at_end = float(re.findall(r"id       = %s\n.*?end      = box (\d+)" % re.escape(sid), text, re.S)[-1])
+        self.t0, self.path, self.cave, self.done, self.resumed = None, [], False, 0, -1
+        if getattr(self, "last", None) != sid:
+            self.last, self.best = sid, None
+
+    def answer(self, w, line):
+        c = w[0]
+        self.pass_by(float(w[1]) if c == "wait" else 0.05)
+        if c == "axis":
+            self.walks = float(w[3])
+            return []
+        if c == "release":
+            self.walks = 0.0
+            return []
+        if c == "player":
+            return ["#-5 'player' at %s, yaw 270, pitch 0" % self.vec(self.pos)]
+        if c == "press" and w[1] == "Take":
+            self.cave = "door" not in self.wrong
+            self.done = 1
+            return []
+        if c == "press" and w[1] == "Esc":
+            self.menu = {0: 1, 1: 0, 2: 1}[self.menu]
+            return []
+        if c == "setting":
+            if len(w) == 2:
+                return ["%s = %s   (takes x)" % (w[1], self.options[w[1]])]
+            self.options[w[1]] = self.found[w[1]] if w[2] == "restore" else w[2]
+            if w[1] == "edit.timer.backdrop":
+                self.values["runtimer _panelOpacity.Value"] = str(0.86 if w[2] == "restore" else float(w[2]) / 100)
+            return []
+        if c == "set" and "_picked" in w[2]:
+            return []
+        if c == "get" and "_bindings" in w[2]:
+            i = int(re.search(r"\[(\d+)\]", w[2].split("_bindings")[1]).group(1))
+            if i >= len(self.names):
+                raise KeyError("index")
+            return ['Id = "%s"  (String)' % self.names[i] if w[2].endswith(".Id") else 'Value = "%s"  (T)' % self.keys.get(i, "None")]
+        if c == "set" and "_bindings" in w[2]:
+            self.keys[int(re.search(r"\[(\d+)\]", w[2].split("_bindings")[1]).group(1))] = w[3]
+            return []
+        return super().answer(w, line)
+
+    def look_up(self, key, w):
+        drawn = (self.card and self.menu != 2) or self.editing or (self.menu == 2 and "options" in self.wrong)
+        wide = all(self.options["edit.results.col%d" % i] == "on" for i in range(5)) and "columns" not in self.wrong
+        more = {"runtimer LiveDeltaNow": self.delta(), "runtimer Run.Splits.Count": str(self.done), "runtimer AutoTiming": "False",
+                "practicerun _cpRestoring": "False", "practicerun _timer.Run.ResumedFrom": str(self.resumed), "practicerun _cpStatus.text": '""',
+                "runresults _resDrawnFrame": str(self.frame if drawn else self.frame - 500), "runresults _resDrawn.width": "890" if wide else "640",
+                "runresults _resDrawn.x": "640", "runresults _resDrawn.y": "100", "runresults _resDrawn.height": "500", "runresults HudUi.VW": "1920",
+                "runresults _resSample": str(self.editing and not self.card), "runresults _resScroll": str(self.scroll),
+                "static:ForestOverlay.Game.OptionMenus MenuOpen": str(self.menu == 2), "static:TheForest.Utils.LocalPlayer IsInCaves": str(self.cave),
+                "runtimer Free.Now": self.free[0], "runtimer Free.SplitCount": str(self.free[1])}
+        return more[key] if key in more else super().look_up(key, w)
+
+    def called(self, w, line):
+        m = w[2]
+        if m == "GameObject.SendMessage":
+            self.menu = 2
+        elif m == "IfOpen":
+            self.menu = 0
+        elif m.endswith("BeginHudEdit"):
+            self.editing = True
+        elif m.endswith("StopEditing"):
+            self.editing = False
+        elif m.endswith("AbortRun"):
+            self.t0, self.card, self.walks = None, False, 0.0
+        elif m.endswith("SelectComparison"):
+            self.values["runtimer ReferenceKind"] = w[3]
+        elif m.endswith("ManualAdvance"):
+            self.over()
+        elif m.endswith("RestartFromCheckpointKey"):
+            self.resumed = 1
+        elif m.endswith("Free.Reset"):
+            self.free = ["Hidden", 0]
+        else:
+            return super().called(w, line)
+        return []
+
+    def call(self, tool, args=None, timeout=900):
+        if tool == "game" and args["action"] == "launch" and "kept" in self.wrong:
+            self.values["runtimer _panelOpacity.Value"] = "0.86"
+        if self.current == "e2e-r6-live":   # captured at its checkpoint
+            (E.CONFIG / "savestates" / "segments" / "e2e-r6-live-cp1.fosave").write_text("x")
+        return super().call(tool, args, timeout)
+
+    def real(self, *a):
+        if a[0] == "wheel":
+            self.scroll += int(a[2]) * (1 if int(a[3]) < 0 else -1)
+        elif a[0] == "key" and "keys" not in self.wrong:
+            name = {"E052": "startStop", "E049": "split", "E051": "undoSplit"}[a[2]]
+            if name == "startStop":
+                self.free[0] = "Stopped" if self.free[0] == "Running" else "Running"
+            else:
+                self.free[1] += 1 if name == "split" else -1
+
+
 class Played(unittest.TestCase):
+    stand_in, number = StandIn, "5"
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -352,13 +495,13 @@ class Played(unittest.TestCase):
             self.game.flush()
 
     def play(self, *wrong, args=(), running=False):
-        self.game = game = StandIn(self.root, *wrong)
+        self.game = game = self.stand_in(self.root, *wrong)
         if running:
             game.call("game", {"action": "launch"})
         out = io.StringIO()
         with mock.patch.object(E.Game, "call", lambda s, tool, a=None, timeout=900: game.call(tool, a)), \
                 mock.patch.object(P.Round, "real", lambda s, *a: game.real(*a)), contextlib.redirect_stdout(out):
-            code = P.main(["5"] + list(args))
+            code = P.main([self.number] + list(args))
         return game, out.getvalue(), code
 
     def verdict(self, text, task):
@@ -447,6 +590,24 @@ class Played(unittest.TestCase):
         self.assertIn("the game or the bridge is gone", text)
         self.assertNotRegex(text, "(?m)^closes")
 
+    def test_the_settings_file_comes_back_whatever_happens(self):
+        cfg, kept, replaced = E.CFG.read_text(), E.CFG.with_name("cfg.round-kept"), E.CFG.with_name("cfg.round-replaced")
+
+        def spoil(files):
+            E.CFG.write_text(cfg + "Extra = 1\n")
+        with mock.patch.object(P, "deploy", spoil):   # changed and never put back by a step
+            for wrong in ((), ("frozen",)):
+                self.play(*wrong)
+                self.assertEqual((E.CFG.read_text(), kept.exists()), (cfg, False), wrong)
+            kept.write_text(cfg)   # a killed round's
+            E.CFG.write_text("[Upload]\nEnabled = false\n")
+            text = self.play(running=True, args=["--only", "7"])[1]
+            self.assertIn("once a round starts with the game closed", text)
+            self.assertEqual((kept.read_text(), E.CFG.read_text()), (cfg, "[Upload]\nEnabled = false\n"))
+            text = self.play(args=["--only", "7"])[1]
+        self.assertIn("a round before this one was cut off", text)
+        self.assertEqual((E.CFG.read_text(), kept.exists(), replaced.exists()), (cfg, False, True))
+
     def test_the_bridge_gone_ends_it_and_says_so(self):
         game, text, code = self.play("frozen")
         self.assertEqual(code, 1)
@@ -488,6 +649,38 @@ class Played(unittest.TestCase):
         self.assertIn("held by tester-1", text)
 
 
+class Timer(Played):
+    """Round 6 (the checks of Played itself run once, on round 5)."""
+    stand_in, number = TimerGame, "6"
+
+    def failing(self, *wrong, args=()):
+        text = self.play(*wrong, args=args)[1]
+        return set(re.findall(r"(?m)^(?:FAIL|NOT READ) +(\S+)", text)), text
+
+    def test_round_6_on_a_game_as_it_should_be(self):
+        game, text, code = self.play()
+        self.assertEqual(code, 0, text)
+        self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM|note)")
+        game.options.pop("edit.timer.backdrop")   # by its value, below
+        self.assertEqual(game.options, {k: v for k, v in game.found.items() if k in game.options})
+        self.assertAlmostEqual(float(game.values["runtimer _panelOpacity.Value"]), 0.86)
+        self.assertEqual((game.values["runtimer ReferenceKind"], game.values["practicerun _cpCapture.Value"]), ("Last", "False"))
+        game, text, code = self.play(args=["--alone"])
+        self.assertEqual(code, 0, text)
+        self.assertEqual({v for v in game.keys.values()}, {"None"})
+        self.assertRegex(self.verdict(text, "T-0749"), "^closes +T-0749 if the pictures")
+
+    def test_round_6_sees_what_is_wrong(self):
+        for wrong, step, args in (("delta", "3a", ["3"]), ("sign", "3a", ["3"]), ("door", "3ca", ["3c"]), ("options", "5c", ["5"]),
+                                  ("columns", "5ca", ["5c"]), ("kept", "7bd", ["7b"]), ("keys", "7a", ["7", "--alone"])):
+            failed, text = self.failing(wrong, args=["--only"] + args)
+            self.assertIn(step, failed, wrong + "\n" + text)
+
+
+for name in [n for n in dir(Played) if n.startswith("test_")]:   # the machinery's own tests run on round 5 alone
+    setattr(Timer, name, None)
+
+
 class Lines(unittest.TestCase):
     def setUp(self):
         self.said = []
@@ -504,6 +697,12 @@ class Lines(unittest.TestCase):
             self.assertEqual(self.r.read("x", "0", 0, lambda v: v == 0)["status"], P.PASS)
             self.assertEqual(self.r.read("x", "0", 1, lambda v: v == 0)["status"], P.FAIL)
             self.assertEqual(self.r.look("x", "no-such-picture")["status"], P.NOT_READ)
+
+    def test_an_option_goes_back_once(self):
+        self.r.g.run.return_value = [mock.Mock(error=None, lines=["x = 1"])]
+        for value in (0, 1, 2):
+            self.r.option("edit.results.decimals", value)
+        self.assertEqual(self.r._undo, [("setting edit.results.decimals restore",)])
 
     def test_real_input_only_in_the_alone_block(self):
         with mock.patch.object(P.subprocess, "run") as run, self.assertRaises(P.NotRead):

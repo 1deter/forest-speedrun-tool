@@ -1,0 +1,90 @@
+"""Tests for scripts/round_site.py without the site itself (the site needs a build): the config text, the overlay's
+folder as found, the boards handed out before the site.
+
+    python scripts/tests/test_round_site.py
+"""
+import contextlib
+import io
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import round_site as R  # noqa: E402
+
+
+class Config(unittest.TestCase):
+    def test_only_the_named_values_change(self):
+        text = "[Site]\n# Token = a comment\nToken = secret\nUrl = https://live\n\n[Runs]\nToken = other\n"
+        got = R.with_values(text, {("Site", "Token"): "", ("Site", "Url"): "http://127.0.0.1:1", ("Runs", "New"): "1", ("Net", "A"): "b"})
+        self.assertEqual(got, "[Site]\n# Token = a comment\nToken = \nUrl = http://127.0.0.1:1\n\n[Runs]\nToken = other\nNew = 1\n[Net]\nA = b\n")
+
+
+class OverlayFolder(unittest.TestCase):
+    def test_it_comes_back_as_found(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(R.e2e, "BRIDGE", Path(tmp) / "own" / "bridge"):
+            own = Path(tmp) / "own"
+            (own / "bridge").mkdir(parents=True)
+            for name in ("same", "changed", "gone"):
+                (own / name).write_text(name)
+            f = R.Folder(own, Path(tmp) / "copies")
+            (own / "changed").write_text("by the round")
+            (own / "gone").unlink()
+            (own / "new").write_text("by the round")
+            (own / "bridge" / "out").write_text("the bridge's")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(f.put_back(Path(tmp) / "left"), [])
+            self.assertEqual({p.name: p.read_text() for p in own.iterdir() if p.is_file()}, {n: n for n in ("same", "changed", "gone")})
+            self.assertEqual((Path(tmp) / "left" / "new").read_text(), "by the round")
+
+
+class Boards(unittest.TestCase):
+    def test_a_board_from_the_round_everything_else_from_the_site(self):
+        class Behind(BaseHTTPRequestHandler):
+            def do_GET(self):
+                ok = self.path.startswith("/there")
+                self.send_response(200 if ok else 404)
+                self.send_header("Content-Length", "4")
+                self.end_headers()
+                self.wfile.write(b"site" if ok else b"none")
+
+            def log_message(self, *a):
+                pass
+        servers = []
+
+        def serve(handler):
+            s = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            s.daemon_threads = True
+            threading.Thread(target=s.serve_forever, daemon=True).start()
+            servers.append(s)
+            return "http://127.0.0.1:%d" % s.server_address[1]
+        asked = []
+        url = serve(type("Front", (R.Before,), {"site": serve(Behind), "boards": BOARDS, "asked": asked}))
+
+        def get(path):
+            try:
+                with R.OPENER.open(url + path, timeout=10) as r:
+                    return r.getcode(), r.read()
+            except R.urllib.error.HTTPError as e:
+                return e.code, e.read()
+        try:
+            self.assertEqual(get("/there"), (200, b"site"))
+            self.assertEqual(get("/not"), (404, b"none"))
+            self.assertIn(b"zz normal", get(BOARD_PATH)[1])
+        finally:
+            for s in servers:
+                s.shutdown()
+                s.server_close()
+        self.assertEqual(asked[:2], ["GET /there 200", "GET /not 404"])
+
+
+BOARDS = {"zz": lambda difficulty, view: "zz " + difficulty}
+BOARD_PATH = "/api/categories/zz/board.txt?difficulty=normal&view=top"
+
+if __name__ == "__main__":
+    unittest.main()

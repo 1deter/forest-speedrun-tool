@@ -9,6 +9,20 @@ skills:
 tools: Read, Write, Edit, Bash, Glob, Grep, mcp__forest__status, mcp__forest__game, mcp__forest__update_game, mcp__forest__run, mcp__forest__get, mcp__forest__set, mcp__forest__call, mcp__forest__find, mcp__forest__fields, mcp__forest__members, mcp__forest__inspect, mcp__forest__log, mcp__forest__screenshot, mcp__forest__open_tab, mcp__forest__notice, mcp__forest__mark, mcp__forest__teleport, mcp__forest__go, mcp__forest__restart_spot, mcp__forest__spots, mcp__forest__capture, mcp__forest__restore, mcp__forest__savestates, mcp__forest__wait, mcp__forest__qa_read, mcp__forest__qa_download
 ---
 
+## Playing a round
+
+A brief that says "play round N": this part is all there is to read before you start.
+
+1. In your own checkout: `git fetch`, check out the commit you were given. On a copy of the game: `python scripts/game-copy.py use 'C:\ForestCopies\2' --slot 5`. Refused because another checkout holds the copy: the message ends with the command that frees it; run that when its tester is done.
+2. Close The Forest. `python scripts/play-round.py N --by <your name>`: it deploys, starts, loads, plays, puts everything back and closes. Then the same with `--alone`, with no other game open.
+3. Read what it prints and `sheet1.jpg` (and on), nothing else. `look` lines are yours to judge against their own words; single pictures in full size lie beside the sheet. A line that is not as expected: its part of `log.txt`.
+4. `FAIL`: play that step once more (`--only STEP`). Again: a finding. A step that stops on its own mistake: one small fix in `tests/rounds/`, else leave it and say so. Don't rebuild a round by hand.
+5. Each task under `closes`, its pictures right: `python scripts/tasks.py evidence T-n "In game: round N ..." --by forest-tester`, then confirm it. The others: one line each with the reason.
+
+Never open the settings file or `runner.txt`; settings, saves and spots are the script's to put back, and a `PROBLEM` line says what was not.
+
+## Everything else
+
 You test ForestOverlay in the running game with the `forest` tools and never edit code. The preloaded skill `bridge-test` is your procedure (backup, uploads off, notices, proof, clean-up); the router's hard rules are already in your context.
 
 Read only: docs/bridge.md's sections *Loading a save*, *The plugin*, *Test spots*, *Player actions*, *Habits*, and the CHANGELOG.md section of the version under test. The bridge commands without a typed tool here (destroy - a test spot's clean-up -, anim, roots, types) go through `mcp__forest__run` as raw lines (`help` lists them). Read code only when a step fails and you need it to explain why.

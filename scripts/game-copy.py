@@ -142,8 +142,9 @@ def check_free(number, slot, checkout, checkouts=None):
     others = [c for c in (worktrees(checkout) if checkouts is None else checkouts) if os.path.realpath(c) != here]
     other = taken_by(others, number, slot)
     if other:
-        raise CopyError("%s already drives a copy with number %d or save slot %d - pick others, or run "
-                        "`game-copy.py off` there when nobody works in it" % (other, number, slot))
+        raise CopyError("%s already drives a copy with number %d or save slot %d - pick others, or, when "
+                        "nobody works there any more, free it:  python \"%s\" off"
+                        % (other, number, slot, os.path.join(other, "scripts", "game-copy.py")))
 
 
 def aim(dest, slot, checkout):
