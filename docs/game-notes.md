@@ -1864,7 +1864,7 @@ since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
-mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
+mask (-134218019: layers 1, 5, 8 and 27 off, 1 drawn by ParticleCam) leaves out; `char_HairStyle1` and
 `char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
 head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
 layer 18 and hair / beard cast mode `On` is the whole person; it wears what
