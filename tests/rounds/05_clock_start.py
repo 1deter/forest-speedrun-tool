@@ -1,6 +1,7 @@
 """Round 5 of the test plan, what was left of it: when the clock starts (final-test-plan.md, Round 5, steps 3 to 7).
 Played as it goes by scripts/play-round.py. Steps 1, 2, 5's zones and 6 passed on v0.24.510
 (tasks/notes/pc-2026-12-24ad-tester2/run.md)."""
+import contextlib
 import math
 import re
 import shutil
@@ -14,6 +15,7 @@ FILES = "both"
 HEALTH = "get player PlayerStats.Health"
 HAND = "get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId"
 LIGHTER_HELD = "get static:TheForest.Utils.LocalPlayer Inventory.LeftHand._itemId"
+DEATHS = "get static:ForestOverlay.Game.DeathHooks Deaths"
 HITS = "get " + e2e.PLUGIN + " %s._hitsBack"   # what this wait has put back (PracticeRunModule.RestartHold)
 AXE, LIGHTER = "80", "48"
 ARMS = r"held at capture, equipped again for the animator: ([^|\r\n]*)"
@@ -24,6 +26,15 @@ MIDDLE = (0.2, 0.15, 0.8, 1.0)   # the hands and what they hold
 
 def first(r):
     return r.load("08_first_move")
+
+
+def on_place(r):
+    """The ground's height at the round's place, with him on it. A wait still on is ended first: the world stands in it,
+    so nobody falls and no cannibal comes."""
+    f = first(r)
+    if f.holding(r.g):
+        f.move(r.g)
+    return f.ground(r.g, f.X, f.Z)
 
 
 def value(block):
@@ -70,7 +81,7 @@ def spawn_of(r, f):
 def start_states(r):
     """The picture and the hands with a start state: a Quick load on the ground and one in the air."""
     f, g = first(r), r.g
-    y = f.ground(g, f.X, f.Z)
+    y = on_place(r)
     make_state(r, "e2e-r5-ground", (f.X, y, f.Z), hands=True)
     waits_with_state(r, f, "e2e-r5-ground", (f.X, y, f.Z), "a start state, Quick load")
     r.read("a start state: what the right hand holds in the wait", "80, the axe", value(g.run(HAND)[0]), lambda v: v == AXE)
@@ -81,17 +92,23 @@ def start_states(r):
 
 
 def waits_with_state(r, f, sid, at, what, room=0.5):
-    r.g.run("tp %.2f %.2f %.2f" % (at[0] - 15, at[1] + 1, at[2]), "wait 1", "restart " + sid, "wait 1", timeout=240)
+    r.g.run("tp %.2f %.2f %.2f" % (at[0] - 15, at[1] + 1, at[2]), "wait 1", "restart " + sid, timeout=240)
+    with contextlib.suppress(Exception):   # placing the enemies takes about 1 s; if the world never stops, the line below says so
+        r.until("the world's stop", lambda: f.where(r.g)[3] == 0, 5)
+    r.g.run("wait 0.3")
     man, body, cam, scale = f.where(r.g)
     r.read(what + ": camera to the runner, the runner to the capture's place, time scale", "0.3 m, %.1f m, 0" % room,
            [round(f.level(cam, man), 2), round(e2e.dist(man, at), 2), scale],
            lambda v: v[0] <= f.LEVEL and v[1] <= room and v[2] == 0)
 
 
-def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None):
-    """A spot that starts on the first input, with a start state captured there. `prepare(r)`: just before the capture."""
+def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None):
+    """A spot that starts on the first input, with a start state captured there. `prepare(r)`: just before the capture;
+    `health`: what he must still have right after it."""
     f, g = first(r), r.g
     x, y, z = at
+    if f.holding(g):
+        f.move(g)
     if hands:
         g.run("call static:TheForest.Utils.LocalPlayer Inventory.StashLeftHand",
               "call static:TheForest.Utils.LocalPlayer Inventory.StashEquipedWeapon false", "wait 2", errors_ok=True)
@@ -108,7 +125,15 @@ def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, abo
     before = prepare(r) if prepare else []
     if above:
         before = ["tp %.2f %.2f %.2f 270" % (x, y + above, z)]
-    g.run(*before, "capture %s-src" % sid, timeout=240)
+    for _ in range(5):
+        e2e.remove([src])   # a second capture of the name would go beside it, as -src-2
+        b = g.run(DEATHS, *before, "capture %s-src" % sid, HEALTH, DEATHS, timeout=240)
+        if f.number(b[-1]) > f.number(b[0]):
+            r.stop("a cannibal killed him during the capture: play the step again")
+        if not health or abs(f.number(b[-2]) - health) < 1:
+            break
+    else:   # hit in the moment before or after the capture: the state may hold another health than it says
+        r.stop("no capture at %d health in 5 tries" % health)
     if not src.exists():
         r.stop("the capture %s was not written" % src.name)
     to = e2e.CONFIG / "savestates" / "segments" / (sid + ".fosave")
@@ -144,7 +169,8 @@ def angry(g):
 
 
 def attackers(r, f, y):
-    """Two cannibals 3 to 6 m from the place he stands on, or the step stops."""
+    """Two cannibals beside the place he stands on who have hit him once, or the step stops. One captured as it
+    appears stands still after each restore."""
     g = r.g
     made = handle(r, g.run("call static:UnityEngine.Resources Load instantMutantSpawner")[0])
     try:
@@ -152,14 +178,12 @@ def attackers(r, f, y):
               "call static:UnityEngine.Object Instantiate %s" % made)
     finally:
         g.run("set %s spawnMutants.amount_male 0" % made, errors_ok=True)
-    end = time.time() + 20
-    while time.time() < end:
-        near = [d for _, d in cannibals(g)]
-        if near and min(near) < 7:
-            g.run(*angry(g), errors_ok=True)
-            return
-        time.sleep(0.5)
-    r.stop("no cannibal within 7 m after 20 s (found at: %s)" % (near or "nowhere"))
+    g.run("set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100", "set static:Cheats GodMode false", "wait 1")
+    try:
+        if hurt(g, 100, 40) > 99.5:
+            r.stop("no cannibal hit him within 40 s (metres away: %s)" % ([d for _, d in cannibals(g)] or "none there"))
+    finally:
+        g.run("set static:Cheats GodMode true")
 
 
 def fight(r, health):
@@ -167,18 +191,20 @@ def fight(r, health):
     f, g = first(r), r.g
     sid = "e2e-r5-fight%d" % health
     r.cheats(GodMode=True, NoEnemies=False)
-    y = f.ground(g, f.X, f.Z)
+    y = on_place(r)
 
     def prepare(r):
         attackers(r, f, y)
         return ["set static:Cheats GodMode false", "set player PlayerStats.HealthTarget %d" % health, "set player PlayerStats.Health %d" % health]
-    make_state(r, sid, (f.X, y, f.Z), prepare=prepare)
+    make_state(r, sid, (f.X, y, f.Z), prepare=prepare, health=health)
     g.run("set static:Cheats GodMode false")
-    stand, moved, hits, died = [], [], 0, deaths(g)
+    stand, moved, hits, died = [], [], 0, 0
     try:
         for _ in range(5):
-            g.run("restart " + sid, "wait 1", timeout=240)
-            b = g.run(HEALTH, HITS % g.mod("practicerun"))
+            # deaths from the restore's end on: he is free between two waits, and at 40 health one hit there kills him
+            b = g.run("restart " + sid, DEATHS, "wait 1", HEALTH, HITS % g.mod("practicerun"), DEATHS, timeout=240)
+            died += int(f.number(b[5]) - f.number(b[1]))
+            b = b[3:5]
             stand.append(f.number(b[0]))
             hits += int(f.number(b[1]))
             b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH)
@@ -191,7 +217,7 @@ def fight(r, health):
         r.read("captured at %d health: hits put back in the 5 waits" % health, "one or more", hits or None, lambda v: v > 0)
         if health == 100:
             r.read("and he can be hurt again after the first move", "under 100 within 15 s", hurt(g, health), lambda v: v < health)
-        r.read("captured at %d health: deaths in it" % health, "0", deaths(g) - died, lambda v: v == 0)
+        r.read("captured at %d health: deaths in the 5 waits" % health, "0", died, lambda v: v == 0)
     finally:
         g.run("set static:Cheats GodMode true")
     return sid
@@ -226,6 +252,7 @@ def fights(r):
             back += int(f.number(g.run(HITS % g.mod("practicerun"))[0]))
     finally:
         g.run("set static:Cheats GodMode true")
+        g.run("restart " + sid, timeout=240)   # alive again for the next step, if they killed him
     r.read("option off: the lowest health in 3 waits", "under 100, he is hurt as before", min(low), lambda v: v < 100)
     r.read("option off: hits put back in them", "0", back, lambda v: v == 0)
 
@@ -240,10 +267,10 @@ def load_wait(r, sid):
     went on; the hands' line; whether the world stands)."""
     f, mark = first(r), r.mark()
     now, pace = "get static:UnityEngine.Time realtimeSinceStartup", "get static:UnityEngine.Time timeScale"
-    b = r.g.run("restart " + sid, *[now, pace] * 150, timeout=300)[1:]
-    # the batch covers 1.5 s at 200 frames a second, more at fewer
-    at = [f.number(x) for x in b[::2]]
-    still = [t for t, x in zip(at, b[1::2]) if f.number(x) == 0]
+    b = r.g.run("restart " + sid, *[now, pace, "wait 0.03"] * 140, timeout=300)[1:]
+    # about 5.5 s, past the 3 s of the fault, read every 0.04 s; a longer batch does not fit on a command line
+    at = [f.number(x) for x in b[::3]]
+    still = [t for t, x in zip(at, b[1::3]) if f.number(x) == 0]
     m = re.search(ARMS, r.said(mark))
     return (round(still[0] - at[0], 2) if still else None), (m.group(1).strip() if m else None), bool(still)
 
@@ -251,7 +278,7 @@ def load_wait(r, sid):
 def lighter(r):
     f, g = first(r), r.g
     r.cheats(NoEnemies=False)   # on, with enemies in the state, the world would not wait (pc-2026-12-23-tester-1bl)
-    y = f.ground(g, f.X, f.Z)
+    y = on_place(r)
     here = (f.X, y, f.Z)
     make_state(r, "e2e-r5-lit", here, hands=True, lighter=True, load=True)
     for i in range(3):
@@ -310,7 +337,7 @@ def words(g, field):
 
 def edit_rows(r):
     f, g = first(r), r.g
-    y = f.ground(g, f.X, f.Z)
+    y = on_place(r)
     e2e.segments(r.context(), f.spot("e2e-r5-key", f.X, y + 0.1, f.Z, more="check    = manual\nsplit    = Old key") +
                  f.spot("e2e-r5-item", f.X, y + 0.1, f.Z, more="check    = item 80 change\nsplit    = Item"))
     r.window(1024, 768)
@@ -342,7 +369,7 @@ def clicks(r):
     f, g = first(r), r.g
     t = r.context()
     r.window(1920, 1080)
-    y = f.ground(g, f.X, f.Z)
+    y = on_place(r)
     here = (f.X, y + 0.1, f.Z)
     e2e.segments(t, f.spot("e2e-r5-click", *here))
     for what, page, send in (("RESTART clicked on LOCAL", "Local", ("click", 0, 1766, 1022)), ("F7 with ONLINE open", "Online", ("key", 0, "41", 0.05))):
@@ -377,7 +404,7 @@ def in_the_world(r):
     """EDIT IN THE WORLD on the Clock row's zone, the zone behind him: the view turns to it."""
     f, g = first(r), r.g
     r.window(1920, 1080)
-    y = f.ground(g, f.X, f.Z)
+    y = on_place(r)
     zone = (f.X + 14, y, f.Z)   # he looks west, the start zone is in the east
     e2e.segments(r.context(), f.spot("e2e-r5-zone", f.X, y + 0.1, f.Z, start="zone %.2f %.2f %.2f 3" % zone))
     g.run("select e2e-r5-zone", "go e2e-r5-zone", "wait 1")
@@ -401,7 +428,7 @@ def in_the_world(r):
 def frames(r):
     """The 121 ms frame in the first walk after an edit of the spot file: with zones and without, three times each."""
     f, g = first(r), r.g
-    y = f.ground(g, f.X, f.Z)
+    y = on_place(r)
     here = (f.X, y + 0.1, f.Z)
     zones = "".join("check    = box %d %.2f %.2f 1 6 1.2\nsplit    = Z%d\n" % (x, y + 2, z, i)
                     for i, (x, z) in enumerate(((645, f.Z), (642, f.Z + 1.5), (639, f.Z - 1.9))))
@@ -436,8 +463,9 @@ def frames(r):
 STEPS = [
     ("3", "RESTART: the picture is at the spawn at once", ["T-1355"], picture, False),
     ("3s", "RESTART with a start state", ["T-1355", "T-1271"], start_states, False),
-    ("4", "attackers beside him in the wait", ["T-1271"], fights, False),
     ("4l", "lighter and axe after a Full load", ["T-1418", "T-1271"], lighter, False),
+    # after 4l: its cannibals stay and may have killed him, and a dead man takes no axe
+    ("4", "attackers beside him in the wait", ["T-1271"], fights, False),
     ("7", "EDIT at 1024x768: the Clock row, the kinds, an old key checkpoint", ["T-1359", "T-1356", "T-1340"], edit_rows, False),
     ("3c", "RESTART by the mouse and the real key, ESC out of WATCH", ["T-1355"], clicks, True),
     ("7w", "EDIT IN THE WORLD with the zone behind him", ["T-1421"], in_the_world, True),
