@@ -4296,7 +4296,8 @@ The thread's own calls where the mock left it open, his to change:
   100% missing` and `open 100% all`. (Same call.)
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
-- While the line is open every key and click is its own; what is behind it
+- While the line is open every key typed and every click is its own (the overlay's
+  own hotkeys, F2 say, still work as they do over the menu); what is behind it
   waits as it was, a box that asks too (I-1172), and is answered once the line
   is closed. The Enter or Esc that closed the line counts again only after it was let go.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.

@@ -23,6 +23,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheReleaseOfAClickTheLineTookIsNobodys()
+        {
+            LineHeldKeys k = new LineHeldKeys();
+            Assert.False(k.MouseRelease());
+            k.MousePress(true);
+            Assert.True(k.MouseRelease());
+            Assert.False(k.MouseRelease());
+            k.MousePress(true);      // its release never came (outside the game's window)
+            k.MousePress(false);
+            Assert.False(k.MouseRelease());
+        }
+
+        [Fact]
         public void AHeldEscTheSame()
         {
             LineHeldKeys k = new LineHeldKeys();

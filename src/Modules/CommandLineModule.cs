@@ -312,7 +312,9 @@ namespace ForestOverlay.Modules
             _held.Poll(Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter), Input.GetKey(KeyCode.Escape));
             if (!PanelOpen)
             {
-                // the press that closed the line, still held: repeated, it would answer the box behind
+                // the press that closed the line, still held: repeated, or let go, it would answer the box behind
+                if (e.type == EventType.MouseDown) { _held.MousePress(false); return false; }
+                if (e.type == EventType.MouseUp && _held.MouseRelease()) { e.Use(); return true; }
                 if (e.type != EventType.KeyDown) return false;
                 bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.character == '\n' || e.character == '\r';
                 if (!_held.Swallows(enter, e.keyCode == KeyCode.Escape)) return false;
@@ -382,6 +384,8 @@ namespace ForestOverlay.Modules
             if (e.type != EventType.MouseDown && e.type != EventType.MouseUp && e.type != EventType.MouseDrag) return;
             Vector2 at = GUIUtility.GUIToScreenPoint(e.mousePosition) / WinPx.K;   // from inside any window
             bool down = e.type == EventType.MouseDown && e.button == 0;
+            if (e.type == EventType.MouseDown) _held.MousePress(true);
+            else if (e.type == EventType.MouseUp) _held.MouseRelease();
             e.Use();
             if (!down) return;
             if (!new Rect(_x, Top, BarW, _h).Contains(at)) { TogglePanel(); return; }
