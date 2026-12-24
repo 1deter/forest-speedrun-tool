@@ -214,10 +214,10 @@ def aborts(r):
     m = menus(r)
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
     m.open_runs(r)
-    called = lambda: str(m.many(r, "_nav.OnList")[0])
-    if called() == "True":
+    if m.tab(r, "_nav.OnList") == "True":   # F2 opens on the list: from there to the run's own page
         m.call(r, "OpenCategory", "@%s::%s" % (e2e.PLUGIN, r.g.mod("runmode") + ".PickedCategory"))
-    r.read("Runs in an open run: the category's page", "open", "open" if called() == "False" else "the list", lambda v: v == "open")
+    if m.tab(r, "_nav.OnList") != "False" or not is_open(r):
+        r.stop("the run's page is not up in an open run")
     r.look("bottom right RESTART RUN, no ENTER key beside it", r.shot("restart"), crop=MENU_END)
 
 

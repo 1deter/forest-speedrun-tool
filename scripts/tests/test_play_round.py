@@ -474,7 +474,8 @@ class MenuGame(StandIn):
         self.pick, self.raced, self.bar, self.text, self.refresh, self.note, self.noted = 0, "", False, "", True, "", False
         self.attempt, self.state, self.times, self.best = False, "Idle", {}, {}
         self.round, self.site = P.find_round(1), mock.Mock(asked=[])
-        self.ticks = {i: "on" for i in self.round.TICKS}
+        self.ticks, self.deaths = {i: "on" for i in self.round.TICKS}, 0
+        self.is_practice = False
         self.values["deaths _choiceCfg.Value"] = "GameDeath"
 
     def board(self):
@@ -495,14 +496,14 @@ class MenuGame(StandIn):
             i, rest = int(m.group(2)), m.group(3)
             if m.group(1) == "lrows":
                 own = self.best.get(self.CATS[i])
-                return {"Cat.Id": self.CATS[i], "Top": str(40 + 38 * i), "Rank": "", "Best": "" if own is None else "%.2f" % own,
+                return {"Cat.Id": self.CATS[i], "Top": str(40 + 38 * i), "Rank": "#14" if own is not None and self.CATS[i] == "zz-alpha" and "rank" not in self.wrong else "", "Best": "" if own is None else "%.2f" % own,
                         "Own.Best": "NaN" if own is None else "%.3f" % own}[rest]
             if m.group(1) == "mTime":
                 return self.clock(int(b[i][3] if b[i][0] == "src" else b[i][4]))
             if m.group(1) == "mRun":
                 return str(b[i][0] == "src") if rest == "Src" else b[i][2]
             return ("The test bridge is on." if i else "Another mod is loaded: " + self.mods) if i < 2 else self.missing()
-        return {"_nav": "RunsNav", "_nav.OnList": str(self.on_list), "_nav.Focus": str(self.focus), "_nav.WarnOpen": str(self.warn), "_board": "BoardState",
+        return {"Ctx.Practice.Mods": '"%s"' % self.mods, "_nav": "RunsNav", "_nav.OnList": str(self.on_list), "_nav.Focus": str(self.focus), "_nav.WarnOpen": str(self.warn), "_board": "BoardState",
                 "_mCount": str(len(b)), "_board.CategoryId": self.cat, "_board.Difficulty": self.diff if self.cat == "zz-alpha" else "",
                 "_ddSpawn._pick.Cursor": str(self.cursor), "_mapName.text": "" if "map" in self.wrong else self.SPAWNS[self.cursor][0].upper(),
                 "_ddSpawn.IsOpen": str(self.list_open), "_ddSpawn._value.text": self.SPAWNS[self.spawn][0].upper(), "_listFirst": "0", "_pageW": "1278",
@@ -552,6 +553,9 @@ class MenuGame(StandIn):
             if len(w) == 3:
                 self.ticks[w[1]] = w[2]
             return ["%s = %s   (takes on|off)" % (w[1], self.ticks[w[1]])]
+        if w[0] == "set" and w[2] == "PlayerStats.Health":
+            self.deaths += "nobody" not in self.wrong
+            return []
         if w[0] == "set" and "runstab" in w[2]:
             name = w[2].split("runstab].")[1]
             if name == "_nav.Focus":
@@ -566,8 +570,10 @@ class MenuGame(StandIn):
     def look_up(self, key, w):
         more = {"runmode PickedCategory.Id": self.cat, "runmode Difficulty": self.diff if self.cat != "zz-bravo" else "Normal", "runmode Spawn": self.SPAWNS[self.spawn][1],
                 "runmode _attemptOpen": str(self.attempt), "runtimer Run.Recorder.State": self.state, "runmode _codeWhyFull": "Mod: " + self.mods.upper(),
+                "static:ForestOverlay.Game.DeathHooks Deaths": str(self.deaths), "static:UnityEngine.Input mousePosition": "(60.0, 1020.0, 0.0)",
+                "static:UnityEngine.Cursor visible": "True", "static:UnityEngine.Cursor lockState": "None",
                 "runresults _result.Final": "%.3f" % self.elapsed, "runtimer BoardComparisonNow.AttemptId": self.raced, "runtimer BoardComparisonNote": '"%s"' % self.note,
-                "static:ForestOverlay.Core.PracticePack Loaded": "False"}
+                "static:ForestOverlay.Core.PracticePack Loaded": str(self.is_practice)}
         if key.startswith("runresults _resReasons"):
             return "Another mod: " + self.mods if "[0]" in key else self.missing()
         return more[key] if key in more else super().look_up(key, w)
@@ -696,7 +702,7 @@ class RunGame(MenuGame):
         self.round = P.find_round(2)
         self.cat, self.number, self.under, self.view, self.found = "zz-two", 0, 0, [10.0, 90.0], 1
         self.quick, self.mat, self.combining, self.hand, self.said, self.loads = [80, 0, 0, 0], [], "0", "80", "", 0
-        self.files, self.cam_on, self.is_practice = [], False, False
+        self.files, self.cam_on = [], False
         self.CATS, self.marks = list(self.round.SITE), {}
         self.values.update({"practicerun _replayInputsCfg.Value": "True", "practicerun _replayActionsCfg.Value": "False", "practicerun _barAutoHideCfg.Value": "True",
                             "mainwindow Host.Hotkeys.HoldSeconds.Value": "0.5"})
@@ -759,8 +765,7 @@ class RunGame(MenuGame):
                 "practicerun _camOn": str(self.cam_on), "practicerun _actions.Count": "1" if "mark" in self.wrong else "2",
                 "static:TheForest.Utils.LocalPlayer Inventory._craftingCog.CanCraft": str(len(self.mat) in (3, 5)),
                 "static:TheForest.Utils.LocalPlayer Inventory._quickSelectItemIds[1]": str(self.quick[1]),
-                "static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId": self.hand,
-                "static:ForestOverlay.Core.PracticePack Loaded": str(self.is_practice)}
+                "static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId": self.hand}
         return more[key] if key in more else super().look_up(key, w)
 
     def called(self, w, line):
@@ -1030,6 +1035,12 @@ class Menus(Timer):
     stand_in, number = MenuGame, "1"
 
     def play(self, *wrong, args=(), running=False):
+        in_a_game = lambda t, slot: setattr(self.game, "card", True)
+        deploy = lambda files: setattr(self.game, "is_practice", files == "both")
+        with mock.patch.object(E, "load_slot", in_a_game), mock.patch.object(P, "deploy", deploy):
+            return self.play_title(*wrong, args=args, running=running)
+
+    def play_title(self, *wrong, args=(), running=False):
         made = lambda mod, folder: mock.Mock(site=self.game.site, close=lambda: [])
         self.game = None
         with mock.patch.object(P.round_site, "Prepared", made), mock.patch.object(E, "to_title"), mock.patch.object(E, "in_game", lambda g: self.game.attempt or self.game.card):
@@ -1039,11 +1050,11 @@ class Menus(Timer):
         game, text, code = self.play()
         self.assertEqual(code, 0, text)
         self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM|note)")
-        game, text, code = self.play(args=["--alone", "--only", "1k", "2k", "3k", "4k"])
+        game, text, code = self.play(args=["--alone", "--only", "1k", "2k", "3k", "4k", "4s", "4d"])
         self.assertEqual(code, 0, text)
 
     def test_round_1_sees_what_is_wrong(self):
-        for wrong, step, args in (("map", "1c", ["1"]), ("colon60", "3b", ["3"]), ("word", "5g", ["5"]), ("best", "1rb", ["1r"]), ("box", "4ka", ["4k", "--alone"])):
+        for wrong, step, args in (("map", "1c", ["1"]), ("colon60", "3b", ["3"]), ("word", "5g", ["5"]), ("best", "1rb", ["1r"]), ("box", "4ka", ["4k", "--alone"]), ("rank", "1rj", ["1r"]), ("nobody", "4da", ["4d", "--alone"])):
             failed, text = self.failing(wrong, args=["--only"] + args)
             self.assertIn(step, failed, wrong + "\n" + text)
 
@@ -1052,11 +1063,6 @@ class Runs(Menus):
     """Round 2, its local site left out."""
     stand_in, number = RunGame, "2"
     test_round_1_on_a_game_as_it_should_be = test_round_1_sees_what_is_wrong = None
-
-    def play(self, *wrong, args=(), running=False):
-        deploy = lambda files: setattr(self.game, "is_practice", files == "both")
-        with mock.patch.object(P, "deploy", deploy), mock.patch.object(E, "load_slot"):
-            return super().play(*wrong, args=args, running=running)
 
     def test_round_2_on_a_game_as_it_should_be(self):
         game, text, code = self.play()

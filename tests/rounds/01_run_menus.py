@@ -128,6 +128,17 @@ def lit_spawn(r):
     return [name, (item or "").upper()]
 
 
+def other_mod(r, on):
+    """Another mod's name in the overlay's flag, or what stood there before; back at the step's end."""
+    practice = r.g.mod("runstab") + ".Ctx.Practice"
+    found = r.g.run("get %s %s.Mods" % (e2e.PLUGIN, practice))[0]
+    name = e2e.parse_value(found.lines[0]).strip('"') if found.lines else ""
+    if name and name != MOD:
+        r.stop("another mod is loaded (%s): this can't be tried beside it" % name)
+    r.undo('call %s %s.SetMods ""' % (e2e.PLUGIN, practice))
+    r.g.run('call %s %s.SetMods "%s"' % (e2e.PLUGIN, practice, MOD if on else ""))
+
+
 def undo_all(r):
     """Whatever a step leaves open in the tab is closed after it."""
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
@@ -156,8 +167,7 @@ def pages(r):
         r.g.run("set %s true" % path(r, "_nav.RulesOpen"), "wait 0.4")
         r.look(size + ", RULES: its box's edges whole, the rules inside", r.shot("rules" + name))
         r.g.run("set %s false" % path(r, "_nav.RulesOpen"))
-        r.g.run("call %s %s.SetMods \"%s\"" % (e2e.PLUGIN, r.g.mod("runstab") + ".Ctx.Practice", MOD))
-        r.undo('call %s %s.SetMods ""' % (e2e.PLUGIN, r.g.mod("runstab") + ".Ctx.Practice"))
+        other_mod(r, True)
         call(r, "PlayNow", "round")
         why = " ".join(v for v in many(r, *["_warnWhy[%d].text" % i for i in range(4)]) if v)
         r.read(size + ", PLAY with another mod's flag up: box, its reason", "open, names the mod", [tab(r, "_nav.WarnOpen"), why],
@@ -165,7 +175,7 @@ def pages(r):
         r.look(size + ", the warning box: edges as RULES', whole", r.shot("warn" + name))
         call(r, "KeyBack")
         r.read(size + ", back out of the box: still on the page", "closed, page", [tab(r, "_nav.WarnOpen"), tab(r, "_nav.OnList")], lambda v: v == ["False", "False"])
-        r.g.run('call %s %s.SetMods ""' % (e2e.PLUGIN, r.g.mod("runstab") + ".Ctx.Practice"))
+        other_mod(r, False)
 
 
 # --- the board -------------------------------------------------------------------------------------
@@ -195,8 +205,6 @@ def boards(r):
     at = srcs.index("True") if "True" in srcs else r.stop("no speedrun.com row on Any%'s board")
     click_run(r, at)
     r.look("a grey SRC row picked: its final time and OPEN ON SPEEDRUN.COM, no splits", r.shot("src"))
-    call(r, "GoToList")
-    r.read("the list: ZZ Alpha's rank (no own run here: none)", "none or #14", tab(r, "_lrows[%d].Rank" % rows(r)["zz-alpha"]) or "none", lambda v: v in ("none", "#14"))
     r.set("runstab", "Ctx.Network.Refresh.Value", "false")
     page(r, "zz-bravo")
     for name, w, h, full in SIZES[:1] + SIZES[2:]:
@@ -273,7 +281,8 @@ def a_run(r, what, stand=0.0, mod=False):
     r.until("the run of %s" % what, lambda: g.get(e2e.PLUGIN, mode + "._attemptOpen") == "True" and
             g.get(e2e.PLUGIN, timer + ".Run.Recorder.State") == "Running", 240)
     if mod:
-        g.run('call %s %s.SetMods "%s"' % (e2e.PLUGIN, g.mod("runstab") + ".Ctx.Practice", MOD), "wait 1")
+        other_mod(r, True)
+        g.run("wait 1")
         r.read("a run with another mod's flag: the code box's reason", "names the mod", g.get(e2e.PLUGIN, mode + "._codeWhyFull"),
                lambda v: MOD.lower()[:7] in v.lower())
         r.look("the run's code box: NOT VALID, the reason under it in red, the box no wider", r.shot("code"), crop=(0, 0, 0.45, 0.3))
@@ -291,7 +300,6 @@ def best_shown(r, cid):
 
 def runs(r):
     undo_all(r)
-    r.undo('call %s %s.SetMods ""' % (e2e.PLUGIN, r.g.mod("runstab") + ".Ctx.Practice"))
     done = []
     for n, stand in ((1, 6), (2, 0), (3, 3)):
         done.append(a_run(r, "zz-bravo", stand))
@@ -303,14 +311,21 @@ def runs(r):
     at = rows(r)
     fields = ["_lrows[%d].Best" % i for i in at.values()]
     seen = {tuple(many(r, *fields)) for _ in range(40)}
-    r.read("the own bests in the list over 40 reads", "one and the same", len(seen), lambda v: v == 1)
+    r.read("the own bests in the list over 40 reads", "one and the same, ZZ Bravo's in it", sorted(map(str, seen)),
+           lambda v: len(v) == 1 and re.search(r"\d", next(iter(seen))[list(at).index("zz-bravo")] or ""))
     r.g.run("tab close", "wait 0.3")
     a_run(r, "zz-alpha", mod=True)
     reasons = r.g.run(*["get %s %s._resReasons[%d].text" % (e2e.PLUGIN, r.g.mod("runresults"), i) for i in range(3)], errors_ok=True)
     said = " ".join(e2e.parse_value(b.lines[0]) for b in reasons if not b.error and b.lines)
     r.read("its finish screen: the reason", "names the mod", said, lambda v: MOD.lower() in v.lower())
     r.look("the finish screen of a run that is not valid", r.shot("notvalid"), crop=(0.25, 0, 0.75, 1))
-    r.g.run('call %s %s.SetMods ""' % (e2e.PLUGIN, r.g.mod("runstab") + ".Ctx.Practice"))
+    other_mod(r, False)
+    open_runs(r)
+    page(r, "zz-alpha")
+    call(r, "GoToList")
+    r.g.run("wait 2.5")
+    r.read("the list: ZZ Alpha's rank beside the own best", "#14", tab(r, "_lrows[%d].Rank" % rows(r)["zz-alpha"]), lambda v: v == "#14")
+    r.g.run("tab close", "wait 0.3")
     # abort, then another category at once (T-0694); a command in a run is refused (T-2194 step 8)
     mode = r.g.mod("runmode")
     r.g.run("newrun zz-any", timeout=240)
@@ -476,8 +491,7 @@ def box_clicks(r):
     undo_all(r)
     open_runs(r)
     page(r, "zz-any")
-    r.undo('call %s %s.SetMods ""' % (e2e.PLUGIN, r.g.mod("runstab") + ".Ctx.Practice"))
-    r.g.run('call %s %s.SetMods "%s"' % (e2e.PLUGIN, r.g.mod("runstab") + ".Ctx.Practice", MOD))
+    other_mod(r, True)
     call(r, "PlayNow", "round")
     wide = float(tab(r, "_pageW"))
     before = [tab(r, "_pickedId"), tab(r, "_view"), tab(r, "_ddSpawn.IsOpen")]
@@ -524,7 +538,12 @@ def death(r):
         r.stop("the command line did not open in play")
     r.real("hover", 0, 60, 60)
     r.g.run("wait 0.3")
+    deaths = "static:ForestOverlay.Game.DeathHooks"
+    n = int(r.g.get(deaths, "Deaths"))
     r.g.run("set player PlayerStats.HealthTarget 0", "set player PlayerStats.Health 0", "wait 6")
+    died = int(r.g.get(deaths, "Deaths")) - n
+    if died != 1:
+        r.stop("%d deaths, not one: the pointer says nothing" % died)
     where = [e2e.parse_value(b.lines[0]) for b in r.g.run("get static:UnityEngine.Input mousePosition", "get static:UnityEngine.Cursor visible",
                                                             "get static:UnityEngine.Cursor lockState")]
     high = float(r.g.get("static:UnityEngine.Screen", "height"))
