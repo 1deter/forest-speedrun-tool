@@ -170,6 +170,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            DeclareCommands(ctx.Commands);
             _l = new SafeRunTimerListener(null, ctx.Log);
             _perfSampler = ctx.Perf.Create();
 
@@ -237,6 +238,34 @@ namespace ForestOverlay.Modules
             map.Add("timer.free.reset", KeyCode.None, "Free timer: reset", FreeReset);
             map.Add("timer.free.split", KeyCode.None, "Free timer: split", FreeSplit);
             map.Add("timer.free.undoSplit", KeyCode.None, "Free timer: undo split", FreeUndoSplit);
+            // what these keys leave unsaid (the command line's `do`)
+            map.ForLine("run.manualSplit", delegate
+            {
+                if (Run.Recorder.State == RunRecorder.RunState.Idle) return NoRunOn;
+                return Run.Recorder.State == RunRecorder.RunState.Armed && !Ctx.Player.Found ? NoticeRules.LoadGameFirst : null;
+            }, null);
+            map.ForLine("run.abort", delegate { return Segment == null || (_l.PracticeOn && Run.Recorder.State == RunRecorder.RunState.Armed) ? NoRunOn : null; }, null);
+            map.ForLine("timer.free.split", delegate { return !AutoTiming && !Free.Running ? "the free timer is not running" : null; }, null);
+            map.ForLine("timer.free.undoSplit", delegate { return !AutoTiming && Free.SplitCount == 0 ? "no split to undo" : null; }, null);
+        }
+
+        private const string NoRunOn = "no run is on";
+
+        // The command line's compare (T-2192) in the run file; the practice file's has the runners too (PracticeRunModule).
+        private static readonly string[] CompareWords = { "Best", "Last", "Average", "Best segments" };
+
+        private void DeclareCommands(CommandSet set)
+        {
+            set.Add(this, 131, new CommandDef
+            {
+                Name = "compare", Does = "Compare your run to", Keywords = "comparison against splits delta", Examples = new[] { "compare best segments" },
+                Args = delegate { return new List<CommandArg> { CommandArg.Words("run", CompareWords, (int)ReferenceKind < CompareWords.Length ? CompareWords[(int)ReferenceKind] : null) }; },
+                Run = delegate(IList<string> a)
+                {
+                    if (!SelectComparison((Reference)System.Array.IndexOf(CompareWords, a[0]))) return CommandOutcome.Not("COMPARISON NOT CHANGED", "a run is on, end it first");
+                    return CommandOutcome.Done("COMPARE TO", NoticeRules.Grey(ComparisonName()));
+                },
+            });
         }
 
         /// The running timer in ms, -1 when none (run mode's chain).
@@ -743,7 +772,7 @@ namespace ForestOverlay.Modules
 
         void ITimerSink.EventSeen(int index, Vector3 position)
         {
-            _l.EventSeen(index, position);
+            _marks.Event(index, position);   // a replay shows it
         }
 
         void ITimerSink.Started()
@@ -802,6 +831,7 @@ namespace ForestOverlay.Modules
                 Started = Mathf.Max(Started, Attempts.Count) + 1;
                 Started = Store.SetStarted(Segment.Id, Started);
             }
+            _marks.Start();
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
             if (_upload != null && !_l.NotRunnersRun && _upload.PerfStarting(false)) Ctx.Perf.Start(_perfSampler, SplitRows);

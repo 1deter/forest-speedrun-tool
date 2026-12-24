@@ -38,7 +38,6 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/GameConsoleModule.cs" />
 
     <!-- Their keepers and readers in Game/. -->
-    <PracticeSources Include="$(RepoRoot)src/Game/ActionRecorder.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
@@ -105,6 +104,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldSteps.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/StandStill.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />

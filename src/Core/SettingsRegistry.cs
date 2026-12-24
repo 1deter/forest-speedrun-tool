@@ -188,7 +188,6 @@ namespace ForestOverlay.Core
 
         private readonly SettingCatalog _catalog = new SettingCatalog();
         private readonly List<Setting> _settings = new List<Setting>();
-        private readonly Dictionary<ConfigEntryBase, string> _claims = new Dictionary<ConfigEntryBase, string>();
         private readonly Dictionary<SettingGroup, GUIContent> _heads = new Dictionary<SettingGroup, GUIContent>();
         private readonly ModuleContext _ctx;
 
@@ -205,7 +204,6 @@ namespace ForestOverlay.Core
         {
             Setting s = Add(owner, group, order, id, SettingKind.Tick, label);
             s.BoolEntry = entry;
-            Claim(id, entry);
             return s;
         }
 
@@ -245,7 +243,6 @@ namespace ForestOverlay.Core
         {
             Setting s = Add(owner, group, order, id, SettingKind.Slider, label);
             s.FloatEntry = entry;
-            Claim(id, entry);
             s.Min = min; s.Reach = reach; s.Max = max; s.Step = step; s.Decimals = decimals; s.Unit = unit;
             return s;
         }
@@ -449,22 +446,6 @@ namespace ForestOverlay.Core
 
         /// The Settings page a row is on (SettingsPages), -1 for an id nobody declared.
         public int PageOf(string id) { return _catalog.PageOf(id); }
-
-        /// Says that the declared setting `id` is the row for config entry `e` (T-0958): the search
-        /// menu then lists the setting's row, not a second plain row for the entry. A config-entry
-        /// tick or slider claims its entry itself; a row on a getter and setter claims the entries
-        /// it reads, whenever they are bound.
-        public void Claim(string id, ConfigEntryBase e)
-        {
-            if (e != null && !string.IsNullOrEmpty(id)) _claims[e] = id;
-        }
-
-        /// The declared setting that claimed `e`, or null.
-        public Setting ClaimOf(ConfigEntryBase e)
-        {
-            string id;
-            return e != null && _claims.TryGetValue(e, out id) ? Find(id) : null;
-        }
 
         public Setting Find(string id)
         {
@@ -792,7 +773,7 @@ namespace ForestOverlay.Core
         public bool IsShown(Setting s)
         {
             if (!IsLive(s)) return false;
-            // read outside a draw (the search menu, the bridge): a row whose test needs its page's
+            // read outside a draw (the command line, the bridge): a row whose test needs its page's
             // scope (Edit HUD's picked value) may throw there; it is not shown, and not dropped
             try { return Shows(s); }
             catch (Exception) { return false; }

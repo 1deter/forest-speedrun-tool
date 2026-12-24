@@ -140,24 +140,6 @@ namespace ForestOverlay.Core
             }
         }
 
-        /// Scales a copy's metrics from its source once (the window's own
-        /// style, which IMGUI draws after the call that declares it).
-        public static void ScaleInto(GUIStyle dst, GUIStyle src, float k)
-        {
-            if (dst == null || src == null) return;
-            int baseSize = CrispText.BaseSize(src);
-            dst.fontSize = baseSize > 0 ? UiScale.WindowFontPx(baseSize, k) : src.fontSize;
-            Copy(dst.padding, src.padding, k);
-            Copy(dst.overflow, src.overflow, k);
-            dst.contentOffset = src.contentOffset * k;
-        }
-
-        private static void Copy(RectOffset dst, RectOffset src, float k)
-        {
-            dst.left = Mathf.RoundToInt(src.left * k); dst.right = Mathf.RoundToInt(src.right * k);
-            dst.top = Mathf.RoundToInt(src.top * k); dst.bottom = Mathf.RoundToInt(src.bottom * k);
-        }
-
         // --- controls ------------------------------------------------------------------
 
         public static void Label(Rect r, string text) { Label(r, text, GUI.skin.label); }

@@ -109,7 +109,7 @@ namespace ForestOverlay.Tests
         public void The_lab_is_needed_from_the_endgame_entry_on()
         {
             string text;
-            string kind = ReplayMarks.KindFor(BusEvents.EndgameEnter, null, out text);
+            string kind = EventMarks.KindFor(BusEvents.EndgameEnter, null, out text);
             var events = new List<RunEvent> { E(30f, kind, text) };
             var w = new ReplayWorld();
             w.At(events, 29f, CaveState.Surface);
@@ -118,7 +118,7 @@ namespace ForestOverlay.Tests
             Assert.True(w.LabNeeded);
             w.At(events, 29f, CaveState.Surface);
             Assert.False(w.LabNeeded);
-            kind = ReplayMarks.KindFor(BusEvents.EndgameLeave, null, out text);
+            kind = EventMarks.KindFor(BusEvents.EndgameLeave, null, out text);
             w.At(new List<RunEvent> { E(1f, kind, text) }, 5f, CaveState.Surface);
             Assert.False(w.LabNeeded);
             w.At(null, 5f, CaveState.Surface);

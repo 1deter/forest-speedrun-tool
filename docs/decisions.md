@@ -79,10 +79,10 @@ frame of the one default overlay (the fullscreen menu and the HUD), one
 at a time, each polished to a high standard before the next - "focus on
 getting one thing done at a really nice detail and high quality, and
 then we can build off that". The frames, their state and the order:
-[`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search menu and
-the panels mode (the mod-menu style windows) wait until after 1.0**
-(T-0713, held `after v1`; groundwork notes: docs/post-v1/; the MODE picker stays hidden, *The fullscreen
-menu as built*): they are built on the polished overlay later.
+[`docs/ui-pass.md`](ui-pass.md) (tracker T-0712). **The search mode and
+the panels mode (the mod-menu style windows) are legacy designs** since
+2026-12-24 (*One UI, the search menu on top*; notes: docs/legacy/); until
+then they waited for after 1.0 (T-0713).
 **The testing goal** (author, same day, for the exhaustive test T-0227
 and all QA before 1.0): everything sound and bulletproof - reliable
 systems that never change gameplay for the worse against vanilla; the
@@ -104,7 +104,6 @@ ideas go to an inbox with a limit on open work (T-0609).
 a lighter repo), T-0291 (a light build without the practice tools), T-0293
 (icons for the HUD flags, author 2026-10-11), T-0298 (the overlay built
 into the game's own menus / status, an experiment, author 2026-10-11),
-T-0713 (the search menu and the panels mode, author 2026-12-13) and
 the P4 idea list (TAS, route optimiser, 1v1, the exact
 3D world, research cards).
 
@@ -1520,6 +1519,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   game-imitating window, the overlay of draggable sections (modular
   panels) and the search menu (the redesign's three ways in) - and are
   sunset later by how much runners use each (usage data: inbox).
+  (Replaced 2026-12-24: *One UI, the search menu on top*.)
 - **The one window is a fullscreen menu, before further development**
   (author, 2026-12-11, after the slice-2 review; T-0622): not a window
   almost the screen's size that cannot move, but a fullscreen menu like
@@ -1564,9 +1564,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   - Plain black backdrop, like the game's Options. A small title row:
     name + version at the left, EDIT HUD at the right in the same size,
     weight and baseline, both 72 units in from their edge.
-  - No MODE picker: only the one window until the panels and the search
-    menu are redesigned - after 1.0 (author, 2026-12-13; T-0713, was
-    inbox I-0032).
+  - No MODE picker: only the one window. The panels and search modes are
+    legacy (author, 2026-12-24, *One UI, the search menu on top*).
   - Tabs at the game's tab size, stepping down when the row does not fit
     (the practice file); the row is centred on a fixed line so the space
     above and below stays even.
@@ -3294,8 +3293,15 @@ stood, walked and ran. Build choices of the thread, open to change:
   testers hardly turned the view; a person's mouse adds to that, by an
   estimate up to 5 KB a minute, and where the drawn body stood (T-1626)
   about 3 KB. Packed as it is played, like the rest.
-- **Not in an official run yet:** the keys and the quick slots, deaths and
-  pauses as marks (T-1690).
+- **An official run records the keys, the quick slots, and what happened as marks**
+  (deaths, pauses, caves, crafted, kills and the rest a spot run has) **and sends them
+  to the website with the run** (author, 2026-12-24: "i don't see why official runs
+  shouldn't record those features"; the input recorder in the run file was agreed on
+  2026-12-11; T-1690). The run file does it for every timed run, practice for its own
+  recordings only (`Game/EventMarker`, one per recorder). Build choices: no switch, as
+  spot runs never had one; the list of actions and the first reading come before the
+  clock starts, by T-1691's rule. With the run file alone a finished dock is marked
+  as Stairs, the game's own word (its blueprint's name is the practice file's, `Game/BuildWatch`).
 
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 
@@ -3692,6 +3698,10 @@ finish counts as a new best.
 - **Loose stones and bones gone after a replay are the game's doing**
   (game-notes *A dropped copy's despawn timer*: a minute old and the player
   over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
+- **A repair is one moment** (T-2152, I-1191): the game throws a building's meshes away
+  and puts up new ones in the same frame, the recorder finds a hundred of the new at
+  a reading. What went or came with the first that went is written at that one's time
+  (`SceneSet.SwapAt`), rather than all read at once, which would be felt.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
@@ -3708,6 +3718,17 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
+- **The watcher's own fires, food and collectors stand still under a replay**
+  (T-2150, T-2151, I-1190, I-1210): the game's time runs on, and a replay's rain is the
+  game's own, so whatever goes by them and is saved would differ afterwards. Held where
+  it happens rather than put back at the end, so a save made meanwhile is right too:
+  what takes the time of a frame is skipped (`Game/HeldSteps`); what goes by a kept
+  moment has that moved along each frame, and what comes by an Invoke is put off by as
+  long as the replay took (`Game/StandStill`, `Data/LateCalls`: how long an Invoke still
+  has can't be asked). Not held: the runner's own values (put back otherwise), a trap
+  something walks into, the tree sap's and the cannibal counts' next turn, which a
+  replay can use up without effect, the red man's appearances once he was set off, the turtles'
+  number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
@@ -4154,13 +4175,17 @@ closes (Shift + Enter stays); the game never pauses while it is open; the
 list scrolls by the wheel; no `game` in front of the game's commands. On
 rev 2 (`docs/mocks/T-0713-command-line.html`), 2026-12-23: "command line is
 fine for now - i'll give more design feedback later as i use it. just get it
-built for now". So it is in before 1.0, an exception to *the search menu
-waits*; the panels mode still waits (T-0713).
+built for now". So it is in before 1.0.
 
-- **`/` is the command line** in every mode; the old search view is left only
-  in the hidden `[UI] Mode = Search`. Its bind keeps the id `panel.search`.
-- **The run file has open, set, run, bind / unbind, alias / unalias and
-  help**: no practice command and no game console command (rule 12).
+- **`/` is the command line**, the search menu there is. Its bind keeps the
+  old search view's id, `panel.search`.
+- **The run file has open, set, do, compare, run, bind / unbind, alias /
+  unalias and help**: no practice command and no game console command (rule 12).
+- **It is to have "full functionality of the tool via that command-line
+  interface"**, for "quickly achieving things without navigating the UI" (the
+  author, 2026-12-24). T-2192 lists what the tool does against what can be
+  typed (tasks/notes/T-2192.md) and adds the first part; what needs a choice
+  is in the inbox, I-1253 to I-1257.
 
 The thread's own calls where the mock left it open, his to change:
 
@@ -4172,6 +4197,15 @@ The thread's own calls where the mock left it open, his to change:
 - `set` offers what the pages offer: a tick, a choice, a slider, by its label
   ("timer backdrop" for Edit HUD's); not action rows, nor the picked value's
   or spot's own pages. A greyed row refuses.
+- `do` does what a key does (T-2192), by a name of its own, the key grey at
+  the right; a plain word finds it too ("abort"). Not there: keys that are
+  held, a mode's keys (a replay's, flying, the zone editor), and keys whose
+  work has a command. A switched-off feature's are gone with it. No hold is
+  asked for restart or abort: the line was typed. What does nothing now says
+  so ("no run is on"), where the key itself stays silent.
+- `open` also takes a page of Settings or Practice: `open settings keys`.
+- `savespot [name]`, `watch [spot]` (the best own run saved on this PC) and
+  `compare <run>` (the page's own list) are the Practice page's by typing.
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.
@@ -4331,7 +4365,11 @@ thread's pick, for him to change after a look:
 - **The ghost tint's two swatches** are shown in the run's colour as the runner
   saw them (T-2030, new runs).
 - **Under the watcher's own Esc menu** nothing of ours is drawn into the world
-  during a replay either, in every view (T-2030).
+  during a replay either, in every view (T-2030). The runner's menu, prompts,
+  counts and bottom-left lines, and the replay bar with its keys, are away too
+  until it closes (T-2250); the replay's title stays. Then the runner's menu is
+  as it was, and the bar is up for 3 s, as after an F2 window or a replay key.
+  F2 opens the game's menu too, so the same goes under the overlay's window.
 - **Nothing is paused for the watcher**, and no new switch: it goes with the
   prompts and counts (`[Runs] ReplayPrompts`). Older runs have none.
 
@@ -4395,3 +4433,19 @@ hut the run built. The thread's pick, for the author to change after a look:
   also when it was opened at the title (T-1612; the coordinator asked for one
   behaviour everywhere, the author has not said which).
 - **The HUD outline stays 2 px at 1080p** (I-0335), to be looked at again.
+
+## One UI, the search menu on top (author, 2026-12-24, project chat; T-2190)
+
+- **The MODE button and the modes behind it are gone.** The author: "get rid
+  of the MODE button, and just keep the search menu as a feature extension of
+  the current UI (the idea behind it is to have faster typing functionality
+  for quickly achieving things without navigating the UI, having full
+  functionality of the tool via that command-line interface)". The search
+  menu is `/`, *The command line*, unchanged.
+- **The panels mode and the search mode are legacy designs**: archived in
+  `docs/legacy/`, not planned (T-0713 closed).
+- A config with `[UI] Mode = Panels` or `Search` opens the one UI. The entry
+  and `panels.txt` are left in the runner's files, read by nothing.
+- **The small grey mark at the game's default** under the brightness and
+  contrast sliders stays as built (the author, same message: "i think just
+  keep it"; I-0340).

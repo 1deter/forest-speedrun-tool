@@ -17,8 +17,8 @@ namespace ForestOverlay.Modules
     // the game's input off as with the menu, and it needs the pause menu in
     // a run. What is typed is Data/CommandSession's; what can be typed is
     // Ctx.Commands (Core/CommandSet), each command declared by its module.
-    // This file reads the keys, draws, and has the two commands that belong
-    // to no other module: open and set.
+    // This file reads the keys, draws, and has the three commands that belong
+    // to no other module: open, set and do (every key's action by name, T-2192).
     // ------------------------------------------------------------------
     public sealed partial class CommandLineModule : OverlayModule
     {
@@ -33,6 +33,7 @@ namespace ForestOverlay.Modules
         private bool _ready;              // drawn once since it opened: the `/` that opened it is over
         private string _run;              // the line Enter gave, run on the next Tick
         private bool _stay;
+        private bool _uiWasHidden;        // all UI was hidden until this line opened
         private readonly List<CommandOutcome> _outcomes = new List<CommandOutcome>();
 
         public override void Initialise(ModuleContext ctx)
@@ -42,7 +43,7 @@ namespace ForestOverlay.Modules
             _window = Host.Find<MainWindowModule>();
             ctx.Commands.Add(this, 10, new CommandDef
             {
-                Name = "open", Does = "Open a menu tab", Keywords = "tab menu page", Examples = new[] { "open settings" },
+                Name = "open", Does = "Open a menu tab or page", Keywords = "tab menu page", Examples = new[] { "open settings", "open settings keys" },
                 Args = delegate { return new List<CommandArg> { CommandArg.Of("tab", TabNames) }; },
                 Run = Open,
             });
@@ -51,7 +52,14 @@ namespace ForestOverlay.Modules
                 Name = "set", Does = "Change a setting", Keywords = "setting option config", Examples = new[] { "set timer backdrop 80" },
                 Args = SetArgs, Run = Set,
             });
+            ctx.Commands.Add(this, 25, new CommandDef
+            {
+                Name = "do", Does = "Do what a key does", Keywords = "action key press hotkey", Examples = new[] { "do next comparison" },
+                Args = delegate { return new List<CommandArg> { new CommandArg("action", ArgKind.Pick) { Values = ActionNames } }; },
+                Run = DoAction,
+            });
             DeclareOwn(ctx.Commands);
+            ctx.Commands.AddFound(this, 20, delegate(string q) { return CommandReader.FoundRows("do", false, q, ActionNames(), 3); });
             ctx.Commands.AddFound(this, 30, delegate(string q) { return CommandReader.FoundRows("set", true, q, SettingValues(), 3); });
             ctx.Commands.AddFound(this, 40, delegate(string q) { return CommandReader.FoundRows("open", false, q, TabNames(), 2); });
         }
@@ -73,6 +81,7 @@ namespace ForestOverlay.Modules
         {
             _ready = false;
             if (!open) return;
+            _uiWasHidden = Host.ShownForWindowFrame == Time.frameCount;
             _windowWas = _window != null && _window.PanelOpen;
             _s.Open();
             Ctx.Log.LogInfo("Command line: opened.");
@@ -131,10 +140,17 @@ namespace ForestOverlay.Modules
         {
             List<CommandValue> l = new List<CommandValue>();
             List<OverlayModule> tabs = Host.Tabs();
-            for (int i = 0; i < tabs.Count; i++) l.Add(new CommandValue(tabs[i].TabTitle, ""));
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                l.Add(new CommandValue(tabs[i].TabTitle, ""));
+                string[] pages = tabs[i].PageNames();
+                for (int k = 0; pages != null && k < pages.Length; k++) if (pages[k] != null) l.Add(new CommandValue(PageName(tabs[i], pages[k]), ""));
+            }
             l.Add(new CommandValue(EditHud, ""));
             return l;
         }
+
+        private static string PageName(OverlayModule tab, string page) { return tab.TabTitle + " " + page; }
 
         private CommandOutcome Open(IList<string> a)
         {
@@ -143,8 +159,60 @@ namespace ForestOverlay.Modules
             if (a[0] == EditHud) { _window.BeginHudEdit(); return CommandOutcome.Quiet; }
             List<OverlayModule> tabs = Host.Tabs();
             for (int i = 0; i < tabs.Count; i++)
+            {
                 if (string.Equals(tabs[i].TabTitle, a[0], StringComparison.OrdinalIgnoreCase)) { _window.OpenAt(tabs[i]); break; }
+                string[] pages = tabs[i].PageNames();
+                int at = -1;
+                for (int k = 0; pages != null && k < pages.Length && at < 0; k++)
+                    if (pages[k] != null && string.Equals(PageName(tabs[i], pages[k]), a[0], StringComparison.OrdinalIgnoreCase)) at = k;
+                if (at < 0) continue;
+                tabs[i].ShowPage(at);
+                _window.OpenAt(tabs[i]);
+                break;
+            }
             return CommandOutcome.Quiet;   // the tab is on screen, or the host has said why not
+        }
+
+        // --- do ---------------------------------------------------------------------------------
+
+        private bool Offered(HotkeyMap.Binding b)
+        {
+            return b.Action != null && KeyActions.Offers(b.Id, b.Key != KeyCode.None) && Host.Hotkeys.Shown(b);
+        }
+
+        // What the keys do, each with its key at the right.
+        private List<CommandValue> ActionNames()
+        {
+            IList<HotkeyMap.Binding> all = Host.Hotkeys.Bindings;
+            List<CommandValue> l = new List<CommandValue>();
+            for (int i = 0; i < all.Count; i++)
+                if (Offered(all[i])) l.Add(new CommandValue(KeyActions.Name(all[i].Id, all[i].Description), all[i].Key != KeyCode.None ? all[i].Name : ""));
+            return l;
+        }
+
+        private CommandOutcome DoAction(IList<string> a)
+        {
+            const string not = "NOT DONE";
+            IList<HotkeyMap.Binding> all = Host.Hotkeys.Bindings;
+            HotkeyMap.Binding b = null;
+            for (int i = 0; i < all.Count && b == null; i++)
+                if (Offered(all[i]) && CommandReader.SameName(KeyActions.Name(all[i].Id, all[i].Description), a[0])) b = all[i];
+            if (b == null) return CommandOutcome.Not(not, "it is not there now");
+            // as its key (T-1102): Esc leaves a replay first
+            if (HotkeyGate.Restarts(b.Id) && Host.Hotkeys.RestartsHeld) return CommandOutcome.Not(not, "leave the replay first");
+            string why = b.NotNow != null ? b.NotNow() : null;
+            if (why != null) return CommandOutcome.Not(not, why);
+            if (KeyActions.TakesScreen(b.Id)) Host.CloseAllToGame();
+            // opening the line has shown the hidden UI already: the key's other half
+            if (_uiWasHidden && b.Id == "ui.toggleAll") { _uiWasHidden = false; return CommandOutcome.Quiet; }
+            if (b.Id == "ui.toggleAll" && PanelOpen) TogglePanel();   // Shift + Enter: hidden with the rest, it would hold the keys unseen
+            try { (b.Typed ?? b.Action)(); }
+            catch (Exception ex)   // that key's module, not this command
+            {
+                Ctx.Log.LogError("Command line: do " + b.Id + " threw: " + ex);
+                return CommandOutcome.Not(not, "it failed, see the log");
+            }
+            return CommandOutcome.Quiet;   // it is on screen, or the feature has said why not
         }
 
         /// Every setting its page draws now, by the name `set` knows it under.

@@ -213,7 +213,7 @@ namespace ForestOverlay.Modules
             Vector2 m = WinPx.Mouse;
             // the row the keys / a pad stepped to is lit as the pointer lights one, and alone: the hover yellow, no
             // outline (I-0208, T-1970). Read every repaint, a list open or not, so closing one is no step
-            if (repaint) _lit = _light.Step(OptionMenus.KeyTarget(), Input.mousePosition.x, Input.mousePosition.y);
+            if (repaint) _lit = _light.Step(OptionMenus.KeyTarget(), Input.mousePosition.x, Input.mousePosition.y, OptionMenus.PadSteers(), Time.unscaledTime);
             bool pointer = _lit == FocusLight.Pointer;
             for (int i = 0; repaint && i < n; i++)
             {

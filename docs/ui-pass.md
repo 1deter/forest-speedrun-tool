@@ -4,7 +4,7 @@ The v1 UI/UX design pass (decisions.md *The way back to v1*, step 4) as
 the author set it on 2026-12-13: every UI frame of the **default
 overlay** (the fullscreen menu and the HUD) is reviewed and polished one
 at a time, to a high standard, before the next one starts. The search
-menu and the panels mode wait until after 1.0 (T-0713). Tracker: T-0712.
+mode and the panels mode are legacy designs (docs/legacy/). Tracker: T-0712.
 
 The author's open design calls and everything cut to match the mocks,
 for the review after 1.0: [`ui-review-list.md`](ui-review-list.md).
@@ -61,8 +61,7 @@ sees), then the practice file's, then the site.
 
 Out of the pass: the QA and Developer tabs, the type explorer and the
 live session panel (Dev build only; the QA tab goes at the public
-release, T-0241 / I-0055); the search menu and panels mode (T-0713, notes in docs/post-v1/,
-after v1); the bot's messages (bot paused).
+release, T-0241 / I-0055); the search and panels modes (legacy, docs/legacy/); the bot's messages (bot paused).
 
 ## The frames
 

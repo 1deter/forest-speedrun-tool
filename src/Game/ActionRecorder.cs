@@ -12,7 +12,7 @@ namespace ForestOverlay.Game
     // input and a TAS replay; no patch). GameActions binds only when asked,
     // so Names calls Ensure. Never through InputInject / TasInput's hooks:
     // those exist for the bridge / TAS and a second reader would fight a TAS
-    // recording.
+    // recording. In the run file: official runs record them too (T-1690).
     //
     // The ends: every action but the look axes (Mouse X / Mouse Y - the
     // look is the run's `l|` track); an axis action with a negative default

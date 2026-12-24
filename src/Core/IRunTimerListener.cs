@@ -95,8 +95,6 @@ namespace ForestOverlay.Core
         int AttemptsLoaded(Segment s, List<Attempt> others);
         /// The attempts or the reference changed (the Runs tab's list).
         void AttemptsChanged();
-        /// A new event, before the occurrence gate (a replay records it).
-        void EventSeen(int at, Vector3 position);
         /// The clock started (the replay watch begins).
         void Started();
         /// A checkpoint fired by its trigger (a gold, a checkpoint state).
@@ -166,7 +164,6 @@ namespace ForestOverlay.Core
         public void Dropped(DropKind why) { if (Off("Dropped")) return; try { _l.Dropped(why); } catch (Exception e) { Fail("Dropped", e); } }
         public int AttemptsLoaded(Segment s, List<Attempt> others) { if (Off("AttemptsLoaded")) return 0; try { return _l.AttemptsLoaded(s, others); } catch (Exception e) { Fail("AttemptsLoaded", e); return 0; } }
         public void AttemptsChanged() { if (Off("AttemptsChanged")) return; try { _l.AttemptsChanged(); } catch (Exception e) { Fail("AttemptsChanged", e); } }
-        public void EventSeen(int at, Vector3 position) { if (Off("EventSeen")) return; try { _l.EventSeen(at, position); } catch (Exception e) { Fail("EventSeen", e); } }
         public void Started() { if (Off("Started")) return; try { _l.Started(); } catch (Exception e) { Fail("Started", e); } }
         public void Split(int row) { if (Off("Split")) return; try { _l.Split(row); } catch (Exception e) { Fail("Split", e); } }
         public void StatsBuilt(SplitStats stats) { if (Off("StatsBuilt")) return; try { _l.StatsBuilt(stats); } catch (Exception e) { Fail("StatsBuilt", e); } }

@@ -31,10 +31,7 @@ namespace ForestOverlay.Modules
         private RunModeModule _runMode;
         private RunUploadModule _upload;
         private RunTimerModule _timer;
-        private MainWindowModule _window;
         private bool _wasShowing;
-        private Vector2 _scroll;
-        private float _pageH;
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -42,7 +39,6 @@ namespace ForestOverlay.Modules
             _runMode = Host.Find<RunModeModule>();
             _upload = Host.Find<RunUploadModule>();
             _timer = Host.Find<RunTimerModule>();
-            _window = Host.Find<MainWindowModule>();
             _src = Host.Find<SrcSendModule>();
             // The board data (T-0545 slice 2): the site's board per category + difficulty + view.
             Boards = new CategoryBoardClient(ctx,
@@ -53,16 +49,11 @@ namespace ForestOverlay.Modules
         }
 
         // ------------------------------------------------------------------
-        // The foundations of the new Runs tab (T-0545 slice 2, part A); the
-        // layout itself draws from these.
+        // What the Runs tab draws from (T-0545 slice 2).
         // ------------------------------------------------------------------
 
         /// The website's boards, cached: Get(category id, RunsBoard.BoardDifficulty, view).
         public CategoryBoardClient Boards { get; private set; }
-
-        /// True when the window is wide enough for the board and the picked
-        /// run side by side; false: the picked run goes under the board.
-        public bool SideBySide { get { return _window == null || _window.RunsSideBySide; } }
 
         private OwnRunsReader _own;
         private SplitStats _ownStatsFor;
@@ -115,17 +106,6 @@ namespace ForestOverlay.Modules
 
         public void SetUploads(bool on) { if (_upload != null) _upload.SetUploads(on); }
 
-        /// The Problem reports switch.
-        public bool ProblemsOn
-        {
-            get { ProblemModule(); return _problems != null && _problems.SendOn; }
-        }
-
-        private void ProblemModule()
-        {
-            if (!_problemsLooked) { _problems = Host.Find<ProblemReportModule>(); _problemsLooked = true; }
-        }
-
         public override void Tick()
         {
             if (Ctx.RunsTabInPractice) return;   // the practice Runs tab calls TabShown itself
@@ -136,7 +116,7 @@ namespace ForestOverlay.Modules
         /// the two sections is built only then, and at once when the tab opens.
         public void TabShown(bool showing)
         {
-            if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); ForgetHeldHeights(); TabOpenedNav(); }   // a stale line from last time is not shown again
+            if (showing && !_wasShowing) { _pickMsg = ""; _cmpMsgUntil = 0f; ForgetYou(); TabOpenedNav(); }   // a stale line from last time is not shown again
             if (showing && !_wasShowing && _own != null) _own.Invalidate();   // read the attempt files again
             if (showing && !_wasShowing && _runMode != null) _runMode.RunsTabOpened();
             if (showing && _goAttempt != null) GoToSentRun();   // after the tab opened its own way
@@ -146,7 +126,5 @@ namespace ForestOverlay.Modules
             if (showing && _upload != null) _upload.RefreshText();
         }
 
-        private ProblemReportModule _problems;
-        private bool _problemsLooked;
     }
 }

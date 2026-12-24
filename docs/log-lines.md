@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1865 log calls.
+349 prefixes from 1857 log calls.
 
 ## `ActionRecorder`
 
@@ -309,6 +309,7 @@ Written by CommandSet.cs, CommandLineModule.Own.cs, CommandLineModule.cs; info /
 - warning `Command line: <OwnCommands.FileName> not written: <ex.Message>`
 - info `Command line: <_own.Names.Count> named, <_keys.Count> on keys<..>`
 - info `Command line: <..><line><..>`
+- error `Command line: do <b.Id> threw: <ex>`
 - info `Command line: opened.`
 
 ## `Community`
@@ -729,7 +730,7 @@ Written by EnemyKeeper.cs; info.
 ## `EscTrace`
 
 Meaning: Dev build only, while an in-world mode (a replay, the freecam) is on and the window is open (T-0903): each step an Esc press takes - the game reading it, the window's own OnGUI seeing it (and whether it takes it), the pause entry's Tick closing the window - so a report shows where a press stopped.
-Written by PauseMenuEntry.cs, MainWindowModule.Modes.cs; info.
+Written by PauseMenuEntry.cs, MainWindowModule.Focus.cs; info.
 
 - info `EscTrace: Tick closes the window (back by <by>, paused by us <_back.PausedByUs>)`
 - info `EscTrace: the game read <button> (frame <Time.frameCount>, overlay in the pause menu <e._back.OverlayOpen>, text focused <..>)`
@@ -1728,6 +1729,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- warning `OptionMenus: UICamera.currentScheme not found - a pad's first step after the mouse may light no row.`
 - warning `OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.`
 - info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
 - warning `OptionMenus: could not clear <s.Spec.Key>'s track: <ex.Message>`
@@ -2476,6 +2478,21 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
 
+## `Replay keys`
+
+Meaning: What the runner pressed, their quick slots and the marks in a run's recording (T-1690, run file, official runs too): how many of each a finished run has, or that a reading failed and the keys are left out until the game restarts (the timer goes on).
+Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
+
+- warning `Replay keys: what is pressed is not recorded until the game starts again (<..> <ex.Message>).`
+- info `Replay keys: the run recorded <..> key change(s), <..> quick slot change(s), <done.Events.Count> thing(s) that happened.`
+
+## `Replay marks`
+
+Meaning: A death, pause or game event could not be kept as a mark in the recording; said once, the run goes on (T-1690).
+Written by EventMarker.cs; warning.
+
+- warning `Replay marks: something that happened was not kept (<..> <ex.Message>; said once).`
+
 ## `Replay menus`
 
 Meaning: The book and the inventory of a run (T-1193, T-1194): what is watched, how many changes a run recorded, or why the reading stopped.
@@ -2598,8 +2615,11 @@ Written by ThrowWatch.cs; info / warning.
 ## `Replay world`
 
 Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
-Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+Written by StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay world: some of the watcher's own things run on under a replay, <..>: <e.Message>`
+- warning `Replay world: some of the watcher's own things run on under a replay, not found:<missing>.`
+- info `Replay world: the watcher's own stood still for <..> s of the game's time, <_foods.Count> on a fire or rack, <_effigies.Count> effigies, <late> call(s) put off.`
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
 - warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`
@@ -2910,7 +2930,6 @@ Meaning: A runner action on the run file's Runs tab (T-0545): the board filter t
 Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.cs, RunsTabModule.SpawnMap.cs, RunsTabModule.cs; info / warning.
 
 - info `Runs tab: <..> shown - <..>.`
-- info `Runs tab: Watch clicked - not available yet.`
 - info `Runs tab: board filter - <view> (<cat.Id>).`
 - info `Runs tab: board run picked - <..>, <..> (<b.CategoryId>).`
 - warning `Runs tab: speedrun.com link refused - <url>.`
@@ -3619,26 +3638,12 @@ Written by UiFont.cs; info / warning.
 
 ## `UiMode`
 
-Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
-Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning / error.
+Meaning: The overlay's window: opened on a tab by a notice's key, Esc left Edit HUD, and the focus released by an Esc (the control and name that held it).
+Written by MainWindowModule.Focus.cs, MainWindowModule.Menu.cs; info.
 
-- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
-- info `UiMode: <..>`
-- info `UiMode: Edit HUD from the panels list`
-- info `UiMode: Esc closed the search`
 - info `UiMode: Esc left Edit HUD`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
-- info `UiMode: panel <..> opened`
-- info `UiMode: panel <tab.TabTitle> closed`
-- warning `UiMode: panels layout not read: <ex.Message>`
-- warning `UiMode: panels layout not saved: <ex.Message>`
-- info `UiMode: panels layout restored (<opened> panel(s))`
-- info `UiMode: search acts on <entry.Label>`
-- info `UiMode: search help closed`
-- info `UiMode: search help opened (<_helpKinds.Count> commands)`
-- info `UiMode: search left, focus released`
-- info `UiMode: search opened (<_sIndex.Count> entries)`
-- error `UiMode: search row <entry.Label> failed: <ex.Message>` (x2)
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 
 ## `Unity`
 

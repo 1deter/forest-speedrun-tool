@@ -68,6 +68,7 @@ namespace ForestOverlay.Game
             public Matrix4x4 ToLocal;
             public int Posed = -1, Listed = -1, At;   // Listed: how many renderers it had; -1: not all looked at yet
             public int Waiting;                  // of those it had when it was found, not read yet
+            public float LostT = -1f, CameT;     // when the first of its meshes went just now; since when those are there that this list finds
             public float Hot, Sails, ListNext, StillT;   // until when its pieces, or only its place, are read at every reading
             public int Shift;                    // counts the times it stood otherwise than before
             public bool Moving, Known;           // Known: its first list is whole
@@ -90,7 +91,7 @@ namespace ForestOverlay.Game
             public Matrix4x4 World;
             public Vector3 P, S;
             public Turn Turn;
-            public float ReadT, KeyT;
+            public float ReadT, KeyT, CameT;
 
             public void Clear()
             {
@@ -709,6 +710,7 @@ namespace ForestOverlay.Game
             if (same) { Below.Clear(); return; }
             Asked.Clear();
             bool levels = false;
+            if (n.Listed >= 0) n.CameT = SceneSet.SwapAt(n.LostT, t, SceneSet.CameWith);   // else it goes on with the one begun
             for (int i = 0; i < Below.Count; i++)
             {
                 Renderer r = Below[i];
@@ -738,6 +740,7 @@ namespace ForestOverlay.Game
                 one.In = n;
                 one.Mark = id;
                 one.First = first;
+                one.CameT = n.CameT;
                 if (first) n.Waiting++;
                 KeyValuePair<Group, int> level;
                 if (Levels.TryGetValue(r, out level)) { one.Group = level.Key; one.Level = level.Value; }
@@ -751,7 +754,7 @@ namespace ForestOverlay.Game
             {
                 One one = n.Ones[i];
                 if (Asked.Contains(one.Mark)) continue;
-                Hide(set, one, t);
+                Hide(set, one, one.R == null ? LostAt(one, t) : t);
                 n.Ones.RemoveAt(i);
                 Drop(one);
                 n.Hot = t + HotFor;
@@ -935,10 +938,24 @@ namespace ForestOverlay.Game
             return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
         }
 
+        // Destroyed: a repair does it to all of them at once and puts up new ones, which the next list is to find.
+        private static float LostAt(One one, float t)
+        {
+            Thing n = one.In;
+            if (one.Look < 0) return t;           // nobody saw it go
+            float at = SceneSet.WentAt(n.LostT, Mathf.Max(one.ReadT, one.KeyT), t);
+            if (at == t)
+            {
+                n.LostT = t;
+                n.ListNext = 0f;
+            }
+            return at;
+        }
+
         // True when something of it changed.
         private static bool ReadOne(SceneSet set, One one, float t)
         {
-            if (one.R == null) return Hide(set, one, t);
+            if (one.R == null) return Hide(set, one, LostAt(one, t));
             if (one.Level < 0) return false;
             bool there = one.Go.activeInHierarchy, seen = there && one.R.enabled;
             if (!seen)
@@ -949,7 +966,7 @@ namespace ForestOverlay.Game
             }
             Mesh mesh = one.Skin != null ? one.Skin.sharedMesh : one.Filter != null ? one.Filter.sharedMesh : null;
             if (mesh == null) return Hide(set, one, t);
-            float at = one.Look == Never && one.First ? one.In.Kept.From : t;
+            float at = one.Look != Never ? t : one.First ? one.In.Kept.From : one.CameT;
             bool first = one.Look == Never || one.Look == Hidden, changed = first;
             int id = mesh.GetInstanceID();
             if (id != one.Mesh || one.Piece < 0)
