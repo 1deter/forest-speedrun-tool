@@ -63,7 +63,7 @@ namespace ForestOverlay.Game
                 if (kind == null) return;
                 if ((kind == WorldEvents.CaveEnter || kind == WorldEvents.CaveExit) && !string.IsNullOrEmpty(detail))
                     text = WorldEvents.CaveLabel(detail) ?? detail;
-                // A dock is Stairs to the game (T-1170); its blueprint's name is known with the practice file.
+                // A dock is Stairs to the game (T-1170); its blueprint tells its name.
                 if (kind == RunAudit.Built && AuditWatch.FinishedName != null) text = AuditWatch.FinishedName(text);
                 _rec.RecordEvent(kind, text, pos);
             }
