@@ -1470,3 +1470,11 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     ignored pair back, so a move to the surface asks for solid ground every
     time (`PlayerTeleport.SyncCaveState`). `NotInACave` would do it too, but
     sets the enemy families up again.
+
+143. **A list of the game's coroutines keeps their worlds.** (2026-12-24,
+    T-2540.) An iterator holds `$this`, that component's fields reach the
+    whole scene it was in, and a destroyed component keeps its fields.
+    `LoadStep` listed one per load and let go only on another path (a Quick
+    load), so each Full load left about 120 MB and the next took longer. A
+    static list of game objects needs its own way out on every load:
+    dropped when done, and the dead ones dropped as the next world starts.
