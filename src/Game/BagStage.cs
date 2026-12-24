@@ -268,9 +268,13 @@ namespace ForestOverlay.Game
         private bool _allMeshes;
         private int _layer;
 
+        /// The blood effect of the copied camera, for Game/ScreenFxShow; null = none.
+        public Behaviour Blood { get; private set; }
+
         /// The inventory's camera with its picture effects and nothing else.
         private string Eyes(GameObject bag, Camera eyes)
         {
+            Blood = null;
             GameObject go = (GameObject)UnityEngine.Object.Instantiate(eyes.gameObject, _root.transform);
             go.name = "ForestOverlay_InventoryCamera";
             go.tag = "Untagged";
@@ -298,6 +302,7 @@ namespace ForestOverlay.Game
                 : eyes.transform.position;
             go.transform.rotation = eyes.transform.rotation;
             cam.targetTexture = null;
+            Blood = go.GetComponent("BleedBehavior") as Behaviour;
             cam.enabled = true;   // with its object
             go.SetActive(true);
             _log.LogInfo("Replay inventory: camera copied, field of view " + cam.fieldOfView.ToString("F0") + ", depth " + cam.depth.ToString("F0") + ", effects:" + (kept.Length > 0 ? kept : " none") + ".");

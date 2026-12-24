@@ -167,6 +167,7 @@ namespace ForestOverlay.Modules
             }
             if (ReferenceEquals(_bagFor, src))
             {
+                _screenFx.BagBlood = _bag.Blood;
                 try { _bag.Show(t, _camView == ReplayView.FirstPerson); }
                 catch (System.Exception e) { StopReplayBag("a frame failed", e); }
             }

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1866 log calls.
+347 prefixes from 1868 log calls.
 
 ## `ActionRecorder`
 
@@ -603,6 +603,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
 - warning `DeathHooks: PlayerStats.HealthChange(float) not found - noclip and replays use god mode, which refills health.`
 - warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
+- warning `DeathHooks: PlayerStats.Update or BleedBehavior.BloodAmount not found - thirst still reddens the screen in noclip or a replay.`
 - warning `DeathHooks: PlayerStats.hitFromEnemy not found - a cannibal's hit in noclip or a replay still bloodies the player's skin.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
@@ -2518,6 +2519,7 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 - warning `Replay prompts: <what>.`
 - warning `Replay prompts: not shown, not found in the game: <..><_missing>.`
 - warning `Replay prompts: not shown, the game has no icon to copy here.`
+- info `Replay prompts: the game has more than one material '<p.Material>'; one of them is shown.`
 - info `Replay prompts: <Status>.`
 - info `Replay prompts: <t.Name>.<name> is <..>, left out.`
 - warning `Replay prompts: one could not be read: <..>: <e.Message>`
