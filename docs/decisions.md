@@ -3417,6 +3417,9 @@ only near the runner. **Build choices of the thread, open to change:**
   only its pictures and text, seen by a camera of its own; the run keeps the
   action, so the watcher reads their own key. Icons inside the game's HUD,
   the book and the bag are not in it.
+- **The pictures at a building's keys are the runner's** (T-2255, thread's pick): the
+  watcher's own, at the buildings the replay stands in for, are off in every view, or
+  the one over food the runner ate stayed. Third person and FREE CAM show none there.
 - **What the HUD shows at a building** (T-1520, the author's finding of
   2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
   trap's, and every icon of the HUD's own are kept piece by piece as drawn,
