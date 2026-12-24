@@ -682,7 +682,11 @@ namespace ForestOverlay.Game
                 w.At = Time.unscaledTime;
                 WentNow.Add(w);
             }
-            for (int i = 0; i < n.Ones.Count; i++) Drop(n.Ones[i]);
+            for (int i = 0; i < n.Ones.Count; i++)
+            {
+                if (n.Ones[i].Wait.Waiting) Hide(set, n.Ones[i], t);
+                Drop(n.Ones[i]);
+            }
             Things.RemoveAt(at);
         }
 
@@ -954,6 +958,14 @@ namespace ForestOverlay.Game
             return at;
         }
 
+        // Off: what comes in its place may be an object of its own, found by the next list, and came at this moment.
+        private static void Switched(Thing n, float t)
+        {
+            if (t - n.LostT <= SceneSet.CameWith && t >= n.LostT) return;
+            n.LostT = t;
+            n.ListNext = 0f;
+        }
+
         // True when something of it changed.
         private static bool ReadOne(SceneSet set, One one, float t)
         {
@@ -965,12 +977,15 @@ namespace ForestOverlay.Game
                 bool by = one.Group != null && LevelNow(one.Group) != one.Level;   // off by the distance alone
                 if (!by)
                 {
-                    // One without a level that was never on is off by the game's will: a log not put in yet.
-                    if (one.Look == Hidden || one.Look == Never && one.Group == null) return Hide(set, one, t);
-                    bool news = !one.Wait.Waiting && one.Look != Never;
+                    bool news = one.Look >= 0 && !one.Wait.Waiting;
+                    if (news) Switched(one.In, t);
+                    // One with no level by distance is off by the game's will.
+                    if (one.Look == Hidden || one.Group == null) return Hide(set, one, t);
                     float from;
                     return one.Wait.Off(t, out from) ? Hide(set, one, Mathf.Max(from, one.KeyT)) : news;
                 }
+                // On the way out of its level, off a moment before: that was no late switch, only a jump is as quick.
+                if (one.Wait.Waiting && one.Look >= 0) return Hide(set, one, t);
                 one.Wait.On();
                 if (!there || one.Look != Never) return false;
             }
@@ -1071,6 +1086,7 @@ namespace ForestOverlay.Game
         {
             if (one.Look == Never && one.R != null) { one.Look = Hidden; return false; }
             if (one.Look < 0 || one.Piece < 0) return false;
+            t = one.Wait.Went(t, one.KeyT);
             SceneKey k = new SceneKey();
             k.T = t;
             k.Piece = one.Piece;

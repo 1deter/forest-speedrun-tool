@@ -345,6 +345,21 @@ namespace ForestOverlay.Tests
             Assert.False(w.Off(14f, out from));       // the next one anew
         }
 
+        // Destroyed, knocked off or left behind at the border while it waits.
+        [Fact]
+        public void WhatGoesForGoodWhileItWaitsWentAsItWasFoundOff()
+        {
+            OffWait w = new OffWait();
+            float from;
+            Assert.Equal(9f, w.Went(9f, 3f));         // it was on
+            w.Off(10f, out from);
+            Assert.Equal(10f, w.Went(10.6f, 3f));
+            Assert.False(w.Waiting);
+            Assert.Equal(11f, w.Went(11f, 10f));
+            w.Off(12f, out from);
+            Assert.Equal(12.1f, w.Went(12.6f, 12.1f));   // never before its latest key
+        }
+
         // Away for a while and back: that it was off before is no news of now.
         [Fact]
         public void AMeshNotLookedAtForAWhileStartsAnew()

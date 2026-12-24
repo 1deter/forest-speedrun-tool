@@ -100,6 +100,14 @@ namespace ForestOverlay.Data
         }
 
         public void On() { _off = false; }
+
+        /// It goes now, whatever for: when it was first found off, if it waits, else t. Never before `last`, its latest key.
+        public float Went(float t, float last)
+        {
+            if (!_off) return t;
+            _off = false;
+            return _from < last ? last : _from < t ? _from : t;
+        }
     }
 
     public struct ScenePiece
@@ -141,7 +149,8 @@ namespace ForestOverlay.Data
     // n is which of the turn's four numbers is the largest: left out, it follows from the other three
     // (a, b, c), so those say more in less. A bone is nine numbers with spaces between (Data/HungState). The keys
     // of a building met just now carry its From, a little before others; those of a repair the moment
-    // it began, and a mesh first drawn long after it was found the moment it was found.
+    // it began, and a mesh first drawn long after it was found the moment it was found. One switched off
+    // carries the moment it was first found off, a second or so before others (OffWait).
     // ------------------------------------------------------------------
     public sealed class SceneSet
     {

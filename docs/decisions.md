@@ -3695,7 +3695,9 @@ finish counts as a new best.
   (`SceneSet.SwapAt`), rather than all read at once, which would be felt.
 - **A mesh that is off went only once it has stayed off for a second** (T-2293), and is then written at the
   time it was first found off: the game switches near and far looks a moment after the border, and the
-  replay had no wall until it came. Known gap: a far look put up as a new object is met up to 0.25 s late.
+  replay had no wall until it came. Only meshes with a level by distance wait; one of those off for less
+  than a second (a log taken and put straight back) never goes. A new object that takes the place of one
+  switched off came at that moment (as at a repair).
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
