@@ -142,6 +142,7 @@ namespace ForestOverlay.Game
         public ActorReader(ManualLogSource log)
         {
             _log = log;
+            Last = this;
             Status = "not bound";
             for (int i = 0; i < _slots.Length; i++) _slots[i] = new Slot();
         }
@@ -454,6 +455,103 @@ namespace ForestOverlay.Game
         }
         private bool _airBound;
 
+        private void BindAir()
+        {
+            if (_airBound) return;
+            // Its own try: a birds member missing must not take the geese with it.
+            _airBound = true;
+            try
+            {
+                const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                Type tracker = GameBridge.FindGameType("sceneTracker");
+                Type birds = GameBridge.FindGameType("lb_BirdController");
+                _gooseCtrlType = GameBridge.FindGameType("gooseController");
+                FieldInfo bc = tracker != null ? tracker.GetField("birdController", inst) : null;
+                FieldInfo mb = birds != null ? birds.GetField("myBirds", inst) : null;
+                FieldInfo sg = _gooseCtrlType != null ? _gooseCtrlType.GetField("spawnedGeese", inst) : null;
+                if (bc != null) _birdCtrl = FastField.Instance<object>(bc);
+                if (mb != null) _myBirds = FastField.Instance<object>(mb);
+                if (sg != null) _geese = FastField.Instance<object>(sg);
+                if (_log != null) _log.LogInfo("Replay actors: reading birds:" + (_birdCtrl != null && _myBirds != null) + " geese:" + (_geese != null) + ".");
+            }
+            catch (Exception e)
+            {
+                if (_log != null) _log.LogWarning("Replay actors: birds and geese could not be bound: " + e.Message);
+            }
+        }
+
+        private void FindGeese()
+        {
+            int scenes = _levelLoads;
+            if (_gooseCtrls != null && scenes == _gooseScenes) return;
+            _gooseScenes = scenes;
+            _gooseCtrls = UnityEngine.Object.FindObjectsOfType(_gooseCtrlType);
+            if (_log != null) _log.LogInfo("Replay actors: " + _gooseCtrls.Length + " goose flock(s) found in this level.");
+        }
+
+        /// The last reader made (the run timer's), for a replay that hides the watcher's own animals.
+        public static ActorReader Last;
+
+        /// Every live animal the game has out now, of the kinds a run records: land animals,
+        /// fish and sharks (the creatures pool), birds, geese. For Game/ReplayAnimals, twice a
+        /// second during a replay, never while recording. Each source by itself: one that
+        /// cannot be read leaves the others.
+        public void LiveAnimals(List<GameObject> into)
+        {
+            if (!_bound) Bind();   // a session that only watches never recorded
+            try
+            {
+                IList spawned = Creatures();
+                for (int i = 0; spawned != null && i < spawned.Count; i++)
+                {
+                    Transform t = spawned[i] as Transform;
+                    if (t == null || !t.gameObject.activeInHierarchy) continue;
+                    int id = t.gameObject.GetInstanceID(), kind;
+                    if (!_kindOf.TryGetValue(id, out kind))
+                    {
+                        kind = CreatureKind(PrefabName(t.gameObject.name));
+                        if (_kindOf.Count > 4000) _kindOf.Clear();
+                        _kindOf[id] = kind;
+                    }
+                    if (kind != 0) into.Add(t.gameObject);
+                }
+            }
+            catch (Exception) { }
+            BindAir();
+            try
+            {
+                object t = _tracker != null ? _tracker() : null;
+                object ctrl = (t as UnityEngine.Object) != null && _birdCtrl != null && _myBirds != null ? _birdCtrl(t) : null;
+                IList birds = (ctrl as UnityEngine.Object) != null ? _myBirds(ctrl) as IList : null;
+                for (int i = 0; birds != null && i < birds.Count; i++)
+                {
+                    GameObject go = birds[i] as GameObject;
+                    if (go != null && go.activeInHierarchy) into.Add(go);
+                }
+            }
+            catch (Exception) { }
+            try
+            {
+                if (_geese == null) return;
+                if (!_sceneHooked)
+                {
+                    _sceneHooked = true;
+                    UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+                }
+                FindGeese();
+                for (int i = 0; i < _gooseCtrls.Length; i++)
+                {
+                    IList geese = _gooseCtrls[i] != null ? _geese(_gooseCtrls[i]) as IList : null;
+                    for (int k = 0; geese != null && k < geese.Count; k++)
+                    {
+                        GameObject go = geese[k] as GameObject;
+                        if (go != null && go.activeInHierarchy) into.Add(go);
+                    }
+                }
+            }
+            catch (Exception) { }
+        }
+
         private void Air(Vector3 player)
         {
             float outSq = AnimalOut * AnimalOut, inSq = AnimalIn * AnimalIn;
@@ -468,29 +566,7 @@ namespace ForestOverlay.Game
             }
             if (free == 0) return;
             int cands = 0;
-            if (!_airBound)
-            {
-                // Its own try: a birds member missing must not take the geese with it.
-                _airBound = true;
-                try
-                {
-                    const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                    Type tracker = GameBridge.FindGameType("sceneTracker");
-                    Type birds = GameBridge.FindGameType("lb_BirdController");
-                    _gooseCtrlType = GameBridge.FindGameType("gooseController");
-                    FieldInfo bc = tracker != null ? tracker.GetField("birdController", inst) : null;
-                    FieldInfo mb = birds != null ? birds.GetField("myBirds", inst) : null;
-                    FieldInfo sg = _gooseCtrlType != null ? _gooseCtrlType.GetField("spawnedGeese", inst) : null;
-                    if (bc != null) _birdCtrl = FastField.Instance<object>(bc);
-                    if (mb != null) _myBirds = FastField.Instance<object>(mb);
-                    if (sg != null) _geese = FastField.Instance<object>(sg);
-                    if (_log != null) _log.LogInfo("Replay actors: reading birds:" + (_birdCtrl != null && _myBirds != null) + " geese:" + (_geese != null) + ".");
-                }
-                catch (Exception e)
-                {
-                    if (_log != null) _log.LogWarning("Replay actors: birds and geese could not be bound: " + e.Message);
-                }
-            }
+            BindAir();
             try
             {
                 object t = _tracker != null ? _tracker() : null;
@@ -519,13 +595,7 @@ namespace ForestOverlay.Game
                         _sceneHooked = true;
                         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
                     }
-                    int scenes = _levelLoads;
-                    if (_gooseCtrls == null || scenes != _gooseScenes)
-                    {
-                        _gooseScenes = scenes;
-                        _gooseCtrls = UnityEngine.Object.FindObjectsOfType(_gooseCtrlType);
-                        if (_log != null) _log.LogInfo("Replay actors: " + _gooseCtrls.Length + " goose flock(s) found in this level.");
-                    }
+                    FindGeese();
                     for (int i = 0; i < _gooseCtrls.Length; i++)
                         if (_gooseCtrls[i] != null) cands = Candidates(_geese(_gooseCtrls[i]) as IList, player, inSq, cands);
                 }

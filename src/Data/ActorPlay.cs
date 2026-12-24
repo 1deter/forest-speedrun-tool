@@ -202,6 +202,19 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// The run recorded animals (fish, birds and geese too): its copies take the place of
+        /// the watcher's own, which are then not drawn (T-2312).
+        public static bool HasAnimals(List<ActorTrack> actors)
+        {
+            if (actors == null) return false;
+            for (int i = 0; i < actors.Count; i++)
+            {
+                string k = actors[i] != null ? actors[i].Kind : null;
+                if (!string.IsNullOrEmpty(k) && k.StartsWith(ActorTrack.AnimalPrefix, StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
         /// How many of the run's breaks have happened by t (they are in
         /// time order).
         public static int BreaksUpTo(IList<WorldBreak> breaks, float t)
