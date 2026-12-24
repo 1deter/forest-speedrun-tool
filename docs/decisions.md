@@ -3158,6 +3158,14 @@ his to overturn.
     RESTART, a Quick load or the title beyond taking the hooks off. Not
     frozen: they move, sound and can be bumped into. A run with no
     recorded animal leaves them drawn, as before.
+    Seen in game on v0.24.508: the animals keep moving. One flaw there:
+    the game's "Sunshine Cascade Camera 0" calls onPreCull and never
+    onPostRender, and when it was the camera they were hidden for,
+    nothing came back before the next Update (see-through at the end of
+    496 of 496 frames). Now a camera that has never reported a draw is
+    not waited for: a later camera takes them over, and any camera that
+    reports its draw puts them back. A copy of the see-through material
+    (by its shader) is recognised as ours too.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
     the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).
