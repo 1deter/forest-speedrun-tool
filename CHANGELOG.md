@@ -9,6 +9,19 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.500 - 2026-12-24
+
+- New: Official runs record how you look and move, so their replay shows the clothes, the item in your hands, jumps, crouches and swings, and the lighter's flame. For runs recorded from this version on.
+- New: A gamepad moves the category list and page on the Runs tab and the lists in the game's Options: up, down, A and B. Known: not yet tried with a real gamepad.
+- Changed: The sliders in the game's Options look like the ones in Settings, and the row you are on has a yellow thumb.
+- Changed: On screens above 1080p, the names and times shown in the world grow with the screen, and a new install starts with a HUD of the right size. An existing layout stays as it is.
+- Changed: RESTART TO INSTALL comes back in about 20 seconds with your own saves when Steam still thinks the game is running. This works from the next update on, because the restart to this one is still done by the old version.
+- Fixed: Entering or leaving a cave with the map no longer freezes the game several times in a row. One freeze as you enter is left.
+- Fixed: A small hitch every two seconds is gone.
+- Fixed: In a replay the camera stands where the runner's was. It ran ahead of it before. For runs recorded from this version on.
+- Fixed: In a replay flames, light and smoke go out when the fire breaks. Known: a fire that was already burning before the run can stay dark or go out too early, and a broken building can show again before a load brings it back.
+- Fixed: With the freecam on at the title, a click on a slider's number no longer starts typing.
+
 ## v0.24.499 - 2026-12-23
 
 - New: Replays show every building near the runner as it stood in the run, piece by piece: put up, hit, opened, rowed or falling apart. For runs recorded from this version on. Known: when a lit fire is broken, its flames and light burn on in the replay.
