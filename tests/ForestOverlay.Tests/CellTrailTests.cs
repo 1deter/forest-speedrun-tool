@@ -40,8 +40,8 @@ namespace ForestOverlay.Tests
             CellTrail t = new CellTrail();
             t.Pass(X(1000));
             t.Begin(10f);
-            Assert.All(Ask(t, 10f, 89), delegate(float? x) { Assert.Null(x); });
-            List<float?> after = Ask(t, 11.6f, 100);
+            Assert.All(Ask(t, 10f, 209), delegate(float? x) { Assert.Null(x); });
+            List<float?> after = Ask(t, 13.6f, 100);
             Assert.Equal(50, after.FindAll(delegate(float? x) { return x.HasValue; }).Count);
         }
 
@@ -52,7 +52,7 @@ namespace ForestOverlay.Tests
             t.Pass(X(1000));
             t.Pass(X(2000));
             t.Begin(0f);
-            List<float?> all = Ask(t, 2f, 1000);
+            List<float?> all = Ask(t, 4f, 1000);
             Assert.Equal(CellTrail.Turns, all.FindAll(delegate(float? x) { return x == 1000f; }).Count);
             Assert.Equal(CellTrail.Turns, all.FindAll(delegate(float? x) { return x == 2000f; }).Count);
             Assert.True(all.IndexOf(2000f) < all.IndexOf(1000f));   // where the replay ended first
@@ -65,8 +65,50 @@ namespace ForestOverlay.Tests
             CellTrail t = new CellTrail();
             t.Pass(X(100));
             t.Begin(0f);
-            Assert.All(Ask(t, 2f, 300), delegate(float? x) { Assert.Null(x); });
+            Assert.All(Ask(t, 4f, 300), delegate(float? x) { Assert.Null(x); });
             Assert.Equal(0, t.Count);
+        }
+
+        // Looks come and go on the game's time: the pause menu, a spot that waits for the first move.
+        [Fact]
+        public void WhileTheGamesTimeStandsNothingIsAskedOrCounted()
+        {
+            CellTrail t = new CellTrail();
+            t.Pass(X(1000));
+            t.Begin(0f);
+            int before = Ask(t, 4f, 100).FindAll(delegate(float? x) { return x.HasValue; }).Count;
+            Vector3 p;
+            for (int i = 0; i < 2000; i++) Assert.False(t.Next(4f + 99 / 60f, Body, out p));
+            Assert.Equal(1, t.Count);
+            int after = Ask(t, 6f, 1000).FindAll(delegate(float? x) { return x.HasValue; }).Count;
+            Assert.Equal(CellTrail.Turns, before + after);
+        }
+
+        [Fact]
+        public void AWatcherWhoWalksThereNeedsNoAskingEither()
+        {
+            CellTrail t = new CellTrail();
+            t.Pass(X(1000));
+            t.Pass(X(2000));
+            t.Begin(0f);
+            Vector3 p;
+            for (int i = 0; i < 400; i++) t.Next(4f + i / 60f, X(1000), out p);   // 2000 is through, 1000 is theirs
+            Assert.Equal(0, t.Count);
+        }
+
+        [Fact]
+        public void AnotherReplayMeanwhileKeepsWhatIsLeft()
+        {
+            CellTrail t = new CellTrail();
+            t.Pass(X(1000));
+            t.Pass(X(2000));
+            t.Begin(0f);
+            Ask(t, 4f, 50);
+            t.Pass(X(3000));
+            t.Begin(10f);
+            List<float?> all = Ask(t, 14f, 2000);
+            foreach (float at in new[] { 1000f, 2000f, 3000f })
+                Assert.Equal(CellTrail.Turns, all.FindAll(delegate(float? x) { return x == at; }).Count);
         }
     }
 }

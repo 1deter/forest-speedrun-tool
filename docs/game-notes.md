@@ -7307,6 +7307,16 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   `_levels[i].VisibleDistance` (5 m hysteresis) - **not** LOD_Manager's
   ranges. 963 toggles (lakes, boulders, cliffs). Changing a
   `VisibleDistance` takes effect within a second (checked both ways).
+- **What goes by the player's BODY, not by `PlayerLoc`** (IL, and seen live
+  with probes, 2026-12-24): `WorkScheduler.ProcessArea` asks only the 5 x 5
+  cells of 250 m round `LocalPlayer.Transform` for looks, plants, pickups and
+  rain collectors; `CullingGrid.Update` has the large trees' renderers on only
+  in cells of 75 m whose middle is within 356 m (`_onRadius` 250 + a cell's
+  diagonal) of that place, read once; `CullingGridRenderer.OnEnable` takes the
+  state of the cell it stands in at that moment, `OnDisable` switches it on.
+  `PickUp.OwnershipCheck` destroys or hides a pickup the player owns as
+  soon as its cell is asked. A `GreebleZone` that shows writes 255 (taken) for
+  every plant not there as a save is written.
 - **The sinkhole is a hole in the terrain** (2026-10-01): the heights go
   to 0 (the terrain's lowest) over a ~10k-sample pit centred near (161,
   52); the game draws no terrain there, and the pit's floor, cliffs and

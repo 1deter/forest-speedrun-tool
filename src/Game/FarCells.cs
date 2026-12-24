@@ -29,7 +29,9 @@ namespace ForestOverlay.Game
     //
     // A pickup the watcher owns or took is taken away by the game as soon as
     // its cell is asked. That is no business of a replay, and the run may
-    // still have found it there: not asked for under a lent place.
+    // still have found it there: not asked for under a lent place. A rain
+    // collector far off neither: in the watcher's own rain it would fill.
+    // Both are asked in the scheduler's Update, so the place says whose turn it is.
     // ------------------------------------------------------------------
     public sealed class FarCells
     {
@@ -47,12 +49,13 @@ namespace ForestOverlay.Game
         private static Vector3 _eye;
         private static Component _grid;
         private static int _reads;
+        private static ManualLogSource _log;
 
-        private readonly ManualLogSource _log;
         private readonly CellTrail _trail = new CellTrail();
         private Harmony _harmony;
         private MethodInfo _draw;
         private bool _cells, _lent;
+        private Place _again;     // the trail's, kept while it asks one place
 
         public FarCells(ManualLogSource log) { _log = log; }
 
@@ -61,16 +64,20 @@ namespace ForestOverlay.Game
 
         public void Install(string harmonyId)
         {
-            string missing = "";
-            try
-            {
-                _harmony = new Harmony(harmonyId + ".farcells");
-                missing += Cells(PartTable.FindType("WorkScheduler"));
-                missing += Grid(PartTable.FindType("CullingGrid"));
-                missing += Pickups(PartTable.FindType("PickUp"));
-            }
-            catch (Exception e) { missing += " " + e.GetType().Name + ": " + e.Message; }
+            _harmony = new Harmony(harmonyId + ".farcells");
+            string missing = Each(Grid, "CullingGrid");
+            // The game destroys pickups the watcher owns as their cell is asked: without that held back, no cell is lent.
+            string pickups = Each(delegate(Type t) { return Skipped(t, "PickUp", "OwnershipCheck"); }, "PickUp");
+            missing += pickups;
+            if (pickups.Length == 0) missing += Each(delegate(Type t) { return Skipped(t, "RainCollector", "RainCheck"); }, "RainCollector") + Each(Cells, "WorkScheduler");
             if (missing.Length > 0) _log.LogWarning("Replay far views: not all stands far from the watcher, not found:" + missing + ".");
+        }
+
+        // Each by itself: one that fails leaves the others.
+        private static string Each(Func<Type, string> part, string type)
+        {
+            try { return part(PartTable.FindType(type)); }
+            catch (Exception e) { return " " + type + " (" + e.GetType().Name + ": " + e.Message + ")"; }
         }
 
         private static HarmonyMethod Own(string name) { return new HarmonyMethod(typeof(FarCells).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)); }
@@ -107,31 +114,39 @@ namespace ForestOverlay.Game
             return "";
         }
 
-        private string Pickups(Type t)
+        // Left out while a place is lent.
+        private string Skipped(Type t, string type, string method)
         {
             int n = 0;
             MethodInfo[] all = t != null ? t.GetMethods(Any) : new MethodInfo[0];
             for (int i = 0; i < all.Length; i++)
             {
-                if (all[i].Name != "OwnershipCheck" || all[i].ReturnType != typeof(void)) continue;
-                _harmony.Patch(all[i], Own("Owned"));
+                if (all[i].Name != method || all[i].ReturnType != typeof(void)) continue;
+                _harmony.Patch(all[i], Own("Goes"));
                 n++;
             }
-            return n > 0 ? "" : " PickUp.OwnershipCheck";
+            return n > 0 ? "" : " " + type + "." + method;
         }
 
         public void Uninstall()
         {
-            _asked = null;
-            _drawn = false;
+            Drop();
             AfterDraw = null;
             _grid = null;
-            _trail.Clear();
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             _harmony = null;
-            _cells = _lent = false;
+            _cells = false;
             _draw = null;
+        }
+
+        /// The game goes by the body from now on, and nothing is asked again.
+        public void Drop()
+        {
+            _asked = null;
+            _again = null;
+            _drawn = _lent = false;
+            _trail.Clear();
         }
 
         // --- a replay ----------------------------------------------------------------
@@ -160,8 +175,13 @@ namespace ForestOverlay.Game
             _drawn = false;
             _trail.Begin(Time.time);
             if (GameLoading.Now || PlayerRef.AtTitleScreen) { _trail.Clear(); return; }
-            if (!drew || _grid == null) return;
-            // Else the watcher sees one frame without their trees.
+            if (drew) DrawNow();
+        }
+
+        /// By where the body stands now: else the watcher sees one frame without their trees.
+        public void DrawNow()
+        {
+            if (_lent || _draw == null || _grid == null) return;
             try { _draw.Invoke(_grid, null); }
             catch (Exception e) { _log.LogWarning("Replay far views: the trees round the watcher come a frame later, " + (e.InnerException ?? e).Message); }
         }
@@ -170,10 +190,15 @@ namespace ForestOverlay.Game
         public void Tick(Vector3 body)
         {
             if (_lent) return;
-            if (_trail.Count == 0) { _asked = null; return; }
-            if (GameLoading.Now || PlayerRef.AtTitleScreen) { _trail.Clear(); _asked = null; return; }
+            if (_trail.Count == 0) { _asked = _again = null; return; }
+            if (GameLoading.Now || PlayerRef.AtTitleScreen) { Drop(); return; }
             Vector3 spot;
-            _asked = _trail.Next(Time.time, body, out spot) ? new Place(spot) : null;
+            if (!_trail.Next(Time.time, body, out spot)) _asked = null;
+            else
+            {
+                if (_again == null || _again.P != spot) _again = new Place(spot);
+                _asked = _again;
+            }
             if (_trail.Count == 0) _log.LogInfo("Replay far views: all places of the replay asked again.");
         }
 
@@ -185,7 +210,7 @@ namespace ForestOverlay.Game
             if (p != null) __0 = p.P;
         }
 
-        private static bool Owned() { return _asked == null; }
+        private static bool Goes() { return _asked == null; }
 
         private static void Drew(Component __instance)
         {
@@ -193,7 +218,11 @@ namespace ForestOverlay.Game
             Action after = AfterDraw;
             if (!_drawn || after == null) return;
             try { after(); }
-            catch (Exception) { AfterDraw = null; }
+            catch (Exception e)
+            {
+                AfterDraw = null;
+                if (_log != null) _log.LogWarning("Replay far views: felled trees may stand again far off, " + e.GetType().Name + ": " + e.Message);
+            }
         }
 
         private static Vector3 EyeOf(Transform player) { return _drawn ? _eye : player.position; }

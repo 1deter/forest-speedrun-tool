@@ -537,9 +537,20 @@ namespace ForestOverlay.Game
 
         private static void Reveal(Actor a)
         {
-            for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null) a.Off[i].enabled = true;
+            for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null) Light(a.Off[i]);
             a.Off.Clear();
             a.View = null;
+        }
+
+        // One of the game's grid is lit or dark as its cell is now: it takes that as it comes in anew
+        // (CullingGridRenderer.OnDisable lights it, OnEnable gives it the cell's state).
+        private static void Light(Renderer r)
+        {
+            r.enabled = true;
+            Behaviour grid = _gridded != null ? r.GetComponent(_gridded) as Behaviour : null;
+            if (grid == null || !grid.isActiveAndEnabled) return;
+            grid.enabled = false;
+            grid.enabled = true;
         }
 
         // The grid goes with the camera and lights whatever is in its reach, what the run felled too.

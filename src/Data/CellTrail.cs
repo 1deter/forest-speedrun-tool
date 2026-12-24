@@ -9,17 +9,19 @@ namespace ForestOverlay.Data
     // what the replay woke far off would stay up. Each place is asked once
     // more, a share of the frames each, never the whole map at once: that
     // was one long frame, and touched things no replay had come near.
+    // Looks come and go on the game's time: a frame in which it stands (the
+    // pause menu, the wait for the first move) counts for nothing.
     // ------------------------------------------------------------------
     public sealed class CellTrail
     {
         public const float Apart = 150f;     // metres: the middle cells asked round one place reach 125 to 375
         public const float ByBody = 125f;    // the game asks there by itself
-        public const float First = 1.5f;     // seconds for the watcher's own place alone
+        public const float First = 3.5f;     // seconds for the watcher's own place alone, and past FarViews' second look: no zone of plants is woken again
         public const int Share = 2;          // every other frame is the trail's
         public const int Turns = 100;        // asked that often, a place is through (2 s of frames were enough, PC 2026-12-24)
 
         private readonly List<Vector3> _spots = new List<Vector3>();
-        private float _from;
+        private float _from, _last;
         private int _frame, _turn;
 
         public int Count { get { return _spots.Count; } }
@@ -35,6 +37,7 @@ namespace ForestOverlay.Data
         public void Begin(float now)
         {
             _from = now + First;
+            _last = now;
             _turn = 0;
         }
 
@@ -42,6 +45,8 @@ namespace ForestOverlay.Data
         public bool Next(float now, Vector3 body, out Vector3 spot)
         {
             spot = Vector3.zero;
+            if (now <= _last) return false;
+            _last = now;
             while (_spots.Count > 0 && _turn == 0 && Flat(_spots[_spots.Count - 1] - body) < ByBody * ByBody) _spots.RemoveAt(_spots.Count - 1);
             if (_spots.Count == 0 || now < _from || ++_frame % Share != 0) return false;
             spot = _spots[_spots.Count - 1];   // the last first: the replay ended there
