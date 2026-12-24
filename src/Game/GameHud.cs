@@ -47,7 +47,7 @@ namespace ForestOverlay.Game
             Vector3 p = view.WorldToViewportPoint(place - view.transform.up * follow.Drop);
             bool ahead = p.z > 0f;
             p += follow.Screen;
-            at = new Vector3((p.x - 0.5f) * view.aspect, p.y - 0.5f, Mathf.Clamp(p.z, follow.Near, Mathf.Max(follow.Near, follow.Far)));
+            at = new Vector3((p.x - 0.5f) * view.aspect, p.y - 0.5f, follow.Distance(p.z, Screen.height));
             return ahead;
         }
 

@@ -169,20 +169,21 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-24 (project mode: merge thread, batch 49; v0.24.505
-  pre-release, .442-.505 wait for the promote):** released far plants and trees by
-  the runner in replays (T-2010), the bag's meat and a save after a replay (T-2290,
-  T-2291), plain names on the bar and the site (T-2310), no key behind the search
-  menu's line (T-2199). Gates passed in game at 54f640de1.
-  Known: I-1351 (one frame without large trees after ESC), I-1233 (WATCH starts
-  slower), a capture at the first death (T-2297), I-1200 to I-1203, I-1205 to
-  I-1207, I-1199, I-0427 (all but the first two fixed for the next versions),
-  I-1171, I-1197, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the game's own.
-  Owed in game: T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5;
-  T-2310-in-game.md 4, 5 and a cannibal's name; T-2153.md 3, 8; T-2194.md 6;
+- **2026-12-24 (project mode: merge thread, batch 50; v0.24.506
+  pre-release, .442-.506 wait for the promote):** released burning bushes and
+  trees in replays (T-2292), the flames' end (T-2311), the red bag (T-2253), food on
+  a fire after RESTART and loads (T-2296), bushes after a jump (T-2295), whole
+  walls and no white boxes (T-2293, T-2294: not seen in game), no capture in a cave
+  door's walk (T-2330). Gates passed in game at e41b93561 and the builds before it.
+  Known: T-2298 (that food lies 0.3 m low), T-2329 (hits without a name), T-2297 (a
+  capture at the first death), T-2331 (own live animals in a replay: the first fix
+  was taken out), I-1234, I-1235, I-1351, I-1233, I-0427's flame size, I-1171,
+  I-1197, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the game's own.
+  Owed in game: T-1588.md 39 to 43; T-2292.md 5, 6, 8, 9, 11; T-2296.md 5, 6, 8 to
+  12; T-2330.md 5 to 8; T-2253.md 5 to 7; T-2010.md 8; T-2199.md 6, 8, 9;
+  T-2290.md 5; T-2291.md 5; T-2310-in-game.md 4; T-2153.md 3, 8; T-2194.md 6;
   T-2198.md 7, 8; T-2197.md 7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8;
-  T-2094.md 10 to 12, T-1588.md
-  36's foundation, dock and raft; T-2092.md 7, 9, 10; T-1551.md 6 (bar over an icon),
+  T-2094.md 10 to 12, T-1588.md 36; T-2092.md 7, 9, 10; T-1551.md 6 (bar over an icon),
   9 (another size), 10; T-1710.md part 2's sounds; T-1226.md 1, 3, 6, 7; what
   T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's colour, T-0700.md 1 to 6, 8 to 10,
   T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to 12; T-1588.md 14, 4 on water, 22, the

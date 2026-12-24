@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1886 log calls.
+351 prefixes from 1889 log calls.
 
 ## `ActionRecorder`
 
@@ -2340,7 +2340,7 @@ Written by BreakWatch.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs;
 ## `Replay buildings`
 
 Meaning: Building capture for replays: installed or why not.
-Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.World.cs; info / warning.
+Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.Buildings.cs, RunTimerModule.World.cs; info / warning.
 
 - info `Replay buildings: <Status>.`
 - info `Replay buildings: <things> of the run's <_things.Length> building(s) with <_shown.Length> mesh(es) made in <..> ms, <_own.Count> that stand here are not drawn meanwhile.`
@@ -2350,6 +2350,7 @@ Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.World.cs;
 - info `Replay buildings: ready for a run in <..> ms.`
 - warning `Replay buildings: the rest of the run goes without, <..>: <e.Message>`
 - warning `Replay buildings: the run holds no more changes of them, from <..> s on they stand as they were.`
+- info `Replay buildings: <done.Buildings.Count> placed or finished in the run; reading them took <..> ms at the most in a frame.`
 - info `Replay buildings: the run recorded <done.Scene.Things.Count> building(s), <done.Scene.Pieces.Count> mesh(es), <done.Scene.Keys.Count> change(s).`
 
 ## `Replay camera`
@@ -2409,6 +2410,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the run of '<id>' <..>.`
 - info `Replay camera: the start was not restored, the bag from WATCH back where they stand<..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
+- info `Replay camera: this run's first death captured the runner, taken from its path.`
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
 - info `Replay camera: auto-hide bar set to <..>.`
 - warning `Replay camera: ending it failed: <..>: <e.Message>`
@@ -2418,10 +2420,11 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 ## `Replay cards`
 
 Meaning: The game's cards over the inventory (T-1281) and what its HUD shows at a building (T-1520), in a run and its replay: which pieces the recorder found, how much was recorded, what the replay's copies have, or why they are not shown.
-Written by BagStage.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+Written by BagStage.cs, PromptWatch.cs, UiStage.cs, UiWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay cards: not shown, <..>: <e.Message>`
 - warning `Replay cards: off, a frame failed: <..>: <e.Message>`
+- warning `Replay cards: UiFollowTarget._scaleDepthByMonitorHeight or _baseMonitorHeight not found - the house and the flag at a building may have the wrong size.`
 - warning `Replay cards: <..> not shown, a copy failed: <..>: <e.Message>`
 - warning `Replay cards: not shown, not found in the game: its interface.`
 - warning `Replay cards: the game has no '<kind>' here, the runner's are not shown.`

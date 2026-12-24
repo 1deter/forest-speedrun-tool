@@ -95,7 +95,7 @@ namespace ForestOverlay.Game
         public static bool PauseOpen;
         public static int PauseToggles;
 
-        /// The game's name of a structure just finished -> its blueprint's (Game/BuildWatch, practice file).
+        /// The game's name of a structure just finished -> its blueprint's (Game/BuildWatch).
         public static Func<string, string> FinishedName;
 
         /// Time.unscaledTime until which a ride may still be changing.
@@ -308,7 +308,8 @@ namespace ForestOverlay.Game
                     detail = e.Text;
                     break;
                 default:
-                    detail = e.Param == Param.Name ? Describe(e, p) : null;
+                    // Who was killed, what kind hit.
+                    detail = e.Param == Param.Name || e.Param == Param.Enum ? Describe(e, p) : null;
                     break;
             }
 

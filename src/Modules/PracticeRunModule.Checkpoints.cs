@@ -278,7 +278,7 @@ namespace ForestOverlay.Modules
             // The timer takes the captured clock, splits, baseline and sequence
             // (Data/RunTimer.Resume).
             _timer.Run.Resume(st.Index, st.ResumeAt, st.Splits, st.Baseline, st.Marks.Count > 0 ? st.Marks : null, st.Moved, PlayerPosition(), _timer.Live);
-            ReplayRunStarted();
+            BuildWatch.RunBegan();
             _timer.ResetSplits();
             for (int i = 0; i < st.Splits.Length && i < _timer.Times.Length; i++) { _timer.Times[i] = st.Splits[i]; _timer.LoadsAt[i] = 0f; }
             // The live delta goes on from where the comparison reached this checkpoint.

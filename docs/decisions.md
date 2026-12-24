@@ -3375,14 +3375,25 @@ stood, walked and ran. Build choices of the thread, open to change:
   2026-12-11; T-1690). The run file does it for every timed run, practice for its own
   recordings only (`Game/EventMarker`, one per recorder). Build choices: no switch, as
   spot runs never had one; the list of actions and the first reading come before the
-  clock starts, by T-1691's rule. With the run file alone a finished dock is marked
-  as Stairs, the game's own word (its blueprint's name is the practice file's, `Game/BuildWatch`).
+  clock starts, by T-1691's rule.
+- **An official run records the box of each blueprint placed and building finished**
+  (`b|` lines), so the website's maps show them (coordinator, 2026-12-24, reading the
+  author's words above as covering it; T-2328). `Game/BuildWatch` moved into the run file, once for
+  the timer's run and a recording. Not worked out by the site from the replay's meshes
+  (`nt|`, `nm|` lines): those keep a mesh's size but not where its middle is, so a box would stand
+  beside its building. It also gives an official run's ghost its buildings, and a finished
+  dock its own name instead of the game's Stairs. Runs made before have no boxes. To
+  hold T-1691's limit the logs of a wall or floor are read some a frame; a run's last
+  lines say what the dearest frame cost.
 
 - **A mark is recorded in the game's words and shown in the player's** (project
   thread, 2026-12-24, T-2310; the bar said "Crafted axecrafted"): `RunAudit.Say`, at every
   place that shows one, the website's too, so older runs read right. Items by
   `ItemWords`, as everywhere else; buildings, story and settings split into words;
-  an enemy by what its object is called ("Cannibal", "Armsy", "Virginia", "Cowman").
+  an enemy by what its object is called ("Cannibal", "Armsy", "Virginia", "Cowman"),
+  one that hits the runner by the game's kind, in the same names (T-2329; every run records it since,
+  only the attempt log had it before). In the bar, actions that read the same within 10 s are
+  one mark with a count, whatever the game's words were.
 
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 
@@ -3820,6 +3831,12 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
+- **A capture is in a run's track, but is no cave event** (T-2297): the first death
+  drops the runner in Cave 2. A split on that cave's entry must not fire for it, as
+  before, so only the track gets the entry, for the replay. Runs from before have it
+  worked out from the jump after the death to the one place the game uses. A WATCH
+  with no start state follows the caves of any run that has some, from the surface too.
+  Builders' call.
 - **A load puts the food on a fire back as it was** (T-2296, I-1207): the save has a
   fire's fuel but not the food on it, so a start state's meat burnt from RESTART to
   RESTART. The capture writes it down itself (`Game/FoodKeeper`, header line `food`).

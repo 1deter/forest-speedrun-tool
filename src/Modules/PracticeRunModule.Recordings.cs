@@ -169,7 +169,7 @@ namespace ForestOverlay.Modules
             _take.StateChannels = Ctx.PlayerState.Channels;
             _take.ChannelSource = delegate { return Ctx.PlayerState.Channels; };
             _take.Route = "";
-            if (_timer.Run.Recorder.State != RunRecorder.RunState.Running) BuildWatch.Reset();
+            BuildWatch.TakeBegan();
             _takeEventsSeen = Ctx.Events.Count;
             Vector3 pos = PlayerPosition();
             int before;

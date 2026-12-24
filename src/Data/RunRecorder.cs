@@ -83,7 +83,7 @@ namespace ForestOverlay.Data
     /// replay draws the building from its time on, or this box when it
     /// has no model. The box is the structure's own: Center and Size in
     /// its local frame (P + Euler), read from its meshes when it was
-    /// placed, else a default per kind (Data/ReplayMarks.DefaultSize).
+    /// placed, else a default per kind (Data/BuildingBox.DefaultSize).
     public struct RunBuilding
     {
         public const string Placed = "placed";

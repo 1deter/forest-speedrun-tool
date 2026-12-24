@@ -945,7 +945,7 @@ the general one as its **companion** (one occurrence: a run moves on once,
 | `used`, `used-<item>` | `UsedItem` (`InventoryItemView.UseEdible`, the decaying view, `EdiblePickUp.MainEffect` - eating / drinking from the world too) | as crafted |
 | `kill-enemy` | `KilledEnemy` (`EnemyHealth.Die` / `dieExplode` / `DieTrap`) | - (the object name in the log) |
 | `kill-animal`, `kill-<animal>` | `KilledRabbit` / `Lizard` / `Raccoon` / `Deer` / `Turtle` / `Bird` / `Shark` | the animal. **A shark ragdolls 3.3 s after `KilledShark`** (IL + bridge, 2026-12-12, T-0536): `Fish.Die` (from `Fish.Hit` / `Fish.Explosion`) publishes it at once and, for `typeShark`, ends with `Invoke("doRagDoll", 3.3f)` (`ragdoll.metgoragdoll()` + `Destroy`; no other caller). `shark_base(Clone)` at the spawner (1437.7, 37.36, 680.6), `health` 30: `Fish.Hit 1000` in frame 29256 logged `kill-animal (shark) frame 29256`, the object lived through frame 29354 and was destroyed by 29356 with `shark_RAGDOLL_base(Clone)` in its place - 99 frames at 30 fps. Speedrun.com's Shark% ends "when the shark ragdolls": that is `doRagDoll`, not the kill. |
-| `hit-by-enemy` | `EnemyContact` (`PlayerStats.hitFromEnemy`) | - |
+| `hit-by-enemy` | `EnemyContact` (`PlayerStats.hitFromEnemy`) | - (the log carries the enemy's kind, `EnemyType`) |
 | `tree-cut` | `CutTree` (`TreeHealth.DoFallTree` / `DoFallTreeExplosion`) | - |
 | `bomb` | `UsedBomb` (`Bomb.Explode`) | - |
 | `slept` | `Slept` (`PlayerStats.GoToSleep`) | - |
@@ -1250,7 +1250,7 @@ All in `PlayerStats` (IL):
 | `CheckDeath` | Returns under `Cheats.GodMode`. `Health <= 0` and not `Dead`: swimming → `DeathInWater`, else `Dead = true` → `FallDownDead`. Called from `Hit`, `Explosion` |
 | `HitShark(int)` | Never asks `Cheats.GodMode`: 55 a bite, and at `Health < 1` calls `DeathInWater` itself, past `CheckDeath` (IL, 2026-12-22, T-0451). Sent by `Fish.OnTriggerEnter`. With god mode on `Update` puts health back to 100 every frame, so only two bites in one frame kill |
 | `Fell` | `Health -= 200`; if `<= 0`, `Dead = true` → `KillPlayer`. No IL callers — sent by name, from fall triggers |
-| `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112). Outside `Hit` it also calls `setSkinDamage` (blood on the player's skin), plays the hit's or block's sound and clears `currentAttacker` (IL) |
+| `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112). Outside `Hit` it also calls `setSkinDamage` (blood on the player's skin), plays the hit's or block's sound and clears `currentAttacker` (IL). It publishes `EnemyContact` once a call, only while `currentAttacker` is set, then takes the damage: two `hit` marks at one moment are two contacts of an enemy's weapon or hand, not one told twice (IL, T-2329; what each took is not measured yet) |
 | `CheckStats` / `RechargeHealth` | **The last stand re-arms**: `CheckStats` (every 2 s) starts `Invoke("RechargeHealth", 12)` while `Health <= 10` (not while `Run`); it sets `Health = 11` (`HealthTarget` stays). 11 is above the grey zone, so the next would-be-lethal enemy hit is clamped to 1 again. Bridge 2026-10-08 (T-0044, god mode off, `hitFromEnemy 28` calls): 100 -> 72 -> 44 -> 16 -> 1, 12-14 s later 11, another 28 -> 1, alive. Only a hit while `Health <= 10` kills - why "the bar was empty, then I died a few hits later" (author, Megan fight, 2026-09-27): Megan hits for 28 (live) |
 | `DeathInWater(int)` | drowning (`CheckDeath` hands it 0) or a shark's kill (`HitShark` hands it the bite's 55), no other caller; `Dead` stays unset in single player; `Invoke("KillMeFast", 7)` — **always** a real death |
 | `KillMeFast` | death animation, `Invoke("GameOver", …)`, `KillPlayer` |
@@ -5262,7 +5262,7 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   tasks/notes/pc-2026-12-23-tester-1bk on claude/project-thread-72bvwl.
 - A `SheenBillboard` sets no size, turn or material of its own: all corners of its quad lie at one
   point and the shader sizes it from the global vector `_SheenGlobals`, which
-  `SheenBillboardSettings.Update` sets every frame. What else the shader uses is not known (I-1197).
+  `SheenBillboardSettings.Update` sets every frame. What else the shader uses is not known.
 - The white skull at a set trap is `BillBoardDangerZone`, another `SheenBillboard`
   in the building, with no key at it (seen in game 2026-12-23).
 - A drying rack's meat, arrow, count and keys: `HudGui.DryingRackWidget`
@@ -5282,6 +5282,9 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   `_maxDepth`, into `HudGui.ActionIconCams`' world (a perspective camera).
   Before the clamp `_viewportOffsetWorld` is added; `_target2`, when set, is
   a second place it changes to when that is nearer or the first off screen.
+- With `_scaleDepthByMonitorHeight` on, that depth is then multiplied by `Screen.height /
+  _baseMonitorHeight` (IL and live, 2026-12-24, I-1197). On for two of the 47: `~/AlwaysOnHud/Buildings/HomeWidget
+  Horizontal` (the house for a building's icon) and `FlagWidget`, both 800 and both limits 2.75.
 - One hold at a time: `TheForest.Utils.Input.DelayedActionAlpha` (0 to 1, back
   to 0 in the frame it completes); `ActionIcon._fillSprite.fillAmount` shows it.
 - `InputMappingIcons.UsesText(action)`: a key is text (`GetMappingFor`) over

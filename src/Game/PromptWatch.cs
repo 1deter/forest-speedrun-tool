@@ -427,6 +427,25 @@ namespace ForestOverlay.Game
             into.Near = _near != null ? _near(follow) : 1f;
             into.Far = _far != null ? _far(follow) : 1000f;
             into.Screen = _screen != null ? _screen(follow) : Vector3.zero;
+            into.Lines = Lines(follow);
+        }
+
+        // Only cards have it on, none of the key icons (live, 2026-12-24: two of 47).
+        private static float Lines(Component follow)
+        {
+            object on = Value(follow, "_scaleDepthByMonitorHeight"), lines = Value(follow, "_baseMonitorHeight");
+            if (on is bool && lines != null) return (bool)on ? Convert.ToSingle(lines) : 0f;
+            if (!_saidLines && _log != null) _log.LogWarning("Replay cards: UiFollowTarget._scaleDepthByMonitorHeight or _baseMonitorHeight not found - the house and the flag at a building may have the wrong size.");
+            _saidLines = true;
+            return 0f;
+        }
+
+        private static bool _saidLines;
+
+        private static object Value(Component of, string name)
+        {
+            FieldInfo f = _followType.GetField(name, Inst);
+            return f != null ? f.GetValue(of) : null;
         }
 
         // --- reading ---------------------------------------------------------------

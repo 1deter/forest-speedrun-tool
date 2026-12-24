@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace ForestOverlay.Data
 {
@@ -92,6 +93,68 @@ namespace ForestOverlay.Data
                 }
             }
             return startsUnderGround ? new CaveState(true, "") : CaveState.Surface;
+        }
+
+        /// Where a first death captures the runner: Cave 2, all seven of the game's places the same
+        /// (game-notes *Deaths*; IL: PlayerStats.KillPlayer).
+        public const string CaptureCave = "cave02";
+        private static readonly Vector3 CapturePlace = new Vector3(-692.3f, 110.4f, 1110.9f);
+        private const float CaptureNear = 40f;      // metres from it: the runner hangs some 15 off, and samples are apart
+        private const float CaptureJump = 30f;      // metres between two samples: no runner moves so far
+        private const float CaptureWithin = 120f;   // seconds from the death to waking up
+
+        /// The track of a run whose first death captured the runner, with the cave entry that
+        /// runs from before T-2297 do not have: then the first cave event is the walk out, and the
+        /// run was shown as if it had begun in that cave. The capture is told by the jump to its
+        /// place after a death. `events` itself when there is nothing to add, also for a run that began
+        /// under the ground (`startsUnderGround`) with no cave event before the death: its cave is not
+        /// known, and Cave 2 itself gives no entry.
+        public static IList<RunEvent> WithCapture(IList<RunEvent> events, IList<RunSample> samples, bool startsUnderGround)
+        {
+            if (events == null || samples == null) return events;
+            bool known = !startsUnderGround;
+            for (int i = 0; i < events.Count; i++)
+            {
+                if (IsCave(events[i])) known = true;
+                if (events[i].Kind != RunAudit.Death) continue;
+                int next = i + 1;
+                while (next < events.Count && !IsCave(events[next]) && events[next].Kind != RunAudit.Death) next++;
+                float until = events[i].T + CaptureWithin;
+                if (next < events.Count) until = Math.Min(until, events[next].T);
+                int at = Captured(samples, events[i].T, until);
+                if (at < 0) continue;
+                // Recorded with it: in the same moment, the track has the entry.
+                if (!known || (next < events.Count && events[next].Kind == EventNames.CaveEnter)) return events;
+                RunEvent e = new RunEvent();
+                e.T = samples[at].T;
+                e.P = samples[at].P;
+                e.Kind = EventNames.CaveEnter;
+                e.Detail = EventNames.CaveLabels[Array.IndexOf(EventNames.Caves, CaptureCave)];
+                List<RunEvent> all = new List<RunEvent>(events);
+                int to = i + 1;
+                while (to < next && all[to].T <= e.T) to++;
+                all.Insert(to, e);
+                return all;   // the game captures once; the next death is a real one
+            }
+            return events;
+        }
+
+        private static bool IsCave(RunEvent e) { return e.Kind == EventNames.CaveEnter || e.Kind == EventNames.CaveExit; }
+
+        // The first sample after a jump to the place of the capture; -1 for none.
+        private static int Captured(IList<RunSample> samples, float from, float to)
+        {
+            for (int i = 1; i < samples.Count && samples[i].T <= to; i++)
+                if (samples[i].T >= from && (samples[i].P - samples[i - 1].P).sqrMagnitude > CaptureJump * CaptureJump &&
+                    (samples[i].P - CapturePlace).sqrMagnitude < CaptureNear * CaptureNear) return i;
+            return -1;
+        }
+
+        /// The caves have to follow the run: it goes into one or out of one.
+        public static bool ChangesCave(IList<RunEvent> events)
+        {
+            for (int i = 0; events != null && i < events.Count; i++) if (IsCave(events[i])) return true;
+            return false;
         }
 
         /// The runner must be moved for a run that began in `start` while

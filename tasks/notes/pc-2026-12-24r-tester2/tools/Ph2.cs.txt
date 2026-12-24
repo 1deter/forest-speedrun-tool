@@ -1,0 +1,6 @@
+using System; using System.Reflection; using System.Text; using UnityEngine; using ForestOverlay.Game;
+public static class Ph2 { const BindingFlags B=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
+ static string Path(Transform t){ var s=""; int n=0; while(t!=null&&n++<14){ s=t.name+(s==""?"":"/"+s); t=t.parent; } return s; }
+ public static string All(string file){ var t=GameBridge.FindGameType("TheForest.UI.UiFollowTarget"); var s=new StringBuilder(); foreach(var n in new[]{"MasterDepthRatio","MasterDepthOffset"}){ var f=t.GetField(n,B); s.Append(n+" = "+f.GetValue(null)+"\n"); } int k=0;
+  foreach(var o in Resources.FindObjectsOfTypeAll(t)){ var c=(Component)o; s.Append((c.gameObject.scene.IsValid()?"":"PREFAB ")+Path(c.transform)); foreach(var n in new[]{"_scaleDepthByMonitorHeight","_baseMonitorHeight","_minDepth","_maxDepth","_inHud","_inBook","_inInventory","_inPlane"}) s.Append(" | "+n.Substring(1)+" "+t.GetField(n,B).GetValue(o)); s.Append("\n"); k++; }
+  System.IO.File.WriteAllText(file,s.ToString()); return "ok "+k; } }
