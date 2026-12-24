@@ -105,6 +105,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/RainHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />

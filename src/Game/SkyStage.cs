@@ -27,7 +27,8 @@ namespace ForestOverlay.Game
     // written with nothing left to ease to, and rain comes and goes by the
     // game's TurnOn / AllOff, which know caves and snow. The states between
     // (growing and shrinking clouds) are shown as Idle: with the values
-    // written they would start or end a rain of their own.
+    // written they would start or end a rain of their own. The watcher's
+    // rain collectors stand still meanwhile (Game/RainHold).
     //
     // THE SWAY's counters run on by themselves with the replay's game time;
     // they are set only when they are off, after a jump. Written every frame
@@ -122,6 +123,7 @@ namespace ForestOverlay.Game
             object atm = _sky.Atmosphere(), w = _sky.Weather();
             if (atm == null) return;
             _on = true;
+            RainHold.Held = true;   // before the first rain
             _atmOf = atm;
             _weatherOf = w;
             _change = -2;
@@ -345,6 +347,7 @@ namespace ForestOverlay.Game
                 }
             }
             catch (Exception e) { failed += " weather: " + e.Message; }
+            RainHold.Held = false;   // once the watcher's own weather is back
             _clockHeld = _weatherHeld = _windHeld = _swayHeld = false;
             _rainWas = null;
             if (failed.Length > 0) _log.LogWarning("Replay sky: not all put back:" + failed);
