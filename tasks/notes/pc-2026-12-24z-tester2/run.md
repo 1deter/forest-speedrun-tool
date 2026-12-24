@@ -17,3 +17,9 @@ World frozen, the switch on, off, on. In every scene the two "on" pictures match
 
 Off is the game's own picture and has no such patches. The burst was made with the game's own `SpawnBloodHitPS` (three at one
 point, so more blood than one hit gives), not by hitting an animal; frozen about 0.12 s after it began.
+
+## T-0816 step 2, `SunPostProcessKeepMaterial` in the lab: PASS, the same picture
+World frozen, on, off, on: cafeteria (two views, lit), inside the red elevator's car, and from the car's roof. On against off
+differs in no pixel by more than 10 of 255 (mean 0.6 to 1.3, the film grain, as on against on).
+The lab was loaded over the bridge (`EndgameLoader.EnsureLoaded`, then the section's own `Area.OnEnter`), not walked into. The view
+from the car's roof shows the open world, not a closed shaft; the shaft during a ride was not compared.
