@@ -736,7 +736,8 @@ scenes that loaded, and a removal pass runs only when some came on.
   Take came back 2.5 m under the cave floor (PC tester, 2026-12-24): the walk
   carries the player there, as the entrance's child, with their colliders off.
   A capture, SAVE HERE and a new spot now refuse until the door lets go
-  (`NoticeRules.InADoor`). A checkpoint state waits for it instead, since a
+  (`NoticeRules.InADoor`). The walk is tested again as the
+  level is read, some frames after the ask. A checkpoint state waits for it instead, since a
   cave's enter / exit split fires as the walk begins, and resumes at the clock
   read then; none when the run ends or reaches the next checkpoint first. A
   state captured in a walk by an older version is still wrong: capture it again.

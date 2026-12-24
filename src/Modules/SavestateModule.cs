@@ -2674,7 +2674,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Refuse("savestates", "start state from a game save")) return Ctx.Run.RefusedText("Saving the game for a spot");
             return _gameSave.Start(delegate(string error)
             {
-                if (error == null) error = StartStateFromSlot(s);
+                if (error == null) error = CaveDoorWalk.On ? NoticeRules.InADoor : StartStateFromSlot(s);
                 if (done != null) done(error);
             });
         }

@@ -77,23 +77,21 @@ namespace ForestOverlay.Modules
             if (_cpCapture == null || !_cpCapture.Value || _savestates == null) return;
             if (Ctx.Run.Active) return;   // never in run mode (it locks savestates anyway)
             // A cave's enter / exit split fires as its door takes the player: captured once it lets go.
-            if (CaveDoorWalk.On) Ctx.Runner.StartCoroutine(CaptureAfterDoor(row));
+            if (CaveDoorWalk.On) Ctx.Runner.StartCoroutine(CaptureAfterDoor(row, _timer.Segment, _timer.Run.Splits.Count, _timer.Run.Recorder.Elapsed));
             else CaptureCheckpoint(row);
         }
 
         /// The clock and the splits are read then, so the state resumes at the moment it holds. Not
         /// when the run has ended, begun again or reached the next checkpoint meanwhile: that one's is newer.
-        private IEnumerator CaptureAfterDoor(int row)
+        private IEnumerator CaptureAfterDoor(int row, Segment seg, int splits, float clock)
         {
-            Segment seg = _timer.Segment;
-            int splits = _timer.Run.Splits.Count;
-            float clock = _timer.Run.Recorder.Elapsed;
-            while (CaveDoorWalk.On)
+            while (true)
             {
-                yield return null;
                 if (!ReferenceEquals(_timer.Segment, seg) || _timer.Run.Recorder.State != RunRecorder.RunState.Running ||
                     _timer.Run.Splits.Count != splits || _timer.Run.Recorder.Elapsed < clock) yield break;
+                if (!CaveDoorWalk.On) break;
                 clock = _timer.Run.Recorder.Elapsed;
+                yield return null;
             }
             if (!Ctx.Run.Active) CaptureCheckpoint(row);
         }
@@ -143,6 +141,12 @@ namespace ForestOverlay.Modules
             {
                 _cpDirty = true;
                 if (error == null) return;
+                if (error == NoticeRules.InADoor)
+                {
+                    // Take at a door in the few frames before the level was read: again once it lets go.
+                    Ctx.Runner.StartCoroutine(CaptureAfterDoor(row, seg, splits.Length, askedElapsed));
+                    return;
+                }
                 Ctx.Log.LogInfo("Run '" + seg.Id + "': checkpoint " + (index + 1) + " state not captured - " + error + ".");
                 _cpStatus.text = "Checkpoint " + (index + 1) + " not captured: " + error + ".";
             });

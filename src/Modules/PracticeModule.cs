@@ -1100,8 +1100,8 @@ namespace ForestOverlay.Modules
         /// in the run file, T-0544). Null = started, or why not.
         private string SaveGameForSpot(Segment s)
         {
-            if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
             if (CaveDoorWalk.On) { _status = InADoorStatus; return NoticeRules.InADoor; }
+            if (!_library.IsIdAvailable(s.Id, s)) FreshId(s);   // the start state is named after it
             string error = _savestates.SaveGameAsStartState(s, delegate(string err)
             {
                 if (err != null)
@@ -1261,7 +1261,8 @@ namespace ForestOverlay.Modules
         /// Saves where you stand as a new entry and selects it.
         private void QuickSaveSpot()
         {
-            if (SaveSpotHere("") == null && CaveDoorWalk.On && !Host.AnyPanelOpen())   // the key, in play: no status line there
+            // The status line shows on the LOCAL page alone: not in play, nor on ONLINE.
+            if (SaveSpotHere("") == null && CaveDoorWalk.On && (!Host.AnyPanelOpen() || _page == SpotPage.Online))
                 Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.SpotNotSaved, NoticeRules.Grey(NoticeRules.InADoor));
         }
 
