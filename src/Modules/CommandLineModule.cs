@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             _s = new CommandSession(ctx.Commands.Reader) { KeyOf = KeyOf };
             _window = Host.Find<MainWindowModule>();
+            ctx.Commands.CloseLine = delegate { if (PanelOpen) TogglePanel(); };
             ctx.Commands.Add(this, 10, new CommandDef
             {
                 Name = "open", Does = "Open a menu tab or page", Keywords = "tab menu page", Examples = new[] { "open settings", "open settings keys" },
@@ -159,7 +160,7 @@ namespace ForestOverlay.Modules
         private CommandOutcome Open(IList<string> a)
         {
             if (_window == null) return CommandOutcome.Not("TAB NOT OPENED", "no menu");
-            if (PanelOpen) TogglePanel();   // Shift + Enter: the tab takes the screen, whether the menu was open or not
+            Ctx.Commands.CloseLine();   // Shift + Enter: the tab takes the screen, whether the menu was open or not
             if (a[0] == EditHud) { _window.BeginHudEdit(); return CommandOutcome.Quiet; }
             List<OverlayModule> tabs = Host.Tabs();
             for (int i = 0; i < tabs.Count; i++)
