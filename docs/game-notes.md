@@ -6511,10 +6511,11 @@ a process that has loaded a save (0.3333 before its first load: *The
 clock at control*), so the frozen frame counts as ~5 s of game time: with the load
 async (`EndgameAsyncInRuns`, v0.24.107: 1.09 s, 293 frames, longest
 12 ms, all inside the cutscene) the flag fell at 16.7 s, one timing
-each: 0.6 s apart, so it is not shown that the freeze costs no run time.
-With no save loaded since the game started nearly the whole freeze should
-be added (worked out, not measured: tasks/notes/T-0816.md). Off for
-runners since T-0816.
+each. Timed again 2026-12-24 (n 2 a side): with 9 control comes back at the
+same time both ways (17.04 s after *Take*); with no save loaded since the
+game started nearly the whole freeze is added, 21.5 s against 17.05
+(table: decisions.md, T-0868). Only with the practice file since T-2210,
+never in an official run.
 **A crossing outside the door's cutscene** (maks: Go, door opened, the
 endgame not in, ran back through the box) also loads it - `_canLoad` is
 already set, so the forward crossing's `ForceLoad` goes through. Async
@@ -6526,7 +6527,7 @@ one 4610 ms frame, no hold).
 the parity fixture `vault-door.fosave` + keycard 210, `press Take` within
 4.75 m of `doorTrigger`): `vault-door` +355 frames after the press, the
 load ~1615-1665 frames after it. The background load (switch
-`EndgameAsyncAtVaultDoor` then, `...OptIn` since T-0816, Dev build) on (n 3): 1.10
+`EndgameAsyncAtVaultDoor`) on (n 3): 1.10
 - 1.17 s over 297-300 frames, longest 14-55 ms, all in the cutscene, no
 hold, then **one frame of 130-138 ms** as it ends (the scene's
 activation). Off (`EndgameLoader._inRuns` false = the game's own
@@ -8856,10 +8857,13 @@ Not checked there: whether the world at hand-over is the same (the streamed
 scenes `MainSceneGreebles` / `MainSceneWorldStorySpots` and the cave prop
 scenes load during those 5 s; ~1250 frames become ~125) - that is the
 parity sampler's job (T-0533) before a build may ship for runs.
-Built as the Dev build's `[Performance] SaveLoadWaitAtFullSpeed` (off; T-0793,
-`Game/LoadWaitSpeed`): a postfix on the iterator's `MoveNext` sets
+Built as the fix `SaveLoadWaitAtFullSpeed` (T-0793, `Game/LoadWaitSpeed`; on
+only with the practice file, T-2210): a postfix on the iterator's `MoveNext` sets
 `timeScale` 1 when it has just yielded `WaitPointFiveSeconds` at state 9
-from 0.1, single player only. Not yet run in game.
+from 0.1, single player only. In game (2026-12-17, n 3): the wait 0.52 s,
+not 5.02, a Continue 8.3 s, not 12.3; the parity sampler (run file alone)
+judged no field different after a save load and a death reload, at n 3 a
+side, where many fields are too few to judge.
 
 **Forced collections and asset sweeps in a load (IL).** `GC.Collect`
 callers on the path: `LevelLoader.Load` (several), `LevelSerializer.Resume`,

@@ -24,4 +24,4 @@ def sample(n, on):
     sys.stdout.flush()
 for n, c in enumerate(sys.argv[1]):
     sample(n, c == "1")
-bridge(["set static:ForestOverlay.Game.EndgameLoader _inRuns false"])   # off for runners since T-0816
+bridge(["set static:ForestOverlay.Game.EndgameLoader _inRuns true"])   # as the practice file has it (T-2210)

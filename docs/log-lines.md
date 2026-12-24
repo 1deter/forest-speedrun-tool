@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1893 log calls.
+351 prefixes from 1894 log calls.
 
 ## `ActionRecorder`
 
@@ -1922,6 +1922,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
 - info `Performance: building removals - <_navWaveRemovals> at once recalculated in <_navWaveBatches> places instead of one area of <..> x <..> m.`
 - warning `Performance: clearing the old 30 Hz physics switch failed: <ex.Message>`
+- info `Performance: load times as in official runs <..>`
 - info `Performance: skipped a cave entry's asset clean-up (<..> this session).`
 - info `Performance: skipped the endgame-animation asset clean-up at load (<AnimSweepsSkipped> this session).`
 - info `Performance: the asset clean-up left for a later one runs now - the later one did not come.`

@@ -2200,7 +2200,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   setting (T-0800). It is the one runner's switch the *No Performance
   page* rule (2026-12-14) leaves: that rule is about proven fixes, and
   this one is proven on one machine only. The load-wait speed-up (T-0793) is not
-  part of this answer: it stays behind the parity sampler.
+  part of this answer: it stays behind the parity sampler (no field judged different, at n 3 only; on
+  with the practice file only since T-2210, 2026-12-24).
 - **The new-game start's world counts (T-0790 trees / greebles, T-0791
   the player's place, T-0792 cannibals at site 4)**: iron them out
   before 1.0, the version put to the moderators; the exact counts are
@@ -2221,14 +2222,43 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   out of bounds glitches. A smoothing change that only moves load timing
   (the async endgame load) is filed for the speedrun.com moderators
   (T-0868, `needs moderators`), not closed. The switch itself was on by
-  default from v0.24.111 to v0.24.507; since T-0816 (2026-12-24) it is
-  off for runners in both files (Dev build switch only) until they decide.
-- **Two performance fixes off for runners** (T-0816, 2026-12-24, by *No
-  Performance page*'s rule; the author has not reviewed it): the vault
-  door's background load (above), which may shorten a run, and
-  `NavRemovalOwnArea`, on only while the practice file is loaded: in a run
-  it may give enemies new paths sooner than the game. The Release build
-  reads neither key. Every switch's evidence: tasks/notes/T-0816.md.
+  default from v0.24.111 to v0.24.507; since T-2210 (2026-12-24) it is
+  on only with the practice file, never in an official run, until they
+  decide.
+  Measured 2026-12-24 (Dev build of v0.24.506, two tries each in turn,
+  seconds from *Take* to control; the run timer shows the same):
+
+  | | The game's own load | Background load |
+  |---|---|---|
+  | New game, no save loaded since the start | 21.474, 21.548 | 17.050, 17.052 |
+  | A save loaded once | 17.048, 17.043 | 17.044, 17.044 |
+
+  So in a run from a new game it gives control back about 4.45 s earlier,
+  after a save load it changes nothing. The cutscene lasts 17.05 s of game
+  time in all eight; the freeze (4.55 to 4.83 s) counts as game time only
+  with `Time.maximumDeltaTime` 9. The player was put at the door by `tp`; the
+  Release files were not timed.
+- **Load and hitch fixes stay on in the practice tool** (author, 2026-12-24,
+  T-2210): "Keep the load and hitch patches in the practice tool so obviously
+  practice runs benefit the most out of all findings". With the practice file
+  (no official run is possible then) three fixes are on that the run file
+  alone does not have: the vault door's background load (above), a save
+  load's long wait at normal speed (T-0793, about 4 s a load) and
+  `NavRemovalOwnArea` (in a run it may give enemies new paths sooner than
+  the game). The Release build reads none of their keys. **One row for the
+  game's own loads** (author: "perhaps you can make it optional in case people
+  want to practice with the real load"): *Load times as in official runs*,
+  Settings > PERFORMANCE, off, there only with the practice file; it switches
+  the first two off (`[Performance] GameLoadTimes`, `Data/FixRule`).
+  Left off in practice, each for a drawback there: `CaveEntrySkipSweep`
+  (T-1712: 45 to 70 MB stay in memory at an entry until the next clean-up,
+  and a Quick load into a cave skips it too; never measured over a long
+  session), `TitlePrefabsWhileIdle` (T-0795: the same 1.8 s freeze moves to
+  the idle title, wasted when a new game follows), `CaveSurfaceHide` (hides
+  the outside from out of bounds). The runner's own rows stay as they are:
+  processor cores, and *No freeze when closing the inventory* (T-1020: fewer
+  frames a second while the inventory is open, about 230 against 370).
+  Every switch's evidence: tasks/notes/T-0816.md.
 - **A cave entry's 0.4 s clean-up freeze: a Dev switch, off** (T-1712,
   2026-12-23): skipping it takes a freeze out of play whose length is the
   machine's. The author would like it gone in runs (2026-12-24), as long as

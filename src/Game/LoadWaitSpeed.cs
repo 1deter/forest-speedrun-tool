@@ -25,11 +25,12 @@ namespace ForestOverlay.Game
     // game time (0.5 s) and physics steps (25) pass; ~125 rendered frames
     // instead of ~1250, 0.5 s of real time instead of 5.
     //
-    // NOT FOR RUNS YET: the streamed scenes (MainSceneGreebles,
+    // NOT IN RUNS: only with the practice file (T-2210), off while
+    // PerfPatches.GameLoads is on. The streamed scenes (MainSceneGreebles,
     // MainSceneWorldStorySpots, cave props) load during those seconds on
-    // real time, so the world at hand-over may differ. T-0533's parity
-    // sampler decides; until it passes the switch exists in the Dev build
-    // only, off by default (decisions.md *No Performance page*).
+    // real time; the parity sampler judged no field different at the
+    // hand-over (a save load and a death reload, but only n 3 a side and
+    // the run file alone, pr-checks-pr60.md).
     // ------------------------------------------------------------------
     public static class LoadWaitSpeed
     {
@@ -48,10 +49,21 @@ namespace ForestOverlay.Game
         /// Waits sped up this launch (the bridge reads it).
         public static int Raised { get; private set; }
 
+        /// The compiler's iterator class of LoadSave.Activation (shared with LoadTiming, Dev build).
+        public static Type ActivationIterator()
+        {
+            Type ls = GameBridge.FindGameType("LoadSave");
+            if (ls == null) return null;
+            Type[] nested = ls.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic);
+            for (int i = 0; i < nested.Length; i++)
+                if (nested[i].Name.StartsWith("<Activation>", StringComparison.Ordinal)) return nested[i];
+            return null;
+        }
+
         public static string Apply(Harmony harmony, ManualLogSource log)
         {
             _log = log;
-            Type it = LoadTiming.ActivationIterator();
+            Type it = ActivationIterator();
             if (it == null) return "LoadSave.Activation not found";
             _pc = it.GetField("$PC", Inst);
             _current = it.GetField("$current", Inst) ?? it.GetField("<>2__current", Inst);
