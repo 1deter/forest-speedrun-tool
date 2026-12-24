@@ -102,7 +102,7 @@ class StandIn:
         w = shlex.split(line)
         try:
             return self.answer(w, line) or [], None
-        except KeyError as e:
+        except (KeyError, IndexError) as e:
             return [], "not in the stand-in: %s" % e
 
     @staticmethod
@@ -461,6 +461,232 @@ class TimerGame(StandIn):
                 self.free[1] += 1 if name == "split" else -1
 
 
+class MenuGame(StandIn):
+    """The run menus as round 1 asks for them, on the boards the round itself hands out. `wrong`: "map" (names nothing),
+    "best" (the own best one run behind), "colon60", "box" (a click goes through), "word" (a wrong word is taken)."""
+    CATS = ["zz-any", "zz-alpha", "zz-bravo", "zz-spot"]
+    SPAWNS = [("Film Crew Camp", "planecrashPos1"), ("Yacht", "planecrashPos8"), ("Geese Lake", "planecrashPos14"), ("Pond Camp", "planecrashPos3")]
+
+    def __init__(self, root, *wrong):
+        super().__init__(root, *wrong)
+        self.on_list, self.focus, self.cat, self.diff, self.spawn = True, 0, "zz-any", "Normal", 0
+        self.list_open, self.cursor, self.rules, self.warn, self.mods, self.menu = False, 0, False, False, "", False
+        self.pick, self.raced, self.bar, self.text, self.refresh, self.note, self.noted = 0, "", False, "", True, "", False
+        self.attempt, self.state, self.times, self.best = False, "Idle", {}, {}
+        self.round, self.site = P.find_round(1), mock.Mock(asked=[])
+        self.ticks = {i: "on" for i in self.round.TICKS}
+        self.values["deaths _choiceCfg.Value"] = "GameDeath"
+
+    def board(self):
+        text = self.round.BOARDS.get(self.cat, lambda d, v: "")({"zz-alpha": self.diff}.get(self.cat, ""), "top")
+        out = [l.split("|") for l in text.splitlines() if l[:4] in ("run|", "src|", "you|")]
+        return sorted(out, key=lambda p: int(p[4] if p[0] != "src" else p[3]))
+
+    def clock(self, ms):
+        n = int(ms / 10 + 0.5)
+        if "colon60" in self.wrong and ms % 60000 > 59990:
+            return "%d:60.00" % (ms // 60000)
+        return "%d:%05.2f" % (n // 6000, n % 6000 / 100)
+
+    def field(self, f):
+        b = self.board()
+        m = re.match(r"_(lrows|mRun|mTime|warnWhy|warnFix)\[(\d+)\]\.?(.*)", f)
+        if m:
+            i, rest = int(m.group(2)), m.group(3)
+            if m.group(1) == "lrows":
+                own = self.best.get(self.CATS[i])
+                return {"Cat.Id": self.CATS[i], "Top": str(40 + 38 * i), "Rank": "", "Best": "" if own is None else "%.2f" % own,
+                        "Own.Best": "NaN" if own is None else "%.3f" % own}[rest]
+            if m.group(1) == "mTime":
+                return self.clock(int(b[i][3] if b[i][0] == "src" else b[i][4]))
+            if m.group(1) == "mRun":
+                return str(b[i][0] == "src") if rest == "Src" else b[i][2]
+            return ("The test bridge is on." if i else "Another mod is loaded: " + self.mods) if i < 2 else self.missing()
+        return {"_nav": "RunsNav", "_nav.OnList": str(self.on_list), "_nav.Focus": str(self.focus), "_nav.WarnOpen": str(self.warn), "_board": "BoardState",
+                "_mCount": str(len(b)), "_board.CategoryId": self.cat, "_board.Difficulty": self.diff if self.cat == "zz-alpha" else "",
+                "_ddSpawn._pick.Cursor": str(self.cursor), "_mapName.text": "" if "map" in self.wrong else self.SPAWNS[self.cursor][0].upper(),
+                "_ddSpawn.IsOpen": str(self.list_open), "_ddSpawn._value.text": self.SPAWNS[self.spawn][0].upper(), "_listFirst": "0", "_pageW": "1278",
+                "_pickedId": str(self.pick), "_view": "top", "_pickedRun.AttemptId": b[self.pick][2] if b else "", "Ctx.Network.Refresh.Value": str(self.refresh),
+                "_ddSpawn._rowRect.x": "300", "_ddSpawn._rowRect.y": "89", "_ddSpawn._rowRect.width": "300", "_ddSpawn._rowRect.height": "32"}[f]
+
+    def missing(self):
+        raise KeyError("no such item")
+
+    def open_page(self, i):
+        self.cat, self.on_list, self.focus, self.pick = self.CATS[i], False, i, 0
+        if self.raced:
+            self.raced, self.note = "", "Back to Best: the category changed."
+
+    def answer(self, w, line):
+        if self.attempt and self.state == "Running" and w[0] == "wait":
+            self.elapsed += float(w[1])
+        if w[0] == "get":
+            m = re.search(r"_modules\[(\w+)\]\.(.*)", w[2])
+            if m and m.group(1) == "runstab":
+                return ["%s = %s  (T)" % (w[2], self.field(m.group(2)))]
+            if w[1] == "spawn":
+                return ['Text = "%s"  (String)' % self.SPAWNS[int(re.search(r"\[(\d+)\]", w[2]).group(1))][0]]
+        if w[0] == "get" and "commandline" in w[2]:
+            return ["x = %s  (T)" % self.session(w[2].split("commandline].")[1])]
+        if w[0] == "tab":
+            if w[1] == "close" and self.note:
+                self.noted = True
+            elif self.noted:
+                self.note, self.noted = "", False
+            return []
+        if w[0] == "press" and w[1] == "Esc":
+            self.menu = not self.menu
+            return []
+        if w[0] == "newrun":
+            self.attempt, self.state, self.elapsed, self.cat, self.scene, self.menu = True, "Running", 0.0, w[1], "ForestMain_v08", False
+            self.card = False
+            return []
+        if w[0] == "axis" and self.attempt:
+            self.attempt, self.state, self.card = False, "Finished", True
+            before = self.best.get(self.cat)
+            self.best[self.cat] = min([self.elapsed] + ([before] if before else [])) if "best" not in self.wrong or before is None else before
+            return []
+        if w[0] == "setting":
+            if len(w) == 1:
+                return ["%s = %s   (Tick, on|off)" % kv for kv in self.ticks.items()]
+            if len(w) == 3:
+                self.ticks[w[1]] = w[2]
+            return ["%s = %s   (takes on|off)" % (w[1], self.ticks[w[1]])]
+        if w[0] == "set" and "runstab" in w[2]:
+            name = w[2].split("runstab].")[1]
+            if name == "_nav.Focus":
+                self.focus = int(w[3])
+            elif name == "_nav.RulesOpen":
+                self.rules = w[3] == "true"
+            else:
+                self.refresh = w[3].lower() == "true"
+            return []
+        return super().answer(w, line)
+
+    def look_up(self, key, w):
+        more = {"runmode PickedCategory.Id": self.cat, "runmode Difficulty": self.diff if self.cat != "zz-bravo" else "Normal", "runmode Spawn": self.SPAWNS[self.spawn][1],
+                "runmode _attemptOpen": str(self.attempt), "runtimer Run.Recorder.State": self.state, "runmode _codeWhyFull": "Mod: " + self.mods.upper(),
+                "runresults _result.Final": "%.3f" % self.elapsed, "runtimer BoardComparisonNow.AttemptId": self.raced, "runtimer BoardComparisonNote": '"%s"' % self.note,
+                "static:ForestOverlay.Core.PracticePack Loaded": "False"}
+        if key.startswith("runresults _resReasons"):
+            return "Another mod: " + self.mods if "[0]" in key else self.missing()
+        return more[key] if key in more else super().look_up(key, w)
+
+    def words(self):
+        """The typed line as (category, difficulty, spawn, wrong word)."""
+        w = self.text.lower().split()[1:]
+        cat = {"any%": "zz-any", "zz": "zz-" + (w[1] if len(w) > 1 else "")}.get(w[0] if w else "", "")
+        rest, diff, spawn, bad = w[2 if w[:1] == ["zz"] else 1:], None, None, None
+        for x in rest:
+            place = [i for i, s in enumerate(self.SPAWNS) if s[0].lower() == x]
+            if x in ("peaceful", "normal", "hard") and cat == "zz-any":
+                diff = x.title()
+            elif place and cat != "zz-spot":
+                spawn = place[0]
+            else:
+                bad = x
+        return cat, diff, spawn, bad if "word" not in self.wrong else None
+
+    def session(self, f):
+        cat, diff, spawn, bad = self.words()
+        if f == "PanelOpen":
+            return str(self.bar)
+        if f == "_s.Faults.Count":
+            return str(int(bad is not None))
+        if f == "_s.CanRun":
+            return str(bad is None and not self.attempt)
+        if f.startswith("_s.Hint"):
+            return '""'
+        m = re.match(r"_s\.Rows\[(\d+)\]\.(\w+)", f)
+        labels = [(d, "NOW" if d == self.diff else "") for d in ("Peaceful", "Normal", "Hard")] if cat == "zz-any" and diff is None else [(s[0], "") for s in self.SPAWNS]
+        i = int(m.group(1))
+        return '"%s"' % labels[i][m.group(2) == "Info"] if i < len(labels) else self.missing()
+
+    def called(self, w, line):
+        m, where = w[2], w[2].split(".")[-1]
+        if where == "GoToList":
+            self.on_list, self.list_open = True, False
+        elif where == "OpenCategory":
+            self.open_page(int(re.search(r"_lrows\[(\d+)\]", w[3]).group(1)))
+        elif where == "Open" and "_ddSpawn" in m:
+            self.list_open, self.cursor = True, self.spawn
+        elif where == "PadStep":
+            self.cursor = (self.cursor + 1) % len(self.SPAWNS)
+        elif where == "CloseAll":
+            self.list_open = False
+        elif where == "ItemOfRow":
+            return ["ItemOfRow(Int32) returned %s" % w[3]]
+        elif where == "MenuRows":
+            return ["MenuRows(Single) returned 10"]
+        elif where == "SetMods":
+            self.mods = w[3]
+        elif where == "PlayNow":
+            self.warn = True
+        elif where == "KeyBack":
+            self.warn = False
+        elif where == "SetDifficulty":
+            self.diff = w[3]
+        elif where == "ClickRun":
+            self.pick = int(re.search(r"_mRun\[(\d+)\]", w[3]).group(1))
+        elif where == "TogglePanel" and "commandline" in m:
+            self.bar, self.text = not self.bar, ""
+        elif where == "Type":
+            self.text = w[3]
+        elif where == "Enter":
+            cat, diff, spawn, bad = self.words()
+            self.bar = False
+            if cat and bad is None and not self.attempt and self.text.startswith("run"):
+                self.cat, self.diff, self.spawn, self.warn, self.on_list = cat, diff or self.diff, self.spawn if spawn is None else spawn, True, False
+        elif where == "IfOpen":
+            self.menu = False
+        elif where == "PauseMenuOpen":
+            return ["PauseMenuOpen() returned %s" % self.menu]
+        elif where == "AbortRun":
+            self.attempt, self.state = False, "Idle"
+        else:
+            return super().called(w, line)
+        return []
+
+    def call(self, tool, args=None, timeout=900):
+        if tool == "run":   # an item of a list handed over as an object: the stand-in takes its place in the list
+            args = {"commands": [l.replace("get BepInEx_Manager OverlayPlugin._host._modules[runstab]._ddSpawn._pick.Items[", "get spawn x[") for l in args["commands"]]}
+        return super().call(tool, args, timeout)
+
+    def real(self, *a):
+        if a[0] == "click":
+            k = 1080 / 800 if self.values["static:UnityEngine.Screen height"] == "1080" else 768 / 800
+            x, y = a[2] / k - 72, a[3] / k - 126
+            if self.warn:
+                self.warn = 300 < x < 960 and 64 < y < 300
+                if "box" in self.wrong:
+                    self.pick += 1
+            elif self.on_list:
+                self.open_page(int((y - 40) // 38))
+            elif self.list_open or x < 0:
+                self.list_open = False
+            elif 89 < y < 121:
+                self.list_open, self.cursor = True, self.spawn
+            elif 210 < y < 210 + 11 * 30:
+                self.pick = int((y - 210) // 30)
+            elif x > 600:
+                self.raced = self.board()[self.pick][2]
+            else:
+                self.site.asked.append("GET /api/categories/zz-bravo/board.txt 200")
+        elif a[0] == "key":
+            if a[2] == "E050":
+                if self.list_open:
+                    self.cursor = (self.cursor + 1) % len(self.SPAWNS)
+                else:
+                    self.focus = min(self.focus + 1, 3)
+            elif a[2] == "1C":
+                if self.list_open:
+                    self.spawn, self.list_open = self.cursor, False
+                elif self.on_list:
+                    self.open_page(self.focus)
+            elif a[2] == "01":
+                self.on_list = True
+
+
 class Played(unittest.TestCase):
     stand_in, number = StandIn, "5"
 
@@ -678,8 +904,34 @@ class Timer(Played):
             self.assertIn(step, failed, wrong + "\n" + text)
 
 
+class Menus(Timer):
+    """Round 1, its local site left out."""
+    stand_in, number = MenuGame, "1"
+
+    def play(self, *wrong, args=(), running=False):
+        made = lambda mod, folder: mock.Mock(site=self.game.site, close=lambda: [])
+        self.game = None
+        with mock.patch.object(P.round_site, "Prepared", made), mock.patch.object(E, "to_title"), mock.patch.object(E, "in_game", lambda g: self.game.attempt or self.game.card):
+            return super().play(*wrong, args=args, running=running)
+
+    def test_round_1_on_a_game_as_it_should_be(self):
+        game, text, code = self.play()
+        self.assertEqual(code, 0, text)
+        self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM|note)")
+        game, text, code = self.play(args=["--alone", "--only", "1k", "2k", "3k", "4k"])
+        self.assertEqual(code, 0, text)
+
+    def test_round_1_sees_what_is_wrong(self):
+        for wrong, step, args in (("map", "1c", ["1"]), ("colon60", "3b", ["3"]), ("word", "5g", ["5"]), ("best", "1rb", ["1r"]), ("box", "4ka", ["4k", "--alone"])):
+            failed, text = self.failing(wrong, args=["--only"] + args)
+            self.assertIn(step, failed, wrong + "\n" + text)
+
+
+for name in [n for n in dir(Timer) if n.startswith("test_round_6")]:
+    setattr(Menus, name, None)
 for name in [n for n in dir(Played) if n.startswith("test_")]:   # the machinery's own tests run on round 5 alone
     setattr(Timer, name, None)
+    setattr(Menus, name, None)
 
 
 class Lines(unittest.TestCase):

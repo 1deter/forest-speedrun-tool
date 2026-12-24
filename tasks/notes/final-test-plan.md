@@ -10,7 +10,7 @@ Not counted: what is built or released outside that list, above all the gates of
 - Rounds 1 to 14 first (official runs, timing, saves). In the replay rounds, record the run once and watch it for every step.
 - A task closes only when its step was seen whole in this test, by the tester who saw it, with a shot or a log line. What the older evidence lacks is in `confirmation-sweep.md` section 9; what was seen before is in `confirmation-sweep-table.md`. A step that names a note or "check lines" means those lines word for word; "check lines" are in `bug-hunt-in-game.md`.
 - A fault: file it, leave its task open, go on with the round.
-- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). There so far: 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510) and 6 (T-1355's start state on a rope is played in round 4).
+- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). There so far: 1 (local website and boards by the script), 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510) and 6 (T-1355's start state on a rope is played in round 4).
 - Always: Dev build of the version to be released, test config with keys and tokens empty, one backup of the slot, uploads off or to the local site only, no second game while real keys or the mouse are used. "PC ALONE" = the other tester's game is closed. The Runs tab is there with the run file alone (`deploy.ps1 -NoPractice`), Practice and WATCH only with the practice file.
 
 ## The rounds at a glance
@@ -74,6 +74,7 @@ Not counted: what is built or released outside that list, above all the gates of
 ### Round 1. The run menus
 
 F2 > Runs from the title, in the window and fullscreen, then once at 1024x768; a category with several difficulties, a run board with 10 or more runs.
+The run file alone, but T-1016's death with the command line open (step 4d of the script) needs the practice file: the run file opens the line only over the pause menu. Of T-2193.md, 8 needs the practice file's Dev build (the QA tab) and 9 has nothing to look at (no palette on Settings). T-1394: ADD KEY was seen on 24 December (round1.md); no 0:60.00 is read on the board, the ONLINE list has the unit test. T-2503 (v0.24.511) is played along.
 
 1. **Category list by arrows, ENTER and mouse; open one, back, open another; after picking a plane spawn, ESC and Down, Down, ENTER**
    See: the list moves without a click, own best and rank stand in their columns, rows keep their left edge, tabs and icons are crisp. Closes T-0594 T-0593 T-0694 T-0696 T-1012.
