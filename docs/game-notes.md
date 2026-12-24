@@ -256,6 +256,9 @@ plugin's window holds `Menu`. The probe: tasks/notes/T-0700-pad-probe.txt.
 **Built on it anyway (T-0700, 2026-12-23):** `Game/PadInput` asks player 0
 for `Take`, `Back` and `Vertical` while `Input.IsGamePad`. If the probe shows
 another read, only that file changes.
+**A step in the game's Options (bridge, 2026-12-24, tester-1, injected
+`Vertical`):** `UICamera.selectedObject` is null after it; `hoveredObject`
+and `controllerNavigationObject` are the row.
 
 **Keys with two actions, and runners' rebinds (bridge + SendInput,
 2026-10-16, T-0361).** The shipped Default keyboard map binds some keys
