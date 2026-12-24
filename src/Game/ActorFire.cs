@@ -36,6 +36,30 @@ namespace ForestOverlay.Game
         private static Func<object, object> _spawned;
         private static bool _said;
         public static readonly List<Component> Found = new List<Component>();
+        /// The game's flame objects on bodies the recorder saw burning: at a death the game
+        /// hangs the same objects on the dead body, where Game/BodyWatch finds them (T-2271).
+        public static readonly List<GameObject> Live = new List<GameObject>();
+        private const int MaxLive = 32;
+
+        /// A body began to burn: its flames are remembered. Once a burn.
+        public static void Note(Component[] spawners)
+        {
+            try
+            {
+                for (int i = 0; i < spawners.Length; i++)
+                {
+                    if (spawners[i] == null) continue;
+                    object v = _spawned(spawners[i]);
+                    GameObject g = v as GameObject;
+                    Component c = v as Component;
+                    if (g == null && c != null) g = c.gameObject;
+                    if (g == null || Live.Contains(g)) continue;
+                    if (Live.Count >= MaxLive) Live.RemoveAt(0);
+                    Live.Add(g);
+                }
+            }
+            catch (Exception) { }
+        }
 
         public static bool Bind()
         {

@@ -43,6 +43,7 @@ namespace ForestOverlay.Game
                 {
                     GameObject prefab = ActorFire.Prefab.GetValue(ActorFire.Found[i]) as GameObject;
                     if (prefab == null) continue;
+                    ByName[prefab.name] = prefab;
                     Marker m = new Marker();
                     m.At = ActorFire.Found[i].transform;
                     m.Prefab = prefab;
@@ -68,6 +69,75 @@ namespace ForestOverlay.Game
             }
         }
 
+        // The game's flame prefabs by name, for a dead body's copy (T-2271): its recording names
+        // the flame, and the body's own prefab has no marker to read it from.
+        private static readonly Dictionary<string, GameObject> ByName = new Dictionary<string, GameObject>();
+
+        public static bool Knows(string prefab)
+        {
+            GameObject g;
+            return ByName.TryGetValue(prefab, out g) && g != null;
+        }
+
+        /// A flame prefab found by the bodies' stage (its walk over the loaded fire markers at a replay's start).
+        public static void Learn(GameObject prefab)
+        {
+            if (prefab != null && !Knows(prefab.name)) ByName[prefab.name] = prefab;
+        }
+
+        /// The game's flame of that name as a child of `bone`, stripped as a living copy's; null = none.
+        public static GameObject Make(string prefab, Transform bone)
+        {
+            GameObject flame = null;
+            try
+            {
+                GameObject from;
+                ByName.TryGetValue(prefab, out from);
+                if (from == null)
+                {
+                    Failures++;
+                    LastFailure = prefab + ": the game's flame of that name is not loaded";
+                    return null;
+                }
+                flame = Stripped(from);
+                if (flame == null) return null;
+                flame.transform.SetParent(bone, false);
+                if (!flame.activeSelf) flame.SetActive(true);
+                return flame;
+            }
+            catch (Exception e)
+            {
+                Failures++;
+                LastFailure = e.GetType().Name + ": " + e.Message;
+                if (flame != null) UnityEngine.Object.Destroy(flame);
+                return null;
+            }
+        }
+
+        // Under the inactive holder nothing of it wakes, and everything that could
+        // is taken off there (a script that is only switched off still gets its Awake
+        // when its object goes active): the copies' own strip, which leaves
+        // transforms, renderers, particle systems and lights. A flame that keeps
+        // anything else is not shown.
+        private static GameObject Stripped(GameObject prefab)
+        {
+            if (_nursery == null)
+            {
+                _nursery = new GameObject("ForestOverlay replay flames (off)");
+                _nursery.SetActive(false);
+                UnityEngine.Object.DontDestroyOnLoad(_nursery);
+            }
+            GameObject flame = UnityEngine.Object.Instantiate(prefab, _nursery.transform) as GameObject;
+            if (flame == null) return null;
+            ArmsReplica.Strip(flame);
+            int left = ArmsReplica.Remaining(flame);
+            if (left == 0) return flame;
+            Failures++;
+            LastFailure = prefab.name + ": " + left + " component(s) could not be taken off";
+            UnityEngine.Object.Destroy(flame);
+            return null;
+        }
+
         /// Flames on or off at a copy's markers; `holder` is the copy's own top object.
         public static void Set(Marker[] markers, bool on, Transform holder)
         {
@@ -84,29 +154,8 @@ namespace ForestOverlay.Game
                         continue;
                     }
                     if (m.Flame != null || m.At == null || m.Prefab == null || holder == null) continue;
-                    if (_nursery == null)
-                    {
-                        _nursery = new GameObject("ForestOverlay replay flames (off)");
-                        _nursery.SetActive(false);
-                        UnityEngine.Object.DontDestroyOnLoad(_nursery);
-                    }
-                    // Under the inactive holder nothing of it wakes, and everything that could
-                    // is taken off there (a script that is only switched off still gets its Awake
-                    // when its object goes active): the copies' own strip, which leaves
-                    // transforms, renderers, particle systems and lights. A flame that keeps
-                    // anything else is not shown.
-                    flame = UnityEngine.Object.Instantiate(m.Prefab, _nursery.transform) as GameObject;
-                    if (flame == null) continue;
-                    ArmsReplica.Strip(flame);
-                    int left = ArmsReplica.Remaining(flame);
-                    if (left > 0)
-                    {
-                        Failures++;
-                        LastFailure = m.Prefab.name + ": " + left + " component(s) could not be taken off";
-                        UnityEngine.Object.Destroy(flame);
-                        m.Prefab = null;   // not tried again on this copy
-                        continue;
-                    }
+                    flame = Stripped(m.Prefab);
+                    if (flame == null) { m.Prefab = null; continue; }   // not tried again on this copy
                     // As the game's flame: in the world beside the body, at the marker's place
                     // (Follow, each frame), with the prefab's own turn and size.
                     flame.transform.SetParent(holder, false);

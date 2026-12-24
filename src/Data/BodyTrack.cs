@@ -38,6 +38,36 @@ namespace ForestOverlay.Data
 
         public bool ShownAt(float t) { return t >= From && t < Until; }
 
+        /// A flame the game hung on the body when it took over from a living
+        /// one that burnt (T-2271): on which bone, which of the game's flame
+        /// objects, where on that bone, from when until when.
+        public struct Fire
+        {
+            public float From, Until;
+            public int Bone;
+            public string Prefab;
+            public Vector3 P;
+            public Turn R;
+        }
+
+        /// A flame coming or going, in the order it happened (what the file holds).
+        public struct FireMark
+        {
+            public float T;
+            public int Slot;
+            public bool On;
+        }
+
+        public const int MaxFires = 8;
+        public readonly List<Fire> Fires = new List<Fire>();
+        public readonly List<FireMark> FireMarks = new List<FireMark>();
+
+        public bool FireAt(int slot, float t)
+        {
+            if (slot < 0 || slot >= Fires.Count || !ShownAt(t)) return false;
+            return t >= Fires[slot].From && t < Fires[slot].Until;
+        }
+
         /// Nothing moves from this time on.
         public float StillFrom { get { return Times.Count > 0 ? Times[Times.Count - 1] : From; } }
 
@@ -246,6 +276,40 @@ namespace ForestOverlay.Data
 
         public void Gone(BodyTrack b, float t) { b.Until = ActorSet.KeyTime(t); }
 
+        /// A flame is on the body from t; its number on this body, or -1 when it is not kept.
+        public int Fire(BodyTrack b, float t, int bone, string prefab, Vector3 p, Turn r)
+        {
+            if (b.Fires.Count >= BodyTrack.MaxFires || bone < 0 || bone >= b.Bones.Length || string.IsNullOrEmpty(prefab)) return -1;
+            BodyTrack.Fire f;
+            f.From = ActorSet.KeyTime(t);
+            f.Until = float.MaxValue;
+            f.Bone = bone;
+            f.Prefab = prefab;
+            f.P = p;
+            f.R = r;
+            b.Fires.Add(f);
+            BodyTrack.FireMark m;
+            m.T = f.From;
+            m.Slot = b.Fires.Count - 1;
+            m.On = true;
+            b.FireMarks.Add(m);
+            return m.Slot;
+        }
+
+        /// That flame went out at t.
+        public void FireOut(BodyTrack b, float t, int slot)
+        {
+            if (slot < 0 || slot >= b.Fires.Count || b.Fires[slot].Until < float.MaxValue) return;
+            BodyTrack.Fire f = b.Fires[slot];
+            f.Until = Math.Max(f.From, ActorSet.KeyTime(t));
+            b.Fires[slot] = f;
+            BodyTrack.FireMark m;
+            m.T = f.Until;
+            m.Slot = slot;
+            m.On = false;
+            b.FireMarks.Add(m);
+        }
+
         // --- playing back --------------------------------------------------------------
 
         /// The most bodies of a kind there at one time.
@@ -266,7 +330,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first)
         {
-            switch (first) { case "c": case "cn": case "cb": case "cl": case "cd": case "ce": return true; }
+            switch (first) { case "c": case "cn": case "cb": case "cl": case "cd": case "cf": case "ce": return true; }
             return false;
         }
 
@@ -304,6 +368,16 @@ namespace ForestOverlay.Data
                 case "cd":
                     float x, y, z, w;
                     if (p.Length > 6 && N(p[3], out x) && N(p[4], out y) && N(p[5], out z) && N(p[6], out w)) Blood(b, t, new Turn(x, y, z, w));
+                    return;
+                case "cf":
+                    // cf|id|t|n|bone|flame|x|y|z|rx|ry|rz|rw = flame n comes; cf|id|t|n = it goes.
+                    int slot, bone;
+                    if (p.Length < 4 || !I(p[3], out slot)) return;
+                    if (p.Length < 13) { FireOut(b, t, slot); return; }
+                    float fx, fy, fz, qx, qy, qz, qw;
+                    if (slot == b.Fires.Count && I(p[4], out bone) && N(p[6], out fx) && N(p[7], out fy) && N(p[8], out fz)
+                        && N(p[9], out qx) && N(p[10], out qy) && N(p[11], out qz) && N(p[12], out qw))
+                        Fire(b, t, bone, p[5], new Vector3(fx, fy, fz), new Turn(qx, qy, qz, qw));
                     return;
                 case "cb":
                     ParsePose(b, t, p);

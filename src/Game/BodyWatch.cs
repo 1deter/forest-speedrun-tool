@@ -44,6 +44,10 @@ namespace ForestOverlay.Game
             public bool Refused;
             public string Look;
             public float NextPose, NextLook, MovedAt;
+            // The game's flames hanging on it (T-2271), and their numbers in the track:
+            public GameObject[] Flames;
+            public int[] FlameSlot;
+            public int FlameN;
         }
 
         private const float Near = 60f;    // a body gets into the run
@@ -135,6 +139,7 @@ namespace ForestOverlay.Game
                 b.Refused = false;
                 b.Look = null;
                 b.NextPose = b.NextLook = b.MovedAt = 0f;
+                b.FlameN = 0;
             }
             _failed = _fullSaid = false;
             if (_missed > 0 && _log != null) _log.LogWarning("Replay bodies: " + MaxBodies + " lay here before the run, " + _missed + " more are not in the replay.");
@@ -241,6 +246,7 @@ namespace ForestOverlay.Game
             bool still = t - b.MovedAt > 1f;
             b.NextPose = t + (still ? 0.5f : 0.1f);
             if (still && far < LookNear * LookNear) b.NextPose = t + 0.2f;   // being skinned or cut up
+            if (b.FlameN > 0 || (ActorFire.Live.Count > 0 && t < b.Track.From + FlameWindow)) ReadFlames(set, b, t);
             if (t < b.NextLook) return;
             b.NextLook = t + 0.2f;
             b.Look = _looks.ReadLook(b.Renderers, ref b.Keys, b.At, b.Look);
@@ -255,6 +261,63 @@ namespace ForestOverlay.Game
                 break;
             }
         }
+
+        // A body that takes over from one that burnt gets the same flame objects as
+        // children of its bones at the swap (IL, tasks/notes/T-2271-questions.md A1, A2):
+        // looked for among the flames the actor recorder saw (ActorFire.Live) in the
+        // body's first seconds, then only asked whether they are still there.
+        private const float FlameWindow = 3f;
+
+        private static void ReadFlames(BodySet set, Body b, float t)
+        {
+            for (int i = b.FlameN - 1; i >= 0; i--)
+            {
+                GameObject g = b.Flames[i];
+                if (g != null && g.activeInHierarchy) continue;
+                set.FireOut(b.Track, t, b.FlameSlot[i]);
+                b.FlameN--;
+                b.Flames[i] = b.Flames[b.FlameN];
+                b.FlameSlot[i] = b.FlameSlot[b.FlameN];
+                b.Flames[b.FlameN] = null;
+            }
+            if (t >= b.Track.From + FlameWindow) return;
+            for (int i = ActorFire.Live.Count - 1; i >= 0; i--)
+            {
+                GameObject g = ActorFire.Live[i];
+                if (g == null) { ActorFire.Live.RemoveAt(i); continue; }
+                Transform f = g.transform;
+                if (f.parent == null || !f.IsChildOf(b.Root)) continue;
+                ActorFire.Live.RemoveAt(i);
+                if (b.FlameN >= BodyTrack.MaxFires || !g.activeInHierarchy) continue;
+                // The nearest part above it that the recording follows (the root always is one).
+                int bone = -1;
+                for (Transform at = f.parent; at != null && bone < 0; at = at.parent)
+                {
+                    bone = Array.IndexOf(b.Bones, at);
+                    if (at == b.Root) break;
+                }
+                if (bone < 0) continue;
+                Transform on = b.Bones[bone];
+                Vector3 p = on.InverseTransformPoint(f.position);
+                Quaternion q = Quaternion.Inverse(on.rotation) * f.rotation;
+                string name = g.name;
+                int clone = name.IndexOf("(Clone)", StringComparison.Ordinal);
+                if (clone > 0) name = name.Substring(0, clone);
+                int slot = set.Fire(b.Track, t, bone, name, p, new Turn(q.x, q.y, q.z, q.w));
+                if (slot < 0) continue;
+                if (b.Flames == null) { b.Flames = new GameObject[BodyTrack.MaxFires]; b.FlameSlot = new int[BodyTrack.MaxFires]; }
+                b.Flames[b.FlameN] = g;
+                b.FlameSlot[b.FlameN] = slot;
+                b.FlameN++;
+                if (!_flameSaid && _log != null)
+                {
+                    _flameSaid = true;
+                    _log.LogInfo("Replay bodies: a body took over a burning one's flames ('" + b.Kind + "', " + name + " on " + b.Names[bone] + "); they are recorded.");
+                }
+            }
+        }
+
+        private static bool _flameSaid;
 
         /// The bones its skins hang on, its loose parts and what they hang on.
         private static void Find(Body b)

@@ -2907,10 +2907,26 @@ his to overturn.
     bodies, sound sources: a script only switched off would still get
     its Awake), under the copy's top object and moved to the marker's
     place each frame as the game's flame is; particles and light only.
-    One that dies burning loses its flames in the replay (the game moves
-    them to the ragdoll): open. One flag an actor, not one a marker: the game lights
+    One that dies burning: T-2271 below. One flag an actor, not one a marker: the game lights
     them together. The sound is left to the sound recorder. Cost: a few
     field reads an actor a reading, markers found once when it is taken.
+  - **Flames on one that died burning** (T-2271, 2026-12-24; game-notes
+    *Flames at a death*). At the swap the game hangs the same flame
+    objects on bones of the dead body. The actor recorder remembers the
+    flame objects of every body it saw start to burn (`ActorFire.Live`);
+    the body recorder looks in a body's first 3 s whether one of them
+    has become its child, then only asks whether it is still there. In
+    the run: `cf|id|t|n|bone|flame|x y z|turn` when flame n comes
+    (place and turn against the nearest part above it that the recording
+    follows), `cf|id|t|n` when it goes; at most 8 a body. On the body's
+    copy: the same stripped flame as a living copy's, as a child of that
+    bone. By identity, not by a type or a name search, so an animal's
+    flame is recorded if the game lets it live through the swap and is
+    not if it destroys it there (a flag on the prefab, not read yet).
+    Not covered: flames a bat's or bird's body lights by itself
+    (`setupCreepyFire.enableFire`), a body that burnt before the run
+    began, and flames left behind without a parent when the burn length
+    ended before the swap (they end with the living copy).
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.

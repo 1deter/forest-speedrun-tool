@@ -4993,6 +4993,27 @@ Quick load put out a cannibal and a lizard burning at the capture
 (`fire: 1 put out (cannibal x1)` / `(animal x1)`; the rebuilt member not
 burning).
 
+**Flames at a death (IL, tester-1, 2026-12-24; tasks/notes/T-2271-questions.md; not seen live yet).**
+`mutantTransferFire.transferFireToTarget` runs at the body SWAP, not at
+the death: for a cannibal in its `spawnDummy` routine (the death
+animation to its end, then 2 s and 0.5 s), for a creepy or an animal in
+`clsragdollify.metgoragdoll` (an animal at once in `Die`, `creepy_fat` /
+`creepy_male` at the latest 6 s after the death). Only markers active at
+that moment are moved. Each flame is told `disableFollowTarget` and
+becomes a transform child of a bone of the new body (the bone at the
+marker's parent's index in `allBones`), with the marker's local place
+and turn. Its time is not changed: burn length + 7 s from lighting
+(`destroyTimer`). Nothing clears `spawnedPrefab`. If the burn length
+ended before the swap the markers are off and the flames stay
+parentless until their timer. A marker with its `animal` flag set
+destroys its flame when disabled, so whether an animal's flame lives
+through the swap is prefab data (not read yet). Birds and bats do not
+transfer: their body gets `enableFire` (`setupCreepyFire`: the body's own
+`fire` objects on, each off after 7 to 12 s). No sound is started or
+stopped in the flame code; `onFireEventInstance` is a creepy's and the
+boss's (started in `Burn`, stopped by `disableBurn`, `OnDisable`, and in
+`Die` for the boss only), an animal's only for a deer.
+
 **Streaming comes back by itself.** `ForcedUnload(bool)` on
 `GreebleZonesManager` and `SceneUnloadInCave` only sets `_forcedUnload`;
 `SceneUnloadInCave.Awake` registers `CheckInCave` with
