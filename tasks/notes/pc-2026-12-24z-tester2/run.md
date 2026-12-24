@@ -1,0 +1,19 @@
+# PC test, tester 2 (copy 2, third session), Dev build of 238d8071e (v0.24.507), 2026-12-24 from 16:31 UTC
+
+Both files in, slot 5 (slot list says ANONYMOUS, build id 12345678). Scripts in `tools/` (they need the earlier session's helpers).
+
+## T-0816 step 1, `ParticlesInMainCamera`: DONE, blood looks different
+World frozen, the switch on, off, on. In every scene the two "on" pictures match (0 to 0.006 % of the pixels over 10 of 255).
+
+| Scene | On against off, over 10 | Seen |
+|---|---|---|
+| Waterfall outside, close (123, -1291), sunny | 0.000 % | alike, falling water in view |
+| Waterfall with mist outside (751, 387) | 0.000 % | alike |
+| Cave 10, two falls (519, -160, -94), (541, -134, -111) | 0.000 % | alike, also brightened; both are dark |
+| Under water looking up, pond (-304, 529) | 0.194 % | a hardly visible shift in the blurred sky |
+| Under water looking up, sea (-650, 1500) | 0.000 % | alike |
+| **Blood burst 2.2 m ahead, day** | 0.879 % | **with the switch on, straight-edged dark patches around the blood**: the haze is missing behind the burst's see-through corners |
+| **The same, low sun ahead** | 0.520 % | **the same, plainer** (`pics/blood-on-left-off-right.jpg`) |
+
+Off is the game's own picture and has no such patches. The burst was made with the game's own `SpawnBloodHitPS` (three at one
+point, so more blood than one hit gives), not by hitting an animal; frozen about 0.12 s after it began.
