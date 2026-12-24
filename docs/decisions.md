@@ -3719,7 +3719,7 @@ finish counts as a new best.
   has can't be asked). Not held: the runner's own values (put back otherwise), a trap
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
-  number, a body burning in a holder, and `Fire` / `FireStand` (none should stand in a loaded game).
+  number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
