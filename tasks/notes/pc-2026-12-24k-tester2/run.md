@@ -32,7 +32,7 @@ WATCH by `/ watch e2e seamE` 0.6 s after RESTART (Take), every time.
 | Place | ESC, RESTART: 650, 95.05, -693, the start state's, same view. Quick load: the savestate's (640, -660). Title: the save's |
 | Own fire and food | Stood still for the whole replay (4.4 to 14.1 s, log line), then went on from the start state's: fuel 98.7 before, 97.6 some 3 s after |
 
-**Seen, not a replay fault:** RESTART puts the fire's fuel back (99) but not the food on it: the meat of the start state (2.6 s old at Take) cooks on from RESTART to RESTART and is burnt after 90 s, also with no replay at all. Not filed as a task.
+**Seen, not a replay fault:** RESTART puts the fire's fuel back (99) but not the food on it: the meat of the start state (2.6 s old at Take) cooks on from RESTART to RESTART and is burnt after 90 s, also with no replay at all. Filed as **I-1207**.
 
 In the esc case the first leave (with all the jumps) was at 44.6 s, after the flames were out; it was done again at 39 s.
 
