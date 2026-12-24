@@ -157,8 +157,6 @@ namespace ForestOverlay.Modules
         // can first be seen: after the start's load, and again when a window over it closes.
         private float BarAlphaNow()
         {
-            // The watcher's own Esc menu has its entries there (T-2250). The bar's room stays, so nothing moves.
-            if (MenuClose.PauseMenuOpen()) { _barScrub = false; return 0f; }
             float now = Time.unscaledTime;
             bool loading = _savestates != null && (_savestates.Busy || _savestates.Settling);
             if (!loading && !_barSeen) { _barSeen = true; _tuck.Seen(now); }
@@ -315,9 +313,13 @@ namespace ForestOverlay.Modules
             float s = ModeHud.S;
             Attempt src = Watched;
             if (e.type == EventType.Repaint) DrawReplayTitle(src);
-            if (e.type == EventType.Layout || e.type == EventType.Repaint) _barAlpha = BarAlphaNow();
+            // The watcher's own Esc menu has its entries there: away, and up afresh when it closes, as after a window
+            // (T-2250). The bar's room stays, so nothing moves.
+            bool under = MenuClose.PauseMenuOpen();
+            if (under) { _barScrub = false; _barSeen = false; _barAlpha = 1f; }
+            else if (e.type == EventType.Layout || e.type == EventType.Repaint) _barAlpha = BarAlphaNow();
             if (e.type == EventType.Repaint) _barFrame = Time.frameCount;
-            float alpha = _barAlpha;
+            float alpha = under ? 0f : _barAlpha;
             SyncActions(src);
             SyncBarHint();
             MeasureBar();
