@@ -1,11 +1,11 @@
 using System; using System.Collections.Generic; using System.Reflection; using System.Text; using UnityEngine; using ForestOverlay.Game;
-public class Zr1:MonoBehaviour {
+public class Zs1:MonoBehaviour {
   const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
   static object G(object o,string n){ if(o==null) return null; Type t=o as Type; object i=t!=null?null:o; if(t==null) t=o.GetType(); for(;t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null) return f.GetValue(i); var p=t.GetProperty(n,B); if(p!=null) return p.GetValue(i,null);} return null; }
   static void S(object o,string n,object v){ for(var t=o.GetType();t!=null;t=t.BaseType){ var f=t.GetField(n,B); if(f!=null){ f.SetValue(o,v); return; } } throw new Exception("no "+n); }
   static Type T(string n){ return GameBridge.FindGameType(n); }
-  static Zr1 me; static bool lf; static Vector3 keepLoc,a,b; static float v,u,len; static bool going;
-  static Zr1 Me(){ if(me==null) me=new GameObject("Zr1").AddComponent<Zr1>(); return me; }
+  static Zs1 me; static bool lf; static Vector3 keepLoc,a,b; static float v,u,len; static bool going;
+  static Zs1 Me(){ if(me==null) me=new GameObject("Zs1").AddComponent<Zs1>(); return me; }
   static FieldInfo PL(){ return T("PlayerCamLocation").GetField("PlayerLoc",B); }
   public static string Loc(bool on){ Me(); if(on&&!lf) keepLoc=(Vector3)PL().GetValue(null); if(!on&&lf) PL().SetValue(null,keepLoc); lf=on; return "loc "+on+" own "+keepLoc; }
   static Transform Pl(){ return (Transform)G(T("TheForest.Utils.LocalPlayer"),"Transform"); }
@@ -29,4 +29,5 @@ public class Zr1:MonoBehaviour {
     return "hidden zones' plants standing "+hid+ex+" | pool near "+near+" of no showing zone "+no+e2; }
   public static string Pools(){ var g=GameObject.Find("Pooling"); string s=""; if(g!=null) foreach(Transform p in g.transform) s+=p.name+":"+p.childCount+" "; return s; }
   public static string Eye(string file,float x,float y,float z,float pitch,float yaw){ var g=new GameObject("eye"); var c=g.AddComponent<Camera>(); c.CopyFrom(Camera.main); g.transform.position=new Vector3(x,y,z); g.transform.rotation=Quaternion.Euler(pitch,yaw,0); var rt=new RenderTexture(800,450,24); c.targetTexture=rt; c.fieldOfView=70; c.Render(); RenderTexture.active=rt; var t=new Texture2D(800,450,TextureFormat.RGB24,false); t.ReadPixels(new Rect(0,0,800,450),0,0); RenderTexture.active=null; System.IO.File.WriteAllBytes(file,t.EncodeToPNG()); Destroy(rt); Destroy(t); Destroy(g); return "eye"; }
+  public static string Watch(string file){ var m=Mod("practicerun"); var st=G(G(m,"_timer"),"Store"); var a=st.GetType().GetMethod("LoadFile",B).Invoke(st,new object[]{file}); if(a==null) return "not read"; foreach(var q in m.GetType().GetMethods(B)) if(q.Name=="WatchAttempt"&&q.GetParameters().Length==3) return "why: "+q.Invoke(m,new object[]{a,System.IO.Path.GetFileName(file),null}); return "no method"; }
 }
