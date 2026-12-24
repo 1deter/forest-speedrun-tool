@@ -1,0 +1,12 @@
+// Zw1: how many trees near a point have a look with its renderer on; Log(true) writes that number each frame while it changes
+using System; using System.Collections.Generic; using System.Reflection; using UnityEngine; using ForestOverlay.Game;
+public class Zw1 : MonoBehaviour {
+  const BindingFlags B = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+  static Zw1 me; static List<UnityEngine.Object> near = new List<UnityEngine.Object>(); static FieldInfo cur; static string log = ""; static string last; static float from; static int f0; static bool on;
+  static string Count() { int d = 0, off = 0, none = 0; foreach (UnityEngine.Object o in near) { Transform t = o == null ? null : cur.GetValue(o) as Transform; Renderer r = t == null || !t.gameObject.activeInHierarchy ? null : t.GetComponentInChildren<Renderer>(); if (r == null) none++; else if (r.enabled) d++; else off++; } return "drawn " + d + " off " + off + " none " + none; }
+  public static string Near(float x, float z, float r) {
+    Type t = GameBridge.FindGameType("LOD_Trees"); for (Type q = t; q != null && cur == null; q = q.BaseType) cur = q.GetField("CurrentLodTransform", B);
+    near.Clear(); foreach (UnityEngine.Object o in FindObjectsOfType(t)) { Vector3 p = ((Component)o).transform.position; if ((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z) < r * r) near.Add(o); } return near.Count + " trees: " + Count(); }
+  public static string Log(bool now) { if (me == null) { me = new GameObject("Zw1").AddComponent<Zw1>(); DontDestroyOnLoad(me.gameObject); } if (now) { log = ""; last = null; from = Time.realtimeSinceStartup; f0 = Time.frameCount; } on = now; return log; }
+  void LateUpdate() { if (!on) return; string c = Count(); if (c != last) { last = c; log += (Time.frameCount - f0) + "f " + (Time.realtimeSinceStartup - from).ToString("F2") + "s " + c + "; "; } }
+}
