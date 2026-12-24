@@ -1710,7 +1710,10 @@ the lighter's animated put-away (`StashLighterRoutine`, left hand
 locked) outlasted RefreshHeld's fixed 0.5 s and `Equip` was refused -
 the lighter gone (sxczurass; bridge with scripted swings, 1 in 3).
 v0.24.46 waits until the hands are free (`HandsBusy`) and retries a
-refused Equip for 2 s (0 of 20 after). Author's theory, unproven: the second
+refused Equip for 2 s (0 of 20 after). What is worn (chest, feet) is in
+the captured list too, but neither stash takes it off, and `Equip` refuses
+a view that is in its slot (IL): until T-2520 a runner in snowshoes or a
+warmsuit waited those 2 s on every Full load. Author's theory, unproven: the second
 load after the scene load (here the endgame force-load, `EndgameLoader`)
 freezes the arms.
 
@@ -6811,7 +6814,7 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
 v0.24.508, a trace per camera): "Sunshine Cascade Camera 0" calls
 `Camera.onPreCull` and never `Camera.onPostRender`. Code that changes
 something from a camera's cull to that camera's draw cannot wait for
-this one (ReplayAnimals, T-2331). Whether it culls before or inside the
+this one (ReplayAnimals, T-2520). Whether it culls before or inside the
 main camera's cull is not traced yet.
 
 **Sunshine** (`TimeAndWeather/R10/Sunshine`, the game's sun-shadow
