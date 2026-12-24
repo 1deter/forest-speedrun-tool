@@ -312,6 +312,9 @@ namespace ForestOverlay.Game
         /// All food there is, into `into`: as noted, or searched for where the note could not be hooked.
         public static void FoodNow(List<MonoBehaviour> into, Type cook) { Find(_noted, Food, cook, into); }
 
+        /// Our own call of what comes by Invoke, not to be put off.
+        public static bool LetThrough;
+
         /// Its calls are about to be set anew: what a replay put off counts no more.
         public static void ForgetCalls(MonoBehaviour food) { Calls.Forget(food); }
 
@@ -347,6 +350,7 @@ namespace ForestOverlay.Game
         private static bool Comes(MonoBehaviour __instance, MethodBase __originalMethod)
         {
             float again;
+            if (LetThrough) return true;
             if (Calls.Comes(__instance, __originalMethod.Name, Time.time, out again)) return true;
             if (again > 0f) __instance.Invoke(__originalMethod.Name, again);
             return false;

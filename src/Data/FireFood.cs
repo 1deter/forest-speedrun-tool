@@ -9,22 +9,21 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The food on a savestate's fires (T-2296, Game/FoodKeeper), as the
     // header line `food`: pieces parted by ';', each
-    //   x,y,z|turn x,y,z|decay|state|age|calls|prefab name
-    // state r = raw, c = cooked, b = burnt; age = seconds on the fire; calls =
-    // which it still had to come (1 cooked, 2 burnt). A piece has no id that
-    // outlives it, so what lies there after a load is told by name and place.
+    //   x,y,z|turn x,y,z|decay|state|age|prefab name
+    // state r = raw, c = cooked, b = burnt; age = seconds on the fire. A piece
+    // has no id that outlives it, so what lies there after a load is told by
+    // name and place.
     // ------------------------------------------------------------------
     public static class FireFood
     {
         public const char Raw = 'r', Cooked = 'c', Burnt = 'b';
-        public const int CookedToCome = 1, BurntToCome = 2;
         /// Two pieces lie up to 0.2 m from the middle of a fire: closer than this is the same one.
         public const float Same = 0.05f;
 
         public sealed class Piece
         {
             public Vector3 Place, Turn;
-            public int Decay, Calls;
+            public int Decay;
             public char State = Raw;
             public float Age;
             public string Name = "";
@@ -42,8 +41,7 @@ namespace ForestOverlay.Data
                 sb.Append('|');
                 Add(sb, p.Turn, "0.##");
                 sb.Append('|').Append(p.Decay.ToString(CultureInfo.InvariantCulture)).Append('|').Append(p.State).Append('|');
-                sb.Append(p.Age.ToString("0.###", CultureInfo.InvariantCulture)).Append('|');
-                sb.Append(p.Calls.ToString(CultureInfo.InvariantCulture)).Append('|').Append(p.Name);
+                sb.Append(p.Age.ToString("0.###", CultureInfo.InvariantCulture)).Append('|').Append(p.Name);
             }
             return sb.ToString();
         }
@@ -67,13 +65,12 @@ namespace ForestOverlay.Data
             {
                 string[] f = parts[i].Trim().Split('|');
                 Piece p = new Piece();
-                if (f.Length != 7 || !Place(f[0], out p.Place) || !Place(f[1], out p.Turn)) continue;
+                if (f.Length != 6 || !Place(f[0], out p.Place) || !Place(f[1], out p.Turn)) continue;
                 if (!int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Decay)) continue;
                 if (f[3] != "r" && f[3] != "c" && f[3] != "b") continue;
                 p.State = f[3][0];
                 if (!Number(f[4], out p.Age) || p.Age < 0f) continue;
-                if (!int.TryParse(f[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Calls)) continue;
-                p.Name = f[6].Trim();
+                p.Name = f[5].Trim();
                 if (p.Name.Length > 0) all.Add(p);
             }
             return all;

@@ -23,7 +23,7 @@ namespace ForestOverlay.Game
     // put on since is taken off.
     //
     // NOT HERE: food on a rack (in the save, the game's own load does it) and
-    // pots of stew (a Cook with a CookStew: left as they are).
+    // pots of stew (left as they are; a CookStew holds its Cook in a field).
     // ------------------------------------------------------------------
     public sealed class FoodKeeper
     {
@@ -34,7 +34,7 @@ namespace ForestOverlay.Game
         private readonly ManualLogSource _log;
         private bool _bound, _ok;
         private Type _cook, _fire, _stew;
-        private FieldInfo _from, _done, _cookTime, _burnTime, _decay, _items, _prefab;
+        private FieldInfo _from, _done, _cookTime, _burnTime, _decay, _items, _prefab, _stewCook;
         private MethodInfo _spawn;
         private Func<object, object> _status;
         private int _turn;       // a newer restore ends an older one's waiting
@@ -56,6 +56,7 @@ namespace ForestOverlay.Game
             _burnTime = Need(_cook, "_overcookDuration", ref missing);
             _decay = Need(_cook, "_decayState", ref missing);
             _items = Need(_fire, "foodItems", ref missing);
+            _stewCook = Need(_stew, "_cookController", ref missing);
             _prefab = _items != null && _items.FieldType.IsArray ? Need(_items.FieldType.GetElementType(), "_cookPrefab", ref missing) : null;
             PropertyInfo property = _cook != null ? _cook.GetProperty("CurrentStatus", Inst) : null;
             FieldInfo field = _cook != null && property == null ? _cook.GetField("CurrentStatus", Inst) : null;
@@ -64,7 +65,7 @@ namespace ForestOverlay.Game
             else missing += " Cook.CurrentStatus";
             _spawn = _fire != null ? _fire.GetMethod("SpawnFoodPrefab", Inst) : null;
             if (_spawn == null || _spawn.GetParameters().Length != 3) missing += " Fire2.SpawnFoodPrefab";
-            if (_prefab == null || _stew == null) missing += " Fire2.foodItems / CookStew";
+            if (_prefab == null) missing += " Fire2.foodItems";
             _ok = missing.Length == 0;
             if (!_ok) _log.LogWarning("FoodKeeper: not found:" + missing + " - the food on fires is not put back.");
             return _ok;
@@ -89,11 +90,20 @@ namespace ForestOverlay.Game
                 MonoBehaviour m = _known[i];
                 Transform parent = m != null ? m.transform.parent : null;
                 if (parent == null || !m.gameObject.activeInHierarchy) continue;
-                if (parent.GetComponentInChildren(_fire) == null || m.GetComponent(_stew) != null) continue;
+                if (parent.GetComponentInChildren(_fire) == null || IsPot(m, parent)) continue;
                 food.Add(m);
                 pieces.Add(Of(m));
             }
             _known.Clear();
+        }
+
+        // A pot's Cook does not know its CookStew: on the same object, above it, below it, or beside it and holding it.
+        private bool IsPot(MonoBehaviour m, Transform parent)
+        {
+            if (m.GetComponentInParent(_stew) != null || m.GetComponentInChildren(_stew) != null) return true;
+            Component[] pots = parent.GetComponentsInChildren(_stew, true);
+            for (int i = 0; i < pots.Length; i++) if (ReferenceEquals(_stewCook.GetValue(pots[i]), m)) return true;
+            return false;
         }
 
         private FireFood.Piece Of(MonoBehaviour m)
@@ -105,8 +115,6 @@ namespace ForestOverlay.Game
             p.Decay = Convert.ToInt32(_decay.GetValue(m));
             p.State = StateOf(m);
             p.Age = Math.Max(0f, (float)_done.GetValue(m) + Time.time - (float)_from.GetValue(m));
-            if (m.IsInvoking(CookCall)) p.Calls |= FireFood.CookedToCome;
-            if (m.IsInvoking(BurnCall)) p.Calls |= FireFood.BurntToCome;
             return p;
         }
 
@@ -234,7 +242,8 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        // As the game's own load sets them (Cook.OnDeserialized, IL), by the age of the capture.
+        // As the game's own load sets them (Cook.OnDeserialized, IL), by the age of the capture. Raw food has both calls
+        // to come, cooked food the second: not asked of the piece, a replay may have put them off (StandStill).
         private void SetAge(MonoBehaviour food, FireFood.Piece p)
         {
             StandStill.ForgetCalls(food);
@@ -244,14 +253,17 @@ namespace ForestOverlay.Game
             if (p.State == FireFood.Burnt && StateOf(food) != FireFood.Burnt) Call(food, BurnCall);
             _done.SetValue(food, p.Age);
             _from.SetValue(food, Time.time);
-            if ((p.Calls & FireFood.CookedToCome) != 0) food.Invoke(CookCall, FireFood.Left((float)_cookTime.GetValue(food), p.Age));
-            if ((p.Calls & FireFood.BurntToCome) != 0) food.Invoke(BurnCall, FireFood.Left((float)_burnTime.GetValue(food), p.Age));
+            if (p.State == FireFood.Raw) food.Invoke(CookCall, FireFood.Left((float)_cookTime.GetValue(food), p.Age));
+            if (p.State != FireFood.Burnt) food.Invoke(BurnCall, FireFood.Left((float)_burnTime.GetValue(food), p.Age));
         }
 
         private void Call(MonoBehaviour food, string name)
         {
             MethodInfo m = _cook.GetMethod(name, Inst, null, Type.EmptyTypes, null);
-            if (m != null) m.Invoke(food, null);
+            if (m == null) return;
+            StandStill.LetThrough = true;     // WATCH's replay may play already
+            try { m.Invoke(food, null); }
+            finally { StandStill.LetThrough = false; }
         }
     }
 }

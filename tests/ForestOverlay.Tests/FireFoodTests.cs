@@ -9,7 +9,7 @@ namespace ForestOverlay.Tests
     {
         private static FireFood.Piece At(float x, string name = "MeatCook", char state = FireFood.Raw)
         {
-            return new FireFood.Piece { Place = new Vector3(x, 76.25f, -4.5f), Turn = new Vector3(0f, 120.5f, 0f), Decay = 2, State = state, Age = 2.625f, Calls = 3, Name = name };
+            return new FireFood.Piece { Place = new Vector3(x, 76.25f, -4.5f), Turn = new Vector3(0f, 120.5f, 0f), Decay = 2, State = state, Age = 2.625f, Name = name };
         }
 
         [Fact]
@@ -27,7 +27,6 @@ namespace ForestOverlay.Tests
                 Assert.Equal(2, back[0].Decay);
                 Assert.Equal(FireFood.Raw, back[0].State);
                 Assert.Equal(2.625f, back[0].Age);
-                Assert.Equal(FireFood.CookedToCome | FireFood.BurntToCome, back[0].Calls);
                 Assert.Equal("Rabbit Cook", back[1].Name);
                 Assert.Equal(FireFood.Burnt, back[1].State);
             }
@@ -38,10 +37,10 @@ namespace ForestOverlay.Tests
         [InlineData(null)]
         [InlineData("")]
         [InlineData("nonsense;1,2|3")]
-        [InlineData("1,2,3|0,0,0|0|x|1|3|Meat")]
-        [InlineData("1,2,3|0,0,0|0|r|NaN|3|Meat")]
-        [InlineData("1,2,3|0,0,0|0|r|-1|3|Meat")]
-        [InlineData("1,2,3|0,0,0|0|r|1|3|")]
+        [InlineData("1,2,3|0,0,0|0|x|1|Meat")]
+        [InlineData("1,2,3|0,0,0|0|r|NaN|Meat")]
+        [InlineData("1,2,3|0,0,0|0|r|-1|Meat")]
+        [InlineData("1,2,3|0,0,0|0|r|1|")]
         public void WhatCannotBeReadIsLeftOut(string line) { Assert.Empty(FireFood.Parse(line)); }
 
         [Fact]
