@@ -8,8 +8,8 @@
 The file holds the author's live token, which proves who they are on the
 website. It was printed twice into a test session by a look at the address
 column (2026-12-24), so this script is the only way testers open it. It
-prints addresses it understands and nothing else of a line: no id, no name,
-no token, and no part of a line or of an argument in an error.
+prints the live site's and local addresses and nothing else of a line: no id,
+no name, no token, no address it does not know, and no part of a line or of an argument in an error.
 
 Format: Data/KeptRunner.cs - runner|<site url>|<runner id>|<token>|<linked name>.
 Exit code 0 = done, 1 = nothing to do or refused, 2 = wrong use.
@@ -25,6 +25,7 @@ NAME = "runner.txt"
 ADDRESS = re.compile(r"(?:(https?)://)?([a-z0-9.-]+)(:[0-9]{1,5})?/*", re.I | re.A)
 RUNNER_ID = re.compile(r"r-[0-9a-f]{16}", re.A)
 LOCAL = ("127.0.0.1", "localhost")
+SHOWN = LOCAL + ("forest.deter.cloud",)   # a damaged line can leave a piece of a token where the host was
 USAGE = ("usage: runner-file.py list [--folder <folder>]\n"
          "       runner-file.py remove <http://127.0.0.1:port or http://localhost:port> [--folder <folder>]")
 
@@ -88,7 +89,8 @@ def list_lines(data):
         if got is False:
             out.append("line %d: not understood" % n)
         elif got:
-            out.append("%s  token %s" % (shown(got[0]), "set" if got[1] else "empty"))
+            where = shown(got[0]) if got[0][1] in SHOWN else "line %d: another address" % n
+            out.append("%s  token %s" % (where, "set" if got[1] else "empty"))
     return out
 
 
@@ -145,6 +147,8 @@ def run(args, out=print):
         out(USAGE)
         return 2
     try:
+        if folder and not os.path.isdir(folder):
+            raise Refused("--folder is no folder here: name the one that holds the file")
         folder = folder or default_folder()
         data = read(folder)
         if args[0] == "list":

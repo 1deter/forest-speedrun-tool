@@ -219,22 +219,42 @@ def wide_search(command, root, home=None):
 # The kept runners' file holds the author's live token; a look at its address
 # column printed it into a test session twice (2026-12-24, T-2200). Refused
 # whatever the command does with it: a copy or a variable is one step from a print.
-KEPT_FILE = re.compile(r"runner\.txt|runner\.\*", re.I)
-KEPT_FOLDER = re.compile(r"(?:APPDATA|Roaming)\W{0,3}[/\\]+ForestOverlay", re.I)
-KEPT_FREE = re.compile(r"^(?:git|gh)\s|^(?:python3?|py)\s+\S*scripts[/\\](?:tasks|runner-file)\.py\s", re.I)  # words about it
+# A guard against the slip, not a lock: a command built to hide the path gets by.
+KEPT_FILE = re.compile(r"(?<![\w-])runner\.(?:txt|\*)", re.I)
+ROAMING = r"(?:(?<!LOCAL)APPDATA(?![/\\]+Local)|AppData[/\\]+Roaming|[/\\]Roaming(?=[/\\]))"
+KEPT_FOLDER = re.compile(ROAMING + r".*?(?<!config[/\\])\bForestOverlay(?![.\w])", re.I | re.S)
+KEPT_ROOT = re.compile(ROAMING + r"[%}\"']*[/\\]*[\"']?(?=\s|$)", re.I)
+KEPT_WORDS = re.compile(r"^git\s(?!.*--no-index)|^gh\s|"   # they write about the file, or are the script itself
+                        r"^(?:&\s*)?[\"']?(?:[^\s\"']*[/\\])?(?:python[\d.]*|py)(?:\.exe)?[\"']?(?:\s+-(?:u|B|I|3))*\s+"
+                        r"[\"']?(?:[^\"'<>]*[/\\])?scripts[/\\](?:tasks|runner-file)\.py[\"']?(?:\s|$)", re.I | re.S)
 KEPT_LOOK = re.compile(r"^(?:ls|dir|gci|Get-ChildItem|Test-Path)\s", re.I)
-KEPT_READ = re.compile(r"open\s*\(|read_|ReadAll|ReadLines|Get-Content|StreamReader|copy", re.I)
+KEPT_GREP = re.compile(r"^(?:grep|egrep|rg|findstr|Select-String|sls)\s", re.I)
+SUBSTITUTED = re.compile(r"\$\([^)]*\)|`[^`]*`")
+SHELL_TEXT = re.compile(r"\b(?:bash|sh|zsh|pwsh|powershell)\b[^\n]*<<|<<[^\n]*\.(?:sh|ps1|bat|cmd)\b|\.(?:sh|ps1|bat|cmd)[\"']?\s*<<", re.I)
+
+
+def kept(text):
+    return KEPT_FILE.search(text) or KEPT_FOLDER.search(text)
+
+
+def grep_words_only(text):
+    """A grep whose pattern names the file and whose places do not."""
+    args = [a for a in re.findall(r"\"[^\"]*\"|'[^']*'|\S+", text)[1:] if not a.startswith("-")]
+    return len(args) > 1 and not any(kept(a) for a in args[1:])
 
 
 def kept_runners(command):
-    if not (KEPT_FILE.search(command) or KEPT_FOLDER.search(command)):
+    if not kept(command) and not KEPT_ROOT.search(command):
         return None
     refusal = ("deny", "runner.txt holds the author's live website token, and looks at it have printed the token "
                        "twice. Only `python scripts/runner-file.py list` (addresses, token set / empty) and "
-                       "`... remove <local address>` open it; `--folder <folder>` for another copy (T-2200).")
-    # A heredoc's text counts only when it is a script that reads (a note or a commit message may name the file).
+                       "`... remove <local address>` open it; `--folder <folder>` for another copy. Looking for the "
+                       "words in the repo: git grep (T-2200).")
+    # A heredoc is text about the file (a note, a commit message) unless a shell runs it, or a script that goes to the folder.
     for m in HEREDOC.finditer(command):
-        if KEPT_READ.search(m.group(0)) and (KEPT_FILE.search(m.group(0)) or KEPT_FOLDER.search(m.group(0))):
+        line = command[command.rfind("\n", 0, m.start()) + 1:m.end()]
+        if kept(m.group(0)) and (SHELL_TEXT.search(line) or
+                                 re.search(r"\bpy(?:thon[\d.]*)?\b[^\n]*<<", line) and re.search(ROAMING, line, re.I)):
             return refusal
     quoted = []
 
@@ -242,14 +262,18 @@ def kept_runners(command):
         quoted.append(m.group(0))
         return "\x00%d\x00" % (len(quoted) - 1)
     masked = QUOTED.sub(keep, HEREDOC.sub("", command))
-    for seg in SEGMENT.split(masked):
-        text = re.sub(r"\x00(\d+)\x00", lambda q: quoted[int(q.group(1))], seg).strip()
-        if not (KEPT_FILE.search(text) or KEPT_FOLDER.search(text)) or KEPT_FREE.match(text):
-            continue
-        if KEPT_LOOK.match(text) and "|" not in masked:
-            continue
-        return refusal
-    return None
+    segments = [re.sub(r"\x00(\d+)\x00", lambda q: quoted[int(q.group(1))], seg).strip() for seg in SEGMENT.split(masked)]
+    rest = []
+    for text in segments:
+        if KEPT_WORDS.match(text):
+            if any(kept(m.group(0)) for m in SUBSTITUTED.finditer(text)):
+                return refusal
+        elif KEPT_GREP.match(text) and KEPT_ROOT.search(text):
+            return refusal   # a search through the whole of %APPDATA% prints the line it finds
+        elif not (KEPT_LOOK.match(text) and "|" not in masked) and not (KEPT_GREP.match(text) and grep_words_only(text)):
+            rest.append(text)
+    # Together: `cd <folder>` and `cat *` are two commands.
+    return refusal if kept("\n".join(rest)) else None
 
 
 def decide(payload, root=None, branch=None):

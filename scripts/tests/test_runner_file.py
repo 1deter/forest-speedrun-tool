@@ -80,6 +80,15 @@ class RunnerFile(unittest.TestCase):
         self.write(b"runner|https://forest.deter.cloud|r-00000000000000aa|\xff\xfe" + LIVE.encode() + b"|x")
         self.assertEqual((0, "line 1: not understood"), self.call("list"))
 
+    def test_an_address_it_does_not_know_is_not_shown(self):
+        self.write("runner|https://madeup.example|r-00000000000000aa|%s|x\n" % LIVE + TEST_LINE)
+        self.assertEqual((0, "line 1: another address  token set\nhttp://127.0.0.1:8791  token set"), self.call("list"))
+
+    def test_a_folder_that_is_none(self):
+        out = []
+        self.assertEqual(1, R.run(["list", "--folder", os.path.join(self.tmp.name, LIVE)], out.append))
+        self.assertEqual(["refused: --folder is no folder here: name the one that holds the file"], out)
+
     def test_empty_and_missing(self):
         self.assertEqual((0, "no file: no runner is kept"), self.call("list"))
         self.assertEqual(1, self.call("remove", "http://127.0.0.1:8791")[0])

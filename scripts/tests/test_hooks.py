@@ -44,7 +44,18 @@ class KeptRunners(unittest.TestCase):
                     r"Get-ChildItem $env:APPDATA\ForestOverlay | Get-Content",
                     "python - <<'E'\nimport os\nprint(open(os.environ['APPDATA'] + '/ForestOverlay/runner.txt').read())\nE",
                     "python -c \"print(open(r'C:\\Users\\user\\AppData\\Roaming\\ForestOverlay\\runner.txt').read())\"",
-                    'python scripts/runner-file.py list; cat "$APPDATA/ForestOverlay/runner.txt"'):
+                    'python scripts/runner-file.py list; cat "$APPDATA/ForestOverlay/runner.txt"',
+                    'cd "$APPDATA" && cat ForestOverlay/*',
+                    "bash <<'E'\ncat \"$APPDATA/ForestOverlay/runner.txt\"\nE",
+                    "cat > /tmp/x.sh <<'E'\ncut -d'|' -f2 \"$APPDATA/ForestOverlay/runner.txt\"\nE",
+                    r"Get-Content (Join-Path $env:APPDATA 'ForestOverlay\*')",
+                    "python - <<'E'\nimport os\nd = os.path.join(os.environ['APPDATA'], 'ForestOverlay')\n"
+                    "for f in os.listdir(d): print(open(os.path.join(d, f)).read())\nE",
+                    'grep -rn 8791 "$APPDATA"',
+                    'grep -n deter "$APPDATA/ForestOverlay/runner.txt"',
+                    'git diff --no-index /dev/null "$APPDATA/ForestOverlay/runner.txt"',
+                    'python scripts/tasks.py evidence T-2200 "$(cat "$APPDATA/ForestOverlay/runner.txt")"',
+                    'python scripts/tasks.py evidence T-2200 "$(cat $APPDATA/ForestOverlay/runner.txt)"'):
             d = decide(cmd)
             self.assertIsNotNone(d, cmd)
             self.assertEqual("deny", d[0], cmd)
@@ -58,6 +69,16 @@ class KeptRunners(unittest.TestCase):
                     "git commit -F - <<'E'\nrunner.txt is read by the script only\nE",
                     'python scripts/tasks.py evidence T-2200 "runner.txt listed; no token"',
                     'ls -la "$APPDATA/ForestOverlay"',
+                    'python "scripts/runner-file.py" list --folder "$APPDATA/ForestOverlay"',
+                    'python -u scripts/runner-file.py list --folder "$APPDATA/ForestOverlay"',
+                    'python3.12 C:/x/scripts/runner-file.py list --folder "$APPDATA/ForestOverlay"',
+                    r"& python scripts\runner-file.py list --folder $env:APPDATA\ForestOverlay",
+                    'grep -n "runner.txt" docs/bridge.md',
+                    "dotnet test > /tmp/test-runner.txt; tail -5 /tmp/test-runner.txt",
+                    "git commit -F - <<'E'\nno copy of runner.txt, no open()\nE",
+                    'cp -r "$HOME/AppData/LocalLow/SKS/TheForest/0" /tmp/b && ls "$G/BepInEx/config/ForestOverlay"',
+                    'cat "$LOCALAPPDATA/x.log"; cat "$G/BepInEx/config/ForestOverlay/segments/a.txt"',
+                    'ls "$APPDATA"',
                     "ls BepInEx/config/ForestOverlay && cat BepInEx/config/ForestOverlay/segments/my-segments.txt"):
             self.assertIsNone(decide(cmd), cmd)
 

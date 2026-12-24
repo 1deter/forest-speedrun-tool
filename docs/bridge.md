@@ -576,7 +576,7 @@ delete the test spot there after (`DELETE /api/admin/spots/<id>`, header
 **A fresh config is no longer a fresh runner** (T-1059): with no `Token` the runner comes back from
 `%APPDATA%\ForestOverlay\runner.txt` (one line per `[Site] Url`). **Never open that file any other way than
 `python scripts/runner-file.py`** (T-2200: it holds the author's live token, and a look at its address column
-printed it twice on 2026-12-24): `list` = the addresses with "token set" / "token empty", `remove
+printed it twice on 2026-12-24): `list` = the live site's and local addresses (others only as "another address") with "token set" / "token empty", `remove
 http://127.0.0.1:<port>` = a local site's line out, game closed, for a truly new runner there or as clean-up;
 `--folder <folder>` for another copy, such as the Claude app's own. No copy, no backup: every other line stays.
 **Every run mode attempt uploads too** (start, checkpoints, log): delete a
