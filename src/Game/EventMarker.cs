@@ -15,6 +15,8 @@ namespace ForestOverlay.Game
     //                  rides - the general names only (Data/EventMarks.KindFor)
     //   AuditWatch     the pause menu (PauseOpen / PauseToggles)
     //   DeathHooks     deaths (a counter)
+    //   WorldEvents    the first death's way into Cave 2, which is no event
+    //                  of the game's and fires no split (T-2297)
     // One per recorder: the timer's (the run file, so official runs have them:
     // author, 2026-12-24, T-1690) and the practice file's own recording. It
     // only reads; a mark that fails is said once and left out, never thrown
@@ -26,7 +28,7 @@ namespace ForestOverlay.Game
         private readonly GameEvents _events;
         private readonly ManualLogSource _log;
         private Attempt _of;
-        private int _deaths, _pauses;
+        private int _deaths, _pauses, _captures;
         private bool _paused, _said;
         private float _pausedAt;
 
@@ -42,6 +44,7 @@ namespace ForestOverlay.Game
         {
             _of = _rec.Current;
             _deaths = DeathHooks.Deaths;
+            _captures = WorldEvents.Captures;
             _pauses = AuditWatch.PauseToggles;
             _paused = AuditWatch.PauseOpen;
             _pausedAt = Time.unscaledTime;
@@ -67,17 +70,24 @@ namespace ForestOverlay.Game
             catch (Exception ex) { Say(ex); }
         }
 
-        /// Every frame: the deaths and the pause menu since the last one.
+        /// Every frame: the deaths, a capture and the pause menu since the last one.
         public void Watch(bool on, Vector3 pos)
         {
             if (!on || !ReferenceEquals(_of, _rec.Current)) { Start(); return; }
-            if (DeathHooks.Deaths == _deaths && AuditWatch.PauseToggles == _pauses) return;
+            if (DeathHooks.Deaths == _deaths && WorldEvents.Captures == _captures && AuditWatch.PauseToggles == _pauses) return;
             try
             {
                 if (DeathHooks.Deaths != _deaths)
                 {
                     _deaths = DeathHooks.Deaths;
                     _rec.RecordEvent(RunAudit.Death, null, pos);
+                }
+                if (WorldEvents.Captures != _captures)
+                {
+                    // The track alone says where the runner woke.
+                    _captures = WorldEvents.Captures;
+                    if (WorldEvents.CapturedFrom != null) _rec.RecordEvent(WorldEvents.CaveExit, WorldEvents.CaveLabel(WorldEvents.CapturedFrom), pos);
+                    _rec.RecordEvent(WorldEvents.CaveEnter, WorldEvents.CaveLabel(WorldEvents.CaptureCave), pos);
                 }
                 if (AuditWatch.PauseToggles == _pauses) return;
                 _pauses = AuditWatch.PauseToggles;

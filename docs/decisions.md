@@ -3837,6 +3837,12 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
+- **A capture is in a run's track, but is no cave event** (T-2297): the first death
+  drops the runner in Cave 2. A split on that cave's entry must not fire for it, as
+  before, so only the track gets the entry, for the replay. Runs from before have it
+  worked out from the jump after the death to the one place the game uses. A WATCH
+  with no start state follows the caves of any run that has some, from the surface too.
+  Builders' call.
 - **A load puts the food on a fire back as it was** (T-2296, I-1207): the save has a
   fire's fuel but not the food on it, so a start state's meat burnt from RESTART to
   RESTART. The capture writes it down itself (`Game/FoodKeeper`, header line `food`).
