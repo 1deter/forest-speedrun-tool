@@ -22,6 +22,12 @@ namespace ForestOverlay.Game
     // THE CALLS (cooked, burnt, the effigy's end) can't be asked how long they
     // still have: Data/LateCalls puts them off. A stew sets its calls anew with
     // every ingredient, a load does it too: what they owed is forgotten then.
+    //
+    // WHICH there are is noted as the game wakes them (Data/KnownOnes, T-2154):
+    // food in its Start, an effigy in its Awake, where both begin to count,
+    // and the animals' spawners at their call every 4 s. One that calls for the
+    // first time under a replay is made up for then. No search as WATCH is
+    // pressed: three of them made its frame 27 ms longer (PC, 2026-12-24).
     // ------------------------------------------------------------------
     public sealed class StandStill
     {
@@ -29,6 +35,8 @@ namespace ForestOverlay.Game
         private static readonly string[] FoodCalls = { "CookMe", "OverCooked" }, EffigyCalls = { "ShutdownFire", "die" };
 
         private static readonly LateCalls Calls = new LateCalls();
+        private static readonly KnownOnes<MonoBehaviour> Food = new KnownOnes<MonoBehaviour>(), Effigies = new KnownOnes<MonoBehaviour>(), Spawners = new KnownOnes<MonoBehaviour>();
+        private static StandStill _playing;     // the one whose replay plays, for the spawners' calls
         private static ManualLogSource _log;
         private static bool _said;
 
@@ -58,7 +66,7 @@ namespace ForestOverlay.Game
         private Func<object, object> _timerOf, _meat;
         private readonly List<MonoBehaviour> _foods = new List<MonoBehaviour>(), _effigies = new List<MonoBehaviour>(), _spawners = new List<MonoBehaviour>();
         private readonly List<object> _timers = new List<object>();
-        private bool _on;
+        private bool _on, _foodNoted, _effigiesNoted, _spawnersNoted;
         private float _began, _last;
 
         public void Install(string harmonyId, ManualLogSource log)
@@ -85,8 +93,8 @@ namespace ForestOverlay.Game
                 if (field != null) _machine = delegate { return field.GetValue(null); };
                 else if (property != null) _machine = delegate { return property.GetValue(null, null); };
                 else missing += " LocalPlayer.ItemDecayMachine";
-                HarmonyMethod comes = new HarmonyMethod(typeof(StandStill).GetMethod("Comes", BindingFlags.Static | BindingFlags.NonPublic));
-                HarmonyMethod anew = new HarmonyMethod(typeof(StandStill).GetMethod("Anew", BindingFlags.Static | BindingFlags.NonPublic));
+                HarmonyMethod comes = Prefix("Comes");
+                HarmonyMethod anew = Prefix("Anew");
                 for (int i = 0; i < 2; i++)
                 {
                     Patch(_food, FoodCalls[i], comes, ref missing);
@@ -96,6 +104,11 @@ namespace ForestOverlay.Game
                 Patch(_effigy, "OnDeserialized", anew, ref missing);
                 Patch(_effigy, "receiveLightFire", anew, ref missing);
                 Patch(PartTable.FindType("CookStew"), "UpdateCookController", anew, ref missing);
+                string searched = "";
+                _foodNoted = Patch(_food, "Start", Prefix("NoteFood"), ref searched);
+                _effigiesNoted = Patch(_effigy, "Awake", Prefix("NoteEffigy"), ref searched);
+                _spawnersNoted = Patch(_animals, "callSpawnCreatures", Prefix("NoteSpawner"), ref searched);
+                if (searched.Length > 0) log.LogInfo("Replay world: WATCH searches the scene, 9 ms each, for want of" + searched + ".");
             }
             catch (Exception e) { missing += " " + e.GetType().Name + ": " + e.Message; }
             if (missing.Length > 0) log.LogWarning("Replay world: some of the watcher's own things run on under a replay, not found:" + missing + ".");
@@ -105,6 +118,9 @@ namespace ForestOverlay.Game
         {
             End();
             Calls.Clear();
+            Food.Clear();
+            Effigies.Clear();
+            Spawners.Clear();
             _steps.Uninstall();
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
@@ -138,12 +154,14 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        private void Patch(Type t, string name, HarmonyMethod prefix, ref string missing)
+        private static HarmonyMethod Prefix(string name) { return new HarmonyMethod(typeof(StandStill).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)); }
+
+        private bool Patch(Type t, string name, HarmonyMethod prefix, ref string missing)
         {
             MethodInfo m = t != null ? t.GetMethod(name, Inst | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null) : null;
-            if (m == null) { missing += " " + (t != null ? t.Name : "?") + "." + name; return; }
-            try { _harmony.Patch(m, prefix); }
-            catch (Exception e) { missing += " " + t.Name + "." + name + " (" + e.GetType().Name + ")"; }
+            if (m == null) { missing += " " + (t != null ? t.Name : "?") + "." + name; return false; }
+            try { _harmony.Patch(m, prefix); return true; }
+            catch (Exception e) { missing += " " + t.Name + "." + name + " (" + e.GetType().Name + ")"; return false; }
         }
 
         // --- a replay ----------------------------------------------------------------
@@ -153,12 +171,14 @@ namespace ForestOverlay.Game
             End();
             HeldSteps.Held = true;
             _on = true;
+            _playing = this;
             _began = _last = Time.time;
             Calls.Prune(Gone);
             Calls.Begin(_began);
-            Find(_food, _foods);
-            Find(_effigy, _effigies);
-            Find(_animals, _spawners);
+            _timers.Clear();
+            Find(_foodNoted, Food, _food, _foods);
+            Find(_effigiesNoted, Effigies, _effigy, _effigies);
+            Find(_spawnersNoted, Spawners, _animals, _spawners);
             // Nearly all of them wait for nothing: nobody hit their animals.
             for (int i = _spawners.Count - 1; i >= 0; i--) if (_spawnNext == null || _spawnNext.Of(_spawners[i]) <= _began) _spawners.RemoveAt(i);
             for (int i = 0; _timerOf != null && i < _effigies.Count; i++)
@@ -168,10 +188,13 @@ namespace ForestOverlay.Game
             }
         }
 
+        private static readonly Predicate<MonoBehaviour> NotThere = delegate(MonoBehaviour one) { return one == null; };
+
         private static bool Gone(object on) { return on as MonoBehaviour == null; }
 
-        private static void Find(Type t, List<MonoBehaviour> into)
+        private static void Find(bool noted, KnownOnes<MonoBehaviour> known, Type t, List<MonoBehaviour> into)
         {
+            if (noted) { known.Living(into, NotThere); return; }
             into.Clear();
             if (t == null) return;
             // One that is switched off just now is not in it: asking for those too walks all that is loaded (gotcha 11).
@@ -181,6 +204,14 @@ namespace ForestOverlay.Game
                 MonoBehaviour m = all[i] as MonoBehaviour;
                 if (m != null) into.Add(m);
             }
+        }
+
+        // A spawner that calls for the first time since it is there, and the replay plays already.
+        private void MakeUpFor(MonoBehaviour spawner)
+        {
+            if (!_on || _spawnNext == null || _spawnNext.Of(spawner) <= _began) return;
+            _spawnNext.Later(spawner, _last - _began);
+            _spawners.Add(spawner);
         }
 
         /// Every frame of it: the kept moments go along with the time.
@@ -234,6 +265,7 @@ namespace ForestOverlay.Game
             if (!_on) return;
             Tick();
             _on = false;
+            _playing = null;
             HeldSteps.Held = false;
             float now = Time.time;
             int late = 0;
@@ -268,6 +300,16 @@ namespace ForestOverlay.Game
         }
 
         // --- the game's own moments --------------------------------------------------------
+
+        private static void NoteFood(MonoBehaviour __instance) { Food.Add(__instance.GetInstanceID(), __instance); }
+        private static void NoteEffigy(MonoBehaviour __instance) { Effigies.Add(__instance.GetInstanceID(), __instance); }
+
+        private static void NoteSpawner(MonoBehaviour __instance)
+        {
+            if (!Spawners.Add(__instance.GetInstanceID(), __instance) || _playing == null) return;
+            try { _playing.MakeUpFor(__instance); }
+            catch (Exception e) { Say(e); }
+        }
 
         // The prefix of what comes by Invoke: false = not yet.
         private static bool Comes(MonoBehaviour __instance, MethodBase __originalMethod)
