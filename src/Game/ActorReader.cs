@@ -734,7 +734,9 @@ namespace ForestOverlay.Game
                     _fireSaid = true;
                     _log.LogInfo("Replay actors: a burning body is followed (" + s.S.Kind + ", " + s.Fires.Length + " fire marker(s)); its flames are recorded.");
                 }
-                if (burning && !s.S.Burning) ActorFire.Note(s.Fires);
+                // At every reading while it burns, not only when it starts: lit again within the
+                // 7 s its flames outlive a burn, its markers make new flame objects.
+                if (burning) ActorFire.Note(s.Fires);
                 s.S.Burning = burning;
             }
             if (!s.Used || _healthValue == null) return;

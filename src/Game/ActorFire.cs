@@ -41,7 +41,8 @@ namespace ForestOverlay.Game
         public static readonly List<GameObject> Live = new List<GameObject>();
         private const int MaxLive = 32;
 
-        /// A body began to burn: its flames are remembered. Once a burn.
+        /// A body burns: its flames are remembered. At each reading of a burning body
+        /// (a field read and a look through at most 32 a marker, no allocation).
         public static void Note(Component[] spawners)
         {
             try
