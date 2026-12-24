@@ -90,6 +90,8 @@ namespace ForestOverlay.Game
         private int _placedAt;                    // the scene events when _placed was read
         private string _mixed = "";               // a view near a taken one that holds more than it, for the log
         private string _standing = "";            // the placed ones near something not found, for the log
+        private Dictionary<int, Component> _allTrees;   // for SceneObject
+        private int _allTreesAt;
         private readonly Dictionary<int, Component> _trees = new Dictionary<int, Component>();
         private readonly List<PropTrack> _trunks = new List<PropTrack>();
         private readonly List<int> _trunkOf = new List<int>();
@@ -141,8 +143,9 @@ namespace ForestOverlay.Game
         public void Set(WorldSet set, PropSet props)
         {
             Clear();
-            if (set == null || set.Empty) return;
             Bind();
+            set = set != null ? set.Only(false) : null;   // its fires are Game/BurnStage's
+            if (set == null || set.Empty) return;
             FarCells.AfterDraw = KeepDark;
             _play = new WorldPlay(set);
             _actors = new Actor[_play.Things.Count];
@@ -225,6 +228,7 @@ namespace ForestOverlay.Game
             _claimed.Clear();
             _pickups.Clear();
             _nature = null;
+            _allTrees = null;
             _taken.Clear();
             _placed.Clear();
             _mixed = _standing = "";
@@ -384,8 +388,8 @@ namespace ForestOverlay.Game
             }
             else if (t.Kind == WorldMark.Bush)
             {
-                found = BushAt(t);
-                if (found == null && around) found = BushAround(t);
+                found = BushAt(t, true);
+                if (found == null && around) found = BushAround(t, true);
             }
             if (found == null) return false;
             _claimed.Add(found.GetInstanceID());
@@ -444,7 +448,41 @@ namespace ForestOverlay.Game
             return Nearest(_around, t.P, PickupReach);
         }
 
-        private Component BushAt(WorldThing t)
+        /// The scene object of a recorded bush or tree (Game/BurnStage); null when it is not here.
+        public Component SceneObject(string name, Vector3 p)
+        {
+            Bind();
+            int id;
+            if (int.TryParse(name, NumberStyles.Integer, CultureInfo.InvariantCulture, out id))
+            {
+                Component tree;
+                if (_allTrees == null || _allTreesAt != SceneCache.SceneEvents) ReadAllTrees();
+                return _allTrees.TryGetValue(id, out tree) && tree != null ? tree.GetComponent(_lodBase) : null;
+            }
+            if (_lodBase == null) return null;
+            if (_nature == null) ReadNature();
+            WorldThing t = new WorldThing();
+            t.Kind = WorldMark.Bush;
+            t.Name = name;
+            t.P = p;
+            return BushAt(t, false) ?? BushAround(t, false);
+        }
+
+        // Every tree's id once, for the few that burn; again after a scene came or went.
+        private void ReadAllTrees()
+        {
+            _allTrees = new Dictionary<int, Component>();
+            _allTreesAt = SceneCache.SceneEvents;
+            UnityEngine.Object[] all = _treeIdType != null && _treeId != null && _lodBase != null ? SceneCache.Trees(_treeIdType) : null;
+            Func<object, int> id = all != null ? FastField.Instance<int>(_treeId) : null;
+            for (int i = 0; all != null && i < all.Length; i++) if (all[i] != null) _allTrees[id(all[i])] = all[i] as Component;
+        }
+
+        /// The prefab of a scene object's near view.
+        internal static GameObject NearView(Component lod) { return _high != null ? Object(_high.GetValue(lod)) : null; }
+
+        // `free`: not one another recorded thing stands for already.
+        private Component BushAt(WorldThing t, bool free)
         {
             List<Transform> l;
             if (_nature == null || !t.Name.StartsWith("Nature_Spawned/", StringComparison.Ordinal)) return null;
@@ -453,12 +491,12 @@ namespace ForestOverlay.Game
             {
                 if (l[i] == null || (l[i].position - t.P).sqrMagnitude > BushReach * BushReach) continue;
                 Component lod = l[i].GetComponent(_lodBase);
-                if (lod != null && !_claimed.Contains(lod.GetInstanceID())) return lod;
+                if (lod != null && !(free && _claimed.Contains(lod.GetInstanceID()))) return lod;
             }
             return null;
         }
 
-        private Component BushAround(WorldThing t)
+        private Component BushAround(WorldThing t, bool free)
         {
             int n = Physics.OverlapSphereNonAlloc(t.P, 2.5f, _hits, ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
@@ -466,7 +504,7 @@ namespace ForestOverlay.Game
                 Component c = _bushDamage != null ? _hits[i].GetComponentInParent(_bushDamage) : null;
                 if (c == null && _cutBush != null) c = _hits[i].GetComponentInParent(_cutBush);
                 Component lod = c != null ? ActorReplica.Member(c, "LodBase") as Component : null;
-                if (lod != null && !_claimed.Contains(lod.GetInstanceID()) && (lod.transform.position - t.P).sqrMagnitude <= BushReach * BushReach) return lod;
+                if (lod != null && !(free && _claimed.Contains(lod.GetInstanceID())) && (lod.transform.position - t.P).sqrMagnitude <= BushReach * BushReach) return lod;
             }
             return null;
         }
@@ -507,7 +545,13 @@ namespace ForestOverlay.Game
         {
             if (a.Live == null) return null;
             if (!IsLod(a.Live)) return Target(a.Live).activeInHierarchy ? Target(a.Live).transform : null;
-            Transform v = _view != null ? _view.GetValue(a.Live) as Transform : null;
+            return ViewOf(a.Live);
+        }
+
+        /// The view of a scene object the game shows now; null for none.
+        internal static Transform ViewOf(Component lod)
+        {
+            Transform v = lod != null && _view != null ? _view.GetValue(lod) as Transform : null;
             return v != null && v.gameObject.activeInHierarchy ? v : null;
         }
 
@@ -718,7 +762,7 @@ namespace ForestOverlay.Game
             return m;
         }
 
-        private static GameObject Object(object o)
+        internal static GameObject Object(object o)
         {
             GameObject g = o as GameObject;
             Component c = o as Component;

@@ -121,6 +121,9 @@ namespace ForestOverlay.Data
         public const string NoclipStillOn = "NOCLIP STILL ON";
         public const string SaveRunning = "a save is running";
         public const string LoadGameFirst = "load a game first";
+        public const string SpotNotSaved = "SPOT NOT SAVED";
+        /// Saving a place or a state while a cave door moves the player (T-2330).
+        public const string InADoor = "a cave door is moving you, try again after it";
         public const string LoadRunning = "a load or a restore is running";
         public const string PickSpotFirst = "pick a spot first";   // the notice's grey line
         public const string PickSpotStatus = "Pick a spot first.";   // the status line: the same sentence (T-0829)

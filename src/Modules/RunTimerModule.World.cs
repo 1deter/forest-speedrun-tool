@@ -34,6 +34,7 @@ namespace ForestOverlay.Modules
             _sky = new SkyReader(ctx.Log);
             Run.Recorder.PropSource += Counted("sky", ReadSky);
             WorldWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            BurnWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             Run.Recorder.PropSource += Counted("trees", WorldWatch.Read);
             PartWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, ctx.Player);
             Run.Recorder.PropSource += Counted("moving parts", PartWatch.Read);
@@ -52,6 +53,7 @@ namespace ForestOverlay.Modules
             if (_worldWatched)
             {
                 WorldWatch.Uninstall();
+                BurnWatch.Uninstall();
                 PartWatch.Uninstall();
                 SceneWatch.Recording = false;
                 SceneWatch.Reset();
@@ -68,7 +70,8 @@ namespace ForestOverlay.Modules
             if (running != _worldWere)
             {
                 _worldWere = running;
-                if (running) WorldWatch.KeepRecent(StartedBy); else WorldWatch.Reset();
+                if (running) { WorldWatch.KeepRecent(StartedBy); BurnWatch.Begin(); }
+                else WorldWatch.Reset();
                 PartWatch.Reset();
                 SceneWatch.Reset();
             }
@@ -77,6 +80,7 @@ namespace ForestOverlay.Modules
             WorldWatch.Recording = running || armed;
             PartWatch.Recording = running;
             SceneWatch.Recording = running && _recordBuildings;
+            BurnWatch.Tick(running || armed);
             if (armed) { WorldWatch.Tick(); WorldWatch.KeepRecent(StartedBy); }
             if (!running && _recordBuildings) SceneWatch.Prepare();
             if (!running) return;

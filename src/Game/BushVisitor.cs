@@ -23,17 +23,36 @@ namespace ForestOverlay.Game
     // (IL, tasks/notes/T-2153-answers.md). Between replays it stands far
     // under the world: a bush only lets go of what walks out of it, not of
     // what is taken away.
+    //
+    // A bush sways for five more seconds after somebody left, and draws a new
+    // visitor only once that is over: a jump within one bush, or back into one just
+    // left, showed it upright and then bent in one step (I-1203: seen in game, that
+    // its two slots are the reason is concluded from it). So after a
+    // jump the bushes met lately are told that their time is over, before it comes in again.
     // ------------------------------------------------------------------
     public sealed class BushVisitor
     {
         private const int Layer = 1;            // TransparentFX
         private const string Tag = "EditorOnly";
-        private const float Radius = 0.5f;
+        private const float Radius = 0.66f, Tall = 4.7f;   // the player's own (live, 2026-12-24)
+        private const int MostMet = 64;         // far more than anyone passes in five seconds
         private static readonly Vector3 Away = new Vector3(0f, -5000f, 0f);
 
         private readonly ManualLogSource _log;
         private readonly BushWalk _walk = new BushWalk();
-        private Type _type, _bush, _bushes;
+        /// One of the game's two bush scripts.
+        private sealed class Bush
+        {
+            public Type Type;
+            public Func<object, bool> Left;          // its visitor has gone, and it still sways
+            public Func<object, float> Lasts;
+            public Action<object, float> SetTimer;
+        }
+
+        private Type _type;
+        private readonly Bush[] _kinds = new Bush[2];
+        private readonly List<Component> _met = new List<Component>();   // the latest last
+        private readonly List<Bush> _metKind = new List<Bush>();
         private Func<object, float> _getSpeed;
         private Action<object, float> _setSpeed;
         private Action<object, Vector3> _setWay;
@@ -74,17 +93,27 @@ namespace ForestOverlay.Game
                     // The listener takes the way here for one great leap: nobody may meet it before Enter puts that right.
                     _body.enabled = false;
                     _listener.enabled = true;
+                    Settle();
                     break;
                 case BushWalk.Step.Enter:
                     CameIn(samples, t, p);
                     _setWay(_listener, _way);
                     _setSpeed(_listener, _speed);
                     _body.enabled = true;
+                    _met.Clear();
+                    _metKind.Clear();
                     break;
             }
             // For the steps of the physics (Feet). Somebody who stands is asked for once: that look goes far back.
             if (_walk.Held && (p - _from).sqrMagnitude > 0.01f) CameIn(samples, t, p);
             _at.position = p;
+        }
+
+        // In each frame it stands unseen: a bush hears of the leaving in a step of the physics, and ends in its next Update.
+        private void Settle()
+        {
+            for (int i = 0; i < _met.Count; i++)
+                if (_met[i] != null && _metKind[i].Left(_met[i])) _metKind[i].SetTimer(_met[i], _metKind[i].Lasts(_met[i]));
         }
 
         private void CameIn(IList<RunSample> samples, float t, Vector3 p)
@@ -96,7 +125,7 @@ namespace ForestOverlay.Game
         /// The replay is over: it walks out of its bush, which stands up by itself.
         public void Clear()
         {
-            _failed = false;
+            _failed = false;                // _met stays: another run's replay may come into the same bush at once
             _walk.Reset(Time.fixedTime);
             if (_on != null) Leave();
         }
@@ -122,8 +151,8 @@ namespace ForestOverlay.Game
             {
                 _looked = true;
                 _type = PartTable.FindType("touchBendingPlayerListener");
-                _bush = PartTable.FindType("touchBendingCollisionGS");
-                _bushes = PartTable.FindType("touchBendingCollisionGSMultiple");
+                _kinds[0] = KindOf("touchBendingCollisionGS");
+                _kinds[1] = KindOf("touchBendingCollisionGSMultiple");
                 FieldInfo speed = _type != null ? _type.GetField("Player_Speed") : null;
                 FieldInfo way = _type != null ? _type.GetField("Player_Direction") : null;
                 if (speed == null || way == null || speed.FieldType != typeof(float) || way.FieldType != typeof(Vector3) || !typeof(Behaviour).IsAssignableFrom(_type))
@@ -142,16 +171,17 @@ namespace ForestOverlay.Game
             on.layer = Layer;
             on.tag = Tag;
             on.transform.position = Away;
-            SphereCollider ball = on.AddComponent<SphereCollider>();
-            ball.isTrigger = true;
-            ball.radius = Radius;
+            CapsuleCollider body = on.AddComponent<CapsuleCollider>();
+            body.isTrigger = true;
+            body.radius = Radius;
+            body.height = Tall;
             Rigidbody still = on.AddComponent<Rigidbody>();
             still.isKinematic = true;
             still.useGravity = false;
             _listener = (Behaviour)on.AddComponent(_type);
             _listener.enabled = false;
             on.AddComponent<Feet>().Of = this;
-            _body = ball;
+            _body = body;
             _at = on.transform;
             _on = on;
             on.SetActive(true);
@@ -168,7 +198,42 @@ namespace ForestOverlay.Game
 
         private void Met(Collider other)
         {
-            if ((_bush != null && other.GetComponent(_bush) != null) || (_bushes != null && other.GetComponent(_bushes) != null)) _walk.Meet();
+            for (int i = 0; i < _kinds.Length; i++)
+            {
+                Component c = _kinds[i] != null ? other.GetComponent(_kinds[i].Type) : null;
+                if (c == null) continue;
+                _walk.Meet();
+                Remember(c, _kinds[i]);
+                return;
+            }
+        }
+
+        private void Remember(Component c, Bush kind)
+        {
+            if (kind.Left == null) return;
+            int had = _met.IndexOf(c);
+            if (had < 0 && _met.Count >= MostMet) had = 0;
+            if (had >= 0) { _met.RemoveAt(had); _metKind.RemoveAt(had); }
+            _met.Add(c);
+            _metKind.Add(kind);
+        }
+
+        private Bush KindOf(string name)
+        {
+            Bush b = new Bush();
+            b.Type = PartTable.FindType(name);
+            if (b.Type == null) return null;
+            FieldInfo left = b.Type.GetField("left", PartTable.Any), timer = b.Type.GetField("timer", PartTable.Any), lasts = b.Type.GetField("duration", PartTable.Any);
+            if (left == null || timer == null || lasts == null || left.IsStatic || timer.IsStatic || lasts.IsStatic ||
+                left.FieldType != typeof(bool) || timer.FieldType != typeof(float) || lasts.FieldType != typeof(float))
+            {
+                _log.LogWarning("Replay world: a bush jumped back into sways a while, " + name + " is not as expected.");
+                return b;
+            }
+            b.Lasts = FastField.Instance<float>(lasts);
+            b.SetTimer = FastField.InstanceSetter<float>(timer);
+            b.Left = FastField.Instance<bool>(left);
+            return b;
         }
 
         private void AfterStep()

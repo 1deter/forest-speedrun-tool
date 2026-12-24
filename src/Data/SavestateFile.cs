@@ -87,6 +87,8 @@ namespace ForestOverlay.Data
     // in files before T-0273 (then every one comes back whole). `fires` the
     // built and cave fires lit at the capture (Data/LitFires, Game/FireKeeper:
     // the ones lit since go out); empty when none was, absent before T-0419.
+    // `food` what lay on them and how long it had cooked (Data/FireFood,
+    // Game/FoodKeeper); empty when nothing did, absent before T-2296.
     // `animals` each live animal's health, hurt skin and poison (Data/
     // AnimalStates, Game/AnimalKeeper); absent when none, and before T-0425
     // (then animals are left as they are). `animalposes`, `animalzones`,
@@ -205,6 +207,11 @@ namespace ForestOverlay.Data
         /// (T-0419); "" when none was, null when the file has no fires line
         /// (older files).
         public string Fires;
+
+        /// Data/FireFood: the food on fires at the capture, how long it had
+        /// cooked (T-2296); "" when none was, null when the file has no food
+        /// line (older files: the food is left as it is).
+        public string Food;
 
         /// Data/AnimalStates: each live animal's health, hurt skin and
         /// poison at the capture (T-0425); null when the file has none
@@ -331,6 +338,7 @@ namespace ForestOverlay.Data
             c.Spawned = Spawned;
             c.Dropped = Dropped;
             c.Fires = Fires;
+            c.Food = Food;
             c.Animals = Animals;
             c.AnimalPoses = AnimalPoses; c.AnimalZones = AnimalZones; c.AnimalCounts = AnimalCounts;
             c.CutBushes = CutBushes != null ? new List<string>(CutBushes) : null;
@@ -387,6 +395,7 @@ namespace ForestOverlay.Data
             if (Dropped.Length > 0) Line(sb, "dropped", Dropped);
             if (CutBushes != null) Line(sb, "cutbushes", string.Join(";", CutBushes.ToArray()));
             if (Fires != null) Line(sb, "fires", Fires);
+            if (Food != null) Line(sb, "food", Food);
             if (!string.IsNullOrEmpty(Animals)) Line(sb, "animals", Animals);
             if (!string.IsNullOrEmpty(AnimalPoses)) Line(sb, "animalposes", AnimalPoses);
             if (!string.IsNullOrEmpty(AnimalZones)) Line(sb, "animalzones", AnimalZones);
@@ -484,6 +493,7 @@ namespace ForestOverlay.Data
                     case "spawned": s.Spawned = value; break;
                     case "dropped": s.Dropped = value; break;
                     case "fires": s.Fires = value; break;
+                    case "food": s.Food = value; break;
                     case "animals": s.Animals = value; break;
                     case "animalposes": s.AnimalPoses = value; break;
                     case "animalzones": s.AnimalZones = value; break;

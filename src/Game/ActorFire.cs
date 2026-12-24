@@ -17,8 +17,10 @@ namespace ForestOverlay.Game
     // instantiates its `go` (live: `EnemyFireBody`, `EnemyCreepyFireBody`,
     // `AnimalFire1`) with no parent, kept in `spawnedPrefab`; a script on the
     // flame follows the marker. On a cannibal the flame outlives `onFire` by
-    // about 7 s, on an animal it goes with the marker. So "burning" for a
-    // replay is "a marker's spawnedPrefab exists", and a copy (PC 2026-12-24:
+    // about 7 s, on an animal it goes with the marker, and the flame is
+    // visibly out (no particles) seconds before its object goes. So
+    // "burning" for a replay is "a marker's spawnedPrefab still has
+    // particles" (Burning below), and a copy (PC 2026-12-24:
     // burning cannibals had no flames in the replay) gets an instance of the
     // same `go` at its own marker's place.
     //
@@ -143,19 +145,33 @@ namespace ForestOverlay.Game
             catch (Exception) { return null; }
         }
 
-        /// A flame of the game's stands at one of them. A few field reads, no allocation.
-        public static bool Burning(Component[] spawners)
+        /// A flame of the game's at one of them still shows. Not "the flame object exists":
+        /// it stops making particles when the burn ends and they fade in about 3.4 s, while the
+        /// object lives on for 7 s and more (PC 2026-12-24, I-1200: a singed cannibal's flames
+        /// were out at 17.4 s in the run and at 20.6 s in the replay). `seen` and `spent`, one
+        /// entry a marker, are the caller's: the flame that had particles, the one that ran out.
+        /// A few field reads and one component look-up a marker, no allocation.
+        public static bool Burning(Component[] spawners, GameObject[] seen, GameObject[] spent)
         {
+            bool any = false;
             try
             {
                 for (int i = 0; i < spawners.Length; i++)
                 {
                     if (spawners[i] == null) continue;
-                    if ((_spawned(spawners[i]) as UnityEngine.Object) != null) return true;
+                    object v = _spawned(spawners[i]);
+                    GameObject g = v as GameObject;
+                    Component c = v as Component;
+                    if (g == null && c != null) g = c.gameObject;
+                    if (g == null || spent[i] == g) continue;
+                    ParticleSystem ps = g.GetComponent<ParticleSystem>();
+                    if (ps == null || ps.particleCount > 0) { seen[i] = g; any = true; }
+                    else if (seen[i] == g) spent[i] = g;   // it had particles and has none now: out
+                    else any = true;                       // just made, none yet
                 }
             }
             catch (Exception) { }
-            return false;
+            return any;
         }
     }
 }

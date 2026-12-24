@@ -2946,6 +2946,30 @@ his to overturn.
     (`setupCreepyFire.enableFire`), a body that burnt before the run
     began, and flames left behind without a parent when the burn length
     ended before the swap (they end with the living copy).
+  - **When a flame is out** (T-2311, 2026-12-24; PC: I-1200 to I-1202 on
+    v0.24.504). The first build went by the flame OBJECT and burnt too
+    long: the game's flame stops making particles when the burn ends,
+    they fade in about 3.4 s, and the object lives on for seconds (a
+    singed cannibal: out at 17.4 s in the run, 20.6 s in the replay; a
+    body 20.2 against 29.0 s). Now "burning" is "a marker's flame still
+    has particles" (`particleCount`, with the flame that ran out
+    remembered a marker so it is not taken for a new one), on the actor
+    and on the body (`cf` ends then; a flame that came over burnt out
+    gets no line). The copy's flame loops, so the prefab's own length
+    (11.4 s) no longer ends it or starts it anew; it stops making
+    particles one fade (its `startLifetime`, else 3.4 s) before the
+    recorded end (emission off, never `Stop`, so it can be worked out
+    and played on) and is destroyed at the end. A flame made in the
+    middle of a burn or on a dead body, and every flame whenever the
+    replay's time did not just play on (a jump, a drag, a step while
+    paused: back in time, more than 0.25 s on, or any change at time
+    scale 0), is worked out anew for that moment (`Simulate`: up to 5 s
+    of burning, then its quiet time), so a paused jump shows it, the
+    swap to the body has no gap, and going back out of a fade gives the
+    full flame. A copy that is released loses its flames. A burning
+    body is read ten times a second however far and still. A body's flame keeps its own size: the
+    bone's is taken out again (1.21 against 1.10). Runs of v0.24.504
+    have marks by the object: their flames still end late.
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
     holder, so asking for 2 layers matched none. Picked by its controller
     now; a copy with no animator is not shown.
@@ -3075,6 +3099,10 @@ his to overturn.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
     live animals, the enemies' FMOD sounds while hidden (not listened to
     yet), a hit by the player on a hidden one (its colliders are off).
+    Live animals were tried and taken out before a release (T-2331, PC
+    2026-12-24): with their renderers off for every camera's cull the game
+    counts them as off screen, and those over 10 m away behind the body
+    have their animator switched off and stand still.
   First game run (9fe335e2): unseen for the first 1.4 s, then every
   freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
   *field* in the game's PlayMaker 1.6.0.0, and the code asked for a
@@ -3673,6 +3701,11 @@ finish counts as a new best.
 - **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
   is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
   of the Take key: else the game may only have unloaded it.
+- **A burning plant is a picture too** (T-2292, new runs; `Game/BurnWatch`, `Game/BurnStage`): the run keeps
+  each flame with its place, start and end and how far the plant has burnt; the replay puts up stripped
+  copies of the game's flame and lends the live plant's renderers the burnt material. Nothing of the
+  watcher's is lit, so nothing spreads or is saved. Ends are looked for each frame, not hooked: there are too many
+  ways out of a fire. A burnt bush's pieces are a row of `Game/PartTable`, as a cut one's.
 - **What hangs on a rack or grows in a garden is in the run as a picture**
   (T-1583; thread's choice): the game makes a copy in that moment, so nothing in
   the watcher's world is it. Meshes and materials by name with their places
@@ -3757,6 +3790,12 @@ finish counts as a new best.
   and puts up new ones in the same frame, the recorder finds a hundred of the new at
   a reading. What went or came with the first that went is written at that one's time
   (`SceneSet.SwapAt`), rather than all read at once, which would be felt.
+- **A mesh that is off went only once it has stayed off for a second** (T-2293), and is then written at the
+  time it was first found off: the game switches near and far looks a moment after the border, and the
+  replay had no wall until it came. Only meshes with a level by distance wait; one of those off for less
+  than a second (a log taken and put straight back) never goes. If its level is left while it waits, it
+  went only if it was on in that level: else the runner turned back before the game had switched. A new object that takes the place of one
+  switched off came at that moment (as at a repair).
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
@@ -3781,6 +3820,13 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
+- **A load puts the food on a fire back as it was** (T-2296, I-1207): the save has a
+  fire's fuel but not the food on it, so a start state's meat burnt from RESTART to
+  RESTART. The capture writes it down itself (`Game/FoodKeeper`, header line `food`).
+  A piece told by name and place, as it has no id in the save. What has cooked too far
+  is put on anew by the game's own method: its look has no way back. A Full load does the
+  same, or the first attempt would differ from the next. Left out: pots of stew, racks
+  (their food is in the save). Builders' call, not the author's word.
 - **The watcher's own fires, food and collectors stand still under a replay**
   (T-2150, T-2151, I-1190, I-1210): the game's time runs on, and a replay's rain is the
   game's own, so whatever goes by them and is saved would differ afterwards. Held where
@@ -3802,7 +3848,8 @@ finish counts as a new best.
   anything else. A bush takes strength and direction once, as somebody comes in: after a
   jump on the bar, or steps while paused, it leaves and comes in the way the run did; for
   2 s a bush that comes up round it still gets that, as near views take up to a second
-  (lent for the physics step alone: a bush that lies goes by the speed of every frame). Paused, a bush
+  (lent for the physics step alone: a bush that lies goes by the speed of every frame). A bush it jumped out of
+  is told that its five seconds of swaying are over (T-2295): it draws a new visitor only then. Paused, a bush
   stays as it is until the replay plays: letting the world run for it would show.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)

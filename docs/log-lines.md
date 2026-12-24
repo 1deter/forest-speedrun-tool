@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-349 prefixes from 1877 log calls.
+351 prefixes from 1887 log calls.
 
 ## `ActionRecorder`
 
@@ -810,6 +810,17 @@ Meaning: The player controller is not in the scene yet; binding retries.
 Written by GameBridge.cs; warning.
 
 - warning `FirstPersonCharacter not found yet - will keep retrying.`
+
+## `FoodKeeper`
+
+Meaning: The food on fires after a RESTART, Quick load or Full load (T-2296): how many pieces got the age they had at the capture, were put on anew (cooked, burnt or eaten since) or taken off (put on since); a warning when the game's names were not found or a step failed.
+Written by FoodKeeper.cs; info / warning.
+
+- info `FoodKeeper: <what>: <note>.`
+- warning `FoodKeeper: <what>: food not put back: <ex.Message>`
+- warning `FoodKeeper: <what>: the age of <..> not set: <ex.Message>`
+- warning `FoodKeeper: capture failed: <ex.Message>`
+- warning `FoodKeeper: not found:<missing> - the food on fires is not put back.`
 
 ## `ForestOverlay`
 
@@ -2460,6 +2471,16 @@ Written by FarCells.cs, FarViews.cs; info / warning.
 - info `Replay far views: a save during or right after a replay, <set> plant zone(s) written as they were before it.`
 - warning `Replay far views: plant zones not all kept, <..>: <e.Message>`
 
+## `Replay fires`
+
+Meaning: Bushes, saplings and trees that burn in a run and its replay (T-2292): what the recording watches, how many plants and flames a run holds, and which part of the picture is not shown and why.
+Written by BurnStage.cs, BurnWatch.cs; info / warning.
+
+- info `Replay fires: <plants> plant(s) burn, <found> found here now, with <flames> flame(s)<..>.`
+- warning `Replay fires: <what>.`
+- warning `Replay fires: a look at what burns failed, <..>: <e.Message>`
+- info `Replay fires: watching what burns (<hooks> hook(s))<..>.`
+
 ## `Replay icons`
 
 Meaning: The game's icons over buildings and blueprints for replays (T-1551: white house, hammer, flag): at the start whether they can be recorded, after a run how many it saw (a look = one set of pictures, colours and sizes), at a WATCH how many it has to show and whether the game has their pictures in memory yet.
@@ -2633,6 +2654,7 @@ Written by ThrowWatch.cs; info / warning.
 Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
 Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay world: a bush jumped back into sways a while, <name> is not as expected.`
 - warning `Replay world: bushes stay upright round the runner, <..>: <e.Message>`
 - warning `Replay world: bushes stay upright round the runner, touchBendingPlayerListener is not as expected.`
 - info `Replay world: WATCH searches the scene, 9 ms each, for want of<searched>.`

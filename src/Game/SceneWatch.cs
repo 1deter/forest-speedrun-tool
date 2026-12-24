@@ -24,7 +24,8 @@ namespace ForestOverlay.Game
     //
     // LOD_GroupToggle and LOD_SimpleToggle switch renderers by the
     // runner's distance. That is not a change of the building: a renderer that
-    // is off is believed only while its level is the one drawn.
+    // is off is believed only while its level is the one drawn, and once it has stayed off
+    // for a second (OffWait): the switch comes late, and in a replay the wall was gone until it had come.
     //
     // A skull on a wall, a path's stones have no collider, so no sweep meets
     // them (tasks/notes/pc-2026-12-23h-tester2: exactly those were missing):
@@ -92,11 +93,12 @@ namespace ForestOverlay.Game
             public Vector3 P, S;
             public Turn Turn;
             public float ReadT, KeyT, CameT;
+            public OffWait Wait;
 
             public void Clear()
             {
                 R = null; Go = null; At = null; Filter = null; Skin = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
-                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false;
+                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Wait = new OffWait(); KeyT = 0f;
             }
         }
 
@@ -680,7 +682,11 @@ namespace ForestOverlay.Game
                 w.At = Time.unscaledTime;
                 WentNow.Add(w);
             }
-            for (int i = 0; i < n.Ones.Count; i++) Drop(n.Ones[i]);
+            for (int i = 0; i < n.Ones.Count; i++)
+            {
+                if (n.Ones[i].Wait.Waiting) Hide(set, n.Ones[i], t);
+                Drop(n.Ones[i]);
+            }
             Things.RemoveAt(at);
         }
 
@@ -934,6 +940,7 @@ namespace ForestOverlay.Game
         {
             if (g.Asked == _tick) return g.Level;
             g.Asked = _tick;
+            if (g.At == null) return g.Level;     // broken off what still stands: its drawn pieces fly on without it
             Vector3 to = g.At.position - _player.Transform.position;
             return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
         }
@@ -952,6 +959,14 @@ namespace ForestOverlay.Game
             return at;
         }
 
+        // Off: what comes in its place may be an object of its own, found by the next list, and came at this moment.
+        private static void Switched(Thing n, float t)
+        {
+            if (t - n.LostT <= SceneSet.CameWith && t >= n.LostT) return;
+            n.LostT = t;
+            n.ListNext = 0f;
+        }
+
         // True when something of it changed.
         private static bool ReadOne(SceneSet set, One one, float t)
         {
@@ -961,9 +976,19 @@ namespace ForestOverlay.Game
             if (!seen)
             {
                 bool by = one.Group != null && LevelNow(one.Group) != one.Level;   // off by the distance alone
-                if (!by) return Hide(set, one, t);
+                if (!by)
+                {
+                    bool news = one.Look >= 0 && !one.Wait.Waiting;
+                    if (news) Switched(one.In, t);
+                    // One with no level by distance is off by the game's will.
+                    if (one.Look == Hidden || one.Group == null) return Hide(set, one, t);
+                    float from;
+                    return one.Wait.Off(t, out from) ? Hide(set, one, Mathf.Max(from, one.KeyT)) : news;
+                }
+                if (one.Wait.Left() && one.Look >= 0) return Hide(set, one, t);
                 if (!there || one.Look != Never) return false;
             }
+            else one.Wait.On(t, one.Group == null || LevelNow(one.Group) == one.Level);
             Mesh mesh = one.Skin != null ? one.Skin.sharedMesh : one.Filter != null ? one.Filter.sharedMesh : null;
             if (mesh == null) return Hide(set, one, t);
             float at = one.Look != Never ? t : one.First ? one.In.Kept.From : one.CameT;
@@ -1060,6 +1085,7 @@ namespace ForestOverlay.Game
         {
             if (one.Look == Never && one.R != null) { one.Look = Hidden; return false; }
             if (one.Look < 0 || one.Piece < 0) return false;
+            t = one.Wait.Went(t, one.KeyT);
             SceneKey k = new SceneKey();
             k.T = t;
             k.Piece = one.Piece;
@@ -1083,7 +1109,7 @@ namespace ForestOverlay.Game
             int m = Listed(set, mesh, id);
             if (m < 0) return -1;
             int group = -1;
-            if (one.Group != null)
+            if (one.Group != null && (one.Group.Id >= 0 || one.Group.At != null))
             {
                 if (one.Group.Id < 0) one.Group.Id = set.Group(one.In.Kept.Id, one.In.ToLocal.MultiplyPoint3x4(one.Group.At.position), one.Group.Of.Far);
                 group = one.Group.Id;

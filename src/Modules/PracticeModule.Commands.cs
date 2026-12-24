@@ -91,8 +91,9 @@ namespace ForestOverlay.Modules
 
         private CommandOutcome SaveNamed(IList<string> a)
         {
-            const string not = "SPOT NOT SAVED";
+            const string not = NoticeRules.SpotNotSaved;
             if (!InPlay) return CommandOutcome.Not(not, NoticeRules.LoadGameFirst);
+            if (CaveDoorWalk.On) return CommandOutcome.Not(not, NoticeRules.InADoor);
             string name = a.Count > 0 ? TypedName(a[0]) : "";
             if (name.Length > NameMax) return CommandOutcome.Not(not, NameTooLong);
             Segment s = SaveSpotHere(name);

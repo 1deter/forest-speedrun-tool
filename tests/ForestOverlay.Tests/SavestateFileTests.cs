@@ -228,6 +228,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void FoodRoundTripsIsNullInOldFilesAndEmptyIsNotAbsent()
+        {
+            string error;
+            Assert.Null(SavestateFile.Parse(Sample().Write(), out error).Food);
+
+            SavestateFile s = Sample();
+            s.Food = "431.1,76.3,-4.4|0,120.5,0|1|r|2.6|3|MeatCook";
+            SavestateFile back = SavestateFile.Parse(s.Write(), out error);
+            Assert.Null(error);
+            Assert.Equal(s.Food, back.Food);
+            Assert.Equal(s.Food, s.Copy().Food);
+
+            s.Food = "";
+            Assert.Equal("", SavestateFile.Parse(s.Write(), out error).Food);
+        }
+
+        [Fact]
         public void FiresRoundTripAreNullInOldFilesAndEmptyIsNotAbsent()
         {
             string error;
