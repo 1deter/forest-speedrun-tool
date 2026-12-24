@@ -3830,7 +3830,7 @@ finish counts as a new best.
   then the coarsest stayed however far): the game's switches follow the
   watcher's body. A level the run never saw switched on is recorded as it hangs there.
 - **A slanted mesh** (turned under a stretched parent: a large raft's ropes) keeps
-  its longest side where the game draws it, the thin ones not (T-2501, `Data/SkewedPlace`):
+  its middle and its longest side where the game draws them, the thin ones not (T-2501, `Data/SkewedPlace`):
   a copy has a turn and a size only.
 - **The watcher's own building in the same place lets go of its meshes** and
   gets them back at the end; its renderers' switches are the game's, which goes
