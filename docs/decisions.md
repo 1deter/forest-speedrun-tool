@@ -3689,6 +3689,10 @@ finish counts as a new best.
 - **Loose stones and bones gone after a replay are the game's doing**
   (game-notes *A dropped copy's despawn timer*: a minute old and the player
   over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
+- **A repair is one moment** (T-2152, I-1191): the game throws a building's meshes away
+  and puts up new ones in the same frame, the recorder finds a hundred of the new at
+  a reading. What went or came with the first that went is written at that one's time
+  (`SceneSet.SwapAt`), rather than all read at once, which would be felt.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to

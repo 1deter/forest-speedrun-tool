@@ -396,5 +396,20 @@ namespace ForestOverlay.Tests
             Assert.True(worst < 0.03, worst + " m");
             Assert.True(n.Way.Keys.Count < 60 * 8, n.Way.Keys.Count + " keys");
         }
+
+        [Fact]
+        public void ARepairGoesAndComesInOneMoment()
+        {
+            // 237 logs thrown away and put up again, a hundred of the new ones found at a reading (I-1191).
+            const float first = 10f, tick = 1f / 30f;
+            Assert.Equal(first, SceneSet.SwapAt(first, first + tick, SceneSet.WentWith));          // the last of the old ones
+            for (int i = 1; i <= 8; i++) Assert.Equal(first, SceneSet.SwapAt(first, first + i * tick, SceneSet.CameWith));
+            // A log put in later, or with none gone before: as it is found.
+            Assert.Equal(11f, SceneSet.SwapAt(first, 11f, SceneSet.CameWith));
+            Assert.Equal(5f, SceneSet.SwapAt(-1f, 5f, SceneSet.CameWith));
+            Assert.Equal(0.1f, SceneSet.SwapAt(-1f, 0.1f, SceneSet.CameWith));
+            // One log after another, each at its own time.
+            Assert.Equal(10.2f, SceneSet.SwapAt(first, 10.2f, SceneSet.WentWith));
+        }
     }
 }

@@ -277,6 +277,12 @@ namespace ForestOverlay.Data
             return -1f;
         }
 
+        /// A repair throws a building's meshes away and puts new ones in their place in one moment, read over
+        /// several: what is found gone, or new, at t went or came at `lost`, the first of them, when that is
+        /// at most `within` ago. `lost` below 0: none did.
+        public static float SwapAt(float lost, float t, float within) { return lost >= 0f && t >= lost && t - lost <= within ? lost : t; }
+
+        public const float WentWith = 0.15f, CameWith = 0.3f;   // seconds after the first that went
         public const float EmptyFor = 1f;
         private const float LastsFor = 3f;   // a rock pit burnt on for 1.9 s
 
