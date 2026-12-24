@@ -1,0 +1,149 @@
+// Zt1: the live read of T-2010 (steps: ../T-2010.md). Compiled in the cloud against UnityEngine 5.6 and Harmony, not run.
+using System; using System.Collections; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Text;
+using HarmonyLib; using UnityEngine; using ForestOverlay.Game;
+
+public class Zt1 : MonoBehaviour {
+  const BindingFlags B = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+  const BindingFlags D = B | BindingFlags.DeclaredOnly;
+  static Zt1 me; static Harmony h; static bool armed; static volatile bool on; static Vector3 at; static int calls;
+  static FieldInfo loc, full, one, lent; static object farViews;
+  static bool timing; static float from; static readonly List<string> slow = new List<string>(); static float worst; static int frames;
+
+  static Type T(string n) { return GameBridge.FindGameType(n); }
+  static FieldInfo F(Type t, string n) { for (; t != null; t = t.BaseType) { FieldInfo f = t.GetField(n, D); if (f != null) return f; } return null; }
+  static object G(object o, string n) { if (o == null) return null; FieldInfo f = F(o.GetType(), n); return f != null ? f.GetValue(f.IsStatic ? null : o) : null; }
+  static Zt1 Me() { if (me == null) { me = new GameObject("Zt1").AddComponent<Zt1>(); DontDestroyOnLoad(me.gameObject); } return me; }
+  static string Path(Transform t) { string s = t.name; for (t = t.parent; t != null; t = t.parent) s = t.name + "/" + s; return s; }
+  static bool InScene(Component c) { return c != null && c.gameObject.scene.IsValid(); }
+  static float Flat(Vector3 v, float x, float z) { return Mathf.Sqrt((v.x - x) * (v.x - x) + (v.z - z) * (v.z - z)); }
+
+  // --- way A -------------------------------------------------------------------------
+  static void Pre(ref Vector3 __0) { if (on) { __0 = at; calls++; } }
+
+  // Arm(true) once per game start, then only watch replays: the scheduler works around the replay camera for as long
+  // as the plugin's far views are lent, and does one full cycle as they are given back. Arm(false) = as shipped.
+  public static string Arm(bool now) {
+    Me(); Type ws = T("WorkScheduler");
+    if (h == null) {
+      loc = F(T("PlayerCamLocation"), "PlayerLoc"); full = F(ws, "ShouldDoFullCycle");
+      Type fv = null; foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) if (fv == null) fv = a.GetType("ForestOverlay.Game.FarViews");
+      if (loc == null || full == null || fv == null) return "NOT ARMED, missing" + (loc == null ? " PlayerLoc" : "") + (full == null ? " ShouldDoFullCycle" : "") + (fv == null ? " FarViews (practice file)" : "");
+      one = F(fv, "_one"); lent = F(fv, "_lent");
+      Harmony mine = new Harmony("zt1"); int n = 0;
+      foreach (MethodInfo m in ws.GetMethods(D)) if (m.Name == "ProcessArea" && m.GetParameters().Length > 0 && m.GetParameters()[0].ParameterType == typeof(Vector3)) { mine.Patch(m, new HarmonyMethod(typeof(Zt1).GetMethod("Pre", B))); n++; }
+      if (n != 1) return "NOT ARMED, ProcessArea found " + n + " times";
+      h = mine;
+    }
+    if (!now) Off();
+    armed = now; return "armed " + now + ", at the camera " + on + ", areas handed over " + calls;
+  }
+
+  static void Off() { if (!on) return; on = false; full.SetValue(full.IsStatic ? null : (object)FindObjectOfType(full.DeclaringType), true); }
+
+  void LateUpdate() {
+    if (!armed) return;
+    farViews = one.GetValue(null);
+    if (farViews == null || !(bool)lent.GetValue(farViews)) { Off(); return; }
+    at = (Vector3)loc.GetValue(null); on = true;
+  }
+
+  // --- frames --------------------------------------------------------------------------
+  // Frames(true) ... Frames(false): the longest frame between, and each over 22 ms with its moment.
+  public static string Frames(bool now) {
+    Me();
+    if (now) { slow.Clear(); worst = 0; frames = 0; from = Time.realtimeSinceStartup; timing = true; return "timing"; }
+    timing = false; return "frames " + frames + ", longest " + (worst * 1000f).ToString("F1") + " ms, over 22 ms " + slow.Count + ": " + string.Join(" ", slow.ToArray());
+  }
+  void Update() {
+    if (!timing) return;
+    float d = Time.unscaledDeltaTime; frames++; if (frames < 3) return;   // the call's own frame
+    if (d > worst) worst = d;
+    if (d > .022f && slow.Count < 60) slow.Add((Time.realtimeSinceStartup - from).ToString("F2") + "s:" + (d * 1000f).ToString("F0"));
+  }
+
+  // --- what stands near a point ------------------------------------------------------------
+  // Every tree, bush, plant and rock of LOD_Base within r: which look it wears (High / Mid / Low / none). Trees apart, with their places.
+  public static string Looks(string file, float x, float z, float r) {
+    SortedDictionary<string, int> n = new SortedDictionary<string, int>(); StringBuilder s = new StringBuilder(); Type trees = T("LOD_Trees");
+    foreach (UnityEngine.Object o in FindObjectsOfType(T("LOD_Base"))) {
+      Component c = (Component)o; if (Flat(c.transform.position, x, z) > r) continue;
+      Transform look = G(o, "CurrentLodTransform") as Transform; string k = "none";
+      if (look != null) { k = look.name.IndexOf("High") >= 0 ? "high" : look.name.IndexOf("Mid") >= 0 ? "mid" : look.name.IndexOf("Low") >= 0 ? "low" : "other"; if (!look.gameObject.activeInHierarchy) k += "-off"; }
+      string kind = trees != null && trees.IsInstanceOfType(o) ? "tree" : o.GetType().Name; string key = kind + " " + k; int v; n.TryGetValue(key, out v); n[key] = v + 1;
+      s.Append(kind + "|" + c.name + "|" + c.transform.position.ToString("F1") + "|" + (look != null ? look.name : "-") + "|" + k + "|" + G(o, "currentLOD") + "\n");
+    }
+    File.WriteAllText(file, s.ToString()); string a = ""; foreach (KeyValuePair<string, int> q in n) a += q.Key + " " + q.Value + ", "; return a;
+  }
+
+  // --- what the toggles switch (scene data) ----------------------------------------------------
+  public static string Toggles(string file) {
+    SortedDictionary<string, int> n = new SortedDictionary<string, int>(); Dictionary<string, string> ex = new Dictionary<string, string>(); StringBuilder s = new StringBuilder(); int falls = 0, all = 0;
+    foreach (string name in new string[] { "LOD_GroupToggle", "LOD_GroupToggleMultiPoint", "LOD_SimpleToggle", "LOD_SimpleToggleGO" }) {
+      Type t = T(name); if (t == null) { s.Append("no type " + name + "\n"); continue; }
+      foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(t)) {
+        Component c = o as Component; if (!InScene(c) || o.GetType() != t) continue; all++;
+        List<object> list = new List<object>(); Gather(o, list, 0);
+        foreach (object x in list) {
+          GameObject g = x as GameObject; Component k = x as Component; if (g == null && k == null) continue;
+          string what = g != null ? "GameObject" : k.GetType().Name; Count(n, ex, name + " > " + what, c.transform);
+          Rigidbody rb = k as Rigidbody;
+          foreach (Rigidbody b in g != null ? g.GetComponentsInChildren<Rigidbody>(true) : rb != null ? new Rigidbody[] { rb } : new Rigidbody[0]) { bool f = b.useGravity && b.constraints != RigidbodyConstraints.FreezeAll; if (f) falls++; s.Append("body|" + Path(b.transform) + "|" + b.position.ToString("F1") + "|kinematic " + b.isKinematic + "|gravity " + b.useGravity + "|" + b.constraints + "|" + (g != null ? "in a switched object" : "itself") + "\n"); }
+          if (g != null) foreach (MonoBehaviour mb in g.GetComponentsInChildren<MonoBehaviour>(true)) if (mb != null) Count(n, ex, name + " > GameObject with " + mb.GetType().Name, c.transform);
+        }
+      }
+    }
+    foreach (KeyValuePair<string, int> q in n) s.Append(q.Value + "|" + q.Key + "|e.g. " + ex[q.Key] + "\n");
+    File.WriteAllText(file, s.ToString()); return "toggles " + all + ", kinds " + n.Count + ", bodies that could fall " + falls;
+  }
+  static void Count(SortedDictionary<string, int> n, Dictionary<string, string> ex, string k, Transform at_) { int v; n.TryGetValue(k, out v); n[k] = v + 1; if (v == 0) ex[k] = Path(at_); }
+  // Every Unity object in the toggle's own lists, one level of the game's own classes deep (_levels[].Components).
+  static void Gather(object o, List<object> into, int deep) {
+    for (Type t = o.GetType(); t != null && t != typeof(MonoBehaviour) && t != typeof(object); t = t.BaseType)
+      foreach (FieldInfo f in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)) {
+        IEnumerable l = f.GetValue(o) as IEnumerable; if (l == null || l is string || l is Transform) continue;
+        foreach (object x in l) { if (x == null) continue; if (x is UnityEngine.Object) into.Add(x); else if (deep < 2 && !x.GetType().IsPrimitive && x.GetType().Assembly == o.GetType().Assembly) Gather(x, into, deep + 1); }
+      }
+  }
+
+  // --- what a save holds --------------------------------------------------------------------------
+  // One line per number, switch, text and list in every script of the scene: S = marked SerializeThis, P = public and its
+  // object is stored (StoreInformation on it or above, class not DoNotSerializePublic), - = neither, listed for the
+  // counters asked about only. Bodies that can move and pickups come after. Freezes the game for seconds: not while timing.
+  public static string Saved(string file) {
+    StringBuilder s = new StringBuilder(); int n = 0; Type store = T("StoreInformation"), pick = T("PickUp");
+    Dictionary<Type, List<FieldInfo>> marked = new Dictionary<Type, List<FieldInfo>>(), open = new Dictionary<Type, List<FieldInfo>>();
+    string[] asked = { "RainCollector", "WaterSource", "AnimalSpawnZone", "animalController" };
+    foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(MonoBehaviour))) {
+      MonoBehaviour m = o as MonoBehaviour; if (m == null || !InScene(m)) continue; Type t = m.GetType(); if (t.Assembly == typeof(Zt1).Assembly || t.Assembly == typeof(GameBridge).Assembly) continue;
+      if (!marked.ContainsKey(t)) Sort(t, marked, open);
+      bool ask = Array.IndexOf(asked, t.Name) >= 0, stored = store != null && open[t].Count > 0 && Stored(m.transform, store);
+      if (marked[t].Count == 0 && !stored && !ask) continue;
+      string who = m.GetInstanceID() + "|" + Path(m.transform) + "|" + t.Name + "|";
+      foreach (FieldInfo f in marked[t]) Line(s, who, "S", f, m, ref n);
+      if (stored || ask) foreach (FieldInfo f in open[t]) Line(s, who, stored ? "P" : "-", f, m, ref n);
+      if (ask) s.Append(who + "-|enabled|" + m.enabled + "\n");
+    }
+    foreach (Rigidbody b in FindObjectsOfType<Rigidbody>()) if (!b.isKinematic && b.useGravity) s.Append(b.GetInstanceID() + "|" + Path(b.transform) + "|Rigidbody|-|place|" + b.position.ToString("F1") + "\n");
+    if (pick != null) foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(pick)) { Component c = o as Component; if (!InScene(c)) continue; bool a = On(o, "_positionHashSaving"), d = On(o, "_destroyIfAlreadyOwned"), e = On(o, "_hideIfAlreadyOwned"); if (a || d || e) s.Append(o.GetInstanceID() + "|" + Path(c.transform) + "|PickUp|-|" + (a ? "hash " : "") + (d ? "destroyIfOwned " : "") + (e ? "hideIfOwned" : "") + "|" + c.gameObject.activeInHierarchy + "\n"); }
+    File.WriteAllText(file, s.ToString()); return "values " + n;
+  }
+  static bool On(object o, string f) { object v = G(o, f); return v is bool && (bool)v; }
+  static bool Stored(Transform t, Type store) { for (; t != null; t = t.parent) if (t.GetComponent(store) != null) return true; return false; }
+  static bool Marked(object[] all, string name) { foreach (object a in all) if (a.GetType().Name.StartsWith(name)) return true; return false; }
+  static void Sort(Type t, Dictionary<Type, List<FieldInfo>> marked, Dictionary<Type, List<FieldInfo>> open) {
+    List<FieldInfo> m = new List<FieldInfo>(), p = new List<FieldInfo>(); bool hidden = Marked(t.GetCustomAttributes(true), "DoNotSerializePublic");
+    for (Type u = t; u != null && u != typeof(MonoBehaviour); u = u.BaseType) foreach (FieldInfo f in u.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)) {
+      Type k = f.FieldType; if (k.IsArray) k = k.GetElementType(); if (!k.IsPrimitive && !k.IsEnum && k != typeof(string) && k != typeof(Vector3) && !typeof(IList).IsAssignableFrom(k)) continue;
+      object[] a = f.GetCustomAttributes(true);
+      if (Marked(a, "SerializeThis")) m.Add(f); else if (f.IsPublic && !hidden && !Marked(a, "DoNotSerialize")) p.Add(f); else if (u.Name == "animalController" || u.Name == "AnimalSpawnZone") p.Add(f);
+    }
+    marked[t] = m; open[t] = p;
+  }
+  static void Line(StringBuilder s, string who, string how, FieldInfo f, object o, ref int n) {
+    object v; try { v = f.GetValue(o); } catch (Exception e) { v = e.GetType().Name; }
+    string x; IList l = v as IList;
+    if (l == null) x = v == null ? "null" : v is Vector3 ? ((Vector3)v).ToString("F2") : v.ToString().Replace('\n', ' ');
+    else { int hash = 17; for (int i = 0; i < l.Count; i++) hash = unchecked(hash * 31 + (l[i] == null ? 0 : l[i] is UnityEngine.Object ? ((UnityEngine.Object)l[i]).GetInstanceID() : l[i].GetHashCode())); x = "[" + l.Count + "] " + hash; }
+    s.Append(who + how + "|" + f.Name + "|" + x + "\n"); n++;
+  }
+}

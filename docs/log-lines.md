@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1865 log calls.
+347 prefixes from 1866 log calls.
 
 ## `ActionRecorder`
 
@@ -2567,6 +2567,7 @@ Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, Ru
 - warning `Replay sky: not all put back:<failed>`
 - info `Replay sky: the clock, the weather and the wind are the game's again.`
 - warning `Replay sky: the moon keeps its own strength, TheForestAtmosphere.MoonBrightness not found.`
+- warning `Replay sky: a replay's rain may fill the watcher's own rain collectors, not found:<missing>.`
 - warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
 

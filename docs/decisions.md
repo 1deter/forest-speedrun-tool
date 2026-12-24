@@ -3705,6 +3705,11 @@ finish counts as a new best.
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.
+- **A replay's rain fills nobody's collectors** (T-2150, I-1190, `Game/RainHold`):
+  the rain is the game's own, and a rain collector that sees it adds water that is
+  in the save. Both of its steps are skipped while the replay's sky is up, rather
+  than the water put back at the end: nothing is written, so a save made meanwhile
+  is right too, and its next check makes up for the time that passed.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 
