@@ -59,3 +59,5 @@ T-2328, T-2329's and T-2297's official halves; T-0816 steps 1 and 2; T-1588.md 4
 ## State
 Game and local site closed, `game-2` free, copy 2 has the Dev build of 238d8071e with both files, config, `categories.txt` and `runner.txt` as at the start of the run O work, slot 5 equal to `saves-backup-t70-start`, Steam running.
 Left in copy 2: `segments/e2e.txt` with the spot `e2e-vault`. **The registry's window size still 1920x1080, not 2560x1664.** This checkout still points at copy 2: `game-copy.py off` here before another takes it.
+`runner.txt` (shared with the main install) had grown since my start; I put my start copy back without first reading which addresses the extra lines named. One is run O's (5086); a line tester-1 got in the same half hour would be gone too.
+At the end the main install's game was running (tester-1's), with `Slot1.e2e-backup` in folder 0: not mine, not touched.
