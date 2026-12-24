@@ -31,3 +31,38 @@ Not done: by an axe, and the four pieces' `Renderer.enabled` before the break, a
 
 ## Paused 16:49 UTC for tester 1's smoke
 Game closed, `game-2` free. Left: T-1588.md 40, 41, 43, 42 by an axe; T-2310-in-game.md 2, 4; T-2153.md 3's rest, 8.
+
+## Second part, 16:58 to 17:03 UTC
+
+### T-1588.md 41, which script switches a wall: PARTLY (`y_41.py`, `y_41b.py`)
+| Building | Script | Border | Far look |
+|---|---|---|---|
+| Defensive wall (`WallDefensive`) | `LOD_GroupToggle` on its `WallChunk` | 100 m | one mesh `DW LOD`, stands there all the time, renderer off |
+| Log cabin | `LOD_GroupToggle` on `LodGroup` | 100 m | one mesh `Lod2`, the same (105 near meshes) |
+| Log holder | `LOD_GroupToggle` | not read | two levels |
+| Basic wall | **not read** | | the plot's nearest building was a log holder, and slot 5 has no wall at (646, -693) |
+
+`WallChunkLods` and `LOD_SimpleToggle` were found on none of the first three. Read at 6 and 90 m only, so the change itself was not seen.
+Not done: the food holder or mannequin on a raft broken while the raft stays.
+
+### T-1588.md 40: NOT TESTED YET, one thing to look at (`y_40.py`)
+The one try (log holder) took nothing off: the holder had no log in it (`Items` 0, the probe's `Use` put none in), so
+`forceRemoveItem` threw. It says nothing about step 40.
+**Seen in it, cause not known:** with the runner put 125 m from the holder, about 1.4 s later the run draws no holder mesh and the
+replay draws the holder's far mesh (`LogHolder_LOD2`), both times and also when jumped to backwards. At about 0.1 s they were alike.
+Not checked whether the game leaves the far mesh off there, or the list of drawn things missed it in the run.
+The cabin part of the script never ran.
+
+## Handover (stopped at the context cap, 17:04 UTC)
+- **Left:** T-1588.md 40; 41's basic wall and raft; 43; 42 by an axe and its `Renderer.enabled` readings; T-2310-in-game.md 2, 4;
+  T-2153.md 3's rest, 8.
+- **State:** my game closed, `game-2` free, no local site started, `runner.txt` not touched, nothing sent. The config file and
+  `segments/e2e.txt` are back as at the start; `categories.txt` unchanged; slot 5 equal to `saves-backup-t73-start` (that backup also
+  holds a `Slot1` which folder 0 did not have when this session began). The shared window size was neither read nor set.
+- Left in copy 2's `runs`: `e2e-blueprints-164744`, `e2e-blueprints-170132`, `s-82bcc808d1c3`.
+- **To go on:** in the old checkout (`great-lumiere-7e4fdf`) `game-copy.py off`, in the new one `game-copy.py use C:\ForestCopies\2 --slot 5`;
+  build the bridge there: `dotnet build tools/BridgeMcp -c Release -o tools/BridgeMcp/bin/cli` (`build-mcp.py` alone is not enough for the
+  scripts); put the checkout's name in `C:\ForestCopies\t73\tools\g.py` and `ins.py`; take the lock; `rel.py`, `sl.py` (its picture
+  is `C:\ForestCopies\t70\out\sl.jpg`). Then `y_run.sh <out name> <script>`: whole output to `C:\ForestCopies\t74\out`, only the end shown.
+- For step 40: fill the holder first (see `ItemHolder.Items`), then `SEL=holder FRESH=1` and `SEL=cabin FRESH=1`, about 70 s each.
+- The lab: `y_lab.py load`, then set `EndgameEntrance` and `LoadEndgame` active, `EnsureLoaded` again, `Area.OnEnter null` on the section.
