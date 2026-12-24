@@ -24,6 +24,12 @@ namespace ForestOverlay.Game
     // The game's worker may just then still judge one by the old place: a
     // second look a little later mends those far from the watcher.
     //
+    // A zone out of the watcher's reach that shows, or that the worker has marked
+    // to show, is hidden both times, changed or not: the game asks it again
+    // only once its cell is asked (Game/FarCells, after the second look),
+    // and until then it would write marks of its own into a save, or show
+    // with a new seed.
+    //
     // The sticks and rocks around trees hang on the pool, not on these
     // zones: Game/GreebleKeeper keeps them the same way.
     //
@@ -38,6 +44,9 @@ namespace ForestOverlay.Game
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const float LookAgain = 3f;      // game seconds until the second look
         private const float FarOff = 100f;       // metres: no zone the watcher can have taken from by then
+
+        private const float Step = 25f;          // metres between the places the watcher was at
+        private const float NotAsked = 300f;     // metres: past what the watcher sees of plants (165 and the zone's own size), within what the game asks round them (375)
 
         private struct Zones
         {
@@ -58,6 +67,7 @@ namespace ForestOverlay.Game
         private Func<object, byte[]> _states;
         private Action<object, byte[]> _setStates;
         private Func<object, bool> _shows;
+        private Func<object, bool> _next;        // the worker's word: to show
         private Action<object, bool> _setShows, _setNext;
         private Func<object, object> _zoneOf;    // a zone's data -> the zone standing for it, null while its scene is away
         private PropertyInfo _dataOf;
@@ -70,6 +80,8 @@ namespace ForestOverlay.Game
         private float _until;
         private int _back, _restores;
         private Vector3 _own;
+        private readonly List<Vector3> _been = new List<Vector3>();   // where the watcher was since the end: what they took there stays taken
+        private int _endedAt;
 
         public string Status { get; private set; }
 
@@ -101,7 +113,9 @@ namespace ForestOverlay.Game
                 _plants = Field(zone, "InstanceData");
                 _shows = FastField.Instance<bool>(shows);
                 _setShows = FastField.InstanceSetter<bool>(shows);
-                _setNext = FastField.InstanceSetter<bool>(Field(zone, "nextVisible"));
+                FieldInfo next = Field(zone, "nextVisible");
+                _next = next != null ? FastField.Instance<bool>(next) : null;
+                _setNext = FastField.InstanceSetter<bool>(next);
                 FieldInfo standsF = Field(data, "GZ");
                 PropertyInfo standsP = data != null && standsF == null ? data.GetProperty("GZ", Any) : null;
                 if (standsF != null) _zoneOf = FastField.Instance<object>(standsF);
@@ -133,8 +147,7 @@ namespace ForestOverlay.Game
 
         public void Uninstall()
         {
-            Return();
-            Finish();
+            Leave();
             _one = null;
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
@@ -175,6 +188,9 @@ namespace ForestOverlay.Game
             if (!_lent) return;
             _lent = false;
             _look(_own);   // the game's own script goes on from the next frame
+            _been.Clear();
+            _been.Add(_own);
+            _endedAt = Time.frameCount;
             if (GameLoading.Now || PlayerRef.AtTitleScreen || _loan == null)
             {
                 GreebleKeeper.Drop();
@@ -188,29 +204,41 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _loan.Count; i++)
             {
                 // Each by itself: one that fails must not keep the others from the save.
-                try { PutBack(i); }
+                try { PutBack(i, false); }
                 catch (Exception e) { Say(e); }
             }
             _log.LogInfo("Replay far views: " + _back + " of " + _loan.Count + " plant zone(s) put back as they were, and the sticks around " + trees + " tree(s).");
             _until = Time.time + LookAgain;
         }
 
+        /// Nothing of a replay is kept any longer: no Tick may come after this.
+        public void Leave()
+        {
+            Return();
+            Finish();
+        }
+
+        // Kept, and the world is still the one it was kept from.
+        private bool Fresh { get { return _loan != null && Time.time < _until && ReplayEnemies.Restores == _restores && !GameLoading.Now; } }
+
         /// Every frame, a replay or not: the second look.
         public void Tick()
         {
-            if (_lent || _loan == null || Time.time < _until) return;
+            if (_lent || _loan == null) return;
+            // From the second frame on they stand where the replay's end put them back, the start's place is not theirs.
+            if (Time.frameCount > _endedAt + 1)
+            {
+                Vector3 at = _place();
+                if (_endedAt >= 0) { _been.Clear(); _endedAt = -2; }
+                if (_been.Count == 0 || (_been[_been.Count - 1] - at).sqrMagnitude > Step * Step) _been.Add(at);
+            }
+            if (Time.time < _until) return;
             if (ReplayEnemies.Restores == _restores && !GameLoading.Now && !PlayerRef.AtTitleScreen)
             {
-                Vector3 here = _place();
                 _back = 0;
                 try
                 {
-                    for (int i = 0; i < _loan.Count; i++)
-                    {
-                        object data = DataAt(i);
-                        Component zone = data != null ? _zoneOf(data) as Component : null;
-                        if (zone != null && (zone.transform.position - here).sqrMagnitude > FarOff * FarOff) PutBack(i);
-                    }
+                    for (int i = 0; i < _loan.Count; i++) PutBack(i, true);
                 }
                 catch (Exception e) { Say(e); }
                 if (_back > 0) _log.LogInfo("Replay far views: " + _back + " far plant zone(s) put back on the second look.");
@@ -310,26 +338,47 @@ namespace ForestOverlay.Game
             return all;
         }
 
+        // From every place the watcher was at since the replay's end.
+        private bool IsFar(Component zone, float than)
+        {
+            if (zone == null) return false;
+            Vector3 p = zone.transform.position;
+            for (int i = 0; i < _been.Count; i++) if ((p - _been[i]).sqrMagnitude <= than * than) return false;
+            return true;
+        }
+
         // One that shows goes too; the game shows it again where the watcher is near.
-        private void PutBack(int at)
+        private void PutBack(int at, bool second)
         {
             object data = DataAt(at);
-            if (data == null || !_loan.Returns(at, _seed(data), _states(data))) return;
+            if (data == null) return;
             Component zone = _zoneOf(data) as Component;
-            _back++;
+            bool shows = zone != null && _shows(zone), wakes = zone != null && !shows && _next != null && _next(zone);
+            if (second && !IsFar(zone, FarOff)) return;
+            bool hide = (shows || wakes) && IsFar(zone, NotAsked);
+            if (_loan.Unread(at))
+            {
+                // In view all the time, as by a start the watcher has left again: what it writes as it hides is what they took there.
+                if (second && hide) Hide(zone, shows);
+                return;
+            }
+            bool changed = _loan.Returns(at, _seed(data), _states(data));
+            if (!changed && !hide) return;
+            if (changed) _back++;
             if (zone != null)
             {
-                bool shows = _shows(zone);
-                _despawn.Invoke(zone, null);
-                if (shows)
-                {
-                    _setShows(zone, false);
-                    if (_setNext != null) _setNext(zone, false);
-                }
+                Hide(zone, shows);
                 _plants.SetValue(zone, Copy(_loan.Plants(at) as Array));   // null: made anew from the bytes as it shows
             }
             _setSeed(data, _loan.Seed(at));
             _setStates(data, _loan.States(at));
+        }
+
+        private void Hide(Component zone, bool shows)
+        {
+            _despawn.Invoke(zone, null);
+            if (shows) _setShows(zone, false);
+            if (_setNext != null) _setNext(zone, false);
         }
 
         // --- the game's own moments --------------------------------------------------------
@@ -353,7 +402,7 @@ namespace ForestOverlay.Game
         private static void Saving(object __instance)
         {
             FarViews f = _one;
-            if (f == null || !f._lent || f._loan == null) return;
+            if (f == null || f._loan == null || !f._lent && !f.Fresh) return;
             try
             {
                 int set = 0;
@@ -365,6 +414,8 @@ namespace ForestOverlay.Game
                         object data = all.GetValue(i);
                         int at = f._managers[m].First + i;
                         if (data == null) continue;
+                        // After the replay, until the second look: the far ones alone, near ones are the watcher's again.
+                        if (!f._lent && (f._loan.Unread(at) || !f.IsFar(f._zoneOf(data) as Component, FarOff))) continue;
                         // In view since the replay began: these marks are what was taken before it.
                         if (f._loan.Unread(at)) f._loan.Read(at, f._seed(data), f.StatesOf(data), null);   // its own list doesn't know them yet: made anew
                         if (!f._loan.Writes(at, f._seed(data), f._states(data))) continue;
@@ -373,7 +424,7 @@ namespace ForestOverlay.Game
                         set++;
                     }
                 }
-                f._log.LogInfo("Replay far views: a save during a replay, " + set + " plant zone(s) written as they were before it.");
+                f._log.LogInfo("Replay far views: a save during or right after a replay, " + set + " plant zone(s) written as they were before it.");
             }
             catch (Exception e) { f.Say(e); }
         }

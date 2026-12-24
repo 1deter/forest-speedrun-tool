@@ -3760,7 +3760,14 @@ finish counts as a new best.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
-  136 ms), so loose stones and what follows the body beyond about 480 m stay out.
+  136 ms), so loose stones on open ground stay out. Two more scripts go by the body and are
+  handed the camera's place as well (T-2010, `Game/FarCells`, same switch): which cells are
+  asked for plants, rocks and trees at all (from 480 m on there were none), and how far large
+  trees are drawn (from about 400 m on there were none). After the replay the places it went
+  through are asked again bit by bit, every other frame, never the whole map at once: that
+  was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
+  That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
+  so asking them again changes nothing of the save.
   The plant zones' seeds and taken plants are in the watcher's save: they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one
@@ -3781,7 +3788,9 @@ finish counts as a new best.
   moment has that moved along each frame, and what comes by an Invoke is put off by as
   long as the replay took (`Game/StandStill`, `Data/LateCalls`: how long an Invoke still
   has can't be asked). Which food, effigies and spawners there are is noted as the game
-  wakes them, so WATCH searches nothing (T-2154: three searches were 27 ms). Not held: the runner's own values (put back otherwise), a trap
+  wakes them, so WATCH searches nothing (T-2154: three searches were 27 ms). After a
+  replay that restored a start, the bag given back is the watcher's own: its meat turns as
+  long after ESC as it had left at WATCH (T-2290, `Game/MeatClock`). Not held: the runner's own values (put back otherwise), a trap
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
