@@ -117,6 +117,7 @@ namespace ForestOverlay.Game
             Camera.onPreCull += BeforeCull;
             Camera.onPostRender += AfterDraw;
             Sweep();
+            Flames();
             return _held.Count + " not drawn during the replay";
         }
 
@@ -128,9 +129,8 @@ namespace ForestOverlay.Game
             // hidden for never said it had drawn: it is not waited for again.
             if (_off.Count > 0 && _by != null) _silent.Add(_by.GetInstanceID());
             PutBack();
-            Flames();
-            if (Time.unscaledTime < _nextSweep) return;
-            Sweep();
+            if (Time.unscaledTime >= _nextSweep) Sweep();
+            Flames();   // after the sweep: an animal first seen burning has its flame held at once
         }
 
         /// The replay is over (its end, a restore under it, the title): drawn again from the
