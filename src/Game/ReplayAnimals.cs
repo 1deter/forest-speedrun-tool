@@ -38,6 +38,11 @@ namespace ForestOverlay.Game
     // blend "nothing of mine, all of what is there", no depth write; it
     // has no shadow pass, so no shadow either.
     // They still move, sound and collide: not covered.
+    // A hidden animal that burns: the game's flame is an object of its own
+    // (no child of the animal; PC 2026-12-24 on v0.24.510, I-1245: the
+    // flames stayed in the air), so each hidden animal's fire markers are
+    // asked every frame for their live flame, which is hidden the same way
+    // until the game destroys it.
     //
     // Which animals: Game/ActorReader.LiveAnimals (the creatures pool's
     // animals, fish and sharks; the birds; the geese), asked twice a
@@ -53,6 +58,8 @@ namespace ForestOverlay.Game
             public GameObject Root;
             public Renderer[] Parts;     // every renderer under it, read once (inactive children too)
             public Material[][] Own;     // each one's own materials, as last read
+            public Component[] Fires;    // its fire markers (null: none, or a flame itself)
+            public GameObject[] Flame;   // a marker: the flame of the game's that is held already
         }
 
         private struct Swapped
@@ -110,6 +117,7 @@ namespace ForestOverlay.Game
             Camera.onPreCull += BeforeCull;
             Camera.onPostRender += AfterDraw;
             Sweep();
+            Flames();
             return _held.Count + " not drawn during the replay";
         }
 
@@ -121,8 +129,8 @@ namespace ForestOverlay.Game
             // hidden for never said it had drawn: it is not waited for again.
             if (_off.Count > 0 && _by != null) _silent.Add(_by.GetInstanceID());
             PutBack();
-            if (Time.unscaledTime < _nextSweep) return;
-            Sweep();
+            if (Time.unscaledTime >= _nextSweep) Sweep();
+            Flames();   // after the sweep: an animal first seen burning has its flame held at once
         }
 
         /// The replay is over (its end, a restore under it, the title): drawn again from the
@@ -138,6 +146,32 @@ namespace ForestOverlay.Game
             _held.Clear();
             _live.Clear();
             return n;
+        }
+
+        // The flames the game has lit on a hidden animal since the last frame: held like an
+        // animal of their own. A field read a fire marker of each hidden animal, every frame.
+        private static void Flames()
+        {
+            try
+            {
+                for (int i = _held.Count - 1; i >= 0; i--)   // backwards: what is added here has no markers
+                {
+                    One a = _held[i];
+                    if (a.Fires == null || a.Root == null) continue;
+                    for (int k = 0; k < a.Fires.Length; k++)
+                    {
+                        GameObject flame = ActorFire.FlameOf(a.Fires[k]);
+                        if (flame == null || ReferenceEquals(flame, a.Flame[k])) continue;
+                        a.Flame[k] = flame;
+                        One f = new One();
+                        f.Root = flame;
+                        f.Parts = flame.GetComponentsInChildren<Renderer>(true);
+                        f.Own = new Material[f.Parts.Length][];
+                        _held.Add(f);
+                    }
+                }
+            }
+            catch (Exception) { }
         }
 
         private static void Sweep()
@@ -157,6 +191,8 @@ namespace ForestOverlay.Game
                     had.Root = go;
                     had.Parts = go.GetComponentsInChildren<Renderer>(true);
                     had.Own = new Material[had.Parts.Length][];
+                    had.Fires = ActorFire.Spawners(go, null);
+                    if (had.Fires != null) had.Flame = new GameObject[had.Fires.Length];
                     _held.Add(had);
                 }
             }
