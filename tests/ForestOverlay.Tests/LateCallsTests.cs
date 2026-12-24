@@ -112,12 +112,13 @@ namespace ForestOverlay.Tests
             object steak = new object();
             float again;
             late.Begin(10f);
-            Assert.False(late.Waits(steak));
+            Assert.False(late.Waits(steak, "CookMe"));
             late.Comes(steak, "CookMe", 12f, out again);
-            Assert.True(late.Waits(steak));
-            Assert.False(late.Waits(new object()));
+            Assert.True(late.Waits(steak, "CookMe"));
+            Assert.False(late.Waits(steak, "OverCooked"));
+            Assert.False(late.Waits(new object(), "CookMe"));
             late.End();
-            Assert.False(late.Waits(steak));
+            Assert.False(late.Waits(steak, "CookMe"));
         }
 
         [Fact]
