@@ -56,6 +56,35 @@ namespace ForestOverlay.Tests
             return CommandRunner.Run(line, Make, wipes, o);
         }
 
+        [Fact]
+        public void AListThatChangesByItselfIsReadAgain()
+        {
+            List<string> online = new List<string>();
+            CommandDef def = new CommandDef { Name = "get", Wipes = "Gone", Args = w => new List<CommandArg> { CommandArg.Words("spot", online.ToArray(), null) }, Run = a => CommandOutcome.Quiet };
+            CommandSession s = new CommandSession(() => new CommandReader(new List<CommandDef> { def }, null));
+            s.Refresh();   // never opened: nothing to read
+            s.Open();
+            Typed(s, "get ");
+            Assert.Empty(s.Rows);
+            online.Add("Labskip"); online.Add("Sinkhole");
+            s.Refresh();
+            Assert.Equal(new[] { "Labskip", "Sinkhole" }, s.Rows.Select(r => r.Label));
+            Assert.Equal("get ", s.Edit.Text);
+
+            s.Move(1);   // the runner is on a row: it stays the one Enter takes
+            online.Insert(0, "Aaa");
+            s.Refresh();
+            Assert.Equal("Labskip", s.Rows[s.Sel].Label);
+
+            s.Open();
+            Typed(s, "get labskip");
+            Assert.Null(s.Enter());
+            Assert.Equal("ENTER again", s.HintRight);
+            s.Refresh();
+            Assert.Equal("ENTER again", s.HintRight);
+            Assert.Equal("get Labskip", s.Enter().Trim(), true);
+        }
+
         // --- reading --------------------------------------------------------------------------
 
         [Fact]

@@ -43,6 +43,7 @@ namespace ForestOverlay.Modules
                 Args = delegate { return new List<CommandArg> { new CommandArg("spot", ArgKind.Pick) { Optional = true, Hint = "Blank: the spot you are on", Values = TimedSpotNames } }; },
                 Run = WatchBest,
             });
+            DeclareOnlineCommands(set);
             set.AddFound(this, 10, delegate(string q) { return CommandReader.FoundRows("spot", false, q, SpotNames(), 3); });
         }
 

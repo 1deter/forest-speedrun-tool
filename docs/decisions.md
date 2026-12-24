@@ -4160,7 +4160,7 @@ built for now". So it is in before 1.0.
   interface"**, for "quickly achieving things without navigating the UI" (the
   author, 2026-12-24). T-2192 lists what the tool does against what can be
   typed (tasks/notes/T-2192.md) and adds the first part; what needs a choice
-  is in the inbox, I-1253 to I-1257.
+  is in the inbox, I-1253 and I-1257.
 
 The thread's own calls where the mock left it open, his to change:
 
@@ -4193,6 +4193,12 @@ The thread's own calls where the mock left it open, his to change:
 - `run <category> [difficulty] [plane spawn]` (T-2194): the two its page has,
   in either order; left out, each is what the page has picked. What is typed
   becomes the page's pick, as a click there does.
+- `downloadspot`, `sendspot`, `removespot` and `deleteonline` (T-2195) are the
+  Practice page's DOWNLOAD, On the site, REMOVE and DELETE ONLINE. The last
+  three ask for Enter twice, and so never run from a key: sending too, though
+  the page's tick sends at once, as a typed line can be a slip. Two spots of one name have their id behind it.
+  The website's list is asked for when one of these is typed, not when the
+  line opens.
 - `goto` knows the runner's spots and the twelve crash sites. The mock's
   "East" and "North" hints are left out: the game's axes are not those.
 - A click on a row takes it, as Tab does; a click beside the bar closes it.

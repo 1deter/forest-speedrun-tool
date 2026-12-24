@@ -98,6 +98,7 @@ namespace ForestOverlay.Modules
                 if (window && !_windowWas) { TogglePanel(); return; }
                 _windowWas = window;
                 Host.Hotkeys.HoldTyping();
+                if (_valuesSeen != Ctx.Commands.ValuesVersion) { _valuesSeen = Ctx.Commands.ValuesVersion; _s.Refresh(); }
                 MenuRows.NoteEscUsed();   // the game reads an Esc a frame later; it is this line's
             }
             if (_run != null)
@@ -112,6 +113,7 @@ namespace ForestOverlay.Modules
             if (_helpFor != null) ShowHelp();
         }
 
+        private int _valuesSeen;
         private readonly List<string> _pressed = new List<string>();
 
         // --- running a line -------------------------------------------------------------------

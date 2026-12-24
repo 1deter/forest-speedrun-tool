@@ -359,6 +359,7 @@ namespace ForestOverlay.Modules
             UpdatePreview();
             TickEdit();
             TickOnline();
+            TickOnlineCommands();
 
             if (_regroupAt > 0f && Time.realtimeSinceStartup >= _regroupAt)
             {
@@ -2791,8 +2792,16 @@ namespace ForestOverlay.Modules
         /// own (named, as an export does) for the website.
         private void UploadSaved(Segment s)
         {
+            string said;
+            UploadSaved(s, out said);
+            _shareStatus.text = said;
+        }
+
+        /// False: nothing was queued, `said` is why.
+        private bool UploadSaved(Segment s, out string said)
+        {
             FlushAutosave();
-            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return; }
+            if (_unsaved.Contains(s) || !s.IsValid) { said = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return false; }
             string id, name;
             OwnRunner(out id, out name);
             string previous = PreviousRunner();
@@ -2802,12 +2811,14 @@ namespace ForestOverlay.Modules
                 if (AttemptOwners.IsOwn(AttemptOwners.RunnerIdOf(texts[i]), id, previous))
                     mine.Add(AttemptFormat.WithRunner(AttemptOwners.Restamp(texts[i], previous, id), id, name));
             _shareFor = s; _shareForId = s.Id;
-            string said = _upload.EnqueueSavedFor(s, mine);
-            _shareStatus.text = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            said = _upload.EnqueueSavedFor(s, mine);
+            said = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            _shareStatus.text = said;
             _sitePending = _upload.PendingFor(s.Id);
-            _shareQueued = _sitePending > 0 ? _shareStatus.text : null;   // a refusal queued nothing and stays
+            _shareQueued = _sitePending > 0 ? said : null;   // a refusal queued nothing and stays
             _siteNext = 0f;
             _siteCountNext = 0f;
+            return s.IsTimed && mine.Count > 0;
         }
 
         private const string DeleteSitePrompt = "The spot and all its runs there. The local spot stays.";
