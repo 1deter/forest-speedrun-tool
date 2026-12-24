@@ -836,23 +836,27 @@ namespace ForestOverlay.Game
         public static void Met(Transform root, float from, bool stood)
         {
             if (!Recording) return;
-            for (int i = 0; i < FireKinds.Count; i++)
+            try
             {
-                PartKind kind = FireKinds[i];
-                Component[] all = root.GetComponentsInChildren(kind.Type, true);
-                for (int k = 0; k < all.Length; k++)
+                for (int i = 0; i < FireKinds.Count; i++)
                 {
-                    PartTable.Objects(all[k], kind.Burns, Objects);
-                    bool burns = false;
-                    for (int n = 0; n < Objects.Count && !burns; n++) burns = Objects[n] != null && Objects[n].activeInHierarchy;
-                    if (!burns) continue;
-                    int had = Now.Count;
-                    Began(all[k], kind);
-                    if (Now.Count == had) continue;   // its call was heard, or there is no room
-                    Now[had].Burnt = from;
-                    Now[had].Stood = stood;
+                    PartKind kind = FireKinds[i];
+                    Component[] all = root.GetComponentsInChildren(kind.Type, true);
+                    for (int k = 0; k < all.Length; k++)
+                    {
+                        PartTable.Objects(all[k], kind.Burns, Objects);
+                        bool burns = false;
+                        for (int n = 0; n < Objects.Count && !burns; n++) burns = Objects[n] != null && Objects[n].activeInHierarchy;
+                        if (!burns) continue;
+                        int had = Now.Count;
+                        Began(all[k], kind);
+                        if (Now.Count == had) continue;   // its call was heard, or there is no room
+                        Now[had].Burnt = from;
+                        Now[had].Stood = stood;
+                    }
                 }
             }
+            catch (Exception e) { Say(e); }
         }
 
         private static bool Followed(Transform root)

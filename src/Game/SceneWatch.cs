@@ -704,7 +704,8 @@ namespace ForestOverlay.Game
                 n.Hot = t + HotFor;
             }
             n.Listed = Below.Count;
-            if (first && !IsBlueprint(n.Root.name)) PartWatch.Met(n.Root, n.Kept.From, !n.Kept.New);
+            // On a raft under way it is met elsewhere than where it was as the run began.
+            if (first && !IsBlueprint(n.Root.name)) PartWatch.Met(n.Root, n.Kept.From, !n.Kept.New && (n.Root.position - n.Kept.P).sqrMagnitude < 0.01f);
             n.Known = true;
             n.Kept.Whole |= n.Waiting == 0;
             Levels.Clear();
