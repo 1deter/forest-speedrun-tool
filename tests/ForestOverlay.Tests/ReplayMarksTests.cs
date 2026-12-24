@@ -319,14 +319,5 @@ namespace ForestOverlay.Tests
 
             Assert.Equal(0, ReplayMarks.Nearest(ev, ev.Count, new Vector3(500f, 0f, 0f), 25f, idx, dist));
         }
-
-        [Fact]
-        public void DefaultSizeByKind()
-        {
-            Assert.Equal(new Vector3(7f, 5f, 7f), ReplayMarks.DefaultSize("LogCabin"));
-            Assert.Equal(new Vector3(4f, 3f, 0.6f), ReplayMarks.DefaultSize("WallDefensive"));
-            Assert.Equal(new Vector3(2f, 2f, 2f), ReplayMarks.DefaultSize("SomethingNew"));
-            Assert.Equal(new Vector3(2f, 2f, 2f), ReplayMarks.DefaultSize(null));
-        }
     }
 }

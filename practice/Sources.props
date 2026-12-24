@@ -78,7 +78,6 @@
     <PracticeSources Include="$(RepoRoot)src/Game/BossHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BreakableKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BuildMode.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/BuildWatch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ColdReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ElevatorKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ElevatorRides.cs" />
@@ -103,7 +102,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerBodyHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerKeep.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/MeatClock.cs" />
-    <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PieceMeshes.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />

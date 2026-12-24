@@ -95,7 +95,7 @@ namespace ForestOverlay.Game
         public static bool PauseOpen;
         public static int PauseToggles;
 
-        /// The game's name of a structure just finished -> its blueprint's (Game/BuildWatch, practice file).
+        /// The game's name of a structure just finished -> its blueprint's (Game/BuildWatch).
         public static Func<string, string> FinishedName;
 
         /// Time.unscaledTime until which a ride may still be changing.

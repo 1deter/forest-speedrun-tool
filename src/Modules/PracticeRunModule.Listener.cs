@@ -159,7 +159,7 @@ namespace ForestOverlay.Modules
         void IRunTimerListener.AttemptsChanged() { }
 
 
-        void IRunTimerListener.Started() { ReplayRunStarted(); }
+        void IRunTimerListener.Started() { }
 
         void IRunTimerListener.Split(int row) { OnCheckpointSplit(row); }
 

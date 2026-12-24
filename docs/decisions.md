@@ -3384,8 +3384,16 @@ stood, walked and ran. Build choices of the thread, open to change:
   2026-12-11; T-1690). The run file does it for every timed run, practice for its own
   recordings only (`Game/EventMarker`, one per recorder). Build choices: no switch, as
   spot runs never had one; the list of actions and the first reading come before the
-  clock starts, by T-1691's rule. With the run file alone a finished dock is marked
-  as Stairs, the game's own word (its blueprint's name is the practice file's, `Game/BuildWatch`).
+  clock starts, by T-1691's rule.
+- **An official run records the box of each blueprint placed and building finished**
+  (`b|` lines), so the website's maps show them (coordinator, 2026-12-24, reading the
+  author's words above as covering it; T-2328). `Game/BuildWatch` moved into the run file, once for
+  the timer's run and a recording. Not worked out by the site from the replay's meshes
+  (`nt|`, `nm|` lines): those keep a mesh's size but not where its middle is, so a box would stand
+  beside its building. It also gives an official run's ghost its buildings, and a finished
+  dock its own name instead of the game's Stairs. Runs made before have no boxes. To
+  hold T-1691's limit the logs of a wall or floor are read some a frame; a run's last
+  lines say what the dearest frame cost.
 
 - **A mark is recorded in the game's words and shown in the player's** (project
   thread, 2026-12-24, T-2310; the bar said "Crafted axecrafted"): `RunAudit.Say`, at every
