@@ -2228,6 +2228,19 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   long the freeze can outlast the animation and run into time the player can
   move. It stays off in runs until the moderators have decided; the numbers
   for them: tasks/notes/T-1712-control.md.
+  Measured 2026-12-24 (v0.24.502 Dev, Cave 5 door, seconds from *Take* to
+  control, median of 5; the run timer shows the same):
+
+  | | The game's own | As shipped (T-1713, T-2090) | No clean-up (T-1712) |
+  |---|---|---|---|
+  | New game, no save loaded since the start | 6.100 | 6.069 | 6.036 |
+  | A save loaded once | 6.032 | 6.034 | 6.035 |
+  | Leaked, 9 full loads, freezes of about 1.5 s | 6.035 | 6.039 | 6.037 |
+
+  Only the first row is a real difference. Worked out, not measured: in a
+  leaked game control comes later from about 2.2 s a freeze with the game's
+  own two, 4.4 s as shipped. No switch for official runs alone is built (the
+  author: a hundredth per machine is no problem).
   The held map's fade without garbage (T-1711) ships on: it only makes no
   garbage, like the ocean's and the terrain's, and what is drawn is the
   same.
