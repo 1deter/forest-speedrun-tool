@@ -943,12 +943,13 @@ namespace ForestOverlay.Game
         {
             Thing n = one.In;
             if (one.Look < 0) return t;           // nobody saw it go
-            if (SceneSet.SwapAt(n.LostT, t, SceneSet.WentWith) == t)
+            float at = SceneSet.WentAt(n.LostT, Mathf.Max(one.ReadT, one.KeyT), t);
+            if (at == t)
             {
                 n.LostT = t;
                 n.ListNext = 0f;
             }
-            return Mathf.Max(n.LostT, one.KeyT);
+            return at;
         }
 
         // True when something of it changed.

@@ -402,14 +402,29 @@ namespace ForestOverlay.Tests
         {
             // 237 logs thrown away and put up again, a hundred of the new ones found at a reading (I-1191).
             const float first = 10f, tick = 1f / 30f;
-            Assert.Equal(first, SceneSet.SwapAt(first, first + tick, SceneSet.WentWith));          // the last of the old ones
+            Assert.Equal(first, SceneSet.WentAt(first, first - tick, first + 20 * tick));   // the last of the old ones, read late on a raft that sails
             for (int i = 1; i <= 8; i++) Assert.Equal(first, SceneSet.SwapAt(first, first + i * tick, SceneSet.CameWith));
             // A log put in later, or with none gone before: as it is found.
             Assert.Equal(11f, SceneSet.SwapAt(first, 11f, SceneSet.CameWith));
             Assert.Equal(5f, SceneSet.SwapAt(-1f, 5f, SceneSet.CameWith));
             Assert.Equal(0.1f, SceneSet.SwapAt(-1f, 0.1f, SceneSet.CameWith));
-            // One log after another, each at its own time.
-            Assert.Equal(10.2f, SceneSet.SwapAt(first, 10.2f, SceneSet.WentWith));
+            Assert.Equal(10.03f, SceneSet.WentAt(first, first, 10.03f));   // still there as the first was gone
+            // One log after another, seen in between: each at its own time.
+            Assert.Equal(10.1f, SceneSet.WentAt(first, 10.07f, 10.1f));
+            Assert.Equal(20f, SceneSet.WentAt(first, 9f, 20f));
+
+            // The swap through the set: gone and there again at the same time, with later keys written before it.
+            SceneSet s = new SceneSet();
+            int mesh = s.Mesh("log", 10, new Vector3(1f, 1f, 1f)), look = s.Look(new[] { "m" }, 0, 1, true);
+            s.Begin("CabinBuilt", 0f, false, Vector3.zero, Turn.None);
+            int old = s.Piece(0, mesh, -1, 0), other = s.Piece(0, mesh, -1, 0), now = s.Piece(0, mesh, -1, 0);
+            Assert.True(s.Key(new SceneKey { T = 0f, Piece = old, Look = look }) && s.Key(new SceneKey { T = 10.2f, Piece = other, Look = look }) &&
+                        s.Key(new SceneKey { T = first, Piece = old, Look = -1 }) && s.Key(new SceneKey { T = first, Piece = now, Look = look }));
+            int[] start, order;
+            s.ByPiece(out start, out order);
+            Assert.Equal(-1, s.Keys[order[start[old + 1] - 1]].Look);
+            Assert.Equal(s.Keys[order[start[old + 1] - 1]].T, s.Keys[order[start[now]]].T);
+            Assert.False(s.Found(s.Keys[order[start[now]]]));
         }
     }
 }
