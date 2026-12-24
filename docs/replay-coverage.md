@@ -152,6 +152,7 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 | The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1296, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |
+| The watcher's own live animals are not drawn where the run recorded animals (T-2331, not seen in game yet), but are still heard and can be bumped into | *Enemies* |
 | The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |
 
 ## The check at the end
