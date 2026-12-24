@@ -2943,10 +2943,16 @@ his to overturn.
     gets no line). The copy's flame loops, so the prefab's own length
     (11.4 s) no longer ends it or starts it anew; it stops making
     particles one fade (its `startLifetime`, else 3.4 s) before the
-    recorded end and is destroyed at the end. A flame made in the middle
-    of a burn, on a dead body, or while the replay is paused is worked
-    out at once (`Simulate`), so a jump while paused shows it and the
-    swap to the body has no gap. A body's flame keeps its own size: the
+    recorded end (emission off, never `Stop`, so it can be worked out
+    and played on) and is destroyed at the end. A flame made in the
+    middle of a burn or on a dead body, and every flame whenever the
+    replay's time did not just play on (a jump, a drag, a step while
+    paused: back in time, more than 0.25 s on, or any change at time
+    scale 0), is worked out anew for that moment (`Simulate`: up to 5 s
+    of burning, then its quiet time), so a paused jump shows it, the
+    swap to the body has no gap, and going back out of a fade gives the
+    full flame. A copy that is released loses its flames. A burning
+    body is read ten times a second however far and still. A body's flame keeps its own size: the
     bone's is taken out again (1.21 against 1.10). Runs of v0.24.504
     have marks by the object: their flames still end late.
   - Every copy lost its animator: `layerCount` reads 0 under the inactive
