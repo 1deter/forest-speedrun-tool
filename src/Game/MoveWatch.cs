@@ -99,6 +99,24 @@ namespace ForestOverlay.Game
         private static Vector3 _caveFrom;
         private static float _caveAt;
 
+        // The walk through a cave entrance under way, in or out (null = none), and the animator's
+        // layer weights as it began: for the practice file, which ends it before it moves the
+        // player (Game/CaveDoorWalk, I-1170). Kept whether or not a detector listens.
+        private static object _caveWalk;
+        private static readonly float[] _caveWeights = new float[5];
+
+        /// The entrance's coroutine that has the player, or null.
+        public static object CaveWalk { get { return _caveWalk; } }
+        /// The weight of the player's animator layer 0 to 4 as that walk began.
+        public static float CaveWeight(int layer) { return _caveWeights[layer]; }
+
+        /// The walk is ended by the overlay: its let-go is not one to judge.
+        public static void DropCaveWalk()
+        {
+            _caveWalk = null;
+            _caveActive = false;
+        }
+
         public static void Install(ManualLogSource log, string harmonyId)
         {
             _log = log;
@@ -253,12 +271,20 @@ namespace ForestOverlay.Game
         private static void CavePrefix(object __instance, out int __state)
         {
             __state = -1;
-            try { __state = (int)_cavePc.GetValue(__instance); }
+            try
+            {
+                __state = (int)_cavePc.GetValue(__instance);
+                if (__state != 0) return;
+                Animator an = AnimReader.PlayerAnimator();
+                for (int i = 0; i < _caveWeights.Length; i++) _caveWeights[i] = an != null && i < an.layerCount ? an.GetLayerWeight(i) : 0f;
+            }
             catch (Exception) { }
         }
 
         private static void CavePostfix(object __instance, bool __result, int __state)
         {
+            if (__state == 0 && __result) _caveWalk = __instance;
+            else if (!__result && ReferenceEquals(_caveWalk, __instance)) _caveWalk = null;
             try
             {
                 Transform t = _lpTransform != null ? _lpTransform.GetValue(null) as Transform : null;

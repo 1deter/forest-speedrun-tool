@@ -77,6 +77,26 @@ namespace ForestOverlay.Modules
             return which.Length > 0 ? which + ", " + state : state;
         }
 
+        /// A WATCH pressed while a cave door walks the runner through: the walk is ended and they
+        /// stand where it began, on that side's cave state (I-1170). Nothing when none is on.
+        public void BackToDoor()
+        {
+            Vector3 at;
+            Quaternion rot;
+            bool goingIn;
+            if (!CaveDoorWalk.From(out at, out rot, out goingIn)) return;
+            string note = CaveDoorWalk.End(Ctx.Bridge);
+            CaveState side = CaveState.BeforeDoor(goingIn, WorldEvents.LastCaveId);
+            string state = Ctx.Bridge.SetCurrentCave(side.Cave);   // the number first, as SwitchCave
+            if (Ctx.Bridge.IsInCaves() != side.InCave) state += (state.Length > 0 ? ", " : "") + Ctx.Bridge.ForceCaveState(side.InCave);
+            string area = _areas.ForTeleport(at);
+            if (area.Length > 0) state += (state.Length > 0 ? ", " : "") + area;
+            Ctx.Player.MoveTo(at, Quaternion.Euler(0f, rot.eulerAngles.y, 0f));
+            Ctx.Bridge.EndFall();
+            Ctx.Bridge.ApplyLook(Ctx.Player.Transform, rot.eulerAngles.y, 0f);
+            Ctx.Log.LogInfo("Replay camera: " + note + ", the runner back at the door, " + side.Describe() + (state.Length > 0 ? " - " + state : "") + ".");
+        }
+
         private int _labHold;   // raised when something else moves the runner: HoldForLab lets go
 
         /// A WATCH with no start state to restore, whose run began in another cave state than the
@@ -102,10 +122,11 @@ namespace ForestOverlay.Modules
 
         /// Where the runner stands. In noclip they are landed first: a restore drops noclip
         /// where it is, and the place kept would be in the air or inside a rock. High up, the
-        /// place is where noclip began.
+        /// place is where noclip began. In a cave door's walk they step back to the door first.
         public Place HerePlace(string why)
         {
             if (OnKeepingPlace != null) OnKeepingPlace(why);
+            BackToDoor();
             Place p = new Place();
             p.Position = Ctx.Player.Transform.position;
             p.Yaw = Ctx.Player.Transform.eulerAngles.y;
@@ -134,7 +155,9 @@ namespace ForestOverlay.Modules
         public string PutBack(Place p, Func<string> beforeEquip = null, Func<string> afterEquip = null)
         {
             _labHold++;
+            string door = CaveDoorWalk.End(Ctx.Bridge);
             string note = CaveNow().Same(p.Cave) ? "" : SwitchCave(p.Cave);
+            if (door.Length > 0) note = door + (note.Length > 0 ? ", " + note : "");
             string area = _areas.ForTeleport(p.Position);
             if (area.Length > 0) note += (note.Length > 0 ? ", " : "") + area;
             if (p.Lab && !EndgameLoader.LabLoaded())

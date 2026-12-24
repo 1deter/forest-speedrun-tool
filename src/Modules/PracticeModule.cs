@@ -932,10 +932,13 @@ namespace ForestOverlay.Modules
             string menu = onlyMove ? "" : MenuClose.IfOpen();
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
 
+            // First: a cave door walking the player through holds and moves them until it is done (I-1170).
+            string door = CaveDoorWalk.End(Ctx.Bridge);
             // Before moving, as the game's own Goto does: a spot inside a
             // cave needs the cave state (no terrain collision, cave
             // lighting), or you arrive under the terrain in the dark.
             cave = Ctx.Player.Found && syncCave ? Ctx.Bridge.SyncCaveState(to) : "";
+            if (door.Length > 0) cave = door + (cave.Length > 0 ? ", " + cave : "");
             // The endgame's area and overlook flag (the red elevator's ride)
             // outlive leaving the endgame (AreaKeeper). A restore sets its own.
             string area = syncCave ? _areas.ForTeleport(to) : "";

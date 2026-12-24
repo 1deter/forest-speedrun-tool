@@ -194,6 +194,7 @@ namespace ForestOverlay.Modules
                 if (_camOn) LogWatching(logName);
                 return _camOn;
             }
+            if (!_placeKept) _practice.BackToDoor();   // before the runner's cave state is read
             Vector3 first = src.Samples[0].P;
             CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", src.Events, PlayerTeleport.UnderGround(first));
             bool move = ReplayWorld.MoveFor(want, _practice.CaveNow());

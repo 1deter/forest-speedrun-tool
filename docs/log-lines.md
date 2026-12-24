@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1865 log calls.
+347 prefixes from 1867 log calls.
 
 ## `ActionRecorder`
 
@@ -2339,6 +2339,7 @@ Meaning: The replay camera: on (which run, how many samples), off and why, or a 
 Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, RunTimerModule.Actors.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
+- info `Replay camera: <note>, the runner back at the door, <..>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
 - info `Replay camera: off - <why>, at <..> s.`
@@ -3101,6 +3102,7 @@ Written by LogStore.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `Savestate restore <what> in place: starting.`
 - warning `Savestate restore <what>: <death> - a Full load instead.`
 - info `Savestate restore <what>: <death>.`
+- info `Savestate restore <what>: <door>.`
 - info `Savestate restore <what>: <n> world pickup(s) not at capture (<sb>) - moved, or new since the capture.`
 - info `Savestate restore <what>: <note>.`
 - info `Savestate restore <what>: <slotNote>.`

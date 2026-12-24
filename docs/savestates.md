@@ -720,6 +720,18 @@ scenes that loaded, and a removal pass runs only when some came on.
   nothing from null. After the pull-out the file's `heldbefore` is written
   back (`SetPreviousHeld`) and again 2 s later, because `OnDeserialized`'s
   `HideAllEquiped` (1.5 s after the load) memorizes whatever is held.
+- **A restore in a cave door's walk** (I-1170, T-2230). Within some seconds of
+  Take at a cave door the player is the entrance's child and its coroutine
+  goes on: a Quick load 1 s in stood them 600 m off, one at 0.6 s in cave
+  state too (game-notes *The walk through a cave door*). `Game/CaveDoorWalk.End`
+  is the first thing a Quick load, a Go / RESTART / Go to (`MovePlayer`), the
+  replay's put-back and the bridge's `tp` do: it lets the walk's own let-go run
+  at once, sends no `InACave`, and sets the cave mouths' black by the cave
+  state. The log line says `ended the walk through the cave door`. A Keep
+  loaded restart restores instead (the door has changed the current cave). A
+  WATCH in the walk first puts the runner back at the door, on the side they
+  came from (`PracticeModule.BackToDoor`), and ESC returns them there. A Full
+  load builds a new player.
 - **A restore from the water** (T-0572). The game's swim exit
   (`disableSwimming`: `EquipPreviousUtility` + `EquipPreviousWeapon`) ran
   in the loader's frames once LoadNow moved the player to land and put

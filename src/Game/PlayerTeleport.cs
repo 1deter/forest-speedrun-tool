@@ -667,6 +667,10 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// The cave mouths' black as the player's cave state has it (CaveDoorWalk: a door's walk
+        /// switches it before the state). "" when there were none.
+        public static string MouthsAsState(this GameBridge bridge) { return CaveBlack(bridge.Log, bridge.IsInCaves()); }
+
         private static FieldInfo _sceneTracker;       // static Scene.SceneTracker
         private static FieldInfo _caveEntrances;      // sceneTracker.caveEntrances
         private static MethodInfo _disableBlack, _enableBlack;
