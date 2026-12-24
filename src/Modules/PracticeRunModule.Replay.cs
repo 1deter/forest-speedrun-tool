@@ -19,7 +19,8 @@ namespace ForestOverlay.Modules
     //                  run the run file does it (RunTimerModule.Runner, T-1690),
     //                  here for a recording
     //   Game/BuildWatch  blueprints placed and structures finished, with
-    //                  their place, rotation and box
+    //                  their place, rotation and box; for a timed run the run
+    //                  file does it too (RunTimerModule.Buildings, T-2328)
     //
     // Playback - the comparison run (the ghost's): its buildings from their
     // time on as the game's models (Game/ReplayBuildings; a box for a kind
@@ -85,7 +86,6 @@ namespace ForestOverlay.Modules
             _replayMarkersCfg = ctx.Config.Bind("Runs", "ReplayMarkers", true,
                 "Replays: a marker at each thing the comparison run did (crafted, ate, kills, rides, pause ...), labelled when near.");
             _replay = _lineHost.AddComponent<ReplayBehaviour>();
-            BuildWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             InitReplayActors(ctx);
             InitReplaySky(ctx);
             InitReplayProps(ctx);
@@ -93,7 +93,7 @@ namespace ForestOverlay.Modules
 
         private void ShutdownReplay()
         {
-            BuildWatch.Uninstall();
+            BuildWatch.Taking = false;
             EndReplayActors();
             EndReplaySky();
             EndReplayProps();
@@ -103,29 +103,16 @@ namespace ForestOverlay.Modules
 
         // --- recording -----------------------------------------------------------
 
-        /// The clock just started (or resumed): the building track starts empty.
-        private void ReplayRunStarted()
-        {
-            if (_take.State != RunRecorder.RunState.Running) BuildWatch.Reset();   // a recording going keeps its pending ones
-        }
-
-        /// Every frame, before Tick's early returns: the buildings, into the
-        /// timed run and a recording, and the recording's marks (T-0344).
+        /// Every frame, before Tick's early returns: the marks (T-0344) and the buildings of a recording.
+        /// The timed run's are the run file's (RunTimerModule.Runner, .Buildings).
         private void TickReplayRecording()
         {
-            bool running = _timer.Run.Recorder.State == RunRecorder.RunState.Running && _timer.Segment != null;
             bool taking = _take.State == RunRecorder.RunState.Running;
-            BuildWatch.Recording = running || taking;
             _takeMarks.Watch(taking, PlayerPosition());
-            if (!running && !taking) { BuildWatch.Forget(); return; }
-
-            BuildWatch.Tick();
-            for (int i = 0; i < BuildWatch.Pending.Count; i++)
-            {
-                if (running) _timer.Run.Recorder.RecordBuilding(BuildWatch.Pending[i]);
-                if (taking) _take.RecordBuilding(BuildWatch.Pending[i]);
-            }
-            BuildWatch.Pending.Clear();
+            BuildWatch.Taking = taking;
+            if (BuildWatch.ForTake.Count == 0) return;
+            for (int i = 0; taking && i < BuildWatch.ForTake.Count; i++) _take.RecordBuilding(BuildWatch.ForTake[i]);
+            BuildWatch.ForTake.Clear();
         }
 
         // --- playback --------------------------------------------------------------

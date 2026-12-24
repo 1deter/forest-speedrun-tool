@@ -204,35 +204,5 @@ namespace ForestOverlay.Data
             }
             return n;
         }
-
-        // --- a structure's box when its meshes were not read ------------------------
-
-        private static readonly string[] SizeKeys =
-        {
-            "cabin", "house", "platform", "shelter", "tent", "wall", "gate", "fire", "trap",
-            "raft", "sled", "glider", "zipline", "bed", "rack", "stairs", "bridge", "rope",
-        };
-
-        private static readonly Vector3[] Sizes =
-        {
-            new Vector3(7f, 5f, 7f), new Vector3(8f, 6f, 8f), new Vector3(6f, 1f, 6f), new Vector3(4f, 3f, 4f),
-            new Vector3(3f, 2f, 3f), new Vector3(4f, 3f, 0.6f), new Vector3(4f, 3f, 0.6f), new Vector3(1.5f, 1f, 1.5f),
-            new Vector3(2f, 1.5f, 2f), new Vector3(4f, 1.5f, 4f), new Vector3(1.2f, 0.8f, 2.5f), new Vector3(4f, 1f, 3f),
-            new Vector3(1f, 3f, 1f), new Vector3(2.2f, 0.8f, 1.2f), new Vector3(2f, 2f, 1f), new Vector3(2f, 3f, 4f),
-            new Vector3(2f, 1f, 6f), new Vector3(1f, 3f, 1f),
-        };
-
-        /// A box for a structure kind (BuildingTypes name, any case) whose
-        /// meshes were not read: by the first word it contains, else 2 m.
-        public static Vector3 DefaultSize(string kind)
-        {
-            if (!string.IsNullOrEmpty(kind))
-            {
-                string k = kind.ToLowerInvariant();
-                for (int i = 0; i < SizeKeys.Length; i++)
-                    if (k.Contains(SizeKeys[i])) return Sizes[i];
-            }
-            return new Vector3(2f, 2f, 2f);
-        }
     }
 }

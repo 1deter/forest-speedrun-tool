@@ -25,3 +25,32 @@ Run `e2e-seamT` (46.7 s): eats the cooked piece, goes there, a cannibal and two 
 Seen besides, not blocking:
 - After the piece is eaten in the replay, its round "eat" picture still floats over the fire: the watcher's own piece is hidden, its icon is not.
 - Once, at the Quick load 0.6 s after Take: warning `Savestate: removing story-spot pickups failed: The scene is invalid.` That code is from 2026-10-18 and not touched since v0.24.505; not tried there.
+
+## Item 12, T-2293 (`T-1588.md` 39): PASS for the basic wall
+`w39.py`, `w39b.py`: a wall of five logs, by itself and right after `RespawnBuilding` (once also hit twice before it). It goes from near to far look at 50 m.
+The runner put 6 m past that border, 6 m back inside, past it again and home; also 40 m, 100 m and back. Near / far look in the run against the replay played at 1x:
+
+| Step | Run, s after the move | Replay |
+|---|---|---|
+| past, after a repair / without | far +0.10 / +0.09 | +0.14 / +0.13 |
+| 6 m back | near +0.05 / +0.06 | +0.08 / +0.12 |
+| past again | far +0.05 / +0.06 | +0.12 / +0.12 |
+| home | near +0.05 / +0.05 | +0.08 / +0.04 |
+
+Never without its five meshes, in the run or the replay, sample by sample (every 0.03 to 0.05 s, so a gap of one frame can be missed). Moved by teleport, not running.
+Not done: 40 (a log taken off at the border).
+
+## Item 12, T-2294 (`T-1588.md` 42): PASS by count
+`w42.py`: a log cabin's wall chunk by its `Collapse`: 8 flying parts at +0.1 s, 4 at +0.3 s, none later, all with their counterpart in the run (`wrong 0`, at most 0.18 m off); the pieces in the replay are the run's four logs and nothing else.
+The pictures show the beams only (camera too close), so "no white box" rests on the lists. Not done: by axe, the four `Renderer.enabled` reads, 41, 43.
+
+## Handover (stopped at the context cap)
+
+Next, none of it blocking: a picture of 42 from further off, 40, 41, 43; T-2310-in-game.md 2 and 4; T-2153.md 3's rest and 8.
+1. New checkout: `game-copy.py use C:\ForestCopies\2 --slot 5` (set `off` here), `e2e.ensure_cli()` once, replace `beautiful-zhukovsky-2eb014` in `g.py` and `ins.py` of `C:\ForestCopies\t70\{tools,old}` and `C:\ForestCopies\t71\tools`, lock `game-2`, then `rel.py`, `sl.py`, `ldb.py` in `t70\tools`.
+2. Food probe: `Hq4` sees only a box at another place, `Hq5` only 520-640 / 885-1005 (load it by path, `d5_()` in `s9c.py`). A capture under a name that exists is saved as `<name>-2`.
+3. The scripts that import `b23` need `a` or `b` as an argument; reports go to `tests/e2e/reports/t2` of the checkout.
+
+State: game closed, `game-2` free, slot 5 equal to `saves-backup-t70-start`, no server started, Steam running.
+**Window size in the registry still 1920x1080, not 2560x1664:** each start of the copy uses it; for the last tester to put back.
+Left in copy 2: spots and runs `e2e-seamS` (no food in its start state, useless), `e2e-seamT`, `e2e-blueprints-*`; savestates `e2e-seamS-src`, `-src-2`, `seamq`.

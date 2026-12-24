@@ -1,0 +1,21 @@
+Replay buildings: every building near the runner goes into the run.
+Replay buildings: watching blueprints placed, structures finished, the logs of 20 kinds.
+Replay buildings: ready for a run in 20.3 ms.
+Game event: cave-enter-cave02 frame 6590
+Game event: cave-enter (cave02) frame 6590
+Game event: cave-exit-cave02 frame 17787
+Game event: cave-exit (cave02) frame 17787
+Game event: built (LeafShelter) frame 30195
+Game event: built (Floor) frame 37686
+Game event: hit-by-enemy (regularMale) frame 43646
+Game event: hit-by-enemy (regularMale) frame 44213
+Replay: LeafShelter placed at (636.4, 94.3, -690.4), yaw 0, box (6.1, 5.7, 8.4) from 20 mesh(es).
+Replay: LeafShelter built at (636.4, 94.3, -690.4), yaw 0, box (6.1, 5.7, 8.4) from 20 mesh(es).
+Game event: built (LeafShelter) frame 60506
+Replay: Ex_WallChunkH built at (650.0, 93.4, -689.0), yaw 90, box (1.3, 6.4, 8.0) from 6 mesh(es).
+Replay: Floor placed at (650.0, 97.8, -675.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).
+Replay: Floor built at (650.0, 97.8, -675.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).
+Game event: built (Floor) frame 63146
+Replay: Dock placed at (666.0, 53.6, 375.0), yaw 90, box (8.8, 4.8, 13.3) from 18 mesh(es).
+Replay: Dock built at (666.0, 53.6, 375.0), yaw 90, box (8.8, 4.8, 13.3) from 18 mesh(es).
+Game event: built (Stairs) frame 64763
