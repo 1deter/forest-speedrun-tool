@@ -150,7 +150,7 @@ namespace ForestOverlay.Game
         }
 
         private const float WarmMost = 5f;
-        private const float FadeGuess = 3.4f;   // measured on the PC (a 4 s singe showed for 7.4 s)
+        private const float FadeGuess = 2f;   // read on the PC: a life of 4 at a simulation speed of 2
 
         /// The flame as it looks after making particles for `burnt` seconds and then none for
         /// `quiet` seconds, worked out at once: for one made in the middle of a burn, on a dead
@@ -188,7 +188,13 @@ namespace ForestOverlay.Game
         {
             ParticleSystem ps = flame != null ? flame.GetComponent<ParticleSystem>() : null;
             if (ps == null) return FadeGuess;
-            float life = ps.main.startLifetime.constantMax;
+            // In real seconds: a particle's life is counted in the system's own time, which this
+            // flame runs at twice the clock's (PC 2026-12-24 on v0.24.506: startLifetime 4,
+            // simulationSpeed 2, so it fades in 2 s; without the division the copy's flames
+            // stopped 2.0 s early, 17.62 against 19.60 s).
+            ParticleSystem.MainModule main = ps.main;
+            float speed = main.simulationSpeed;
+            float life = main.startLifetime.constantMax / (speed > 0.01f ? speed : 1f);
             return life > 0.05f && life < 30f ? life : FadeGuess;
         }
 
