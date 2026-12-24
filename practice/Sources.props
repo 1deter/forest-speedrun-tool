@@ -38,7 +38,6 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/GameConsoleModule.cs" />
 
     <!-- Their keepers and readers in Game/. -->
-    <PracticeSources Include="$(RepoRoot)src/Game/ActionRecorder.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AnimalKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />

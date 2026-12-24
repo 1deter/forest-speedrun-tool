@@ -135,7 +135,7 @@ namespace ForestOverlay.Tests
         public void GameEventsBecomeMarkers(string name, string detail, string kind, string text)
         {
             string got;
-            Assert.Equal(kind, ReplayMarks.KindFor(name, detail, out got));
+            Assert.Equal(kind, EventMarks.KindFor(name, detail, out got));
             Assert.Equal(text, got);
         }
 
@@ -154,7 +154,7 @@ namespace ForestOverlay.Tests
         public void OtherEventsAreNotMarkers(string name)
         {
             string text;
-            Assert.Null(ReplayMarks.KindFor(name, "x", out text));
+            Assert.Null(EventMarks.KindFor(name, "x", out text));
         }
 
         [Fact]

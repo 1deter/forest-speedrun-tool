@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-347 prefixes from 1865 log calls.
+349 prefixes from 1868 log calls.
 
 ## `ActionRecorder`
 
@@ -2475,6 +2475,21 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: off for this run, it holds <BagTrack.MaxParts> parts.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
 - info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
+
+## `Replay keys`
+
+Meaning: What the runner pressed, their quick slots and the marks in a run's recording (T-1690, run file, official runs too): how many of each a finished run has, or that a reading failed and the keys are left out until the game restarts (the timer goes on).
+Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
+
+- warning `Replay keys: what is pressed is not recorded until the game starts again (<..> <ex.Message>).`
+- info `Replay keys: the run recorded <..> key change(s), <..> quick slot change(s), <done.Events.Count> thing(s) that happened.`
+
+## `Replay marks`
+
+Meaning: A death, pause or game event could not be kept as a mark in the recording; said once, the run goes on (T-1690).
+Written by EventMarker.cs; warning.
+
+- warning `Replay marks: something that happened was not kept (<..> <ex.Message>; said once).`
 
 ## `Replay menus`
 

@@ -8,7 +8,8 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // The runner in a run's recording (T-1079): the way they look, their
     // body's and hands' animation with what they hold and wear
-    // (Game/AnimReader), and the effects on their screen (Game/ScreenFx).
+    // (Game/AnimReader), the effects on their screen (Game/ScreenFx), what
+    // they press (Game/ActionRecorder) and their quick slots.
     // In the run file, so an official run records them; practice's own
     // recordings read through the same one. It only reads the game.
     //
@@ -25,17 +26,22 @@ namespace ForestOverlay.Game
         private readonly ManualLogSource _log;
         private readonly AnimReader _anim;
         private readonly ScreenFxReader _screen;
+        private readonly InventoryReader _inventory;
         private Transform _animFailed, _lookFailed;
         private float _prepareAt, _screenAt;
         private long _ticks, _frame, _worst;
         private long _listed, _listedWorst;
         private int _worstGcs;   // the game's memory clean-ups in the listing's longest frame
         private int _frames, _frameNow = -1;
+        private static readonly string[] None = new string[0];
+        private bool _inputFailed, _inputReady, _slotsReady;
+        private float _inputAt;
 
         public RunnerReader(PlayerRef player, InventoryReader inventory, ManualLogSource log)
         {
             _player = player;
             _log = log;
+            _inventory = inventory;
             _anim = new AnimReader(inventory, log);
             _screen = new ScreenFxReader(log);
         }
@@ -89,6 +95,58 @@ namespace ForestOverlay.Game
             bool read = _screen.Read(DrawTarget.View(), out s);   // says itself what fails
             Took(start);
             return read;
+        }
+
+        /// RunRecorder.InputNames: the game's actions; none while they are not readable.
+        public string[] InputNames()
+        {
+            if (_inputFailed) return None;
+            long start = Stopwatch.GetTimestamp();
+            try { return ActionRecorder.Names(_log); }
+            catch (System.Exception ex) { InputFailed(ex); return None; }
+            finally { Took(start); }
+        }
+
+        /// RunRecorder.InputSource: which of them are held this frame.
+        public bool Held(bool[] held)
+        {
+            if (_inputFailed) return false;
+            long start = Stopwatch.GetTimestamp();
+            try { return ActionRecorder.Read(held); }
+            catch (System.Exception ex) { InputFailed(ex); return false; }
+            finally { Took(start); }
+        }
+
+        /// RunRecorder.QuickSlotSource: the item on each of the keys 1 to 4 (catches its own).
+        public bool QuickSlots(int[] ids)
+        {
+            long start = Stopwatch.GetTimestamp();
+            bool read = _inventory.QuickSlotIds(ids);
+            Took(start);
+            return read;
+        }
+
+        private void InputFailed(System.Exception ex)
+        {
+            _inputFailed = true;
+            _log.LogWarning("Replay keys: what is pressed is not recorded until the game starts again (" + ex.GetType().Name + " " + ex.Message + ").");
+        }
+
+        /// Each frame while no run goes: the list of actions and a first reading of
+        /// them and of the quick slots, which cost more than the next, are done
+        /// before a run, once.
+        public void PrepareInput()
+        {
+            float now = Time.unscaledTime;
+            if ((_inputReady && _slotsReady) || now < _inputAt) return;
+            _inputAt = now + PrepareEvery;
+            if (!_inputReady)
+            {
+                string[] names = InputNames();
+                _inputReady = _inputFailed || (names.Length > 0 && Held(new bool[names.Length]));
+                return;   // the slots in another frame
+            }
+            if (_player.Found && !PlayerRef.AtTitleScreen) _slotsReady = QuickSlots(new int[QuickSlotTrack.Slots]);
         }
 
         /// Each frame while no run goes. Once per player it does the work that a first

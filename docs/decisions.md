@@ -3291,8 +3291,15 @@ stood, walked and ran. Build choices of the thread, open to change:
   testers hardly turned the view; a person's mouse adds to that, by an
   estimate up to 5 KB a minute, and where the drawn body stood (T-1626)
   about 3 KB. Packed as it is played, like the rest.
-- **Not in an official run yet:** the keys and the quick slots, deaths and
-  pauses as marks (T-1690).
+- **An official run records the keys, the quick slots, and what happened as marks**
+  (deaths, pauses, caves, crafted, kills and the rest a spot run has) **and sends them
+  to the website with the run** (author, 2026-12-24: "i don't see why official runs
+  shouldn't record those features"; the input recorder in the run file was agreed on
+  2026-12-11; T-1690). The run file does it for every timed run, practice for its own
+  recordings only (`Game/EventMarker`, one per recorder). Build choices: no switch, as
+  spot runs never had one; the list of actions and the first reading come before the
+  clock starts, by T-1691's rule. With the run file alone a finished dock is marked
+  as Stairs, the game's own word (its blueprint's name is the practice file's, `Game/BuildWatch`).
 
 ## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
 

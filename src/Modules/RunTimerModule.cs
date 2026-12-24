@@ -743,7 +743,7 @@ namespace ForestOverlay.Modules
 
         void ITimerSink.EventSeen(int index, Vector3 position)
         {
-            _l.EventSeen(index, position);
+            _marks.Event(index, position);   // a replay shows it
         }
 
         void ITimerSink.Started()
@@ -802,6 +802,7 @@ namespace ForestOverlay.Modules
                 Started = Mathf.Max(Started, Attempts.Count) + 1;
                 Started = Store.SetStarted(Segment.Id, Started);
             }
+            _marks.Start();
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
             if (_upload != null && !_l.NotRunnersRun && _upload.PerfStarting(false)) Ctx.Perf.Start(_perfSampler, SplitRows);

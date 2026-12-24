@@ -1,0 +1,105 @@
+using System;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // What happened in a run, kept as marks at their time and place (the
+    // `e|` lines, Data/RunEvent) for the replay bar, the markers and the
+    // website's map. Sources, all already watched:
+    //   GameEvents     caves, clothing, passengers, ropes, keycard doors, the
+    //                  endgame, and the game's event bus (built, crafted,
+    //                  used, kills, hits, trees, bombs, sleep, story) and
+    //                  rides - the general names only (Data/EventMarks.KindFor)
+    //   AuditWatch     the pause menu (PauseOpen / PauseToggles)
+    //   DeathHooks     deaths (a counter)
+    // One per recorder: the timer's (the run file, so official runs have them:
+    // author, 2026-12-24, T-1690) and the practice file's own recording. It
+    // only reads; a mark that fails is said once and left out, never thrown
+    // into the timer.
+    // ------------------------------------------------------------------
+    public sealed class EventMarker
+    {
+        private readonly RunRecorder _rec;
+        private readonly GameEvents _events;
+        private readonly ManualLogSource _log;
+        private Attempt _of;
+        private int _deaths, _pauses;
+        private bool _paused, _said;
+        private float _pausedAt;
+
+        public EventMarker(RunRecorder rec, GameEvents events, ManualLogSource log)
+        {
+            _rec = rec;
+            _events = events;
+            _log = log;
+        }
+
+        /// The clock just started: only what comes after is the run's.
+        public void Start()
+        {
+            _of = _rec.Current;
+            _deaths = DeathHooks.Deaths;
+            _pauses = AuditWatch.PauseToggles;
+            _paused = AuditWatch.PauseOpen;
+            _pausedAt = Time.unscaledTime;
+        }
+
+        /// One of the game's events as it is evaluated (before the occurrence
+        /// gate: a companion name is the one that carries the detail).
+        public void Event(int at, Vector3 pos)
+        {
+            if (_rec.State != RunRecorder.RunState.Running) return;
+            try
+            {
+                string text;
+                string detail = _events.DetailAt(at);
+                string kind = EventMarks.KindFor(_events.NameAt(at), detail, out text);
+                if (kind == null) return;
+                if ((kind == WorldEvents.CaveEnter || kind == WorldEvents.CaveExit) && !string.IsNullOrEmpty(detail))
+                    text = WorldEvents.CaveLabel(detail) ?? detail;
+                // A dock is Stairs to the game (T-1170); its blueprint's name is known with the practice file.
+                if (kind == RunAudit.Built && AuditWatch.FinishedName != null) text = AuditWatch.FinishedName(text);
+                _rec.RecordEvent(kind, text, pos);
+            }
+            catch (Exception ex) { Say(ex); }
+        }
+
+        /// Every frame: the deaths and the pause menu since the last one.
+        public void Watch(bool on, Vector3 pos)
+        {
+            if (!on || !ReferenceEquals(_of, _rec.Current)) { Start(); return; }
+            if (DeathHooks.Deaths == _deaths && AuditWatch.PauseToggles == _pauses) return;
+            try
+            {
+                if (DeathHooks.Deaths != _deaths)
+                {
+                    _deaths = DeathHooks.Deaths;
+                    _rec.RecordEvent(RunAudit.Death, null, pos);
+                }
+                if (AuditWatch.PauseToggles == _pauses) return;
+                _pauses = AuditWatch.PauseToggles;
+                bool open = AuditWatch.PauseOpen;
+                if (open == _paused) return;
+                _paused = open;
+                if (open)
+                {
+                    _pausedAt = Time.unscaledTime;
+                    _rec.RecordEvent(RunAudit.PauseOpen, null, pos);
+                }
+                else
+                    _rec.RecordEvent(RunAudit.PauseClose, "open " + (Time.unscaledTime - _pausedAt).ToString("0.0") + " s", pos);
+            }
+            catch (Exception ex) { Say(ex); }
+        }
+
+        private void Say(Exception ex)
+        {
+            if (_said) return;
+            _said = true;
+            _log.LogWarning("Replay marks: something that happened was not kept (" + ex.GetType().Name + " " + ex.Message + "; said once).");
+        }
+    }
+}
