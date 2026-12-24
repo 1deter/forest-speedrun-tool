@@ -205,6 +205,7 @@ namespace ForestOverlay.Modules
             if (KeyActions.TakesScreen(b.Id)) Host.CloseAllToGame();
             // opening the line has shown the hidden UI already: the key's other half
             if (_uiWasHidden && b.Id == "ui.toggleAll") { _uiWasHidden = false; return CommandOutcome.Quiet; }
+            if (b.Id == "ui.toggleAll" && PanelOpen) TogglePanel();   // Shift + Enter: hidden with the rest, it would hold the keys unseen
             try { (b.Typed ?? b.Action)(); }
             catch (Exception ex)   // that key's module, not this command
             {
