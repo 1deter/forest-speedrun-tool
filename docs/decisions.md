@@ -2922,7 +2922,11 @@ his to overturn.
     copy: the same stripped flame as a living copy's, as a child of that
     bone. By identity, not by a type or a name search, so an animal's
     flame is recorded if the game lets it live through the swap and is
-    not if it destroys it there (a flag on the prefab, not read yet).
+    not if it destroys it there (expected: the marker's `animal` flag is
+    True live, T-0424, so an animal's body has no flames in the run
+    either). The flame takes the copy bone's size, none is recorded
+    (B2 asks). A still body over 12 m away is read twice a second, so
+    its flames can go out up to 0.5 s late.
     Not covered: flames a bat's or bird's body lights by itself
     (`setupCreepyFire.enableFire`), a body that burnt before the run
     began, and flames left behind without a parent when the burn length

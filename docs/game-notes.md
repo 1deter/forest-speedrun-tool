@@ -5006,8 +5006,9 @@ and turn. Its time is not changed: burn length + 7 s from lighting
 (`destroyTimer`). Nothing clears `spawnedPrefab`. If the burn length
 ended before the swap the markers are off and the flames stay
 parentless until their timer. A marker with its `animal` flag set
-destroys its flame when disabled, so whether an animal's flame lives
-through the swap is prefab data (not read yet). Birds and bats do not
+destroys its flame when disabled, and an animal's `AnimalFireGo` has
+it True (live, T-0424, above): by the code its flame does not live
+through the swap (B3 looks). Birds and bats do not
 transfer: their body gets `enableFire` (`setupCreepyFire`: the body's own
 `fire` objects on, each off after 7 to 12 s). No sound is started or
 stopped in the flame code; `onFireEventInstance` is a creepy's and the
