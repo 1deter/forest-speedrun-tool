@@ -74,6 +74,26 @@ namespace ForestOverlay.Game
             return _main;
         }
 
+        private static bool _ownTried;
+        private static System.Func<object> _own;
+
+        /// The player's own camera, which goes on being theirs while it does not draw: View(), else
+        /// LocalPlayer.MainCam. The open inventory switches that off, so there is no Camera.main then,
+        /// and what a run reads from it stopped being recorded (I-1205). Null when there is none.
+        public static Camera PlayerCamera()
+        {
+            Camera view = View();
+            if (view != null) return view;
+            if (!_ownTried)
+            {
+                _ownTried = true;
+                System.Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                _own = FastField.Static<object>(local != null ? local.GetField("MainCam") : null);
+            }
+            Camera own = _own != null ? _own() as Camera : null;
+            return own != null ? own : null;
+        }
+
         /// Wraps a draw for the perf log: call with the Stopwatch
         /// timestamp taken before drawing and the vertices emitted.
         public static void Record(long startTicks, int vertices)
