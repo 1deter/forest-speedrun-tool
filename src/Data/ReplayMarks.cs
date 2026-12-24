@@ -83,10 +83,10 @@ namespace ForestOverlay.Data
                     placed.Kind.IndexOf("RockPath", StringComparison.Ordinal) >= 0);
         }
 
-        /// "Ex_WallChunk", "Ex_StickFenceChunk": one piece of a wall, as the game names it.
+        /// "Ex_WallChunk", "Ex_WallChunkH", "Ex_StickFenceChunk": one piece of a wall, as the game names it.
         private static bool IsWallPiece(string kind)
         {
-            return kind != null && kind.StartsWith("Ex_", StringComparison.Ordinal) && kind.EndsWith("Chunk", StringComparison.Ordinal);
+            return kind != null && kind.StartsWith("Ex_", StringComparison.Ordinal) && RunAudit.PieceOf(kind) != null;
         }
 
         /// A blueprint this close (m) to one that was finished is the same one

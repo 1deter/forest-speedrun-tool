@@ -23,7 +23,7 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class FigureLook
     {
-        /// Live: the view camera's mask is -134218017, everything but these.
+        /// Live: the view camera's mask is -134218019, everything but these and layer 1, which its ParticleCam draws.
         private const int HiddenLayers = (1 << 5) | (1 << 8) | (1 << 27);
         /// In the camera's mask; where the hidden parts go for the outside view.
         private const int ShownLayer = 18;

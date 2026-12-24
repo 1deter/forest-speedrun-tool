@@ -1155,12 +1155,21 @@ meshes are never replaced, only blueprints change materials.
   `OnPlaced` makes one `*ChunkArchitect` object per segment a frame later,
   each with its own `Craft_Structure` (`_type` None); each runs
   `CreateStructure(false)` a frame after that, the logs under itself. The
-  first blueprint goes 4 frames later. A door or window put in respawns the
+  first blueprint goes 4 frames later. By hand as by a probe: `OnPlaced` itself switches the
+  wall's script off. `WallChunkArchitectH` is made from `WallChunkArchitect` and declares no
+  `CreateStructure`, so a hook on the base sees it: test for the class with
+  `IsInstanceOfType`, not by its exact type (IL, 2026-12-24, T-2327). The wall has two chunk prefabs,
+  `_chunkArchitectPrefab` and `_autofillChunkArchitectPrefab` (used when the game fills the wall in). A door or window put in respawns the
   logs without `CreateStructure`.
 - **Other placed ones**: at `ClearReferences` the logs are in a separate
   root (`_floorRoot`, `_roofRoot`, `_stairsRoot` ...), moved under the
   blueprint one frame later (floor, roof, stairs, dock, coaster, zipline) or
   two (garden, crane, foundation).
+- **Where a log's own place is** (IL arithmetic, 2026-12-24; the pivot itself is in the prefab, not
+  read): at one end for a floor's, a roof's and a wall's lying logs, stretched along z by
+  length / `_logLength`; in the middle for a foundation's and a stair's.
+- A floor's blueprint shows its logs only from three points on (`RefreshCurrentFloor`). One given its points by a
+  probe had a single mesh when it was placed and when it was built (live, v0.24.507).
 - The finished prefab is `Craft_Structure.Built`; a wall's is behind
   `WallArchitect._chunkArchitectPrefab`. `WasBuilt` is a property (no field
   on the zipline). `Craft_Structure.Build` is the only way to finish, except
@@ -1864,7 +1873,7 @@ since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
-mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
+mask (-134218019: layers 1, 5, 8 and 27 off, 1 drawn by ParticleCam) leaves out; `char_HairStyle1` and
 `char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
 head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
 layer 18 and hair / beard cast mode `On` is the whole person; it wears what
@@ -6749,8 +6758,9 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
   nearly always has something to draw; not worth a skip. Also: it sets
   the Sun's and Moon's shadows to None and back to **Soft** every frame,
   whatever they were. The component can be **switched off** with layer 1
-  OR-ed into MainCamNew's mask instead (T-0198, plugin switch
-  `ParticlesInMainCamera`; tasks/notes/T-0198.md).
+  OR-ed into MainCamNew's mask instead (T-0198; the plugin did so from
+  v0.24.365 until T-2211: the particles then miss the haze and blood
+  gets straight-edged dark patches; tasks/notes/T-0198.md).
   **No skip is safe** (T-0030, 2026-10-08, v0.24.254,
   bridge + the game files): an offline census (UnityPy, every level /
   sharedassets / resources / AssetBundles file) finds ~4.7k renderers on

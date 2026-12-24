@@ -1038,7 +1038,11 @@ section**, apart from the runners' spots.
   the game clock at the line's end; not in `AttemptChain.Replay`, so no
   `src/Data` change) - and the page draws it in `ReplayMap` (replaymap.js)
   on the run's timer. "No route in this run's log" with fewer than two
-  positions.
+  positions. The **buildings and markers** on it (T-2327) come after the page stands from
+  `GET /api/attempts/<id>/marks` -> `{ events, buildings }`, as `/api/runs/<id>` gives them:
+  `Runs.MarksOf` finds the saved run (`runs`) of the same runner, timer (2 ms) whose clock
+  started during the attempt (`recorded` is a run's start; 10 s of slack), under the attempt's spot or `newgame-<category>`. Both empty with no such run, or
+  one held back or hidden; 404 for an unfinished, private or unknown attempt.
 - **The attempt page's splits and place** (T-1303, `Attempts.View`):
   `splits` - `{name, timerMs}` per `split` line; a log's splits have no
   name, so it is the run mark within 50 ms ("Cave 1 exit"), else "" (the
@@ -1225,14 +1229,14 @@ played next to each other. Site only, no plugin change.
 
 ## Buildings and interaction markers on the maps (2026-10-04)
 
-The spot page's 2D and 3D maps draw the **focused run's** structures and
+The spot page's 2D and 3D maps (and since T-2327 a run's own page) draw the **focused run's** structures and
 interactions (the plugin's replay tracks, docs/run-audit-and-replays.md
 part 2) - that run only, and only while its line is on the map, to keep
 it readable; nothing when it has none. `/api/runs/<id>` serves
 `events: [t, kind, label, x, y, z, group]` (group: `RunAudit.Group`, the
 colour) and `buildings: [t, state, kind, x, y, z, yaw, sx, sy, sz, cx,
 cy, cz, rx, rz, until]` (`Runs.BuildingsJson`: Unity Euler angles, the
-box's size and centre in the structure's own frame, `until` = when a
+box's size and centre in the structure's own frame, grown to its logs in an older run (`BuildingBox.Cover`), `until` = when a
 placed blueprint is finished - the in-game `ReplayMarks.Until`: the
 nearest of its kind within 1.5 m, any kind at the very same spot, 8 m for a
 wall that has only its box - else null); the extras were appended, so

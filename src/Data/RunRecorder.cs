@@ -83,7 +83,8 @@ namespace ForestOverlay.Data
     /// replay draws the building from its time on, or this box when it
     /// has no model. The box is the structure's own: Center and Size in
     /// its local frame (P + Euler), read from its meshes when it was
-    /// placed, else a default per kind (Data/BuildingBox.DefaultSize).
+    /// placed or from its logs once they are there (Fit), else a default
+    /// per kind (Data/BuildingBox.DefaultSize).
     public struct RunBuilding
     {
         public const string Placed = "placed";
@@ -101,6 +102,14 @@ namespace ForestOverlay.Data
         public Vector3 Size;
         /// What it is made of, for a wall, floor, fence or stairs (null = not recorded).
         public BuildingPieces Pieces;
+
+        /// Takes the box measured from its logs, which are read some frames after this was recorded.
+        public void Fit()
+        {
+            if (Pieces == null || !Pieces.Box.Any) return;
+            Center = Pieces.Box.Center;
+            Size = Pieces.Box.Size;
+        }
     }
 
     // ------------------------------------------------------------------
@@ -989,6 +998,12 @@ namespace ForestOverlay.Data
             if (Current.Parts != null) Current.Parts.End();
             if (Current.Scene != null) Current.Scene.End();
             if (Current.Menus != null) Current.Menus.End();
+            for (int i = 0; i < Current.Buildings.Count; i++)
+            {
+                RunBuilding b = Current.Buildings[i];
+                b.Fit();   // a run watched before it is read from its file has the same boxes
+                Current.Buildings[i] = b;
+            }
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;
 

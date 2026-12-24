@@ -339,11 +339,8 @@ namespace ForestOverlay.Game
             if (cam != null && _haveCam)
             {
                 object dragMask = stats != null ? Get(stats, "dragAwayCullingMask") : null;
-                // The particle cut OR-s its layer into the mask every frame, the
-                // drag-away's included: compare without those bits, keep them.
-                int cut = CameraTrim.CutBits;
-                if (dragMask is LayerMask && (InventoryCamHold.Mask(cam) & ~cut) == (((LayerMask)dragMask).value & ~cut))
-                    InventoryCamHold.SetMask(cam, _cullingMask | cut);
+                if (dragMask is LayerMask && InventoryCamHold.Mask(cam) == ((LayerMask)dragMask).value)
+                    InventoryCamHold.SetMask(cam, _cullingMask);
                 if (cam.farClipPlane == WakeFar && cam.nearClipPlane == WakeNear)
                 {
                     cam.nearClipPlane = _near;

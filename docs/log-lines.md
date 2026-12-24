@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1894 log calls.
+351 prefixes from 1893 log calls.
 
 ## `ActionRecorder`
 
@@ -1898,10 +1898,6 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: endgame screen camera back to rendering every frame (<why>).`
 - info `Performance: endgame screen camera left on - no screen showing 'EndPLane' found.`
 - info `Performance: grass controller's Update skipped while its camera is Unity's current one (a load) - a texture rebuild there crashes Unity.`
-- info `Performance: particle camera back on (<why>); mask <before> -> <..> (cleared <_pcamAdded>); sun shadows <..>.`
-- info `Performance: particle camera left on - <..>.`
-- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <..>; sun shadows <shadowsBefore> -> <..>.`
-- warning `Performance: particles in the main camera failed: <ex.Message>`
 - info `Performance: surface world back on the main camera (<why>; terrain, <back> tree billboards).`
 - warning `Performance: surface world off in caves failed: <ex.Message>`
 - info `Performance: surface world off on the main camera in the cave (<..>, <_billboardsOff.Count> tree billboards).`
@@ -2261,6 +2257,7 @@ Written by RenderProbe.cs; info.
 Meaning: A building placed or finished during a timed run, for the replay's schematics.
 Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info / warning.
 
+- info `Replay: <..>`
 - info `Replay: <kind> <state> at <..>, yaw <..>, box <..>.`
 - info `Replay: <index.Count> building meshes looked up in <..> ms.`
 - info `Replay: <kind> keeps its box (<why>).`
@@ -2347,6 +2344,8 @@ Meaning: Building capture for replays: installed or why not.
 Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.Buildings.cs, RunTimerModule.World.cs; info / warning.
 
 - info `Replay buildings: <Status>.`
+- warning `Replay buildings: getting ready to read one failed, <failed>`
+- info `Replay buildings: ready to read one in <..> ms.`
 - info `Replay buildings: <things> of the run's <_things.Length> building(s) with <_shown.Length> mesh(es) made in <..> ms, <_own.Count> that stand here are not drawn meanwhile.`
 - warning `Replay buildings: not shown, not in this game: <..>.`
 - info `Replay buildings: every building near the runner goes into the run<..>.`

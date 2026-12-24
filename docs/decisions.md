@@ -2259,6 +2259,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   processor cores, and *No freeze when closing the inventory* (T-1020: fewer
   frames a second while the inventory is open, about 230 against 370).
   Every switch's evidence: tasks/notes/T-0816.md.
+- **The game's particle camera is back** (T-2211, 2026-12-24, by *No
+  Performance page*'s rule, coordinator's call; the author has not reviewed
+  it): `ParticlesInMainCamera` (T-0198, on since v0.24.365) saved about
+  0.3 to 0.37 ms a frame, but blood got straight-edged dark patches and rain
+  and smoke were fainter. Removed from both files; what it costs and why the
+  haze can't be kept cheaply: tasks/notes/T-0816.md.
 - **A cave entry's 0.4 s clean-up freeze: a Dev switch, off** (T-1712,
   2026-12-23): skipping it takes a freeze out of play whose length is the
   machine's. The author would like it gone in runs (2026-12-24), as long as
@@ -3437,6 +3443,16 @@ stood, walked and ran. Build choices of the thread, open to change:
   dock its own name instead of the game's Stairs. Runs made before have no boxes. To
   hold T-1691's limit the logs of a wall or floor are read some a frame; a run's last
   lines say what the dearest frame cost.
+- **What is made of logs gets the box round its logs** (T-2327, 2026-12-24; in the game a
+  floor's box was 6.6 x 6.2 m round logs lying over 22 x 18 m): read with them, some a frame, for a
+  blueprint and for the finished building, whose box its blueprint then shares. For a run recorded
+  before, the website grows the box to where its recorded logs start (`BuildingBox.Cover`), good to
+  one log's length, because a run keeps no mesh's middle; the file itself is not changed. The
+  first building after a game start took 0.97 to 1.21 ms in one frame, over T-1691's limit, so that
+  first-time work is done once before a run, as the replay's own list does it (`BuildWatch.Prepare`).
+- **A run's own page draws the buildings and markers of the run it was saved as** (T-2327), found by
+  its runner, timer and time of day: neither file names the other, and a new field would do nothing for
+  runs already sent. A run held back or hidden gives none.
 
 - **A mark is recorded in the game's words and shown in the player's** (project
   thread, 2026-12-24, T-2310; the bar said "Crafted axecrafted"): `RunAudit.Say`, at every
