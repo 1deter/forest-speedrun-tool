@@ -100,13 +100,6 @@ namespace ForestOverlay.Modules
             return delegate { return mine != _inPlaceSeq; };
         }
 
-        /// A restore begun since has its own list to go by: a Quick load right after Take.
-        private Func<bool> OlderThanRestore()
-        {
-            int mine = RestoresBegun;
-            return delegate { return mine != RestoresBegun; };
-        }
-
         /// Counts the restores begun (a restore going on after its endgame came in is the same one):
         /// a WATCH loading its start tells another restore from its own (I-0379).
         public int RestoresBegun { get; private set; }
@@ -757,7 +750,7 @@ namespace ForestOverlay.Modules
                 string error = OnCaptured(r, p);
                 // The streaming reload brought back story-spot pickups taken before (T-0066).
                 if (error == null && r.StreamingUnloaded)
-                    Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(p.Pickups, p.Areas, "capture '" + p.Name + "'", OlderThanRestore(), false));
+                    Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(p.Pickups, p.Areas, "capture '" + p.Name + "'", OlderThanNewest(), false));
                 // Written on a worker thread: `after` runs once the file is
                 // on disk (DrainWrites, main thread).
                 if (error == null && opts != null && opts.Queued) { opts.After = p.After; return; }

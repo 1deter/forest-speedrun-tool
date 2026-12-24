@@ -496,7 +496,7 @@ that scene). "Reloaded" is the same load for a second (`Data/SceneReturn`,
 T-2299): at a cave door the game's own unload lands after ours, and the scene
 goes a second time. In the caves it stays away and nothing is left to do: the
 game makes its pickups anew at every way out. A Take's own pass ends when a
-restore begins, which has its own list.
+restore goes through (it has its own list) or a game load begins.
 
 A Quick load also mirrors the other scene roots (T-0416, `PickupKeeper.
 MirrorRoots`, one walk before the load). The capture's `dropped` header line
