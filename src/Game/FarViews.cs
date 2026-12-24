@@ -36,6 +36,11 @@ namespace ForestOverlay.Game
     // A save written meanwhile gets what was kept: the postfix on the
     // manager's OnSerializing, after the game has written its own marks.
     //
+    // Nor may it take a plant for taken that the game has yet to put up: the
+    // zones round the watcher were hidden meanwhile and fill again, one plant
+    // a frame. Filling and Saving mend those marks (I-1350), only while a
+    // replay lends or has just ended: at any other time a save is the game's.
+    //
     // Not kept: Random.seed, which each zone sets as it shows. So it does
     // wherever a player walks, no run can count on it.
     // ------------------------------------------------------------------
@@ -46,6 +51,7 @@ namespace ForestOverlay.Game
         private const float FarOff = 100f;       // metres: no zone the watcher can have taken from by then
 
         private const float Step = 25f;          // metres between the places the watcher was at
+        private const float FillsFor = 10f;      // game seconds after a replay in which a zone may still be filling: 600 plants at 60 frames
         private const float NotAsked = 300f;     // metres: past what the watcher sees of plants (165 and the zone's own size), within what the game asks round them (375)
 
         private struct Zones
@@ -67,6 +73,7 @@ namespace ForestOverlay.Game
         private Func<object, byte[]> _states;
         private Action<object, byte[]> _setStates;
         private Func<object, bool> _shows;
+        private Func<object, int> _nextUp;       // a zone's next plant to put up
         private Func<object, bool> _next;        // the worker's word: to show
         private Action<object, bool> _setShows, _setNext;
         private Func<object, object> _zoneOf;    // a zone's data -> the zone standing for it, null while its scene is away
@@ -77,7 +84,10 @@ namespace ForestOverlay.Game
         private readonly Dictionary<object, int> _index = new Dictionary<object, int>();
         private ZoneLoan _loan;
         private bool _lent;
-        private float _until;
+        private float _until, _fillsUntil = -1f;
+        private readonly List<object> _filling = new List<object>();       // zones' data, while a save is written
+        private readonly List<byte[]> _filled = new List<byte[]>();        // their marks before it
+        private readonly List<int> _filledTo = new List<int>();
         private int _back, _restores;
         private Vector3 _own;
         private readonly List<Vector3> _been = new List<Vector3>();   // where the watcher was since the end: what they took there stays taken
@@ -113,6 +123,9 @@ namespace ForestOverlay.Game
                 _plants = Field(zone, "InstanceData");
                 _shows = FastField.Instance<bool>(shows);
                 _setShows = FastField.InstanceSetter<bool>(shows);
+                FieldInfo up = Field(zone, "scheduledSpawnIndex");
+                _nextUp = up != null && up.FieldType == typeof(int) ? FastField.Instance<int>(up) : null;
+                if (_nextUp == null) _log.LogWarning("Replay far views: GreebleZone.scheduledSpawnIndex not found, a save right after a replay may take plants near you for taken.");
                 FieldInfo next = Field(zone, "nextVisible");
                 _next = next != null ? FastField.Instance<bool>(next) : null;
                 _setNext = FastField.InstanceSetter<bool>(next);
@@ -133,7 +146,7 @@ namespace ForestOverlay.Game
                 _harmony = new Harmony(harmonyId + ".farviews");
                 const BindingFlags own = BindingFlags.Static | BindingFlags.NonPublic;
                 _harmony.Patch(_despawn, null, new HarmonyMethod(typeof(FarViews).GetMethod("Hidden", own)));
-                _harmony.Patch(saves, null, new HarmonyMethod(typeof(FarViews).GetMethod("Saving", own)));
+                _harmony.Patch(saves, new HarmonyMethod(typeof(FarViews).GetMethod("Filling", own)), new HarmonyMethod(typeof(FarViews).GetMethod("Saving", own)));
                 _one = this;
                 Status = "hooked";
             }
@@ -191,6 +204,7 @@ namespace ForestOverlay.Game
             _been.Clear();
             _been.Add(_own);
             _endedAt = Time.frameCount;
+            _fillsUntil = Time.time + FillsFor;
             if (GameLoading.Now || PlayerRef.AtTitleScreen || _loan == null)
             {
                 GreebleKeeper.Drop();
@@ -211,7 +225,7 @@ namespace ForestOverlay.Game
             _until = Time.time + LookAgain;
         }
 
-        /// Nothing of a replay is kept any longer: no Tick may come after this.
+        /// Nothing of a replay is kept any longer, for when no Tick will come.
         public void Leave()
         {
             Return();
@@ -398,10 +412,54 @@ namespace ForestOverlay.Game
             catch (Exception e) { f.Say(e); }
         }
 
+        // A save begins: the marks of each zone that is still putting up its plants.
+        private static void Filling(object __instance)
+        {
+            FarViews f = _one;
+            if (f == null) return;
+            f._filling.Clear();
+            f._filled.Clear();
+            f._filledTo.Clear();
+            if (f._nextUp == null || !f._lent && Time.time >= f._fillsUntil) return;
+            try
+            {
+                Array all = f._all.GetValue(__instance) as Array;
+                for (int i = 0; all != null && i < all.Length; i++)
+                {
+                    object data = all.GetValue(i);
+                    Component zone = data != null ? f._zoneOf(data) as Component : null;
+                    if (zone == null || !f._shows(zone)) continue;
+                    byte[] marks = f._states(data);
+                    int next = f._nextUp(zone);
+                    if (marks == null || next >= marks.Length) continue;
+                    f._filling.Add(data);
+                    f._filled.Add((byte[])marks.Clone());
+                    f._filledTo.Add(next);
+                }
+            }
+            catch (Exception e) { f.Say(e); }
+        }
+
+        // What the game has marked as taken only because it doesn't stand yet.
+        private void Unmark()
+        {
+            int plants = 0;
+            for (int i = 0; i < _filling.Count; i++) plants += ZoneLoan.Unmark(_states(_filling[i]), _filled[i], _filledTo[i]);
+            if (plants > 0) _log.LogInfo("Replay far views: " + plants + " plant(s) not up yet kept from being saved as taken.");
+            _filling.Clear();
+            _filled.Clear();
+            _filledTo.Clear();
+        }
+
         // The game has written its zones' marks for a save: what a replay changed is no part of it.
         private static void Saving(object __instance)
         {
             FarViews f = _one;
+            if (f != null)
+            {
+                try { f.Unmark(); }
+                catch (Exception e) { f.Say(e); }
+            }
             if (f == null || f._loan == null || !f._lent && !f.Fresh) return;
             try
             {
