@@ -158,12 +158,31 @@ namespace ForestOverlay.Game
         }
 
         private static Camera _by;   // the camera they are off for
+        // Cameras that have told us they had drawn (by instance id). Some never do: the game's
+        // "Sunshine Cascade Camera 0" calls onPreCull and no onPostRender (PC 2026-12-24 on
+        // v0.24.508: with it as the owner nothing was put back until the next Update, so the
+        // animals carried the see-through material at the end of every frame).
+        private static readonly HashSet<int> _draws = new HashSet<int>();
+
+        private static bool Ours(Material m)
+        {
+            // Ours, or a copy some script made of it (no animal uses this shader itself).
+            return m != null && (ReferenceEquals(m, _nothing) || ReferenceEquals(m.shader, _nothing.shader));
+        }
 
         private static void BeforeCull(Camera cam)
         {
             if (!_on) return;
             // A camera drawn inside another's draw: they are off already, and stay off until the outer one ends.
-            if (_off.Count > 0 && _by != null && !ReferenceEquals(_by, cam)) return;
+            if (_off.Count > 0 && _by != null && !ReferenceEquals(_by, cam))
+            {
+                // Hidden for a camera that is known to say when it has drawn: it puts them back.
+                // Hidden for one that never has (or not yet): this later camera takes them over,
+                // so they come back when it has drawn.
+                if (_draws.Contains(_by.GetInstanceID())) return;
+                _by = cam;
+                return;
+            }
             _by = cam;
             try
             {
@@ -180,7 +199,7 @@ namespace ForestOverlay.Game
                         // time); one with several is read at every draw, so a change the game makes
                         // to any of them during the replay is kept.
                         Material first = r.sharedMaterial;
-                        if (ReferenceEquals(first, _nothing)) continue;   // hidden already
+                        if (Ours(first)) continue;   // hidden already
                         Material[] own = a.Own[k];
                         if (own == null || own.Length != 1 || !ReferenceEquals(own[0], first))
                         {
@@ -201,7 +220,10 @@ namespace ForestOverlay.Game
 
         private static void AfterDraw(Camera cam)
         {
-            if (ReferenceEquals(_by, cam)) PutBack();
+            if (cam != null) _draws.Add(cam.GetInstanceID());
+            // The camera they were hidden for has drawn; or they are held by one that never
+            // says so (it cannot be waited for) and a camera that does has just drawn.
+            if (ReferenceEquals(_by, cam) || (_by != null && _off.Count > 0 && !_draws.Contains(_by.GetInstanceID()))) PutBack();
         }
 
         private static void PutBack()
@@ -212,7 +234,7 @@ namespace ForestOverlay.Game
                 {
                     One a = _off[i].Of;
                     Renderer r = a.Parts[_off[i].Part];
-                    if (r != null && ReferenceEquals(r.sharedMaterial, _nothing)) r.sharedMaterials = a.Own[_off[i].Part];
+                    if (r != null && Ours(r.sharedMaterial)) r.sharedMaterials = a.Own[_off[i].Part];
                 }
                 catch (Exception) { }
             }
