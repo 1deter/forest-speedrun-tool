@@ -295,8 +295,7 @@ namespace ForestOverlay.Game
     // was and its place untouched; used again, it is a new enemy here.
     //
     // Not covered: the endgame boss (not in those lists, not probed),
-    // the enemies' FMOD sounds (not listened to on the PC yet). Live
-    // animals are Game/ReplayAnimals: not drawn, nothing else (T-2331).
+    // animals, the enemies' FMOD sounds (not listened to on the PC yet).
     //
     // A restore in the middle of a replay (StateRestored, from
     // Modules/SavestateModule before it rebuilds or keeps anything) puts
@@ -352,9 +351,6 @@ namespace ForestOverlay.Game
         /// Called as a restore begins, before it touches the world: the replay
         /// ends itself here (the practice run module), as it does for a restart.
         public static Action Restoring;
-
-        /// What the last Back() gave back of the watcher's animals (-1: none were hidden), for the log.
-        public static int LastAnimalsBack = -1;
 
         public static void StateRestored()
         {
@@ -455,8 +451,6 @@ namespace ForestOverlay.Game
         /// Everything back as it was. The number switched back on, -1 when nothing was held.
         public static int Back()
         {
-            // The watcher's own animals too (their own class; a run may hide them and no enemy).
-            LastAnimalsBack = ReplayAnimals.Back();
             if (!_held) return -1;
             _held = false;
             Camera.onPreCull -= BeforeDraw;
