@@ -37,6 +37,8 @@ namespace ForestOverlay.Game
             // The flames of the body it shows (T-2271), by their number in its recording:
             public readonly GameObject[] Flames = new GameObject[BodyTrack.MaxFires];
             public readonly bool[] FlameFailed = new bool[BodyTrack.MaxFires];
+            public readonly bool[] FlameQuiet = new bool[BodyTrack.MaxFires];   // makes no new particles: its last moments
+            public readonly float[] FlameFade = new float[BodyTrack.MaxFires];
         }
 
         private readonly List<Copy> _copies = new List<Copy>();
@@ -172,6 +174,7 @@ namespace ForestOverlay.Game
                 c.R.Show(true);
                 // Lying still before and now: nothing to set.
                 if (fresh || t < b.StillFrom || c.ShownT < b.StillFrom) Pose(c, b, t);
+                float was = c.ShownT;
                 c.ShownT = t;
                 bool dressed = !ReferenceEquals(look, c.LookKey);
                 if (dressed)
@@ -183,12 +186,12 @@ namespace ForestOverlay.Game
                 Turn blood = b.BloodAt(t);
                 bool other = blood.X != c.Blood.X || blood.Y != c.Blood.Y || blood.Z != c.Blood.Z || blood.W != c.Blood.W;
                 if (other || (dressed && b.Blood.Count > 0)) Bleed(c, blood);
-                if (b.Fires.Count > 0) Burn(c, b, t);
+                if (b.Fires.Count > 0) Burn(c, b, t, fresh || t < was || t - was > 0.25f || (Time.timeScale == 0f && t != was));
             }
         }
 
         // The game's own flame on the bone the run's body carried it on, while it burnt there.
-        private static void Burn(Copy c, BodyTrack b, float t)
+        private static void Burn(Copy c, BodyTrack b, float t, bool jumped)
         {
             for (int s = 0; s < b.Fires.Count && s < c.Flames.Length; s++)
             {
@@ -198,14 +201,42 @@ namespace ForestOverlay.Game
                     c.Flames[s] = null;
                     continue;
                 }
-                if (c.Flames[s] != null || c.FlameFailed[s]) continue;
                 BodyTrack.Fire f = b.Fires[s];
+                if (c.Flames[s] != null)
+                {
+                    // As in the run: no new particles for the last moments before it was out.
+                    float gone = c.FlameFade[s] - (f.Until - t);
+                    bool quiet = gone > 0f;
+                    if (jumped)
+                    {
+                        // A jump, a step or a drag (also while paused): worked out anew for this moment.
+                        ActorFlames.State(c.Flames[s], 5f, quiet ? gone : 0f);
+                        c.FlameQuiet[s] = quiet;
+                    }
+                    else if (quiet != c.FlameQuiet[s])
+                    {
+                        c.FlameQuiet[s] = quiet;
+                        ActorFlames.Making(c.Flames[s], !quiet);
+                    }
+                    continue;
+                }
+                if (c.FlameFailed[s]) continue;
                 Transform bone = f.Bone < c.Bones.Length ? c.Bones[f.Bone] : null;
                 GameObject flame = bone != null ? ActorFlames.Make(f.Prefab, bone) : null;
                 if (flame == null) { c.FlameFailed[s] = true; continue; }   // not tried again each frame
                 Turn r = f.R.Unit();
                 flame.transform.localPosition = f.P;
                 flame.transform.localRotation = new Quaternion(r.X, r.Y, r.Z, r.W);
+                // The game's flame keeps its own size when it is hung on the bone (PC, I-1202: 1.10
+                // on a bone of 1.10, the copy's was 1.21): the bone's size is taken out again.
+                Vector3 own = flame.transform.localScale, bones = bone.lossyScale;
+                if (bones.x > 0.001f && bones.y > 0.001f && bones.z > 0.001f)
+                    flame.transform.localScale = new Vector3(own.x / bones.x, own.y / bones.y, own.z / bones.z);
+                // It burnt on the living one before it came over: whole from its first frame here.
+                c.FlameFade[s] = ActorFlames.Fade(flame);
+                float fading = c.FlameFade[s] - (f.Until - t);
+                ActorFlames.State(flame, 5f, fading > 0f ? fading : 0f);
+                c.FlameQuiet[s] = fading > 0f;
                 c.Flames[s] = flame;
             }
         }
