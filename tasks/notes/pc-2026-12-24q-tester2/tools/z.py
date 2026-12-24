@@ -13,7 +13,7 @@ def z(*l,show=True,**k):
     return o
 def g(p): return G.get(P,p)
 def pos(): return tuple(round(v,1) for v in G.pos())
-def dll(): R(*["call static:System.Reflection.Assembly LoadFrom C:/ForestCopies/t68/dll/%s.dll"%n for n in ("Zp1","Zs1","Zv1","Zq1","Hq4","Hq5","Ty1","Ty2","Mt2")],"set BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._allTypes null","call BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._typeCache.Clear")
+def dll(): R(*["call static:System.Reflection.Assembly LoadFrom C:/ForestCopies/t68/dll/%s.dll"%n for n in ("Zp1","Zs1","Zv1","Zq1","Hq4","Hq5","Ty1","Ty2","Mt2","Kd1")],"set BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._allTypes null","call BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._typeCache.Clear")
 def cheat(c=True): R(*["set static:Cheats %s %s"%(k,v) for k,v in (("GodMode","true"),("InfiniteEnergy","true"),("NoEnemies","true"),("Creative","true" if c else "false"))],"tab close")
 def snap(n): return z("call static:Zs1 Snap %s/%s.txt"%(O,n),show=False)[0]
 def rd(n): return {l.split("|")[0]:l.split("|")[1:] for l in open(O+"/%s.txt"%n).read().splitlines()}
