@@ -3087,8 +3087,13 @@ his to overturn.
     before the paused camera). Where the run recorded animals, the
     watcher's live land animals, fish, sharks, birds and geese are not
     drawn. Hide only, and by another way than the enemies': each of
-    their renderers that is on goes off as a camera begins to cull and
-    on again when that camera has drawn (`Game/ReplayAnimals`), so
+    their renderers gets a material that draws nothing as a camera
+    begins to cull and its own back when that camera has drawn
+    (`Game/ReplayAnimals`; the first build switched the renderer off,
+    and on v0.24.506 the PC saw raccoons, squirrels, deer and boars
+    stand still: the game's `animalAI` stops the animator of an animal
+    that is not visible, over 10 m away and behind the player, and a
+    renderer off at every cull is never visible; it came out of 506), so
     between frames everything is as the game left it, the game's own
     model switching goes on, and there is nothing to put back at ESC,
     RESTART, a Quick load or the title beyond taking the hooks off. Not
