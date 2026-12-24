@@ -553,15 +553,9 @@ namespace ForestOverlay.Modules
                 ax += cwid + 26f;
             }
             float ww = WidthOf("WATCH", St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
-            bool wasW = GUI.enabled;
-            GUI.enabled = wasW && !cmpLocked;   // locked with COMPARE during a run: grey like it
-            bool watch = Link(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CAct);
-            GUI.enabled = wasW;
-            if (watch)
-            {
-                _pickMsg = "Watch is not in this version yet.";
-                Ctx.Log.LogInfo("Runs tab: Watch clicked - not available yet.");
-            }
+            // not built yet (a board run's replay, T-2524): grey, no hover, no click - a feature
+            // that is not there must not look available (decisions.md, PR 144)
+            T(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, CGrey);
             ax += ww + 26f;
             // the speedrun.com row's ranked run back, or this tool run's own speedrun.com page
             if (ranked != null) SrcAction(ref ax, ay, 14, ShowRankedLabel, ranked, false);
