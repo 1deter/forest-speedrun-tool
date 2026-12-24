@@ -2,6 +2,39 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-24 (merge thread, batch 45)
+
+- **2026-12-24 (project mode: merge thread, batch 44; v0.24.500
+  pre-release, .442-.500 wait for the promote):** released the runner's look in
+  official runs (T-1079), the replay camera (T-1626), a broken fire's flames
+  (T-1630), a gamepad in the run menus (T-0700, no real pad tried), 1440p sizes
+  (T-1651 to T-1653), the map at a cave door and the 2 s hitch (T-1710, T-1711),
+  the restart after an update (T-1750). Gates passed in game at 4f14356a9.
+  Known, older than this version: I-0667, I-0850, I-0890, I-0891, I-0930, I-0931
+  (fires and broken buildings, fixed for the version after next), I-0970 to I-0972.
+  Owed in game: T-1771.md items 8 to 10 (window sizes, T-1617.md, SEND's colour,
+  sliders, menus); T-1626 5 to 7, 9 to 12; T-1588.md 14, 4 on water, 22, the rest
+  of 23 and 24; a load inside an official run; T-1603 step 9; a stew in T-1552,
+  most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407,
+  T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387.
+  Next: the frozen build after this one, its PC list is tasks/notes/T-1772.md there. Parked:
+  docs/tasks.md.
+
+## Moved out 2026-12-24 (merge thread, batch 44)
+
+- **2026-12-23 (project mode: merge thread, batch 43; v0.24.499
+  pre-release, .442-.499 wait for the promote):** released the one recorder for
+  buildings in replays (T-1588, T-1622, T-1624) and the layout finds (T-1617 to
+  T-1619). Passed in game at a5228022c.
+  Known: a lit fire that breaks burns on in the replay (fix with the next
+  version); I-0640, I-0641, I-0643, I-0660 to I-0662, I-0666, I-0667.
+  Owed in game: T-1617.md 1 to 4 and 6 to 9; T-1588.md 4 on water, 8 by eye,
+  11, 14, 16, 18 after a load; SEND's colour (T-1613); RESTART TO INSTALL with
+  no second game; T-1603 step 9; a stew in T-1552, most game commands of
+  T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412, T-1417, the
+  rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next: T-1626 (the replay
+  camera), the fire fix. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-23 (merge thread, batch 43)
 
 - **2026-12-23 (project mode: merge thread, batch 42; v0.24.498

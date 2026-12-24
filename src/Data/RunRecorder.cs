@@ -250,6 +250,10 @@ namespace ForestOverlay.Data
         /// The game's cards over the inventory (T-1281; see UiTrack). Null as Bag.
         public UiTrack Ui;
 
+        /// The game's icons over buildings and blueprints that the runner saw (T-1551; see SignSet).
+        /// Null for runs from before; empty for one that saw none.
+        public SignSet Signs;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -596,6 +600,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Bag == null) Current.Bag = new BagTrack();
             return Current.Bag;
+        }
+
+        /// The icons over places the running run saw, made at the first use; null when no run is going.
+        public SignSet Signs()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Signs == null) Current.Signs = new SignSet();
+            return Current.Signs;
         }
 
         /// What the running run's cards showed, made at the first use; null when no run is going.

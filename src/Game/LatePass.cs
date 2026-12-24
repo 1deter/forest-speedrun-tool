@@ -91,7 +91,7 @@ namespace ForestOverlay.Game
             _syncFrame = Time.frameCount;
 
             bool wants = false;
-            for (int i = 0; i < Drawers.Count; i++)
+            for (int i = 0; i < Drawers.Count && !DrawTarget.Covered; i++)
                 if (Drawers[i] != null && Drawers[i].WantsLateDraw) { wants = true; break; }
 
             if (target == null) return;

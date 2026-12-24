@@ -160,7 +160,7 @@ namespace ForestOverlay.Modules
                 _before.Hands = hands;
                 // The inventory too: the restored start's is not theirs (author, 2026-12-22: "of course
                 // you'd get your own inventory back"); the held items come back by Place.Hands.
-                string lost = _statsBefore.Take();
+                string lost = _statsBefore.TakeWithViews();
                 if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
                 // Carrying logs puts the weapon away into this memory, not the hands (HandsNow misses it):
                 // written back once the logs are lifted again, so dropping them brings it out (T-1351).

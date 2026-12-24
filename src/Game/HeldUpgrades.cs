@@ -145,6 +145,10 @@ namespace ForestOverlay.Game
             if (missing.Length > 0) _log.LogWarning("Weapon upgrades: not found, so they may not be recorded:" + missing + ".");
         }
 
+        /// Lists an item's parts before it is held; Forget: again when it next is.
+        public void List(Transform body, int id) { if (body == _body && !_failed) HoldersOf(id); }
+        public void Forget(int id) { _holders.Remove(id); }
+
         private List<Holder> HoldersOf(int id)
         {
             List<Holder> holders;

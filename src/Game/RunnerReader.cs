@@ -26,8 +26,10 @@ namespace ForestOverlay.Game
         private readonly AnimReader _anim;
         private readonly ScreenFxReader _screen;
         private Transform _animFailed, _lookFailed;
-        private float _prepareAt;
+        private float _prepareAt, _screenAt;
         private long _ticks, _frame, _worst;
+        private long _listed, _listedWorst;
+        private int _worstGcs;   // the game's memory clean-ups in the listing's longest frame
         private int _frames, _frameNow = -1;
 
         public RunnerReader(PlayerRef player, InventoryReader inventory, ManualLogSource log)
@@ -89,21 +91,46 @@ namespace ForestOverlay.Game
             return read;
         }
 
-        /// Each frame while no run goes. Once per player it does the work a first reading would.
+        /// Each frame while no run goes. Once per player it does the work that a first
+        /// reading, and each item's first time in the hand, would do: a step a frame.
         public void Prepare()
         {
             float now = Time.unscaledTime;
             if (now < _prepareAt) return;
-            _prepareAt = now + PrepareEvery;
-            if (!_player.Found || PlayerRef.AtTitleScreen || DrawTarget.FreeCam != null || ReferenceEquals(_animFailed, _player.Transform)) return;
+            if (!_player.Found || PlayerRef.AtTitleScreen || DrawTarget.FreeCam != null || ReferenceEquals(_animFailed, _player.Transform))
+            {
+                _prepareAt = now + PrepareEvery;
+                return;
+            }
             long start = Stopwatch.GetTimestamp();
+            int gcs = System.GC.CollectionCount(0);
             try
             {
-                bool listed = _anim.Prepare(_player.Transform, PrepareAfter);
-                // Asked again each time: a cutscene's camera may come first. The same camera costs nothing.
-                if (_anim.Prepared) _screen.Prepare(DrawTarget.View());
-                if (!listed) return;
-                _log.LogInfo("Replay runner: ready to record this player, listed in " + Ms(Stopwatch.GetTimestamp() - start).ToString("0.0") + " ms before a run.");
+                bool stepped = _anim.PrepareNext(_player.Transform, PrepareAfter);
+                // At once with the player's own parts, and asked again: a cutscene's camera may come
+                // first. The same camera costs nothing.
+                if (_anim.Prepared && now >= _screenAt)
+                {
+                    _screenAt = now + PrepareEvery;
+                    _screen.Prepare(DrawTarget.View());
+                }
+                if (stepped)
+                {
+                    if (_anim.FirstStep) { _listed = _listedWorst = 0; _worstGcs = 0; }   // a load may have cut the last player's short
+                    long took = Stopwatch.GetTimestamp() - start;
+                    _listed += took;
+                    if (took > _listedWorst) { _listedWorst = took; _worstGcs = System.GC.CollectionCount(0) - gcs; }
+                    if (_anim.AllListed)
+                    {
+                        _log.LogInfo("Replay runner: ready to record this player and " + _anim.Items + " item(s), listed before a run in " +
+                                     Ms(_listed).ToString("0.0") + " ms, " + Ms(_listedWorst).ToString("0.00") + " ms at the most in one frame" +
+                                     (_worstGcs > 0 ? " (a memory clean-up fell in it)." : "."));
+                        if (_anim.Stopped.Length > 0)
+                            _log.LogWarning("Replay runner: the other items are listed as they are first held, one could not be listed before (" + _anim.Stopped + ").");
+                    }
+                    return;
+                }
+                _prepareAt = now + PrepareEvery;
             }
             catch (System.Exception ex)
             {

@@ -23,9 +23,13 @@ namespace ForestOverlay.Game
     // game has them. The watcher's own are hidden with their camera
     // (PromptStage.HideGame).
     //
-    // The game's lines at the bottom left (T-1603) are its last card, in every view, as the dial is:
+    // The game's lines at the bottom left (T-1603) are a card of it, in every view, as the dial is:
     // each a copy of the game's own of that kind, at the place the watcher's grid has when it is
     // not away (Game/GameHudLines). They fade out while the replay bar is up (T-1608).
+    //
+    // The game's pause menu (T-1670) is a card too, of copies of the pieces the run saw and no others. There are
+    // no panels to say what lies over what, so their order goes into the pieces' own depth, and every
+    // piece hangs on the card alone, with the colour it was seen in.
     // ------------------------------------------------------------------
     public sealed class UiStage
     {
@@ -41,6 +45,8 @@ namespace ForestOverlay.Game
             public Quaternion Own;       // as the game has it turned
             public bool Turned;
             public Transform Base;       // what its place is from; null = the card
+            public Transform Model;      // the game's own box of the ghost tint row
+            public SwatchCopy Swatch;    // made when the run first shows it
         }
 
         private sealed class Card
@@ -66,6 +72,7 @@ namespace ForestOverlay.Game
         private UiTrack _set;
         private ManualLogSource _log;
         private bool _saidPicture;
+        private readonly Dictionary<Component, Transform> _boxes = new Dictionary<Component, Transform>();   // copies in the ghost tint row, with the game's own
 
         /// The cards over the inventory, or with `world` those at a building. Nothing said when the run holds none.
         public void Set(UiTrack set, bool world, ManualLogSource log)
@@ -84,7 +91,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < UiTrack.Cards; i++)
             {
                 if (i == UiTrack.Cursor || UiTrack.InWorld(i) != world || !set.Has(i)) continue;
-                GameObject root = i < UiTrack.Extra || i == UiTrack.Lines ? UiWatch.RootOf(hud, i) : UiWatch.RootAt(hud, set.WhereOf(i));
+                GameObject root = UiTrack.Placed(i) ? UiWatch.RootAt(hud, set.WhereOf(i)) : UiWatch.RootOf(hud, i);
                 Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
                 Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
@@ -95,14 +102,14 @@ namespace ForestOverlay.Game
                 try { c = Make(set, i, root, eye, follow, out missing); }
                 catch (Exception e)
                 {
-                    if (i != UiTrack.Lines) throw;
+                    if (i < UiTrack.Lines) throw;
                     // The others are shown without them.
                     while (_cards.Count > had)
                     {
                         if (_cards[had].Root != null) UnityEngine.Object.Destroy(_cards[had].Root);
                         _cards.RemoveAt(had);
                     }
-                    log.LogWarning("Replay cards: the lines at the bottom left are not shown, a copy failed: " + e.GetType().Name + ": " + e.Message);
+                    log.LogWarning("Replay cards: " + (i == UiTrack.Lines ? "the lines at the bottom left are" : "the pause menu is") + " not shown, a copy failed: " + e.GetType().Name + ": " + e.Message);
                     continue;
                 }
                 said += " card " + i + " with " + c.Pieces.Count + " piece(s)" + (missing > 0 ? ", " + missing + " not in the game" : "") + ", by " + eye.name + ";";
@@ -110,6 +117,13 @@ namespace ForestOverlay.Game
             Pictures(hud);
             _set = set;
             log.LogInfo("Replay cards:" + said + " " + _pictures.Count + " item picture(s), " + set.States.Count + " state(s) in " + set.Count + " change(s).");
+        }
+
+        /// The card is there to be shown.
+        public bool Has(int card)
+        {
+            for (int i = 0; i < _cards.Count; i++) if (_cards[i].Of == card) return true;
+            return false;
         }
 
         private Card Make(UiTrack set, int of, GameObject model, Camera eye, Component follow, out int missing)
@@ -121,9 +135,11 @@ namespace ForestOverlay.Game
             c.Root.SetActive(false);
             c.Root.layer = model.layer;
             GameHud.StandCopy(c.Root.transform, of < UiTrack.Holder ? 2 + of : -_cards.Count);   // 0 and 1 are the prompts and the cursor; near 0
+            Dictionary<uint, int> widgets = new Dictionary<uint, int>();
+            for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
             // Under the switched-off root nothing of it runs before it is bare.
             GameObject go;
-            if (of == UiTrack.Lines)
+            if (of == UiTrack.Lines || of == UiTrack.Pause)
             {
                 go = new GameObject();
                 go.layer = model.layer;
@@ -142,13 +158,14 @@ namespace ForestOverlay.Game
 
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
-            UiWatch.Walk(c.Body, found, paths);
-            Dictionary<uint, int> widgets = new Dictionary<uint, int>();
-            for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
+            if (of == UiTrack.Pause) Flat(model, c.Body, widgets, found, paths);
+            else UiWatch.Walk(c.Body, found, paths);
+            // Drawn on the layer of its panel, which is now the root: one the camera sees.
+            for (int i = 0; of == UiTrack.Pause && i < found.Count && (eye.cullingMask & (1 << c.Root.layer)) == 0; i++) c.Root.layer = found[i].gameObject.layer;
             if (of == UiTrack.Lines) TakeLines(c, set, widgets);
             Take(c, found, paths, widgets);
-            if (widgets.Count > 0 && of != UiTrack.Lines) Made(c, widgets, found);
-            if (widgets.Count > 0) Keys(c, widgets);
+            if (widgets.Count > 0 && of < UiTrack.Lines) Made(c, widgets, found);
+            if (widgets.Count > 0 && of != UiTrack.Pause) Keys(c, widgets);
             missing = widgets.Count;
 
             GameObject look = new GameObject("ForestOverlay_CardCamera");
@@ -204,6 +221,62 @@ namespace ForestOverlay.Game
             }
         }
 
+        // The pieces of the pause menu the run saw, each copied alone from the watcher's own menu or the game's
+        // model of what is not in it yet: the whole of it is some 1300 pieces, a run sees about a hundred.
+        private void Flat(GameObject menu, Transform body, Dictionary<uint, int> widgets, List<Component> pieces, List<uint> its)
+        {
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            UiWatch.Walk(menu.transform, found, paths);
+            Transform[] all = menu.GetComponentsInChildren<Transform>(true);
+            Transform list = null, options = null;
+            for (int i = 0; i < all.Length && list == null; i++)
+                if (all[i].name == PauseMenuLayout.Options) { options = all[i]; list = options.parent; }
+            // The overlay's entry is put into the menu when it is first opened (Game/PauseMenuEntry).
+            if (list != null && list.Find(PauseMenuLayout.EntryName) == null)
+                UiWatch.WalkLine(options, UiWatch.PathTo(menu.transform, list) + "/" + PauseMenuLayout.EntryName + "#0", found, paths);
+            // The game makes the options pages at the first click on OPTIONS (OptionMenuLoader.Awake).
+            Transform prefab = null;
+            Type loads = GameBridge.FindGameType("TheForest.UI.OptionMenuLoader");
+            Component loader = loads != null ? menu.GetComponentInChildren(loads, true) : null;
+            FieldInfo f = loader != null ? loads.GetField("_optionMenuPrefab", Inst) : null;
+            object model = f != null ? f.GetValue(loader) : null;   // a Transform (live, 2026-12-23)
+            GameObject whole = model as GameObject;
+            if (whole != null) prefab = whole.transform;
+            else if (model as Component != null) prefab = ((Component)model).transform;
+            if (prefab == null) _log.LogInfo("Replay cards: the pause menu's options pages were not found.");
+            else if (loader.transform.Find(prefab.name + "(Clone)") == null)
+                UiWatch.WalkLine(prefab, UiWatch.PathTo(menu.transform, loader.transform) + "/" + prefab.name + "(Clone)#0", found, paths);
+
+            PropertyInfo order = _panel.GetProperty("depth", Inst);
+            if (order == null || order.PropertyType != typeof(int)) order = null;
+            if (order == null || _depth == null) _log.LogWarning("Replay cards: the pause menu's panels may lie in the wrong order.");
+            for (int i = 0; i < found.Count; i++)
+            {
+                if (!widgets.ContainsKey(paths[i])) continue;
+                Transform of = found[i].transform, top = of;
+                Component panel = null;
+                for (Transform t = of; t != null && t != menu.transform.parent; t = t.parent)
+                {
+                    if (panel == null) panel = t.GetComponent(_panel);
+                    top = t;
+                }
+                GameObject go = (GameObject)UnityEngine.Object.Instantiate(of.gameObject, body);
+                for (int k = go.transform.childCount - 1; k >= 0; k--) UnityEngine.Object.DestroyImmediate(go.transform.GetChild(k).gameObject);
+                Bare(go);
+                Behaviour[] others = go.GetComponents<Behaviour>();
+                for (int k = 0; k < others.Length; k++) if (!(others[k] is MonoBehaviour)) others[k].enabled = false;
+                Renderer mesh = go.GetComponent<Renderer>();
+                if (mesh != null) mesh.enabled = false;
+                go.transform.localRotation = Quaternion.Inverse(top.rotation) * of.rotation;
+                Component copy = go.GetComponent(UiWatch.WidgetType);
+                if (order != null && _depth != null) _depth.SetValue(copy, (int)_depth.GetValue(copy, null) + (panel != null ? 1000 * (int)order.GetValue(panel, null) : 0), null);
+                pieces.Add(copy);
+                its.Add(paths[i]);
+                if (!_label.IsInstanceOfType(copy) && SwatchCopy.RowOf(of, menu.transform) != null) _boxes[copy] = of;
+            }
+        }
+
         private const int MaxLines = 32;
 
         private static void Bare(GameObject go)
@@ -212,16 +285,43 @@ namespace ForestOverlay.Game
             MonoBehaviour[] scripts = go.GetComponentsInChildren<MonoBehaviour>(true);
             for (int pass = 0; pass < 3; pass++)
                 for (int i = 0; i < scripts.Length; i++)
-                    if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) UnityEngine.Object.DestroyImmediate(scripts[i]);
+                    if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i]) && (pass == 2 || !Needed(scripts[i], scripts))) UnityEngine.Object.DestroyImmediate(scripts[i]);
             for (int i = 0; i < scripts.Length; i++)
                 if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) throw new InvalidOperationException("the copy keeps the script " + scripts[i].GetType().Name);
             Collider[] solid = go.GetComponentsInChildren<Collider>(true);
             for (int i = 0; i < solid.Length; i++) UnityEngine.Object.DestroyImmediate(solid[i]);
         }
 
+        private static readonly Dictionary<Type, List<Type>> Needs = new Dictionary<Type, List<Type>>();
+
+        // Another script on its object cannot be without it: that one goes first, or Unity says an error (I-0874).
+        private static bool Needed(MonoBehaviour script, MonoBehaviour[] scripts)
+        {
+            for (int i = 0; i < scripts.Length; i++)
+            {
+                MonoBehaviour other = scripts[i];
+                if (other == null || ReferenceEquals(other, script) || other.gameObject != script.gameObject) continue;
+                List<Type> needs;
+                if (!Needs.TryGetValue(other.GetType(), out needs))
+                {
+                    needs = new List<Type>();
+                    foreach (object a in other.GetType().GetCustomAttributes(typeof(RequireComponent), true))
+                    {
+                        RequireComponent r = (RequireComponent)a;
+                        if (r.m_Type0 != null) needs.Add(r.m_Type0);
+                        if (r.m_Type1 != null) needs.Add(r.m_Type1);
+                        if (r.m_Type2 != null) needs.Add(r.m_Type2);
+                    }
+                    Needs[other.GetType()] = needs;
+                }
+                for (int k = 0; k < needs.Count; k++) if (needs[k].IsInstanceOfType(script)) return true;
+            }
+            return false;
+        }
+
         // The pieces the game made while playing (the ring of a repair): copies of another piece of the card, hung on
         // something above that one (UiWatch names them "<its name>(Clone)"). The watcher's own game may not have made them yet.
-        private static void Made(Card c, Dictionary<uint, int> widgets, List<Component> pieces)
+        private void Made(Card c, Dictionary<uint, int> widgets, List<Component> pieces)
         {
             Dictionary<Transform, string> names = new Dictionary<Transform, string>();
             int had = pieces.Count;
@@ -257,7 +357,7 @@ namespace ForestOverlay.Game
 
         // The key icons the run says stood on a place of the card: of every place and every kind
         // of icon, the ones whose pieces the run has.
-        private static void Keys(Card c, Dictionary<uint, int> widgets)
+        private void Keys(Card c, Dictionary<uint, int> widgets)
         {
             List<Component> models = PromptStage.IconModels();
             Transform[] places = c.Body.GetComponentsInChildren<Transform>(true);
@@ -290,7 +390,7 @@ namespace ForestOverlay.Game
         }
 
         // The pieces the run drew become the card's; the others stay off.
-        private static void Take(Card c, List<Component> found, List<uint> paths, Dictionary<uint, int> widgets)
+        private void Take(Card c, List<Component> found, List<uint> paths, Dictionary<uint, int> widgets)
         {
             for (int i = 0; i < found.Count; i++)
             {
@@ -307,6 +407,7 @@ namespace ForestOverlay.Game
                 p.C = found[i];
                 p.On = on;
                 p.Own = found[i].transform.localRotation;
+                _boxes.TryGetValue(found[i], out p.Model);
                 if (c.Of == UiTrack.Lines) p.Base = UiWatch.BaseOf(found[i].transform, c.Body);
                 c.Pieces.Add(p);
                 widgets.Remove(paths[i]);
@@ -314,11 +415,11 @@ namespace ForestOverlay.Game
         }
 
         /// The cards at t; `shown` false = none. `view`: the eyes, for a card that stands in the world.
-        /// `lines`: how much of the lines at the bottom left shows, 0 to 1.
-        public void Show(float t, bool shown, Camera view, float lines)
+        /// `lines`: how much of the lines at the bottom left shows, 0 to 1. `paused`: the runner's pause menu is up.
+        public void Show(float t, bool shown, Camera view, float lines, bool paused)
         {
             if (_set == null) return;
-            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown, view, _cards[i].Of == UiTrack.Lines ? lines : 1f);
+            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown && (paused || _cards[i].Of != UiTrack.Pause), view, _cards[i].Of == UiTrack.Lines ? lines : 1f);
         }
 
         private void Show(Card c, float t, bool shown, Camera view, float alpha)
@@ -342,6 +443,7 @@ namespace ForestOverlay.Game
                 c.Moved = true;   // kept while the card is not up: its place may be behind the eyes
                 if (p.On.enabled != state >= 0) p.On.enabled = state >= 0;
                 if (state >= 0) Fill(p, _set.States[state], alpha);
+                if (p.Model != null) Swatch(c, p, state >= 0 ? OptionRows.SwatchColour(_set.States[state].Text) : null);
             }
             any &= alpha > 0f;
             Vector3 v = Vector3.zero;
@@ -356,6 +458,25 @@ namespace ForestOverlay.Game
                 c.Moved = false;
             }
             if (c.Root.activeSelf != any) c.Root.SetActive(any);
+        }
+
+        // The two cubes of the ghost tint row, in the run's colour; null = none.
+        private void Swatch(Card c, Piece p, float[] colour)
+        {
+            if (p.Swatch == null)
+            {
+                if (colour == null) return;
+                string none;
+                try { p.Swatch = SwatchCopy.Make(p.Model, c.Root.transform, c.Body, c.Cam, out none); }
+                catch (Exception e) { none = e.GetType().Name + ": " + e.Message; }
+                if (p.Swatch == null)
+                {
+                    p.Model = null;
+                    _log.LogWarning("Replay cards: the ghost building tint's swatch is not shown, " + none + ".");
+                    return;
+                }
+            }
+            p.Swatch.Colour(colour);
         }
 
         // Its colour. What hangs on another piece fades with that one, as in the game's own fades.
@@ -408,6 +529,7 @@ namespace ForestOverlay.Game
             Vector3 whole = c.Body.lossyScale, up = t.parent.lossyScale;
             t.position = (p.Base != null ? p.Base : c.Body).TransformPoint(s.P);
             t.localScale = new Vector3(Over(s.Sx * whole.x, up.x), Over(s.Sy * whole.y, up.y), 1f);
+            if (p.Swatch != null) p.Swatch.Place(s.P, s.Sx);
         }
 
         private static float Over(float whole, float parent) { return Mathf.Abs(parent) > 1e-9f ? whole / parent : 1f; }
@@ -468,8 +590,13 @@ namespace ForestOverlay.Game
 
         public void Clear()
         {
-            for (int i = 0; i < _cards.Count; i++) if (_cards[i].Root != null) UnityEngine.Object.Destroy(_cards[i].Root);
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                for (int k = 0; k < _cards[i].Pieces.Count; k++) if (_cards[i].Pieces[k].Swatch != null) _cards[i].Pieces[k].Swatch.Clear();
+                if (_cards[i].Root != null) UnityEngine.Object.Destroy(_cards[i].Root);
+            }
             _cards.Clear();
+            _boxes.Clear();
             _pictures.Clear();
             _set = null;
             _saidPicture = false;

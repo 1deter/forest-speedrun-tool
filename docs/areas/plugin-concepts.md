@@ -546,7 +546,9 @@ concept before changing its feature. Where the code lives:
   before the hands are filled (author, 2026-12-22, T-1350), and the carried
   logs (the game's own PutDown before the hands are filled, Lift after, one log
   at a time, then the weapon the logs had put away is remembered again;
-  T-1351), and the bag upgrades (the game's SetMaxAmountBonus, T-1354); until they
+  T-1351), the bag upgrades (the game's SetMaxAmountBonus, T-1354) and each
+  item's own upgrade (sticky, burning, poison...: the views' properties as the
+  game's load copies them, T-1770); until they
   are back a savestate capture is refused (T-1362);
   health, stamina, energy, food and water are the runner's from WATCH again
   (T-1181). A Go to any spot, a Go to, or a restart to a spot with no start

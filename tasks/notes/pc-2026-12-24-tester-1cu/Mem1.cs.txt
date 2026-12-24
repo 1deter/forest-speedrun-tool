@@ -1,0 +1,10 @@
+using System; using UnityEngine; using UnityEngine.Profiling;
+public static class Mem1 {
+  static int N(Type t){ return Resources.FindObjectsOfTypeAll(t).Length; }
+  public static string Snap(){ return "alloc "+(Profiler.GetTotalAllocatedMemoryLong()/1048576f).ToString("0.0")+" reserved "+(Profiler.GetTotalReservedMemoryLong()/1048576f).ToString("0.0")
+   +" heap "+(GC.GetTotalMemory(false)/1048576f).ToString("0.0")
+   +" tex "+N(typeof(Texture))+" mesh "+N(typeof(Mesh))+" mat "+N(typeof(Material))+" clip "+N(typeof(AnimationClip))+" audio "+N(typeof(AudioClip))+" so "+N(typeof(ScriptableObject))+" go "+N(typeof(GameObject)); }
+  static string _f;
+  public static string Hook(string f){ _f=f; Application.logMessageReceived+=On; return "ok"; }
+  static void On(string m,string s,LogType t){ if(t==LogType.Exception) System.IO.File.AppendAllText(_f,DateTime.Now+" "+m+"\r\n"+s+"\r\n"); }
+}

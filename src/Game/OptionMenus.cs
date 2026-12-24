@@ -111,6 +111,9 @@ namespace ForestOverlay.Game
             public bool TrackClear;
             public BoxCollider Grip;             // the slider's own collider (what NGUI's click hits)
             public Vector3 GripCenter, GripSize; // as the game made it, put back by RestoreSliders
+            public Component Number;             // the game's own number of a row that shows none (switched off by the game); null = it shows one
+            public float NumberFor;
+            public string NumberText;
         }
 
         private static readonly List<SliderRow> Sliders = new List<SliderRow>();
@@ -410,6 +413,8 @@ namespace ForestOverlay.Game
                 if (s.Box != null) pieces.Add(s.Box);
                 Component[] v = ValueTexts(holder);
                 for (int k = 0; k < v.Length; k++) pieces.Add(v[k]);
+                for (int k = 0; k < v.Length; k++) if (s.Number == null && !v[k].gameObject.activeSelf) s.Number = v[k];
+                for (int k = 0; k < v.Length; k++) if (v[k].gameObject.activeSelf) s.Number = null;
                 s.Pieces = pieces.ToArray();
                 s.Grip = all[a].GetComponent<BoxCollider>();
                 if (s.Grip != null) { s.GripCenter = s.Grip.center; s.GripSize = s.Grip.size; }
@@ -708,6 +713,94 @@ namespace ForestOverlay.Game
             if (!_backOnSaid) { _backOnSaid = true; _log.LogInfo("OptionMenus: the game switched " + b.name + " (" + b.GetType().Name + ") back on - switched off again at the next draw, so it may still show (T-0879)."); }
         }
 
+        /// For the run's recording of the menu (Game/UiWatch): the game's piece is off only because our row is drawn over it.
+        public static bool Covers(Behaviour piece) { return piece != null && _hidden.Contains(piece); }
+
+        /// The same for a slider's track, which we make clear instead; `own` = the game's colour of it.
+        public static bool Cleared(Component piece, out Color own)
+        {
+            for (int i = 0; i < Sliders.Count; i++)
+                if (Sliders[i].TrackClear && ReferenceEquals(Sliders[i].Track, piece)) { own = Sliders[i].TrackColor; return true; }
+            own = Color.clear;
+            return false;
+        }
+
+        /// Also for the recording: the numbers we draw where the game shows none (contrast, brightness), each as the
+        /// game's own switched-off label for it. Those on screen now.
+        public static void Numbers(List<Component> into)
+        {
+            for (int i = 0; i < Sliders.Count; i++) if (Sliders[i].Number != null && NumberDrawn(i)) into.Add(Sliders[i].Number);
+        }
+
+        private static bool NumberDrawn(int i) { return GameSliders.ShowNumber && SliderShown(i) && _hidden.Contains(Sliders[i].Bar as Behaviour); }
+
+        /// One of those: its text and how far it stands from the label's place, right of the row's box (the game's bar
+        /// goes to the box's end there). False for any other piece, and while it is not drawn.
+        public static bool Number(Component piece, out string text, out Vector3 away)
+        {
+            text = null;
+            away = Vector3.zero;
+            for (int i = 0; i < Sliders.Count; i++)
+            {
+                SliderRow s = Sliders[i];
+                if (s.Number == null || !ReferenceEquals(s.Number, piece)) continue;
+                if (!NumberDrawn(i)) return false;
+                float v = _getSlider(s.Slider);
+                if (s.NumberText == null || s.NumberFor != v) { s.NumberFor = v; s.NumberText = GameSliders.Text(s.Spec, v); }
+                text = s.NumberText;
+                Vector3[] label = _getCorners(piece), row = _getCorners(s.Box != null ? s.Box : s.Bar);   // bottom left, top left, top right, bottom right
+                if (label == null || row == null || label.Length < 4 || row.Length < 4) return true;
+                Vector3 along = row[3] - row[0];
+                if (along.sqrMagnitude < 1e-12f) return true;
+                away = along * (1.02f + Vector3.Dot(row[0] - label[0], along) / along.sqrMagnitude);
+                return true;
+            }
+            return false;
+        }
+
+        /// What a row's value is called in our drawing of it, where that is not the game's word (WINDOW MODE); else `game`.
+        public static string Shown(Component label, string game)
+        {
+            for (int i = 0; i < Rows.Count; i++)
+            {
+                Row r = Rows[i];
+                if (r.Title == null || r.ValueLabels == null || r.ValueLabels.Length == 0 || !ReferenceEquals(r.ValueLabels[0], label)) continue;
+                return Covers(label as Behaviour) ? OptionRows.DisplayText(r.Name, Index(i), game) : game;
+            }
+            return game;
+        }
+
+        /// The colour of the tint row's two cubes, which no interface piece shows, as text for that row's box
+        /// (OptionRows.SwatchText); null for any other piece, and while they are not drawn.
+        public static string SwatchOf(Component box)
+        {
+            for (int i = 0; i < Rows.Count; i++)
+            {
+                Row r = Rows[i];
+                if (!r.Swatch || r.Holder == null || !ReferenceEquals(r.Box, box)) continue;
+                for (int j = 0; j < 2; j++)
+                {
+                    if (_seenOn[j] == null || !_seenOn[j].transform.IsChildOf(r.Holder))
+                    {
+                        Transform t = r.Holder.Find(j == 0 ? "Cube" : "Cube (1)");
+                        _seenOn[j] = t == null ? null : t.GetComponent<Renderer>();
+                    }
+                    if (_seenOn[j] == null || !_seenOn[j].enabled || !_seenOn[j].gameObject.activeInHierarchy) return null;
+                }
+                Material full = _seenOn[0].sharedMaterial, faint = _seenOn[1].sharedMaterial;   // never .material (TintPictures)
+                if (full == null || faint == null || !full.HasProperty(TintId) || !faint.HasProperty(TintId)) return null;
+                Color c = full.GetColor(TintId);
+                c.a = faint.GetColor(TintId).a;
+                if (_seenText == null || c != _seenColour) { _seenColour = c; _seenText = OptionRows.SwatchText(c.r, c.g, c.b, c.a); }
+                return _seenText;
+            }
+            return null;
+        }
+
+        private static readonly Renderer[] _seenOn = new Renderer[2];
+        private static Color _seenColour;
+        private static string _seenText;
+
         private static bool _backOnSaid;
         private static string _valuePaths = "";
 
@@ -960,47 +1053,54 @@ namespace ForestOverlay.Game
             return OptionRows.RowAt(_x, _y, _w, _h, _on, n, px, py);
         }
 
-        /// The row the key navigation (or the pointer) is on, -1 for none (unproved over the bridge: a miss only means Enter does nothing).
-        private static int FocusedRow() { return Focus(2); }
-
-        /// The row the key / pad navigation is on (UICamera.selectedObject), -1 for none: the module lights
-        /// it as the pointer would (I-0208). Once per repaint, no allocation.
-        public static int KeyRow() { return _menu == null ? -1 : Focus(1); }
-
-        /// The slider the key / pad navigation is on, -1 for none; a click selects it too. Once per repaint, no allocation.
-        public static int KeySlider()
+        /// The row the key navigation (or the pointer) is on, -1 for none.
+        private static int FocusedRow()
         {
-            if (_menu == null || Sliders.Count == 0 || _selected == null) return -1;
-            try
-            {
-                GameObject go = (_selected is PropertyInfo ? ((PropertyInfo)_selected).GetValue(null, null) : ((FieldInfo)_selected).GetValue(null)) as GameObject;
-                if (go == null) return -1;
-                for (int i = 0; i < Sliders.Count; i++)
-                    if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return i;
-            }
-            catch (Exception) { }
+            GameObject go = FocusObject();
+            return go == null ? -1 : HolderOf(go);
+        }
+
+        // The key focus (UICamera.selectedObject); with none, what the game has hovered: a pad's step leaves
+        // the first empty and is on the second (docs/game-notes.md *Gamepad maps*). One answer for the row
+        // that is lit and the row Enter / A acts on.
+        private static GameObject FocusObject()
+        {
+            GameObject go = Focused(_selected);
+            return go != null ? go : Focused(_hovered);
+        }
+
+        /// KeyTarget's numbers from here on are sliders.
+        public const int SliderTarget = 1000;
+
+        /// What the key focus, a pad or the pointer is on: a < > row's index, SliderTarget + a slider's, -1 for
+        /// neither. The module lights it (Data/FocusLight). Once per repaint, no allocation.
+        public static int KeyTarget()
+        {
+            if (_menu == null) return -1;
+            GameObject go = FocusObject();
+            if (go == null) return -1;
+            int row = HolderOf(go);
+            if (row >= 0) return row;
+            for (int i = 0; i < Sliders.Count; i++)
+                if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return SliderTarget + i;
             return -1;
         }
 
-        // tries = 1: the key focus only; 2: then the pointer when the key focus is on nothing
-        private static int Focus(int tries)
+        private static int HolderOf(GameObject go)
+        {
+            for (int i = 0; i < Rows.Count; i++)
+                if (Rows[i].Holder != null && go.transform.IsChildOf(Rows[i].Holder)) return i;
+            return -1;
+        }
+
+        private static GameObject Focused(MemberInfo m)
         {
             try
             {
-                for (int k = 0; k < tries; k++)
-                {
-                    MemberInfo m = k == 0 ? _selected : _hovered;
-                    if (m == null) continue;
-                    object o = m is PropertyInfo ? ((PropertyInfo)m).GetValue(null, null) : ((FieldInfo)m).GetValue(null);
-                    GameObject go = o as GameObject;
-                    if (go == null) continue;
-                    for (int i = 0; i < Rows.Count; i++)
-                        if (Rows[i].Holder != null && go.transform.IsChildOf(Rows[i].Holder)) return i;
-                    if (k == 0) return -1;   // the key focus is on something else (a row left to the game, a slider): the pointer does not count
-                }
+                if (m == null) return null;
+                return (m is PropertyInfo ? ((PropertyInfo)m).GetValue(null, null) : ((FieldInfo)m).GetValue(null)) as GameObject;
             }
-            catch (Exception) { }
-            return -1;
+            catch (Exception) { return null; }
         }
 
         /// Called first in UICamera.Update (Game/MenuShield) while the game's menus are not shielded:

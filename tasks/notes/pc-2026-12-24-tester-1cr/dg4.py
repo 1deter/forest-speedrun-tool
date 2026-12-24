@@ -1,0 +1,11 @@
+from dg3 import *
+def r1(): return rects()
+click(250,153); time.sleep(.4); p,b=rects()
+held(p[0]+1,p[1]+150,p[0]-59,p[1]+150,"panel left"); p,b=rects()
+held(p[0]+p[2]-1,p[1]+150,p[0]+p[2]+79,p[1]+150,"panel right"); p,b=rects()
+held(p[0]+150,p[1]+p[3]-1,p[0]+150,p[1]+p[3]+70,"panel bottom"); S("g1",None,1300); key("01"); time.sleep(.4)
+click(250,273); time.sleep(.4); p,b=rects()
+held(b[0],b[1]+90,b[0]-50,b[1]+90,"inputs left"); p,b=rects()
+held(b[0]+b[2],b[1]+90,b[0]+b[2]+50,b[1]+90,"inputs right"); p,b=rects()
+held(b[0]+80,b[1]+b[3],b[0]+80,b[1]+b[3]-40,"inputs bottom"); S("g2",None,1300); key("01"); time.sleep(.4)
+print(cv()); grid(["g1","g2"],"G12",2,800)

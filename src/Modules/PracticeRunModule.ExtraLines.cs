@@ -306,7 +306,7 @@ namespace ForestOverlay.Modules
         /// centre, and under the crosshair the name of the line aimed at.
         private void DrawExtraLineLabels()
         {
-            if (_lines == null || !_lines.Show || _lines.ExtraN == 0) return;
+            if (_lines == null || !_lines.Show || _lines.ExtraN == 0 || DrawTarget.Covered) return;
             Event ev = Event.current;
             if (ev == null || ev.type != EventType.Repaint) return;
             Camera cam = DrawTarget.View();

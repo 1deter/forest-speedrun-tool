@@ -97,25 +97,31 @@ namespace ForestOverlay.Data
     //
     //   uc|<card>|<path>              where the card is in the game's HUD
     //
-    // The last card is the game's lines at the bottom left (GATHER LOGS 1/92, an item taken, a
+    // Card Lines is the game's lines at the bottom left (GATHER LOGS 1/92, an item taken, a
     // tutorial; T-1603). They come and go, several of a kind at once, so a piece's path starts with
     // its kind and which of them it is, and its place is from the piece it hangs on: a line that
     // slides in is then one piece that moves, not all of its texts anew.
     //
     //   ul|<kind>                     a kind of line that came up, by its name in the game
+    //
+    // The last card is the game's pause menu (T-1670), its options pages too. The game draws it in
+    // panels that slide and fade by themselves, so its pieces have the colour they were seen in.
+    // The text of the ghost tint's box there is its swatch's colour (OptionRows.SwatchText, T-2030).
     // ------------------------------------------------------------------
     public sealed class UiTrack
     {
         /// The cards; Game/UiWatch says what they are in the game.
-        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Holder = 10, Holders = 16, Extra = Holder + Holders, Extras = 64, Lines = Extra + Extras, Cards = Lines + 1;
+        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Blueprint = 7, Trap = 8, Icons = 9, Holder = 10, Holders = 16, Extra = Holder + Holders, Extras = 64, Lines = Extra + Extras, Pause = Lines + 1, Cards = Pause + 1;
 
-        /// Shown while no menu is open; the others belong to the inventory.
+        /// Out of the inventory: shown while no menu is open, and the pause menu; the others belong to the inventory.
         public static bool InWorld(int card) { return card >= Blueprint; }
+        /// The run says where it is in the game's HUD (`uc`); the others have a place of their own that is known.
+        public static bool Placed(int card) { return card >= Extra && card < Lines; }
         /// Stands on a place in the world.
         public static bool Follows(int card) { return card == Blueprint || card == Trap || (card >= Holder && card < Lines); }
 
         // Safety stops, far above two hours of play.
-        public const int MaxWidgets = 2000;
+        public const int MaxWidgets = 4000;   // all of the options pages are some 800
         public const int MaxKinds = 200;
         public const int MaxStates = 60000;
         public const int MaxChanges = 400000;
@@ -157,12 +163,12 @@ namespace ForestOverlay.Data
         /// The card (Extra or more) is the one at `path`. The first word counts.
         public void Tell(int card, string path)
         {
-            if (card < Extra || card >= Lines || string.IsNullOrEmpty(path) || _where[card - Extra] != null) return;
+            if (!Placed(card) || string.IsNullOrEmpty(path) || _where[card - Extra] != null) return;
             _where[card - Extra] = path;
             Told.Add(card);
         }
 
-        public string WhereOf(int card) { return card >= Extra && card < Lines ? _where[card - Extra] : null; }
+        public string WhereOf(int card) { return Placed(card) ? _where[card - Extra] : null; }
 
         public UiTrack()
         {

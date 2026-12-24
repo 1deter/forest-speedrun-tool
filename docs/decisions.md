@@ -3273,11 +3273,14 @@ stood, walked and ran. Build choices of the thread, open to change:
   the screen's effects stands alone in `Game/ScreenFxShow` (practice file).
 - **`[Runs] RecordRunner`**, on, no row in a menu, as `RecordActors` and
   `RecordWorld`: off is for comparing the frame time.
-- **A new player is looked over before the clock starts**, once per load, two
-  seconds after they are there: listing the body's meshes and the held models
-  in a run's first frame would be a hitch in it. An item's own parts are still
-  listed as it first comes to the hand. After a load in the middle of a run it
-  is done in the first frame read.
+- **A new player and every item are listed before the clock starts**, once per
+  load, from two seconds after the player is there, a step a frame while
+  no run goes: the player's own parts are the long ones, 12 ms in all, the rest small. As an item first came to the hand it was up to 2.3 ms in one frame
+  (PC, 2026-12-23), the player 12 to 13 ms at once. A run that starts earlier lists the rest as it
+  needs it. An item whose objects are others in number when first held is listed again.
+  After a load in the middle of a run the player is done in the first frame read.
+- **Cost in game** (v0.24.500's build, PC, 2026-12-23): 3 to 4 us a frame; with
+  `RecordRunner` on and off the frame time is the same within the noise.
 - **A reading that fails is left out until the next load.** The timer's module
   is switched off by an exception, and no recording is worth a run's time.
 - **Nothing is rounded or left out for size**, as only the enemies' `xf` lines
@@ -4301,6 +4304,48 @@ is the thread's pick, for him to change after a look:
   (the HUD hidden) they show.
 - **One switch with the prompts and counts** (`[Runs] ReplayPrompts`), no new row.
 - Runs recorded before have none. A quick load needs nothing.
+
+## The runner's pause menu in a replay (T-1670, 2026-12-23)
+
+The author, 2026-12-22: "i'd want the true menu to be recorded alongside the
+mouse navigation and interaction ... same with the book and menus". The run's
+clock goes on under the pause menu, so a replay has those seconds. How is the
+thread's pick, for him to change after a look:
+
+- **The game's own menu, piece by piece**: the list with what is lit up, the
+  options pages with the runner's settings, slides and fades, over the blurred
+  world, with a cursor on the runner's way. First person only, as the bag.
+- **Option rows look as the game has them**, arrows and bars, not as the
+  overlay's own dropdowns and sliders, which are not the game's to copy. What
+  they say is what the runner read: WINDOWED at Window mode, and the numbers
+  the overlay puts at contrast and brightness.
+- **Nothing of ours is drawn into the world while it is up** (T-1671): run
+  lines, markers, outlines, hitboxes, paint and zones lay over the menu.
+- **The cursor is the pointing hand** the player has there: the picture the
+  game gives the system's cursor, 32 pixels high at any resolution.
+- **What was opened of the overlay itself is not in it**: then only the blurred
+  world and the cursor show. A save's picture is not either.
+- **The ghost tint's two swatches** are shown in the run's colour as the runner
+  saw them (T-2030, new runs).
+- **Under the watcher's own Esc menu** nothing of ours is drawn into the world
+  during a replay either, in every view (T-2030).
+- **Nothing is paused for the watcher**, and no new switch: it goes with the
+  prompts and counts (`[Runs] ReplayPrompts`). Older runs have none.
+
+## The game's icons over buildings in a replay (T-1551, 2026-12-23)
+
+The white house stood over buildings of the watcher's world but not over the
+hut the run built. The thread's pick, for the author to change after a look:
+
+- **All of the game's icons over places, not the house alone**: a blueprint's
+  hammer and a flag come the same way, and one that stands for several near
+  each other stands where the runner saw it.
+- **First person shows the runner's, and only those**: their colours, at their
+  size in the picture; none for a runner who had the game's option off. The
+  watcher's own are held back meanwhile, so none is there twice. Their option
+  is not touched, and third person and FREE CAM show their own as ever.
+- **With the prompts and counts** (`[Runs] ReplayPrompts`), no new row. A run
+  from before has none recorded: there the watcher's own stay.
 
 ## Seven open design choices answered (author, 2026-12-23, project chat)
 
