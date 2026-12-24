@@ -4332,7 +4332,7 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   the grid that is in no dictionary is never expired by the game.
 - **Signatures** (live read 2026-12-20, T-1020): `PlayerInventory.Open(IItemStorage)`
   (one parameter; a lookup with no parameters misses it), `Close()`. Open turns
-  `LocalPlayer.MainCam` off (only `enabled`, and with it `Camera.main` is null until `Close`:
+  `LocalPlayer.MainCam` off (only `enabled`, and with it `Camera.main` is null until `Close`, but for our opt-in camera hold:
   what reads the player's camera meanwhile takes `DrawTarget.PlayerCamera`, I-1205); Unity drops the grass patches once no camera has
   drawn the terrain (layer 26) for ~100 frames and rebuilds them on the next
   draw (~128 ms). The inventory is drawn by `INVENTORY/BackPackVisuals/Camera/Camera`
