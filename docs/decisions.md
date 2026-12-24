@@ -2200,7 +2200,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   setting (T-0800). It is the one runner's switch the *No Performance
   page* rule (2026-12-14) leaves: that rule is about proven fixes, and
   this one is proven on one machine only. The load-wait speed-up (T-0793) is not
-  part of this answer: it stays behind the parity sampler (passed, n 3; on
+  part of this answer: it stays behind the parity sampler (no field judged different, at n 3 only; on
   with the practice file only since T-2210, 2026-12-24).
 - **The new-game start's world counts (T-0790 trees / greebles, T-0791
   the player's place, T-0792 cannibals at site 4)**: iron them out
