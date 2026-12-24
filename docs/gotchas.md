@@ -1325,7 +1325,7 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     while the overlay is open (nothing under it), and the title checks
     had clicked where no title button is. A window over a game menu shuts
     that menu's input out for as long as it is open and until the closing
-    click's button is up (`Game/MenuShield`); "opaque" and "the cursor is
+    click's button is up, or a closing Enter (T-2199; `Game/MenuShield`); "opaque" and "the cursor is
     ours" block nothing. game-notes.md *The game's menus read the mouse
     under an overlay window*.
 130. **Overlay text never looks like the game's menu text.** (2026-12-12,
