@@ -36,5 +36,6 @@ Scratchpad `088443284984`: `t2/tools/food1.py setup` (captures under a new name 
 E2e on a local site: `lsite.py <checkout> 5085`, `tc.sh http://127.0.0.1:5085`, `E2E_SITE`, `E2E_TOKFILE`, `e2e.sh`.
 
 ## End
-Main game closed, local site stopped. v0.24.505's release files, config, patchers, saves, `steam_appid.txt` and runner.txt compared equal to the start, borrowed save out, the real registry unchanged (2560x1664), Steam running, my locks free. Nothing sent to speedrun.com or the live site; my spot, savestates and held problem reports removed.
+Main game closed, local site stopped. v0.24.505's release files, config, patchers, `steam_appid.txt` and runner.txt compared equal to the start, borrowed save out, the real registry unchanged (2560x1664), Steam running, my locks free. Nothing sent to speedrun.com or the live site; my spot, savestates and held problem reports removed.
+Saves equal too, but for `0\\SinglePlayer\\Slot5`: saved over while tester-2's game was up; their scripts use slot 5, mine only slot 1.
 Next: nothing left of gates 1 and 3; waiting for the commit to tag.
