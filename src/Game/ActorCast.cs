@@ -296,7 +296,7 @@ namespace ForestOverlay.Game
     //
     // Not covered: the endgame boss (not in those lists, not probed),
     // the enemies' FMOD sounds (not listened to on the PC yet). Live
-    // animals are Game/ReplayAnimals: not drawn, nothing else (T-2312).
+    // animals are Game/ReplayAnimals: not drawn, nothing else (T-2331).
     //
     // A restore in the middle of a replay (StateRestored, from
     // Modules/SavestateModule before it rebuilds or keeps anything) puts

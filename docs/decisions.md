@@ -3081,7 +3081,7 @@ his to overturn.
     them back on first, then the replay stops its own enemies and breaks
     and leaves the restored world alone (if that restore fails, panels
     the replay had broken stay broken until the next one that works).
-  - *The watcher's own animals* (T-2312, 2026-12-24; the author 03:20
+  - *The watcher's own animals* (T-2331, 2026-12-24; the author 03:20
     UTC: hiding what would interfere with the replay "makes complete
     sense"; PC I-1206: live birds were drawn in a replay, one hung
     before the paused camera). Where the run recorded animals, the

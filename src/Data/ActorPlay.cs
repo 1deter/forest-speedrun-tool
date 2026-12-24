@@ -203,7 +203,7 @@ namespace ForestOverlay.Data
         }
 
         /// The run recorded animals (fish, birds and geese too): its copies take the place of
-        /// the watcher's own, which are then not drawn (T-2312).
+        /// the watcher's own, which are then not drawn (T-2331).
         public static bool HasAnimals(List<ActorTrack> actors)
         {
             if (actors == null) return false;

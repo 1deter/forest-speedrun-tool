@@ -85,7 +85,7 @@ namespace ForestOverlay.Modules
                     panels = breaks + " recorded";
                 }
             }
-            // The same for the watcher's own animals, where the run recorded its animals (T-2312).
+            // The same for the watcher's own animals, where the run recorded its animals (T-2331).
             string animals = !ActorPlay.HasAnimals(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayAnimals.Hide();
             Ctx.Log.LogInfo("Replay actors: live enemies " + enemies + "; live animals " + animals + "; panel breaks " + panels + ".");
         }
