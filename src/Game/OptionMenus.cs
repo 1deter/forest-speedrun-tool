@@ -1022,47 +1022,51 @@ namespace ForestOverlay.Game
             return OptionRows.RowAt(_x, _y, _w, _h, _on, n, px, py);
         }
 
-        /// The row the key navigation (or the pointer) is on, -1 for none (unproved over the bridge: a miss only means Enter does nothing).
-        private static int FocusedRow() { return Focus(2); }
-
-        /// The row the key / pad navigation is on (UICamera.selectedObject), -1 for none: the module lights
-        /// it as the pointer would (I-0208). Once per repaint, no allocation.
-        public static int KeyRow() { return _menu == null ? -1 : Focus(1); }
-
-        /// The slider the key / pad navigation is on, -1 for none; a click selects it too. Once per repaint, no allocation.
-        public static int KeySlider()
+        /// The row the key navigation (or the pointer) is on, -1 for none.
+        // The key focus (UICamera.selectedObject), then what the game has hovered: a pad's step leaves the
+        // first empty and is on the second (bridge, 2026-12-24, tasks/notes/pc-2026-12-24-tester-1cr/run.md).
+        private static int FocusedRow()
         {
-            if (_menu == null || Sliders.Count == 0 || _selected == null) return -1;
-            try
+            GameObject go = Focused(_selected);
+            if (go == null) go = Focused(_hovered);   // the key focus on something else: the pointer does not count
+            return go == null ? -1 : HolderOf(go);
+        }
+
+        /// KeyTarget's numbers from here on are sliders.
+        public const int SliderTarget = 1000;
+
+        /// What the key focus, a pad or the pointer is on: a < > row's index, SliderTarget + a slider's, -1 for
+        /// neither. The module lights it (Data/FocusLight). Once per repaint, no allocation.
+        public static int KeyTarget()
+        {
+            if (_menu == null) return -1;
+            for (int k = 0; k < 2; k++)
             {
-                GameObject go = (_selected is PropertyInfo ? ((PropertyInfo)_selected).GetValue(null, null) : ((FieldInfo)_selected).GetValue(null)) as GameObject;
-                if (go == null) return -1;
+                GameObject go = Focused(k == 0 ? _selected : _hovered);
+                if (go == null) continue;
+                int row = HolderOf(go);
+                if (row >= 0) return row;
                 for (int i = 0; i < Sliders.Count; i++)
-                    if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return i;
+                    if (Sliders[i].Holder != null && go.transform.IsChildOf(Sliders[i].Holder)) return SliderTarget + i;
             }
-            catch (Exception) { }
             return -1;
         }
 
-        // tries = 1: the key focus only; 2: then the pointer when the key focus is on nothing
-        private static int Focus(int tries)
+        private static int HolderOf(GameObject go)
+        {
+            for (int i = 0; i < Rows.Count; i++)
+                if (Rows[i].Holder != null && go.transform.IsChildOf(Rows[i].Holder)) return i;
+            return -1;
+        }
+
+        private static GameObject Focused(MemberInfo m)
         {
             try
             {
-                for (int k = 0; k < tries; k++)
-                {
-                    MemberInfo m = k == 0 ? _selected : _hovered;
-                    if (m == null) continue;
-                    object o = m is PropertyInfo ? ((PropertyInfo)m).GetValue(null, null) : ((FieldInfo)m).GetValue(null);
-                    GameObject go = o as GameObject;
-                    if (go == null) continue;
-                    for (int i = 0; i < Rows.Count; i++)
-                        if (Rows[i].Holder != null && go.transform.IsChildOf(Rows[i].Holder)) return i;
-                    if (k == 0) return -1;   // the key focus is on something else (a row left to the game, a slider): the pointer does not count
-                }
+                if (m == null) return null;
+                return (m is PropertyInfo ? ((PropertyInfo)m).GetValue(null, null) : ((FieldInfo)m).GetValue(null)) as GameObject;
             }
-            catch (Exception) { }
-            return -1;
+            catch (Exception) { return null; }
         }
 
         /// Called first in UICamera.Update (Game/MenuShield) while the game's menus are not shielded:

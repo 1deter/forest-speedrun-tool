@@ -130,6 +130,22 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, HudSnap.CornerAt(1920f - 200f - 8f, 8f, 200f, 1920f, 8f));
             Assert.Equal(0, HudSnap.CornerAt(400f, 8f, 200f, 1920f, 8f));
             Assert.Equal(0, HudSnap.CornerAt(8f, 300f, 200f, 1920f, 8f));
+            Assert.Equal(0, HudSnap.CornerAt(20f, 8f, 200f, 1920f, 8f));
+        }
+
+        // The default place (10, 10), on screens of another size and shape than it was made at (T-1971).
+        [Theory]
+        [InlineData(1920, 1080, 1366, 768)]
+        [InlineData(1920, 1080, 2560, 1440)]
+        [InlineData(2560, 1664, 1366, 768)]
+        [InlineData(1920, 1080, 1440, 1080)]
+        [InlineData(1920, 1080, 3440, 1440)]
+        public void TheDefaultPlaceIsTopLeftOnAnyScreen(int rw, int rh, int sw, int sh)
+        {
+            UiScale u = new UiScale();
+            u.SetReference(rw, rh);
+            u.Update(sw, sh);
+            Assert.Equal(1, HudSnap.CornerAt(u.PosX(10f), u.PosY(10f), 200f, u.VW, 8f));
         }
     }
 }

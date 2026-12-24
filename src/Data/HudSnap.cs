@@ -56,13 +56,16 @@ namespace ForestOverlay.Data
 
         /// Which quick snap the column sits at now (T-0581: Edit HUD shows
         /// the active corner): 1 top left, 2 top right, 0 neither. Within
-        /// 2 units, as the snap rounds to whole reference units.
+        /// CornerSlack: the snap rounds to whole reference units, the default
+        /// place is 2 off the snap's, and a place moves a little with the
+        /// screen's shape (T-1971).
+        public const float CornerSlack = 6f;
         public static int CornerAt(float x, float y, float colW, float screenW, float margin)
         {
-            if (System.Math.Abs(y - margin) > 2f) return 0;
+            if (System.Math.Abs(y - margin) > CornerSlack) return 0;
             float right = CornerX(true, colW, screenW, margin);
-            if (System.Math.Abs(x - right) <= 2f && right > margin) return 2;
-            if (System.Math.Abs(x - margin) <= 2f) return 1;
+            if (System.Math.Abs(x - right) <= CornerSlack && right > margin) return 2;
+            if (System.Math.Abs(x - margin) <= CornerSlack) return 1;
             return 0;
         }
 
