@@ -36,6 +36,10 @@ namespace ForestOverlay.Data
         public readonly List<string> Meshes = new List<string>();
         public readonly List<BuildingPiece> Items = new List<BuildingPiece>();
 
+        /// Round all of its logs, in the building's own frame, once Game/BuildWatch has read them (T-2327): the building's
+        /// box then (RunBuilding.Fit). It stays when the logs go (Clear); a file keeps it in the building's line.
+        public BuildingBox Box;
+
         public void Clear() { Meshes.Clear(); Items.Clear(); }
 
         /// `other`'s pieces in place of its own (a run holds on to this object).

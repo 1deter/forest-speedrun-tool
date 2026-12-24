@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1889 log calls.
+351 prefixes from 1890 log calls.
 
 ## `ActionRecorder`
 
@@ -2260,6 +2260,7 @@ Meaning: A building placed or finished during a timed run, for the replay's sche
 Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info / warning.
 
 - info `Replay: <kind> <state> at <..>, yaw <..>, box <..>.`
+- info `Replay: <w.Kind><..> at <..> is <..> by its <meshes> log(s).`
 - info `Replay: <index.Count> building meshes looked up in <..> ms.`
 - info `Replay: <kind> keeps its box (<why>).`
 - warning `Replay: <missing.Count> mesh(es) of a building's pieces are not in the game, the first <..>.`

@@ -313,6 +313,21 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         };
     }
 
+    /// The saved run a finished attempt became, for Runs.MarksOf: whose, the segments it can be
+    /// saved under (its spot, a category's new game), its timer and when it ended by the runner's own
+    /// clock. Null: not finished, or its log does not say when.
+    public sealed record SavedRun(string Runner, string[] Segments, long TimerMs, DateTime EndedUtc);
+
+    public SavedRun RunOf(string id)
+    {
+        AttemptRow row = Row(id);
+        if (row?.LogMs == null || row.EndReason != "finished" || !(row.FinalTimerMs > 0) || row.EndMs == null) return null;
+        if (!DateTime.TryParse(JudgedLog(id, row)?.Started, CultureInfo.InvariantCulture,
+                               DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime started)) return null;
+        string category = ForestOverlay.Data.OwnRunData.SegmentId(PublishedCategory(row.Category)?.Id ?? row.Category);
+        return new SavedRun(row.Runner, new[] { row.Spot ?? "", category }, row.FinalTimerMs.Value, started.AddMilliseconds(row.EndMs.Value));
+    }
+
     // --- a run's page: its splits, its place, its comparisons (T-1303) --------------
 
     /// A category's end event in words.

@@ -208,10 +208,18 @@ namespace ForestOverlay.Data
         private static string SayBuilding(string detail)
         {
             if (detail.StartsWith("Ex_", StringComparison.OrdinalIgnoreCase)) detail = detail.Substring(3);
-            if (detail.Length > 5 && detail.EndsWith("Chunk", StringComparison.OrdinalIgnoreCase)) detail = detail.Substring(0, detail.Length - 5);
+            detail = PieceOf(detail) ?? detail;
             if (detail.Length > 2 && (detail.EndsWith("Ex", StringComparison.Ordinal) || detail.EndsWith("_ex", StringComparison.Ordinal)))
                 detail = detail.Substring(0, detail.Length - 2);
             return ItemWords.Split(detail).Replace("azeebo", "azebo");
+        }
+
+        /// What a piece of a wall is a piece of: "Ex_WallChunk" and "Ex_WallChunkH" (the game's endings
+        /// tell its pieces apart) -> "Ex_Wall", "Wall" of "WallChunkH"; null for anything else.
+        public static string PieceOf(string kind)
+        {
+            int at = kind == null ? -1 : kind.LastIndexOf("Chunk", StringComparison.OrdinalIgnoreCase);
+            return at > 0 && kind.Length - at - 5 <= 3 ? kind.Substring(0, at) : null;
         }
 
         // One enemy's kind, or an attempt log's burst: "3 hits (regularMale, creepyFat)" -> "3 hits (Cannibal, Cowman)".

@@ -796,6 +796,11 @@ bool MaySeeAttempt(HttpRequest r, string id)
 api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
     MaySeeAttempt(r, id) && attempts.View(id, store.SessionRunner(r.Cookies[SessionCookie]), speedrunRuns) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
 
+// The markers and buildings on its page's map, from the run it was saved as (T-2327): apart from the
+// page's own answer, because a long run's file takes a moment to read.
+api.MapGet("/attempts/{id}/marks", (HttpRequest r, string id) =>
+    MaySeeAttempt(r, id) && attempts.RunOf(id) is { } of ? Results.Json(runs.MarksOf(of)) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+
 api.MapGet("/attempts/{id}/log", (HttpRequest r, string id) =>
     ForestOverlay.Data.AttemptChain.IsAttemptId(id) && MaySeeAttempt(r, id) && attempts.LogText(id) is { } t
         ? Results.Text(t, "text/plain; charset=utf-8") : Problem(404, "no log for this attempt")).RequireRateLimiting("read");

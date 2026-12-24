@@ -25,6 +25,7 @@ on:
       - 'src/Data/BodyLagTrack.cs'
       - 'src/Data/BodyLookTrack.cs'
       - 'src/Data/BodyTrack.cs'
+      - 'src/Data/BuildingBox.cs'
       - 'src/Data/BuildingPieces.cs'
       - 'src/Data/GhostBody.cs'
       - 'src/Data/HeldFxTrack.cs'

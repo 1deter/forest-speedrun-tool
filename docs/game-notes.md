@@ -1155,12 +1155,21 @@ meshes are never replaced, only blueprints change materials.
   `OnPlaced` makes one `*ChunkArchitect` object per segment a frame later,
   each with its own `Craft_Structure` (`_type` None); each runs
   `CreateStructure(false)` a frame after that, the logs under itself. The
-  first blueprint goes 4 frames later. A door or window put in respawns the
+  first blueprint goes 4 frames later. By hand as by a probe: `OnPlaced` itself switches the
+  wall's script off. `WallChunkArchitectH` is made from `WallChunkArchitect` and declares no
+  `CreateStructure`, so a hook on the base sees it: test for the class with
+  `IsInstanceOfType`, not by its exact type (IL, 2026-12-24, T-2327). The wall has two chunk prefabs,
+  `_chunkArchitectPrefab` and `_autofillChunkArchitectPrefab` (used when the game fills the wall in). A door or window put in respawns the
   logs without `CreateStructure`.
 - **Other placed ones**: at `ClearReferences` the logs are in a separate
   root (`_floorRoot`, `_roofRoot`, `_stairsRoot` ...), moved under the
   blueprint one frame later (floor, roof, stairs, dock, coaster, zipline) or
   two (garden, crane, foundation).
+- **Where a log's own place is** (IL arithmetic, 2026-12-24; the pivot itself is in the prefab, not
+  read): at one end for a floor's, a roof's and a wall's lying logs, stretched along z by
+  length / `_logLength`; in the middle for a foundation's and a stair's.
+- A floor's blueprint shows its logs only from three points on (`RefreshCurrentFloor`). One given its points by a
+  probe had a single mesh when it was placed and when it was built (live, v0.24.507).
 - The finished prefab is `Craft_Structure.Built`; a wall's is behind
   `WallArchitect._chunkArchitectPrefab`. `WasBuilt` is a property (no field
   on the zipline). `Craft_Structure.Build` is the only way to finish, except

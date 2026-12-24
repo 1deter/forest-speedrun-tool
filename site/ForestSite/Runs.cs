@@ -734,6 +734,46 @@ public sealed class Runs
         finally { if (big) Big.Release(); }
     }
 
+    /// How far a saved run's end may be from its attempt's (s): both are read from the runner's
+    /// clock, the run's as it is saved, in whole seconds.
+    private const double SameEnd = 60;
+
+    /// What a run's page draws beside its route (T-2327): the markers and the buildings of the run its attempt was
+    /// saved as. Nothing carries the attempt's id into the .run, so it is the runner's run with the same
+    /// timer to the millisecond that ended at the same time; both lists are empty when there is none,
+    /// or when it is hidden or held back.
+    public JsonObject MarksOf(Attempts.SavedRun of)
+    {
+        var none = new JsonObject { ["events"] = new JsonArray(), ["buildings"] = new JsonArray() };
+        RunRow r = RunOf(of);
+        byte[] file = r == null ? null : _store.RunBytes(r.SegmentId, r.Id);
+        if (file == null) return none;
+        bool big = (RunPack.Is(file) ? RunPack.TextLength(file) : file.Length) > BigRunText;
+        if (big) Big.Wait();
+        try
+        {
+            Attempt a = Read(file);
+            return new JsonObject { ["events"] = EventsJson(a.Events), ["buildings"] = BuildingsJson(a.Buildings) };
+        }
+        catch (FormatException) { return none; }
+        finally { if (big) Big.Release(); }
+    }
+
+    private RunRow RunOf(Attempts.SavedRun of)
+    {
+        using var c = _store.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT " + RunColumns + @" FROM runs WHERE runner_id = $r AND segment_id IN ($a, $b) AND hidden = 0 AND held = 0
+                           AND duration BETWEEN $d - 0.002 AND $d + 0.002";
+        cmd.Parameters.AddWithValue("$r", of.Runner);
+        cmd.Parameters.AddWithValue("$a", of.Segments[0]);
+        cmd.Parameters.AddWithValue("$b", of.Segments[1]);
+        cmd.Parameters.AddWithValue("$d", of.TimerMs / 1000.0);
+        double Apart(RunRow r) => DateTime.TryParse(r.Recorded, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime at)
+            ? Math.Abs((at - of.EndedUtc).TotalSeconds) : double.MaxValue;
+        return ReadRuns(cmd).Where(r => Apart(r) <= SameEnd).OrderBy(Apart).FirstOrDefault();
+    }
+
     /// The most position samples a page gets (and the last one): 20 minutes of them. Of a longer run it gets every second,
     /// third, ..., and its state as thin; the file has them all.
     public const int MostSamples = 36000;
@@ -763,15 +803,7 @@ public sealed class Runs
             foreach (ItemChange c in a.Items)
                 items.Add(new JsonArray(R(c.T), c.Name, c.Count));
         o["items"] = items;
-        // What the runner did (plugin replays): [t, kind, label, x, y, z,
-        // group], time order; the label in the run audit's words and the
-        // group its colour on the maps (Data/RunAudit).
-        var events = new JsonArray();
-        if (a != null)
-            foreach (RunEvent e in a.Events)
-                events.Add(new JsonArray(R(e.T), e.Kind, Clip(RunAudit.Line(e.Kind, e.Detail), 80),
-                                         R(e.P.x), R(e.P.y), R(e.P.z), RunAudit.Group(e.Kind)));
-        o["events"] = events;
+        o["events"] = a != null ? EventsJson(a.Events) : new JsonArray();
         o["buildings"] = a != null ? BuildingsJson(a.Buildings) : new JsonArray();
         // Load-removed time (plugin load tracking): the time without the
         // game's loads, and how many; null for runs from before it.
@@ -982,7 +1014,19 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
 
     private static JsonArray Vec(Vector3 v) => new(R(v.x), R(v.y), R(v.z));
 
-    /// Structures placed / finished, for the spot page's maps:
+    /// What the runner did (plugin replays), for the maps: [t, kind, label, x, y, z,
+    /// group], time order; the label in the run audit's words and the
+    /// group its colour (Data/RunAudit).
+    private static JsonArray EventsJson(IList<RunEvent> list)
+    {
+        var events = new JsonArray();
+        foreach (RunEvent e in list)
+            events.Add(new JsonArray(R(e.T), e.Kind, Clip(RunAudit.Line(e.Kind, e.Detail), 80),
+                                     R(e.P.x), R(e.P.y), R(e.P.z), RunAudit.Group(e.Kind)));
+        return events;
+    }
+
+    /// Structures placed / finished, for the spot's and the run's pages' maps:
     /// [t, state, kind, x, y, z, yaw, sx, sy, sz, cx, cy, cz, rx, rz, until].
     /// yaw / rx / rz: Unity's Euler angles (degrees); s: the box's size and
     /// c its centre in the structure's own frame; until: when a placed
@@ -995,6 +1039,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         for (int i = 0; i < list.Count; i++)
         {
             RunBuilding b = list[i];
+            BuildingBox.Cover(ref b);
             JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : R(ends[i]);
             buildings.Add(new JsonArray(R(b.T), b.State, RunAudit.Say(RunAudit.Built, b.Kind), R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
                                         R(b.Size.x), R(b.Size.y), R(b.Size.z), R(b.Center.x), R(b.Center.y), R(b.Center.z),

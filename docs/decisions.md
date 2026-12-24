@@ -3385,6 +3385,14 @@ stood, walked and ran. Build choices of the thread, open to change:
   dock its own name instead of the game's Stairs. Runs made before have no boxes. To
   hold T-1691's limit the logs of a wall or floor are read some a frame; a run's last
   lines say what the dearest frame cost.
+- **What is made of logs gets the box round its logs** (T-2327, 2026-12-24; in the game a
+  floor's box was 6.6 x 6.2 m round logs lying over 22 x 18 m): read with them, some a frame, for a
+  blueprint and for the finished building, whose box its blueprint then shares. For a run recorded
+  before, the website grows the box to where its recorded logs start (`BuildingBox.Cover`), good to
+  one log's length, because a run keeps no mesh's middle; the file itself is not changed.
+- **A run's own page draws the buildings and markers of the run it was saved as** (T-2327), found by
+  its runner, timer and time of day: neither file names the other, and a new field would do nothing for
+  runs already sent. A run held back or hidden gives none.
 
 - **A mark is recorded in the game's words and shown in the player's** (project
   thread, 2026-12-24, T-2310; the bar said "Crafted axecrafted"): `RunAudit.Say`, at every
