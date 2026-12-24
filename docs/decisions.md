@@ -2949,7 +2949,7 @@ his to overturn.
   - **When a flame is out** (T-2311, 2026-12-24; PC: I-1200 to I-1202 on
     v0.24.504). The first build went by the flame OBJECT and burnt too
     long: the game's flame stops making particles when the burn ends,
-    they fade in about 3.4 s, and the object lives on for seconds (a
+    they fade in 2 s (a life of 4 at a simulation speed of 2; first taken for 3.4 s from a singe's length), and the object lives on for seconds (a
     singed cannibal: out at 17.4 s in the run, 20.6 s in the replay; a
     body 20.2 against 29.0 s). Now "burning" is "a marker's flame still
     has particles" (`particleCount`, with the flame that ran out

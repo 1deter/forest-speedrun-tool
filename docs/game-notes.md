@@ -5037,7 +5037,9 @@ boss's (started in `Burn`, stopped by `disableBurn`, `OnDisable`, and in
 **A flame object, live (bridge, tester-2, 2026-12-24; tasks/notes/pc-2026-12-24i-tester2/run.md on claude/project-thread-49tq62).**
 `EnemyFireBody(Clone)`: Transform, ParticleSystem, ParticleSystemRenderer,
 `enemyParticleFireController`, `destroyTimer`; no children, no Light, no
-FMOD emitter, no AudioSource. A regular cannibal has 3 fire markers. A
+FMOD emitter, no AudioSource. Its ParticleSystem: `startLifetime` 4,
+`simulationSpeed` 2, so a particle lives 2 real seconds (live, 2026-12-24).
+A regular cannibal has 3 fire markers. A
 flame is visibly out (0 live particles) well before its object goes: a
 4 s singe shows for 7.4 s, a doused burn for about 11.6 s, the object
 lives 14 to 21 s. While alive the flame has no parent; at the swap
