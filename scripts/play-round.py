@@ -21,7 +21,7 @@ r.journey(name).
 
 The screen gets one line per thing seen, then the tasks. Everything else (each bridge call and its reply) is in
 tests/e2e/reports/round05-<time>/log.txt, the pictures on sheet1.jpg ... beside it. Evidence is recorded by the
-tester who read the result, not by this script. A result is kept for the plugin's version, so --alone and
+tester who read the result, not by this script. A result is kept while the plugin's sources stay as they are, so --alone and
 --only add to what was played before.
 
 The game, its locks and the clean-up are the e2e suite's (scripts/e2e.py): slot backup, uploads off, config
@@ -32,6 +32,7 @@ Exit code: 0 nothing failed, 1 a FAIL, a stopped step or something not put back,
 import argparse
 import contextlib
 import datetime
+import hashlib
 import importlib.util
 import json
 import os
@@ -39,7 +40,6 @@ import re
 import shutil
 import subprocess
 import sys
-import threading
 import time
 import traceback
 from pathlib import Path
@@ -51,6 +51,7 @@ ROUNDS = e2e.ROOT / "tests" / "rounds"
 PASS, FAIL, LOOK, NOT_READ, BY_HAND = "pass", "FAIL", "look", "NOT READ", "by hand"
 TILE = (640, 400)      # a picture on the sheet, at the most
 PER_SHEET = 12
+FLUSH = 2.5             # seconds: longer than the log listener's own
 
 
 class NotRead(Exception):
@@ -172,28 +173,27 @@ class Round:
         if r.returncode != 0:
             self.stop("the input was not sent: " + (r.stdout + r.stderr).strip()[-160:])
 
-    def timed(self, patterns, work):
-        """Plays `work()` and notes when each pattern first came in the log: {pattern: seconds}, to 0.05 s."""
-        mark, start, seen, done = self.log.mark(), time.time(), {}, threading.Event()
+    def flush(self):
+        """BepInEx writes the log about every 2 s: what the game said by now is in the file after this. Prefer a
+        value read over the bridge; the log is for what only it says, between two of these."""
+        time.sleep(FLUSH)
 
-        def watch():
-            while True:
-                last = done.is_set()
-                text = self.log.since(mark)
-                for p in patterns:
-                    if p not in seen and re.search(p, text):
-                        seen[p] = time.time() - start
-                if last:
-                    return
-                time.sleep(0.05)
-        w = threading.Thread(target=watch, daemon=True)
-        w.start()
-        try:
-            work()
-        finally:
-            done.set()
-            w.join(5)
-        return seen
+    def mark(self):
+        self.flush()
+        return self.log.mark()
+
+    def said(self, mark):
+        """The log since mark(), whole up to now."""
+        self.flush()
+        return self.log.since(mark)
+
+    def until(self, what, get, seconds=10):
+        """Asks until get() is true; stops the step after the time."""
+        end = time.time() + seconds
+        while not get():
+            if time.time() > end:
+                self.stop("%s: not within %d s" % (what, seconds))
+            time.sleep(0.2)
 
     def load(self, name):
         """A journey's module (tests/e2e/<name>.py), for its helpers."""
@@ -231,7 +231,10 @@ class Round:
                     if b.error and b.cmd not in ("release all", "tab close"):
                         left.append("%s: %s" % (b.cmd, b.error))
             except e2e.Fail as e:
-                left.append("%s: %s" % ("; ".join(lines), e))
+                left.append("%s: %s" % ("; ".join(lines), short(e)))
+            except e2e.Abort as e:   # the bridge is gone: each further line would only wait for it
+                left.append("%s, and what came before it: %s" % ("; ".join(lines), short(e)))
+                break
         self._undo = []
         return left
 
@@ -325,19 +328,29 @@ def sheets(lines, folder):
 
 
 # ---------------------------------------------------------------------------
-# What was played before, for the same version
+# What was played before, on the same plugin
 
 
 def kept_file(number):
     return e2e.REPORTS / ("round%s.json" % number)
 
 
-def read_kept(number, version):
+def build_id():
+    """The plugin's sources as they are here: what was played on other code doesn't count, a commit of notes changes nothing."""
+    paths = ["src", "practice", "ForestOverlay.csproj"]
+    h = hashlib.sha1()
+    for cmd in (["git", "ls-tree", "HEAD"] + paths, ["git", "diff", "HEAD", "--"] + paths,
+                ["git", "ls-files", "-o", "--exclude-standard", "--"] + paths):
+        h.update(subprocess.run(cmd, cwd=str(e2e.ROOT), capture_output=True).stdout)
+    return "%s %s" % (e2e.expected_version(), h.hexdigest()[:12])
+
+
+def read_kept(number, build):
     try:
         data = json.loads(kept_file(number).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return data.get("steps", {}) if data.get("version") == version else {}
+    return data.get("steps", {}) if data.get("build") == build else {}
 
 
 # ---------------------------------------------------------------------------
@@ -375,7 +388,12 @@ def deploy(files):
 
 def right_build(g, log, files):
     """The game runs this checkout's version, with the files the round asks for."""
-    m = re.search(r"ForestOverlay v(\S+) loading", log.since(0))
+    end = time.time() + 15   # the first lines reach the file late
+    while True:
+        m = re.search(r"ForestOverlay v(\S+) loading", log.since(0))
+        if m or time.time() > end:
+            break
+        time.sleep(0.5)
     want = e2e.expected_version()
     if not m or m.group(1) != want:
         raise e2e.Abort("the game runs v%s, this checkout is v%s: close the game, then start this again (it deploys)"
@@ -402,6 +420,28 @@ def test_save(g):
                         "again" % ("an account" if account else "a folder it did not name"))
 
 
+def begin(keep):
+    """The suite's hygiene; what a stop half-way had done is undone, then the stop goes on."""
+    try:
+        keep.before()
+    except (e2e.Fail, e2e.Abort):
+        keep.put_slots_back()
+        with contextlib.suppress(e2e.Fail, e2e.Abort):
+            if hasattr(keep, "uploads"):
+                keep.g.run("set %s %s._enabled.Value %s" % (e2e.PLUGIN, keep.g.mod("upload"), keep.uploads.lower()))
+            if hasattr(keep, "asked"):
+                keep.g.run("set %s %s._asked.Value %s" % (e2e.PLUGIN, keep.g.mod("upload"), keep.asked.lower()))
+        raise
+
+
+def answers(game):
+    try:
+        game.run("status", timeout=20)
+        return True
+    except (e2e.Fail, e2e.Abort):
+        return False
+
+
 def play(mod, steps, a, folder, say):
     """The steps, with the game started before and put back after. Returns (lines, problems)."""
     game, log = LoggedGame(), e2e.Log()
@@ -423,8 +463,8 @@ def play(mod, steps, a, folder, say):
     problems, begun, played = [], False, set()
     try:
         right_build(game, log, mod.FILES)
+        begin(keep)
         begun = True
-        keep.before()
         t = r.context()
         if e2e.in_game(game):
             e2e.to_title(t)
@@ -458,7 +498,15 @@ def play(mod, steps, a, folder, say):
             with contextlib.suppress(e2e.Fail, e2e.Abort):
                 game.call("game", {"action": "close"})
         if begun:
-            keep.after([])
+            if launched and not answers(game):   # frozen: closed first, so the config file can be written back as found
+                problems.append("the game no longer answered: closed")
+                with contextlib.suppress(e2e.Fail, e2e.Abort):
+                    game.call("game", {"action": "close"})
+            try:
+                keep.after([])
+            except Exception as e:   # said, and the game below is closed all the same
+                traceback.print_exc(file=sys.stdout)
+                problems.append("the clean-up stopped: %s: %s" % (type(e).__name__, short(e, 300)))
             problems += keep.problems
             print("\n".join("hygiene: " + l for l in keep.lines), flush=True)
         if launched and not a.keep_open:
@@ -471,11 +519,12 @@ def play(mod, steps, a, folder, say):
 
 def report(a, mod, lines, played, problems, folder, say):
     version = e2e.expected_version()
-    kept = read_kept(a.number, version)
+    build = build_id()
+    kept = read_kept(a.number, build)
     for sid in played:
         kept[sid] = [l for l in lines if l["step"] == sid]
     e2e.REPORTS.mkdir(parents=True, exist_ok=True)
-    kept_file(a.number).write_text(json.dumps({"version": version, "steps": kept}, indent=1), encoding="utf-8")
+    kept_file(a.number).write_text(json.dumps({"build": build, "steps": kept}, indent=1), encoding="utf-8")
     pictures = sheets(lines, folder)
     count = {s: sum(1 for l in lines if l["status"] == s) for s in (PASS, FAIL, LOOK, NOT_READ, BY_HAND)}
     say("")

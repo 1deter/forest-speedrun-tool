@@ -14,8 +14,8 @@ FILES = "both"
 HEALTH = "get player PlayerStats.Health"
 HAND = "get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId"
 LIGHTER_HELD = "get static:TheForest.Utils.LocalPlayer Inventory.LeftHand._itemId"
+HITS = "get " + e2e.PLUGIN + " %s._hitsBack"   # what this wait has put back (PracticeRunModule.RestartHold)
 AXE, LIGHTER = "80", "48"
-STANDS = r"the world waits with you"
 ARMS = r"held at capture, equipped again for the animator: ([^|\r\n]*)"
 MIDDLE = (0.2, 0.15, 0.8, 1.0)   # the hands and what they hold
 
@@ -42,9 +42,8 @@ def picture(r):
     # the auto-restart keeps the card until the first move
     r.set("practicerun", "_autoRestart.Value", "true")
     here = spawn_of(r, f)
-    mark, held = r.log.mark(), r"Run 'e2e-wait': held after the restart"
     f.finish(t, "e2e-wait")
-    r.log.wait("(?s)%s.*%s" % (held, held), mark, 15, "the auto-restart's wait, after finish's own")
+    r.until("the auto-restart's wait", lambda: f.holding(g))
     g.run("wait 0.6")
     man, body, cam, scale = f.where(g)
     r.read("auto-restart: the picture's distance from the spawn", "0.3 m at the most, time scale 0", [f.level(cam, here), scale],
@@ -173,15 +172,15 @@ def fight(r, health):
         return ["set static:Cheats GodMode false", "set player PlayerStats.HealthTarget %d" % health, "set player PlayerStats.Health %d" % health]
     make_state(r, sid, (f.X, y, f.Z), prepare=prepare)
     g.run("set static:Cheats GodMode false")
-    mark, stand, moved, died = r.log.mark(), [], [], deaths(g)
+    stand, moved, hits, died = [], [], 0, deaths(g)
     try:
         for _ in range(5):
             g.run("restart " + sid, "wait 1", timeout=240)
-            stand.append(f.number(g.run(HEALTH)[0]))
+            b = g.run(HEALTH, HITS % g.mod("practicerun"))
+            stand.append(f.number(b[0]))
+            hits += int(f.number(b[1]))
             b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH)
             moved.append(f.number(b[-1]))
-        text = r.log.since(mark)
-        hits = len(re.findall(r"hit while held, health back to %d\b" % health, text))
         r.read("captured at %d health: health while the world stands, 5 RESTARTs" % health, "%d each time" % health, stand,
                lambda v: len(v) == 5 and all(abs(h - health) < 1 for h in v))
         r.read("captured at %d health: health at the first move" % health, "%d each time" % health, moved,
@@ -214,18 +213,19 @@ def deaths(g):
 def fights(r):
     sid = fight(r, 100)
     fight(r, 40)
-    g = r.g
+    f, g = first(r), r.g
     old_hold(r)
-    mark, low = r.log.mark(), []
+    low, back = [], 0
     g.run("set static:Cheats GodMode false")
     try:
         for _ in range(3):
             g.run("restart " + sid, timeout=240)
             low.append(hurt(g, 100, 6))
+            back += int(f.number(g.run(HITS % g.mod("practicerun"))[0]))
     finally:
         g.run("set static:Cheats GodMode true")
     r.read("option off: the lowest health in 3 waits", "under 100, he is hurt as before", min(low), lambda v: v < 100)
-    r.read("option off: lines 'hit while held'", "0", len(re.findall("hit while held", r.log.since(mark))), lambda v: v == 0)
+    r.read("option off: hits put back in them", "0", back, lambda v: v == 0)
 
 
 def old_hold(r):
@@ -234,12 +234,16 @@ def old_hold(r):
 
 
 def load_wait(r, sid):
-    """A RESTART through a Full load: (seconds from the hands' line to the world's stop, the hands' line)."""
-    mark = r.log.mark()
-    seen = r.timed([ARMS, STANDS], lambda: r.g.run("restart " + sid, "wait 1", timeout=300))
-    m = re.search(ARMS, r.log.since(mark))
-    gap = seen[STANDS] - seen[ARMS] if STANDS in seen and ARMS in seen else None
-    return gap, (m.group(1).strip() if m else None), STANDS in seen
+    """A RESTART through a Full load: (seconds of the game's own clock from the load's end to the world's stop, None if it
+    went on; the hands' line; whether the world stands)."""
+    f, mark = first(r), r.mark()
+    now, pace = "get static:UnityEngine.Time realtimeSinceStartup", "get static:UnityEngine.Time timeScale"
+    b = r.g.run("restart " + sid, *[now, pace] * 150, timeout=300)[1:]
+    # the batch covers 1.5 s at 200 frames a second, more at fewer
+    at = [f.number(x) for x in b[::2]]
+    still = [t for t, x in zip(at, b[1::2]) if f.number(x) == 0]
+    m = re.search(ARMS, r.said(mark))
+    return (round(still[0] - at[0], 2) if still else None), (m.group(1).strip() if m else None), bool(still)
 
 
 def lighter(r):
@@ -253,7 +257,7 @@ def lighter(r):
         late = re.search(r"came up ([\d.]+) s later", line or "")
         r.read("Full load %d, lighter and axe: the hands' line" % (i + 1), "both named, up within 0.6 s, not 'after 3 s'", line,
                lambda v: "Lighter" in v and "Axe" in v and "after 3 s" not in v and (not late or float(late.group(1)) <= 0.6))
-        r.read("Full load %d: the world stops after that line" % (i + 1), "within 1 s", gap, lambda v: v <= 1.0)
+        r.read("Full load %d: the world stops after the load" % (i + 1), "within 1 s", gap, lambda v: v <= 1.0)
         b = g.run(HAND, LIGHTER_HELD)
         r.read("Full load %d: right hand, left hand in the wait" % (i + 1), "80, 48", ", ".join(str(value(x)) for x in b),
                lambda v: v == "80, 48")
@@ -320,14 +324,12 @@ def edit_rows(r):
 
     # an old spot with a key checkpoint: the split key (run.manualSplit's own action) still splits it
     g.run("tab close", "select e2e-r5-key", "restart e2e-r5-key", "wait 0.5", timeout=200)
-    mark = r.log.mark()
     clock = f.move(g)[2]
     if clock <= 0:
         r.stop("the clock did not start with the first move")
     g.run("call %s %s._timer.ManualAdvance" % (e2e.PLUGIN, g.mod("practicerun")), "wait 0.5")
-    m = re.search(r"Run 'e2e-r5-key': checkpoint 1 split by hand at \S+", r.log.since(mark))
-    r.read("an old spot's key checkpoint, the split key's action", "'checkpoint 1 split by hand'", m.group(0) if m else "no such line",
-           lambda v: "split by hand" in v)
+    r.read("an old spot's key checkpoint after the split key's action: the timer's state", "split 1 (manual)",
+           g.get(e2e.PLUGIN, g.mod("practicerun") + "._timer.Status"), lambda v: v == "split 1 (manual)")
 
 
 # --- with real input, no other game open -------------------------------------------------------------
@@ -345,10 +347,9 @@ def clicks(r):
         f.finish(t, "e2e-r5-click")
         g.run("tab practice", "wait 0.3", "set %s %s._page %s" % (e2e.PLUGIN, g.mod("practice"), page), "wait 0.4")
         r.shot("before-" + page)
-        mark = r.log.mark()
         r.real(*send)
         time.sleep(1.2)
-        if "held after the restart" not in r.log.since(mark):
+        if not f.holding(g):
             r.look("%s: nothing was restarted. Is the button at (1766, 1022), the restart key F7?" % what, "before-" + page)
             r.stop("%s started no restart" % what)
         man, body, cam, scale = f.where(g)

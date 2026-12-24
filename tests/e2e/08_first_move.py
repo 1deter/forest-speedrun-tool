@@ -3,6 +3,7 @@ is gone; the first move starts the clock and the picture goes with the runner. F
 script (tests/rounds/05_clock_start.py) uses the helpers here."""
 import math
 import re
+import time
 
 import e2e
 
@@ -12,6 +13,7 @@ TASKS = []
 
 # A flat way west over open ground, no rocks to x 612 (tasks/notes/pc-2026-12-24ad-tester2/run.md).
 X, Y, Z = 650.0, 95.05, -693.0   # Y: the runner standing there
+END = 638                        # the end box's x
 LEVEL = 0.3                      # metres: "at the same place", as the PC reads of T-1355
 AT_ONCE = 10                     # frames from the restart to the picture at its place
 
@@ -55,7 +57,7 @@ def ground(g, x, z, guess=Y):
     return p[1]
 
 
-def spot(sid, x, y, z, yaw=270, start="event first-input", end=638, more=""):
+def spot(sid, x, y, z, yaw=270, start="event first-input", end=END, more=""):
     return """
 [segment]
 id       = %s
@@ -74,18 +76,26 @@ def where(g, *before):
     return vec(b[0]), vec(b[1]), vec(b[2]), number(b[3])
 
 
-def finish(t, sid, limit=20):
-    """Runs the spot to its end by the game's own forward axis."""
+def holding(g):
+    """The wait for the first move is on."""
+    return g.get(e2e.PLUGIN, g.mod(RUN) + "._restartHold.Holding") == "True"
+
+
+def finish(t, sid):
+    """A run of the spot: the clock started by the first steps, then into its end. No key is down when it finishes."""
     g = t.game
     g.run("release all", "tab close", "select " + sid, "restart " + sid, "wait 0.5", timeout=200)
-    mark = t.log.mark()
-    try:
-        g.run("axis Vertical 1 %d" % limit)
-        t.log.wait(r"Run '%s': finished in (\S+)" % sid, mark, limit, "running %s to its end" % sid)
-    finally:
-        g.run("release all")
-    if card(g) is not True:
-        raise e2e.Fail("the finish card did not come after %s" % sid)
+    if card(g):
+        raise e2e.Fail("the finish card is up before the run")
+    g.run("axis Vertical 1 0.3", "wait 0.5", "release all")
+    if holding(g):
+        raise e2e.Fail("the first steps did not start the clock of %s" % sid)
+    g.run("tp %.2f %.2f %.2f 270" % (END, Y, Z), "wait 0.2")
+    end = time.time() + 10
+    while not card(g):
+        if time.time() > end:
+            raise e2e.Fail("no finish card within 10 s of standing in the end of %s" % sid)
+        time.sleep(0.2)
 
 
 def restart(g, sid, spawn):

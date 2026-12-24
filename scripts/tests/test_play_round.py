@@ -44,7 +44,7 @@ class StandIn:
 
     def __init__(self, root, *wrong):
         self.root, self.wrong = root, wrong
-        self.running, self.scene, self.closed = False, "TitleScene", 0
+        self.running, self.scene, self.closed, self.frozen = False, "TitleScene", 0, False
         self.pos, self.cam, self.yaw = [0.0, 90.0, 0.0], [0.0, 90.0, 0.0], 270.0
         self.spot, self.held, self.elapsed, self.card, self.paused, self.near = None, False, 0.0, False, False, []
         self.states, self.current, self.selected, self.frame = {}, None, None, 100
@@ -56,11 +56,18 @@ class StandIn:
                        "practicerun _holdWorldCfg.Value": "True", "practice _page": "Local", "practice _view": "Times",
                        "practice _edOpen": "-2147483648", "health": "100", "zoneeditor _active": "False",
                        "practicerun _camOn": "False"}
-        self.asked = []
+        self.asked, self.unsaid, self.back, self.stall = [], [], 0, 0
 
     def log(self, text):
-        with open(E.LOG, "a", encoding="utf-8") as f:
-            f.write("[Info   :ForestOverlay] " + text + "\n")
+        """As BepInEx: a line is in the file up to 2 s after it was said."""
+        self.unsaid.append((E.time.time(), "[Info   :ForestOverlay] " + text + "\n"))
+
+    def flush(self):
+        now = E.time.time()
+        if self.unsaid and now - self.unsaid[0][0] >= 2:
+            with open(E.LOG, "a", encoding="utf-8") as f:
+                f.writelines(l for _, l in self.unsaid)
+            self.unsaid = []
 
     # --- the MCP tools ------------------------------------------------------
 
@@ -72,15 +79,20 @@ class StandIn:
         if tool == "game":
             self.running = args["action"] != "close"
             self.closed += args["action"] == "close"
+            self.frozen = False
             if self.running:
                 self.scene = "TitleScene"
                 E.LOG.write_text("")   # a launch starts a new log
+                self.unsaid = []
                 self.log("ForestOverlay v%s loading" % ("0.0.1" if "version" in self.wrong else E.expected_version()))
             return "ok"
         out = []
+        if self.frozen or not self.running:
+            raise E.Abort("the bridge did not answer" if self.running else "not delivered: the game is not running")
         for line in args["commands"]:
-            if "bridge" in self.wrong and self.current:
-                raise E.Abort("the bridge is gone")
+            if "frozen" in self.wrong and self.current:
+                self.frozen = True
+                raise E.Abort("the bridge did not answer")
             self.frame += 1
             lines, error = self.line(line)
             out += ["> " + line] + lines + ["error: " + error if error else "ok (0 ms)"]
@@ -122,6 +134,8 @@ class StandIn:
             if self.pos[1] < 100:
                 self.pos[1] = 95.05
             self.cam, self.held, self.near = list(self.pos), False, []
+            if self.elapsed and self.pos[0] == 638:
+                self.end()
             return []
         if c == "shot":
             (E.BRIDGE / (w[1] + ".png")).write_bytes(png())
@@ -162,7 +176,16 @@ class StandIn:
         if w[1] == "player_BASE":
             return self.vec(self.pos)
         if key == "static:UnityEngine.Time timeScale":
-            return "0" if self.held and self.values["practicerun _holdWorldCfg.Value"].lower() == "true" else "1"
+            self.stall -= 1
+            return "0" if self.stall < 0 and self.held and self.values["practicerun _holdWorldCfg.Value"].lower() == "true" else "1"
+        if key == "static:UnityEngine.Time realtimeSinceStartup":
+            return "%.3f" % (self.frame * 0.02)
+        if key == "practicerun _restartHold.Holding":
+            return str(self.held)
+        if key == "practicerun _hitsBack":
+            return str(self.back)
+        if key == "practicerun _timer.Status":
+            return '"%s"' % self.status
         if key == "static:UnityEngine.Time frameCount":
             return str(self.frame)
         if key == "player PlayerStats.Health":
@@ -231,7 +254,7 @@ class StandIn:
         elif method.endswith("RestartTarget"):
             self.place(self.selected)
         elif method.endswith("ManualAdvance"):
-            self.log("Run '%s': checkpoint 1 split by hand at 0:00.90." % self.current)
+            self.status = "split 1 (manual)"
         elif method == "Spikes":
             slow = "frames" in self.wrong and "zones" in (self.current or "") and self.card
             return ['Spikes() returned "%s"' % ("1 frame(s) of 25 ms or more: 121 ms (frame %d)" % self.frame if slow
@@ -262,12 +285,12 @@ class StandIn:
         text = (E.CONFIG / "segments" / "e2e.txt").read_text(encoding="utf-8")
         block = [b for b in text.split("[segment]") if re.search(r"id\s+= %s\n" % re.escape(sid), b)][-1]
         self.pos = [float(v) for v in re.search(r"spawn\s+= (\S+) (\S+) (\S+)", block).groups()]
-        self.current, self.held, self.elapsed = sid, True, 0.0
+        self.current, self.held, self.elapsed, self.steps, self.back, self.status = sid, True, 0.0, 0, 0, "armed"
+        self.stall = 60 if "stall" in self.wrong else 0
         if "camera" not in self.wrong:
             self.cam = list(self.pos)
         if not auto:
             self.card = False
-        self.log("Run '%s': held after the restart (start) until your first input." % sid)
         waits = self.values["practicerun _holdWorldCfg.Value"].lower() == "true"
         if sid in self.states:
             at, hands, health, near = self.states[sid]
@@ -277,24 +300,21 @@ class StandIn:
                 self.log("Savestate: held at capture, equipped again for the animator: %s%s" % (
                     named, " - the hands were still coming up after 3 s, not waited for" if "arms" in self.wrong else " - the hands came up 0.4 s later"))
             if near and waits and "hits" not in self.wrong:
-                self.log("Run '%s': hit while held, health back to %s (was 80)." % (sid, health))
-        if waits:
-            self.log("Run '%s': the world waits with you (time scale 0) until your first input." % sid)
+                self.back = 1
 
     def walk(self, seconds):
         self.held = False
         if self.current is None:
             return
         self.elapsed = seconds
-        self.steps, self.calm = (12, 2) if seconds < 2 else (0, 2)
+        self.steps, self.calm, self.card = 12, 2, False
         if seconds >= 2:
-            self.pos[0] -= 14
-            self.cam = list(self.pos)
-        self.card = seconds >= 2
-        if self.card:
-            self.log("Run '%s': finished in 0:02.20" % self.current)
-            if self.values["practicerun _autoRestart.Value"] == "True":
-                self.place(self.current, auto=True)
+            self.end()
+
+    def end(self):
+        self.card, self.steps, self.elapsed = True, 0, 0.0
+        if self.values["practicerun _autoRestart.Value"] == "True":
+            self.place(self.current, auto=True)
 
 
 class Played(unittest.TestCase):
@@ -314,7 +334,7 @@ class Played(unittest.TestCase):
             p = mock.patch.object(E, name, value)
             p.start()
             self.addCleanup(p.stop)
-        self.deployed, self.clock = [], 1000.0   # a clock that only sleep moves: a wait costs no real time
+        self.deployed, self.clock, self.game = [], 1000.0, None   # a clock that only sleep moves: a wait costs no real time
         locks = mock.Mock(LoopError=type("LoopError", (Exception,), {}))
         locks.take.return_value = True
         self.locks = locks
@@ -326,9 +346,11 @@ class Played(unittest.TestCase):
 
     def pass_time(self, seconds):
         self.clock += seconds
+        if self.game:
+            self.game.flush()
 
     def play(self, *wrong, args=(), running=False):
-        game = StandIn(self.root, *wrong)
+        self.game = game = StandIn(self.root, *wrong)
         if running:
             game.call("game", {"action": "launch"})
         out = io.StringIO()
@@ -392,8 +414,33 @@ class Played(unittest.TestCase):
         self.assertRegex(self.verdict(self.play("arms")[1], "T-1418"), "^open .*FAIL")
         self.assertRegex(self.verdict(self.play("kinds")[1], "T-1356"), "^open .*FAIL")
 
+    def test_the_world_that_stops_late_fails(self):
+        text = self.play("stall")[1]
+        self.assertRegex(text, r"(?m)^FAIL .*Full load 1: the world stops after the load .* read 2\.\d+")
+        self.assertRegex(self.verdict(text, "T-1418"), "^open")
+
+    def test_a_backup_left_from_before_stops_it_and_closes_the_game(self):
+        (E.SAVES / "0" / "SinglePlayer" / "Slot1.e2e-backup").mkdir()
+        game, text, code = self.play()
+        self.assertEqual((code, game.running), (1, False))
+        self.assertIn("an earlier e2e run did not finish", text)
+        self.assertEqual(game.values["upload _enabled.Value"], "True")
+
+    def test_a_frozen_game_is_closed_and_the_config_written_back(self):
+        cfg = E.CFG.read_text()
+
+        def spoil(game):
+            E.CFG.write_text(cfg.replace("true", "false"))   # uploads off, as the plugin saves it
+            return E.in_game(game)
+        with mock.patch.object(E, "to_title"), mock.patch.object(P, "test_save", spoil):
+            game, text, code = self.play("frozen")
+        self.assertEqual((code, game.running, E.CFG.read_text()), (1, False, cfg))
+        self.assertIn("no longer answered: closed", text)
+        self.assertIn("the game or the bridge is gone", text)
+        self.assertNotRegex(text, "(?m)^closes")
+
     def test_the_bridge_gone_ends_it_and_says_so(self):
-        game, text, code = self.play("bridge")
+        game, text, code = self.play("frozen")
         self.assertEqual(code, 1)
         self.assertIn("the game or the bridge is gone", text)
         self.assertIn("PROBLEM", text)
@@ -412,11 +459,11 @@ class Played(unittest.TestCase):
         game, text, code = self.play(running=True, args=["--only", "7"])
         self.assertEqual((code, self.deployed, game.running), (0, [], True), text)
 
-    def test_what_was_played_before_counts_for_the_same_version(self):
+    def test_what_was_played_before_counts_for_the_same_plugin(self):
         self.play(args=["--only", "3"])
         text = self.play(args=["--only", "3s"])[1]
         self.assertRegex(self.verdict(text, "T-1355"), r"open +T-1355: step 3c not played")
-        with mock.patch.object(E, "expected_version", lambda: "9.9.9"):
+        with mock.patch.object(P, "build_id", lambda: "other sources"):
             text = self.play(args=["--only", "3s"])[1]
         self.assertRegex(self.verdict(text, "T-1355"), "step 3 not played")
 
