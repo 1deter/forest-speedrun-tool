@@ -1,0 +1,36 @@
+03:44:35.91  -- enemies: Cheats.NoEnemies False, set by the bridge before this step's title load, not again after it
+03:44:37.79  [Info   :ForestOverlay] Pathfinding: graph updates done 11.2 s after the first of 1 queued.
+03:44:38.41  -- a building removed, 1 s later the Full load
+03:44:41.81  [Info   :ForestOverlay] Pathfinding: AstarPath #1269698 destroyed in 45 ms.
+03:44:41.81  [Info   :ForestOverlay] Pathfinding: dropped 56 pooled path(s) left by the previous world (62 this session).
+03:44:41.81  [Info   :ForestOverlay] Pathfinding: AstarPath #1787254 awake.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-12.5, 59.8, 1243.4) size (10, 8.1, 10.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (868.4, 130.7, -845.6) size (8.9, 0.8, 9.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (1405.6, 139.1, -1372.8) size (9.5, 3.3, 7.4), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-1237.5, 112.9, 278.2) size (10, 7, 10.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-483.6, 85.4, 22.6) size (10.2, 3.7, 9.2), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (564.5, 45.4, -244.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (672.1, 62.4, 282.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (791.5, 44.2, 1074.5) size (4.1, 5.3, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (637.1, 96.2, -704.3) size (75.8, 8.9, 32.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (354.1, 72.3, 1042.5) size (50.9, 55.2, 69.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Savestate after the load: view put back (yaw 270, pitch 0).
+03:44:46.43  [Info   :ForestOverlay] Savestate after the load: book: showing 'Index' (of 50) (0 page object(s) switched).
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.85 s) at (671.6, 98.2, -693.8) size (9.4, 9.4, 16.8), physics, from sceneTracker.<doStructureBoundsNavRemove>c__Iterator2.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:44:46.43  [Info   :ForestOverlay] Pathfinding: graph updates done 0.9 s after the first of 11 queued.
+03:44:48.24  [Info   :ForestOverlay] Savestate after the load: enemies - the game's setup held (asked 0.8 s after in game); the captured ones placed 1.1 s after in game | families: setup run, 6 rebuilt | positions: 21 of 21 placed (10 captured in the air, put on the ground: family 0 1.4 m, family 0 1.6 m, family 0 1.4 m, family 4 0.3 m, family 4 0.4 m, family 4 0.5 m, family 5 3.2 m, family 5 3.0 m, family 5 2.4 m, family 5 0.9 m), 0 sleep blocker(s) cleared, 0 sleeping families, 5 extra despawned, members spawned in 0.26 s.
+03:44:48.24  [Info   :ForestOverlay] Savestate after the load: held the player at the captured spot for 1.1 s until the captured scenes were loaded.
+03:44:48.24  [Info   :ForestOverlay] Savestate after the load: pickups - none back that were taken before the capture. Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.
+03:44:48.24  [Info   :ForestOverlay] Savestate after the load: greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn (0 set as they spawned in the load).
+03:44:48.24  [Info   :ForestOverlay] Savestate after the load: weather: Idle, overcast 0, fog 1294 m put back (was Idle, overcast 0, fog 1274 m).
+03:44:48.24  [Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: SnowShoes (worn), Warmsuit (worn).
+03:44:48.24  [Info   :ForestOverlay] Savestate after the load: player 3 s after in game - locked no, movement locked no, grounded yes, kinematic no, speed 0.0, view World, Menu input no, timeScale 1, action 'waitForInput'.
+03:44:51.47  -- the Full load is over, 5 s in the new world
+03:44:58.97  -- the load's path updates are over (11 queued since the removal before it)
+03:45:04.31  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (321.5, 47.5, -345.8) size (648.5, 99.6, 697.5), physics, from sceneTracker.<doStructureBoundsNavRemove>c__Iterator2.MoveNext <- SetupCoroutine.InvokeMoveNext.
+03:45:12.45  -- a building raised at the same place
+03:45:16.36  [Info   :ForestOverlay] Pathfinding: graph updates done 11.4 s after the first of 1 queued.
+03:45:20.15  -- that building removed
+03:45:28.40  [Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (643.5, 95.1, -692.3) size (4.5, 4.5, 4.5), physics, from navRemoveRoot.startRemove.
+03:45:28.40  [Info   :ForestOverlay] Pathfinding: graph updates done 0.1 s after the first of 1 queued.
+03:45:53.06  -- 30 s after the removal

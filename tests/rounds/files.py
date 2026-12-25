@@ -100,7 +100,14 @@ def notices(r):
     """What the notices on screen say, first lines."""
     path = r.g.mod("practice") + ".Ctx.Notice._stack."
     n = int(r.g.get(e2e.PLUGIN, path + "Count") or 0)
-    return [r.g.get(e2e.PLUGIN, "%s_shown[%d].What" % (path, i)).strip('"') for i in range(n)]
+    out = []
+    for i in range(n):
+        try:
+            out.append(r.g.get(e2e.PLUGIN, "%s_shown[%d].What" % (path, i)).strip('"'))
+        except e2e.Fail as e:
+            if "is null" not in str(e):
+                raise   # null: it went away since it was counted
+    return out
 
 
 def notice(r, what, seconds=4):

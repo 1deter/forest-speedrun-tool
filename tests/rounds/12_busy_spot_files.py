@@ -102,7 +102,8 @@ def not_deleted(r):
     r.restart_game(before)
     world(r)
     x.finished(r, TIMES, 2)
-    was = [p.name for p in x.runs(TIMES)]
+    names = lambda: [p.name.replace(".fpk", "") for p in x.runs(TIMES)]   # packed a while after the finish
+    was = names()
     g.run("select " + TIMES, "wait 0.3")
     with x.read_only(x.OWN):
         g.run("call " + x.practice(r, "Delete"), "wait 0.5")
@@ -112,7 +113,7 @@ def not_deleted(r):
                lambda v: v == [TIMES, "none"])
     x.save_spot(r)
     r.restart_game()
-    r.read("writable again, F6, the game started again: both spots in the list, in the file; the runs", "2, 2, the same two", own(r, TIMES, OTHER) + [[p.name for p in x.runs(TIMES)] == was],
+    r.read("writable again, F6, the game started again: both spots in the list, in the file; the runs", "2, 2, the same two", own(r, TIMES, OTHER) + [names() == was],
            lambda v: v == [2, 2, True])
     g.run("select " + TIMES, "wait 0.3", "call " + x.practice(r, "Delete"), "wait 0.5")
     r.restart_game()
@@ -231,7 +232,7 @@ def checkpoint_row(r):
     e2e.segments(r.context(), "".join(f.spot(s, f.X, y + 0.1, f.Z, more=checks) for s in (a, b)))
     field = g.mod("practicerun")
     rows = lambda: [g.get(e2e.PLUGIN, "%s._cpLines[%d].text" % (field, i)).strip('"') for i in (0, 1)]
-    for s in (a, b):   # walked: a teleport to the end would pass no checkpoint
+    for s in (a, b, a):   # walked: a teleport to the end would pass no checkpoint; the first run again, a launch's first capture is so slow that it can miss the second checkpoint
         g.run("tab close", "select " + s, "restart " + s, "wait 0.5", "axis Vertical 1 3", "wait 3.2", "release all", "wait 2", timeout=200)
 
     def marked():
