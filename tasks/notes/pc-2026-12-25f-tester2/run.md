@@ -21,3 +21,7 @@
 - the script's, still to mend: 1d, 1f, 1h, 1j, 1r, 1z (the prompt > over the text, the grey completion and the long scrolled text judged by their boxes; the pictures are clean); 1cd (the log answers MOVED TO 650.00 115.15 -693.00 = 20 m up, the place is read 1.5 s later while he falls); 2bh (COMMANDS is not on the first screen of KEYS, the page has to be scrolled; whether it stands further down was not seen); 2da (the free key: no F1 to F12 is free, the list begins at F13).
 - the tool's, small: 1t, 1v, 1w, 1x, 1z: ENTER and SHIFT + ENTER at the line's foot are 10.7 px at 1024x768, the limit is 11 (the same size as round 19's 3-35).
 
+**Round 21, all but --alone** 29 pass, 2 FAIL, pictures right; nothing closed. Both the script's: 1cd reads a field that stays True while hidden (log: 'Results panel: hidden (key).' then 'Results panel: shown again (key).', as wanted) - to mend; 1ch the empty answer (line.py, mended, not played again; the timer went Idle to Armed as wanted). T-2190, T-2192, T-2196, T-1026 wait for 4k (--alone) and for what the round does not show.
+
+**Still to play**: 19 --only 1h 6, 25 --only 2, 17 --only 1b, 20 and 21 --only 1c after the mends; 22, 23, 44, 45, 46 not started; the --alone steps of 16 (5), 17 (5), 18 (10), 19 (1, 2, 4r), 20 (1k, 1m, 2k), 21 (4k).
+
