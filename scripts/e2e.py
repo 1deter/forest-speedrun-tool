@@ -339,6 +339,8 @@ def load_slot(t, slot=SLOT, timeout=150):
             raise Fail("slot %d loaded but no player in ForestMain within %d s" % (slot, timeout))
         time.sleep(1)
     t.ok("slot %d loaded in %.0f s" % (slot, time.time() - t.started))
+    if t.after_load:
+        t.after_load()
 
 
 def to_title(t, timeout=90):
@@ -384,6 +386,7 @@ class Context:
     def __init__(self, game, log, journey):
         self.game, self.log, self.journey = game, log, journey
         self.lines, self.started, self.shots, self.attempts = [], time.time(), [], []
+        self.after_load = None   # called when load_slot has put him in a world
 
     def ok(self, what):
         self.lines.append("ok    " + what)

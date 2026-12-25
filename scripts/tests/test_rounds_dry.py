@@ -46,12 +46,18 @@ class YesMan(E.Game):
             return []
         if word == "status":
             return ["scene '%s'" % self.scene, "player at (650.00, 95.00, -693.00)" if self.scene != "TitleScene" else "player not found"]
+        if word == "player":
+            return ["at (650.00, 95.00, -693.00)"]
         if word == "shot":
             (E.BRIDGE / (cmd.split(" ", 1)[1] + ".png")).write_bytes(b"picture")
         if word == "capture":
             to = E.CONFIG / "savestates" / (cmd.split(" ")[1] + ".fosave")
             to.parent.mkdir(parents=True, exist_ok=True)
             to.write_text("position = 650 95 -693\ndata = x\n")
+        m = re.search(r'TextProbe Save "(.+)"', cmd)
+        if m:   # a frame of twelve lines, one under the other
+            Path(m.group(1)).write_text("screen\t1920\t1080\tclip\n" + "".join(
+                "text\t%s\t%s\t0\t0\t1920\t1080\t16\t--l\t255\t255\t255\t1\tline %d\n" % (("\t".join(("9", str(40 * i), "80", "24")),) * 2 + (i,)) for i in range(12)))
         if word == "spots":
             path = E.CONFIG / "segments"
             text = "".join(f.read_text(encoding="utf-8") for f in path.glob("*.txt")) if path.exists() else ""
@@ -128,8 +134,11 @@ class Pages(YesMan):
         if cmd.endswith("_frame.S.First") or cmd.endswith("_frame.S.MaxFirst"):
             return ["x = %d  (T)" % (9 if cmd.endswith("MaxFirst") else self.row)]
         m = re.search(r'TextProbe Save "(.+)"', cmd)
-        if m and self.change:
+        if m and not self.change:
+            return ["returned -1"]
+        if m:
             Path(m.group(1)).write_text(self.change(self.frame()), encoding="utf-8")
+            return ["returned 40"]
         if cmd.endswith("Faults.Count"):
             return ["x = 0  (T)"]
         if cmd.endswith("CanRun"):
@@ -241,7 +250,7 @@ class Dry(unittest.TestCase):
     def test_every_line(self):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
-        for number in [*range(8, 15), 52, 54]:
+        for number in [*range(8, 15), 24, 25, 26, 52, 54]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -249,7 +258,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 15), 54]:
+        for number in [*range(8, 15), 24, 25, 26, 54]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])

@@ -102,7 +102,8 @@ def not_deleted(r):
     r.restart_game(before)
     world(r)
     x.finished(r, TIMES, 2)
-    was = [p.name for p in x.runs(TIMES)]
+    names = lambda: [p.name.replace(".fpk", "") for p in x.runs(TIMES)]   # packed a while after the finish
+    was = names()
     g.run("select " + TIMES, "wait 0.3")
     with x.read_only(x.OWN):
         g.run("call " + x.practice(r, "Delete"), "wait 0.5")
@@ -112,7 +113,7 @@ def not_deleted(r):
                lambda v: v == [TIMES, "none"])
     x.save_spot(r)
     r.restart_game()
-    r.read("writable again, F6, the game started again: both spots in the list, in the file; the runs", "2, 2, the same two", own(r, TIMES, OTHER) + [[p.name for p in x.runs(TIMES)] == was],
+    r.read("writable again, F6, the game started again: both spots in the list, in the file; the runs", "2, 2, the same two", own(r, TIMES, OTHER) + [names() == was],
            lambda v: v == [2, 2, True])
     g.run("select " + TIMES, "wait 0.3", "call " + x.practice(r, "Delete"), "wait 0.5")
     r.restart_game()
@@ -231,7 +232,7 @@ def checkpoint_row(r):
     e2e.segments(r.context(), "".join(f.spot(s, f.X, y + 0.1, f.Z, more=checks) for s in (a, b)))
     field = g.mod("practicerun")
     rows = lambda: [g.get(e2e.PLUGIN, "%s._cpLines[%d].text" % (field, i)).strip('"') for i in (0, 1)]
-    for s in (a, b):   # walked: a teleport to the end would pass no checkpoint
+    for s in (a, b, a):   # walked: a teleport to the end would pass no checkpoint; the first run again, a launch's first capture is so slow that it can miss the second checkpoint
         g.run("tab close", "select " + s, "restart " + s, "wait 0.5", "axis Vertical 1 3", "wait 3.2", "release all", "wait 2", timeout=200)
 
     def marked():
@@ -254,6 +255,55 @@ def checkpoint_row(r):
     r.read("the checkpoint key there: his place", "at the latest checkpoint, x 643", round(at[0], 1), lambda v: abs(v - 643) < 2)
     r.read("its rows", "(the hotkey's) on the second alone", marked(), lambda v: v == [False, True])
     g.run("tab close")
+
+
+# --- a loop, and a start that can't be saved ----------------------------------------------------------
+
+
+def loop(r):
+    """b14bc638: a spot whose end is its start zone says nothing of the end until he comes back to it."""
+    f, g = first(r), r.g
+    y = world(r)
+    text = lambda sid, box: ("[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = %.2f %.2f %.2f 270 0\nstart    = box %s\n"
+                             "end      = box %s\ncheck    = box 600 %.2f %.2f 2 4 2\nsplit    = Far\n" % (sid, sid, f.X, y + 0.1, f.Z, box, box, y, f.Z))
+    e2e.segments(r.context(), "\n".join((text("e2e-r12-loop", "644 %.2f %.2f 3 3 6" % (y + 0.5, f.Z)), text("e2e-r12-flat", "644 %.2f %.2f 3 1 6" % (y - 1.8, f.Z)))))
+    clock = lambda: g.get(e2e.PLUGIN, g.mod("runtimer") + ".Run.Recorder.State")
+    for sid, how, lines in (("e2e-r12-loop", "dropped into the zone from above", ["tp 644 %.2f %.2f 270" % (y + 6, f.Z), "wait 2"]),
+                            ("e2e-r12-flat", "walked over a flat zone", ["axis Vertical 1 1.7", "wait 1.9"])):
+        g.run("tab close", "select " + sid, "restart " + sid, "wait 1", timeout=200)
+        mark = r.mark()
+        g.run(*lines)
+        if clock() != "Running":
+            r.stop("%s: the clock did not start (%s, he stands at %s)" % (how, clock(), here(r)))
+        said = lambda: r.said(mark).count("end reached with checkpoint 1")
+        first_time = said()
+        g.run("tp 638 %.2f %.2f 270" % (y + 0.2, f.Z), "wait 1", "axis Vertical -1 1.5", "wait 1.7")
+        r.read("a loop with a checkpoint, %s: 'end reached' in the log, then after coming back without the checkpoint" % how, "0, 1 or more", [first_time, said()],
+               lambda v: v[0] == 0 and v[1] >= 1)
+
+
+def not_moved(r):
+    """7d88d83e: SAVE HERE that fails leaves the spot where it was."""
+    x, f, g, c = files(r), first(r), r.g, r.shared("05_clock_start")
+    y = world(r)
+    sid = "e2e-r12-here"
+    c.make_state(r, sid, (f.X, y, f.Z), start="manual")
+    spawn = lambda: x.get(r, "practice", "_selected.SpawnPosition")
+    said = lambda: x.get(r, "practice", "_startStatusLabel.text").strip('"')
+    g.run("select " + sid, "wait 0.5")
+    was = spawn()
+    start = e2e.CONFIG / "savestates" / "segments" / (sid + ".fosave")
+    g.run("tp 640 %.2f %.2f 90" % (y + 0.2, f.Z), "wait 1.5")
+    with x.read_only(start):
+        g.run('call %s "@%s" null' % (x.practice(r, "CaptureStartNow"), x.practice(r, "_selected").replace(" ", "::", 1)), "wait 1", timeout=100)
+        r.until("the answer to SAVE HERE", lambda: said() not in ("", "null"), 40)
+        r.read("SAVE HERE with the start's file read-only: what the page says, the spot's place", "Not saved: ..., as before", [said()[:10], spawn() == was], lambda v: v == ["Not saved:", True])
+    e2e.to_title(r.context())
+    g.run("select " + sid, "wait 0.5", 'call %s "@%s"' % (x.practice(r, "CaptureStartState"), x.practice(r, "_selected").replace(" ", "::", 1)), "wait 1")
+    r.read("SAVE HERE at the title screen: what the page says, the spot's place", "Load a game first., as before", [said(), spawn() == was], lambda v: v == ["Load a game first.", True])
+    e2e.load_slot(r.context(), e2e.SLOT)
+    g.run("restart " + sid, "wait 3", timeout=200)
+    r.read("the save loaded, RESTART: metres from the spot's old place", "under 1", round(e2e.dist(here(r), (f.X, y, f.Z)), 1), lambda v: v < 1)
 
 
 # --- a load left half way -----------------------------------------------------------------------------
@@ -326,5 +376,7 @@ STEPS = [
     ("4", "a busy count, a run that could not be written", ["T-1422"], run_files, False),
     ("5", "a download in the middle of a run", ["T-1383"], online_update, False),
     ("6", "the checkpoint key and another spot", ["T-1383"], checkpoint_row, False),
+    ("8", "a loop's start", ["T-1383"], loop, False),
+    ("9", "SAVE HERE that fails", ["T-1383"], not_moved, False),
     ("7", "a load left half way", ["T-1422"], left_halfway, False),
 ]

@@ -178,6 +178,8 @@ def key_pair(r):
     r.read("Paint switched on, the same keys: metres from the spot, dots painted", "about 5, 1 or more", both(), lambda v: v[0] > 4 and v[1] >= 1)
 
 
+LEFT = {"T-1053": "the title line with a two-key bind of the window, NEW LOOK beside a second notice"}
+
 STEPS = [
     ("1", "typed values on Settings", ["T-1386"], typing, False),
     ("1h", "the HUD profile's file", ["T-1386"], hud_files, False),

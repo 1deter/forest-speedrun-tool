@@ -85,6 +85,7 @@ class Round:
     def __init__(self, game, log, folder, say, number):
         self.g, self.log, self.folder, self.say, self.number = game, log, folder, say, number
         self.lines, self.step, self._undo, self.site, self.launched = [], None, [], None, False
+        self._cheats = {}   # what this step asked of the game's cheat flags
 
     # --- what a step says --------------------------------------------------
 
@@ -172,11 +173,17 @@ class Round:
             self._undo.append(back)
 
     def cheats(self, **values):
-        """The game's own cheat flags for this step: GodMode, NoEnemies, InfiniteEnergy."""
+        """The game's own cheat flags for this step: GodMode, NoEnemies, InfiniteEnergy. A load from the title screen
+        takes them back; context() sets them again after it."""
         for name, on in sorted(values.items()):
             old = self.g.get("static:Cheats", name)
             self.undo("set static:Cheats %s %s" % (name, old.lower()))
             self.g.run("set static:Cheats %s %s" % (name, str(bool(on)).lower()))
+            self._cheats[name] = bool(on)
+
+    def _cheats_again(self):
+        if self._cheats:
+            self.g.run(*["set static:Cheats %s %s" % (name, str(on).lower()) for name, on in sorted(self._cheats.items())])
 
     def window(self, width, height, full=False):
         """The game's window at this size; the size found comes back when the step ends."""
@@ -240,7 +247,9 @@ class Round:
         test_save(self.g)
 
     def context(self, journey=None):
-        return e2e.Context(self.g, self.log, journey)
+        t = e2e.Context(self.g, self.log, journey)
+        t.after_load = self._cheats_again
+        return t
 
     def journey(self, name, fresh=False):
         """Plays a journey of the suite as one line; its pictures come as `look`. `fresh`: the game was just started."""
@@ -275,7 +284,7 @@ class Round:
             except e2e.Abort as e:   # the bridge is gone: each further line would only wait for it
                 left.append("%s, and what came before it: %s" % ("; ".join(lines), short(e)))
                 break
-        self._undo = []
+        self._undo, self._cheats = [], {}
         return left
 
 

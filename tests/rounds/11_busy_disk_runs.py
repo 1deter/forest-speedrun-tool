@@ -37,6 +37,7 @@ def world(r):
 def drift(r):
     """Its sum is set to two hours first: a sum that rounds each frame is off there by seconds a minute at 144 fps."""
     g, free = r.g, r.g.mod("runtimer") + ".Free."
+    world(r)   # the title screen sets its cap of 60 again every frame
     rate = g.get("static:UnityEngine.Application", "targetFrameRate")
     sync = g.get("static:UnityEngine.QualitySettings", "vSyncCount")
     r.undo("set static:UnityEngine.Application targetFrameRate " + rate, "set static:UnityEngine.QualitySettings vSyncCount " + sync)

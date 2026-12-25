@@ -384,6 +384,8 @@ T-2195.md, T-2197.md, T-2198.md, T-2199.md; local site.
 
 ## Replays, practice file
 
+Rounds 24, 25 and 26 have scripts (tests/rounds, `python scripts/play-round.py 24`); they make their own runs. The steps with the real keys or mouse come with `--alone`, what is left for a hand is said on its line.
+
 ### Round 24. Into a replay
 
 Saved runs: a cave run without a start state, a run spot, an endgame spot, an online run.
