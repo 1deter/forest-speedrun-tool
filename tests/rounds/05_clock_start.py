@@ -233,11 +233,14 @@ def fight(r, health):
 
 def hurt(g, health, seconds=15, near=False):
     """His health once it fell under `health`, else as it is after the time (`near`: or once no cannibal is left)."""
-    end = time.time() + seconds
+    end, came, seen = time.time() + seconds, time.time() + 10, False   # they stand there 3 to 4 s after the call
     while True:
+        there = near and bool(cannibals(g))
+        seen = seen or there
+        gone = near and not there and (seen or time.time() > came)
         b = g.run(*angry(g), HEALTH, errors_ok=True)[-1]
         now = float(e2e.parse_value(b.lines[0]).split()[0])
-        if now < health - 0.5 or time.time() > end or near and not cannibals(g):
+        if now < health - 0.5 or time.time() > end or gone:
             return now
         time.sleep(0.15)
 

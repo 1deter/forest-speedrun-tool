@@ -1185,6 +1185,7 @@ class Played(unittest.TestCase):
                 self.play(*wrong)
                 self.assertEqual((E.CFG.read_text(), kept.exists()), (cfg, False), wrong)
                 self.assertEqual({p.name: p.read_text() for p in hud.parent.iterdir()}, {"Default.txt": "as found"}, wrong)
+                self.assertEqual((E.CFG.with_name("cfg.round-replaced-hud") / "Default.txt").read_text(), "by the round", wrong)
             kept.write_text(cfg)   # a killed round's
             E.CFG.write_text("[Upload]\nEnabled = false\n")
             text = self.play(running=True, args=["--only", "7"])[1]

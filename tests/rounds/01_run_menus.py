@@ -89,7 +89,7 @@ def open_runs(r):
             if paused(r):
                 break
             r.g.run("press Esc", "wait 1.2")
-        else:
+        if not paused(r):
             r.stop("the pause menu did not open")
     r.g.run("tab Runs", "wait 0.8")
     if tab(r, "_board") == "" and tab(r, "_nav") == "":

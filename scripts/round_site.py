@@ -270,7 +270,10 @@ class Settings:
                 e2e.CFG.with_name(e2e.CFG.name + NAME_REPLACED).write_bytes(now)
             e2e.CFG.write_bytes(found)
         if hud:
-            shutil.rmtree(self.hud, ignore_errors=True)
+            aside = e2e.CFG.with_name(e2e.CFG.name + NAME_REPLACED + "-hud")
+            shutil.rmtree(aside, ignore_errors=True)
+            if self.hud.is_dir():
+                shutil.move(str(self.hud), str(aside))
             shutil.copytree(self.kept_hud, self.hud)
         self.kept.unlink()
         shutil.rmtree(self.kept_hud, ignore_errors=True)
