@@ -473,6 +473,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 87. **An exit is an event, not a flag** - our tp out of the endgame cleared `IsInEndgame` only; the game's `ExitEndgame` event also turns the sun back on. Invoke the trigger's UnityEvents; test from a save loaded inside. [judgement]
 141. **Never start a load inside a load** - the second keeps the first's `Time.fixedDeltaTime` 9 and the player cannot walk, in every later load too; `IsDeserializing` does not cover the whole load, ask `GameLoading.UnderWay` (T-1560). [check: NestedLoadTests]
 142. **The sinkhole takes the ground away without the cave flag** - its trigger only turns terrain collision off; a move to the surface asks for solid ground every time (`PlayerTeleport.SyncCaveState`), not only when `IsInCaves` changes (T-1593). [check: CaveRulesTests]
+143. **A list of the game's coroutines keeps their worlds** - an iterator holds `$this` and its whole old scene; drop it as it ends, and the dead ones on every load (`LoadStep`). [judgement]
 
 ### Performance and rendering
 

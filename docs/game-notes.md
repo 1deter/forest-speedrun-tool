@@ -1724,7 +1724,14 @@ state, hash 425455377, and the hand is in view only when that ends into
 574543410 (about 0.2 s of game time from 0.61). By the hash of their
 names, matched offline: `leftArm.idleToLighterIdle` and
 `leftArm.lighterIgnite`. A first-move wait that stopped time in between
-showed no lighter (T-1418: `RefreshHeld` waits for the layer).
+showed no lighter (T-1418: `RefreshHeld` waits for the layer). From the
+`Equip` to the raising's end: 0.9 to 1.0 s (live, `tasks/notes/
+pc-2026-12-23-tester3q/lt0.txt`), 0.4 to 0.5 s more than the axe's wait.
+The flame is chance (*Lights and fire in the hand*): first strike 0.5 s
+after the `Equip`, 1 in 2. In that same trace it failed (`sparks 1`) and
+the flame came with the next. `LightAtFirstStrike` (T-2541) sets `_sparks` to
+`_maxSparksBeforeLight` after a Full load's `Equip`, so the first lights it
+(from IL notes, not yet seen live).
 
 **A Full load drops the player before the endgame is there.** "In game"
 comes before streaming ends, and `ForceLoad` on the endgame trigger goes
@@ -6130,6 +6137,15 @@ cleared by `TitleScreen.Awake` and objects leave lambda subscriptions
 behind; two worker threads (`WorkScheduler`, `FocusLostAudio`) also leaked
 per load. Fixed by `Game/StaleSubscribers` and `Game/LeakedThreads` in the
 plugin (v0.23.3-0.23.5). Not pathfinding (v0.23.1's fix, removed).
+**Back from v0.24.488 on, by us (T-2540):** `Game/LoadStep` listed every
+load's `PlayerInventory.OnDeserialized` step and only a Quick load emptied
+the list, so Full loads one after another kept every world: "Load N
+finished" 911 MB at load 4, 1426 at 7, 2005 at 13 (2026-12-22), a restart
+9 to 17 s over 18 loads (2026-12-24). A step is dropped as it ends now.
+Proved live (2026-12-24, runC.md in pc-2026-12-24-tester-1-c511): 19
+entries after 18 loads, clearing them took the live heap from 2634 to
+377 MB (1478 to 362 after 9 loads on v0.24.510) and the next load back to
+6.4 s. So no other hold keeps whole worlds; at most 2 MB a load remain.
 
 The census itself costs ~0.6-1.0 s about 1.5 s after each load, growing
 with the heap (`GC.GetTotalMemory(true)` is a full collection) - the hitch

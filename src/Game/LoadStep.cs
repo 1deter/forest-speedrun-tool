@@ -84,11 +84,23 @@ namespace ForestOverlay.Game
         public static void RestoreStarting()
         {
             // Kept from restart to restart: a third within 1.5 s must still
-            // end the first one's. One that had finished never asks again,
-            // so the oldest go.
+            // end the first one's.
             Over.AddRange(Running);
             Running.Clear();
             while (Over.Count > 16) Over.RemoveAt(0);
+        }
+
+        // A step holds its PlayerInventory, and that one's fields the whole world it was in: kept past a
+        // Full load, each load left about 120 MB behind and the next took longer (T-2540).
+        // One Unity dropped with its player before it ended is met here, as the next load's step starts.
+        private static void ForgetDead(List<object> steps)
+        {
+            if (_this == null) return;
+            for (int i = steps.Count - 1; i >= 0; i--)
+            {
+                UnityEngine.Object inv = _this.GetValue(steps[i]) as UnityEngine.Object;
+                if (inv == null) steps.RemoveAt(i);
+            }
         }
 
         // false = the coroutine ends here. Never throws into the game.
@@ -100,6 +112,8 @@ namespace ForestOverlay.Game
                 if ((int)_pc.GetValue(__instance) == 0)
                 {
                     __state = true;
+                    ForgetDead(Running);
+                    ForgetDead(Over);
                     Running.Add(__instance);
                     _pending = __instance;
                     _pendingSince = UnityEngine.Time.time;
@@ -147,7 +161,12 @@ namespace ForestOverlay.Game
 
         private static void Postfix(object __instance, bool __state, bool __result)
         {
-            if (!__result && ReferenceEquals(__instance, _pending)) _pending = null;   // the step ended
+            if (!__result)   // the step ended: it never asks again
+            {
+                if (ReferenceEquals(__instance, _pending)) _pending = null;
+                Running.Remove(__instance);
+                Over.Remove(__instance);
+            }
             if (!__state || BagLoaded == null || _this == null) return;
             try { BagLoaded(_this.GetValue(__instance)); }
             catch (Exception ex) { _log.LogWarning("LoadStep: reading the loaded bag failed: " + ex.Message); }
