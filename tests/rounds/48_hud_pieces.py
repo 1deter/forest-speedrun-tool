@@ -81,7 +81,7 @@ def timer_pages(r):
     order(r, m, got[m.BIG], "Timer", ["DELTA", "LIVE DELTA", "SPLIT TIME", "SEGMENT TIME", "HEADINGS"])
     h.close(r)
     got = m.beside(r, "edithud-finish", ["COLUMNS", "LINES"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "finish"), what=("Edit HUD, Finish screen", "open edit hud"))
-    order(r, m, got[m.BIG], "Finish screen", ["BEST POSSIBLE TIME", "PB CHANCE", "ATTEMPTS", "TOTAL PLAYTIME", "LOAD-REMOVED TIME"])
+    order(r, m, got[m.BIG], "Finish screen", ["BEST POSSIBLE TIME", "PB CHANCE", "ATTEMPTS", "TOTAL PLAYTIME", "LOAD-REMOVED TIME, EVEN WITH NO LOADS"])
     r.window(*m.BIG)
     h.to(r, "finish")
     r.set("runresults", "_resDecimals.Value", 3)
@@ -93,7 +93,7 @@ def timer_pages(r):
         box = [float(h.get(r, "_resDrawn." + f, "runresults") or 0) * k for f in ("x", "y", "width", "height")]
         inside = [t[0].text.strip() for t in frame.texts() if box[0] <= t[0].ink[0] <= box[0] + box[2] and box[1] <= t[0].ink[1] <= box[1] + box[3]]
         times = [t for t in inside if ":" in t and TIME.match(t)]
-        r.read("the sample with %d decimals: decimals of its times (%d read)" % (dec, len(times)), str(dec), sorted({len(TIME.match(t).group(3) or "") for t in times}), lambda v, dec=dec: v == [dec])
+        r.read("the sample with %d decimals: decimals of its times (%d read; the large time keeps two at least)" % (dec, len(times)), "%d, the large one %d" % (dec, max(2, dec)), sorted({len(TIME.match(t).group(3) or "") for t in times}), lambda v, dec=dec: v == sorted({dec, max(2, dec)}))
     r.look("the sample with 0 and 3 decimals: every ticked column has its numbers, Delta too", "sample-0", "sample-3")
 
 

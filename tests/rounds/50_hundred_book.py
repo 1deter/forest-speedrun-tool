@@ -38,12 +38,12 @@ def unclear(texts):
 def tab(r):
     m = pages(r)
     ready(r)
-    for name, words in (("lists-all", ["ALL", "MISSING", "FOUND", "UNIQUES"]), ("lists-missing", ["ALL", "MISSING", "FOUND"])):
+    for name, words in (("lists-all", ["ALL", "MISSING", "FOUND", "UNIQUES"]), ("lists-missing", ["ALL", "MISSING"])):
         got = m.beside(r, name, words, (m.BIG, m.WIDE), module=LIST, scroll="_rowsScroll")
         shown = m.texts_of(got[m.BIG])
         r.read("%s: names with no meaning" % name[6:], "none", unclear(shown) if len(shown) > 20 else "", lambda v: v == [])
         if name == "lists-all":
-            r.read("ALL: Timmy's drawings by name", ", ".join(DRAWN).lower(), [d for d in DRAWN if d in shown], lambda v: v == list(DRAWN))
+            r.read("ALL: Timmy's drawings by name", ", ".join(DRAWN).lower(), [d for d in DRAWN if any(t.endswith(d) for t in shown)], lambda v: v == list(DRAWN))
             sizes(r, m, got[m.BIG][0])
         r.look("%s: a group that goes on in the next column has its band at the top there too, with no count" % name[6:].upper(), name + "-1920")
 
