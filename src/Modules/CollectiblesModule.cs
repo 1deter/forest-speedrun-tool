@@ -926,7 +926,7 @@ namespace ForestOverlay.Modules
                 _totalNumW = MenuRows.Width(_totalNumC, MenuFrame.SubSize, false) + 2f;
             }
             // the words one SubGap apart (the mock's 26 px), the underline the word's width
-            Rect all = new Rect(0f, y, _allW, 34f), miss = new Rect(_allW + MenuFrame.SubGap, y, _missW, 34f);
+            Rect all = new Rect(0f, y, _allW, SubRowH), miss = new Rect(_allW + MenuFrame.SubGap, y, _missW, SubRowH);
             if (SubTab(all, "ALL", !_missingOnly) && _missingOnly) ShowPage(0);
             if (SubTab(miss, "MISSING", _missingOnly) && !_missingOnly) ShowPage(1);
             Say(new Rect(_tabW - _totalNumW, y, _totalNumW, 34f), _totalNum, _totalStyle, Color.white);
@@ -993,10 +993,13 @@ namespace ForestOverlay.Modules
             return true;
         }
 
+        // the sub row's height, Settings' page row's (30): at 34 ALL / MISSING stood 4 px under the mock (round 49, 3l)
+        private const float SubRowH = 30f;
+
         private bool SubTab(Rect r, string text, bool selected)
         {
             Say(r, text, _subStyle, selected ? Color.white : Missing);
-            if (selected) Fill(new Rect(r.x, r.yMax - 2f, r.width, 2f), Yellow);
+            if (selected) Fill(new Rect(r.x, r.yMax - 1f, r.width, 2f), Yellow);
             return WinPx.Button(r, GUIContent.none, _flat);
         }
 
