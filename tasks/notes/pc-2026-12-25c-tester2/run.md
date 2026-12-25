@@ -38,3 +38,15 @@ T-0731, T-0733 and T-1023 confirmed.
 - T-0564 and T-1044 wait for 1pb, T-0732 for DrawNewGameStart, T-1416 for a replay with cannibals.
 - By eye, 4b: only the PRACTICE tab shows the long message, on two whole lines at the bottom. The other six show none.
 - "git status changed during the suite" was my own commit of round 53.
+
+### 2 `--only 2 3 6 7`: right
+
+The rock is settled: the run recorded it in the hand from 32.985 s (7c), and the replay at 33.6 s shows it held in both
+hands (7g, `round02/replay-slot.jpg`). The empty hand of the last two sessions was a picture taken too early, no fault of
+the replay. The rest by eye right too. T-1079 confirmed; the other five it names were confirmed before.
+Two small faults of the tool, seen by eye, in no line of the script:
+- 7d: the label of a mark in the world ("Pause menu opened ... Crafted axe") lies across the W of the keys shown
+  (`replay-walk-crop.jpg`).
+- 7h: with the pause menu open in the replay, the game's EXIT TO WINDOWS shows through the replay's row of keys
+  (`replay-pause-crop.jpg`).
+By hand or alone: `2 --alone` (1m, 4). Not played: 1, 3l, 5.
