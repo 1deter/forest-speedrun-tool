@@ -189,15 +189,34 @@ namespace ForestOverlay.Data
                 for (int c = 0; c < _colN && !seen; c++) if (Math.Abs(_bands[_colBand[c]].X - _bands[i].X) <= Eps) seen = true;
                 if (!seen) _colBand[_colN++] = i;
             }
-            _maxFirst = 0;
-            if (Scrolls)
+            FindMaxFirst();
+            // KEYS at its end (1920x1080, Dev build's longer column, gate 514): a column whose top shows its
+            // group's last row with no room below to lift it ended bare. The page goes on one band further
+            // (that much ground under the content), so the last step has the room and the step before lifts.
+            for (int pad = 0; pad < 3 && LiftLoneRows && Scrolls; pad++)
             {
-                _maxFirst = _n - 1;
-                for (int i = 0; i < _n; i++) if (Total - _tops[i] <= View + Eps) { _maxFirst = i; break; }
+                int keep = _first;
+                _first = _maxFirst;
+                Update();
+                _first = keep;
+                if (_loneShort <= 0f) break;
+                Total += _loneShort;
+                FindMaxFirst();
             }
             _first = Clamp(_first);
             Update();
         }
+
+        private void FindMaxFirst()
+        {
+            _maxFirst = 0;
+            if (!Scrolls) return;
+            _maxFirst = _n - 1;
+            for (int i = 0; i < _n; i++) if (Total - _tops[i] <= View + Eps) { _maxFirst = i; break; }
+        }
+
+        // Set by Update: the band height a column's lone last rows lacked to be lifted (no room, the last step); 0 none.
+        private float _loneShort;
 
         // Adds steps of `step` inside each gap between row tops taller than the view.
         private void Split(float total, float view, float step)
@@ -234,6 +253,7 @@ namespace ForestOverlay.Data
                 return;
             }
             int f = Clamp(_first);
+            _loneShort = 0f;
             float off = _tops[f], best = 0f;
             _offset = off;
             for (int i = f; i <= _n; i++)
@@ -273,9 +293,46 @@ namespace ForestOverlay.Data
                         _lifted[lone] = true;
                         _colShift[c] = h;
                     }
+                    else if (h > _loneShort) _loneShort = h;
                 }
                 _colStuck[c] = found;
             }
+            // a band that would be the view's last line, none of its rows under it, waits for the next step
+            // (GENERAL at 1024x768 ended on PERFORMANCE alone, tester 2026-12-25): the view ends above it.
+            // After the lift: a lifted column's rows stand its shift lower. The clip is the frame's, so a
+            // shorter view hides the other column's foot row too for that step; it comes on the next.
+            // The rows' tops are the frame's, not a column's: a first row's foot is read from them only where
+            // they are one column's (one column, or KEYS' two of one row height); repeated while a cut moves
+            // the clip under a band already looked at.
+            if (_colN != 1 && !LiftLoneRows) return;
+            bool cut = true;
+            for (int pass = 0; cut && pass <= _bandN; pass++)
+            {
+                cut = false;
+                for (int i = 0; i < _bandN; i++)
+                {
+                    BandRec b = _bands[i];
+                    if (_lifted[i]) continue;                         // stuck at the top in its room
+                    float sh = 0f;
+                    for (int c = 0; c < _colN; c++) if (Math.Abs(_bands[_colBand[c]].X - b.X) <= Eps) { sh = _colShift[c]; break; }
+                    float top = b.Top - off + sh;
+                    if (top <= Eps || top >= _clipH - Eps) continue;
+                    if (FirstRowFoot(b) - off + sh <= _clipH + Eps) continue;   // its first row shows whole under it
+                    if (b.End <= b.Top + b.H + Eps) continue;         // a band with no rows: nothing to wait for
+                    _clipH = top;
+                    cut = true;
+                }
+            }
+        }
+
+        // The foot of a band's first row (content units): the next row's top after it, or the group's end.
+        private float FirstRowFoot(BandRec b)
+        {
+            float from = b.Top + b.H - Eps, end = Math.Min(b.End, Total);
+            int i = 0;
+            while (i < _n && _tops[i] < from) i++;
+            if (i >= _n) return end;
+            return i + 1 < _n ? Math.Min(_tops[i + 1], end) : end;
         }
 
         // `h` from the view's top `off`, rounded up to the next row's top (h itself when no row follows).

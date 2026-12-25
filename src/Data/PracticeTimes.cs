@@ -264,6 +264,27 @@ namespace ForestOverlay.Data
             }
             for (int i = 1; i < n; i++) if (xs[i] < x) xs[i] = x;
         }
+
+        /// As Place, and column 0 (the names) keeps at least `minFirst` while the gaps can give it room:
+        /// they narrow together, never under `minGap` (Practice > TIMES at 1024x768 had no room left for a
+        /// split's name, its heading over BEST; tester 2026-12-25). `gaps` is changed to what was used.
+        /// Returns column 0's room: the first gap before column 1.
+        public static float PlaceFit(float[] widths, float[] gaps, int n, float x, float width, float endInset, float[] xs, float minFirst, float minGap)
+        {
+            Place(widths, gaps, n, x, width, endInset, xs);
+            if (n <= 1) return width;
+            float room = xs[1] - gaps[0] - x;
+            if (room >= minFirst) return room;
+            float rest = endInset, had = 0f;
+            for (int i = 1; i < n; i++) rest += widths[i];
+            for (int i = 0; i < n - 1; i++) had += gaps[i];
+            // the gaps' share of what is left once the names have minFirst, as even as the gaps were
+            float spare = width - rest - minFirst;
+            float k = had > 0f ? Math.Max(0f, spare) / had : 0f;
+            for (int i = 0; i < n - 1; i++) gaps[i] = Math.Max(minGap, Math.Min(gaps[i], gaps[i] * k));
+            Place(widths, gaps, n, x, width, endInset, xs);
+            return Math.Max(0f, xs[1] - gaps[0] - x);
+        }
     }
 
     /// Whole lines of differing heights in a window that scrolls by whole lines.

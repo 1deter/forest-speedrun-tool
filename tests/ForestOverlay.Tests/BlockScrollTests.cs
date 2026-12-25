@@ -115,6 +115,37 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, s.First);                 // and back past it
         }
 
+        // gate 514 at 1920x1080 (Dev build): the left column reached the bottom, so at the last step its lone
+        // last row had no room to be lifted and stood bare; the page now goes one band further
+        [Fact]
+        public void AColumnThatReachesTheBottomGetsTheRoomByOneMoreStep()
+        {
+            BlockScroll s = new BlockScroll { LiftLoneRows = true };
+            s.BeginRecord();
+            // left: A (band, rows 28 .. 196) to 224, B (band 224, row 252) to 280; right: a band and 9 rows to 280
+            int a = s.Band(0f, 300f, 0f, 28f, 0);
+            for (int r = 1; r <= 7; r++) s.Row(r * 28f);
+            s.EndBand(a, 224f);
+            int b = s.Band(0f, 300f, 224f, 28f, 1);
+            s.Row(252f);
+            s.EndBand(b, 280f);
+            int c = s.Band(400f, 300f, 0f, 28f, 2);
+            for (int r = 1; r <= 9; r++) s.Row(r * 28f);
+            s.EndBand(c, 280f);
+            s.Commit(280f, 100f, 0f);
+            Assert.Equal(308f, s.Total);              // one band (28) of ground under the content
+            s.Step(99);
+            Assert.Equal(224f, s.Offset);             // the last step: B's band at the left's top, whole
+            Assert.Equal(-1, s.Stuck(0f));
+            s.Step(-1);
+            Assert.Equal(196f, s.Offset);             // A's last row at the top: lifted, its band over it
+            Assert.Equal(0, s.BandTag(s.Stuck(0f)));
+            Assert.Equal(28f, s.Shift(0f));
+            s.LiftLoneRows = false;
+            s.Commit(280f, 100f, 0f);
+            Assert.Equal(280f, s.Total);              // other pages: no ground added
+        }
+
         [Fact]
         public void AtTheEndOnlyAColumnWithRoomBelowIsMovedDown()
         {
@@ -137,6 +168,86 @@ namespace ForestOverlay.Tests
             Assert.Equal(28f, s.Shift(0f));           // 224 - 196 + 28 fits the 84 shown
             Assert.Equal(2, s.BandTag(s.Stuck(400f)));
             Assert.Equal(0f, s.Shift(400f));
+        }
+
+        // GENERAL at 1024x768 (tester 2026-12-25): the view ended on a band with none of its rows under it
+        [Fact]
+        public void TheViewNeverEndsOnABandAlone()
+        {
+            BlockScroll s = Keys(170f);               // 6 rows of 28 = 168 fit: band 0, its 4 rows, band 1 last
+            Assert.Equal(140f, s.ClipH);              // band 1 waits: the view ends above it
+            Assert.False(s.Shows(140f, 28f));
+            s.Step(1);                                // its first row now fits under it
+            Assert.Equal(168f, s.ClipH);
+            Assert.True(s.Shows(112f, 28f));
+        }
+
+        // checker on T-2563: a lifted column stands its shift lower, so a band whose one row fitted unlifted
+        // would end the view alone: the cut is made after the lift
+        [Fact]
+        public void ALiftedColumnIsJudgedWhereItIsDrawn()
+        {
+            // A: band 0, rows to 168; B: band 168, rows 196, 224; C: band 252, row 280; a view of 5 rows
+            BlockScroll s = new BlockScroll { LiftLoneRows = true };
+            s.BeginRecord();
+            int a = s.Band(0f, 300f, 0f, 28f, 0);
+            for (int r = 1; r <= 5; r++) s.Row(r * 28f);
+            s.EndBand(a, 168f);
+            int b = s.Band(0f, 300f, 168f, 28f, 1);
+            s.Row(196f); s.Row(224f);
+            s.EndBand(b, 252f);
+            int c = s.Band(0f, 300f, 252f, 28f, 2);
+            s.Row(280f);
+            s.EndBand(c, 308f);
+            s.Commit(308f, 140f, 0f);
+            s.First = 5;                              // A's last row (140) at the top: lifted 28
+            Assert.Equal(28f, s.Shift(0f));
+            // unlifted, C's band would end the view alone at 112 and the cut would take B's second row;
+            // lifted, C is below the view and both of B's rows show
+            Assert.Equal(140f, s.ClipH);
+            Assert.True(s.Shows(112f, 28f));
+        }
+
+        // checker round 2: with a band taller than a row (36 over rows of 28) the first row's foot is what must fit
+        [Fact]
+        public void ABandWaitsUntilItsFirstRowFitsWhole()
+        {
+            BlockScroll s = new BlockScroll { LiftLoneRows = true };
+            s.BeginRecord();
+            // A: band 0 (36), rows 36, 64, 92 to 120; B: band 120, rows 156, 184 to 212; C: band 212, rows 248, 276 to 304
+            float[] bandAt = { 0f, 120f, 212f }, endAt = { 120f, 212f, 304f };
+            for (int g = 0; g < 3; g++)
+            {
+                int b = s.Band(0f, 300f, bandAt[g], 36f, g);
+                for (float y = bandAt[g] + 36f; y < endAt[g] - 1f; y += 28f) s.Row(y);
+                s.EndBand(b, endAt[g]);
+            }
+            s.Commit(304f, 150f, 0f);
+            s.First = 3;                              // A's last row (92) at the top: lifted 36
+            Assert.Equal(92f, s.Offset);
+            Assert.Equal(36f, s.Shift(0f));
+            // B's band would stand at 64..100 and its first row at 100..128, past the clip of 120: B waits
+            Assert.Equal(64f, s.ClipH);
+        }
+
+        // checker round 3: on two columns of other row heights the frame's tops are no column's own, so the
+        // foot rule stays off there (as before T-2563) rather than leave a band alone
+        [Fact]
+        public void TwoColumnsOfOtherRowHeightsAreLeftAsTheyWere()
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            int a = s.Band(0f, 200f, 0f, 30f, 0);
+            for (int r = 1; r < 3; r++) s.Row(r * 30f);
+            s.EndBand(a, 90f);
+            int a2 = s.Band(0f, 200f, 90f, 30f, 1);
+            s.Row(120f); s.Row(150f);
+            s.EndBand(a2, 180f);
+            int b = s.Band(300f, 200f, 0f, 20f, 2);
+            for (int r = 1; r < 10; r++) s.Row(r * 20f);
+            s.EndBand(b, 200f);
+            s.Commit(200f, 145f, 0f);
+            Assert.Equal(140f, s.ClipH);              // the whole rows that fit, nothing cut for a band
         }
 
         [Fact]

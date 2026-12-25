@@ -325,6 +325,9 @@ namespace ForestOverlay.Modules
         private bool _timesGolds;
         private long _timesGoldsStamp = -1;
         private bool _splitsAreGolds;   // no attempts: the SPLITS table shows the golds (T-0844)
+        private float _spNameW;   // the SPLIT column's room (ColumnLayout.PlaceFit)
+        // the least a split's name keeps (about six letters) and the least gap between the number columns
+        private static readonly float NameMin = MenuFrame.Units(84f), GapMin = MenuFrame.Units(16f);
         private string _timesRoute;
         private float _timesCheckAt;
         private DateTime _timesDay;
@@ -590,9 +593,8 @@ namespace ForestOverlay.Modules
                 _spW[3] = Mathf.Max(_spW[3], MenuRows.Width(l.Delta, TdSize, false));
             }
             _spGap[0] = _spGap[1] = _spGap[2] = ColGap;
-            ColumnLayout.Place(_spW, _spGap, sn, 0f, w, MenuRows.BandPad, _spX);
-            // a name its column cannot hold at the smallest size is cut with "..." (1024x768: it ran into BEST)
-            float nameW = _spX[1] - ColGap;
+            // the names keep room for a few letters at 4:3 (the gaps narrow first), then are cut with "..."
+            float nameW = _spNameW = ColumnLayout.PlaceFit(_spW, _spGap, sn, 0f, w, MenuRows.BandPad, _spX, NameMin, GapMin);
             for (int i = 0; i < _splitCount; i++)
             {
                 SplitLine l = _splitLines[i];
@@ -629,7 +631,7 @@ namespace ForestOverlay.Modules
             if (_colsStale || Mathf.Abs(_colsW - a.width) > 0.5f) MeasureColumns(a.width);
             float x = a.x, y = a.y;
             int cols = _splitsAreGolds ? 2 : 4;
-            MenuRows.Text(new Rect(x, y, _spX[1] - ColGap, ThH), HeadSplit, ThSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+            MenuRows.Text(new Rect(x, y, _spNameW, ThH), HeadSplit, ThSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
             if (_splitsAreGolds) MenuRows.Text(new Rect(x + _spX[1], y, _spW[1] + 4f, ThH), HeadGold, ThSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
             else
             {
@@ -644,7 +646,7 @@ namespace ForestOverlay.Modules
             if (scrolls)
                 _splitFirst = FlatBar.Draw(SplitBarId, new Rect(a.xMax + MenuFrame.Units(12f), y, FlatBar.Width, vis * TdH),
                                            new Rect(x, y, a.width, vis * TdH), _splitCount, vis, _splitFirst);
-            float nameW = _spX[1] - ColGap;
+            float nameW = _spNameW;
             for (int n = 0; n < vis && _splitFirst + n < _splitCount; n++)
             {
                 SplitLine line = _splitLines[_splitFirst + n];

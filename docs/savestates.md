@@ -732,6 +732,21 @@ scenes that loaded, and a removal pass runs only when some came on.
   (`HandPlan.LogsBefore`), only for what the logs refuse (the lighter goes on
   over them), and what the first log puts away goes on again; with *Logs in the inventory* on nothing is in the
   arms and they stay. A replay's put-back (`HandsBack`) does the same.
+- **Logs carried now go before the load (T-2512).** `LogControler.OnDeserialized`
+  sets the count to 0 and lifts the saved ones; the models on the shoulder and
+  the carrying pose of before stayed, so a load from two logs to none showed
+  both with none counted, and no axe. They are put down the game's own way
+  (`PutDown`, nothing dropped) right before the load. The pose follows the models by itself.
+- **A start's logs out of the water and in a Full load (T-2514).** The game's
+  lift refuses while the player still counts as swimming, so a RESTART from
+  a swim to a start with two logs gave none; and a Full load's late step
+  (`HideAllEquiped`) drops what was lifted before it. `Game/CarriedLogs` reads
+  the loaded count as `LogControler.OnDeserialized` starts, and in a Full load
+  hands the game 0 there, so nothing is dropped in front of the player. The
+  put-back lifts what is missing once the hands are filled and, in a Full
+  load, the late step is through (`SavestateBridge.LiftAgain`), asking again
+  for up to 2.5 s, unless a replay's put-back has the hands by then; the held-items log line has `logs 0 -> 2`. A slot the game
+  loads itself is untouched.
 - **The bag's room and the late step (T-2510).** 1.5 s of game time after a
   load the game counts the room anew (`FixMaxAmountBonuses`), over whatever was
   put back meanwhile: 12 rocks were 10 again. `LoadStep.BagReplaced` marks that

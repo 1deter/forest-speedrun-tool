@@ -435,6 +435,13 @@ namespace ForestOverlay.Modules
         private Noclip _air;   // its hold on the breath alone, never a flight
         private int _airFrame = -1000;
 
+        /// While a load runs or a held start waits for the first move: harm alone, the air is the load's to set.
+        private void HoldUnharmedInLoad()
+        {
+            if (_deaths == null && Host != null) _deaths = Host.Find<DeathModule>();
+            if (_deaths != null) _deaths.HoldUnharmedInLoad();
+        }
+
         /// Nobody watching gets hurt (T-1100): noclip's hold, asked every frame the camera is on. No
         /// god mode, whose Update refills health; it lapses when the asking stops, however the replay ended.
         private void HoldUnharmed()

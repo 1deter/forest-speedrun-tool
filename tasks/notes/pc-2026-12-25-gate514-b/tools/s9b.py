@@ -1,0 +1,16 @@
+from lab import *
+h0=sha(); L=Log2()
+def scr(): return re.search(r"#-?\d+","\n".join(rr("type SaveSlotSelectionScreen 5000 all",errors_ok=True)[0].lines)).group(0)
+on=val(rr('get static:TheForest.Utils.Scene HudGui.PauseMenu.activeInHierarchy',errors_ok=True)[0]); print('pause menu',on)
+if on!='True': rr(SAVE,'wait 1.5',errors_ok=True)
+shot('s9-menu')
+h=scr(); a=snap()
+run('call %s SaveSlotSelectionScreen.OnSlotSelection Slot5'%h,'wait 3'); h1=sha(); print({k:(h0.get(k),h1.get(k)) for k in h1}); shot('s9-saved')
+t=ctx(); e2e.to_title(t)
+run('call TitleSceneMain/TitleScreen TitleScreen.OnLoad','wait 1.2'); shot('s9-slots')
+rr('call TitleSceneMain/TitleScreen TitleScreen.OnSlotSelection 5',errors_ok=True)
+e=time.time()+70
+while not e2e.in_game(g) and time.time()<e: time.sleep(.5)
+rr('set static:Cheats GodMode true','set static:Cheats NoEnemies true','wait 4',errors_ok=True)
+b=snap(); print('AFTER LOAD','\n '.join(['']+diff(a,b))); shot('s9-loaded'); own_lines(L,'SaveHold|xception'); json.dump(b,open('own10.json','w'))
+sheet('B','s9-menu','s9-saved','s9-slots','s9-loaded')

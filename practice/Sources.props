@@ -154,6 +154,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SceneCache.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SetupHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LoadStep.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CarriedLogs.cs" />
 
     <!-- Pure logic only the practice tools use. -->
     <PracticeSources Include="$(RepoRoot)src/Data/ActorPlay.cs" />

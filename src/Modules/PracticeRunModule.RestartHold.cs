@@ -142,12 +142,15 @@ namespace ForestOverlay.Modules
         /// 2026-12-22: 100 health to 40-58 in 4 of 5 restarts). Each frame of the hold,
         /// once the restore has given him his health: what a hit took is put back, and no
         /// death counts (DeathHooks.HeldFrame). Not the game's god mode, which sets health
-        /// to 100. The hit's own reaction (stagger, sound, red blur) still plays. Not when
+        /// to 100. No hit lands at all in the hold (T-2513: it also cost armour, which nothing gave
+        /// back), standing world or not: a second restart or the pause menu lets time run for a
+        /// frame. The health put back stays for what takes it another way. Not when
         /// the world does not wait (the option off: as before), never in an official run.
         private void HoldHealth()
         {
             if (!HoldFreezesWorld || Ctx.Run.Active) return;
             DeathHooks.HeldFrame = Time.frameCount;
+            if (_restartHold.Holding) HoldUnharmedInLoad();   // not in the frame it ends
             // The restore has set his health before the hold begins, on every path: taken
             // from the hold's first frame; only a restore still running starts it over.
             // Nor is a replay's time his: the game heals him while it plays, and what he had before

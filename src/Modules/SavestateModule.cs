@@ -108,6 +108,18 @@ namespace ForestOverlay.Modules
         {
             if (!goingOn) RestoresBegun++;
             ReplayEnemies.StateRestored();   // a replay ends, and its hold on the enemies, before the restore rebuilds them
+            HoldUnharmed();
+        }
+
+        private DeathModule _deaths;
+
+        /// Nothing hurts the player while a load is on its way (T-2513): what an enemy takes once the state is
+        /// in, armour above all, is taken from the state itself. Every frame of it; each way a load can hang
+        /// has its own limit (LoadTimingTimeout, HoldUntilLoaded), and it lapses by itself after the last ask.
+        private void HoldUnharmed()
+        {
+            if (_deaths == null) _deaths = Host.Find<DeathModule>();
+            if (_deaths != null) _deaths.HoldUnharmedInLoad();
         }
 
         private int _handsSeq;   // a newer put-back, or a restart that equips its own
@@ -247,6 +259,7 @@ namespace ForestOverlay.Modules
             _setupHold = new SetupHold(ctx.Log);
             _setupHold.Install(OverlayPlugin.PluginGuid);
             LoadStep.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            CarriedLogs.Install(ctx.Log, OverlayPlugin.PluginGuid);
             _megan = new MeganKeeper(ctx.Log);
             _elevators = new ElevatorKeeper(ctx.Log);
             _slidingDoors = new SlidingDoorKeeper(ctx.Log);
@@ -312,6 +325,7 @@ namespace ForestOverlay.Modules
             if (_swim != null) _swim.Uninstall();
             if (_setupHold != null) _setupHold.Uninstall();
             LoadStep.Uninstall();
+            CarriedLogs.Uninstall();
             CutsceneAudio.Uninstall();
             FullCapacityWatch.Uninstall();
             TitleLoad.Uninstall();
@@ -328,6 +342,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RanClock.Tick();
+            if (Busy && !Capturing) HoldUnharmed();
             // The restore that ended a death takes frames, the player still where he died (under
             // water, a shark beside him): no new one starts before it is through (T-1606).
             if (_deathEnded)
@@ -469,11 +484,16 @@ namespace ForestOverlay.Modules
         private void Continue(string error)
         {
             TitleLoad.Clear();
+            if (error != null) CarriedLogs.Disarm();
             Action<string> after = _loadAfter;
             _loadAfter = null;
             if (after == null) return;
             try { after(error); }
-            catch (Exception ex) { Ctx.Log.LogWarning("Savestate: continuation failed: " + ex.Message); }
+            catch (Exception ex)
+            {
+                CarriedLogs.Disarm();
+                Ctx.Log.LogWarning("Savestate: continuation failed: " + ex.Message);
+            }
         }
 
         // ------------------------------------------------------------------
@@ -2330,6 +2350,7 @@ namespace ForestOverlay.Modules
         private IEnumerator HoldUntilLoaded(SavestateFile f, Action<string> after)
         {
             _holdingLoaded = true;   // Holding ends it, however this ends
+            int logs = CarriedLogs.Take();
             // v0.24.26 held only while a scene was mid-load, at wherever the
             // player was: the endgame's own trigger starts its load 0.5 s
             // after ForceLoad, so nothing was loading yet, the hold let go
@@ -2428,8 +2449,13 @@ namespace ForestOverlay.Modules
             RestoreClock.Ended();
             // A cutscene capture's hands are the fast-forward's business.
             string pullOut = f.CutsceneAt < 0f ? f.Blueprint : "";
-            if (f.Held != null && f.Held.Count > 0 && f.CutsceneAt < 0f)
-                Ctx.Runner.StartCoroutine(Late(_bridge.RefreshHeld(f.Held, NameOfItem, OlderThanNewest(),
+            if (logs > 0 && f.CutsceneAt >= 0f)
+                Ctx.Log.LogInfo("Savestate after the load: " + logs + " carried log(s) left out, the hands are the cutscene's.");
+            // Once a replay's put-back has the hands, the logs are its watcher's, not this start's.
+            int handsSeq = _handsSeq;
+            Func<int> logsToLift = delegate { return handsSeq == _handsSeq ? logs : 0; };
+            if (((f.Held != null && f.Held.Count > 0) || logs > 0) && f.CutsceneAt < 0f)
+                Ctx.Runner.StartCoroutine(Late(_bridge.RefreshHeld(f.Held ?? new List<int>(), logsToLift, NameOfItem, OlderThanNewest(),
                     delegate(string note)
                     {
                         Ctx.Log.LogInfo("Savestate after the load: " + note + ".");
@@ -2627,6 +2653,7 @@ namespace ForestOverlay.Modules
         {
             if (error != null)
             {
+                CarriedLogs.Disarm();
                 Ctx.Log.LogWarning("Savestate " + what + " failed: " + error);
                 SetStatus(what + " failed: " + error);
                 if (after != null) after(error);

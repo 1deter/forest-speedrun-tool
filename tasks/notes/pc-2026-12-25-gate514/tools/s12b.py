@@ -1,0 +1,10 @@
+from lab import *
+q=lambda n:print(n,list(nums(80).values()),cnts(80),pieces())
+run('set static:Cheats GodMode true','set static:Cheats NoEnemies true')
+go_flat(); mkspot('e2e-g-plain'); q('plain')
+craft(80,42,3); print(eq(80)); q('crafted')
+mkspot('e2e-g-ax3'); L=Log2()
+for i in range(5): rr('restart e2e-g-ax3','wait 3',errors_ok=True); q('Q%d'%(i+1))
+rr('call %s Inventory.StashEquipedWeapon false'%ME,'wait 1.5',errors_ok=True); eq(80); q('away, out')
+print('\n'.join(x[:240] for x in L.since(r'LoadStep|pieces? of before|numbers without|xception') if 'Bridge #' not in x))
+shot('c514-q5')

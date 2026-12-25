@@ -86,6 +86,16 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
+        [InlineData(-1, 2, 2)]   // the first reading
+        [InlineData(2, 0, 2)]    // read again after the game was handed 0
+        [InlineData(-1, 0, 0)]
+        [InlineData(-1, 7, 2)]   // stored logs of a save made with Logs in the inventory on
+        public void TheLogsALoadHasInTheArms(int seen, int now, int logs)
+        {
+            Assert.Equal(logs, HandPlan.LogsLoaded(seen, now));
+        }
+
+        [Theory]
         [InlineData(2, true, false, 0)]    // two carried, the start's two up as well: all down, the suit goes on
         [InlineData(2, false, false, 2)]   // nothing to put on: only the start's extra ones
         [InlineData(0, false, false, 0)]
