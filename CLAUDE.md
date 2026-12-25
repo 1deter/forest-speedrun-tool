@@ -169,13 +169,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-25 (project mode: merge thread, batch 57; v0.24.513 pre-release, .442-.513
-  wait for the promote):** released what counts as an own run: files cut short (T-2545),
-  older routes (T-2554), run-spot categories (T-2555), the same words while played
-  (T-2556); a save loaded in a run ends it (T-2550), TOTAL's row (T-2551), RUN NOT STARTED
-  in plain words (T-2552), rounds 8 to 14, 24 to 26, 53 and 54 of the test plan (T-2201,
-  T-2553). Its game test passed; not played: T-2114.md 11 to 13. Known: I-1261, I-1262,
-  I-1265, I-1266, I-1520; I-1236, I-1240 to I-1244, I-1246, I-1351, I-1352, I-1233,
+- **2026-12-25 (project mode: merge thread, batch 58; v0.24.514 pre-release, .442-.514
+  wait for the promote):** released WATCH that keeps the player's whole game and gives it
+  back (T-2510, T-2511), upgraded weapons left alone by Quick loads, carried logs over a
+  Quick load (T-2512), no harm in a load or the first-move wait (T-2513), screen faults
+  (T-2558 to T-2560, T-2562), rounds 15, 16, 18 of the test plan (T-2201, T-2553). Its
+  gate passed (T-2116.md); not played: T-2510.md 1, 3 to 6, 8, 11, 13 to 15, T-2116.md
+  session 3. Known, fixed in the next one: no logs after a RESTART from swimming or a Full
+  load (T-2514), KEYS' end in the Dev build (T-2564). Known: I-1261, I-1262, I-1265,
+  I-1520, I-1530, I-1531; I-1236, I-1240 to I-1244, I-1246, I-1351, I-1352, I-1233,
   I-0427's flame size, I-1171, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the
   game's own. For the author: I-1247 (names), I-1504, I-1506 to I-1508, T-2524 (WATCH on
   the Runs page). Owed in game: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1 (a floor by
