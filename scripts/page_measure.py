@@ -43,6 +43,9 @@ class Frame:
                     ground = cross(r.ink, r.clip)
                     over += [ground] if ground else []
                 elif r.kind in ("text", "field") and r.alpha > SEEN and r.text.strip():
+                    last = self._texts[-1][0] if self._texts else None
+                    if last and r.color == (0, 0, 0) and last.text == r.text and max(abs(last.ink[0] - r.ink[0]), abs(last.ink[1] - r.ink[1])) < 4:
+                        continue   # an outline: the same word in black, drawn before it a pixel off
                     part = cross(r.ink, cross(r.clip, (0, 0, self.w, self.h)))
                     for ground in over + over[::-1]:   # both ways: a stuck band and its ground cover a row between them
                         part = part and less(part, ground)
@@ -126,11 +129,12 @@ def column_lines(frame):
     return sorted({round(f.ink[0]) for f in frame.rows if f.kind == "fill" and f.alpha > SEEN and f.ink[2] <= 3 and f.ink[3] > frame.h / 5})
 
 
-# a key's cap, as Data/KeyNames writes it, short forms and pairs too; a lone digit, "-", "+" or "=" is a count or an empty value as well, so none of them is one here
-ONE_KEY = (r"((LEFT |RIGHT )?(SHIFT|CTRL|ALT) ?\+ ?)*((LEFT |RIGHT )?(SHIFT|CTRL|ALT)|ESC|ENTER|RETURN|TAB|SPACE|BACKSPACE|BKSP|INS(ERT)?|DEL(ETE)?|HOME|END"
+# a key's cap, as Data/KeyNames writes it, short forms and pairs too; a lone digit, "-", "+" or "=" is a count or an empty value as well, so none of them is one here without a modifier
+MODIFIER = r"(LEFT |RIGHT )?(SHIFT|CTRL|ALT)"
+ONE_KEY = (r"((%s ?\+ ?)+[0-9=+-]|(%s ?\+ ?)*(%s|ESC|ENTER|RETURN|TAB|SPACE|BACKSPACE|BKSP|INS(ERT)?|DEL(ETE)?|HOME|END"
            r"|PG ?UP|PG ?DN|PAGE ?(UP|DOWN)|(CAPS|NUM|SCROLL) ?LOCK|PRINT|PAUSE|UP|DOWN|LEFT|RIGHT|F\d{1,2}|LMB|RMB|MMB|(LEFT|RIGHT|MIDDLE) MOUSE|MOUSE( ?\d)?|WHEEL|SCROLL"
-           r"|(KEYPAD|NUM) ?([0-9*+./=-]|ENTER)|[A-Z`\[\];:'\",./\\\\#*\u2190-\u2193])")
-KEY = re.compile("^%s( ?/ ?%s)*$" % (ONE_KEY, ONE_KEY), re.I)
+           r"|(KEYPAD|NUM) ?([0-9*+./=-]|ENTER)|[A-Z`\[\];:'\",./\\\\#*\u2190-\u2193]))" % ((MODIFIER,) * 3))
+KEY = re.compile("^(?!N/A$)%s( ?/ ?%s)*$" % (ONE_KEY, ONE_KEY), re.I)
 
 
 def small(frame, hints=None):

@@ -1,0 +1,21 @@
+round 26, the replay bar and the views: 1 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+NOT READ 1a   the bar over a whole run | read stopped: the mat does not take (57, 53, 54) as a recipe
+
+round 26 at v0.24.511: 1 NOT READ
+open     T-0973: 1a NOT READ
+open     T-1130: 1a NOT READ
+open     T-0819: 1a NOT READ
+open     T-0820: step 2 not played
+open     T-0971: step 2 not played, this round never shows a run saved without inputs: INPUTS grey
+open     T-1188: step 3 not played, step 3w not played (--alone)
+open     T-1180: step 3 not played
+open     T-1216: step 4 not played, this round never shows 0.1 to 2 times the speed, leaving from the end (T-1210.md part 0)
+open     T-0970: step 4 not played
+open     T-1617: step 5 not played
+open     T-2250: step 6 not played
+open     T-2030: step 6 not played
+open     T-0903: step 3w not played (--alone)
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round26-20261225-075125\log.txt
+still to play, no other game open: python scripts/play-round.py 26 --alone (3w)

@@ -195,5 +195,15 @@ namespace ForestOverlay.Data
                 default: x = 0.45f; y = 0.93f; scale = 1.9f; break;
             }
         }
+
+        /// The checkpoint label's left edge kept off the figure (RUN LINES preview: it stood on the
+        /// label's first digit, tester 2026-12-25): a label at `lx` .. `lx + lw`, `ly` .. `ly + lh` that meets
+        /// the figure's box moves to `gap` right of it; else it stays.
+        public static float LabelClear(float lx, float ly, float lw, float lh, float figL, float figT, float figR, float figB, float gap)
+        {
+            if (figR <= figL || figB <= figT) return lx;
+            bool meets = lx < figR && figL < lx + lw && ly < figB && figT < ly + lh;
+            return meets ? figR + gap : lx;
+        }
     }
 }

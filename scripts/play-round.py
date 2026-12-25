@@ -125,10 +125,15 @@ class Round:
 
     def shot(self, name):
         """A picture of the game as it stands, kept as <name>.png in the round's folder."""
+        self.shot_after(name)
+        return name
+
+    def shot_after(self, name, *lines):
+        """The same with bridge lines played just before it, in one go; gives back their answers."""
         full = "%sr%s-%s" % (e2e.PREFIX, self.number, name)
         source = e2e.BRIDGE / (full + ".png")
         e2e.remove([source])
-        self.g.run("shot " + full)
+        blocks = self.g.run(*lines, "shot " + full)
         for _ in range(40):
             if source.exists() and source.stat().st_size > 0:
                 break
@@ -137,7 +142,7 @@ class Round:
             self.stop("the picture %s was not written" % name)
         time.sleep(0.2)
         shutil.move(str(source), str(self.folder / (name + ".png")))
-        return name
+        return blocks[:-1]
 
     def pair(self, one, two, gap):
         """Two pictures `gap` seconds apart by the game's own waits (each picture takes 1 s of it)."""

@@ -31,7 +31,8 @@ namespace ForestOverlay.Data
         public const int FirstWorn = 2;
 
         /// The longest a restore's own equip is waited for (seconds from its start): its longest
-        /// path, ReEquip after a cutscene start, ends by about 2.6 s, EquipCaptured's retries by 2.5 s.
+        /// path, ReEquip after a cutscene start, ends by about 2.6 s, EquipCaptured's retries by 2.5 s. Lifting logs after
+        /// them counts anew at each of its own waits (SavestateBridge.LiftAgain).
         public const float EquipWaitMax = 5f;
 
         /// Does the replay's put-back still wait for a restore's own equip (T-1142)? While one runs
@@ -83,6 +84,17 @@ namespace ForestOverlay.Data
         public static int LogsBefore(int kept, bool toEquip, bool stored)
         {
             return toEquip && !stored ? 0 : kept;
+        }
+
+        /// The most the arms carry; the game's Lift refuses more.
+        public const int MostLogs = 2;
+
+        /// The logs a load has in the arms (T-2514), from what its log controller read: the most of several
+        /// readings (the first can hand the game 0), never more than the arms take.
+        public static int LogsLoaded(int seen, int now)
+        {
+            int n = now > seen ? now : seen;
+            return n > MostLogs ? MostLogs : n;
         }
 
         /// A step the game refuses while logs are carried: any but the left hand's (slot 1; -1 = not known).

@@ -1,0 +1,19 @@
+84 texts at 1024x768
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 8
+  E2E (9.6 px)
+  ESC (10.6 px)
+  SEGMENTS (9.6 px)
+  STARTS ON FIRST INPUT (8.6 px)
+  TELEPORT ONLY (10.6 px)
+  TIMED (8.6 px)
+  ZONE (8.6 px)
+  ZZ (9.6 px)
+
+nearly in line: 0

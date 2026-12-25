@@ -1,0 +1,47 @@
+round 15, Practice page: lists and empty states: 1 step(s)
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     5a   long names with checkpoints, TIMES at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5b   long names with checkpoints, TIMES at 1920x1080: even gaps, straight columns, nothing crowded | picture long-names-with-checkpoints,-times-1920
+FAIL     5c   long names with checkpoints, TIMES at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: SPLIT / BEST', 'too small a key hint: ESC (10.6 px)']
+look     5d   long names with checkpoints, TIMES at 1024x768: even gaps, straight columns, nothing crowded; 16 other small texts, see its .txt | picture long-names-with-checkpoints,-times-1024
+pass     5e   long names with checkpoints, TIMES: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5f   long names with checkpoints, TIMES: the word IMPORT | want nowhere | read []
+pass     5g   long names with checkpoints, EDIT at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5h   long names with checkpoints, EDIT at 1920x1080: even gaps, straight columns, nothing crowded | picture long-names-with-checkpoints,-edit-1920
+FAIL     5i   long names with checkpoints, EDIT at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     5j   long names with checkpoints, EDIT at 1024x768: even gaps, straight columns, nothing crowded; 11 other small texts, see its .txt | picture long-names-with-checkpoints,-edit-1024
+pass     5k   long names with checkpoints, EDIT: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5l   long names with checkpoints, EDIT: the word IMPORT | want nowhere | read []
+pass     5m   a long name, TIMES at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5n   a long name, TIMES at 1920x1080: even gaps, straight columns, nothing crowded | picture a-long-name,-times-1920
+FAIL     5o   a long name, TIMES at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     5p   a long name, TIMES at 1024x768: even gaps, straight columns, nothing crowded; 16 other small texts, see its .txt | picture a-long-name,-times-1024
+pass     5q   a long name, TIMES: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5r   a long name, TIMES: the word IMPORT | want nowhere | read []
+pass     5s   a long name, untimed, EDIT at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5t   a long name, untimed, EDIT at 1920x1080: even gaps, straight columns, nothing crowded | picture a-long-name,-untimed,-edit-1920
+FAIL     5u   a long name, untimed, EDIT at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     5v   a long name, untimed, EDIT at 1024x768: even gaps, straight columns, nothing crowded; 9 other small texts, see its .txt | picture a-long-name,-untimed,-edit-1024
+pass     5w   a long name, untimed, EDIT: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5x   a long name, untimed, EDIT: the word IMPORT | want nowhere | read []
+
+round 15 at v0.24.511: 12 pass, 4 FAIL, 8 look
+open     T-0936: 1c FAIL
+open     T-0989: 1c FAIL
+open     T-0826: 1c FAIL, this round never shows the online page's empty lines (round 17)
+open     T-1410: 1c FAIL
+open     T-0884: 1c FAIL
+open     T-0898: 1c FAIL, 5c FAIL, 5i FAIL, 5o FAIL, 5u FAIL
+closes   T-0822 if the pictures of 2b, 2e are right
+closes   T-0829 if the pictures of 2b, 2e are right
+closes   T-0821 if the pictures of 4d are right and 4e is done by hand
+open     T-0985: 5c FAIL, 5i FAIL, 5o FAIL, 5u FAIL
+open     T-0988: 5c FAIL, 5i FAIL, 5o FAIL, 5u FAIL, this round never shows the online list's line (round 17)
+open     T-0942: 5c FAIL, 5i FAIL, 5o FAIL, 5u FAIL
+open     T-0927: 5c FAIL, 5i FAIL, 5o FAIL, 5u FAIL
+open     T-1049: 5c FAIL, 5i FAIL, 5o FAIL, 5u FAIL, this round never shows the first-start box at 1024x768 (round 44)
+open     T-0307: 5c FAIL, 5i FAIL, 5o FAIL, 5u FAIL, this round never shows an import: the page has no import view any more, close it as gone if no line of step 5 found the word
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round15-20261225-070324\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round15-20261225-070324\log.txt

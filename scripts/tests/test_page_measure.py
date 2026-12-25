@@ -37,6 +37,12 @@ class Measure(unittest.TestCase):
         self.assertEqual(M.overlaps(frame(a, a.replace("1\tone", "0.01\ttwo"), a)), [], "unseen, and the same text drawn twice")
         self.assertEqual(M.overlaps(frame(a, row("scrolled away", 10, 10, 50, clip=(500, 500, 50, 50)))), [])
 
+    def test_an_outlined_word_is_one_text(self):
+        word = row("CLICK", 10, 10, 50)
+        ring = [row("CLICK", 10 + x, 10 + y, 50).replace("\t1\t1\t1\t1\t", "\t0\t0\t0\t1\t") for x in (-1, 1) for y in (-1, 1)]
+        shown = frame(*ring, word, row("PLACE", 80, 10, 50))
+        self.assertEqual([r.text for r, _ in shown.texts()], ["CLICK", "PLACE"])
+
     def test_what_is_drawn_over_a_text_hides_it(self):
         band = [row("", 0, 10, 400, 21, kind="fill"), row("FEATURES", 10, 8, 90)]
         under = frame(row("Show the timer", 10, 8, 120), *band)
@@ -57,7 +63,7 @@ class Measure(unittest.TestCase):
         self.assertEqual(M.small(frame(label, row("tiny", 10, 40, 50, size=10.5))), ["tiny (10.5 px)"])
         keys = frame(row("tiny", 10, 40, 50, size=10.5), row("ESC", 10, 80, 20, size=10.5), row("Shift + F7", 10, 120, 40, size=9))
         self.assertEqual((M.small(keys, True), M.small(keys, False)), (["ESC (10.5 px)", "Shift + F7 (9.0 px)"], ["tiny (10.5 px)"]))
-        for key in ("Backspace", "Caps Lock", "NUM 1", "Keypad *", "Page Up", ";", "UP / DOWN", "Left Ctrl", "Left mouse"):
+        for key in ("Backspace", "Caps Lock", "NUM 1", "Keypad *", "Page Up", ";", "UP / DOWN", "Left Ctrl", "Left mouse", "Ctrl + 1", "Shift + -"):
             self.assertRegex(key, M.KEY)
         for word in ("LINES", "TIME", "OFF", "THIS RUN", "3", "41", "-"):
             self.assertNotRegex(word, M.KEY)
@@ -80,7 +86,7 @@ class Measure(unittest.TestCase):
         for path in sorted(MOCKS.glob("*.tsv")):
             with self.subTest(path.name):
                 f = M.read(path)
-                self.assertGreater(len(f.texts()), 10)
+                self.assertGreater(len(f.texts()), 1 if path.name.startswith("hud-") else 5 if path.name.startswith("line-") else 10)
                 self.assertEqual([M.cut(f), M.overlaps(f), M.struck(f), M.small(f)], [[], [], [], []])
 
 

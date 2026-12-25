@@ -1,0 +1,136 @@
+  ok (2 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:29:50] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden true", "wait 3"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden true
+  SetHidden(Boolean hide) returned "hidden 12"
+  ok (16 ms)
+  > wait 3
+  ok (3.00 s)
+  -- 2 command(s), 0 error(s)
+
+[07:29:54] run {"commands": ["get static:ForestOverlay.Game.CaveBlockers Hidden"]}
+  > get static:ForestOverlay.Game.CaveBlockers Hidden
+  Hidden = 12  (Int32)
+  ok (1 ms)
+  -- 1 command(s), 0 error(s)
+== pass     6a   on the cave's floor, Hide black boxes on: boxes hidden | want 1 or more | read 12
+
+[07:29:54] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden false", "wait 1"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden false
+  SetHidden(Boolean hide) returned "shown"
+  ok (4 ms)
+  > wait 1
+  ok (1.00 s)
+  -- 2 command(s), 0 error(s)
+
+[07:29:55] run {"commands": ["tab close", "call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleNoclip", "wait 0.5"]}
+  > tab close
+  window was not open
+  ok (0 ms)
+  > call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleNoclip
+  ToggleNoclip(): done
+  ok (5 ms)
+  > wait 0.5
+  ok (0.50 s)
+  -- 3 command(s), 0 error(s)
+
+[07:29:56] run {"commands": ["get player Transform.position"]}
+  > get player Transform.position
+  Transform.position = (611.27, 67.92, 938.24)  (Vector3)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:29:56] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[debugview]._noclip.Fly 0 0 0.0,14.0,0.0", "wait 1"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[debugview]._noclip.Fly 0 0 0.0,14.0,0.0
+  Fly(Single turn, Single tilt, Vector3 move): done
+  ok (2 ms)
+  > wait 1
+  ok (1.00 s)
+  -- 2 command(s), 0 error(s)
+
+[07:29:57] run {"commands": ["get player Transform.position"]}
+  > get player Transform.position
+  Transform.position = (611.27, 81.92, 938.24)  (Vector3)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:29:58] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[debugview].NoclipOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[debugview].NoclipOn
+  OverlayPlugin._host._modules[debugview].NoclipOn = True  (Boolean)
+  ok (2 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:29:58] run {"commands": ["get static:TheForest.Utils.LocalPlayer IsInCaves", "inspect Cave_Blockers"]}
+  > get static:TheForest.Utils.LocalPlayer IsInCaves
+  IsInCaves = False  (Boolean)
+  ok (0 ms)
+  > inspect Cave_Blockers
+  #393078  Caves/Cave_Blockers
+    active False, layer 0 Default, tag Untagged, scene 'ForestMain_v08'
+    position (0, 0, 0), local (0, 0, 0), rotation (0, 0, 0), scale (1, 1, 1)
+    parent #391046 Caves
+    distance to the player 1122.8 m
+    components (1):
+      UnityEngine.Transform
+    children (12):
+      #369612 Cave1_Blocking  {MeshFilter, MeshRenderer}
+      #400930 Cave2_Blocking  {MeshFilter, MeshRenderer}
+      #396534 Cave3_Blocking  {MeshFilter, MeshRenderer}
+      #399634 Cave4_Blocking  {MeshFilter, MeshRenderer}
+      #398742 Cave5_Blocking  {MeshFilter, MeshRenderer, CaveBlockingMask}
+      #374160 Cave6_Blocking  {MeshFilter, MeshRenderer}
+      #317400 Cave7_Blocking  {MeshFilter, MeshRenderer}
+      #420996 Cave_HC_Blocking  {MeshFilter, MeshRenderer}
+      #399160 CaveSnow_Blocking  {MeshFilter, MeshRenderer}
+      #359982 CaveWest_Blocker  {MeshFilter, MeshRenderer}
+      #378196 CaveJunk_Blocking  {MeshFilter, MeshRenderer}
+      #374176 CaveEast_Blocker  {MeshFilter, MeshRenderer}
+  ok (51 ms)
+  -- 2 command(s), 0 error(s)
+in flight: ['IsInCaves = False  (Boolean)'] ['#393078  Caves/Cave_Blockers']
+
+[07:29:58] run {"commands": ["shot e2e-r18-boxes"]}
+  > shot e2e-r18-boxes
+  screenshot -> C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\e2e-r18-boxes.png (1920x1080)
+  ok (1.00 s)
+  -- 1 command(s), 0 error(s)
+
+[07:30:00] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden true", "wait 3"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden true
+  SetHidden(Boolean hide) returned "hidden 0"
+  ok (15 ms)
+  > wait 3
+  ok (3.00 s)
+  -- 2 command(s), 0 error(s)
+
+[07:30:03] run {"commands": ["get static:ForestOverlay.Game.CaveBlockers Hidden"]}
+  > get static:ForestOverlay.Game.CaveBlockers Hidden
+  Hidden = 0  (Int32)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+== FAIL     6b   in a cave, Hide black boxes on: boxes hidden | want 1 or more | read 0
+
+[07:30:03] run {"commands": ["shot e2e-r18-boxes-hidden"]}
+  > shot e2e-r18-boxes-hidden
+  screenshot -> C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\e2e-r18-boxes-hidden.png (1920x1080)
+  ok (1.00 s)
+  -- 1 command(s), 0 error(s)
+== look     6c   14 m above the cave's floor, in noclip: with the black boxes, then without | picture boxes, boxes-hidden
+
+[07:30:05] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden false", "wait 1"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[caveblockers].SetHidden false
+  SetHidden(Boolean hide) returned "shown"
+  ok (4 ms)
+  > wait 1
+  ok (1.00 s)
+  -- 2 command(s), 0 error(s)
+
+[07:30:06] run {"commands": ["get static:ForestOverlay.Game.CaveBlockers Hidden"]}
+  > get static:ForestOverlay.Game.CaveBlockers Hidden
+  Hidden = 0  (Int32)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+== pass     6d   off again: boxes hidden | want 0 | read 0
+
+[07:30:06] run {"commands": ["shot e2e-r18-boxes-back"]}

@@ -1,0 +1,41 @@
+  OverlayPlugin._host._modules[commandline].PanelOpen = False  (Boolean)
+  ok (2 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:07:35] run {"commands": ["wait 0.5"]}
+  > wait 0.5
+  ok (0.50 s)
+  -- 1 command(s), 0 error(s)
+
+[07:07:35] run {"commands": ["select e2e-r16-many", "wait 0.3", "set BepInEx_Manager OverlayPlugin._host._modules[practice]._view 1", "wait 0.6"]}
+  > select e2e-r16-many
+  ok (0 ms)
+  > wait 0.3
+  ok (0.30 s)
+  > set BepInEx_Manager OverlayPlugin._host._modules[practice]._view 1
+  OverlayPlugin._host._modules[practice]._view: Edit -> Edit
+  ok (2 ms)
+  > wait 0.6
+  ok (0.60 s)
+  -- 4 command(s), 0 error(s)
+
+[07:07:36] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practice]._selected.Id"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practice]._selected.Id
+  OverlayPlugin._host._modules[practice]._selected.Id = "e2e-r16-many"  (String)
+  ok (2 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:07:37] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[practice]._editFrame.S.Step 99", "wait 0.4"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[practice]._editFrame.S.Step 99
+  Step(Int32 rows) returned False
+  ok (2 ms)
+  > wait 0.4
+  ok (0.40 s)
+  -- 2 command(s), 0 error(s)
+
+[07:07:37] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practice]._editFrame.S.First"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practice]._editFrame.S.First
+  OverlayPlugin._host._modules[practice]._editFrame.S.First = 0  (Int32)
+  ok (2 ms)
+  -- 1 command(s), 0 error(s)
+== NOT READ 1i   TIMES and EDIT beside their mocks | read stopped: EDIT does not scroll at 1024x768, so nothing can be said about its place
