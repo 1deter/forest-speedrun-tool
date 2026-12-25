@@ -282,10 +282,10 @@ def a_run(r, what, stand=0.0, mod=False):
             g.get(e2e.PLUGIN, timer + ".Run.Recorder.State") == "Running", 240)
     if mod:
         other_mod(r, True)
-        g.run("wait 1")
-        r.read("a run with another mod's flag: the code box's reason", "names the mod", g.get(e2e.PLUGIN, mode + "._codeWhyFull"),
-               lambda v: MOD.lower()[:7] in v.lower())
-        r.look("the run's code box: NOT VALID, the reason under it in red, the box no wider", r.shot("code"), crop=(0, 0, 0.45, 0.3))
+        g.run("wait 6")   # the ATTEMPT STARTED notice lies over the box until then
+        r.read("a run with another mod's flag: the code box's reason", "MODS LOADED", g.get(e2e.PLUGIN, mode + "._codeWhyFull"),
+               lambda v: "mods loaded" in v.lower())
+        r.look("the run's code box: NOT VALID, the reason under it in red, the box no wider", r.shot("code"), crop=(0.35, 0, 0.65, 0.2))
     g.run("wait %.1f" % (stand + 1), "axis Vertical 1 0.2")
     r.until("the run's end", lambda: g.get(e2e.PLUGIN, g.mod("runresults") + "._resultsOpen") == "True", 20)
     return float(g.get(e2e.PLUGIN, g.mod("runresults") + "._result.Final"))
@@ -300,6 +300,9 @@ def best_shown(r, cid):
 
 def runs(r):
     undo_all(r)
+    open_runs(r)   # the site's categories are there once the tab has been open (this step played by itself)
+    r.until("the site's categories", lambda: "zz-bravo" in rows(r), 20)
+    r.g.run("tab close", "wait 0.3")
     done = []
     for n, stand in ((1, 6), (2, 0), (3, 3)):
         done.append(a_run(r, "zz-bravo", stand))
@@ -329,12 +332,15 @@ def runs(r):
     # abort, then another category at once (T-0694); a command in a run is refused (T-2194 step 8)
     mode = r.g.mod("runmode")
     r.g.run("newrun zz-any", timeout=240)
-    r.until("the run of Any%", lambda: r.g.get(e2e.PLUGIN, mode + "._attemptOpen") == "True" and in_play(r), 240)
+    r.until("the run of Any%", lambda: r.g.get(e2e.PLUGIN, mode + "._attemptOpen") == "True" and in_play(r) and
+            not r.g.run("axis Vertical 1 0.1", "wait 0.3")[0].error and   # its clock starts on the first input
+            r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".Run.Recorder.State") == "Running", 240)   # not before: an abort arms it again
     was = picks(r)
     r.g.run("press Esc", "wait 1")
-    s = typed(r, "run zz bravo", enter=True)
-    r.read("`run` in a run, over the pause menu: can run, the picks after", "no, unchanged", [s["runs"], picks(r) == was], lambda v: v == [False, True])
-    r.look("nothing started, the run goes on", r.shot("refused"))
+    typed(r, "run zz bravo", enter=True)
+    r.read("`run` in a run, over the pause menu: a run open, the picks unchanged", "both", [r.g.get(e2e.PLUGIN, mode + "._attemptOpen"), picks(r) == was],
+           lambda v: v == ["True", True])
+    r.look("RUN NOT STARTED: a run is on, end it first; the run goes on", r.shot("refused"))
     r.g.run("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5", "call %s %s.AbortRun" % (e2e.PLUGIN, r.g.mod("runtimer")), "wait 1")
     r.read("aborted: an attempt still open", "False", r.g.get(e2e.PLUGIN, mode + "._attemptOpen"), lambda v: v == "False")
     t = a_run(r, "zz-bravo")
