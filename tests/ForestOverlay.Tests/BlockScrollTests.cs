@@ -199,6 +199,26 @@ namespace ForestOverlay.Tests
             Assert.Equal(64f, s.ClipH);
         }
 
+        // checker round 3: on two columns of other row heights the frame's tops are no column's own, so the
+        // foot rule stays off there (as before T-2563) rather than leave a band alone
+        [Fact]
+        public void TwoColumnsOfOtherRowHeightsAreLeftAsTheyWere()
+        {
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            int a = s.Band(0f, 200f, 0f, 30f, 0);
+            for (int r = 1; r < 3; r++) s.Row(r * 30f);
+            s.EndBand(a, 90f);
+            int a2 = s.Band(0f, 200f, 90f, 30f, 1);
+            s.Row(120f); s.Row(150f);
+            s.EndBand(a2, 180f);
+            int b = s.Band(300f, 200f, 0f, 20f, 2);
+            for (int r = 1; r < 10; r++) s.Row(r * 20f);
+            s.EndBand(b, 200f);
+            s.Commit(200f, 145f, 0f);
+            Assert.Equal(140f, s.ClipH);              // the whole rows that fit, nothing cut for a band
+        }
+
         [Fact]
         public void TheGroupsBandSticksWhileItsGroupIsInViewAndLeavesWithIt()
         {
