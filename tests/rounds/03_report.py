@@ -128,7 +128,7 @@ def trees(r, word, metres):
 
 def fell(r):
     """The nearest tree, cut down (docs/bridge.md *Chopping*: one hit brings the chopped model, four more fell it)."""
-    whole = trees(r, "High", 200)
+    whole = trees(r, "High", 60)
     if not whole:
         r.stop("no tree near him")
     tree, at = whole[0]

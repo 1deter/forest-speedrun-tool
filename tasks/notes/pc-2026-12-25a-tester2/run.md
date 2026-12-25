@@ -42,6 +42,10 @@ no start state).
 
 Left:
 
+- 3 step 2, after the launch: no tree near him, tried twice. Trees there are the "Mid" models, the nearest 40 m off; the
+  step looks for "High", which only a tree close by has. It must go beside one of the "Mid" trees first.
+- 3 step 3, after the first hit (a cannibal, right): with the run file alone the game has no console object to clear the
+  enemies with. `find` gives an object without the component, `type` gives none (tried, put back).
 - 4 step 7r: the rope at 610.6, 70, 416.2 is not taken, also when played alone.
 - 9 step 3 after step 2: the climbing axe is not equipped ("returned False"); alone it works.
 - 9 pictures 1d and 2b: the sapling is too near to be judged whole, the panels too dark to tell broken from whole.

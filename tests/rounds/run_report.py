@@ -76,7 +76,7 @@ def hit_by(r, kind, seconds=45):
 
 
 def no_enemies(r):
-    tool = re.search(r"(?m)^(#-?\d+)", "\n".join(r.g.run("type DebugConsole all")[0].lines))
+    tool = re.search(r"(?m)^(#-?\d+)", "\n".join(r.g.run("find DebugConsole 5000 all")[0].lines))
     if not tool:
         r.stop("the game's own console was not found")
     r.g.run("call %s DebugConsole._killallenemies on" % tool.group(1), *HEAL)
