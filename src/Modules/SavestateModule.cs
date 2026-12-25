@@ -1869,7 +1869,7 @@ namespace ForestOverlay.Modules
                             (positions.Length > 0 ? " | " + positions : "") + Since(garbage) + ".");
         }
 
-        private static bool SurfaceFamilies(SavestateFile f)
+        internal static bool SurfaceFamilies(SavestateFile f)
         {
             return f != null && f.Families != null && f.Families.Count > 0 && !f.InCave;
         }
@@ -2291,9 +2291,19 @@ namespace ForestOverlay.Modules
             }
             bool asked = held && SetupHold.Requested;
             _setupAsked = asked;
-            // Left at once (T-2515): the player's own game is next, with its own families.
-            if (asked && StartUnwanted != null && StartUnwanted()) yield break;
             float waited = Time.realtimeSinceStartup - start;
+            // Left at once (T-2515): the player's own game is next and sets its own families up. One that could
+            // not be loaded back leaves the player here: then these come after all.
+            if (asked && StartUnwanted != null && StartUnwanted())
+            {
+                float left = Time.realtimeSinceStartup;
+                while (!stale() && Time.realtimeSinceStartup - left < 3f) yield return null;
+                if (stale())
+                {
+                    Ctx.Log.LogInfo("Savestate after the load: enemies - the start's left out, the player's own game came back.");
+                    yield break;
+                }
+            }
             if (!asked && families <= 0)
             {
                 SetupHold.Release();

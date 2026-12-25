@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-354 prefixes from 1923 log calls.
+354 prefixes from 1924 log calls.
 
 ## `ActionRecorder`
 
@@ -3138,6 +3138,7 @@ Written by LogStore.cs, SavestateModule.cs; info / warning.
 - info `Savestate after the load: enemies - <..>; the captured ones placed <..> s after in game | <rebuilt>.`
 - info `Savestate after the load: enemies - the game made no families within 30 s; captured ones not rebuilt.`
 - info `Savestate after the load: enemies - the game's setup was skipped <..> after in game, <..> of them after the rebuild.`
+- info `Savestate after the load: enemies - the start's left out, the player's own game came back.`
 - info `Savestate after the load: held the player at the captured spot for <..> s<..>.`
 - info `Savestate after the load: pickups - none back that were taken before the capture.<kept>`
 - info `Savestate after the load: player <..> s after in game - <..>.`
