@@ -38,3 +38,39 @@ New spots: `e2e-g-cv` (a cave at -553, -2.6, 844, three pale ones captured; a RE
 | the same, ESC 2.0 s | 11 his own, 9 others | 11 his own, 21 others |
 
 The two `SetupHold` lines are there in v0.24.515 as well.
+
+## Steps 1 and 2: PASS with enemies on; with enemies off nothing is gained
+
+Axe in the hand, WATCH `e2e-g-ld2`, ESC in the load, tester-2's game closed (`alone`), `tools/hxt.py`. Seconds by the game's clock from Enter on WATCH. Compared with v0.24.515 on the same install, not with the gate's figures from the copy.
+
+| | Enemies | tries | axe shown again | in the slot | hand empty for | hold in the log |
+|---|---|---|---|---|---|---|
+| this build | on | 4 | 7.19 to 7.23 | 7.41 to 7.46 | 3.10 to 3.17 | 0.8 |
+| v0.24.515 | on | 4 | 7.44 to 7.65 | 7.48 to 7.68 | 3.31 to 3.53 | 1.0 to 1.1 |
+| this build | off | 2 | 7.14, 7.19 | 7.36, 7.41 | 3.31, 3.39 | 1.0 |
+| v0.24.515 | off | 2 | 7.09, 7.36 | 7.31, 7.58 | 3.28, 3.34 | 1.0 |
+
+- So 0.2 to 0.5 s sooner on the screen, 0.02 to 0.3 s in the slot. ESC at 2.5 or 1.5 s makes no difference.
+- With the game's `NoEnemies` cheat on (every script's `god()`), the hold stays 1.0 s. My guess: the game then never asks for its cannibals. Test it with enemies on.
+- Step 2, after ESC at 2.5 s (enemies off, hold 1.0) and 1.5 s (enemies on, hold 0.6): items, logs, armour, clothes, quick slots, health and place the same, axe in the hand 5 s later, no fall. Only energy, stamina, fullness, thirst, the clock and the axe's `animSpeed` (0.825 to 0.835, I-1530) differ.
+
+Exceptions, all five starts of the game: 1, the known `Trees` one. None names a class of the release list.
+
+## Not played
+
+The session reached its size limit. Open in session 1: **steps 5 and 6, the two plain RESTARTs with a Full load of a surface start with cannibals, steps 8 and 9**; step 7 (told only). Sessions 2 and 3 whole.
+Seen in passing: `mkr.py` restarted `e2e-g-cld` (Full load, enemies on) once, 11 captured; its cannibals were not counted, so it does not stand for that item.
+
+## The PC after it
+
+v0.24.515's release files, denis's config and `steam_appid.txt` byte-equal to the start; BorderlessWindowed true, window size 2560x1664 written (tester-2's game was running and shares that value: look again after it closes); Steam running, never restarted; my game closed, locks free.
+`runner.txt` lists the live site's line only. My saves were only read. The two `Slot5.e2e-backup` folders in the saves are not mine (made while tester-2 played).
+Four problem reports the plugin had held went with the test's files; they were not opened. Nothing was sent.
+
+## Set up again (about 3 minutes)
+
+Scratchpad `C:\Users\user\AppData\Local\Temp\claude\s\452412216762\scratchpad`: `t/tools/setup.sh` (backup into `bak`; move the old one away first), `deploy.ps1 -GameRoot`, `t/tools/tc.sh`, spots from `C:\ForestCopies\gate514-spots`
+(now with `e2e-g-cv`, `-cvl`, `-cld` and runs of this runner), then in `g/t`: `a_start.py` (game and slot 5), `swap.sh <dll folder>` (another build), `restore.py [go]` at the end. This build's Dev files: `g/dll516`.
+With Steam running and tester-2's copy up, an exe start of the main install still read saves folder 0.
+For the plain RESTART: `restart e2e-g-cld` with enemies on, then `now.py 2 5`; the captured places near the start are 535,57,18, 538,57,19 and 531,57,19, 11 in all.
+`c4.py`, `c3.py` press a real ESC: look that WATCH really began (a spot whose runs belong to another runner refuses, and ESC then opens the pause menu).
