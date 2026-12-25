@@ -13,7 +13,7 @@ CAPS = (0.38, 0.55, 0.62, 0.85)       # the finish screen's last lines and keys,
 TIMER = (0.72, 0.0, 1.0, 0.6)
 CLOCK = (0.84, 0.0, 1.0, 0.25)
 NAMES = ["Drop", "Yacht", "Cave 2 entrance", "Keycard door", "Lab hall"] + ["Split %d of the long list" % i for i in range(6, 23)]
-ONE, FIVE, MANY, LIVE, CAVE = "e2e-r6-one", "e2e-r6-five", "e2e-r6-many", "e2e-r6-live", "e2e-r6-cave"
+ONE, FIVE, MANY, LIVE, CAVE, AGAIN = "e2e-r6-one", "e2e-r6-five", "e2e-r6-many", "e2e-r6-live", "e2e-r6-cave", "e2e-r6-again"
 STALL = 2.5                           # seconds one run of the live delta stands still, the other not
 CAVE_DOOR = (598.94, 69.11, 940.89, 104)   # a cave's rock door is a short walk ahead of here (tester 1ct's zc.py)
 IN_CAVE = "get static:TheForest.Utils.LocalPlayer IsInCaves"
@@ -36,7 +36,8 @@ def make(r):
         box = lambda x: "box %.2f %.2f %.2f 0.2 20 20" % (x, y, f.Z)
         return "\n".join("check    = %s\nsplit    = %s" % (box(a - (a - b) * i / max(1, n - 1)), NAMES[i]) for i in range(n))
     e2e.segments(r.context(), f.spot(ONE, f.X, y + 0.1, f.Z, end=638) + f.spot(FIVE, f.X, y + 0.1, f.Z, end=632, more=checks(5)) +
-                 f.spot(MANY, f.X, y + 0.1, f.Z, end=632, more=checks(22)) + f.spot(LIVE, f.X, y + 0.1, f.Z, end=632, more=checks(1, 641)))
+                 f.spot(MANY, f.X, y + 0.1, f.Z, end=632, more=checks(22)) + f.spot(LIVE, f.X, y + 0.1, f.Z, end=632, more=checks(1, 641)) +
+                 f.spot(AGAIN, f.X, y + 0.1, f.Z, end=632, more=checks(1, 641)))   # not LIVE: its runs would be the live delta's best
 
 
 def place(r, sid):
@@ -89,6 +90,7 @@ def abort(r):
 
 def none(r):
     make(r)
+    r.option("edit.results.col1", "on")   # Delta is off in a new profile
     r.option("edit.results.col4", "on")
     rides(r, ONE, "one-")
     r.look("no checkpoints, the first run: its time once, no DELTA line", "one-first", crop=CARD)
@@ -102,11 +104,11 @@ def resumed(r):
     """T-1274's other case: a run resumed at its last checkpoint keeps the table."""
     make(r)
     r.set("practicerun", "_cpCapture.Value", "true")
-    ride(r, LIVE)
-    place(r, LIVE)
+    ride(r, AGAIN)
+    place(r, AGAIN)
     west(r, 639)
     run = r.g.mod("practicerun")
-    r.until("the state at the last checkpoint", lambda: list((e2e.CONFIG / "savestates").rglob(LIVE + "*")), 20)
+    r.until("the state at the last checkpoint", lambda: list((e2e.CONFIG / "savestates").rglob(AGAIN + "*")), 20)
     time.sleep(2)   # written whole
     r.g.run("call %s %s.RestartFromCheckpointKey" % (e2e.PLUGIN, run), "wait 1")
     r.until("the restart from the checkpoint", lambda: r.g.get(e2e.PLUGIN, run + "._cpRestoring") == "False", 60)
@@ -114,7 +116,7 @@ def resumed(r):
            [r.g.get(e2e.PLUGIN, run + "._timer.Run.ResumedFrom"), r.g.get(e2e.PLUGIN, run + "._cpStatus.text").strip('"')],
            lambda v: int(v[0]) >= 0 and v[1] == "")
     r.g.run("wait 1")
-    finish(r, LIVE)
+    finish(r, AGAIN)
     r.look("a run resumed at its last checkpoint, finished: the splits table is there as in a whole run", r.shot("resumed"), crop=CARD)
 
 
@@ -123,6 +125,7 @@ def resumed(r):
 
 def splits(r):
     make(r)
+    r.option("edit.results.col1", "on")
     rides(r, FIVE, "five-")
     r.look("five splits, first run: name, line, time, SPLIT heading, END last, a rule under it", "five-first", crop=CARD)
     r.look("five splits, a better run: PERSONAL BEST, DELTA column green or gold", "five-best", crop=CARD)
@@ -204,17 +207,20 @@ def live_delta(r):
 
     place(r, LIVE)                           # against that better one: behind
     west(r, 645)
+    stopped = time.time()
     r.g.run("wait %.1f" % STALL)
     r.read("behind the better run, stood still %.1f s: the live delta" % STALL, "1 to 3.5 s", live(r), lambda v: 1 <= v <= 3.5)
     r.look("the live delta behind: a plus, red", r.shot("live-behind"), crop=TIMER)
-    after = west(r, 639.5)[-1][1]
-    r.read("the same just after the split", "1 to 3.5 s", after, lambda v: 1 <= v <= 3.5)
+    stood = time.time() - stopped            # the picture took its time too
+    after, split = west(r, 639.5)[-1][1], time.time()
+    r.read("the same just after the split", "the %.1f s he stood, 1 s more or less" % stood, after, lambda v: abs(v - stood) <= 1)
     x, y, z = r.g.pos()
     r.g.run("tp %.2f %.2f %.2f 270" % (x, y + 1.5, z + 15), "wait 1")
     r.read("15 m beside the path: the live delta", "none", "none" if live(r) is None else live(r), lambda v: v == "none")
     r.look("beside the path: the current split's delta is blank", r.shot("live-off"), crop=TIMER)
     r.g.run("tp %.2f %.2f %.2f 270" % (x, y + 0.2, z), "wait 1.5")
-    r.read("back on the path: the live delta", "behind again, 1 to 8 s", live(r), lambda v: 1 <= v <= 8)
+    r.read("back on the path: the live delta", "%.1f s behind, 1.5 s more or less" % (after + time.time() - split), live(r),
+           lambda v: abs(v - after - time.time() + split) <= 1.5)
 
 
 def live_cave(r):
@@ -352,6 +358,7 @@ def wheel(r):
 
 def windows(r):
     make(r)
+    r.option("edit.results.col1", "on")
     ride(r, FIVE, 1.0)
     sizes = ((1366, 768), (1600, 900), (1280, 720), (2560, 1440))
     for w, h in sizes:
