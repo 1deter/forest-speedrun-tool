@@ -2,7 +2,11 @@
 from q import *
 W='static:TheForest.Utils.Scene'
 def cann(r=70):
-    b=rr('get %s MutantControler.activeCannibals'%W,errors_ok=True)[0]; hs=re.findall(r'(#-?\d+) ',' '.join(b.lines)); p=g.pos(); out=[]
+    hs=[]
+    for q in ('activeCannibals','activeCaveCannibals'):
+        for x in re.findall(r'(#-?\d+) ',' '.join(rr('get %s MutantControler.%s'%(W,q),errors_ok=True)[0].lines)):
+            if x not in hs: hs.append(x)
+    p=g.pos(); out=[]
     for h,x in zip(hs,many(['get %s Transform.position'%h for h in hs])):
         try: q=e2e.parse_vec(' '.join(x.lines)); out.append((round(sum((a-b)**2 for a,b in zip(p,q))**.5,1),tuple(round(c,1) for c in q)))
         except Exception: pass
@@ -11,7 +15,7 @@ def bodies():
     b=rr('type mutantScriptSetup all max=80',errors_ok=True)[0]
     return len([l for l in b.lines if re.match(r'\s*#',l)]), re.findall(r'\d+ object\(s\)',' '.join(b.lines))
 def show(tag,pic=None):
-    c=cann(); print('%-12s active %d, bodies %s, player %s, timeScale %s'%(tag,len(c),bodies(),e2e.fmt(g.pos()),val(rr('get static:UnityEngine.Time timeScale')[0])),[(d,p) for d,p in c[:8]],flush=True)
+    c=cann(); print('cave',val(rr('get %s IsInCaves'%ME)[0]),end=' '); print('%-9s live %d (cave list %s), bodies %s, player %s, timeScale %s'%(tag,len(c),val(rr('get %s MutantControler.activeCaveCannibals.Count'%W)[0]),bodies(),e2e.fmt(g.pos()),val(rr('get static:UnityEngine.Time timeScale')[0])),[(d,p) for d,p in c[:8]],flush=True)
     if pic: shot(pic)
     return c
 def foes(): rr('set static:Cheats GodMode true','set static:Cheats NoEnemies false',errors_ok=True)
