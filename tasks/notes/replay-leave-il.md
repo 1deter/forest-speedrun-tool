@@ -160,3 +160,85 @@ No save may start between 2 and 7. Steps 3, 4, 6 and 7 can each run within one f
 - An axe with feathers against one with teeth: children per holder, `ItemsUpgradeCounters`, `weaponDamage` and
   `weaponSpeed` before and after, then a save and a load of it.
 - What `ArmorSets[i].Effects` holds.
+
+## Added later the same day: weapon stats over repeated loads, and the armour set lookup
+
+Same method: compiled code only, game not started, nothing proved live.
+
+### A. Damage and speed: added, never reset
+
+**Short answer.** The load's bag step **adds** the saved upgrades to whatever the weapon has. Nothing on that path
+resets or writes an absolute value. After a Quick load the weapon object is the same one as before, so each Quick load
+of a state with an upgraded weapon adds again (*inferred* from the parts below; by how much depends on a curve that is
+asset data). After a Full load the object is new and starts from the scene's own values.
+
+**The fields of `weaponInfo` (read)**, all `Single`:
+
+| Current value | Base value (property, private setter) |
+|---|---|
+| `weaponDamage` | `baseWeaponDamage` |
+| `weaponSpeed` | `baseWeaponSpeed` |
+| `smashDamage` | `baseSmashDamage` |
+| `tiredSpeed` | `baseTiredSpeed` |
+| `staminaDrain` | `baseStaminaDrain` |
+| `soundDetectRange` | `baseSoundDetectRange` |
+| `weaponRange` | `baseWeaponRange` |
+| `blockStaminaDrain` (20 from the constructor) | **none**: `ResetStats()` leaves it alone, though an upgrade kind exists for it |
+
+**Every place that writes damage and speed (read)**
+- `weaponInfo.Awake` writes the seven base values from the current ones. Nothing else writes a base value.
+- `weaponInfo.ResetStats()` writes the seven current values from the base ones. Its only caller is
+  `UpgradeCleaner.CheckDisassemble`. **No load calls it.**
+- `CraftingCog.ApplyWeaponBonus` (private) finds the field by the upgrade kind's name, reads it, adds the bonus and
+  writes it back, by reflection: a search for direct writes does not show it. It is reached through
+  `ApplyWeaponStatsUpgrades`, called by `ApplyUpgrade`, `UpgradeCog.ApplyBonus` (one implanted piece) and the load step.
+- `weaponInfo.setupMainTrigger` copies damage and smash damage from the script in `mainTriggerScript`, on the object
+  it runs on. It is a copy, not a reset.
+- `animSpeed`, `animTiredSpeed` and `damageAmount` are worked out from these in `setupHeldWeapon` (weapon switched on).
+  The load fills the hands before it applies the counters, so for the weapon in hand they can be the older ones until it
+  is taken out again (*inferred*).
+
+**The load step (read).** For each saved weapon in `_upgradeCounters`: make its entry in `ItemsUpgradeCounters` if it
+has none; for each upgrade kind call `ApplyWeaponStatsUpgrades` with the saved amount, then write that amount into the
+live counter. It does not clear the live counters first, so a weapon or kind the save lacks keeps its live counter, and
+its live damage and speed too.
+
+**How much a repeat adds (read, except the curve).** `GetUpgradeBonusAmount` sums one term per piece: the upgrade's
+`_amount` times `_bonusDecayCurve` at (live counter + piece number) / the item's `_maxUpgradesAmount`. On a new object the
+counter starts at 0. On a repeat it still holds the last load's amount, so the terms come from further along the curve. If
+the curve falls, a repeat adds less than the first time, and nothing only where the curve is 0. The curve's values were
+**not read**. An upgrade with a negative `_amount` makes the value fall each time instead.
+
+**Same object or new?**
+- Read: `weaponInfo` is marked `DoNotSerializePublic` and has no `SerializeThis` field, so a save holds the component
+  but none of these values. A load cannot put them back.
+- Read: the loader finds each saved object by id (`UniqueIdentifier.GetByName`), keeps the components it already has
+  and fills them in. It adds one only where one is missing.
+- Read (our code): the Quick load's delete step skips the player, held models and bag views, and nothing in `src/`
+  resets weapon stats. So the same `weaponInfo` stays, `Awake` does not run again, and its values are the live ones.
+- *Inferred*: a Full load loads the scene again, so the player and its weapons are new.
+- *Inferred*: a second load that starts within 1.5 s ends the first one's step (`LoadStep`), so that pair adds once.
+
+**A trap with the base values (*inferred*).** `Awake` runs only when the held model is first switched on. If a load applies
+the counters to a weapon not yet switched on in that scene, `Awake` later takes the upgraded values as the base, and
+`ResetStats()` then goes back to those. Which held models start switched on is scene data, **not read**. Base values of 0
+mean `Awake` has not run: do not call `ResetStats()` then, it would write 0.
+
+**What it means for leaving a replay.** Part 2's order (`ResetStats()`, empty the counters, apply, write the counter) is
+right where the base is good. Safer: copy the eight current values of each `_heldWeaponInfo` at WATCH and write them
+back, with the counters. If the leave goes through a load, do it after the load's bag step.
+
+**To prove live**: an axe with some pieces, note `weaponDamage`, `weaponSpeed` and their base values, capture, Quick
+load three times with over 2 s between, note them after each. The same once with a Full load.
+
+### B. The armour set lookup
+
+- **No field of `ArmorSet` is compared with `CurrentArmorTypes` (read).** `ArmorSet` has a field `Type`, of the enum
+  `PlayerStats.ArmorTypes`, but no method in the game's code reads it.
+- The set is found by place: the private `int PlayerStats.GetArmorSetIndex(ArmorTypes type)`, then `ArmorSets[index]`.
+  The table is fixed in code: `LizardSkin` (1) is 0, `DeerSkin` (2) is 1, `Leaves` (4) is 2, `Bone` (8) is 3,
+  `Warmsuit` (16) is 4, `Creepy` (9) is 5. Anything else, `None` (0) too, gives -1: no set.
+- `PlayerStats.ArmorSets` is an **array**, `ArmorSet[]`. `CurrentArmorTypes` is `ArmorTypes[]`, `CurrentArmorHP` is
+  `int[]` (read).
+- *Inferred*: use `GetArmorSetIndex` too, not a search by `Type`. Since the game never reads `Type`, a wrong value in the
+  scene data would never have shown.
