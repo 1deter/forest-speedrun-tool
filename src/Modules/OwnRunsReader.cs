@@ -104,7 +104,7 @@ namespace ForestOverlay.Modules
             if (own != null)
             {
                 if (e == null) { e = new Entry(); _entries[categoryId] = e; }
-                e.Data = own; e.Finished = finished; e.Failed = false;
+                e.Data = own; e.Finished = finished; e.Failed = own.Unread > 0;   // the timer's unread too (T-2556)
                 return own;
             }
             if (e != null && e.Finished == finished) return e.Data;
@@ -154,15 +154,10 @@ namespace ForestOverlay.Modules
                 int unread;
                 List<Attempt> all = _store.LoadAll(cat != null ? OwnRunData.SegmentFor(cat) : OwnRunData.SegmentId(categoryId), false, out unread);
                 List<Attempt> own = new List<Attempt>();
-                int older = 0;
-                for (int i = 0; i < all.Count; i++)
-                {
-                    if (!AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) continue;
-                    if (OwnRunData.Same(all[i], route)) own.Add(all[i]);
-                    else if (route != OwnRunData.NoRoute) older++;   // not this category's at all: no older version
-                }
+                int older = OwnRunData.Pick(all, route, runner, previous, own, null);   // the timer's split too
                 data = OwnRunData.Build(own);
                 data.OlderRoute = older;
+                data.Unread = unread;
                 info = (route == OwnRunData.NoRoute ? "never started in run mode here, " : "") +
                        (all.Count + unread) + " saved, " + (own.Count + older) + " the runner's" + (older > 0 ? " (" + older + " on an older route)" : "") +
                        ", " + data.Completed + " finished, best " +

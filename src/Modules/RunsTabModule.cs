@@ -121,7 +121,7 @@ namespace ForestOverlay.Modules
                     SplitStats now = _timer.StatsNow();
                     _ownNow = now != null ? OwnRunData.From(now) : null;
                 }
-                if (_ownNow != null) { _ownNow.OlderRoute = _timer.OwnOtherRoute; return _ownNow; }
+                if (_ownNow != null) { _ownNow.OlderRoute = _timer.OwnOtherRoute; _ownNow.Unread = _timer.Unread; return _ownNow; }
             }
             if (!ReferenceEquals(_ownStatsFor, _timer.Stats) || _ownStatsVersion != _timer.Stats.Version)
             {
@@ -130,6 +130,7 @@ namespace ForestOverlay.Modules
                 _ownFromStats = OwnRunData.From(_timer.Stats);
             }
             _ownFromStats.OlderRoute = _timer.OwnOtherRoute;   // what the disk read counts too (T-2554)
+            _ownFromStats.Unread = _timer.Unread;              // and its unread files (T-2556)
             return _ownFromStats;
         }
 

@@ -678,8 +678,7 @@ namespace ForestOverlay.Modules
             List<Attempt> all = Store.LoadAll(s.Id, true);
             string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
             List<Attempt> mine = new List<Attempt>();
-            for (int i = 0; i < all.Count; i++)
-                if ((all[i].Route.Length == 0 || all[i].Route == route) && AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) mine.Add(all[i]);
+            OwnRunData.Pick(all, route, own, previous, mine, null);   // the one rule (T-2554)
             _viewStats = SplitStats.Build(mine, s.Checkpoints.Count);
             _viewAttempts = mine.Count;
             Ctx.Log.LogInfo("Timer: showing '" + s.Id + "' for the replay (" + mine.Count + " attempt(s) of yours" + (Segment != null ? "; the timer keeps '" + Segment.Id + "'" : "") + ").");
