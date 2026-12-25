@@ -1,4 +1,4 @@
-"""Rounds 8 to 19 of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
+"""The rounds of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
 bridge, a stop is noted and the step goes on. It proves no verdict, only that no line falls over in Python and that every
 overlay member a round names stands in the source (a wrong name costs a tester a whole play).
 
@@ -22,6 +22,7 @@ _spec = importlib.util.spec_from_file_location("play_round_dry", str(HERE.parent
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 E = P.e2e
+KINDS = ("LeafShelter", "Fire")   # the game's buildings the rounds raise
 MEMBER = re.compile(r"_modules\[\w+\]\.([\w.\[\]]+)")
 YES = re.compile(r"\.(On|PanelOpen|GodMode|NoEnemies|_camOn|IsInCaves|IsInEndgame|CreateMode)$|^(On|IsIn\w+)$")
 
@@ -74,8 +75,9 @@ class YesMan(E.Game):
             path = cmd.split(" ", 2)[2].strip('"')
             if re.search(r"[pP]osition$", path):
                 return ["x = (650.0, 95.0, -693.0)  (Vector3)"]
-            if path.endswith("._type"):
-                return ["x = LeafShelter  (T)"]
+            m = re.search(r"\[(\d+)\]\._type$", path)
+            if m:
+                return ["x = %s  (T)" % KINDS[int(m.group(1)) % len(KINDS)]]
             if path.endswith("._builtPrefab"):
                 return ["x = LeafShelterBuilt #7  (GameObject)"]
             m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
@@ -254,7 +256,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(8, 27), 41, *range(44, 51), 52]:
+        for number in [*range(8, 30), 41, *range(44, 51), 52]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -263,7 +265,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 27), 41, *range(44, 51)]:
+        for number in [*range(8, 30), 41, *range(44, 51)]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])

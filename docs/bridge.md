@@ -510,7 +510,7 @@ what of the task no step shows). Read those and `sheet1.jpg`; every bridge call 
 beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
 the game is `scripts/tests/test_play_round.py`, and `test_rounds_dry.py` walks every
-line of rounds 8 to 26, 41, 44 to 50 and 52 and looks up each overlay member they name; what can guard the feature
+line of rounds 8 to 29, 41, 44 to 50 and 52 and looks up each overlay member they name; what can guard the feature
 for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file and the HUD profiles are copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
@@ -519,6 +519,11 @@ round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
 The tester reads *Playing a round* in `.claude/agents/forest-tester.md`.
+
+**A run beside its replay** (rounds 27 on, by `tests/rounds/side_by_side.py`; T-2201): `film` plays a run of acts at set seconds and
+reads the run's clock, the camera and the body in the frames just before each picture (a picture holds the game up for about a second);
+`show` starts WATCH paused, `beside` puts `_clock.T` to those times with `_camSnap` on and lays the pictures in pairs, `off` reads how far the
+replay's camera is from the run's, `holds` reads the recorder's own counts from the log.
 
 **A page measured** (rounds 15 to 21, 41, 44 to 50 and 53, by `tests/rounds/pages.py`; T-2553): `call static:ForestOverlay.Core.TextProbe Arm`, `wait 0.3`,
 `call static:ForestOverlay.Core.TextProbe Save "<file.tsv>"` (Dev build) writes down one frame of the overlay: each text

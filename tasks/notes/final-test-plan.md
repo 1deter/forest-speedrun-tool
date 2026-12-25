@@ -386,6 +386,8 @@ T-2195.md, T-2197.md, T-2198.md, T-2199.md; local site.
 
 Rounds 24, 25 and 26 have scripts (tests/rounds, `python scripts/play-round.py 24`); they make their own runs. The steps with the real keys or mouse come with `--alone`, what is left for a hand is said on its line.
 
+Rounds 27, 28 and 29 have them too: each films runs of its own at set moments, stands the replay at the same ones and lays the pictures in pairs (the run, then the replay). Only 28's `1m` needs `--alone`. 27's `3o` and 29's `1f` start the game again.
+
 ### Round 24. Into a replay
 
 Saved runs: a cave run without a start state, a run spot, an endgame spot, an online run.
