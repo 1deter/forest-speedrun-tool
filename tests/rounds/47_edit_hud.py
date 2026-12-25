@@ -11,7 +11,7 @@ RIG = ("13", "17", "22")   # r i g
 SCROLL = "Host.Hud.Widgets._frame.S"
 # page: (its mock, words it must show)
 PAGES = {"list": ("edithud", ["TIMER", "FINISH SCREEN", "VALUES", "INPUTS", "DONE", "PROFILE"]),
-         "values": ("edithud-values", ["VALUES", "TEXT SIZE", "BACK"]), "ShowSpeed": ("edithud-value", ["PLACE", "TEXT BEFORE", "TEXT AFTER", "BACK"])}
+         "values": ("edithud-values", ["VALUES", "TEXT SIZE", "DONE"]), "ShowSpeed": ("edithud-value", ["PLACE", "TEXT BEFORE", "TEXT AFTER", "BACK"])}
 
 
 def lib(r):
