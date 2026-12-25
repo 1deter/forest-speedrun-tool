@@ -12,3 +12,5 @@
 
 **Round 17, steps 1 to 4** 29 pass, 1 FAIL (1bc, the script's: the column head # taken for a key hint; mended in scripts/page_measure.py). Pictures right. Confirmed: T-0983, T-0830, T-1407, T-0924, T-0944. T-0833: all of it seen but the WORLD preview's trigger sample, which went by the author's decision; close it as such. T-0728 waits for 3j, T-0826 and T-0988 for their other rounds, T-0878 and T-1110 for --alone.
 
+**Round 19, steps 1h, 3 to 6** 40 pass, 2 FAIL, 1 NOT READ. 1ha the script's: it takes the zone editor's own title (END, the spot's name) for the HUD, the picture shows the HUD gone; mended. 6a the script's: the walk of 2.4 s ran through the finish after 1.538 s (log: 'finished in 00:01.538'), so the run was over when it looked; walk cut to 1.1 s, to be played again. 3-35 the tool's, small: the W of INPUTS in a replay is 10.7 px at 1024x768, the limit is 11. By eye, the tool's: at 1024x768 the zone editor's key row has two lines and the first stands over the game's own HUNGRY line (picture 3l; a replay hides those lines). Confirmed: T-1009.
+
