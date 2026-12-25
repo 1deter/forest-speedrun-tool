@@ -30,3 +30,14 @@ By eye right: 2b, 3a, 3d, 4b, 4c, 4d, 4f, 4h, 7b, 7d, 7f, 8a, 9b, 9d. T-0823 con
 - 8a, by eye, small: in the PREVIEW the figure stands on the first digit of the label ("0:18.2").
 - 5a NOT READ: script fault, the animals there are tortoises and the step did not know the word. Mended.
 - 6a: 0 boxes hidden in the cave, no box in the picture either. See below for the second try.
+- 5a, 6a again: 5a still not read, the list was cut at 60 names, most of them trees. 6a: the group with the 12 boxes is there
+  on the cave's floor (`round18/log-part-6a.txt`), and still 0 are hidden 14 m up. The step now counts on the floor too.
+- 16's 1i, third time: right, EDIT scrolled to row 4 and the next spot started at 0.
+
+### 53: all five pages in one go
+
+19 FAIL, each one the same line: ESC at 10.6 px at 768 lines high. Everything else reads right; by eye the pictures too,
+but for two small faults of the tool:
+- KEYS scrolled to its end (1h, 1-34): "Undo split" stands first in the left column with no band TIMER over it. Seen before.
+- GENERAL at 1024x768, scrolled 1 (2f): the band PERFORMANCE is the last line, with none of its rows under it.
+No task closed. With the ESC at 11 px (or the limit lowered) T-0808, T-1402, T-0807, T-0960, T-0963 and T-0964 would close.

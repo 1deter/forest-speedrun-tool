@@ -1,0 +1,24 @@
+round 18, Views: 2 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+NOT READ 5a   a shape that moves | read stopped: no cannibal or animal with a capsule within 250 m
+FAIL     6a   in a cave, Hide black boxes on: boxes hidden | want 1 or more | read 0
+look     6b   14 m above the cave's floor, in noclip: with the black boxes, then without | picture boxes, boxes-hidden
+pass     6c   off again: boxes hidden | want 0 | read 0
+look     6d   as at first | picture boxes, boxes-back
+by hand  6e   the same at the labs: noclip through a wall of the endgame's lab, Views > WORLD > Hide black boxes on and off
+
+round 18 at v0.24.511: 1 pass, 1 FAIL, 2 look, 1 NOT READ, 1 by hand
+closes   T-0451 if the pictures of 1d, 2b, 3a, 3d are right and 1f, 3f is done by hand
+open     T-1066: 5a NOT READ
+closes   T-0823 if the pictures of 4b, 4c, 4d, 4f, 4h are right
+open     T-1072: 6a FAIL
+open     T-0763: 7c FAIL, 7e FAIL, 9c FAIL, this round never shows WORLD beside its mock (round 53)
+open     T-0901: 7c FAIL, 7e FAIL
+closes   T-1002 if the pictures of 8a are right and 8b is done by hand
+open     T-0981: 9c FAIL
+open     T-0824: 9c FAIL, this round never shows the trigger samples: WORLD has no PREVIEW since the filter moved out (author, 2026-12-22), close it as gone
+open     T-1001: step 10 not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round18-20261225-072253\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round18-20261225-072253\log.txt
+still to play, no other game open: python scripts/play-round.py 18 --alone (10)

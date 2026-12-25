@@ -1,0 +1,79 @@
+round 53, menu pages beside their mocks (first five): 5 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     1a   settings keys at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   settings keys at 1920x1080, then its mock: 16 of 63 shared texts in place, 31 only in the mock, 24 only on the page (settings-keys-1920.txt); since the mock: two columns keep a line between them (T-0963); no PERFORMANCE and LOADS (T-0807); the replay keys changed with the replay views (T-1181); shorter labels (T-1402) | picture settings-keys-1920, settings-keys-1920-mock
+pass     1c   settings keys at 1920x1080, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1d   settings keys at 1920x1080, scrolled 1: even gaps, straight columns, nothing crowded | picture settings-keys-1920-2
+pass     1e   settings keys at 1920x1080, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1f   settings keys at 1920x1080, scrolled 2: even gaps, straight columns, nothing crowded | picture settings-keys-1920-3
+pass     1g   settings keys at 1920x1080, scrolled 3: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1h   settings keys at 1920x1080, scrolled 3: even gaps, straight columns, nothing crowded | picture settings-keys-1920-4
+FAIL     1i   settings keys at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1j   settings keys at 1024x768: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture settings-keys-1024
+FAIL     1k   settings keys at 1024x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1l   settings keys at 1024x768, scrolled 1: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture settings-keys-1024-2
+FAIL     1m   settings keys at 1024x768, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1n   settings keys at 1024x768, scrolled 2: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture settings-keys-1024-3
+FAIL     1o   settings keys at 1024x768, scrolled 3: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1p   settings keys at 1024x768, scrolled 3: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture settings-keys-1024-4
+FAIL     1q   settings keys at 1024x768, scrolled 4: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1r   settings keys at 1024x768, scrolled 4: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture settings-keys-1024-5
+FAIL     1s   settings keys at 1024x768, scrolled 5: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1t   settings keys at 1024x768, scrolled 5: even gaps, straight columns, nothing crowded; 3 other small texts, see its .txt | picture settings-keys-1024-6
+FAIL     1u   settings keys at 1024x768, scrolled 6: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1v   settings keys at 1024x768, scrolled 6: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture settings-keys-1024-7
+FAIL     1w   settings keys at 1024x768, scrolled 7: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1x   settings keys at 1024x768, scrolled 7: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture settings-keys-1024-8
+FAIL     1y   settings keys at 1024x768, scrolled 8: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1z   settings keys at 1024x768, scrolled 8: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture settings-keys-1024-9
+FAIL     1-27 settings keys at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1-28 settings keys at 1366x768: even gaps, straight columns, nothing crowded; 5 other small texts, see its .txt | picture settings-keys-1366
+FAIL     1-29 settings keys at 1366x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1-30 settings keys at 1366x768, scrolled 1: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture settings-keys-1366-2
+FAIL     1-31 settings keys at 1366x768, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1-32 settings keys at 1366x768, scrolled 2: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture settings-keys-1366-3
+FAIL     1-33 settings keys at 1366x768, scrolled 3: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1-34 settings keys at 1366x768, scrolled 3: even gaps, straight columns, nothing crowded; 5 other small texts, see its .txt | picture settings-keys-1366-4
+pass     1-35 KEYS: pages PERFORMANCE and LOADS | want neither | read []
+pass     1-36 KEYS at 1920x1080: the upright line between the columns | want one | read [789]
+pass     2a   settings general at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2b   settings general at 1920x1080, then its mock: 5 of 21 shared texts in place, 8 only in the mock, 29 only on the page (settings-general-1920.txt); since the mock: the mock is the run file's: with the practice file OVERLAY FEATURES and KEY HINTS come too, in two columns (T-0960, T-0964); no Refresh lists row (T-0984); a band SPEEDRUN.COM (T-1010) | picture settings-general-1920, settings-general-1920-mock
+FAIL     2c   settings general at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     2d   settings general at 1024x768: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture settings-general-1024
+FAIL     2e   settings general at 1024x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     2f   settings general at 1024x768, scrolled 1: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture settings-general-1024-2
+FAIL     2g   settings general at 1024x768, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     2h   settings general at 1024x768, scrolled 2: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture settings-general-1024-3
+pass     2i   GENERAL: a Refresh lists row | want none | read []
+pass     2j   GENERAL at 1920x1080: screens to its end, the upright line | want 1, at least one line | read [1, [789]]
+pass     2k   GENERAL at 1024x768 (one column): an upright line | want none | read []
+pass     3a   settings deaths at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     3b   settings deaths at 1920x1080, then its mock: 16 of 25 shared texts in place, 2 only in the mock, 5 only on the page (settings-deaths-1920.txt) | picture settings-deaths-1920, settings-deaths-1920-mock
+FAIL     3c   settings deaths at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     3d   settings deaths at 1024x768: even gaps, straight columns, nothing crowded | picture settings-deaths-1024
+pass     4a   settings game at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     4b   settings game at 1920x1080, then its mock: 10 of 28 shared texts in place, 11 only in the mock, 4 only on the page (settings-game-1920.txt); since the mock: ITEM CAPS in the right column (T-0964); item caps are the config's own | picture settings-game-1920, settings-game-1920-mock
+FAIL     4c   settings game at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     4d   settings game at 1024x768: even gaps, straight columns, nothing crowded; 3 other small texts, see its .txt | picture settings-game-1024
+pass     5a   views at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5b   views at 1920x1080, then its mock: 5 of 24 shared texts in place, 27 only in the mock, 9 only on the page (views-world-1920.txt); since the mock: the lists are of what stands near the player; the preview is live | picture views-world-1920, views-world-1920-mock
+FAIL     5c   views at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     5d   views at 1024x768: even gaps, straight columns, nothing crowded; 3 other small texts, see its .txt | picture views-world-1024
+
+round 53 at v0.24.511: 13 pass, 19 FAIL, 27 look
+open     T-0808: 1i FAIL, 1k FAIL, 1m FAIL, 1o FAIL, 1q FAIL, 1s FAIL, 1u FAIL, 1w FAIL, 1y FAIL, 1-27 FAIL, 1-29 FAIL, 1-31 FAIL, 1-33 FAIL
+open     T-1402: 1i FAIL, 1k FAIL, 1m FAIL, 1o FAIL, 1q FAIL, 1s FAIL, 1u FAIL, 1w FAIL, 1y FAIL, 1-27 FAIL, 1-29 FAIL, 1-31 FAIL, 1-33 FAIL
+open     T-0807: 1i FAIL, 1k FAIL, 1m FAIL, 1o FAIL, 1q FAIL, 1s FAIL, 1u FAIL, 1w FAIL, 1y FAIL, 1-27 FAIL, 1-29 FAIL, 1-31 FAIL, 1-33 FAIL
+open     T-0748: 2c FAIL, 2e FAIL, 2g FAIL, this round never shows the page with the run file alone, each control clicked and its setting saved
+open     T-0960: 2c FAIL, 2e FAIL, 2g FAIL
+open     T-0963: 2c FAIL, 2e FAIL, 2g FAIL
+open     T-0964: 2c FAIL, 2e FAIL, 2g FAIL
+open     T-0984: 2c FAIL, 2e FAIL, 2g FAIL, this round never shows the online lists refreshing by themselves
+open     T-0759: 3c FAIL, this round never shows each answer clicked, a death with each, the run file alone
+open     T-0781: 3c FAIL, 4c FAIL, this round never shows PAINT, each control clicked and its setting saved
+open     T-0955: 4c FAIL, this round never shows PAINT, each control clicked and its setting saved
+open     T-0763: 5c FAIL, this round never shows RUN LINES and REPLAY, the preview following its rows
+open     T-0451: 5c FAIL, this round never shows flying, Go to, Fullbright (T-0451's own steps)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round53-20261225-072413\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round53-20261225-072413\sheet2.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round53-20261225-072413\sheet3.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round53-20261225-072413\log.txt
