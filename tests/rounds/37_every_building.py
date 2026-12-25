@@ -151,9 +151,10 @@ def ten_fires(r):
             return r.stop("a fire has nothing to light")
 
         def met(r, out):
-            g.run("tp 760 100 -600 0", "wait 3", SPENT, b.ALL.probe("Stand", *BESIDE, 180), "wait 6")
+            g.run(b.ALL.probe("Stand", *BESIDE, 180), "wait 8")
             out["spent"] = b.said(g.run(SPENT)[0])
             out["burn"] = [b.lit(r, *at) for at in spots].count("True")
+        g.run(SPENT)     # it starts to count anew here; some of the base is met at the run's start already, so the whole run is read
         out = s.film(r, "e2e-r37-fires-" + ("lit" if lit else "out"), [(1.5, met, None)])
         if out["burn"] != (10 if lit else 0):
             return r.stop("%d of the ten fires burnt at the reading" % out["burn"])
