@@ -57,9 +57,9 @@ class Measure(unittest.TestCase):
         self.assertEqual(M.small(frame(label, row("tiny", 10, 40, 50, size=10.5))), ["tiny (10.5 px)"])
         keys = frame(row("tiny", 10, 40, 50, size=10.5), row("ESC", 10, 80, 20, size=10.5), row("Shift + F7", 10, 120, 40, size=9))
         self.assertEqual((M.small(keys, True), M.small(keys, False)), (["ESC (10.5 px)", "Shift + F7 (9.0 px)"], ["tiny (10.5 px)"]))
-        for key in ("Backspace", "Caps Lock", "NUM 1", "Keypad *", "Page Up", ";", "-", "Left Ctrl", "Left mouse"):
+        for key in ("Backspace", "Caps Lock", "NUM 1", "Keypad *", "Page Up", ";", "UP / DOWN", "Left Ctrl", "Left mouse"):
             self.assertRegex(key, M.KEY)
-        for word in ("LINES", "TIME", "OFF", "THIS RUN"):
+        for word in ("LINES", "TIME", "OFF", "THIS RUN", "3", "41", "-"):
             self.assertNotRegex(word, M.KEY)
         rows = [row("r%d" % i, 10, 40 * i, 50) for i in range(4)]
         self.assertEqual(M.crooked(frame(*rows, row("x", 12, 300, 50))), ["x (+2 px of 4 others)"])
