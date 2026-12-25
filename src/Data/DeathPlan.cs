@@ -252,6 +252,14 @@ namespace ForestOverlay.Data
         /// (T-2550); the site shows it as written. Run mode goes off with it, which stops the clock.
         public const string OtherGameLoaded = "another game loaded";
 
+        /// A load that is not the open attempt's own is under way: its player stands in the other game
+        /// some seconds before the load ends, and that place is no step of the attempt's. Not the
+        /// attempt's first load, a reload on death or a run start's.
+        public static bool OtherGameLoading(bool attemptOpen, bool wasInGame, bool loaded, bool reloadPending, bool runStarting)
+        {
+            return attemptOpen && wasInGame && !loaded && !reloadPending && !runStarting;
+        }
+
         /// An official attempt that ends by a death, a reset or the title
         /// screen stops the run's clock then ("you die, run is dead"): it
         /// ran on through the next load, and the unfinished run was kept

@@ -42,6 +42,18 @@ namespace ForestOverlay.Tests
             Assert.Equal(stops, DeathPlan.AttemptEndStopsClock(reason));   // T-1561
         }
 
+        [Theory]   // open, was in a game, loaded, reload on death, run start
+        [InlineData(true, true, false, false, false, true)]
+        [InlineData(true, true, true, false, false, false)]    // playing
+        [InlineData(true, false, false, false, false, false)]  // the attempt's first load
+        [InlineData(true, true, false, true, false, false)]    // the same attempt goes on after it
+        [InlineData(true, true, false, false, true, false)]
+        [InlineData(false, true, false, false, false, false)]
+        public void AnotherGamesLoadIsNotTheAttempts(bool open, bool was, bool loaded, bool reload, bool start, bool other)
+        {
+            Assert.Equal(other, DeathPlan.OtherGameLoading(open, was, loaded, reload, start));   // T-2550
+        }
+
         // ---- the default, and the dropped Automatic ----
 
         [Fact]

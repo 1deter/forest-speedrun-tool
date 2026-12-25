@@ -50,7 +50,8 @@ namespace ForestOverlay.Modules
         private bool _captureFlagged, _moveFlagged, _moveWarned;   // capture frame rate / movement constants: once per attempt
         private FieldInfo _finishLoad;      // Scene.FinishGameLoad (static)
         private bool _loaded;               // last frame: in a loaded game
-        private bool _otherGame;            // the attempt is ending in a game that is not its own (EndAtOtherGame)
+        private bool _otherGame;            // a game that is not the attempt's loads, or has loaded (EndAtOtherGame)
+        private bool _attemptInGame;        // the attempt has been in a loaded game
         private bool _attemptOpen;          // an attempt is running (not reset yet)
         private bool _spotStarting;         // a run spot's load is under way
         private bool _spotIsCategorys;      // ... and it is a category's official spot (T-0638: the log says community)
@@ -105,8 +106,12 @@ namespace ForestOverlay.Modules
             TimerReady();
             bool loaded = InLoadedGame();
             TickMoves(loaded);
-            if (loaded && !_loaded) OnGameLoaded();
             bool reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;
+            if (_attemptOpen && loaded) _attemptInGame = true;
+            _otherGame = DeathPlan.OtherGameLoading(_attemptOpen, _attemptInGame, loaded, reloading,
+                                                    _spotStarting || (Ctx.RunStart != null && Ctx.RunStart.Busy));
+            if (loaded && !_loaded) OnGameLoaded();
+            reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;   // OnGameLoaded takes it
             // Race's Automatically restart attempt on death: the death ends the attempt, the
             // load starts the next (author, 2026-12-04).
             if (reloading && DeathPlan.EndAttemptAtDeath(true, Ctx.DeathReload.EndsAttempt, _attemptOpen)) EndAttempt("reset - Automatically restart attempt on death", "reset");
@@ -225,7 +230,7 @@ namespace ForestOverlay.Modules
             AuditWatch.Pending.Clear();
             _otherGame = true;
             try { EndAttempt("a game was loaded outside the run", DeathPlan.OtherGameLoaded); }
-            finally { _otherGame = false; }
+            finally { _otherGame = false; }   // till here from the load's start (Tick)
         }
 
         // A run start takes over from a reload on death still under way (or
@@ -304,6 +309,7 @@ namespace ForestOverlay.Modules
             _captureFlagged = false;
             _moveFlagged = false;
             _attemptOpen = true;
+            _attemptInGame = false;
 
             _report = new RunReport();
             _report.Attempt = Ctx.Run.Attempt;
