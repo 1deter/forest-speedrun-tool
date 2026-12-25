@@ -132,7 +132,9 @@ def throws(r):
         (1.5, shoot, "arrow"), (10, spear, "spear"), (22, molotov, "molotov"), (32, flare, "flare"), (42, bomb, "bomb-flies"),
         (47, None, "bomb-later"), (52, ("wait 0.5",), "all-lie"),
     ], state={"hands": True}, day=30)
-    print("thrown (had, left):", out.get("thrown"))
+    thrown = out.get("thrown", {})
+    r.read("owned before and after each throw (%s)" % ", ".join(thrown), "one less each time, 5 throws", list(thrown.values()),
+           lambda v: len(v) == 5 and all(None not in p and p[1] == p[0] - 1 for p in v))
     props = s.recorded(out, "props")
     r.read("the run's record: thrown things", "5 or more (an arrow, a spear, a molotov, a flare, a bomb)", props[:1], lambda v: v != [] and v[0] >= 5)
     mark = s.show(r, THROW)
@@ -158,6 +160,7 @@ def sounds(r):
         (13, ("press Lighter 5", "wait 4"), "end"),
     ], state={"hands": True})
     kept = s.recorded(out, "sounds")
+    r.undo("call static:ForestOverlay.Game.SoundProbe End")
     r.read("the run's record: sounds, kinds", "5 or more, 3 or more", kept[:2], lambda v: len(v) == 2 and v[0] >= 5 and v[1] >= 3)
     mark = s.show(r, SOUND)
     g.run("set %s._clock.T 0" % s.runner(r), "call static:ForestOverlay.Game.SoundProbe Begin", "call %s._clock.TogglePause" % s.runner(r), "wait %.1f" % (out["at"]["end"]["t"] + 2), timeout=90)
@@ -193,7 +196,7 @@ def words(r):
     n = int(x.get(r, "_actions.Count") or 0)
     names = [x.get(r, "_actions[%d].Upper" % i).strip('"') for i in range(n)]
     r.read("ACTIONS of a run that made an axe and a bomb", "CRAFTED AXE, TIMED BOMB in it, each once in its line", names, lambda v: any("CRAFTED AXE" in t for t in v) and any("TIMED BOMB" in t for t in v)
-           and not any("CRAFTED AXECRAFTED" in t.replace(" ", "") or "CRAFTEDAXE" in t for t in v))
+           and not any("AXECRAFTED" in t or "CRAFTEDAXE" in t for t in v))
     r.read("marks that read like code (an underscore, a bracket, a number in a name)", "none, of 2 or more marks", [n >= 2] + [t for t in names if re.search(r"[_()\[\]]|[A-Z]\d", t)], lambda v: v == [True])
     s.view(r, "FirstPerson")
     g.run(*s.stand(r, out["at"]["end"]["t"]))
@@ -247,6 +250,7 @@ def drawing(r):
 
 
 LEFT = {"T-1195": "a flare gun, a slingshot, a multi-thrower", "T-1190": "bombs of a multi-thrower", "T-1196": "by ear", "T-2310": "a kill, food, a building; the site's list",
+        "T-1212": "a swaying tree, a run over dusk, rain at a cave's mouth, the clock at other speeds",
         "T-1218": "the camcorder's film, two drawings, a map piece"}
 
 STEPS = [

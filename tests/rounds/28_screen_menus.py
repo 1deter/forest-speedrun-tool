@@ -258,6 +258,7 @@ def put(target, v):
 
 def screen(r):
     s, x, g = side(r), lib(r), r.g
+    r.undo("set player PlayerStats.Health 100", "set %s 0" % BLOOD, "set %s 0" % FROST)
     out = s.film(r, SCREEN, [
         (1.5, None, "clear"),
         (4, ("call %s Stats.AddArmorVisible LizardSkin" % ME, "wait 0.3"), "armour"),

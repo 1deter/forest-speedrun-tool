@@ -84,13 +84,14 @@ def known(r, sid):
 
 
 def moment(r, film, name, more=()):
-    """The run's clock, the camera and the body, and a picture of this very moment."""
+    """The run's clock, the camera, and a picture of this very moment."""
     f = lib(r).first(r)
-    b = r.shot_after("run-" + name, elapsed(r), f.CAMERA, f.BODY, *["get " + p for p in more])
-    t = number(b[0])
-    if t is None:
+    b = r.shot_after("run-" + name, *["get " + p for p in more], elapsed(r), f.CAMERA, elapsed(r))
+    before, t = number(b[-3]), number(b[-1])
+    if before is None or t is None:
         r.stop("the run's clock could not be read at " + name)
-    film["at"][name] = {"t": t, "camera": f.vec(b[1]), "body": f.vec(b[2]), "more": [value(x) for x in b[3:]]}
+    # one line a frame: the camera stood there between the two reads, the picture comes after the second
+    film["at"][name] = {"t": t, "seen": (before + t) / 2, "camera": f.vec(b[-2]), "more": [value(x) for x in b[:-3]]}
 
 
 def trace(r, film, name, lines, times=8, gap=0.12):
@@ -116,6 +117,7 @@ def film(r, sid, acts, state=None, day=30, more=(), at=None):
     if known(r, sid) and x.files(r).runs(sid) and x.files(r).in_list(r, sid):
         return known(r, sid)
     y = x.calm(r)
+    r.undo("set %s Instance.TimeOfDay %s" % (ATMOSPHERE, g.get(ATMOSPHERE, "Instance.TimeOfDay") or day))
     g.run("set %s Instance.TimeOfDay %s" % (ATMOSPHERE, day), "wait 0.5")
     place = at or (f.X, y, f.Z)
     if not x.files(r).in_list(r, sid):
@@ -223,7 +225,7 @@ def eyes(r, out, limit=0.08):
     """First person, standing at every filmed moment: the camera where the run's was."""
     view(r, "FirstPerson")
     names = sorted(out["at"], key=lambda n: out["at"][n]["t"])
-    far = off(r, [(out["at"][n]["t"], out["at"][n]["camera"]) for n in names])
+    far = off(r, [(out["at"][n]["seen"], out["at"][n]["camera"]) for n in names])
     r.read("the replay's camera from the run's at %s, metres" % ", ".join(names), "%.2f at the most" % limit, far, lambda v: v != [] and max(v) <= limit)
 
 

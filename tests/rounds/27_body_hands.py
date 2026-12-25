@@ -15,6 +15,7 @@ WHOLE = (0.2, 0.05, 0.8, 1.0)
 WORN = "Clothing._wornClothingItems"
 BATHROBE = (30, 31)
 NIGHT = 95
+FLAME = "%s Inventory.DefaultLight._lighterFlame.activeSelf" % ME
 
 
 def lib(r):
@@ -150,6 +151,7 @@ def drop(r, out):
     side(r).trace(r, out, "a fall of 4 m", ("tp %.2f %.2f %.2f 270" % (x, y + 4, z),), times=8, gap=0.05)
 
 
+MOVES = {"walking": 1, "running": 4, "a curve": 4, "a jump": 0.4, "a fall of 4 m": 2}
 LIMITS = {"walking": 0.05, "running": 0.1, "a curve": 0.1, "a jump": 0.12, "a fall of 4 m": 0.15, "a teleport of 30 m": 0.1}
 
 
@@ -164,6 +166,9 @@ def places(r):
     said = r.said(mark)
     m = re.search(r"Replay camera: on .*?(\d+) body place\(s\)", said)
     r.read("the replay's start line: body places", "above 0", int(m.group(1)) if m else None, lambda v: v > 0)
+    went = {name: round(max(e2e.dist(p[1], t[0][1]) for p in t), 1) for name, t in out["traces"].items()}
+    r.read("how far the run's camera moved in each, metres (%s)" % ", ".join(MOVES), ", ".join("over %s" % v for v in MOVES.values()), [went.get(n, 0) for n in MOVES],
+           lambda v: all(a > b for a, b in zip(v, MOVES.values())))
     s.view(r, "FirstPerson")
     for name, limit in LIMITS.items():
         far = s.off(r, out["traces"][name])
@@ -236,10 +241,11 @@ def without_actors(r):
         r.read("RecordActors = false: a new run's body places", "above 0", places(s.show(r, "e2e-r27-plain")), lambda v: v > 0)
         x.leave(r)
         me = "%s %s" % (e2e.PLUGIN, g.mod("practicerun"))
+        had = int(x.get(r, "_recFiles.Count") or 0)
         g.run("call %s.ToggleRecording" % me, "wait 0.3", "axis Vertical 1 2", "wait 2.2", "call %s.ToggleRecording" % me, "wait 1")
         n = int(x.get(r, "_recFiles.Count") or 0)
-        if not n:
-            r.stop("the recording was not kept: " + x.get(r, "_takeStatus"))
+        if n != had + 1:   # an older recording is the tester's: neither watched nor deleted
+            return r.stop("the recording was not kept: " + x.get(r, "_takeStatus"))
         mark = r.mark()
         x.ends_with_step(r)
         g.run("call %s.WatchRecording %d" % (me, n - 1), "wait 1")
@@ -267,6 +273,11 @@ def wrapped(r, out=None):
     r.stop("the cloth on the axe did not catch fire in 4 tries")
 
 
+def alight(r, out):
+    r.g.run("press Lighter 5")
+    r.until("the lighter to be lit", lambda: r.g.get(*FLAME.split(" ")) == "True", 15)
+
+
 def torch(r, out):
     s = side(r)
     r.g.run(*s.STASH)
@@ -277,17 +288,19 @@ def torch(r, out):
 def lights(r):
     s, x, g = side(r), lib(r), r.g
     s.named(r, s.AXE, s.CLOTH, s.FLASHLIGHT, s.LIGHTER)
-    lit = "%s Inventory.DefaultLight._lighterFlame.activeSelf" % ME
+    # no start state: WATCH would put one back, and the watcher's own fire would be gone with it
+    x.calm(r)
+    g.run(*s.STASH)
     out = s.film(r, FIRE, [
         (1, None, "dark"),
-        (3, ("press Lighter 5", "wait 5"), "lighter"),
-        (11, ("press Lighter 5", "wait 2"), "put-away"),
-        (15, wrapped, "burning"),
-        (40, ("press Fire1", "wait 0.4"), "burning-swing"),
-        (43, torch, "flashlight"),
-    ], state={"hands": True}, day=NIGHT, more=(lit,))
-    r.read("the run's lighter lit at: dark, lighter, put away", "False, True or False (it goes out by itself), False", [(out["at"][n]["more"] or [None])[0] for n in ("dark", "lighter", "put-away")],
-           lambda v: v[0] == v[2] == "False" and v[1] in ("True", "False"))
+        (3, alight, "lighter"),
+        (20, ("press Lighter 5", "wait 2"), "put-away"),
+        (24, wrapped, "burning"),
+        (48, ("press Fire1", "wait 0.4"), "burning-swing"),
+        (51, torch, "flashlight"),
+    ], day=NIGHT, more=(FLAME,))
+    r.read("the run's lighter lit at: dark, lighter, put away", "False, True, False", [(out["at"][n]["more"] or [None])[0] for n in ("dark", "lighter", "put-away")],
+           lambda v: v == ["False", "True", "False"])
     names = ("dark", "lighter", "put-away", "burning", "burning-swing", "flashlight")
     # the watcher's own: nothing in the hands, then a weapon that burns
     g.run(*s.STASH)
@@ -298,6 +311,7 @@ def lights(r):
     wrapped(r)
     r.shot("own-fire-before")
     mark = s.show(r, FIRE)
+    r.read("the replay on: does the watcher's own axe burn on under it", "True", g.get(ME, "Inventory.IsWeaponBurning"), lambda v: v == "True")
     for sight in ("FirstPerson", "ThirdPerson", "Free"):
         s.view(r, sight)
         shots = []
@@ -309,7 +323,7 @@ def lights(r):
     r.read("the log: the watcher's own fire is silent", "Replay sounds: the watcher's own ... is paused", (re.findall(r"Replay sounds: (the watcher's own \S+ is paused)", said) or ["not said"])[0],
            lambda v: v.endswith("is paused"))
     s.over(r, mark)
-    r.look("after it: the watcher's own hands (the start state's, or the axe that burns on)", r.shot("own-fire-after"))
+    r.look("after it: the watcher's own axe, burning on (or burnt out by now)", r.shot("own-fire-after"))
     r.by_hand("an own burning torch, WATCH a run on a spot with no start state, sound on: only the runner's fire is heard; ESC: the own one crackles again, once")
 
 
@@ -329,7 +343,8 @@ def preview(r):
     r.look("Views > REPLAY's PREVIEW, Camera on PLAYER, then on FREE CAM: the hand with the lighter whole, then the model whole; nothing cut at the frame's edge", *shots, crop=(0.55, 0.1, 1.0, 0.95))
 
 
-LEFT = {"T-0977": "run 527 itself (the andromeda bridge spot)", "T-1626": "a rope, a raft, a run of an old version", "T-1296": "by ear"}
+LEFT = {"T-0977": "run 527 itself (the andromeda bridge spot)", "T-1626": "a rope, a raft, a run of an old version", "T-1296": "by ear",
+        "T-1187": "an own lighter lit, an own timed bomb, a dark cave, WATCH again from the recordings", "T-1183": "the lighter in water", "T-1189": "the watcher's axe upgraded and the runner's bare"}
 
 STEPS = [
     ("1", "first person: hands, swings, looks", ["T-0977", "T-1080", "T-1184"], first_person, False),
