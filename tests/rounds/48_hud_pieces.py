@@ -57,7 +57,7 @@ def inputs(r):
     r.set("inputs", "_namesCfg.Value", "false")
     r.set("inputs", "_pitchCfg.Value", h.get(r, "_pitchCfg.Value", "inputs"))   # as it is: brought back after the sizes
     got = m.beside(r, "edithud-inputs", ["SIZE", "OPACITY", "ADD KEY"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "inputs"), what=("Edit HUD, Inputs", "open edit hud"))
-    r.read("Inputs' values with a percent sign", "two", sorted(t for t in m.texts_of(got[m.BIG]) if re.match(r"^\d+%$", t)), lambda v: 1 <= len(v) <= 2)
+    r.read("Inputs' values with a percent sign", "two", sorted(t[0].text for t in got[m.BIG][0].texts() if re.match(r"^\d+%$", t[0].text.strip())), lambda v: len(v) == 2)
     r.window(*m.BIG)
     for names in ("false", "true"):
         r.set("inputs", "_namesCfg.Value", names)

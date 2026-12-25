@@ -38,9 +38,9 @@ def at_title(r):
     h, m = lib(r), pages(r)
     r.undo("tab close")
     r.window(*m.BIG)
-    mark = r.log.mark()
+    mark = r.mark()
     h.to(r, "list")
-    r.read("over the title: the log says its menu is hidden", "one line", [l for l in r.log.since(mark) if "TitleMenuHide: the title's menu is hidden" in l], lambda v: len(v) == 1)
+    r.read("over the title: the log says its menu is hidden", "one line", [l for l in r.said(mark).splitlines() if "TitleMenuHide: the title's menu is hidden" in l], lambda v: len(v) == 1)
     frame = m.take(r, "title-list")
     m.judge(r, "title-list", frame, "Edit HUD over the title")
     r.look("Edit HUD over the title: none of SINGLE PLAYER, the logo, the flag or the build line", "title-list")
@@ -82,10 +82,10 @@ def from_pause(r):
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
     r.g.run("call static:TheForest.Utils.LocalPlayer Inventory.TogglePauseMenu", "wait 1.5")
     r.shot("pause")
-    mark = r.log.mark()
+    mark = r.mark()
     h.to(r, "list")
     r.g.run("wait 0.5")
-    r.read("over the pause menu: the log's word on its blur", "off", [l for l in r.log.since(mark) if "PauseBlur" in l],
+    r.read("over the pause menu: the log's word on its blur", "off", [l for l in r.said(mark).splitlines() if "PauseBlur" in l],
            lambda v: len(v) == 1 and "off while Edit HUD shows" in v[0])
     r.look("the same place in play, then Edit HUD over the pause menu: as bright and as sharp, nothing of the menu through it", "play", r.shot("pause-edit"))
     h.close(r)
@@ -210,12 +210,19 @@ def profiles(r):
     act("DUPLICATE", "p-copy")
     r.read("DUPLICATE, one click: profiles", str(count + 2), names(), lambda v: v == str(count + 2))
     key(r, ENTER)
-    for left in (count + 1, count):
-        if active() == first:
-            return r.stop("your own profile is in use again: nothing more is deleted")
+    mine = [active(), made + "rig"]   # the step's own two: DELETE leaves another profile in use, which may be yours
+    if first in mine or len(set(mine)) != 2:
+        return r.stop("the two new profiles are not told from your own: none is deleted")
+    for left, name in zip((count + 1, count), mine):
+        if active() != name:
+            r.g.run('call %s "%s"' % (h.path(r, h.HUD + ".SwitchTo"), name), "wait 0.5")
+        if active() != name:
+            return r.stop("%s is not in use: nothing more is deleted" % name)
         act("DELETE", "p-delete-%d" % left)
         frame = m.take(r, "p-sure-%d" % left)
         r.read("DELETE, one click: profiles, SURE? shows", "%d, yes" % (left + 1), [names(), len(h.spots(frame, "SURE?"))], lambda v, left=left: v == [str(left + 1), 1])
+        if active() != name:
+            return r.stop("another profile came into use: nothing more is deleted")
         h.click(r, frame, "SURE?")
         r.read("SURE? clicked: profiles", str(left), names(), lambda v, left=left: v == str(left))
     if active() != first:

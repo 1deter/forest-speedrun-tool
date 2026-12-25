@@ -197,72 +197,58 @@ def drag(r):
 
 
 def new_install(r):
-    """No config and no overlay folder, at 1080p and at 1440p. The last step: the round's own files come back at its end.
-    Nothing is answered in the first box, so nothing is sent."""
-    m, h, cfg = pages(r), lib(r), e2e.CFG
-    if not cfg.exists():
-        return r.stop("there is no config file")
-    keep, folder = cfg.read_bytes(), e2e.CONFIG / "hud"
-    huds = {p.name: p.read_bytes() for p in folder.glob("*") if p.is_file()} if folder.is_dir() else {}
-
-    def fresh():
-        for p in list(folder.glob("*")) if folder.is_dir() else []:
-            if p.is_file():
-                p.unlink()
-        cfg.unlink()
-
-    def back():
-        cfg.write_bytes(keep)
-        folder.mkdir(parents=True, exist_ok=True)
-        for p in list(folder.glob("*")):
-            if p.is_file():
-                p.unlink()
-        for name, data in huds.items():
-            (folder / name).write_bytes(data)
-    got = {}
-    try:
-        for size in (m.BIG, LARGE):
-            r.window(*size)   # the size the game starts with next
-            mark = r.log.mark()
-            r.restart_game(fresh)
-            r.read("a new install, the window it started with", "%dx%d" % size, "x".join(r.g.get("static:UnityEngine.Screen", n) for n in ("width", "height")), lambda v, size=size: v == "%dx%d" % size)
-            sends = h.get(r, "_enabled.Value", "upload")   # performance data goes only with runs
-            r.read("a new install: runs sent to the website", "off", sends, lambda v: v == "False")
-            if sends != "False":
-                return r.stop("this new install would send runs: nothing is run on it")
-            on(r)
-            got[size] = pieces(r)
-            r.shot("new-%d" % size[0])
-            h.close(r)
-            for module in PIECES:
-                r.g.run("call %s false" % h.path(r, "SetElementOn", module))
-            e2e.load_slot(r.context(), e2e.SLOT)
-            r.g.run("tab close", "wait 8")   # the start's notices go
-            tag = "new-play-%d" % size[0]
-            frame = m.take(r, tag, 1)
-            extra = [t[0].text for t in frame.texts() if not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or t[0].text.strip().lower().startswith("v"))]
-            r.read("a new install in play at %dx%d: texts beside the title line" % size, "none", extra, lambda v: v == [])
-            if size == m.BIG:
-                m.with_mock(r, "hud-default", tag, frame, "a new install in play")
-            scale = [l for l in r.log.since(mark) if "HUD scale:" in l]
-            if size == LARGE:
-                r.read("the log's HUD scale at 1440p", "1.33", scale[-1:], lambda v: len(v) == 1 and "1.33" in v[0])
-        a, b = got[m.BIG], got[LARGE]
-        r.read("timer, finish screen, inputs: which take another share of the screen at 1440p", "none", [p for p in a if not near(a[p], b[p], 3)], lambda v: v == [])
-        r.look("Edit HUD of a new install at 1080p and 1440p: the same picture", "new-1920", "new-2560")
-    finally:
-        r.restart_game(back)
+    """The default look with a new install's HUD size, at 1080p and at 1440p. Made in the running game: a start with no
+    config would know the live website and bring your runner back, so the round never does that."""
+    m, h = pages(r), lib(r)
+    ready(r)
+    settings, pack = h.HUD + "._settings.", "static:ForestOverlay.Core.PracticePack"
+    first, existed = h.hud(r, "_activeCfg.Value"), r.g.get(pack, "InstallExisted")
+    ref = [h.get(r, settings + f) for f in ("_refW.Value", "_refH.Value")]
+    if not first or existed not in ("True", "False") or not all(v.isdigit() for v in ref):
+        return r.stop("the HUD's profile or the screen it was made for could not be read")
+    size_at = "call %s %%s %%s" % h.path(r, settings + "Ui.SetReference")
+    r.undo('call %s "%s"' % (h.path(r, h.HUD + ".SwitchTo"), first), "wait 0.5")   # the last one done: undone from the end
+    r.undo(size_at % tuple(ref), "wait 0.3")
+    r.undo("set %s InstallExisted %s" % (pack, existed.lower()))
+    r.set("mainwindow", settings + "_refW.Value", ref[0])   # as they are: brought back
+    r.set("mainwindow", settings + "_refH.Value", ref[1])
+    r.g.run("set %s InstallExisted false" % pack)
+    got, scale = {}, {}
+    for size in (m.BIG, LARGE):
+        r.window(*size)
+        r.g.run(size_at % (0, 0), "wait 0.5")   # no screen known: the next picture drawn takes this one
+        h.to(r, "list")
+        r.g.run("call " + h.path(r, h.HUD + ".NewProfile"), "call " + h.path(r, h.HUD + ".LeaveLevel"), "wait 0.5")
+        if h.hud(r, "_activeCfg.Value") == first:
+            return r.stop("no profile of the step's own was made")
+        h.close(r)
+        r.g.run("tab close", "wait 6")   # notices go
+        tag = "new-play-%d" % size[0]
+        frame = m.take(r, tag, 1)
+        extra = [t[0].text for t in frame.texts() if not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or t[0].text.strip().lower().startswith("v"))]
+        r.read("the default look in play at %dx%d: texts beside the title line" % size, "none", extra, lambda v: v == [])
+        if size == m.BIG:
+            m.with_mock(r, "hud-default", tag, frame, "the default look in play")
+        for module in PIECES:
+            r.g.run("call %s true" % h.path(r, "SetElementOn", module))
+        got[size], scale[size] = pieces(r), h.get(r, settings + "Ui.F")
+        r.shot("new-%d" % size[0])
+        h.close(r)
+    r.read("a new install's HUD: its scale at 1080p, at 1440p", "1, 1.33", [round(float(v or 0), 2) for v in scale.values()], lambda v: v == [1.0, 1.33])
+    a, b = got[m.BIG], got[LARGE]
+    r.read("timer, finish screen, inputs: which take another share of the screen at 1440p", "none", [p for p in a if not near(a[p], b[p], 3)], lambda v: v == [])
+    r.look("Edit HUD with a new install's look at 1080p and 1440p: the same picture", "new-1920", "new-2560")
     return None
 
 
 LEFT = {"T-0880": "'Skip bigger than' and its slider (gone from WORLD since 2026-12-22), 2560x1664", "T-0881": "the same lines at 2560x1664", "T-0883": "the groups of PAINT and GAME (round 45)",
         "T-1651": "the replay marker's and a compared run's name", "T-0962": "a first-start box's edges (round 44)", "T-1619": "single values and a profile from another shape",
-        "T-0739": "a new install at 1366x768, the run file alone"}
+        "T-0739": "a true first start with no config, 1366x768, the run file alone", "T-1652": "a true first start at 1440p"}
 
 STEPS = [
     ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962"], gaps, False),
     ("4", "names in the world at 1440p", ["T-1651"], labels, False),
     ("2", "the HUD on other shapes", ["T-1619"], shapes, False),
-    ("1", "a new install at 1080p and 1440p", ["T-0739", "T-1652"], new_install, False),
+    ("1", "a new install's HUD at 1080p and 1440p", ["T-0739", "T-1652"], new_install, False),
     ("2k", "the timer dragged at 1440x1080, a restart", ["T-1619"], drag, True),
 ]

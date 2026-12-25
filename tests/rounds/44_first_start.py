@@ -101,7 +101,7 @@ def general(r):
     m = pages(r)
     start(r, READY)
     got = m.beside(r, "settings-general", ["OVERLAY FEATURES"], (m.BIG, (1440, 1080), m.NARROW))
-    r.read("GENERAL at 1920x1080 and 1440x1080: screens to its end", "1, no scroll bar", [len(got[m.BIG]), len(got[(1440, 1080)])], lambda v: v[0] == 1)
+    r.read("GENERAL at 1920x1080 and 1440x1080: screens to its end", "1, 1: nothing to scroll", [len(got[m.BIG]), len(got[(1440, 1080)])], lambda v: v == [1, 1])
     r.read("GENERAL, nothing ever sent: which of OPEN's and DELETE's rows stand there", "neither", rows(r, got[m.BIG]), lambda v: v == [])
     r.read("GENERAL: a Refresh row", "none", [t for t in sorted(m.texts_of(got[m.BIG])) if t.startswith("REFRESH")], lambda v: v == [])
     r.look("the rows from the top: runner, what is sent, features and key hints at the right", "settings-general-1920")

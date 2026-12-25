@@ -68,7 +68,16 @@ def rates(r):
     ready(r)
     r.journey("07_inventory_fps")
     own = r.g.get("static:PlayerPreferences", "MaxFrameRate")
-    rate = lambda: r.g.get(APP, "targetFrameRate")
+    r.undo("call %s Create.CloseTheBook false" % ME, "wait 1")
+    r.g.run("call %s Create.OpenBook" % ME, "wait 2")
+    r.read("the survival book open: the game's frame limit", "your own setting (%s)" % own, r.g.get(APP, "targetFrameRate") if own else "", lambda v: v == own)
+    r.look("the survival book", r.shot("book"))
+    r.by_hand("the mouse moved about in the inventory and in the book: its pointer follows as smoothly as in play")
+
+
+def counted(r):
+    """Frames counted, with no other game beside this one."""
+    ready(r)
 
     def frames():
         b = r.g.run("get static:UnityEngine.Time frameCount", "get static:UnityEngine.Time realtimeSinceStartup", "wait 3",
@@ -78,11 +87,9 @@ def rates(r):
     play = frames()
     r.undo("call %s Create.CloseTheBook false" % ME, "wait 1")
     r.g.run("call %s Create.OpenBook" % ME, "wait 2")
-    r.shot("book")
-    r.read("the survival book open: the game's frame limit", "your own setting (%s)" % own, rate() if own else "", lambda v: v == own)
-    r.read("frames a second in play, with the book open", "no stop at 60", [play, frames()], lambda v: v[1] > 65 or v[1] >= 0.8 * v[0] and v[0] <= 75)
-    r.look("the survival book", "book")
-    r.by_hand("the mouse moved about in the inventory and in the book: its pointer follows as smoothly as in play")
+    book = frames()
+    r.read("frames a second in play, with the book open%s" % ("" if play > 90 else " (too few in play to tell a stop at 60)"), "over 66, at least two thirds of play's", [play, book] if play > 90 else "",
+           lambda v: v[1] > 66 and v[1] >= v[0] * 2 / 3.0)
 
 
 def held(r):
@@ -92,7 +99,7 @@ def held(r):
     r.window(*m.BIG)
     said = line.do(r, "rebind show what is missing " + HOLD)
     r.undo("tab close")
-    mark = r.log.mark()
+    mark = r.mark()
     if HOLD.upper() not in said.upper():
         return r.stop("the key was not taken: " + said)
     hold = threading.Thread(target=lambda: r.real("key", 0, SCAN, 6))
@@ -108,7 +115,7 @@ def held(r):
         return r.stop("the key was up before the picture was taken")
     shown = m.texts_of([frame])
     r.read("the held list: names with no meaning", "none", unclear(shown) if len(shown) > 15 else "", lambda v: v == [])
-    r.read("the log: the list switched off after an error", "no", [l for l in r.log.since(mark) if "Module collectibles disabled" in l], lambda v: v == [])
+    r.read("the log: the list switched off after an error", "no", [l for l in r.said(mark).splitlines() if "Module collectibles disabled" in l], lambda v: v == [])
     r.read("the key let go: the list", "gone", get(r, "_peeking"), lambda v: v == "False")
     m.with_mock(r, "lists-peek", "held", frame, "the held list")
     return None
@@ -119,5 +126,6 @@ LEFT = {"T-0752": "a save with nearly all of it done, a tracked item in the time
 STEPS = [
     ("1", "ALL and MISSING beside their mocks", ["T-0752", "T-0892", "T-0899", "T-0934", "T-1004", "T-0910"], tab, False),
     ("3", "the inventory and the book at your frame rate", ["T-0517"], rates, False),
+    ("3k", "frames counted with the book open", ["T-0517"], counted, True),
     ("2k", "the held key in play", ["T-0909", "T-0910", "T-1004"], held, True),
 ]

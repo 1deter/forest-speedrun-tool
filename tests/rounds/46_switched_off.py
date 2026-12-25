@@ -219,10 +219,11 @@ def notices(r):
     r.g.run("wait 6")
     n = r.g.mod("practice") + ".Ctx.Notice"
     for name, kind, colour in (("red", "NotDone", RED), ("yellow", "Waits", YELLOW)):
+        r.shot("edge-none-" + name)
         r.g.run('call %s %s.Show %s "E2E ROUND" "46"' % (e2e.PLUGIN, n, kind), "wait 0.6")
         tag = "edge-" + name
         r.shot(tag)
-        r.read("a %s notice: pixels of exactly %s" % (name, colour), "its edge, over 50", exactly(r, tag, colour), lambda v: v > 50)
+        r.read("a %s notice: pixels of exactly %s without it, with it" % (name, colour), "over 50 more", [exactly(r, "edge-none-" + name, colour), exactly(r, tag, colour)], lambda v: "" not in v and v[1] - v[0] > 50)
         r.look("the %s notice" % name, tag)
         r.g.run("wait 6")
     r.by_hand("the paint filled with the paint key until PAINT FULL shows: a red edge, F2 opens PAINT with MARKS lit for a second")
