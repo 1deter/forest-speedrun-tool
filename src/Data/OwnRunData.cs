@@ -18,6 +18,9 @@ namespace ForestOverlay.Data
         /// The runner's saved runs left out as another route's (the category's start or end changed since,
         /// decisions.md *Only the same route compares*): a best that is not there for that reason says so.
         public int OlderRoute;
+        /// Saved runs under the category's segment that did not read (cut short, damaged; T-2542, T-2545): its
+        /// numbers are not whole, the list says NOT READ while it has no best (T-2556: the timer's too).
+        public int Unread;
         public int Rows = 1;
         public float Best = float.NaN, Last = float.NaN, Average = float.NaN, SumOfBest = float.NaN;
         public float[] BestSplits = SplitStats.Filled(1);
@@ -78,6 +81,37 @@ namespace ForestOverlay.Data
         {
             if (route == NoRoute) return false;
             return string.IsNullOrEmpty(route) || a.Route.Length == 0 || a.Route == route;
+        }
+
+        /// The one split both sides make of a segment's saved runs (the run timer's LoadAttemptsFor, the Runs
+        /// tab's read, T-2554, T-2556): the runner's own on `route` into `own`, other runners' on it into
+        /// `others` (null: not kept); returns how many of the runner's own are another route's.
+        public static int Pick(IList<Attempt> all, string route, string runner, string previous, List<Attempt> own, List<Attempt> others)
+        {
+            int older = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Attempt a = all[i];
+                bool mine = AttemptOwners.IsOwn(a.RunnerId, runner, previous);
+                if (!Same(a, route)) { if (mine && route != NoRoute) older++; continue; }
+                if (mine) own.Add(a);
+                else if (others != null) others.Add(a);
+            }
+            return older;
+        }
+
+        // What the list's BEST says when there is no time (RunsTabModule, the page's lines go with them).
+        public const string NoRunYet = "NO RUN YET", NotRead = "NOT READ", OlderOnly = "OLDER VERSION";
+
+        /// The list's BEST for a category's own numbers (null = still being read): the best's time; with none,
+        /// NOT READ when a saved run did not read, OLDER VERSION when the runner's runs are all an older
+        /// version's, else NO RUN YET (T-2542, T-2554, T-2556). The same words whichever side read them.
+        public static string BestWord(OwnRunData d, bool failed)
+        {
+            string t = d != null ? CategoryList.BestText(d.Best) : "";
+            if (t.Length > 0) return t;
+            if (failed || (d != null && d.Unread > 0)) return NotRead;
+            return d != null && d.OlderRoute > 0 ? OlderOnly : NoRunYet;
         }
 
         public static OwnRunData From(SplitStats st)

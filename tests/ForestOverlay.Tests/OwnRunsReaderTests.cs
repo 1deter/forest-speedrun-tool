@@ -168,6 +168,80 @@ namespace ForestOverlay.Tests
             Assert.Equal(OwnRunData.NoRoute, r.RouteRead(spotCat.Id));
         }
 
+        // T-2556: the list's BEST is the same word whichever side read the category: its own read from disk,
+        // or the run timer's stats while the category is played - in every state the page can show
+        [Fact]
+        public void TheListAndTheTimerAgreeInEveryState()
+        {
+            RunCategory cat = new RunCategory { Id = "states", Start = RunCategory.StartNewGame };
+            RunCategory before = new RunCategory { Id = "states", Start = RunCategory.StartNewGame, EndEvent = "boss-dead" };
+            Segment seg = NewGamePick.Timed(cat), old = NewGamePick.Timed(before);
+            string dir = Path.Combine(_root, "runs", seg.Id);
+            string[] states = { "no file", "unreadable", "older version", "another runner's", "not finished", "a best", "a best and an unreadable" };
+            string[] want = { OwnRunData.NoRunYet, OwnRunData.NotRead, OwnRunData.OlderOnly, OwnRunData.NoRunYet, OwnRunData.NoRunYet, "1:40.000", "1:40.000" };
+            for (int k = 0; k < states.Length; k++)
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                switch (k)
+                {
+                    case 1: Cut(seg, dir); break;
+                    case 2: SaveAs(old, 90f, 9); break;
+                    case 3: Hand(seg, "x", true); break;
+                    case 4: Unfinished(seg); break;
+                    case 5: SaveAs(seg, 100f, 10); break;
+                    case 6: SaveAs(seg, 100f, 10); Cut(seg, dir); break;
+                }
+                // the list's own read from disk
+                OwnRunsReader disk = Reader(null);
+                disk.CategoryOf = delegate(string id) { return cat; };
+                string fromDisk = OwnRunData.BestWord(ReadOne(disk, cat.Id), disk.Failed(cat.Id));
+                // the timer's, as RunTimerModule.LoadAttemptsFor + ResetSplits and RunsTabModule.OwnFromTimer make it
+                int unread;
+                System.Collections.Generic.List<Attempt> all = _store.LoadAll(seg.Id, true, out unread), own = new System.Collections.Generic.List<Attempt>();
+                int older = OwnRunData.Pick(all, seg.RouteFingerprint(), "r", null, own, new System.Collections.Generic.List<Attempt>());
+                OwnRunData timerData = OwnRunData.From(SplitStats.Build(own, seg.Checkpoints.Count));
+                timerData.OlderRoute = older;
+                timerData.Unread = unread;
+                OwnRunsReader played = Reader(delegate(string id) { return timerData; });
+                played.CategoryOf = disk.CategoryOf;
+                OwnRunData got = played.Get(cat.Id);
+                string fromTimer = OwnRunData.BestWord(got, played.Failed(cat.Id));
+                Assert.True(want[k] == fromDisk, states[k] + ": the list's read says " + fromDisk);
+                Assert.True(want[k] == fromTimer, states[k] + ": the timer's stats say " + fromTimer);
+                Assert.Equal(disk.Failed(cat.Id), played.Failed(cat.Id));   // the page's NOT READ line too
+            }
+        }
+
+        // A run that did not finish, as the tool leaves one: the recorder aborts it, no run file is written
+        // (a reset's split times go to unfinished.txt, never to a .run; a .run reads as finished).
+        private void Unfinished(Segment seg)
+        {
+            RunTimer timer = new RunTimer();
+            timer.Arm(seg, seg.RouteFingerprint(), Vector3.zero, null, 0, null);
+            timer.Recorder.ForceStart(Vector3.zero);
+            timer.Recorder.Tick(new Vector3(1f, 0f, 0f), 1f, 30f, null);
+            timer.Recorder.Abort();
+            Assert.Null(timer.Recorder.Finish());
+        }
+
+        // A run file cut short, as a crash mid-write leaves one (T-2545): it does not read.
+        private void Cut(Segment seg, string dir)
+        {
+            Attempt a = new Attempt { AnchorLabel = seg.Id, Route = seg.RouteFingerprint(), RunnerId = "r", Duration = 80f, Samples = { new RunSample { T = 0.1f }, new RunSample { T = 80f } } };
+            string text = AttemptFormat.Write(a);
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "20261225_090000_80.000.run"), text.Substring(0, text.Length - 6));
+        }
+
+        private void Hand(Segment seg, string runner, bool completed)
+        {
+            Assert.True(_store.Save(new Attempt
+            {
+                AnchorLabel = seg.Id, Route = seg.RouteFingerprint(), RunnerId = runner, Completed = completed, Duration = 70f,
+                Samples = { new RunSample { T = 0.1f } }, RecordedUtc = new DateTime(2026, 12, 11, 9, 0, 0, DateTimeKind.Utc)
+            }));
+        }
+
         // As the tool saves a finished run: RunTimerModule arms RunTimer with the segment and its
         // RouteFingerprint (ArmedRoute), the recorder labels the attempt with the segment's id.
         private void SaveAs(Segment seg, float time, int day)

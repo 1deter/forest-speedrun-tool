@@ -111,6 +111,8 @@ namespace ForestOverlay.Modules
         private int _otherRouteCount;
         /// The runner's own attempts LoadAttemptsFor left out as another route's (the Runs tab says so, T-2554).
         public int OwnOtherRoute { get; private set; }
+        /// Saved runs of the loaded segment that did not read (the Runs tab's NOT READ while it is played, T-2556).
+        public int Unread { get; private set; }
         // Set around ArmRun when a Go switched segments: the dropped attempt
         // was another segment's, not this one's failure.
         private bool _failedFromOtherSegment;
@@ -1114,28 +1116,19 @@ namespace ForestOverlay.Modules
             // a different route are kept on disk and left out of the
             // comparison rather than silently racing the new one.
             System.Diagnostics.Stopwatch read = System.Diagnostics.Stopwatch.StartNew();
-            List<Attempt> all = Store.LoadAll(s.Id, true);
+            int unread;
+            List<Attempt> all = Store.LoadAll(s.Id, true, out unread);
             read.Stop();
+            Unread = unread;
             // Other runners' attempts (an imported .foseg) compare, never
             // count (Data/AttemptOwners, v0.24.190).
             string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
             List<Attempt> others = new List<Attempt>();
 
-            for (int i = 0; i < all.Count; i++)
-            {
-                // An empty route means the attempt predates route
-                // tracking; treat it as belonging to the current one
-                // rather than throwing away someone's history.
-                if (!OwnRunData.Same(all[i], route))   // the Runs tab's own read keeps the same rule (T-2554)
-                {
-                    _otherRouteCount++;
-                    if (AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) OwnOtherRoute++;
-                    continue;
-                }
-
-                if (AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) Attempts.Add(all[i]);
-                else others.Add(all[i]);
-            }
+            // An empty route means the attempt predates route tracking: it belongs to the current one
+            // rather than throwing away someone's history. The Runs tab's read makes the same split (T-2554).
+            OwnOtherRoute = OwnRunData.Pick(all, route, own, previous, Attempts, others);
+            for (int i = 0; i < all.Count; i++) if (!OwnRunData.Same(all[i], route)) _otherRouteCount++;
             // The practice file clears another segment's lines and failure,
             // takes the other runners' times as comparisons, and loads its
             // checkpoint practice.
