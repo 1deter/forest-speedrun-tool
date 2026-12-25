@@ -76,6 +76,28 @@ namespace ForestOverlay.Data
             return steps;
         }
 
+        /// The carried logs to come down to before the hands are filled again (T-2510): none when something
+        /// has still to be put on, since the game refuses that while logs are carried (the ones to carry are
+        /// lifted after it); else no more than `kept`. `stored`: with Logs in the inventory on they are not in
+        /// the arms and nothing is refused.
+        public static int LogsBefore(int kept, bool toEquip, bool stored)
+        {
+            return toEquip && !stored ? 0 : kept;
+        }
+
+        /// Pieces a load makes on each holder of a weapon's receiver (T-2511): its count, or -1 for none made
+        /// (the list is shorter than the count, or the count was not read), and then what is there stays.
+        public static int PiecesMade(int list, int count)
+        {
+            return count < 0 || list < count ? -1 : count;
+        }
+
+        /// Of a holder's children, the ones that were there before the load: the first so many.
+        public static int OlderPieces(int children, int wanted)
+        {
+            return wanted < 0 || children <= wanted ? 0 : children - wanted;
+        }
+
         /// What an item's count is off by once the hands are back: 1 too
         /// many, -1 missing, 0 right. `savedBag` = in the save's bag,
         /// `inSlot` = the save has one in a slot beside those, `now` = bag

@@ -26,6 +26,11 @@ namespace ForestOverlay.Game
     // until then a key press takes from the bag of before the load, from
     // then on out of the loaded one. BagLoaded is called right there, the
     // one moment the bag is what the save has.
+    //
+    // A replay's end can give the watcher's bag back while that step still waits (T-2510): it then
+    // counts the bag's room anew over it (FixMaxAmountBonuses) and adds its default items. So the
+    // step runs as the game wrote it, and the bag is put back as it was right before it
+    // (BagReplaced). Seen on the PC 2026-12-25: room for 12 rocks given back, 10 again 1 s later.
     // ------------------------------------------------------------------
     public static class LoadStep
     {
@@ -77,6 +82,8 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             Running.Clear();
             Over.Clear();
+            _replaced = null;
+            _bag = null;
             BagLoaded = null;
         }
 
@@ -87,6 +94,7 @@ namespace ForestOverlay.Game
             // end the first one's.
             Over.AddRange(Running);
             Running.Clear();
+            _replaced = null;
             while (Over.Count > 16) Over.RemoveAt(0);
         }
 
@@ -119,12 +127,33 @@ namespace ForestOverlay.Game
                     _pendingSince = UnityEngine.Time.time;
                     return true;
                 }
-                if (!Over.Remove(__instance)) return true;
+                if (!Over.Remove(__instance))
+                {
+                    if (ReferenceEquals(__instance, _replaced)) KeepBag();
+                    return true;
+                }
                 Ended++;
+                _endedHere = __instance;
                 __result = false;
                 return false;
             }
             catch (Exception) { return true; }
+        }
+
+        // The step of a load whose bag is another's now, and that bag while the step runs.
+        private static object _replaced;
+        private static PlayerKeep _bag;
+
+        /// The bag is not the newest load's any more (a replay gave the watcher's back): what is left of
+        /// that load's step leaves it as it is.
+        public static void BagReplaced() { _replaced = Running.Count > 0 ? Running[Running.Count - 1] : null; }
+
+        private static void KeepBag()
+        {
+            PlayerKeep bag = new PlayerKeep();
+            string lost = bag.TakeWithViews();
+            _bag = bag.Has ? bag : null;
+            if (_bag == null) _log.LogWarning("LoadStep: the bag not kept through the load's late step - " + lost + ".");
         }
 
         // The newest load's step, from its start until it ends: the game equips the
@@ -159,11 +188,41 @@ namespace ForestOverlay.Game
             }
         }
 
+        // The step's last part laid the weapons' pieces over those of before the load.
+        private static void PiecesOnce(object step)
+        {
+            if (ReferenceEquals(step, _endedHere) || _this == null) return;   // ended by a newer load: that one's step does it
+            try
+            {
+                int off = WeaponPieces.OlderOff(_this.GetValue(step));
+                if (off > 0) _log.LogInfo("LoadStep: " + off + " weapon piece(s) of before the load taken off.");
+                else if (off < 0 && !_piecesSaid)
+                {
+                    _piecesSaid = true;
+                    _log.LogWarning("LoadStep: the weapons' pieces not found - each Quick load lays them on once more.");
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("LoadStep: the weapons' pieces: " + ex.Message); }
+        }
+
+        private static bool _piecesSaid;
+        private static object _endedHere;   // the step the prefix just ended
+
         private static void Postfix(object __instance, bool __state, bool __result)
         {
+            if (_bag != null)
+            {
+                PlayerKeep bag = _bag;
+                _bag = null;
+                string note = bag.RestoreItems();   // never throws
+                if (!__result) _log.LogInfo("LoadStep: the load's late step ran, the bag kept as it was - " + note + ".");
+            }
             if (!__result)   // the step ended: it never asks again
             {
                 if (ReferenceEquals(__instance, _pending)) _pending = null;
+                PiecesOnce(__instance);
+                _endedHere = null;
+                if (ReferenceEquals(__instance, _replaced)) _replaced = null;
                 Running.Remove(__instance);
                 Over.Remove(__instance);
             }

@@ -142,7 +142,7 @@ namespace ForestOverlay.Modules
 
         /// Puts `hands` (HandsNow) back in the hands, what else they hold away.
         /// `beforeEquip`: see SavestateBridge.HandsBack.
-        public void PutHandsBack(List<int> hands, Func<string> beforeEquip = null, Func<string> afterEquip = null)
+        public void PutHandsBack(List<int> hands, Func<bool, string> beforeEquip = null, Func<string> afterEquip = null)
         {
             if (hands == null) return;
             Func<bool> older = OlderThanNewest();
@@ -269,6 +269,7 @@ namespace ForestOverlay.Modules
             TitleLoad.Install(ctx.Log, OverlayPlugin.PluginGuid);
             NatureGuideKeeper.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SlotInfoGuard.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            SaveHold.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PathfindingWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             // The keepers' scene searches, kept between restores, and the
             // re-created plane wreck's crash clearing skipped (T-0148).
@@ -316,6 +317,7 @@ namespace ForestOverlay.Modules
             TitleLoad.Uninstall();
             NatureGuideKeeper.Uninstall();
             SlotInfoGuard.Uninstall();
+            SaveHold.Uninstall();
             PathfindingWatch.Uninstall();
             WreckClearing.Uninstall();
             ElevatorRides.Uninstall();
@@ -843,8 +845,14 @@ namespace ForestOverlay.Modules
                 f.Enemies = enemies;
                 f.Families = families;
                 // A lean capture's text is built by the write's worker.
-                if (r.Data == null && r.Bytes != null && (opts == null || !opts.Background)) r.Data = SavestateBridge.DataText(r.Bytes);
+                if (r.Data == null && r.Bytes != null && (opts == null || !opts.Background || opts.Keep != null)) r.Data = SavestateBridge.DataText(r.Bytes);
                 f.Data = r.Data;
+                if (opts != null && opts.Keep != null)
+                {
+                    opts.Keep(f);
+                    Ctx.Log.LogInfo("Savestate captured in memory, " + name + ": " + r.Message + ", snapshots " + opts.PreMs + " ms, " + SavestateBridge.Kb(f.Data.Length) + ", held " + HeldNames(held) + ".");
+                    return null;
+                }
 
                 if (path == null)
                 {
@@ -935,6 +943,26 @@ namespace ForestOverlay.Modules
         public void CaptureNamed(string name, Action<string> done)
         {
             CaptureTo(name, null, done);
+        }
+
+        /// The game as it is now, kept in memory, spread over frames as a checkpoint's (T-2511): `done`
+        /// gets the state, or null and why not.
+        public void CaptureOwn(string name, Action<SavestateFile, string> done)
+        {
+            SavestateFile kept = null;
+            CaptureOptions opts = new CaptureOptions();
+            opts.Light = true;
+            opts.Background = true;
+            opts.Keep = delegate(SavestateFile f) { kept = f; };
+            opts.What = name;
+            CaptureTo(name, null, opts, delegate(string error) { done(error == null ? kept : null, error); });
+        }
+
+        /// A CaptureOwn back: a Quick load, or a Full load where that cannot do it (another difficulty since).
+        public void RestoreOwn(SavestateFile f, Action<string> done)
+        {
+            RestoreGarbage.Begin();
+            RestoreFile(f.Copy(), false, done);
         }
 
         /// By file name without the extension, case-insensitive.
@@ -2679,6 +2707,8 @@ namespace ForestOverlay.Modules
         {
             if (Busy) return "a savestate action is still running";
             if (Ctx.Run.Refuse("savestates", "start state from a game save")) return Ctx.Run.RefusedText("Saving the game for a spot");
+            string held = SaveHold.Why();
+            if (held != null) return held;
             return _gameSave.Start(delegate(string error)
             {
                 if (error == null) error = CaveDoorWalk.On ? NoticeRules.InADoor : StartStateFromSlot(s);
@@ -2822,6 +2852,8 @@ namespace ForestOverlay.Modules
             /// main thread from the capture's result.
             public string MetaPath;
             public Func<SavestateBridge.Result, string> Meta;
+            /// The state in memory, no file (T-2511): the watcher's own game, for a replay's end.
+            public Action<SavestateFile> Keep;
             /// For the one log line.
             public string What = "";
             /// The keepers' snapshots before the serialize, ms (same frame),

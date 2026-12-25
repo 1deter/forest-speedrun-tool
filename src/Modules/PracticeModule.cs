@@ -127,6 +127,12 @@ namespace ForestOverlay.Modules
         /// True while a Go must wait: the run module's WATCH still loading its start (a Full load's
         /// hold after the load is not SavestateModule.Busy; I-0615).
         public Func<bool> GoBlocked;
+        /// A move that loads nothing, or (`loads`) a restart that loads its start: true when the run module
+        /// first gives a replay's watcher their own game back and calls `then` after it (T-2511).
+        public delegate bool GiveBackFirst(Action then, bool loads);
+        public GiveBackFirst BackFirst;
+        /// A restart's start failed to load during a replay: the same, before the placement.
+        public Func<Action, bool> StartFailed;
         /// Raised before a Go to moves the player off to typed coordinates (T-0451): a timed
         /// attempt ends as unfinished, nothing is armed until the next Go or restart.
         public Action OnLeavingSpot;
@@ -624,9 +630,12 @@ namespace ForestOverlay.Modules
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Restart '" + s.Id + "': " + menu + ".");
 
+            bool loads = runStart || (_savestates != null && _savestates.HasStartState(s));
+            if (BackFirst != null && BackFirst(delegate { Restart(s, cause, from); }, loads)) return;
+
             if (runStart) { StartRun(s, cause, from); return; }
 
-            if (_savestates != null && _savestates.HasStartState(s))
+            if (loads)
             {
                 if (_savestates.Busy) { RefuseLoading(); return; }
                 if (s.KeepLoaded && RestartKept(s, false, cause)) return;
@@ -650,20 +659,16 @@ namespace ForestOverlay.Modules
                         if (took.Length > 0) { _keep.Drop(took); Ctx.Log.LogWarning("Restart '" + s.Id + "': keep loaded off for now - " + took + "."); }
                     }
                     else if (error != null) _keep.Drop("the last restore failed");
-                    if (error != null) StartsNotRestored++;
+                    if (error != null)
+                    {
+                        StartsNotRestored++;
+                        // A replay was on: the watcher's own game first, then the spot in it.
+                        if (StartFailed != null && StartFailed(delegate { PlaceAt(s, true, picked); SayStartFailed(s, from, error); })) return;
+                    }
                     // A restored state has set the cave state from its file;
                     // the terrain guess below can be wrong at a cave mouth.
                     PlaceAt(s, error != null, picked);
-                    if (error == null) return;
-
-                    // After the teleport, which writes its own status. Shown
-                    // beside the buttons, and on screen when the window is
-                    // closed (F7, a death): the log alone went unseen.
-                    Ctx.Log.LogWarning("Start state of '" + s.Id + "' not restored: " + error);
-                    string msg = "Start not restored, teleported only: " + error + ".";
-                    _status = "";   // said once, under the button clicked
-                    RestartStatus(s, from, msg);
-                    if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, "START STATE NOT RESTORED", "teleported only, " + NoticeRules.Grey(error));
+                    if (error != null) SayStartFailed(s, from, error);
                 });
                 return;
             }
@@ -672,6 +677,17 @@ namespace ForestOverlay.Modules
             if (_savestates != null) Ctx.Log.LogInfo("Restart '" + s.Id + "': no start state - teleport only.");
             PlaceCause.Set(cause ?? "F7 restart");
             PlaceAt(s, true);
+        }
+
+        /// After the teleport, which writes its own status. Shown beside the buttons, and on screen when
+        /// the window is closed (F7, a death): the log alone went unseen.
+        private void SayStartFailed(Segment s, RestartFrom from, string error)
+        {
+            Ctx.Log.LogWarning("Start state of '" + s.Id + "' not restored: " + error);
+            string msg = "Start not restored, teleported only: " + error + ".";
+            _status = "";   // said once, under the button clicked
+            RestartStatus(s, from, msg);
+            if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, "START STATE NOT RESTORED", "teleported only, " + NoticeRules.Grey(error));
         }
 
         /// A run spot's Restart (T-0469): its start state through the game's
@@ -847,6 +863,7 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.Run.Refuse("go", "Go (teleport)")) { _status = _refusedByRun = Ctx.Run.RefusedText("Go"); return; }
             if (s == null || !s.HasSpawn) { _status = NoSpawn; return; }
+            if (BackFirst != null && BackFirst(delegate { Teleport(s); }, false)) return;
             // A restore under way (a Restart, a WATCH loading its start) would land after the teleport,
             // with its start's place and bag: refused as Restart and Go to are (I-0615).
             if (LoadUnderWay || (GoBlocked != null && GoBlocked()))
@@ -868,7 +885,9 @@ namespace ForestOverlay.Modules
         /// before. The current spot stays, so the restart key goes back to it.
         public void GoTo(Vector3 to)
         {
-            if (!CanGoTo || Ctx.Run.Refuse("go", "Go to")) return;
+            if (Ctx.Run.Refuse("go", "Go to")) return;
+            if (BackFirst != null && BackFirst(delegate { GoTo(to); }, false)) { Host.CloseAllToGame(); return; }
+            if (!CanGoTo) return;
             Host.CloseAllToGame();
             // Before the move, so no attempt records it and the replay camera has let the player go.
             LeaveSpot("the player went to typed coordinates");

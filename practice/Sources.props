@@ -124,6 +124,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SlidingDoorKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DriftKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlotInfoGuard.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SaveHold.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ArmourShown.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SunSync.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SwimTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SurfaceProbe.cs" />
@@ -172,6 +174,8 @@
     <PracticeSources Include="$(RepoRoot)src/Data/LineBuffer.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/MapView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/MethodPick.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/OwnValues.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WeaponPieces.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsPages.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />

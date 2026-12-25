@@ -98,6 +98,7 @@ namespace ForestOverlay.Modules
         {
             _camAskedTake = take;
             if (WatchLoading) { CamRefused("Still loading the spot's start.", "still loading the spot's start"); return true; }
+            if (GivingBack) { CamRefused("Your game is still coming back.", "your game is still coming back"); return false; }
             _replayOfComparison = !take;
             if (_watchPending) { _watchPending = false; _placeKept = false; }   // that load never finished: its place is stale
 
@@ -115,7 +116,9 @@ namespace ForestOverlay.Modules
             }
             if (how == WatchStart.AsItIs)
             {
-                PutRunnerBack();   // another replay's place, when this one followed it
+                // another replay's place, when this one followed it
+                if (_placeKept && OwnGoesBack) return GiveBackThenPlay(take, spot, logName, why);
+                PutRunnerBack();
                 if (spot != null) Ctx.Log.LogInfo("Replay camera: playing in the world as it is - " + why + ".");
                 return PlayAsItIs(take, spot, logName);
             }
@@ -124,14 +127,22 @@ namespace ForestOverlay.Modules
             List<int> hands = _placeKept || atTitle ? null : _practice.HandsNow();
             if (!CanRestoreFor(take)) { PutRunnerBack(); return false; }
             KeepPlace(atTitle, hands);
-            Attempt compared = take ? null : _timer.ReferenceAttempt;
             int seq = ++_watchSeq;
             _watchPending = true;
             _watchCancelled = false;
             _watchPendingUntil = Time.realtimeSinceStartup + WatchLoadTimeout;
             SetCamStatus("Loading the spot's start...");
+            _watchRestores = RestoresBegun();
+            if (!KeepOwnFirst(seq, take, spot, logName)) LoadStartFor(seq, take, spot, logName);
+            return _camOn || _watchPending;
+        }
+
+        private void LoadStartFor(int seq, bool take, Segment spot, string logName)
+        {
+            Attempt compared = take ? null : _timer.ReferenceAttempt;
             Ctx.Log.LogInfo("Replay camera: restoring the start state of '" + spot.Id + "' before playing, from " +
-                            (atTitle ? "the title screen" : _before.Cave.Describe()) + ".");
+                            (_fromTitle ? "the title screen" : _before.Cave.Describe()) + ".");
+            _startLoaded = true;
             _ownRestore = true;
             try
             {
@@ -139,7 +150,6 @@ namespace ForestOverlay.Modules
             }
             finally { _ownRestore = false; }
             _watchRestores = RestoresBegun();
-            return _camOn || _watchPending;
         }
 
         private int RestoresBegun()
@@ -152,6 +162,10 @@ namespace ForestOverlay.Modules
         private void KeepPlace(bool atTitle, List<int> hands)
         {
             if (_placeKept) return;
+            _startLoaded = false;
+            // Still getting the last one's hands and bag: what was given back then is his game (no capture is taken now).
+            _own = !atTitle && BagReturningNow() ? _ownLast : null;
+            _ownLast = null;
             DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
             _fromTitle = atTitle;
@@ -518,7 +532,8 @@ namespace ForestOverlay.Modules
                 if (bagBack && keep == _statsBefore)
                 {
                     List<int> hands = _before.Hands;
-                    Func<string> bag, logs;
+                    Func<bool, string> bag;
+                    Func<string> logs;
                     BagSteps(TakeItems(), TakeRemembered(), out bag, out logs);
                     if (bag != null || hands != null)
                     {
@@ -531,10 +546,32 @@ namespace ForestOverlay.Modules
             keep.Forget();
         }
 
-        private void PutRunnerBack()
+        /// Back where they stood, with their own game when WATCH kept it (T-2511): the place at once, the
+        /// rest once it is loaded.
+        private void PutRunnerBack() { PutRunnerBack(null, true); }
+
+        /// `then`: what goes on after it (a Go); `arm` false: that arms, not this.
+        private void PutRunnerBack(System.Action then, bool arm)
         {
-            if (!_placeKept) return;
+            if (!_placeKept) { if (then != null) then(); return; }
             _placeKept = false;
+            SavestateFile own = OwnGoesBack ? _own : null;
+            _own = null;
+            _startLoaded = false;
+            if (own != null && Ctx.Player.Found && !PlayerRef.AtTitleScreen && !Ctx.Run.Active)
+            {
+                PracticeModule.Place at = _before;
+                at.Hands = null;
+                Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(at) + "; their own game next.");
+                GiveBack(own, delegate { PutBackWhole(arm); if (then != null) then(); });
+                return;
+            }
+            PutBackWhole(arm);
+            if (then != null) then();
+        }
+
+        private void PutBackWhole(bool arm)
+        {
             if (!Ctx.Player.Found || PlayerRef.AtTitleScreen || Ctx.Run.Active)
             {
                 Ctx.Log.LogInfo("Replay camera: not put back - " + (Ctx.Run.Active ? "run mode" : "no player") + ".");
@@ -548,26 +585,30 @@ namespace ForestOverlay.Modules
             // (an item in the hand reads 0 in the bag's list; T-1350). The start's logs are dropped
             // there too (Equip reads HasLogs), the watcher's lifted once the hands are filled, then the
             // weapon the logs had put away is remembered again (T-1351).
-            Func<string> bag, logs;
+            Func<bool, string> bag;
+            Func<string> logs;
             BagSteps(TakeItems(), TakeRemembered(), out bag, out logs);
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
+            if (!arm) { _armedBefore = null; _spotBefore = null; return; }
             ArmAgain();
             ShowSpotAgain();
+            PrimeAgain();
         }
 
         /// The two steps of giving the watcher's bag back around HandsBack (null when no items were
         /// taken): the counts, upgrades and the start's extra logs before the hands are filled, the
         /// watcher's logs and the hands' memory after.
-        private void BagSteps(PlayerKeep items, List<string> remembered, out Func<string> bag, out Func<string> logs)
+        private void BagSteps(PlayerKeep items, List<string> remembered, out Func<bool, string> bag, out Func<string> logs)
         {
             _itemsReturning = items;
             _rememberedReturning = remembered;
-            bag = items == null ? null : (Func<string>)delegate
+            bag = items == null ? null : (Func<bool, string>)delegate(bool toEquip)
             {
-                string down = items.LogsDown();
+                string down = items.LogsDown(toEquip);
                 string counts = items.RestoreItems();
+                LoadStep.BagReplaced();   // the start's load may still be setting its bag up (T-2510)
                 return down.Length > 0 ? counts + ", " + down : counts;
             };
             logs = items == null ? null : (Func<string>)delegate
@@ -633,7 +674,7 @@ namespace ForestOverlay.Modules
         {
             Segment s = _armedBefore;
             _armedBefore = null;
-            if (s == null) return;
+            if (s == null || (!Enabled && _armSourceBefore == ArmSource.Practice)) return;   // practice mode went off meanwhile
             if (_timer.PlaceAtSpot(s, _armSourceBefore, "replay ended")) BeginRestartHold("start", false);
         }
 
@@ -662,6 +703,7 @@ namespace ForestOverlay.Modules
             EndReplayCamera(why, ReplayEnd.Stay);
             _bagBackOnStay = false;
             _placeKept = false;
+            _own = null;
         }
 
         private PlayerKeep TakeItems() { return _statsBefore.ItemsOnly(); }
@@ -690,12 +732,13 @@ namespace ForestOverlay.Modules
                 _heldHands = _before.Hands;
                 _heldRemembered = TakeRemembered();
                 _heldFailures = _practice.StartsNotRestored;
+                _heldOwn = OwnGoesBack ? _own : null;
                 _bagHeld = true;
             }
             LeaveReplayToTheRunner("a restart");
         }
 
-        private void DropHeldBag() { _bagHeld = false; _heldItems = null; _heldHands = null; _heldRemembered = null; }
+        private void DropHeldBag() { _bagHeld = false; _heldOwn = null; _heldItems = null; _heldHands = null; _heldRemembered = null; }
 
         /// At the placement after such a restart: the held bag back where they stand when its start
         /// was not restored ("teleported only"), else dropped (the start's bag is the restart's).
@@ -710,7 +753,8 @@ namespace ForestOverlay.Modules
             if (_practice.StartsNotRestored == _heldFailures) return;
             if (!Ctx.Player.Found || PlayerRef.AtTitleScreen || Ctx.Run.Active) return;
             if (items == null && hands == null) return;
-            Func<string> bag, logs;
+            Func<bool, string> bag;
+            Func<string> logs;
             BagSteps(items, remembered, out bag, out logs);
             string now = _practice.HandsBack(hands, bag, logs);
             Ctx.Log.LogInfo("Replay camera: the start was not restored, the bag from WATCH back where they stand" + (now.Length > 0 ? " - " + now : "") + ".");
@@ -724,6 +768,7 @@ namespace ForestOverlay.Modules
         {
             PutBack("far cells", _farCells.Return);
             PutBack("far views", _farViews.Return);   // before the restore touches the world
+            if (GivingBack) return;   // the replay's own (T-2511)
             // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
             bool loading = !_wallsWait && ReplayWorld.DropsLoad(WatchLoading, _ownRestore, RestoresBegun(), _watchRestores);
             if (!_camOn && !_wallsWait && !loading) return;
