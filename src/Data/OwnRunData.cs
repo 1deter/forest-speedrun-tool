@@ -38,17 +38,22 @@ namespace ForestOverlay.Data
             return SpotStart.HasRunSpot(c) ? c.Spot : SegmentId(c.Id);
         }
 
+        /// A route no run is on: a run-spot category never started in run mode on this install (no kept copy
+        /// of its spot), whose spot id holds only practice runs of that spot, never the category's (T-2555).
+        public const string NoRoute = "-";
+
         /// The route a category's runs count on now, as run mode arms it: a new-game category's from the
         /// category alone; a spot category's from its run spot (`keptSpot`: the copy run mode keeps of the
-        /// site's .foseg, SpotStart.Read's input), null when there is none yet (then no run is left out).
+        /// site's .foseg, SpotStart.Read's input; Play writes it before every start), NoRoute without one.
+        /// Null only for no category (then no run is left out).
         public static string RouteFor(RunCategory c, string keptSpot)
         {
             if (c == null) return null;
             if (!SpotStart.HasRunSpot(c)) return NewGamePick.Timed(c).RouteFingerprint();
-            if (string.IsNullOrEmpty(keptSpot)) return null;
+            if (string.IsNullOrEmpty(keptSpot)) return NoRoute;
             string why;
             SegmentBundle b = SegmentBundle.Parse(keptSpot, out why, new List<string>());
-            if (b == null || b.Segment == null) return null;
+            if (b == null || b.Segment == null) return NoRoute;
             return SpotStart.Timed(b.Segment, c).RouteFingerprint();
         }
 
@@ -71,6 +76,7 @@ namespace ForestOverlay.Data
         /// A null or empty `route` (not known) leaves none out.
         public static bool Same(Attempt a, string route)
         {
+            if (route == NoRoute) return false;
             return string.IsNullOrEmpty(route) || a.Route.Length == 0 || a.Route == route;
         }
 

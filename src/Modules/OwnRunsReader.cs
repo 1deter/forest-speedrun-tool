@@ -43,6 +43,7 @@ namespace ForestOverlay.Modules
             public OwnRunData Data;
             public int Finished;             // FinishedRuns when it was read (-2: read again)
             public bool Failed;
+            public string Route;             // the route the read counted on (OwnRunData.RouteFor), null for none
         }
 
         private readonly Dictionary<string, Entry> _entries = new Dictionary<string, Entry>();
@@ -52,6 +53,7 @@ namespace ForestOverlay.Modules
         private int _resultFinished;
         private string _resultError = "";
         private string _resultInfo = "";
+        private string _resultRoute;
         private readonly object _gate = new object();
 
         /// `previousId`: the runner's id before the move (T-0478), or null.
@@ -74,6 +76,13 @@ namespace ForestOverlay.Modules
         {
             Entry e;
             return categoryId != null && _entries.TryGetValue(categoryId, out e) && e.Failed;
+        }
+
+        /// The route this category's last disk read counted its runs on (null before one, or none known).
+        public string RouteRead(string categoryId)
+        {
+            Entry e;
+            return categoryId != null && _entries.TryGetValue(categoryId, out e) ? e.Route : null;
         }
 
         /// Take the worker's answer. Call it once per frame, from Tick: the
@@ -121,24 +130,27 @@ namespace ForestOverlay.Modules
         private void TakeResult()
         {
             OwnRunData r;
-            string forId, error, info;
+            string forId, error, info, route;
             int finished;
-            lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; error = _resultError; info = _resultInfo; _result = null; }
+            lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; error = _resultError; info = _resultInfo; route = _resultRoute; _result = null; }
             if (r == null) return;
             _reading = false;
             if (Info != null && info.Length > 0) Info(forId + ": " + info);
             if (error.Length > 0 && _log != null) _log(forId + " - " + error);
-            _entries[forId] = new Entry { Data = r, Finished = finished, Failed = error.Length > 0 };
+            _entries[forId] = new Entry { Data = r, Finished = finished, Failed = error.Length > 0, Route = route };
         }
 
         private void Read(string categoryId, RunCategory cat, string keptPath, string runner, string previous, int finished)
         {
             OwnRunData data;
-            string error = "", info = "";
+            string error = "", info = "", route = null;
             try
             {
-                string kept = keptPath != null && File.Exists(keptPath) ? File.ReadAllText(keptPath) : null;
-                string route = OwnRunData.RouteFor(cat, kept);
+                // the kept copy: none = never played in run mode here; only its .bak = Play rewriting it this moment
+                string kept = null;
+                if (keptPath != null && File.Exists(keptPath)) kept = File.ReadAllText(keptPath);
+                else if (keptPath != null && File.Exists(keptPath + SafeFile.BackupSuffix)) throw new IOException("the run spot's kept copy is being written");
+                route = OwnRunData.RouteFor(cat, kept);
                 int unread;
                 List<Attempt> all = _store.LoadAll(cat != null ? OwnRunData.SegmentFor(cat) : OwnRunData.SegmentId(categoryId), false, out unread);
                 List<Attempt> own = new List<Attempt>();
@@ -147,11 +159,12 @@ namespace ForestOverlay.Modules
                 {
                     if (!AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) continue;
                     if (OwnRunData.Same(all[i], route)) own.Add(all[i]);
-                    else older++;
+                    else if (route != OwnRunData.NoRoute) older++;   // not this category's at all: no older version
                 }
                 data = OwnRunData.Build(own);
                 data.OlderRoute = older;
-                info = (all.Count + unread) + " saved, " + (own.Count + older) + " the runner's" + (older > 0 ? " (" + older + " on an older route)" : "") +
+                info = (route == OwnRunData.NoRoute ? "never started in run mode here, " : "") +
+                       (all.Count + unread) + " saved, " + (own.Count + older) + " the runner's" + (older > 0 ? " (" + older + " on an older route)" : "") +
                        ", " + data.Completed + " finished, best " +
                        (float.IsNaN(data.Best) ? "none" : data.Best.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)) +
                        (unread > 0 ? ", " + unread + " not read" : "");
@@ -164,7 +177,7 @@ namespace ForestOverlay.Modules
                 error = ex.Message;
                 if (error.Length == 0) error = ex.GetType().Name;
             }
-            lock (_gate) { _result = data; _resultFor = categoryId; _resultFinished = finished; _resultError = error; _resultInfo = info; }
+            lock (_gate) { _result = data; _resultFor = categoryId; _resultFinished = finished; _resultError = error; _resultInfo = info; _resultRoute = route; }
         }
     }
 }

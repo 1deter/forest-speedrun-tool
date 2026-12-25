@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using ForestOverlay.Data;
 using ForestOverlay.Modules;
+using UnityEngine;
 using Xunit;
 
 namespace ForestOverlay.Tests
@@ -150,20 +151,38 @@ namespace ForestOverlay.Tests
             OwnRunData now = ReadOne(r, spotCat.Id);
             Assert.False(now.Any);
             Assert.Equal(1, now.OlderRoute);
-            // no kept copy yet (never played on this install): the route is not known, nothing is left out
-            r.KeptSpotPath = delegate(RunCategory c) { return null; };
+            // a practice run of the same website spot (its own end, no category start state) is never the category's
+            File.WriteAllText(keptPath, bundle);
+            Segment practice = new Segment { Id = spot.Id, Name = "Cave start" };
+            TriggerParser.Parse("event end-button", out practice.End);
+            SaveAs(practice, 200f, 8);
             r.Invalidate();
             Assert.Equal(300f, ReadOne(r, spotCat.Id).Best, 3);
+            Assert.Equal(1, ReadOne(r, spotCat.Id).OlderRoute);   // counted as another route's, never as the best
+            // no kept copy (never started in run mode on this install): none of the spot's runs is the category's
+            r.KeptSpotPath = delegate(RunCategory c) { return Path.Combine(_root, "none.foseg"); };
+            r.Invalidate();
+            OwnRunData none = ReadOne(r, spotCat.Id);
+            Assert.False(none.Any);
+            Assert.Equal(0, none.OlderRoute);
+            Assert.Equal(OwnRunData.NoRoute, r.RouteRead(spotCat.Id));
         }
 
-        // As RunTimer.Arm and the recorder save a finished run: the segment's id and its route.
+        // As the tool saves a finished run: RunTimerModule arms RunTimer with the segment and its
+        // RouteFingerprint (ArmedRoute), the recorder labels the attempt with the segment's id.
         private void SaveAs(Segment seg, float time, int day)
         {
-            Assert.True(_store.Save(new Attempt
-            {
-                AnchorLabel = seg.Id, Route = seg.RouteFingerprint(), RunnerId = "r", Completed = true, Duration = time,
-                Samples = { new RunSample { T = 0.1f } }, RecordedUtc = new DateTime(2026, 12, day, 9, 0, 0, DateTimeKind.Utc)
-            }));
+            RunTimer timer = new RunTimer();
+            timer.Arm(seg, seg.RouteFingerprint(), Vector3.zero, null, 0, null);
+            timer.Recorder.ForceStart(Vector3.zero);
+            timer.Recorder.Tick(new Vector3(1f, 0f, 0f), 1f, time, null);
+            Attempt a = timer.Recorder.Finish();
+            Assert.NotNull(a);
+            Assert.Equal(seg.Id, a.AnchorLabel);
+            a.RunnerId = "r";
+            a.RecordedUtc = new DateTime(2026, 12, day, 9, 0, 0, DateTimeKind.Utc);
+            if (a.Samples.Count == 0) a.Samples.Add(new RunSample { T = 0.1f });
+            Assert.True(_store.Save(a));
         }
 
         private static OwnRunData ReadOne(OwnRunsReader r, string id)
