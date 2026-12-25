@@ -661,7 +661,7 @@ namespace ForestOverlay.Modules
         {
             const int Size = 15, CapSize = 12;
             float ww = MenuRows.ActionWidth(word, Size);
-            float cw = cap != null ? MenuRows.Width(cap, CapSize, false) + 12f : keyId != null && _keysPage != null ? _keysPage.KeyCapWidth(keyId) : 0f;
+            float cw = cap != null ? MenuRows.CapWidth(cap, CapSize) : keyId != null && _keysPage != null ? _keysPage.KeyCapWidth(keyId) : 0f;
             float gap = cw > 0f ? 10f : 0f;
             Rect r = new Rect(right - ww - gap - cw, cy - 13f, ww + gap + cw, 26f);
             bool hot = can && MenuRows.Hot(r);

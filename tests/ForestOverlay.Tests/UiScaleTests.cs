@@ -194,6 +194,12 @@ namespace ForestOverlay.Tests
             Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(10, 768f / 800f, 11), 768f / 800f));
             Assert.Equal(9, UiScale.AtLeastPx(9, 1.35f, 11));    // 12 px at 1080: unchanged
             Assert.Equal(10, UiScale.AtLeastPx(10, 1.35f, 11));
+            // the windowed menu's K (UiScale.WindowFactor): 1 at 768, 1080/768 at 1080
+            float w768 = UiScale.WindowFactor(768), w1080 = UiScale.WindowFactor(1080);
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(9, w768, 11), w768));
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(10, w768, 11), w768));
+            Assert.Equal(9, UiScale.AtLeastPx(9, w1080, 11));    // 12 px: unchanged
+            Assert.Equal(10, UiScale.AtLeastPx(10, w1080, 11));
         }
     }
 }
