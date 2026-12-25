@@ -31,6 +31,16 @@ namespace ForestOverlay.Tests
         // T-0202: a parsed file is kept between restores and each restore
         // gets a copy - no list may be shared, the text must be the same.
         [Fact]
+        public void TheCaveLampIsKeptInMemoryAndNeverWritten()
+        {
+            SavestateFile s = new SavestateFile();
+            string without = s.Write();
+            s.CaveLamp = true;
+            Assert.True(s.Copy().CaveLamp);
+            Assert.Equal(without, s.Write());
+        }
+
+        [Fact]
         public void Copy_SharesNoList_WritesTheSame()
         {
             SavestateFile s = Sample();
