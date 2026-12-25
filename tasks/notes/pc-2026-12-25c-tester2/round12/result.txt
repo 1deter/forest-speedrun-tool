@@ -1,0 +1,14 @@
+round 12, spot files that are busy or copied: 2 step(s)
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     8a   a loop with a checkpoint, dropped into the zone from above: 'end reached' in the log, then after coming back without the checkpoint | want 0, 1 or more | read [0, 1]
+pass     8b   a loop with a checkpoint, walked over a flat zone: 'end reached' in the log, then after coming back without the checkpoint | want 0, 1 or more | read [0, 1]
+pass     9a   SAVE HERE with the start's file read-only: what the page says, the spot's place | want Not saved: ..., as before | read ['Not saved:', True]
+pass     9b   SAVE HERE at the title screen: what the page says, the spot's place | want Load a game first., as before | read ['Load a game first.', True]
+pass     9c   the save loaded, RESTART: metres from the spot's old place | want under 1 | read 0
+
+round 12 at v0.24.511: 5 pass
+open     T-1383: step 1 not played, step 2 not played, step 5 not played, step 6 not played
+open     T-1422: step 1 not played, step 2 not played, step 3 not played, step 4 not played, step 7 not played
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round12-20261225-052333\log.txt

@@ -50,3 +50,15 @@ Two small faults of the tool, seen by eye, in no line of the script:
 - 7h: with the pause menu open in the replay, the game's EXIT TO WINDOWS shows through the replay's row of keys
   (`replay-pause-crop.jpg`).
 By hand or alone: `2 --alone` (1m, 4). Not played: 1, 3l, 5.
+
+### 9 `--only 3`: right
+
+This time the climb begins, alone in its launch. By eye: the arm on the rock, then standing on the meadow with no arm in the
+way. T-1063 waits for 3e by hand (a glider crash that staggers), not done: longer than a minute.
+By reading only, not played: whether step 3 also works right after step 2.
+
+### 12 `--only 8 9`: right
+
+A loop with a checkpoint: 0 ends without the checkpoint, 1 after it, dropped in from above and walked in. SAVE HERE that
+fails gives its reason and moves nothing; the read-only one also names the whole path of the file. T-1383 confirmed, with
+the last session's steps 1, 2, 5 and 6. T-1422 stays open (7a needs a save in the endgame, 3e by hand).

@@ -1,0 +1,18 @@
+round 9, what a restart puts back: 1 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     3a   RESTART on a cliff climb: on a climb, walk speed, knocked down, held, metres walked after it | want False, 6.5, False, False, above 1 | read [False, '6.5', 'False', 'False', 5.0]
+look     3b   on the climb, then after RESTART: standing, arms normal | picture climb, after-climb
+pass     3c   RESTART 0.2 s after a blast: on a climb, walk speed, knocked down, held, metres walked after it | want False, 6.5, False, False, above 1 | read [False, '6.5', 'False', 'False', 5.0]
+pass     3d   RESTART 0.7 s after a blast: on a climb, walk speed, knocked down, held, metres walked after it | want False, 6.5, False, False, above 1 | read [False, '6.5', 'False', 'False', 5.0]
+by hand  3e   a glider crash that staggers, RESTART within 0.65 s: walks normally at once and 1 s later (T-1063.md 8; a forced crash gave no stagger)
+
+round 9 at v0.24.511: 3 pass, 1 look, 1 by hand
+open     T-1385: step 1 not played, step 1i not played, step 2 not played
+open     T-1563: step 1 not played
+open     T-1090: step 2 not played
+open     T-1046: step 2 not played, step 2h not played (--alone)
+closes   T-1063 if the pictures of 3b are right and 3e is done by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round09-20261225-052159\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round09-20261225-052159\log.txt
+still to play, no other game open: python scripts/play-round.py 9 --alone (2h)
