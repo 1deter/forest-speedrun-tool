@@ -21,7 +21,8 @@ r.journey(name).
 
 More a round may hold: START = "title" (its steps begin at the title screen, no save is loaded), PRACTICE = the ids
 of the steps that need the practice file though FILES is "run" (played last, the game deployed and started again),
-SITE and BOARDS = a local website of its own (scripts/round_site.py; r.site). tests/rounds/<name>.py without a
+SITE and BOARDS = a local website of its own (scripts/round_site.py; r.site); the overlay's folder and config then
+come back whole, so a round that changes files has one, with SITE = {} if it needs no category. tests/rounds/<name>.py without a
 number is a helper of several rounds: r.shared(name).
 
 The screen gets one line per thing seen, then the tasks. Everything else (each bridge call and its reply) is in
@@ -218,9 +219,12 @@ class Round:
         """tests/rounds/<name>.py, what several rounds use."""
         return load_file(ROUNDS / (name + ".py"), "rounds_" + name)
 
-    def restart_game(self):
-        """The game closed and started again, up to the title screen (the test save's folder checked once more)."""
+    def restart_game(self, between=None):
+        """The game closed and started again, up to the title screen (the test save's folder checked once more).
+        `between()`: work on its files while it is closed (a round with a SITE puts the overlay's folder back)."""
         self.g.call("game", {"action": "close"})
+        if between:
+            between()
         self.g.call("game", {"action": "launch", "via": "exe"})
         test_save(self.g)
 

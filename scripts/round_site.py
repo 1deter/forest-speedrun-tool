@@ -5,6 +5,7 @@ A round's file may hold, beside NAME, FILES and STEPS:
     SITE = {"id": "[category] text", ...}    the categories; the site is ForestSite as built from this checkout
     BOARDS = {"id": fn(difficulty, view)}    boards answered here instead of by the site (rows no test run made)
     SPOTS = {"s-...": .foseg text}           run spots answered here (a community spot has its owner and its route on the site)
+    ONLINE = {"s-...": name}                 of SPOTS: these make the list of Practice > ONLINE
 
 `Prepared` does the whole set-up around the game, which must be closed at both ends:
   - the site on a free port with an empty data folder, no way out to the internet; a small server before it that
@@ -71,7 +72,7 @@ def with_values(text, values):
 class Before(BaseHTTPRequestHandler):
     """Before the site: BOARDS and SPOTS from here, the rest passed on."""
     protocol_version = "HTTP/1.1"
-    site, boards, spots, asked = "", {}, {}, None
+    site, boards, spots, online, asked = "", {}, {}, {}, None
 
     def go(self):
         size = int(self.headers.get("Content-Length") or 0)
@@ -83,6 +84,9 @@ class Before(BaseHTTPRequestHandler):
             code, data, heads = 200, text.encode(), [("Content-Type", "text/plain; charset=utf-8")]
         elif self.command == "GET" and re.fullmatch(r"/api/spots/[^/]+/foseg", url.path) and part[3] in self.spots:
             code, data, heads = 200, self.spots[part[3]].encode(), [("Content-Type", "text/plain; charset=utf-8")]
+        elif self.command == "GET" and url.path == "/api/spots.txt" and self.online:
+            rows = "".join("spot|%s|1|12.5|Tester|%s\nowner|%s|r-00000000000000aa\nversion|%s|1\n" % (i, n, i, i) for i, n in self.online.items())
+            code, data, heads = 200, ("forest-spots 1\n" + rows).encode(), [("Content-Type", "text/plain; charset=utf-8")]
         else:
             req = urllib.request.Request(self.site + self.path, data=body, method=self.command)
             for k, v in self.headers.items():
@@ -125,7 +129,7 @@ OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect
 class Site:
     """ForestSite with its categories. `url` is the game's; `asked` each request as "GET /path 200"."""
 
-    def __init__(self, categories, boards=None, build=True, spots=None):
+    def __init__(self, categories, boards=None, build=True, spots=None, online=None):
         self.s, self.asked = smoke(), []
         if build:
             r = subprocess.run(["dotnet", "build", str(Path(self.s.SITE) / "ForestSite.csproj"), "-c", "Release", "-v", "q", "--nologo"],
@@ -147,7 +151,8 @@ class Site:
                 raise e2e.Abort("the local site: " + why)
             for cid, text in categories.items():
                 self.category(cid, text)
-            handler = type("BeforeThis", (Before,), {"site": self.base, "boards": dict(boards or {}), "spots": dict(spots or {}), "asked": self.asked})
+            handler = type("BeforeThis", (Before,), {"site": self.base, "boards": dict(boards or {}), "spots": dict(spots or {}), "online": dict(online or {}),
+                                                      "asked": self.asked})
             self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
             self.server.daemon_threads = True
             threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -263,7 +268,7 @@ class Prepared:
 
     def __init__(self, mod, folder):
         self.folder = folder
-        self.site = Site(mod.SITE, getattr(mod, "BOARDS", None), spots=getattr(mod, "SPOTS", None))
+        self.site = Site(mod.SITE, getattr(mod, "BOARDS", None), spots=getattr(mod, "SPOTS", None), online=getattr(mod, "ONLINE", None))
         try:
             self.files = Folder(e2e.CONFIG, folder / "found")
             raw = e2e.CFG.read_bytes()   # Settings holds the copy

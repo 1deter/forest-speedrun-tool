@@ -102,9 +102,9 @@ def waits_with_state(r, f, sid, at, what, room=0.5):
            lambda v: v[0] <= f.LEVEL and v[1] <= room and v[2] == 0)
 
 
-def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None):
+def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None, start="event first-input"):
     """A spot that starts on the first input, with a start state captured there. `prepare(r)`: just before the capture;
-    `health`: what he must still have right after it."""
+    `health`: what he must still have right after it; start="manual": no wait after RESTART."""
     f, g = first(r), r.g
     x, y, z = at
     if f.holding(g):
@@ -137,9 +137,9 @@ def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, abo
     if not src.exists():
         r.stop("the capture %s was not written" % src.name)
     to = e2e.CONFIG / "savestates" / "segments" / (sid + ".fosave")
-    to.parent.mkdir(exist_ok=True)
+    to.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, to)
-    e2e.segments(r.context(), f.spot(sid, x, y + above, z, more="restore  = load" if load else ""))
+    e2e.segments(r.context(), f.spot(sid, x, y + above, z, start=start, more="restore  = load" if load else ""))
 
 
 # --- step 4: attackers in the wait, lighter and axe after a Full load -------------------------------

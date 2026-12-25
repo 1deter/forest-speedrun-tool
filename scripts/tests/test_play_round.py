@@ -414,7 +414,7 @@ class TimerGame(StandIn):
         n = int(self.options["edit.results.decimals"])
         if m:
             i = int(m.group(1))
-            return '"%s"' % ("" if "blank" in self.wrong else "%.*f" % (n, 2.3 + i) if i % 5 == 0 else ("-" if "sign0" in self.wrong else "") + "%.*f" % (n, 0) if i == 1 else "+%.*f" % (n, 1.2) if i == 6 else "")
+            return '"%s"' % ("" if "blank" in self.wrong or "blankend" in self.wrong and i == 25 else "%.*f" % (n, 2.3 + i) if i % 5 == 0 else ("-" if "sign0" in self.wrong else "") + "%.*f" % (n, 0) if i == 1 else "+%.*f" % (n, 1.2) if i == 6 else "")
         if key == "runresults _resHeadline.text":
             return '"%.*f"' % (max(n, 2), 2.31)
         if key == "runresults _result.Final":
@@ -1262,7 +1262,7 @@ class Timer(Played):
         self.assertRegex(self.verdict(text, "T-0749"), "^closes +T-0749 if the pictures")
 
     def test_round_6_sees_what_is_wrong(self):
-        for wrong, step, args in (("sign0", "4c", ["4"]), ("blank", "4b", ["4"]), ("blank", "4c", ["4"]), ("delta", "3a", ["3"]), ("sign", "3a", ["3"]), ("door", "3ca", ["3c"]), ("options", "5c", ["5"]),
+        for wrong, step, args in (("sign0", "4c", ["4"]), ("blank", "4b", ["4"]), ("blank", "4c", ["4"]), ("blankend", "4b", ["4"]), ("delta", "3a", ["3"]), ("sign", "3a", ["3"]), ("door", "3ca", ["3c"]), ("options", "5c", ["5"]),
                                   ("columns", "5ca", ["5c"]), ("kept", "7bd", ["7b"]), ("keys", "7a", ["7", "--alone"])):
             failed, text = self.failing(wrong, args=["--only"] + args)
             self.assertIn(step, failed, wrong + "\n" + text)

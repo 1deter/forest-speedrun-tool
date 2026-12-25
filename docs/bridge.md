@@ -509,7 +509,8 @@ and why (a step that failed or wasn't played, or `LEFT` in the round's file:
 what of the task no step shows). Read those and `sheet1.jpg`; every bridge call is in `log.txt`
 beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
-the game is `scripts/tests/test_play_round.py`; what can guard the feature
+the game is `scripts/tests/test_play_round.py`, and `test_rounds_dry.py` walks every
+line of rounds 8 to 14 and looks up each overlay member they name; what can guard the feature
 for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file is copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
