@@ -1,0 +1,60 @@
+round 15, Practice page: lists and empty states: 2 step(s)
+starting the round's local website ...
+starting the game ...
+pass     1a   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   practice local at 1920x1080, then its mock: 4 of 13 shared texts in place, 1 only in the mock, 6 only on the page (practice-empty-1920.txt); since the mock: key hints are white at rest (T-0936); 'No spots yet' alone (T-1410) | picture practice-empty-1920, practice-empty-1920-mock
+pass     1c   practice local at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1d   practice local at 1024x768: even gaps, straight columns, nothing crowded | picture practice-empty-1024
+pass     1e   no spots, at the title screen: NEW SPOT HERE as drawn (red, green, blue, %) | want white at 35 %, there is no place to save | read [255, 255, 255, 35]
+pass     1f   no spots, at the title screen: upright lines on the page | want one | read [567]
+look     1g   no spots, at the title screen: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key | picture empty-screen
+pass     1h   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1i   practice local at 1920x1080, then its mock: 4 of 13 shared texts in place, 1 only in the mock, 6 only on the page (practice-empty-1920.txt); since the mock: key hints are white at rest (T-0936); 'No spots yet' alone (T-1410) | picture practice-empty-1920, practice-empty-1920-mock
+pass     1j   no spots, in a game: NEW SPOT HERE as drawn (red, green, blue, %) | want white | read [255, 255, 255, 100]
+pass     1k   no spots, in a game: upright lines on the page | want one | read [567]
+look     1l   no spots, in a game: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key | picture empty-game
+by hand  1m   the empty page: every key hint is white, gold only with the mouse on it, cap and word together
+pass     5a   long names with checkpoints, TIMES at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5b   long names with checkpoints, TIMES at 1920x1080: even gaps, straight columns, nothing crowded | picture long-names-with-checkpoints,-times-1920
+FAIL     5c   long names with checkpoints, TIMES at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: SPLIT / BEST']
+look     5d   long names with checkpoints, TIMES at 1024x768: even gaps, straight columns, nothing crowded; 13 other small texts, see its .txt | picture long-names-with-checkpoints,-times-1024
+pass     5e   long names with checkpoints, TIMES: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5f   long names with checkpoints, TIMES: the word IMPORT | want nowhere | read []
+pass     5g   long names with checkpoints, EDIT at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5h   long names with checkpoints, EDIT at 1920x1080: even gaps, straight columns, nothing crowded | picture long-names-with-checkpoints,-edit-1920
+pass     5i   long names with checkpoints, EDIT at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5j   long names with checkpoints, EDIT at 1024x768: even gaps, straight columns, nothing crowded; 8 other small texts, see its .txt | picture long-names-with-checkpoints,-edit-1024
+pass     5k   long names with checkpoints, EDIT: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5l   long names with checkpoints, EDIT: the word IMPORT | want nowhere | read []
+pass     5m   a long name, TIMES at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5n   a long name, TIMES at 1920x1080: even gaps, straight columns, nothing crowded | picture a-long-name,-times-1920
+pass     5o   a long name, TIMES at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5p   a long name, TIMES at 1024x768: even gaps, straight columns, nothing crowded; 14 other small texts, see its .txt | picture a-long-name,-times-1024
+pass     5q   a long name, TIMES: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5r   a long name, TIMES: the word IMPORT | want nowhere | read []
+pass     5s   a long name, untimed, EDIT at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5t   a long name, untimed, EDIT at 1920x1080: even gaps, straight columns, nothing crowded | picture a-long-name,-untimed,-edit-1920
+pass     5u   a long name, untimed, EDIT at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5v   a long name, untimed, EDIT at 1024x768: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture a-long-name,-untimed,-edit-1024
+pass     5w   a long name, untimed, EDIT: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5x   a long name, untimed, EDIT: the word IMPORT | want nowhere | read []
+
+round 15 at v0.24.513: 22 pass, 1 FAIL, 13 look, 1 by hand
+closes   T-0936 if the pictures of 1b, 1d, 1g, 1i, 1l are right and 1m is done by hand
+closes   T-0989 if the pictures of 1b, 1d, 1g, 1i, 1l are right and 1m is done by hand
+open     T-0826: this round never shows the online page's empty lines (round 17)
+open     T-1410: step 3 not played
+closes   T-0884 if the pictures of 1b, 1d, 1g, 1i, 1l are right and 1m is done by hand
+open     T-0898: 5c FAIL
+open     T-0822: step 2 not played
+open     T-0829: step 2 not played
+open     T-0821: step 4 not played
+open     T-0985: 5c FAIL
+open     T-0988: 5c FAIL, this round never shows the online list's line (round 17)
+open     T-0942: 5c FAIL
+open     T-0927: 5c FAIL
+open     T-1049: 5c FAIL, this round never shows the first-start box at 1024x768 (round 44)
+open     T-0307: 5c FAIL, this round never shows an import: the page has no import view any more, close it as gone if no line of step 5 found the word
+PROBLEM  logs\LogOutput-2026-12-25_09-39-47.log changed and was too large to copy before
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round15-20261225-104121\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round15-20261225-104121\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round15-20261225-104121\log.txt

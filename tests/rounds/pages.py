@@ -40,12 +40,13 @@ def take(r, name, fewest=FEWEST):
     return frame
 
 
-def judge(r, name, frame, what, mock=None):
+def judge(r, name, frame, what, mock=None, fine=()):
     """One line for all that a ruler can tell; the whole list goes to <name>.txt. A key hint under the limit is a fault
-    (docs/ux.md check 50); any other small text is told by what this gives back, for the page's `look` line."""
+    (docs/ux.md check 50); any other small text is told by what this gives back, for the page's `look` line. `fine`: how the entries begin that
+    this frame has by design; its .txt still lists them."""
     (r.folder / (name + ".txt")).write_text(M.report(frame, mock), encoding="utf-8")
     faults = [kind + f for kind, found in (("cut: ", M.cut(frame)), ("over each other: ", M.overlaps(frame)),
-                                           ("a line through ", M.struck(frame)), ("too small a key hint: ", M.small(frame, True))) for f in found]
+                                           ("a line through ", M.struck(frame)), ("too small a key hint: ", M.small(frame, True))) for f in found if not (kind + f).startswith(tuple(fine))]
     r.read(what + ": texts cut, over each other, struck through, key hints under %g px" % M.SMALLEST, "none", first(faults), lambda v: v == [])
     return "; %d other small texts, see its .txt" % len(M.small(frame, False)) if M.small(frame, False) else ""
 
@@ -74,10 +75,10 @@ def says(frame, *words):
     return [w for w in words if M.words(w) not in shown]
 
 
-def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_frame.S", then=None, what=None):
+def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_frame.S", then=None, what=None, deep=()):
     """The page at each size, to its end; {size: its frames from the top}. `name`: its entry in pages.json, None for a page
     with no mock (`what` = (its name, the typed line)). `words`: two or three texts the page must show. `scroll`: the
-    module's BlockScroll, None for a page that has none. `then()`: called once the page is open, to bring it to its state."""
+    module's BlockScroll, None for a page that has none. `then()`: called once the page is open, to bring it to its state. `deep`: texts that must be somewhere on the page, scrolled to or not."""
     page, out = json.loads((MOCKS / "pages.json").read_text(encoding="utf-8"))[name] if name else {"open": what[1]}, {}
     mock = M.read(MOCKS / (name + ".tsv")) if name else None
     title = what[0] if what else page["open"][5:]
@@ -114,6 +115,9 @@ def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_fram
             r.g.run("call %s.Step %d" % (at, 9), "wait 0.4")
         else:
             r.stop("%s has no end after %d screens" % (title, SCROLLS))
+        gone = [w for w in deep if M.words(w) not in texts_of(frames)]
+        if gone:
+            r.stop("%s at %dx%d has no %s from its top to its end" % (title, size[0], size[1], ", ".join(gone)))
         out[size] = frames
     return out
 

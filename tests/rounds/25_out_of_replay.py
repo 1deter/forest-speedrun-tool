@@ -191,7 +191,7 @@ def upgrade(r):
     g.run("wait 2")
     r.read("room for 7 more rocks, all carried, over a WATCH: the most, how many", was, [top(), many(r, ROCK)], lambda v: v == was)
     said = r.said(mark)
-    r.read("the log", "'bag upgrade(s) set back', no '(refused)'", ["bag upgrade(s) set back" in said, "(refused)" in said], lambda v: v == [True, False])
+    r.read("the log", "'your own game is back' (the whole game comes back, T-2511), no '(refused)'", ["your own game is back" in said, "(refused)" in said], lambda v: v == [True, False])
     x.watch(r, NEAR)
     g.run("go " + BARE, "wait 3")
     r.read("the same with a Go out of the replay", was, [top(), many(r, ROCK)], lambda v: v == was)

@@ -12,6 +12,7 @@ WORLD, LINES, REPLAY = 0, 1, 2
 VIEWS = "debugview"
 DAY = "static:TheForestAtmosphere Instance.TimeOfDay"
 BOXES = "static:ForestOverlay.Game.CaveBlockers"
+SLAB = 10   # of 255, over the whole picture: a black slab gone from it changed 58 to 85, a still scene under 0.5 (tasks/notes/pc-2026-12-22f)
 
 
 def lib(r):
@@ -59,6 +60,19 @@ def grey(r, name):
     w, h = im.size
     small = im.crop((w // 5, h // 4, w * 4 // 5, h * 3 // 4)).resize((1, 1), Image.BOX)
     return small.getpixel((0, 0))
+
+
+def changed(r, one, two):
+    """The mean difference of two pictures' pixels, 0 to 255."""
+    try:
+        from PIL import Image, ImageChops, ImageStat
+    except ImportError:
+        return r.stop("Pillow is not installed: no picture can be measured") or 0
+    try:
+        a, b = (Image.open(r.folder / (n + ".png")).convert("L") for n in (one, two))
+        return round(ImageStat.Stat(ImageChops.difference(a, b)).mean[0], 1)
+    except (OSError, ValueError) as e:
+        return r.stop("the pictures %s and %s can't be compared: %s" % (one, two, e)) or 0
 
 
 # --- moving and seeing --------------------------------------------------------------------------------
@@ -240,19 +254,31 @@ def black_boxes(r):
     r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 3")
     r.read("on the cave's floor, Hide black boxes on: boxes hidden", "1 or more", count(), lambda v: v > 0)
     r.g.run("call %s false" % path(r, "SetHidden", "caveblockers"), "wait 1")
-    # noclip 14 m up is outside the cave for the game, which takes the boxes away: the freecam leaves him inside
-    floor = p.here(r)
+    # noclip out of the cave is outside it for the game, which takes the boxes away: the freecam leaves him inside. From
+    # inside the cave's rock hides them, from right above the hill does: the first place of these whose picture changes.
+    x, y, z = p.here(r)
     r.shared("19_in_the_world").fly(r)
-    r.g.run("call %s %.1f,%.1f,%.1f 35 0" % ((path(r, "_freeCam.Place"), floor[0], floor[1] + 14, floor[2])), "wait 1")
-    if r.g.get(p.ME, "IsInCaves") != "True" or r.g.run("inspect Cave_Blockers", errors_ok=True)[0].error:
-        r.stop("the cave's black boxes are gone with the freecam 14 m up")
-    r.shot("boxes")
-    r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 3")
-    r.read("in a cave, Hide black boxes on: boxes hidden", "1 or more", count(), lambda v: v > 0)
-    r.look("the freecam 14 m above the cave's floor: with the black boxes, then without", "boxes", r.shot("boxes-hidden"))
-    r.g.run("call %s false" % path(r, "SetHidden", "caveblockers"), "wait 1")
-    r.read("off again: boxes hidden", "0", count(), lambda v: v == 0)
-    r.look("as at first", "boxes", r.shot("boxes-back"))
+    seen = {}
+    for name, pose in (("under", (x, y - 15, z, -60, 0)), ("deep", (x, y - 40, z, -60, 0)), ("west", (x - 40, y - 10, z, -10, 90)), ("east", (x + 40, y - 10, z, -10, 270)),
+                       ("south", (x, y - 10, z - 40, -10, 0)), ("north", (x, y - 10, z + 40, -10, 180))):
+        r.g.run("call %s %.1f,%.1f,%.1f %d %d" % ((path(r, "_freeCam.Place"),) + pose), "wait 1")
+        if r.g.get(p.ME, "IsInCaves") != "True" or r.g.run("inspect Cave_Blockers", errors_ok=True)[0].error:
+            r.stop("the cave's black boxes are gone with the freecam outside its rock")
+        with_them = r.shot("boxes-" + name)
+        r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 2")
+        n, without = count(), r.shot("boxes-%s-hidden" % name)
+        r.g.run("call %s false" % path(r, "SetHidden", "caveblockers"), "wait 1")
+        seen[name] = changed(r, with_them, without)
+        print(name, pose, "hidden:", n, "changed:", seen[name])
+        if seen[name] >= SLAB:
+            break
+    if seen[name] < SLAB:
+        return r.stop("no black box is in the picture from any of the places tried (mean change of a pixel: %s), so nothing is shown" % seen)
+    r.read("the freecam outside the cave's rock (%s), Hide black boxes on: boxes hidden, mean change of a pixel" % name, "1 or more, %d or more of 255" % SLAB, [n, seen[name]], lambda v: v[0] > 0 and v[1] >= SLAB)
+    r.look("there: black slabs, then the cave's rock without them", with_them, without)
+    back = r.shot("boxes-back")
+    r.read("off again: boxes hidden, mean change against the first picture", "0, under %d" % (SLAB // 2), [count(), changed(r, with_them, back)], lambda v: v[0] == 0 and v[1] < SLAB / 2)
+    r.look("off again: the slabs are back", with_them, back)
     r.by_hand("the same at the labs: noclip through a wall of the endgame's lab, Views > WORLD > Hide black boxes on and off")
 
 
@@ -268,6 +294,11 @@ def run_lines(r):
     shown = m.texts_of(got[m.BIG])
     r.read("RUN LINES: which of the mock's rows are missing", "none", [w for w in ("WIDTH", "OPACITY", "BEHIND SCENERY", "LIVE LINE", "KEEP AFTER FINISH", "KEEP AFTER FAIL", "COLOUR", "NEXT SECONDS ONLY",
                                                                                  "GHOST", "CHECKPOINTS", "BEST", "LAST", "BEST SEGMENTS", "PREVIEW") if w not in shown], lambda v: v == [])
+    page(r, LINES)
+    r.set("practicerun", "_lineBySpeedCfg.Value", "true")
+    r.g.run("wait 0.5")
+    r.look("the Colour row on BY SPEED: a short bar with the speed's colours left of its words (none on ONE)", r.shot("lines-by-speed"))
+    closed(r)
 
 
 def live_line(r):

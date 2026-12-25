@@ -173,7 +173,7 @@ def select_all(r):
     ctrl(r, A)
     r.look("the search over the spots, 'nm' typed, Ctrl+A: the letters stand on a lit field", r.shot("search-selected"))
     press(r, BACK)
-    r.read("the search over the spots: typed, after Ctrl+A and Backspace", "nm, empty", [before, get(r, "practice", "_filter")], lambda v: v[0].lower() == "nm" and v[1] == "")
+    r.read("the search over the spots: typed, after Ctrl+A and Backspace its letters", "nm, 0", [before, get(r, "practice", "_filter.Length")], lambda v: v[0].lower() == "nm" and v[1] == "0")
     r.g.run("set %s false" % path(r, "practice", "_finding"), "wait 0.2")
     # the remaps' filter
     adding(r)

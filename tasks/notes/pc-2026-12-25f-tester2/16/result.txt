@@ -1,0 +1,29 @@
+waiting: a round of tester-2 is still played
+round 16, Practice page: one spot's TIMES and EDIT: 1 step(s)
+starting the round's local website ...
+starting the game, loading slot 5 ...
+pass     1a   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   practice local at 1920x1080, then its mock: 12 of 31 shared texts in place, 56 only in the mock, 50 only on the page (practice-times-1920.txt); since the mock: the names, times and groups are the test's own | picture practice-times-1920, practice-times-1920-mock
+FAIL     1c   practice local at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: SPLIT / BEST']
+look     1d   practice local at 1024x768: even gaps, straight columns, nothing crowded; 12 other small texts, see its .txt | picture practice-times-1024
+pass     1e   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1f   practice local at 1920x1080, then its mock: 13 of 42 shared texts in place, 28 only in the mock, 42 only on the page (practice-edit-1920.txt); since the mock: the names and places are the test's own | picture practice-edit-1920, practice-edit-1920-mock
+pass     1g   practice local at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1h   practice local at 1024x768: even gaps, straight columns, nothing crowded; 7 other small texts, see its .txt | picture practice-edit-1024
+pass     1i   EDIT scrolled to row 4, another spot picked: its first row | want 0 | read 0
+
+round 16 at v0.24.513: 4 pass, 1 FAIL, 4 look
+open     T-0762: 1c FAIL
+open     T-0896: 1c FAIL
+open     T-0825: 1c FAIL
+open     T-0828: step 2 not played
+open     T-0925: step 2 not played
+open     T-0843: step 3 not played
+open     T-0844: step 3 not played
+open     T-0840: step 3 not played
+open     T-1345: step 4 not played
+open     T-0915: step 4 not played
+open     T-0848: step 5 not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round16-20261225-104352\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round16-20261225-104352\log.txt
+still to play, no other game open: python scripts/play-round.py 16 --alone (5)

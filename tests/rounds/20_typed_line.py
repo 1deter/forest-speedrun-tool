@@ -12,7 +12,7 @@ SITE = {}
 SPOT = "e2e-r20-spot"
 VIEWS = "debugview"
 FILE = e2e.CONFIG / "commands.txt"
-SCAN = {"F1": "3b", "F2": "3c", "F3": "3d", "F4": "3e", "F5": "3f", "F6": "40", "F7": "41", "F8": "42", "F9": "43", "F10": "44", "F11": "57", "F12": "58"}
+SCAN = {"F1": "3b", "F2": "3c", "F3": "3d", "F4": "3e", "F5": "3f", "F6": "40", "F7": "41", "F8": "42", "F9": "43", "F10": "44", "F11": "57", "F12": "58", "-": "0c", "=": "0d"}   # the last two for a game that has every F key
 SLASH, ESC, SHIFT, ENTER, LEFT, HOME, DELETE, BACK = "35", "01", "2a", "1c", "E04B", "E047", "E053", "0e"
 LETTERS = {"w": "11", "a": "1e", "s": "1f", "d": "20", "e": "12", "i": "17", "b": "30"}
 AXES = ("Horizontal", "Vertical")
@@ -67,7 +67,12 @@ def look(r):
             if name == "line-list":
                 r.g.run(*["call %s true" % l.path(r, "_s.Wheel")] * 3 + ["wait 0.2"])
             frame = m.take(r, tag, 3)
-            tiny = m.judge(r, tag, frame, here)
+            # by design: the caret stands before the grey rest, a long text runs out at the left
+            fine = ["a line through " + x for x in [l.state(r)["ghost"]] if x] + (["cut: " + long[:30]] if text == long else [])
+            tiny = m.judge(r, tag, frame, here, fine=fine)
+            if text == long:
+                ends = [round(t.clip[0] + t.clip[2] - t.ink[0] - t.ink[2], 1) for t, _ in frame.texts() if t.text.startswith(long[:30])]
+                r.read("%s: px from the end of the text to the field's right edge" % here, "0 or more, one text", ends, lambda v: len(v) == 1 and v[0] > -1.5)
             if (w, h) == m.BIG and name != "line-long":
                 m.with_mock(r, name, tag, frame, here, tiny)
             elif name in ("line-list", "line-long"):
@@ -91,7 +96,7 @@ def switches(r):
     s = l.state(r)
     r.read("`noc`: the grey rest", "lip", s["ghost"], lambda v: v == "lip")
     l.close(r)
-    flags = {"noclip": (VIEWS, "NoclipOn"), "freecam": (VIEWS, "_freeCamOn"), "fullbright": (VIEWS, "_brightOn"), "god": ("deaths", "GodMode"),
+    flags = {"noclip": (VIEWS, "NoclipOn"), "freecam": (VIEWS, "_freeCamOn"), "fullbright": (VIEWS, "_brightOn"), "god": ("deathtools", "GodMode"),
              "show colliders": (VIEWS, "_draw.ShowColliders"), "show triggers": (VIEWS, "_draw.ShowTriggers")}
     r.option("game.godmode", "off")
     for text, (module, field) in flags.items():
@@ -119,9 +124,12 @@ def places(r):
     said = l.do(r, "restart", wait=1.5)
     r.read("`restart` from 9 m away: metres from the spot", "under 1", round(x.flat(x.here(r), (f.X, 0, f.Z)), 1) if said else "", lambda v: v < 1)
     a = x.here(r)
-    l.do(r, "goto ~ ~20 ~", wait=0.2)
-    b = x.here(r)
-    r.read("`goto ~ ~20 ~`: metres to the side, up", "0, about 20", [round(x.flat(a, b), 1), round(b[1] - a[1], 1)], lambda v: v[0] < 0.5 and 15 < v[1] < 20.5)
+    l.open_line(r)
+    l.put(r, "goto ~ ~20 ~")
+    at = r.g.run("call %s true" % l.path(r, "Enter"), "wait 0.1", "get player Transform.position")[-1]   # in one go: he falls at once
+    b = e2e.parse_vec(at.lines[0]) if at.lines else None
+    r.read("`goto ~ ~20 ~`: metres to the side, up", "0, about 20", [round(x.flat(a, b), 1), round(b[1] - a[1], 1)] if b else None, lambda v: v[0] < 0.5 and 15 < v[1] < 20.5)
+    l.close(r)
     r.g.run("wait 3")
     cave = lambda: r.g.get(x.ME, "IsInCaves")
     for text, at in (("goto cave 4", (-117.11, 0, 1496.41)), ("goto %d %d %d" % (f.X, y + 1, f.Z), (int(f.X), 0, int(f.Z)))):
@@ -141,7 +149,7 @@ def settings(r):
     r.read("`set `: settings in the list, those there twice", "over 40, none", [len(names), twice], lambda v: v[0] > 40 and v[1] == [])
     r.option("game.godmode", "off")
     l.answers(r, ("set god mode on", "GOD MODE OFF > ON"))
-    r.read("God mode after it", "True", get(r, "deaths", "GodMode"), lambda v: v == "True")
+    r.read("God mode after it", "True", get(r, "deathtools", "GodMode"), lambda v: v == "True")
     r.option("edit.timer.backdrop", 40)
     s = l.shows(r, "set timer backdrop ")
     r.read("`set timer backdrop `: what stands at the right", "NOW 40%, 0 to 100", s["right"], lambda v: "NOW 40%" in v and "0 to 100" in v)
@@ -171,15 +179,15 @@ def opens(r):
     r.look("`open edit hud`: Edit HUD", r.shot("open-edit-hud"))
     r.g.run("tab close", "wait 0.5")
     r.option("game.godmode", "off")
-    l.answers(r, ("set timer backdrop 50; god on", "GOD ON"))
+    l.answers(r, ("set timer backdrop 50; god on", "GOD MODE ON"))
     for text in ("open settings; god off", "goto ~ ~1 ~; god on"):
         for start in ("the game", "the open menu"):
             r.option("game.godmode", "on" if "off" in text else "off")
             r.g.run("tab close", "wait 0.4", *(["tab practice", "wait 0.5"] if start == "the open menu" else []))
             l.do(r, text, wait=0.8)
-            want = "GOD OFF" if "off" in text else "GOD ON"
-            r.read("`%s` from %s: God mode, the notices" % (text, start), "%s in a notice and so" % want, [get(r, "deaths", "GodMode"), r.shared("files").notices(r)],
-                   lambda v, want=want: v[0] == str(want.endswith("ON")) and any(want.split()[0] in n for n in v[1]))
+            want = "GOD MODE OFF" if "off" in text else "GOD MODE ON"
+            r.read("`%s` from %s: God mode, the notices" % (text, start), "%s in a notice and so" % want, [get(r, "deathtools", "GodMode"), r.shared("files").notices(r)],
+                   lambda v, want=want: v[0] == str(want.endswith("ON")) and any(want in n.upper() for n in v[1]))
     r.g.run("tab close", "wait 0.4")
     r.read("`god on; nosuch 5; god off`: the answer", "refused before any of it runs", l.do(r, "god on; nosuch 5; god off"), lambda v: v.startswith("not run") and "nosuch" in v)
 
@@ -201,12 +209,13 @@ def features(r):
 # --- help, bind, alias (T-1442.md) -----------------------------------------------------------------------
 
 
-def free_key(r):
-    """An F key that nothing uses, as the list of `bind ` offers it."""
+def free_key(r, pressed=False):
+    """A key that nothing uses, as the list of `bind ` offers it: an F key, F13 to F15 too, which no keyboard needs to have.
+    `pressed`: one that a step presses for real, so one of SCAN."""
     offered = [t for t, _ in line(r).listed(r, "bind ")]
-    key = next((t for t in offered if t.upper() in SCAN), None)
+    key = next((t for t in offered if t.upper() in SCAN or not pressed and re.match(r"F\d+$", t)), None)
     if key is None:
-        return r.stop("`bind ` offers no F key: %s" % offered[:8]) or "F9"
+        return r.stop("`bind ` offers no key for this: %s" % offered[:12]) or "F9"
     return key
 
 
@@ -249,7 +258,9 @@ def binds(r):
     at = "%s BOUND, open settings" % key.upper()
     l.answers(r, ("bind %s open settings" % key, at), ("bind shift+%s set god mode on; open views" % key, "%s BOUND, set god mode on; open views" % key.upper()))
     r.read("commands.txt: its bind lines", "both", [x for x in text_of(r) if x.startswith("bind")], lambda v: len(v) == 2)
-    pages(r).beside(r, None, ("COMMANDS",), sizes=(pages(r).BIG,), scroll=None, what=("Settings, Keys with two lines on keys", "open settings keys"))
+    got = pages(r).beside(r, None, ("RESET ALL KEYS",), sizes=(pages(r).BIG,), deep=("COMMANDS",), what=("Settings, Keys with two lines on keys", "open settings keys"))
+    shown = pages(r).texts_of(got.get(pages(r).BIG, []))
+    r.read("under COMMANDS on that page: the two lines", "both", [[t for t in shown if t.startswith(w)] for w in ("OPEN SETTINGS", "SET GOD MODE ON")] if shown else None, lambda v: [] not in v)
     r.g.run("tab close", "wait 0.4")
     recent = [info for t, info in l.listed(r, "", 6) if t == "open settings"]
     l.do(r, "open settings", wait=0.8)
@@ -418,7 +429,7 @@ def bound_keys(r):
     """T-1442.md 3 to 6: the keys themselves."""
     l, x = line(r), lib(r)
     on_ground(r)
-    name = free_key(r)
+    name = free_key(r, pressed=True)
     code = SCAN[name.upper()]
     r.undo('call %s "unbind %s" true' % (l.path(r, "Execute"), name), 'call %s "unbind shift+%s" true' % (l.path(r, "Execute"), name))
     r.option("game.godmode", "off")
@@ -426,7 +437,7 @@ def bound_keys(r):
     l.do(r, "bind shift+%s set god mode on; open views" % name)
     window = lambda: get(r, "mainwindow", "PanelOpen")
     key(r, code, wait=1)
-    r.read("%s pressed: the menu, God mode" % name, "open, False", [window(), get(r, "deaths", "GodMode")], lambda v: v == ["True", "False"])
+    r.read("%s pressed: the menu, God mode" % name, "open, False", [window(), get(r, "deathtools", "GodMode")], lambda v: v == ["True", "False"])
     r.shot("key-alone")
     r.g.run("tab close", "tab practice", "wait 0.6")
     shown = r.shot("key-over-before")
@@ -439,7 +450,7 @@ def bound_keys(r):
     r.real("key", 0, code, 0.1)
     hold.join()
     r.g.run("wait 1")
-    r.read("SHIFT + %s: the menu, God mode" % name, "open, True", [window(), get(r, "deaths", "GodMode")], lambda v: v == ["True", "True"])
+    r.read("SHIFT + %s: the menu, God mode" % name, "open, True", [window(), get(r, "deathtools", "GodMode")], lambda v: v == ["True", "True"])
     r.look("%s: Settings; with SHIFT: Views" % name, "key-alone", r.shot("key-shift"))
     r.g.run("tab close", "wait 0.5")
     sid = "e2e-r20-run"
