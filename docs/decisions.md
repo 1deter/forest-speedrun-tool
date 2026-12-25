@@ -4560,6 +4560,15 @@ The thread's own calls where the mock left it open, his to change:
   takes no count, and its time command moves the light only. `time` sets the
   clock (morning 8, evening 17, night 22), and no day is counted for it.
 - `speed` is until the pause menu or the inventory closes: the game sets 1.
+  **Any load ends it too, and `cavelight`'s lamp** (T-2517, thread's call on
+  the coordinator's question, 2026-12-25; the author's to change): a Full load
+  always did, a Quick load and a Keep loaded restart kept both, so a restarted
+  spot was timed at double speed without a word. A loaded state is the game as
+  captured. `god` and the tool's own switches stay, as they are settings. Cost:
+  slow motion over many restarts is typed again each time. After a replay the
+  lamp hangs there again if it did before WATCH, wherever the player's own bag
+  comes back (not after a restart or a savestate that loaded its own state);
+  the speed is 1, as after any replay.
 - All of it goes with OVERLAY FEATURES' GAME tick, as `god` does.
 - A named command is letters and digits and cannot take one of ours' names;
   naming it again replaces it. Both kinds are kept in

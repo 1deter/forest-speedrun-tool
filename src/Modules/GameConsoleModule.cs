@@ -50,6 +50,15 @@ namespace ForestOverlay.Modules
 
         public override void FeatureTurnedOff(Feature f) { if (f == Feature) _game.Close(); }   // the lamp with it
 
+        /// The lamp again after a replay (T-2517): it hung on the player before WATCH.
+        public void LampAgain()
+        {
+            string said;
+            if (_game == null || GameConsole.LampOn() || !Host.FeatureShown(Feature) || !_game.Has("cavelight")) return;
+            if (!_game.Run("cavelight", "on", out said)) Ctx.Log.LogWarning("Game console: the cavelight lamp not back after the replay - " + said + ".");
+            else Ctx.Log.LogInfo("Game console: the cavelight lamp is back after the replay.");
+        }
+
         // --- the game's -----------------------------------------------------------------------
 
         private void Offer(string row)
