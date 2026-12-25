@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.515 - 2026-12-25
+
+- Fixed: A start with carried logs now has them on your shoulder after a restart from swimming and with a Full load.
+- Fixed: Settings > KEYS: at the end of the list the last keys keep their title.
+- Fixed: Small screens: no list in Settings ends on a title alone, and Practice > TIMES shows the names of your splits. Known: at 1024x768 long names are cut to a few letters.
+- Fixed: Views > RUN LINES: in the preview, a mark's name no longer lies over the figure.
+
 ## v0.24.514 - 2026-12-25
 
 - Fixed: Watching a replay no longer costs you anything of your own: armour, suit, rebreather, clothes, weapon upgrades, quick slots, carried logs and battery are back when you leave it. WATCH takes about half a second longer to start.
