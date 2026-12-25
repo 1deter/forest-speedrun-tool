@@ -10,7 +10,7 @@ using UnityEngine;
 namespace ForestOverlay.Core
 {
     // ------------------------------------------------------------------
-    // What one frame of the overlay draws, in screen pixels (T-2201): every
+    // What one frame of the overlay draws, in screen pixels (T-2553): every
     // text with its field, its letters, its size and colour, and every flat
     // fill and frame. scripts/page_measure.py finds cut text, overlaps and
     // uneven gaps in it and compares it with the mock. Dev build only.
@@ -28,6 +28,8 @@ namespace ForestOverlay.Core
         private static Harmony _harmony;
         private static int _frame;
         private static int _count;
+        private static bool _window;            // inside the menu's GUI.Window: its scale can be 1 as the HUD's (768 high)
+        private static FieldInfo _covers;       // MainWindowModule._fullscreenNow: the menu fills the screen, opaque
         private static readonly StringBuilder Rows = new StringBuilder();
         private static readonly GUIContent One = new GUIContent();
         private static PropertyInfo _visible;   // UnityEngine.GUIClip.visibleRect, internal
@@ -39,11 +41,17 @@ namespace ForestOverlay.Core
             Rows.Length = 0;
             _count = 0;
             _frame = 0;
+            _window = false;
+            Type menu = typeof(ForestOverlay.Modules.MainWindowModule);
+            _covers = AccessTools.Field(menu, "_fullscreenNow");
+            MethodInfo contents = AccessTools.Method(menu, "DrawContentsWatched");
             Type clip = typeof(GUI).Assembly.GetType("UnityEngine.GUIClip");
             _visible = clip != null ? clip.GetProperty("visibleRect", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
             _harmony = new Harmony(OverlayPlugin.PluginGuid + ".textprobe");
             Type r = typeof(Rect), s = typeof(string), c = typeof(GUIContent), g = typeof(GUIStyle);
             int n = 0;
+            if (contents == null || _covers == null) { Rows.Append("error\tthe menu's window is not where it was\n"); return 0; }
+            _harmony.Patch(contents, Own("WindowPrefix"), null, null, Own("WindowDone"), null);
             n += Patch(typeof(WinPx), "Label", "TextPrefix", r, s, g);
             n += Patch(typeof(WinPx), "Label", "TextPrefix", r, c, g);
             n += Patch(typeof(WinPx), "Button", "TextPrefix", r, s, g);
@@ -80,9 +88,25 @@ namespace ForestOverlay.Core
         {
             MethodInfo m = type.GetMethod(method, BindingFlags.Static | BindingFlags.Public, null, args, null);
             if (m == null) return 0;
-            _harmony.Patch(m, new HarmonyMethod(typeof(TextProbe).GetMethod(prefix, BindingFlags.Static | BindingFlags.NonPublic)));
+            _harmony.Patch(m, Own(prefix));
             return 1;
         }
+
+        private static HarmonyMethod Own(string name) { return new HarmonyMethod(typeof(TextProbe).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)); }
+
+        /// The menu over the whole screen is opaque, its ground no fill of ours: a "cover" row says that what came before
+        /// it (the HUD) can't be seen.
+        private static void WindowPrefix(object __instance)
+        {
+            _window = true;
+            try
+            {
+                if (Taking() && (bool)_covers.GetValue(__instance)) Row("cover", new Rect(0f, 0f, Screen.width, Screen.height), new Rect(0f, 0f, Screen.width, Screen.height), 0f, "---", Color.black, "");
+            }
+            catch (Exception e) { Failed(e); }
+        }
+
+        private static void WindowDone() { _window = false; }   // a finalizer: also when the menu threw
 
         private static bool Taking()
         {
@@ -111,7 +135,7 @@ namespace ForestOverlay.Core
                 GUIContent c = what as GUIContent;
                 if (c == null) { One.text = what as string ?? ""; c = One; }
                 if (string.IsNullOrEmpty(c.text)) return;
-                float k = WinPx.K == 1f ? GUI.matrix.m00 : WinPx.K;
+                float k = Hud ? GUI.matrix.m00 : WinPx.K;
                 RectOffset p = s.padding;
                 float room = r.width - p.left - p.right, high = r.height - p.top - p.bottom;
                 Vector2 size = WinPx.CalcSize(s, c);
@@ -141,12 +165,15 @@ namespace ForestOverlay.Core
             Rows.Append("error\t").Append(TextInk.OneLine(e.Message)).Append('\n');
         }
 
+        /// Outside the window at scale 1: drawn through the HUD's matrix, in no group.
+        private static bool Hud { get { return !_window && WinPx.K == 1f; } }
+
         /// A rect as it is handed to WinPx, on the screen: units in the window, the HUD's own under its matrix.
-        private static Rect Px(Rect r) { return Screened(WinPx.K == 1f ? r : new Rect(r.x * WinPx.K, r.y * WinPx.K, r.width * WinPx.K, r.height * WinPx.K)); }
+        private static Rect Px(Rect r) { return Screened(Hud ? r : new Rect(r.x * WinPx.K, r.y * WinPx.K, r.width * WinPx.K, r.height * WinPx.K)); }
 
         private static Rect Screened(Rect r)
         {
-            if (WinPx.K == 1f)   // the HUD: no group, a scale and a shift
+            if (Hud)   // no group, a scale and a shift
             {
                 Matrix4x4 m = GUI.matrix;
                 return new Rect(r.x * m.m00 + m.m03, r.y * m.m11 + m.m13, r.width * m.m00, r.height * m.m11);
@@ -158,7 +185,7 @@ namespace ForestOverlay.Core
         private static void Row(string kind, Rect field, Rect ink, float size, string how, Color c, string text)
         {
             _count++;
-            Rect clip = _visible != null && WinPx.K != 1f ? Screened((Rect)_visible.GetValue(null, null)) : new Rect(0f, 0f, Screen.width, Screen.height);
+            Rect clip = _visible != null && !Hud ? Screened((Rect)_visible.GetValue(null, null)) : new Rect(0f, 0f, Screen.width, Screen.height);
             Rows.Append(kind);
             Add(field); Add(ink); Add(clip);
             Rows.Append('\t').Append(N(size)).Append('\t').Append(how);

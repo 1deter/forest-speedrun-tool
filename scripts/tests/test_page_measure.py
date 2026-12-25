@@ -37,6 +37,19 @@ class Measure(unittest.TestCase):
         self.assertEqual(M.overlaps(frame(a, a.replace("1\tone", "0.01\ttwo"), a)), [], "unseen, and the same text drawn twice")
         self.assertEqual(M.overlaps(frame(a, row("scrolled away", 10, 10, 50, clip=(500, 500, 50, 50)))), [])
 
+    def test_what_is_drawn_over_a_text_hides_it(self):
+        band = [row("", 0, 10, 400, 21, kind="fill"), row("FEATURES", 10, 8, 90)]
+        under = frame(row("Show the timer", 10, 8, 120), *band)
+        self.assertEqual(([r.text for r, _ in under.texts()], M.overlaps(under)), (["Show the timer", "FEATURES"], []), "2 px stand above the band")
+        ground = row("", 0, 0, 400, 10, kind="fill")
+        self.assertEqual([r.text for r, _ in frame(row("Show the timer", 10, 8, 120, 20), ground, *band).texts()], ["FEATURES"])
+        self.assertEqual(M.overlaps(frame(*band, row("Show the timer", 10, 8, 120))), ["FEATURES / Show the timer"], "drawn after it")
+        see_through = row("", 0, 10, 400, 21, kind="fill", alpha=0.5)
+        self.assertEqual(len(M.overlaps(frame(row("Show the timer", 10, 8, 120), see_through, band[1]))), 1)
+        hud = [row("0:12.3", 10, 8, 60), row("", 0, 20, 300, 1, kind="fill")]
+        menu = frame(*hud, row("", 0, 0, 1920, 1080, kind="cover"), row("FOREST OVERLAY", 10, 8, 120))
+        self.assertEqual(([r.text for r, _ in menu.texts()], M.overlaps(menu), M.struck(menu)), (["FOREST OVERLAY"], [], []))
+
     def test_struck_small_crooked_lines(self):
         label = row("label", 10, 10, 50)
         self.assertEqual(M.struck(frame(label, row("", 40, 21, 200, 1, kind="fill"))), ["label"])

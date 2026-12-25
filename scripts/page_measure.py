@@ -1,4 +1,4 @@
-"""What can be measured on a page of the overlay (T-2201), from the frame Core/TextProbe wrote down (Dev build): text cut
+"""What can be measured on a page of the overlay (T-2553), from the frame Core/TextProbe wrote down (Dev build): text cut
 off, over other text or off the screen, edges that nearly line up, and how far each text stands from its place in the
 mock (scripts/mock-pages.js). What it can't tell - does the page look right - stays for an eye.
 
@@ -11,6 +11,7 @@ import sys
 Row = collections.namedtuple("Row", "kind field ink clip size wraps clips anchor color alpha text")
 NEAR = 2.0          # px at 1080p: as good as in place (T-0880's own limit)
 SMALLEST = 11.0     # px, docs/ux.md check 50
+OPAQUE = 0.95
 SEEN = 0.05         # fainter than this is not on the screen
 
 
@@ -21,24 +22,34 @@ class Frame:
         if head[0] != "screen":
             raise ValueError("not a frame of Core/TextProbe")
         self.w, self.h, self.rows, self.errors = float(head[1]), float(head[2]), [], []
+        self._texts = None
         for line in lines[1:]:
             v = line.split("\t")
             if v[0] == "error":
                 self.errors.append(v[1])
+            elif v[0] == "cover":   # the menu fills the screen: the HUD behind it can't be seen
+                self.rows = []
             elif len(v) == 20:
                 n = [float(x) for x in v[1:14]]
                 self.rows.append(Row(v[0], n[0:4], n[4:8], n[8:12], n[12], v[14][0] == "w", v[14][1] == "c", v[14][2],
                                      tuple(float(x) for x in v[15:18]), float(v[18]), v[19]))
 
     def texts(self):
-        """What shows: (row, the part of its letters inside its clip)."""
-        out = []
-        for r in self.rows:
-            if r.kind in ("text", "field") and r.alpha > SEEN and r.text.strip():
-                part = cross(r.ink, cross(r.clip, (0, 0, self.w, self.h)))
-                if part:
-                    out.append((r, part))
-        return out
+        """What shows: (row, the part of its letters inside its clip that nothing drawn later covers)."""
+        if self._texts is None:
+            self._texts, over = [], []   # over: the opaque grounds drawn after the row, found from the last row up
+            for r in reversed(self.rows):
+                if r.kind == "fill" and r.alpha >= OPAQUE and min(r.ink[2:]) > 4:
+                    ground = cross(r.ink, r.clip)
+                    over += [ground] if ground else []
+                elif r.kind in ("text", "field") and r.alpha > SEEN and r.text.strip():
+                    part = cross(r.ink, cross(r.clip, (0, 0, self.w, self.h)))
+                    for ground in over + over[::-1]:   # both ways: a stuck band and its ground cover a row between them
+                        part = part and less(part, ground)
+                    if part:
+                        self._texts.append((r, part))
+            self._texts.reverse()
+        return self._texts
 
 
 def cross(a, b):
@@ -48,6 +59,21 @@ def cross(a, b):
     x, y = max(a[0], b[0]), max(a[1], b[1])
     w, h = min(a[0] + a[2], b[0] + b[2]) - x, min(a[1] + a[3], b[1] + b[3]) - y
     return (x, y, w, h) if w > 0 and h > 0 else None
+
+
+def less(part, ground):
+    """The part without what the ground covers of it, when it covers it from side to side; None = all of it."""
+    x, y, w, h = part
+    if ground[0] > x + 0.5 or ground[0] + ground[2] < x + w - 0.5:
+        return part
+    top, bottom, end = y, y + h, ground[1] + ground[3]
+    if ground[1] >= bottom or end <= top:
+        return part
+    if ground[1] - top > bottom - end:   # the larger piece left, above it or under it
+        bottom = ground[1]
+    else:
+        top = end
+    return (x, top, w, bottom - top) if bottom - top > 0.5 else None
 
 
 def short(text):

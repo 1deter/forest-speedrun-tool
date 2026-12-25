@@ -92,20 +92,44 @@ class YesMan(E.Game):
 
 
 class Pages(YesMan):
-    """Round 53's game: each page draws its mock's own frame, `change` made to it (None: nothing is written)."""
+    """Round 53's game: each page draws its mock's own frame, `change` made to it (None: nothing is written), smaller in a
+    smaller window, the HUD drawn before the menu; it is two screens long: scrolled, a band is stuck over its first row."""
 
     def __init__(self, folder, change):
         super().__init__(folder)
-        self.change, self.page = change, ""
+        self.change, self.page, self.size, self.row = change, "", (1920, 1080), 0
+
+    def frame(self):
+        head, *rows = (P.ROUNDS / "mocks" / (self.page + ".tsv")).read_text(encoding="utf-8").rstrip("\n").split("\n")
+        k = (self.size[0] / 1920, self.size[1] / 1080)
+        out = []
+        for one in rows:
+            v = one.split("\t")
+            out.append("\t".join([v[0]] + ["%.1f" % (float(n) * k[i % 2]) for i, n in enumerate(v[1:13])] + v[13:]))
+        line = lambda kind, x, y, w, h, text: "\t".join([kind] + [str(n) for n in (x, y, w, h) * 2 + (0, 0) + self.size] + ["16", "--l", "255", "255", "255", "1", text])
+        first = [line("text", 96, 50, 200, 22, "Speed 12.0"), line("cover", 0, 0, *self.size, "")]
+        if self.row:
+            first += [line("text", 100, 250, 200, 22, "A row left under"), line("fill", 96, 248, 600, 26, ""), line("text", 100, 250, 90, 22, "STUCK BAND")]
+            out = [o for o in out if not 230 * k[1] < float(o.split("\t")[6]) < 290]
+        return "\n".join(["\t".join(["screen", *map(str, self.size), "clip"]), *first, *out, ""])
 
     def answer(self, cmd):
         m = re.search(r'Type "open (\w+) (\w+)"', cmd)
         if m:
             self.page = "-".join(m.groups())
+        m = re.search(r"SetResolution (\d+) (\d+)", cmd)
+        if m:
+            self.size = (int(m.group(1)), int(m.group(2)))
+        m = re.search(r"_frame\.S\.Step (-?\d+)", cmd)
+        if m:
+            self.row = max(0, min(9, self.row + int(m.group(1))))
+        if cmd.startswith("get static:UnityEngine.Screen "):
+            return ["x = %s  (T)" % {"width": self.size[0], "height": self.size[1]}.get(cmd.split()[-1], "False")]
+        if cmd.endswith("_frame.S.First") or cmd.endswith("_frame.S.MaxFirst"):
+            return ["x = %d  (T)" % (9 if cmd.endswith("MaxFirst") else self.row)]
         m = re.search(r'TextProbe Save "(.+)"', cmd)
         if m and self.change:
-            text = (P.ROUNDS / "mocks" / (self.page + ".tsv")).read_text(encoding="utf-8")
-            Path(m.group(1)).write_text(self.change(text), encoding="utf-8")
+            Path(m.group(1)).write_text(self.change(self.frame()), encoding="utf-8")
         if cmd.endswith("Faults.Count"):
             return ["x = 0  (T)"]
         if cmd.endswith("CanRun"):

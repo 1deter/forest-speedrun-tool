@@ -2,7 +2,7 @@ namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
     // Where the letters of a text stand inside its field, for the Dev
-    // build's page measure (Core/TextProbe, T-2201). Dev build only.
+    // build's page measure (Core/TextProbe, T-2553). Dev build only.
     // ------------------------------------------------------------------
     public static class TextInk
     {
