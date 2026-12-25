@@ -58,3 +58,16 @@ frame in each of five entries.
 
 T-1383 stays open although the script says it closes: the round shows neither the loop spot with a checkpoint nor SAVE HERE
 that fails. T-1386 waits for 1e by hand, T-1422 for a save in the endgame and 3e by hand.
+
+### 11 `--only 1`, a third time: right (0.003 s off after 90 s at 146 frames a second)
+
+3e: round 3 sent an official attempt after it, and no `.tmp` was left. T-1381 confirmed.
+
+### 13 `--only 2`, again: right
+
+NEW LOOK stays 9 s, nothing at the next start. T-0756 and T-0928 confirmed. T-1053 stays open: the round uses neither a
+two-key window bind nor a second notice.
+
+### 3 `--only 2 3`: right
+
+T-0244, T-0268, T-0644 and T-2328 wait for 2c, 3j and 3k by hand; T-2329 for an older run.
