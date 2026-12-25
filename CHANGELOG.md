@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.517 - 2026-12-25
+
+- Fixed: A Quick load now ends the game's `cavelight` lamp and a typed `speed`, as a Full load already did. If you light the lamp and watch a replay, it's lit again when you leave the replay.
+- Fixed: The game's Options > DISPLAY and CONTROLS: the sliders' numbers stand in line with the other values.
+- Fixed: Edit HUD no longer opens with one of the game's Options pages showing under it.
+- Fixed: Command line: `open settings key remaps` works before you have opened Settings once.
+- Fixed: 100% list: ALL and MISSING stand at the same height as the other pages' words.
+
 ## v0.24.516 - 2026-12-25
 
 - Fixed: When you press ESC while a replay is still loading, your own game and what you held come back a little sooner. Known: if you or the replay's start is in a cave, that ESC can leave you with other cannibals than before. That was so already and gets its own fix.
