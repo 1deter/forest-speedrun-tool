@@ -51,14 +51,20 @@ namespace ForestOverlay.Modules
 
         public bool ReplayStartBusy { get { return _savestates != null && _savestates.Busy; } }
 
+        /// The overlay and the game's menu closed: a capture and a restore run over game time.
+        public void CloseForReplay()
+        {
+            if (Host != null && Host.AnyPanelOpen()) Host.CloseAllToGame();
+            string menu = MenuClose.IfOpen();
+            if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
+        }
+
         /// Restores `s`'s start state as RESTART does; no teleport, so nothing
         /// is armed (the replay arms again at its end). Refused by the caller
         /// while a run is going. `done` as SavestateModule.RestoreStartState's.
         public void RestoreForReplay(Segment s, Action<string> done)
         {
-            if (Host != null && Host.AnyPanelOpen()) Host.CloseAllToGame();
-            string menu = MenuClose.IfOpen();
-            if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
+            CloseForReplay();
             if (OnRestartStarting != null) OnRestartStarting();
             _labHold++;
             _keep.Drop("a replay restored a start state");
@@ -142,10 +148,10 @@ namespace ForestOverlay.Modules
 
         /// `hands` (HandsNow) back in the hands where the runner stands, with PutBack's two steps;
         /// the steps' note when they ran at once (no hands to put back), else "" (the put-back logs its own).
-        public string HandsBack(List<int> hands, Func<string> beforeEquip, Func<string> afterEquip)
+        public string HandsBack(List<int> hands, Func<bool, string> beforeEquip, Func<string> afterEquip)
         {
             if (_savestates != null && hands != null) { _savestates.PutHandsBack(hands, beforeEquip, afterEquip); return ""; }
-            string now = beforeEquip != null ? beforeEquip() : "";
+            string now = beforeEquip != null ? beforeEquip(false) : "";
             string after = afterEquip != null ? afterEquip() : "";
             if (after.Length > 0) now += (now.Length > 0 ? ", " : "") + after;
             return now;
@@ -156,7 +162,7 @@ namespace ForestOverlay.Modules
         /// `beforeEquip`: run between emptying the hands and filling them (the watcher's item counts,
         /// T-1350); at once when there are no hands to put back. `afterEquip`: once they are filled
         /// (the carried logs, T-1351); right after `beforeEquip` when there are no hands.
-        public string PutBack(Place p, Func<string> beforeEquip = null, Func<string> afterEquip = null)
+        public string PutBack(Place p, Func<bool, string> beforeEquip = null, Func<string> afterEquip = null)
         {
             _labHold++;
             string door = CaveDoorWalk.End(Ctx.Bridge);

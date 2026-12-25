@@ -542,6 +542,9 @@ concept before changing its feature. Where the code lives:
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
   rebreather, the warm suit; T-1135, T-1141), equipped from their own bag:
+  their whole game from before WATCH is loaded back when it loaded a start
+  (`PracticeRunModule.OwnGame`, T-2511: armour, clothes, weapon pieces, quick
+  slots, world), and the game can't be saved until it is (`Game/SaveHold`);
   the inventory is the runner's from WATCH again, item counts set back
   before the hands are filled (author, 2026-12-22, T-1350), and the carried
   logs (the game's own PutDown before the hands are filled, Lift after, one log

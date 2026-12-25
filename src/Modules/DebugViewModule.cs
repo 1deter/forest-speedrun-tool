@@ -544,6 +544,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Refuse("noclip", "noclip")) { _status = Ctx.Run.RefusedText("Noclip"); return; }
             if (_practice == null) _practice = Host.Find<PracticeModule>();
             if (_practice == null || !_practice.CanGoTo) { NoNoclip(PlayerRef.AtTitleScreen || !Ctx.Player.Found ? NoticeRules.LoadGameFirst : NoticeRules.LoadRunning); return; }
+            if (_practice.BackFirst != null && !FlownByAnother() && _practice.BackFirst(ToggleNoclip, false)) return;
             if (_freeCamOn) { ToggleFreeCam(); Ctx.Log.LogInfo("Freecam: off (noclip)."); }
             if (FlownByAnother()) { NoNoclip("the view is flown by " + FreeCamBehaviour.InUse.Owner); return; }
             string why = DeathSequence.InProgress() ? "dead" : _noclip.Begin(Ctx.Player.Transform, Ctx.Player.Rigidbody);

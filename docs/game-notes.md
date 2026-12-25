@@ -1798,6 +1798,31 @@ copies each held item into `_equipmentSlotsPrevious` and unequips - and
 savestate records it (`heldbefore`, "slot:itemId") and writes it back
 during the replayed cutscene (confirmed: the spear comes back).
 
+## A load's late step, armour, weapon pieces, clothes (IL, 2026-12-25, not proved live)
+
+From `tasks/notes/replay-leave-il.md` (claude/project-thread-mwyu9h), T-2511.
+
+- `PlayerInventory.OnDeserialized` waits 1.5 s of game time and a frame, then:
+  item views, hands and slot 4 (`FullBody`, the warm suit), the weapon upgrade
+  counters with damage and speed, every `UpgradeViewReceiver`, the quick slots.
+- A receiver's `OnDeserialized` adds one piece per `_currentUpgrades` entry to
+  itself, `_mirrorHeld` and `_mirrorInventory`. It never clears, and does nothing
+  when the list is shorter than `_upgradeCount`.
+- The counters: `CraftingCog.ApplyWeaponStatsUpgrades` **adds** to `weaponDamage`, `weaponSpeed`,
+  `smashDamage`, `tiredSpeed`, `staminaDrain`, `soundDetectRange`, `weaponRange`,
+  `blockStaminaDrain` of the view's `_heldWeaponInfo`, a bonus that falls with the live counter,
+  then writes the counter. The base values (`base...` properties, none for the last) are taken in
+  `weaponInfo.Awake`, when the held model is first switched on; `ResetStats` runs only when a
+  weapon is taken apart. None of these are saved.
+- `PlayerStats.OnDeserialized` switches the pieces of `CurrentArmorTypes` on
+  (`ToggleArmorPiece`, both models of the `ArmorSet`), passes empty places by, and
+  runs the sets' effects again. Nothing in the game takes all pieces off;
+  `AddArmorVisible` puts pieces in the bag and resets their wear.
+- Clothes: `PlayerClothing.OnDeserialized`, then `RefreshVisibleClothing` (with
+  slot 4 filled only the hat shows).
+- `Equip(id, pickedUp)` refuses every slot but the left hand while logs or a body
+  are carried; taking off has no such check.
+
 ## The hands while the inventory is open (bridge + IL, 2026-12-22, T-1140)
 
 Opening the inventory (`PlayerInventory.Open`, the game's `ToggleInventory`)
