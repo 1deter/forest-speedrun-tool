@@ -220,6 +220,8 @@ def open_list(r, module, field):
     """As a click does. A list that was not drawn in the frame before is closed as one whose page went (Dropdown.BeginFrame),
     and + Item's is drawn only while it is open: it counts as drawn until its first own draw."""
     r.g.run("set %s 2147483647" % path(r, module, field + "._drawnFrame"), "call " + path(r, module, field + ".Open"), "wait 0.5")
+    if get(r, module, field + "._drawnFrame") == "2147483647":
+        r.stop("the list %s was opened and never drawn" % field.strip("_"))
 
 
 def open_caps(r):

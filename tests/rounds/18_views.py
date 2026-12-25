@@ -278,8 +278,8 @@ def black_boxes(r):
     r.look("there: black slabs, then the cave's rock without them", with_them, without)
     back = r.shot("boxes-back")
     # grass moves between two pictures (7.3 once): it is as the first picture when it is far nearer to it than to the one without them
-    r.read("off again: boxes hidden, mean change against the first picture, against the one without them", "0, the first under half the second",
-           [count(), changed(r, with_them, back), changed(r, without, back)], lambda v: v[0] == 0 and v[2] >= SLAB / 2 and v[1] < v[2] / 2)
+    r.read("off again: boxes hidden, mean change against the first picture, against the one without them", "0, the first under %d and under half the second" % (2 * SLAB),
+           [count(), changed(r, with_them, back), changed(r, without, back)], lambda v: v[0] == 0 and v[2] >= SLAB / 2 and v[1] < min(2 * SLAB, v[2] / 2))
     r.look("off again: the slabs are back", with_them, back)
     r.by_hand("the same at the labs: noclip through a wall of the endgame's lab, Views > WORLD > Hide black boxes on and off")
 
