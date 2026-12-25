@@ -919,6 +919,7 @@ namespace ForestOverlay.Game
             Stopwatch sw = Stopwatch.StartNew();
             bool started = false;
             PlayerKeep carriedNow = null;
+            List<string> memory = null;
             string carriedNote = "";
             try
             {
@@ -941,7 +942,8 @@ namespace ForestOverlay.Game
                 if (!LogStore.Active)
                 {
                     carriedNow = new PlayerKeep();
-                    carriedNote = carriedNow.TakeLogs() ? carriedNow.LogsDown(true) : "";
+                    if (carriedNow.TakeLogs()) { memory = PreviousHeld(); carriedNote = carriedNow.LogsDown(true); }
+                    else carriedNow = null;
                 }
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
@@ -951,7 +953,7 @@ namespace ForestOverlay.Game
             {
                 Exception inner = ex.InnerException ?? ex;
                 r.Message = "LoadNow threw: " + inner.GetType().Name + ": " + inner.Message;
-                if (carriedNow != null) carriedNow.LogsUp();   // nothing was loaded: they are still his
+                if (carriedNow != null) { carriedNow.LogsUp(); SetPreviousHeld(memory); }   // nothing was loaded: they are still his
                 _log.LogWarning("Savestate restore (in place): " + inner);
             }
 

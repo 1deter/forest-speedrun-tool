@@ -736,9 +736,7 @@ scenes that loaded, and a removal pass runs only when some came on.
   sets the count to 0 and lifts the saved ones; the models on the shoulder and
   the carrying pose of before stayed, so a load from two logs to none showed
   both with none counted, and no axe. They are put down the game's own way
-  (`PutDown`, nothing dropped) right before the load. `AnimReset` counts carried
-  logs as other hands: they fill no slot, and lifted onto empty hands their
-  pose was switched off as an action's.
+  (`PutDown`, nothing dropped) right before the load. The pose follows the models by itself.
 - **The bag's room and the late step (T-2510).** 1.5 s of game time after a
   load the game counts the room anew (`FixMaxAmountBonuses`), over whatever was
   put back meanwhile: 12 rocks were 10 again. `LoadStep.BagReplaced` marks that

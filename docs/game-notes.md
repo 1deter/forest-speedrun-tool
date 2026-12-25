@@ -705,6 +705,8 @@ inventory mat) to `TheForest.Items.Special.LogControler`
   spine), whoosh; the first log also puts the weapon / utility away
   (`MemorizeItem` + `UnequipItemAtSlot`), sets the animator bools and
   enables the component (its `Update` drops a log on the drop key).
+- The carrying pose: `playerAnimatorControl.Update` writes the bool `logHeld` every frame from the two
+  models' `activeSelf` (IL, tasks/notes/pc-2026-12-22f-tester1/il).
 - `PutDown(bool fake, bool drop, bool equipPrevious, GameObject preSpawned)`
   (types read live on the PC, 2026-12-23): not `fake` = take one
   (`RemoveLog`: hide the model; at 0 clear the bools, re-equip); `drop` =

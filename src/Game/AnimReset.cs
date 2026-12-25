@@ -61,7 +61,6 @@ namespace ForestOverlay.Game
         private static Animator _animator;
         private static AnimatorControllerParameter[] _params;   // cached: the property allocates
         private static bool[] _restBools;
-        private static int _logs = -1;             // the place of logHeld in _params
         private static readonly int[] _restState = new int[3];
         private static bool _known;
         private static readonly object[] _restViews = new object[2];   // hand slot views at rest
@@ -95,8 +94,6 @@ namespace ForestOverlay.Game
                 _animator = an;
                 _params = an.parameters;
                 _restBools = new bool[_params.Length];
-                _logs = -1;
-                for (int i = 0; i < _params.Length; i++) if (_params[i].name == "logHeld") _logs = i;
                 _known = false;
                 _clearTriggerAt = -1;
             }
@@ -170,7 +167,7 @@ namespace ForestOverlay.Game
                     _nowBools[i] = _params[i].type == AnimatorControllerParameterType.Bool && an.GetBool(_params[i].nameHash);
                 ReadViews(_nowViews);
                 bool sameViews = ReferenceEquals(_nowViews[0], _restViews[0]) && ReferenceEquals(_nowViews[1], _restViews[1]);
-                bool sameHands = ResetPlan.SameHands(_restBools, _nowBools, sameViews, _logs);
+                bool sameHands = ResetPlan.SameHands(_restBools, _nowBools, sameViews);
 
                 for (int l = Arms; l <= FullBody; l++)
                 {
