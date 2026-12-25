@@ -3708,14 +3708,16 @@ questions; the author answered them on cards on 2026-12-21:
   next thing nobody thought of is lost again). A restart that loads its own
   start, or a loaded savestate, replaces the player on purpose: nothing comes
   back. Off: `[Runs] ReplayKeepsOwnGame`, config only.
-- **Nothing hurts the player while a load runs, nor in a held start until the
-  world stands** (T-2513, coordinator, 2026-12-25). Cannibals beside the
+- **Nothing hurts the player while a load runs, nor while a spot waits for the
+  first move** (T-2513, coordinator, 2026-12-25). Cannibals beside the
   player hit in the second between ESC and his own game, and between any load
   and the first-move wait: health was put back, armour was gone for good. A
   hit there is the tool's doing (the game has no such moment), so it is
   skipped as in noclip, for every savestate load: RESTART, a loaded state, a
   Full load, the own game after a replay. Damage counts again within three
-  frames of the load, or of the first move. Not in an official run, not with
+  frames of the load's end or the first move; a load that never ends gives up
+  after 3 minutes at most. Not while a run spot loads the game's own way
+  (`IRunStart`: as the plain game), not in an official run, not with
   `[Runs] HoldFreezesWorld` off (the wait part), and not by the game's god
   mode, which would fill the health the state was captured with.
 - **No save during a replay** (T-2511): the game's save is refused while a

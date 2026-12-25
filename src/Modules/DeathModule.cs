@@ -56,7 +56,7 @@ namespace ForestOverlay.Modules
         /// Called every frame of a flight (DebugViewModule) and of a replay (PracticeRunModule, T-1100).
         public void HoldUnharmed() { _unharmedHold.Ask(Time.frameCount); }
 
-        /// The same while a load runs and until the world stands for the first move (T-2513): from this
+        /// The same while a load runs and while a spot waits for the first move (T-2513): from this
         /// very moment, since a load's own frame runs physics steps before the next tick. Not where the
         /// game's god mode would have to do it: that puts the health the load gives to 100.
         public void HoldUnharmedInLoad()

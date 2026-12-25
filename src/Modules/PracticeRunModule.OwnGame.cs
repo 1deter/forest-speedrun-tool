@@ -88,7 +88,7 @@ namespace ForestOverlay.Modules
         {
             if (PlayerRef.AtTitleScreen) _ownLast = null;   // another slot can be continued from there
             if (KeepingOwn) HoldUnharmed();   // what a hit takes besides health would be kept as theirs
-            else if (WatchOnItsWay || GivingBack) HoldUnharmedInLoad();   // cancelled or not, until their own game is back (T-2513)
+            if (WatchOnItsWay || GivingBack) HoldUnharmedInLoad();   // cancelled or not, until their own game is back (T-2513)
             if (_captureNext == null) return;
             if (_watchPending && WatchLoading && !_watchCancelled && LoadStep.StepRunning) return;
             Action next = _captureNext;
@@ -99,8 +99,8 @@ namespace ForestOverlay.Modules
         private void CaptureOwnNow(int seq, bool take, Segment spot, string logName)
         {
             if (seq != _watchSeq || !_watchPending) return;
-            if (_watchCancelled) { CancelledBeforeStart(); return; }
             if (TooLate()) return;
+            if (_watchCancelled) { CancelledBeforeStart(); return; }
             _capturing = true;
             _savestates.CaptureOwn("the watcher's own game", delegate(SavestateFile f, string error)
             {
@@ -123,12 +123,14 @@ namespace ForestOverlay.Modules
         private bool TooLate()
         {
             if (WatchLoading) return false;
+            bool cancelled = _watchCancelled;
             _watchPending = false;
             _watchCancelled = false;
             _placeKept = false;
             _own = null;
             _statsBefore.Forget();
-            CamRefused("Keeping your own game took too long.", "keeping your own game took too long");
+            if (cancelled) Ctx.Log.LogInfo("Replay camera: not started - cancelled, and keeping your own game took too long.");
+            else CamRefused("Keeping your own game took too long.", "keeping your own game took too long");
             return true;
         }
 

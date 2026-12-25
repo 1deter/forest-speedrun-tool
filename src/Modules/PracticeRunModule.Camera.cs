@@ -435,7 +435,7 @@ namespace ForestOverlay.Modules
         private Noclip _air;   // its hold on the breath alone, never a flight
         private int _airFrame = -1000;
 
-        /// While a load runs or a held start waits for its world to stand: harm alone, the air is the load's to set.
+        /// While a load runs or a held start waits for the first move: harm alone, the air is the load's to set.
         private void HoldUnharmedInLoad()
         {
             if (_deaths == null && Host != null) _deaths = Host.Find<DeathModule>();
