@@ -522,6 +522,7 @@ namespace ForestOverlay.Modules
         }
 
         private Action _overMenu;
+        private float _hudCodeW;   // the box's width as the HUD drew it (DrawCodeBox)
 
         // The same box, inside the menu's window (whose space is the screen's): painted only, the
         // Edit HUD drag stays with the draw above (the menu is not up while Edit HUD is).
@@ -529,14 +530,15 @@ namespace ForestOverlay.Modules
         {
             if (!Ctx.Run.Active || !Host.Shows(HudPiece.RunCode)) return;
             if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice && _codeWhyFull.Length == 0) return;
-            // the HUD's way of drawing, not the window's pixels (WinPx.K is the menu's there, T-0360)
+            // In pixels, as the menu draws (WinPx at the HUD's scale), never through a scaled GUI.matrix:
+            // inside a window the clip is applied before the matrix, so under a scale below 1 a box low or
+            // far right on the screen was cut away whole (gotcha 112; T-2544, gone below about 850 of 1080).
             float k = WinPx.K;
             Color tint = GUI.color;
-            WinPx.K = 1f;
+            WinPx.K = HudUi.F;
             GUI.color = Color.white;   // a dimmed menu (a modal box) never dims the code
-            Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
             try { DrawCodeBox(false); }
-            finally { GUI.matrix = outer; WinPx.K = k; GUI.color = tint; }
+            finally { WinPx.K = k; GUI.color = tint; }
         }
 
         private void DrawCodeBox(bool drag)
@@ -558,6 +560,10 @@ namespace ForestOverlay.Modules
             // reason never widens the box (NotValidWords.BoxChars fits the code's width).
             float w = size * 0.85f * AttemptChain.CodeLength + 24f;
             if (sub) w = Mathf.Max(w, CrispText.CalcSize(_subStyle, _codeSub).x + 16f);
+            // the menu's copy takes the HUD's width: its pixel font measures a hair apart, and the reason's
+            // cut (below) would be measured anew twice a frame
+            if (drag) _hudCodeW = w;
+            else if (_hudCodeW > 0f) w = _hudCodeW;
             float h = codeH + lineH * ((sub ? 1f : 0f) + (why ? 1f : 0f)) + 8f;
             // The reason is cut to the box's width (a small CodeSize), measured only when it changes.
             if (why && (!ReferenceEquals(_codeWhyFor, _codeWhyFull) || _codeWhyW != w))
@@ -572,10 +578,13 @@ namespace ForestOverlay.Modules
             float x = px < 0f && !_dragging ? (HudUi.VW - w) * 0.5f : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
             float y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             Rect box = new Rect(x, y, w, h);
-            if (drag) HandleCodeDrag(box, w);
-            Vector3 tl = GUI.matrix.MultiplyPoint3x4(new Vector3(box.x, box.y, 0f)), br = GUI.matrix.MultiplyPoint3x4(new Vector3(box.xMax, box.yMax, 0f));
-            _codeScreen = new Rect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
-            _codeFrame = Time.frameCount;
+            if (drag)   // the HUD's draw (the menu's copy draws in pixels: its matrix says nothing of the box)
+            {
+                HandleCodeDrag(box, w);
+                Vector3 tl = GUI.matrix.MultiplyPoint3x4(new Vector3(box.x, box.y, 0f)), br = GUI.matrix.MultiplyPoint3x4(new Vector3(box.xMax, box.yMax, 0f));
+                _codeScreen = new Rect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+                _codeFrame = Time.frameCount;
+            }
 
             WinPx.Box(box, GUIContent.none, _boxStyle);
             if (_dragging || HudEditing) WinPx.Box(box, GUIContent.none, UiKit.Outline);
