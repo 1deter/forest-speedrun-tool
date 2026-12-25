@@ -208,8 +208,13 @@ def finish(r):
     r.read("`do watch finished run`: is a replay on", "True", str(x.on(r)), lambda v: v == "True")
     r.read("`do restart from checkpoint` in it", "NOT DONE, leave the replay first", l.do(r, "do restart from checkpoint"), lambda v: "leave the replay first" in v)
     x.leave(r)
+    f.finished(r, RUN)
+    state = lambda: get(r, "runtimer", "Run.Recorder.State")
+    before = state()
+    if before == "Armed":
+        return r.stop("the timer is ready again by itself, so the word shows nothing")
     said = l.do(r, "do abort run", wait=1)
-    r.read("`do abort run` after a finished run: the timer's state, what it answers", "Armed", [get(r, "runtimer", "Run.Recorder.State"), said], lambda v: v[0] == "Armed")
+    r.read("a run finished, `do abort run`: the timer's state before, after; what it answers", "not Armed, Armed; nothing said", [before, state(), said], lambda v: v[0] != "" and v[1:] == ["Armed", l.NOTHING])
 
 
 def hidden(r):

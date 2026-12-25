@@ -137,8 +137,8 @@ def at_once(r):
         call = "call %s " % p.files(r).practice(r, "PickOnlineSpot")
         r.g.run(call + one, call + two, "wait 0.3")
         page = p.frame(r, "asking")
-        r.read("one spot picked and the next at once, the website slow: picked; missing under its name", "%s; nothing" % NEXT,
-               [p.field(r, "_onId"), m.says(page, NAMES[NEXT], "Asking the website...")], lambda v: v == [NEXT, []])
+        r.read("one spot picked and the next at once, the website slow: picked; places its name stands; missing on the page", "%s; 2, its row and the pane; nothing" % NEXT,
+               [p.field(r, "_onId"), len(rows_of(page, NAMES[NEXT])), m.says(page, "Asking the website...")], lambda v: v[0] == NEXT and v[1] >= 2 and v[2] == [])
         r.look("the page while it asks: the second spot's name, one grey line under it, no table", "asking")
         r.until("the times of the second", lambda: int(p.field(r, "_onTopCount")) > 0, 40)
         page = p.frame(r, "answered")
@@ -192,6 +192,7 @@ def watch(r):
     mark = r.mark()
     try:
         if not held:
+            v.ends_with_step(r)
             p.call(r, "OnlineEnter")
             page = p.frame(r, "fetching")
             r.read("ENTER's method on a top time, the website slow: its line; RUNNER's height before, now", "Fetching the run..., the same",
@@ -375,7 +376,7 @@ def real_enter(r):
 
 
 LEFT = {"T-0827": "the box for REPLACE: an own spot has no REPLACE any more, it sends its edits by itself (T-1321); close it as gone if step 3 found no such word",
-        "T-1101": "the refusal's font on the HUD profile page (round 47)"}
+        "T-1101": "the refusal's font on the HUD profile page (round 47), a long split name on TIMES at 1024x768, Compare to and WATCH during a run"}
 
 STEPS = [
     ("1", "one spot picked, the next at once", ["T-0878"], at_once, False),

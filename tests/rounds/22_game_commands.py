@@ -2,6 +2,7 @@
 15), each offered one once. The world they leave is thrown away: the step ends with a new start of the game, and the game's
 own settings in the registry come back with it. Played by scripts/play-round.py."""
 import csv
+import json
 import os
 import re
 
@@ -12,6 +13,7 @@ FILES = "both"
 SITE = {}
 TABLE = e2e.ROOT / "tasks" / "notes" / "console-commands-2026-12-22.tsv"
 DAY = "static:TheForestAtmosphere"
+KEPT = e2e.CONFIG.parent / "forest-registry-before-round22.json"   # stays on the PC, gone once written back
 MADE_UP = "zz-no-such-thing"
 BATCH = 8
 # Never sent past the first Enter, or not at all: they empty saves, settings and Steam's own counts.
@@ -70,7 +72,7 @@ def lines_of(names):
         n, words = c["command"], [w for w in c["words"].split() if w != "toggle"]
         if n not in names:
             continue
-        if n in WORDS or c["arg_used"] != "yes":
+        if n in WORDS or c["arg_used"] != "yes" or c["param"] == "Transform":   # those four take nothing here
             out.append(" ".join((n, WORDS.get(n, ""))).strip())
         elif set(words) == {"on", "off"}:
             out += [n + " off", n + " on"] if c["words"].split()[-1] == "on" else [n + " on", n + " off"]
@@ -98,19 +100,27 @@ def play(r, texts):
 
 
 def registry(r):
-    """The game's own settings in the registry: {name: (value, type)}, and what writes them back."""
+    """The game's own settings in the registry, kept in a file until they are written back: a play that was cut off leaves
+    the file, and the next one puts those back, not what the cut-off play left. What it gives back writes them."""
     if os.name != "nt":
-        return {}, lambda: None
+        return lambda: None
     import winreg
     path = "Software\\%s\\%s" % tuple(r.g.get("static:UnityEngine.Application", n).strip('"') for n in ("companyName", "productName"))
-    kept = {}
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k:
-            for i in range(winreg.QueryInfoKey(k)[1]):
-                name, value, kind = winreg.EnumValue(k, i)
-                kept[name] = (value, kind)
-    except OSError as e:
-        r.stop("the game's settings in the registry could not be read (%s): its commands may change them, so none is played" % e)
+        if not KEPT.exists():
+            now = {}
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k:
+                for i in range(winreg.QueryInfoKey(k)[1]):
+                    name, value, kind = winreg.EnumValue(k, i)
+                    now[name] = [value.hex() if isinstance(value, bytes) else value, kind, isinstance(value, bytes)]
+            part = KEPT.with_suffix(".part")
+            part.write_text(json.dumps(now), encoding="utf-8")
+            os.replace(str(part), str(KEPT))
+        kept = {n: (bytes.fromhex(v) if raw else v, kind) for n, (v, kind, raw) in json.loads(KEPT.read_text(encoding="utf-8")).items()}
+    except (OSError, ValueError, TypeError) as e:
+        return r.stop("the game's settings in the registry could not be kept (%s): its commands may change them, so none is played" % e)
+    if not kept:
+        return r.stop("the registry holds no settings of the game at the place looked at: none of its commands is played")
 
     def back():
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path, 0, winreg.KEY_READ | winreg.KEY_WRITE) as k:
@@ -119,7 +129,8 @@ def registry(r):
                     winreg.DeleteValue(k, name)
             for name, (value, kind) in kept.items():
                 winreg.SetValueEx(k, name, 0, kind, value)
-    return kept, back
+        KEPT.unlink()
+    return back
 
 
 def every(r):
@@ -128,7 +139,7 @@ def every(r):
     names = offered(r)
     if len(names) < 100:
         r.stop("only %d of the game's commands are offered" % len(names))
-    kept, back = registry(r)
+    back = registry(r)
     beside = lambda: set(os.listdir(str(e2e.GAME_ROOT))) if e2e.GAME_ROOT.exists() else set()
     before = beside()
 
@@ -156,7 +167,12 @@ def every(r):
         r.read("those NOT DONE that give no reason", "none", [t for t, a in refused if ", " not in a] if done else "", lambda v: v == [] and len(done) > 100)
         r.look("what each line answered, %d of them NOT DONE: commands.txt in the round's folder; does a DONE do what its name says" % len(refused), r.shot("after-all"))
     finally:
-        r.restart_game(clean)
+        try:
+            r.restart_game(clean)
+        finally:
+            if KEPT.exists():
+                print("The game's settings are NOT back yet: %s. With the game closed, play this step again: it puts them back." % KEPT, flush=True)
+                r.by_hand("THE GAME'S OWN SETTINGS ARE NOT BACK YET (%s): close the game and play this step again, it ends by writing them back" % KEPT.name)
     r.read("at the title: `heal`", "STATS NOT FILLED, load a game first", line(r).do(r, "heal"), lambda v: v.startswith("STATS NOT FILLED") and "load a game first" in v)
     e2e.load_slot(r.context(), e2e.SLOT)
     r.by_hand("`killlocalplayer` and `killmefast` in a save you may lose; `killendboss` and `setexitedendgame` are left out, they may count as the ending on Steam")
@@ -259,5 +275,5 @@ STEPS = [
     ("11", "wrong words, a long answer", ["T-1443"], wrong, False),
     ("13", "GAME switched off", ["T-1443"], off, False),
     ("15", "loads after light, clock and speed", ["T-1443"], loads, False),
-    ("9", "every offered command once", ["T-1443"], every, False),
+    ("9", "every offered command once", ["T-1443"], every, True),   # alone: a second game shares the registry
 ]

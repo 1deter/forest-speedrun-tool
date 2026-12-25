@@ -79,13 +79,19 @@ def from_a_key(r):
     spot(r, FROM)
     name = keys(r).free_key(r)
     r.undo('call %s "unbind %s" true' % (l.path(r, "Execute"), name))
-    for text in ("deletespot " + FROM, "removespot " + FROM, "cleartimes " + FROM):
+    x, copy = files(r), ONLINE[THERE][0]
+    if not x.in_list(r, THERE):
+        l.listed(r, "downloadspot ")   # asks for the website's list
+        r.until("the website's spots", lambda: get(r, "community", "WebListKnown") == "True" and get(r, "community", "WebBusy") == "False", 30)
+        l.do(r, "downloadspot " + copy)
+        r.until("the downloaded spot", lambda: x.in_list(r, THERE), 30)
+    for text, sid in (("deletespot " + FROM, FROM), ("removespot " + copy, THERE), ("cleartimes " + FROM, FROM)):
         said = l.do(r, "bind %s %s" % (name, text))
         mark = r.log.mark()
         r.g.run('call %s "%s"' % (l.path(r, "RunPressed"), text), "wait 0.6")
         told = re.findall(r"Command line: ([^\r\n]*\(its key\)[^\r\n]*)", r.said(mark))
-        r.read("`bind %s %s`, then as its key does it: the log; the spot" % (name, text), "not done, ... runs from the command line only; still there", [said, told[-1] if told else "", files(r).in_list(r, FROM) == [FROM]],
-               lambda v: "BOUND" in v[0] and v[1].startswith("not done") and ("command line only" in v[1] or "removespot" in v[1]) and v[2])
+        r.read("`bind %s %s`, then as its key does it: the log; the spot" % (name, text), "not done, ... runs from the command line only; still there", [said, told[-1] if told else "", x.in_list(r, sid) == [sid]],
+               lambda v: "BOUND" in v[0] and v[1].startswith("not done") and "command line only" in v[1] and v[2])
         l.do(r, "unbind " + name)
 
 

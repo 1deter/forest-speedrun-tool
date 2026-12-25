@@ -354,7 +354,7 @@ def real_keys(r):
     r.look("KEYS at the row of Paint, lit", r.shot("keys-at-paint"))
 
 
-LEFT = {}
+LEFT = {"T-0923": "Edit HUD's key row (round 47), the row before and after a replay is paused", "T-1293": "the freecam by its key at the title, its buttons clicked after"}
 
 STEPS = [
     ("1h", "the HUD in the zone editor and in freecam", ["T-0810"], in_modes, False),

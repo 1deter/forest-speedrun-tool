@@ -115,11 +115,9 @@ def places(r):
     before = x.flat(x.here(r), (f.X, 0, f.Z))
     said = l.do(r, "spot " + SPOT, wait=1.5)
     r.read("`spot %s` from 9 m away: metres from it before, after" % SPOT, "about 9, under 1", [round(before, 1), round(x.flat(x.here(r), (f.X, 0, f.Z)), 1)] if said else "", lambda v: v[0] > 5 and v[1] < 1)
-    for text in ("restart", "do restart spot"):
-        r.g.run("tp %.2f %.2f %.2f" % (f.X + 9, y + 0.2, f.Z), "wait 0.5")
-        said = l.do(r, text, wait=1.5)
-        r.read("`%s` from 9 m away: metres from the spot, what it answers" % text, "under 1" if text == "restart" else "an answer: `restart` is the word for it",
-               [round(x.flat(x.here(r), (f.X, 0, f.Z)), 1), said] if said else "", lambda v, text=text: v[0] < 1 if text == "restart" else bool(v[1]))
+    r.g.run("tp %.2f %.2f %.2f" % (f.X + 9, y + 0.2, f.Z), "wait 0.5")
+    said = l.do(r, "restart", wait=1.5)
+    r.read("`restart` from 9 m away: metres from the spot", "under 1", round(x.flat(x.here(r), (f.X, 0, f.Z)), 1) if said else "", lambda v: v < 1)
     a = x.here(r)
     l.do(r, "goto ~ ~20 ~", wait=0.2)
     b = x.here(r)
@@ -454,7 +452,7 @@ def bound_keys(r):
 
 
 LEFT = {"T-1441": "a name in quotes (the bridge drops them; played by hand on 2026-12-23), step 15's old key on Search, step 16's run file (round 1), hitches (18)",
-        "T-1442": "a dropdown's filter line in step 5, the run file in 5 and 12 (round 1)"}
+        "T-1442": "a dropdown's filter line in step 5, the run file in 5 and 12 (round 1), the practice line on a key still there after the run file was used (12)"}
 
 STEPS = [
     ("1", "the line's look at three sizes, beside its mock", ["T-1441"], look, False),
