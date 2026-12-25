@@ -38,7 +38,7 @@ def prompts(r):
     look = {}
 
     def stand(r, out):
-        g.run(s.go_to(look["at"], pitch=50), "wait 1.2")
+        g.run(*s.go_to(look["at"], pitch=50), "wait 1.2")
     if not s.known(r, HOLD):
         look["at"] = hearth(r)
     out = s.film(r, HOLD, [
@@ -59,7 +59,7 @@ def prompts(r):
     r.look("third person and FREE CAM: no key prompt, ours or the game's", "prompt-thirdperson", "prompt-free")
     s.over(r, mark)
     if look:
-        g.run(s.go_to(look["at"], pitch=50), "wait 1.5")
+        g.run(*s.go_to(look["at"], pitch=50), "wait 1.5")
         r.look("after it, at the fire again: the game's own prompt is there", r.shot("own-prompt"), crop=MIDDLE)
 
 
@@ -188,6 +188,11 @@ def made_bomb(r, out):
     c.craft(r, c.BOMB)
 
 
+def once(names, name):
+    """`name` stands in one mark, once, with nothing glued to it."""
+    return [len(re.findall(r"(?<!\w)%s(?!\w)" % name, t)) for t in names if name in t] == [1]
+
+
 def words(r):
     s, x, g = side(r), lib(r), r.g
     out = s.film(r, ACT, [(1.5, made, None), (6, made_bomb, None), (11, ("wait 0.5",), "end")], state={"hands": True})
@@ -195,8 +200,7 @@ def words(r):
     mark = s.show(r, ACT)
     n = int(x.get(r, "_actions.Count") or 0)
     names = [x.get(r, "_actions[%d].Upper" % i).strip('"') for i in range(n)]
-    r.read("ACTIONS of a run that made an axe and a bomb", "CRAFTED AXE, TIMED BOMB in it, each once in its line", names, lambda v: any("CRAFTED AXE" in t for t in v) and any("TIMED BOMB" in t for t in v)
-           and not any("AXECRAFTED" in t or "CRAFTEDAXE" in t for t in v))
+    r.read("ACTIONS of a run that made an axe and a bomb", "CRAFTED AXE, TIMED BOMB in it, each once", names, lambda v: once(v, "CRAFTED AXE") and once(v, "TIMED BOMB"))
     r.read("marks that read like code (an underscore, a bracket, a number in a name)", "none, of 2 or more marks", [n >= 2] + [t for t in names if re.search(r"[_()\[\]]|[A-Z]\d", t)], lambda v: v == [True])
     s.view(r, "FirstPerson")
     g.run(*s.stand(r, out["at"]["end"]["t"]))

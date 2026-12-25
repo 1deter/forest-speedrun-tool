@@ -70,7 +70,7 @@ class YesMan(E.Game):
             text = "".join(f.read_text(encoding="utf-8") for f in path.glob("*.txt")) if path.exists() else ""
             return ["  %s  'Old spot'" % i for i in re.findall(r"(?m)^id\s*= (\S+)", text) or ["x"]]
         if word in ("type", "find"):
-            return ["  #12 /World/Tape_Roll (3.0 m)", "3 object(s), nearest first"]
+            return ["  #12 /World/Tape_Roll (640.0, 95.0, -702.0) 3.0 m", "3 object(s), nearest first"]
         if word == "get":
             path = cmd.split(" ", 2)[2].strip('"')
             if re.search(r"[pP]osition$", path):
@@ -78,7 +78,7 @@ class YesMan(E.Game):
             m = re.search(r"\[(\d+)\]\._type$", path)
             if m:
                 return ["x = %s  (T)" % KINDS[int(m.group(1)) % len(KINDS)]]
-            if path.endswith("._builtPrefab"):
+            if path.endswith(("._builtPrefab", "._cookPrefab")):
                 return ["x = LeafShelterBuilt #7  (GameObject)"]
             m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
             if m:
@@ -260,7 +260,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(8, 30), 41, *range(44, 51), 52, 54]:
+        for number in [*range(8, 41), 41, *range(44, 51), 52, 54]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -269,7 +269,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 30), 41, *range(44, 51), 54]:
+        for number in [*range(8, 41), 41, *range(44, 51), 54]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])

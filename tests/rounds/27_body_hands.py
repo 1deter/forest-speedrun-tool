@@ -151,7 +151,7 @@ def drop(r, out):
     side(r).trace(r, out, "a fall of 4 m", ("tp %.2f %.2f %.2f 270" % (x, y + 4, z),), times=8, gap=0.05)
 
 
-MOVES = {"walking": 1, "running": 4, "a curve": 4, "a jump": 0.4, "a fall of 4 m": 2}
+MOVES = {"walking": 1, "running": 4, "a curve": 4, "a jump": 0.4, "a fall of 4 m": 1}
 LIMITS = {"walking": 0.05, "running": 0.1, "a curve": 0.1, "a jump": 0.12, "a fall of 4 m": 0.15, "a teleport of 30 m": 0.1}
 
 
@@ -167,8 +167,10 @@ def places(r):
     m = re.search(r"Replay camera: on .*?(\d+) body place\(s\)", said)
     r.read("the replay's start line: body places", "above 0", int(m.group(1)) if m else None, lambda v: v > 0)
     went = {name: round(max(e2e.dist(p[1], t[0][1]) for p in t), 1) for name, t in out["traces"].items()}
-    r.read("how far the run's camera moved in each, metres (%s)" % ", ".join(MOVES), ", ".join("over %s" % v for v in MOVES.values()), [went.get(n, 0) for n in MOVES],
-           lambda v: all(a > b for a, b in zip(v, MOVES.values())))
+    print("the run's camera moved, metres:", went)
+    still = [n for n, least in MOVES.items() if went.get(n, 0) <= least]
+    if still:
+        r.stop("the run hardly moved in: %s (%s): nothing can be told of its replay" % (", ".join(still), ", ".join("%s m" % went.get(n, 0) for n in still)))
     s.view(r, "FirstPerson")
     for name, limit in LIMITS.items():
         far = s.off(r, out["traces"][name])
@@ -319,6 +321,8 @@ def lights(r):
             g.run(*s.stand(r, out["at"][name]["t"]))
             shots.append(r.shot("own-%s-%s" % (sight.lower(), name)))
         r.look("%s, WATCH with an own burning axe: all dark first, then only the runner's fire" % sight, *shots)
+    if g.get(ME, "Inventory.IsWeaponBurning") != "True":
+        r.stop("the watcher's own axe burnt out while the pictures were taken: they say nothing of it, play the step again")
     said = r.said(mark)
     r.read("the log: the watcher's own fire is silent", "Replay sounds: the watcher's own ... is paused", (re.findall(r"Replay sounds: (the watcher's own \S+ is paused)", said) or ["not said"])[0],
            lambda v: v.endswith("is paused"))

@@ -242,9 +242,7 @@ def black_boxes(r):
     r.g.run("call %s false" % path(r, "SetHidden", "caveblockers"), "wait 1")
     # noclip 14 m up is outside the cave for the game, which takes the boxes away: the freecam leaves him inside
     floor = p.here(r)
-    fly = r.shared("19_in_the_world")
-    fly.freecam(r, True)
-    r.undo("call " + path(r, "ToggleFreeCam"), "wait 0.6")
+    r.shared("19_in_the_world").fly(r)
     r.g.run("call %s %.1f,%.1f,%.1f 35 0" % ((path(r, "_freeCam.Place"), floor[0], floor[1] + 14, floor[2])), "wait 1")
     if r.g.get(p.ME, "IsInCaves") != "True" or r.g.run("inspect Cave_Blockers", errors_ok=True)[0].error:
         r.stop("the cave's black boxes are gone with the freecam 14 m up")

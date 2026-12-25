@@ -1,0 +1,143 @@
+"""Round 37 of the test plan (final-test-plan.md): every kind of building. Played by scripts/play-round.py. The whole test of
+every blueprint (scripts/all-blueprints.py) has passed; here are the kinds it could not build, what else T-1588.md still
+wants (8, 11, 14, 16, 22 is round 33's), and with --alone the frames beside a base."""
+import argparse
+
+import e2e
+
+NAME = "every kind of building"
+FILES = "both"
+
+BIG = "e2e-r37-big"
+KINDS = ("LogCabin", "Tower", "Church", "Fire")
+PLOTS = ((636.0, -712.0), (660.0, -712.0), (612.0, -712.0), (636.0, -735.0))
+UNBUILT = ("DryingRack", "FloorHole", "PlatformBridge", "WallDefensiveReinforcement")
+PC = "static:ForestOverlay.Game.BuildProbe"
+
+
+def lib(r):
+    return r.shared("replays")
+
+
+def side(r):
+    return r.shared("side_by_side")
+
+
+def built(r):
+    return r.shared("buildings")
+
+
+def whole_test(r, **how):
+    """scripts/all-blueprints.py's own test, in this play's game."""
+    b = built(r)
+    to = r.folder / "blueprints"
+    to.mkdir(parents=True, exist_ok=True)
+    t = b.ALL.Test(r.context(), to, argparse.Namespace(**dict({"slot": e2e.SLOT, "only": None, "frames": False, "at": None, "reach": 240}, **how)))
+    try:
+        t.everything()
+    except e2e.Fail as e:
+        r.stop("the test of the blueprints: %s" % e)
+        return None, to
+    return t, to
+
+
+def unbuilt(r):
+    t, to = whole_test(r, only=list(UNBUILT))
+    if t is None:
+        return
+    got = {k: ("built" if not v.get("fail") else v["fail"]) for k, v in t.data["kinds"].items() if k in UNBUILT}
+    print("the kinds never built so far:", got)
+    if (to / "results.json").exists():
+        print(built(r).ALL.report(to))
+    stand = [k for k, v in got.items() if v == "built"]
+    rest = [k for k in UNBUILT if k not in stand]
+    if stand:
+        _, found = built(r).ALL.compare(to)
+        r.read("%s, run against replay: looks that differ" % ", ".join(stand), "0 (log.txt has the report)",
+               sum(1 for k in stand for stages in found.get(k, {}).values() for d in stages.values() if d) if all(found.get(k) for k in stand) else None, lambda v: v == 0)
+    if rest:
+        r.by_hand("the test could not build %s: each once by hand in a run where the game offers it (a hole in a floor, a bridge between two platforms, sticks on a defensive wall), WATCH: there from its moment, once" % ", ".join(rest))
+
+
+# --- step 2: a fire, the file, WATCH with and without it ---------------------------------------------------------
+
+
+def big(r):
+    s, b, g, x = side(r), built(r), r.g, lib(r)
+    b.clean(r)
+
+    def fires(r, out):
+        out["wrong"] = [w for w in (b.put(r, k, *at, back=10) for k, at in zip(KINDS, PLOTS)) if w]
+        g.run(*b.look_at(*PLOTS[3], back=5))
+        b.seen("unlit", *PLOTS[3], 6)(r, out)
+        out["lit"] = b.light(r, *PLOTS[3])
+        g.run("wait 2")
+        b.seen("lit", *PLOTS[3], 6)(r, out)
+    out = s.film(r, BIG, [(1.5, fires, None), (0, ("wait 0.5",), "end")], state={"hands": True})
+    if out["wrong"] or not out["lit"]:
+        r.stop("not all of it was put up and lit: %s" % (out["wrong"] or "the fire"))
+    files = sorted(x.files(r).runs(BIG), key=lambda p: p.stat().st_size)
+    if not files:
+        return r.stop("the run's file is not on disk")
+    to = r.folder / "sizes.txt"
+    g.run('call %s.Sizes "%s" "%s"' % (PC, files[-1], to))
+    print("the run's file: %.0f KB; what it is made of:\n%s" % (files[-1].stat().st_size / 1024, to.read_text(encoding="utf-8") if to.exists() else "not said"))
+    r.read("the file's parts are told, by BuildProbe Sizes (log.txt has the table; the whole test's file was 1287 KB)", "3 lines or more",
+           len(to.read_text(encoding="utf-8").splitlines()) if to.exists() else None, lambda v: v >= 3)
+    took = {}
+    for on in ("false", "true"):
+        r.set("practicerun", "_replayBuildingsCfg.Value", on)
+        g.run("wait 1", s.SPIKES)
+        x.watch(r, BIG)
+        g.run("wait 1.5")
+        took[on] = s.stutter("\n".join(g.run(s.SPIKES)[0].lines))
+        x.leave(r)
+        g.run("wait 2")
+    print("the longest frame at WATCH, ms, buildings off and on:", took)
+    mark = s.show(r, BIG)
+    b.same(r, out, ("unlit", "lit"), "a fire built and lit in the run")
+    s.beside(r, out, ("unlit", "lit"), "the flames and the light stand on the fire, its logs once")
+    s.over(r, mark)
+
+
+def bones(r):
+    """T-1588.md 16: five loose stones of the watcher's own through a whole WATCH."""
+    s, g, x = side(r), r.g, lib(r)
+    if not s.known(r, BIG):
+        return r.stop("step 2 has made no run in this play: play both together")
+    x.watch(r, BIG)   # its start state once, so that he stands where the replay begins
+    x.leave(r)
+    s.named(r, s.ROCK)
+    g.run(s.add(s.ROCK, 5))
+    had = {h for h, _ in s.nearest(r, "PickUp", 12)}
+    for _ in range(5):
+        g.run("call %s Inventory.DropItem %d" % (s.ME, s.ROCK), "wait 0.6", errors_ok=True)
+    mine = [h for h, _ in s.nearest(r, "PickUp", 12) if h not in had]
+    if len(mine) < 5:
+        r.by_hand("five stones could not be dropped by a call: drop five, stay within 10 m of them through a whole WATCH and after it: all five are still there")
+        return
+    mark = s.show(r, BIG)
+    g.run("set %s._clock.Speed 4" % s.runner(r), "call %s._clock.TogglePause" % s.runner(r), "wait 15", "set %s._clock.Speed 1" % s.runner(r), errors_ok=True)
+    s.over(r, mark)
+    g.run("wait 1")
+    left = {h for h, _ in s.nearest(r, "PickUp", 20)}
+    r.read("the five loose stones, after the replay", "5", len([h for h in mine if h in left]), lambda v: v >= 5)
+
+
+def base(r):
+    t, _ = whole_test(r, frames=True)
+    if t is None:
+        return
+    f = t.data.get("frames")
+    ms = {k: 1000 * sum(1 / v[0] for v in f[k]) / len(f[k]) for k in ("on", "off")} if f and f.get("on") and f.get("off") else None
+    r.read("beside the base: the mean frame with the recorder, ms, more than without it", "about 0.1", round(ms["on"] - ms["off"], 3) if ms else None, lambda v: round(v, 1) <= 0.1)
+    r.read("frames of 20 ms or more in the same walks: with the recorder, without", "no more with it", [sum(v[1] for v in f[k]) for k in ("on", "off")] if ms else None, lambda v: v[0] <= v[1])
+
+
+STEPS = [
+    ("1", "the kinds nobody could build", ["T-1586"], unbuilt, False),
+    ("2", "a lit fire, the run's file", ["T-1588"], big, False),
+    ("2b", "five loose stones", ["T-1588"], bones, False),
+    ("3", "frames beside a base", ["T-1588"], base, True),
+]
+LEFT = {"T-1588": "8 beside round 33's; 22 is round 33's step 2; on water: round 38's raft"}

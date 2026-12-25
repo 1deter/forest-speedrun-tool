@@ -1,0 +1,272 @@
+"""Round 35 of the test plan (final-test-plan.md): fights in a replay. Played by scripts/play-round.py. Enemies are called
+by the game's own spawner; every picture of the run holds the game up for about a second, which is the freeze of T-1278.
+T-2251.md 1 to 4 and T-2252.md 1 to 4 and 6 have passed; the red over the bag is round 28's."""
+import re
+
+import e2e
+
+NAME = "fights"
+FILES = "both"
+
+ME = "static:TheForest.Utils.LocalPlayer"
+FIGHT, LONG, DEER = ("e2e-r35-" + n for n in ("fight", "long", "deer"))
+KINDS = ("male", "female", "pale", "armsy", "vags")
+OFF = 0.25          # metres: T-1278
+
+
+def lib(r):
+    return r.shared("replays")
+
+
+def side(r):
+    return r.shared("side_by_side")
+
+
+def call(r, kind, near=5):
+    r.shared("run_report").spawn(r, kind, near)
+
+
+def awake(r):
+    """The fight goes on: the families are let in, he is whole, they want to attack."""
+    r.cheats(GodMode=True, NoEnemies=False)
+
+
+def angry(r):
+    lines = r.shared("05_clock_start").angry(r.g)
+    if lines:
+        r.g.run(*lines, errors_ok=True)
+
+
+def bodies(r, live=True, hidden=False):
+    """[(handle, place)] of the animators of cannibals and creepies: the live ones near him (`hidden`: switched off ones
+    too), or the replay's copies."""
+    s, found = side(r), []
+    for l in r.g.run("type Animator %s max=600" % ("45 all" if hidden else "45" if live else "all"), errors_ok=True)[0].lines:
+        h, at = re.match(r"\s*(#-?\d+)", l), s.PLACE.search(l)
+        if h and at and (hidden or "[inactive]" not in l) and re.search(r"mutant|girl|creep", l, re.I) and ("ForestOverlay_Actor" in l) != live:
+            found.append((h.group(1), tuple(float(v) for v in at.groups())))
+    return found
+
+
+# --- step 1, 2: the fight ----------------------------------------------------------------------------------
+
+
+def called(r, out):
+    awake(r)
+    out["came"] = {}
+    for i, kind in enumerate(KINDS):
+        had = len(bodies(r))
+        call(r, kind, 5 + i)
+        r.g.run("wait 1.5")
+        out["came"][kind] = len(bodies(r)) - had
+    angry(r)
+
+
+def followed(name):
+    """A picture, which holds the game up, and right after it where the nearest one is, ten frames long."""
+    def act(r, out):
+        s, g = side(r), r.g
+        angry(r)
+        s.moment(r, out, name)
+        near = bodies(r)
+        if not near:
+            return
+        h = near[0][0]
+        one = [s.elapsed(r), "get %s Transform.position" % h, s.elapsed(r), "wait 0.05"]
+        b = g.run(*(one * 10), errors_ok=True)
+        way = []
+        for i in range(10):
+            a, z = s.number(b[4 * i]), s.number(b[4 * i + 2])
+            m = s.PLACE.search("\n".join(b[4 * i + 1].lines))
+            if None not in (a, z) and m:
+                way.append(((a + z) / 2, tuple(float(v) for v in m.groups())))
+        out.setdefault("ways", {})[name] = way
+    return act
+
+
+def bloody(r, out):
+    """One is hit, so that its skin shows blood."""
+    found = side(r).nearest(r, "EnemyHealth", 40)
+    if found:
+        r.g.run("call %s EnemyHealth.Hit 8" % found[0][0], "wait 0.8", errors_ok=True)
+        out["hit"] = True
+
+
+def fight(r):
+    s, g = side(r), r.g
+    names = ["fight-%d" % i for i in range(1, 7)]
+    out = s.film(r, FIGHT, [(1.5, called, None), (0, followed(names[0]), None), (0, followed(names[1]), None), (0, bloody, None)] + [(0, followed(n), None) for n in names[2:]] + [(0, ("wait 0.5",), "end")], state={"hands": True})
+    r.cheats(NoEnemies=True)
+    print("called and come:", out.get("came"))
+    if not any(v > 0 for v in out.get("came", {}).values()):
+        r.stop("none of the called enemies came")
+    actors = s.recorded(out, "actors")
+    came = sum(1 for v in out["came"].values() if v > 0)
+    r.read("the run's record without a tick set: actors", "%d or more" % came, actors[:1], lambda v: v != [] and v[0] >= came)
+    mark = s.show(r, FIGHT)
+    m = re.search(r"Replay actors: (\d+) copy\(ies\) for (\d+) recorded actor\(s\) of (\d+) kind\(s\)([^\r\n]*)", r.said(mark))
+    r.read("the replay's line: copies made, kinds, any not shown", "1 or more, 1 or more, none", [int(m.group(1)), int(m.group(3)), "Not shown" in m.group(4)] if m else None, lambda v: v[0] >= 1 and v[1] >= 1 and v[2] is False)
+    s.beside(r, out, names[:3], "the same enemies at the same places in the same moves, the right hair, clothes and parts on each; the clean ones clean", crop=None)
+    s.beside(r, out, names[3:], "from the hit on the one that was hit is bloody, the others clean", crop=None)
+    worst, moved = {}, {}
+    for name, way in out.get("ways", {}).items():
+        off = []
+        for t, at in way:
+            g.run(*s.stand(r, t))
+            near = [e2e.dist((p[0], 0, p[2]), (at[0], 0, at[2])) for _, p in bodies(r, live=False)]
+            if near:
+                off.append(min(near))
+        if off:
+            worst[name] = round(max(off), 2)
+            moved[name] = round(e2e.dist(way[0][1], way[-1][1]), 1)
+    print("the followed one moved, metres:", moved)
+    r.read("in the frames after each freeze: the copy from where the live one was, metres (it moved %s)" % ", ".join(str(v) for v in moved.values()), "%.2f at the most" % OFF,
+           list(worst.values()) or None, lambda v: max(v) <= OFF)
+    s.over(r, mark)
+    missing = [k for k, v in out["came"].items() if v <= 0]
+    if missing:
+        r.by_hand("these did not come when called: %s. Each once in a fight, WATCH: the right parts, clean or bloody as in the run" % ", ".join(missing))
+    r.by_hand("the boss's fight (the endgame), WATCH: she and the panels she breaks at their moments, whole again after ESC; at a freeze in which she turned her copy does not run ahead")
+
+
+# --- step 3: 80 seconds ------------------------------------------------------------------------------------
+
+
+def long(r):
+    s = side(r)
+
+    def begin(r, out):
+        awake(r)
+        for i in range(4):
+            call(r, "male", 5 + i)
+            r.g.run("wait 1")
+        angry(r)
+
+    def on(r, out):
+        angry(r)
+    out = s.film(r, LONG, [(1.5, begin, None)] + [(t, on, None) for t in range(12, 66, 6)] + [(68, on, "at-68"), (76, on, "at-76"), (84, on, "at-84"), (90, ("wait 0.5",), "end")], state={"hands": True})
+    r.cheats(NoEnemies=True)
+    line = [l for l in out["said"] if "Replay actors: the run recorded" in l]
+    r.read("a fight of 90 s: was the record full", "not full", ("full at" in line[-1] and "full" or "not full") if line else None, lambda v: v == "not full")
+    mark = s.show(r, LONG)
+    s.beside(r, out, ("at-68", "at-76", "at-84"), "nobody drops out after 72 s: the same enemies as in the run", crop=None)
+    s.over(r, mark)
+
+
+# --- step 4: animals ---------------------------------------------------------------------------------------
+
+
+def animals(r):
+    s, g = side(r), r.g
+
+    def near(r, out):
+        found = s.nearest(r, "animalHealth", 90)
+        out["animal"] = bool(found)
+        if not found:
+            return
+        h, at = found[0]
+        g.run(*s.before_it(at, 4, 20), "wait 1")
+        s.moment(r, out, "alive")
+        g.run("call %s animalHealth.Hit 500" % h, "wait 1.5", errors_ok=True)
+        s.moment(r, out, "dead")
+        lies = [f for f in s.nearest(r, "dummyAnimatorControl", 12)] or s.nearest(r, "animalHealth", 12)
+        g.run("wait 6")
+        s.moment(r, out, "lies")
+        g.run(*s.before_it(lies[0][1] if lies else at, 1, 60), "wait 1", "hold Take 1.5", "wait 2")
+        s.moment(r, out, "after-take")
+    out = s.film(r, DEER, [(1.5, near, None), (0, ("wait 0.5",), "end")], state={"hands": True})
+    if not out["animal"]:
+        r.stop("no animal within 90 m: play the step again, or at another time of the save")
+    actors = s.recorded(out, "actors")
+    r.read("the run's record: actors", "1 or more", actors[:1], lambda v: v != [] and v[0] >= 1)
+    mark = s.show(r, DEER)
+    s.beside(r, out, ("alive", "dead", "lies", "after-take"), "the animal in its moves, killed at its moment, its body lies the same; if the Take skinned it, skinned from then on")
+    s.over(r, mark)
+    r.by_hand("a deer killed and skinned in a run: its body turns skinned at the same moment in the replay")
+
+
+# --- step 5, 6: the watcher's own enemies ---------------------------------------------------------------------
+
+
+def own(r):
+    s, x, g = side(r), lib(r), r.g
+    if not s.known(r, FIGHT):
+        return r.stop("step 1 has made no run in this play: play both together")
+    x.watch(r, FIGHT)   # its start state once, so that the world of the replay is the one he stands in
+    x.leave(r)
+    awake(r)
+    for i in range(3):
+        call(r, "male", 6 + i)
+        g.run("wait 1.5")
+    before = bodies(r)
+    if len(before) < 2:
+        return r.stop("fewer than two live cannibals came")
+    r.shot("own-before")
+    mark = r.mark()
+    victim = side(r).nearest(r, "EnemyHealth", 45)
+    g.run("call %s EnemyHealth.Hit 5000" % victim[0][0], errors_ok=True)   # one is dying as WATCH begins
+    s.show(r, FIGHT)
+    g.run("wait 1")
+    a = dict(bodies(r, hidden=True))
+    health = g.get("player", "PlayerStats.Health")
+    toggle = "call %s._clock.TogglePause" % s.runner(r)
+    s.view(r, "Free")
+    seen = r.shot("own-hidden")
+    s.view(r, "FirstPerson")
+    g.run(toggle, "wait 8", toggle, "wait 0.3")
+    b = dict(bodies(r, hidden=True))
+    r.look("FREE CAM at the replay's start: none of the watcher's own cannibals or bodies beside the runner's", "own-before", seen)
+    far = [round(e2e.dist(a[h], b[h]), 2) for h in a if h in b]
+    print("own ones during it:", len(a), len(b), "moved:", far)
+    r.read("the watcher's own during 8 s of replay: metres any of them moved, his health before and after", "under 0.1, the same", [max(far), health == g.get("player", "PlayerStats.Health")] if far else None,
+           lambda v: v[0] < 0.1 and v[1] is True)
+    s.over(r, mark)
+    said = r.said(mark)
+    m = re.search(r"live enemies (\d+)|the replay ended - (\d+) live enemies switched back on", said)
+    back = re.findall(r"the replay ended - (\d+) live enemies switched back on", said)
+    print("the log of the live ones:", m and m.group(0), back)
+    r.read("the log: live enemies switched back on; exceptions since WATCH", "1 or more, 0", [int(back[-1]) if back else None, len(re.findall(r"Exception", said))] if back else None, lambda v: v[0] >= 1 and v[1] == 0)
+    r.look("after it: his own cannibals about again", r.shot("own-back"))
+
+
+def unhurt(r):
+    """T-2251, T-2252: real cannibals beside him in noclip."""
+    s, x, g = side(r), lib(r), r.g
+    x.calm(r)
+    v = r.shared("18_views")
+    awake(r)
+    call(r, "male", 4)
+    call(r, "male", 5)
+    g.run("wait 2")
+    if not bodies(r):
+        return r.stop("no cannibal came")
+    r.shot("skin-before")
+    r.undo("call %s %s.EndNoclip \"the step ended\"" % (e2e.PLUGIN, g.mod(v.VIEWS)), "wait 1")
+    g.run("tab close", "call " + v.path(r, "ToggleNoclip"), "wait 0.6")
+    if v.get(r, "NoclipOn") != "True":
+        return r.stop("noclip did not start")
+    r.cheats(GodMode=False, NoEnemies=False)
+    health = lambda: float(g.get("player", "PlayerStats.Health") or "nan")
+    was = health()
+    least = 99
+    for _ in range(12):
+        angry(r)
+        g.run("wait 1")
+        here = x.here(r)
+        least = min([least] + [e2e.dist(here, p) for _, p in bodies(r)])
+    now = health()
+    r.cheats(GodMode=True, NoEnemies=True)
+    r.read("noclip for 12 s with angry cannibals: how near the nearest came, m; health lost", "under 3, 0", [round(least, 1), round(was - now, 1)], lambda v: v[0] < 3 and v[1] <= 0.5)
+    g.run("call %s %s.EndNoclip \"the step\"" % (e2e.PLUGIN, g.mod(v.VIEWS)), "wait 1")
+    r.look("his arms before and after it: no blood on them, no red edge", "skin-before", r.shot("skin-after"))
+
+
+STEPS = [
+    ("1", "a fight with five kinds beside its replay", ["T-1176", "T-1074", "T-1075", "T-1150", "T-1352", "T-1342", "T-1278"], fight, False),
+    ("3", "a fight of 90 s", ["T-1171"], long, False),
+    ("4", "an animal, killed", ["T-1151", "T-1191"], animals, False),
+    ("5", "the watcher's own cannibals under it, one dying", ["T-1152", "T-1413"], own, False),
+    ("6", "cannibals beside him in noclip", ["T-2251", "T-2252"], unhurt, False),
+]
+LEFT = {"T-1278": "the boss and her panels: by hand", "T-1075": "the boss and her panels: by hand", "T-1074": "the boss and her panels: by hand",
+        "T-1191": "skinned at its moment: by hand if the Take did not skin it"}

@@ -108,10 +108,11 @@ def trace(r, film, name, lines, times=8, gap=0.12):
     film["traces"][name] = out
 
 
-def film(r, sid, acts, state=None, day=30, more=(), at=None):
+def film(r, sid, acts, state=None, day=30, more=(), at=None, armed=None):
     """A run of its own spot, made once a play. `acts`: (seconds of the run, what to do, the moment's name or None); what
     to do = bridge lines, or a function of (r, film). `state`: make_state's own words, None for a spot with no start
-    state; `day`: the time of day it starts at; `more`: values read at each moment; `at`: where, else the rounds' flat place."""
+    state; `day`: the time of day it starts at; `more`: values read at each moment; `at`: where, else the rounds' flat place;
+    `armed(r, film)`: done in the wait for the first move."""
     x, g = lib(r), r.g
     f = x.first(r)
     if known(r, sid) and x.files(r).runs(sid) and x.files(r).in_list(r, sid):
@@ -129,6 +130,8 @@ def film(r, sid, acts, state=None, day=30, more=(), at=None):
     had = len(x.files(r).runs(sid))
     g.run("release all", "tab close", "select " + sid, "restart " + sid, timeout=300)
     r.until("the wait for the first move at " + sid, lambda: f.holding(g), 60)
+    if armed:
+        armed(r, out)
     g.run("wait 0.5", "axis Vertical 1 0.3", "wait 0.5")
     if f.holding(g):
         r.stop("the first steps did not start the clock of " + sid)
@@ -261,5 +264,41 @@ def raised(r, kind, at):
     return handle
 
 
+def tilt(pitch):
+    """The view `pitch` degrees down, as docs/game-notes.md writes it: the bridge's tp turns the body alone."""
+    return ("set %s CamRotator.targetAngles %d,0,0" % (ME, -pitch), "set %s CamRotator.followAngles %d,0,0" % (ME, -pitch), "set %s CamRotator.fixCameraRotation true" % ME)
+
+
 def go_to(at, yaw=270, pitch=0):
-    return "tp %.2f %.2f %.2f %d %d" % (at[0], at[1] + 0.1, at[2], yaw, pitch)
+    return ("tp %.2f %.2f %.2f %d" % (at[0], at[1] + 0.1, at[2], yaw),) + tilt(pitch)
+
+
+# --- what stands round him -----------------------------------------------------------------------------
+
+
+PLACE = re.compile(r"\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)")
+
+
+def nearest(r, kind, metres, word="", most=200):
+    """[(handle, place)] of the active objects with that component whose line holds `word`, the nearest first."""
+    found = []
+    for l in r.g.run("type %s %g max=%d" % (kind, metres, most), errors_ok=True)[0].lines:
+        h, at = re.match(r"\s*(#-?\d+)", l), PLACE.search(l)
+        if h and at and word.lower() in l.lower():
+            found.append((h.group(1), tuple(float(v) for v in at.groups())))
+    return found
+
+
+def before_it(at, back=2.5, pitch=20):
+    """East of a thing, `back` metres off, looking at it."""
+    return ("tp %.2f %.2f %.2f 270" % (at[0] + back, at[1] + 1, at[2]),) + tilt(pitch)
+
+
+def played(r, t, lead=1.5):
+    """The replay played for `lead` seconds up to a time of the run, then paused there: for what needs the world to move."""
+    g = r.g
+    g.run(*stand(r, max(0.0, t - lead)))
+    toggle = "call %s._clock.TogglePause" % runner(r)
+    g.run(toggle, "wait %.2f" % min(lead, t), toggle, "wait 0.3")
+    if lib(r).get(r, "_clock.Paused") != "True":
+        r.stop("the replay would not pause")
