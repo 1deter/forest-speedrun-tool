@@ -199,9 +199,11 @@ def stagger(r):
     well("RESTART on a cliff climb")
     r.look("on the climb, then after RESTART: standing, arms normal", "climb", r.shot("after-climb"))
     for wait in (0.2, 0.7):
-        b = g.run("call %s Stats.Explosion 5" % ME, "wait %g" % wait, "get %s Stats.isExplode" % ME, "restart e2e-r9-stand", timeout=240)
+        b = g.run("call %s Stats.Explosion 5" % ME, "wait %g" % wait, "get %s Stats.isExplode" % ME, "get %s AnimControl.knockedDown" % ME, "restart e2e-r9-stand", timeout=240)
         if e2e.parse_value(b[2].lines[0]) != "True":
-            r.stop("the blast did not stagger him")
+            r.stop("the game did not take the blast")
+        if wait > 0.5 and e2e.parse_value(b[3].lines[0]) != "True":
+            r.stop("he was not knocked down %g s after the blast" % wait)
         well("RESTART %g s after a blast" % wait)
     r.by_hand("a glider crash that staggers, RESTART within 0.65 s: walks normally at once and 1 s later (T-1063.md 8; a forced crash gave no stagger)")
 

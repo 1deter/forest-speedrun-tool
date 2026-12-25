@@ -290,6 +290,8 @@ def one_frame(r):
     g.run("tab close")
 
 
+LEFT = {"T-0839": "the tab's whole tick under 10 ms: the refresh line leaves out the rows it builds (the 'Slow tick' line with MeasureModules on)"}
+
 STEPS = [
     ("1", "captures and Save spot in a door's walk", ["T-2330"], captures, False),
     ("1c", "a checkpoint on entering the cave", ["T-2330"], checkpoint, False),
