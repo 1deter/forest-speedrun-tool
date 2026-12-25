@@ -74,3 +74,25 @@ Two new games (Normal) on the candidate, never loaded, the axe given, 3 feathers
 | RESTART to the upgraded state, twice, in both games | 4.8507 | 6.7986 | 3 | 3 |
 
 `blockStaminaDrain` 10 and `baseWeaponDamage` 5 throughout. Told only (I-1530): `animSpeed` 0.8399 in the hand after the craft, 0.825 after taking apart and the RESTART after it.
+
+## `T-2116.md` item 6 (T-2559, T-2560): FAIL at 1920x1080, the rest passes
+
+Settings > KEYS, one notch at a time by the page's own wheel call (`BlockScroll.Wheel`), each step read from what was drawn (`Core/TextProbe`).
+- **1920x1080: at the end (step 25 of 25) `Undo split` stands at the top of the left column with no TIMER title** (`item6-end-1080.jpg`), read in both frames taken there.
+  At steps 20 to 24 the title is there. `First` 25, `MaxFirst` 25, `Offset` 675, `LiftLoneRows` True, `Total` 1188, `View` 533.3.
+  By the code the column is moved down at the end only when it has room below (`BlockScroll.cs`, the test beside `_colShift`); here the left column reaches the bottom.
+  This is a Dev build: the four `Live:` keys at the end of that column are the Dev build's by a comment in `SettingsPages.cs`, and it has a Developer tab key. **The Release build's column is shorter and was not looked at**, so runners may not see this.
+- 1024x768 (one column), 0 to the end, 67 rows: every row under its own title, nothing cut. PASS.
+- Every notch moved something, no text cut, at both sizes.
+- A real click on the stuck PRACTICE AND RUNS title, left and right end, at 1920x1080: the page reads the same after, no key waits. Not clicked at 1024x768.
+- `play-round.py 53 --only 1` not run.
+
+## Not played: the session's size limit
+
+Items 7, 8 and 9; item 6's click at 1024x768 and its end in a Release build.
+
+## The PC after it
+
+Game closed, saved window size 2560x1664, copy and locks free, Steam running, slot 5 byte for byte as at the start. The copy holds this candidate's Dev build. The test spots are out of the copy's
+config and all in `C:\ForestCopies\gate514-spots`, with new ones: `e2e-g-log1`, `-log2`, `-axr` (no logs, with a run), `-sl` (suit, lighter, two logs), `-lb2`, `-lb3` (stored logs), `-ng1`, `-ng2` (new games).
+Two lines with "Exception" in the last game's log, neither names a class of the release list; not looked into. The v0.24.513 log was not read for them.
