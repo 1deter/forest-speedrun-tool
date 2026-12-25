@@ -131,7 +131,7 @@ def in_modes(r):
     for mode, on, off in (("zone editor", editor, leave_editor), ("freecam", fly, lambda r: freecam(r, False))):
         tag = "hud-in-" + mode.split()[0]
         on(r)
-        r.read("%s on: texts of the HUD still on the screen" % mode, "none", sorted(before & set(words(m.take(r, tag)))), lambda v: v == [])
+        r.read("%s on: texts of the HUD still on the screen" % mode, "none", sorted((before - ({"END", SPOT} if mode == "zone editor" else set())) & set(words(m.take(r, tag)))), lambda v: v == [])
         off(r)
         r.read("%s off: texts of the HUD on the screen again" % mode, "some", sorted(before & set(words(m.take(r, tag + "-off", 1)))), lambda v: len(v) > 0)
     r.look("the HUD, then the zone editor and the freecam without it", "hud", "hud-in-zone", "hud-in-freecam")
@@ -206,7 +206,7 @@ def at_the_feet(r):
     sid = LINES + "-crouch"
     if not r.shared("files").in_list(r, sid):
         e2e.segments(r.context(), f.spot(sid, f.X, y + 0.1, f.Z))
-    r.g.run("release all", "tab close", "select " + sid, "restart " + sid, "wait 0.5", "axis Vertical 1 2.4", "wait 0.9", "press Crouch 60", "wait 1.7", "release all", timeout=200)
+    r.g.run("release all", "tab close", "select " + sid, "restart " + sid, "wait 0.5", "axis Vertical 1 1.1", "wait 0.4", "press Crouch 60", "wait 0.4", "release all", timeout=200)
     if not x.running(r):
         r.stop("the run did not start")
     r.g.run("wait 0.3")

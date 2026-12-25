@@ -8,3 +8,5 @@
 
 **Round 18, steps 1 to 9** 24 pass, 0 FAIL, 9g NOT READ. 9g is the script's: step 6 leaves the freecam on, so WATCH refuses (log: 'Replay camera: not started - the view is already flown by Freecam, switch it off first.'). Mended: 19_in_the_world.py fly() ends the freecam with its step; step 9 to be played again. 6c / 6e prove nothing: 14 m above that cave's floor is the open surface, no black box is in the picture (the script's; the counts 12 / 0 are right). T-0901 stays open: the speed bar beside ONE / BY SPEED is not in the picture with ONE picked, and no step picks BY SPEED. T-0451, T-1066, T-1072, T-1002 wait for their by-hand lines. Small, the tool's: RUN LINES' preview draws the ghost over the first digits of the label's time (0:18.2), 1920x1080.
 
+**Round 25, steps 1 to 3** 18 pass, 1 FAIL (2b, the script's: a replay puts the whole own game back since T-2511, so the line 'bag upgrade(s) set back' is not written; the values of 2a and 2c are right; mended to 'your own game is back'). The logs hidden on the shoulder were known. Confirmed: T-1135, T-1141, T-1550. T-1351 waits for 1m, T-1357 and T-1420 for 3i, 3j, T-1354 for a real pouch.
+

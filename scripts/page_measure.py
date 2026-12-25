@@ -134,7 +134,7 @@ MODIFIER = r"(LEFT |RIGHT )?(SHIFT|CTRL|ALT)"
 ONE_KEY = (r"((%s ?\+ ?)+[0-9=+-]|(%s ?\+ ?)*(%s|ESC|ENTER|RETURN|TAB|SPACE|BACKSPACE|BKSP|INS(ERT)?|DEL(ETE)?|HOME|END"
            r"|PG ?UP|PG ?DN|PAGE ?(UP|DOWN)|(CAPS|NUM|SCROLL) ?LOCK|PRINT|PAUSE|UP|DOWN|LEFT|RIGHT|F\d{1,2}|LMB|RMB|MMB|(LEFT|RIGHT|MIDDLE) MOUSE|MOUSE( ?\d)?|WHEEL|SCROLL"
            r"|(KEYPAD|NUM) ?([0-9*+./=-]|ENTER)|[A-Z`\[\];:'\",./\\\\#*\u2190-\u2193]))" % ((MODIFIER,) * 3))
-KEY = re.compile("^(?!N/A$)%s( ?/ ?%s)*$" % (ONE_KEY, ONE_KEY), re.I)
+KEY = re.compile("^(?!(N/A|#)$)%s( ?/ ?%s)*$" % (ONE_KEY, ONE_KEY), re.I)
 
 
 def small(frame, hints=None):
