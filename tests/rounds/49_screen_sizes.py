@@ -101,28 +101,33 @@ def gaps(r):
 
 
 def labels(r):
-    m, six, x = pages(r), r.shared("06_timer"), r.shared("replays")
+    m, six, x, s = pages(r), r.shared("06_timer"), r.shared("replays"), r.shared("side_by_side")
     ready(r)
     r.window(*m.BIG)
     six.make(r)
     six.ride(r, SPOT)
     r.g.run("call " + lib(r).path(r, "CloseResults", "runresults"), "tab close")
     r.set("practicerun", "_showLines", "true")
-    x.watch(r, SPOT)
+    s.show(r, SPOT)
     r.undo("set static:UnityEngine.Time timeScale 1")
-    r.g.run("wait 1")
+    r.g.run(*s.stand(r, 0.2))   # paused at the start: the checkpoints lie before him
     sizes = {}
-    names = [n.upper() for n in six.NAMES[:5]]
+    # a label holds the split's time and what else is chosen, not the checkpoint's name
+    many = int(x.get(r, "_markCount") or 0)
+    texts = [t for t in (x.get(r, "_markText[%d].text" % i) for i in range(min(many, 5))) if t]
+    names, shorts = [m.M.words(t) for t in texts], [m.M.words(m.M.short(t)) for t in texts]
+    if not names:
+        return r.stop("the line has no checkpoint labels to look for (%d marks)" % many)
     for size in (m.BIG, LARGE):
         r.window(*size)
         r.g.run("wait 1")
         frame = m.take(r, "labels-%d" % size[0], 1)
         half = size[0] * 0.7   # the timer at the right has the same names
         sizes[size] = [t[0].size for t in frame.texts() if m.M.words(t[0].text) in names and t[0].ink[0] < half]
-        r.read("labels at %dx%d: over each other" % size, "none", [o for o in m.M.overlaps(frame) if any(n in o.upper() for n in names)] if sizes[size] else "", lambda v: v == [])
+        r.read("labels at %dx%d: over each other" % size, "none", [o for o in m.M.overlaps(frame) if any(n in m.M.words(o) for n in shorts)] if sizes[size] else "", lambda v: v == [])
     a, b = sizes[m.BIG], sizes[LARGE]
-    r.read("checkpoint names in the world: letters at 1080p, at 1440p", "13 px, 17 px", [round(max(a)), round(max(b))] if a and b else "", lambda v: v == [13, 17])
-    r.look("the same place at 1080p and 1440p: names as large against their dots, just above them", "labels-1920", "labels-2560")
+    r.read("checkpoint labels in the world: letters at 1080p, at 1440p", "13 px, 17 px", [round(max(a)), round(max(b))] if a and b else "", lambda v: v == [13, 17])
+    r.look("the same place at 1080p and 1440p: labels as large against their dots, just above them", "labels-1920", "labels-2560")
     x.leave(r)
 
 
@@ -202,6 +207,8 @@ def new_install(r):
     m, h = pages(r), lib(r)
     ready(r)
     settings, pack = h.HUD + "._settings.", "static:ForestOverlay.Core.PracticePack"
+    if "null" not in (h.get(r, "Segment", "runtimer") or "null"):   # its timer would stand in the default look
+        return r.stop("a spot is still picked: play this step by itself (--only 1)")
     first, existed = h.hud(r, "_activeCfg.Value"), r.g.get(pack, "InstallExisted")
     ref = [h.get(r, settings + f) for f in ("_refW.Value", "_refH.Value")]
     if not first or existed not in ("True", "False") or not all(v.isdigit() for v in ref):
@@ -246,9 +253,9 @@ LEFT = {"T-0880": "'Skip bigger than' and its slider (gone from WORLD since 2026
         "T-0739": "a true first start with no config, 1366x768, the run file alone", "T-1652": "a true first start at 1440p"}
 
 STEPS = [
-    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962"], gaps, False),
-    ("4", "names in the world at 1440p", ["T-1651"], labels, False),
-    ("2", "the HUD on other shapes", ["T-1619"], shapes, False),
     ("1", "a new install's HUD at 1080p and 1440p", ["T-0739", "T-1652"], new_install, False),
+    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962"], gaps, False),
+    ("4", "checkpoint labels in the world at 1440p", ["T-1651"], labels, False),
+    ("2", "the HUD on other shapes", ["T-1619"], shapes, False),
     ("2k", "the timer dragged at 1440x1080, a restart", ["T-1619"], drag, True),
 ]

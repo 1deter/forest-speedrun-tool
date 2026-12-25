@@ -46,8 +46,11 @@ def waiting(r):
     r.undo("call " + h.path(r, h.HUD + ".StopEditing"), "tab close")
     r.set("inputs", "_namesCfg.Value", "true")
     h.to(r, "inputs")
-    r.read("Action names on at the title", "Names show once a game is loaded", [t for t in m.texts_of([m.take(r, "names-title")]) if t.startswith("NAMES SHOW")],
-           lambda v: v == ["NAMES SHOW ONCE A GAME IS LOADED"])
+    said = [t for t in m.texts_of([m.take(r, "names-title")]) if t.startswith("NAMES SHOW")]
+    ready = r.g.get("static:ForestOverlay.Game.GameActions", "Ready")   # the names can be read at the title already: then nothing is to wait for
+    r.read("Action names on at the title: can they be read there, the note", "False and 'Names show once a game is loaded', or True and no note", [ready, said],
+           lambda v: v in (["False", ["NAMES SHOW ONCE A GAME IS LOADED"]], ["True", []]))
+    r.look("Action names at the title: %s" % ("a name under each key" if ready == "True" else "the note under the row"), "names-title")
 
 
 def inputs(r):

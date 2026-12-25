@@ -190,7 +190,7 @@ def held(r):
     r.g.run("problems on", "wait 1")
     said = [t for t in x.notices(r) if "problem report" in t.lower()]
     r.read("reports turned on with %d held: the notices about them" % n(), "one, N PROBLEM REPORTS WAITING", said, lambda v: len(v) == 1 and "waiting" in v[0].lower())
-    r.look("the notice, its key beside it, yellow edge", r.shot("held-notice"), crop=(0.6, 0, 1, 0.4))
+    r.look("the notice, its key beside it, yellow edge", r.shot("held-notice"), crop=(0.2, 0, 0.8, 0.3))
     menu(r, "F2Pressed")
     r.look("F2 now: GENERAL, the row of the held reports lit, SEND / DELETE at its right", r.shot("held-row"))
     r.read("the page that opened: missing of 'Problem reports'", "none", pages(r).says(pages(r).take(r, "held-page"), "Problem reports"), lambda v: v == [])

@@ -47,7 +47,10 @@ def at_title(r):
     h.to(r, "values")
     r.g.run("set %s true" % h.path(r, h.HUD + "._adding"), "wait 0.5")
     shown = m.texts_of([m.take(r, "title-add")])
-    r.read("+ Item at the title", "Load a game first. and CANCEL", [t for t in shown if t.startswith("LOAD A GAME") or t == "CANCEL"], lambda v: sorted(v) == ["CANCEL", "LOAD A GAME FIRST."])
+    items = int(h.hud(r, "_catLabel.Count") or 0)   # the game's list can be there at the title already
+    r.read("+ Item at the title, %d items to pick from: what it says" % items, "CANCEL" if items else "Load a game first. and CANCEL",
+           [t for t in shown if t.startswith("LOAD A GAME") or "ITEM LIST" in t or "CATALOG" in t or t == "CANCEL"], lambda v: sorted(v) == ["CANCEL"] + ([] if items else ["LOAD A GAME FIRST."]))
+    r.look("+ Item at the title: %s" % ("the items, a field to type in, CANCEL" if items else "one sentence and CANCEL"), "title-add")
     r.g.run("call " + h.path(r, h.HUD + ".CloseAdd"))
     h.close(r)
     r.g.run("tab close", "wait 0.8")
