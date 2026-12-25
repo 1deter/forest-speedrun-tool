@@ -124,7 +124,7 @@ def long_names(r):
     text += "[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = 650.00 95.15 -693.00 270 0\n" % (LINE, LINE)   # untimed
     for sid, name in NAMES.items():
         text = text.replace("name     = " + sid, "name     = " + name)
-    e2e.segments(r.context(), text.replace("= e2e", "= Caves and everything under the ground", 1))
+    e2e.segments(r.context(), text.replace("category = e2e", "category = Caves and everything under the ground", 1))
     p.on_foot(r, LONG, 2)
     p.files(r).finished(r, PLAIN)
     for sid, view in ((LONG, p.TIMES), (LONG, p.EDIT), (PLAIN, p.TIMES), (LINE, p.EDIT)):

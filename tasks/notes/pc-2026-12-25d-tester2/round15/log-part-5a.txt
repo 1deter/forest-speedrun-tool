@@ -1,0 +1,21 @@
+[07:02:41] run {"commands": ["tab close", "select e2e-r15-long", "restart e2e-r15-long", "wait 0.5", "axis Vertical 1 3", "wait 3.2", "release all"], "timeout_s": 200}
+  > tab close
+  window was not open
+  ok (0 ms)
+  > select e2e-r15-long
+  error: no practice entry 'e2e-r15-long' (spots lists them)
+  > restart e2e-r15-long
+  error: no practice entry 'e2e-r15-long' (spots lists them)
+  > wait 0.5
+  ok (0.50 s)
+  > axis Vertical 1 3
+  axis Vertical = 1 from frame 15934 for 3 s
+  ok (0 ms)
+  > wait 3.2
+  ok (3.20 s)
+  > release all
+  released 0 input(s)
+  ok (0 ms)
+  -- 7 command(s), 2 error(s)
+== NOT READ 5a   long names at both sizes | read stopped: `select e2e-r15-long`: no practice entry 'e2e-r15-long' (spots lists them)
+
