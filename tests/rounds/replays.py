@@ -84,15 +84,16 @@ def ask(r, sid):
 
 
 def ends_with_step(r):
-    """A replay still on when the step ends, or stops, is left then; nothing when there is none."""
-    r.undo('call %s %s.EndReplayCamera "the step ended"' % (e2e.PLUGIN, r.g.mod(RUN)), "wait 1", "set static:UnityEngine.Time timeScale 1")
+    """A replay still on when the step ends, or stops, is left then, and the next one opens as the player sees it (FREE CAM stays picked)."""
+    r.undo('call %s %s.EndReplayCamera "the step ended"' % (e2e.PLUGIN, r.g.mod(RUN)), "wait 1", "call %s %s.SetView FirstPerson" % (e2e.PLUGIN, r.g.mod(RUN)), "set static:UnityEngine.Time timeScale 1")
 
 
 def watch(r, sid, seconds=60):
     """The replay of the spot's best run, on."""
-    over = r.g.run('call %s %s.EndReplayCamera "the step ended"' % (e2e.PLUGIN, r.g.mod(RUN)), "wait 1")   # one left by a step that stopped
-    if on(r):
-        r.stop("an older replay is still on: %s" % over[0].error)
+    if on(r):   # one left by a step that stopped
+        r.g.run('call %s %s.EndReplayCamera "the step ended"' % (e2e.PLUGIN, r.g.mod(RUN)), "wait 1")
+        if on(r):
+            r.stop("an older replay is still on")
     ends_with_step(r)
     ask(r, sid)
     r.until("the replay of %s" % sid, lambda: on(r), seconds)

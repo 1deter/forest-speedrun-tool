@@ -234,11 +234,12 @@ def cave(r):
     waits = f.holding(g)
     x.watch(r, CAVE, 30)
     g.run("wait 0.5")
-    r.look("WATCH 0.8 s after a RESTART into the cave: its walls are there", r.shot("cave-restart"))
+    r.look("WATCH soon after a RESTART into the cave: its walls are there", r.shot("cave-restart"))
     x.leave(r)
-    r.read("RESTART into the cave, WATCH 0.8 s later, out again: he waited for the first move before, after; time", "True, True, 0",
+    r.read("RESTART into the cave, WATCH soon after, out again: he waited for the first move before, after; time", "True, True, 0",
            [waits, f.holding(g), f.where(g)[3]], lambda v: v == [True, True, 0])
     f.move(g)
+    r.by_hand("RESTART into %s from the surface, WATCH within a second: the cave's walls are there" % CAVE)
     r.by_hand("WATCH of %s from the surface by a click, F2 over the paused game: window and pause menu close at once, walls well under 10 s" % CAVE)
 
 

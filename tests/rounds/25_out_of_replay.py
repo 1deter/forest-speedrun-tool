@@ -46,6 +46,14 @@ def words(h):
     return ", ".join("%s %s" % x for x in h.items())
 
 
+def drop_logs(r):
+    """The two logs on his shoulder dropped: the axe is in the hand."""
+    for _ in range(2):
+        r.g.run("call %s Inventory.Logs.PutDown false true true null" % ME, "wait 0.8")
+    r.g.run("wait 1.5")
+    r.read("the logs dropped: logs, the hand", "0, %d" % CLIMB_AXE, [r.g.get(ME, HAS["logs"]), r.g.get(ME, HAS["hand"])], lambda v: v == ["0", str(CLIMB_AXE)])
+
+
 def same(r, what, before, but=None):
     want = dict(before, **(but or {}))
     r.read(what, words(want), words(has(r)), lambda v: v == words(want))
@@ -113,10 +121,7 @@ def own_things(r):
         r.look("his own hands, suit%s again" % (" and logs" if logs else ""), during, r.shot("after%d" % logs))
         if logs:
             r.read("the log", "no 'logs not set back'", "said" if "logs not set back" in r.said(mark) else "not said", lambda v: v == "not said")
-            for _ in range(2):
-                g.run("call %s Inventory.Logs.PutDown false true true null" % ME, "wait 0.8")
-            g.run("wait 1.5")
-            r.read("the logs dropped: logs, the hand", "0, %d" % CLIMB_AXE, [g.get(ME, HAS["logs"]), g.get(ME, HAS["hand"])], lambda v: v == ["0", str(CLIMB_AXE)])
+            drop_logs(r)
     bare(r)
     before = has(r)
     x.watch(r, SUIT)
@@ -125,6 +130,15 @@ def own_things(r):
     g.run("wait 3")
     same(r, "WATCH of a start with the suit and two logs, then out: nothing of them", before)
     r.look("no suit, no log on the shoulder, the axe in the hand", r.shot("bare"))
+    before = loaded_up(r, 2)
+    mark = r.mark()
+    x.watch(r, SUIT)
+    g.run("wait 1")
+    x.leave(r)
+    g.run("wait 3")
+    same(r, "two logs up, WATCH of a start with two logs, then out", before)
+    r.read("the log after it", "no 'logs not set back'", "said" if "logs not set back" in r.said(mark) else "not said", lambda v: v == "not said")
+    drop_logs(r)
     before = loaded_up(r)
     g.run("press Inventory", "wait 1.5")
     if g.get(ME, "Inventory.CurrentView") != "Inventory":
