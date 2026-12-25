@@ -1,0 +1,12 @@
+from lab import *
+q=lambda n:print(n,list(nums(80).values()),cnts(80),pieces())
+L=Log2()
+rr('restart e2e-g-plain','wait 3',errors_ok=True); q('Quick to plain')
+rr('restart e2e-g-ax3','wait 3',errors_ok=True); q('Quick to upgraded')
+rr('restore e2e-g-ax3-src load','wait 4',timeout=100,errors_ok=True); json.dump({},open('x','w')); q('Full load')
+rr('restart e2e-g-ax3','wait 3',errors_ok=True); q('Quick after Full')
+eq(80); go_flat()
+if watch('e2e-g-suit'): shot('c514-w'); leave()
+q('after a replay'); print(rr('get %s Transform.position'%ME)[0].lines)
+print('\n'.join(x[:240] for x in L.since(r'LoadStep|pieces? of before|numbers without|own game|xception') if 'Bridge #' not in x))
+shot('c514-after')
