@@ -696,7 +696,9 @@ database `_maxAmount -1`, `Equipment, Droppable`, no view on the
 inventory mat) to `TheForest.Items.Special.LogControler`
 (`PlayerInventory.Logs`):
 - `_logs` (`[SerializeThis]`, the save keeps it; `OnDeserialized` sets it
-  to 0 and calls `Lift()` that many times) - the count, at most 2
+  to 0 and calls `Lift()` that many times; it hides no model and clears no
+  bool, so a load over carried logs leaves them on the shoulder, live
+  2026-12-25) - the count, at most 2
   (`Lift` refuses at 2, while swimming, pushing a sled, rafting, carrying
   a body, in root motion).
 - `Lift()`: `_logs++`, shows `_logsHeld[_logs-1]` (LogHeld1/2 on the

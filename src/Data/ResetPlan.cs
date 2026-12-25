@@ -17,10 +17,13 @@ namespace ForestOverlay.Data
     public static class ResetPlan
     {
         /// The hands are as at rest: every bool on then is still on, and
-        /// the same item views fill both hand slots.
-        public static bool SameHands(bool[] rest, bool[] now, bool sameViews)
+        /// the same item views fill both hand slots. `logs` = the place of the bool that is
+        /// on while logs are carried (-1 = not found): they fill no slot, so a load that lifts them
+        /// onto empty hands showed by it alone, and was taken for an action's flag (T-2512).
+        public static bool SameHands(bool[] rest, bool[] now, bool sameViews, int logs = -1)
         {
             if (!sameViews) return false;
+            if (logs >= 0 && logs < rest.Length && logs < now.Length && rest[logs] != now[logs]) return false;
             int n = Math.Min(rest.Length, now.Length);
             for (int i = 0; i < n; i++)
                 if (rest[i] && !now[i]) return false;

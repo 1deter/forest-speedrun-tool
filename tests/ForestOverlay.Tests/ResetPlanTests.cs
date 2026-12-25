@@ -83,5 +83,18 @@ namespace ForestOverlay.Tests
             Assert.Equal(new List<int> { 80, 48 }, ids);
             Assert.Empty(ResetPlan.HandIds(null));
         }
+
+        [Fact]
+        public void LogsLiftedOntoEmptyHandsKeepTheirPose()
+        {
+            bool[] rest = { false, false };          // logHeld, an action's
+            bool[] now = { true, false };
+            Assert.True(ResetPlan.SameHands(rest, now, true));   // the fault: nothing else tells them apart
+            bool same = ResetPlan.SameHands(rest, now, true, 0);
+            Assert.False(same);
+            Assert.False(ResetPlan.SwitchOff(rest[0], now[0], same));
+            Assert.False(ResetPlan.SameHands(now, rest, true, 0));   // and logs gone since
+            Assert.True(ResetPlan.SameHands(now, now, true, 0));
+        }
     }
 }
