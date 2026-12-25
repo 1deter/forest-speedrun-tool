@@ -300,6 +300,9 @@ def best_shown(r, cid):
 
 def runs(r):
     undo_all(r)
+    open_runs(r)   # the site's categories are there once the tab has been open (this step played by itself)
+    r.until("the site's categories", lambda: "zz-bravo" in rows(r), 20)
+    r.g.run("tab close", "wait 0.3")
     done = []
     for n, stand in ((1, 6), (2, 0), (3, 3)):
         done.append(a_run(r, "zz-bravo", stand))
