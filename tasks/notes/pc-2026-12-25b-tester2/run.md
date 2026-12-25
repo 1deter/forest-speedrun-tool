@@ -71,3 +71,39 @@ two-key window bind nor a second notice.
 ### 3 `--only 2 3`: right
 
 T-0244, T-0268, T-0644 and T-2328 wait for 2c, 3j and 3k by hand; T-2329 for an older run.
+
+### 4 `--only 7r`: right
+
+The rope is taken now, 4.25 m climbed after the first move. In the picture one hand holds the rope; the other arm goes out
+at the top.
+
+### 5 `--only 4`: right
+
+Also 4h this time: one hit put back in the five waits at 40 health.
+
+### 9 `--only 1 2 3`: 1 and 2 right, 3a not read
+
+By eye: sapling and bush stand again, but fill the picture; the two pictures of the panels can't be told apart by broken or
+whole, so only the count (36, 33, 36, 33, 36) says it.
+- 3a not read: script fault, as in the last session. After step 2 the climbing axe is not taken in hand ("Equip ... returned
+  False", four times), so no climb begins. Alone the step works.
+
+### 10 `--only 1r`: right
+
+9 babies and 17 cannibals after each of five RESTARTs. T-1177 confirmed.
+
+### 2 `--only 2 3 6 7`, in one go: right but picture 7f
+
+By eye right: title line, code box, bottom left, finish screen, build line, keys in the replay, pause menu, crafted axe,
+the same bottom-left lines in run and replay.
+- 7f: at 30.5 s of the replay no rock is in the hand and nothing shows the quick slot, as in the last session. In the run
+  the hand held the rock when it was read (3b). Not settled: the picture's time or the replay.
+- 7a passes at 40.577 against 40.2 wanted, inside the script's margin.
+
+## Left for the next tester
+
+- Script faults: 9 step 3 after step 2 (axe not in the hand), 14 step 4c (100% tab closed after the load), 2 picture 7f,
+  9 pictures 1d, 1j, 2b (too near, or alike), 12 picture 3d (nothing to tell apart).
+- Need a save in the endgame: 12 step 7, 10 step 4b.
+- By hand: 1 4dc; 3 2c, 3j, 3k; 4 6b; 8 2c; 9 2c, 2d, 3e; 12 3e; 13 1e.
+- Not shown by any round: T-1383's loop spot and SAVE HERE that fails; T-1053's two-key bind and second notice.
