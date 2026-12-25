@@ -704,7 +704,7 @@ namespace ForestOverlay.Modules
             {
                 string msg = "Start state unreadable - " + (perr ?? "no file") + ". No run started.";
                 Ctx.Log.LogWarning("Restart '" + s.Id + "': " + msg);
-                RestartStatus(s, from, msg);
+                RestartStatus(s, from, "Run not started: " + NoticeRules.SpotStateUnread + ".");   // the parser's why is the log's (T-2552)
                 if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.SpotStateUnread);   // its why is the log's (T-2552)
                 return;
             }

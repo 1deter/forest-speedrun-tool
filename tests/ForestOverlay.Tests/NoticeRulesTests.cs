@@ -90,6 +90,19 @@ namespace ForestOverlay.Tests
             Assert.Equal("personal best", NoticeRules.Grey("Personal best"));
         }
 
+        // T-2552: a load's error reaches RUN NOT STARTED without "(see the log)" or an exception's message
+        [Fact]
+        public void ALoadErrorReadsInRunnerWords()
+        {
+            NoticeRules.Go go;
+            Assert.Equal("the game's load did not set up, restart the game", NoticeRules.RunNotStartedWhy("the title-screen load is not available (see the log)", out go));
+            Assert.Equal("the game's load did not set up, restart the game", NoticeRules.RunNotStartedWhy("the title screen's load buttons were not found", out go));
+            Assert.Equal("the title screen refused the load, try again", NoticeRules.RunNotStartedWhy("the title screen refused: Object reference not set", out go));
+            Assert.Equal("the load did not finish within 60 s, try again", NoticeRules.RunNotStartedWhy("the load did not finish within 60 s", out go));
+            Assert.Equal("the game could not load this save - try again; if it keeps failing, tell the author",
+                         NoticeRules.RunNotStartedWhy("the game could not load this save - try again; if it keeps failing, tell the author", out go));
+        }
+
         [Fact]
         public void EveryRunStartCauseKeepsWhatToDo()
         {

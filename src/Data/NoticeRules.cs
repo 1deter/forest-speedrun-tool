@@ -164,7 +164,20 @@ namespace ForestOverlay.Data
             if (c == "no category") { go = Go.Runs; return PickCategory; }
             if (c.StartsWith("This category is played in Creative", StringComparison.Ordinal))
                 return "no start can match its Creative difficulty, tell the moderators";
-            return Grey(c);
+            return Grey(LoadWhy(c));
+        }
+
+        /// A run start's load error (Game/RunStartLoad, Game/TitleLoad) in runner words: no "(see the log)",
+        /// no exception's message, and what to do (T-2552). The log line has the error whole.
+        public static string LoadWhy(string error)
+        {
+            string c = (error ?? "").Trim();
+            if (c.IndexOf("(see the log)", StringComparison.Ordinal) >= 0 || c.EndsWith("were not found", StringComparison.Ordinal))
+                return "the game's load did not set up, " + RestartTheGame;
+            if (c.StartsWith("the title screen refused", StringComparison.Ordinal)) return "the title screen refused the load, try again";
+            if (c.IndexOf("did not finish within", StringComparison.Ordinal) >= 0 && c.IndexOf("try again", StringComparison.Ordinal) < 0)
+                return c + ", try again";
+            return c;
         }
 
         /// Why the free timer stopped or did not start.
