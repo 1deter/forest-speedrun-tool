@@ -33,3 +33,29 @@ State Armed, both logs carried, still so 5.5 s later. One log dropped with the g
 
 By real mouse and keys, on a new first-input spot `e2e-g-i4`: Practice > EDIT > Clock > ITEM > PICK AN ITEM, typed LOG, clicked it; the file says `start    = item 78 change`.
 RESTART by its button: armed, 0.00, still so 5.5 s later. One log dropped with a real G: the clock runs (`step9-by-hand.jpg`).
+
+## Session 2, T-2565: PASS
+
+- `play-round.py 20 --only 1`: no FAIL. At 1024x768 no key name under 11 px in any of the five texts (`keys-1024.jpg`); the same at 1920x1080 and 2560x1440.
+- Views > RUN LINES at 1920x1080 (`tools/rl.py`): the label `0:18.2 -0.4 5.2 m/s` stands clear right of the ghost, as a figure and as a marker (`run-lines-label.jpg`).
+
+## Session 3, step 8, played by accident: PASS for the kill
+
+My own time limit killed round 20 (it has its own website) in the middle. The `uploads` folder then stood beside the config as `...round-kept-uploads`.
+The next start said `a round before this one was cut off: its settings file is back as it was`; after it `uploads` held the same two files by checksum. The round had nothing waiting, so no `.round-not-sent-N` folder.
+The kill leaves the `SlotN.e2e-backup` folders: compared with the slots, equal, removed by hand before the next start.
+
+## Seen
+
+- No exception, none that names a class of the release list. Unity's own errors: `SteamAPI_Init() failed` (an exe start), `GameObjects can not be made active when they are being destroyed` (also in v0.24.515),
+  `Destroying GameObjects immediately is not permitted during physics trigger` once, beside a fight near a building; not looked into, no repeat.
+- Both testers' rounds used Slot 5 of folder 0, the only slot there: `play-round.py` refuses while the other's `Slot5.e2e-backup` stands. I played on a copy, Slot 4, removed after.
+
+## Not played
+
+T-2515 step 7 (told only), the rest of session 3.
+
+## The PC after it
+
+Config, plugins (v0.24.515) and patchers byte-equal to the start, saves unchanged, `runner.txt` lists the live site's line only, BorderlessWindowed true, window size 2560x1664 written while tester-2's game ran (it shares that value: look again after it closes).
+Steam running, never restarted; my game closed, my lock free. Nothing was sent. The problem reports held by my test games went with the test's files, unopened.
