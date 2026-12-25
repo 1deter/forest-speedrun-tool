@@ -12,3 +12,11 @@ The log lines are in `paths-lines.txt`. Enemies were **not** off in it: the scri
 first line of the file. Nothing in the script set it back in between, so the title load most likely did. It stayed off to the
 end, so the whole step, both removals and the Full load, ran with enemies on. T-1388 and T-1277 confirmed.
 Script: a step that wants no enemies has to set it again after a title load.
+
+### 11: right but 1a
+
+2 to 6 right, by reading and by eye: the pinned run keeps its yellow dot and its recording, PAINT NOT SAVED says why, the
+run cut short by closing the window is a grey "unfinished" line.
+- 1a not read: 60 frames a second in place of 144; the game put its own cap back at the title screen (script fault). The
+  script now sets 144 again every 3 s; played again below.
+- 3e stays by hand.

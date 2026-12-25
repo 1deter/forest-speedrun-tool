@@ -50,7 +50,10 @@ def drift(r):
     a = now()
     if a[1] < 7200:
         r.stop("the free timer could not be set to two hours (it reads %s)" % a[1])
-    time.sleep(90)
+    end = time.time() + 90
+    while time.time() < end:   # the game puts its own cap of 60 back at the title screen
+        g.run("set static:UnityEngine.Application targetFrameRate 144")
+        time.sleep(3)
     b = now()
     frames = (b[2] - a[2]) / (b[0] - a[0])
     if frames < 100:
