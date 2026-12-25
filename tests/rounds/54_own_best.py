@@ -147,7 +147,7 @@ def played(r):
     mark = r.mark()   # a new log
     judge(r, "the game started again", dict(T, **{"zz-empty": "NO RUN YET"}))
     r.read("the log on the run spot's category", "1 saved, 1 the runner's, 1 finished, its time", line_of(r, "zz-run", mark),
-           lambda v: v.startswith("1 saved, 1 the runner's, 1 finished, best ") and is_time([v.split("best ")[1].split(",")[0]], T["zz-run"]))
+           lambda v: v.startswith("1 saved, 1 the runner's, 1 finished, best ") and is_time([v.split("best ")[1].split(",")[0].rstrip(".")], T["zz-run"]))
     r.g.run("tab close", "wait 0.3")
 
 
