@@ -55,6 +55,7 @@ namespace ForestOverlay.Modules
         private readonly float[] _labelW = new float[ReplayMarks.MaxLabels];
         private readonly float[] _labelH = new float[ReplayMarks.MaxLabels];
         private int _labelCount;
+        private readonly float[] _hudX = new float[8], _hudY = new float[8], _hudW = new float[8], _hudH = new float[8];
         // The last pick, so the texts are rebuilt only when it changes.
         private readonly int[] _pickedIdx = new int[ReplayMarks.MaxLabels];
         private int _pickedCount = -1;
@@ -276,6 +277,9 @@ namespace ForestOverlay.Modules
                 _boxTop[k] = Screen.height - sp.y - _labelH[k];
             }
             ReplayLabels.Stack(_boxX, _boxTop, _labelW, _labelH, _boxShown, _labelCount, ReplayLabels.Gap * _labelS);
+            // none across the HUD (the input overlay's keys, the timer): the marker stays
+            int hb = Host.Hud.Widgets.ElementBoxes(_hudX, _hudY, _hudW, _hudH, HudUi.F);
+            ReplayLabels.HideOver(_boxX, _boxTop, _labelW, _labelH, _boxShown, _labelCount, _hudX, _hudY, _hudW, _hudH, hb);
             for (int k = 0; k < _labelCount; k++)
             {
                 if (!_boxShown[k]) continue;

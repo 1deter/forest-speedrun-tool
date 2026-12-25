@@ -140,6 +140,16 @@ namespace ForestOverlay.Core
             Fill(new Rect(ForestOverlay.Data.BoxLines.RuleX(leftW, gap), top, Px, bottom - top), Line);
         }
 
+        /// A key cap's text is never under this on the screen (docs/ux.md check 50; at 1024x768 a size 10
+        /// cap drew 9 px, test plan 2026-12-25): every cap goes through CapPx.
+        public const int CapMinPx = 11;
+
+        /// `size` raised where the window's scale would draw it under CapMinPx.
+        public static int CapPx(int size) { return ForestOverlay.Data.UiScale.AtLeastPx(size, WinPx.K, CapMinPx); }
+
+        /// A cap's width as KeyCap draws it: its text at CapPx and `padX` of room.
+        public static float CapWidth(GUIContent key, int size = 10, float padX = 12f) { return Width(key, CapPx(size), false) + padX; }
+
         /// A key cap: the key's name in a thin frame. Returns its width.
         public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size = 10)
         {
@@ -150,6 +160,7 @@ namespace ForestOverlay.Core
         /// the mock's smaller cap, T-0969).
         public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size, float h, float padX)
         {
+            size = CapPx(size);
             float w = Width(key, size, false) + padX;
             Rect r = new Rect(x, cy - h * 0.5f, w, h);
             Frame(r, new Color(tint.r, tint.g, tint.b, tint.a * 0.4f));

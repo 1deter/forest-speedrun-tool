@@ -189,6 +189,11 @@ namespace ForestOverlay.Tests
             Assert.Equal(11, UiScale.WindowFontPx(s, 768f / 800f));
             Assert.Equal(11, UiScale.AtLeastPx(11, 1f, 11));
             Assert.Equal(11, UiScale.AtLeastPx(11, 1.35f, 11));
+            // MenuRows.CapPx: the kit's caps (CapSize 9, KeyCap's 10) at 768 and 1080
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(9, 768f / 800f, 11), 768f / 800f));
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(10, 768f / 800f, 11), 768f / 800f));
+            Assert.Equal(9, UiScale.AtLeastPx(9, 1.35f, 11));    // 12 px at 1080: unchanged
+            Assert.Equal(10, UiScale.AtLeastPx(10, 1.35f, 11));
         }
     }
 }

@@ -160,6 +160,23 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// Hides each shown label (centre x, top, w x h) that meets one of the boxes (screen pixels, y
+        /// down): a world label never lies across the HUD (the input overlay's W, test plan 2026-12-25).
+        /// Its marker stays; the label shows again once the camera moves it clear.
+        public static void HideOver(float[] cx, float[] top, float[] w, float[] h, bool[] shown, int n,
+                                    float[] bx, float[] by, float[] bw, float[] bh, int bn)
+        {
+            for (int k = 0; k < n; k++)
+            {
+                if (!shown[k]) continue;
+                for (int j = 0; j < bn; j++)
+                {
+                    if (bw[j] <= 0f || bh[j] <= 0f) continue;
+                    if (Overlap(cx[k], top[k], w[k], h[k], bx[j] + bw[j] * 0.5f, by[j], bw[j], bh[j], 0f)) { shown[k] = false; break; }
+                }
+            }
+        }
+
         private static bool Overlap(float ax, float at, float aw, float ah, float bx, float bt, float bw, float bh, float gap)
         {
             if (Mathf.Abs(ax - bx) * 2f >= aw + bw) return false;

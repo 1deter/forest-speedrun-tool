@@ -171,5 +171,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(ReplayLabels.LineHeight, ReplayLabels.Height(0));
             Assert.Equal(10 * ReplayLabels.CharWidth + ReplayLabels.Padding, ReplayLabels.Width(10));
         }
+
+        // test plan 2026-12-25: "Pause menu opened ... Crafted axe" lay across the input overlay's W key
+        [Fact]
+        public void ALabelOverAHudBoxIsHiddenAndOthersStay()
+        {
+            float[] cx = { 200f, 600f }, top = { 120f, 120f }, w = { 180f, 180f }, h = { 50f, 50f };
+            bool[] shown = { true, true };
+            float[] bx = { 180f, 0f }, by = { 100f, 0f }, bw = { 40f, 0f }, bh = { 40f, 0f };
+            ReplayLabels.HideOver(cx, top, w, h, shown, 2, bx, by, bw, bh, 2);
+            Assert.False(shown[0]);   // the W key's box under it
+            Assert.True(shown[1]);    // clear of it; an empty box meets nothing
+            bool[] again = { true, true };
+            ReplayLabels.HideOver(cx, top, w, h, again, 2, bx, by, bw, bh, 0);
+            Assert.True(again[0]);    // no HUD shown: as before
+        }
     }
 }
