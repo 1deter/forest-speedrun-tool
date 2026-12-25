@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.516 - 2026-12-25
+
+- Fixed: When you press ESC while a replay is still loading, your own game and what you held come back a little sooner. Known: if you or the replay's start is in a cave, that ESC can leave you with other cannibals than before. That was so already and gets its own fix.
+- Fixed: Command line: the key names are easier to read on small screens.
+- Fixed: Views > RUN LINES: in the preview, a mark's name no longer lies over the ghost's marker.
+- Changed: When a practice spot has an end but no start, the log now says that this is why it can't be timed.
+
 ## v0.24.515 - 2026-12-25
 
 - Fixed: A start with carried logs now has them on your shoulder after a restart from swimming and with a Full load.
