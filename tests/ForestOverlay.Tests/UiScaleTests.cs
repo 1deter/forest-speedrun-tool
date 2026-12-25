@@ -178,5 +178,17 @@ namespace ForestOverlay.Tests
             float px = UiScale.WindowPx(33.3f, k);
             Assert.Equal(px, UiScale.WindowPx(px / k, k));
         }
+
+        // the fullscreen menu's BACK key at 1366x768 (K 0.96): 11 drew 10 px, under ux check 50's 11 (tester 2026-12-25)
+        [Fact]
+        public void A_key_hint_keeps_11_px_on_the_screen()
+        {
+            Assert.Equal(10, UiScale.WindowFontPx(11, 768f / 800f));
+            int s = UiScale.AtLeastPx(11, 768f / 800f, 11);
+            Assert.Equal(12, s);
+            Assert.Equal(11, UiScale.WindowFontPx(s, 768f / 800f));
+            Assert.Equal(11, UiScale.AtLeastPx(11, 1f, 11));
+            Assert.Equal(11, UiScale.AtLeastPx(11, 1.35f, 11));
+        }
     }
 }

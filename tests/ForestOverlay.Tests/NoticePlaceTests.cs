@@ -68,6 +68,18 @@ namespace ForestOverlay.Tests
             Assert.Equal(34f, NoticePlace.Y(1080, Row(1080), MenuFrame.TabsTextTop(1080)));
         }
 
+        // I-1265: at 1366x768 with the code box at y 50 (a 40 px code, about 44 high) and the F2 menu open, there is
+        // no room between the box and the tabs, so the notice goes over the box, at y 6 (over the menu's title row).
+        // The tester saw none there once: the place is right, why it did not draw is for a look in game.
+        [Fact]
+        public void Code_box_at_50_of_768_with_the_menu_sends_the_notice_to_the_bottom()
+        {
+            float tabs = MenuFrame.TabsTextTop(768), row = Row(768);
+            float y = NoticePlace.Y(768, row, tabs);
+            y = NoticePlace.Clear(768, 423f, y, 520f, row, 610f, 50f, 146f, 44f, tabs);
+            Assert.Equal(6f, y);
+        }
+
         [Fact]
         public void A_stack_too_tall_for_the_room_goes_to_the_bottom()
         {
