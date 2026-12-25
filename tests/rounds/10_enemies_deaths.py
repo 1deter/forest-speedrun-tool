@@ -1,6 +1,9 @@
 """Round 10 of the test plan (final-test-plan.md): enemies and deaths over loads. Played by scripts/play-round.py."""
+import contextlib
+import datetime
 import re
 import shutil
+import threading
 import time
 
 import e2e
@@ -34,11 +37,19 @@ def families(r):
     return [int(r.g.get(WORLD, "MutantControler.%s.Count" % n) or -1) for n in ("activeCannibals", "activeBabies")]
 
 
-def camp(r):
-    """The spot by the camp, captured with its cannibals there; how many there were."""
+def camp(r, babies=False):
+    """The spot by the camp, captured with its cannibals there; how many there were. `babies`: in a world that has some."""
     r.cheats(GodMode=True, NoEnemies=False)
     r.g.run("tp %.1f %.1f %.1f 180" % CAMP, "wait 8")
     r.until("three cannibals near the camp", lambda: families(r)[0] >= 3, 40)
+    for _ in range(5 if babies else 0):   # the game picks its families anew each time
+        if families(r)[1] > 0:
+            break
+        r.g.run("call %s MutantControler.startSetupFamilies" % WORLD, "wait 12")
+        r.until("three cannibals near the camp", lambda: families(r)[0] >= 3, 40)
+    else:
+        if babies:
+            r.stop("five setups of the families gave no baby, so nothing is shown: by hand in a world that has some")
     clock(r).make_state(r, SID, here(r), start="manual")
     r.g.run("restart " + SID, "wait 5", timeout=240)
     n = families(r)[0]
@@ -55,7 +66,11 @@ def pairs(r):
             r.g.run("restart " + SID, "wait %g" % gap, "restart " + SID, "wait 5", timeout=300)
             got.append(families(r)[0])
         r.read("two RESTARTs %g s apart, five times: cannibals 5 s later" % gap, "%d each time, one off at the most" % n, got, lambda v: min(v) >= n - 1 and max(v) <= n + 1)
-    # out of a replay that has just begun
+
+
+def out_of_a_replay(r):
+    """T-1177: RESTART out of a replay that has just begun."""
+    n = camp(r, babies=True)
     g, f = r.g, first(r)
     x, y, z = here(r)
     e2e.segments(r.context(), "[segment]\nid       = %s-run\nname     = %s-run\ncategory = e2e\nspawn    = %.2f %.2f %.2f 270 0\nstart    = event first-input\nend      = box %.2f %.2f %.2f 1 40 40\n"
@@ -104,12 +119,51 @@ def updates(r, mark, at):
     return sum(1 for p in places if e2e.dist((p[0], 0, p[2]), (at[0] - 6, 0, at[2])) < 12)
 
 
+KEPT = re.compile(r"SetupHold:|Savestate after the load:|Pathfinding:|Performance: building removal|enemies:")
+
+
+@contextlib.contextmanager
+def kept_lines(r, name):
+    """The log's lines of KEPT into <name>.txt of the round's folder, each with the time it was read at (the game writes
+    its log about every 2 s) and what the step did between them."""
+    out, over, start = [], threading.Event(), r.mark()
+    stamp = lambda text: out.append(datetime.datetime.now().strftime("%H:%M:%S.%f")[:-4] + "  " + text)
+
+    def follow():
+        seen = 0
+        while True:
+            last = over.is_set()
+            lines = r.log.since(start).split("\n")[:-1]
+            for line in lines[seen:]:
+                if KEPT.search(line):
+                    stamp(line.rstrip())
+            seen = len(lines)
+            if last:
+                return
+            time.sleep(0.2)
+    reader = threading.Thread(target=follow, daemon=True)
+    reader.start()
+    try:
+        yield lambda text: stamp("-- " + text)
+    finally:
+        over.set()
+        reader.join(5)
+        (r.folder / (name + ".txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def settled(r, mark):
+    """The path updates since the mark are over: no "queued" line without a "done" one after it."""
+    said = r.said(mark)
+    return said.rfind("Pathfinding: graph updates done") >= said.rfind("Pathfinding: graph update queued")
+
+
 def paths(r):
     """T-1388, and T-1277's line at a title load, a cave's way out and a Full load."""
     f, c, g = first(r), clock(r), r.g
     r.cheats(GodMode=True, NoEnemies=True)
     setups = lambda mark: r.said(mark).count("SetupHold: a family setup went through")
     a_few = lambda v: 1 <= v <= 5
+    none_or_few = lambda v: 0 <= v <= 5   # a load that puts captured enemies back runs the setup itself, without the line
     mark = r.mark()
     e2e.to_title(r.context())
     e2e.load_slot(r.context(), e2e.SLOT)
@@ -123,23 +177,40 @@ def paths(r):
     g.run("destroy " + house, "wait 10")
     if not updates(r, mark, at):
         r.stop("a building removed with no load after it queued no path update there, so the check below would show nothing")
-    house, mark = raise_building(r), r.mark()
-    g.run("destroy " + house, "wait 1", "restore e2e-r10-load-src load", "wait 5", timeout=300)
-    r.read("a Full load: family setup lines", "1 to 5", setups(mark), a_few)
-    house, at = raise_building(r), here(r)
-    mark = r.mark()
-    g.run("destroy " + house, "wait 10")
-    r.read("removed 1 s before a Full load, then one removed at the same place in the new world: path updates there", "1 or more",
-           updates(r, mark, at), lambda v: v >= 1)
+    house = raise_building(r)
+    with kept_lines(r, "paths-lines") as note:
+        note("enemies: Cheats.NoEnemies %s, set by the bridge before this step's title load, not again after it" % g.get("static:Cheats", "NoEnemies"))
+        mark = r.mark()
+        note("a building removed, 1 s later the Full load")
+        g.run("destroy " + house, "wait 1", "restore e2e-r10-load-src load", "wait 5", timeout=300)
+        note("the Full load is over, 5 s in the new world")
+        r.read("a Full load: family setup lines", "5 at the most (none is right with enemies in the capture)", setups(mark), none_or_few)
+        r.until("the end of the load's own path updates", lambda: settled(r, mark), 90)
+        made = r.mark()
+        house, at = raise_building(r), here(r)
+        note("a building raised at the same place")
+        r.until("the end of the new building's path updates", lambda: settled(r, made), 60)
+        mark = r.mark()
+        note("that building removed")
+        g.run("destroy " + house, "wait 10")
+        r.read("removed 1 s before a Full load, then one removed at the same place in the new world, all updates before it over: path updates there in 10 s",
+               "1 or more", updates(r, mark, at), lambda v: v >= 1)
+        g.run("wait 20")
+        note("30 s after the removal")
     # the way out of a cave
     g.run("tp %.2f %.2f %.2f %d" % CAVE_DOOR, "wait 5", "axis Vertical 1 2.5", "wait 2.7", "press Take", "wait 8")
     if g.get(ME, "IsInCaves") != "True":
         r.stop("he did not go in by the cave's door")
+    late = lambda: g.get(ME, "Stats.delayedMutantSpawnCheck")
+    end = time.time() + 45
+    while late() == "True" and time.time() < end:   # with it on the game sets up no family on the way out
+        time.sleep(1)
+    print("delayedMutantSpawnCheck before the way out:", late())
     mark = r.mark()
     g.run("axis Vertical -1 1.5", "wait 1.7", "press Take", "wait 8")
     if g.get(ME, "IsInCaves") != "False":
         r.stop("he did not come out by the cave's door")
-    r.read("the way out of a cave: family setup lines", "1 to 5", setups(mark), a_few)
+    r.read("the way out of a cave: family setup lines", "5 at the most (none while the game delays its spawn check)", setups(mark), none_or_few)
 
 
 def eight_loads(r):
@@ -159,7 +230,6 @@ def eight_loads(r):
 def deaths(r):
     f, c, g, h = first(r), clock(r), r.g, r.shared("run_report").HEAL
     r.cheats(GodMode=False, NoEnemies=True)
-    fell = lambda: g.get("player", "PlayerStats.Health")
     # a spot with a start state by a Full load: the plan's own words
     y = c.on_place(r)
     c.make_state(r, "e2e-r10-death", (f.X, y, f.Z), start="manual", load=True)
@@ -171,11 +241,19 @@ def deaths(r):
     m = re.search(r"Death \([^)]*\): ([^\r\n]*)", r.said(mark))
     r.read("Restart spot, a start state by a Full load: the death's line", "restarts 'e2e-r10-death', how it loads only in [brackets] at the end", m.group(1) if m else None,
            lambda v: "e2e-r10-death" in v and re.search(r"\[[^\]]*start state[^\]]*\]", v) and "start state" not in v[:v.index("[")])
+
+
+def endgame_death(r):
+    f, g, h = first(r), r.g, r.shared("run_report").HEAL
+    r.cheats(GodMode=False, NoEnemies=True)
+    fell = lambda: g.get("player", "PlayerStats.Health")
     # Reload the save IN PLACE, the save made in the endgame, a death on the surface
     e2e.to_title(r.context())
     e2e.load_slot(r.context(), e2e.SLOT)
     if g.get(ME, "IsInEndgame") != "True":
-        r.stop("the test save does not stand in the endgame: this step needs such a save")
+        r.by_hand("Settings > DEATHS in a run, Reload in place picked: the next death's line says it reloads the save and a run never reloads in place (T-0726)")
+        r.by_hand("a save made in the endgame, Reload save IN PLACE, a death on the surface: one notice RELOADED WITH A LOAD that says why (the test save does not stand there)")
+        return
     r.set("deaths", "_choiceCfg.Value", "ReloadSave")
     r.set("deathtools", "_inPlaceCfg.Value", "true")
     g.run("tp %.1f %.1f %.1f" % (f.X, f.Y + 1, f.Z), "wait 3", *h, "set static:Cheats GodMode false")
@@ -195,8 +273,10 @@ def deaths(r):
 
 
 STEPS = [
-    ("1", "two RESTARTs close together, RESTART out of a replay", ["T-1175", "T-1177"], pairs, False),
+    ("1", "two RESTARTs close together", ["T-1175"], pairs, False),
+    ("1r", "RESTART out of a replay, in a world with babies", ["T-1177"], out_of_a_replay, False),
     ("2", "a building removed just before a load; the family log lines", ["T-1388", "T-1277"], paths, False),
     ("3", "eight loads", ["T-2070"], eight_loads, False),
-    ("4", "deaths: the spot, the save in place, the save in the endgame", ["T-0597", "T-0726", "T-1408"], deaths, False),
+    ("4", "a death with Restart spot", ["T-0597"], deaths, False),
+    ("4e", "a death with the save in place, the save in the endgame", ["T-1408", "T-0726"], endgame_death, False),
 ]

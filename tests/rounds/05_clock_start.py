@@ -208,7 +208,9 @@ def fight(r, health):
     g.run("set static:Cheats GodMode false")
     stand, moved, hits, died = [], [], 0, 0
     try:
-        for _ in range(5):
+        for n in range(12):
+            if n >= 5 and hits:   # five waits, more only while no hit fell into one
+                break
             # deaths since this wait began, by the plugin's own note of the count at its start: he is free between two
             # waits, and at 40 health one hit there kills him
             b = g.run("restart " + sid, "wait 1", HEALTH, HITS % g.mod("practicerun"), DEATHS,
@@ -219,15 +221,15 @@ def fight(r, health):
             hits += int(f.number(b[1]))
             b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH)
             moved.append(f.number(b[-1]))
-        r.read("captured at %d health: health while the world stands, 5 RESTARTs" % health, "%d each time" % health, stand,
-               lambda v: len(v) == 5 and all(abs(h - health) < 1 for h in v))
+        r.read("captured at %d health: health while the world stands, %d RESTARTs" % (health, len(stand)), "%d each time" % health, stand,
+               lambda v: len(v) >= 5 and all(abs(h - health) < 1 for h in v))
         r.read("captured at %d health: health at the first move" % health, "%d each time" % health, moved,
-               lambda v: len(v) == 5 and all(abs(h - health) < 1 for h in v))
+               lambda v: len(v) >= 5 and all(abs(h - health) < 1 for h in v))
         # without a hit in the wait the two lines above prove nothing
-        r.read("captured at %d health: hits put back in the 5 waits" % health, "one or more", hits or None, lambda v: v > 0)
+        r.read("captured at %d health: hits put back in the %d waits" % (health, len(stand)), "one or more", hits or None, lambda v: v > 0)
         if health == 100:
             r.read("and he can be hurt again after the first move", "under 100 within 15 s", hurt(g, health), lambda v: v < health)
-        r.read("captured at %d health: deaths in the 5 waits" % health, "0", died, lambda v: v == 0)
+        r.read("captured at %d health: deaths in the %d waits" % (health, len(stand)), "0", died, lambda v: v == 0)
     finally:
         g.run("set static:Cheats GodMode true")
     return sid

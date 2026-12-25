@@ -29,7 +29,8 @@ SPOTS = {"s-00000000aaa5": "ForestOverlay segment 1\nexported = 2026-12-24 08:00
 SPAWN = "planecrashPos3"
 KILL = "call player PlayerStats.Hit 500 true Physical"
 SPOT = "e2e-r4-deaths"
-ROPE, ROPE_FOOT = "e2e-r4-rope", (610.6, 70.0, 416.2, 22)
+ROPE, ROPE_TOP, ON_IT = "e2e-r4-rope", (489, 57.5, -86), (488.97, 35, -84.92)   # Cave10RopeSection (tasks/notes/T-0065.md)
+OFF_ROPE = "call static:TheForest.Utils.LocalPlayer AnimControl.exitClimbMode"
 ON_ROPE = "static:TheForest.Utils.LocalPlayer AnimControl.onRope"
 
 
@@ -247,10 +248,14 @@ def rope(r):
     if not e2e.in_game(g):
         e2e.load_slot(r.context(), e2e.SLOT)
     r.cheats(NoEnemies=True)
-    g.run("tab close", "tp %.1f %.1f %.1f %d" % ROPE_FOOT, "wait 6", "axis Vertical 1 0.4", "wait 0.6", "press Take 5", "wait 2.5")
+    c = r.shared("05_clock_start")
+    g.run("tab close", "tp %.1f %.1f %.1f" % ROPE_TOP, "wait 6")
+    top = c.handle(r, g.run("find ropeTriggerTop 30")[0])
+    does = c.handle(r, g.run("get static:TheForest.Utils.LocalPlayer SpecialActions")[0])
+    # the game's own call for E at the top, then down the rope
+    g.run("call %s PlayerClimbRopeAction.enterClimbRopeTop %s" % (does, top), "wait 5", "set player Transform.position %.2f,%.2f,%.2f" % ON_IT, "wait 1.5")
     if g.get(*ON_ROPE.split(" ")) != "True":
-        r.stop("the rope at %s was not taken" % (ROPE_FOOT[:3],))
-    g.run("axis Vertical 1 2", "wait 2.5")
+        r.stop("the rope by %s was not taken" % (ROPE_TOP,))
     at = here(r)
     src = e2e.CONFIG / "savestates" / (ROPE + "-src.fosave")
     e2e.remove([src])
@@ -260,7 +265,7 @@ def rope(r):
     to.parent.mkdir(exist_ok=True)
     shutil.copyfile(src, to)
     e2e.segments(r.context(), first.spot(ROPE, *at))
-    g.run("press Jump", "wait 1", "tp %.1f %.1f %.1f" % (at[0] - 15, ROPE_FOOT[1] + 2, at[2] - 6), "wait 2", "restart " + ROPE, timeout=240)
+    g.run(OFF_ROPE, "wait 1", "tp 428 78.5 -4", "wait 3", "restart " + ROPE, timeout=240)
     with contextlib.suppress(Exception):   # it may never stand; the line below says so
         r.until("the wait", lambda: first.holding(g), 8)
     time.sleep(0.5)
@@ -271,10 +276,11 @@ def rope(r):
     y = here(r)[1]
     g.run("axis Vertical 1 1.5", "wait 1.8")
     r.read("after the first move: metres climbed", "above 0.3", here(r)[1] - y, lambda v: v > 0.3)
-    g.run("release all", "press Jump", "wait 1.5")
+    g.run("release all", OFF_ROPE, "wait 1", "tp 650 96 -693", "wait 2")
 
 
-LEFT = {"T-1355": "RESTART from a list and in the wait (round 5, steps 3, 3s and 3c)"}
+LEFT = {"T-0759": "the page's rows during a run, at 1024x768",
+        "T-1355": "RESTART from a list and in the wait (round 5, steps 3, 3s and 3c)"}
 
 STEPS = [
     ("1", "PLAY on a run spot, finish, PLAY again", ["T-0638"], spot_run, False),

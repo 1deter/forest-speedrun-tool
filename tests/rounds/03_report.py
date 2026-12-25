@@ -83,6 +83,9 @@ def creative(r):
 OPEN = ("set player Transform.position 650,95.3,-693", "wait 3")   # the meadow of the test spots: nothing can be built inside the plane
 
 
+FAR_APART = ("650,95.3,-693", "428,79,-4", "733.1,76.6,631.8", "390,96.5,-701")   # open ground, over 250 m each from the last
+
+
 def moves(r):
     shared(r).sending(r)
     g, me = r.g, shared(r).ME
@@ -129,6 +132,12 @@ def trees(r, word, metres):
 def fell(r):
     """The nearest tree, cut down (docs/bridge.md *Chopping*: one hit brings the chopped model, four more fell it)."""
     whole = trees(r, "High", 60)
+    if not whole:   # only a tree close by has its High model: beside one of the Mid ones first
+        for _, at in trees(r, "Mid", 90)[:3]:
+            r.g.run("set player Transform.position %.2f,%.2f,%.2f" % (at[0], at[1] + 1.2, at[2] - 5), "wait 3")
+            whole = trees(r, "High", 20)
+            if whole:
+                break
     if not whole:
         r.stop("no tree near him")
     tree, at = whole[0]
@@ -164,10 +173,10 @@ def hits(r):
         if press:
             build(r)
     g.run("set static:Cheats NoEnemies false")
-    for kind, want, what in KINDS:
-        got = s.hit_by(r, kind)
+    for place, (kind, want, what) in zip(FAR_APART, KINDS):   # away from those called before
+        g.run("set player Transform.position %s" % place, "wait 3")
+        got = s.hit_by(r, kind, want)
         r.read("hit by %s: its kind in the log" % what, want, got, lambda v, want=want: want.lower() in v.lower())
-        s.no_enemies(r)
     g.run("set static:Cheats NoEnemies true")
     if not run2(r).running(r):
         r.stop("the run ended before its end (a death?)")
@@ -231,7 +240,8 @@ def rebound(r):
     r.look("that line in the code box, top centre", r.shot("rebound"), crop=run2(r).CODE)
 
 
-LEFT = {"T-2329": "an older run, whose hits have no kind (T-2329-in-game.md 8, the practice file)"}
+LEFT = {"T-0543": "RUN NOT STARTED without the two checksums and clear of the timer card (pc-2026-12-25a-tester2)",
+        "T-2329": "an older run, whose hits have no kind (T-2329-in-game.md 8, the practice file)"}
 
 STEPS = [
     ("1", "Creative with Allow enemies on, off; a cheat on", ["T-0695", "T-0708", "T-0697"], creative, False),

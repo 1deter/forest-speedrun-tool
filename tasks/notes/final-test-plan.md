@@ -227,7 +227,7 @@ A surface save with a camp near.
 3. **Eight loads**
    See: each "ready to record" line over 20 ms names a memory clean-up. Closes T-2070.
 4. **DEATHS: Restart the current spot; Reload IN PLACE; then die in the endgame with a surface save**
-   See: the plan names the spot without "load of its start state"; the reason is on screen; one RELOADED WITH A LOAD. Closes T-0597 T-0726 T-1408.
+   See: the plan names the spot without "load of its start state"; the reason is on screen; one RELOADED WITH A LOAD. Closes T-0597 T-0726 T-1408. The endgame part needs a save made there: by hand (step 4e of the script says what).
 
 ### Round 11. Runs, paint and pins on a busy or full disk
 

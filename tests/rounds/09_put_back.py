@@ -80,7 +80,7 @@ def plants(r):
         turns(r, "%s, in the session of the captures: standing after older, newer, older, newer, older" % name, stands, a, b, True, False)
         again(r)
         turns(r, "%s, the save loaded again: after newer, older, newer, older" % name, stands, a, b, True, False, "abab")
-        g.run("wait 5")
+        g.run("tp %.1f %.1f %.1f 0" % (at[0], at[1] + 0.5, at[2] - 4), "wait 5")   # back a little, so that the picture holds it whole
         r.read("%s: 5 s later" % name, "stands", stands(), lambda v: v is True)
         r.look("%s: it stands and looks whole" % name, r.shot("%s-back" % name))
         cut()
@@ -125,6 +125,10 @@ def panels(r):
     c, g = clock(r), r.g
     r.cheats(GodMode=True, NoEnemies=True)
     g.run("tp %.2f %.2f %.2f 122" % PANELS, "wait 5")
+    light = "call %s %s.ToggleFullbright" % (e2e.PLUGIN, g.mod("debugview"))
+    if g.get(e2e.PLUGIN, g.mod("debugview") + "._brightOn") != "True":   # the cave is too dark for the pictures
+        r.undo(light)
+        g.run(light, "wait 1")
     near = lambda: count(r, "type BreakWoodSimple", 25)
     whole = near()
     if whole < 3:
@@ -184,6 +188,7 @@ def climb(r):
 def stagger(r):
     c, g, f = clock(r), r.g, r.load("08_first_move")
     r.cheats(GodMode=True, NoEnemies=True)
+    again(r)   # after the cave of step 2 the climbing axe did not come to the hand
     y = c.on_place(r)
     c.make_state(r, "e2e-r9-stand", (f.X, y, f.Z), start="manual")
 
@@ -207,6 +212,8 @@ def stagger(r):
         well("RESTART %g s after a blast" % wait)
     r.by_hand("a glider crash that staggers, RESTART within 0.65 s: walks normally at once and 1 s later (T-1063.md 8; a forced crash gave no stagger)")
 
+
+LEFT = {"T-1563": "a sapling that was missing with the draw distance as it is: on Ultra Low the game draws none near (pc evidence of 2026-12-23)"}
 
 STEPS = [
     ("1", "a sapling and a green bush, an older spot then a newer one", ["T-1385", "T-1563"], plants, False),

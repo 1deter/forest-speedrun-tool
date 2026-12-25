@@ -168,10 +168,9 @@ def record(r):
     mats = [m for m in mats if g.get(m, "QuickSelectCombine._isCraft") == "False"]
     if not mats:
         r.stop("the bag's quick select mat was not found")
-    T["slot"] = elapsed(r)
     g.run("set %s QuickSelectCombine._combiningItemId %d" % (mats[0], ROCK), "call %s QuickSelectCombine.SetItemAsQuickSlot 1" % mats[0], "wait 0.5")
     r.read("key 2 of the quick slots after a rock was put on it", str(ROCK), g.get(ME, "Inventory._quickSelectItemIds[1]"), lambda v: v == str(ROCK))
-    g.run("press ItemSlot2", "wait 1.2")
+    at("slot", "press ItemSlot2 60", "wait 1.2")
     r.read("its key pressed: the hand", str(ROCK), g.get(*HAND.split(" ")), lambda v: v == str(ROCK))
     at("pause", "press Esc", "wait 1")
     r.read("the pause menu", "open", str(menus(r).paused(r)), lambda v: v == "True")
@@ -362,7 +361,7 @@ def watch(r):
            lambda v: abs(v - T["craft"]) < 1.5)
     r.read("ACTIONS: the pause's time", "%.1f" % T["pause"], pauses[0] if pauses else None, lambda v: abs(v - T["pause"]) < 1.5)
     for name, late, what in (("walk", 0.8, "the forward key lit"), ("jump", 0.1, "the jump key lit"), ("swing", 0.1, "the mouse button lit, the axe swung"),
-                             ("slot", 1.2, "quick slot 2 a rock"), ("pause", 1.0, "PAUSED or its mark"), ("craft", 1.0, "the crafted axe listed")):
+                             ("slot", 1.0, "the rock in the hand, by key 2"), ("pause", 1.0, "PAUSED or its mark"), ("craft", 1.0, "the crafted axe listed")):
         go(max(0.0, T[name] + late - 0.4), 0.4)
         r.look("the replay at %.1f s (%s): %s" % (T[name] + late, name, what), r.shot("replay-" + name))
     if "taken" in T:
@@ -372,7 +371,8 @@ def watch(r):
         r.look("the game's bottom-left lines, the run and its replay: the same", "taken", "replay-taken", crop=BOTTOM_LEFT)
 
 
-LEFT = {"T-1358": "a passenger and a drawing ticked on the 100% list", "T-1050": "KEY REMAPS: ENTER takes the marked row",
+LEFT = {"T-1079": "a load inside an official run: the tool ends the run there", "T-1603": "the recording's own share of a frame (T-1603.md 9)",
+        "T-1358": "a passenger and a drawing ticked on the 100% list", "T-1050": "KEY REMAPS: ENTER takes the marked row",
         "T-0866": "the line with the key rebound (round 3, step 5)", "T-0779": "a load with no run open",
         "T-1690": "the same marks on a practice spot, each once (T-1690-in-game.md 4)"}
 

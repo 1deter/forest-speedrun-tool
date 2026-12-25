@@ -920,7 +920,7 @@ class SiteGame(RunGame):
             self.begin(self.cat)
         else:
             self.log("Quick-load: loading slot 1 from in game (no menu).")
-            self.values["health"], self.pending = "80", True
+            self.values["health"], self.pending, self.card = "80", True, True   # card: in a game, the save's
 
     pending = False
 
@@ -934,10 +934,6 @@ class SiteGame(RunGame):
         if c == "axis" and self.onrope and w[1] == "Vertical":
             self.pos[1] += 1
             self.cam = list(self.pos)
-        if c == "press" and w[1] == "Take":
-            self.onrope = True
-        if c == "press" and w[1] == "Jump":
-            self.onrope = False
         if c == "press" and w[1] == "Esc" and self.blast:
             self.log("Move seen: bomb-boost at (0, 0, 0), x.")
             self.runs[self.aid]["rundown"].append("Bomb boost at 0:03")
@@ -945,11 +941,12 @@ class SiteGame(RunGame):
         if c in ("select", "tab"):
             self.pending = False
         if c == "find":
-            return ["#-90  DebugConsole"]
+            return ["#-90  ropeTriggerTop  2.0 m"]
         if c == "type" and w[1] == "Craft_Structure":
             return ["#-60  Ghost  1.0 m"]
         if c == "type" and w[1] == "TreeHealth":
-            return ["#-61  PineHigh  (1.00, 2.00, 3.00)  9.0 m", "#-62  PineCut  (1.00, 2.00, 3.00)  9.0 m"]
+            self.trees += 1   # from afar only the Mid model
+            return ["#-61  Pine%s  (1.00, 2.00, 3.00)  9.0 m" % ("Mid" if self.trees < 3 else "High"), "#-62  PineCut  (1.00, 2.00, 3.00)  9.0 m"]
         if c == "get" and w[2].endswith("Run.Flags"):
             return ["Flags = List", "  [0] bridge"]
         if c == "get" and "_bindings" in w[2]:
@@ -983,6 +980,7 @@ class SiteGame(RunGame):
         return super().answer(w, line)
 
     blast = up = wet = False
+    trees = 0
     key_now = "F7"
 
     def look_up(self, key, w):
@@ -991,6 +989,7 @@ class SiteGame(RunGame):
                 "runmode _report.CreativeEnemies": "yes" if yes else "no", "player Transform.position": self.vec(self.pos),
                 "deaths ReloadPending": str(self.pending), "runmode _codeSub.text": '"%s STARTS A NEW RUN"' % self.key_now,
                 "static:TheForest.Utils.LocalPlayer AnimControl.onRope": str(self.onrope), "static:TheForest.Utils.LocalPlayer IsInCaves": "False",
+                "static:TheForest.Utils.LocalPlayer SpecialActions": "SpecialActions #-91  (GameObject)",
                 "static:ForestOverlay.Core.PracticePack Loaded": str(self.is_practice), "practicerun _restartHold.Holding": str(self.held)}
         return more[key] if key in more else super().look_up(key, w)
 
@@ -1017,8 +1016,10 @@ class SiteGame(RunGame):
             name = {"male": "regularMale", "vags": "regularMale" if "kind" in self.wrong else "creepySpiderLady", "fat": "creepyFat", "baby": "creepyBaby"}[self.kinds]
             self.log("Game event: hit-by-enemy (%s) at x." % name)
             self.runs[self.aid]["hits"].append([1.0, "hit", "Hit by an enemy: " + (name if "raw" in self.wrong else {"male": "Cannibal", "vags": "Virginia", "fat": "Cowman", "baby": "Mutant baby"}[self.kinds]), 0, 0, 0, "fights"])
-        elif where == "_killallenemies":
-            pass
+        elif where == "enterClimbRopeTop":
+            self.onrope = True
+        elif where == "exitClimbMode":
+            self.onrope = False
         elif m == "PlayerStats.Hit":
             self.die()
         elif where == "StartNewGameKey":
@@ -1131,7 +1132,7 @@ class Played(unittest.TestCase):
         self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him and stayed in three tries")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
         game, text, code = self.play("hits")
-        self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 5 waits")
+        self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 12 waits")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
 
     def test_a_death_in_a_wait_fails(self):

@@ -58,26 +58,19 @@ def spawn(r, kind, near=6):
         r.g.run("set %s spawnMutants.amount_%s 0" % (made, kind), errors_ok=True)
 
 
-def hit_by(r, kind, seconds=45):
-    """The kind the log names for the next hit; None after the time. He is kept whole meanwhile."""
+def hit_by(r, kind, want, seconds=60):
+    """The hit of the kind `want` once the log names it for a hit; after the time the last other kind that hit him, or None. Those called
+    before may still be about: the run file has nothing to clear them with. He is kept whole meanwhile."""
     clock, mark, end = r.shared("05_clock_start"), r.log.mark(), time.time() + seconds
     spawn(r, kind)
-    came = time.time()
+    came, kinds = time.time(), []
     while time.time() < end:
         if time.time() - came > 15:   # it may have run off: one more beside him
             spawn(r, kind)
             came = time.time()
         r.g.run(*(clock.angry(r.g) + list(HEAL)), errors_ok=True)
-        m = re.search(r"Game event: hit-by-enemy \((\w+)\)", r.log.since(mark))
-        if m:
-            return m.group(1)
+        kinds = re.findall(r"Game event: hit-by-enemy \((\w+)\)", r.log.since(mark))
+        if any(want.lower() in k.lower() for k in kinds):
+            return [k for k in kinds if want.lower() in k.lower()][0]
         time.sleep(0.15)
-    return None
-
-
-def no_enemies(r):
-    tool = re.search(r"(?m)^(#-?\d+)", "\n".join(r.g.run("find DebugConsole 5000 all")[0].lines))
-    if not tool:
-        r.stop("the game's own console was not found")
-    r.g.run("call %s DebugConsole._killallenemies on" % tool.group(1), *HEAL)
-    r.g.run("wait 3")
+    return kinds[-1] if kinds else None
