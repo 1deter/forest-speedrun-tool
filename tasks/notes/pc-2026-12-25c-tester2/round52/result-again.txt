@@ -1,0 +1,26 @@
+round 52, the suite, with each file: 2 step(s)
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+pass     1a   launch, version, no plugin errors, Slot 1 loaded | want all of its checks (e2e launch) | read 5 of 5
+pass     1b   the start-up line of the run file alone | want its patched methods (the profile is a setting: it reads Practice with either file) | read Profile: Practice, 23 modules built, 0 skipped (none), 203 patched methods
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     1pa  launch, version, no plugin errors, Slot 1 loaded | want all of its checks (e2e launch) | read 5 of 5
+pass     1pb  methods patched with the practice file, with the run file alone (steps 1 and 1p in one go) | want more, fewer | read [261, 203]
+
+round 52 at v0.24.511: 4 pass
+closes   T-0471
+closes   T-0565
+closes   T-0693
+open     T-0732: this round never shows DrawNewGameStart, still in RunModeModule.NewGame.cs and used by nothing (I-0570)
+closes   T-0733
+closes   T-1416
+closes   T-0564
+closes   T-1044
+closes   T-0566
+closes   T-1023
+closes   T-0567
+closes   T-0660 if the pictures of 4b are right
+closes   T-0731 if the pictures of 4b are right
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round52-20261225-060224\log.txt

@@ -3,5 +3,5 @@
   "settings-general": {"mock": "T-0712-settings.html#general", "open": "open settings general", "tasks": ["T-0748", "T-0960", "T-0963", "T-0964", "T-0984"], "since": "the mock is the run file's: with the practice file OVERLAY FEATURES and KEY HINTS come too, in two columns (T-0960, T-0964); no Refresh lists row (T-0984); a band SPEEDRUN.COM (T-1010)"},
   "settings-deaths": {"mock": "T-0712-deaths.html#prac", "open": "open settings deaths", "tasks": ["T-0759", "T-0781"], "since": ""},
   "settings-game": {"mock": "T-0712-practice-settings.html#game", "open": "open settings game", "tasks": ["T-0781", "T-0955"], "since": "ITEM CAPS in the right column (T-0964); item caps are the config's own"},
-  "views-world": {"mock": "T-0451.html#now", "open": "open views world", "tasks": ["T-0763", "T-0451"], "since": "the lists are of what stands near the player; the preview is live"}
+  "views-world": {"mock": "T-0451.html#now", "open": "open views", "tasks": ["T-0763", "T-0451"], "since": "the lists are of what stands near the player; the preview is live"}
 }

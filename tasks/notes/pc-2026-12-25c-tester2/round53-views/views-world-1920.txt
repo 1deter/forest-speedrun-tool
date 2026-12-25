@@ -1,0 +1,66 @@
+33 texts at 1920x1080
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 0
+
+nearly in line: 0
+
+beside the mock: 24 texts in both
+  off  +11 across, +0 down: PRACTICE
+  off  +4 across, +2 down: VIEWS
+  off  +14 across, +2 down: 100%
+  off  +28 across, +2 down: SETTINGS
+  off  +157 across, +2 down: UPDATES
+  off  -5 across, +1 down: RUN LINES
+  off  -11 across, +1 down: REPLAY
+  off  +1 across, +14 down: MOVE, Freecam, Go to, X Y Z and 2 more
+  off  +0 across, +14 down: Noclip, Colliders
+  off  -1 across, +14 down: Wireframe
+  off  +1 across, -119 down: Fullbright
+  off  +2 across, -119 down: 60
+  off  +4 across, +0 down: BACK
+  size +1.3 px  FOREST OVERLAY
+  size +1.3 px  PRACTICE
+  size +1.3 px  EDIT HUD
+  size +2.9 px  ESC
+  only in the mock: V0.24.486
+  only in the mock: NUM *
+  only in the mock: NUM -
+  only in the mock: Behind scenery
+  only in the mock: HIDDEN
+  only in the mock: SHOWN
+  only in the mock: Draw distance
+  only in the mock: 60 m
+  only in the mock: Skip bigger than
+  only in the mock: 30 m
+  only in the mock: LARGEST DRAWN
+  only in the mock: CaveTrigger_07
+  only in the mock: 212 m
+  only in the mock: HIDE
+  only in the mock: WaterVolume
+  only in the mock: 140 m
+  only in the mock: HIDE
+  only in the mock: EnemyZone_3
+  only in the mock: 96 m
+  only in the mock: HIDE
+  only in the mock: HIDDEN
+  only in the mock: TerrainBounds
+  only in the mock: ×
+  only in the mock: OceanTrigger
+  only in the mock: ×
+  only in the mock: PREVIEW
+  only in the mock: CaveTrigger_07
+  only on the page: V0.24.511
+  only on the page: QA
+  only on the page: DEVELOPER
+  only on the page: KEYPAD *
+  only on the page: KEYPAD -
+  only on the page: Hide black boxes
+  only on the page: SHAPES
+  only on the page: Filter
+  only on the page: EDIT

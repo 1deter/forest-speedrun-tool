@@ -1,0 +1,53 @@
+round 2, a run from a new game: 4 step(s)
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+look     2a   top left: FOREST OVERLAY in its fixed look, the version readable | picture title
+look     2b   the code box, top centre: under the code NOT VALID, for the bridge is on (a clean run shows the code alone) | picture title
+look     2c   bottom left: no orange RUN MODE line | picture messages
+pass     2d   the 100% list after two items of it | want two more than 2 | read 4
+pass     3a   key 2 of the quick slots after a rock was put on it | want 53 | read 53
+pass     3b   its key pressed: the hand | want 53 | read 53
+pass     3c   the pause menu | want open | read True
+look     6a   the finish screen of an official run: HIDE with a thin light edge round its key, no RESTART | picture finish
+pass     6b   what the run recorded: key changes, quick slots, things that happened | want all above 0 | read [14.0, 5.0, 3.0]
+pass     6c   the longest reading in a frame, ms | want under 1 | read 0.72
+look     6d   the title screen: the overlay's version beside BUILD ID, bottom right | picture build
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     7a   ACTIONS: the crafted axe's time (34.4 PAUSE MENU OPENED, 40.0 PAUSE MENU CLOSED OPEN 5.6 S, 43.8 CRAFTED AXE) | want 43.4 | read 43.763
+pass     7b   ACTIONS: the pause's time | want 34.3 | read 34.352
+pass     7c   the run's record of the hands: the rock from | want within 2.5 s after key 2 at 32.3 | read 32.985
+look     7d   the replay at 20.7 s (walk): the forward key lit | picture replay-walk
+look     7e   the replay at 22.1 s (jump): the jump key lit | picture replay-jump
+look     7f   the replay at 27.6 s (swing): the mouse button lit, the axe swung | picture replay-swing
+look     7g   the replay at 33.6 s (slot): the rock in the hand, by key 2 | picture replay-slot
+look     7h   the replay at 35.3 s (pause): PAUSED or its mark | picture replay-pause
+look     7i   the replay at 44.4 s (craft): the crafted axe listed | picture replay-craft
+look     7j   the game's bottom-left lines, the run and its replay: the same | picture taken, replay-taken
+
+round 2 at v0.24.511: 9 pass, 12 look
+open     T-0949: step 1 not played
+closes   T-0709 if the pictures of 2a, 2b, 2c are right
+closes   T-0600 if the pictures of 2a, 2b, 2c are right
+closes   T-0601 if the pictures of 2a, 2b, 2c are right
+open     T-1358: this round never shows a passenger and a drawing ticked on the 100% list
+closes   T-1079 if the pictures of 6a, 6d, 7d, 7e, 7f, 7g, 7h, 7i, 7j are right
+open     T-1690: this round never shows the same marks on a practice spot, each once (T-1690-in-game.md 4)
+closes   T-1045 if the pictures of 6a, 6d are right
+closes   T-0602 if the pictures of 6a, 6d are right
+open     T-0866: step 5 not played, this round never shows the line with the key rebound (round 3, step 5)
+open     T-0647: step 5 not played
+open     T-1050: step 5 not played, this round never shows KEY REMAPS: ENTER takes the marked row
+open     T-0779: step 3l not played, this round never shows a load with no run open
+open     T-1603: this round never shows the recording's own share of a frame (T-1603.md 9)
+open     T-0947: step 1m not played (--alone)
+open     T-0516: step 4 not played (--alone)
+PROBLEM  git status changed during the suite:
+ M tests/rounds/52_suite.py
+
+PROBLEM  git status changed during the suite:
+
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round02-20261225-051839\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round02-20261225-051839\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round02-20261225-051839\log.txt
+still to play, no other game open: python scripts/play-round.py 2 --alone (1m, 4)

@@ -1,0 +1,38 @@
+30 texts at 1920x1080
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 0
+
+nearly in line: 0
+
+beside the mock: 25 texts in both
+  off  +4 across, +2 down: VIEWS
+  off  +14 across, +2 down: 100%
+  off  +28 across, +2 down: SETTINGS
+  off  +157 across, +2 down: UPDATES
+  off  -5 across, +1 down: DEATHS
+  off  -8 across, +1 down: GAME
+  off  -9 across, +1 down: PAINT
+  off  -11 across, +1 down: GENERAL
+  off  +4 across, +0 down: BACK
+  size +1.3 px  FOREST OVERLAY
+  size +1.3 px  EDIT HUD
+  size +2.6 px  KEEP
+  size +2.6 px  SKIP
+  size +2.6 px  KEEP
+  size +2.6 px  RELOAD
+  size +2.6 px  IN PLACE
+  size +2.6 px  WITH A LOAD
+  size +2.9 px  ESC
+  only in the mock: V0.24.468
+  only in the mock: RELOAD SAVE
+  only on the page: V0.24.511
+  only on the page: PRACTICE
+  only on the page: QA
+  only on the page: DEVELOPER
+  only on the page: DEFAULT

@@ -1,0 +1,12 @@
+30 texts at 1024x768
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 1
+  ESC (10.6 px)
+
+nearly in line: 0

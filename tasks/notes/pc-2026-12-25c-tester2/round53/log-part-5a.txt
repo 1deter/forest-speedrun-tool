@@ -1,0 +1,36 @@
+[05:12:23] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[commandline].TogglePanel", "wait 0.4", "call BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Type \"open views world\"", "wait 0.4"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[commandline].TogglePanel
+  TogglePanel(): done
+  ok (3 ms)
+  > wait 0.4
+  ok (0.40 s)
+  > call BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Type "open views world"
+  Type(String s): done
+  ok (3 ms)
+  > wait 0.4
+  ok (0.41 s)
+  -- 4 command(s), 0 error(s)
+
+[05:12:24] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Faults.Count", "get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.CanRun", "get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Hint[0].Text", "get BepInEx_Manager OverlayPlugin
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Faults.Count
+  OverlayPlugin._host._modules[commandline]._s.Faults.Count = 1  (Int32)
+  ok (3 ms)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.CanRun
+  OverlayPlugin._host._modules[commandline]._s.CanRun = False  (Boolean)
+  ok (1 ms)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Hint[0].Text
+  OverlayPlugin._host._modules[commandline]._s.Hint[0].Text = "Nothing after tab"  (String)
+[05:12:25] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[commandline].Enter false", "wait 0.8"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[commandline].Enter false
+  Enter(Boolean stay): done
+  ok (2 ms)
+  > wait 0.8
+  ok (0.80 s)
+  -- 2 command(s), 0 error(s)
+
+[05:12:25] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[commandline].PanelOpen"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline].PanelOpen
+  OverlayPlugin._host._modules[commandline].PanelOpen = True  (Boolean)
+  ok (2 ms)
+  -- 1 command(s), 0 error(s)
+== NOT READ 5a   Views > WORLD, slot 1 loaded | read stopped: 'open views world' can't be typed: Nothing after tab

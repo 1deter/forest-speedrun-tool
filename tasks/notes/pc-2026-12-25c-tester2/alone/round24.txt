@@ -1,0 +1,23 @@
+round 24, into a replay: 2 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     2a   1: ESC while the start loads: the pause menu, a replay on, cancelled in the log, metres from where he stood | want False, False, True, under 1 | read [False, False, True, 0.0]
+pass     2b   2: ESC while the start loads: the pause menu, a replay on, cancelled in the log, metres from where he stood | want False, False, True, under 1 | read [False, False, True, 0.0]
+pass     2c   3: ESC while the start loads: the pause menu, a replay on, cancelled in the log, metres from where he stood | want False, False, True, under 1 | read [False, False, True, 0.0]
+look     2d   he stands where he stood, no menu | picture cancelled
+by hand  2e   e2e-r24-near, whose start is a Quick load: WATCH by the mouse and ESC at once, 4 times: no pause menu, no replay, back where you stood
+by hand  1ma  at the title, Practice > TIMES of e2e-r24-near: WATCH its run by a click, ESC; again by ENTER, ESC; then EXIT TO MENU: the mouse is free on the title
+
+round 24 at v0.24.511: 3 pass, 1 look, 2 by hand
+closes   T-1285 if the pictures of 3c, 3e are right
+closes   T-1027 if the pictures of 3c, 3e are right
+closes   T-1284 if the pictures of 4c, 4e are right and 4f, 4g, 4h is done by hand
+closes   T-1251 if the pictures of 5b, 5f are right and 5i, 5j is done by hand
+closes   T-1412 if the pictures of 6c, 6e are right
+closes   T-1417 if the pictures of 6c, 6e are right
+open     T-1302: 2cd NOT READ
+closes   T-0974 if the pictures of 1e, 1g are right and 1ma is done by hand
+closes   T-0978 if the pictures of 1e, 1g are right and 1ma is done by hand
+closes   T-1143 if the pictures of 2d are right and 2e is done by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round24-20261225-054515\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round24-20261225-054515\log.txt

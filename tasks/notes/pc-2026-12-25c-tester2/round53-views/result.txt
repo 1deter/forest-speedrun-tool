@@ -1,0 +1,24 @@
+round 53, menu pages beside their mocks (first five): 1 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     5a   views at 1920x1080: texts cut, over each other, struck through or under 11 px | want none | read []
+look     5b   views at 1920x1080, then its mock: 5 of 24 shared texts in place, 27 only in the mock, 9 only on the page (views-world-1920.txt); since the mock: the lists are of what stands near the player; the preview is live | picture views-world-1920, views-world-1920-mock
+FAIL     5c   views at 1024x768: texts cut, over each other, struck through or under 11 px | want none | read ['too small: ESC (10.6 px)', 'too small: MOVE (9.6 px)', 'and 2 more, see its .txt']
+look     5d   views at 1024x768: even gaps, straight columns, nothing crowded | picture views-world-1024
+
+round 53 at v0.24.511: 1 pass, 1 FAIL, 2 look
+open     T-0808: 1i FAIL, 1k FAIL, 1m FAIL, 1o FAIL, 1q FAIL, 1s FAIL, 1u FAIL, 1w FAIL, 1y FAIL, 1-27 FAIL, 1-29 FAIL, 1-31 FAIL, 1-33 FAIL
+open     T-1402: 1i FAIL, 1k FAIL, 1m FAIL, 1o FAIL, 1q FAIL, 1s FAIL, 1u FAIL, 1w FAIL, 1y FAIL, 1-27 FAIL, 1-29 FAIL, 1-31 FAIL, 1-33 FAIL
+open     T-0807: 1i FAIL, 1k FAIL, 1m FAIL, 1o FAIL, 1q FAIL, 1s FAIL, 1u FAIL, 1w FAIL, 1y FAIL, 1-27 FAIL, 1-29 FAIL, 1-31 FAIL, 1-33 FAIL
+open     T-0748: 2c FAIL, 2e FAIL, 2g FAIL, this round never shows the page with the run file alone, each control clicked and its setting saved
+open     T-0960: 2c FAIL, 2e FAIL, 2g FAIL
+open     T-0963: 2c FAIL, 2e FAIL, 2g FAIL
+open     T-0964: 2c FAIL, 2e FAIL, 2g FAIL
+open     T-0984: 2c FAIL, 2e FAIL, 2g FAIL, this round never shows the online lists refreshing by themselves
+open     T-0759: 3c FAIL, this round never shows each answer clicked, a death with each, the run file alone
+open     T-0781: 3c FAIL, 4c FAIL, this round never shows PAINT, each control clicked and its setting saved
+open     T-0955: 4c FAIL, this round never shows PAINT, each control clicked and its setting saved
+open     T-0763: 5c FAIL, this round never shows RUN LINES and REPLAY, the preview following its rows
+open     T-0451: 5c FAIL, this round never shows flying, Go to, Fullbright (T-0451's own steps)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round53-20261225-051320\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round53-20261225-051320\log.txt

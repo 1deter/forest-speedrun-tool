@@ -1,0 +1,38 @@
+round 26, the replay bar and the views: 2 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+FAIL     1a   the marks along the bar: how many, the first, the last | want 3 or more, spread over 10 s or more | read []
+pass     1b   a notice as the replay starts | want none | read []
+pass     1c   the replay with its bar: texts over each other, cut or off the screen | want none | read []
+pass     1d   status lines in the replay (Speed, Health, Slots, Keys) | want none | read []
+look     1e   the marks along the bar at their times, the timer, no block at the bottom left | picture bar
+pass     1f   5 s without a key: how much of the bar shows | want 0 | read 0
+look     1g   the bar has gone, the runner's bottom-left lines are in their place | picture bar-gone
+pass     1h   the replay at its end: how much of the bar shows | want 1 | read 1
+by hand  1i   a blueprint placed (GATHER ... at the bottom left), WATCH: no such line over the key row; ESC: it is back
+pass     5a   FREE CAM at 1920x1080: texts over each other, cut or off the screen | want none | read []
+look     5b   1920x1080: the marks' labels over the key row, x2 and the like clear of the caps | picture free1920
+pass     5c   FREE CAM at 1440x1080: texts over each other, cut or off the screen | want none | read []
+look     5d   1440x1080: the marks' labels over the key row, x2 and the like clear of the caps | picture free1440
+pass     5e   FREE CAM at 1280x960: texts over each other, cut or off the screen | want none | read []
+look     5f   1280x960: the marks' labels over the key row, x2 and the like clear of the caps | picture free1280
+pass     5g   FREE CAM at 1024x768: texts over each other, cut or off the screen | want none | read []
+look     5h   1024x768: the marks' labels over the key row, x2 and the like clear of the caps | picture free1024
+pass     5i   a dial line logged on the size changes | want none | read []
+
+round 26 at v0.24.511: 10 pass, 1 FAIL, 6 look, 1 by hand
+open     T-0973: 1a FAIL
+open     T-1130: 1a FAIL
+open     T-0819: 1a FAIL
+closes   T-0820 if the pictures of 2c, 2d are right and 2e is done by hand
+open     T-0971: this round never shows a run saved without inputs: INPUTS grey
+closes   T-1188 if the pictures of 3a, 3b, 3wb are right and 3d is done by hand
+closes   T-1180 if the pictures of 3a, 3b are right and 3d is done by hand
+open     T-1216: this round never shows 0.1 to 2 times the speed, leaving from the end (T-1210.md part 0)
+closes   T-0970 if the pictures of 4b, 4h are right
+closes   T-1617 if the pictures of 5b, 5d, 5f, 5h are right
+closes   T-2250 if the pictures of 6a, 6c are right and 6d is done by hand
+closes   T-2030 if the pictures of 6a, 6c are right and 6d is done by hand
+closes   T-0903 if the pictures of 3wb are right
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round26-20261225-055952\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round26-20261225-055952\log.txt

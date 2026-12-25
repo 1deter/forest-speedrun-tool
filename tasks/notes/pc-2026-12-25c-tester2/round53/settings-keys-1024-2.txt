@@ -1,0 +1,16 @@
+46 texts at 1024x768
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 5
+  ESC (10.6 px)
+  HOLD TO RESTART OR ABORT (9.6 px)
+  OVERLAY (9.6 px)
+  PRACTICE AND RUNS (9.6 px)
+  TIMER (9.6 px)
+
+nearly in line: 0

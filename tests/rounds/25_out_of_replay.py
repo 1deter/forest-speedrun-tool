@@ -35,7 +35,9 @@ def many(r, item):
 
 def has(r):
     """What he holds, wears and carries, and how many bombs and keycards he owns."""
-    out = {k: r.g.get(ME, path) for k, path in HAS.items()}
+    out = {k: r.g.get(ME, path) for k, path in HAS.items() if k != "hand"}
+    b = r.g.run("get %s %s" % (ME, HAS["hand"]), errors_ok=True)[0]   # with logs on the shoulder the hand is empty
+    out["hand"] = "nothing" if b.error or not b.lines else e2e.parse_value(b.lines[0])
     out.update(bombs=many(r, BOMB), keycards=many(r, KEYCARD))
     if any(v in ("", None) for k, v in out.items() if k != "hand"):
         r.stop("what he has could not be read: %s" % out)
@@ -313,8 +315,9 @@ def nothing_through(r):
     for act in ("Inventory", "SurvivalBook"):
         g.run("press " + act, "wait 1")
         r.read("%s pressed in a paused replay: the game's view, a replay on" % act, "World, True", [view(), x.on(r)], lambda v: v == ["World", True])
+    shown = health()   # the replay's own: the run's, not his
     g.run(HIT, "wait 0.5")
-    r.read("hit for 20 in a replay: health", start, health(), lambda v: abs(v - start) < 0.6)
+    r.read("hit for 20 in a replay: health", shown, health(), lambda v: abs(v - shown) < 0.6)
     r.look("the replay, no inventory, no book", r.shot("held"))
     r.by_hand("in a running replay beside a berry bush: Use takes nothing, Jump does nothing; after ESC the inventory, the book, Use and Jump work")
     x.leave(r)
