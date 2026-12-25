@@ -169,17 +169,17 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-24 (project mode: merge thread, batch 55; v0.24.511 pre-release, .442-.511
-  wait for the promote):** released the faults of the 1.0 test plan's first rounds: Runs
-  tab and page (T-2503, T-2522), finish screen's decimals (T-2521), worn clothes after a
-  Full load (T-2520), flames of hidden animals (T-2502). Gates passed in game at ee51e3fb7
-  but T-2520's: 1.77 s with the lighter, 1.62 s with a blueprint, limit 1.6 (T-2520 stays
-  open). Known: Full loads get slower through a session and the lighter sometimes has no
-  flame after one (fixes are in the next batch); I-1236, I-1240 to I-1244, I-1246, I-1248,
-  I-1351, I-1352, I-1233, I-0427's flame size, I-1171, I-1204, I-0667, I-0850, I-0875,
-  I-0971. I-0972 is the game's own. For the author: I-1247 (names), I-1504, T-2524 (WATCH
-  on the Runs page). Owed in game: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1 (a floor
-  by hand), 7; T-2331's motion blur; T-2255.md 2, 4 to 8; T-2299.md; T-0816.md list 5, its
+- **2026-12-25 (project mode: merge thread, batch 57; v0.24.513 pre-release, .442-.513
+  wait for the promote):** released what counts as an own run: files cut short (T-2545),
+  older routes (T-2554), run-spot categories (T-2555), the same words while played
+  (T-2556); a save loaded in a run ends it (T-2550), TOTAL's row (T-2551), RUN NOT STARTED
+  in plain words (T-2552), rounds 8 to 14, 24 to 26, 53 and 54 of the test plan (T-2201,
+  T-2553). Its game test passed; not played: T-2114.md 11 to 13. Known: I-1261, I-1262,
+  I-1265, I-1266, I-1520; I-1236, I-1240 to I-1244, I-1246, I-1351, I-1352, I-1233,
+  I-0427's flame size, I-1171, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the
+  game's own. For the author: I-1247 (names), I-1504, I-1506 to I-1508, T-2524 (WATCH on
+  the Runs page). Owed in game: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1 (a floor by
+  hand), 7; T-2331's motion blur; T-2255.md 2, 4 to 8; T-2299.md; T-0816.md list 5, its
   row at other text sizes; T-2297.md 4, 6, 8, 9; T-2254.md 5; T-2329-in-game.md 8;
   T-2292.md 5, 6, 8, 9, 11; T-2296.md 5, 6, 8 to 12; T-2330.md 5 to 8; T-2253.md 5 to 7;
   T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5; T-2194.md 6; T-2198.md 7, 8;

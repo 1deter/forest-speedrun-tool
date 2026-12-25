@@ -490,14 +490,6 @@ namespace ForestOverlay.Modules
             if (!CompareToBoardRun(run)) _pickMsg = "Compare and Watch: after this run.";
         }
 
-        private static double[] ToCum(float[] a, int rows)
-        {
-            double[] c = new double[rows];
-            for (int i = 0; i < rows; i++)
-                c[i] = a != null && i < a.Length && !float.IsNaN(a[i]) && a[i] > 0f ? a[i] : double.NaN;
-            return c;
-        }
-
         private static string Tm(double s)
         {
             return double.IsNaN(s) ? "-" : RunsBoard.Time(s);
@@ -505,7 +497,7 @@ namespace ForestOverlay.Modules
 
         private string SplitLabel(int i)
         {
-            if (_timer != null && _timer.Segment != null && _timer.LoadedSegmentId == OwnRunData.SegmentId(_board.CategoryId)) return _timer.Segment.SplitName(i).ToUpperInvariant();
+            if (_timer != null && _timer.Segment != null && _timer.LoadedSegmentId == SegmentOf(_board.CategoryId)) return _timer.Segment.SplitName(i).ToUpperInvariant();
             return "SPLIT " + (i + 1);
         }
 
@@ -523,7 +515,7 @@ namespace ForestOverlay.Modules
                     default: a = own.BestSplits; break;
                 }
             }
-            return ToCum(a, rows);
+            return RunsBoard.InRows(a, rows);
         }
 
         // The send switches and the held problem reports are Settings > GENERAL's (T-0748, T-0782).

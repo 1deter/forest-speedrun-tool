@@ -88,6 +88,26 @@ namespace ForestOverlay.Core
             return left;
         }
 
+        /// The shown elements' boxes and the values' column, in screen pixels (`f`: the HUD's scale,
+        /// UiScale.F), into x / y / w / h; returns how many. An IHudDrawn element gives where it was drawn. A replay's world labels keep off them.
+        public int ElementBoxes(float[] x, float[] y, float[] w, float[] h, float f)
+        {
+            int n = 0;
+            for (int i = 0; i < _elements.Count && n < x.Length; i++)
+            {
+                IHudElement e = _elements[i];
+                if (!Offered(e)) continue;
+                IHudDrawn d = e as IHudDrawn;
+                if (d == null && !e.ElementOn) continue;
+                Rect r = d != null ? d.DrawnRect : e.ElementRect;   // drawn by a replay's INPUTS, not the runner's tick
+                if (r.width <= 0f || r.height <= 0f) continue;
+                x[n] = r.x * f; y[n] = r.y * f; w[n] = r.width * f; h[n] = r.height * f; n++;
+            }
+            Rect c = ColumnRect;
+            if (n < x.Length && Time.frameCount - ColumnDrawnFrame <= 1 && c.width > 0f && c.height > 0f) { x[n] = c.x * f; y[n] = c.y * f; w[n] = c.width * f; h[n] = c.height * f; n++; }
+            return n;
+        }
+
         /// Whether `element`'s page is open (the module marks it on screen
         /// and draws it with sample numbers when it has nothing to show).
         public bool IsPicked(IHudElement element)

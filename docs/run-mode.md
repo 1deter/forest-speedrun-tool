@@ -40,7 +40,8 @@ advantage.
 - **Automatic, fully locked.** Every new game from the title screen is a run
   attempt. Practice features are *locked*, not just marked, so an accident
   cannot spoil a run. There is no End run mode (T-0574): a game loaded
-  any other way ends it, and the title screen is a reset. Practice earlier in the
+  any other way ends it and its attempt (reason `another game loaded`, T-2550: it stayed open
+  until the title screen), and the title screen is a reset. Practice earlier in the
   session does not block a run; the report notes it.
 - **Back to the title screen = a reset** (author). The next new game is the
   next attempt. Run mode stays on in between.

@@ -50,6 +50,13 @@ namespace ForestOverlay.Core
         /// the window module; the notices stay clear of it (Data/NoticePlace).
         public Func<float> TabsTop;
 
+        /// A box the notices never cover, in screen pixels (width 0 = none now): the run's code,
+        /// set by run mode (T-2544; Data/NoticePlace.Clear).
+        public Func<Rect> KeepClear;
+
+        /// A second such box: the timer's card (T-2552), so a notice never runs under it.
+        public Func<Rect> KeepClearToo;
+
         /// A sentence, drawn as it is, for `seconds` (no short form).
         public void Show(string text, float seconds)
         {

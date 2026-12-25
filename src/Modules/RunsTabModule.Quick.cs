@@ -224,6 +224,20 @@ namespace ForestOverlay.Modules
         private float _mlabK = -1f, _mlabDiffW, _mlabSpawnW, _mlabCmpW;
         // a field's label to its value, the same for every field and value (ValueAt; denis 2026-12-24)
         private const float FieldGap = 10f;
+        // a list row's best when there is none, and when its saved runs did not all read (T-2542)
+        private const string NoRunYet = OwnRunData.NoRunYet, NotRead = OwnRunData.NotRead;
+        private const string NotAllRead = "Saved runs not all read: the log names them.";
+        /// A category whose own saved runs are all of an older version (its start or end changed, T-2554):
+        /// left out on purpose (decisions.md *Only the same route compares*), never NO RUN YET.
+        private const string OlderOnly = OwnRunData.OlderOnly;
+        private const string OlderNote = "Runs from an older version of this category do not count here.";
+
+        // The runner has no best in the category only because their runs are an older version's.
+        private bool OlderOnlyFor(string categoryId)
+        {
+            OwnRunData own = _own != null && !string.IsNullOrEmpty(categoryId) ? _own.Get(categoryId) : null;
+            return own != null && !own.Any && own.OlderRoute > 0;
+        }
         private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
 
         private const float CrumbH = 18f;
@@ -369,7 +383,7 @@ namespace ForestOverlay.Modules
             bool enabled = reason.Length == 0 && !busy && rm.StartBlockedReason.Length == 0;
             bool cap = CategoryList.EnterPlays(reason, rm.AttemptOpen);
             const int Size = 18;
-            float capRoom = cap ? MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f : 0f;
+            float capRoom = cap ? MenuRows.CapWidth(EnterCap, MenuRows.CapSize) + 12f : 0f;
             float room = Mathf.Max(0f, area.width * 0.6f - capRoom);
             if (_footK != WinPx.K || _footRoom != room || !string.Equals(_footFor, text))
             {
@@ -377,7 +391,7 @@ namespace ForestOverlay.Modules
                 if (_footWidth == null) _footWidth = delegate(string t) { _footC.text = t; return MenuRows.Width(_footC, Size, false); };
                 _footC.text = TextCut.Ellipsis(text, room, _footWidth);
                 _footW = MenuRows.Width(_footC, Size, false) + 2f;
-                _footCapW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f;
+                _footCapW = MenuRows.CapWidth(EnterCap, MenuRows.CapSize);
             }
             float cy = area.y + 13f;
             float tw = _footW, cw = cap ? _footCapW + 12f : 0f;
@@ -463,6 +477,9 @@ namespace ForestOverlay.Modules
                 ListRow r = _lrows[i];
                 sig = sig * 31 + (r.B != null ? r.B.Version : -1);
                 sig = sig * 31 + (r.Own != null ? (int)(r.Own.Best * 100f) + r.Own.Completed : -2);
+                sig = sig * 31 + (OwnFailed(r.Cat.Id) ? 1 : 0);
+                sig = sig * 31 + (r.Own != null && r.Own.OlderRoute > 0 ? 1 : 0);   // OLDER VERSION (T-2554)
+                sig = sig * 31 + (r.Own != null && r.Own.Unread > 0 ? 1 : 0);       // NOT READ from the timer (T-2556)
             }
             if (sig == _lSig && _lK == WinPx.K) return;
             _lSig = sig; _lK = WinPx.K; _lLast = last;
@@ -475,11 +492,11 @@ namespace ForestOverlay.Modules
                 CategoryRun top = d != null && d.Runs.Count > 0 ? d.Runs[0] : null;
                 r.Record = top != null ? RunsBoard.Time(top.TimerMs) : "-";
                 r.By = top != null ? (top.Name ?? "").ToUpperInvariant() : "";
-                float best = r.Own != null ? r.Own.Best : float.NaN;
-                r.Best = CategoryList.BestText(best);
-                r.Rank = r.Best.Length > 0 && d != null && d.You != null ? CategoryList.RankText(d.You.Rank) : "";
+                r.Best = OwnRunData.BestWord(r.Own, OwnFailed(r.Cat.Id));   // the same words from either side (T-2556)
+                bool timed = r.Own != null && CategoryList.BestText(r.Own.Best).Length > 0;   // a rank only beside a time
+                r.Rank = timed && d != null && d.You != null ? CategoryList.RankText(d.You.Rank) : "";
                 r.Runs = d != null ? d.Runners.ToString() : "";
-                if (r.Best.Length == 0) r.Best = "NO RUN YET";
+                // a category whose saved runs did not all read never claims there are none (T-2542)
                 if (!r.Off) r.Tag = r.Cat.Id == last ? "LAST PLAYED" : "";
                 r.NameW = WidthOf(r.Name, nameS);
                 r.BestW = WidthOf(r.Best, cellS);
@@ -591,7 +608,7 @@ namespace ForestOverlay.Modules
             else if (r.Tag.Length > 0) T(nx + r.NameW + 12f, y + 1f, Math.Max(0f, nw - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
             T(xRec, y, _lwRecord, LRow, r.Record, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             T(xBy, y, _lwBy, LRow, r.By, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
-            bool none = r.Best == "NO RUN YET";
+            bool none = ReferenceEquals(r.Best, NoRunYet) || ReferenceEquals(r.Best, NotRead) || ReferenceEquals(r.Best, OlderOnly);   // the constants BestWord returns
             T(xBest, y, r.BestW + 4f, LRow, r.Best, 13, TextAnchor.MiddleLeft, none || r.Off ? CGrey : CWhite);
             if (r.Rank.Length > 0) T(xBest + r.BestW + 10f, y, r.RankW + 4f, LRow, r.Rank, 13, TextAnchor.MiddleLeft, CGrey);
             T(xRuns, y, _lwRuns, LRow, r.Runs, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
@@ -638,7 +655,7 @@ namespace ForestOverlay.Modules
             if (_escK != WinPx.K)
             {
                 _escK = WinPx.K;
-                _escW = WinPx.CalcSize(St(11, TextAnchor.MiddleCenter, CDim), EscKey).x + 14f;
+                _escW = MenuRows.CapWidth(EscKey, MenuRows.CapSize);   // as EscWord draws it (CapPx)
                 _closeW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), CloseText).x + 4f;
             }
             float ph = 26f + 28f + 20f + 16f;
@@ -738,12 +755,12 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < _warnWhy.Length; i++)
                     _warnH[i] = Mathf.Max(UiText.Height(half - 12f, _warnWhy[i], UiText.Plain), UiText.Height(iw - half, _warnFix[i], _warnFixStyle));
                 _warnBackW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), BackText).x + 4f;
-                _warnPlayW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f + MenuRows.Width(PlayAnywayC, 16, false) + 4f;
+                _warnPlayW = MenuRows.CapWidth(EnterCap, MenuRows.CapSize) + 12f + MenuRows.Width(PlayAnywayC, 16, false) + 4f;
             }
             if (_escK != WinPx.K)
             {
                 _escK = WinPx.K;
-                _escW = WinPx.CalcSize(St(11, TextAnchor.MiddleCenter, CDim), EscKey).x + 14f;
+                _escW = MenuRows.CapWidth(EscKey, MenuRows.CapSize);   // as EscWord draws it (CapPx)
                 _closeW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), CloseText).x + 4f;
             }
             float ph = 26f + 28f + 20f + 16f;

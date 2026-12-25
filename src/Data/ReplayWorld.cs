@@ -175,6 +175,31 @@ namespace ForestOverlay.Data
             return loading && !own && begun != asked;
         }
 
+        /// What a Go, a Go to, noclip or a restart does first when the watcher's own game may have to come
+        /// back from a replay (T-2511).
+        public enum BeforeMove
+        {
+            GoOn,
+            Wait,       // it is coming back now: this goes on after it
+            GiveBack,   // the replay ends, their game is loaded, then this goes on
+        }
+
+        /// `giving`: it is being loaded back. `on`: a replay (or its wait for a cave) that kept a place in this
+        /// game. `kept`: their game was captured and a start loaded over it. `loads`: the move is a restart that
+        /// loads its own start, which replaces the player on purpose.
+        public static BeforeMove MoveStep(bool giving, bool on, bool kept, bool loads)
+        {
+            if (giving) return BeforeMove.Wait;
+            return on && kept && !loads ? BeforeMove.GiveBack : BeforeMove.GoOn;
+        }
+
+        /// WATCH captures the watcher's game before it loads the start: only while the game is still theirs.
+        /// After one start is loaded (a replay that follows another) a capture would keep that start's.
+        public static bool CapturesFirst(bool wanted, bool fromTitle, bool kept, bool startLoaded)
+        {
+            return wanted && !fromTitle && !kept && !startLoaded;
+        }
+
         /// The run has entered the endgame by the time last asked for: the
         /// lab is needed.
         public bool LabNeeded { get { return _lab; } }

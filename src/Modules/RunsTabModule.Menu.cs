@@ -401,9 +401,8 @@ namespace ForestOverlay.Modules
             _mp = v;
             bool isOwn = IsOwn(b, run);
             v.IsOwn = isOwn;
-            int rows = own != null ? Math.Max(1, own.Rows) : 1;
-            // No runs of your own in the category: the board run's own splits, the pick column "-" (T-0625)
-            if (rows <= 1 && run.SplitsMs != null && run.SplitsMs.Length > 0) rows = run.SplitsMs.Length + 1;
+            // No own runs in the category, or none with splits: the board run's own splits, the pick column "-" (T-0625)
+            int rows = RunsBoard.PickedRows(own != null ? own.Rows : 1, run.SplitsMs, run.TimerMs);
             int last = rows - 1;
             v.Rows = rows;
             double[] cum = RunsBoard.Cumulative(run.SplitsMs, run.TimerMs, rows);
@@ -438,7 +437,7 @@ namespace ForestOverlay.Modules
             }
 
             // your own run against the pick: SPLIT | TIME | SEGMENT | [BEST SEGMENT] | VS ...
-            double[] bs = own != null ? RunsBoard.Segments(ToCum(own.BestSegmentSplits, rows)) : RunsBoard.Segments(ToCum(null, rows));
+            double[] bs = own != null ? RunsBoard.Segments(RunsBoard.InRows(own.BestSegmentSplits, rows)) : RunsBoard.Segments(RunsBoard.InRows(null, rows));
             double sob = own != null && !float.IsNaN(own.SumOfBest) ? own.SumOfBest : double.NaN;
             bool showBest = MenuColumns.ShowBestSegment(narrow);
             v.Fixed = MenuColumns.Own(narrow);
@@ -481,6 +480,8 @@ namespace ForestOverlay.Modules
                 MenuRows.PaintBand(new Rect(0f, HeadBandY, rw, MenuRows.BandH), PickedHead, -1, false);
                 float after = 40f + DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
                 if (_pickMsg.Length > 0) DimText(0, after + 6f, rw, _pickMsg);   // a rejected run the notice named (T-1034)
+                else if (b.Data != null && !OwnLoading && cat != null && OwnFailed(cat.Id)) DimText(0, after + 6f, rw, NotAllRead);   // as the list's NOT READ (I-1249)
+                else if (cat != null && OlderOnlyFor(cat.Id)) DimText(0, after + 6f, rw, OlderNote);   // as the list's OLDER VERSION (T-2554)
                 WinPx.EndGroup();
                 return;
             }
@@ -571,7 +572,7 @@ namespace ForestOverlay.Modules
                 note = _raceNote;
             }
             if (note.Length == 0 && state == RejectedWord) note = _sendOffNote ? OffNote(sent.Reason) : sent.Reason;   // the moderator's reason (T-1010)
-            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not loaded." : "";
+            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? NotAllRead : OlderOnlyFor(_board.CategoryId) ? OlderNote : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
         }

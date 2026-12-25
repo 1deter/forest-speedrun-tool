@@ -38,6 +38,10 @@ namespace ForestOverlay.Modules
 
         private static string SpotKey(RunCategory c) { return c.Spot + "|" + c.Version + "|" + c.StartHash; }
 
+        /// The kept copy of a category's run spot (the site's .foseg, written on a read), for the Runs tab's
+        /// own read of the spot's route (OwnRunData.RouteFor, T-2555). The file may not be there.
+        public string KeptSpotPath(RunCategory c) { return SpotCachePath(c); }
+
         private string SpotCachePath(RunCategory c)
         {
             return Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-starts"), SpotStart.CacheName(c));
@@ -93,7 +97,7 @@ namespace ForestOverlay.Modules
             if (string.IsNullOrEmpty(site))
             {
                 Ctx.Log.LogInfo(head + "; no site address set (Settings) - trying the kept copy.");   // log: Run mode
-                SpotRead(cat, how, null, "no site address set (Settings)");
+                SpotRead(cat, how, null, "no site address set (Settings)", 0);
             }
             else
             {
@@ -110,7 +114,7 @@ namespace ForestOverlay.Modules
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", url, null, null, null, 20f,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
             if (error == null && code != 200) error = "HTTP " + code;
-            SpotRead(cat, how, error == null ? body : null, error);
+            SpotRead(cat, how, error == null ? body : null, error, code);
         }
 
         // The kept copy, if it is still the category's official save; else null and why.
@@ -118,6 +122,7 @@ namespace ForestOverlay.Modules
         {
             seg = null;
             why = "no kept copy";
+            string detail = "";
             string text = null;
             try
             {
@@ -126,18 +131,20 @@ namespace ForestOverlay.Modules
                 if (File.Exists(path)) text = File.ReadAllText(path);
             }
             catch (Exception ex) { why = ex.Message; }
-            return text != null ? SpotStart.Read(text, cat, out seg, out why) : null;
+            RunPreset p = text != null ? SpotStart.Read(text, cat, out seg, out why, out detail) : null;
+            if (detail.Length > 0) why += " (" + detail + ")";   // the log's: the notice never shows it (T-2552)
+            return p;
         }
 
         // The site's answer (or why there is none): its copy if it is the
         // official save (kept, and current for this session); else the kept
         // copy if that still is; then the load.
-        private void SpotRead(RunCategory cat, string how, string siteText, string siteError)
+        private void SpotRead(RunCategory cat, string how, string siteText, string siteError, long siteCode)
         {
             _spotFetching = false;
             Segment seg = null;
-            string why = siteError;
-            RunPreset preset = siteText != null ? SpotStart.Read(siteText, cat, out seg, out why) : null;
+            string why = siteError, detail = "";
+            RunPreset preset = siteText != null ? SpotStart.Read(siteText, cat, out seg, out why, out detail) : null;
             if (preset != null)
             {
                 try
@@ -155,18 +162,18 @@ namespace ForestOverlay.Modules
             preset = ReadKept(cat, out seg, out keptWhy);
             if (preset != null)
             {
-                Ctx.Log.LogInfo("Run mode: the site's run spot was not used (" + why + ") - the kept copy is the official save.");
+                Ctx.Log.LogInfo("Run mode: the site's run spot was not used (" + why + (detail.Length > 0 ? ", " + detail : "") + ") - the kept copy is the official save.");
                 // The site did not answer: resets take the kept copy without waiting for it again
                 // (the attempt's own F7 / Restart; Play from the page asks the site again).
                 if (siteText == null) _spotSiteDown.Add(SpotKey(cat));
                 LoadSpot(cat, seg, preset);
                 return;
             }
-            Ctx.Log.LogWarning("Run mode: run spot start (" + how + ") - no official save: " + why + "; kept copy: " + keptWhy + ".");
+            Ctx.Log.LogWarning("Run mode: run spot start (" + how + ") - no official save: " + why + (detail.Length > 0 ? " (" + detail + ")" : "") + "; kept copy: " + keptWhy + ".");
             bool noAddress = _upload == null || string.IsNullOrEmpty(_upload.SiteUrl);
             if (siteError == null) NotStarted(why);
             else if (noAddress) Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(true, false), SettingsModule.TabId, "Settings");
-            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(false, true));
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(false, true, siteCode == 404));
         }
 
         // What the open attempt loaded (LoadSpot): a death with 'Automatically

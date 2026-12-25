@@ -222,7 +222,7 @@ def refusals(r):
         mark = r.mark()
         r.g.run("newrun " + cat, errors_ok=True)
         r.g.run("wait 3")
-        r.look("PLAY on %s: RUN NOT STARTED with its reason in plain words" % what, r.shot("no-" + cat))
+        r.look("PLAY on %s: RUN NOT STARTED with its reason in plain words, no checksum, beside or under the timer's card, never beneath it" % what, r.shot("no-" + cat))
         said = r.said(mark)
         m = re.search(r"no official save: (.*)", said)
         r.read("the reason in the log", "plain words, no exception", m.group(1) if m else None, lambda v: not re.search(ERRORS, v))
@@ -240,13 +240,12 @@ def rebound(r):
     r.look("that line in the code box, top centre", r.shot("rebound"), crop=run2(r).CODE)
 
 
-LEFT = {"T-0543": "RUN NOT STARTED without the two checksums and clear of the timer card (pc-2026-12-25a-tester2)",
-        "T-2329": "an older run, whose hits have no kind (T-2329-in-game.md 8, the practice file)"}
+LEFT = {"T-2329": "an older run, whose hits have no kind (T-2329-in-game.md 8, the practice file)"}
 
 STEPS = [
     ("1", "Creative with Allow enemies on, off; a cheat on", ["T-0695", "T-0708", "T-0697"], creative, False),
     ("2", "a bomb boost, a launch off a building, a tree cut", ["T-0244", "T-0268"], moves, False),
     ("3", "hits by four kinds, three buildings, on the run's page", ["T-0644", "T-2329", "T-2328"], hits, False),
-    ("4", "run spots that can't start", ["T-0543"], refusals, False),
+    ("4", "run spots that can't start", ["T-0543", "T-2552"], refusals, False),
     ("5", "the start key on another key", ["T-0262"], rebound, False),
 ]

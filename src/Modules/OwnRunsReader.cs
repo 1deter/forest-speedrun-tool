@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -22,7 +23,19 @@ namespace ForestOverlay.Modules
         private readonly Func<string> _runnerId, _previousId;
         private readonly Func<string, OwnRunData> _loaded;   // the timer's own stats when that segment is loaded, else null
         private readonly Func<int> _finishedRuns;
+        /// The category of an id, null when not known (then its runs are read as a new-game category's, none
+        /// left out). Main thread (Get). Its runs are read where run mode saves them (OwnRunData.SegmentFor,
+        /// T-2555) and counted on its route now as the timer counts them (OwnRunData.RouteFor / Same, T-2554).
+        public Func<string, RunCategory> CategoryOf;
+        /// The kept copy of a spot category's run spot (run mode's run-starts file), null for none; read on the
+        /// worker for the spot's route. Main thread (Get).
+        public Func<RunCategory, string> KeptSpotPath;
         private readonly Action<string> _log;     // main thread only (TakeResult), never the worker
+
+        /// Each read's counts, as a log line (main thread, TakeResult): how many saved runs the
+        /// category has, how many are the runner's, how many finished, the best - so a best that
+        /// does not show can be told apart (no file, another runner's, not finished, not read).
+        public Action<string> Info;
 
         // One entry a category: the category list asks for all of them, over and over.
         private sealed class Entry
@@ -30,6 +43,7 @@ namespace ForestOverlay.Modules
             public OwnRunData Data;
             public int Finished;             // FinishedRuns when it was read (-2: read again)
             public bool Failed;
+            public string Route;             // the route the read counted on (OwnRunData.RouteFor), null for none
         }
 
         private readonly Dictionary<string, Entry> _entries = new Dictionary<string, Entry>();
@@ -38,6 +52,8 @@ namespace ForestOverlay.Modules
         private string _resultFor = "";
         private int _resultFinished;
         private string _resultError = "";
+        private string _resultInfo = "";
+        private string _resultRoute;
         private readonly object _gate = new object();
 
         /// `previousId`: the runner's id before the move (T-0478), or null.
@@ -62,6 +78,13 @@ namespace ForestOverlay.Modules
             return categoryId != null && _entries.TryGetValue(categoryId, out e) && e.Failed;
         }
 
+        /// The route this category's last disk read counted its runs on (null before one, or none known).
+        public string RouteRead(string categoryId)
+        {
+            Entry e;
+            return categoryId != null && _entries.TryGetValue(categoryId, out e) ? e.Route : null;
+        }
+
         /// Take the worker's answer. Call it once per frame, from Tick: the
         /// answer then never lands between a frame's Layout and Repaint
         /// passes (the page would be laid out twice differently).
@@ -81,7 +104,7 @@ namespace ForestOverlay.Modules
             if (own != null)
             {
                 if (e == null) { e = new Entry(); _entries[categoryId] = e; }
-                e.Data = own; e.Finished = finished; e.Failed = false;
+                e.Data = own; e.Finished = finished; e.Failed = own.Unread > 0;   // the timer's unread too (T-2556)
                 return own;
             }
             if (e != null && e.Finished == finished) return e.Data;
@@ -91,7 +114,9 @@ namespace ForestOverlay.Modules
                 int at = finished;
                 string runner = _runnerId != null ? _runnerId() : "";
                 string previous = _previousId != null ? _previousId() : null;
-                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, previous, at); });
+                RunCategory cat = CategoryOf != null ? CategoryOf(categoryId) : null;
+                string kept = cat != null && KeptSpotPath != null && SpotStart.HasRunSpot(cat) ? KeptSpotPath(cat) : null;
+                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, cat, kept, runner, previous, at); });
             }
             return e != null ? e.Data : null;   // this category's last numbers until the new ones are in
         }
@@ -105,26 +130,41 @@ namespace ForestOverlay.Modules
         private void TakeResult()
         {
             OwnRunData r;
-            string forId, error;
+            string forId, error, info, route;
             int finished;
-            lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; error = _resultError; _result = null; }
+            lock (_gate) { r = _result; forId = _resultFor; finished = _resultFinished; error = _resultError; info = _resultInfo; route = _resultRoute; _result = null; }
             if (r == null) return;
             _reading = false;
+            if (Info != null && info.Length > 0) Info(forId + ": " + info);
             if (error.Length > 0 && _log != null) _log(forId + " - " + error);
-            _entries[forId] = new Entry { Data = r, Finished = finished, Failed = error.Length > 0 };
+            _entries[forId] = new Entry { Data = r, Finished = finished, Failed = error.Length > 0, Route = route };
         }
 
-        private void Read(string categoryId, string runner, string previous, int finished)
+        private void Read(string categoryId, RunCategory cat, string keptPath, string runner, string previous, int finished)
         {
             OwnRunData data;
-            string error = "";
+            string error = "", info = "", route = null;
             try
             {
-                List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId), false);
+                // the kept copy: none = never played in run mode here; only its .bak = Play rewriting it this moment
+                string kept = null;
+                if (keptPath != null && File.Exists(keptPath)) kept = File.ReadAllText(keptPath);
+                else if (keptPath != null && File.Exists(keptPath + SafeFile.BackupSuffix)) throw new IOException("the run spot's kept copy is being written");
+                route = OwnRunData.RouteFor(cat, kept);
+                int unread;
+                List<Attempt> all = _store.LoadAll(cat != null ? OwnRunData.SegmentFor(cat) : OwnRunData.SegmentId(categoryId), false, out unread);
                 List<Attempt> own = new List<Attempt>();
-                for (int i = 0; i < all.Count; i++)
-                    if (AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) own.Add(all[i]);
+                int older = OwnRunData.Pick(all, route, runner, previous, own, null);   // the timer's split too
                 data = OwnRunData.Build(own);
+                data.OlderRoute = older;
+                data.Unread = unread;
+                info = (route == OwnRunData.NoRoute ? "never started in run mode here, " : "") +
+                       (all.Count + unread) + " saved, " + (own.Count + older) + " the runner's" + (older > 0 ? " (" + older + " on an older route)" : "") +
+                       ", " + data.Completed + " finished, best " +
+                       (float.IsNaN(data.Best) ? "none" : data.Best.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)) +
+                       (unread > 0 ? ", " + unread + " not read" : "");
+                // a saved run that cannot be read is not left out unsaid: the category is marked not whole (OwnFailed)
+                if (unread > 0) error = unread + (unread == 1 ? " saved run" : " saved runs") + " could not be read";
             }
             catch (Exception ex)
             {
@@ -132,7 +172,7 @@ namespace ForestOverlay.Modules
                 error = ex.Message;
                 if (error.Length == 0) error = ex.GetType().Name;
             }
-            lock (_gate) { _result = data; _resultFor = categoryId; _resultFinished = finished; _resultError = error; }
+            lock (_gate) { _result = data; _resultFor = categoryId; _resultFinished = finished; _resultError = error; _resultInfo = info; _resultRoute = route; }
         }
     }
 }

@@ -65,6 +65,80 @@ namespace ForestOverlay.Tests
             Assert.Equal(-1, s.Stuck(0f));
         }
 
+        // Settings KEYS (test plan 2026-12-25): a group's last row at a column's top showed with no band.
+        // With LiftLoneRows the column goes one band lower and the band stands in the room above.
+        [Fact]
+        public void ALoneLastRowGetsItsBandWhenTheColumnIsMovedDown()
+        {
+            BlockScroll s = Keys(100f);
+            s.LiftLoneRows = true;
+            s.First = 4;                              // group 0's last row (112) at the top, steps still follow
+            Assert.Equal(112f, s.Offset);
+            int b = s.Stuck(0f);
+            Assert.Equal(0, s.BandTag(b));
+            Assert.Equal(0f, s.StuckY(b));
+            Assert.Equal(28f, s.Shift(0f));
+            Assert.False(s.Covered(0f, 0f + s.Shift(0f), 28f));   // the row, drawn lower, is not under it
+            s.Step(1);                                // the next band at the top: nothing moved
+            Assert.Equal(0f, s.Shift(0f));
+            Assert.Equal(-1, s.Stuck(0f));
+            s.LiftLoneRows = false;
+            s.First = 4;
+            Assert.Equal(-1, s.Stuck(0f));            // off: as before (T-0887)
+            Assert.Equal(0f, s.Shift(0f));
+        }
+
+        // I-1525: KEYS asked with the row's x (inside the band's padding): no row was ever under the band,
+        // so a click on a stuck band rebound the key of the row hidden under it
+        [Fact]
+        public void ARowInsideTheBandsPaddingIsCoveredToo()
+        {
+            BlockScroll s = Keys(100f);
+            s.Step(1);
+            Assert.True(s.Covered(0f, 0f, 28f));
+            Assert.True(s.Covered(10f, 0f, 28f));     // the row's x, BandPad in
+            Assert.False(s.Covered(400f, 0f, 28f));   // past the band's width: another column
+            Assert.False(s.Covered(10f, 28f, 28f));
+        }
+
+        // forest-ux on T-2559: in one column the lifted step drew what the step before drew (the band over
+        // the second last row, the last row under it), so a notch did nothing; the wheel goes past it
+        [Fact]
+        public void InOneColumnTheWheelPassesTheLiftedStep()
+        {
+            BlockScroll s = Keys(100f);
+            s.LiftLoneRows = true;
+            s.First = 3;                              // the band stuck over row 3, row 4 under it
+            Assert.True(s.Step(1));
+            Assert.Equal(5, s.First);                 // past 4 (the same rows lifted) to the next band
+            Assert.True(s.Step(-1));
+            Assert.Equal(3, s.First);                 // and back past it
+        }
+
+        [Fact]
+        public void AtTheEndOnlyAColumnWithRoomBelowIsMovedDown()
+        {
+            BlockScroll s = new BlockScroll { LiftLoneRows = true };
+            s.BeginRecord();
+            // left: A (band, 4 rows) to 140, B (band, 2 rows) to 224; right: one band and 9 rows to 280
+            int a = s.Band(0f, 300f, 0f, 28f, 0);
+            for (int r = 1; r <= 4; r++) s.Row(r * 28f);
+            s.EndBand(a, 140f);
+            int bb = s.Band(0f, 300f, 140f, 28f, 1);
+            s.Row(168f); s.Row(196f);
+            s.EndBand(bb, 224f);
+            int c = s.Band(400f, 300f, 0f, 28f, 2);
+            for (int r = 1; r <= 9; r++) s.Row(r * 28f);
+            s.EndBand(c, 280f);
+            s.Commit(280f, 100f, 0f);
+            s.Step(99);
+            Assert.Equal(196f, s.Offset);             // the end: B's last row at the left's top
+            Assert.Equal(1, s.BandTag(s.Stuck(0f)));
+            Assert.Equal(28f, s.Shift(0f));           // 224 - 196 + 28 fits the 84 shown
+            Assert.Equal(2, s.BandTag(s.Stuck(400f)));
+            Assert.Equal(0f, s.Shift(400f));
+        }
+
         [Fact]
         public void TheGroupsBandSticksWhileItsGroupIsInViewAndLeavesWithIt()
         {

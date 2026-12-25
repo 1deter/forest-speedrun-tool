@@ -75,9 +75,25 @@ namespace ForestOverlay.Core
             if (_n == 0) return;
             if (_fn == null) _fn = DrawWindow;
             float x = Mathf.Round((Screen.width - _winW) * 0.5f);
-            float y = NoticePlace.Y(Screen.height, _winH, _notice.TabsTop != null ? _notice.TabsTop() : 0f);
+            float tabs = _notice.TabsTop != null ? _notice.TabsTop() : 0f;
+            float y = NoticePlace.Y(Screen.height, _winH, tabs);
+            // the run's code first, then the timer's card, then the code again (moved under the card,
+            // the stack could meet a code box dragged there): the code wins where both cannot be had
+            y = ClearOf(_notice.KeepClear, x, y, tabs);
+            if (_notice.KeepClearToo != null)
+            {
+                y = ClearOf(_notice.KeepClearToo, x, y, tabs);
+                y = ClearOf(_notice.KeepClear, x, y, tabs);
+            }
             GUI.Window(WindowId, new Rect(x, y, _winW, _winH), _fn, GUIContent.none, GUIStyle.none);
             GUI.BringWindowToFront(WindowId);
+        }
+
+        private float ClearOf(System.Func<Rect> box, float x, float y, float tabs)
+        {
+            if (box == null) return y;
+            Rect c = box();
+            return NoticePlace.Clear(Screen.height, x, y, _winW, _winH, c.x, c.y, c.width, c.height, tabs);
         }
 
         private void DrawWindow(int id)

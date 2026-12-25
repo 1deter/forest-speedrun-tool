@@ -256,6 +256,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent MEsc = new GUIContent("ESC");
         private static readonly GUIContent MBack = new GUIContent("BACK");
         private float _mTitleW = -1f, _mVersionW, _mEditW, _mEscW, _mBackW, _mTitleK = -1f;
+        private int _mEscSize = 11;
 
         // --- a module's box (IMenuBox, T-1010: the speedrun.com send box) ---
 
@@ -340,7 +341,8 @@ namespace ForestOverlay.Modules
                 _mVersionW = WinPx.CalcSize(MStyle(13, TextAnchor.MiddleLeft), MVersion).x;
                 _mPracticeW = PracticePack.Loaded ? WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), MPractice).x + 12f : 0f;
                 _mEditW = WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), EditHudText).x;
-                _mEscW = WinPx.CalcSize(MStyle(11, TextAnchor.MiddleCenter), MEsc).x;
+                _mEscSize = UiScale.AtLeastPx(11, WinPx.K, 11);   // the hint's 11 px on the screen at 768 too (ux check 50)
+                _mEscW = WinPx.CalcSize(MStyle(_mEscSize, TextAnchor.MiddleCenter), MEsc).x;
                 _mBackW = WinPx.CalcSize(MStyle(18, TextAnchor.MiddleLeft), MBack).x;
             }
 
@@ -420,7 +422,7 @@ namespace ForestOverlay.Modules
             GUI.color = new Color(keyTint.r, keyTint.g, keyTint.b, hot ? 0.86f : 0.28f);
             MFrameRect(key, GUI.color);
             GUI.color = was;
-            MLabel(key, MEsc, 11, TextAnchor.MiddleCenter, keyTint);
+            MLabel(key, MEsc, _mEscSize, TextAnchor.MiddleCenter, keyTint);
             MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, keyTint);
             if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack("BACK");
             if (tabs.Count > 0) tabs[_active].DrawMenuFooter(new Rect(L, by, cw, 26f));

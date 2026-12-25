@@ -62,6 +62,11 @@ namespace ForestOverlay.Modules
             ctx.Notice.TabsTop = () => PanelOpen && _fullscreenNow && !BoxAloneNow ? MenuFrame.TabsTextTop(Screen.height) : 0f;   // T-1131
         }
 
+        /// Drawn last inside the fullscreen menu's window, over its black: what must stay on screen
+        /// with the menu open (the run's code, which moderators read from the video; I-1505, T-2544).
+        /// In the window's own space, which is the screen's (the window lies at 0, 0, screen-sized).
+        public System.Action OverMenu;
+
         public override void Tick()
         {
             TickPad();
@@ -367,7 +372,12 @@ namespace ForestOverlay.Modules
         private void DrawContents(int id)
         {
             SyncTabs();   // a key of the first-open box may have ticked a feature since DrawPanel
-            if (_fullscreenNow) { DrawMenuContents(); return; }
+            if (_fullscreenNow)
+            {
+                DrawMenuContents();
+                if (OverMenu != null) OverMenu();
+                return;
+            }
             HudWidgets hudw = Host.Hud.Widgets;
             bool editing = hudw != null && hudw.Editing;
             ReleaseFocusIfAsked();
@@ -450,7 +460,7 @@ namespace ForestOverlay.Modules
             y += AskBoxLayout.FootGap;
             float fh = AskBoxLayout.FootH;
             MenuRows.Text(new Rect(x, y, w, fh), BoxMore, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            float cw = MenuRows.Width(BoxContinue, 13, false), kw = MenuRows.Width(BoxEnter, 10, false) + 12f;
+            float cw = MenuRows.Width(BoxContinue, 13, false), kw = MenuRows.CapWidth(BoxEnter, 10);
             Rect go = new Rect(right - cw - 12f - kw, y, cw + 12f + kw, fh);
             bool hot = MenuRows.Hot(go);
             Color tint = hot ? MenuRows.Hover : MenuRows.White;

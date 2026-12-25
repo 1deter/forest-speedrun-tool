@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using ForestOverlay.Data;
 
 namespace ForestOverlay.Game
 {
@@ -39,6 +40,18 @@ namespace ForestOverlay.Game
     {
         private static readonly string[] StatNames = { "Health", "HealthTarget", "Energy", "Fullness", "Thirst" };
 
+        // The rest of the watcher's own numbers a loaded start replaces (T-2511), by the names a save holds them
+        // under (docs/game-notes.md *What a new game's save holds*). Left out: DaySurvived and NextSleepTime,
+        // which go with the start's clock, and AirBreathing, whose flags the rebreather's own effect sets.
+        private static readonly string[] OwnNames =
+        {
+            "BatteryCharge", "Starvation", "StarvationCurrentDuration", "Fuel", "hairSprayFuel", "Skills", "Sanity",
+            "PhysicalStrength", "Calories"
+        };
+        private OwnValues _own;        // a replay's WATCH only (views)
+        private FieldInfo _quickField;  // PlayerInventory._quickSelectItemIds, int[4]
+        private int[] _quick;           // the items on keys 1 to 4
+
         private bool _resolved;
         private FieldInfo[] _stats;
         private FieldInfo _stamina;
@@ -75,7 +88,7 @@ namespace ForestOverlay.Game
 
         public bool Has { get { return _values != null; } }
 
-        public void Forget() { _values = null; _items = null; _bonus = null; _viewProps = null; _meat = null; _logsKept = -1; }
+        public void Forget() { _values = null; _items = null; _bonus = null; _viewProps = null; _meat = null; _logsKept = -1; _quick = null; _own = null; }
 
         private bool Resolve()
         {
@@ -103,6 +116,8 @@ namespace ForestOverlay.Game
                 if (m.Name == "AddItem" && m.GetParameters().Length == 5) _addItem = m;
                 else if (m.Name == "RemoveItem" && m.GetParameters().Length == 4) _removeItem = m;
             }
+            // Optional: without it keys 1 to 4 stay the start's.
+            _quickField = inv.GetField("_quickSelectItemIds", inst);
             _amountOf = inv.GetMethod("AmountOf", inst, null, new[] { typeof(int), typeof(bool) }, null);
             // Optional: without them the bag upgrades stay the start's, and the note says so.
             _setBonus = inv.GetMethod("SetMaxAmountBonus", inst, null, new[] { typeof(int), typeof(int) }, null);
@@ -180,16 +195,49 @@ namespace ForestOverlay.Game
                 if (items) { _logsKept = LogsOf(inv); _bonus = Bonuses(inv); }
                 _values = v;
                 if (!views) return "";
-                // Its own try: a failure here never costs the stats and the bag.
+                // Each its own try: a failure here never costs the stats and the bag.
+                string lost = TakeOwn(stats, inv);
                 try { _viewProps = ViewProps(inv, _items); }
-                catch (Exception ex) { _viewProps = null; return "item upgrades not kept (" + (ex.InnerException ?? ex).Message + "); the stats and the bag are"; }
+                catch (Exception ex) { _viewProps = null; return lost + "item upgrades not kept (" + (ex.InnerException ?? ex).Message + "); the stats and the bag are"; }
                 _meatGone = 0f;
                 _meatBack = -1f;
                 try { _meat = Meat(inv); }
-                catch (Exception ex) { _meat = null; return "the meat's time not kept (" + (ex.InnerException ?? ex).Message + "); the bag is"; }
-                return "";
+                catch (Exception ex) { _meat = null; return lost + "the meat's time not kept (" + (ex.InnerException ?? ex).Message + "); the bag is"; }
+                return lost.TrimEnd(' ', ';');
             }
             catch (Exception ex) { return "player: taking failed (" + ex.Message + ")"; }
+        }
+
+        // Quick slots and the other stats; what could not be kept, ending "; ".
+        private string TakeOwn(object stats, object inv)
+        {
+            try
+            {
+                int[] quick = _quickField != null ? _quickField.GetValue(inv) as int[] : null;
+                _quick = quick != null ? (int[])quick.Clone() : null;
+                OwnValues own = new OwnValues();
+                string missing = own.Take(stats, OwnNames);
+                _own = own;
+                if (_quick == null) missing += (missing.Length > 0 ? ", " : "") + "quick slots";
+                return missing.Length > 0 ? "not found, so not kept: " + missing + "; " : "";
+            }
+            catch (Exception ex) { return "quick slots or other stats not kept (" + (ex.InnerException ?? ex).Message + "); "; }
+        }
+
+        /// Keys 1 to 4 as taken, into the game's own array (its writers are element stores too). After the
+        /// counts: adding an item puts a weapon on the first empty key by itself.
+        private string SetQuick(object inv)
+        {
+            int[] now = _quick != null && _quickField != null ? _quickField.GetValue(inv) as int[] : null;
+            if (now == null) return "";
+            int changed = 0;
+            for (int i = 0; i < now.Length && i < _quick.Length; i++)
+            {
+                if (now[i] == _quick[i]) continue;
+                now[i] = _quick[i];
+                changed++;
+            }
+            return changed > 0 ? changed + " quick slot(s) set back" : "";
         }
 
         private Dictionary<int, int> Items(object inv)
@@ -217,7 +265,7 @@ namespace ForestOverlay.Game
 
         /// The items `from` still has to put back, instead of the ones taken here (a replay begun
         /// before the one before it had given the watcher's bag back).
-        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _viewProps = from._viewProps; _meat = from._meat; _meatGone = from.MeatGone; _meatBack = -1f; _logsKept = from._logsKept; }
+        public void ItemsOf(PlayerKeep from) { _items = from._items; _bonus = from._bonus; _viewProps = from._viewProps; _meat = from._meat; _meatGone = from.MeatGone; _meatBack = -1f; _logsKept = from._logsKept; _quick = from._quick; }
 
         /// The taken items alone, to be put back later (RestoreItems), while this one keeps the stats;
         /// null when no items were taken.
@@ -231,6 +279,8 @@ namespace ForestOverlay.Game
             k._viewProps = _viewProps;
             k._meat = _meat;
             k._meatGone = _meatGone;
+            k._quick = _quick;
+            _quick = null;
             _bonus = null;
             _viewProps = null;
             _meat = null;
@@ -267,8 +317,9 @@ namespace ForestOverlay.Game
                 if (again > 0 && note.IndexOf("refused", StringComparison.Ordinal) >= 0) note = SetItems(inv);
                 if (_bonus != null && (_setBonus == null || _bonusField == null)) note += ", bag upgrades not set back (SetMaxAmountBonus not found)";
                 else if (bonuses + again > 0) note += ", " + (bonuses + again) + " bag upgrade(s) set back";
+                string own = SetQuick(inv);
+                if (own.Length > 0) note += ", " + own;
                 // After the last count pass: a removed food view resets its own (OnItemRemoved).
-                string own;
                 try { own = SetViewProps(inv); }
                 catch (Exception ex) { own = "item upgrades not set back (" + (ex.InnerException ?? ex).Message + ")"; }
                 if (own.Length > 0) note += ", " + own;
@@ -465,10 +516,20 @@ namespace ForestOverlay.Game
 
         /// Logs carried beyond the taken count put down (a replay's put-back, before the hands are
         /// filled: Equip reads HasLogs). "" when there is nothing to do.
-        public string LogsDown() { return Logs(false); }
+        /// `toEquip`: something is put on after this, so all of them (HandPlan.LogsBefore, T-2510).
+        public string LogsDown(bool toEquip) { return Logs(false, HandPlan.LogsBefore(_logsKept, toEquip, LogStore.Active)); }
 
         /// Logs up to the taken count lifted (once the hands are filled). "" when nothing to do.
-        public string LogsUp() { return Logs(true); }
+        public string LogsUp() { return Logs(true, _logsKept); }
+
+        /// The logs alone: true when some are carried (a restore's own equip puts them down and up again, T-2510).
+        public bool TakeLogs()
+        {
+            Forget();
+            object inv = Resolve() ? Inventory() : null;
+            if (inv != null) _logsKept = LogsOf(inv);
+            return _logsKept > 0;
+        }
 
         /// Logs were taken carried and some are carried now (the hands' put-away memory then belongs
         /// to the taken state, whether or not a Lift ran).
@@ -479,13 +540,13 @@ namespace ForestOverlay.Game
             return inv != null && LogsOf(inv) > 0;
         }
 
-        private string Logs(bool up)
+        private string Logs(bool up, int to)
         {
             if (_logsKept < 0) return "";
             if (!Resolve()) return "logs: PlayerInventory members not found";
             object inv = Inventory();
             if (inv == null) return "logs: no live player";
-            return SetLogs(inv, up);
+            return SetLogs(inv, up, to);
         }
 
         private object LogsController(object inv)
@@ -500,9 +561,9 @@ namespace ForestOverlay.Game
             return c != null ? (int)_logsCount.GetValue(c) : -1;
         }
 
-        /// The carried logs toward the taken count (`up`: Lifts only; else PutDowns only), one at a time (the game's own
+        /// The carried logs toward `to` (`up`: Lifts only; else PutDowns only), one at a time (the game's own
         /// steps: the model, the weapon put away, the animator). "" when there is nothing to do.
-        private string SetLogs(object inv, bool up)
+        private string SetLogs(object inv, bool up, int to)
         {
             if (_logsKept < 0) return "";
             object c = LogsController(inv);
@@ -510,21 +571,21 @@ namespace ForestOverlay.Game
             try
             {
                 int was = (int)_logsCount.GetValue(c);
-                if (up ? was >= _logsKept : was <= _logsKept) return "";   // nothing to do this way
+                if (up ? was >= to : was <= to) return "";   // nothing to do this way
                 if ((up ? _lift : _putDown) == null) return "logs not set back (LogControler." + (up ? "Lift" : "PutDown") + " not found)";
                 // With Logs in the inventory on, _logs is the stored count (cap up to 99): one call a log.
                 for (int guard = 0; guard < 256; guard++)
                 {
                     int have = (int)_logsCount.GetValue(c);
-                    if (have == _logsKept || (have < _logsKept) != up) break;
+                    if (have == to || (have < to) != up) break;
                     if (up) _lift.Invoke(c, null);
                     else _putDown.Invoke(c, new object[] { false, false, false, null });
                     if ((int)_logsCount.GetValue(c) == have) break;   // refused (swimming, a sled...): no retries
                 }
                 int now = (int)_logsCount.GetValue(c);
-                bool missing = up ? now < _logsKept : now > _logsKept;
+                bool missing = up ? now < to : now > to;
                 if (was == now && !missing) return "";
-                return "logs " + was + " -> " + now + (missing ? " (wanted " + _logsKept + ", the game refused)" : "");
+                return "logs " + was + " -> " + now + (missing ? " (wanted " + to + ", the game refused)" : "");
             }
             catch (Exception ex) { return "logs not set back (" + (ex.InnerException ?? ex).Message + ")"; }
         }
@@ -564,6 +625,12 @@ namespace ForestOverlay.Game
                 else _stamina.SetValue(stats, _staminaValue);
 
                 string note = "player: health " + _values[0].ToString("0") + ", stamina " + _staminaValue.ToString("0");
+                try
+                {
+                    int own = _own != null ? _own.Put(stats) : 0;
+                    if (own > 0) note += ", " + own + " other value(s) (battery, strength...)";
+                }
+                catch (Exception ex) { note += ", the other values not set back (" + (ex.InnerException ?? ex).Message + ")"; }
                 if (_items == null) return note;
                 return note + ", " + SetItems(inv);
             }

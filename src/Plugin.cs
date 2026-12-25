@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.511";
+        public const string PluginVersion = "0.24.513";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -777,6 +777,7 @@ namespace ForestOverlay
             if (widgets != null)
             {
                 widgets.ColumnRect = col;
+                widgets.ColumnDrawnFrame = Time.frameCount;
                 widgets.Draw(hud, blocked);
             }
         }

@@ -9,6 +9,24 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.513 - 2026-12-25
+
+- Fixed: A saved run that was cut short, by a crash for example, no longer counts as a finished run.
+- Fixed: Runs tab: your best time stays the same before, during and after a run. Runs from an older version of a category show as OLDER VERSION and don't count.
+- Fixed: Runs tab: categories that start from the site's own save show your best time, not NO RUN YET.
+- Fixed: Loading a save during an official run now ends the run.
+- Fixed: Runs page: next to another runner's run, your best time stands in the TOTAL row, not beside a split.
+- Changed: RUN NOT STARTED says in plain words what is wrong. Known: if the site doesn't have a category's save, it still says "try again".
+- Fixed: Notices no longer cover the timer with splits.
+
+## v0.24.512 - 2026-12-25
+
+- Fixed: Full loads no longer get slower the longer you play. The game kept every earlier world in memory.
+- Fixed: After a restart with a Full load, a lighter that was lit lights again at its first strike. Known: with the lighter or a blueprint in hand, a spot that waits for your first move is ready up to half a second later than with the axe.
+- Fixed: Notices no longer cover the run code. The code also stays in view over the F2 menu, wherever you put it.
+- Fixed: Runs tab: a saved run that can't be read shows as NOT READ, not as NO RUN YET. Known: a best time from an older version of a category goes away once you play that category.
+- Changed: The timer has a thin line between the splits and the clock.
+
 ## v0.24.511 - 2026-12-24
 
 - Fixed: After a restart with a Full load in snowshoes or a warmsuit, a spot that waits for your first move is ready about 2 s sooner. Known: with the lighter it takes about half a second longer than with the axe.

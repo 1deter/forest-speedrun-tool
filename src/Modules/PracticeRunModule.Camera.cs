@@ -97,8 +97,8 @@ namespace ForestOverlay.Modules
         private float _viewT;
         private float _nextCameraText;
 
-        public override bool HoldsPlayer { get { return _camOn || _wallsWait; } }   // and while its cave comes in (T-1302)
-        public override bool ModeOn { get { return _camOn || WatchOnItsWay; } }   // WATCH's load too: its Esc is the mode's (T-1143)
+        public override bool HoldsPlayer { get { return _camOn || _wallsWait || KeepingOwn; } }   // and while its cave comes in (T-1302), or a load just before it ends (T-2511)
+        public override bool ModeOn { get { return _camOn || WatchOnItsWay || GivingBack; } }   // WATCH's load too: its Esc is the mode's (T-1143); and while the own game comes back: a pause menu would stop that
         public override bool ModeHidesHud { get { return false; } }   // SPLITS / INPUTS are the replay's own (T-0810)
 
         /// The replay bar's controls are clicked with the mouse (T-0369).
@@ -259,7 +259,7 @@ namespace ForestOverlay.Modules
             if (unasked != null) Ctx.Notice.Show(NoticeKind.Happened, "REPLAY ENDED", unasked);
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
             PutBack("runner's health", delegate { StatsBack(end, loaded); });
-            if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBack); PutBack("trees where they stand", _farCells.DrawNow); PutBack("armed spot", PrimeAgain); }
+            if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBackThen); PutBack("trees where they stand", _farCells.DrawNow); PutBack("armed spot", PrimeAgain); }
             else if (end == ReplayEnd.Stay) _placeKept = false;
             LetBodyGo(end == ReplayEnd.PutBack);
         }
@@ -305,10 +305,11 @@ namespace ForestOverlay.Modules
             // same end for one that got past that: no cave switch after it, no way back to the
             // WATCH place, the spot and the hands as the load left them (I-0375, I-0352).
             if (ReplayEnemies.Restores != _camRestores) { LeaveReplayToTheRunner(NoticeRules.EndRestored); return; }
-            if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off", ReplayEnd.Stay); return; }
+            if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off"); return; }
             if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode", ReplayEnd.Stay); return; }
             if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera(NoticeRules.EndRunStarted, ReplayEnd.Stay); return; }
-            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera(NoticeRules.EndNoPlayer, ReplayEnd.Stay); return; }
+            if (!Ctx.Player.Found) { EndReplayCamera(NoticeRules.EndNoPlayer, ReplayEnd.Stay); return; }
+            if (!_watchTake && _timer.Segment == null) { EndReplayCamera(NoticeRules.EndNoPlayer); return; }
             Attempt src = Watched;
             if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? NoticeRules.EndNoRecording : NoticeRules.EndNoComparison); return; }
             if (!ReferenceEquals(_camSource, src))

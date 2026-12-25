@@ -15,6 +15,19 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class NewGamePick
     {
+        /// The segment a category's new-game run is timed by (its spawn aside): its id, the start at
+        /// control or on the first input, the category's end. Its RouteFingerprint is the route the
+        /// runs count under; a category whose start or end changed has another (T-2554).
+        public static Segment Timed(RunCategory cat)
+        {
+            Segment seg = new Segment();
+            seg.Id = OwnRunData.SegmentId(cat.Id);
+            seg.Name = cat.Name;
+            TriggerParser.Parse(cat.StartsAtControl ? "manual" : "event " + TriggerParser.FirstInput, out seg.Start);
+            TriggerParser.Parse(cat.EndTrigger, out seg.End);
+            return seg;
+        }
+
         /// Why a category with no new-game start cannot be run (T-0574: no start by hand).
         public const string NeedsUpdate = "This category needs a newer version of ForestOverlay. Update, then start it.";
         public const string NoNewGame = "This category has no new game to start, so it can't be run here yet.";

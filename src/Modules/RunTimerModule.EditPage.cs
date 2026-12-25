@@ -43,6 +43,15 @@ namespace ForestOverlay.Modules
         /// drawing (a spot cleared, the results showing), so the held 100%
         /// list does not keep room for a panel that is gone (T-0752 F5).
         public Rect ElementRect { get { return Time.frameCount - _panelDrawnFrame <= 2 ? _panelDrawn : new Rect(); } }
+
+        // The card as last drawn, in screen pixels (the HUD's scale is a plain scale from 0, 0): none while hidden.
+        private Rect CardOnScreen()
+        {
+            Rect r = ElementRect;
+            if (r.width <= 0f) return r;
+            float f = HudUi.F;
+            return new Rect(r.x * f, r.y * f, r.width * f, r.height * f);
+        }
         public GUIContent ElementSummary { get { return LookChoices[(int)Look]; } }
 
         public void SetElementOn(bool on)

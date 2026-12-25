@@ -372,6 +372,7 @@ namespace ForestOverlay.Game
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); n++; }
             }
             PrunePutBacks();
+            PruneTimerStarts();   // else up to 256 of the old worlds' scripts stay
             return n;
         }
 

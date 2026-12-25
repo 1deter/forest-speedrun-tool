@@ -789,6 +789,8 @@ namespace ForestOverlay.Game
             return WithSweepRelease(RestoreInPlaceBody(data, unloadStreaming, keepRoot, done));
         }
 
+        private ArmourShown _armour;
+
         private IEnumerator RestoreInPlaceBody(string data, bool unloadStreaming, Transform keepRoot, Action<Result> done)
         {
             Result r = new Result();
@@ -929,6 +931,8 @@ namespace ForestOverlay.Game
                 // The bytes already read for the ids (StoredNames), else the
                 // text as before - LoadNow takes either.
                 byte[] bytes = ReadBytesOf(data);
+                if (_armour == null) _armour = new ArmourShown(_log);
+                _armour.Before();
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");
@@ -965,6 +969,7 @@ namespace ForestOverlay.Game
 
             // The build HUD's tally from the blueprints now standing.
             if (skipStep && _loadDone) handsNote = SkipGameReEquip();
+            int armour = _loadDone ? _armour.After() : 0;
             string missions = _loadDone ? BlueprintKeeper.RecountMissions() : "";
             RestoreGarbage.Mark("streaming back + hands");
 
@@ -984,6 +989,7 @@ namespace ForestOverlay.Game
                     if (keptReceivers > 0) sb.Append(", kept ").Append(keptReceivers).Append(" weapon-upgrade receiver(s) the save lacks");
                     if (keptHeld > 0) sb.Append(", kept ").Append(keptHeld).Append(" held-item object(s) of the player the save lacks");
                     if (_keptInventoryViews > 0) sb.Append(", kept ").Append(_keptInventoryViews).Append(" inventory view object(s) the save lacks");
+                    if (armour > 0) sb.Append(", ").Append(armour).Append(" armour piece(s) of before the load taken off");
                     if (rebuilt > 0) sb.Append(", ").Append(rebuilt).Append(" blueprint(s) filled since rebuilt from the save");
                     if (spawnedChecked)
                     {
@@ -1805,10 +1811,12 @@ namespace ForestOverlay.Game
         /// ReEquip); an item the start's inventory lacks is refused and not
         /// added. `done` gets the log note; never called once `stale`.
         /// `beforeEquip` (may be null): run once the hands are emptied, before they are filled - the
-        /// replay sets the watcher's item counts back there (T-1350); its note goes into `done`'s.
+        /// replay sets the watcher's item counts back there (T-1350); its note goes into `done`'s. It is told
+        /// whether anything is put on after it: no log may be carried then (T-2510).
         /// `afterEquip` (may be null): run once the hands are filled and free (the watcher's carried
-        /// logs are lifted there, T-1351); not run when the put-away failed, as `beforeEquip`.
-        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done, Func<string> beforeEquip = null, Func<string> afterEquip = null)
+        /// logs are lifted there, T-1351); not run when the put-away failed, as `beforeEquip`. What was on and the
+        /// first log put away again (the lighter) is put on once more.
+        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done, Func<bool, string> beforeEquip = null, Func<string> afterEquip = null)
         {
             yield return new WaitForSecondsRealtime(0.3f);
             // the restore's own equip first: it ends within a few seconds of the start (T-1142)
@@ -1842,24 +1850,15 @@ namespace ForestOverlay.Game
             start = Time.realtimeSinceStartup;
             while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
             if (stale()) yield break;
-            string bag = beforeEquip != null && error == null ? beforeEquip() : "";
-
             List<HandPlan.Step> steps = HandPlan.Build(null, wanted, HeldIds());
+            bool ready = error == null;   // from here on the watcher's logs may be down: `afterEquip` lifts them, whatever an Equip does
+            string bag = beforeEquip != null && ready ? beforeEquip(steps.Count > 0) : "";
+
             bool[] equipped = new bool[steps.Count];
             start = Time.realtimeSinceStartup;
-            while (error == null)
+            while (ready && error == null)
             {
-                bool all = true;
-                try
-                {
-                    for (int i = 0; i < steps.Count; i++)
-                    {
-                        if (!equipped[i]) equipped[i] = (bool)_equipById.Invoke(inv, new object[] { steps[i].Id, false });
-                        all &= equipped[i];
-                    }
-                }
-                catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
-                if (all || Time.realtimeSinceStartup - start >= 2f) break;
+                if (EquipOnce(inv, steps, equipped, ref error) || Time.realtimeSinceStartup - start >= 2f) break;
                 yield return new WaitForSecondsRealtime(0.1f);
                 if (stale()) yield break;
             }
@@ -1868,16 +1867,43 @@ namespace ForestOverlay.Game
             if (worn.Length > 0) sb.Append(", ").Append(worn);
             if (bag.Length > 0) sb.Append(", ").Append(bag);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
-            if (afterEquip != null && error == null)
+            if (afterEquip != null && ready)
             {
                 start = Time.realtimeSinceStartup;
                 while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
                 if (stale()) yield break;
+                bool on = wanted != null && HoldsAll(HeldIds(), wanted);
                 string after = afterEquip();
                 if (after.Length > 0) sb.Append(", ").Append(after);
+                start = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
+                if (stale()) yield break;
+                if (on && !HoldsAll(HeldIds(), wanted))
+                {
+                    steps = HandPlan.Build(null, wanted, HeldIds());
+                    equipped = new bool[steps.Count];
+                    EquipOnce(inv, steps, equipped, ref error);
+                    for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (put away by the logs, equipped again)" : " (put away by the logs)");
+                }
             }
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
+        }
+
+        // Equips from the bag what is not `equipped` yet; true once all are.
+        private bool EquipOnce(object inv, List<HandPlan.Step> steps, bool[] equipped, ref string error)
+        {
+            bool all = true;
+            try
+            {
+                for (int i = 0; i < steps.Count; i++)
+                {
+                    if (!equipped[i]) equipped[i] = (bool)_equipById.Invoke(inv, new object[] { steps[i].Id, false });
+                    all &= equipped[i];
+                }
+            }
+            catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
+            return all;
         }
 
         // The inventory restore rewrites the bag but not the hands: a stick
@@ -2254,6 +2280,17 @@ namespace ForestOverlay.Game
             }
             string wornNote = RenewWorn(inv, saved);
             List<HandPlan.Step> steps = HandPlan.Build(saved, wanted, HeldIds());
+            // The load has lifted the capture's logs already, and nothing is put on over them: a start with
+            // the suit on and two logs came back without the suit (T-2510). Down first, up again after.
+            PlayerKeep carried = null;
+            List<string> before = null;
+            string logsNote = "";
+            if (HandPlan.RefusedOverLogs(steps) && !LogStore.Active)
+            {
+                carried = new PlayerKeep();
+                if (!carried.TakeLogs()) carried = null;
+                else { before = PreviousHeld(); logsNote = carried.LogsDown(true); }
+            }
             string[] how = new string[steps.Count];
             string error = null;
             float start = Time.realtimeSinceStartup;
@@ -2302,6 +2339,26 @@ namespace ForestOverlay.Game
                 if (stale()) yield break;
             }
             NoteHeld();
+            if (carried != null)
+            {
+                // The first log puts what the hands hold away again; the lighter goes on over them.
+                List<int> on = HeldIds();
+                string up = carried.LogsUp();
+                if (up.Length > 0) logsNote += (logsNote.Length > 0 ? ", " : "") + up;
+                from = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - from < 3f) { yield return null; if (stale()) yield break; }
+                if (!HoldsAll(HeldIds(), on))
+                {
+                    List<HandPlan.Step> again = HandPlan.Build(null, on, HeldIds());
+                    bool[] back = new bool[again.Count];
+                    EquipOnce(inv, again, back, ref error);
+                    for (int i = 0; i < again.Count; i++) logsNote += ", " + nameOf(again[i].Id) + (back[i] ? " (put away by the logs, equipped again)" : " (put away by the logs)");
+                    from = Time.realtimeSinceStartup;
+                    while ((SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - from < 1f) { yield return null; if (stale()) yield break; }
+                }
+                SetPreviousHeld(before);   // what dropping them brings out
+                NoteHeld();
+            }
 
             StringBuilder sb = new StringBuilder("held at capture:");
             bool any = false;
@@ -2321,6 +2378,7 @@ namespace ForestOverlay.Game
             if (!any) sb.Append(" nothing");
             sb.Append(", ").Append((int)((Time.realtimeSinceStartup - loaded) * 1000f)).Append(" ms after the load");
             if (body.Length > 0) sb.Append(", ").Append(body);
+            if (logsNote.Length > 0) sb.Append(", ").Append(logsNote);
             if (wornNote.Length > 0) sb.Append(", ").Append(wornNote);
             string counts = SetCounts(inv, saved, wanted, nameOf);
             if (counts.Length > 0) sb.Append(", ").Append(counts);
@@ -2598,6 +2656,7 @@ namespace ForestOverlay.Game
                         tries[i]++;
                         done_[i] = (bool)_equipById.Invoke(inv, new object[] { wanted[i], false });
                         if (!done_[i]) all = false;
+                        else LightAtFirstStrike(wanted[i]);
                     }
                 }
                 catch (Exception ex) { failure = (ex.InnerException ?? ex).Message; break; }
@@ -2644,6 +2703,28 @@ namespace ForestOverlay.Game
             if (Core.RanClock.Now - landFrom >= 3f) sb.Append(" - the hands were still coming up after 3 s, not waited for");
             else if (raised >= 0.05f) sb.Append(" - the hands came up ").Append(raised.ToString("0.0")).Append(" s later");
             done(sb.ToString());
+        }
+
+        // Taken out, the lighter strikes every 0.5 s and each strike lights it 1 time in 2, the 10th always
+        // (`_maxSparksBeforeLight`, IL). The world of a first-move wait stops about 1 s after the Equip,
+        // after one strike or two: unlit in some restarts, lit in others (T-2541). A strike that fails
+        // its chance adds 1 to the count and lights if that makes it equal to the most: one below, the
+        // first strike always lights, and the game sets the count back. At the most it went to 11
+        // and could never be equal again (live, 5 of 8 unlit).
+        // Asked as an Equip is accepted, before any strike: later it could be lit already, and the
+        // count left there would force the next one too.
+        private void LightAtFirstStrike(int equipped)
+        {
+            try
+            {
+                Component lighter = HeldFx.Lighter();
+                if (lighter == null) return;
+                Type t = lighter.GetType();
+                FieldInfo id = t.GetField("_itemId", HeldFx.Any), sparks = t.GetField("_sparks", HeldFx.Any), max = t.GetField("_maxSparksBeforeLight", HeldFx.Any);
+                if (id == null || sparks == null || max == null) return;
+                if ((int)id.GetValue(lighter) == equipped) sparks.SetValue(lighter, (int)max.GetValue(lighter) - 1);
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: the lighter's strikes not set: " + (ex.InnerException ?? ex).Message); }
         }
 
         // The player animator's `leftArm` layer while it raises the left hand's item: the state

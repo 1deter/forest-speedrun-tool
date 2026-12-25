@@ -223,7 +223,7 @@ namespace ForestOverlay.Game
             catch (Exception ex)
             {
                 _log.LogWarning("Run start error: the game setup refused " + (ex.InnerException ?? ex));
-                return "the game could not start this run - try again; if it keeps failing, tell the author";
+                return "the game could not start this run, try again or tell the author";
             }
 
             // 3. The load. From here until Finish no Resume reads the
@@ -244,7 +244,7 @@ namespace ForestOverlay.Game
                     {
                         // The runner's line names no exception; the log has it all (T-0543).
                         _log.LogWarning("Run start error: the game's Resume threw " + (ex.InnerException ?? ex));
-                        error = "the game could not load this save - try again; if it keeps failing, tell the author";
+                        error = "the game could not load this save, try again or tell the author";
                     }
                 }
             }
