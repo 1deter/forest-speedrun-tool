@@ -519,6 +519,10 @@ round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
 The tester reads *Playing a round* in `.claude/agents/forest-tester.md`.
+A round that was cut off leaves its test runs in the overlay's folder; the next
+round's start puts the settings back, and runs it had queued for the website go
+to `uploads/pending-round-cut-off`, never sent. So after a cut-off round start
+the game through `play-round.py` first, not by hand.
 
 **A run beside its replay** (rounds 27 on, by `tests/rounds/side_by_side.py`; T-2201): `film` plays a run of acts at set seconds and
 reads the run's clock, the camera and the body in the frames just before each picture (a picture holds the game up for about a second);

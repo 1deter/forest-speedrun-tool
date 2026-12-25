@@ -17,7 +17,7 @@ each answer about a spot or a run takes.
   - the plugin's config: that address, no website token, no speedrun.com key, a window that can take any size
     (`Settings`, which every round uses, puts the file found back);
   - what the round leaves in the overlay's folder: files that are new go to the round's own folder, files that
-    changed or went are written back;
+    changed or went are written back; the runs waiting to be sent are out of the way meanwhile (`Queue`);
   - the local address out of the kept runners' file (scripts/runner-file.py).
 """
 import importlib.util
@@ -258,6 +258,38 @@ class Folder:
         return problems
 
 
+class Queue:
+    """The runs waiting to be sent to the website (uploads/pending: the plugin sends whatever lies there to the address it has).
+    The tester's own are out of the way while a round has its own site, and what the round queued never stays for the real one:
+    `back` runs before the settings go back, also at the next start after a round that was cut off."""
+
+    def __init__(self):
+        up = e2e.CONFIG / "uploads"
+        self.pending, self.kept, self.cut = up / "pending", up / "pending-round-kept", up / "pending-round-cut-off"
+
+    def aside(self):
+        self.back()
+        if self.pending.is_dir():
+            self.pending.rename(self.kept)
+        else:
+            self.kept.mkdir(parents=True)
+
+    def back(self):
+        """True when a round had them away. Its own files go to `cut`, one after the other, none over another."""
+        if not self.kept.is_dir():
+            return False
+        if self.pending.is_dir():
+            for p in list(self.pending.iterdir()):
+                self.cut.mkdir(exist_ok=True)
+                to, n = self.cut / p.name, 1
+                while to.exists():
+                    to, n = self.cut / ("%d-%s" % (n, p.name)), n + 1
+                p.rename(to)
+            self.pending.rmdir()
+        self.kept.rename(self.pending)
+        return True
+
+
 class Settings:
     """The plugin's config file and its HUD profiles (at a start the profile in use is put over the config, so an option
     changed in a round comes back with it), copied before a round's first change and written back when the game is closed.
@@ -267,6 +299,8 @@ class Settings:
         self.kept, self.say = e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT), say
         self.hud, self.kept_hud = e2e.CONFIG / "hud", e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT + "-hud")
         if self.kept.exists() and closed:
+            if Queue().back():   # first: with the settings back the address is the real site's again
+                say("a round before this one was cut off: runs it had not sent yet are in uploads/%s, never sent" % Queue().cut.name)
             self.back(True)
             say("a round before this one was cut off: its settings file is back as it was (what it replaced: %s)" % (e2e.CFG.name + NAME_REPLACED))
         if self.kept.exists():
@@ -309,9 +343,10 @@ class Prepared:
     """Everything around the game for a round with a SITE; `close()` with the game closed returns the problems."""
 
     def __init__(self, mod, folder):
-        self.folder = folder
+        self.folder, self.queue = folder, Queue()
         self.site = Site(mod.SITE, getattr(mod, "BOARDS", None), spots=getattr(mod, "SPOTS", None), online=getattr(mod, "ONLINE", None))
         try:
+            self.queue.aside()
             self.files = Folder(e2e.CONFIG, folder / "found")
             raw = e2e.CFG.read_bytes()   # Settings holds the copy
             values = dict(GAME_CONFIG)
@@ -319,6 +354,7 @@ class Prepared:
             e2e.CFG.write_text(with_values(raw.decode("utf-8-sig"), values), encoding="utf-8")
         except BaseException:
             self.site.stop()
+            self.queue.back()
             raise
 
     def close(self):
@@ -332,6 +368,7 @@ class Prepared:
 
     def _files(self):
         problems = self.files.put_back(self.folder / "left")
+        self.queue.back()
         if not problems:
             shutil.rmtree(self.folder / "found", ignore_errors=True)
         return problems

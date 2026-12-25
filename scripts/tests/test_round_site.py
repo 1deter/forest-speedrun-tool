@@ -44,6 +44,61 @@ class OverlayFolder(unittest.TestCase):
             self.assertEqual((Path(tmp) / "left" / "new").read_text(), "by the round")
 
 
+class WaitingRuns(unittest.TestCase):
+    """Runs waiting to be sent: neither the tester's to the round's site nor the round's to the real one."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.own, self.cfg = Path(tmp.name) / "own", Path(tmp.name) / "plugin.cfg"
+        self.pending = self.own / "uploads" / "pending"
+        self.pending.mkdir(parents=True)
+        (self.pending / "mine.forun").write_bytes(b"m" * (R.COPY_UP_TO + 1))
+        self.cfg.write_text("[Site]\nUrl = https://live\nToken = t\n", encoding="utf-8")
+        for name, value in (("CONFIG", self.own), ("CFG", self.cfg), ("BRIDGE", self.own / "bridge")):
+            patch = mock.patch.object(R.e2e, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        site = mock.patch.object(R, "Site", lambda *a, **k: types.SimpleNamespace(url="http://127.0.0.1:1", asked=[], stop=lambda: None))
+        site.start()
+        self.addCleanup(site.stop)
+        self.said = []
+        self.folder = Path(tmp.name) / "round"
+
+    def start(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            settings = R.Settings(True, self.said.append)
+            ready = R.Prepared(types.SimpleNamespace(SITE={}), self.folder)
+        self.assertIn("127.0.0.1:1", self.cfg.read_text())
+        self.assertFalse(self.pending.exists())   # nothing of his can go to the round's site
+        self.pending.mkdir()
+        (self.pending / "test.forun").write_text("the round's")
+        return settings, ready
+
+    def names(self, folder):
+        return sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
+
+    def test_a_round_that_ends(self):
+        settings, ready = self.start()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ready._files(), [])
+        settings.back(True)
+        self.assertEqual(self.names(self.pending), ["mine.forun"])
+        self.assertEqual(self.names(self.own / "uploads"), ["pending"])
+        self.assertEqual((self.folder / "left" / "uploads" / "pending" / "test.forun").read_text(), "the round's")
+
+    def test_a_round_cut_off(self):
+        """The next start: the round's run is out of the queue at the moment the real address comes back."""
+        self.start()
+        seen, back = [], R.Settings.back
+        with mock.patch.object(R.Settings, "back", lambda s, closed: seen.append(self.names(self.pending)) or back(s, closed)):
+            R.Settings(True, self.said.append)
+        self.assertEqual(seen, [["mine.forun"]])
+        self.assertIn("https://live", self.cfg.read_text())
+        self.assertEqual(self.names(self.own / "uploads" / "pending-round-cut-off"), ["test.forun"])
+        self.assertTrue([t for t in self.said if "never sent" in t])
+
+
 class Boards(unittest.TestCase):
     def test_a_board_from_the_round_everything_else_from_the_site(self):
         class Behind(BaseHTTPRequestHandler):
