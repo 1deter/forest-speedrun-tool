@@ -20,3 +20,14 @@ run cut short by closing the window is a grey "unfinished" line.
 - 1a not read: 60 frames a second in place of 144; the game put its own cap back at the title screen (script fault). The
   script now sets 144 again every 3 s; played again below.
 - 3e stays by hand.
+
+### 12: right but 2c, 6a, 7a
+
+1, 2a, 2b, 2d, 3a to 3c, 4, 5 right. 4c: RUN NOT SAVED gives its reason. 3d: both pictures show the same HUD, no timer in
+either, so only the readings say that his own HUD came back.
+- 2c FAIL: script fault. Both spots were there; the names of the two runs differed because a saved run is packed a while
+  after the finish (`.run` turns into `.run.fpk`). The script compares the names without the ending now.
+- 6a not read: script fault. The launch's first capture took so long that the second checkpoint of the first run came while
+  it was still at work ("checkpoint 2 state not captured - another savestate action is still running"). The first run is
+  walked a second time now.
+- 7a needs a save in the endgame, as 10 step 4b. 3e by hand.
