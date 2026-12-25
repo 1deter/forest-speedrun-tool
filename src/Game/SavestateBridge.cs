@@ -918,6 +918,9 @@ namespace ForestOverlay.Game
 
             Stopwatch sw = Stopwatch.StartNew();
             bool started = false;
+            PlayerKeep carriedNow = null;
+            List<string> memory = null;
+            string carriedNote = "";
             try
             {
                 Delegate complete = null;
@@ -933,6 +936,15 @@ namespace ForestOverlay.Game
                 byte[] bytes = ReadBytesOf(data);
                 if (_armour == null) _armour = new ArmourShown(_log);
                 _armour.Before();
+                // The game's load sets the count to 0 and lifts the saved ones over it (IL): the models on the
+                // shoulder and the carrying pose of now stayed, with no log counted (T-2512). Down its own way
+                // first. With Logs in the inventory on none is in the arms.
+                if (!LogStore.Active)
+                {
+                    carriedNow = new PlayerKeep();
+                    if (carriedNow.TakeLogs()) { memory = PreviousHeld(); carriedNote = carriedNow.LogsDown(true); }
+                    else carriedNow = null;
+                }
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");
@@ -941,6 +953,7 @@ namespace ForestOverlay.Game
             {
                 Exception inner = ex.InnerException ?? ex;
                 r.Message = "LoadNow threw: " + inner.GetType().Name + ": " + inner.Message;
+                if (carriedNow != null) { carriedNow.LogsUp(); SetPreviousHeld(memory); }   // nothing was loaded: they are still his
                 _log.LogWarning("Savestate restore (in place): " + inner);
             }
 
@@ -989,6 +1002,7 @@ namespace ForestOverlay.Game
                     if (keptReceivers > 0) sb.Append(", kept ").Append(keptReceivers).Append(" weapon-upgrade receiver(s) the save lacks");
                     if (keptHeld > 0) sb.Append(", kept ").Append(keptHeld).Append(" held-item object(s) of the player the save lacks");
                     if (_keptInventoryViews > 0) sb.Append(", kept ").Append(_keptInventoryViews).Append(" inventory view object(s) the save lacks");
+                    if (carriedNote.Length > 0) sb.Append(", carried before the load: ").Append(carriedNote);
                     if (armour > 0) sb.Append(", ").Append(armour).Append(" armour piece(s) of before the load taken off");
                     if (rebuilt > 0) sb.Append(", ").Append(rebuilt).Append(" blueprint(s) filled since rebuilt from the save");
                     if (spawnedChecked)
