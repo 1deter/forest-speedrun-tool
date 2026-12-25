@@ -32,3 +32,13 @@ The log, "Runs tab: own runs of ...", each different line of round 54 (how often
 
 tools/90_notice_places.py is the small round for the hand part: copy it to tests/rounds/ to play it. Its first play stopped by its own mistake (the command line needs the pause menu), then passed.
 The round 1 report's "git status changed" is these notes, written meanwhile.
+
+## Session 3: the suite PASS, the rest not played
+
+- **Item 10** PASS (round 52): e2e runmode 5 of 5, launch 5 of 5 with each file, timed 8 of 8, restores 10 of 10, tabs 8 of 8 (c-tabs.jpg). "No bush within 6 m" did not come.
+- Two lines were NOT READ at first by the script's own mistake: it looked for "Profile: Race", which is a setting, not the run file. Fixed in tests/rounds/52_suite.py and played again, 4 of 4: the run file alone 23 modules and 203 patched methods, both files 39 and 261.
+- **Not played**: item 11 (a practice spot twice, WATCH, a restart, an older run without an end line), item 12 (round 53), item 13 (how often the own-runs line comes).
+
+## The PC at the end
+
+Game closed, Steam running, locks free, game copy 2 freed. The main install was not touched: both files are v0.24.512's release files (md5 equal to the release's), BorderlessWindowed = true. No save of denis's changed. Nothing was sent outside the PC's own local sites.
