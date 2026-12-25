@@ -120,6 +120,10 @@ namespace ForestOverlay.Data
         public const string Extension = ".fosave";
 
         public string Name = "";
+
+        /// In memory only, never written: the player's own game on its way back after a replay (T-2518).
+        public bool OwnGame;
+
         public string Level = "";
         public string Difficulty = "";
 

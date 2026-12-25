@@ -2865,6 +2865,25 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// The player's own cave game after a replay (T-2518): the game keeps the surface families for the
+        /// first 30 s in a cave (InACave: delayedMutantSpawnCheck, doRemoveWorldMutants), and an exit in that
+        /// time starts none. `kept` true = those 30 s begin now; false = over, so an exit starts new ones.
+        public void SurfaceKeptInCave(bool kept)
+        {
+            try
+            {
+                MonoBehaviour stats = _playerStats != null ? _playerStats.GetValue(null) as MonoBehaviour : null;
+                if (stats == null || _delayedSpawnCheck == null) return;
+                stats.CancelInvoke("doRemoveWorldMutants");
+                _delayedSpawnCheck.SetValue(stats, kept);
+                if (kept) stats.Invoke("doRemoveWorldMutants", 30f);
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: the surface families' 30 s in a cave not set: " + (ex.InnerException ?? ex).Message); }
+        }
+
+        /// The 30 s run.
+        public bool SurfaceStillKept { get { return DelayedMutantSpawnCheck(); } }
+
         private bool DelayedMutantSpawnCheck()
         {
             try

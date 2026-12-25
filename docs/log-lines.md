@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1931 log calls.
+355 prefixes from 1937 log calls.
 
 ## `ActionRecorder`
 
@@ -727,6 +727,7 @@ Written by EnemyKeeper.cs; info / warning.
 - info `EnemyKeeper: <leftOver> member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.`
 - warning `EnemyKeeper: family <f.Index> not built: <..>`
 - warning `EnemyKeeper: orphan cleanup failed: <..>`
+- warning `EnemyKeeper: surface family <f.Index> not built: <..>`
 - warning `EnemyKeeper: the last rebuild's babies were not despawned: <..>`
 - info `EnemyKeeper: waited <waited> ms for <leavingAtFirst> cannibal(s) of the setup before to despawn - this setup runs after them.`
 
@@ -3077,6 +3078,7 @@ Written by ArmourShown.cs, CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule
 - warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>)<failed> - held items come back as the game brings them.`
 - warning `Savestate: the game's take-off step (UnequipItemAtSlot) is not found - what is worn stays on through a Quick load.`
 - warning `Savestate: the lighter's strikes not set: <..>`
+- warning `Savestate: the surface families' 30 s in a cave not set: <..>`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`
 - warning `Savestate <_loadWhat>: <why>.`
@@ -3115,6 +3117,8 @@ Written by ArmourShown.cs, CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule
 - info `Savestate: start state of '<s.Id>' deleted.`
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
+- info `Savestate: the family setup that still waited in the cave ran first, <..> s<..>.`
+- info `Savestate: the player's own game in a cave - <note>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
 - warning `Savestate: watching for late pickups failed: <ex.Message>`
 
@@ -3358,7 +3362,9 @@ Written by SetupHold.cs; info / warning.
 
 - warning `SetupHold: <Status>`
 - info `SetupHold: <Status>.`
+- info `SetupHold: <n> family setup(s) still waiting in the cave dropped, the restore builds its own.`
 - info `SetupHold: a family setup went through (the game's, or a restore's own call)<..>.`
+- warning `SetupHold: mutantController.setupFamilies not found, a setup waiting in a cave cannot be stopped.`
 
 ## `Shipped data`
 

@@ -193,6 +193,9 @@ namespace ForestOverlay.Data
         public string List = "";
         public readonly List<KeyValuePair<string, string>> Settings = new List<KeyValuePair<string, string>>();
 
+        /// A cave's family: its spawner belongs to the scene. The others are the surface's.
+        public bool InCave { get { return List.IndexOf("allCaveSpawns", StringComparison.Ordinal) >= 0; } }
+
         public string Encode()
         {
             string[] kv = new string[Settings.Count];
