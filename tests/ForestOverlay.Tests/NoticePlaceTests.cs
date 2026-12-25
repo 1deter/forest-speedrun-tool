@@ -8,6 +8,21 @@ namespace ForestOverlay.Tests
         // One notice is 44 px at 1080 high, scaled.
         private static float Row(int screenH) { return (float)System.Math.Round(44f * NoticePlace.Scale(screenH)); }
 
+        // T-2544: the run's code at the top centre (6 px down, about 60 high) is never covered
+        [Fact]
+        public void The_run_code_is_never_covered()
+        {
+            float row = Row(1080), y = NoticePlace.Y(1080, row, 0f);
+            float under = NoticePlace.Clear(1080, 700f, y, 520f, row, 860f, 6f, 200f, 60f);
+            Assert.True(under >= 66f);                                         // below the box, with the gap
+            Assert.Equal(74f, under);
+            Assert.Equal(y, NoticePlace.Clear(1080, 700f, y, 520f, row, 0f, 6f, 200f, 60f));   // box off to the left: unchanged
+            Assert.Equal(y, NoticePlace.Clear(1080, 700f, y, 520f, row, 860f, 6f, 0f, 0f));    // no box now
+            // a box at the bottom with no room under it: the stack goes over it
+            float over = NoticePlace.Clear(1080, 700f, 1000f, 520f, row, 860f, 1010f, 200f, 60f);
+            Assert.True(over + row <= 1010f);
+        }
+
         [Fact]
         public void No_menu_the_usual_place()
         {

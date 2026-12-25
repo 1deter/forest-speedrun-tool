@@ -96,8 +96,16 @@ namespace ForestOverlay.Modules
         private Vector2 _dragOffset;
         private float _dragX, _dragY;
 
+        // The box's last place on the screen (pixels) and the frame it was drawn in: the notices keep
+        // off it (T-2544: ATTEMPT N STARTED lay over the code, which moderators read from the video).
+        private Rect _codeScreen;
+        private int _codeFrame = -10;
+
+        private Rect CodeKeepClear() { return Time.frameCount - _codeFrame <= 2 ? _codeScreen : new Rect(); }
+
         private void InitCodes(ModuleContext ctx)
         {
+            if (ctx.Notice != null) ctx.Notice.KeepClear = CodeKeepClear;
             _codeX = ctx.Config.Bind("RunMode", "CodeX", -1f, "The run code's position from the left, in pixels (-1 = centred).");
             _codeY = ctx.Config.Bind("RunMode", "CodeY", 6f, "The run code's position from the top, in pixels.");
             _codeSize = ctx.Config.Bind("RunMode", "CodeSize", 40f,
@@ -544,6 +552,9 @@ namespace ForestOverlay.Modules
             float y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             Rect box = new Rect(x, y, w, h);
             HandleCodeDrag(box, w);
+            Vector3 tl = GUI.matrix.MultiplyPoint3x4(new Vector3(box.x, box.y, 0f)), br = GUI.matrix.MultiplyPoint3x4(new Vector3(box.xMax, box.yMax, 0f));
+            _codeScreen = new Rect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+            _codeFrame = Time.frameCount;
 
             WinPx.Box(box, GUIContent.none, _boxStyle);
             if (_dragging || HudEditing) WinPx.Box(box, GUIContent.none, UiKit.Outline);

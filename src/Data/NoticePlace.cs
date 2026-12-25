@@ -24,5 +24,22 @@ namespace ForestOverlay.Data
             if (above >= usual) return usual;
             return above >= 0f ? above : (float)Math.Floor(screenH - gap - stackH);
         }
+
+        /// The stack's top edge kept off a box that must stay readable (the run's code: moderators
+        /// read it from the video, T-2544): `y` as it is when the stack, `x` .. `x + stackW` wide, does
+        /// not meet the box (`boxW` 0 = none); else just under the box with the gap, or just above it
+        /// when under would leave the screen. All in screen pixels.
+        public static float Clear(int screenH, float x, float y, float stackW, float stackH,
+                                  float boxX, float boxY, float boxW, float boxH)
+        {
+            if (boxW <= 0f || boxH <= 0f) return y;
+            bool meets = x < boxX + boxW && boxX < x + stackW && y < boxY + boxH && boxY < y + stackH;
+            if (!meets) return y;
+            float gap = (float)Math.Round(Gap * Scale(screenH));
+            float under = (float)Math.Ceiling(boxY + boxH + gap);
+            if (under + stackH <= screenH) return under;
+            float over = (float)Math.Floor(boxY - gap - stackH);
+            return over >= 0f ? over : under;
+        }
     }
 }

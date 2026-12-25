@@ -140,6 +140,12 @@ namespace ForestOverlay.Modules
             // LiveSplit's order: the splits, the timer, then the summary lines.
             if (TimerInPanel && !replay)
             {
+                // the clock under a rule, as the title (mock T-0712-timer .panel .clock border-top; T-2544)
+                if (shown > 0 && !compact)
+                {
+                    if (draw) Band(new Rect(x, y + 1f, w, 1f), SeparatorColour);
+                    y += 3f;
+                }
                 if (draw) DrawTimer(ix, y, iw);
                 y += TimerH;
             }
