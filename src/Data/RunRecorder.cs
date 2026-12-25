@@ -133,6 +133,10 @@ namespace ForestOverlay.Data
         public float Duration;
         public bool Completed;
 
+        /// Read from a file only (I-1260): its header said it closes with an end line (AttemptFormat.EndsKey),
+        /// and that line was read. A file that says so and has none was cut short: it is not a run.
+        public bool SaysEnd, EndRead;
+
         /// Each checkpoint's time from the start, in route order (the end
         /// is Duration). Empty for attempts recorded before v0.24.146 -
         /// Data/SplitTable shows those by their total only.

@@ -108,6 +108,12 @@ namespace ForestOverlay.Data
         /// is linked alone by the site).
         public const string ModsFlagPrefix = "Mods Detected: ";
 
+        /// I-1260: a file's header says "ends|1" and its last line is "end", so a file cut short (a crash
+        /// while it was written, a copy that stopped) never reads as a finished run with the header's time.
+        /// Files from before have neither and read as they always did; an older plugin skips both lines.
+        public const string EndsKey = "ends", EndKey = "end";
+        public const string CutShort = "a run cut short";
+
         /// The file name an attempt is saved under (Data/AttemptStore):
         /// "20261019_140312_83.457.run" - its UTC start and its length.
         public static string FileName(Attempt attempt)
@@ -147,6 +153,7 @@ namespace ForestOverlay.Data
             sb.Append("anchor|").Append(attempt.AnchorLabel).Append(NL);
             sb.Append("recorded|").Append(attempt.RecordedUtc.ToString("o")).Append(NL);
             sb.Append("duration|").Append(F(attempt.Duration)).Append(NL);
+            sb.Append(EndsKey).Append("|1").Append(NL);   // Tail writes the end line (I-1260, T-2545)
 
             // Which version of the route this was run on. Without it,
             // moving a start zone would leave old times silently
@@ -207,10 +214,12 @@ namespace ForestOverlay.Data
             return sb.ToString();
         }
 
-        /// The lines after the recording, "" for none. Only a finished run has them.
+        /// The lines after the recording, ending in the end line. Only a finished run has them.
         public static string Tail(Attempt attempt)
         {
-            return attempt.Perf != null ? attempt.Perf.Write().Replace("\r\n", "\n") : "";
+            string perf = attempt.Perf != null ? attempt.Perf.Write().Replace("\r\n", "\n") : "";
+            if (perf.Length > 0 && perf[perf.Length - 1] != NL) perf += NL;
+            return perf + EndKey + NL;   // the file's last line: Header said it comes (I-1260)
         }
 
         /// The layer state whose fields start at p[at] (AttemptLines writes them).
@@ -263,6 +272,7 @@ namespace ForestOverlay.Data
         internal static Attempt Finish(Attempt a, List<string> perf)
         {
             if (a.Samples.Count == 0) return null;
+            if (a.SaysEnd && !a.EndRead) return null;   // cut short (I-1260, T-2545)
             if (perf != null) a.Perf = PerfSummary.Parse(perf);
             a.Completed = true;
             return a;
@@ -282,7 +292,9 @@ namespace ForestOverlay.Data
 
             string[] p = line.Split('|');
 
-            if (p[0] == "anchor" && p.Length > 1) a.AnchorLabel = p[1];
+            if (p[0] == EndKey && p.Length == 1) a.EndRead = true;
+            else if (p[0] == EndsKey) a.SaysEnd = true;
+            else if (p[0] == "anchor" && p.Length > 1) a.AnchorLabel = p[1];
             else if (p[0] == "recorded" && p.Length > 1)
             {
                 DateTime dt;

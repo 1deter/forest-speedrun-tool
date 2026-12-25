@@ -226,6 +226,7 @@ namespace ForestOverlay.Modules
         private const float FieldGap = 10f;
         // a list row's best when there is none, and when its saved runs did not all read (T-2542)
         private const string NoRunYet = "NO RUN YET", NotRead = "NOT READ";
+        private const string NotAllRead = "Saved runs not all read: the log names them.";
         private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
 
         private const float CrumbH = 18f;
