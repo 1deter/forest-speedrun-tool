@@ -24,12 +24,20 @@ namespace ForestOverlay.Data
             new[] { "Vertical", "+", "Move forward", "walk w" },
             new[] { "Vertical", "-", "Move back", "walk backward s" },
             new[] { "Take", "", "Take / use", "interact pick up use e" },
+            // the game names these by their raw names (FIRE1, ALTFIRE, MOUSE_X +, tester 2026-12-25, I-1557): Fire1 is the
+            // attack, a held AltFire blocks (game-notes *Light vs heavy attack*), Mouse X / Y turn the view
+            new[] { "Fire1", "", "Attack", "fire1 hit swing" },
+            new[] { "AltFire", "", "Block / alt fire", "altfire" },
+            new[] { "Mouse X", "+", "Look right", "mouse x turn" },
+            new[] { "Mouse X", "-", "Look left", "mouse x turn" },
+            new[] { "Mouse Y", "+", "Look up", "mouse y" },
+            new[] { "Mouse Y", "-", "Look down", "mouse y" },
         };
 
         // Actions the game's Default mouse map binds (docs/game-notes.md *Keys with two actions*: left =
         // Equip + Fire1, right = Combine + AltFire, X / Y = Mouse X / Mouse Y), by the game's action name: the
         // words a runner types to find an action that is on the mouse (T-1025). The wheel is bound only in
-        // the Menu map, so no listed action has "wheel" by default. Searched only, the row keeps its words.
+        // the Menu map, so no listed action has "wheel" by default. Searched only: a row's words come from Table.
         private static readonly string[][] MouseTable =
         {
             new[] { "Fire1", "mouse click left button attack" },
