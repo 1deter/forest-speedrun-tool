@@ -24,5 +24,28 @@ namespace ForestOverlay.Data
             if (above >= usual) return usual;
             return above >= 0f ? above : (float)Math.Floor(screenH - gap - stackH);
         }
+
+        /// The stack's top edge kept off a box that must stay readable (the run's code: moderators
+        /// read it from the video, T-2544): `y` as it is when the stack, `x` .. `x + stackW` wide, does
+        /// not meet the box (`boxW` 0 = none); else just under the box with the gap, or just above it
+        /// when under would leave the screen. All in screen pixels.
+        /// `tabsTop` as in Y: under the box only when that still ends above the tabs with the gap;
+        /// else over the box, else at the screen's bottom (as Y does when the tabs leave no room).
+        public static float Clear(int screenH, float x, float y, float stackW, float stackH,
+                                  float boxX, float boxY, float boxW, float boxH, float tabsTop)
+        {
+            if (boxW <= 0f || boxH <= 0f) return y;
+            bool meets = x < boxX + boxW && boxX < x + stackW && y < boxY + boxH && boxY < y + stackH;
+            if (!meets) return y;
+            float gap = (float)Math.Round(Gap * Scale(screenH));
+            float limit = tabsTop > 0f ? tabsTop - gap : screenH;
+            float under = (float)Math.Ceiling(boxY + boxH + gap);
+            if (under + stackH <= limit) return under;
+            float over = (float)Math.Floor(boxY - gap - stackH);
+            if (over >= 0f) return over;
+            float bottom = (float)Math.Floor(screenH - gap - stackH);
+            // the bottom only if it does not meet the box there too (a box dragged down): else under it
+            return bottom >= boxY + boxH || bottom + stackH <= boxY ? bottom : under;
+        }
     }
 }

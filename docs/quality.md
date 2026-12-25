@@ -295,7 +295,7 @@ exports, the offline IL scanner.
 
 ### Bridge, e2e and QA
 
-Paths: `scripts/{all-blueprints,fake-src}.py` `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{BuildProbe,InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeChoice,BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,check-no-bridge,e2e,game-copy,game_root,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
+Paths: `tests/rounds/` `scripts/{all-blueprints,fake-src}.py` `src/Modules/{BridgeModule,PracticeBridgeModule,LiveLinkModule,ProblemReportModule,QaModule}.cs` `src/Game/{BuildProbe,InputInject,InputSeam,ObjectProbe}.cs` `src/Core/{LogKeeper,ReportFiles,UnityErrorLog}.cs` `src/Data/{BridgeChoice,BridgeCommand,BridgeSetup,CrashFolders,InjectedInputs,LiveGuard,LiveLink,LiveSteps,LogArchive,ProblemReports,ProblemZips,QaList,UnityLogFilter,ZipReader,ZipWriter}.cs` `tools/BridgeMcp/` `tests/e2e/` `scripts/{build-mcp,check-no-bridge,e2e,game-copy,game_root,read-report,sendinput}.py` `scripts/bridge.sh` `qa/` `docs/bridge.md`
 
 - Verification **A**: BridgeCommand, BridgeMcp, GpuFault, InjectedInputs, QaList,
   ZipWriter, LogArchive tests; the bridge drives every in-game test and the
@@ -415,7 +415,7 @@ exports the bot reads.
 
 ### Harness
 
-Paths: `scripts/{agent-cost,audit,cleanup,lint,log-catalogue,loop,merge-keepboth,prepush,runner-file,session-start,tasks,thread-check,watch-deploy}.py` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md`
+Paths: `scripts/{agent-cost,audit,cleanup,lint,log-catalogue,loop,merge-keepboth,play-round,prepush,round_site,runner-file,session-start,tasks,thread-check,watch-deploy}.py` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md`
 
 The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
 - Verification **A**: tasks, loop, lint, hooks, session and log

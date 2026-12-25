@@ -8,7 +8,8 @@ refuses otherwise, so it never types into another window.
 
   python scripts/sendinput.py move  <delay_s> <steps> <dx> <dy> <interval_s>
   python scripts/sendinput.py wheel <delay_s> <steps> <delta> <interval_s>   (120 = one notch up)
-  python scripts/sendinput.py key   <delay_s> <scancode hex> <hold_s> [repeats] [gap_s]   (W = 11)
+  python scripts/sendinput.py key   <delay_s> <scancode hex> <hold_s> [repeats] [gap_s]   (W = 11; the arrows and their
+                                              like with E0 before: Down = E050, Up = E048)
   python scripts/sendinput.py click <delay_s> <x> <y> [left|right] [hold_s]
   python scripts/sendinput.py hover <delay_s> <x> <y>
 
@@ -53,7 +54,7 @@ try:   # physical pixels, so client coordinates match the game's frame
     ctypes.WinDLL("user32").SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
 except (AttributeError, OSError):
     pass
-KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0002, 0x0008
+KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0001, 0x0002, 0x0008
 
 
 def game_focused():
@@ -130,8 +131,10 @@ def mouse(dx, dy, data, flags):
 
 
 def key(scan, up):
+    # without the E0 mark 50 is the number block's 2, which only is Down while Num Lock is off
+    more = KEYEVENTF_EXTENDEDKEY if scan > 0xFF else 0
     i = INPUT(type=1)
-    i.ki = KEYBDINPUT(0, scan, KEYEVENTF_SCANCODE | (KEYEVENTF_KEYUP if up else 0), 0, 0)
+    i.ki = KEYBDINPUT(0, scan & 0xFF, KEYEVENTF_SCANCODE | more | (KEYEVENTF_KEYUP if up else 0), 0, 0)
     return user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(INPUT))
 
 

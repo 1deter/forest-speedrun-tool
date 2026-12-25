@@ -2598,6 +2598,7 @@ namespace ForestOverlay.Game
                         tries[i]++;
                         done_[i] = (bool)_equipById.Invoke(inv, new object[] { wanted[i], false });
                         if (!done_[i]) all = false;
+                        else LightAtFirstStrike(wanted[i]);
                     }
                 }
                 catch (Exception ex) { failure = (ex.InnerException ?? ex).Message; break; }
@@ -2644,6 +2645,28 @@ namespace ForestOverlay.Game
             if (Core.RanClock.Now - landFrom >= 3f) sb.Append(" - the hands were still coming up after 3 s, not waited for");
             else if (raised >= 0.05f) sb.Append(" - the hands came up ").Append(raised.ToString("0.0")).Append(" s later");
             done(sb.ToString());
+        }
+
+        // Taken out, the lighter strikes every 0.5 s and each strike lights it 1 time in 2, the 10th always
+        // (`_maxSparksBeforeLight`, IL). The world of a first-move wait stops about 1 s after the Equip,
+        // after one strike or two: unlit in some restarts, lit in others (T-2541). A strike that fails
+        // its chance adds 1 to the count and lights if that makes it equal to the most: one below, the
+        // first strike always lights, and the game sets the count back. At the most it went to 11
+        // and could never be equal again (live, 5 of 8 unlit).
+        // Asked as an Equip is accepted, before any strike: later it could be lit already, and the
+        // count left there would force the next one too.
+        private void LightAtFirstStrike(int equipped)
+        {
+            try
+            {
+                Component lighter = HeldFx.Lighter();
+                if (lighter == null) return;
+                Type t = lighter.GetType();
+                FieldInfo id = t.GetField("_itemId", HeldFx.Any), sparks = t.GetField("_sparks", HeldFx.Any), max = t.GetField("_maxSparksBeforeLight", HeldFx.Any);
+                if (id == null || sparks == null || max == null) return;
+                if ((int)id.GetValue(lighter) == equipped) sparks.SetValue(lighter, (int)max.GetValue(lighter) - 1);
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: the lighter's strikes not set: " + (ex.InnerException ?? ex).Message); }
         }
 
         // The player animator's `leftArm` layer while it raises the left hand's item: the state

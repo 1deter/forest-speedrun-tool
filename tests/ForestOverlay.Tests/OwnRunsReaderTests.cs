@@ -54,6 +54,23 @@ namespace ForestOverlay.Tests
             return got;
         }
 
+        // T-2542: a saved run that does not read leaves the category marked, never silently without it
+        [Fact]
+        public void ARunThatDoesNotReadMarksItsCategoryAndIsCounted()
+        {
+            string dir = Path.Combine(_root, "runs", OwnRunData.SegmentId(Ids[1]));
+            File.WriteAllText(Path.Combine(dir, "20261224_090000_90.000.run"), "anchor|x\nduration|90\n");   // no position sample: not a run
+            OwnRunsReader r = Reader(null);
+            string info = null;
+            r.Info = delegate(string line) { if (line.StartsWith(Ids[1] + ":")) info = line; };
+            for (int i = 0; i < Ids.Length; i++) Look(r);
+            OwnRunData[] got = Look(r);
+            Assert.True(r.Failed(Ids[1]));
+            Assert.False(r.Failed(Ids[0]));
+            Assert.Equal(101f, got[1].Best, 3);                      // the runs that read still count
+            Assert.Equal(Ids[1] + ": 2 saved, 1 the runner's, 1 finished, best 101.000, 1 not read", info);
+        }
+
         [Fact]
         public void EveryCategoryOfTheListKeepsItsBest()
         {

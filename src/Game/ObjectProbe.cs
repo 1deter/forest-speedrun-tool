@@ -1037,6 +1037,21 @@ namespace ForestOverlay.Game
         // ------------------------------------------------------------------
         // Values
 
+        /// `<target>::<path>`: the object that stands there now, for a value no text can say (a list's row, a page's element).
+        private string FromPath(string where, Type t, out object value)
+        {
+            value = null;
+            int cut = where.IndexOf("::", StringComparison.Ordinal);
+            if (cut <= 0) return "'@" + where + "' is not @<target>::<path>";
+            object target, found = null;
+            Type st, unused;
+            string err = ResolveTarget(where.Substring(0, cut), out target, out st) ?? Walk(target, st, where.Substring(cut + 2), out found, out unused);
+            if (err != null) return err;
+            if (found == null || !t.IsInstanceOfType(found)) return "'@" + where + "' is " + (found == null ? "null" : "a " + found.GetType().Name) + ", not a " + t.Name;
+            value = found;
+            return null;
+        }
+
         public string Convert(string text, Type t, out object value)
         {
             value = null;
@@ -1048,6 +1063,7 @@ namespace ForestOverlay.Game
                     return null;
                 }
                 if (t == typeof(string) || t == typeof(object)) { value = text; return null; }
+                if (text.StartsWith("@", StringComparison.Ordinal)) return FromPath(text.Substring(1), t, out value);
                 if (t == typeof(bool))
                 {
                     bool b;

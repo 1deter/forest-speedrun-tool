@@ -1,0 +1,298 @@
+"""The local website of a round (scripts/play-round.py, T-2202): what a round with a SITE plays against.
+
+A round's file may hold, beside NAME, FILES and STEPS:
+
+    SITE = {"id": "[category] text", ...}    the categories; the site is ForestSite as built from this checkout
+    BOARDS = {"id": fn(difficulty, view)}    boards answered here instead of by the site (rows no test run made)
+    SPOTS = {"s-...": .foseg text}           run spots answered here (a community spot has its owner and its route on the site)
+
+`Prepared` does the whole set-up around the game, which must be closed at both ends:
+  - the site on a free port with an empty data folder, no way out to the internet; a small server before it that
+    hands out BOARDS and passes everything else on (its address is the one the game gets);
+  - the plugin's config: that address, no website token, no speedrun.com key, a window that can take any size
+    (`Settings`, which every round uses, puts the file found back);
+  - what the round leaves in the overlay's folder: files that are new go to the round's own folder, files that
+    changed or went are written back;
+  - the local address out of the kept runners' file (scripts/runner-file.py).
+"""
+import importlib.util
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import e2e
+
+HERE = Path(__file__).resolve().parent
+NAME_KEPT, NAME_REPLACED = ".round-kept", ".round-replaced"       # after the config file's own name
+COPY_UP_TO = 2 * 1024 * 1024    # a larger file (a replay, a savestate) is only watched for a change
+GAME_CONFIG = {("Site", "Token"): "", ("Site", "TokenSite"): "", ("Site", "SpeedrunKey"): "", ("Site", "LinkedName"): "",
+               ("Display", "BorderlessWindowed"): "false", ("Network", "RefreshAutomatically"): "true"}
+
+
+def smoke():
+    spec = importlib.util.spec_from_file_location("site_smoke", HERE / "site-smoke.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def with_values(text, values):
+    """A BepInEx config text with `values` {(section, key): value} in it, everything else as it was."""
+    left, out, section = dict(values), [], ""
+
+    def rest():
+        for key in [k for k in left if k[0] == section]:
+            out.append("%s = %s" % (key[1], left.pop(key)))
+    for line in text.splitlines():
+        head = re.match(r"\s*\[(.+)\]\s*$", line)
+        if head:
+            rest()
+            section = head.group(1)
+        key = (section, line.split("=", 1)[0].strip())
+        if "=" in line and not line.lstrip().startswith("#") and key in left:
+            line = "%s = %s" % (key[1], left.pop(key))
+        out.append(line)
+    rest()
+    for section in sorted({k[0] for k in left}):
+        out.append("[%s]" % section)
+        rest()
+    return "\n".join(out) + "\n"
+
+
+class Before(BaseHTTPRequestHandler):
+    """Before the site: BOARDS and SPOTS from here, the rest passed on."""
+    protocol_version = "HTTP/1.1"
+    site, boards, spots, asked = "", {}, {}, None
+
+    def go(self):
+        size = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(size) if size else None
+        url = urlparse(self.path)
+        q, part = parse_qs(url.query), url.path.split("/")
+        if self.command == "GET" and re.fullmatch(r"/api/categories/[^/]+/board\.txt", url.path) and part[3] in self.boards:
+            text = self.boards[part[3]](q.get("difficulty", [""])[0], q.get("view", ["top"])[0])
+            code, data, heads = 200, text.encode(), [("Content-Type", "text/plain; charset=utf-8")]
+        elif self.command == "GET" and re.fullmatch(r"/api/spots/[^/]+/foseg", url.path) and part[3] in self.spots:
+            code, data, heads = 200, self.spots[part[3]].encode(), [("Content-Type", "text/plain; charset=utf-8")]
+        else:
+            req = urllib.request.Request(self.site + self.path, data=body, method=self.command)
+            for k, v in self.headers.items():
+                if k.lower() not in ("host", "content-length", "connection", "expect"):
+                    req.add_header(k, v)
+            try:
+                got = OPENER.open(req, timeout=60)
+            except urllib.error.HTTPError as e:
+                got = e
+            except OSError:   # the site is being closed
+                self.close_connection = True
+                return
+            code, data = got.getcode(), got.read()
+            heads = [(k, v) for k, v in got.headers.items() if k.lower() not in ("transfer-encoding", "content-length", "connection", "date", "server")]
+        if self.asked is not None:
+            self.asked.append("%s %s %d" % (self.command, url.path, code))
+        self.send_response(code)
+        for k, v in heads:
+            self.send_header(k, v)
+        if code != 304:
+            self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        if code != 304 and self.command != "HEAD":
+            self.wfile.write(data)
+
+    do_GET = do_POST = do_PUT = do_HEAD = do_DELETE = do_PATCH = go
+
+    def log_message(self, *a):
+        pass
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a):
+        return None
+
+
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
+
+
+class Site:
+    """ForestSite with its categories. `url` is the game's; `asked` each request as "GET /path 200"."""
+
+    def __init__(self, categories, boards=None, build=True, spots=None):
+        self.s, self.asked = smoke(), []
+        if build:
+            r = subprocess.run(["dotnet", "build", str(Path(self.s.SITE) / "ForestSite.csproj"), "-c", "Release", "-v", "q", "--nologo"],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            print(r.stdout + r.stderr, flush=True)
+            if r.returncode != 0:
+                raise e2e.Abort("the local site did not build: see the log")
+        self.data = tempfile.mkdtemp(prefix="forest-round-site-")
+        self.out = open(Path(self.data) / "site.log", "w", encoding="utf-8")
+        port = self.s.free_port()
+        self.base = "http://127.0.0.1:%d" % port
+        env = self.s.site_env
+        dead = "http://127.0.0.1:9"   # nothing it does by itself leaves this computer
+        self.s.site_env = lambda d: dict(env(d), HTTPS_PROXY=dead, HTTP_PROXY=dead, NO_PROXY="127.0.0.1,localhost")
+        self.process, self.server = self.s.start_site(port, self.data, self.out), None
+        try:
+            why = self.s.wait_up(self.base, self.process)
+            if why:
+                raise e2e.Abort("the local site: " + why)
+            for cid, text in categories.items():
+                self.category(cid, text)
+            handler = type("BeforeThis", (Before,), {"site": self.base, "boards": dict(boards or {}), "spots": dict(spots or {}), "asked": self.asked})
+            self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            self.server.daemon_threads = True
+            threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        except BaseException:
+            self.stop()
+            raise
+        self.url = "http://127.0.0.1:%d" % self.server.server_address[1]
+
+    def category(self, cid, text):
+        code, said = self.http("PUT", "/api/admin/categories/" + cid, "[category]\nid = %s\n%s\n" % (cid, text.strip()), admin=True)
+        if code != 200:
+            raise e2e.Abort("the local site refused the category %s: %d %s" % (cid, code, said[:200]))
+
+    def http(self, method, path, body=None, admin=False):
+        """(status, text) from the site itself; admin = as its owner."""
+        return self.s.http(self.base, method, path, body, ctype="text/plain", admin=self.s.ADMIN if admin else None)
+
+    def json(self, path, admin=False):
+        code, text = self.http("GET", path, admin=admin)
+        if code != 200:
+            raise e2e.Fail("the local site answered %d to %s" % (code, path))
+        return json.loads(text)
+
+    def stop(self):
+        if self.server:
+            self.server.shutdown()
+            self.server.server_close()
+        self.process.terminate()
+        try:
+            self.process.wait(10)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            self.process.wait(10)
+        self.out.close()
+        shutil.rmtree(self.data, ignore_errors=True)
+
+
+class Folder:
+    """The overlay's folder as found: compared and put back at the end. The bridge's own files don't count."""
+
+    def __init__(self, root, copies):
+        self.root, self.copies = root, copies
+        self.found = {p: self.stamp(p) for p in self.files()}
+        for p in self.found:
+            if p.stat().st_size <= COPY_UP_TO:
+                to = copies / p.relative_to(root)
+                to.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, to)
+
+    def files(self):
+        return [p for p in self.root.rglob("*") if p.is_file() and e2e.BRIDGE not in p.parents]
+
+    @staticmethod
+    def stamp(p):
+        s = p.stat()
+        return s.st_size, s.st_mtime_ns
+
+    def put_back(self, left):
+        """New files to `left`; the others as they were. Returns what could not be."""
+        problems, new, back = [], 0, 0
+        for p in self.files():
+            if p not in self.found:
+                to = left / p.relative_to(self.root)
+                to.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(p), str(to))
+                new += 1
+        for p, stamp in self.found.items():
+            if p.exists() and self.stamp(p) == stamp:
+                continue
+            copy = self.copies / p.relative_to(self.root)
+            if not copy.exists():
+                problems.append("%s changed and was too large to copy before" % p.relative_to(self.root))
+                continue
+            p.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(copy, p)
+            back += 1
+        print("overlay folder: %d new file(s) moved to %s, %d put back" % (new, left, back), flush=True)
+        return problems
+
+
+class Settings:
+    """The plugin's config file, copied before a round's first change and written back when the game is closed. A copy a
+    killed round left is the older truth: it goes back first. No value is ever printed."""
+
+    def __init__(self, closed, say):
+        self.kept, self.say = e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT), say
+        if self.kept.exists() and closed:
+            self.back(True)
+            say("a round before this one was cut off: its settings file is back as it was (what it replaced: %s)" % (e2e.CFG.name + NAME_REPLACED))
+        if self.kept.exists():
+            say("a round before this one was cut off: the settings file it kept goes back once a round starts with the game closed")
+        elif e2e.CFG.exists():
+            self.kept.write_bytes(e2e.CFG.read_bytes())
+
+    def back(self, closed):
+        """The problems. With the game open the file would be written over, so the copy waits when a value differs."""
+        if not self.kept.exists():
+            return []
+        found, now = self.kept.read_bytes(), e2e.CFG.read_bytes() if e2e.CFG.exists() else b""
+        same = not e2e.config_changes(found.decode("utf-8-sig"), now.decode("utf-8-sig"))
+        if not closed and not same:
+            return ["the settings are not as found and the game is open: they go back when the next round starts with it closed"]
+        if closed and found != now:
+            if not same:
+                e2e.CFG.with_name(e2e.CFG.name + NAME_REPLACED).write_bytes(now)
+            e2e.CFG.write_bytes(found)
+        self.kept.unlink()
+        return []
+
+
+class Prepared:
+    """Everything around the game for a round with a SITE; `close()` with the game closed returns the problems."""
+
+    def __init__(self, mod, folder):
+        self.folder = folder
+        self.site = Site(mod.SITE, getattr(mod, "BOARDS", None), spots=getattr(mod, "SPOTS", None))
+        try:
+            self.files = Folder(e2e.CONFIG, folder / "found")
+            raw = e2e.CFG.read_bytes()   # Settings holds the copy
+            values = dict(GAME_CONFIG)
+            values[("Site", "Url")] = self.site.url
+            e2e.CFG.write_text(with_values(raw.decode("utf-8-sig"), values), encoding="utf-8")
+        except BaseException:
+            self.site.stop()
+            raise
+
+    def close(self):
+        problems = []
+        for what, do in (("the overlay's folder", self._files), ("the kept runners", self._runner), ("the local site", self._site)):
+            try:
+                problems += do() or []
+            except Exception as e:   # said; the next one is put back all the same
+                problems.append("%s: %s: %s" % (what, type(e).__name__, e))
+        return problems
+
+    def _files(self):
+        problems = self.files.put_back(self.folder / "left")
+        if not problems:
+            shutil.rmtree(self.folder / "found", ignore_errors=True)
+        return problems
+
+    def _runner(self):
+        r = subprocess.run([sys.executable, str(HERE / "runner-file.py"), "remove", self.site.url], capture_output=True, text=True)
+        print("runner-file: %s" % (r.stdout + r.stderr).strip(), flush=True)   # 1 = it held no such line
+
+    def _site(self):
+        print("asked of the site:\n  " + "\n  ".join(self.site.asked[-400:]), flush=True)
+        self.site.stop()
