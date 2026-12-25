@@ -2649,11 +2649,12 @@ namespace ForestOverlay.Game
 
         // Taken out, the lighter strikes every 0.5 s and each strike lights it 1 time in 2, the 10th always
         // (`_maxSparksBeforeLight`, IL). The world of a first-move wait stops about 1 s after the Equip,
-        // after one strike or two: unlit in some restarts, lit in others (T-2541). Its count of failed
-        // strikes at the most, its first strike should light it, and the game sets the count back then.
-        // Not proved: how the game compares the two (if not as thought, the strike stays chance).
+        // after one strike or two: unlit in some restarts, lit in others (T-2541). A strike that fails
+        // its chance adds 1 to the count and lights if that makes it equal to the most: one below, the
+        // first strike always lights, and the game sets the count back. At the most it went to 11
+        // and could never be equal again (live, 5 of 8 unlit).
         // Asked as an Equip is accepted, before any strike: later it could be lit already, and the
-        // count left at the most would force the next one too.
+        // count left there would force the next one too.
         private void LightAtFirstStrike(int equipped)
         {
             try
@@ -2663,7 +2664,7 @@ namespace ForestOverlay.Game
                 Type t = lighter.GetType();
                 FieldInfo id = t.GetField("_itemId", HeldFx.Any), sparks = t.GetField("_sparks", HeldFx.Any), max = t.GetField("_maxSparksBeforeLight", HeldFx.Any);
                 if (id == null || sparks == null || max == null) return;
-                if ((int)id.GetValue(lighter) == equipped) sparks.SetValue(lighter, max.GetValue(lighter));
+                if ((int)id.GetValue(lighter) == equipped) sparks.SetValue(lighter, (int)max.GetValue(lighter) - 1);
             }
             catch (Exception ex) { _log.LogWarning("Savestate: the lighter's strikes not set: " + (ex.InnerException ?? ex).Message); }
         }
