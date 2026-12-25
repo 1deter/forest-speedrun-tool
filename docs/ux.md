@@ -170,6 +170,11 @@ A "no" is a finding. The source is in brackets.
     line) and HUD scale 1 on a 768-high screen, and what the box itself
     hides of what it is drawn over.
 
+53. A piece that moves out of a box's way (the notice stack off the code and the timer card): work out
+    where it lands with each box at its default place and size at 1366 x 768 and 1024 x 768, with a tall card
+    too (not only the box dragged onto it), and does every box drawn at that place count (the free timer
+    shares the splits panel's)? [T-2552 review]
+
 ### G. First run
 
 Play a new runner who has never opened the tool (a fresh config if the
@@ -407,3 +412,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-12-23 - T-0922 / 0923 / 0928 / 0936 / 0937 / 0938 review (one commit, cloud: code only, no game): dim-at-rest hints and actions left, key rows that change size in use; faults handed to the builder, 2 inbox items. First-run click counts not measured.
 - 2026-12-25 - T-2544 review (notices off the run code, the timer clock rule; cloud, code and mocks only, screen part pending): 0 findings on the task, 1 outside it (the fullscreen menu covers the code box, inbox); check 52 added.
 - 2026-12-25 - T-2544 review of 5041f11bb (code box drawn over the fullscreen menu; cloud, code and mock only, screen part pending): 1 finding (multiplayer line at 4:3, tab names under the taller box; severity 2, inbox design choice).
+- 2026-12-25 - T-2552 review (RUN NOT STARTED words, notices off the timer card; cloud, code only at 5ee8dde59, screen part pending): words pass, 4 minors noted on the task, 2 inbox items (1 design choice); check 53 added.

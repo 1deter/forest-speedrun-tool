@@ -36,6 +36,13 @@ namespace ForestOverlay.Data
             return c.Refused.Count > 0 ? NewGamePick.NeedsUpdate : null;
         }
 
+        // RUN NOT STARTED's words for a run spot's start (T-2552): what is wrong and what to do.
+        public const string NoRunSpot = "this category has no run spot yet, pick another";
+        public const string CopyUnread = "the site's copy of the run spot did not read, try again";
+        public const string NoSave = "the site has no game save for this category yet, pick another";
+        public const string SaveUnread = "the run spot's game save did not read, try again";
+        public const string NotOfficial = "the site's save is not the official one, tell the moderators";
+
         /// The cache file's name for a category's spot (under run-starts/).
         public static string CacheName(RunCategory c)
         {
@@ -54,20 +61,30 @@ namespace ForestOverlay.Data
         /// no full stop), when it is not the category's official save.
         public static RunPreset Read(string bundleText, RunCategory c, out Segment seg, out string error)
         {
+            string detail;
+            return Read(bundleText, c, out seg, out error, out detail);
+        }
+
+        /// As Read; `error` is the notice's words (what is wrong, what to do, one short line: never a
+        /// checksum or a parser's message, T-2552), `detail` the log's (those, "" when none).
+        public static RunPreset Read(string bundleText, RunCategory c, out Segment seg, out string error, out string detail)
+        {
             seg = null;
             error = null;
-            if (!HasRunSpot(c)) { error = "this category has no official run spot"; return null; }
+            detail = "";
+            if (!HasRunSpot(c)) { error = NoRunSpot; return null; }
             string why;
             SegmentBundle b = SegmentBundle.Parse(bundleText, out why, new List<string>());
-            if (b == null || b.Segment == null) { error = "the site's copy of the run spot could not be read (" + (why ?? "no segment") + ")"; return null; }
-            if (string.IsNullOrEmpty(b.StartState)) { error = "the site has no game save for this category's run spot yet"; return null; }
+            if (b == null || b.Segment == null) { error = CopyUnread; detail = why ?? "no segment"; return null; }
+            if (string.IsNullOrEmpty(b.StartState)) { error = NoSave; return null; }
             SavestateFile f = SavestateFile.Parse(b.StartState, out why);
-            if (f == null) { error = "the run spot's game save could not be read (" + why + ")"; return null; }
-            if (!f.IsPreset) { error = "the run spot's start is not a game save"; return null; }
+            if (f == null) { error = SaveUnread; detail = why ?? ""; return null; }
+            if (!f.IsPreset) { error = NotOfficial; detail = "its start is a capture, not a game save"; return null; }
             RunPreset p = RunPreset.From(f);
             if (!string.Equals(p.Hash, c.StartHash, StringComparison.OrdinalIgnoreCase))
             {
-                error = "the site's game save for this category is not its official one (" + Short(p.Hash) + ", the category names " + Short(c.StartHash) + ")";
+                error = NotOfficial;
+                detail = "its save is " + Short(p.Hash) + ", the category names " + Short(c.StartHash);
                 return null;
             }
             seg = Timed(b.Segment, c);

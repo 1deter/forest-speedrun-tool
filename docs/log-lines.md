@@ -2880,13 +2880,13 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: <menu>.`
 - warning `Run mode: no run timer - the run spot's clock is not armed.`
 - info `Run mode: restart on death - <_spotCat.Name>, its run save.`
-- warning `Run mode: run spot start (<how>) - no official save: <why>; kept copy: <keptWhy>.`
+- warning `Run mode: run spot start (<how>) - no official save: <why><..>; kept copy: <keptWhy>.`
 - info `Run mode: run spot start (<how>) refused - <blocked>`
 - info `Run mode: run spot start - <cat.Name> not loaded: another start is already running.`
 - info `Run mode: run spot start refused - the practice pack is loaded.`
 - info `Run mode: the clock starts on the spot's start (<..>) and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the run spot's copy was not kept - <ex.Message>`
-- info `Run mode: the site's run spot was not used (<why>) - the kept copy is the official save.`
+- info `Run mode: the site's run spot was not used (<why><..>) - the kept copy is the official save.`
 - info `Run mode: '<s.Name>' (<s.RunCategory>) - starting a run.`
 - info `Run mode: '<s.Name>' loads as practice - no official run while the practice pack is loaded.`
 - warning `Run mode: <codeChange>.`

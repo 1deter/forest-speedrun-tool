@@ -22,6 +22,16 @@ namespace ForestOverlay.Tests
             Assert.True(over >= 0f && over + row + 8f <= 1010f);
         }
 
+        // T-2552: a notice never runs under the timer's card (top right): beside it it stays, over it it goes under
+        [Fact]
+        public void The_timer_card_is_never_run_under()
+        {
+            float row = Row(1080), y = NoticePlace.Y(1080, row, 0f);
+            Assert.Equal(y, NoticePlace.Clear(1080, 660f, y, 600f, row, 1600f, 40f, 300f, 260f, 0f));   // a one-line notice: beside it
+            float under = NoticePlace.Clear(1080, 290f, y, 1340f, 2f * row, 1600f, 40f, 300f, 260f, 0f);   // two lines reaching it
+            Assert.Equal(308f, under);
+        }
+
         // T-2544 checker: the menu open in a run - under the code would lie over the tab names
         [Fact]
         public void The_run_code_and_the_tabs_are_both_kept_clear()
