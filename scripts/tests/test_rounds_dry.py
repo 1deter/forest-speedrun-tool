@@ -253,15 +253,17 @@ class Dry(unittest.TestCase):
     def test_every_line(self):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
-        for number in [*range(8, 27), 52]:
+        ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
+        for number in [*range(8, 27), 41, 44, 45, 52]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
+                self.assertEqual(sorted({m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]", c)} - ids), [], "modules the overlay does not have")
                 parts = {w for c in said for m in MEMBER.findall(c) for w in re.sub(r"\[\w*\]", "", m).split(".") if w}
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
 
     def test_a_mute_game_never_passes(self):
-        for number in range(8, 27):
+        for number in [*range(8, 27), 41, 44, 45]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])

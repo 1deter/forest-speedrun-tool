@@ -27,5 +27,13 @@
   "line-empty": {"mock": "T-0713-command-line.html", "line": "", "open": "", "tasks": ["T-1441"], "since": "the first commands differ: the mock's names are examples"},
   "line-half": {"mock": "T-0713-command-line.html", "line": "noc", "open": "", "tasks": ["T-1441"], "since": ""},
   "line-wrong": {"mock": "T-0713-command-line.html", "line": "noclipp", "open": "", "tasks": ["T-1441"], "since": ""},
-  "line-list": {"mock": "T-0713-command-line.html", "line": "set ", "open": "", "tasks": ["T-1441"], "since": "the settings are the game's own, the mock's are examples"}
+  "line-list": {"mock": "T-0713-command-line.html", "line": "set ", "open": "", "tasks": ["T-1441"], "since": "the settings are the game's own, the mock's are examples"},
+  "options-display": {"mock": "T-0588.html", "tab": "DISPLAY", "open": "", "tasks": ["T-0588", "T-0780"], "since": "the rows and choices are the game's own, the mock's are examples"},
+  "options-graphics": {"mock": "T-0588.html", "tab": "GRAPHICS", "open": "", "tasks": ["T-0588", "T-0780"], "since": "the rows and choices are the game's own, the mock's are examples"},
+  "options-gameplay": {"mock": "T-0588.html", "tab": "GAMEPLAY", "open": "", "tasks": ["T-0588", "T-0780"], "since": "the rows and choices are the game's own, the mock's are examples"},
+  "options-controls": {"mock": "T-0588.html", "tab": "CONTROLS", "open": "", "tasks": ["T-0588", "T-0780"], "since": "the rows and choices are the game's own, the mock's are examples"},
+  "first-send": {"mock": "T-0712-settings.html#first", "open": "", "tasks": ["T-0904"], "since": "what is behind the box is the game's own"},
+  "remaps": {"mock": "T-0712-settings.html#controls", "open": "open settings key remaps", "tasks": ["T-0748"], "since": "the bindings are the test's own"},
+  "remaps-adding": {"mock": "T-0712-settings.html#addA", "open": "open settings key remaps", "tasks": ["T-0748", "T-1006"], "since": "clearer names, no menu or chat actions (T-1007); a scroll bar (T-1006)"},
+  "game-cap": {"mock": "T-0712-practice-settings.html#cap", "open": "open settings game", "tasks": ["T-0781"], "since": "Modern axe first (T-0875)"}
 }

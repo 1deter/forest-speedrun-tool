@@ -1,0 +1,351 @@
+"""Round 45 of the test plan (final-test-plan.md): Settings' pages with lists and typed fields. KEYS beside its mock is
+round 53's step 1. The config comes back whole. Played by scripts/play-round.py."""
+import re
+import threading
+
+import e2e
+
+NAME = "Settings: remaps, lists, typed fields"
+FILES = "both"
+START = "title"
+SITE = {}
+CONTROLS, CAPS, DEATHS = "gamecontrols", "inventorytools", "deaths"
+CTRL, A, N, M, BACK, ESC = "1d", "1e", "31", "32", "0e", "01"
+CLOSE = "call static:ForestOverlay.Core.Dropdown CloseAll"
+# A setting of each page that keeps its value in the config: turned over, read again after a new start of the game.
+KEPT = ("game.godmode", "game.noblood", "game.nostagger", "deaths.capture", "deaths.boss", "deaths.reload", "paint.size",
+        "views.lines.width", "views.lines.opacity", "views.lines.behind", "views.thisrun.keepdone", "views.replay.ghost", "views.replay.opacity", "views.replay.events")
+
+
+def pages(r):
+    return r.shared("pages")
+
+
+def path(r, module, field):
+    return "%s %s.%s" % (e2e.PLUGIN, r.g.mod(module), field)
+
+
+def get(r, module, field):
+    return r.g.get(e2e.PLUGIN, r.g.mod(module) + "." + field).strip('"')
+
+
+def opened(r, line):
+    r.undo(CLOSE, "tab close")
+    pages(r).typed(r, line)
+
+
+# --- 2 key remaps ----------------------------------------------------------------------------------------
+
+
+def adding(r):
+    """The action list open, as a click on + leaves it."""
+    opened(r, "open settings key remaps")
+    r.undo("call " + path(r, CONTROLS, "CancelAdd"))
+    r.g.run("set %s null" % path(r, CONTROLS, "_filterShown"), "set %s true" % path(r, CONTROLS, "_picking"), "wait 0.5")
+    if int(get(r, CONTROLS, "_shown.Count") or 0) < 5:
+        r.stop("the list of actions did not open")
+
+
+def narrowed(r, text):
+    """The first actions offered for the typed letters."""
+    r.g.run('set %s "%s"' % (path(r, CONTROLS, "_filter"), text), "wait 0.4")
+    n = min(int(get(r, CONTROLS, "_shown.Count") or 0), 12)
+    return [get(r, CONTROLS, "_picks[%s].Upper.text" % get(r, CONTROLS, "_shown[%d]" % i)) for i in range(n)]
+
+
+def remaps(r):
+    m = pages(r)
+    m.beside(r, "remaps", ["KEY REMAPS"], (m.BIG,))
+    r.window(*m.BIG)
+    adding(r)
+    frame = m.take(r, "remaps-adding")
+    m.with_mock(r, "remaps-adding", "remaps-adding", frame, "KEY REMAPS, adding", m.judge(r, "remaps-adding", frame, "KEY REMAPS, adding"))
+    every = [t for t in m.texts_of([frame])]
+    r.read("the list's rows with a name like LEFT (HORIZONTAL -)", "none", [t for t in every if "HORIZONTAL" in t or "VERTICAL" in t], lambda v: v == [] and len(every) > 8)
+    for text, want in (("interact", "TAKE"), ("click", "ATTACK"), ("mouse", "ATTACK"), ("jump", "JUMP")):
+        r.read("typed '%s': the actions offered" % text, "one with %s" % want if text in ("interact", "jump") else "the mouse's actions, some", narrowed(r, text),
+               lambda v, want=want, text=text: any(want in t.upper() for t in v) if text in ("interact", "jump") else len(v) > 0)
+    odd = [t for w in ("menu", "chat", "chapter", "previous") for t in narrowed(r, w)]
+    r.read("typed menu, chat, chapter, previous: actions offered", "none", odd, lambda v: v == [])
+    r.read("(the list itself answers: typed 'jump' again)", "JUMP", narrowed(r, "jump"), lambda v: any("JUMP" in t.upper() for t in v))
+    arm(r)
+    m.take(r, "remaps-waiting")
+    r.read("an action picked: missing of the waiting line", "none", m.says(m.take(r, "remaps-waiting"), "PRESS A KEY, MOUSE BUTTON OR WHEEL"), lambda v: v == [])
+    r.look("the waiting line and the action stand in one yellow row", "remaps-waiting")
+
+
+def arm(r):
+    """JUMP picked in the open list."""
+    first = narrowed(r, "jump")
+    if len(first) != 1:
+        return r.stop("'jump' offers %d actions" % len(first))
+    pick = '"@%s"' % path(r, CONTROLS, "_picks[%s]" % get(r, CONTROLS, "_shown[0]")).replace(" ", "::", 1)
+    r.g.run("call %s %s false" % (path(r, CONTROLS, "Arm"), pick), "wait 0.4")
+
+
+def wheel_list(r):
+    """T-1006: the list by the wheel, its bar."""
+    r.window(*pages(r).BIG)
+    adding(r)
+    frame = pages(r).take(r, "remaps-list")
+    first = int(get(r, CONTROLS, "_pickFirst"))
+    rows = [t[0].ink for t in frame.texts() if t[0].ink[1] > 1080 * 0.35]
+    if not rows:
+        return r.stop("no action stands in the list")
+    r.real("hover", 0.3, round(rows[0][0] + 20), round(rows[0][1] + 60))
+    r.real("wheel", 0.2, 3, -120, 0.15)
+    r.g.run("wait 0.5")
+    r.read("three notches over the list: its first row before, now", "0, a whole number more", [first, int(get(r, CONTROLS, "_pickFirst"))], lambda v: v[1] > v[0])
+    r.look("the list scrolled: the bar at its right moved, no half row", r.shot("remaps-scrolled"))
+
+
+def wheel_jump(r):
+    """T-1008: the wheel on JUMP; the overlay's Space lights while it turns."""
+    r.window(*pages(r).BIG)
+    adding(r)
+    arm(r)
+    n = int(get(r, CONTROLS, "_list.Count") or 0)
+    r.g.run("call %s WheelUp" % path(r, CONTROLS, "Bind"), "wait 0.5")
+    if int(get(r, CONTROLS, "_list.Count") or 0) != n + 1:
+        return r.stop("the wheel was not put on JUMP: %s" % get(r, CONTROLS, "_status.text"))
+    r.undo("call %s %d" % (path(r, CONTROLS, "Remove"), n))
+    r.look("the new row: WHEEL UP, an arrow, JUMP", r.shot("remaps-row"))
+    r.g.run("tab close")
+    e2e.load_slot(r.context(), e2e.SLOT)
+    r.shared("replays").calm(r)
+    l = r.shared("line")
+    l.do(r, "hud inputs on")
+    cells = int(get(r, "inputs", "_cells.Count") or 0)
+    space = next((i for i in range(cells) if get(r, "inputs", "_cells[%d].Code" % i) == "Space"), None)
+    if space is None:
+        return r.stop("the input overlay has no Space")
+    lit = lambda: get(r, "inputs", "_cells[%d].Down" % space)
+    before, seen = lit(), []
+    turning = threading.Thread(target=lambda: r.real("wheel", 0, 80, 120, 0.05))
+    turning.start()
+    while turning.is_alive() and "True" not in seen and len(seen) < 60:
+        seen.append(lit())
+    r.shot("wheel-jump")
+    turning.join()
+    r.read("the wheel turned up in play: Space lit before, while it turns", "no, yes", [before, "True" in seen], lambda v: v == ["False", True])
+    r.look("the input overlay while the wheel turns: Space lit; he jumps", "wheel-jump")
+
+
+# --- 3 typed fields --------------------------------------------------------------------------------------
+
+
+def ctrl(r, scan):
+    """The key pressed with Ctrl held."""
+    hold = threading.Thread(target=lambda: r.real("key", 0, CTRL, 1.5))
+    hold.start()
+    r.g.run("wait 0.5")
+    r.real("key", 0, scan, 0.05)
+    hold.join()
+    r.g.run("wait 0.2")
+
+
+def press(r, *scans):
+    for s in scans:
+        r.real("key", 0.1, s, 0.05)
+    r.g.run("wait 0.3")
+
+
+def select_all(r):
+    m = pages(r)
+    r.window(*m.BIG)
+    # the runner's name
+    opened(r, "open settings general")
+    r.g.run('call %s 1 "e2e name"' % path(r, "settings", "BeginEdit"), "wait 0.4")
+    if get(r, "settings", "_edit") != "1":
+        return r.stop("the runner's name could not be typed: is it an account's?")
+    text = lambda: [get(r, "settings", "_caret.Text"), get(r, "settings", "_caret.AllSelected")]
+    ctrl(r, A)
+    r.read("Ctrl+A in the runner's name: the text, all selected", "e2e name, True", text(), lambda v: v[1] == "True" and v[0] != "")
+    r.look("the name stands on a lit field", r.shot("name-selected"))
+    press(r, BACK)
+    r.read("Backspace: the text", "empty", text(), lambda v: v[0] == "" and v[1] == "False")
+    r.g.run("call %s" % path(r, "settings", "CancelEdit"), "wait 0.3")
+    # the search over the spots
+    opened(r, "open practice local")
+    r.g.run("set %s true" % path(r, "practice", "_finding"), "wait 0.4")
+    press(r, N, M)
+    before = get(r, "practice", "_filter")
+    ctrl(r, A)
+    r.look("the search over the spots, 'nm' typed, Ctrl+A: the letters stand on a lit field", r.shot("search-selected"))
+    press(r, BACK)
+    r.read("the search over the spots: typed, after Ctrl+A and Backspace", "nm, empty", [before, get(r, "practice", "_filter")], lambda v: v[0].lower() == "nm" and v[1] == "")
+    r.g.run("set %s false" % path(r, "practice", "_finding"), "wait 0.2")
+    # the remaps' filter
+    adding(r)
+    press(r, N, M)
+    before = get(r, CONTROLS, "_filter")
+    ctrl(r, A)
+    chosen = get(r, CONTROLS, "_filterAll")
+    press(r, BACK)
+    r.read("the remaps' filter: typed, all selected by Ctrl+A, after Backspace", "nm, True, empty", [before, chosen, get(r, CONTROLS, "_filter")], lambda v: v[0].lower() == "nm" and v[1:] == ["True", ""])
+
+
+def no_hotkey(r):
+    """T-0512: a hotkey's own letter typed into an open list's filter."""
+    r.window(*pages(r).BIG)
+    e2e.load_slot(r.context(), e2e.SLOT)
+    l = r.shared("line")
+    said = l.do(r, "rebind toggle fullbright n")
+    if "FULLBRIGHT" not in said.upper():
+        return r.stop("Toggle fullbright did not take N: %s" % said)
+    on = lambda: get(r, "debugview", "_brightOn")
+    first = on()
+    open_caps(r)
+    press(r, N)
+    r.read("N typed into the item list, N also being Toggle fullbright's key: the filter, fullbright before, now", "n, the same", [get(r, CAPS, "_capAddDd._pick.Query"), first, on()],
+           lambda v: v[0].lower() == "n" and v[1] != "" and v[1] == v[2])
+    r.g.run(CLOSE, "tab close", "wait 0.4")
+    press(r, N)
+    r.read("the menu closed, N: fullbright (the key does work)", "the other way", [first, on()], lambda v: v[0] != v[1] and v[1] != "")
+    if on() != first:
+        press(r, N)
+    l.do(r, "rebind toggle fullbright default")
+
+
+# --- 4 lists and scrolling -------------------------------------------------------------------------------
+
+
+def open_caps(r):
+    opened(r, "open settings game")
+    r.g.run("call " + path(r, CAPS, "_capAddDd.Open"), "wait 0.5")
+    if get(r, CAPS, "_capAddDd.IsOpen") != "True":
+        r.stop("the list of items did not open")
+
+
+def lists(r):
+    m = pages(r)
+    for size in (m.BIG, m.NARROW):
+        r.window(*size)
+        for name, line, module, field in (("On death", "open settings deaths", DEATHS, "_onDeathDd"), ("Item caps, + Item", "open settings game", CAPS, "_capAddDd")):
+            opened(r, line)
+            r.g.run("call " + path(r, module, field + ".Open"), "wait 0.5")
+            if get(r, module, field + ".IsOpen") != "True":
+                return r.stop("the list %s did not open" % name)
+            shown = [int(get(r, module, field + "._pick." + f) or 0) for f in ("ShownRows", "Count")]
+            here = "%s at %dx%d" % ((name,) + size)
+            r.read(here + ": rows shown, rows in all", "all of them, at most 8", shown, lambda v: 0 < v[0] == min(8, v[1]))
+            tag = "list-%s-%d" % (field.strip("_").lower(), size[0])
+            frame = m.take(r, tag)
+            r.look("%s: it opened in its row, a thin chevron, the pick on top, nothing through it%s" % (here, m.judge(r, tag, frame, here)), tag)
+            r.g.run(CLOSE, "wait 0.3")
+    r.by_hand("the other lists are seen in their own rounds: Practice (16), Runs (1), Edit HUD's profiles (47)")
+
+
+def wheel_pages(r):
+    """T-0775 with the real wheel: one notch, whole rows."""
+    m = pages(r)
+    r.window(*m.NARROW)
+    for line in ("open settings keys", "open 100% all"):
+        opened(r, line)
+        module, field = ("settings", "_blocks") if "settings" in line else ("collectibles", "_rowsScroll")
+        if "100%" in line and not e2e.in_game(r.g):
+            e2e.load_slot(r.context(), e2e.SLOT)
+            opened(r, line)
+        top = int(get(r, module, field + ".First") or 0)
+        r.real("hover", 0.3, 400, 500)
+        r.real("wheel", 0.2, 1, -120, 0.1)
+        r.g.run("wait 0.5")
+        one = int(get(r, module, field + ".First") or 0)
+        tag = "wheel-" + module
+        frame = m.take(r, tag)
+        r.read("%s at 1024x768, one notch: its first row before, now" % line[5:].upper(), "whole rows on", [top, one], lambda v: v[1] > v[0])
+        r.look("%s one notch on: the group's band stuck at the top, no half row, a bar at the right%s" % (line[5:].upper(), m.judge(r, tag, frame, line[5:].upper() + " one notch on")), tag)
+
+
+# --- 5 the other pages -----------------------------------------------------------------------------------
+
+
+def others(r):
+    m = pages(r)
+    m.beside(r, "settings-deaths", ["ON DEATH", "CAVE CAPTURE"])
+    m.beside(r, "settings-game", ["GOD MODE", "ITEM CAPS"])
+    m.beside(r, "settings-paint", ["BRUSH"])
+    r.window(*m.BIG)
+    open_caps(r)
+    r.g.run(*["call %s Char %s" % (path(r, CAPS, "_capAddDd._pick.Key"), c) for c in "mod"] + ["wait 0.4"])
+    n = min(int(get(r, CAPS, "_capAddDd._pick.Count") or 0), 8)
+    got = []
+    for i in range(n):
+        b = re.search(r"returned (-?\d+)", "\n".join(r.g.run("call %s %d" % (path(r, CAPS, "_capAddDd._pick.ItemOfRow"), i))[0].lines))
+        got.append(get(r, CAPS, "_capAddDd._pick._upper[%s]" % (b.group(1) if b else 0)))
+    want = ["MODERN AXE", "MODERN BOW", "MODERN BOW FLASHLIGHT"]
+    r.read("+ Item, 'mod' typed: the choices", ", ".join(want), got, lambda v: v[:3] == want)
+    frame = m.take(r, "game-cap")
+    m.with_mock(r, "game-cap", "game-cap", frame, "ITEM CAPS, a cap being added", m.judge(r, "game-cap", frame, "ITEM CAPS, a cap being added"))
+    r.g.run(CLOSE, "wait 0.3")
+
+
+def listed(r):
+    """{id: its line} of every declared setting."""
+    return {l.split(" = ")[0].strip(): l for l in r.g.run("setting")[0].lines if " = " in l}
+
+
+def shown(r, sid):
+    lines = "\n".join(r.g.run("setting " + sid, errors_ok=True)[0].lines)
+    return re.split(r"\s{2,}\(", lines.split(" = ", 1)[1])[0].strip() if " = " in lines else ""
+
+
+def other_value(line, now):
+    """What to set in place of `now`: a tick turned over, another of a choice's words, a number one step down."""
+    if "(Tick" in line:
+        return "off" if now.lower() in ("on", "true") else "on"
+    words = re.search(r"\(Choice, ([^,)]*)", line)
+    if words:
+        return next((w for w in words.group(1).split("|") if w and w.lower() != now.lower()), None)
+    number = re.match(r"-?\d+(\.\d+)?", now)
+    return "%g" % (float(number.group(0)) - 1 if float(number.group(0)) > 2 else float(number.group(0)) + 1) if number else None
+
+
+def saved(r):
+    """T-0781, T-0955, T-0956, T-0958: every page's controls by their settings, then after a new start."""
+    e2e.load_slot(r.context(), e2e.SLOT)
+    every = listed(r)
+    r.read("the bridge's `setting`: declared settings listed", "over 40", len(every), lambda v: v > 40)
+    was, turned, skipped = {}, {}, []
+    for sid in KEPT:
+        now = shown(r, sid) if sid in every else ""
+        to = other_value(every.get(sid, ""), now) if now else None
+        if to is None:
+            skipped.append(sid)
+            continue
+        b = r.g.run("setting %s %s" % (sid, to), "wait 0.2", errors_ok=True)[0]
+        after = shown(r, sid)
+        if b.error or after == now:
+            skipped.append(sid)
+            continue
+        was[sid], turned[sid] = now, after
+        r._undo.append(("setting %s %s" % (sid, now),))
+    r.read("settings of GAME, DEATHS, PAINT, Views that took another value; those that did not", "%d, none" % len(KEPT), [len(turned), skipped], lambda v: v == [len(KEPT), []])
+    r.g.run("wait 1")
+    r.restart_game()
+    e2e.load_slot(r.context(), e2e.SLOT)
+    lost = ["%s %s, not %s" % (sid, shown(r, sid), v) for sid, v in turned.items() if shown(r, sid) != v]
+    r.read("after a new start of the game: those that lost it", "none of %d" % len(turned), lost, lambda v: v == [] and len(turned) > 5)
+    l = r.shared("line")
+    first = shown(r, "game.noblood")
+    rows = [t for t, _ in l.listed(r, "set no blood")]
+    r.read("`set no blood` in the typed line: its first row", "No blood on the screen", rows[:1], lambda v: v != [] and "blood" in v[0].lower())
+    word = "off" if first.lower() in ("on", "true") else "on"
+    said = l.do(r, "set no blood on the screen " + word)
+    r.read("`set no blood on the screen %s`: the answer, the setting now" % word, word, [said, shown(r, "game.noblood").lower()], lambda v, word=word: v[1] == word)
+
+
+LEFT = {"T-0774": "the lists of the changelog, Runs and Edit HUD in this one play", "T-0775": "the changelog and the spot list",
+        "T-0512": "the live reply box, F2 and F7 with a list open", "T-1005": "the caret's blink", "T-0956": "the Views pages beside their mocks (round 18)"}
+
+STEPS = [
+    ("2", "KEY REMAPS, its words", ["T-1007", "T-1025"], remaps, False),
+    ("4", "lists open in place", ["T-0774"], lists, False),
+    ("5", "DEATHS, GAME, PAINT beside their mocks", ["T-0781", "T-0955", "T-0875"], others, False),
+    ("6", "each control saves; the bridge's `setting`", ["T-0781", "T-0955", "T-0956", "T-0958"], saved, False),
+    ("2k", "the remaps' list by the wheel", ["T-1006"], wheel_list, True),
+    ("2j", "the wheel on JUMP, in play", ["T-1008"], wheel_jump, True),
+    ("3k", "Ctrl+A in three fields", ["T-1005"], select_all, True),
+    ("3n", "a hotkey's letter in a filter", ["T-0512"], no_hotkey, True),
+    ("4k", "pages by the wheel", ["T-0775"], wheel_pages, True),
+]

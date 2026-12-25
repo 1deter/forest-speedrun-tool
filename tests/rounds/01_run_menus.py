@@ -375,6 +375,16 @@ def run_file_words(r):
     r.read("a practice line as from its key: the log", "not done, no command god", " ".join(re.findall(r"Command line: ([^\r\n]*god on[^\r\n]*)", r.said(said))), lambda v: v.startswith("not done") and "No command" in v)
 
 
+def run_file_general(r):
+    """T-0748, T-0960, T-0963: with the run file alone GENERAL is one column, as its mock has it."""
+    undo_all(r)
+    m = r.shared("pages")
+    got = m.beside(r, "settings-general", ["RUNNER"], (m.BIG, m.NARROW))
+    shown = m.texts_of(got[m.BIG])
+    r.read("GENERAL in the run file at 1920x1080: OVERLAY FEATURES, a Refresh row, upright lines", "none of them",
+           [[t for t in sorted(shown) if t == "OVERLAY FEATURES" or t.startswith("REFRESH")], m.M.column_lines(got[m.BIG][0])] if shown else "", lambda v: v == [[], []])
+
+
 def restart(r):
     text = r.log.since(0)
     bad = [l for l in text.splitlines() if "Exception" in l and re.search("RunsTabModule|SettingsRegistry|UiKit", l)]
@@ -601,7 +611,7 @@ def death(r):
     r.by_hand("the same death with On death = Reload save, then one that ends at the title: SINGLE PLAYER opens by a click")
 
 
-LEFT = {"T-0593": "1440p, 4K and the other tabs", "T-1052": "PAINT with a dotless spot, a pressed key in Red and Blue",
+LEFT = {"T-0748": "the page with both files (round 44)", "T-0960": "two columns with both files (round 44)", "T-0963": "KEYS and both files (rounds 44, 53)", "T-0593": "1440p, 4K and the other tabs", "T-1052": "PAINT with a dotless spot, a pressed key in Red and Blue",
         "T-1394": "ADD KEY that ends with its page", "T-1441": "its other steps (round 20)", "T-1442": "its other steps (round 20), a line on a key during a run",
         "T-2193": "Settings > GAME, the QA tab, another palette (T-2193.md 7 to 9)"}
 
@@ -609,6 +619,7 @@ STEPS = [
     ("1", "list, page, spawn list, RULES and the warning box at four sizes", ["T-0593", "T-0594", "T-1012", "T-1013", "T-1015", "T-0605", "T-0740", "T-1052"], pages, False),
     ("3", "the board: difficulties, speedrun.com rows, CHECK NOW", ["T-0738", "T-1394", "T-0867", "T-2193"], boards, False),
     ("5", "`run` with difficulty and spawn", ["T-2194"], commands, False),
+    ("5g", "GENERAL in the run file", ["T-0748", "T-0960", "T-0963"], run_file_general, False),
     ("5r", "the run file's command line: no practice word", ["T-1441", "T-1442"], run_file_words, False),
     ("1r", "five runs: the own best at once, NOT VALID with its reason, abort and the next", ["T-2503", "T-1394", "T-0694", "T-0740", "T-2194"], runs, False),
     ("6", "settings over a restart of the game, the log", ["T-2193"], restart, False),
