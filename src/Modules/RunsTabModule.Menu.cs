@@ -401,9 +401,8 @@ namespace ForestOverlay.Modules
             _mp = v;
             bool isOwn = IsOwn(b, run);
             v.IsOwn = isOwn;
-            int rows = own != null ? Math.Max(1, own.Rows) : 1;
-            // No runs of your own in the category: the board run's own splits, the pick column "-" (T-0625)
-            if (rows <= 1 && run.SplitsMs != null && run.SplitsMs.Length > 0) rows = run.SplitsMs.Length + 1;
+            // No own runs in the category, or none with splits: the board run's own splits, the pick column "-" (T-0625)
+            int rows = RunsBoard.PickedRows(own != null ? own.Rows : 1, run.SplitsMs, run.TimerMs);
             int last = rows - 1;
             v.Rows = rows;
             double[] cum = RunsBoard.Cumulative(run.SplitsMs, run.TimerMs, rows);
@@ -438,7 +437,7 @@ namespace ForestOverlay.Modules
             }
 
             // your own run against the pick: SPLIT | TIME | SEGMENT | [BEST SEGMENT] | VS ...
-            double[] bs = own != null ? RunsBoard.Segments(ToCum(own.BestSegmentSplits, rows)) : RunsBoard.Segments(ToCum(null, rows));
+            double[] bs = own != null ? RunsBoard.Segments(RunsBoard.InRows(own.BestSegmentSplits, rows)) : RunsBoard.Segments(RunsBoard.InRows(null, rows));
             double sob = own != null && !float.IsNaN(own.SumOfBest) ? own.SumOfBest : double.NaN;
             bool showBest = MenuColumns.ShowBestSegment(narrow);
             v.Fixed = MenuColumns.Own(narrow);

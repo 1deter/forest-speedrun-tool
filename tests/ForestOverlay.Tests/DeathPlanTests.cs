@@ -36,6 +36,7 @@ namespace ForestOverlay.Tests
         [InlineData("finished", false)]
         [InlineData("aborted", false)]
         [InlineData("game closed", false)]
+        [InlineData(DeathPlan.OtherGameLoaded, false)]   // run mode goes off and stops it (T-2550)
         public void AnOfficialAttemptsDeathOrResetStopsItsClock(string reason, bool stops)
         {
             Assert.Equal(stops, DeathPlan.AttemptEndStopsClock(reason));   // T-1561

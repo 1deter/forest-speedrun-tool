@@ -248,6 +248,10 @@ namespace ForestOverlay.Data
             return practiceTools && !runActive && timerRunning;
         }
 
+        /// The end reason of an attempt whose game was left for another without the title screen
+        /// (T-2550); the site shows it as written. Run mode goes off with it, which stops the clock.
+        public const string OtherGameLoaded = "another game loaded";
+
         /// An official attempt that ends by a death, a reset or the title
         /// screen stops the run's clock then ("you die, run is dead"): it
         /// ran on through the next load, and the unfinished run was kept
