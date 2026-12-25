@@ -40,7 +40,8 @@ def world(r):
     for shown in ("_draw.ShowColliders", "_draw.ShowTriggers"):   # as the mock has them
         r.set("debugview", shown, "true")
     r.g.run("wait 1")
-    lib(r).beside(r, "views-world", ["NOCLIP", "WIREFRAME"], module="debugview")
+    lib(r).beside(r, "views-world", ["NOCLIP", "WIREFRAME"], module="debugview",
+                  then=lambda: r.g.run("set %s %s._page 0" % (e2e.PLUGIN, r.g.mod("debugview")), "wait 0.6"))
 
 
 # What a still picture of the page at rest can't show.
