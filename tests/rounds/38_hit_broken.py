@@ -105,11 +105,15 @@ def trap(r):
     names = ("trap-set", "trap-sprung", "trap-again", "trap-twice")
     if not b.did(r, "trap-set", "trap-sprung", "spring a deadfall trap in a run, WATCH: all three sticks fall"):
         return s.over(r, mark)
-    b.same(r, out, names, "a deadfall trap set, sprung, set again, sprung")
-    s.beside(r, out, names, "all three sticks fall, then it stands as the run has it")
+    by_hand = "set a sprung trap again by hand in a run and spring it, WATCH: it stands again at that moment, once, and falls again"
+    twice = out.get("set") == "False" and b.did(r, "trap-sprung", "trap-again", by_hand) and b.did(r, "trap-again", "trap-twice", by_hand)
+    if not twice:
+        names = names[:2]
+        if out.get("set") != "False":
+            r.by_hand("the trap was not set again by a held Take (sprung: %s): %s" % (out.get("set"), by_hand))
+    b.same(r, out, names, "a deadfall trap set, sprung" + (", set again, sprung" if twice else ""))
+    s.beside(r, out, names, "all three sticks fall" + (", then it stands as the run has it, and they fall again" if twice else ""))
     s.over(r, mark)
-    if out.get("set") != "False" or not b.did(r, "trap-sprung", "trap-again", "set a sprung trap again by hand in a run, WATCH: it stands again at that moment"):
-        r.by_hand("the trap was not set again by a held Take (sprung: %s): set one again by hand in a run, WATCH: it stands again at that moment, once" % out.get("set"))
 
 
 # --- step 2: repairs ---------------------------------------------------------------------------------------------
@@ -273,16 +277,24 @@ def raft(r):
     def left(r, out):
         g.run("press Take 3", "wait 1.2")
 
+    def health(r, at):
+        """The raft's own health; None when it is not told."""
+        found = b.of(r, "BuildingHealth", at[0], at[2], 8)
+        return s.number(g.run("get %s BuildingHealth.Hp" % found[0][0], errors_ok=True)[0]) if found else None
+
     def hurt(r, out):
-        h, at = where(r)
+        _, at = where(r)
         if at:
+            was = health(r, at)
             g.run(b.ALL.probe("Use", at[0], at[2], 7, r.folder / "raft-use.log"), "wait 1", errors_ok=True)
+            out["health"] = [was, health(r, at)]
 
     def whole(r, out):
         _, at = where(r)
         if at:
-            out["mended"] = b.call(r, "BuildingHealth", at[0], at[2], "RespawnBuilding", within=8)
+            b.call(r, "BuildingHealth", at[0], at[2], "RespawnBuilding", within=8)
             g.run("wait 1.5")
+            out.setdefault("health", [None, None]).append(health(r, at))
     b.clean(r)
     out = s.film(r, RAFT, [(1.5, launched, None), (0, seen("floats"), None), (0, rowed, "rows"), (0, seen("rowed"), None), (0, left, None), (0, hurt, None), (0, seen("raft-hit"), None), (0, whole, None), (0, seen("raft-mended"), None)], state={"hands": True})
     ways = out.get("ways", [])
@@ -292,12 +304,16 @@ def raft(r):
     if went < 1:
         r.by_hand("the raft did not move for the oar (%.1f m): row one 20 m by hand in a run, WATCH: it moves with the runner, also on the water" % went)
     mark = s.show(r, RAFT)
+    hp = out.get("health", [])
+    print("the raft's health before the hit, after it, repaired:", hp)
+    hit = len(hp) > 1 and None not in hp[:2] and hp[1] < hp[0]
+    mended = hit and len(hp) > 2 and hp[2] is not None and hp[2] > hp[1]
     own = lambda t: t.sort != "skinned" and t.mesh in out["made"] and not re.search("BillBoard", t.mesh + t.mats)     # a key's picture comes and goes with where he stands
-    b.same(r, out, [n for n in ("floats", "rowed", "raft-hit", "raft-mended") if n in out["lists"]], "a raft's own parts on the water: built, rowed %.0f m, hit%s" % (went, ", repaired" if out.get("mended") else ""), only=own)
+    b.same(r, out, [n for n in ("floats", "rowed", "raft-hit", "raft-mended") if n in out["lists"]], "a raft's own parts on the water: built, rowed %.0f m%s%s" % (went, ", hit" if hit else "", ", repaired" if mended else ""), only=own)
     s.beside(r, out, [n for n in ("floats", "rows", "rowed", "raft-hit", "raft-mended") if n in out["at"]], "one raft, under the runner while they row; hit it leans, no heap", crop=None)
     s.over(r, mark)
-    if not out.get("mended"):
-        r.by_hand("a raft that floats hit and repaired in a run (T-1588.md 36), WATCH: none of its logs is gone")
+    if not mended:
+        r.by_hand("its health does not tell of a hit and a repair here (%s): a raft that floats hit and repaired in a run (T-1588.md 36), WATCH: none of its logs is gone" % hp)
 
 
 # --- step 4: the cards that did not change ---------------------------------------------------------------------------

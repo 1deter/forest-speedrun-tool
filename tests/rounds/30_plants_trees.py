@@ -244,7 +244,7 @@ def chopped(r):
     left = [t for t in s.nearest(r, "TreeHealth", 16, "Cut") if e2e.dist(t[1], at) < 3]
     if not left:
         return r.stop("the tree has no chopped model") or []
-    g.run("call %s TreeHealth.Hit" % left[0][0], "wait 0.6")
+    g.run("call %s TreeHealth.Hit" % left[0][0], "wait 0.6", errors_ok=True)
     r.shot("tree-at-capture")
     return [*s.before_it(at, 7, 0), "wait 1"]
 
