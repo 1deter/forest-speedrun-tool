@@ -126,10 +126,11 @@ def column_lines(frame):
     return sorted({round(f.ink[0]) for f in frame.rows if f.kind == "fill" and f.alpha > SEEN and f.ink[2] <= 3 and f.ink[3] > frame.h / 5})
 
 
-# a key's cap, as Data/KeyNames writes it, short forms and pairs too; a lone digit, "-", "+" or "=" is a count or an empty value as well, so none of them is one here
-ONE_KEY = (r"((LEFT |RIGHT )?(SHIFT|CTRL|ALT) ?\+ ?)*((LEFT |RIGHT )?(SHIFT|CTRL|ALT)|ESC|ENTER|RETURN|TAB|SPACE|BACKSPACE|BKSP|INS(ERT)?|DEL(ETE)?|HOME|END"
+# a key's cap, as Data/KeyNames writes it, short forms and pairs too; a lone digit, "-", "+" or "=" is a count or an empty value as well, so none of them is one here without a modifier
+MODIFIER = r"(LEFT |RIGHT )?(SHIFT|CTRL|ALT)"
+ONE_KEY = (r"((%s ?\+ ?)+[0-9=+-]|(%s ?\+ ?)*(%s|ESC|ENTER|RETURN|TAB|SPACE|BACKSPACE|BKSP|INS(ERT)?|DEL(ETE)?|HOME|END"
            r"|PG ?UP|PG ?DN|PAGE ?(UP|DOWN)|(CAPS|NUM|SCROLL) ?LOCK|PRINT|PAUSE|UP|DOWN|LEFT|RIGHT|F\d{1,2}|LMB|RMB|MMB|(LEFT|RIGHT|MIDDLE) MOUSE|MOUSE( ?\d)?|WHEEL|SCROLL"
-           r"|(KEYPAD|NUM) ?([0-9*+./=-]|ENTER)|[A-Z`\[\];:'\",./\\\\#*\u2190-\u2193])")
+           r"|(KEYPAD|NUM) ?([0-9*+./=-]|ENTER)|[A-Z`\[\];:'\",./\\\\#*\u2190-\u2193]))" % ((MODIFIER,) * 3))
 KEY = re.compile("^%s( ?/ ?%s)*$" % (ONE_KEY, ONE_KEY), re.I)
 
 
