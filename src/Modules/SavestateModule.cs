@@ -1247,9 +1247,6 @@ namespace ForestOverlay.Modules
                 bool familiesNow = PerfPatches.RestoreLessLateWork && r.Ok && RespawnEnemies && SurfaceFamilies(file) &&
                                    _enemies.CannotRebuild() == null;
                 if (familiesNow) SetupHold.Arm();
-                // A hold a Full load just before this left on would skip the setup this restore asks the game
-                // for; in a cave it keeps that setup from sending the captured cannibals away.
-                else if (r.Ok && RespawnEnemies && !CaveFamilies(file)) SetupHold.Release();
                 if (r.Ok && Ctx.Player.Found)
                 {
                     try
@@ -1284,7 +1281,7 @@ namespace ForestOverlay.Modules
                 // (AfterInPlace): the game's setup would despawn every cave
                 // cannibal and respawn them seconds later (author: the
                 // armsy popped back in).
-                bool caveFamilies = r.Ok && CaveFamilies(file);
+                bool caveFamilies = r.Ok && file != null && file.InCave && file.Families != null && file.Families.Count > 0;
                 string enemyNote = !(r.Ok && RespawnEnemies) ? ""
                                  : caveFamilies ? "enemies: cave capture - the live ones kept"
                                  : familiesNow ? "enemies: the captured families next (the game's own setup held)"
@@ -1872,11 +1869,6 @@ namespace ForestOverlay.Modules
                             (positions.Length > 0 ? " | " + positions : "") + Since(garbage) + ".");
         }
 
-        private static bool CaveFamilies(SavestateFile f)
-        {
-            return f != null && f.InCave && f.Families != null && f.Families.Count > 0;
-        }
-
         private static bool SurfaceFamilies(SavestateFile f)
         {
             return f != null && f.Families != null && f.Families.Count > 0 && !f.InCave;
@@ -2237,6 +2229,7 @@ namespace ForestOverlay.Modules
                     // hold (HoldUntilLoaded), which pins the player.
                     if (f.CutsceneAt >= 0f && RideCutsceneAt(f) < 0f && !DoorCutscene(f))
                         Ctx.Runner.StartCoroutine(FastForwardCutscene(f, cutsceneStarts, "'" + f.Name + "'"));
+                    _setupAsked = false;
                     if (RespawnEnemies && f.Families != null && f.Families.Count > 0 && !f.InCave)
                         Ctx.Runner.StartCoroutine(Placing(EnemiesAfterLoad(f)));
                     if (RespawnEnemies && f.Families != null && f.Families.Count > 0 && f.InCave)
@@ -2277,10 +2270,12 @@ namespace ForestOverlay.Modules
                             " s after in game | " + note + ".");
         }
 
+        private bool _setupAsked;   // the game asked for its families after this Full load, and was refused (SetupHold)
+
         private IEnumerator EnemiesAfterLoad(SavestateFile f)
         {
             // A restore begun since has enemies of its own: this capture's do not come into its world
-            // (a replay left while its start loaded, T-2515). The hold stays as that restore set it.
+            // (a replay left while its start loaded, T-2515).
             Func<bool> stale = OlderThanNewest();
             float start = Time.realtimeSinceStartup;
             bool held = _enemies.CannotRebuild() == null;
@@ -2295,6 +2290,9 @@ namespace ForestOverlay.Modules
                 yield return null;
             }
             bool asked = held && SetupHold.Requested;
+            _setupAsked = asked;
+            // Left at once (T-2515): the player's own game is next, with its own families.
+            if (asked && StartUnwanted != null && StartUnwanted()) yield break;
             float waited = Time.realtimeSinceStartup - start;
             if (!asked && families <= 0)
             {
@@ -2411,7 +2409,7 @@ namespace ForestOverlay.Modules
                 }
                 catch (Exception) { }
                 bool unwanted = StartUnwanted != null && StartUnwanted();
-                bool minimum = Time.realtimeSinceStartup - start >= ReplayWorld.StartHold(unwanted, lab);
+                bool minimum = Time.realtimeSinceStartup - start >= ReplayWorld.StartHold(unwanted, lab, _setupAsked);
                 if (minimum && missing.Length == 0 && loading == 0) break;
                 if (pin && Ctx.Player.Found) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
                 yield return null;

@@ -120,13 +120,14 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
-        [InlineData(false, false, 1f)]
-        [InlineData(false, true, 1f)]
-        [InlineData(true, true, 1f)]      // the endgame's trigger starts its load 0.5 s in
-        [InlineData(true, false, 0.3f)]   // Esc while the start loaded: their own game right after it
-        public void AStartLeftAtOnceIsHeldShortly(bool unwanted, bool lab, float seconds)
+        [InlineData(false, false, true, 1f)]
+        [InlineData(false, true, true, 1f)]
+        [InlineData(true, true, true, 1f)]      // the endgame's trigger starts its load 0.5 s in
+        [InlineData(true, false, true, 0.3f)]   // Esc while the start loaded: their own game right after it
+        [InlineData(true, false, false, 1f)]    // the game's own family setup is still to come, or was not held
+        public void AStartLeftAtOnceIsHeldShortly(bool unwanted, bool lab, bool asked, float seconds)
         {
-            Assert.Equal(seconds, ReplayWorld.StartHold(unwanted, lab));
+            Assert.Equal(seconds, ReplayWorld.StartHold(unwanted, lab, asked));
         }
 
         [Theory]
