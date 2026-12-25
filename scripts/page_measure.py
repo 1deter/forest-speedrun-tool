@@ -8,7 +8,7 @@ import collections
 import re
 import sys
 
-Row = collections.namedtuple("Row", "kind field ink clip size wraps clips anchor color alpha text")
+Row = collections.namedtuple("Row", "kind field ink clip size wraps clips anchor inputs color alpha text")
 NEAR = 2.0          # px at 1080p: as good as in place (T-0880's own limit)
 SMALLEST = 11.0     # px, docs/ux.md check 50
 OPAQUE = 0.95
@@ -31,7 +31,7 @@ class Frame:
                 self.rows = []
             elif len(v) == 20:
                 n = [float(x) for x in v[1:14]]
-                self.rows.append(Row(v[0], n[0:4], n[4:8], n[8:12], n[12], v[14][0] == "w", v[14][1] == "c", v[14][2],
+                self.rows.append(Row(v[0], n[0:4], n[4:8], n[8:12], n[12], v[14][0] == "w", v[14][1] == "c", v[14][2], v[14][3:] == "i",
                                      tuple(float(x) for x in v[15:18]), float(v[18]), v[19]))
 
     def texts(self):
@@ -138,9 +138,10 @@ KEY = re.compile("^(?!(N/A|#)$)%s( ?/ ?%s)*$" % (ONE_KEY, ONE_KEY), re.I)
 
 
 def small(frame, hints=None):
-    """Texts under SMALLEST; `hints`: True = the names of keys alone, False = all the others."""
+    """Texts under SMALLEST; `hints`: True = the names of keys alone, False = all the others. Not the letters of the input
+    display: a picture of the keys that scales with the HUD, down to 8 px (T-0862)."""
     return sorted({"%s (%.1f px)" % (short(r.text), r.size) for r, _ in frame.texts()
-                   if r.size < SMALLEST - 0.05 and (hints is None or hints == bool(KEY.match(r.text.strip())))})
+                   if r.size < SMALLEST - 0.05 and not r.inputs and (hints is None or hints == bool(KEY.match(r.text.strip())))})
 
 
 def crooked(frame):
