@@ -259,35 +259,37 @@ class Folder:
 
 
 class Queue:
-    """The runs waiting to be sent to the website (uploads/pending: the plugin sends whatever lies there to the address it has).
-    The tester's own are out of the way while a round has its own site, and what the round queued never stays for the real one:
-    `back` runs before the settings go back, also at the next start after a round that was cut off."""
+    """What waits to be sent to the website (the overlay's uploads folder, runs and attempts: the plugin sends whatever lies
+    there to the address it has). The tester's own stands beside the config while a round has its own site. `Settings.back` puts
+    it back before the real address, only with the game closed, so neither goes to the wrong site, whatever ended the round."""
 
     def __init__(self):
-        up = e2e.CONFIG / "uploads"
-        self.pending, self.kept, self.cut = up / "pending", up / "pending-round-kept", up / "pending-round-cut-off"
+        self.uploads, self.kept = e2e.CONFIG / "uploads", e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT + "-uploads")
+
+    def away(self):
+        return self.kept.is_dir()
 
     def aside(self):
-        self.back()
-        if self.pending.is_dir():
-            self.pending.rename(self.kept)
+        if self.uploads.is_dir():
+            self.uploads.rename(self.kept)
         else:
-            self.kept.mkdir(parents=True)
+            self.kept.mkdir()
 
     def back(self):
-        """True when a round had them away. Its own files go to `cut`, one after the other, none over another."""
-        if not self.kept.is_dir():
-            return False
-        if self.pending.is_dir():
-            for p in list(self.pending.iterdir()):
-                self.cut.mkdir(exist_ok=True)
-                to, n = self.cut / p.name, 1
-                while to.exists():
-                    to, n = self.cut / ("%d-%s" % (n, p.name)), n + 1
-                p.rename(to)
-            self.pending.rmdir()
-        self.kept.rename(self.pending)
-        return True
+        """The folder that now holds what the round had not sent, None when it left nothing."""
+        cut = None
+        if not self.away():
+            return cut
+        if self.uploads.is_dir():
+            if any(p.is_file() for p in self.uploads.rglob("*")):
+                n = 1
+                while cut is None or cut.exists():
+                    cut, n = e2e.CFG.with_name("%s.round-not-sent-%d" % (e2e.CFG.name, n)), n + 1
+                self.uploads.rename(cut)
+            else:
+                shutil.rmtree(self.uploads)
+        self.kept.rename(self.uploads)
+        return cut
 
 
 class Settings:
@@ -298,9 +300,10 @@ class Settings:
     def __init__(self, closed, say):
         self.kept, self.say = e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT), say
         self.hud, self.kept_hud = e2e.CONFIG / "hud", e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT + "-hud")
+        self.queue = Queue()
+        if self.queue.away() and closed and not self.kept.exists():
+            self.back(True)
         if self.kept.exists() and closed:
-            if Queue().back():   # first: with the settings back the address is the real site's again
-                say("a round before this one was cut off: runs it had not sent yet are in uploads/%s, never sent" % Queue().cut.name)
             self.back(True)
             say("a round before this one was cut off: its settings file is back as it was (what it replaced: %s)" % (e2e.CFG.name + NAME_REPLACED))
         if self.kept.exists():
@@ -317,6 +320,13 @@ class Settings:
 
     def back(self, closed):
         """The problems. With the game open the file would be written over, so the copy waits when a value differs."""
+        if self.queue.away():
+            if not closed:
+                return ["the round's website is still the game's address and the game is open: the settings and the runs waiting " +
+                        "to be sent go back when the next round starts with it closed"]
+            cut = self.queue.back()   # first: with the settings back the address is the real site's again
+            if cut:
+                self.say("runs a round had not sent to its own website are in %s, out of the queue" % cut.name)
         if not self.kept.exists():
             return []
         found, now = self.kept.read_bytes(), e2e.CFG.read_bytes() if e2e.CFG.exists() else b""
@@ -343,10 +353,10 @@ class Prepared:
     """Everything around the game for a round with a SITE; `close()` with the game closed returns the problems."""
 
     def __init__(self, mod, folder):
-        self.folder, self.queue = folder, Queue()
+        self.folder = folder
         self.site = Site(mod.SITE, getattr(mod, "BOARDS", None), spots=getattr(mod, "SPOTS", None), online=getattr(mod, "ONLINE", None))
         try:
-            self.queue.aside()
+            Queue().aside()   # Settings.back puts it back
             self.files = Folder(e2e.CONFIG, folder / "found")
             raw = e2e.CFG.read_bytes()   # Settings holds the copy
             values = dict(GAME_CONFIG)
@@ -354,7 +364,6 @@ class Prepared:
             e2e.CFG.write_text(with_values(raw.decode("utf-8-sig"), values), encoding="utf-8")
         except BaseException:
             self.site.stop()
-            self.queue.back()
             raise
 
     def close(self):
@@ -368,7 +377,6 @@ class Prepared:
 
     def _files(self):
         problems = self.files.put_back(self.folder / "left")
-        self.queue.back()
         if not problems:
             shutil.rmtree(self.folder / "found", ignore_errors=True)
         return problems
