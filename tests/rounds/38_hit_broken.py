@@ -71,14 +71,16 @@ def hits(r):
 
 
 def spring(r, out):
-    out["sprung"] = built(r).call(r, "trapTrigger", *A, "SprungTrap")
+    out["sprung"] = built(r).call(r, "trapTrigger", *A, "SprungTrap", within=9)
+    if not out["sprung"]:
+        print("traps within 60 m:", side(r).nearest(r, "trapTrigger", 60))
     r.g.run("wait 2.5")
 
 
 def again(r, out):
     """Set again as he does it: Take held at the trap's own place for it."""
     s, b, g = side(r), built(r), r.g
-    found = b.of(r, "trapTrigger", *A)
+    found = b.of(r, "trapTrigger", *A, 9)
     if not found:
         return
     h = found[0][0]
@@ -88,7 +90,7 @@ def again(r, out):
         return
     x, _, z = (float(v) for v in m.groups())
     g.run(b.ALL.probe("Stand", x, z - 1.2, 0), "wait 1", "hold Take 2.5", "wait 3")
-    now = b.of(r, "trapTrigger", *A)
+    now = b.of(r, "trapTrigger", *A, 9)
     out["set"] = g.get(now[0][0], "trapTrigger.sprung") if now else None
 
 
@@ -98,7 +100,7 @@ def trap(r):
     out = s.film(r, TRAP, [(1.5, stand(A, 6), None), (0, b.seen("trap-set", *A), None), (0, spring, None), (0, b.seen("trap-sprung", *A), None), (0, again, None), (0, stand(A, 6), None), (0, b.seen("trap-again", *A), None), (0, spring, None), (0, b.seen("trap-twice", *A), None)],
                  state={"hands": True, "prepare": before(("TrapDeadfall", A))})
     if not out.get("sprung"):
-        r.stop("the deadfall trap could not be sprung")
+        r.stop("the deadfall trap could not be sprung (log.txt names the traps near it)")
     mark = s.show(r, TRAP)
     names = ("trap-set", "trap-sprung", "trap-again", "trap-twice")
     if not b.did(r, "trap-set", "trap-sprung", "spring a deadfall trap in a run, WATCH: all three sticks fall"):
@@ -113,27 +115,23 @@ def trap(r):
 # --- step 2: repairs ---------------------------------------------------------------------------------------------
 
 
-HEALTH = ("BuildingHealth", "FoundationHealth")
+REPAIRS = (("BuildingHealth", "RespawnBuilding"), ("FoundationHealth", "RespawnFoundation", "false"))     # tasks/notes/pc-2026-12-22-il/world-4-fires-traps.md, Q4
 
 
-def mend(kind, at, name):
-    """Hit, a part of it off, repaired whole by the game's own call."""
+def mend(at, name):
+    """Hit, a part of it off where it has parts, repaired whole by the game's own call."""
     def act(r, out):
         b, g = built(r), r.g
         did = []
         g.run(*b.look_at(*at, back=10))
         b.seen(name + "-whole", *at, 9)(r, out)
         g.run(b.ALL.probe("Use", *at, 7, r.folder / (name + "-use.log")), "wait 0.6")
-        for part in ("BuildingHealthChunk", "FoundationChunkTier"):
-            if b.smash(r, *at, kind=part):
-                did.append("a part off")
-                break
+        if b.smash(r, *at, kind="BuildingHealthChunk", within=9):
+            did.append("a part off")
         g.run("wait 4")
         b.seen(name + "-hurt", *at, 9)(r, out)
-        for h in HEALTH:
-            if b.of(r, h, *at) and b.call(r, h, *at, "RespawnBuilding"):
-                did.append("repaired")
-                break
+        if any([b.call(r, kind, *at, *how, within=9) for kind, *how in REPAIRS]):
+            did.append("repaired")
         g.run("wait 1.5")
         b.seen(name + "-repaired", *at, 9)(r, out)
         out.setdefault("did", {})[name] = did
@@ -149,16 +147,17 @@ def repairs(r):
     def ready(r):
         up.extend((k, at, n) for k, at, n in kinds if not b.put(r, k, *at, back=9))
         return to_start(r)
-    out = s.film(r, REPAIR, [(1.5 if i == 0 else 0, mend(k, at, n), None) for i, (k, at, n) in enumerate(kinds)] + [(0, ("wait 0.5",), "end")], state={"hands": True, "prepare": ready})
+    out = s.film(r, REPAIR, [(1.5 if i == 0 else 0, mend(at, n), None) for i, (k, at, n) in enumerate(kinds)] + [(0, ("wait 0.5",), "end")], state={"hands": True, "prepare": ready})
     done = [n for n, did in out["did"].items() if "repaired" in did]
     print("done:", out["did"])
     if not done:
         r.stop("nothing was repaired: %s" % out["did"])
     mark = s.show(r, REPAIR)
     for n in done:
-        if not b.did(r, n + "-whole", n + "-hurt", "hit the %s and repair it by hand in a run (T-1588.md 36), WATCH: every log there all the time" % n):
+        by_hand = "hit the %s and repair it by hand in a run (T-1588.md 36), WATCH: every log there all the time" % n
+        if not (b.did(r, n + "-whole", n + "-hurt", by_hand) and b.did(r, n + "-hurt", n + "-repaired", by_hand)):
             continue
-        b.same(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s from before the run: whole, hit with a part off, repaired" % n)
+        b.same(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s from before the run: whole, hit%s, repaired" % (n, " with a part off" if "a part off" in out["did"][n] else ""))
         s.beside(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s: the same logs, none missing after the repair" % n, crop=None)
     s.over(r, mark)
     missing = [n for _, _, n in kinds if n not in done]
@@ -177,7 +176,7 @@ def large(r):
 
     def ready(r):
         for at in GRID:
-            wrong = b.put(r, "LeafShelter" if at != GRID[5] else "LogCabin", *at, back=8)
+            wrong = b.put(r, "LeafShelter", *at, back=8)
             if wrong:
                 failed.append((at, wrong))
         return to_start(r)
@@ -186,15 +185,16 @@ def large(r):
         out["broken"] = b.smash(r, *GRID[6])
         r.g.run("wait 6")
     middle = (GRID[5][0], GRID[5][1])
-    out = s.film(r, BASE, [(1.5, mend("LogCabin", middle, "among"), None), (0, stand(middle, 10), None), (0, b.seen("base", *middle, 30), None), (0, breaks, None), (0, b.seen("base-one-less", *middle, 30), None)], state={"hands": True, "prepare": ready})
+    out = s.film(r, BASE, [(1.5, mend(middle, "among"), None), (0, stand(middle, 10), None), (0, b.seen("base", *middle, 30), None), (0, breaks, None), (0, b.seen("base-one-less", *middle, 30), None)], state={"hands": True, "prepare": ready})
     print("not put up:", failed)
     if not out.get("broken"):
         r.stop("the neighbour was not broken")
     if "repaired" not in out["did"]["among"]:
-        r.stop("the cabin among the others was not repaired: %s, %s" % (out["did"], failed))
+        r.stop("the shelter among the others was not repaired: %s, %s" % (out["did"], failed))
     mark = s.show(r, BASE)
-    if b.did(r, "among-whole", "among-hurt", "a cabin hit and repaired by hand in a large base in a run, WATCH: every log of all of them there"):
-        b.same(r, out, ("among-whole", "among-hurt", "among-repaired"), "a cabin repaired among %d other buildings" % (11 - len(failed)))
+    by_hand = "a building hit and repaired by hand in a large base in a run, WATCH: every log of all of them there"
+    if b.did(r, "among-whole", "among-hurt", by_hand) and b.did(r, "among-hurt", "among-repaired", by_hand):
+        b.same(r, out, ("among-whole", "among-hurt", "among-repaired"), "a shelter repaired among %d other buildings" % (11 - len(failed)))
     if b.did(r, "base", "base-one-less", "a building of a large base broken in a run, WATCH: only that one goes"):
         b.same(r, out, ("base", "base-one-less"), "a neighbour broken")
     s.beside(r, out, ("among-hurt", "among-repaired", "base", "base-one-less"), "the whole base there, one gone at the end", crop=None)
@@ -259,6 +259,8 @@ def raft(r):
         out["raft"] = bool(h)
         if not h:
             return
+        # What the raft is made of, before he stands on it: once he does, his own body hangs under it too.
+        out["made"] = sorted({t.mesh for t in b.drawn(r, "raft-made", at[0], at[2], 7) or [] if t.sort != "skinned"})
         m = s.PLACE.search("\n".join(g.run("get %s RaftPush._driverPos.position" % h, errors_ok=True)[0].lines))
         seat = tuple(float(v) for v in m.groups()) if m else at
         g.run("tp %.2f %.2f %.2f 0" % (seat[0], seat[1] + 1.6, seat[2]), "wait 1.5")
@@ -290,7 +292,8 @@ def raft(r):
     if went < 1:
         r.by_hand("the raft did not move for the oar (%.1f m): row one 20 m by hand in a run, WATCH: it moves with the runner, also on the water" % went)
     mark = s.show(r, RAFT)
-    b.same(r, out, [n for n in ("floats", "rowed", "raft-hit", "raft-mended") if n in out["lists"]], "a raft on the water: built, rowed %.0f m, hit%s" % (went, ", repaired" if out.get("mended") else ""))
+    own = lambda t: t.sort != "skinned" and t.mesh in out["made"] and not re.search("BillBoard", t.mesh + t.mats)     # a key's picture comes and goes with where he stands
+    b.same(r, out, [n for n in ("floats", "rowed", "raft-hit", "raft-mended") if n in out["lists"]], "a raft's own parts on the water: built, rowed %.0f m, hit%s" % (went, ", repaired" if out.get("mended") else ""), only=own)
     s.beside(r, out, [n for n in ("floats", "rows", "rowed", "raft-hit", "raft-mended") if n in out["at"]], "one raft, under the runner while they row; hit it leans, no heap", crop=None)
     s.over(r, mark)
     if not out.get("mended"):
@@ -306,22 +309,29 @@ def cards(r):
 
     def at_the(back, at):
         return lambda r, out: g.run(b.ALL.probe("Stand", at[0], at[1] - back, 0), "wait 1.5")
-    acts = [(1.5, at_the(5, A), "blueprint-5m"), (0, at_the(3, A), "blueprint-3m"), (0, at_the(5, B), "holder-5m"), (0, at_the(2, B), "holder-2m"), (0, ("wait 0.5",), "end")]
+
+    def logs(r, out):
+        """An empty holder has no card for one who carries nothing."""
+        found = b.of(r, "LogHolder", *B, 9)
+        if found:
+            g.run("set %s LogHolder.Logs 3" % found[0][0], "wait 0.5", errors_ok=True)
 
     def ready(r):
-        wrong = b.put(r, "LogCabin", *A, back=9, finish=False)
+        wrong = b.put(r, "LeafShelter", *A, back=9, finish=False)
         if wrong:
-            r.stop("no blueprint of a cabin stands there: " + wrong)
+            r.stop("no blueprint of a shelter stands there: " + wrong)
         b.must(r, "LogHolder", *B, back=9)
         return to_start(r)
-    names = [n for _, _, n in acts[:-1]]
     for w, h in ((1920, 1080), (2560, 1440)):
         r.window(w, h)
         sid = "%s-%d" % (CARDS, h)
         b.clean(r)
-        out = s.film(r, sid, [(t, do, name if name == "end" else "%s-%d" % (name, h)) for t, do, name in acts], state={"hands": True, "prepare": ready})
+        far, count, card = ["%s-%d" % (n, h) for n in ("blueprint-5m", "blueprint-near", "holder-near")]
+        out = s.film(r, sid, [(1.5, at_the(5, A), far), (0, b.up_to(A, b.COUNT, count), None), (0, logs, None), (0, b.up_to(B, b.LOGS, card), None), (0, ("wait 0.5",), "end")],
+                     state={"hands": True, "prepare": ready})
         mark = s.show(r, sid)
-        s.beside(r, out, ["%s-%d" % (n, h) for n in names], "%dx%d: the count over the blueprint, the holder's card and the keys: the run's size and place" % (w, h), tag="cards", crop=None)
+        b.told(r, out, (count, card), "the count over the blueprint and the log holder's card")
+        s.beside(r, out, (far, count, card), "%dx%d: the count over the blueprint, the holder's card and the keys: the run's size and place" % (w, h), tag="cards", crop=None)
         s.over(r, mark)
     said = r.said(0)
     r.read("the log: 'not found' of the cards' two names", "0", len(re.findall(r"_scaleDepthByMonitorHeight or _baseMonitorHeight not found", said)) if said else None, lambda v: v == 0)

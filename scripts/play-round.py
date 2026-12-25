@@ -89,9 +89,13 @@ class Round:
 
     # --- what a step says --------------------------------------------------
 
-    def _line(self, status, what, want="", read="", shots=()):
+    def _next(self):
+        """The id of the step's next line: 1a, 1b ..."""
         n = 1 + sum(1 for l in self.lines if l["step"] == self.step)
-        line = {"id": "%s%s" % (self.step, chr(96 + n) if n <= 26 else "-%d" % n), "step": self.step, "status": status,
+        return "%s%s" % (self.step, chr(96 + n) if n <= 26 else "-%d" % n)
+
+    def _line(self, status, what, want="", read="", shots=()):
+        line = {"id": self._next(), "step": self.step, "status": status,
                 "what": what, "want": want, "read": read, "shots": [list(s) for s in shots]}
         self.lines.append(line)
         self.say(show(line))
@@ -113,7 +117,11 @@ class Round:
         missing = [s for s in shots if not (self.folder / (s + ".png")).exists()]
         if missing or not shots:
             return self._line(NOT_READ, what, "a picture", "no picture %s" % ", ".join(missing))
-        return self._line(LOOK, what, shots=[(s, crop) for s in shots])
+        # Kept under the line's own name: a later step may take a picture of the same name.
+        own = ["%s-%s" % (self._next(), s) for s in shots]
+        for s, to in zip(shots, own):
+            shutil.copyfile(str(self.folder / (s + ".png")), str(self.folder / (to + ".png")))
+        return self._line(LOOK, what, shots=[(s, crop) for s in own])
 
     def by_hand(self, what):
         return self._line(BY_HAND, what)

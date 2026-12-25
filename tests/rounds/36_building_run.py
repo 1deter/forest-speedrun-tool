@@ -198,17 +198,16 @@ def counts(r):
     s, b, g = side(r), built(r), r.g
     b.clean(r)
 
-    def near(at):
-        return lambda r, out: g.run(b.ALL.probe("Stand", at[0], at[1] - 4, 0), "wait 1.5")
     out = s.film(r, COUNTS, [
-        (1.5, up("LeafShelter", PLOTS[0], finish=False), None), (0, near(PLOTS[0]), "hut-none"), (0, sticks(PLOTS[0], "hut-two"), None),
-        (0, up("StickHolder", PLOTS[1], finish=False), None), (0, near(PLOTS[1]), "holder-none"), (0, sticks(PLOTS[1], "holder-two"), None), (0, near(PLOTS[0]), "hut-again"), (0, ("wait 0.5",), "end"),
+        (1.5, up("LeafShelter", PLOTS[0], finish=False), None), (0, b.up_to(PLOTS[0], b.COUNT, "hut-none"), None), (0, sticks(PLOTS[0], "hut-two"), None),
+        (0, up("StickHolder", PLOTS[1], finish=False), None), (0, b.up_to(PLOTS[1], b.COUNT, "holder-none"), None), (0, sticks(PLOTS[1], "holder-two"), None), (0, b.up_to(PLOTS[0], b.COUNT, "hut-again"), None), (0, ("wait 0.5",), "end"),
     ], state={"hands": True})
     print("pieces put in, by what is drawn:", out.get("put"))
     if len(out.get("put", {})) < 2 or not all(out["put"].values()):
         r.stop("nothing could be put into one of the blueprints: %s, %s" % (out.get("put"), out.get("wrong")))
     mark = s.show(r, COUNTS)
     names = ("hut-none", "hut-two", "holder-none", "holder-two", "hut-again")
+    b.told(r, out, ("hut-none", "holder-none", "hut-again"), "the count over each blueprint")
     s.beside(r, out, names, "the counts over each blueprint, what is missing and the keys beside it: the run's numbers", crop=None)
     toggle = "call %s._clock.TogglePause" % s.runner(r)
     g.run(*s.stand(r, out["at"]["hut-none"]["t"] + 0.3))

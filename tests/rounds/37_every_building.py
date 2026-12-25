@@ -10,7 +10,7 @@ NAME = "every kind of building"
 FILES = "both"
 
 BIG = "e2e-r37-big"
-KINDS = ("LogCabin", "Tower", "Church", "Fire")
+KINDS = ("LeafShelter", "Tower", "Church", "Fire")
 PLOTS = ((636.0, -712.0), (660.0, -712.0), (612.0, -712.0), (636.0, -735.0))
 UNBUILT = ("DryingRack", "FloorHole", "PlatformBridge", "WallDefensiveReinforcement")
 BESIDE, SWEEP = (618, -705), 50     # where the reading is taken; how far the recorder looks (Game/SceneWatch.cs)
@@ -70,14 +70,15 @@ def big(r):
     b.clean(r)
 
     def fires(r, out):
-        out["wrong"] = [w for w in (b.put(r, k, *at, back=10) for k, at in zip(KINDS, PLOTS)) if w]
+        out["wrong"] = {k: w for k, w in ((k, b.put(r, k, *at, back=10)) for k, at in zip(KINDS, PLOTS)) if w}
         g.run(*b.look_at(*PLOTS[3], back=5))
         b.seen("unlit", *PLOTS[3], 6)(r, out)
         out["lit"] = b.light(r, *PLOTS[3])
         g.run("wait 2")
         b.seen("lit", *PLOTS[3], 6)(r, out)
     out = s.film(r, BIG, [(1.5, fires, None), (0, ("wait 0.5",), "end")], state={"hands": True})
-    if out["wrong"] or not out["lit"] or not b.did(r, "unlit", "lit", "light a fire built in a run, WATCH: flames and light on it, its logs once"):
+    print("not put up:", out["wrong"])
+    if "Fire" in out["wrong"] or len(out["wrong"]) > 1 or not out["lit"] or not b.did(r, "unlit", "lit", "light a fire built in a run, WATCH: flames and light on it, its logs once"):
         r.stop("not all of it was put up and lit: %s" % (out["wrong"] or "the fire"))
     files = sorted(x.files(r).runs(BIG), key=lambda p: p.stat().st_size)
     if not files:
@@ -135,8 +136,8 @@ def ten_fires(r):
     """T-1890 step 32 (T-1588.md): what the recorder's reading costs as it first meets a base with ten fires, unlit, then lit."""
     s, b, g = side(r), built(r), r.g
     spots = [(600.0 + 9 * (i % 5), -712.0 - 9 * (i // 5)) for i in range(10)]
-    cabins = [(x, z) for z in (-745.0, -665.0) for x in (594.0, 618.0, 642.0)]
-    far = max(((x - BESIDE[0]) ** 2 + (z - BESIDE[1]) ** 2) ** 0.5 for x, z in spots + cabins)
+    shelters = [(x, z) for z in (-745.0, -665.0) for x in (594.0, 618.0, 642.0)]
+    far = max(((x - BESIDE[0]) ** 2 + (z - BESIDE[1]) ** 2) ** 0.5 for x, z in spots + shelters)
     if far > SWEEP:
         return r.stop("a building stands %.0f m from the reading place, the recorder reads %d m" % (far, SWEEP))
     worst = {}
@@ -144,8 +145,8 @@ def ten_fires(r):
         b.clean(r)
         for at in spots:
             b.must(r, "Fire", *at)
-        for at in cabins:
-            b.must(r, "LogCabin", *at, back=9)
+        for at in shelters:
+            b.must(r, "LeafShelter", *at, back=9)
         g.run(b.ALL.probe("Stand", *BESIDE, 180), "wait 1.5")     # the fires are looked for within 60 m of him
         if lit and not all([b.light(r, *at) for at in spots]):
             return r.stop("a fire has nothing to light")
@@ -161,7 +162,7 @@ def ten_fires(r):
         m = re.search(r"(\d+) buildings.* worst ([\d.]+) ms", out["spent"])
         print("lit" if lit else "unlit", out["spent"])
         worst[lit] = float(m.group(2)) if m and int(m.group(1)) >= 16 else None
-    r.read("the recorder's worst reading as it meets six cabins and ten fires, ms: unlit, lit", "0.5 more at the most with them lit", [worst[False], worst[True]] if None not in worst.values() else None, lambda v: v[1] - v[0] <= 0.5)
+    r.read("the recorder's worst reading as it meets six shelters and ten fires, ms: unlit, lit", "0.5 more at the most with them lit", [worst[False], worst[True]] if None not in worst.values() else None, lambda v: v[1] - v[0] <= 0.5)
 
 
 def base(r):

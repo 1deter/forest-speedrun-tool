@@ -43,14 +43,36 @@ def put(r, kind, x, z, back=6, finish=True):
     empty = listed(r, "plot-before", x, z, 8)
     if empty is None:
         return "what is drawn at the plot is not told"
-    b = r.g.run(probe("Stand", x, z - 4, 0), "wait 0.5", probe("Make", kind), "wait 0.5", probe("Aim", x, z, 2), "wait 0.2", probe("Place"), probe("Stand", x, z - back, 0), "wait 1.1",
-                *([probe("Build", x, z, 6), "wait 1.5"] if finish else []), errors_ok=True, timeout=120)
+    b = r.g.run(probe("Stand", x, z - 4, 0), "wait 0.5", probe("Make", kind), "wait 0.5", probe("Aim", x, z, 2), "wait 0.2", errors_ok=True, timeout=120)
+    if "nothing to aim" in said(b[-2]):
+        brought(r, x, z)
+    placed = r.g.run(probe("Place"), probe("Stand", x, z - back, 0), "wait 1.1", *([probe("Build", x, z, 6), "wait 1.5"] if finish else []), errors_ok=True, timeout=120)
+    b += placed
     bad = [a.error or said(a) for a in b if a.cmd.startswith("call ") and (a.error or said(a).startswith("FAIL"))]
     if bad:
         r.g.run(probe("Away"), errors_ok=True)
     elif not came(empty, listed(r, "plot-after", x, z, 8), ghost=not finish):
-        bad = ["nothing of it stands there"]
+        bad = ["nothing of it stands there (%s)" % said(placed[0])]
     return "; ".join(bad)
+
+
+def brought(r, x, z, near=3):
+    """A blueprint that hangs before him and lies elsewhere than (x, z), a cabin's 14 m off: he moves by what it is off."""
+    s, me, last = side(r), [x, z - 4], None
+    for _ in range(4):
+        m = s.PLACE.search("\n".join(r.g.run("get %s Create._currentGhost.transform.position" % ME, errors_ok=True)[0].lines))
+        if not m:
+            return
+        off = (x - float(m.group(1)), z - float(m.group(3)))
+        far = (off[0] ** 2 + off[1] ** 2) ** 0.5
+        print("the blueprint hangs %.1f m from (%g, %g)" % (far, x, z))
+        if far <= near:
+            return
+        if last is not None and far >= last:    # it does not come with him
+            r.g.run(probe("Stand", x, z - 4, 0), "wait 0.5")
+            return
+        me, last = [me[0] + off[0], me[1] + off[1]], far
+        r.g.run(probe("Stand", me[0], me[1], 0), "wait 0.7")
 
 
 def came(before, now, ghost=False):
@@ -78,12 +100,11 @@ def of(r, kind, x, z, within=5):
 
 
 def call(r, kind, x, z, method, *args, within=5):
-    """The method called on the nearest component of the kind there; False when there is none."""
+    """The method called on the nearest component of the kind there; False when there is none, or when the call failed."""
     found = of(r, kind, x, z, within)
     if not found:
         return False
-    r.g.run("call %s %s.%s%s" % (found[0][0], kind, method, "".join(" " + a for a in args)))
-    return True
+    return not r.g.run("call %s %s.%s%s" % (found[0][0], kind, method, "".join(" " + a for a in args)), errors_ok=True)[0].error
 
 
 def light(r, x, z):
@@ -91,19 +112,54 @@ def light(r, x, z):
     return call(r, "Fire2", x, z, "Burn") or call(r, "enableEffigy", x, z, "receiveLightFire")
 
 
-def smash(r, x, z, kind="BuildingHealth"):
-    """Broken down, as the last hit does it."""
-    found = of(r, kind, x, z)
+def smash(r, x, z, kind="BuildingHealth", within=5):
+    """Broken down, as the last hit does it; of a BuildingHealthChunk, that part alone."""
+    found = of(r, kind, x, z, within)
     if not found:
         return False
-    r.g.run("call %s %s.Collapse %.2f,%.2f,%.2f" % ((found[0][0], kind) + found[0][1]))
-    return True
+    return not r.g.run("call %s %s.Collapse %.2f,%.2f,%.2f" % ((found[0][0], kind) + found[0][1]), errors_ok=True)[0].error
 
 
 def lit(r, x, z):
     """Does the fire there burn; None when none stands."""
     found = of(r, "Fire2", x, z)
     return r.g.get(found[0][0], "Fire2._lit") if found else None
+
+
+# --- the game's cards at a building (docs/game-notes.md, What the HUD shows at a building) -----------------
+
+
+COUNT, LOGS = "BuildingIngredientsFollow", "HolderWidgets[2]"
+
+
+def shows(r, card):
+    """Is the game's own card on: the count over a blueprint, a log holder's. None when it is not told."""
+    b = r.g.run("get static:TheForest.Utils.Scene HudGui.%s.gameObject.activeInHierarchy" % card, errors_ok=True)[0]
+    return None if b.error or not b.lines else e2e.parse_value(b.lines[0]) == "True"
+
+
+def up_to(at, card, name, backs=(3, 2.5, 2, 1.6, 1.2)):
+    """An act: nearer and nearer to the building until its card is on, then the picture. Whether it was: out["cards"];
+    a card that is on from 12 m off already says nothing."""
+    def act(r, out):
+        s = side(r)
+        r.g.run(probe("Stand", at[0], at[1] - 12, 0), "wait 1.5")
+        off = shows(r, card) is False
+        for back in backs:
+            r.g.run(probe("Stand", at[0], at[1] - back, 0), *s.tilt(15), "wait 1.5")
+            if shows(r, card):
+                break
+        s.moment(r, out, name)
+        out.setdefault("cards", {})[name] = off and shows(r, card) is True
+        print("the card at %s: off from 12 m %s, shown %s, %g m off" % (name, off, out["cards"][name], back))
+    return act
+
+
+def told(r, out, names, what):
+    """The run's own cards were on in those pictures; if not, the pairs say nothing and the task stays open."""
+    on = [out.get("cards", {}).get(n) for n in names]
+    r.read("in the run %s: on at %s" % (what, ", ".join(names)), "True each", on if all(on) else None, lambda v: set(v) == {True})
+    return all(on)
 
 
 # --- what is drawn ---------------------------------------------------------------------------------------
@@ -157,8 +213,8 @@ def did(r, one, two, what):
     return many > 0
 
 
-def wrong(r, out, name, tag="replay"):
-    """The differences of the run's list and the replay's at that moment; None when one is missing."""
+def wrong(r, out, name, tag="replay", only=None):
+    """The differences of the run's list and the replay's at that moment, of the things `only` says; None when one is missing."""
     s = side(r)
     kept = out.get("lists", {}).get(name)
     then = of_run(r, name)
@@ -168,17 +224,21 @@ def wrong(r, out, name, tag="replay"):
     now = drawn(r, "%s-%s" % (tag, name), *kept["at"])
     if not now:
         return None
+    if only:
+        then, now = [t for t in then if only(t)], [t for t in now if only(t)]
+        if not then:
+            return None
     return [d for d in ALL.differences(then, now) if d[0] in WRONG and not ALL.cleared(d)]
 
 
-def same(r, out, names, what, base=None, tag="replay"):
+def same(r, out, names, what, base=None, tag="replay", only=None):
     """Each list of the run against the replay's at its time: nothing missing, nothing twice, nothing elsewhere. `base`: a
     moment before anything changed; what differs there already (grass, stones) does not count later."""
     side(r).view(r, "FirstPerson")
-    known = wrong(r, out, base, tag) if base else []
+    known = wrong(r, out, base, tag, only) if base else []
     got = {}
     for name in names:
-        d = wrong(r, out, name, tag)
+        d = wrong(r, out, name, tag, only)
         got[name] = None if d is None or known is None else ALL.news(known, d)
         print("%s: %s" % (name, ALL.line_of(got[name]) if got[name] else got[name]))
     values = [len(v) if v is not None else None for v in got.values()]

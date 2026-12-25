@@ -1438,6 +1438,15 @@ class Lines(unittest.TestCase):
             self.assertEqual(self.r.read("x", "0", 1, lambda v: v == 0)["status"], P.FAIL)
             self.assertEqual(self.r.look("x", "no-such-picture")["status"], P.NOT_READ)
 
+    def test_a_picture_looked_at_stays(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            (self.r.folder / "run-door.png").write_text("step 1")
+            first = self.r.look("x", "run-door")
+            self.r.step = "2"
+            (self.r.folder / "run-door.png").write_text("step 2")
+            second = self.r.look("x", "run-door")
+        self.assertEqual([(self.r.folder / (l["shots"][0][0] + ".png")).read_text() for l in (first, second)], ["step 1", "step 2"])
+
     def test_an_option_goes_back_once(self):
         self.r.g.run.return_value = [mock.Mock(error=None, lines=["x = 1"])]
         for value in (0, 1, 2):
