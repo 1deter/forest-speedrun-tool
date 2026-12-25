@@ -86,7 +86,7 @@ def from_pause(r):
     h.to(r, "list")
     r.g.run("wait 0.5")
     r.read("over the pause menu: the log's word on its blur", "off", [l for l in r.said(mark).splitlines() if "PauseBlur" in l],
-           lambda v: len(v) == 1 and "off while Edit HUD shows" in v[0])
+           lambda v: len(v) == 1 and "off while Edit HUD shows" in v[0] and "PauseBlur: 0 " not in v[0])
     r.look("the same place in play, then Edit HUD over the pause menu: as bright and as sharp, nothing of the menu through it", "play", r.shot("pause-edit"))
     h.close(r)
     r.g.run("tab close", "wait 1")
@@ -207,6 +207,8 @@ def profiles(r):
         r.real("key", 0.1, scan, 0.05)
     key(r, ENTER)
     r.read("r i g typed, Enter: the profile's name", made + "rig", active(), lambda v: v == made + "rig")
+    if active() != made + "rig":
+        return r.stop("the new profile did not take its name: none is deleted")
     act("DUPLICATE", "p-copy")
     r.read("DUPLICATE, one click: profiles", str(count + 2), names(), lambda v: v == str(count + 2))
     key(r, ENTER)

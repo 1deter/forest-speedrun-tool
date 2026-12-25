@@ -358,14 +358,15 @@ def title_key(r):
     first = next((info for t, info in l.listed(r, "rebind ") if t.lower() == "open forest overlay"), None)
     if not key or not first:
         return r.stop("no free key, or the menu's own key is not in `rebind `'s list")
+    if first.upper() != "F2":   # yours comes back when the step ends
+        yours = "none" if "unbound" in first.lower() else first.replace(" ", "")
+        r.undo('call %s "rebind open forest overlay %s" true' % (l.path(r, "Execute"), yours), "wait 0.5")
     for word, want in ((key, key), ("default", "F2")):
         said = l.do(r, "rebind open forest overlay " + word)
         r.g.run("tab close", "wait 1.5")
         want = want.upper() + " TO OPEN OVERLAY"
         r.read("`rebind open forest overlay %s` at the title: the line at the foot (answered: %s)" % (word, said or "nothing"), want, hint(r), lambda v, want=want: v.startswith(want))
         r.look("the title's foot: %s, beside BUILD ID in the same letters" % want, r.shot("foot-" + word), crop=(0.5, 0.85, 1, 1))
-    if first.upper() != "F2":   # yours
-        l.do(r, "rebind open forest overlay " + first.replace(" ", ""))
 
 
 def title_flying(r):

@@ -115,7 +115,7 @@ def held(r):
         return r.stop("the key was up before the picture was taken")
     shown = m.texts_of([frame])
     r.read("the held list: names with no meaning", "none", unclear(shown) if len(shown) > 15 else "", lambda v: v == [])
-    r.read("the log: the list switched off after an error", "no", [l for l in r.said(mark).splitlines() if "Module collectibles disabled" in l], lambda v: v == [])
+    r.read("the log: the list switched off after an error", "no", [l for l in r.said(mark).splitlines() if "Module 'collectibles' disabled" in l], lambda v: v == [])
     r.read("the key let go: the list", "gone", get(r, "_peeking"), lambda v: v == "False")
     m.with_mock(r, "lists-peek", "held", frame, "the held list")
     return None
