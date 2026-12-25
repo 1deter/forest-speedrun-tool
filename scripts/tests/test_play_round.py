@@ -414,7 +414,7 @@ class TimerGame(StandIn):
         n = int(self.options["edit.results.decimals"])
         if m:
             i = int(m.group(1))
-            return '"%s"' % ("" if "blank" in self.wrong else "%.*f" % (n, 2.3 + i) if i % 5 == 0 else ("-" if "sign0" in self.wrong else "") + "%.*f" % (n, 0) if i == 1 else "+%.*f" % (n, 1.2) if i == 6 else "")
+            return '"%s"' % ("" if "blank" in self.wrong or "blankend" in self.wrong and i == 25 else "%.*f" % (n, 2.3 + i) if i % 5 == 0 else ("-" if "sign0" in self.wrong else "") + "%.*f" % (n, 0) if i == 1 else "+%.*f" % (n, 1.2) if i == 6 else "")
         if key == "runresults _resHeadline.text":
             return '"%.*f"' % (max(n, 2), 2.31)
         if key == "runresults _result.Final":
@@ -569,7 +569,7 @@ class MenuGame(StandIn):
             if len(w) == 3:
                 self.ticks[w[1]] = w[2]
             return ["%s = %s   (takes on|off)" % (w[1], self.ticks[w[1]])]
-        if w[0] == "set" and w[2] == "PlayerStats.Health":
+        if w[0] == "call" and w[2] == "PlayerStats.Hit" and w[3] == "1000":
             self.deaths += "nobody" not in self.wrong
             return []
         if w[0] == "set" and "runstab" in w[2]:
@@ -649,6 +649,8 @@ class MenuGame(StandIn):
             self.warn = True
         elif where == "KeyBack":
             self.warn = False
+        elif where == "SetSpawn":
+            self.spawn = [m for _, m in self.SPAWNS].index(w[3])
         elif where == "SetDifficulty":
             self.diff = w[3]
         elif where == "ClickRun":
@@ -802,6 +804,8 @@ class RunGame(MenuGame):
                 self.done()
             else:
                 self.marks["CRAFTED AXE"] = self.elapsed
+            self.mat = [0]   # what was made lies on it until it is closed
+        elif where == "Close" and "Cog" in m:
             self.mat = []
         elif where == "SetItemAsQuickSlot":
             self.quick[int(w[3])] = int(self.combining)
@@ -916,7 +920,7 @@ class SiteGame(RunGame):
             self.begin(self.cat)
         else:
             self.log("Quick-load: loading slot 1 from in game (no menu).")
-            self.values["health"], self.pending = "80", True
+            self.values["health"], self.pending, self.card = "80", True, True   # card: in a game, the save's
 
     pending = False
 
@@ -930,10 +934,6 @@ class SiteGame(RunGame):
         if c == "axis" and self.onrope and w[1] == "Vertical":
             self.pos[1] += 1
             self.cam = list(self.pos)
-        if c == "press" and w[1] == "Take":
-            self.onrope = True
-        if c == "press" and w[1] == "Jump":
-            self.onrope = False
         if c == "press" and w[1] == "Esc" and self.blast:
             self.log("Move seen: bomb-boost at (0, 0, 0), x.")
             self.runs[self.aid]["rundown"].append("Bomb boost at 0:03")
@@ -941,11 +941,12 @@ class SiteGame(RunGame):
         if c in ("select", "tab"):
             self.pending = False
         if c == "find":
-            return ["#-90  DebugConsole"]
+            return ["#-90  ropeTriggerTop  2.0 m"]
         if c == "type" and w[1] == "Craft_Structure":
             return ["#-60  Ghost  1.0 m"]
         if c == "type" and w[1] == "TreeHealth":
-            return ["#-61  PineHigh  (1.00, 2.00, 3.00)  9.0 m", "#-62  PineCut  (1.00, 2.00, 3.00)  9.0 m"]
+            self.trees += 1   # from afar only the Mid model
+            return ["#-61  Pine%s  (1.00, 2.00, 3.00)  9.0 m" % ("Mid" if self.trees < 3 else "High"), "#-62  PineCut  (1.00, 2.00, 3.00)  9.0 m"]
         if c == "get" and w[2].endswith("Run.Flags"):
             return ["Flags = List", "  [0] bridge"]
         if c == "get" and "_bindings" in w[2]:
@@ -979,6 +980,7 @@ class SiteGame(RunGame):
         return super().answer(w, line)
 
     blast = up = wet = False
+    trees = 0
     key_now = "F7"
 
     def look_up(self, key, w):
@@ -987,6 +989,7 @@ class SiteGame(RunGame):
                 "runmode _report.CreativeEnemies": "yes" if yes else "no", "player Transform.position": self.vec(self.pos),
                 "deaths ReloadPending": str(self.pending), "runmode _codeSub.text": '"%s STARTS A NEW RUN"' % self.key_now,
                 "static:TheForest.Utils.LocalPlayer AnimControl.onRope": str(self.onrope), "static:TheForest.Utils.LocalPlayer IsInCaves": "False",
+                "static:TheForest.Utils.LocalPlayer SpecialActions": "SpecialActions #-91  (GameObject)",
                 "static:ForestOverlay.Core.PracticePack Loaded": str(self.is_practice), "practicerun _restartHold.Holding": str(self.held)}
         return more[key] if key in more else super().look_up(key, w)
 
@@ -1013,8 +1016,10 @@ class SiteGame(RunGame):
             name = {"male": "regularMale", "vags": "regularMale" if "kind" in self.wrong else "creepySpiderLady", "fat": "creepyFat", "baby": "creepyBaby"}[self.kinds]
             self.log("Game event: hit-by-enemy (%s) at x." % name)
             self.runs[self.aid]["hits"].append([1.0, "hit", "Hit by an enemy: " + (name if "raw" in self.wrong else {"male": "Cannibal", "vags": "Virginia", "fat": "Cowman", "baby": "Mutant baby"}[self.kinds]), 0, 0, 0, "fights"])
-        elif where == "_killallenemies":
-            pass
+        elif where == "enterClimbRopeTop":
+            self.onrope = True
+        elif where == "exitClimbMode":
+            self.onrope = False
         elif m == "PlayerStats.Hit":
             self.die()
         elif where == "StartNewGameKey":
@@ -1124,10 +1129,10 @@ class Played(unittest.TestCase):
 
     def test_no_cannibal_or_no_hit_is_not_a_pass(self):
         game, text, code = self.play("enemies")
-        self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him within 40 s")
+        self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him and stayed in three tries")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
         game, text, code = self.play("hits")
-        self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 5 waits")
+        self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 12 waits")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
 
     def test_a_death_in_a_wait_fails(self):
@@ -1168,12 +1173,20 @@ class Played(unittest.TestCase):
     def test_the_settings_file_comes_back_whatever_happens(self):
         cfg, kept, replaced = E.CFG.read_text(), E.CFG.with_name("cfg.round-kept"), E.CFG.with_name("cfg.round-replaced")
 
+        hud = E.CONFIG / "hud" / "Default.txt"
+        hud.parent.mkdir()
+        hud.write_text("as found")
+
         def spoil(files):
             E.CFG.write_text(cfg + "Extra = 1\n")
+            hud.write_text("by the round")
+            (hud.parent / "New.txt").write_text("by the round")
         with mock.patch.object(P, "deploy", spoil):   # changed and never put back by a step
             for wrong in ((), ("frozen",)):
                 self.play(*wrong)
                 self.assertEqual((E.CFG.read_text(), kept.exists()), (cfg, False), wrong)
+                self.assertEqual({p.name: p.read_text() for p in hud.parent.iterdir()}, {"Default.txt": "as found"}, wrong)
+                self.assertEqual((E.CFG.with_name("cfg.round-replaced-hud") / "Default.txt").read_text(), "by the round", wrong)
             kept.write_text(cfg)   # a killed round's
             E.CFG.write_text("[Upload]\nEnabled = false\n")
             text = self.play(running=True, args=["--only", "7"])[1]
@@ -1262,7 +1275,7 @@ class Timer(Played):
         self.assertRegex(self.verdict(text, "T-0749"), "^closes +T-0749 if the pictures")
 
     def test_round_6_sees_what_is_wrong(self):
-        for wrong, step, args in (("sign0", "4c", ["4"]), ("blank", "4b", ["4"]), ("blank", "4c", ["4"]), ("delta", "3a", ["3"]), ("sign", "3a", ["3"]), ("door", "3ca", ["3c"]), ("options", "5c", ["5"]),
+        for wrong, step, args in (("sign0", "4c", ["4"]), ("blank", "4b", ["4"]), ("blank", "4c", ["4"]), ("blankend", "4b", ["4"]), ("delta", "3a", ["3"]), ("sign", "3a", ["3"]), ("door", "3ca", ["3c"]), ("options", "5c", ["5"]),
                                   ("columns", "5ca", ["5c"]), ("kept", "7bd", ["7b"]), ("keys", "7a", ["7", "--alone"])):
             failed, text = self.failing(wrong, args=["--only"] + args)
             self.assertIn(step, failed, wrong + "\n" + text)

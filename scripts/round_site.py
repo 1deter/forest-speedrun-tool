@@ -5,6 +5,7 @@ A round's file may hold, beside NAME, FILES and STEPS:
     SITE = {"id": "[category] text", ...}    the categories; the site is ForestSite as built from this checkout
     BOARDS = {"id": fn(difficulty, view)}    boards answered here instead of by the site (rows no test run made)
     SPOTS = {"s-...": .foseg text}           run spots answered here (a community spot has its owner and its route on the site)
+    ONLINE = {"s-...": name}                 of SPOTS: these make the list of Practice > ONLINE
 
 `Prepared` does the whole set-up around the game, which must be closed at both ends:
   - the site on a free port with an empty data folder, no way out to the internet; a small server before it that
@@ -71,7 +72,7 @@ def with_values(text, values):
 class Before(BaseHTTPRequestHandler):
     """Before the site: BOARDS and SPOTS from here, the rest passed on."""
     protocol_version = "HTTP/1.1"
-    site, boards, spots, asked = "", {}, {}, None
+    site, boards, spots, online, asked = "", {}, {}, {}, None
 
     def go(self):
         size = int(self.headers.get("Content-Length") or 0)
@@ -83,6 +84,9 @@ class Before(BaseHTTPRequestHandler):
             code, data, heads = 200, text.encode(), [("Content-Type", "text/plain; charset=utf-8")]
         elif self.command == "GET" and re.fullmatch(r"/api/spots/[^/]+/foseg", url.path) and part[3] in self.spots:
             code, data, heads = 200, self.spots[part[3]].encode(), [("Content-Type", "text/plain; charset=utf-8")]
+        elif self.command == "GET" and url.path == "/api/spots.txt" and self.online:
+            rows = "".join("spot|%s|1|12.5|Tester|%s\nowner|%s|r-00000000000000aa\nversion|%s|1\n" % (i, n, i, i) for i, n in self.online.items())
+            code, data, heads = 200, ("forest-spots 1\n" + rows).encode(), [("Content-Type", "text/plain; charset=utf-8")]
         else:
             req = urllib.request.Request(self.site + self.path, data=body, method=self.command)
             for k, v in self.headers.items():
@@ -125,7 +129,7 @@ OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect
 class Site:
     """ForestSite with its categories. `url` is the game's; `asked` each request as "GET /path 200"."""
 
-    def __init__(self, categories, boards=None, build=True, spots=None):
+    def __init__(self, categories, boards=None, build=True, spots=None, online=None):
         self.s, self.asked = smoke(), []
         if build:
             r = subprocess.run(["dotnet", "build", str(Path(self.s.SITE) / "ForestSite.csproj"), "-c", "Release", "-v", "q", "--nologo"],
@@ -147,7 +151,8 @@ class Site:
                 raise e2e.Abort("the local site: " + why)
             for cid, text in categories.items():
                 self.category(cid, text)
-            handler = type("BeforeThis", (Before,), {"site": self.base, "boards": dict(boards or {}), "spots": dict(spots or {}), "asked": self.asked})
+            handler = type("BeforeThis", (Before,), {"site": self.base, "boards": dict(boards or {}), "spots": dict(spots or {}), "online": dict(online or {}),
+                                                      "asked": self.asked})
             self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
             self.server.daemon_threads = True
             threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -229,18 +234,27 @@ class Folder:
 
 
 class Settings:
-    """The plugin's config file, copied before a round's first change and written back when the game is closed. A copy a
-    killed round left is the older truth: it goes back first. No value is ever printed."""
+    """The plugin's config file and its HUD profiles (at a start the profile in use is put over the config, so an option
+    changed in a round comes back with it), copied before a round's first change and written back when the game is closed.
+    A copy a killed round left is the older truth: it goes back first. No value is ever printed."""
 
     def __init__(self, closed, say):
         self.kept, self.say = e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT), say
+        self.hud, self.kept_hud = e2e.CONFIG / "hud", e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT + "-hud")
         if self.kept.exists() and closed:
             self.back(True)
             say("a round before this one was cut off: its settings file is back as it was (what it replaced: %s)" % (e2e.CFG.name + NAME_REPLACED))
         if self.kept.exists():
             say("a round before this one was cut off: the settings file it kept goes back once a round starts with the game closed")
         elif e2e.CFG.exists():
-            self.kept.write_bytes(e2e.CFG.read_bytes())
+            shutil.rmtree(self.kept_hud, ignore_errors=True)
+            if self.hud.is_dir():
+                shutil.copytree(self.hud, self.kept_hud)
+            self.kept.write_bytes(e2e.CFG.read_bytes())   # last: with it the copy is whole
+
+    @staticmethod
+    def _files(folder):
+        return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
 
     def back(self, closed):
         """The problems. With the game open the file would be written over, so the copy waits when a value differs."""
@@ -248,13 +262,21 @@ class Settings:
             return []
         found, now = self.kept.read_bytes(), e2e.CFG.read_bytes() if e2e.CFG.exists() else b""
         same = not e2e.config_changes(found.decode("utf-8-sig"), now.decode("utf-8-sig"))
-        if not closed and not same:
+        hud = self.kept_hud.is_dir() and (not self.hud.is_dir() or self._files(self.kept_hud) != self._files(self.hud))
+        if not closed and (hud or not same):
             return ["the settings are not as found and the game is open: they go back when the next round starts with it closed"]
         if closed and found != now:
             if not same:
                 e2e.CFG.with_name(e2e.CFG.name + NAME_REPLACED).write_bytes(now)
             e2e.CFG.write_bytes(found)
+        if hud:
+            aside = e2e.CFG.with_name(e2e.CFG.name + NAME_REPLACED + "-hud")
+            shutil.rmtree(aside, ignore_errors=True)
+            if self.hud.is_dir():
+                shutil.move(str(self.hud), str(aside))
+            shutil.copytree(self.kept_hud, self.hud)
         self.kept.unlink()
+        shutil.rmtree(self.kept_hud, ignore_errors=True)
         return []
 
 
@@ -263,7 +285,7 @@ class Prepared:
 
     def __init__(self, mod, folder):
         self.folder = folder
-        self.site = Site(mod.SITE, getattr(mod, "BOARDS", None), spots=getattr(mod, "SPOTS", None))
+        self.site = Site(mod.SITE, getattr(mod, "BOARDS", None), spots=getattr(mod, "SPOTS", None), online=getattr(mod, "ONLINE", None))
         try:
             self.files = Folder(e2e.CONFIG, folder / "found")
             raw = e2e.CFG.read_bytes()   # Settings holds the copy

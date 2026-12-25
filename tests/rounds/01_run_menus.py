@@ -84,8 +84,13 @@ def paused(r):
 
 def open_runs(r):
     """F2 > Runs; in play over the pause menu, the only place where the run file opens a window."""
-    if in_play(r) and not paused(r):
-        r.g.run("press Esc", "wait 1")
+    if in_play(r):
+        for _ in range(6):   # right after a load, or while an item comes to the hand, the game takes no Esc
+            if paused(r):
+                break
+            r.g.run("press Esc", "wait 1.2")
+        if not paused(r):
+            r.stop("the pause menu did not open")
     r.g.run("tab Runs", "wait 0.8")
     if tab(r, "_board") == "" and tab(r, "_nav") == "":
         r.stop("the Runs tab did not open")
@@ -422,9 +427,7 @@ def keys(r):
         key(r, DOWN, 2)
         r.read(size + ", two down with the pointer away: the map's name, the lit row", "the same, not empty", lit_spawn(r), lambda v: v[0] and v[0] == v[1])
         want = lit_spawn(r)[1]
-        r.shot("caret%s-1" % name)
-        time.sleep(0.45)
-        r.shot("caret%s-2" % name)
+        r.pair("caret%s-1" % name, "caret%s-2" % name, 1.59)   # three half blinks of 0.53 s apart
         r.look(size + ", the open list twice: the caret blinks", "caret%s-1" % name, "caret%s-2" % name, crop=(0, 0.1, 0.7, 0.75))
         key(r, ENTER)
         r.read(size + ", ENTER: the row's value", want, tab(r, "_ddSpawn._value.text").upper(), lambda v: want in v or v in want)
@@ -462,6 +465,10 @@ def board_clicks(r):
         r.window(w, h, full)
         size = "%dx%d" % (w, h)
         open_runs(r)
+        page(r, "zz-bravo")   # its spawn first: with none picked "Pick a spawn first." stands where the line comes
+        r.g.run("call %s %s.SetSpawn %s" % (e2e.PLUGIN, r.g.mod("runmode"), YACHT), "wait 0.3")
+        if r.g.get(e2e.PLUGIN, r.g.mod("runmode") + ".Spawn").strip('"') != YACHT:
+            r.stop("ZZ Bravo did not take the spawn")
         page(r, "zz-alpha")
         wide = float(tab(r, "_pageW"))
         lw = round(wide * 0.47) if wide < 1100 else round((wide - 40) / 2)
@@ -478,7 +485,9 @@ def board_clicks(r):
                lambda v: v[0] and v[0] == v[1])
         r.look(size + ", COMPARING and its line", r.shot("comparing" + name))
         page(r, "zz-bravo")
-        r.look(size + ", another category: 'Back to Best' said once", r.shot("back" + name))
+        r.read(size + ", another category: the line", "Back to Best: ...", r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".BoardComparisonNote").strip('"'),
+               lambda v: v.startswith("Back to Best: "))
+        r.look(size + ", 'Back to Best' said once on the page", r.shot("back" + name))
         r.g.run("tab close", "wait 0.5")
         open_runs(r)
         r.read(size + ", F2 closed and opened: that line", "gone", r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".BoardComparisonNote").strip('"') or "gone", lambda v: v == "gone")
@@ -514,9 +523,18 @@ def through(r):
     """Clicks on the menu over a game, the axe in the hand (T-1016 step 2)."""
     undo_all(r)
     e2e.load_slot(r.context(), e2e.SLOT)
-    axe = 80
-    r.g.run("call static:TheForest.Utils.LocalPlayer Inventory.Equip %d false" % axe, "wait 1.5")
+    axe = "80"
+    hand = lambda: r.g.get("static:TheForest.Utils.LocalPlayer", "Inventory.RightHand._itemId")
+    r.g.run("wait 4")
+    for again in range(3):   # right after a load the game can put it away again
+        r.g.run("call static:TheForest.Utils.LocalPlayer Inventory.Equip %s false" % axe, "wait 2")
+        if hand() == axe:
+            break
+    if hand() != axe:
+        r.stop("the plane axe did not come to the hand")
     open_runs(r)
+    if not paused(r):
+        r.stop("the pause menu closed as Runs opened over it")
     page(r, "zz-any")
     wide = float(tab(r, "_pageW"))
     for i in range(10):
@@ -528,7 +546,8 @@ def through(r):
     r.shot("swing1")
     r.g.run("wait 0.3")
     r.shot("swing2")
-    r.look("the game right after, twice: no axe swing, no pointer left", "swing1", "swing2")
+    r.read("the hand after it", axe, hand(), lambda v: v == axe)
+    r.look("the game right after, twice: the axe in the hand, no swing, no pointer left", "swing1", "swing2")
     e2e.to_title(r.context())
 
 
@@ -546,7 +565,7 @@ def death(r):
     r.g.run("wait 0.3")
     deaths = "static:ForestOverlay.Game.DeathHooks"
     n = int(r.g.get(deaths, "Deaths"))
-    r.g.run("set player PlayerStats.HealthTarget 0", "set player PlayerStats.Health 0", "wait 6")
+    r.g.run("call player PlayerStats.Hit 1000 true Physical", "wait 6")
     died = int(r.g.get(deaths, "Deaths")) - n
     if died != 1:
         r.stop("%d deaths, not one: the pointer says nothing" % died)

@@ -64,7 +64,7 @@ class Boards(unittest.TestCase):
             servers.append(s)
             return "http://127.0.0.1:%d" % s.server_address[1]
         asked = []
-        url = serve(type("Front", (R.Before,), {"site": serve(Behind), "boards": BOARDS, "spots": {"s-1": "ForestOverlay segment 1"}, "asked": asked}))
+        url = serve(type("Front", (R.Before,), {"site": serve(Behind), "boards": BOARDS, "spots": {"s-1": "ForestOverlay segment 1"}, "online": {"s-1": "zz one"}, "asked": asked}))
 
         def get(path):
             try:
@@ -78,6 +78,7 @@ class Boards(unittest.TestCase):
             self.assertIn(b"zz normal", get(BOARD_PATH)[1])
             self.assertEqual(get("/api/spots/s-1/foseg?state=ab"), (200, b"ForestOverlay segment 1"))
             self.assertEqual(get("/api/spots/s-2/foseg"), (404, b"none"))
+            self.assertEqual(get("/api/spots.txt")[1].splitlines()[:2], [b"forest-spots 1", b"spot|s-1|1|12.5|Tester|zz one"])
         finally:
             for s in servers:
                 s.shutdown()

@@ -59,6 +59,8 @@
       src/Game/InputSeam.cs;
       src/Data/InjectedInputs.cs;
       src/Data/TasRecording.cs;
+      src/Data/TextInk.cs;
+      src/Core/TextProbe.cs;
       src/Game/TasInput.cs;
       src/Game/FsmExport.cs;
       src/Game/GameProfiler.cs;

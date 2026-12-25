@@ -21,6 +21,7 @@ AXE, LIGHTER = "80", "48"
 ARMS = r"held at capture, equipped again for the animator: ([^|\r\n]*)"
 # From the load's end to the world's stop: the hands get 0.5 s to land and up to 0.6 s to come up. The fault is a wait of 3 s.
 STOPS = 1.6
+STOPS_LIT = 2.1                      # with the lighter: the game itself is still raising the arm (T-2520)
 MIDDLE = (0.2, 0.15, 0.8, 1.0)   # the hands and what they hold
 
 
@@ -102,9 +103,9 @@ def waits_with_state(r, f, sid, at, what, room=0.5):
            lambda v: v[0] <= f.LEVEL and v[1] <= room and v[2] == 0)
 
 
-def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None):
+def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None, start="event first-input"):
     """A spot that starts on the first input, with a start state captured there. `prepare(r)`: just before the capture;
-    `health`: what he must still have right after it."""
+    `health`: what he must still have right after it; start="manual": no wait after RESTART."""
     f, g = first(r), r.g
     x, y, z = at
     if f.holding(g):
@@ -115,8 +116,10 @@ def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, abo
     g.run("tab close", "tp %.2f %.2f %.2f 270" % (x, y + 0.2, z), "wait 1.5")
     if axe and hands:
         g.run("call static:TheForest.Utils.LocalPlayer Inventory.Equip %s false" % AXE, "wait 1.5")
-    if lighter:
+    for again in range(3 if lighter else 0):   # a press is lost while the hands still move
         g.run("press Lighter 5", "wait 3")
+        if value(g.run(LIGHTER_HELD)[0]) == LIGHTER:
+            break
     if hands and axe and value(g.run(HAND)[0]) != AXE:
         r.stop("the plane axe did not come to the hand (is it in the test save's bag?)")
     if lighter and value(g.run(LIGHTER_HELD)[0]) != LIGHTER:
@@ -137,9 +140,9 @@ def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, abo
     if not src.exists():
         r.stop("the capture %s was not written" % src.name)
     to = e2e.CONFIG / "savestates" / "segments" / (sid + ".fosave")
-    to.parent.mkdir(exist_ok=True)
+    to.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, to)
-    e2e.segments(r.context(), f.spot(sid, x, y + above, z, more="restore  = load" if load else ""))
+    e2e.segments(r.context(), f.spot(sid, x, y + above, z, start=start, more="restore  = load" if load else ""))
 
 
 # --- step 4: attackers in the wait, lighter and axe after a Full load -------------------------------
@@ -172,16 +175,20 @@ def attackers(r, f, y):
     """Two cannibals beside the place he stands on who have hit him once, or the step stops. One captured as it
     appears stands still after each restore."""
     g = r.g
-    made = handle(r, g.run("call static:UnityEngine.Resources Load instantMutantSpawner")[0])
+    g.run("set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100")
     try:
-        g.run("set %s spawnMutants.amount_male 2" % made, "set %s Transform.position %.2f,%.2f,%.2f" % (made, f.X - 4, y + 1, f.Z + 2),
-              "call static:UnityEngine.Object Instantiate %s" % made)
-    finally:
-        g.run("set %s spawnMutants.amount_male 0" % made, errors_ok=True)
-    g.run("set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100", "set static:Cheats GodMode false", "wait 1")
-    try:
-        if hurt(g, 100, 40) > 99.5:
-            r.stop("no cannibal hit him within 40 s (metres away: %s)" % ([d for _, d in cannibals(g)] or "none there"))
+        for _ in range(3):   # the game may send them away before one hits him: then two more
+            made = handle(r, g.run("call static:UnityEngine.Resources Load instantMutantSpawner")[0])
+            try:
+                g.run("set %s spawnMutants.amount_male 2" % made, "set %s Transform.position %.2f,%.2f,%.2f" % (made, f.X - 4, y + 1, f.Z + 2),
+                      "call static:UnityEngine.Object Instantiate %s" % made)
+            finally:
+                g.run("set %s spawnMutants.amount_male 0" % made, errors_ok=True)
+            g.run("set static:Cheats GodMode false", "wait 1")
+            if hurt(g, 100, 25, near=True) < 99.5 and cannibals(g):
+                return
+            g.run("set static:Cheats GodMode true", "set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100", "tp %.2f %.2f %.2f 270" % (f.X, y + 0.2, f.Z))
+        r.stop("no cannibal hit him and stayed in three tries (metres away: %s)" % ([d for _, d in cannibals(g)] or "none there"))
     finally:
         g.run("set static:Cheats GodMode true")
 
@@ -201,7 +208,9 @@ def fight(r, health):
     g.run("set static:Cheats GodMode false")
     stand, moved, hits, died = [], [], 0, 0
     try:
-        for _ in range(5):
+        for n in range(12):
+            if n >= 5 and hits:   # five waits, more only while no hit fell into one
+                break
             # deaths since this wait began, by the plugin's own note of the count at its start: he is free between two
             # waits, and at 40 health one hit there kills him
             b = g.run("restart " + sid, "wait 1", HEALTH, HITS % g.mod("practicerun"), DEATHS,
@@ -212,27 +221,30 @@ def fight(r, health):
             hits += int(f.number(b[1]))
             b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH)
             moved.append(f.number(b[-1]))
-        r.read("captured at %d health: health while the world stands, 5 RESTARTs" % health, "%d each time" % health, stand,
-               lambda v: len(v) == 5 and all(abs(h - health) < 1 for h in v))
+        r.read("captured at %d health: health while the world stands, %d RESTARTs" % (health, len(stand)), "%d each time" % health, stand,
+               lambda v: len(v) >= 5 and all(abs(h - health) < 1 for h in v))
         r.read("captured at %d health: health at the first move" % health, "%d each time" % health, moved,
-               lambda v: len(v) == 5 and all(abs(h - health) < 1 for h in v))
+               lambda v: len(v) >= 5 and all(abs(h - health) < 1 for h in v))
         # without a hit in the wait the two lines above prove nothing
-        r.read("captured at %d health: hits put back in the 5 waits" % health, "one or more", hits or None, lambda v: v > 0)
+        r.read("captured at %d health: hits put back in the %d waits" % (health, len(stand)), "one or more", hits or None, lambda v: v > 0)
         if health == 100:
             r.read("and he can be hurt again after the first move", "under 100 within 15 s", hurt(g, health), lambda v: v < health)
-        r.read("captured at %d health: deaths in the 5 waits" % health, "0", died, lambda v: v == 0)
+        r.read("captured at %d health: deaths in the %d waits" % (health, len(stand)), "0", died, lambda v: v == 0)
     finally:
         g.run("set static:Cheats GodMode true")
     return sid
 
 
-def hurt(g, health, seconds=15):
-    """His health once it fell under `health`, else as it is after the time."""
-    end = time.time() + seconds
+def hurt(g, health, seconds=15, near=False):
+    """His health once it fell under `health`, else as it is after the time (`near`: or once no cannibal is left)."""
+    end, came, seen = time.time() + seconds, time.time() + 10, False   # they stand there 3 to 4 s after the call
     while True:
+        there = near and bool(cannibals(g))
+        seen = seen or there
+        gone = near and not there and (seen or time.time() > came)
         b = g.run(*angry(g), HEALTH, errors_ok=True)[-1]
         now = float(e2e.parse_value(b.lines[0]).split()[0])
-        if now < health - 0.5 or time.time() > end:
+        if now < health - 0.5 or time.time() > end or gone:
             return now
         time.sleep(0.15)
 
@@ -285,7 +297,7 @@ def lighter(r):
         late = re.search(r"came up ([\d.]+) s later", line or "")
         r.read("Full load %d, lighter and axe: the hands' line" % (i + 1), "both named, up within 0.6 s, not 'after 3 s'", line,
                lambda v: "Lighter" in v and "Axe" in v and "after 3 s" not in v and (not late or float(late.group(1)) <= 0.6))
-        r.read("Full load %d: the world stops after the load" % (i + 1), "within %g s" % STOPS, gap, lambda v: v <= STOPS)
+        r.read("Full load %d: the world stops after the load" % (i + 1), "within %g s" % STOPS_LIT, gap, lambda v: v <= STOPS_LIT)
         b = g.run(HAND, LIGHTER_HELD)
         r.read("Full load %d: right hand, left hand in the wait" % (i + 1), "80, 48", ", ".join(str(value(x)) for x in b),
                lambda v: v == "80, 48")

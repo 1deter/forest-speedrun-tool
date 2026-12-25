@@ -98,11 +98,14 @@ def turned(a, b):
 
 def craft(r, items):
     cog = "call %s Inventory._craftingCog." % ME
+    r.g.run(cog + "Close")   # what the last craft made still lies on the mat
     r.g.run(*["call %s Inventory.AddItem %d 1 true false null" % (ME, i) for i in items], "wait 0.3")
     r.g.run(*[cog + "Add %d 1 null" % i for i in items], cog + "CheckForValidRecipe")
     if r.g.get(ME, "Inventory._craftingCog.CanCraft") != "True":
         r.stop("the mat does not take %s as a recipe" % (items,))
+    at = elapsed(r) if running(r) else None   # the moment of the craft: laying the things out takes over a second
     r.g.run(cog + "DoCraft", "wait 0.8")
+    return at
 
 
 # --- the start -------------------------------------------------------------------------------------
@@ -152,29 +155,27 @@ def record(r):
     g = r.g
 
     def at(name, *lines):
-        T[name] = elapsed(r)
-        g.run(*lines)
+        b = g.run("get %s %s.Run.Recorder.Elapsed" % (e2e.PLUGIN, g.mod("runtimer")), *lines)   # in one go: the key goes down in the next frame
+        T[name] = float(e2e.parse_value(b[0].lines[0]))
     at("walk", "axis Vertical 1 1.5", "press Run 60", "wait 1.6")
-    at("jump", "press Jump", "wait 1.4")
+    at("jump", "press Jump 60", "wait 1.4")   # held, so a picture of the replay can meet it
     at("crouch", "press Crouch 60", "wait 1.4")
     g.run("call %s Inventory.Equip %d false" % (ME, AXE), "wait 1.2")
-    at("swing", "press Fire1", "wait 1.5")
+    at("swing", "press Fire1 60", "wait 1.5")
     # a rock on key 2: the bag's own writer, for an item of an array can't be set (game-notes.md, quick-select slots)
     g.run("call %s Inventory.AddItem %d 1 true false null" % (ME, ROCK))
     mats = re.findall(r"(?m)^(#-?\d+)", "\n".join(g.run("type QuickSelectCombine all")[0].lines))
     mats = [m for m in mats if g.get(m, "QuickSelectCombine._isCraft") == "False"]
     if not mats:
         r.stop("the bag's quick select mat was not found")
-    T["slot"] = elapsed(r)
     g.run("set %s QuickSelectCombine._combiningItemId %d" % (mats[0], ROCK), "call %s QuickSelectCombine.SetItemAsQuickSlot 1" % mats[0], "wait 0.5")
     r.read("key 2 of the quick slots after a rock was put on it", str(ROCK), g.get(ME, "Inventory._quickSelectItemIds[1]"), lambda v: v == str(ROCK))
-    g.run("press ItemSlot2", "wait 1.2")
+    at("slot", "press ItemSlot2 60", "wait 1.2")
     r.read("its key pressed: the hand", str(ROCK), g.get(*HAND.split(" ")), lambda v: v == str(ROCK))
     at("pause", "press Esc", "wait 1")
     r.read("the pause menu", "open", str(menus(r).paused(r)), lambda v: v == "True")
     g.run("wait 4", "call static:ForestOverlay.Game.MenuClose IfOpen", "wait 1")
-    T["craft"] = elapsed(r)
-    craft(r, CRAFTED_AXE)
+    T["craft"] = craft(r, CRAFTED_AXE)
     r.shot("crafted")
     g.run("wait 2")
 
@@ -194,7 +195,7 @@ def finish(r):
     craft(r, BOMB)
     r.until("the run's end", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runresults") + "._resultsOpen") == "True", 20)
     r.g.run("wait 1.5")
-    r.look("the finish screen of an official run: HIDE with a thin light edge round its key, no RESTART", r.shot("finish"), crop=CAPS)
+    r.look("the finish screen of an official run: HIDE with a thin light edge round its key, no RESTART", r.shot("finish"), crop=(0.32, 0.12, 0.68, 0.42))
     said = r.said(mark)
     keys = [number(said, w) for w in (r"key change\(s\)", r"quick slot change\(s\)", r"thing\(s\) that happened")]
     r.read("what the run recorded: key changes, quick slots, things that happened", "all above 0", None if None in keys else keys, lambda v: min(v) > 0)
@@ -258,6 +259,7 @@ def load_inside(r):
     r.look("a save loading in an open run: only the title line, the code and the timer over it", "load")
     r.until("the end of the load", lambda: not loading(r) and e2e.in_game(r.g), 120)
     r.g.run("wait 2")
+    r.look("after the load, the save's game: is a code or a timer still up", r.shot("loaded"))
     r.read("after it: a run open", "False (the save is not the run's game)", str(is_open(r)), lambda v: v == "False")
     e2e.to_title(r.context())
     r.g.run("wait 1")
@@ -286,6 +288,9 @@ def restart_key(r):
     """T-0516: a tap restarts before 30 s, does nothing after it, a hold does."""
     keys = r.g.mod("mainwindow") + ".Host.Hotkeys."
     after = float(r.g.get(e2e.PLUGIN, keys + "HoldAfterSeconds.Value"))
+    start(r)
+    free(r)   # the key starts the picked spawn: `newrun` picks none, and none can be picked in an open run
+    r.g.run("call %s %s.SetSpawn %s" % (e2e.PLUGIN, r.g.mod("runmode"), SPAWN), "wait 0.3")
     start(r)
     n = attempt(r)
     if elapsed(r) > after - 5:
@@ -355,8 +360,8 @@ def watch(r):
     r.read("ACTIONS: the crafted axe's time (%s)" % ", ".join("%.1f %s" % x for x in marks), "%.1f" % T["craft"], crafts[0] if crafts else None,
            lambda v: abs(v - T["craft"]) < 1.5)
     r.read("ACTIONS: the pause's time", "%.1f" % T["pause"], pauses[0] if pauses else None, lambda v: abs(v - T["pause"]) < 1.5)
-    for name, late, what in (("walk", 0.8, "the forward key lit"), ("jump", 0.05, "the jump key lit"), ("swing", 0.3, "the mouse button lit, the axe swung"),
-                             ("slot", 1.2, "quick slot 2 a rock"), ("pause", 1.0, "PAUSED or its mark"), ("craft", 1.0, "the crafted axe listed")):
+    for name, late, what in (("walk", 0.8, "the forward key lit"), ("jump", 0.1, "the jump key lit"), ("swing", 0.1, "the mouse button lit, the axe swung"),
+                             ("slot", 1.0, "the rock in the hand, by key 2"), ("pause", 1.0, "PAUSED or its mark"), ("craft", 1.0, "the crafted axe listed")):
         go(max(0.0, T[name] + late - 0.4), 0.4)
         r.look("the replay at %.1f s (%s): %s" % (T[name] + late, name, what), r.shot("replay-" + name))
     if "taken" in T:
@@ -366,7 +371,8 @@ def watch(r):
         r.look("the game's bottom-left lines, the run and its replay: the same", "taken", "replay-taken", crop=BOTTOM_LEFT)
 
 
-LEFT = {"T-1358": "a passenger and a drawing ticked on the 100% list", "T-1050": "KEY REMAPS: ENTER takes the marked row",
+LEFT = {"T-1603": "the recording's own share of a frame (T-1603.md 9)",
+        "T-1358": "a passenger and a drawing ticked on the 100% list", "T-1050": "KEY REMAPS: ENTER takes the marked row",
         "T-0866": "the line with the key rebound (round 3, step 5)", "T-0779": "a load with no run open",
         "T-1690": "the same marks on a practice spot, each once (T-1690-in-game.md 4)"}
 

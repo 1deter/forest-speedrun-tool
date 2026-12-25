@@ -10,7 +10,7 @@ Not counted: what is built or released outside that list, above all the gates of
 - Rounds 1 to 14 first (official runs, timing, saves). In the replay rounds, record the run once and watch it for every step.
 - A task closes only when its step was seen whole in this test, by the tester who saw it, with a shot or a log line. What the older evidence lacks is in `confirmation-sweep.md` section 9; what was seen before is in `confirmation-sweep-table.md`. A step that names a note or "check lines" means those lines word for word; "check lines" are in `bug-hunt-in-game.md`.
 - A fault: file it, leave its task open, go on with the round.
-- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). A task a round shows only in part stays open, and the last lines say what is missing. There so far: 1 (local website and boards by the script), 2, 3, 4 (with T-1355's start state on a rope), 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510) and 6.
+- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). A task a round shows only in part stays open, and the last lines say what is missing. There so far: 1 (local website and boards by the script), 2, 3, 4 (with T-1355's start state on a rope), 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510), 6, and 8 to 14 (8 only what was still open; 11 to 13 start the game again many times, nothing to do meanwhile).
 - Always: Dev build of the version to be released, test config with keys and tokens empty, one backup of the slot, uploads off or to the local site only, no second game while real keys or the mouse are used. "PC ALONE" = the other tester's game is closed. The Runs tab is there with the run file alone (`deploy.ps1 -NoPractice`), Practice and WATCH only with the practice file.
 
 ## The rounds at a glance
@@ -227,7 +227,7 @@ A surface save with a camp near.
 3. **Eight loads**
    See: each "ready to record" line over 20 ms names a memory clean-up. Closes T-2070.
 4. **DEATHS: Restart the current spot; Reload IN PLACE; then die in the endgame with a surface save**
-   See: the plan names the spot without "load of its start state"; the reason is on screen; one RELOADED WITH A LOAD. Closes T-0597 T-0726 T-1408.
+   See: the plan names the spot without "load of its start state"; the reason is on screen; one RELOADED WITH A LOAD. Closes T-0597 T-0726 T-1408. The endgame part needs a save made there: by hand (step 4e of the script says what).
 
 ### Round 11. Runs, paint and pins on a busy or full disk
 
@@ -744,7 +744,13 @@ Local site with this test's runs, in a browser at 1920 and 390 px wide; closes n
 4. **Sign-in question, a modded and a night-swap run, plane crash site on the map**
    See: T-1430, T-1597, T-0096, T-1391.
 
+## The menu pages by script (rounds 15 to 23, 41, 44 to 50)
+
+`python scripts/play-round.py 53 --by <tester>` (tests/rounds/53_menu_pages.py) is the first version: KEYS, GENERAL, DEATHS, GAME and Views > WORLD, measured at 1920x1080 and 1024x768 (KEYS at 1366x768 too) and laid beside their mocks. The other pages follow once one play has proved it; until then their rounds stand as written here.
+
 ## The suite run (13)
+
+`python scripts/play-round.py 52 --by <tester>` plays all of it with one command (tests/rounds/52_suite.py), its own local site included.
 
 One tester runs `python scripts/e2e.py` with the practice file in, then `python scripts/e2e.py launch runmode` with the run file alone and the local site, and records each task below against its journey. The journeys' own task lists are empty for these, so `--evidence` does not do it. The dead-code tasks also need `python scripts/audit.py` to name none of their members: on 2026-12-24 it was clean for all but `RunModeModule.NewGame.cs`, where `DrawNewGameStart` is left (I-0570). `restores` can fail with "no bush within 6 m" on some states, which is T-0555, not these tasks.
 
