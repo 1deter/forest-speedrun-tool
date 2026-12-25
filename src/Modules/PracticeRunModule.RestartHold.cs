@@ -55,7 +55,7 @@ namespace ForestOverlay.Modules
 
         /// A replay shows, or WATCH waits for its cave's walls (T-1302): the keys are the replay's and
         /// the game's time runs.
-        private bool WatchHasTheGame { get { return _camOn || _wallsWait || _captureNext != null; } }
+        private bool WatchHasTheGame { get { return _camOn || _wallsWait || KeepingOwn; } }
 
         private bool InputReaderReady { get { return Ctx.WorldEvents != null && Ctx.WorldEvents.InputReaderReady; } }
 

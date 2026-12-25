@@ -85,8 +85,15 @@ namespace ForestOverlay.Game
                     if (weapon != null && !Plain.ContainsKey(weapon.GetInstanceID())) Plain[weapon.GetInstanceID()] = Read(weapon);
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex)
+            {
+                if (_said) return;
+                _said = true;
+                _log.LogWarning("LoadStep: a weapon's plain numbers not read before its upgrade: " + (ex.InnerException ?? ex).Message);
+            }
         }
+
+        private static bool _said;
 
         private static bool Ours(object inventory)
         {

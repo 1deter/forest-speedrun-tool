@@ -37,6 +37,7 @@ namespace ForestOverlay.Modules
         private SavestateFile _ownLast;   // the one given back last, while its hands and bag still come
         private int _ownLastRestores;     // no restore since: the game is still that one
         private Action _captureNext;      // WATCH's capture, waiting for the late step of a load just before it
+        private bool _capturing;          // that capture runs
         private SavestateFile _failedOwn; // this module failed while a start loaded: given back when it lands
         private SavestateFile _heldOwn;   // a restart left the replay: for when its start fails to load
         private bool _startLoaded;        // a start has been loaded over it since
@@ -46,6 +47,9 @@ namespace ForestOverlay.Modules
 
         /// Their own game is being loaded back.
         private bool GivingBack { get { return _givingUntil >= 0f && Time.realtimeSinceStartup < _givingUntil && !PlayerRef.AtTitleScreen; } }
+
+        /// From WATCH until the start's load begins: the player is held and unharmed and no trigger is read, as under the camera.
+        private bool KeepingOwn { get { return _watchPending && (_captureNext != null || _capturing); } }
 
         private bool OwnLastStands { get { return _ownLast != null && _ownLastRestores == RestoresBegun(); } }
 
@@ -83,6 +87,7 @@ namespace ForestOverlay.Modules
         private void TickCaptureNext()
         {
             if (PlayerRef.AtTitleScreen) _ownLast = null;   // another slot can be continued from there
+            if (KeepingOwn) HoldUnharmed();   // what a hit takes besides health would be kept as theirs
             if (_captureNext == null) return;
             if (_watchPending && WatchLoading && !_watchCancelled && LoadStep.StepRunning) return;
             Action next = _captureNext;
@@ -94,8 +99,10 @@ namespace ForestOverlay.Modules
         {
             if (seq != _watchSeq || !_watchPending) return;
             if (_watchCancelled) { CancelledBeforeStart(); return; }
+            _capturing = true;
             _savestates.CaptureOwn("the watcher's own game", delegate(SavestateFile f, string error)
             {
+                _capturing = false;
                 if (seq != _watchSeq || !_watchPending) return;   // a Go since
                 _own = f;
                 if (f == null && !_watchCancelled)
@@ -194,6 +201,7 @@ namespace ForestOverlay.Modules
             _watchSeq++;
             _watchPending = false;
             _captureNext = null;
+            _capturing = false;
             if (loading && !_camOn && OwnGoesBack) _failedOwn = _own;
             if (!_camOn) return;
             bool own = OwnGoesBack;

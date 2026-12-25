@@ -97,7 +97,7 @@ namespace ForestOverlay.Modules
         private float _viewT;
         private float _nextCameraText;
 
-        public override bool HoldsPlayer { get { return _camOn || _wallsWait || _captureNext != null; } }   // and while its cave comes in (T-1302), or a load just before it ends (T-2511)
+        public override bool HoldsPlayer { get { return _camOn || _wallsWait || KeepingOwn; } }   // and while its cave comes in (T-1302), or a load just before it ends (T-2511)
         public override bool ModeOn { get { return _camOn || WatchOnItsWay || GivingBack; } }   // WATCH's load too: its Esc is the mode's (T-1143); and while the own game comes back: a pause menu would stop that
         public override bool ModeHidesHud { get { return false; } }   // SPLITS / INPUTS are the replay's own (T-0810)
 

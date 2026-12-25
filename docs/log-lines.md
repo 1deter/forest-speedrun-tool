@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-353 prefixes from 1917 log calls.
+353 prefixes from 1918 log calls.
 
 ## `ActionRecorder`
 
@@ -1443,7 +1443,7 @@ Written by LoadingLook.cs; info / warning.
 
 ## `LoadStep`
 
-Meaning: A load's inventory step, 1.5 s after it: an older load's ended by a Quick load (T-1047; written only when it could not be hooked), the bag kept as a replay's end put it back (T-2510), weapon pieces of before the load taken off (T-2511).
+Meaning: A load's inventory step, 1.5 s after it: an older load's ended by a Quick load (T-1047; written only when it could not be hooked), the bag kept as a replay's end put it back (T-2510), weapon pieces of before the load taken off and the weapons' numbers put back to what they are without upgrades before the load adds the saved ones (T-2511).
 Written by LoadStep.cs, WeaponNumbers.cs; info / warning.
 
 - info `LoadStep: <_numbers>.`
@@ -1457,6 +1457,7 @@ Written by LoadStep.cs, WeaponNumbers.cs; info / warning.
 - warning `LoadStep: the weapons' pieces not found - each Quick load lays them on once more.`
 - warning `LoadStep: the weapons' pieces: <ex.Message>`
 - warning `LoadStep: CraftingCog.ApplyWeaponStatsUpgrades not found - a weapon upgraded in a new game goes by the game's base values.`
+- warning `LoadStep: a weapon's plain numbers not read before its upgrade: <..>`
 - warning `LoadStep: the weapons' plain numbers: <ex.Message>`
 
 ## `Log copies`
