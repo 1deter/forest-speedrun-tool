@@ -4466,7 +4466,8 @@ The thread's own calls where the mock left it open, his to change:
   work has a command. A switched-off feature's are gone with it. No hold is
   asked for restart or abort: the line was typed. What does nothing now says
   so ("no run is on"), where the key itself stays silent.
-- `open` also takes a page of Settings or Practice: `open settings keys`.
+- `open` also takes a page of Settings, Practice, 100% or Views: `open settings keys`,
+  `open views world` (T-2558; only the pages the tab shows now).
 - `hud <name> [on | off]` (T-2196) is Edit HUD's ticks: the timer, the finish
   screen, the inputs, each value and item, and an item with no row yet is
   added. Where a value stands and its text stay Edit HUD's.

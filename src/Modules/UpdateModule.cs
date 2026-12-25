@@ -680,7 +680,7 @@ namespace ForestOverlay.Modules
                 _headW = MenuRows.Width(_headline, HeadSize, false);
                 _tagW = MenuRows.Width(_tagText, TagSize, true);
                 _actW = MenuRows.Width(_actionText, ActSize, false);
-                _capW = MenuRows.Width(EnterText, 10, false) + 12f;
+                _capW = MenuRows.CapWidth(EnterText, 10);
                 _runW = MenuRows.Width(RunText, SegSize, true);
                 _pracW = MenuRows.Width(PracticeText, SegSize, true);
                 _reasonForW = _notLoadedForW = _switchErrForW = _boxLinesForW = _linesForW = -1f;
@@ -880,7 +880,7 @@ namespace ForestOverlay.Modules
                 return;
             }
 
-            float kw = MenuRows.Width(EscText, 10, false) + 12f, bkw = MenuRows.Width(BackText, ActSize, false);
+            float kw = MenuRows.CapWidth(EscText, 10), bkw = MenuRows.Width(BackText, ActSize, false);
             Rect back = new Rect(x, y, kw + 12f + bkw + 2f, 26f);
             Color bt = MenuRows.Hint(true, MenuRows.Hot(back));
             MenuRows.KeyCap(x, y + 13f, EscText, bt);

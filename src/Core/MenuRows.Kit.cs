@@ -838,7 +838,7 @@ namespace ForestOverlay.Core
         /// text (Edit HUD's foot: the mock's 20 px cap, which fits the foot, T-0969).
         public static bool EscWord(float x, float cy, GUIContent word, int size, int capSize, float capH, float capPad, float gap)
         {
-            float kw = Width(EscCap, capSize, false) + capPad, ww = Width(word, size, false) + 2f;
+            float kw = CapWidth(EscCap, capSize, capPad), ww = Width(word, size, false) + 2f;
             Rect r = new Rect(x, cy - Mathf.Max(capH * 0.5f, size * 0.7f), kw + gap + ww, Mathf.Max(capH, size * 1.4f));
             bool hot = Hot(r);
             Color t = hot ? Hover : White;

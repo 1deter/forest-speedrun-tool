@@ -1531,6 +1531,22 @@ namespace ForestOverlay.Modules
         // T-0956): the registry draws each column, this tab places them.
         private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
 
+        // the pages that are there now: run lines and the ghost need Timing / the replays (T-1253)
+        private bool RunLinesOn() { return Ctx.Settings.HasRows(SettingsPages.ViewsRunLines) && Host.FeatureShown(ForestOverlay.Data.Feature.Timing); }
+        private bool ReplayOn() { return Ctx.Settings.HasRows(SettingsPages.ViewsReplay) && Host.FeaturesShown(FeatureSet.Replays); }
+
+        /// The command line's `open views world` and so on (the tester's 2026-12-25 round 53, 5a).
+        public override string[] PageNames()
+        {
+            bool rl = RunLinesOn(), rp = ReplayOn();
+            string[] names = new string[ViewsPages.Titles.Length];
+            for (int i = 0; i < names.Length; i++)
+                if (ViewsPages.PageOn(i, rl, rp)) names[i] = ViewsPages.Titles[i].ToLowerInvariant();
+            return names;
+        }
+
+        public override void ShowPage(int page) { _page = ViewsPages.Resolve(page, RunLinesOn(), ReplayOn()); }
+
         /// Draws the page row and says whether there is one.
         private bool DrawPageRow()
         {
@@ -1545,8 +1561,7 @@ namespace ForestOverlay.Modules
             }
             // run lines and the ghost are a timed run's, a replay Timing's or Online's: with those off the
             // pages would set up something that never shows (T-1253)
-            bool rl = Ctx.Settings.HasRows(SettingsPages.ViewsRunLines) && Host.FeatureShown(ForestOverlay.Data.Feature.Timing),
-                 rp = Ctx.Settings.HasRows(SettingsPages.ViewsReplay) && Host.FeaturesShown(FeatureSet.Replays);
+            bool rl = RunLinesOn(), rp = ReplayOn();
             _page = ViewsPages.Resolve(_page, rl, rp);
             if (!ViewsPages.RowShown(rl, rp)) return false;
             float x = 0f;

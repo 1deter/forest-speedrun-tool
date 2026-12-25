@@ -44,6 +44,14 @@ namespace ForestOverlay.Data
         private float _offset, _clipH;
         // each column's first band (its x) and the band stuck at its top (-1 none)
         private int[] _colBand = new int[4], _colStuck = new int[4];
+        // a column whose top shows its group's last rows only, the band too big to stick over them: drawn
+        // this much lower with the band in the room above (LiftLoneRows; Settings KEYS, test plan 2026-12-25)
+        private float[] _colShift = new float[4];
+        private bool[] _lifted = new bool[8];
+
+        /// A group's last rows at a column's top get their band over them: the column is drawn Shift(x)
+        /// lower, while it has the room below or more steps follow (the row pushed off comes back on the next).
+        public bool LiftLoneRows;
         // what each stuck band covers at the top of the view: its height, to the next row's top (T-0887)
         private float[] _cover = new float[8];
         private int _colN;
@@ -161,6 +169,7 @@ namespace ForestOverlay.Data
             if (total > view + Eps && view > 0f) Split(total, view, pitch > 0f ? pitch : StandardRow);
             if (_bands.Length < _recBandN) Array.Resize(ref _bands, Math.Max(_bands.Length * 2, _recBandN));
             if (_cover.Length < _bands.Length) Array.Resize(ref _cover, _bands.Length);
+            if (_lifted.Length < _bands.Length) Array.Resize(ref _lifted, _bands.Length);
             for (int i = 0; i < _recBandN; i++) _bands[i] = _recBands[i];
             _bandN = _recBandN;
             Total = total;
@@ -171,6 +180,7 @@ namespace ForestOverlay.Data
                 int c = Math.Max(_colBand.Length * 2, _bandN);
                 Array.Resize(ref _colBand, c);
                 Array.Resize(ref _colStuck, c);
+                Array.Resize(ref _colShift, c);
             }
             _colN = 0;
             for (int i = 0; i < _bandN; i++)
@@ -220,7 +230,7 @@ namespace ForestOverlay.Data
             {
                 _offset = 0f;
                 _clipH = View;
-                for (int c = 0; c < _colN; c++) _colStuck[c] = -1;
+                for (int c = 0; c < _colN; c++) { _colStuck[c] = -1; _colShift[c] = 0f; }
                 return;
             }
             int f = Clamp(_first);
@@ -236,17 +246,33 @@ namespace ForestOverlay.Data
             for (int c = 0; c < _colN; c++)
             {
                 float x = _bands[_colBand[c]].X;
-                int found = -1;
+                int found = -1, lone = -1;
+                float bottom = 0f;
                 for (int i = 0; i < _bandN; i++)
                 {
                     BandRec b = _bands[i];
                     if (Math.Abs(b.X - x) > Eps) continue;
+                    _lifted[i] = false;
+                    if (b.End < float.MaxValue && b.End > bottom) bottom = b.End;
                     if (b.Top >= off - Eps) continue;
+                    if (b.End > off + Eps && b.End < float.MaxValue) lone = i;   // some of its group is still in view
                     // the band covers its height, on to the next row's top, so no half row shows under it
                     float cover = CoverAt(off, b.H, b.Gap);
                     // it sticks while more than that is left of its group: its last row is not hidden under
                     // it and it never stands over the next band (T-0887)
                     if (b.End > off + cover + Eps) { found = i; _cover[i] = cover; }
+                }
+                _colShift[c] = 0f;
+                if (found < 0 && lone >= 0 && LiftLoneRows)
+                {
+                    float h = _bands[lone].H;
+                    if (bottom - off + h <= _clipH + Eps || f < MaxFirst)
+                    {
+                        found = lone;
+                        _cover[lone] = h;
+                        _lifted[lone] = true;
+                        _colShift[c] = h;
+                    }
                 }
                 _colStuck[c] = found;
             }
@@ -320,6 +346,13 @@ namespace ForestOverlay.Data
         {
             int was = Clamp(First);
             First = Clamp(was + rows);
+            // one column lifted shows what the step before showed (its band over the last row, T-2559):
+            // the wheel goes on past it, so no notch draws the same rows twice
+            if (rows != 0 && _colN == 1 && _colShift[0] > 0f)
+            {
+                int on = Clamp(First + (rows > 0 ? 1 : -1));
+                if (on != First) First = on;
+            }
             return First != was;
         }
 
@@ -332,7 +365,11 @@ namespace ForestOverlay.Data
         {
             float off = Offset;
             bool shown = top >= off - Eps && top + h <= off + ClipH + Eps;
-            if (shown && !float.IsNaN(x) && Covered(x, top - off, h)) shown = false;
+            if (shown && !float.IsNaN(x))
+            {
+                float sh = Shift(x);
+                if (top + sh + h > off + ClipH + Eps || Covered(x, top - off + sh, h)) shown = false;
+            }
             if (shown) return;
             float want = top - (float)Math.Floor(View * 0.4f);
             int f = 0;
@@ -394,13 +431,37 @@ namespace ForestOverlay.Data
             return -1;
         }
 
+        // The stuck band whose width holds `x` (a row's x inside its band's padding, I-1525); -1 none.
+        private int StuckOver(float x)
+        {
+            if (!Scrolls) return -1;
+            for (int c = 0; c < _colN; c++)
+            {
+                int s = _colStuck[c];
+                if (s < 0) continue;
+                BandRec b = _bands[s];
+                if (x >= b.X - Eps && x < b.X + b.W - Eps) return s;
+            }
+            return -1;
+        }
+
         /// The columns with a band (each column's stuck band: ColumnStuck).
         public int ColumnCount { get { return Scrolls ? _colN : 0; } }
         public int ColumnStuck(int column) { return _colStuck[column]; }
 
+        /// How much lower the column at `x` is drawn now (LiftLoneRows), 0 mostly.
+        public float Shift(float x)
+        {
+            if (!Scrolls) return 0f;
+            for (int c = 0; c < _colN; c++)
+                if (Math.Abs(_bands[_colBand[c]].X - x) <= Eps) return _colShift[c];
+            return 0f;
+        }
+
         /// A stuck band's top in the view: 0 (a band sticks only while more than its cover is left of its group).
         public float StuckY(int band)
         {
+            if (_lifted[band]) return 0f;   // in the room its column was moved down for
             BandRec b = _bands[band];
             return Math.Min(0f, b.End - Offset - b.H);
         }
@@ -413,7 +474,7 @@ namespace ForestOverlay.Data
         /// Whether a row of the column at `x` (view top, height) is under that column's stuck band.
         public bool Covered(float x, float viewTop, float h)
         {
-            int s = Stuck(x);
+            int s = StuckOver(x);
             if (s < 0) return false;
             float by = StuckY(s), bb = by + Cover(s);
             return viewTop < bb - Eps && viewTop + h > by + Eps;

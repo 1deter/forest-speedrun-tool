@@ -178,5 +178,28 @@ namespace ForestOverlay.Tests
             float px = UiScale.WindowPx(33.3f, k);
             Assert.Equal(px, UiScale.WindowPx(px / k, k));
         }
+
+        // the fullscreen menu's BACK key at 1366x768 (K 0.96): 11 drew 10 px, under ux check 50's 11 (tester 2026-12-25)
+        [Fact]
+        public void A_key_hint_keeps_11_px_on_the_screen()
+        {
+            Assert.Equal(10, UiScale.WindowFontPx(11, 768f / 800f));
+            int s = UiScale.AtLeastPx(11, 768f / 800f, 11);
+            Assert.Equal(12, s);
+            Assert.Equal(11, UiScale.WindowFontPx(s, 768f / 800f));
+            Assert.Equal(11, UiScale.AtLeastPx(11, 1f, 11));
+            Assert.Equal(11, UiScale.AtLeastPx(11, 1.35f, 11));
+            // MenuRows.CapPx: the kit's caps (CapSize 9, KeyCap's 10) at 768 and 1080
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(9, 768f / 800f, 11), 768f / 800f));
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(10, 768f / 800f, 11), 768f / 800f));
+            Assert.Equal(9, UiScale.AtLeastPx(9, 1.35f, 11));    // 12 px at 1080: unchanged
+            Assert.Equal(10, UiScale.AtLeastPx(10, 1.35f, 11));
+            // the windowed menu's K (UiScale.WindowFactor): 1 at 768, 1080/768 at 1080
+            float w768 = UiScale.WindowFactor(768), w1080 = UiScale.WindowFactor(1080);
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(9, w768, 11), w768));
+            Assert.Equal(11, UiScale.WindowFontPx(UiScale.AtLeastPx(10, w768, 11), w768));
+            Assert.Equal(9, UiScale.AtLeastPx(9, w1080, 11));    // 12 px: unchanged
+            Assert.Equal(10, UiScale.AtLeastPx(10, w1080, 11));
+        }
     }
 }
