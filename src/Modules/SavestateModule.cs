@@ -986,7 +986,9 @@ namespace ForestOverlay.Modules
         public void RestoreOwn(SavestateFile f, Action<string> done)
         {
             RestoreGarbage.Begin();
-            RestoreFile(f.Copy(), false, done);
+            SavestateFile own = f.Copy();
+            own.OwnGame = true;
+            RestoreFile(own, false, done);
         }
 
         /// By file name without the extension, case-insensitive.
@@ -1246,6 +1248,8 @@ namespace ForestOverlay.Modules
                 // which the rebuild threw away 1.5 s on (T-1046).
                 bool familiesNow = PerfPatches.RestoreLessLateWork && r.Ok && RespawnEnemies && SurfaceFamilies(file) &&
                                    _enemies.CannotRebuild() == null;
+                // Before the surface state is sent: that starts a setup of its own (T-2518).
+                if (r.Ok && RespawnEnemies && savedInCave == 0) SetupHold.DropWaiting();
                 if (familiesNow) SetupHold.Arm();
                 if (r.Ok && Ctx.Player.Found)
                 {
@@ -1282,7 +1286,7 @@ namespace ForestOverlay.Modules
                 // (AfterInPlace): the game's setup would despawn every cave
                 // cannibal and respawn them seconds later (author: the
                 // armsy popped back in).
-                bool caveFamilies = r.Ok && file != null && file.InCave && file.Families != null && file.Families.Count > 0;
+                bool caveFamilies = r.Ok && CaveFamilies(file);
                 string enemyNote = !(r.Ok && RespawnEnemies) ? ""
                                  : caveFamilies ? "enemies: cave capture - the live ones kept"
                                  : familiesNow ? "enemies: the captured families next (the game's own setup held)"
@@ -1804,12 +1808,16 @@ namespace ForestOverlay.Modules
                 Ctx.Runner.StartCoroutine(_enemies.Rebuild(file.Families, file.Enemies ?? new List<string>(),
                                                            delegate(string note) { rebuilt = note; }, stale));
             }
-            if (enemies && file != null && file.InCave && file.Families != null && file.Families.Count > 0)
+            if (enemies && CaveFamilies(file))
             {
                 // The restore's InACave starts updateCaveSpawns, which
                 // enables the spawners over the next fixed updates.
                 yield return new WaitForSecondsRealtime(0.1f);
-                yield return Ctx.Runner.StartCoroutine(_enemies.RestoreCave(file.Families, file.Enemies ?? new List<string>(), 3f,
+                if (stale()) yield break;
+                yield return Ctx.Runner.StartCoroutine(SetupFirst(stale));
+                if (stale()) yield break;
+                if (file.OwnGame) Ctx.Runner.StartCoroutine(Placing(OwnSurface(file, stale)));
+                yield return Ctx.Runner.StartCoroutine(_enemies.RestoreCave(file.Families ?? new List<string>(), file.Enemies ?? new List<string>(), 3f,
                                                                             delegate(string note) { cave = note; }, stale));
                 if (stale()) yield break;
             }
@@ -1869,6 +1877,54 @@ namespace ForestOverlay.Modules
             string positions = file != null && file.Enemies != null ? _enemies.RestoreByType(file.Enemies) : "";
             Ctx.Log.LogInfo("Savestate after restoring " + what + " in place: " + plane + " | " + check +
                             (positions.Length > 0 ? " | " + positions : "") + Since(garbage) + ".");
+        }
+
+        /// A cave state whose cannibals are put back one by one, no setup run. The player's own game after a
+        /// replay also with none alive in it: the start's surface families have to go (OwnSurface).
+        private static bool CaveFamilies(SavestateFile f)
+        {
+            return f != null && f.InCave && (f.OwnGame || (f.Families != null && f.Families.Count > 0));
+        }
+
+        /// A cave start's family setup that still waits would send the cannibals put back here away seconds
+        /// later (T-2518). It has to run once in a new world (it switches the cave spawners), so it runs first.
+        private IEnumerator SetupFirst(Func<bool> stale)
+        {
+            float from = Time.realtimeSinceStartup;
+            _setups.Clear();
+            SetupHold.Waiting(_setups);
+            if (_setups.Count == 0) yield break;
+            // One that spawns while the setup sends the others away would keep it waiting.
+            while (_enemies.SwitchingCavesOn() && Time.realtimeSinceStartup - from < 0.5f)
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
+            for (int i = 0; i < _setups.Count; i++) _setups[i].Hurry();
+            bool all = false;
+            while (!all && Time.realtimeSinceStartup - from < 5f)
+            {
+                yield return null;
+                if (stale()) yield break;
+                all = true;
+                for (int i = 0; i < _setups.Count; i++) if (!_setups[i].Done) all = false;
+            }
+            Ctx.Log.LogInfo("Savestate: the family setup that still waited in the cave ran first, " +
+                            (Time.realtimeSinceStartup - from).ToString("0.0") + " s" + (all ? "" : ", not finished") + ".");
+        }
+
+        private readonly List<SetupWait> _setups = new List<SetupWait>();
+
+        private IEnumerator OwnSurface(SavestateFile f, Func<bool> stale)
+        {
+            bool theirs = EnemyKeeper.AnySurface(f.Families) && _bridge.SurfaceStillKept;
+            _bridge.SurfaceKeptInCave(false);   // out of the cave from here on: the game starts new families
+            string note = null;
+            yield return Ctx.Runner.StartCoroutine(_enemies.SurfaceFamiliesInCave(
+                theirs ? f.Families : new List<string>(), f.Enemies ?? new List<string>(), Ctx.Bridge.IsInCaves,
+                delegate { _bridge.SurfaceKeptInCave(true); }, delegate(string n) { note = n; }, stale));
+            if (stale()) yield break;
+            Ctx.Log.LogInfo("Savestate: the player's own game in a cave - " + note + ".");
         }
 
         internal static bool SurfaceFamilies(SavestateFile f)

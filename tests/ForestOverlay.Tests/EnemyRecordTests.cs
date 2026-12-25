@@ -177,5 +177,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, m[0]);
             Assert.Equal(-1, m[1]);
         }
+
+        [Theory]
+        [InlineData("allCaveSpawns", true)]
+        [InlineData("allPaleSpawns+allCaveSpawns", true)]
+        [InlineData("allSkinnySpawns", false)]
+        [InlineData("", false)]
+        public void AFamilyIsACavesByItsList(string list, bool cave)
+        {
+            FamilyRecord f = new FamilyRecord();
+            f.List = list;
+            Assert.Equal(cave, f.InCave);
+        }
     }
 }

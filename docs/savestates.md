@@ -751,6 +751,14 @@ scenes that loaded, and a removal pass runs only when some came on.
   load the game counts the room anew (`FixMaxAmountBonuses`), over whatever was
   put back meanwhile: 12 rocks were 10 again. `LoadStep.BagReplaced` marks that
   step, and the bag is kept through it.
+- **A family setup still waiting in a cave (T-2518).** Asked for in a cave, the
+  game's setup waits 3 s of game time first and then sends every cannibal away,
+  also the ones a restore begun meanwhile has put back. `SetupHold.DropWaiting`
+  (a surface state: before the surface message, its own setup follows);
+  `SavestateModule.SetupFirst` (a cave state: the setup goes on at once and the
+  captured ones are placed after it, as a new world needs it once for its cave
+  spawners). For the player's own cave game after a replay
+  `EnemyKeeper.SurfaceFamiliesInCave` clears the start's surface families.
 - **Weapon pieces and armour of before the load go (T-2511).** That late step
   adds every feather, tooth and glass again and never clears first, so each
   Quick load laid a set over the last; `Game/WeaponPieces` keeps the newest.
