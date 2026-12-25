@@ -16,3 +16,8 @@
 
 **Round 18, steps 6 and 9 again** after the mend: all pass, the replay starts. Confirmed: T-0981.
 
+**Round 20, all but --alone** 38 pass, 13 FAIL, 7 NOT READ; nothing closed (T-1441, T-1442). By fault, log parts in result.txt's log:
+- the script's, mended but NOT played again: 1bf, 1dc, 1ee (God mode asked of the module 'deaths', it is in 'deathtools': 'no field or property GodMode'); 1ed (it answers 'GOD MODE ON', the script wanted 'GOD ON'); 1ba, 1cb, 1cc (tests/rounds/line.py get() took an empty text for no answer).
+- the script's, still to mend: 1d, 1f, 1h, 1j, 1r, 1z (the prompt > over the text, the grey completion and the long scrolled text judged by their boxes; the pictures are clean); 1cd (the log answers MOVED TO 650.00 115.15 -693.00 = 20 m up, the place is read 1.5 s later while he falls); 2bh (COMMANDS is not on the first screen of KEYS, the page has to be scrolled; whether it stands further down was not seen); 2da (the free key: no F1 to F12 is free, the list begins at F13).
+- the tool's, small: 1t, 1v, 1w, 1x, 1z: ENTER and SHIFT + ENTER at the line's foot are 10.7 px at 1024x768, the limit is 11 (the same size as round 19's 3-35).
+

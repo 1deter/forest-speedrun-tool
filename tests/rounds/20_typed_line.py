@@ -91,7 +91,7 @@ def switches(r):
     s = l.state(r)
     r.read("`noc`: the grey rest", "lip", s["ghost"], lambda v: v == "lip")
     l.close(r)
-    flags = {"noclip": (VIEWS, "NoclipOn"), "freecam": (VIEWS, "_freeCamOn"), "fullbright": (VIEWS, "_brightOn"), "god": ("deaths", "GodMode"),
+    flags = {"noclip": (VIEWS, "NoclipOn"), "freecam": (VIEWS, "_freeCamOn"), "fullbright": (VIEWS, "_brightOn"), "god": ("deathtools", "GodMode"),
              "show colliders": (VIEWS, "_draw.ShowColliders"), "show triggers": (VIEWS, "_draw.ShowTriggers")}
     r.option("game.godmode", "off")
     for text, (module, field) in flags.items():
@@ -141,7 +141,7 @@ def settings(r):
     r.read("`set `: settings in the list, those there twice", "over 40, none", [len(names), twice], lambda v: v[0] > 40 and v[1] == [])
     r.option("game.godmode", "off")
     l.answers(r, ("set god mode on", "GOD MODE OFF > ON"))
-    r.read("God mode after it", "True", get(r, "deaths", "GodMode"), lambda v: v == "True")
+    r.read("God mode after it", "True", get(r, "deathtools", "GodMode"), lambda v: v == "True")
     r.option("edit.timer.backdrop", 40)
     s = l.shows(r, "set timer backdrop ")
     r.read("`set timer backdrop `: what stands at the right", "NOW 40%, 0 to 100", s["right"], lambda v: "NOW 40%" in v and "0 to 100" in v)
@@ -171,14 +171,14 @@ def opens(r):
     r.look("`open edit hud`: Edit HUD", r.shot("open-edit-hud"))
     r.g.run("tab close", "wait 0.5")
     r.option("game.godmode", "off")
-    l.answers(r, ("set timer backdrop 50; god on", "GOD ON"))
+    l.answers(r, ("set timer backdrop 50; god on", "GOD MODE ON"))
     for text in ("open settings; god off", "goto ~ ~1 ~; god on"):
         for start in ("the game", "the open menu"):
             r.option("game.godmode", "on" if "off" in text else "off")
             r.g.run("tab close", "wait 0.4", *(["tab practice", "wait 0.5"] if start == "the open menu" else []))
             l.do(r, text, wait=0.8)
-            want = "GOD OFF" if "off" in text else "GOD ON"
-            r.read("`%s` from %s: God mode, the notices" % (text, start), "%s in a notice and so" % want, [get(r, "deaths", "GodMode"), r.shared("files").notices(r)],
+            want = "GOD MODE OFF" if "off" in text else "GOD MODE ON"
+            r.read("`%s` from %s: God mode, the notices" % (text, start), "%s in a notice and so" % want, [get(r, "deathtools", "GodMode"), r.shared("files").notices(r)],
                    lambda v, want=want: v[0] == str(want.endswith("ON")) and any(want.split()[0] in n for n in v[1]))
     r.g.run("tab close", "wait 0.4")
     r.read("`god on; nosuch 5; god off`: the answer", "refused before any of it runs", l.do(r, "god on; nosuch 5; god off"), lambda v: v.startswith("not run") and "nosuch" in v)
@@ -426,7 +426,7 @@ def bound_keys(r):
     l.do(r, "bind shift+%s set god mode on; open views" % name)
     window = lambda: get(r, "mainwindow", "PanelOpen")
     key(r, code, wait=1)
-    r.read("%s pressed: the menu, God mode" % name, "open, False", [window(), get(r, "deaths", "GodMode")], lambda v: v == ["True", "False"])
+    r.read("%s pressed: the menu, God mode" % name, "open, False", [window(), get(r, "deathtools", "GodMode")], lambda v: v == ["True", "False"])
     r.shot("key-alone")
     r.g.run("tab close", "tab practice", "wait 0.6")
     shown = r.shot("key-over-before")
@@ -439,7 +439,7 @@ def bound_keys(r):
     r.real("key", 0, code, 0.1)
     hold.join()
     r.g.run("wait 1")
-    r.read("SHIFT + %s: the menu, God mode" % name, "open, True", [window(), get(r, "deaths", "GodMode")], lambda v: v == ["True", "True"])
+    r.read("SHIFT + %s: the menu, God mode" % name, "open, True", [window(), get(r, "deathtools", "GodMode")], lambda v: v == ["True", "True"])
     r.look("%s: Settings; with SHIFT: Views" % name, "key-alone", r.shot("key-shift"))
     r.g.run("tab close", "wait 0.5")
     sid = "e2e-r20-run"

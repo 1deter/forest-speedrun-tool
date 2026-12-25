@@ -1,0 +1,83 @@
+round 20, The typed line: basics, help, bind, alias: 10 step(s)
+starting the round's local website ...
+starting the game, loading slot 5 ...
+pass     1a   `` at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   `` at 1920x1080, then its mock: 0 of 16 shared texts in place, 8 only in the mock, 17 only on the page (line-empty-1920.txt); since the mock: the first commands differ: the mock's names are examples | picture line-empty-1920, line-empty-1920-mock
+pass     1c   `` at 1920x1080: middle of the line, in 1080-high units | want the screen's middle | read 960
+FAIL     1d   `noc` at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: > / noc', 'a line through lip']
+look     1e   `noc` at 1920x1080, then its mock: 0 of 17 shared texts in place, 0 only in the mock, 1 only on the page (line-half-1920.txt) | picture line-half-1920, line-half-1920-mock
+FAIL     1f   `noclipp` at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: > / noclipp']
+look     1g   `noclipp` at 1920x1080, then its mock: 0 of 6 shared texts in place, 0 only in the mock, 1 only on the page (line-wrong-1920.txt) | picture line-wrong-1920, line-wrong-1920-mock
+FAIL     1h   `set ` at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: > / set ']
+look     1i   `set ` at 1920x1080, then its mock: 0 of 14 shared texts in place, 8 only in the mock, 15 only on the page (line-list-1920.txt); since the mock: the settings are the game's own, the mock's are examples | picture line-list-1920, line-list-1920-mock
+FAIL     1j   `bind F9 open settings ke...` at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read ['cut: bind F9 open settings keys; open sett... (1164 px)', 'over each other: > / bind F9 open settings keys; open sett...']
+look     1k   `bind F9 open settings ke...` at 1920x1080: the end of the text and the caret in the box, nothing past its edge, sharp letters | picture line-long-1920
+pass     1l   `` at 2560x1440: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     1m   `` at 2560x1440: middle of the line, in 1080-high units | want the screen's middle | read 960
+pass     1n   `noc` at 2560x1440: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     1o   `noclipp` at 2560x1440: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     1p   `set ` at 2560x1440: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1q   `set ` at 2560x1440: n ABOVE and n MORE round the list, sharp letters | picture line-list-2560
+FAIL     1r   `bind F9 open settings ke...` at 2560x1440: texts cut, over each other, struck through, key hints under 11 px | want none | read ['cut: bind F9 open settings keys; open sett... (1578 px)']
+look     1s   `bind F9 open settings ke...` at 2560x1440: the end of the text and the caret in the box, nothing past its edge, sharp letters | picture line-long-2560
+FAIL     1t   `` at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ENTER (10.7 px)', 'too small a key hint: SHIFT + ENTER (10.7 px)', 'and 1 more, see its .txt']
+pass     1u   `` at 1024x768: middle of the line, in 1080-high units | want the screen's middle | read 720
+FAIL     1v   `noc` at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ENTER (10.7 px)', 'too small a key hint: SHIFT + ENTER (10.7 px)', 'and 1 more, see its .txt']
+FAIL     1w   `noclipp` at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ENTER (10.7 px)', 'too small a key hint: SHIFT + ENTER (10.7 px)']
+FAIL     1x   `set ` at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ENTER (10.7 px)', 'too small a key hint: SHIFT + ENTER (10.7 px)', 'and 1 more, see its .txt']
+look     1y   `set ` at 1024x768: n ABOVE and n MORE round the list, sharp letters; 7 other small texts, see its .txt | picture line-list-1024
+FAIL     1z   `bind F9 open settings ke...` at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['cut: bind F9 open settings keys; open sett... (799 px)', 'too small a key hint: ENTER (10.7 px)', 'and 2 more, see its .txt']
+look     1-27 `bind F9 open settings ke...` at 1024x768: the end of the text and the caret in the box, nothing past its edge, sharp letters; 5 other small texts, see its .txt | picture line-long-1024
+FAIL     1ba  open over the game: the text, time's speed (it goes on) | want empty, 1 | read ['', '1']
+pass     1bb  `noc`: the grey rest | want lip | read lip
+pass     1bc  `noclip on`, `off`, bare, bare again: is it on after each | want True, False, True, False | read ['True', 'False', 'True', 'False']
+pass     1bd  `freecam on`, `off`, bare, bare again: is it on after each | want True, False, True, False | read ['True', 'False', 'True', 'False']
+pass     1be  `fullbright on`, `off`, bare, bare again: is it on after each | want True, False, True, False | read ['True', 'False', 'True', 'False']
+NOT READ 1bf  half words, switches | read stopped: `get BepInEx_Manager OverlayPlugin._host._modules[deaths].GodMode`: no field or property 'GodMode' on ForestOverlay.Modules.DeathReloadModule
+pass     1ca  `spot `: the test spot in the list | want there | read ['e2e-r20-spot']
+NOT READ 1cb  `spot e2e-r20-spot` from 9 m away: metres from it before, after | want about 9, under 1 | read nothing came back
+NOT READ 1cc  `restart` from 9 m away: metres from the spot | want under 1 | read nothing came back
+FAIL     1cd  `goto ~ ~20 ~`: metres to the side, up | want 0, about 20 | read [0.0, 11.1]
+pass     1ce  `goto cave 4`: metres from it, is he in a cave for the game | want under 3; False, it is the crash site over the cave | read [0.1, 'False']
+pass     1cf  `goto 650 96 -693`: metres from it, is he in a cave for the game | want under 3, False | read [0.0, 'False']
+pass     1cg  `goto 5 6`: may ENTER go there | want False | read False
+by hand  1ch  `goto` with a place inside a cave and from there one on the surface (T-1441.md 8): cave light, sound and ground right after each
+pass     1da  `set `: settings in the list, those there twice | want over 40, none | read [63, []]
+pass     1db  `set god mode on` | want GOD MODE OFF > ON | read GOD MODE OFF > ON
+NOT READ 1dc  set | read stopped: `get BepInEx_Manager OverlayPlugin._host._modules[deaths].GodMode`: no field or property 'GodMode' on ForestOverlay.Modules.DeathReloadModule
+pass     1ea  `open settings`: is the menu open, the line, the game's own menu | want True, False | read ['True', 'False']
+look     1eb  `open settings` from the game: the Settings tab | picture open-settings
+look     1ec  `open edit hud`: Edit HUD | picture open-edit-hud
+FAIL     1ed  `set timer backdrop 50; god on` | want GOD ON | read TIMER BACKDROP 80% > 50% · GOD MODE ON
+NOT READ 1ee  open, several commands on one line | read stopped: `get BepInEx_Manager OverlayPlugin._host._modules[deaths].GodMode`: no field or property 'GodMode' on ForestOverlay.Modules.DeathReloadModule
+pass     1fa  Views on, off, on again: which of noclip, freecam, fullbright, show are commands | want all, none, all | read [['noclip', 'freecam', 'fullbright', 'show'], [], ['noclip', 'freecam', 'fullbright', 'show']]
+pass     1fb  Game on, off, on again: which of god are commands | want all, none, all | read [['god'], [], ['god']]
+pass     2a   `help`: rows, of eleven commands those not in it | want over 40, none | read [196, []]
+pass     2b   the wheel, four notches: the first row now | want 12 | read 12
+look     2c   help: 14 rows, then scrolled by the wheel | picture help, help-down
+pass     2d   `?`: rows, of eleven commands those not in it | want over 40, none | read [196, []]
+look     2e   `help set`: its words, what each takes, its examples | picture help-set
+pass     2f   ENTER on its first example: the answer | want TIMER BACKDROP 40% > 80% | read TIMER BACKDROP 40% > 80%
+pass     2ba  `bind `: the first keys offered; of F2, W, E, Esc and / those offered | want F keys, none | read [['F1', 'F13', 'F14'], []]
+pass     2bb  `bind w ...`: wrong words, why | want 1 or more, game key | read [1, 'W is a game key']
+pass     2bc  `bind f2 ...`: wrong words, why | want 1 or more, F2 has | read [1, 'F2 has Open Forest Overlay']
+pass     2bd  `bind esc ...`: wrong words, why | want 1 or more, cannot be bound | read [1, 'Esc cannot be bound']
+pass     2be  `bind F1 open settings` | want F1 BOUND, open settings | read F1 BOUND, open settings
+pass     2bf  `bind shift+F1 set god mode on; open views` | want F1 BOUND, set god mode on; open views | read SHIFT + F1 BOUND, set god mode on; open views
+pass     2bg  commands.txt: its bind lines | want both | read ['bind F1 open settings', 'bind "LeftShift + F1" set god mode on; open views']
+NOT READ 2bh  bind and unbind | read stopped: Settings, Keys with two lines on keys at 1920x1080 does not show COMMANDS: another page is open
+pass     2ca  `alias zzmenu open settings` | want NEW COMMAND ZZMENU, open settings | read NEW COMMAND ZZMENU, open settings
+pass     2cb  `alias zzmenu open views` | want COMMAND ZZMENU CHANGED, open views | read COMMAND ZZMENU CHANGED, open views
+pass     2cc  `zzm`: the row and its line | want zzmenu, open views | read [('zzmenu', 'open views'), ('spot zzm', '')]
+look     2cd  `zzmenu`: the Views tab | picture alias
+pass     2ce  `alias open help`: wrong words, why | want 1 or more, open is taken | read [1, 'open is taken']
+pass     2cf  `alias 2x help`: wrong words, why | want 1 or more, Letters and digits | read [1, 'Letters and digits, one word']
+pass     2cg  `zzhelp`, a name for help: is the line open, its rows | want True, over 40 | read ['True', 198]
+NOT READ 2da  names and keys over a restart | read stopped: `bind ` offers no F key: ['F13', 'F14', 'F15', 'Clear', 'Pause', "'", ',', '-']
+
+round 20 at v0.24.513: 38 pass, 13 FAIL, 14 look, 7 NOT READ, 1 by hand
+open     T-1441: 1d FAIL, 1f FAIL, 1h FAIL, 1j FAIL, 1r FAIL, 1t FAIL, 1v FAIL, 1w FAIL, 1x FAIL, 1z FAIL, 1ba FAIL, 1bf NOT READ, 1cb NOT READ, 1cc NOT READ, 1cd FAIL, 1dc NOT READ, 1ed FAIL, 1ee NOT READ, 2da NOT READ, step 1k not played (--alone), step 1m not played (--alone), this round never shows a name in quotes (the bridge drops them; played by hand on 2026-12-23), step 15's old key on Search, step 16's run file (round 1), hitches (18)
+open     T-1442: 2bh NOT READ, 2da NOT READ, step 2k not played (--alone), this round never shows a dropdown's filter line in step 5, the run file in 5 and 12 (round 1), the practice line on a key still there after the run file was used (12)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round20-20261225-111236\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round20-20261225-111236\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round20-20261225-111236\log.txt
+still to play, no other game open: python scripts/play-round.py 20 --alone (1k, 1m, 2k)
