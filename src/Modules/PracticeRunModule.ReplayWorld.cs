@@ -167,8 +167,7 @@ namespace ForestOverlay.Modules
             // Still getting the last one's hands and bag: what was given back then is his game (no capture is taken now).
             _own = !atTitle && OwnLastStands && (BagReturningNow() || LoadStep.StepRunning) ? _ownLast : null;
             _ownLast = null;
-            // The game of the replay before this one is still on its way: its lamp comes after it.
-            _lampBefore = GameConsole.LampOn() || (_own != null && _lampBefore);
+            _lampBefore = GameConsole.LampOn();
             DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
             _fromTitle = atTitle;
@@ -545,6 +544,7 @@ namespace ForestOverlay.Modules
                         string now = _practice.HandsBack(hands, bag, logs);
                         Ctx.Log.LogInfo("Replay camera: the bag from WATCH back where they stand" + (now.Length > 0 ? " - " + now : "") + ".");
                     }
+                    LampBack();
                 }
                 Ctx.Log.LogInfo("Replay camera: stats as before - " + keep.RestoreStats() + ".");
             }
@@ -596,14 +596,20 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
-            // The start's load took it, and their own game's did if one came back (T-2517).
-            GameConsoleModule console = _lampBefore ? Host.Find<GameConsoleModule>() : null;
-            _lampBefore = false;
-            if (console != null) console.LampAgain();
+            LampBack();
             if (!arm) { _armedBefore = null; _spotBefore = null; return; }
             ArmAgain();
             ShowSpotAgain();
             PrimeAgain();
+        }
+
+        /// The `cavelight` lamp from WATCH, wherever the watcher's bag comes back: the start's load took it,
+        /// and their own game's load did too if one came back (T-2517).
+        private void LampBack()
+        {
+            GameConsoleModule console = _lampBefore ? Host.Find<GameConsoleModule>() : null;
+            _lampBefore = false;
+            if (console != null) console.LampAgain();
         }
 
         /// The two steps of giving the watcher's bag back around HandsBack (null when no items were
@@ -761,6 +767,7 @@ namespace ForestOverlay.Modules
             DropHeldBag();
             if (_practice.StartsNotRestored == _heldFailures) return;
             if (!Ctx.Player.Found || PlayerRef.AtTitleScreen || Ctx.Run.Active) return;
+            LampBack();
             if (items == null && hands == null) return;
             Func<bool, string> bag;
             Func<string> logs;
