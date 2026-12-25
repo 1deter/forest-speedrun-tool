@@ -26,3 +26,15 @@ nothing failed. Every one of the 19 FAIL lines is at 768 lines high and has one 
   command worked right after.
 
 No task closed: the narrow size fails on each.
+
+### 52: right but 1b, 1pb
+
+Every journey of the suite passes, with the run file alone and with both files. T-0565, T-0566, T-0567, T-0660, T-0693,
+T-0731, T-0733 and T-1023 confirmed.
+- 1b, 1pb not read: script fault. The step looked for "Profile: Race", but the profile is a setting and the log says
+  "Profile: Practice" with either file. Read by hand from the logs of two starts: 23 modules and 203 patched methods with
+  the run file alone, 39 and 261 with both. The script takes either name now; still to be played: `52 --only 1 1p`.
+- T-0471 stays open: it is about that setting on Race, which no step switches on.
+- T-0564 and T-1044 wait for 1pb, T-0732 for DrawNewGameStart, T-1416 for a replay with cannibals.
+- By eye, 4b: only the PRACTICE tab shows the long message, on two whole lines at the bottom. The other six show none.
+- "git status changed during the suite" was my own commit of round 53.
