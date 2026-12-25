@@ -2,18 +2,17 @@
 15), each offered one once. The world they leave is thrown away: the step ends with a new start of the game, and the game's
 own settings in the registry come back with it. Played by scripts/play-round.py."""
 import csv
-import json
 import os
 import re
 
 import e2e
+import unity_prefs
 
 NAME = "The typed line: the game's own commands"
 FILES = "both"
 SITE = {}
 TABLE = e2e.ROOT / "tasks" / "notes" / "console-commands-2026-12-22.tsv"
 DAY = "static:TheForestAtmosphere"
-KEPT = e2e.CONFIG.parent / "forest-registry-before-round22.json"   # stays on the PC, gone once written back
 MADE_UP = "zz-no-such-thing"
 BATCH = 8
 # Never sent past the first Enter, or not at all: they empty saves, settings and Steam's own counts.
@@ -100,36 +99,16 @@ def play(r, texts):
 
 
 def registry(r):
-    """The game's own settings in the registry, kept in a file until they are written back: a play that was cut off leaves
-    the file, and the next one puts those back, not what the cut-off play left. What it gives back writes them."""
+    """Keeps the game's own settings; gives back what writes them back (scripts/unity_prefs.py)."""
     if os.name != "nt":
         return lambda: None
-    import winreg
     path = "Software\\%s\\%s" % tuple(r.g.get("static:UnityEngine.Application", n).strip('"') for n in ("companyName", "productName"))
     try:
-        if not KEPT.exists():
-            now = {}
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k:
-                for i in range(winreg.QueryInfoKey(k)[1]):
-                    name, value, kind = winreg.EnumValue(k, i)
-                    now[name] = [value.hex() if isinstance(value, bytes) else value, kind, isinstance(value, bytes)]
-            part = KEPT.with_suffix(".part")
-            part.write_text(json.dumps(now), encoding="utf-8")
-            os.replace(str(part), str(KEPT))
-        kept = {n: (bytes.fromhex(v) if raw else v, kind) for n, (v, kind, raw) in json.loads(KEPT.read_text(encoding="utf-8")).items()}
-    except (OSError, ValueError, TypeError) as e:
+        back, said = unity_prefs.keep(path)
+    except OSError as e:
         return r.stop("the game's settings in the registry could not be kept (%s): its commands may change them, so none is played" % e)
-    if not kept:
-        return r.stop("the registry holds no settings of the game at the place looked at: none of its commands is played")
-
-    def back():
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path, 0, winreg.KEY_READ | winreg.KEY_WRITE) as k:
-            for name in [winreg.EnumValue(k, i)[0] for i in range(winreg.QueryInfoKey(k)[1])]:
-                if name not in kept:
-                    winreg.DeleteValue(k, name)
-            for name, (value, kind) in kept.items():
-                winreg.SetValueEx(k, name, 0, kind, value)
-        KEPT.unlink()
+    if said:
+        print(said, flush=True)
     return back
 
 
@@ -164,15 +143,16 @@ def every(r):
         r.read("%d lines of %d of the game's commands: those with no answer in the log" % (len(done), len(names)), "none", [t for t, d, _, _ in done if d is None], lambda v: v == [] and len(done) > 100)
         r.read("those that threw", "none, or one the game itself can't do", [t for t, _, _, x in done if x], lambda v: v == [] and len(done) > 100)
         refused = [(t, a) for t, d, a, x in done if d is False and not x]
+        r.read("those the typed line itself refused: a wrong word in this script", "none", [t for t, a in refused if a.startswith("COMMAND NOT RUN")] if done else "", lambda v: v == [] and len(done) > 100)
         r.read("those NOT DONE that give no reason", "none", [t for t, a in refused if ", " not in a] if done else "", lambda v: v == [] and len(done) > 100)
         r.look("what each line answered, %d of them NOT DONE: commands.txt in the round's folder; does a DONE do what its name says" % len(refused), r.shot("after-all"))
     finally:
         try:
             r.restart_game(clean)
         finally:
-            if KEPT.exists():
-                print("The game's settings are NOT back yet: %s. With the game closed, play this step again: it puts them back." % KEPT, flush=True)
-                r.by_hand("THE GAME'S OWN SETTINGS ARE NOT BACK YET (%s): close the game and play this step again, it ends by writing them back" % KEPT.name)
+            if unity_prefs.KEPT.exists():
+                print("The game's settings are NOT back yet: %s. With the game closed, play this step again: it puts them back." % unity_prefs.KEPT, flush=True)
+                r.by_hand("THE GAME'S OWN SETTINGS ARE NOT BACK YET (%s): close the game and play this step again, it ends by writing them back" % unity_prefs.KEPT.name)
     r.read("at the title: `heal`", "STATS NOT FILLED, load a game first", line(r).do(r, "heal"), lambda v: v.startswith("STATS NOT FILLED") and "load a game first" in v)
     e2e.load_slot(r.context(), e2e.SLOT)
     r.by_hand("`killlocalplayer` and `killmefast` in a save you may lose; `killendboss` and `setexitedendgame` are left out, they may count as the ending on Steam")
