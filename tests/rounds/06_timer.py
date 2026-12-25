@@ -204,6 +204,7 @@ def live_delta(r):
     r.read("the same just after the split", "-3.5 to -1 s", seen[-1][1], lambda v: -3.5 <= v <= -1)
     r.look("the live delta ahead: a minus, green, in the current split's row", "live-ahead", crop=TIMER)
     finish(r, LIVE)
+    best = number(r, "_result.Final")
 
     place(r, LIVE)                           # against that better one: behind
     r.g.run("axis Vertical 1 0.65", "wait 0.7")   # timed: a position asked for is 3 m old, the split at 641 would be behind him
@@ -213,15 +214,16 @@ def live_delta(r):
     r.read("behind the better run, stood still %.1f s: the live delta" % STALL, "1 to 3.5 s", live(r), lambda v: 1 <= v <= 3.5)
     r.look("the live delta behind: a plus, red", r.shot("live-behind"), crop=TIMER)
     stood = clock() - stopped                # the picture took its time too
-    after, split = west(r, 639.5)[-1][1], clock()
+    after = west(r, 639.5)[-1][1]
     r.read("the same just after the split", "the %.1f s he stood, 1 s more or less" % stood, after, lambda v: abs(v - stood) <= 1)
     x, y, z = r.g.pos()
     r.g.run("tp %.2f %.2f %.2f 270" % (x, y + 1.5, z + 15), "wait 1")
     r.read("15 m beside the path: the live delta", "none", "none" if live(r) is None else live(r), lambda v: v == "none")
     r.look("beside the path: the current split's delta is blank", r.shot("live-off"), crop=TIMER)
     r.g.run("tp %.2f %.2f %.2f 270" % (x, y + 0.2, z), "wait 1.5")
-    r.read("back on the path: the live delta", "%.1f s behind, 1.5 s more or less" % (after + clock() - split), live(r),
-           lambda v: abs(v - after - clock() + split) <= 1.5)
+    now = clock()   # the best was here some time before its end; the shown value is up to 0.6 s old
+    r.read("back on the path, %.1f s into the run: the live delta" % now, "%.1f to %.1f s" % (now - best - 0.7, now), live(r),
+           lambda v: now - best - 0.7 <= v <= now)
 
 
 def live_cave(r):

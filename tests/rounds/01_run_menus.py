@@ -333,6 +333,7 @@ def runs(r):
     mode = r.g.mod("runmode")
     r.g.run("newrun zz-any", timeout=240)
     r.until("the run of Any%", lambda: r.g.get(e2e.PLUGIN, mode + "._attemptOpen") == "True" and in_play(r) and
+            not r.g.run("axis Vertical 1 0.1", "wait 0.3")[0].error and   # its clock starts on the first input
             r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".Run.Recorder.State") == "Running", 240)   # not before: an abort arms it again
     was = picks(r)
     r.g.run("press Esc", "wait 1")
