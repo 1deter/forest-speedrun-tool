@@ -116,14 +116,28 @@ namespace ForestOverlay.Tests
             float t, r;
             GameSliders.Fit(304f, 464f, 478f, 511f, out t, out r);
             Assert.Equal(478f, r);
-            Assert.Equal(442f, t);
+            Assert.Equal(434f, t);
             GameSliders.Fit(304f, 492f, 478f, 539f, out t, out r);
             Assert.Equal(478f, r);
-            Assert.Equal(442f, t);
+            Assert.Equal(434f, t);
             // GAMEPLAY's volumes: the bar already ends before the number, kept as the game's
             GameSliders.Fit(318f, 422f, 478f, 486f, out t, out r);
             Assert.Equal(478f, r);
             Assert.Equal(422f, t);
+        }
+
+        // the number's typed field (NumberW wide, ending at the number's edge) never lies over the track (checker, T-2570)
+        [Fact]
+        public void TheNumbersFieldStartsWhereTheTrackEnds()
+        {
+            float[][] cases = { new[] { 304f, 464f, 478f, 511f }, new[] { 304f, 492f, 478f, 539f }, new[] { 318f, 422f, 478f, 486f },
+                                new[] { 304f, 464f, float.NaN, 480f }, new[] { 400f, 464f, 478f, 511f } };
+            foreach (float[] c in cases)
+            {
+                float t, r;
+                GameSliders.Fit(c[0], c[1], c[2], c[3], out t, out r);
+                Assert.True(r - GameSliders.NumberW >= t - 0.001f);
+            }
         }
 
         [Fact]
@@ -144,9 +158,9 @@ namespace ForestOverlay.Tests
         [Fact]
         public void APressAlongTheShorterTrackSetsItsShare()
         {
-            Assert.Equal(0f, GameSliders.At(290f, 304f, 442f));
-            Assert.Equal(0.5f, GameSliders.At(373f, 304f, 442f), 3);
-            Assert.Equal(1f, GameSliders.At(470f, 304f, 442f));
+            Assert.Equal(0f, GameSliders.At(290f, 304f, 434f));
+            Assert.Equal(0.5f, GameSliders.At(369f, 304f, 434f), 3);
+            Assert.Equal(1f, GameSliders.At(470f, 304f, 434f));
         }
     }
 }

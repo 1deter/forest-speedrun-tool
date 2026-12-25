@@ -257,14 +257,14 @@ namespace ForestOverlay.Modules
         }
 
         // While a replay is watched: what the checkpoint labels do, logged when it changes (I-1535: round 49 read
-        // no name in the world while watching). `why` 0 drawn, else the reason none is; `shown` how many are in view.
+        // no name in the world while watching). `why` 0 drawn, else the reason none is; `shown` how many are in view then.
         private int _marksSaid = -1;
         private static readonly string[] MarksWhy = { "drawn", "no checkpoints", "run lines not shown", "covered", "Checkpoints not at LABELS", "no compared line (LINES off?)", "none in view or none with text" };
 
         private void SayMarks(int why, int shown)
         {
             if (!_camOn) { _marksSaid = -1; return; }
-            int key = why * 100000 + Mathf.Min(shown, 99) * 1000 + Mathf.Min(_markCount, 999);
+            int key = why * 1000 + Mathf.Min(_markCount, 999);   // not the count in view: it moves with the camera
             if (key == _marksSaid) return;
             _marksSaid = key;
             StringBuilder sb = new StringBuilder("Replay labels: checkpoint labels ").Append(MarksWhy[why]).Append(" - ")

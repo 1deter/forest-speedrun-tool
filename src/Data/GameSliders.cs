@@ -101,7 +101,7 @@ namespace ForestOverlay.Data
         /// `valuesRight`, and our track ends NumberRoom before it, never past the game's bar `barL`..`barR`. With no
         /// other row in the column (NaN) or a track that would be shorter than MinTrack: the game's bar, the number
         /// at the box's edge `boxRight` or right of the bar, as before.
-        public const float NumberRoom = 36f, NumberW = 44f, MinTrack = 60f;
+        public const float NumberW = 44f, NumberRoom = NumberW, MinTrack = 60f;   // the number's field starts where the track ends: a press on one never reaches the other
 
         public static void Fit(float barL, float barR, float valuesRight, float boxRight, out float trackR, out float numberR)
         {
@@ -109,7 +109,7 @@ namespace ForestOverlay.Data
             trackR = Math.Min(barR, numberR - NumberRoom);
             if (!float.IsNaN(valuesRight) && trackR - barL >= MinTrack) return;
             trackR = barR;
-            numberR = Math.Max(boxRight, barR + NumberRoom + 8f);
+            numberR = Math.Max(boxRight, barR + NumberW);
         }
 
         /// Where along a drawn track `left`..`right` the pointer's x sets the slider, 0..1.
