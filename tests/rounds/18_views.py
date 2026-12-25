@@ -111,10 +111,17 @@ def fullbright(r):
     r.look("the same night: off, 0, 60, 100", "night-off", "night-0", "night-60", "night-100")
 
 
+def fly(r, *metres):
+    """Noclip's own flight by so much, in one go; where he is a second later (still in flight)."""
+    r.g.run("call %s 0 0 %.1f,%.1f,%.1f" % ((path(r, "_noclip.Fly"),) + metres), "wait 1")
+    return lib(r).here(r)
+
+
 def noclip(r):
     p = lib(r)
     y = p.calm(r)
     f = p.first(r)
+    r.cheats(GodMode=False, NoEnemies=True)   # the landing must not hurt by itself
     on = lambda: get(r, "NoclipOn")
     r.g.run("tab close", "call " + path(r, "ToggleNoclip"), "wait 0.6")
     if on() != "True":
@@ -122,14 +129,19 @@ def noclip(r):
     r.undo("call " + path(r, "EndNoclip") + ' "the step ended"', "wait 1")
     r.look("noclip: its name at the top, the keys with SCROLL SPEED at the foot", r.shot("noclip"))
     a = p.here(r)
+    health = lambda: float(r.g.get("player", "PlayerStats.Health"))
+    was = health()
     r.g.run("wait 1.5")
     r.read("noclip, nothing pressed for 1.5 s: metres he moved", "0", round(e2e.dist(a, p.here(r)), 2), lambda v: v < 0.05)
+    up = fly(r, 0, 6, 0)
+    r.read("flown 6 m up by the flight's own method, 1 s later: metres above the start, is noclip on", "6, True", [round(up[1] - a[1], 1), on()], lambda v: abs(v[0] - 6) < 0.2 and v[1] == "True")
     page(r, WORLD)
     r.look("Views > WORLD in flight: Noclip ticked, the rest as before", r.shot("noclip-page"))
     closed(r)
-    r.g.run("call " + path(r, "ToggleNoclip"), "wait 2")
-    r.read("noclip off: is it on, metres above the ground, health", "False, under 0.5, no harm", [on(), round(p.here(r)[1] - y, 2), float(r.g.get("player", "PlayerStats.Health"))],
-           lambda v: v[0] == "False" and abs(v[1]) < 0.5 and v[2] > 0)
+    r.g.run("call " + path(r, "ToggleNoclip"), "wait 3")
+    r.read("noclip off 6 m up, god mode off, 3 s later: is it on, metres above the ground, health lost", "False, under 0.5, none", [on(), round(p.here(r)[1] - y, 2), round(was - health(), 1)],
+           lambda v: v[0] == "False" and abs(v[1]) < 0.5 and v[2] < 0.5)
+    r.by_hand("noclip with the keys and the mouse: W A S D, up and down, the wheel for the speed; through a roof into a cave, ESC there and on the surface: he stands free")
     r.g.run("tp %.2f %.2f %.2f 270" % (f.X, y + 0.2, f.Z))
 
 
@@ -157,7 +169,7 @@ def shapes(r):
     hidden = lambda: int(get(r, "_shapesHidden"))
     r.shot("aim")
     said = answer(r, path(r, "HideAimed"), "wait 1.2")
-    r.read("the shape under the crosshair hidden: its name, how many are hidden", "hid %s, 1" % aimed, [said, hidden()], lambda v: v[0].startswith("hid ") and v[1] == 1)
+    r.read("the shape under the crosshair hidden: its name, how many are hidden", "hid %s, 1" % aimed, [said, hidden()], lambda v: v == ["hid " + aimed, 1])
     r.look("the white shape '%s', then the same view without it: every other shape still there" % aimed, "aim", r.shot("aim-hidden"))
     page(r, WORLD)
     r.look("Views > WORLD: the Filter row says 1 HIDDEN", r.shot("filter-row"))
@@ -176,6 +188,11 @@ def shapes(r):
     back = answer(r, path(r, "UndoHide"), "wait 1.2")
     r.read("UNDO: what it brings back, how many are hidden", "shown again ..., 0", [back, hidden()], lambda v: v[0].startswith("shown again") and v[1] == 0)
     r.look("the shape is back", "aim", r.shot("aim-back"))
+    r.g.run("call " + path(r, "OpenFilter"), "wait 1.2")
+    why = get(r, "_hiddenReason.text")
+    r.read("the panel with no shape hidden: HIDDEN's reason, is it on the screen", "Nothing hidden., yes",
+           [why, "no" if r.shared("pages").says(r.shared("pages").take(r, "panel-none"), why) else "yes"], lambda v: v == ["Nothing hidden.", "yes"])
+    r.g.run('call %s "the step"' % path(r, "LeaveFilterMode"), "wait 0.5")
 
 
 def moving(r):
@@ -193,6 +210,8 @@ def moving(r):
     a = place()
     r.g.run("wait 8")
     moved = round(e2e.dist(a, place()), 1)
+    if moved < 0.5:
+        r.stop("the creature stood still, so this says nothing: play the step again")
     r.read("a creature's shape hidden, 8 s later (it went %.1f m): hidden by its object" % moved, "1", int(get(r, "_objHides.Count")), lambda v: v == 1)
     r.by_hand("noclip beside a walking animal with Colliders on: hide its shape by MOUSE 1; it stays away while the animal walks on")
 
@@ -209,8 +228,9 @@ def black_boxes(r):
     count = lambda: int(r.g.get(BOXES, "Hidden"))
     r.undo("call " + path(r, "EndNoclip") + ' "the step ended"', "wait 1")
     r.g.run("tab close", "call " + path(r, "ToggleNoclip"), "wait 0.5")
-    flat = p.here(r)
-    r.g.run("set player Transform.position %.1f,%.1f,%.1f" % (flat[0], flat[1] + 14, flat[2]), "wait 1")
+    floor = p.here(r)
+    if abs(fly(r, 0, 14, 0)[1] - floor[1] - 14) > 0.5 or get(r, "NoclipOn") != "True":
+        r.stop("he is not in flight 14 m above the cave's floor")
     r.shot("boxes")
     r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 3")
     r.read("in a cave, Hide black boxes on: boxes hidden", "1 or more", count(), lambda v: v > 0)

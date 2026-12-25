@@ -41,12 +41,12 @@ def take(r, name):
 
 def judge(r, name, frame, what, mock=None):
     """One line for all that a ruler can tell; the whole list goes to <name>.txt. A key hint under the limit is a fault
-    (docs/ux.md check 50); any other small text is noted there and in the log."""
+    (docs/ux.md check 50); any other small text is told by what this gives back, for the page's `look` line."""
     (r.folder / (name + ".txt")).write_text(M.report(frame, mock), encoding="utf-8")
     faults = [kind + f for kind, found in (("cut: ", M.cut(frame)), ("over each other: ", M.overlaps(frame)),
                                            ("a line through ", M.struck(frame)), ("too small a key hint: ", M.small(frame, True))) for f in found]
     r.read(what + ": texts cut, over each other, struck through, key hints under %g px" % M.SMALLEST, "none", first(faults), lambda v: v == [])
-    print("small texts, no fault:", M.small(frame, False))
+    return "; %d other small texts, see its .txt" % len(M.small(frame, False)) if M.small(frame, False) else ""
 
 
 def typed(r, line):
@@ -89,16 +89,16 @@ def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_fram
                 missing = says(frame, *words)
                 if missing:
                     r.stop("%s does not show %s: another page is open" % (here, ", ".join(missing)))
-            judge(r, tag, frame, here, mock if size == BIG and part == 0 else None)
+            tiny = judge(r, tag, frame, here, mock if size == BIG and part == 0 else None)
             frames.append(frame)
             if mock and part == 0 and size == BIG:
                 shutil.copy(str(MOCKS / (name + ".png")), str(r.folder / (tag1 + "-mock.png")))
                 same, only, new = M.against(frame, mock)
                 r.look("%s, then its mock: %d of %d shared texts in place, %d only in the mock, %d only on the page (%s.txt)%s"
                        % (here, len([s for s in same if abs(s[1]) <= M.NEAR and abs(s[2]) <= M.NEAR]), len(same), len(only), len(new), tag,
-                          "; since the mock: " + page["since"] if page["since"] else ""), tag, tag1 + "-mock")
+                          ("; since the mock: " + page["since"] if page["since"] else "") + tiny), tag, tag1 + "-mock")
             else:
-                r.look("%s: even gaps, straight columns, nothing crowded" % here, tag)
+                r.look("%s: even gaps, straight columns, nothing crowded%s" % (here, tiny), tag)
             if not scroll:
                 break
             first_row, last = (r.g.get(at.split(" ")[0], "%s.%s" % (at.split(" ")[1], f)) for f in ("First", "MaxFirst"))

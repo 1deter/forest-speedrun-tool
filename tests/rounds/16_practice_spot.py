@@ -160,7 +160,7 @@ def kept(r):
     r.look("ALL: a ring where a recording is kept, a yellow dot on the pinned one, none on the others", "kept-all")
     r.g.run("set %s true" % x.practice(r, "_keptView"), "set %s true" % x.practice(r, "_colsStale"), "wait 0.6")
     page = p.frame(r, "kept-kept")
-    r.read("KEPT: its bands", "PINNED, BEST, LAST FIVE; each run once", [t for t in p.texts(page) if t in ("PINNED", "BEST", "LAST FIVE")][-3:], lambda v: v[0] == "PINNED" and v[-1] == "LAST FIVE")
+    r.read("KEPT: its bands", "PINNED first, LAST FIVE last", [t for t in p.texts(page) if t in ("PINNED", "BEST", "LAST FIVE")][-3:], lambda v: v[0] == "PINNED" and v[-1] == "LAST FIVE")
 
 
 def click(r):
@@ -175,7 +175,9 @@ def click(r):
 
     def press(word, dx):
         """A real click `dx` px right of the word's end (the last one drawn: the box's)."""
-        at = [t[0] for t in p.frame(r, "box-" + word.lower()).texts() if t[0].text.upper() == word]
+        drawn = [t[0] for t in p.frame(r, "box-" + word.lower()).texts() if t[0].text.upper() in ("BACK", "DELETE")]
+        yes = [t for t in drawn if t.text.upper() == "DELETE"][-1:]   # the box is drawn last; its BACK stands level with it, the menu's own at the foot
+        at = [t for t in drawn if t.text.upper() == word and yes and abs(t.ink[1] - yes[0].ink[1]) < 10]
         if not at:
             return r.stop("the word %s of the box is not on the screen" % word)
         ink = at[-1].ink
@@ -190,6 +192,12 @@ def click(r):
     press("DELETE", 12)
     r.read("a real click right of DELETE's last letter, inside the box: box, a list under it open, unfinished.txt", "none, False, gone",
            [p.box(r), shut(), "there" if (x.runs_folder(MANY) / "unfinished.txt").exists() else "gone"], lambda v: v == ["none", "False", "gone"])
+    p.turn(r, OTHER, p.EDIT)
+    p.call(r, "AskDelete", p.handle(r, "_selected"))
+    press("DELETE", 12)
+    r.read("the same on the box of DELETE: box, a list under it open, the spot in the list", "none, False, 0", [p.box(r), shut(), len(x.in_list(r, OTHER) or [])],
+           lambda v: v == ["none", "False", 0])
+    r.by_hand("Settings > KEYS, RESET ALL KEYS: a click on the right end of the box's action answers it, nothing under the box opens")
 
 
 STEPS = [

@@ -527,6 +527,7 @@ with its field, its letters, its clip, size and colour, each fill and frame, in 
 under 11 px, what nearly lines up, and how far each text stands from its place in the mock. The mocks' own pictures and
 frames are in `tests/rounds/mocks/` (`pages.json` names them, with what was decided since), drawn by
 `scripts/mock-pages.js` at 1920x1080, the only size the T-0712 mocks have; at other sizes only the first four are told.
+In a round a key's name under 11 px fails; the number of other small texts stands on the page's `look` line, the texts in its `.txt` (coordinator, 2026-12-25).
 
 ## Working with the game (bridge recipes)
 

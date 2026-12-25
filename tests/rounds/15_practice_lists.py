@@ -48,7 +48,7 @@ def none_yet(r):
         want = WHITE if where == "in a game" else DIM
         r.read("no spots, %s: NEW SPOT HERE as drawn (red, green, blue, %%)" % where, "white" if want == WHITE else "white at 35 %, there is no place to save",
                p.tint(page, "NEW SPOT HERE"), lambda v, want=want: v == want)
-        r.read("no spots, %s: upright lines on the page" % where, "one, between the list and the spot, ending above the foot", m.M.column_lines(page), lambda v: len(v) == 1)
+        r.read("no spots, %s: upright lines on the page" % where, "one", m.M.column_lines(page), lambda v: len(v) == 1)
         r.look("no spots, %s: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key" % where, r.shot("empty-" + where.split()[-1]))
     r.g.run("tab close")
     r.by_hand("the empty page: every key hint is white, gold only with the mouse on it, cap and word together")
@@ -138,7 +138,8 @@ def long_names(r):
         r.read(what + ": the word IMPORT", "nowhere", [t for t in shown if "IMPORT" in t.upper()], lambda v: v == [])
 
 
-LEFT = {"T-1049": "the first-start box at 1024x768 (round 44)", "T-0988": "the online list's line (round 17)", "T-0826": "the online page's empty lines (round 17)"}
+LEFT = {"T-0307": "an import: the page has no import view any more, close it as gone if no line of step 5 found the word",
+        "T-1049": "the first-start box at 1024x768 (round 44)", "T-0988": "the online list's line (round 17)", "T-0826": "the online page's empty lines (round 17)"}
 
 STEPS = [
     ("1", "no spots, at the title and in a game", ["T-0936", "T-0989", "T-0826", "T-1410", "T-0884", "T-0898"], none_yet, False),

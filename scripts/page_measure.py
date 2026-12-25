@@ -126,7 +126,10 @@ def column_lines(frame):
     return sorted({round(f.ink[0]) for f in frame.rows if f.kind == "fill" and f.alpha > SEEN and f.ink[2] <= 3 and f.ink[3] > frame.h / 5})
 
 
-KEY = re.compile(r"^((SHIFT|CTRL|ALT) ?\+ ?)*(ESC|ENTER|TAB|SPACE|SHIFT|CTRL|ALT|DEL|HOME|END|PGUP|PGDN|F\d{1,2}|LMB|RMB|MMB|MOUSE( ?\d)?|WHEEL|SCROLL|[A-Z/\[\]\u2190-\u2193])$", re.I)
+# a key's cap, as Data/KeyNames writes it, short forms and pairs too
+KEY = re.compile(r"^((LEFT |RIGHT )?(SHIFT|CTRL|ALT) ?\+ ?)*((LEFT |RIGHT )?(SHIFT|CTRL|ALT)|ESC|ENTER|RETURN|TAB|SPACE|BACKSPACE|BKSP|INS(ERT)?|DEL(ETE)?|HOME|END"
+                 r"|PG ?UP|PG ?DN|PAGE ?(UP|DOWN)|(CAPS|NUM|SCROLL) ?LOCK|PRINT|PAUSE|UP|DOWN|LEFT|RIGHT|F\d{1,2}|LMB|RMB|MMB|(LEFT|RIGHT|MIDDLE) MOUSE|MOUSE( ?\d)?|WHEEL|SCROLL"
+                 r"|(KEYPAD|NUM)( ?([0-9*+./=-]|ENTER))?|[A-Z0-9`\-=\[\];:'\",./\\#*+\u2190-\u2193])$", re.I)
 
 
 def small(frame, hints=None):
