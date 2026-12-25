@@ -139,6 +139,18 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, s.Shift(400f));
         }
 
+        // GENERAL at 1024x768 (tester 2026-12-25): the view ended on a band with none of its rows under it
+        [Fact]
+        public void TheViewNeverEndsOnABandAlone()
+        {
+            BlockScroll s = Keys(170f);               // 6 rows of 28 = 168 fit: band 0, its 4 rows, band 1 last
+            Assert.Equal(140f, s.ClipH);              // band 1 waits: the view ends above it
+            Assert.False(s.Shows(140f, 28f));
+            s.Step(1);                                // its first row now fits under it
+            Assert.Equal(168f, s.ClipH);
+            Assert.True(s.Shows(112f, 28f));
+        }
+
         [Fact]
         public void TheGroupsBandSticksWhileItsGroupIsInViewAndLeavesWithIt()
         {

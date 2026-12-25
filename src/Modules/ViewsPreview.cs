@@ -180,6 +180,7 @@ namespace ForestOverlay.Modules
         private static readonly Color SceneryFill = new Color(0.11f, 0.13f, 0.11f, 1f);
         private static readonly Color SceneryEdge = new Color(0.184f, 0.227f, 0.184f, 1f);
         private static readonly Color Label = new Color(1f, 1f, 1f, 0.78f);
+        private static readonly GUIContent _probe = new GUIContent("");   // a label line measured (no allocation per frame)
         private static readonly Color Caption = new Color(1f, 1f, 1f, 0.45f);
         private const int TextSize = 10;
 
@@ -320,6 +321,19 @@ namespace ForestOverlay.Modules
                     if (look.Marks == 2 && look.LabelLines != null)
                     {
                         float lx = dx + 10f, ly = dy - 8f;
+                        // the figure stands near the dot: the label goes right of it where they would meet
+                        if (look.Ghost && look.Figure)
+                        {
+                            float gx, gz, fx, fy, hx, hy, gyy;
+                            PreviewRigMath.PathPoint(ViewsPreviewMath.GhostAt, out gx, out gyy, out gz);
+                            if (PreviewScene.Project(new Vector3(gx, 0f, gz), frame, out fx, out fy)
+                                && PreviewScene.Project(new Vector3(gx, ReplayCamera.DefaultHeight, gz), frame, out hx, out hy))
+                            {
+                                float half = Mathf.Abs(fy - hy) * 0.3f, lw = 0f;
+                                for (int i = 0; i < look.LabelLines.Count; i++) { _probe.text = look.LabelLines[i]; lw = Mathf.Max(lw, MenuRows.Width(_probe, TextSize, false)); }
+                                lx = ViewsPreviewMath.LabelClear(lx, ly, lw, look.LabelLines.Count * 13f, fx - half, Mathf.Min(fy, hy), fx + half, Mathf.Max(fy, hy), 4f);
+                            }
+                        }
                         for (int i = 0; i < look.LabelLines.Count; i++)
                             MenuRows.Text(new Rect(lx, ly + i * 13f, frame.xMax - lx - 2f, 13f), look.LabelLines[i], TextSize, TextAnchor.MiddleLeft, Alpha(Label, op + 0.2f), false);
                     }
