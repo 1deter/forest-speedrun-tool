@@ -211,7 +211,7 @@ def deaths_practice(r):
     settings_page(r, "both files")
     first = r.load("08_first_move")
     y = first.ground(g, first.X, first.Z)
-    e2e.segments(r.context(), first.spot(SPOT, first.X, y + 0.1, first.Z, start="manual"))
+    r.shared("05_clock_start").make_state(r, SPOT, (first.X, y, first.Z), axe=False, start="manual")   # Restart spot asks for a start state
     r.cheats(GodMode=False, NoEnemies=True)
     spot, away = (first.X, y, first.Z), (first.X + 25, y + 3, first.Z)
 
