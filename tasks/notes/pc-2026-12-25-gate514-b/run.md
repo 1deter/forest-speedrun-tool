@@ -88,3 +88,6 @@ No exception of the plugin's in the last game's log (12 lines with the word, the
 
 `tools/load.py` title and slot 5 again (clears logs and enemies left over), `tools/own1.py` makes the own game, `tools/rt.py TAG SPOT [esc]` reads, watches, leaves, reads,
 `tools/s7f.py 1.25 1.35 ...` the ESC next to cannibals. New spots in `C:\ForestCopies\gate514-spots`: `e2e-g-camp` (three cannibals at 5 m), `e2e-g-own1`.
+
+Correction to the exceptions above: the last game's log has one that is not a bridge call, once, in the first of the two tries that don't count, a few seconds after leaving
+the replay with a spider mutant near the player: `NullReferenceException ... trapTrigger.releaseNooseTrap` (the game's noose trap). None names the classes of the release list. Not looked into.
