@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -22,9 +23,13 @@ namespace ForestOverlay.Modules
         private readonly Func<string> _runnerId, _previousId;
         private readonly Func<string, OwnRunData> _loaded;   // the timer's own stats when that segment is loaded, else null
         private readonly Func<int> _finishedRuns;
-        /// A category's route now (Data/NewGamePick.Timed), null when not known: runs of another one are left
-        /// out as the timer leaves them out (OwnRunData.Same, T-2554). Main thread (Get).
-        public Func<string, string> RouteOf;
+        /// The category of an id, null when not known (then its runs are read as a new-game category's, none
+        /// left out). Main thread (Get). Its runs are read where run mode saves them (OwnRunData.SegmentFor,
+        /// T-2555) and counted on its route now as the timer counts them (OwnRunData.RouteFor / Same, T-2554).
+        public Func<string, RunCategory> CategoryOf;
+        /// The kept copy of a spot category's run spot (run mode's run-starts file), null for none; read on the
+        /// worker for the spot's route. Main thread (Get).
+        public Func<RunCategory, string> KeptSpotPath;
         private readonly Action<string> _log;     // main thread only (TakeResult), never the worker
 
         /// Each read's counts, as a log line (main thread, TakeResult): how many saved runs the
@@ -100,8 +105,9 @@ namespace ForestOverlay.Modules
                 int at = finished;
                 string runner = _runnerId != null ? _runnerId() : "";
                 string previous = _previousId != null ? _previousId() : null;
-                string route = RouteOf != null ? RouteOf(categoryId) : null;
-                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, previous, route, at); });
+                RunCategory cat = CategoryOf != null ? CategoryOf(categoryId) : null;
+                string kept = cat != null && KeptSpotPath != null && SpotStart.HasRunSpot(cat) ? KeptSpotPath(cat) : null;
+                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, cat, kept, runner, previous, at); });
             }
             return e != null ? e.Data : null;   // this category's last numbers until the new ones are in
         }
@@ -125,14 +131,16 @@ namespace ForestOverlay.Modules
             _entries[forId] = new Entry { Data = r, Finished = finished, Failed = error.Length > 0 };
         }
 
-        private void Read(string categoryId, string runner, string previous, string route, int finished)
+        private void Read(string categoryId, RunCategory cat, string keptPath, string runner, string previous, int finished)
         {
             OwnRunData data;
             string error = "", info = "";
             try
             {
+                string kept = keptPath != null && File.Exists(keptPath) ? File.ReadAllText(keptPath) : null;
+                string route = OwnRunData.RouteFor(cat, kept);
                 int unread;
-                List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId), false, out unread);
+                List<Attempt> all = _store.LoadAll(cat != null ? OwnRunData.SegmentFor(cat) : OwnRunData.SegmentId(categoryId), false, out unread);
                 List<Attempt> own = new List<Attempt>();
                 int older = 0;
                 for (int i = 0; i < all.Count; i++)

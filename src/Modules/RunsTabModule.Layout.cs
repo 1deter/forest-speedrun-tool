@@ -505,7 +505,7 @@ namespace ForestOverlay.Modules
 
         private string SplitLabel(int i)
         {
-            if (_timer != null && _timer.Segment != null && _timer.LoadedSegmentId == OwnRunData.SegmentId(_board.CategoryId)) return _timer.Segment.SplitName(i).ToUpperInvariant();
+            if (_timer != null && _timer.Segment != null && _timer.LoadedSegmentId == SegmentOf(_board.CategoryId)) return _timer.Segment.SplitName(i).ToUpperInvariant();
             return "SPLIT " + (i + 1);
         }
 

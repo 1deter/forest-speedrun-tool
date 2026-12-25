@@ -27,8 +27,30 @@ namespace ForestOverlay.Data
 
         public bool Any { get { return Completed > 0; } }
 
-        /// The segment a category's runs are saved under.
+        /// The segment a new-game category's runs are saved under.
         public static string SegmentId(string categoryId) { return "newgame-" + categoryId; }
+
+        /// Where a category's runs are saved, as run mode arms them (T-2555): a category with an official run
+        /// spot under the spot's id (SpotStart.Timed), a new-game one under SegmentId (NewGamePick.Timed).
+        public static string SegmentFor(RunCategory c)
+        {
+            if (c == null) return "";
+            return SpotStart.HasRunSpot(c) ? c.Spot : SegmentId(c.Id);
+        }
+
+        /// The route a category's runs count on now, as run mode arms it: a new-game category's from the
+        /// category alone; a spot category's from its run spot (`keptSpot`: the copy run mode keeps of the
+        /// site's .foseg, SpotStart.Read's input), null when there is none yet (then no run is left out).
+        public static string RouteFor(RunCategory c, string keptSpot)
+        {
+            if (c == null) return null;
+            if (!SpotStart.HasRunSpot(c)) return NewGamePick.Timed(c).RouteFingerprint();
+            if (string.IsNullOrEmpty(keptSpot)) return null;
+            string why;
+            SegmentBundle b = SegmentBundle.Parse(keptSpot, out why, new List<string>());
+            if (b == null || b.Segment == null) return null;
+            return SpotStart.Timed(b.Segment, c).RouteFingerprint();
+        }
 
         /// From the attempts on file (the caller leaves out other runners'
         /// and other routes': Same). The rows are the most checkpoints any

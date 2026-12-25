@@ -77,7 +77,8 @@ namespace ForestOverlay.Modules
                                          delegate { return _timer.FinishedRuns; },
                                          delegate(string why) { Ctx.Log.LogWarning("Runs tab: own runs not read - " + why + "."); });
                 _own.Info = delegate(string line) { Ctx.Log.LogInfo("Runs tab: own runs of " + line + "."); };   // one line a read (T-2542)
-                _own.RouteOf = RouteOf;   // the timer's rule (T-2554)
+                _own.CategoryOf = CategoryOf;   // where its runs are saved, and its route (T-2554, T-2555)
+                if (_runMode != null) _own.KeptSpotPath = _runMode.KeptSpotPath;
             }
             return _own.Get(categoryId);
         }
@@ -87,17 +88,23 @@ namespace ForestOverlay.Modules
         /// The category's attempt files could not be read (its numbers are empty for that reason).
         public bool OwnFailed(string categoryId) { return _own != null && _own.Failed(categoryId); }
 
-        // A category's route now, as the timer arms it (NewGamePick.Timed); null when the category is not known.
-        private string RouteOf(string categoryId)
+        // The category of an id (the list run mode reads), null when not known.
+        private RunCategory CategoryOf(string categoryId)
         {
-            RunCategory c = _runMode != null ? RunCategory.Find(_runMode.Categories, categoryId) : null;
-            return c != null ? NewGamePick.Timed(c).RouteFingerprint() : null;
+            return _runMode != null && categoryId != null ? RunCategory.Find(_runMode.Categories, categoryId) : null;
+        }
+
+        /// The segment a category's runs are saved and timed under (a spot category's is its spot's, T-2555).
+        private string SegmentOf(string categoryId)
+        {
+            RunCategory c = CategoryOf(categoryId);
+            return c != null ? OwnRunData.SegmentFor(c) : OwnRunData.SegmentId(categoryId ?? "");
         }
 
         // The timer's own stats when it holds that category's segment: no disk read.
         private OwnRunData OwnFromTimer(string categoryId)
         {
-            if (_timer.Stats == null || _timer.LoadedSegmentId != OwnRunData.SegmentId(categoryId)) return null;
+            if (_timer.Stats == null || _timer.LoadedSegmentId != SegmentOf(categoryId)) return null;
             // A run finished since the timer built its stats (they wait for the next run's start): the
             // tab's own from every attempt now, once per finished run (I-1502: the best one run behind).
             if (_timer.FinishedRuns != _timer.StatsFinishedRuns)

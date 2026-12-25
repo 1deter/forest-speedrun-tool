@@ -38,6 +38,10 @@ namespace ForestOverlay.Modules
 
         private static string SpotKey(RunCategory c) { return c.Spot + "|" + c.Version + "|" + c.StartHash; }
 
+        /// The kept copy of a category's run spot (the site's .foseg, written on a read), for the Runs tab's
+        /// own read of the spot's route (OwnRunData.RouteFor, T-2555). The file may not be there.
+        public string KeptSpotPath(RunCategory c) { return SpotCachePath(c); }
+
         private string SpotCachePath(RunCategory c)
         {
             return Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-starts"), SpotStart.CacheName(c));
