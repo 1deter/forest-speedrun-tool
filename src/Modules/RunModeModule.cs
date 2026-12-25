@@ -108,6 +108,7 @@ namespace ForestOverlay.Modules
             TickMoves(loaded);
             bool reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;
             if (_attemptOpen && loaded) _attemptInGame = true;
+            // Not at the title: the attempt ends there as a reset, its last look at the cheats included.
             _otherGame = DeathPlan.OtherGameLoading(_attemptOpen && !PlayerRef.AtTitleScreen, _attemptInGame, loaded, reloading,
                                                     _spotStarting || (Ctx.RunStart != null && Ctx.RunStart.Busy));
             if (loaded && !_loaded) OnGameLoaded();
