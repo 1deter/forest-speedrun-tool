@@ -76,6 +76,7 @@ namespace ForestOverlay.Modules
                 _own = new OwnRunsReader(_timer.Store, delegate { return _timer.RunnerIdNow(); }, delegate { return _timer.PreviousRunnerIdNow(); }, OwnFromTimer,
                                          delegate { return _timer.FinishedRuns; },
                                          delegate(string why) { Ctx.Log.LogWarning("Runs tab: own runs not read - " + why + "."); });
+                _own.Info = delegate(string line) { Ctx.Log.LogInfo("Runs tab: own runs of " + line + "."); };   // one line a read (T-2542)
             }
             return _own.Get(categoryId);
         }

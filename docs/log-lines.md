@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1892 log calls.
+351 prefixes from 1893 log calls.
 
 ## `ActionRecorder`
 
@@ -2972,7 +2972,7 @@ Written by CategoryBoardClient.cs; info / warning.
 
 ## `Runs tab`
 
-Meaning: A runner action on the run file's Runs tab (T-0545): the board filter they picked (top / recent / mine), a board run they picked in the list, or the board's website link they clicked (the page address; the browser opens it). A warning means the browser could not be opened. The warning "own runs not read" is the attempt files of a category failing to read on the worker (the tab then says so instead of showing none).
+Meaning: A runner action on the run file's Runs tab (T-0545): the board filter they picked (top / recent / mine), a board run they picked in the list, or the board's website link they clicked (the page address; the browser opens it). A warning means the browser could not be opened. The warning "own runs not read" is the attempt files of a category failing to read on the worker, or some of its saved runs not reading (the tab then says so: NOT READ in the list, a note on the picked run, instead of showing none). The info "own runs of <category>: N saved, M the runner's, K finished, best X" is one disk read of a category's own numbers (T-2542): no file, another runner's, not finished and not read tell apart why a best does not show.
 Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.cs, RunsTabModule.SpawnMap.cs, RunsTabModule.cs; info / warning.
 
 - info `Runs tab: <..> shown - <..>.`
@@ -3002,6 +3002,7 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - warning `Runs tab: the spawn map picture did not load - <ex.Message>`
 - warning `Runs tab: the spawn map picture did not load.`
 - warning `Runs tab: own runs not read - <why>.`
+- info `Runs tab: own runs of <line>.`
 
 ## `Savestate`
 

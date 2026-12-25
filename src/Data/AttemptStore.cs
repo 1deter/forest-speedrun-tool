@@ -639,6 +639,15 @@ namespace ForestOverlay.Data
         /// `helpers`: read on several threads at once. Only from the main thread, which waits for them.
         public List<Attempt> LoadAll(string anchorLabel, bool helpers)
         {
+            int unread;
+            return LoadAll(anchorLabel, helpers, out unread);
+        }
+
+        /// The same; `unread`: the saved runs that are there but could not be read (each one logged),
+        /// so a caller that shows a best can say the list is not whole instead of leaving them out unsaid.
+        public List<Attempt> LoadAll(string anchorLabel, bool helpers, out int unread)
+        {
+            unread = 0;
             List<Attempt> result = new List<Attempt>();
 
             try
@@ -649,7 +658,7 @@ namespace ForestOverlay.Data
                 List<string> files = RunFiles(dir);
                 Attempt[] read = LoadMany(files, helpers);
                 if (helpers) PackLater(files);
-                for (int i = 0; i < read.Length; i++) if (read[i] != null) result.Add(read[i]);
+                for (int i = 0; i < read.Length; i++) { if (read[i] != null) result.Add(read[i]); else unread++; }
 
                 result.Sort(CompareByTime);
             }
