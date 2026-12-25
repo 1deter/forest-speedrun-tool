@@ -10,3 +10,5 @@
 
 **Round 25, steps 1 to 3** 18 pass, 1 FAIL (2b, the script's: a replay puts the whole own game back since T-2511, so the line 'bag upgrade(s) set back' is not written; the values of 2a and 2c are right; mended to 'your own game is back'). The logs hidden on the shoulder were known. Confirmed: T-1135, T-1141, T-1550. T-1351 waits for 1m, T-1357 and T-1420 for 3i, 3j, T-1354 for a real pouch.
 
+**Round 17, steps 1 to 4** 29 pass, 1 FAIL (1bc, the script's: the column head # taken for a key hint; mended in scripts/page_measure.py). Pictures right. Confirmed: T-0983, T-0830, T-1407, T-0924, T-0944. T-0833: all of it seen but the WORLD preview's trigger sample, which went by the author's decision; close it as such. T-0728 waits for 3j, T-0826 and T-0988 for their other rounds, T-0878 and T-1110 for --alone.
+

@@ -1,0 +1,62 @@
+round 17, Practice page: ONLINE: 6 step(s)
+starting the round's local website ...
+starting the game, loading slot 5 ...
+pass     1a   one spot picked and the next at once, the website slow: picked; places its name stands; missing on the page | want s-00000000ad02; 2, its row and the pane; nothing | read ['s-00000000ad02', 2, []]
+look     1b   the page while it asks: the second spot's name, one grey line under it, no table | picture asking
+pass     1c   its times are there: the names under RUNNER | want Next one, Next two | read ['Next one', 'Next two']
+pass     1d   then: 'Thunderstruck Longbo' on the page, a runner of the first spot | want nowhere | read []
+pass     1ba  practice online at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1bb  practice online at 1920x1080, then its mock: 4 of 22 shared texts in place, 50 only in the mock, 23 only on the page (practice-online-1920.txt); since the mock: the names and times are the test's own | picture practice-online-1920, practice-online-1920-mock
+FAIL     1bc  practice online at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: # (8.6 px)']
+look     1bd  practice online at 1024x768: even gaps, straight columns, nothing crowded; 9 other small texts, see its .txt | picture practice-online-1024
+pass     1be  ONLINE: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     1bf  DOWNLOAD's left edge with no top time picked, with one; the words beside it then | want the same place, WATCH | read [[1691], [1691], ['WATCH']]
+look     1bg  the foot of the page: DOWNLOAD alone, then ENTER WATCH beside it and DOWNLOAD where it was | picture footer-spot, footer-time
+pass     1bh  a spot with no times: its line on the page | want No times on the website for this spot yet. | read ['No times on the website for this spot yet.']
+pass     1bi  a spot whose times can't be read: its line on the page | want Could not read the top times (answer 404). | read ['Could not read the top times (answer 404).']
+by hand  1bj  ONLINE, a word no spot has typed into Find: 'No spot matches.' stands where the rows were
+pass     1ca  ENTER's method on a top time, the website slow: its line; RUNNER's height before, now | want Fetching the run..., the same | read [['Fetching the run...'], [299], [299]]
+look     1cb  the line stands at the pane's foot and moves nothing | picture fetching
+pass     1cc  the log of the fetched run | want Site run 501, with its samples | read ['[Info :ForestOverlay] Site run 501 (, 00:01.334): 39 samples - to watch.']
+look     1cd  the online run plays as a replay of one's own does, its bar below | picture online-replay
+pass     1ce  the page opened again: the run still picked | want 501 | read 501
+pass     1cf  ENTER's method on it, the page opened again: a replay | want on | read on
+pass     2a   after DOWNLOAD: the spot RESTART and DUPLICATE act on | want s-00000000ad01 | read s-00000000ad01
+pass     2b   then the page: RESTART, TOP TIMES, ATTEMPTS, SPLIT missing; DOWNLOAD, UPDATE, REPLACE there | want none, none | read [[], []]
+pass     2c   the word RESTART as drawn (red, green, blue, %) | want white or grey, no gold | read [255, 255, 255, 100]
+look     2d   a downloaded spot: nothing is gold but the picked row and what is picked | picture copy
+pass     2e   a split renamed on the website, nothing pressed: its name in website.txt | want Rope renamed online | read Rope renamed online
+pass     2f   DUPLICATE's method on the copy: the spot picked now, is it the website's; the copy still here | want '... (copy)', another id, True | read ['Hanging cave to the sinkhole over the long rope and back up by the ladder (copy)', 's-60521dcc8e1d', True]
+pass     3a   a spot of this runner that is online and here: DELETE ONLINE, RESTART missing; DOWNLOAD, UPDATE, REPLACE there | want none, none | read [[], []]
+pass     3b   someone else's: DELETE ONLINE | want not offered | read []
+pass     3c   DELETE ONLINE's method: the box | want Take it off the website?, what goes and what stays | read ['Take it off the website?', 'The spot and all its runs there. The local spot stays.']
+look     3d   one box over the page, nothing cut in it | picture box-online
+pass     3e   BACK: the box; the spot in the website's list | want none, there | read ['none', True]
+pass     3f   DELETE: the website's answer, the spot in its list, in the list here | want HTTP 200, gone, still here | read [True, True, True]
+pass     3g   lines on the page that say it went | want one at the most | read []
+pass     3h   removing the downloaded copy: the box | want Remove the downloaded copy?, what goes | read ['Remove the downloaded copy?', "'Hanging cave to the sinkhole over the long rope and back up by the ladder' and its start."]
+pass     3i   the copy gone: DOWNLOAD missing; older answers still on the page | want none, none | read [[], []]
+by hand  3j   LOCAL, EDIT of a timed spot with no run, On the site ticked: it stays unticked and says 'Nothing to send yet: finish a timed run first.'
+pass     4a   Online on: other runners, the rows of Compare to | want 2, 6 | read [2, 6]
+pass     4b   Online off: other runners, the rows of Compare to, lines of the log that a board was read | want 0, 4, none | read [0, 4, []]
+pass     4c   Online off, the ONLINE page: lines that say so; the website's spots in the list | want one, naming Settings > GENERAL; none | read [['Online is off. Switch it on in Settings > GENERAL to see the shared spots.'], []]
+look     4d   the empty page: one grey sentence at the right, nothing at the left | picture online-off
+pass     4e   Online on again: other runners, the rows of Compare to | want 2, 6 | read [2, 6]
+
+round 17 at v0.24.513: 29 pass, 1 FAIL, 9 look, 2 by hand
+open     T-0878: step 5 not played (--alone)
+open     T-0924: 1bc FAIL
+open     T-0944: 1bc FAIL
+open     T-0833: 1bc FAIL
+open     T-0826: 1bc FAIL
+open     T-0988: 1bc FAIL
+open     T-1110: step 5 not played (--alone)
+closes   T-0983 if the pictures of 2d are right
+open     T-0827: this round never shows the box for REPLACE: an own spot has no REPLACE any more, it sends its edits by itself (T-1321); close it as gone if step 3 found no such word
+open     T-1101: this round never shows the refusal's font on the HUD profile page (round 47), a long split name on TIMES at 1024x768, Compare to and WATCH during a run
+closes   T-0728 if the pictures of 3d are right and 3j is done by hand
+closes   T-0830 if the pictures of 4d are right
+closes   T-1407 if the pictures of 4d are right
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round17-20261225-110032\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round17-20261225-110032\log.txt
+still to play, no other game open: python scripts/play-round.py 17 --alone (5)
