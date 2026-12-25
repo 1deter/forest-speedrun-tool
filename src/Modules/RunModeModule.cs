@@ -108,7 +108,7 @@ namespace ForestOverlay.Modules
             TickMoves(loaded);
             bool reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;
             if (_attemptOpen && loaded) _attemptInGame = true;
-            _otherGame = DeathPlan.OtherGameLoading(_attemptOpen, _attemptInGame, loaded, reloading,
+            _otherGame = DeathPlan.OtherGameLoading(_attemptOpen && !PlayerRef.AtTitleScreen, _attemptInGame, loaded, reloading,
                                                     _spotStarting || (Ctx.RunStart != null && Ctx.RunStart.Busy));
             if (loaded && !_loaded) OnGameLoaded();
             reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;   // OnGameLoaded takes it
