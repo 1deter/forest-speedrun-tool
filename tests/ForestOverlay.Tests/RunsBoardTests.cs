@@ -62,6 +62,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void PickedRows_AreTheOwnRunsElseTheRunsSplitsAndTotal()
+        {
+            Assert.Equal(4, RunsBoard.PickedRows(4, new long[] { 1 }, 9));
+            Assert.Equal(3, RunsBoard.PickedRows(1, new long[] { 10_000, 25_500 }, 40_000));
+            Assert.Equal(1, RunsBoard.PickedRows(1, new long[] { 40_000 }, 40_000));   // its only split is the end
+            Assert.Equal(3, RunsBoard.PickedRows(1, new long[] { 10_000, -1 }, 40_000));
+            Assert.Equal(1, RunsBoard.PickedRows(0, null, 40_000));
+        }
+
+        [Fact]
+        public void InRows_AnotherSplitCountGivesTheFinalTimeToTotal()
+        {
+            // T-2551: own runs without splits beside a run with two.
+            double[] c = RunsBoard.InRows(new[] { 42f }, 3);
+            Assert.True(double.IsNaN(c[0]) && double.IsNaN(c[1]));
+            Assert.Equal(42.0, c[2]);
+            Assert.Equal(new[] { 10.0, 42.0 }, RunsBoard.InRows(new[] { 10f, 42f }, 2));
+            Assert.True(double.IsNaN(RunsBoard.InRows(new[] { float.NaN, 42f }, 2)[0]));
+            Assert.True(double.IsNaN(RunsBoard.InRows(null, 2)[1]));
+        }
+
+        [Fact]
         public void Cumulative_FromALocalAttempt()
         {
             Assert.Equal(new[] { 10.0, 40.0 }, RunsBoard.Cumulative(new float[] { 10f, 40f }, 40f, 2));

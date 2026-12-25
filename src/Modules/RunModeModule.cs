@@ -50,6 +50,8 @@ namespace ForestOverlay.Modules
         private bool _captureFlagged, _moveFlagged, _moveWarned;   // capture frame rate / movement constants: once per attempt
         private FieldInfo _finishLoad;      // Scene.FinishGameLoad (static)
         private bool _loaded;               // last frame: in a loaded game
+        private bool _otherGame;            // a game that is not the attempt's loads, or has loaded (EndAtOtherGame)
+        private bool _attemptInGame;        // the attempt has been in a loaded game
         private bool _attemptOpen;          // an attempt is running (not reset yet)
         private bool _spotStarting;         // a run spot's load is under way
         private bool _spotIsCategorys;      // ... and it is a category's official spot (T-0638: the log says community)
@@ -104,8 +106,13 @@ namespace ForestOverlay.Modules
             TimerReady();
             bool loaded = InLoadedGame();
             TickMoves(loaded);
-            if (loaded && !_loaded) OnGameLoaded();
             bool reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;
+            if (_attemptOpen && loaded) _attemptInGame = true;
+            // Not at the title: the attempt ends there as a reset, its last look at the cheats included.
+            _otherGame = DeathPlan.OtherGameLoading(_attemptOpen && !PlayerRef.AtTitleScreen, _attemptInGame, loaded, reloading,
+                                                    _spotStarting || (Ctx.RunStart != null && Ctx.RunStart.Busy));
+            if (loaded && !_loaded) OnGameLoaded();
+            reloading = Ctx.DeathReload != null && Ctx.DeathReload.ReloadPending;   // OnGameLoaded takes it
             // Race's Automatically restart attempt on death: the death ends the attempt, the
             // load starts the next (author, 2026-12-04).
             if (reloading && DeathPlan.EndAttemptAtDeath(true, Ctx.DeathReload.EndsAttempt, _attemptOpen)) EndAttempt("reset - Automatically restart attempt on death", "reset");
@@ -210,7 +217,21 @@ namespace ForestOverlay.Modules
                 }
             }
             if (!Ctx.Run.Active) return;
+            if (_attemptOpen) EndAtOtherGame();
             Ctx.Run.End("a game was loaded outside the run's spot - Restart on a run spot starts the next run");
+        }
+
+        // The attempt ends with its game (T-2550): left open, its log went on through the other
+        // game, unwatched (flags need run mode on), until the title screen. What is in the game now
+        // is not the run's: this frame's events, the position and the cheats stay out of its log.
+        private void EndAtOtherGame()
+        {
+            if (Ctx.Events != null) _eventsSeen = Ctx.Events.Count;
+            _deathsSeen = DeathHooks.Deaths;
+            AuditWatch.Pending.Clear();
+            _otherGame = true;
+            try { EndAttempt("a game was loaded outside the run", DeathPlan.OtherGameLoaded); }
+            finally { _otherGame = false; }   // till here from the load's start (Tick)
         }
 
         // A run start takes over from a reload on death still under way (or
@@ -289,6 +310,7 @@ namespace ForestOverlay.Modules
             _captureFlagged = false;
             _moveFlagged = false;
             _attemptOpen = true;
+            _attemptInGame = false;
 
             _report = new RunReport();
             _report.Attempt = Ctx.Run.Attempt;
@@ -362,14 +384,14 @@ namespace ForestOverlay.Modules
             }
 
             // Creative's "allow enemies" (T-0708): on at any point = yes; recorded only.
-            if (_report.Creative && _report.CreativeEnemies != "yes")
+            if (!_otherGame && _report.Creative && _report.CreativeEnemies != "yes")
             {
                 string enemies = RunIntegrity.AllowEnemiesCreative();
                 if (enemies.Length > 0 && enemies != _report.CreativeEnemies) { _report.CreativeEnemies = enemies; _reportDirty = true; }
             }
 
             int cheats = _report.Cheats.Count;
-            RunIntegrity.ReadCheats(_report.Cheats, RunIntegrity.IsCreative());
+            if (!_otherGame) RunIntegrity.ReadCheats(_report.Cheats, RunIntegrity.IsCreative());
             for (int i = cheats; i < _report.Cheats.Count; i++) Ctx.Run.Flag(NotValidWords.CheatFlag(_report.Cheats[i]));
 
             // The game's hash is read on a worker thread at startup.
