@@ -21,7 +21,8 @@ r.journey(name).
 
 More a round may hold: START = "title" (its steps begin at the title screen, no save is loaded), PRACTICE = the ids
 of the steps that need the practice file though FILES is "run" (played last, the game deployed and started again),
-SITE and BOARDS = a local website of its own (scripts/round_site.py; r.site). tests/rounds/<name>.py without a
+SITE and BOARDS = a local website of its own (scripts/round_site.py; r.site); the overlay's folder and config then
+come back whole, so a round that changes files has one, with SITE = {} if it needs no category. tests/rounds/<name>.py without a
 number is a helper of several rounds: r.shared(name).
 
 The screen gets one line per thing seen, then the tasks. Everything else (each bridge call and its reply) is in
@@ -84,6 +85,7 @@ class Round:
     def __init__(self, game, log, folder, say, number):
         self.g, self.log, self.folder, self.say, self.number = game, log, folder, say, number
         self.lines, self.step, self._undo, self.site, self.launched = [], None, [], None, False
+        self._cheats = {}   # what this step asked of the game's cheat flags
 
     # --- what a step says --------------------------------------------------
 
@@ -137,6 +139,17 @@ class Round:
         shutil.move(str(source), str(self.folder / (name + ".png")))
         return name
 
+    def pair(self, one, two, gap):
+        """Two pictures `gap` seconds apart by the game's own waits (each picture takes 1 s of it)."""
+        names = ["%sr%s-%s" % (e2e.PREFIX, self.number, n) for n in (one, two)]
+        sources = [e2e.BRIDGE / (n + ".png") for n in names]
+        e2e.remove(sources)
+        self.g.run("shot " + names[0], "wait %.2f" % (gap - 1), "shot " + names[1])
+        for name, source in zip((one, two), sources):
+            self.until("the picture " + name, lambda: source.exists() and source.stat().st_size > 0)
+            time.sleep(0.2)
+            shutil.move(str(source), str(self.folder / (name + ".png")))
+
     def undo(self, *lines):
         """Bridge lines played when the step ends, whatever happens in it (the last one first)."""
         self._undo.append(lines)
@@ -160,11 +173,17 @@ class Round:
             self._undo.append(back)
 
     def cheats(self, **values):
-        """The game's own cheat flags for this step: GodMode, NoEnemies, InfiniteEnergy."""
+        """The game's own cheat flags for this step: GodMode, NoEnemies, InfiniteEnergy. A load from the title screen
+        takes them back; context() sets them again after it."""
         for name, on in sorted(values.items()):
             old = self.g.get("static:Cheats", name)
             self.undo("set static:Cheats %s %s" % (name, old.lower()))
             self.g.run("set static:Cheats %s %s" % (name, str(bool(on)).lower()))
+            self._cheats[name] = bool(on)
+
+    def _cheats_again(self):
+        if self._cheats:
+            self.g.run(*["set static:Cheats %s %s" % (name, str(on).lower()) for name, on in sorted(self._cheats.items())])
 
     def window(self, width, height, full=False):
         """The game's window at this size; the size found comes back when the step ends."""
@@ -218,20 +237,25 @@ class Round:
         """tests/rounds/<name>.py, what several rounds use."""
         return load_file(ROUNDS / (name + ".py"), "rounds_" + name)
 
-    def restart_game(self):
-        """The game closed and started again, up to the title screen (the test save's folder checked once more)."""
+    def restart_game(self, between=None):
+        """The game closed and started again, up to the title screen (the test save's folder checked once more).
+        `between()`: work on its files while it is closed (a round with a SITE puts the overlay's folder back)."""
         self.g.call("game", {"action": "close"})
+        if between:
+            between()
         self.g.call("game", {"action": "launch", "via": "exe"})
         test_save(self.g)
 
     def context(self, journey=None):
-        return e2e.Context(self.g, self.log, journey)
+        t = e2e.Context(self.g, self.log, journey)
+        t.after_load = self._cheats_again
+        return t
 
-    def journey(self, name):
-        """Plays a journey of the suite as one line; its pictures come as `look`."""
+    def journey(self, name, fresh=False):
+        """Plays a journey of the suite as one line; its pictures come as `look`. `fresh`: the game was just started."""
         mod = self.load(name)
         t, why = self.context(mod), None
-        t.version, t.fresh_launch = e2e.expected_version(), False
+        t.version, t.fresh_launch = e2e.expected_version(), fresh
         try:
             mod.run(t)
         except e2e.Fail as e:
@@ -260,7 +284,7 @@ class Round:
             except e2e.Abort as e:   # the bridge is gone: each further line would only wait for it
                 left.append("%s, and what came before it: %s" % ("; ".join(lines), short(e)))
                 break
-        self._undo = []
+        self._undo, self._cheats = [], {}
         return left
 
 

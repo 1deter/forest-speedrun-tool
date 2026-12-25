@@ -85,6 +85,31 @@ namespace ForestOverlay.Data
             return c;
         }
 
+        /// The picked run's rows: as many as the runner's own runs have, else (none with splits) the
+        /// run's own splits and TOTAL. A split at the final time is the end, no row of its own.
+        public static int PickedRows(int ownRows, long[] splitsMs, long totalMs)
+        {
+            if (ownRows > 1) return ownRows;
+            int n = splitsMs != null ? splitsMs.Length : 0;
+            if (n > 0 && splitsMs[n - 1] >= totalMs) n--;
+            return n + 1;
+        }
+
+        /// The runner's own cumulative times in a table of `rows` rows (NaN = unknown). Saved with another
+        /// split count, only the final time fits, in the last row: it stood in the first split's and
+        /// TOTAL read "-" (T-2551).
+        public static double[] InRows(float[] own, int rows)
+        {
+            double[] c = new double[rows];
+            bool same = own != null && own.Length == rows;
+            for (int i = 0; i < rows; i++)
+            {
+                float v = same ? own[i] : i == rows - 1 && own != null && own.Length > 0 ? own[own.Length - 1] : float.NaN;
+                c[i] = v > 0f ? v : double.NaN;
+            }
+            return c;
+        }
+
         /// The same from a local attempt's split seconds (Attempt.Splits).
         public static double[] Cumulative(float[] splits, float total, int rows)
         {

@@ -77,6 +77,8 @@ namespace ForestOverlay.Modules
                                          delegate { return _timer.FinishedRuns; },
                                          delegate(string why) { Ctx.Log.LogWarning("Runs tab: own runs not read - " + why + "."); });
                 _own.Info = delegate(string line) { Ctx.Log.LogInfo("Runs tab: own runs of " + line + "."); };   // one line a read (T-2542)
+                _own.CategoryOf = CategoryOf;   // where its runs are saved, and its route (T-2554, T-2555)
+                if (_runMode != null) _own.KeptSpotPath = _runMode.KeptSpotPath;
             }
             return _own.Get(categoryId);
         }
@@ -86,10 +88,27 @@ namespace ForestOverlay.Modules
         /// The category's attempt files could not be read (its numbers are empty for that reason).
         public bool OwnFailed(string categoryId) { return _own != null && _own.Failed(categoryId); }
 
+        // The category of an id (the list run mode reads), null when not known.
+        private RunCategory CategoryOf(string categoryId)
+        {
+            return _runMode != null && categoryId != null ? RunCategory.Find(_runMode.Categories, categoryId) : null;
+        }
+
+        /// The segment a category's runs are saved and timed under (a spot category's is its spot's, T-2555).
+        private string SegmentOf(string categoryId)
+        {
+            RunCategory c = CategoryOf(categoryId);
+            return c != null ? OwnRunData.SegmentFor(c) : OwnRunData.SegmentId(categoryId ?? "");
+        }
+
         // The timer's own stats when it holds that category's segment: no disk read.
         private OwnRunData OwnFromTimer(string categoryId)
         {
-            if (_timer.Stats == null || _timer.LoadedSegmentId != OwnRunData.SegmentId(categoryId)) return null;
+            if (_timer.Stats == null || _timer.LoadedSegmentId != SegmentOf(categoryId)) return null;
+            // a spot id is not one category's alone (the spot played in practice, another category on it): the
+            // timer's stats are this category's only on the route the list last read it on (T-2555)
+            RunCategory cat = CategoryOf(categoryId);
+            if (cat != null && SpotStart.HasRunSpot(cat) && (_own == null || _own.RouteRead(categoryId) != _timer.ArmedRoute)) return null;
             // A run finished since the timer built its stats (they wait for the next run's start): the
             // tab's own from every attempt now, once per finished run (I-1502: the best one run behind).
             if (_timer.FinishedRuns != _timer.StatsFinishedRuns)
@@ -102,7 +121,7 @@ namespace ForestOverlay.Modules
                     SplitStats now = _timer.StatsNow();
                     _ownNow = now != null ? OwnRunData.From(now) : null;
                 }
-                if (_ownNow != null) return _ownNow;
+                if (_ownNow != null) { _ownNow.OlderRoute = _timer.OwnOtherRoute; _ownNow.Unread = _timer.Unread; return _ownNow; }
             }
             if (!ReferenceEquals(_ownStatsFor, _timer.Stats) || _ownStatsVersion != _timer.Stats.Version)
             {
@@ -110,6 +129,8 @@ namespace ForestOverlay.Modules
                 _ownStatsVersion = _timer.Stats.Version;
                 _ownFromStats = OwnRunData.From(_timer.Stats);
             }
+            _ownFromStats.OlderRoute = _timer.OwnOtherRoute;   // what the disk read counts too (T-2554)
+            _ownFromStats.Unread = _timer.Unread;              // and its unread files (T-2556)
             return _ownFromStats;
         }
 

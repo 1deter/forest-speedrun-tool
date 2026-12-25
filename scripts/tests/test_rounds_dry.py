@@ -1,0 +1,286 @@
+"""Rounds 8 to 14, 52 and 54 of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
+bridge, a stop is noted and the step goes on. It proves no verdict, only that no line falls over in Python and that every
+overlay member a round names stands in the source (a wrong name costs a tester a whole play).
+
+    python scripts/tests/test_rounds_dry.py
+"""
+import contextlib
+import importlib.util
+import io
+import os
+import re
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+_spec = importlib.util.spec_from_file_location("play_round_dry", str(HERE.parent / "play-round.py"))
+P = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P)
+E = P.e2e
+MEMBER = re.compile(r"_modules\[\w+\]\.([\w.\[\]]+)")
+YES = re.compile(r"\.(On|PanelOpen|GodMode|NoEnemies|_camOn|IsInCaves|IsInEndgame|CreateMode)$|^(On|IsIn\w+)$")
+
+
+# Read from the disk, not from the game, after a stop that a real play would have ended at.
+FROM_DISK = {".tmp and .bak files in segments", ".tmp and .bak files left in uploads", "the file free, another spot and back: dots; the file",
+             "the walk over: a capture"}
+
+
+class YesMan(E.Game):
+    """Answers every command as if it had worked."""
+
+    def __init__(self, folder, mute=False):
+        super().__init__()
+        self.mute = mute   # every value and every call comes back empty
+        self.folder, self.scene, self.said = folder, "ForestMain_v08", []
+        self.count = 0
+
+    def answer(self, cmd):
+        word = cmd.split(" ", 1)[0]
+        if self.mute and word in ("get", "call", "type", "find", "spots"):
+            return []
+        if word == "status":
+            return ["scene '%s'" % self.scene, "player at (650.00, 95.00, -693.00)" if self.scene != "TitleScene" else "player not found"]
+        if word == "player":
+            return ["at (650.00, 95.00, -693.00)"]
+        if word == "shot":
+            (E.BRIDGE / (cmd.split(" ", 1)[1] + ".png")).write_bytes(b"picture")
+        if word == "capture":
+            to = E.CONFIG / "savestates" / (cmd.split(" ")[1] + ".fosave")
+            to.parent.mkdir(parents=True, exist_ok=True)
+            to.write_text("position = 650 95 -693\ndata = x\n")
+        m = re.search(r'TextProbe Save "(.+)"', cmd)
+        if m:   # a frame of twelve lines, one under the other
+            Path(m.group(1)).write_text("screen\t1920\t1080\tclip\n" + "".join(
+                "text\t%s\t%s\t0\t0\t1920\t1080\t16\t--l\t255\t255\t255\t1\tline %d\n" % (("\t".join(("9", str(40 * i), "80", "24")),) * 2 + (i,)) for i in range(12)))
+        if word == "spots":
+            path = E.CONFIG / "segments"
+            text = "".join(f.read_text(encoding="utf-8") for f in path.glob("*.txt")) if path.exists() else ""
+            return ["  %s  'Old spot'" % i for i in re.findall(r"(?m)^id\s*= (\S+)", text) or ["x"]]
+        if word in ("type", "find"):
+            return ["  #12 /World/Tape_Roll (3.0 m)", "3 object(s), nearest first"]
+        if word == "get":
+            path = cmd.split(" ", 2)[2].strip('"')
+            if re.search(r"[pP]osition$", path):
+                return ["x = (650.0, 95.0, -693.0)  (Vector3)"]
+            if path.endswith("._type"):
+                return ["x = LeafShelter  (T)"]
+            if path.endswith("._builtPrefab"):
+                return ["x = LeafShelterBuilt #7  (GameObject)"]
+            m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
+            if m:
+                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot")[int(m.group(1)) % 2]]
+            if path in ("realtimeSinceStartup", "frameCount"):
+                self.count += 90
+                return ["x = %d  (T)" % self.count]
+            return ["x = %s  (T)" % ("True" if YES.search(path) else "Running" if path.endswith("State") else "1")]
+        if "LoadScene TitleScene" in cmd:
+            self.scene = "TitleScene"
+        if "TitleScreen.OnSlotSelection" in cmd:
+            self.scene = "ForestMain_v08"
+        if "Spikes" in cmd:
+            return ["returned 1 frame(s) of 20 ms or more: 30 ms (frame 5)"]
+        return ["edit.timer.look = Panel   (Panel, Compact)" if word == "setting" else "returned #5"]
+
+    def call(self, tool, args=None, timeout=900):
+        if tool != "run":
+            return "ok"
+        out = []
+        for cmd in args["commands"]:
+            self.said.append(cmd)
+            out += ["> " + cmd] + self.answer(cmd) + ["ok (1 ms)"]
+        return "\n".join(out)
+
+
+class Pages(YesMan):
+    """Round 53's game: each page draws its mock's own frame, `change` made to it (None: nothing is written), smaller in a
+    smaller window, the HUD drawn before the menu; it is two screens long: scrolled, a band is stuck over its first row."""
+
+    def __init__(self, folder, change):
+        super().__init__(folder)
+        self.change, self.page, self.size, self.row = change, "", (1920, 1080), 0
+
+    def frame(self):
+        head, *rows = (P.ROUNDS / "mocks" / (self.page + ".tsv")).read_text(encoding="utf-8").rstrip("\n").split("\n")
+        k = (self.size[0] / 1920, self.size[1] / 1080)
+        out = []
+        for one in rows:
+            v = one.split("\t")
+            out.append("\t".join([v[0]] + ["%.1f" % (float(n) * k[i % 2]) for i, n in enumerate(v[1:13])] + v[13:]))
+        line = lambda kind, x, y, w, h, text: "\t".join([kind] + [str(n) for n in (x, y, w, h) * 2 + (0, 0) + self.size] + ["16", "--l", "255", "255", "255", "1", text])
+        first = [line("text", 96, 50, 200, 22, "Speed 12.0"), line("cover", 0, 0, *self.size, "")]
+        if self.row:
+            first += [line("text", 100, 250, 200, 22, "A row left under"), line("fill", 96, 248, 600, 26, ""), line("text", 100, 250, 90, 22, "STUCK BAND")]
+            out = [o for o in out if not 230 * k[1] < float(o.split("\t")[6]) < 290]
+        return "\n".join(["\t".join(["screen", *map(str, self.size), "clip"]), *first, *out, ""])
+
+    def answer(self, cmd):
+        m = re.search(r'Type "open (\w+) (\w+)"', cmd)
+        if m:
+            self.page = "-".join(m.groups())
+        m = re.search(r"SetResolution (\d+) (\d+)", cmd)
+        if m:
+            self.size = (int(m.group(1)), int(m.group(2)))
+        m = re.search(r"_frame\.S\.Step (-?\d+)", cmd)
+        if m:
+            self.row = max(0, min(9, self.row + int(m.group(1))))
+        if cmd.startswith("get static:UnityEngine.Screen "):
+            return ["x = %s  (T)" % {"width": self.size[0], "height": self.size[1]}.get(cmd.split()[-1], "False")]
+        if cmd.endswith("_frame.S.First") or cmd.endswith("_frame.S.MaxFirst"):
+            return ["x = %d  (T)" % (9 if cmd.endswith("MaxFirst") else self.row)]
+        m = re.search(r'TextProbe Save "(.+)"', cmd)
+        if m and not self.change:
+            return ["returned -1"]
+        if m:
+            Path(m.group(1)).write_text(self.change(self.frame()), encoding="utf-8")
+            return ["returned 40"]
+        if cmd.endswith("Faults.Count"):
+            return ["x = 0  (T)"]
+        if cmd.endswith("CanRun"):
+            return ["x = True  (T)"]
+        return super().answer(cmd)
+
+
+class DryRound(P.Round):
+    stops = None
+
+    def stop(self, why):
+        self.stops.append(why)
+
+    def until(self, what, get, seconds=10):
+        get()
+
+    def real(self, *args):
+        assert self.alone, "real input outside the alone block"
+
+    def restart_game(self, between=None):
+        if between:
+            between()
+        for path in (E.CONFIG / "hud").glob("*.bak"):   # as the overlay does at its start
+            path.rename(path.with_suffix(""))
+        self.g.scene = "TitleScene"
+
+    def mark(self):
+        return 0
+
+    def said(self, mark):
+        if self.g.mute:
+            return ""
+        return "MoveWatch: a cave entrance let go. Checkpoint state 1 captured. unfinished after 2 s (the game closed, 1 split(s) reached)"
+
+    def load(self, name):
+        mod = super().load(name)
+        mod.finish = lambda t, sid: self.run_on_disk(sid)
+        mod.card = lambda g: True
+        mod.ground = lambda g, x, z, guess=0: 95.0
+        return mod
+
+    def run_on_disk(self, sid):
+        folder = E.CONFIG / "runs" / sid
+        folder.mkdir(parents=True, exist_ok=True)
+        n = len(list(folder.glob("*.run.fpk")))
+        (folder / ("%d.run.fpk" % n)).write_bytes(b"run")
+        (folder / "started.txt").write_text(str(n + 1))
+        (folder / "pinned.txt").write_text("x")
+
+
+class Site:
+    url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
+
+    @staticmethod
+    def http(method, path, body=None, admin=False):
+        return 200, "step|1|1000|1000|65000|9500|-69300\n" if path.endswith("/log") else '{"ended": true, "endReason": "reset"}'
+
+
+class Dry(unittest.TestCase):
+    def play(self, number, mute=False, game=None):
+        """Every step of the round; the errors it ended in, the commands it sent, its lines."""
+        now = [1000.0]
+
+        def tick(seconds=0.5):
+            now[0] += max(0.05, seconds)
+        clock = types.SimpleNamespace(sleep=tick, time=lambda: (tick(0.05), now[0])[1], strftime=lambda *a: "x")
+        errors, said, lines = [], [], []
+        mod = P.find_round(number)
+        for sid, what, tasks, fn, alone in mod.STEPS:
+            with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()):
+                root = Path(root)
+                config = root / "config" / "ForestOverlay"
+                (config / "segments").mkdir(parents=True)
+                (config / "hud").mkdir()
+                (config / "paint").mkdir()
+                (config / "hud" / "1.txt").write_text("@HUD.ShowRunTimer = true\nShowSpeed Pace  u\n")
+                (config / "paint" / "e2e-r11-a.txt").write_text("x")
+                (root / "bridge").mkdir()
+                (root / "shots").mkdir()
+                log = root / "LogOutput.log"
+                log.write_text("log")
+                cfg = root / "config" / "x.cfg"
+                cfg.write_text("[HUD]\nShowRunTimer = true\n[General]\nFreshSlate = 1\n")
+                places = {"CONFIG": config, "BRIDGE": root / "bridge", "LOG": log, "CFG": cfg, "check_save_read": lambda *a: None, "slot_dirs": lambda: [root]}
+                g = game(root) if game else YesMan(root, mute)
+                gamelog = mock.MagicMock()
+                gamelog.since.return_value = "Profile: Race, 40 patched methods\nProfile: Practice, 90 patched methods\n"
+                r = DryRound(g, gamelog, root / "shots", lambda t: None, number)
+                r.stops, r.step, r.alone, r.site, r.launched = [], sid, alone, Site, True
+                real_run = P.subprocess.run
+                with mock.patch.multiple(E, **places), mock.patch.object(E, "time", clock), mock.patch.object(P, "time", clock), \
+                        mock.patch.object(P.subprocess, "run", lambda *a, **k: mock.Mock(returncode=0, stdout="me", stderr="") if a[0][0] in ("whoami", "icacls") else real_run(*a, **k)):
+                    step = getattr(P.find_round(number), fn.__name__)   # read again: its paths are of this folder
+                    step.__globals__["time"] = clock
+                    r.shared("files").time = clock
+                    try:
+                        step(r)
+                    except E.Fail as e:
+                        errors.append("%s: Fail %s" % (sid, e))
+                    except Exception as e:
+                        import traceback
+                        at = [f for f in traceback.extract_tb(e.__traceback__) if "rounds" in f.filename][-1:]
+                        errors.append("%s: %s %s at %s" % (sid, type(e).__name__, e, ["%s:%d" % (os.path.basename(f.filename), f.lineno) for f in at]))
+                self.assertTrue(r.lines or errors, "step %s of round %d says nothing" % (sid, number))
+                said += g.said
+                lines += r.lines
+        return errors, said, lines
+
+    def test_every_line(self):
+        source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
+        words = set(re.findall(r"\w+", source))
+        for number in [*range(8, 15), 24, 25, 26, 52, 54]:
+            with self.subTest(number):
+                errors, said, _ = self.play(number)
+                self.assertEqual(errors, [])
+                parts = {w for c in said for m in MEMBER.findall(c) for w in re.sub(r"\[\w*\]", "", m).split(".") if w}
+                self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
+
+    def test_a_mute_game_never_passes(self):
+        for number in [*range(8, 15), 24, 25, 26, 54]:
+            with self.subTest(number):
+                passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
+                self.assertEqual(passed, [])
+
+    def test_the_menu_pages(self):
+        """Round 53 on the mocks' own frames: all in place; a text cut, moved or gone is said; no frame is no pass."""
+        judged = lambda lines: [l for l in lines if "texts cut" in l["what"]]
+        errors, _, lines = self.play(53, game=lambda root: Pages(root, lambda t: t.replace("\tRUNNER\n", "\tOVERLAY FEATURES\n")))
+        self.assertEqual(errors, [])
+        self.assertEqual({l["status"] for l in judged(lines)}, {P.PASS})
+        self.assertIn(P.LOOK, {l["status"] for l in lines})
+        keys = next(l["what"] for l in lines if "keys at 1920" in l["what"] and l["status"] == P.LOOK)
+        self.assertIn("94 of 94 shared texts in place, 0 only in the mock, 0 only on the page", keys)
+
+        def over(text):   # one row's label drawn on the next one
+            rows = text.split("\n")
+            return "\n".join(rows + [rows[-2].rsplit("\t", 1)[0] + "\tSomething else"]) + "\n"
+        lines = self.play(53, game=lambda root: Pages(root, over))[2]
+        self.assertEqual({l["status"] for l in judged(lines)}, {P.FAIL})
+        lines = self.play(53, game=lambda root: Pages(root, None))[2]
+        self.assertNotIn(P.PASS, {l["status"] for l in lines})
+
+
+if __name__ == "__main__":
+    unittest.main()

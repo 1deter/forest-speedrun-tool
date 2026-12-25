@@ -276,7 +276,7 @@ def decimals(r):
         r.read("finish screen, %d decimals: the big time" % n, "%d decimals" % big, results(r, "_resHeadline.text").strip('"'), lambda v: len(v.split(".")[1]) == big)
         cells = [results(r, "_resCells[%d].text" % i).strip('"') for i in range(30)]   # five checkpoints and the end
         times, deltas = [c for c in cells[0::5] if c], [c for c in cells[1::5] if c]
-        r.read("its splits' times", "%d decimals" % n, times or None, lambda v: all(len(t.partition(".")[2]) == n for t in v))
+        r.read("its splits' times", "six (one a row) with %d decimals" % n, times or None, lambda v: len(v) == 6 and all(len(t.partition(".")[2]) == n for t in v))
         r.read("its deltas", "%d decimals, no sign before a zero" % n, deltas or None,
                lambda v: all(len(d.partition(".")[2]) == n and not (re.search("[-+\u2212\u00b1]", d) and float(re.sub("[^0-9.]", "", d)) == 0) for d in v))
         r.look("finish screen, %d decimals: times and deltas (a small real gain stays green, a level split has no colour)" % n, r.shot("dec-card%d" % n), crop=CARD)

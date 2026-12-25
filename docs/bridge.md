@@ -509,15 +509,24 @@ and why (a step that failed or wasn't played, or `LEFT` in the round's file:
 what of the task no step shows). Read those and `sheet1.jpg`; every bridge call is in `log.txt`
 beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
-the game is `scripts/tests/test_play_round.py`; what can guard the feature
+the game is `scripts/tests/test_play_round.py`, and `test_rounds_dry.py` walks every
+line of rounds 8 to 14, 24 to 26 and 52 and looks up each overlay member they name; what can guard the feature
 for good goes into a journey (`08_first_move.py`), played by the round too.
-The settings file is copied before the round's first change and written back
+The settings file and the HUD profiles are copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
 (`<config>.round-kept`) for the next one, which puts it back and says so. A
 round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
 The tester reads *Playing a round* in `.claude/agents/forest-tester.md`.
+
+**A page measured** (round 53, T-2553): `call static:ForestOverlay.Core.TextProbe Arm`, `wait 0.3`,
+`call static:ForestOverlay.Core.TextProbe Save "<file.tsv>"` (Dev build) writes down one frame of the overlay: each text
+with its field, its letters, its clip, size and colour, each fill and frame, in screen pixels and in the order drawn (what an opaque fill covers later, or the menu, does not count); -1 = no whole frame came.
+`python scripts/page_measure.py <file.tsv> [<mock.tsv>]` lists what is cut, over each other, struck through by a line or
+under 11 px, what nearly lines up, and how far each text stands from its place in the mock. The mocks' own pictures and
+frames are in `tests/rounds/mocks/` (`pages.json` names them, with what was decided since), drawn by
+`scripts/mock-pages.js` at 1920x1080, the only size the T-0712 mocks have; at other sizes only the first four are told.
 
 ## Working with the game (bridge recipes)
 

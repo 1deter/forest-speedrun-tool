@@ -109,8 +109,11 @@ namespace ForestOverlay.Tests
         {
             Segment seg;
             string error;
-            Assert.Null(SpotStart.Read(Bundle(null, StateText("QUJDRA==")), Cat(), out seg, out error));
-            Assert.Contains("not its official one", error);
+            string detail;
+            Assert.Null(SpotStart.Read(Bundle(null, StateText("QUJDRA==")), Cat(), out seg, out error, out detail));
+            // the notice says what is wrong and what to do, the checksums are the log's (T-2552)
+            Assert.Equal(SpotStart.NotOfficial, error);
+            Assert.Contains("the category names", detail);
             Assert.Null(seg);
         }
 
@@ -128,11 +131,17 @@ namespace ForestOverlay.Tests
             Segment seg;
             string error;
             Assert.Null(SpotStart.Read(Bundle(null, null), Cat(), out seg, out error));
-            Assert.Contains("no game save", error);
+            Assert.Equal(SpotStart.NoSave, error);
             Assert.Null(SpotStart.Read(Bundle(null, StateText("")), Cat(), out seg, out error));
-            Assert.Contains("not a game save", error);
+            Assert.Equal(SpotStart.NotOfficial, error);
             Assert.Null(SpotStart.Read("<html>", Cat(), out seg, out error));
-            Assert.Contains("could not be read", error);
+            Assert.Equal(SpotStart.CopyUnread, error);
+            // no notice line carries a checksum, a parser's message or brackets
+            foreach (string w in new[] { SpotStart.NoRunSpot, SpotStart.CopyUnread, SpotStart.NoSave, SpotStart.SaveUnread, SpotStart.NotOfficial })
+            {
+                Assert.DoesNotContain("(", w);
+                Assert.True(w.Length <= 64, w);
+            }
             RunCategory none = Cat("");
             Assert.Null(SpotStart.Read(Bundle(null, StateText(Save)), none, out seg, out error));
         }

@@ -80,6 +80,12 @@ def creative(r):
 # --- moves -----------------------------------------------------------------------------------------
 
 
+OPEN = ("set player Transform.position 650,95.3,-693", "wait 3")   # the meadow of the test spots: nothing can be built inside the plane
+
+
+FAR_APART = ("650,95.3,-693", "428,79,-4", "733.1,76.6,631.8", "390,96.5,-701")   # open ground, over 250 m each from the last
+
+
 def moves(r):
     shared(r).sending(r)
     g, me = r.g, shared(r).ME
@@ -91,6 +97,7 @@ def moves(r):
     r.read("a blast with the pause menu opened in it, in the log", "Move seen: bomb-boost", "bomb-boost" if "Move seen: bomb-boost" in r.said(mark) else None,
            lambda v: v == "bomb-boost")
     mark = r.mark()
+    g.run(*OPEN)
     g.run("axis Vertical -1 1", "wait 1.2", "call %s Create.CreateBuilding LeafShelter" % me, "wait 0.8", "press Build", "wait 1")
     build(r)
     x, y, z = e2e.parse_vec(g.get("player", "Transform.position"))
@@ -100,7 +107,7 @@ def moves(r):
     seen = re.search(r"Move seen: (lift .*)", said)
     r.read("a launch at 62 m/s off a building, in the log", "lift ... log boost", seen.group(1) if seen else None, lambda v: "log boost" in v)
     r.by_hand("a real log boost at cave 6 in a run: 'Move seen: lift ... log boost' in the log, Lift out of a structure on the run's page (the launch here is the script's)")
-    r.g.run("tp %.1f %.1f %.1f" % (x, y + 1, z), "wait 1")
+    r.g.run("set player Transform.position %.1f,%.1f,%.1f" % (x, y + 1, z), "wait 1")
     mark = r.mark()
     fell(r)
     cut = "Game event: tree-cut" in r.said(mark)
@@ -125,10 +132,16 @@ def trees(r, word, metres):
 def fell(r):
     """The nearest tree, cut down (docs/bridge.md *Chopping*: one hit brings the chopped model, four more fell it)."""
     whole = trees(r, "High", 60)
+    if not whole:   # only a tree close by has its High model: beside one of the Mid ones first
+        for _, at in trees(r, "Mid", 90)[:3]:
+            r.g.run("set player Transform.position %.2f,%.2f,%.2f" % (at[0], at[1] + 1.2, at[2] - 5), "wait 3")
+            whole = trees(r, "High", 20)
+            if whole:
+                break
     if not whole:
         r.stop("no tree near him")
     tree, at = whole[0]
-    r.g.run("tp %.2f %.2f %.2f" % (at[0], at[1] + 1.2, at[2] - 5), "wait 0.6", "call %s TreeHealth.Hit" % tree, "wait 0.6")
+    r.g.run("set player Transform.position %.2f,%.2f,%.2f" % (at[0], at[1] + 1.2, at[2] - 5), "wait 0.6", "call %s TreeHealth.Hit" % tree, "wait 0.6")
     left = sorted(trees(r, "Cut", 14), key=lambda t: e2e.dist(t[1], at))
     if not left:
         r.stop("the tree has no chopped model")
@@ -154,15 +167,16 @@ def hits(r):
     attempt = ask(r, "zz-two Normal " + SPAWN)
     mark = r.mark()
     r.cheats(GodMode=False, NoEnemies=True)
+    g.run(*OPEN)
     for name, press in (("Fire", True), ("LeafShelter", True), ("Fire", False)):   # two finished, one left as a blueprint
         g.run("axis Vertical -1 1.2", "wait 1.4", "call %s Create.CreateBuilding %s" % (s.ME, name), "wait 0.8", "press Build", "wait 1")
         if press:
             build(r)
     g.run("set static:Cheats NoEnemies false")
-    for kind, want, what in KINDS:
-        got = s.hit_by(r, kind)
+    for place, (kind, want, what) in zip(FAR_APART, KINDS):   # away from those called before
+        g.run("set player Transform.position %s" % place, "wait 3")
+        got = s.hit_by(r, kind, want)
         r.read("hit by %s: its kind in the log" % what, want, got, lambda v, want=want: want.lower() in v.lower())
-        s.no_enemies(r)
     g.run("set static:Cheats NoEnemies true")
     if not run2(r).running(r):
         r.stop("the run ended before its end (a death?)")
@@ -208,7 +222,7 @@ def refusals(r):
         mark = r.mark()
         r.g.run("newrun " + cat, errors_ok=True)
         r.g.run("wait 3")
-        r.look("PLAY on %s: RUN NOT STARTED with its reason in plain words" % what, r.shot("no-" + cat))
+        r.look("PLAY on %s: RUN NOT STARTED with its reason in plain words, no checksum, beside or under the timer's card, never beneath it" % what, r.shot("no-" + cat))
         said = r.said(mark)
         m = re.search(r"no official save: (.*)", said)
         r.read("the reason in the log", "plain words, no exception", m.group(1) if m else None, lambda v: not re.search(ERRORS, v))
@@ -232,6 +246,6 @@ STEPS = [
     ("1", "Creative with Allow enemies on, off; a cheat on", ["T-0695", "T-0708", "T-0697"], creative, False),
     ("2", "a bomb boost, a launch off a building, a tree cut", ["T-0244", "T-0268"], moves, False),
     ("3", "hits by four kinds, three buildings, on the run's page", ["T-0644", "T-2329", "T-2328"], hits, False),
-    ("4", "run spots that can't start", ["T-0543"], refusals, False),
+    ("4", "run spots that can't start", ["T-0543", "T-2552"], refusals, False),
     ("5", "the start key on another key", ["T-0262"], rebound, False),
 ]

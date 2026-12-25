@@ -114,5 +114,34 @@ namespace ForestOverlay.Tests
             Assert.Throws<FormatException>(delegate { AttemptReader.Read(packed, int.MaxValue); });
             Assert.Throws<FormatException>(delegate { AttemptReader.Read(RunPack.Packed(new byte[5000]), 4999); });
         }
+
+        // I-1260: a plain file cut anywhere after its first sample used to read as a finished run with the
+        // header's full time. A file written now says it ends with an end line; without it, it is no run.
+        [Fact]
+        public void APlainFileCutShortIsNoRun()
+        {
+            Attempt a = AttemptFormat.Parse((Head + "s|4.000|1.000|2.000|3.000|1.000\ns|9.000|1.000|2.000|3.000|1.000\nl|0.033|12.50|-3.10|1.60\nperf|1|9000\n").Split('\n'));
+            string text = AttemptFormat.Write(a);
+            Assert.EndsWith("\nend\n", text);
+            byte[] whole = Encoding.UTF8.GetBytes(text);
+            Attempt back = AttemptReader.Read(whole, int.MaxValue);
+            Assert.True(back.Completed);
+            Assert.Equal(9f, back.Duration);
+            Assert.NotNull(AttemptReader.Read(RunPack.Packed(whole), int.MaxValue));
+            Assert.NotNull(AttemptFormat.Parse(text.Split('\n')));
+            int first = text.IndexOf("\ns|", StringComparison.Ordinal) + 30;   // inside the first sample's line or after it
+            for (int cut = first; cut < whole.Length - 1; cut++)
+            {
+                byte[] part = new byte[cut];
+                Array.Copy(whole, part, cut);
+                FormatException ex = Assert.Throws<FormatException>(delegate { AttemptReader.Read(part, int.MaxValue); });
+                Assert.True(ex.Message == AttemptFormat.CutShort || ex.Message == "not a run file", cut + ": " + ex.Message);
+                Assert.Null(AttemptFormat.Parse(Encoding.UTF8.GetString(part).Split('\n')));
+            }
+            // a file from before the end line (no "ends" in its header) reads as it always did, cut or not
+            Assert.NotNull(AttemptReader.Read(Encoding.UTF8.GetBytes(Head + "s|4.000|1.000|2.000|3.000|1.000\n"), int.MaxValue));
+            // a dropped recording keeps the times without the promise of an end line, and still reads
+            Assert.NotNull(AttemptFormat.Parse(RecordingDrop.Strip(back).Split('\n')));
+        }
     }
 }

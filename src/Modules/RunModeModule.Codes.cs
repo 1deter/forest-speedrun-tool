@@ -235,7 +235,7 @@ namespace ForestOverlay.Modules
 
         private void StepNow(long ms)
         {
-            bool hasPos = Ctx.Player.Found && !PlayerRef.AtTitleScreen;
+            bool hasPos = Ctx.Player.Found && !PlayerRef.AtTitleScreen && !_otherGame;
             Vector3 p = hasPos ? Ctx.Player.Transform.position : Vector3.zero;
             long timer = TimerMs();
             _codeText.text = _chain.Step(ms, timer, hasPos, p.x, p.y, p.z, GameClockMs());

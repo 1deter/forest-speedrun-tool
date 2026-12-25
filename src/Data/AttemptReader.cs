@@ -66,6 +66,7 @@ namespace ForestOverlay.Data
                 catch (FormatException ex) { Error = ex.Message; }
             }
             _done = true;
+            if (Error == null && _a.SaysEnd && !_a.EndRead) Error = AttemptFormat.CutShort;   // I-1260
             if (Error == null) Result = AttemptFormat.Finish(_a, _perf);
             if (Error == null && Result == null) Error = "not a run file";
             return true;
