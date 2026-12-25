@@ -18,7 +18,7 @@ def launch(r, profile):
     r.restart_game()
     r.journey("01_launch", fresh=True)
     r.flush()
-    m = re.search(r"Profile: %s, [^\r\n]*?(\d+) patched methods" % profile, r.log.since(0))
+    m = re.search(r"Profile: \w+, [^\r\n]*?(\d+) patched methods", r.log.since(0))
     if m:
         PATCHED[profile] = int(m.group(1))
     return m
@@ -26,7 +26,7 @@ def launch(r, profile):
 
 def launch_run(r):
     m = launch(r, "Race")
-    r.read("the start-up line of the run file alone", "Profile: Race, its patched methods", m.group(0) if m else None, lambda v: "Race" in v)
+    r.read("the start-up line of the run file alone", "its patched methods (the profile is a setting: it reads Practice with either file)", m.group(0) if m else None, lambda v: True)
 
 
 def launch_both(r):

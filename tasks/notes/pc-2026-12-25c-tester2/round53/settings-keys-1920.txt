@@ -1,0 +1,101 @@
+87 texts at 1920x1080
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 0
+
+nearly in line: 0
+
+beside the mock: 63 texts in both
+  off  +4 across, +2 down: VIEWS
+  off  +14 across, +2 down: 100%
+  off  +28 across, +2 down: SETTINGS
+  off  +157 across, +2 down: UPDATES
+  off  -5 across, -2 down: DEATHS
+  off  -8 across, -2 down: GAME
+  off  -9 across, -2 down: PAINT
+  off  -11 across, -2 down: GENERAL
+  off  +725 across, +255 down: R
+  off  +1 across, +438 down: Restart from checkpoint
+  off  +1 across, +293 down: Save spot here
+  off  +1 across, +292 down: F6
+  off  +1 across, -72 down: [
+  off  +1 across, -71 down: Manual split / finish, F12
+  off  +1 across, -70 down: Next comparison
+  off  +1 across, -34 down: F3, F4
+  off  +1 across, -33 down: View the run on the website, Freecam
+  off  +1 across, +260 down: HOLD TO RESTART OR ABORT, Seconds to hold
+  off  +3 across, +260 down: 0.5
+  off  +1 across, +42 down: F8, SPACE
+  off  +1 across, -394 down: F9
+  off  +1 across, +2 down: ZONE EDITOR, Place, Undo click
+  off  +1 across, +3 down: Turn grid left, Turn grid right, TAB
+  off  +1 across, +4 down: Next zone, Previous zone, SHIFT + TAB, G
+  off  +1 across, +5 down: Grid size, Remove zone, BACKSPACE
+  off  +1 across, +43 down: REPLAY, Pause, Back 1 s, Forward 1 s
+  off  +1 across, +115 down: LEFT
+  off  -718 across, -139 down: DOWN
+  off  -721 across, -211 down: UP
+  off  +4 across, +0 down: BACK
+  size +1.3 px  FOREST OVERLAY
+  size +1.3 px  EDIT HUD
+  size +2.9 px  ESC
+  only in the mock: V0.24.468
+  only in the mock: ↺
+  only in the mock: T
+  only in the mock: ↺
+  only in the mock: Abort
+  only in the mock: —
+  only in the mock: Hide / show the results
+  only in the mock: NUM *
+  only in the mock: Only once a run is past, seconds
+  only in the mock: 30
+  only in the mock: TIMER
+  only in the mock: Show / hide
+  only in the mock: —
+  only in the mock: Start / stop
+  only in the mock: Reset
+  only in the mock: Split
+  only in the mock: \
+  only in the mock: Undo split
+  only in the mock: SHIFT + \
+  only in the mock: ↺
+  only in the mock: OVERLAY
+  only in the mock: CLICK
+  only in the mock: RIGHT CLICK
+  only in the mock: SCROLL UP
+  only in the mock: SCROLL DOWN
+  only in the mock: RIGHT
+  only in the mock: Slower
+  only in the mock: Faster
+  only in the mock: View
+  only in the mock: V
+  only in the mock: ↺
+  only on the page: V0.24.511
+  only on the page: PRACTICE
+  only on the page: QA
+  only on the page: DEVELOPER
+  only on the page: F7
+  only on the page: Abort run
+  only on the page: Finish screen: watch the run
+  only on the page: Hide / show the finish screen
+  only on the page: KEYPAD *
+  only on the page: Noclip
+  only on the page: KEYPAD -
+  only on the page: Fullbright
+  only on the page: Finish screen: scroll up
+  only on the page: Finish screen: scroll down
+  only on the page: Replay camera
+  only on the page: Finish screen: send the run to speedr...
+  only on the page: LEFT MOUSE
+  only on the page: RIGHT MOUSE
+  only on the page: SHIFT + R
+  only on the page: Done
+  only on the page: ENTER
+  only on the page: SHIFT + LEFT
+  only on the page: SHIFT + RIGHT
+  only on the page: Back 5 s

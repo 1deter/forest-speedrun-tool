@@ -1,0 +1,6 @@
+[05:13:13] game {"action": "launch", "via": "exe"}
+  ! game: game threw NullReferenceException: Object reference not set to an instance of an object.
+
+[05:13:13] game {"action": "close"}
+  game killed (1.5 s)
+

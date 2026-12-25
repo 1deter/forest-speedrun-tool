@@ -1,0 +1,18 @@
+37 texts at 1024x768
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 7
+  ESC (10.6 px)
+  KEY HINTS (9.6 px)
+  PERFORMANCE (9.6 px)
+  RUNNER (9.6 px)
+  SENDS TO THE WEBSITE (9.6 px)
+  SPEEDRUN.COM (9.6 px)
+  UPDATES (9.6 px)
+
+nearly in line: 0

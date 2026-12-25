@@ -748,7 +748,7 @@ Local site with this test's runs, in a browser at 1920 and 390 px wide; closes n
 
 ## The menu pages by script (rounds 15 to 23, 41, 44 to 50)
 
-`python scripts/play-round.py 53 --by <tester>` (tests/rounds/53_menu_pages.py) is the first version: KEYS, GENERAL, DEATHS, GAME and Views > WORLD, measured at 1920x1080 and 1024x768 (KEYS at 1366x768 too) and laid beside their mocks. The other pages follow once one play has proved it; until then their rounds stand as written here.
+`python scripts/play-round.py 53 --by <tester>` (tests/rounds/53_menu_pages.py): KEYS, GENERAL, DEATHS, GAME and Views > WORLD, measured at 1920x1080 and 1024x768 (KEYS at 1366x768 too) and laid beside their mocks. Rounds 15, 16 and 18 have scripts of their own number, their pages measured the same way; each has a last step or two with `--alone` (16: 5, 18: 10). A small text that is no key's name is noted in the log and fails nothing (coordinator, 2026-12-25). Where a page has changed since its round was written, the script follows the page: IMPORT is gone from Practice (T-0307), WORLD has no PREVIEW and its lists stand in the FILTER panel (T-0823, T-0824), there is no "only this shape" (T-1066). The other pages stand as written here until their scripts come.
 
 ## The suite run (13)
 

@@ -3,5 +3,22 @@
   "settings-general": {"mock": "T-0712-settings.html#general", "open": "open settings general", "tasks": ["T-0748", "T-0960", "T-0963", "T-0964", "T-0984"], "since": "the mock is the run file's: with the practice file OVERLAY FEATURES and KEY HINTS come too, in two columns (T-0960, T-0964); no Refresh lists row (T-0984); a band SPEEDRUN.COM (T-1010)"},
   "settings-deaths": {"mock": "T-0712-deaths.html#prac", "open": "open settings deaths", "tasks": ["T-0759", "T-0781"], "since": ""},
   "settings-game": {"mock": "T-0712-practice-settings.html#game", "open": "open settings game", "tasks": ["T-0781", "T-0955"], "since": "ITEM CAPS in the right column (T-0964); item caps are the config's own"},
-  "views-world": {"mock": "T-0451.html#now", "open": "open views world", "tasks": ["T-0763", "T-0451"], "since": "the lists are of what stands near the player; the preview is live"}
+  "views-world": {"mock": "T-0451.html#now", "open": "open views", "tasks": ["T-0763", "T-0451"], "since": "the lists are of what stands near the player; the preview is live"},
+  "practice-empty": {"mock": "T-0712-practice.html#empty", "open": "open practice local", "tasks": ["T-0936", "T-0989", "T-0884", "T-0898", "T-1410"], "since": "key hints are white at rest (T-0936); 'No spots yet' alone (T-1410)"},
+  "practice-times": {"mock": "T-0712-practice.html#times", "open": "open practice local", "tasks": ["T-0762", "T-0896"], "since": "the names, times and groups are the test's own"},
+  "practice-edit": {"mock": "T-0712-practice.html#edit", "open": "open practice local", "tasks": ["T-0762", "T-0896"], "since": "the names and places are the test's own"},
+  "practice-online": {"mock": "T-0712-practice.html#online", "open": "open practice online", "tasks": ["T-0878"], "since": "the names and times are the test's own"},
+  "views-lines": {"mock": "T-0712-views.html#lines", "open": "open views", "tasks": ["T-0901"], "since": "run lines are drawn at the feet (T-1149); the preview is live"},
+  "views-replay": {"mock": "T-0712-views.html#replay", "open": "open views", "tasks": ["T-0981"], "since": "no WATCH row (T-0981); PLAYER and FREE CAM in place of the older views (T-1181)"},
+  "first-open": {"mock": "T-0712-first-open.html#first", "open": "open settings general", "tasks": ["T-0786", "T-0906"], "since": "the page behind it is dimmed"},
+  "lists-all": {"mock": "T-0712-lists.html#all", "open": "open 100% all", "tasks": ["T-0752"], "since": "the counts are the save's own"},
+  "lists-missing": {"mock": "T-0712-lists.html#miss", "open": "open 100% missing", "tasks": ["T-0752"], "since": "the counts are the save's own"},
+  "settings-paint": {"mock": "T-0712-practice-settings.html#paint", "open": "open settings paint", "tasks": ["T-0781"], "since": "the dots are the test's own"},
+  "edithud": {"mock": "T-0712-edithud.html#list", "open": "", "tasks": ["T-0743"], "since": "the values are the test's own"},
+  "edithud-timer": {"mock": "T-0712-edithud.html#timer", "open": "", "tasks": ["T-0849"], "since": "Live delta after Delta (T-0845)"},
+  "edithud-finish": {"mock": "T-0712-edithud.html#finish", "open": "", "tasks": ["T-0849"], "since": "only the columns the finish screen can show (T-0849)"},
+  "edithud-values": {"mock": "T-0712-edithud.html#values", "open": "", "tasks": ["T-0863"], "since": ""},
+  "edithud-value": {"mock": "T-0712-edithud.html#value", "open": "", "tasks": ["T-0863"], "since": ""},
+  "edithud-inputs": {"mock": "T-0712-edithud.html#inputs", "open": "", "tasks": ["T-0835"], "since": ""},
+  "edithud-profile": {"mock": "T-0712-edithud.html#profile", "open": "", "tasks": ["T-1404"], "since": ""}
 }

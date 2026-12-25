@@ -1,4 +1,4 @@
-"""Rounds 8 to 14, 52 and 54 of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
+"""Rounds 8 to 16, 18, 24 to 26, 52 and 54 of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
 bridge, a stop is noted and the step goes on. It proves no verdict, only that no line falls over in Python and that every
 overlay member a round names stands in the source (a wrong name costs a tester a whole play).
 
@@ -50,6 +50,12 @@ class YesMan(E.Game):
             return ["at (650.00, 95.00, -693.00)"]
         if word == "shot":
             (E.BRIDGE / (cmd.split(" ", 1)[1] + ".png")).write_bytes(b"picture")
+        if word == "select":
+            self.picked = cmd.split(" ")[1]
+        if cmd.endswith(".AbortRun"):
+            to = E.CONFIG / "runs" / self.picked / "unfinished.txt"
+            to.parent.mkdir(parents=True, exist_ok=True)
+            to.write_text("20261224T100000Z\t0123abcd\t1.000\t\n")
         if word == "capture":
             to = E.CONFIG / "savestates" / (cmd.split(" ")[1] + ".fosave")
             to.parent.mkdir(parents=True, exist_ok=True)
@@ -120,9 +126,9 @@ class Pages(YesMan):
         return "\n".join(["\t".join(["screen", *map(str, self.size), "clip"]), *first, *out, ""])
 
     def answer(self, cmd):
-        m = re.search(r'Type "open (\w+) (\w+)"', cmd)
+        m = re.search(r'Type "open (\w+)(?: (\w+))?"', cmd)
         if m:
-            self.page = "-".join(m.groups())
+            self.page = "-".join((m.group(1), m.group(2) or "world"))
         m = re.search(r"SetResolution (\d+) (\d+)", cmd)
         if m:
             self.size = (int(m.group(1)), int(m.group(2)))
@@ -242,7 +248,7 @@ class Dry(unittest.TestCase):
                         import traceback
                         at = [f for f in traceback.extract_tb(e.__traceback__) if "rounds" in f.filename][-1:]
                         errors.append("%s: %s %s at %s" % (sid, type(e).__name__, e, ["%s:%d" % (os.path.basename(f.filename), f.lineno) for f in at]))
-                self.assertTrue(r.lines or errors, "step %s of round %d says nothing" % (sid, number))
+                self.assertTrue(r.lines or errors or r.stops, "step %s of round %d says nothing" % (sid, number))
                 said += g.said
                 lines += r.lines
         return errors, said, lines
@@ -250,7 +256,7 @@ class Dry(unittest.TestCase):
     def test_every_line(self):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
-        for number in [*range(8, 15), 24, 25, 26, 52, 54]:
+        for number in [*range(8, 17), 18, 24, 25, 26, 52, 54]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -258,7 +264,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 15), 24, 25, 26, 54]:
+        for number in [*range(8, 17), 18, 24, 25, 26, 54]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])

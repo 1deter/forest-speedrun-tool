@@ -1,0 +1,20 @@
+round 14, cave doors: 1 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     4a   five entries on foot: frames of 200 ms and more in each | want 1 each | read [1, 1, 1, 1, 1]
+pass     4b   the log in each: 'left to the one queued' or 'merged into the one running' | want 1 or more each | read [1, 1, 1, 1, 1]
+pass     4c   three loads with the 100% tab open: refreshes the log names (it names those over 10 ms), the longest | want 0, 0 | read [0, 0]
+
+round 14 at v0.24.511: 3 pass
+open     T-2330: step 1 not played, step 1c not played
+open     T-2230: step 2 not played, step 2e not played (--alone)
+open     T-2090: step 3 not played
+closes   T-1713
+open     T-0839: this round never shows the tab's whole tick under 10 ms: the refresh line leaves out the rows it builds (the 'Slow tick' line with MeasureModules on)
+PROBLEM  git status changed during the suite:
+ M tests/rounds/25_out_of_replay.py
+ M tests/rounds/26_replay_bar.py
+?? tests/rounds/99_probe.py
+
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round14-20261225-054114\log.txt
+still to play, no other game open: python scripts/play-round.py 14 --alone (2e)

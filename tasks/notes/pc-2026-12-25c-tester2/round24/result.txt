@@ -1,0 +1,59 @@
+round 24, into a replay: 6 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     3a   the replay key in a run: the notice, the reason, a replay on | want REPLAY NOT STARTED, 'a run is going', False | read [True, ['not started - a run is going, finish or abort it first.'], False]
+pass     3b   the run after the key | want still going | read still going
+look     3c   REPLAY NOT STARTED over the run, its reason under it | picture refused
+pass     3d   WATCH in a run: the log; unfinished runs more | want aborted for WATCH (kept as unfinished), 1 | read [True, 1]
+look     3e   the replay plays, first person, its bar below | picture watch-in-run
+pass     3f   after it: a run going, the spot armed again | want False, True | read [False, True]
+pass     3g   the replay key with no timed spot: the notice, the reason, a replay on | want REPLAY NOT STARTED, 'no timed spot', False | read [True, ['not started - no timed spot, go to one first.'], False]
+pass     4a   WATCH of another spot's run: the spot the timer shows | want e2e-r24-slow | read e2e-r24-slow
+pass     4b   the same: why ACTIONS can't be shown | want nothing | read null
+look     4c   the timer names e2e-r24-slow and its splits fill in; the bar names it too | picture other
+pass     4d   after it: the timer's spot | want e2e-r24-near | read e2e-r24-near
+look     4e   the timer shows e2e-r24-near again | picture own-again
+by hand  4f   a run of e2e-r24-near finished, its card up, then WATCH of e2e-r24-slow and ESC: the card and the splits are back
+by hand  4g   a free recording (Runs, Recordings) WATCHed: ACTIONS refused with a notice, the bar says Recording
+by hand  4h   the same with a run from ONLINE: at another spot, WATCH a top time of Andromeda Bridge; its splits in the timer, back after ESC
+pass     5a   Views off: the replay's bar | want drawn | read True
+look     5b   Views off: first person, third person, FREE CAM, each with the bar and the key row | picture views-first, views-third, views-free
+pass     5c   Views off, after the replay: metres walked in half a second | want above 0.3 | read 3.1
+pass     5d   Timing switched off in the comparison run's replay: a replay on | want False | read False
+pass     5e   Timing off, Online on, in a WATCHed replay: a replay on, why SPLITS and ACTIONS are grey | want True, a reason each | read ['True', 'SPLITS: Timing is off - Settings > GENERAL.', 'ACTIONS: Timing is off - Settings > GENERAL.']
+look     5f   Timing off: the bar, SPLITS and ACTIONS grey | picture timing-off
+pass     5g   Timing and Online both off in a WATCHed replay: a replay on | want False | read False
+pass     5h   then: metres walked in half a second | want above 0.3 | read 3.1
+by hand  5i   Views off, WATCH: V to FREE CAM, fly with W A S D, SPACE pauses, ESC ends it and he walks
+by hand  5j   Views off, Practice > ONLINE: pick a top time and press WATCH; it plays, or its line says why not
+pass     6a   a state loaded while WATCH loads its start: a replay on; restores in the log | want False, 'e2e-r24-other' last | read [False, True]
+pass     6b   then: metres moved by themselves, metres walked | want under 0.3, above 0.3 | read [0.0, 3.1]
+look     6c   the same WATCH left alone: the replay plays | picture slow
+pass     6d   WATCH from noclip begun in the air, then out: metres above the ground before, after; metres walked | want above 10, under 0.6, above 0.3 | read [23.8, 0.0, 3.1]
+look     6e   he stands on the ground | picture landed
+pass     2ca  WATCH of a cave run from the surface: in a cave | want True | read True
+look     2cb  the cave's walls round the runner, no open sky | picture cave
+pass     2cc  after it: in a cave, metres from where he stood | want False, under 1 | read [False, 0.0]
+NOT READ 2cd  a cave run from the surface | read stopped: the cave was in at once: no wait to load a state in
+pass     1a   a replay ends while the window is open: the mouse | want free, seen | read ['None', 'True']
+pass     1b   at the title, WATCH of a spot with no start state: the notice, the reason, a replay on | want REPLAY NOT STARTED, 'load a game first', False | read [True, ['not started - load a game first.'], False]
+pass     1c   the scene after it | want TitleScene | read TitleScene
+pass     1d   at the title, WATCH of a spot with a start state: the scene | want the game | read ForestMain_v08
+look     1e   the replay in the loaded game | picture from-title
+pass     1f   after it: metres from the spot's start, armed, the clock waiting | want under 1, True, True | read [0.0, True, True]
+look     1g   he stands at the start, the game's own view, no menu | picture title-after
+
+round 24 at v0.24.511: 24 pass, 11 look, 1 NOT READ, 5 by hand
+closes   T-1285 if the pictures of 3c, 3e are right
+closes   T-1027 if the pictures of 3c, 3e are right
+closes   T-1284 if the pictures of 4c, 4e are right and 4f, 4g, 4h is done by hand
+closes   T-1251 if the pictures of 5b, 5f are right and 5i, 5j is done by hand
+closes   T-1412 if the pictures of 6c, 6e are right
+closes   T-1417 if the pictures of 6c, 6e are right
+open     T-1302: 2cd NOT READ
+open     T-0974: step 1m not played (--alone)
+open     T-0978: step 1m not played (--alone)
+open     T-1143: step 2 not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round24-20261225-052523\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round24-20261225-052523\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round24-20261225-052523\log.txt
+still to play, no other game open: python scripts/play-round.py 24 --alone (2, 1m)

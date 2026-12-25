@@ -9,10 +9,9 @@ FILES = "both"
 ME = "static:TheForest.Utils.LocalPlayer"
 NEAR, SUIT, BARE, CARD, SLOW = "e2e-r25-near", "e2e-r25-suit", "e2e-r25-bare", "e2e-r25-card", "e2e-r25-slow"
 AXE, CLIMB_AXE, BOMB, KEYCARD, WARM_SUIT, REBREATHER, ROCK = 80, 138, 29, 210, 299, 143, 53
-OFF_CHEST = "call %s Inventory.UnequipItemAtSlot Chest false true false" % ME
 HIT = "call player PlayerStats.Hit 20 true Physical"
 HEALTH = "get player PlayerStats.Health"
-HAS = {"hand": "Inventory.RightHand._itemId", "suit": "Stats.Warmsuit", "rebreather": "Stats.AirBreathing.RebreatherIsEquipped",
+HAS = {"hand": "Inventory.RightHand._itemId", "suit": "Inventory._equipmentSlots", "rebreather": "Stats.AirBreathing.RebreatherIsEquipped",
        "logs": "Inventory.Logs._logs"}
 
 
@@ -28,6 +27,19 @@ def equip(item):
     return "call %s Inventory.Equip %d false" % (ME, item)
 
 
+def worn(r):
+    """{slot number: item} of what he holds and wears (hands, chest, feet ...)."""
+    slots = "%s Inventory._equipmentSlots" % ME
+    n = int(r.g.get(ME, "Inventory._equipmentSlots.Length") or 0)
+    if not n:
+        r.stop("the slots of what he wears could not be read")
+    out = {}
+    for i, b in enumerate(r.g.run(*["get %s[%d]._itemId" % (slots, i) for i in range(n)], errors_ok=True)):
+        if not b.error and b.lines:
+            out[i] = e2e.parse_value(b.lines[0])
+    return out
+
+
 def many(r, item):
     b = r.g.run("call %s Inventory.AmountOf %d false" % (ME, item))[0]
     return int(b.lines[0].split()[-1]) if b.lines and b.lines[0].split()[-1].lstrip("-").isdigit() else None
@@ -35,7 +47,11 @@ def many(r, item):
 
 def has(r):
     """What he holds, wears and carries, and how many bombs and keycards he owns."""
-    out = {k: r.g.get(ME, path) for k, path in HAS.items()}
+    out = {k: r.g.get(ME, path) for k, path in HAS.items() if k not in ("hand", "suit")}
+    out["suit"] = str(str(WARM_SUIT) in worn(r).values())   # by the slot: the game's own Stats.Warmsuit goes to the log beside it
+    print("Stats.Warmsuit:", r.g.get(ME, "Stats.Warmsuit"))
+    b = r.g.run("get %s %s" % (ME, HAS["hand"]), errors_ok=True)[0]   # with logs on the shoulder the hand is empty
+    out["hand"] = "nothing" if b.error or not b.lines or e2e.parse_value(b.lines[0]) == "-1" else e2e.parse_value(b.lines[0])
     out.update(bombs=many(r, BOMB), keycards=many(r, KEYCARD))
     if any(v in ("", None) for k, v in out.items() if k != "hand"):
         r.stop("what he has could not be read: %s" % out)
@@ -63,7 +79,9 @@ def bare(r):
     """Nothing worn or carried, the axe in the hand, at the flat place."""
     x = lib(r)
     y = x.calm(r)
-    r.g.run(OFF_CHEST, "wait 0.5", OFF_CHEST, "wait 0.5", errors_ok=True)
+    for slot, item in worn(r).items():
+        if item in (str(WARM_SUIT), str(REBREATHER)):
+            r.g.run("call %s Inventory.UnequipItemAtSlot %d false true false" % (ME, slot), "wait 0.6", errors_ok=True)
     for _ in range(int(r.g.get(ME, HAS["logs"]) or 0)):
         r.g.run("call %s Inventory.Logs.PutDown false true true null" % ME, "wait 0.6")
     r.g.run(add(AXE), equip(AXE), "wait 1.5")
@@ -209,8 +227,8 @@ def go_out(r):
     if f.holding(g):
         f.move(g)
     said = r.said(mark)
-    r.read("a restart in a replay whose start file is broken: the log", "'teleported only', 'the start was not restored, the bag from WATCH back'",
-           ["teleported only" in said, "the start was not restored, the bag from WATCH back" in said], lambda v: v == [True, True])
+    r.read("a restart in a replay whose start file is broken: the log", "'Start state of ... not restored', 'the start was not restored, the bag from WATCH back'",
+           ["Start state of '%s' not restored" % NEAR in said, "the start was not restored, the bag from WATCH back" in said], lambda v: v == [True, True])
     same(r, "his own things after it", before)
     # a Go to a spot with a start state is a Go: his own bag
     before = loaded_up(r)
@@ -226,7 +244,7 @@ def go_out(r):
     g.run("restart " + NEAR, "wait 4", timeout=200)
     if f.holding(g):
         f.move(g)
-    r.read("a restart in a replay whose start restores: the hand, the suit", "that start's: %d, False" % AXE, [g.get(ME, HAS["hand"]), g.get(ME, HAS["suit"])],
+    r.read("a restart in a replay whose start restores: the hand, the suit", "that start's: %d, False" % AXE, [has(r)["hand"], has(r)["suit"]],
            lambda v: v == [str(AXE), "False"])
     r.by_hand("WATCH of a spot with a start, GO on another spot while it loads: 'Still busy.' under GO, the replay plays, ESC: back with your own bag")
     r.by_hand("the same with a keycard in the watched cave start, Go during 'Loading the cave': no keycard, your own bag")
@@ -313,8 +331,9 @@ def nothing_through(r):
     for act in ("Inventory", "SurvivalBook"):
         g.run("press " + act, "wait 1")
         r.read("%s pressed in a paused replay: the game's view, a replay on" % act, "World, True", [view(), x.on(r)], lambda v: v == ["World", True])
+    shown = health()   # the replay's own: the run's, not his
     g.run(HIT, "wait 0.5")
-    r.read("hit for 20 in a replay: health", start, health(), lambda v: abs(v - start) < 0.6)
+    r.read("hit for 20 in a replay: health", shown, health(), lambda v: abs(v - shown) < 0.6)
     r.look("the replay, no inventory, no book", r.shot("held"))
     r.by_hand("in a running replay beside a berry bush: Use takes nothing, Jump does nothing; after ESC the inventory, the book, Use and Jump work")
     x.leave(r)
@@ -322,6 +341,10 @@ def nothing_through(r):
     g.run("press Inventory", "wait 1.5")
     r.read("Inventory pressed after it", "Inventory", view(), lambda v: v == "Inventory")
     g.run("press Inventory", "wait 1.5", "call static:ForestOverlay.Game.MenuClose IfOpen")
+    f = x.first(r)
+    if f.holding(g):   # armed before WATCH he waits for his first move again, and nobody who waits loses health
+        f.move(g)
+    start = health()
     g.run(HIT, "wait 0.5")
     r.read("hit for 20 after it: health lost", "above 2", round(start - health(), 1), lambda v: v > 2)
     # noclip
