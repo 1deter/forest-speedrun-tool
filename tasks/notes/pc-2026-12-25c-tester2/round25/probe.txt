@@ -1,0 +1,16 @@
+round 99, probe: 3 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     1a   no replay: set 60, hit 20, set 40 a second later | want lower each time | read [[60.0, 60.0, 'False', 'World'], [40.0, 40.0, 'False', 'World'], [40.0, 40.0, 'False', 'World']]
+pass     1b   inventory opened and closed: set 60, hit 20, set 40 a second later | want lower each time | read [[60.0, 60.0, 'False', 'World'], [40.0, 40.0, 'False', 'World'], [40.0, 40.0, 'False', 'World']]
+pass     1c   after a WATCH: set 60, hit 20, set 40 a second later | want lower each time | read [[60.0, 60.0, 'False', 'World'], [40.0, 40.0, 'False', 'World'], [40.0, 4.0, 'False', 'World']]
+pass     1d   after a WATCH and the inventory: set 60, hit 20, set 40 a second later | want lower each time | read [[60.0, 60.0, 'False', 'Death'], [28.0, 28.0, 'False', 'Death'], [40.0, 40.0, 'False', 'Death']]
+NOT READ 2a   rebreather | read stopped: the ground at (650, -693) is not where it was: he stands at (-682.30, 104.25, 1100.89), expected a height near 95.0
+pass     3a   a Go without a replay | want ['12', 12] | read ['12', 12]
+FAIL     3b   a Go out of a replay (plain room 10) | want ['12', 12] | read ['10', 10]
+
+round 99 at v0.24.511: 5 pass, 1 FAIL, 1 NOT READ
+PROBLEM  git status changed during the suite:
+?? tests/rounds/99_probe.py
+
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round99-20261225-054934\log.txt

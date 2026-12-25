@@ -62,3 +62,59 @@ By reading only, not played: whether step 3 also works right after step 2.
 A loop with a checkpoint: 0 ends without the checkpoint, 1 after it, dropped in from above and walked in. SAVE HERE that
 fails gives its reason and moves nothing; the read-only one also names the whole path of the file. T-1383 confirmed, with
 the last session's steps 1, 2, 5 and 6. T-1422 stays open (7a needs a save in the endgame, 3e by hand).
+
+### 52 `--only 1 1p`, again: right
+
+T-0564 and T-1044 confirmed.
+
+### 24: right but 2cd
+
+Pictures right. T-1285, T-1027, T-1412, T-1417 confirmed.
+- 2cd not read: script fault, the cave was in at once, so there was no wait to load a state in. T-1302 stays open.
+- By hand: 4f, 4g, 4h, 5i, 5j, 2e, 1ma (T-1284, T-1251, T-1143, T-0974, T-0978 wait only for these).
+
+### 25: played, then 1, 3 and 5 again with a mended script (`round25/result-again.txt`)
+
+Right: 2a, 2b, all of 4 but the by-hand line, 1a, 1g, 1l, 3a, 3f, 3g, 5a to 5g. The rebreather across the lower edge of the
+picture (1b, 4d, 4g) is there whenever he wears it and gone when he doesn't; no picture was taken of it before a replay.
+Likely faults of the tool:
+- 2c, twice, once in a probe: room for 7 more rocks (12 carried), WATCH, then a Go to a spot with no start state: room and
+  rocks are back at 10. The same Go with no replay keeps 12. The log says "1 bag upgrade(s) set back" all the same
+  (`round25/log-part-bag.txt`). T-1354.
+- 1i and 3e: suit and rebreather on, two logs up, WATCH of the start with a suit and two logs, then out (3e: out by a
+  restart with a broken start): his suit and rebreather are off, the logs are there. With the start that has none of it
+  they stay on (1c, 3b). Seen once each. T-1135, T-1141, T-1351, T-1550, T-1357, T-1420.
+- 5h, 5i, twice: after a paused replay in which he was hit, health stays at 60.0019. Hits do nothing and a value set by
+  hand is back at 60 within a second (`round25/log-part-health.txt`). In the probe, after a running replay with no hit in
+  it, hits count as they should. Cause not found; it may still be the script. T-1102, T-1100, T-1181.
+Script faults:
+- 1c, 3b: with logs up the hand reads "nothing" before and -1 after; the same thing. Take both as nothing.
+- 3h: the suit is on in the start that is meant to have none; taking it off in `bare()` seems not to work (1g too).
+- 3d: the log has the line about the bag coming back but not "teleported only". Which is right was not looked into.
+- 5c compares with the health the replay shows now, and is right.
+Not settled: in the probe (`round25/probe.txt`) he died a few seconds after a WATCH with God mode off, about 36 health lost
+at once. Which thing hurt him is not known; the log is gone.
+By hand: 1m, 2d, 3i, 3j, 4k, 5e (T-1360 waits only for 4k).
+
+### 26: right but 1a; 5i right the second time
+
+Pictures right. T-0970 confirmed. 5i was a script fault: the line comes as the replay starts, not on a size change.
+- 1a, twice: no marks along the bar. The first time the bag was full; now there is room, the items are taken, and there is
+  still no mark. Round 2's replay did mark a pause and a craft, so items given over the bridge may not count as actions,
+  or it is a fault: not settled. T-0973, T-1130, T-0819.
+- By hand: 1i, 2e, 3d, 6d (T-0820, T-1188, T-1180, T-2250, T-2030 wait only for these).
+
+### Alone: 14 `--only 4`, 24, 26: right
+
+T-1713 and T-0903 confirmed. T-0839 stays open: the round doesn't show the tab's whole tick.
+
+## Next
+
+- `2 --alone`, `9 --alone`, `14 --alone` (2e; 9 and 14 were right last session), then the by-hand lines above.
+- After script or tool fixes: `53`, `25`, `26 --only 1`, `24 --only 2c`.
+
+## State of the PC
+
+Main install unchanged (122 files compared by hash), saves unchanged, no spots of the rounds left, the copy and all locks
+free, game closed, Steam running, saved resolution set back to 2560x1664 (the rounds had left 1920x1080).
+Saves backup: C:\ForestCopies\saves-backup-t82-start.

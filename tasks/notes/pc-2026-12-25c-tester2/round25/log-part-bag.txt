@@ -1,0 +1,10 @@
+[Info   :ForestOverlay] Replay camera: restoring the start state of 'e2e-r25-near' before playing, from surface.
+[Info   :ForestOverlay] Replay camera: start restored, surface.
+[Info   :ForestOverlay] Replay camera: on - the recording of 1.35 s, 39 look sample(s), 37 body place(s), 1 screen change(s), 40 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused.
+[Info   :ForestOverlay] Replay camera: the runner's body hidden, 311 renderer(s).
+[Info   :ForestOverlay] Replay camera: the game's bottom-left lines off screen.
+[Info   :ForestOverlay] Replay camera: the game's own key prompts hidden.
+[Info   :ForestOverlay] Replay camera: off - moved to a spot, at 0.69 s.
+[Info   :ForestOverlay] Replay camera: the bag from WATCH back where they stand.
+[Info   :ForestOverlay] Replay camera: stats as before - player: health 100, stamina 10.
+[Info   :ForestOverlay] Replay camera: hands put back - nothing put away, 1 item(s) set back, 1 bag upgrade(s) set back, 6 piece(s) of meat as old as before.
