@@ -189,7 +189,7 @@ def sticks(at, name):
         g.run(*["call %s Craft_Structure.AddIngrendient_Actual 0 true null" % h] * 2, errors_ok=True)
         g.run("wait 1.5")
         now = b.drawn(r, "sticks-after", *at, 9)
-        out.setdefault("put", {})[name] = len(b.ALL.differences(before, now)) if before and now else 0
+        out.setdefault("put", {})[name] = len([d for d in b.ALL.differences(before, now) if b.MADE.search(d[1].root)]) if before and now else 0
         s.moment(r, out, name)
     return act
 

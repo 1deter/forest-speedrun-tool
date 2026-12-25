@@ -333,7 +333,7 @@ class Buildings(unittest.TestCase):
 
     def test_a_wrong_replay(self):
         ground = thing(9, "Ground")
-        for root in ("LogCabinBuilt(Clone)", "LeafHutBuilt(Clone)", "Trap_RabbitBuilt(Clone)"):
+        for root in ("LogCabinBuilt(Clone)", "LeafHutBuilt(Clone)", "Trap_RabbitBuilt(Clone)", "Ghost_LeafHut(Clone)", "Ghost_RabbitTrap(Clone)"):
             there = ground + thing(0, root)
             self.assertIs(self.same(there, there), True)
             self.assertIs(self.same(there, ground), False, root + " is missing")
@@ -348,7 +348,9 @@ class Buildings(unittest.TestCase):
         (self.folder / "run-b.txt").write_text(thing(0), encoding="utf-8")
         self.assertFalse(self.b.did(self.r, "a", "b", "by hand"))
         self.assertFalse(self.b.did(self.r, "a", "none", "by hand"))
-        self.assertEqual(len(self.lines), 2)
+        (self.folder / "run-c.txt").write_text(thing(0) + thing(5, "Fern(Clone)"), encoding="utf-8")
+        self.assertFalse(self.b.did(self.r, "a", "c", "by hand"), "a fern is no building")
+        self.assertEqual(len(self.lines), 3)
         (self.folder / "run-b.txt").write_text(thing(0, turn=(0, 0.7071, 0, 0.7071)), encoding="utf-8")
         self.assertTrue(self.b.did(self.r, "a", "b", "by hand"))
 
@@ -356,7 +358,10 @@ class Buildings(unittest.TestCase):
         self.now = thing(9, "Ground")
         self.assertIn("nothing of it stands", self.b.put(self.r, "LogCabin", 0, 0))
         self.assertFalse(self.b.came([], None))
-        self.assertFalse(self.b.came([], self.b.ALL.things(thing(0, "LogCabinGhost"))))
+        self.assertFalse(self.b.came(None, self.b.ALL.things(thing(0))))
+        self.assertFalse(self.b.came([], self.b.ALL.things(thing(0, "Fern(Clone)"))))
+        self.assertTrue(self.b.came([], self.b.ALL.things(thing(0, "Ghost_LogCabin(Clone)")), ghost=True))
+        self.assertFalse(self.b.came([], self.b.ALL.things(thing(0, "Ghost_LogCabin(Clone)"))))
         self.assertTrue(self.b.came(self.b.ALL.things(thing(0)), self.b.ALL.things(thing(0) + thing(1))))
 
 

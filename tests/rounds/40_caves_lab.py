@@ -11,6 +11,7 @@ ME = "static:TheForest.Utils.LocalPlayer"
 LAB, OUTSIDE, SCENE, SLEEP, DIES, HANG, WALK, REVIVE = ("e2e-r40-" + n for n in ("lab", "outside", "scene", "sleep", "dies", "hanging", "walk", "revive"))
 KILL = "call player PlayerStats.Hit 1000 true Physical"
 IN_CAVE2 = (-186.83, 53.45, 1011.40)      # inside, before its door; yaw 37.8 looks out (pc-2026-12-24-tester-1hg/tools/pf1.py)
+OWN_HOUR = 250
 FROM_PATH = "first death captured the runner, taken from its path"
 
 
@@ -155,11 +156,13 @@ def sleep(r):
     out = s.film(r, SLEEP, [(1.5, None, "evening"), (0, asleep, None), (0, ("wait 0.5",), "end")], state={"hands": True}, day=100)
     if None in (out["hour"], out["later"]) or abs(out["later"] - out["hour"]) < 5:
         r.by_hand("he did not sleep by a call (the hour went from %s to %s degrees): sleep in a shelter in a run, WATCH: the black screen and the morning at their moments" % (out["hour"], out["later"]))
+    r.undo("set %s Instance.TimeOfDay 30" % s.ATMOSPHERE)
+    g.run("set %s Instance.TimeOfDay %d" % (s.ATMOSPHERE, OWN_HOUR), "wait 1")   # far from every hour of the run
     mark = s.show(r, SLEEP)
     filmed(r, out, ("evening", "sleep-1", "sleep-2", "awake"), "a sleep: the black screen as in the run, then the run's hour of day")
     s.over(r, mark)
     own = [s.number(b) for b in g.run("get %s Instance.TimeOfDay" % s.ATMOSPHERE, "wait 10", "get %s Instance.TimeOfDay" % s.ATMOSPHERE)[::2]]
-    r.read("after it: the watcher's own hour goes on, degrees, 10 s apart", "two that differ", own if None not in own else None, lambda v: v[0] != v[1])
+    r.read("after it: the watcher's own hour, degrees, 10 s apart", "by %d as before WATCH, and going on" % OWN_HOUR, own if None not in own else None, lambda v: abs(v[0] - OWN_HOUR) < 5 and v[0] != v[1])
 
 
 # --- step 3: caves -------------------------------------------------------------------------------------------------------

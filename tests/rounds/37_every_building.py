@@ -131,7 +131,7 @@ def bones(r):
 
 
 def ten_fires(r):
-    """T-1890 step 32 (T-1588.md): what the recorder's reading costs as it first meets ten fires, unlit, then lit."""
+    """T-1890 step 32 (T-1588.md): what the recorder's reading costs as it first meets a base with ten fires, unlit, then lit."""
     s, b, g = side(r), built(r), r.g
     spots = [(600.0 + 9 * (i % 5), -712.0 - 9 * (i // 5)) for i in range(10)]
     worst = {}
@@ -139,17 +139,22 @@ def ten_fires(r):
         b.clean(r)
         for at in spots:
             b.must(r, "Fire", *at)
-            if lit and not (b.light(r, *at) and b.lit(r, *at) == "True"):
-                return r.stop("a fire would not be lit")
+        for i in range(6):
+            b.must(r, "LogCabin", 600.0 + 24 * (i % 3), -745.0 - 20 * (i // 3), back=9)
+        if lit and not all([b.light(r, *at) for at in spots]):
+            return r.stop("a fire has nothing to light")
 
         def met(r, out):
             g.run("tp 760 100 -600 0", "wait 3", SPENT, b.ALL.probe("Stand", 618, -705, 180), "wait 6")
             out["spent"] = b.said(g.run(SPENT)[0])
+            out["burn"] = [b.lit(r, *at) for at in spots].count("True")
         out = s.film(r, "e2e-r37-fires-" + ("lit" if lit else "out"), [(1.5, met, None)])
+        if out["burn"] != (10 if lit else 0):
+            return r.stop("%d of the ten fires burnt at the reading" % out["burn"])
         m = re.search(r"(\d+) buildings.* worst ([\d.]+) ms", out["spent"])
         print("lit" if lit else "unlit", out["spent"])
-        worst[lit] = float(m.group(2)) if m and int(m.group(1)) >= 10 else None
-    r.read("the recorder's worst reading as it meets ten fires, ms: unlit, lit", "0.5 more at the most with them lit", [worst[False], worst[True]] if None not in worst.values() else None, lambda v: v[1] - v[0] <= 0.5)
+        worst[lit] = float(m.group(2)) if m and int(m.group(1)) >= 16 else None
+    r.read("the recorder's worst reading as it meets six cabins and ten fires, ms: unlit, lit", "0.5 more at the most with them lit", [worst[False], worst[True]] if None not in worst.values() else None, lambda v: v[1] - v[0] <= 0.5)
 
 
 def base(r):
@@ -159,6 +164,7 @@ def base(r):
     f = t.data.get("frames")
     ms = {k: 1000 * sum(1 / v[0] for v in f[k]) / len(f[k]) for k in ("on", "off")} if f and f.get("on") and f.get("off") else None
     r.read("beside the base: the mean frame with the recorder, ms, more than without it", "about 0.1", round(ms["on"] - ms["off"], 3) if ms else None, lambda v: round(v, 1) <= 0.1)
+    r.by_hand("T-1588.md 4 on water: a large raft and a houseboat that float in the lake, a run beside them, `%s` before and after 60 s: as little a reading as on land" % SPENT)
     r.read("frames of 20 ms or more in the same walks: with the recorder, without", "no more with it", [sum(v[1] for v in f[k]) for k in ("on", "off")] if ms else None, lambda v: v[0] <= v[1])
 
 
@@ -169,4 +175,4 @@ STEPS = [
     ("3", "frames beside a base", ["T-1588"], base, True),
     ("4", "ten lit fires met by the recorder", ["T-1890"], ten_fires, True),
 ]
-LEFT = {"T-1588": "8 beside round 33's; 22 is round 33's step 1p; on water: round 38's raft"}
+LEFT = {"T-1588": "8 beside round 33's; 22 is round 33's step 1p; 4 on water: by hand", "T-1890": "32 against the build 624ae72d1: not done, lit is measured against unlit"}

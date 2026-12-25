@@ -14,7 +14,7 @@ _spec.loader.exec_module(ALL)
 probe, said = ALL.probe, ALL.said
 CLEAN = "e2e-clean"
 LIVES = re.compile(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose|bird|seagull|fish|butterfly|leaf|leaves|Go\(Clone\)", re.I)
-MADE = re.compile(r"Built|Trap_|ForestOverlay")     # LeafHutBuilt, Trap_RabbitBuilt: a building for all its name
+MADE = re.compile(r"[Bb]uilt|^Ghost_|Trap_|HouseBoat|EffigyHead|ForestOverlay")     # LeafHutBuilt, Ghost_RabbitTrap: a building for all its name
 WRONG = ("missing", "too much", "moved", "turned", "size")
 
 
@@ -40,23 +40,25 @@ def clean(r):
 def put(r, kind, x, z, back=6, finish=True):
     """A building of the kind at (x, z), finished; he stands `back` metres south of it, looking at it. "" or what went wrong:
     what is drawn there before and after says whether one stands, the calls alone do not."""
-    empty = drawn(r, "plot-before", x, z, 8)
+    empty = listed(r, "plot-before", x, z, 8)
+    if empty is None:
+        return "what is drawn at the plot is not told"
     b = r.g.run(probe("Stand", x, z - 4, 0), "wait 0.5", probe("Make", kind), "wait 0.5", probe("Aim", x, z, 2), "wait 0.2", probe("Place"), probe("Stand", x, z - back, 0), "wait 1.1",
                 *([probe("Build", x, z, 6), "wait 1.5"] if finish else []), errors_ok=True, timeout=120)
     bad = [a.error or said(a) for a in b if a.cmd.startswith("call ") and (a.error or said(a).startswith("FAIL"))]
     if bad:
         r.g.run(probe("Away"), errors_ok=True)
-    elif not came(empty, drawn(r, "plot-after", x, z, 8), ghost=not finish):
+    elif not came(empty, listed(r, "plot-after", x, z, 8), ghost=not finish):
         bad = ["nothing of it stands there"]
     return "; ".join(bad)
 
 
 def came(before, now, ghost=False):
-    """More is drawn there under some root than before, a blueprint's own look counted only with `ghost`."""
-    if now is None:
+    """More of a building is drawn there than before, a blueprint's own look counted only with `ghost`; False when a list is missing."""
+    if before is None or now is None:
         return False
-    had = collections.Counter(t.root for t in before or [])
-    return any(n > had[root] for root, n in collections.Counter(t.root for t in now).items() if ghost or "Ghost" not in root)
+    had = collections.Counter(t.root for t in before)
+    return any(n > had[root] for root, n in collections.Counter(t.root for t in now).items() if MADE.search(root) and (ghost or "Ghost" not in root))
 
 
 def must(r, kind, x, z, **how):
@@ -112,14 +114,19 @@ def still(t):
     return bool(MADE.search(t.root)) or not LIVES.search(t.root)
 
 
-def drawn(r, name, x, z, radius):
-    """What is drawn round (x, z), in <name>.txt of the round's folder; None when nothing was written."""
+def listed(r, name, x, z, radius):
+    """What is drawn round (x, z), in <name>.txt of the round's folder; None when nothing was written, [] for bare ground."""
     to = r.folder / (name + ".txt")
     e2e.remove([to])
     r.g.run(probe("Drawn", x, z, radius, to))
     if not to.exists():
         return None
-    return [t for t in ALL.things(to.read_text(encoding="utf-8")) if still(t)] or None
+    return [t for t in ALL.things(to.read_text(encoding="utf-8")) if still(t)]
+
+
+def drawn(r, name, x, z, radius):
+    """The same, None for bare ground too: two empty lists say nothing about a replay."""
+    return listed(r, name, x, z, radius) or None
 
 
 def seen(name, x, z, radius=7, picture=True):
@@ -140,10 +147,10 @@ def of_run(r, name):
 
 
 def did(r, one, two, what):
-    """Did the run itself change what is drawn between two of its moments? If not, `what` is a step by hand: a replay in
+    """Did the run itself change a building between two of its moments? If not, `what` is a step by hand: a replay in
     which nothing changes either would prove nothing."""
     a, b = of_run(r, one), of_run(r, two)
-    many = len([d for d in ALL.differences(a, b) if d[0] in WRONG]) if a and b else 0
+    many = len([d for d in ALL.differences(a, b) if d[0] in WRONG and MADE.search(d[1].root)]) if a and b else 0
     print("the run, from %s to %s: %d things differ" % (one, two, many))
     if not many:
         r.by_hand("nothing changed in the run from %s to %s: %s" % (one, two, what))

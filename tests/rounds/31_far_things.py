@@ -59,6 +59,7 @@ def far(r):
     print("far views in the log:", line)
     r.read("the log's `Replay far views` lines: plant zones put back, a `not all kept`", "put back, none", [any("put back" in l for l in line), any("not all kept" in l for l in line)] if line else None,
            lambda v: v == [True, False])
+    r.by_hand("T-1226.md 1, paused: pause pressed at once after a jump of 500 m, the same at x0.1, a dragged playhead let go, the replay at its end, FREE CAM flown 100 m: near things are in within 2 s; the longest frames beside the same with ReplayFarViews off")
     r.by_hand("a tree felled and a bush cut in a run 300 m away, WATCH: gone up close; and during such a replay nothing is heard or walks there that was not in the run")
 
 
@@ -78,6 +79,7 @@ def taken(r):
     s.film(r, BARE, STOPS)
     g.run(at((f.X, y, f.Z)), "wait 6")
     there = s.nearest(r, "PickUp", 40, "Stick")
+    r.by_hand("T-1226.md 3's rest: a zone's plant taken before WATCH, one taken right after ESC, the sticks around trees: the taken ones stay gone, the others stand; T-1226.md 6: on a rock WATCH run A, pick run B while A's runner is 300 m off, ESC: still on it")
     if not there:
         return r.stop("no stick lies within 40 m of the rounds' place")
     handle, place = there[0]
@@ -200,4 +202,4 @@ STEPS = [
     ("1s", "WATCH in water and in a cave", ["T-1226"], stands, False),
     ("2", "ESC, then into a cave at once", ["T-2291"], into_cave, False),
 ]
-LEFT = {"T-1226": "what is heard, a rock or cliff under him, a tree felled far off: by hand"}
+LEFT = {"T-1226": "by hand: what is heard, a rock or cliff under him (run A, then run B there too), a tree felled far off; of step 1 pause pressed at once after a jump, a jump at x0.1, a dragged playhead, the replay at its end, FREE CAM flown 100 m, the longest frames against ReplayFarViews off; of step 3 a zone's plant, the sticks around trees, one taken right after ESC"}

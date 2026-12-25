@@ -188,12 +188,15 @@ def large(r):
     middle = (GRID[5][0], GRID[5][1])
     out = s.film(r, BASE, [(1.5, mend("LogCabin", middle, "among"), None), (0, stand(middle, 10), None), (0, b.seen("base", *middle, 30), None), (0, breaks, None), (0, b.seen("base-one-less", *middle, 30), None)], state={"hands": True, "prepare": ready})
     print("not put up:", failed)
+    if not out.get("broken"):
+        r.stop("the neighbour was not broken")
     if "repaired" not in out["did"]["among"]:
         r.stop("the cabin among the others was not repaired: %s, %s" % (out["did"], failed))
     mark = s.show(r, BASE)
-    b.did(r, "among-whole", "among-hurt", "a cabin hit and repaired by hand in a large base in a run, WATCH: every log of all of them there")
-    b.did(r, "base", "base-one-less", "a building of a large base broken in a run, WATCH: only that one goes")
-    b.same(r, out, ("among-whole", "among-hurt", "among-repaired", "base", "base-one-less"), "a cabin repaired among %d other buildings, then a neighbour broken" % (11 - len(failed)))
+    if b.did(r, "among-whole", "among-hurt", "a cabin hit and repaired by hand in a large base in a run, WATCH: every log of all of them there"):
+        b.same(r, out, ("among-whole", "among-hurt", "among-repaired"), "a cabin repaired among %d other buildings" % (11 - len(failed)))
+    if b.did(r, "base", "base-one-less", "a building of a large base broken in a run, WATCH: only that one goes"):
+        b.same(r, out, ("base", "base-one-less"), "a neighbour broken")
     s.beside(r, out, ("among-hurt", "among-repaired", "base", "base-one-less"), "the whole base there, one gone at the end", crop=None)
     s.over(r, mark)
 
@@ -220,8 +223,9 @@ def loaded(r):
         (0, back, None), (0, b.seen("back", *A, 9), None), (0, broken, "flies-again"), (0, ("wait 5",), None), (0, b.seen("gone-again", *A, 9), None)], state={"hands": True, "prepare": before(("LogCabin", A), ("LeafShelter", B))})
     if out.get("broken") != [True, True]:
         r.stop("the cabin was not broken twice: %s" % out.get("broken"))
-    b.did(r, "stands", "gone", "break a cabin in a run, load a state from before, break it again, WATCH: gone, back with the load, gone")
-    b.did(r, "gone", "back", "the same: is it back after the load in the run itself")
+    again = "break a cabin in a run, load a state from before, break it again, WATCH: gone, back with the load, gone"
+    if not all([b.did(r, one, two, again) for one, two in (("stands", "gone"), ("gone", "back"), ("back", "gone-again"))]):
+        return
     mark = s.show(r, LOADED)
     b.same(r, out, ("stands", "gone", "back", "gone-again"), "a cabin broken, brought back by a state loaded in the run, broken again")
     s.beside(r, out, ("flies", "flies-again"), "each flying log with its own mesh, no white box, the second time too", crop=None)
@@ -305,7 +309,9 @@ def cards(r):
     acts = [(1.5, at_the(5, A), "blueprint-5m"), (0, at_the(3, A), "blueprint-3m"), (0, at_the(5, B), "holder-5m"), (0, at_the(2, B), "holder-2m"), (0, ("wait 0.5",), "end")]
 
     def ready(r):
-        b.put(r, "LogCabin", *A, back=9, finish=False)
+        wrong = b.put(r, "LogCabin", *A, back=9, finish=False)
+        if wrong:
+            r.stop("no blueprint of a cabin stands there: " + wrong)
         b.must(r, "LogHolder", *B, back=9)
         return to_start(r)
     names = [n for _, _, n in acts[:-1]]

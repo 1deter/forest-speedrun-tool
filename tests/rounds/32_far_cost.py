@@ -73,4 +73,4 @@ STEPS = [
     ("1", "the switch off; from inside a cave", ["T-2010"], switched_off, False),
     ("2", "WATCH's longest frame, eight times", ["T-2154"], eight, True),
 ]
-LEFT = {}
+LEFT = {"T-2010": "8 the other way round (he outside, the run in a cave): round 40's steps 3 and 3w show it"}
