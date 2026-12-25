@@ -172,8 +172,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 - **2026-12-25 (project mode: merge thread, batch 60; v0.24.516 pre-release, .442-.516
   wait for the promote):** released ESC while a replay's start loads (T-2515), T-2516,
   T-2565, mended round scripts (T-2201). Gate passed but for T-2515.md 4: after it the
-  cannibals are wrong with a cave on either side (I-1536, I-1537; older, fix in
-  v0.24.518). Not played: T-2120.md sessions 2 and 3, T-2510.md 1, 3 to 6, 8, 13 to 15.
+  cannibals are wrong with a cave on either side (I-1536, I-1537; older; fix: T-2518). Not played: T-2120.md sessions 2 and 3, T-2510.md 1, 3 to 6, 8, 13 to 15.
   Known: I-1261, I-1262, I-1265, I-1268, I-1520, I-1530, I-1531, I-1535; I-1236, I-1240 to
   I-1244, I-1246, I-1351, I-1352, I-1233, I-0427's flame size, I-1171, I-1204, I-0667,
   I-0850, I-0875, I-0971. For the author: I-1247 (names), I-1504, I-1506 to I-1508,
