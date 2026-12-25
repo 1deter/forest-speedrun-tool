@@ -120,6 +120,16 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
+        [InlineData(false, false, 1f)]
+        [InlineData(false, true, 1f)]
+        [InlineData(true, true, 1f)]      // the endgame's trigger starts its load 0.5 s in
+        [InlineData(true, false, 0.3f)]   // Esc while the start loaded: their own game right after it
+        public void AStartLeftAtOnceIsHeldShortly(bool unwanted, bool lab, float seconds)
+        {
+            Assert.Equal(seconds, ReplayWorld.StartHold(unwanted, lab));
+        }
+
+        [Theory]
         [InlineData(true, false, false, false, true)]
         [InlineData(false, false, false, false, false)]   // switched off
         [InlineData(true, true, false, false, false)]     // from the title: no game of theirs

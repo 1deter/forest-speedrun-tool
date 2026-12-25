@@ -351,6 +351,8 @@ namespace ForestOverlay.Modules
                 Segment = null;
                 Run.Abort();
                 _l.Dropped(DropKind.PlainSpot);
+                if (s != null && s.Start.IsSet != s.End.IsSet)
+                    Ctx.Log.LogInfo("Run '" + s.Id + "': not armed - the spot has " + (s.Start.IsSet ? "a start and no end" : "an end and no start") + ".");
                 Status = s == null
                     ? "no entry selected"
                     : !s.IsTimed ? "'" + s.Name + "' is a spot, not a timed segment"

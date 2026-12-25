@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-354 prefixes from 1922 log calls.
+354 prefixes from 1923 log calls.
 
 ## `ActionRecorder`
 
@@ -2803,6 +2803,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<gone.Id>': <..> - the spot was deleted.`
 - warning `Run '<now.AnchorLabel>': packing it while it is played failed: <e.Message>`
 - info `Run '<s.Id>': clock started at control (frame <Time.frameCount>).`
+- info `Run '<s.Id>': not armed - the spot has <..>.`
 - info `Run '<s.Id>': timed by run mode (practice mode is off).`
 
 ## `Run audit`

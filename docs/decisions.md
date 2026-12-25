@@ -3708,6 +3708,11 @@ questions; the author answered them on cards on 2026-12-21:
   next thing nobody thought of is lost again). A restart that loads its own
   start, or a loaded savestate, replaces the player on purpose: nothing comes
   back. Off: `[Runs] ReplayKeepsOwnGame`, config only.
+  ESC while a Full load start still loads (T-2515): the load can't be stopped,
+  and the player stands in its new world with empty hands until their own game
+  is back. The start is then held 0.3 s instead of 1 s once the game is in (1 s
+  is for the endgame's own trigger, so a start in the lab keeps it); their own
+  game takes about half a second more. No hit lands on them meanwhile.
 - **Nothing hurts the player while a load runs, nor while a spot waits for the
   first move** (T-2513, coordinator, 2026-12-25). Cannibals beside the
   player hit in the second between ESC and his own game, and between any load

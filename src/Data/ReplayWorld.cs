@@ -175,6 +175,15 @@ namespace ForestOverlay.Data
             return loading && !own && begun != asked;
         }
 
+        /// Seconds a Full load holds the player at the start once the game is in. 1 s: the endgame's own trigger
+        /// starts its load half a second in. A start left at once (WATCH cancelled while it loaded, their own
+        /// game kept) that is not in the endgame (`lab`) is held only for the new world's first frames: the
+        /// player stands there with empty hands until their game is back (T-2515).
+        public static float StartHold(bool unwanted, bool lab)
+        {
+            return unwanted && !lab ? 0.3f : 1f;
+        }
+
         /// What a Go, a Go to, noclip or a restart does first when the watcher's own game may have to come
         /// back from a replay (T-2511).
         public enum BeforeMove

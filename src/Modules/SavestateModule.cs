@@ -122,6 +122,10 @@ namespace ForestOverlay.Modules
             if (_deaths != null) _deaths.HoldUnharmedInLoad();
         }
 
+        /// Set by the replay: the start on its way is not wanted any more, and the player's own game is loaded
+        /// back as soon as it lands (T-2515).
+        public Func<bool> StartUnwanted;
+
         private int _handsSeq;   // a newer put-back, or a restart that equips its own
 
         /// What the hands hold and what is worn (the rebreather, the warm suit:
@@ -1243,6 +1247,9 @@ namespace ForestOverlay.Modules
                 bool familiesNow = PerfPatches.RestoreLessLateWork && r.Ok && RespawnEnemies && SurfaceFamilies(file) &&
                                    _enemies.CannotRebuild() == null;
                 if (familiesNow) SetupHold.Arm();
+                // A hold a Full load just before this left on would skip the setup this restore asks the game
+                // for; in a cave it keeps that setup from sending the captured cannibals away.
+                else if (r.Ok && RespawnEnemies && !CaveFamilies(file)) SetupHold.Release();
                 if (r.Ok && Ctx.Player.Found)
                 {
                     try
@@ -1277,7 +1284,7 @@ namespace ForestOverlay.Modules
                 // (AfterInPlace): the game's setup would despawn every cave
                 // cannibal and respawn them seconds later (author: the
                 // armsy popped back in).
-                bool caveFamilies = r.Ok && file != null && file.InCave && file.Families != null && file.Families.Count > 0;
+                bool caveFamilies = r.Ok && CaveFamilies(file);
                 string enemyNote = !(r.Ok && RespawnEnemies) ? ""
                                  : caveFamilies ? "enemies: cave capture - the live ones kept"
                                  : familiesNow ? "enemies: the captured families next (the game's own setup held)"
@@ -1865,6 +1872,11 @@ namespace ForestOverlay.Modules
                             (positions.Length > 0 ? " | " + positions : "") + Since(garbage) + ".");
         }
 
+        private static bool CaveFamilies(SavestateFile f)
+        {
+            return f != null && f.InCave && f.Families != null && f.Families.Count > 0;
+        }
+
         private static bool SurfaceFamilies(SavestateFile f)
         {
             return f != null && f.Families != null && f.Families.Count > 0 && !f.InCave;
@@ -2267,13 +2279,16 @@ namespace ForestOverlay.Modules
 
         private IEnumerator EnemiesAfterLoad(SavestateFile f)
         {
+            // A restore begun since has enemies of its own: this capture's do not come into its world
+            // (a replay left while its start loaded, T-2515). The hold stays as that restore set it.
+            Func<bool> stale = OlderThanNewest();
             float start = Time.realtimeSinceStartup;
             bool held = _enemies.CannotRebuild() == null;
             if (held) SetupHold.Arm();
             int cannibals = -1, families = -1;
             while (Time.realtimeSinceStartup - start < 30f)
             {
-                if (!_bridge.GameLoadFinished) yield break;   // another load began: not this world's families
+                if (!_bridge.GameLoadFinished || stale()) yield break;   // another load began: not this world's families
                 if (held && SetupHold.Requested) break;
                 _bridge.CountEnemies(out cannibals, out families);
                 if (families > 0) break;
@@ -2291,11 +2306,13 @@ namespace ForestOverlay.Modules
             {
                 SetupHold.Release();
                 yield return new WaitForSecondsRealtime(1.5f);
+                if (stale()) yield break;
             }
             // The rebuild's own setup run passes the hold.
             string rebuilt = null;
             yield return Ctx.Runner.StartCoroutine(_enemies.Rebuild(f.Families, f.Enemies ?? new List<string>(),
-                                                                    delegate(string note) { rebuilt = note; }));
+                                                                    delegate(string note) { rebuilt = note; }, stale));
+            if (stale()) yield break;
             float total = _enemies.PlacedAt - start;
             int skippedAtRebuild = SetupHold.Skipped;
             Ctx.Log.LogInfo("Savestate after the load: enemies - " +
@@ -2308,7 +2325,11 @@ namespace ForestOverlay.Modules
             // the game's would throw the rebuilt families away. Said once
             // the window closes, if any came (the proof it is needed).
             if (!asked) yield break;
-            while (SetupHold.Left() > 0f) yield return null;   // counts while time runs (RanClock)
+            while (SetupHold.Left() > 0f)   // counts while time runs (RanClock)
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
             if (SetupHold.Skipped > skippedAtRebuild)
                 Ctx.Log.LogInfo("Savestate after the load: enemies - the game's setup was skipped " + SetupHold.Skips() +
                                 " after in game, " + (SetupHold.Skipped - skippedAtRebuild) + " of them after the rebuild.");
@@ -2357,7 +2378,8 @@ namespace ForestOverlay.Modules
             // at once and maks still fell through (v0.24.26, "the player
             // still moves / falls during the loading"). Now: held at the
             // captured spot until every scene loaded at capture is loaded
-            // again, and at least 1 s.
+            // again, and at least 1 s (ReplayWorld.StartHold: less for a
+            // start that is left at once).
             float start = Time.realtimeSinceStartup;
             Vector3 at = new Vector3(f.X, f.Y, f.Z);
             bool pin = Ctx.Player.Found && at != Vector3.zero;
@@ -2365,6 +2387,7 @@ namespace ForestOverlay.Modules
             // (Data/CapturedAreas): a lingering endgame_animPrefabs is not
             // loaded again and would hold the player the full 30 s.
             HashSet<string> needed = CapturedAreas.ScenesToWaitFor(f.Areas);
+            bool lab = CapturedAreas.HadEndgame(f.Areas);
             string missing = "";
             while (Time.realtimeSinceStartup - start < 30f)
             {
@@ -2387,7 +2410,8 @@ namespace ForestOverlay.Modules
                         if (!UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isLoaded) loading++;
                 }
                 catch (Exception) { }
-                bool minimum = Time.realtimeSinceStartup - start >= 1f;
+                bool unwanted = StartUnwanted != null && StartUnwanted();
+                bool minimum = Time.realtimeSinceStartup - start >= ReplayWorld.StartHold(unwanted, lab);
                 if (minimum && missing.Length == 0 && loading == 0) break;
                 if (pin && Ctx.Player.Found) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
                 yield return null;

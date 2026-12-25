@@ -55,6 +55,10 @@ namespace ForestOverlay.Modules
 
         private bool OwnGoesBack { get { return _own != null && _startLoaded; } }
 
+        /// SavestateModule.StartUnwanted: Esc while the start loads. With their own game not kept the start's
+        /// world stays, and is held as any other load's.
+        private bool StartUnwanted() { return _watchCancelled && WatchLoading && OwnGoesBack; }
+
         /// SaveHold.Blocked: a save would keep the replay's start, or half of what comes back.
         private string NoSaveNow()
         {
