@@ -746,7 +746,8 @@ namespace ForestOverlay.Game
             done(note + " | " + positions);
         }
 
-        /// The game is still switching the cave spawners on, one a physics step (after InACave).
+        /// The game may still be switching the cave spawners on, one a physics step (after InACave). Its
+        /// loop can also stand at one that is on already: wait for the end with a limit.
         public bool SwitchingCavesOn()
         {
             try
@@ -760,9 +761,10 @@ namespace ForestOverlay.Game
         /// The player's own game, in a cave, is back in the world of a replay's start (T-2518): the surface
         /// families there are the start's. They go as the game sends them away 30 s into a cave
         /// (removeWorldMutants), and the ones the player's game still had come instead. Out of the cave
-        /// meanwhile, the game starts families of its own: `inCave` false = nothing is built.
+        /// meanwhile, the game starts families of its own: `inCave` false = nothing is built. `built`: the
+        /// player's families stand in the world (a sleeper's fix-up goes on after it).
         public IEnumerator SurfaceFamiliesInCave(List<string> familyEntries, List<string> memberEntries, Func<bool> inCave,
-                                                 Action<string> done, Func<bool> stale)
+                                                 Action built, Action<string> done, Func<bool> stale)
         {
             string why = CannotRebuild();
             if (why != null) { done(why); yield break; }
@@ -811,7 +813,7 @@ namespace ForestOverlay.Game
             SetInt(ctrl, "numActiveSpawns", 0);
             for (int i = 0; i < Counters.GetLength(0); i++) SetInt(ctrl, Counters[i, 1], 0);
 
-            Dictionary<int, MonoBehaviour> built = new Dictionary<int, MonoBehaviour>();
+            Dictionary<int, MonoBehaviour> made = new Dictionary<int, MonoBehaviour>();
             for (int i = 0; i < familyEntries.Count; i++)
             {
                 FamilyRecord f;
@@ -823,25 +825,26 @@ namespace ForestOverlay.Game
                     // In a cave the game's own check spawns none here, but would on the way out: once is enough.
                     sm.CancelInvoke("checkSpawn");
                     StartSpawn(sm);
-                    built[f.Index] = sm;
+                    made[f.Index] = sm;
                 }
                 catch (Exception ex) { _log.LogWarning("EnemyKeeper: surface family " + f.Index + " not built: " + (ex.InnerException ?? ex).Message); }
             }
-            if (built.Count == 0) { done(note); yield break; }
+            if (made.Count == 0) { done(note); yield break; }
+            built();
             List<EnemyRecord> members = new List<EnemyRecord>();
             for (int i = 0; i < memberEntries.Count; i++)
             {
                 EnemyRecord r;
-                if (EnemyRecord.TryDecode(memberEntries[i], out r) && built.ContainsKey(r.Family)) members.Add(r);
+                if (EnemyRecord.TryDecode(memberEntries[i], out r) && made.ContainsKey(r.Family)) members.Add(r);
             }
             string positions = null;
-            IEnumerator place = PlaceBuilt(built, members, 1.5f, delegate(string n) { positions = n; });
+            IEnumerator place = PlaceBuilt(made, members, 1.5f, delegate(string n) { positions = n; });
             while (place.MoveNext())
             {
                 yield return place.Current;
                 if (stale()) yield break;
             }
-            done(note + ", " + built.Count + " famil" + (built.Count == 1 ? "y" : "ies") + " of the player's rebuilt | " + positions);
+            done(note + ", " + made.Count + " famil" + (made.Count == 1 ? "y" : "ies") + " of the player's rebuilt | " + positions);
         }
 
         /// Whether any captured family is a surface one.

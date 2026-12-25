@@ -77,15 +77,28 @@ namespace ForestOverlay.Game
             {
                 _harmony = new Harmony(harmonyId + ".setuphold");
                 // Before its caller is patched: a small method, which Mono may copy into the caller it compiles.
-                MethodInfo steps = ctrl.GetMethod("setupFamilies", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
-                if (steps != null && steps.ReturnType == typeof(IEnumerator))
-                    _harmony.Patch(steps, null, new HarmonyMethod(typeof(SetupHold).GetMethod("StepsPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
-                else _log.LogWarning("SetupHold: mutantController.setupFamilies not found, a setup waiting in a cave cannot be stopped.");
+                PatchSteps(ctrl);
                 _harmony.Patch(start, new HarmonyMethod(typeof(SetupHold).GetMethod("StartPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
                 Status = "hooked";
             }
             catch (Exception ex) { Status = "Harmony: " + ex.Message; }
             _log.LogInfo("SetupHold: " + Status + ".");
+        }
+
+        private void PatchSteps(Type ctrl)
+        {
+            string fault = "not found";
+            try
+            {
+                MethodInfo steps = ctrl.GetMethod("setupFamilies", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                if (steps != null && steps.ReturnType == typeof(IEnumerator))
+                {
+                    _harmony.Patch(steps, null, new HarmonyMethod(typeof(SetupHold).GetMethod("StepsPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
+                    return;
+                }
+            }
+            catch (Exception ex) { fault = "not patched - " + ex.Message; }
+            _log.LogWarning("SetupHold: mutantController.setupFamilies " + fault + ", a setup waiting in a cave cannot be stopped.");
         }
 
         public void Uninstall()
@@ -131,12 +144,6 @@ namespace ForestOverlay.Game
         public static void Release()
         {
             _armed = false;
-        }
-
-        /// Close the window if the game has asked already: it asks once a load.
-        public static void ReleaseAsked()
-        {
-            if (Requested) Release();
         }
 
         /// The setups still in their cave wait never run: a surface restore builds its own families.

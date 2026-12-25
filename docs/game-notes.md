@@ -2867,7 +2867,8 @@ has changed nothing. It then despawns everyone, destroys `allWorldSpawns`,
 switches every cave spawner off, sets the day's conditions and starts
 `updateSpawns`, which in a cave switches the cave spawners on again one by one
 and makes no surface family. `updateCaveSpawns` only touches spawners that are
-off (`updatingCaves` while it runs). `removeWorldMutants` despawns
+off, and its count stays at one that is on already, so `updatingCaves` can
+stay true with nothing left to do. `removeWorldMutants` despawns
 `activeWorldCannibals`, then destroys `allWorldSpawns` and zeroes the counters;
 no babies. A surface family's `checkSpawn` does nothing while the player is in
 a cave and spawns on the way out. Live, 2026-12-25 (v0.24.516's gate): 11

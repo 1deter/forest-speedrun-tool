@@ -3364,7 +3364,7 @@ Written by SetupHold.cs; info / warning.
 - info `SetupHold: <Status>.`
 - info `SetupHold: <n> family setup(s) still waiting in the cave dropped, the restore builds its own.`
 - info `SetupHold: a family setup went through (the game's, or a restore's own call)<..>.`
-- warning `SetupHold: mutantController.setupFamilies not found, a setup waiting in a cave cannot be stopped.`
+- warning `SetupHold: mutantController.setupFamilies <fault>, a setup waiting in a cave cannot be stopped.`
 
 ## `Shipped data`
 
