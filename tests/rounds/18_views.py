@@ -80,14 +80,14 @@ def go_to(r):
     page(r, WORLD)
     r.g.run('set %s "1 2"' % path(r, "_goText"), "wait 0.5")
     r.read("two numbers alone: may ENTER go there", "False", get(r, "_goReady"), lambda v: v == "False")
-    r.look("Go to: a whole place with GO in yellow, then two numbers in red", "goto", r.shot("goto-bad"))
+    r.look("Go to: a whole place, then two numbers in red (GO shows only while the field has the keyboard: the line by hand)", "goto", r.shot("goto-bad"))
     r.g.run('set %s ""' % path(r, "_goText"))
     closed(r)
     typed = "goto %.1f %.1f %.1f" % (f.X, y + 0.3, f.Z)
     r.shared("pages").typed(r, typed)
     r.g.run("wait 1.5")
     r.read("`%s` typed in the command line: metres from there" % typed, "under 1", round(p.flat(p.here(r), (f.X, 0, f.Z)), 2), lambda v: v < 1)
-    r.by_hand("Views > WORLD, Go to with a place inside a cave (paste it as (x, y, z)), then one on the surface: he stands there, cave light and ground right both ways")
+    r.by_hand("Views > WORLD, Go to: a click in the field, a whole place typed: GO in yellow at its end. Then with a place inside a cave (paste it as (x, y, z)), then one on the surface: he stands there, cave light and ground right both ways")
 
 
 def fullbright(r):
@@ -203,18 +203,22 @@ def moving(r):
         if found:
             break
         r.g.run("wait 10")
+    alone = not found   # no animal about: the player's own shape moves as well
+    if alone:
+        found = [l for l in r.g.run("type CapsuleCollider 3 max=10")[0].lines if re.search(r"\bplayer\b", l, re.I)]
     m = re.search(r"#-?\d+", found[0]) if found else None
     if not m:
-        return r.stop("no cannibal or animal with a capsule within 250 m")
-    print("the creature:", found[0])
-    r.g.run('call %s %s "a creature"' % (path(r, "HideShape"), m.group(0)), "wait 0.5")
+        return r.stop("no cannibal, animal or player with a capsule was found")
+    who = "the player's own" if alone else "a creature's"
+    print("the one that moves:", found[0])
+    r.g.run('call %s %s "one that moves"' % (path(r, "HideShape"), m.group(0)), "wait 0.5")
     place = lambda: e2e.parse_vec(r.g.get(m.group(0), "Transform.position"))
     a = place()
-    r.g.run("wait 8")
+    r.g.run(*(["axis Vertical 1 2"] if alone else []), "wait 8")
     moved = round(e2e.dist(a, place()), 1)
     if moved < 0.5:
-        r.stop("the creature stood still, so this says nothing: play the step again")
-    r.read("a creature's shape hidden, 8 s later (it went %.1f m): hidden by its object" % moved, "1", int(get(r, "_objHides.Count")), lambda v: v == 1)
+        r.stop("it stood still, so this says nothing: play the step again")
+    r.read("%s shape hidden, 8 s later (it went %.1f m): hidden by its object" % (who, moved), "1", int(get(r, "_objHides.Count")), lambda v: v == 1)
     r.by_hand("noclip beside a walking animal with Colliders on: hide its shape by MOUSE 1; it stays away while the animal walks on")
 
 
@@ -236,17 +240,18 @@ def black_boxes(r):
     r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 3")
     r.read("on the cave's floor, Hide black boxes on: boxes hidden", "1 or more", count(), lambda v: v > 0)
     r.g.run("call %s false" % path(r, "SetHidden", "caveblockers"), "wait 1")
-    r.undo("call " + path(r, "EndNoclip") + ' "the step ended"', "wait 1")
-    r.g.run("tab close", "call " + path(r, "ToggleNoclip"), "wait 0.5")
+    # noclip 14 m up is outside the cave for the game, which takes the boxes away: the freecam leaves him inside
     floor = p.here(r)
-    if abs(fly(r, 0, 14, 0)[1] - floor[1] - 14) > 0.5 or get(r, "NoclipOn") != "True":
-        r.stop("he is not in flight 14 m above the cave's floor")
-    boxes = r.g.run("get static:TheForest.Utils.LocalPlayer IsInCaves", "inspect Cave_Blockers", errors_ok=True)
-    print("in flight:", boxes[0].lines[:1], boxes[1].error or boxes[1].lines[:1])
+    fly = r.shared("19_in_the_world")
+    fly.freecam(r, True)
+    r.undo("call " + path(r, "ToggleFreeCam"), "wait 0.6")
+    r.g.run("call %s %.1f,%.1f,%.1f 35 0" % ((path(r, "_freeCam.Place"), floor[0], floor[1] + 14, floor[2])), "wait 1")
+    if r.g.get(p.ME, "IsInCaves") != "True" or r.g.run("inspect Cave_Blockers", errors_ok=True)[0].error:
+        r.stop("the cave's black boxes are gone with the freecam 14 m up")
     r.shot("boxes")
     r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 3")
     r.read("in a cave, Hide black boxes on: boxes hidden", "1 or more", count(), lambda v: v > 0)
-    r.look("14 m above the cave's floor, in noclip: with the black boxes, then without", "boxes", r.shot("boxes-hidden"))
+    r.look("the freecam 14 m above the cave's floor: with the black boxes, then without", "boxes", r.shot("boxes-hidden"))
     r.g.run("call %s false" % path(r, "SetHidden", "caveblockers"), "wait 1")
     r.read("off again: boxes hidden", "0", count(), lambda v: v == 0)
     r.look("as at first", "boxes", r.shot("boxes-back"))
