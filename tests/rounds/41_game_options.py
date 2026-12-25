@@ -239,11 +239,19 @@ def fov(r):
     return float(r.g.get(PREFS, "Fov") or "nan")
 
 
+def tracks(frame):
+    """[x, y, w, h] of each slider's track, top first: a thin line of 90 px at least with a thumb standing over it (a word's underline has none).
+    DISPLAY's are 130 px since T-2570, the game's own bars 160 and more."""
+    k = frame.h / 1080.0
+    fills = [f.ink for f in frame.rows if f.kind == "fill"]
+    thumbs = [(x + w / 2, y + h / 2) for x, y, w, h in fills if w <= 4 * k and 8 * k < h < 16 * k]
+    return sorted((b for b in fills if b[3] <= 3 * k and 90 * k < b[2] < 300 * k
+                   and any(b[0] - 3 * k <= x <= b[0] + b[2] + 3 * k and abs(y - b[1] - b[3] / 2) <= 3 * k for x, y in thumbs)), key=lambda b: b[1])
+
+
 def slider(r):
     """[left, top, right, middle] of FIELD OF VIEW's bar in the picture: the first slider of DISPLAY."""
-    frame = pages(r).take(r, "sliders", ROWS["display"])
-    k = frame.h / 1080.0
-    bars = sorted((f.ink for f in frame.rows if f.kind == "fill" and f.ink[3] <= 3 * k and 150 * k < f.ink[2] < 300 * k), key=lambda b: b[1])
+    bars = tracks(pages(r).take(r, "sliders", ROWS["display"]))
     if not bars:
         return r.stop("no slider is drawn on DISPLAY") or [0, 0, 0, 0]
     x, y, w, h = bars[0]
