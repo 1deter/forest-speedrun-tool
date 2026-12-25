@@ -65,3 +65,21 @@ Waiting only for the by-hand lines: T-1360 (4k), T-1102 and T-1100 (5e).
   code). It crafts a bomb now.
 - 24: 2ca, 2cb, 2cc right. 2cd NOT READ: from ENTER to the look at the replay took over two seconds, the cave was in by
   then. ENTER and the load go in one batch now.
+- Both again after the mends: every line right, and the pictures 1e, 1g, 2cb, 2ce too. The marks stand along the bar at 4.0,
+  7.4, 8.5, 17.3 and 18.3 s, so the missing marks of last session were the script's. Waiting only for the by-hand lines:
+  T-0973, T-1130, T-0819 (1i), T-1302 (2cg, 2ch).
+- 18's 5a a fourth time, alone with 90 s of waiting: no animal came. In the whole round tortoises stood 36 m off. Play it
+  inside the whole round (`18`), where the mended word list should find them. T-1066 stays open.
+
+## Next
+
+- Not begun: `16 --alone`, `18 --alone`, `2 --alone`. Then the by-hand lines: 15 4e, 16 2g, 18 1f, 3f, 8b, 24 2cg, 2ch,
+  25 4k, 5e, 26 1i.
+- `18` whole for 5a. 18's step 6 needs another place in the script (see above). `15 --only 1 5`, `16 --only 1`, `18 --only 7 9`
+  and `53` after the ESC cap and the TIMES names at 1024x768 are mended; `25 --only 1 2 3` after the two bag faults.
+
+## State of the PC
+
+Game closed, the copy and all locks free, Steam running, slot 5 unchanged (the rounds' own check), saved resolution in the
+registry back to 2560x1664 (the rounds had left 1920x1080). In the test config RecordActors is on and the site token and
+the speedrun.com key are empty. No local site left running.
