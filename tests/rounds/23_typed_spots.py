@@ -2,6 +2,7 @@
 10, T-2195.md 7, 8 and 10, T-2198.md 7 and 8, T-2199.md 6 and 8), against a website of the round's own. Played by
 scripts/play-round.py; the overlay's folder comes back whole."""
 import re
+import time
 
 import e2e
 
@@ -154,7 +155,12 @@ def unreadable(r):
     r.g.run("call %s %s.WebInvalidate" % (e2e.PLUGIN, r.g.mod("community")))
     l.open_line(r)
     l.put(r, "downloadspot ")
-    r.until("the website's spots", lambda: get(r, "community", "WebListKnown") == "True", 60)   # after a failed read it asks again in 45 s
+    end = time.time() + 60
+    while get(r, "community", "WebListKnown") != "True":   # a failed read is asked again after 45 s, when the words are typed
+        if time.time() > end:
+            r.stop("the website's spots: not within 60 s")
+        r.g.run("wait 3")
+        l.put(r, "downloadspot ")
     r.g.run("wait 0.5")
     found = l.rows(r)
     l.close(r)

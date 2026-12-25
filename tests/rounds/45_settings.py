@@ -210,7 +210,14 @@ def no_hotkey(r):
 # --- 4 lists and scrolling -------------------------------------------------------------------------------
 
 
+def in_save(r):
+    """+ Item offers the inventory's items: none at the title, before a game was loaded."""
+    if not e2e.in_game(r.g):
+        e2e.load_slot(r.context(), e2e.SLOT)
+
+
 def open_caps(r):
+    in_save(r)
     r.set(CAPS, "_capsOnCfg.Value", "true")   # + Item is grey while ITEM CAPS is off
     opened(r, "open settings game")
     r.g.run("call " + path(r, CAPS, "_capAddDd.Open"), "wait 0.5")
@@ -220,6 +227,7 @@ def open_caps(r):
 
 def lists(r):
     m = pages(r)
+    in_save(r)
     r.set(CAPS, "_capsOnCfg.Value", "true")   # + Item is grey while ITEM CAPS is off
     for size in (m.BIG, m.NARROW):
         r.window(*size)
