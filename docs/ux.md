@@ -166,6 +166,9 @@ A "no" is a finding. The source is in brackets.
     `GUI.Window` draws over everything drawn outside a window, whatever
     the call order. Moderators read the code from the video. [decisions.md
     *Plugin*: the code box stays big and centred; T-2544]
+    Measure its tallest form too (NOT VALID and the reason, the next-run
+    line) and HUD scale 1 on a 768-high screen, and what the box itself
+    hides of what it is drawn over.
 
 ### G. First run
 
@@ -403,3 +406,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-12-23 - T-1359 review (Practice > EDIT Clock row, code of 6bcb4ad1 against docs/mocks/T-0712-practice.html; cloud: no game, no shots): 1 finding (check 24, severity 1, estimated: the first-input note wraps to two lines at 1024x768), reported to the caller, none filed. Method: at 4:3 an EDIT column is about 240 units and a sub row's note about 210 (195 with the bar); 13-unit Montserrat fits some 30 characters there.
 - 2026-12-23 - T-0922 / 0923 / 0928 / 0936 / 0937 / 0938 review (one commit, cloud: code only, no game): dim-at-rest hints and actions left, key rows that change size in use; faults handed to the builder, 2 inbox items. First-run click counts not measured.
 - 2026-12-25 - T-2544 review (notices off the run code, the timer clock rule; cloud, code and mocks only, screen part pending): 0 findings on the task, 1 outside it (the fullscreen menu covers the code box, inbox); check 52 added.
+- 2026-12-25 - T-2544 review of 5041f11bb (code box drawn over the fullscreen menu; cloud, code and mock only, screen part pending): 1 finding (multiplayer line at 4:3, tab names under the taller box; severity 2, inbox design choice).
