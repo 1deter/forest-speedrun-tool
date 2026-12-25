@@ -162,6 +162,7 @@ namespace ForestOverlay.Data
             if (c == NewGamePick.PickSpawnFirst) { go = Go.Runs; return "pick a spawn first"; }
             if (c == NewGamePick.PickDifficultyFirst) { go = Go.Runs; return "pick a difficulty first"; }
             if (c == "no category") { go = Go.Runs; return PickCategory; }
+            if (c == SpotStart.NoRunSpot || c == SpotStart.NoSave) { go = Go.Runs; return c; }   // another category is picked there (T-2552)
             if (c.StartsWith("This category is played in Creative", StringComparison.Ordinal))
                 return "no start can match its Creative difficulty, tell the moderators";
             return Grey(LoadWhy(c));
@@ -173,7 +174,7 @@ namespace ForestOverlay.Data
         {
             string c = (error ?? "").Trim();
             if (c.IndexOf("(see the log)", StringComparison.Ordinal) >= 0 || c.EndsWith("were not found", StringComparison.Ordinal))
-                return "the game's load was not found, update the tool or tell the author";   // a game update moved it (TitleLoad)
+                return "loading does not work after a game update, update the tool or tell the author";   // a game update moved it (TitleLoad)
             if (c.StartsWith("the title screen refused", StringComparison.Ordinal)) return "the title screen refused the load, try again";
             if (c.IndexOf("did not finish within", StringComparison.Ordinal) >= 0 && c.IndexOf("try again", StringComparison.Ordinal) < 0)
                 return c + ", try again";

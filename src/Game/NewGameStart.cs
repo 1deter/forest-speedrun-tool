@@ -242,7 +242,7 @@ namespace ForestOverlay.Game
                 {
                     Disarm();
                     _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));   // T-0543
-                    return "the game could not start this run - try again; if it keeps failing, tell the author";
+                    return "the game could not start this run, try again or tell the author";
                 }
                 Enter(Phase.ToTitle);
             }
@@ -319,7 +319,7 @@ namespace ForestOverlay.Game
             catch (Exception ex)
             {
                 _log.LogWarning("Run start error: the title screen refused " + (ex.InnerException ?? ex));   // T-0543
-                return "the game could not start this run - try again; if it keeps failing, tell the author";
+                return "the game could not start this run, try again or tell the author";
             }
             Enter(Phase.Loading);
             return null;

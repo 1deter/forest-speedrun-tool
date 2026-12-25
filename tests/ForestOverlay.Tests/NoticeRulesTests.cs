@@ -95,12 +95,13 @@ namespace ForestOverlay.Tests
         public void ALoadErrorReadsInRunnerWords()
         {
             NoticeRules.Go go;
-            Assert.Equal("the game's load was not found, update the tool or tell the author", NoticeRules.RunNotStartedWhy("the title-screen load is not available (see the log)", out go));
-            Assert.Equal("the game's load was not found, update the tool or tell the author", NoticeRules.RunNotStartedWhy("the title screen's load buttons were not found", out go));
+            Assert.Equal("loading does not work after a game update, update the tool or tell the author", NoticeRules.RunNotStartedWhy("the title-screen load is not available (see the log)", out go));
+            Assert.Equal("loading does not work after a game update, update the tool or tell the author", NoticeRules.RunNotStartedWhy("the title screen's load buttons were not found", out go));
+            Assert.Equal(NoticeRules.Go.Runs, NoticeRules.RunNotStartedWhy(SpotStart.NoSave, out go) == SpotStart.NoSave ? go : NoticeRules.Go.None);
             Assert.Equal("the title screen refused the load, try again", NoticeRules.RunNotStartedWhy("the title screen refused: Object reference not set", out go));
             Assert.Equal("the load did not finish within 60 s, try again", NoticeRules.RunNotStartedWhy("the load did not finish within 60 s", out go));
-            Assert.Equal("the game could not load this save - try again; if it keeps failing, tell the author",
-                         NoticeRules.RunNotStartedWhy("the game could not load this save - try again; if it keeps failing, tell the author", out go));
+            Assert.Equal("the game could not load this save, try again or tell the author",
+                         NoticeRules.RunNotStartedWhy("the game could not load this save, try again or tell the author", out go));
         }
 
         [Fact]
@@ -119,8 +120,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(NoticeRules.Go.Runs, go);
             Assert.Contains("tell the moderators", NoticeRules.RunNotStartedWhy("This category is played in Creative on Hard, which no start can match. Tell the moderators.", out go));
             // The game's own text stays, as a grey part.
-            Assert.Equal("the game could not load this save - try again; if it keeps failing, tell the author",
-                         NoticeRules.RunNotStartedWhy("the game could not load this save - try again; if it keeps failing, tell the author", out go));
+            Assert.Equal("the game could not load this save, try again or tell the author",
+                         NoticeRules.RunNotStartedWhy("the game could not load this save, try again or tell the author", out go));
             Assert.Equal(NoticeRules.Go.None, go);
             Assert.Equal("no saved copy, set the site address", NoticeRules.NoSpotSave(true, false));
             Assert.Equal("the site did not answer, try again", NoticeRules.NoSpotSave(false, true));

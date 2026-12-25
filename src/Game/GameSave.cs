@@ -180,7 +180,7 @@ namespace ForestOverlay.Game
             catch (Exception ex)
             {
                 _log.LogWarning("Game save error: " + (ex.InnerException ?? ex));
-                return "the game could not save - try again; if it keeps failing, tell the author";
+                return "the game could not save, try again or tell the author";
             }
 
             _busy = true;
