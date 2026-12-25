@@ -80,7 +80,7 @@ def creative(r):
 # --- moves -----------------------------------------------------------------------------------------
 
 
-OPEN = ("tp 650 95.3 -693 270", "wait 3")   # the meadow of the test spots: nothing can be built inside the plane
+OPEN = ("set player Transform.position 650,95.3,-693", "wait 3")   # the meadow of the test spots: nothing can be built inside the plane
 
 
 def moves(r):
@@ -104,7 +104,7 @@ def moves(r):
     seen = re.search(r"Move seen: (lift .*)", said)
     r.read("a launch at 62 m/s off a building, in the log", "lift ... log boost", seen.group(1) if seen else None, lambda v: "log boost" in v)
     r.by_hand("a real log boost at cave 6 in a run: 'Move seen: lift ... log boost' in the log, Lift out of a structure on the run's page (the launch here is the script's)")
-    r.g.run("tp %.1f %.1f %.1f" % (x, y + 1, z), "wait 1")
+    r.g.run("set player Transform.position %.1f,%.1f,%.1f" % (x, y + 1, z), "wait 1")
     mark = r.mark()
     fell(r)
     cut = "Game event: tree-cut" in r.said(mark)
@@ -132,7 +132,7 @@ def fell(r):
     if not whole:
         r.stop("no tree near him")
     tree, at = whole[0]
-    r.g.run("tp %.2f %.2f %.2f" % (at[0], at[1] + 1.2, at[2] - 5), "wait 0.6", "call %s TreeHealth.Hit" % tree, "wait 0.6")
+    r.g.run("set player Transform.position %.2f,%.2f,%.2f" % (at[0], at[1] + 1.2, at[2] - 5), "wait 0.6", "call %s TreeHealth.Hit" % tree, "wait 0.6")
     left = sorted(trees(r, "Cut", 14), key=lambda t: e2e.dist(t[1], at))
     if not left:
         r.stop("the tree has no chopped model")
