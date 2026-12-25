@@ -25,6 +25,7 @@ namespace ForestOverlay.Game
     {
         private const float SamePlace = 0.3f, AnyKind = 0.05f;   // from the run's building to the watcher's
         private const float Afloat = 3f;                         // one that sailed, from any place it was at
+        private const float FoamFor = 3f, Jump = 0.5f;           // seconds: of foam made up after a jump; a jump on the bar, no slow frame
         private const float LookEvery = 0.2f, Slid = 6f, ZiplineLong = 150f;
 
         private struct Shown
@@ -37,6 +38,8 @@ namespace ForestOverlay.Game
             public int Look;              // the look it wears; -1: not drawn
             public float Next;            // nothing changes before
             public bool Level;            // its level is the one drawn
+            public ParticleSystem Foam;
+            public bool OwnSize;          // its particles take their size from the object alone, not from what it hangs on
         }
 
         private sealed class Holder
@@ -61,6 +64,10 @@ namespace ForestOverlay.Game
         private bool[][] _has = new bool[0][];
         private Material[][] _worn = new Material[0][];
         private Mesh[] _meshes = new Mesh[0];
+        private ParticleSystem[] _foams = new ParticleSystem[0];   // by the same number; null for a mesh
+        private bool _foam;          // the run says where the foam is
+        private readonly Dictionary<ParticleSystemRenderer, ParticleSystemRenderMode> _foamWas = new Dictionary<ParticleSystemRenderer, ParticleSystemRenderMode>();
+        private readonly List<ParticleSystemRenderer> _puffs = new List<ParticleSystemRenderer>();
         private bool[] _covered = new bool[0], _modelled = new bool[0];
         private readonly List<Transform> _own = new List<Transform>();   // the watcher's buildings that are not drawn
         private readonly Dictionary<SkinnedMeshRenderer, Skin> _skinWas = new Dictionary<SkinnedMeshRenderer, Skin>();
@@ -91,7 +98,12 @@ namespace ForestOverlay.Game
             _worn = new Material[_set.Looks.Count][];
             for (int i = 0; i < _worn.Length; i++) _worn[i] = assets.Worn(_set.Looks[i].Materials);
             Mesh[] meshes = _meshes = new Mesh[_set.Meshes.Count];
-            for (int i = 0; i < meshes.Length; i++) meshes[i] = assets.MeshOf(_set.Meshes[i].Name, _set.Meshes[i].Vertices, _set.Meshes[i].Size);
+            _foams = new ParticleSystem[meshes.Length];
+            for (int i = 0; i < meshes.Length; i++)
+            {
+                if (_set.Meshes[i].IsFoam) { _foams[i] = assets.FoamOf(_set.Meshes[i].Name); _foam |= _foams[i] != null; }
+                else meshes[i] = assets.MeshOf(_set.Meshes[i].Name, _set.Meshes[i].Vertices, _set.Meshes[i].Size);
+            }
             _things = new Holder[_set.Things.Count];
             List<int>[] of = new List<int>[_things.Length], levels = new List<int>[_set.Groups.Count];
             for (int i = 0; i < _things.Length; i++)
@@ -123,8 +135,9 @@ namespace ForestOverlay.Game
                 ScenePiece p = _set.Pieces[i];
                 _shown[i].Next = float.MaxValue;
                 Holder h = _things[p.Thing];
-                if (h == null || meshes[p.Mesh] == null || _start[i] == _start[i + 1]) continue;
-                Make(ref _shown[i], h.Go.transform, i, meshes[p.Mesh]);
+                if (h == null || meshes[p.Mesh] == null && _foams[p.Mesh] == null || _start[i] == _start[i + 1]) continue;
+                if (_foams[p.Mesh] == null) Make(ref _shown[i], h.Go.transform, i, meshes[p.Mesh]);
+                else if (!MakeFoam(ref _shown[i], h.Go.transform, i, _foams[p.Mesh])) continue;
                 of[p.Thing].Add(i);
                 if (p.Group < 0) continue;
                 levels[p.Group].Add(i);
@@ -173,6 +186,7 @@ namespace ForestOverlay.Game
             {
                 if (_start[i] == _start[i + 1]) continue;
                 ScenePiece p = _set.Pieces[i];
+                if (_set.Meshes[p.Mesh].IsFoam) continue;
                 all[p.Thing]++;
                 bool worn = false;
                 for (int k = _start[i]; k < _start[i + 1] && !worn; k++) { int look = _set.Keys[_order[k]].Look; worn = look >= 0 && _worn[look] != null; }
@@ -254,6 +268,53 @@ namespace ForestOverlay.Game
             s.Next = float.MinValue;
         }
 
+        private static GameObject _nursery;      // off: nothing made in it wakes up
+
+        // The game's own particles by themselves, none of its scripts. False when they can't be had bare.
+        private bool MakeFoam(ref Shown s, Transform holder, int piece, ParticleSystem of)
+        {
+            if (_nursery == null)
+            {
+                _nursery = new GameObject("ForestOverlay replay foam (off)");
+                _nursery.SetActive(false);
+                UnityEngine.Object.DontDestroyOnLoad(_nursery);
+            }
+            GameObject g = UnityEngine.Object.Instantiate(of.gameObject, _nursery.transform) as GameObject;
+            // What hangs below it is in the run's list by itself.
+            for (int i = g.transform.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(g.transform.GetChild(i).gameObject);
+            ArmsReplica.Strip(g);
+            ParticleSystemRenderer r = g.GetComponent<ParticleSystemRenderer>();
+            if (ArmsReplica.Remaining(g) > 0 || r == null) { UnityEngine.Object.Destroy(g); return false; }
+            s.Go = g;
+            s.At = g.transform;
+            s.Foam = g.GetComponent<ParticleSystem>();
+            // On for as long as the run says, whatever had started it there.
+            ParticleSystem.MainModule main = s.Foam.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            s.OwnSize = main.scalingMode != ParticleSystemScalingMode.Hierarchy;
+            s.R = r;
+            r.enabled = false;
+            g.SetActive(true);
+            s.At.SetParent(holder, false);
+            s.Key = -1;
+            s.Look = -1;
+            s.Level = _set.Pieces[piece].Group < 0;
+            s.Next = float.MinValue;
+            return true;
+        }
+
+        // After a jump: as if it had been there for a while, not where it was thrown before.
+        private void Settle()
+        {
+            for (int i = 0; i < _shown.Length; i++)
+            {
+                if (_shown[i].Foam == null || !_shown[i].Go.activeInHierarchy) continue;
+                _shown[i].Foam.Simulate(FoamFor, false, true);
+                _shown[i].Foam.Play(false);
+            }
+        }
+
         /// The watcher's own are drawn again, every copy is gone.
         public void Clear()
         {
@@ -268,6 +329,9 @@ namespace ForestOverlay.Game
                 one.Key.localBounds = one.Value.Box;
             }
             _skinWas.Clear();
+            foreach (KeyValuePair<ParticleSystemRenderer, ParticleSystemRenderMode> one in _foamWas) if (one.Key != null) one.Key.renderMode = one.Value;
+            _foamWas.Clear();
+            _foam = false;
             _own.Clear();
             for (int i = 0; i < _things.Length; i++) if (_things[i] != null && _things[i].Go != null) UnityEngine.Object.Destroy(_things[i].Go);
             _things = new Holder[0];
@@ -277,6 +341,7 @@ namespace ForestOverlay.Game
             _level = new int[0];
             _worn = new Material[0][];
             _meshes = new Mesh[0];
+            _foams = new ParticleSystem[0];
             _covered = new bool[0];
             _start = _order = null;
             _set = null;
@@ -338,9 +403,11 @@ namespace ForestOverlay.Game
 
         public bool IsFor(Attempt run) { return run != null && ReferenceEquals(run, _run); }
 
-        /// Its meshes go, its flames and lights stay: they are drawn here.
-        public static void Bare(GameObject copy)
+        /// Its meshes go, they are drawn here, and so does the foam when this run says where it is; its flames and lights stay.
+        public void Bare(GameObject copy)
         {
+            ParticleSystemRenderer[] puffs = _foam ? copy.GetComponentsInChildren<ParticleSystemRenderer>(true) : new ParticleSystemRenderer[0];
+            for (int i = 0; i < puffs.Length; i++) if (SceneWatch.IsFoam(puffs[i].name)) puffs[i].renderMode = ParticleSystemRenderMode.None;
             MeshFilter[] all = copy.GetComponentsInChildren<MeshFilter>(true);
             for (int i = 0; i < all.Length; i++) all[i].sharedMesh = null;
             SkinnedMeshRenderer[] skins = copy.GetComponentsInChildren<SkinnedMeshRenderer>(true);
@@ -472,6 +539,15 @@ namespace ForestOverlay.Game
                 _skins[i].sharedMesh = null;
             }
             _skins.Clear();
+            if (!_foam) return;
+            root.GetComponentsInChildren<ParticleSystemRenderer>(true, _puffs);
+            for (int i = 0; i < _puffs.Count; i++)
+            {
+                if (_foamWas.ContainsKey(_puffs[i]) || !SceneWatch.IsFoam(_puffs[i].name) || NotItsOwn(_puffs[i])) continue;
+                _foamWas[_puffs[i]] = _puffs[i].renderMode;
+                _puffs[i].renderMode = ParticleSystemRenderMode.None;
+            }
+            _puffs.Clear();
         }
 
         // The runner on it with what they hold, and the pictures at its keys while the run has none to show.
@@ -485,7 +561,8 @@ namespace ForestOverlay.Game
 
         // --- playing -----------------------------------------------------------------------------
 
-        public void Show(float t, Vector3 eye)
+        /// `runner`: seen from the runner's own eyes.
+        public void Show(float t, Vector3 eye, bool runner)
         {
             if (_set == null) return;
             // One of the watcher's own a moment: something came to it, or was switched on.
@@ -495,7 +572,7 @@ namespace ForestOverlay.Game
                 if (++_lookAt >= _own.Count) _lookAt = 0;
                 Hide(_own[_lookAt]);
             }
-            bool back = t < _last;
+            bool back = t < _last, jumped = back || t - _last > Jump;
             _last = t;
             for (int i = 0; i < _things.Length; i++)
             {
@@ -509,18 +586,21 @@ namespace ForestOverlay.Game
                 h.Go.transform.position = p;
                 h.Go.transform.rotation = QuaternionOf(r);
             }
-            for (int g = 0; g < _level.Length; g++) Level(g, eye);
+            for (int g = 0; g < _level.Length; g++) Level(g, eye, runner ? t : -1f);
             for (int i = 0; i < _shown.Length; i++)
                 if (back ? _shown[i].Go != null : t >= _shown[i].Next) Pose(i, t);
+            if (jumped && _foam) Settle();
         }
 
-        private void Level(int g, Vector3 eye)
+        // `t`: when the runner looks; -1 from any other place, where the distance alone decides.
+        private void Level(int g, Vector3 eye, float t)
         {
             SceneGroup of = _set.Groups[g];
             Holder h = _things[of.Thing];
             if (h == null || !h.Up) return;
             Vector3 to = h.Go.transform.TransformPoint(of.P) - eye;
-            int level = of.LevelAt(Mathf.Sqrt(to.x * to.x + to.z * to.z));
+            float far = Mathf.Sqrt(to.x * to.x + to.z * to.z);
+            int level = t >= 0f ? _set.LevelSeen(g, far, t, SceneWatch.LevelEdge) : of.LevelAt(far);
             int best = SceneGroup.Known(level, _has[g]);
             if (best == _level[g]) return;
             _level[g] = best;
@@ -592,7 +672,7 @@ namespace ForestOverlay.Game
             }
             s.At.localPosition = Vector3.Lerp(k.P, n.P, f);
             s.At.localRotation = QuaternionOf(Turn.Between(k.R, n.R, f));
-            s.At.localScale = Vector3.Lerp(k.S, n.S, f);
+            if (!s.OwnSize) s.At.localScale = Vector3.Lerp(k.S, n.S, f);
         }
 
         private void Wear(ref Shown s, int look)
