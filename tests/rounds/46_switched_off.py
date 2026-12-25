@@ -181,7 +181,10 @@ def keys_off(r):
 
 def exactly(r, shot, colour):
     """How many pixels of the picture have the colour, one step of rounding aside."""
-    from PIL import Image
+    try:
+        from PIL import Image
+    except ImportError:
+        return r.stop("Pillow is not installed: no picture can be measured") or ""
     try:
         im = Image.open(str(r.folder / (shot + ".png"))).convert("RGB")
     except OSError:
