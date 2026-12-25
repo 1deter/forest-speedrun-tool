@@ -154,7 +154,15 @@ def unreadable(r):
     r.g.run("call %s %s.WebInvalidate" % (e2e.PLUGIN, r.g.mod("community")))
     l.open_line(r)
     l.put(r, "downloadspot ")
-    r.until("the website's spots", lambda: get(r, "community", "WebListKnown") == "True", 60)   # after a failed read it asks again in 45 s
+
+    def read_again():
+        """A failed read is asked again after 45 s, when the words are typed."""
+        if get(r, "community", "WebListKnown") == "True":
+            return True
+        r.g.run("wait 3")
+        l.put(r, "downloadspot ")
+        return False
+    r.until("the website's spots", read_again, 60)
     r.g.run("wait 0.5")
     found = l.rows(r)
     l.close(r)
