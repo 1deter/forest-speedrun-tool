@@ -1729,9 +1729,11 @@ showed no lighter (T-1418: `RefreshHeld` waits for the layer). From the
 pc-2026-12-23-tester3q/lt0.txt`), 0.4 to 0.5 s more than the axe's wait.
 The flame is chance (*Lights and fire in the hand*): first strike 0.5 s
 after the `Equip`, 1 in 2. In that same trace it failed (`sparks 1`) and
-the flame came with the next. `LightAtFirstStrike` (T-2541) sets `_sparks` to
-`_maxSparksBeforeLight` after a Full load's `Equip`, so the first lights it
-(from IL notes, not yet seen live).
+the flame came with the next. A failed strike adds 1 to `_sparks`, then
+lights if it is **equal** to `_maxSparksBeforeLight` (10; IL read on the PC,
+`tasks/notes/pc-2026-12-25-tester-1-c512/session1.md`; set to 10 it read 11 and stayed
+unlit, 5 of 8). `LightAtFirstStrike` (T-2541) sets it to one less after a Full
+load's `Equip`, so the first strike lights it (9 not yet played).
 
 **A Full load drops the player before the endgame is there.** "In game"
 comes before streaming ends, and `ForceLoad` on the endgame trigger goes
