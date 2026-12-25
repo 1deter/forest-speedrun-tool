@@ -22,3 +22,17 @@ Dev build of 2a8ca4223 (reads v0.24.514), game copy 2, slot 5, none with `--alon
   - 1a: `TextProbe Save` gave -1 in play with a new install's look (no text frame was taken; the 6 s wait is right before it). The session before got a frame there only because a picked spot's timer was drawn. Perhaps the title line alone does not go through the probe. Not settled.
   - 4a: `_markCount` is 0 in the paused replay, though the spot has checkpoints. LineMarks are made from `_timer.ReferenceAttempt` in `UpdateLines`; whether that runs, or has a reference, in a replay was not looked at.
 - **50, 1:** all right but 1g: 29 px between ALL and MISSING, 26 +-2 wanted. In the pictures the letters stand 32 px apart, in the mock 30; ALL is 36 px wide against 41, MISSING 86 against 91; MISSING begins 2 px left of the mock's. Same doubt as in the session before (narrower letters). T-0752, T-0892, T-0899, T-0934, T-1004, T-0910 wait for a decision on that measure; bands over continued groups and Timmy's names are right.
+- **44, 2 and 4 again: all right**, 2s too (mended), every picture as in the first play. GENERAL's sizes in hold.png: band 660, tick 10 from the right, 48 from the last row to KEY HINTS.
+  Left open: T-0960 (its text says one column in the run file, see round 1), T-0911 (the first-open box's keys not seen), T-0954 (the first-start box not seen), T-0782 (its Views and Edit HUD parts not seen here).
+- **45 again: 4d and 5m still not read.** Loading a save first was not enough; the cause given above for 45 is wrong or not the whole of it, and is not known. T-0774, T-0781, T-0955, T-0875 stay open.
+
+## Set B, first part
+- **1, 5r and 5s:** all right but 5sg. The run file has no practice word on its command line and no OVERLAY FEATURES. 5sg: GENERAL stands in two columns. Stale expectation: since T-0964 (confirmed) any page with room splits its groups by itself; T-0960 and the script still say one column.
+- **17, 1b:** read lines and pictures right, DOWNLOAD stays in place when WATCH comes. Open: 1bj by hand (`No spot matches.`), the dividers' widths of T-0988 can't be judged from these pictures.
+- **18, 6 and 7:** all right but 6d: mean change 7.3 against the first picture, under 5 wanted. In the picture the slabs are back as before (18-sheet.jpg); the grass has moved, which may be the difference, not proved. 6f (the labs) by hand, so T-1072 stays open. Confirmed T-0901.
+
+## Still to play
+`19 --only 1h 6`, `20`, `21 --only 1c`, `25 --only 2`; then again, once their scripts are mended: `45 --only 4 5`, `47 --only 1`, `48 --only 2`, `49 --only 1`, `49 --only 4`.
+
+## State
+Stopped at the session's size limit (250k). Game 2 closed, its lock free, the copy given back (`game-copy.py off`). Tester-1's game was not touched.
