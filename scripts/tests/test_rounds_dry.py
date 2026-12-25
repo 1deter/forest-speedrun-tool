@@ -120,9 +120,9 @@ class Pages(YesMan):
         return "\n".join(["\t".join(["screen", *map(str, self.size), "clip"]), *first, *out, ""])
 
     def answer(self, cmd):
-        m = re.search(r'Type "open (\w+) (\w+)"', cmd)
+        m = re.search(r'Type "open (\w+)(?: (\w+))?"', cmd)
         if m:
-            self.page = "-".join(m.groups())
+            self.page = "-".join((m.group(1), m.group(2) or "world"))
         m = re.search(r"SetResolution (\d+) (\d+)", cmd)
         if m:
             self.size = (int(m.group(1)), int(m.group(2)))

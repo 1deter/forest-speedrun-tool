@@ -126,8 +126,13 @@ def column_lines(frame):
     return sorted({round(f.ink[0]) for f in frame.rows if f.kind == "fill" and f.alpha > SEEN and f.ink[2] <= 3 and f.ink[3] > frame.h / 5})
 
 
-def small(frame):
-    return sorted({"%s (%.1f px)" % (short(r.text), r.size) for r, _ in frame.texts() if r.size < SMALLEST - 0.05})
+KEY = re.compile(r"^((SHIFT|CTRL|ALT) ?\+ ?)*(ESC|ENTER|TAB|SPACE|SHIFT|CTRL|ALT|DEL|HOME|END|PGUP|PGDN|F\d{1,2}|LMB|RMB|MMB|MOUSE( ?\d)?|WHEEL|SCROLL|[A-Z/\[\]\u2190-\u2193])$", re.I)
+
+
+def small(frame, hints=None):
+    """Texts under SMALLEST; `hints`: True = the names of keys alone, False = all the others."""
+    return sorted({"%s (%.1f px)" % (short(r.text), r.size) for r, _ in frame.texts()
+                   if r.size < SMALLEST - 0.05 and (hints is None or hints == bool(KEY.match(r.text.strip())))})
 
 
 def crooked(frame):

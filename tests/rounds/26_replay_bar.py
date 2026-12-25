@@ -1,7 +1,6 @@
 """Round 26 of the test plan (final-test-plan.md): the replay bar and the views. Played by scripts/play-round.py. The run
-is the round's own, about 25 s with items taken along the way. What overlaps on the screen is measured from the drawn
+is the round's own, about 25 s with a craft and the pause menu along the way. What overlaps on the screen is measured from the drawn
 frame (Core/TextProbe, scripts/page_measure.py), as in round 53."""
-import time
 
 import e2e
 
@@ -10,8 +9,7 @@ FILES = "both"
 
 ME = "static:TheForest.Utils.LocalPlayer"
 LONG = "e2e-r26-long"
-STICK_TIMES = (2, 7, 12, 17, 22)      # seconds into the run at which something is taken
-ROCK, BOMB = 53, 29
+TIMES = (2, 7, 12, 17, 22)      # seconds into the run: a craft, then the pause menu every other time
 DAY = "static:TheForestAtmosphere Instance.TimeOfDay"
 SIZES = ((1920, 1080), (1440, 1080), (1280, 960), (1024, 768))
 BOTTOM = (0.0, 0.6, 1.0, 1.0)
@@ -27,24 +25,26 @@ def mod(r, name="practicerun"):
 
 
 def long_run(r):
-    """The run with something taken every 5 s."""
+    """A run of 25 s with a craft and the pause menu twice."""
     x, g = lib(r), r.g
     if x.files(r).runs(LONG):
         return
     f = x.first(r)
     y = x.calm(r)
-    for item in (ROCK, BOMB):   # a full bag takes nothing, so nothing would be marked
-        g.run("call %s Inventory.RemoveItem %d 4 false false" % (ME, item), "wait 0.2", errors_ok=True)
     x.clock(r).make_state(r, LONG, (f.X, y, f.Z), hands=True)
     g.run("select " + LONG, "restart " + LONG, timeout=200)
     r.until("the wait at " + LONG, lambda: f.holding(g), 30)
-    lines, now = ["wait 0.5", "axis Vertical 1 0.4", "wait 0.6"], 0.6
-    for i, at in enumerate(STICK_TIMES):
-        lines += ["wait %.1f" % (at - now), "call %s Inventory.AddItem %d 1 true false null" % (ME, ROCK if i % 2 else BOMB)]
-        now = at
+    g.run("wait 0.5", "axis Vertical 1 0.4", "wait 0.6")
+    clean = r.shared("02_clean_run")
+    for i, at in enumerate(TIMES):
+        r.until("%d s into the run" % at, lambda: clean.elapsed(r) >= at, 40)
+        if i == 0:
+            clean.craft(r, clean.CRAFTED_AXE)
+        elif i % 2:   # the pause menu is an action of the run; what the bridge puts in the bag is none
+            g.run("press Esc", "wait 1", "call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.3")
         if i == 1:   # he turns round between the two moments step 3 looks at
-            lines += ["tp %.2f %.2f %.2f 90" % (f.X, y + 0.1, f.Z)]
-    g.run(*lines, "wait 2", "tp %.2f %.2f %.2f 270" % (f.END, f.Y, f.Z), "wait 0.3", timeout=90)
+            g.run("tp %.2f %.2f %.2f 90" % (f.X, y + 0.1, f.Z))
+    g.run("wait 2", "tp %.2f %.2f %.2f 270" % (f.END, f.Y, f.Z), "wait 0.3", timeout=90)
     r.until("the finish of " + LONG, lambda: f.card(g), 10)
     r.until("the run on disk", lambda: len(x.files(r).runs(LONG)) > 0, 15)
     g.run("call %s.CloseResults" % mod(r, "runresults"), "tab close")
@@ -74,7 +74,7 @@ def view(r, name):
 
 def seen(r, name, what):
     """The frame measured: nothing over anything. Its picture is taken too."""
-    pages = r.shared("53_menu_pages")
+    pages = r.shared("pages")
     frame = pages.take(r, name)
     M = pages.M
     (r.folder / (name + ".txt")).write_text(M.report(frame), encoding="utf-8")
