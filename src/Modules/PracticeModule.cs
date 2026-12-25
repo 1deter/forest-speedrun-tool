@@ -753,7 +753,7 @@ namespace ForestOverlay.Modules
                 finally { PlacingRunStart = false; }
                 _runMode.SpotRunReady(s, preset, error);
                 if (error == null) return;
-                string msg = "Run not started: " + error + ".";
+                string msg = "Run not started: " + NoticeRules.LoadWhy(error) + ".";   // the log has it whole (T-2552)
                 _status = "";
                 RestartStatus(s, from, msg);
                 if (!Host.AnyPanelOpen()) NotStartedNotice(error);

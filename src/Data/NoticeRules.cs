@@ -173,7 +173,7 @@ namespace ForestOverlay.Data
         {
             string c = (error ?? "").Trim();
             if (c.IndexOf("(see the log)", StringComparison.Ordinal) >= 0 || c.EndsWith("were not found", StringComparison.Ordinal))
-                return "the game's load did not set up, " + RestartTheGame;
+                return "the game's load was not found, update the tool or tell the author";   // a game update moved it (TitleLoad)
             if (c.StartsWith("the title screen refused", StringComparison.Ordinal)) return "the title screen refused the load, try again";
             if (c.IndexOf("did not finish within", StringComparison.Ordinal) >= 0 && c.IndexOf("try again", StringComparison.Ordinal) < 0)
                 return c + ", try again";
