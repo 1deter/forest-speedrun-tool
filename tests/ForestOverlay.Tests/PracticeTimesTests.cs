@@ -406,6 +406,26 @@ namespace ForestOverlay.Tests
             Assert.True(xs[1] >= 10f);
         }
 
+        // TIMES at 1024x768 (tester 2026-12-25): BEST LAST DELTA took the whole width, no name left
+        [Fact]
+        public void TheNamesKeepRoomWhileTheGapsCanGiveIt()
+        {
+            float[] w = { 0f, 50f, 50f, 45f }, g = { 25f, 25f, 25f }, xs = new float[4];
+            float room = ColumnLayout.PlaceFit(w, g, 4, 0f, 300f, 7f, xs, 60f, 12f);
+            Assert.True(room > 60f);                    // wide: as Place, gaps kept
+            Assert.Equal(25f, g[0]);
+            g = new[] { 25f, 25f, 25f };
+            room = ColumnLayout.PlaceFit(w, g, 4, 0f, 270f, 7f, xs, 60f, 12f);
+            Assert.Equal(60f, room, 2);                 // 270 - 152 = 118 for names and gaps: 60 + 3 x 19.3
+            Assert.True(g[0] >= 12f && g[0] < 25f);
+            Assert.Equal(xs[1] - g[0], room, 2);
+            Assert.True(xs[1] > 0f && xs[2] > xs[1] + w[1] && xs[3] > xs[2] + w[2]);
+            g = new[] { 25f, 25f, 25f };
+            room = ColumnLayout.PlaceFit(w, g, 4, 0f, 150f, 7f, xs, 60f, 12f);
+            Assert.Equal(12f, g[0]);                    // no more to give: the least gap, names cut to what is left
+            Assert.True(room >= 0f && room < 60f);
+        }
+
         [Fact]
         public void LinesOfDifferentHeightsFitWholeAndScrollToTheEnd()
         {

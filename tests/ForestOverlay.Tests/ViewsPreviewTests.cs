@@ -191,5 +191,15 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(-1f, ViewsLayout.PreviewRuleX(ViewsLayout.Make(300f, 1, MenuFrame.ColW)));
         }
+
+        // RUN LINES preview (tester 2026-12-25): the figure stood on the label's first digit
+        [Fact]
+        public void TheCheckpointLabelGoesRightOfTheFigureWhereTheyMeet()
+        {
+            Assert.Equal(64f, ViewsPreviewMath.LabelClear(50f, 40f, 60f, 13f, 45f, 20f, 60f, 60f, 4f));   // over it: moved
+            Assert.Equal(80f, ViewsPreviewMath.LabelClear(80f, 40f, 60f, 13f, 45f, 20f, 60f, 60f, 4f));   // clear: kept
+            Assert.Equal(50f, ViewsPreviewMath.LabelClear(50f, 70f, 60f, 13f, 45f, 20f, 60f, 60f, 4f));   // below it: kept
+            Assert.Equal(50f, ViewsPreviewMath.LabelClear(50f, 40f, 60f, 13f, 0f, 0f, 0f, 0f, 4f));      // no figure
+        }
     }
 }
