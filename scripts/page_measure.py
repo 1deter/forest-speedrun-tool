@@ -140,8 +140,12 @@ KEY = re.compile("^(?!(N/A|#)$)%s( ?/ ?%s)*$" % (ONE_KEY, ONE_KEY), re.I)
 def small(frame, hints=None):
     """Texts under SMALLEST; `hints`: True = the names of keys alone, False = all the others. Not the letters of the input
     display: a picture of the keys that scales with the HUD, down to 8 px (T-0862)."""
+    rows = {}   # where S, M and L stand on one line they are the sizes to choose from, no keys
+    for r, _ in frame.texts():
+        rows.setdefault(round(r.ink[1]), set()).add(r.text.strip().upper())
+    size = lambda r: r.text.strip().upper() in ("S", "M", "L") and {"S", "M", "L"} <= rows[round(r.ink[1])]
     return sorted({"%s (%.1f px)" % (short(r.text), r.size) for r, _ in frame.texts()
-                   if r.size < SMALLEST - 0.05 and not r.inputs and (hints is None or hints == bool(KEY.match(r.text.strip())))})
+                   if r.size < SMALLEST - 0.05 and not r.inputs and (hints is None or hints == bool(KEY.match(r.text.strip()) and not size(r)))})
 
 
 def crooked(frame):

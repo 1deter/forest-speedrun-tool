@@ -216,11 +216,17 @@ def in_save(r):
         e2e.load_slot(r.context(), e2e.SLOT)
 
 
+def open_list(r, module, field):
+    """As a click does. A list that was not drawn in the frame before is closed as one whose page went (Dropdown.BeginFrame),
+    and + Item's is drawn only while it is open: it counts as drawn until its first own draw."""
+    r.g.run("set %s 2147483647" % path(r, module, field + "._drawnFrame"), "call " + path(r, module, field + ".Open"), "wait 0.5")
+
+
 def open_caps(r):
     in_save(r)
     r.set(CAPS, "_capsOnCfg.Value", "true")   # + Item is grey while ITEM CAPS is off
     opened(r, "open settings game")
-    r.g.run("call " + path(r, CAPS, "_capAddDd.Open"), "wait 0.5")
+    open_list(r, CAPS, "_capAddDd")
     if get(r, CAPS, "_capAddDd.IsOpen") != "True":
         r.stop("the list of items did not open")
 
@@ -233,7 +239,7 @@ def lists(r):
         r.window(*size)
         for name, line, module, field in (("On death", "open settings deaths", DEATHS, "_onDeathDd"), ("Item caps, + Item", "open settings game", CAPS, "_capAddDd")):
             opened(r, line)
-            r.g.run("call " + path(r, module, field + ".Open"), "wait 0.5")
+            open_list(r, module, field)
             if get(r, module, field + ".IsOpen") != "True":
                 return r.stop("the list %s did not open" % name)
             shown = [int(get(r, module, field + "._pick." + f) or 0) for f in ("ShownRows", "Count")]

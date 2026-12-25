@@ -88,6 +88,7 @@ def timer_pages(r):
     got = m.beside(r, "edithud-finish", ["COLUMNS", "LINES"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "finish"), what=("Edit HUD, Finish screen", "open edit hud"))
     order(r, m, got[m.BIG], "Finish screen", ["BEST POSSIBLE TIME", "PB CHANCE", "ATTEMPTS", "TOTAL PLAYTIME", "LOAD-REMOVED TIME, EVEN WITH NO LOADS"])
     r.window(*m.BIG)
+    r.option("edit.results.col1", "on")   # Delta is off in a new profile
     h.to(r, "finish")
     r.set("runresults", "_resDecimals.Value", 3)
     k = m.BIG[0] / float(h.get(r, "HudUi.VW", "runresults") or m.BIG[0])

@@ -66,6 +66,9 @@ class Measure(unittest.TestCase):
         keys = frame(row("tiny", 10, 40, 50, size=10.5), row("ESC", 10, 80, 20, size=10.5), row("Shift + F7", 10, 120, 40, size=9))
         self.assertEqual((M.small(keys, True), M.small(keys, False)), (["ESC (10.5 px)", "Shift + F7 (9.0 px)"], ["tiny (10.5 px)"]))
         self.assertEqual(M.small(frame(row("W", 10, 40, 20, size=8, how="--mi"), row("W", 10, 80, 20, size=8, how="--m"))), ["W (8.0 px)"], "the input display's keys are no hints")
+        sizes = [row(w, 10 + 20 * i, 40, 10, size=10) for i, w in enumerate("SML")]
+        self.assertEqual((M.small(frame(*sizes), True), len(M.small(frame(*sizes), False))), ([], 3), "S, M, L on one line are choices")
+        self.assertEqual(M.small(frame(row("M", 10, 40, 10, size=10), row("S", 10, 80, 10, size=10)), True), ["M (10.0 px)", "S (10.0 px)"])
         for key in ("Backspace", "Caps Lock", "NUM 1", "Keypad *", "Page Up", ";", "UP / DOWN", "Left Ctrl", "Left mouse", "Ctrl + 1", "Shift + -"):
             self.assertRegex(key, M.KEY)
         for word in ("LINES", "TIME", "OFF", "THIS RUN", "3", "41", "-"):
