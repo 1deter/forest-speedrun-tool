@@ -21,6 +21,7 @@ AXE, LIGHTER = "80", "48"
 ARMS = r"held at capture, equipped again for the animator: ([^|\r\n]*)"
 # From the load's end to the world's stop: the hands get 0.5 s to land and up to 0.6 s to come up. The fault is a wait of 3 s.
 STOPS = 1.6
+STOPS_LIT = 2.1                      # with the lighter: the game itself is still raising the arm (T-2520)
 MIDDLE = (0.2, 0.15, 0.8, 1.0)   # the hands and what they hold
 
 
@@ -285,7 +286,7 @@ def lighter(r):
         late = re.search(r"came up ([\d.]+) s later", line or "")
         r.read("Full load %d, lighter and axe: the hands' line" % (i + 1), "both named, up within 0.6 s, not 'after 3 s'", line,
                lambda v: "Lighter" in v and "Axe" in v and "after 3 s" not in v and (not late or float(late.group(1)) <= 0.6))
-        r.read("Full load %d: the world stops after the load" % (i + 1), "within %g s" % STOPS, gap, lambda v: v <= STOPS)
+        r.read("Full load %d: the world stops after the load" % (i + 1), "within %g s" % STOPS_LIT, gap, lambda v: v <= STOPS_LIT)
         b = g.run(HAND, LIGHTER_HELD)
         r.read("Full load %d: right hand, left hand in the wait" % (i + 1), "80, 48", ", ".join(str(value(x)) for x in b),
                lambda v: v == "80, 48")

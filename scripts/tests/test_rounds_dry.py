@@ -26,16 +26,24 @@ MEMBER = re.compile(r"_modules\[\w+\]\.([\w.\[\]]+)")
 YES = re.compile(r"\.(On|PanelOpen|GodMode|NoEnemies|_camOn|IsInCaves|IsInEndgame|CreateMode)$|^(On|IsIn\w+)$")
 
 
+# Read from the disk, not from the game, after a stop that a real play would have ended at.
+FROM_DISK = {".tmp and .bak files in segments", ".tmp and .bak files left in uploads", "the file free, another spot and back: dots; the file",
+             "the walk over: a capture"}
+
+
 class YesMan(E.Game):
     """Answers every command as if it had worked."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, mute=False):
         super().__init__()
+        self.mute = mute   # every value and every call comes back empty
         self.folder, self.scene, self.said = folder, "ForestMain_v08", []
         self.count = 0
 
     def answer(self, cmd):
         word = cmd.split(" ", 1)[0]
+        if self.mute and word in ("get", "call", "type", "find", "spots"):
+            return []
         if word == "status":
             return ["scene '%s'" % self.scene, "player at (650.00, 95.00, -693.00)" if self.scene != "TitleScene" else "player not found"]
         if word == "shot":
@@ -106,6 +114,8 @@ class DryRound(P.Round):
         return 0
 
     def said(self, mark):
+        if self.g.mute:
+            return ""
         return "MoveWatch: a cave entrance let go. Checkpoint state 1 captured. unfinished after 2 s (the game closed, 1 split(s) reached)"
 
     def load(self, name):
@@ -129,14 +139,14 @@ class Site:
 
 
 class Dry(unittest.TestCase):
-    def play(self, number):
-        """Every step of the round; the commands it sent and the errors it ended in."""
+    def play(self, number, mute=False):
+        """Every step of the round; the errors it ended in, the commands it sent, its lines."""
         now = [1000.0]
 
         def tick(seconds=0.5):
             now[0] += max(0.05, seconds)
         clock = types.SimpleNamespace(sleep=tick, time=lambda: (tick(0.05), now[0])[1], strftime=lambda *a: "x")
-        errors, said = [], []
+        errors, said, lines = [], [], []
         mod = P.find_round(number)
         for sid, what, tasks, fn, alone in mod.STEPS:
             with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()):
@@ -154,7 +164,7 @@ class Dry(unittest.TestCase):
                 cfg = root / "config" / "x.cfg"
                 cfg.write_text("[HUD]\nShowRunTimer = true\n[General]\nFreshSlate = 1\n")
                 places = {"CONFIG": config, "BRIDGE": root / "bridge", "LOG": log, "CFG": cfg, "check_save_read": lambda *a: None, "slot_dirs": lambda: [root]}
-                g = YesMan(root)
+                g = YesMan(root, mute)
                 r = DryRound(g, mock.MagicMock(), root / "shots", lambda t: None, number)
                 r.stops, r.step, r.alone, r.site, r.launched = [], sid, alone, Site, True
                 real_run = P.subprocess.run
@@ -173,17 +183,24 @@ class Dry(unittest.TestCase):
                         errors.append("%s: %s %s at %s" % (sid, type(e).__name__, e, ["%s:%d" % (os.path.basename(f.filename), f.lineno) for f in at]))
                 self.assertTrue(r.lines or errors, "step %s of round %d says nothing" % (sid, number))
                 said += g.said
-        return errors, said
+                lines += r.lines
+        return errors, said, lines
 
     def test_every_line(self):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         for number in range(8, 15):
             with self.subTest(number):
-                errors, said = self.play(number)
+                errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
                 parts = {w for c in said for m in MEMBER.findall(c) for w in re.sub(r"\[\w*\]", "", m).split(".") if w}
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
+
+    def test_a_mute_game_never_passes(self):
+        for number in range(8, 15):
+            with self.subTest(number):
+                passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
+                self.assertEqual(passed, [])
 
 
 if __name__ == "__main__":

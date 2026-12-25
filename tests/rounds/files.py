@@ -78,7 +78,11 @@ def entry(sid, name=None):
 
 def in_list(r, *ids):
     """Which of the ids the plugin's list of spots holds."""
-    text = "\n".join(r.g.run("spots")[0].lines)
+    lines = r.g.run("spots")[0].lines
+    if not lines:
+        r.stop("the list of spots did not answer")
+        return None
+    text = "\n".join(lines)
     return [i for i in ids if re.search(r"(?m)^\s*" + re.escape(i) + r"  '", text)]
 
 

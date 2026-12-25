@@ -44,7 +44,7 @@ def world(r):
 def own(r, *ids):
     """[the ids in the list, those in my-segments.txt], as counts."""
     x = files(r)
-    return [len(x.in_list(r, *ids)), len(x.in_file(x.OWN, *ids))]
+    return [len(x.in_list(r, *ids) or []), len(x.in_file(x.OWN, *ids))]
 
 
 def shown(r, title):
@@ -66,7 +66,7 @@ def at_start(r):
         held.open()
     try:
         r.restart_game(before)
-        r.read("my-segments.txt held at the start: its spots in the list", "0 of 3 (it could not be read)", len(x.in_list(r, *OLD)), lambda v: v == 0)
+        r.read("my-segments.txt held at the start: its spots in the list", "0 of 3 (it could not be read)", len(x.in_list(r, *OLD) or []) if r.g.run("spots")[0].lines else None, lambda v: v == 0)
     finally:
         held.close()
     world(r)
@@ -107,7 +107,7 @@ def not_deleted(r):
     with x.read_only(x.OWN):
         g.run("call " + x.practice(r, "Delete"), "wait 0.5")
         r.read("my-segments.txt read-only, a spot with two runs deleted: what the page says; in the list; its runs", "Delete not saved., 1, 2",
-               [x.get(r, "practice", "_status").strip('"'), len(x.in_list(r, TIMES)), len(x.runs(TIMES))], lambda v: v == ["Delete not saved.", 1, 2])
+               [x.get(r, "practice", "_status").strip('"'), len(x.in_list(r, TIMES) or []), len(x.runs(TIMES))], lambda v: v == ["Delete not saved.", 1, 2])
         r.read("the picked spot; .tmp and .bak files beside it", TIMES + ", none", [x.get(r, "practice", "_selected.Id").strip('"'), ", ".join(x.leftovers(x.SEGMENTS)) or "none"],
                lambda v: v == [TIMES, "none"])
     x.save_spot(r)
@@ -234,6 +234,11 @@ def checkpoint_row(r):
     for s in (a, b):   # walked: a teleport to the end would pass no checkpoint
         g.run("tab close", "select " + s, "restart " + s, "wait 0.5", "axis Vertical 1 3", "wait 3.2", "release all", "wait 2", timeout=200)
 
+    def marked():
+        """Which rows carry the word; None when a row is empty."""
+        texts = usable()
+        return ["hotkey" in t for t in texts] if all(texts) else None
+
     def usable():
         g.run("tab practice", "wait 0.3", "call %s %s.RefreshCheckpointRows" % (e2e.PLUGIN, field), "wait 0.3")
         return rows()
@@ -241,13 +246,13 @@ def checkpoint_row(r):
     if any("no state" in t for t in usable()):
         r.stop("the checkpoints have no states: %s" % rows())
     g.run("tab close", "call %s %s.RestartFromCheckpoint 0" % (e2e.PLUGIN, field), "wait 4", timeout=200)
-    r.read("RESTART from checkpoint 1 of the first spot: its rows", "(the hotkey's) on the first alone", ["hotkey" in t for t in usable()], lambda v: v == [True, False])
+    r.read("RESTART from checkpoint 1 of the first spot: its rows", "(the hotkey's) on the first alone", marked(), lambda v: v == [True, False])
     g.run("tab close", "select " + b, "restart " + b, "wait 1", timeout=200)
-    r.read("the second spot: its rows", "on none", ["hotkey" in t for t in usable()], lambda v: v == [False, False])
+    r.read("the second spot: its rows", "on none", marked(), lambda v: v == [False, False])
     g.run("tab close", "call %s %s.RestartFromCheckpointKey" % (e2e.PLUGIN, field), "wait 4", timeout=200)
     at = here(r)
     r.read("the checkpoint key there: his place", "at the latest checkpoint, x 643", round(at[0], 1), lambda v: abs(v - 643) < 2)
-    r.read("its rows", "(the hotkey's) on the second alone", ["hotkey" in t for t in usable()], lambda v: v == [False, True])
+    r.read("its rows", "(the hotkey's) on the second alone", marked(), lambda v: v == [False, True])
     g.run("tab close")
 
 

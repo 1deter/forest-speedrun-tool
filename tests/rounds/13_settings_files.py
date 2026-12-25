@@ -158,20 +158,24 @@ def key_pair(r):
     r.undo('call %s %s.Execute "set feature paint on" true' % (e2e.PLUGIN, g.mod("commandline")))
     here = lambda: e2e.parse_vec(g.get("player", "Transform.position"))
 
+    def painted():
+        return int(files(r).get(r, "paint", "Current.Count"))
+
     def both():
-        """Metres from the spot after Shift + F7, from 5 m away."""
-        g.run("release all", "tab close", "select " + sid, "tp %.1f %.2f %.1f" % (f.X + 5, y + 0.3, f.Z), "wait 1.5")
+        """[metres from the spot, new dots of paint] after Shift + F7, from 5 m away."""
+        g.run("release all", "tab close", "select " + sid, "tp %.1f %.2f %.1f" % (f.X + 5, y + 0.3, f.Z), "wait 1.5", 'axis "Mouse Y" -1 0.07', "wait 0.3")
+        dots = painted()
         shift = threading.Thread(target=lambda: r.real("key", 0, SHIFT, 1.6))
         shift.start()
         time.sleep(0.8)
-        r.real("key", 0, F7, 0.1)
+        r.real("key", 0, F7, 0.4)
         shift.join()
         g.run("wait 1.5")
-        return round(e2e.dist(here(), (f.X, y, f.Z)), 1)
+        return [round(e2e.dist(here(), (f.X, y, f.Z)), 1), painted() - dots]
     g.run('call %s %s.Execute "set feature paint off" true' % (e2e.PLUGIN, g.mod("commandline")), "wait 0.5")
-    r.read("Paint on Shift + F7 and switched off, Shift held and F7 pressed: metres from the spot", "under 1 (F7 goes to it)", both(), lambda v: v < 1)
+    r.read("Paint on Shift + F7 and switched off, Shift held and F7 pressed: metres from the spot, dots painted", "under 1 (F7 goes to it), 0", both(), lambda v: v[0] < 1 and v[1] == 0)
     g.run('call %s %s.Execute "set feature paint on" true' % (e2e.PLUGIN, g.mod("commandline")), "wait 0.5")
-    r.read("Paint switched on, the same keys: metres from the spot", "about 5 (they paint)", both(), lambda v: v > 4)
+    r.read("Paint switched on, the same keys: metres from the spot, dots painted", "about 5, 1 or more", both(), lambda v: v[0] > 4 and v[1] >= 1)
 
 
 STEPS = [

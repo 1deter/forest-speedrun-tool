@@ -74,11 +74,12 @@ def pairs(r):
         got = families(r)
         babies.append(got[1])
         all_of_them.append(got[0])
-    r.read("five RESTARTs 0.6 s into a replay: babies before and after each", "no more after the fifth than after the first", babies, lambda v: min(v) >= 0 and v[-1] <= v[1])
+    r.read("five RESTARTs 0.6 s into a replay: babies before and after each (none at all shows nothing)", "no more after the fifth than after the first",
+           babies if max(babies) > 0 else None, lambda v: min(v) >= 0 and v[-1] <= v[1])
     r.read("cannibals after each", "%d, one off at the most" % n, all_of_them, lambda v: min(v) >= n - 1 and max(v) <= n + 1)
     said = re.findall(r"EnemyKeeper: (\d+) member\(s\) of the rebuild before this one", r.said(mark))
-    r.read("babies of a rebuild before sent away, by the log (0 lines are right when there were none)", "a line for each time some were left", "%d line(s)" % len(said),
-           lambda v: bool(said) or max(babies) == 0)
+    r.read("babies of a rebuild before sent away, by the log (needed once their number moved)", "1 or more, or the same number throughout", "%d line(s), babies %s" % (len(said), babies) if max(babies) > 0 else None,
+           lambda v: bool(said) or len(set(babies)) == 1)
 
 
 def raise_building(r, kind="LeafShelter"):
@@ -96,38 +97,49 @@ def raise_building(r, kind="LeafShelter"):
     return made.group(1)
 
 
+def updates(r, mark, at):
+    """How many path updates the log has near the place since the mark."""
+    places = [e2e.parse_vec(p) for p in re.findall(r"Pathfinding: graph update queued [^\r\n]*? at (\([^)]*\))", r.said(mark))]
+    print("path updates at", places)
+    return sum(1 for p in places if e2e.dist((p[0], 0, p[2]), (at[0] - 6, 0, at[2])) < 12)
+
+
 def paths(r):
-    """T-1388, and T-1277's count of family setups over a title load, a cave's way out and a Full load."""
+    """T-1388, and T-1277's line at a title load, a cave's way out and a Full load."""
     f, c, g = first(r), clock(r), r.g
     r.cheats(GodMode=True, NoEnemies=True)
-    began, start = r.mark(), time.time()
+    setups = lambda mark: r.said(mark).count("SetupHold: a family setup went through")
+    a_few = lambda v: 1 <= v <= 5
+    mark = r.mark()
     e2e.to_title(r.context())
     e2e.load_slot(r.context(), e2e.SLOT)
+    g.run("wait 5")
+    r.read("a title load: family setup lines", "1 to 5", setups(mark), a_few)
     g.run("set static:Cheats GodMode true")
     y = c.on_place(r)
     c.make_state(r, "e2e-r10-load", (f.X, y, f.Z), start="manual")
-    queued = r"Pathfinding: graph update queued"
-    house = raise_building(r)
+    house, at = raise_building(r), here(r)
     mark = r.mark()
     g.run("destroy " + house, "wait 10")
-    r.read("control: a building removed, no load after it: path updates in the log", "1 or more", len(re.findall(queued, r.said(mark))) or None, lambda v: v >= 1)
-    house = raise_building(r)
-    g.run("destroy " + house, "wait 1", "restore e2e-r10-load-src load", timeout=300)
-    house = raise_building(r)
+    if not updates(r, mark, at):
+        r.stop("a building removed with no load after it queued no path update there, so the check below would show nothing")
+    house, mark = raise_building(r), r.mark()
+    g.run("destroy " + house, "wait 1", "restore e2e-r10-load-src load", "wait 5", timeout=300)
+    r.read("a Full load: family setup lines", "1 to 5", setups(mark), a_few)
+    house, at = raise_building(r), here(r)
     mark = r.mark()
     g.run("destroy " + house, "wait 10")
-    r.read("removed 1 s before a Full load, then one removed at the same place in the new world: path updates", "1 or more",
-           len(re.findall(queued, r.said(mark))), lambda v: v >= 1)
+    r.read("removed 1 s before a Full load, then one removed at the same place in the new world: path updates there", "1 or more",
+           updates(r, mark, at), lambda v: v >= 1)
     # the way out of a cave
     g.run("tp %.2f %.2f %.2f %d" % CAVE_DOOR, "wait 5", "axis Vertical 1 2.5", "wait 2.7", "press Take", "wait 8")
     if g.get(ME, "IsInCaves") != "True":
         r.stop("he did not go in by the cave's door")
+    mark = r.mark()
     g.run("axis Vertical -1 1.5", "wait 1.7", "press Take", "wait 8")
     if g.get(ME, "IsInCaves") != "False":
         r.stop("he did not come out by the cave's door")
-    minutes, said = (time.time() - start) / 60, r.said(began)
-    n = said.count("SetupHold: a family setup went through")
-    r.read("family setup lines over a title load, a cave and a Full load (%.0f min)" % minutes, "1 or more, 5 a minute at the most", n or None, lambda v: v <= 5 * max(1, minutes))
+    r.read("the way out of a cave: family setup lines", "1 to 5", setups(mark), a_few)
 
 
 def eight_loads(r):
@@ -178,7 +190,7 @@ def deaths(r):
            lambda v: v == "RELOADED WITH A LOAD")
     r.look("the notice says why it was a load", r.shot("with-a-load"), crop=(0.25, 0.0, 0.75, 0.4))
     log = r.said(mark)
-    r.read("the log: 'Death (' lines, 'in place cannot apply' lines", "1, 1", [len(re.findall(r"Death \(", log)), log.count("in place cannot apply")], lambda v: v == [1, 1])
+    r.read("the log: decisions on the death, 'in place cannot apply' lines", "1, 1", [len(re.findall(r"Death \(\w+, ReloadSave\)", log)), log.count("in place cannot apply")], lambda v: v == [1, 1])
     r.read("in the save again: in the endgame, health", "True, above 0", [g.get(ME, "IsInEndgame"), float(fell())], lambda v: v[0] == "True" and v[1] > 0)
 
 

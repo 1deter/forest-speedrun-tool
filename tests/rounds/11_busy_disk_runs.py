@@ -53,6 +53,8 @@ def drift(r):
     time.sleep(90)
     b = now()
     frames = (b[2] - a[2]) / (b[0] - a[0])
+    if frames < 100:
+        r.stop("%.0f frames a second: the fault shows at 100 and more" % frames)
     r.read("the free timer past two hours, 90 s at %.0f frames a second: seconds off the real clock" % frames, "0.1 at the most", round(b[1] - a[1] - (b[0] - a[0]), 3),
            lambda v: abs(v) <= 0.1)
 
@@ -71,17 +73,17 @@ def damaged(r):
         r.stop("%d saved runs of 5: %s" % (len(found), [p.name for p in found]))
     r.restart_game(lambda: found[1].write_bytes(bytes(found[1].stat().st_size)))
     r.shared("run_report").sending(r)
-    before = len([a for a in r.site.asked if a.startswith("POST")])
+    mark = r.mark()
+    news = lambda: [int(n) for n in re.findall(r"Upload: [^\r\n]* -> (\d+) new, \d+ already on the site", r.said(mark))]
     g.run("select " + RUNS, "wait 0.5", 'call %s "@%s"' % (x.practice(r, "UploadSaved"), x.practice(r, "_selected").replace(" ", "::")), "wait 1")
     r.read("five saved runs, the second oldest damaged, sent: what the page says", "4 runs", x.get(r, "practice", "_shareStatus.text"), lambda v: re.search(r"\b4\b", v))
-    r.until("the send", lambda: len([a for a in r.site.asked if a.startswith("POST")]) > before, 60)
-    g.run("wait 3")
-    r.read("what the local site was sent, its answers", "one or more, each 200", r.site.asked[-6:], lambda v: any(re.match(r"POST \S+ 20\d", a) for a in v))
+    r.until("the send of four runs", lambda: sum(news()) >= 4 or re.search(r"Upload: [^\r\n]* refused", r.said(mark)), 90)
+    r.read("new runs the local site took, by its answers", "4", sum(news()), lambda v: v == 4)
     r.read(".tmp and .bak files left in uploads", "none", ", ".join(x.leftovers(e2e.CONFIG / "uploads")) or "none", lambda v: v == "none")
     world(r)
+    mark = r.mark()
     x.finished(r, RUNS)
-    r.until("the send of the next run", lambda: len([a for a in r.site.asked if a.startswith("POST")]) > before + 1, 60)
-    g.run("wait 3")
+    r.until("the send of the next run", lambda: sum(news()) >= 1, 90)
     r.read("a run finished with sending on: files left in uploads/pending", "0", len(list((e2e.CONFIG / "uploads" / "pending").glob("*.*"))), lambda v: v == 0)
     r.by_hand("an official attempt with sending on: round 3 sends some; after it uploads/attempts holds no .tmp")
 

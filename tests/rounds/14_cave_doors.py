@@ -14,7 +14,7 @@ AT_DOOR = ("tp %.2f %.2f %.2f %d" % DOOR, "wait 5", "axis Vertical 1 2.5", "wait
 IN_CAVE = "get %s IsInCaves" % ME
 LET_GO = "MoveWatch: a cave entrance let go"
 WHY = "a cave door is moving you"
-LAND, CAVE, WATCHED = "e2e-r14-land", "e2e-r14-cave", "e2e-r14-watched"
+LAND, BARE, CAVE, WATCHED = "e2e-r14-land", "e2e-r14-bare", "e2e-r14-cave", "e2e-r14-watched"
 STATES = e2e.CONFIG / "savestates"
 ESC = "01"
 
@@ -141,10 +141,11 @@ def checkpoint(r):
 
 
 def through_loads(r):
-    """T-2230 steps 1 to 3, 5: the walk ends first."""
+    """T-2230 steps 1 to 3 and 5 once more: the walk ends first. Its other steps were seen before, but 7's way out (watch_out)."""
     c, g, f = r.shared("05_clock_start"), r.g, first(r)
     y = ground(r)
     c.make_state(r, LAND, (f.X, y, f.Z), start="manual")
+    e2e.segments(r.context(), f.spot(BARE, f.X, y, f.Z, start="manual"))   # no start state
     walk_in(r)
     through(r)
     inside = here(r)
@@ -165,6 +166,8 @@ def through_loads(r):
     for wait in (0.1, 1.5):
         walk_in(r)
         after("RESTART %.1f s after Take" % (wait + 0.6), ("wait %g" % wait, "restart " + LAND), land, False)
+        walk_in(r)
+        after("RESTART of a spot without a start state %.1f s after Take" % (wait + 0.6), ("wait %g" % wait, "restart " + BARE), land, False)
         walk_in(r)
         after("Quick load into the cave %.1f s after Take" % (wait + 0.6), ("wait %g" % wait, "restore %s-src" % CAVE), inside, True)
         walk_out(r)
@@ -251,8 +254,9 @@ def one_frame(r):
     timer = "static:ForestOverlay.Game.FrameTimer"
     r.undo("set %s SpikeMs %s" % (timer, g.get(timer, "SpikeMs")))
     g.run("set %s SpikeMs 200" % timer)
-    many, mark = [], r.mark()
+    many, lines = [], []
     for _ in range(5):
+        mark = r.mark()
         g.run("tab close", *AT_DOOR)
         g.run("call %s Spikes" % timer)
         text = " ".join(g.run("press Take", "wait 9", "call %s Spikes" % timer)[-1].lines)
@@ -263,21 +267,26 @@ def one_frame(r):
         if not in_cave(r):
             r.stop("he did not go in")
         many.append(int(m.group(1)))
-    r.read("five entries on foot: frames of 200 ms and more in each", "1 each", many, lambda v: all(n <= 1 for n in v))
-    said = r.said(mark)
-    r.read("the log: 'left to the one queued' or 'merged into the one running'", "5 or more",
-           said.count("asset clean-up left to the one queued") + said.count("asset clean-up merged into the one running"), lambda v: v >= 5)
+        said = r.said(mark)
+        lines.append(said.count("asset clean-up left to the one queued") + said.count("asset clean-up merged into the one running"))
+    r.read("five entries on foot: frames of 200 ms and more in each", "1 each", many, lambda v: v == [1] * 5)
+    r.read("the log in each: 'left to the one queued' or 'merged into the one running'", "1 or more each", lines, lambda v: min(v) >= 1)
     ground(r)
     g.run("tab 100", "wait 1", errors_ok=True)
     if g.get(e2e.PLUGIN, g.mod("mainwindow") + ".PanelOpen") != "True":
         r.stop("the 100% tab did not open")
+    shown = lambda: g.get(e2e.PLUGIN, g.mod("mainwindow") + ".PanelOpen") == "True" and g.get(e2e.PLUGIN, g.mod("collectibles") + ".TabShowing") == "True"
     mark = r.mark()
     for _ in range(3):
         e2e.to_title(r.context())
+        g.run("tab 100", "wait 0.5", errors_ok=True)
+        before = shown()
         e2e.load_slot(r.context(), e2e.SLOT)
-        g.run("tab 100", "wait 8", errors_ok=True)
+        if not before or not shown():
+            r.stop("the 100%% tab did not stay open over the load (open before: %s, after: %s)" % (before, shown()))
+        g.run("wait 8")
     slow = re.findall(r"Collectibles refresh: ([\d.]+) ms", r.said(mark))
-    r.read("three loads with the 100% tab open: its refreshes over 10 ms, the longest", "none of 20 ms or more", [len(slow), max([float(s) for s in slow] or [0])], lambda v: v[1] < 20)
+    r.read("three loads with the 100% tab open: refreshes the log names (it names those over 10 ms), the longest", "0, 0", [len(slow), max([float(s) for s in slow] or [0])], lambda v: v[0] == 0)
     g.run("tab close")
 
 
