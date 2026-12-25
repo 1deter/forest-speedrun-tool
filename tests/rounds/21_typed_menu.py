@@ -178,7 +178,7 @@ def finish(r):
     """T-2192.md 11, 15 to 17."""
     l, x, f = line(r), lib(r), r.shared("files")
     ready(r)
-    card = lambda: str(r.load("08_first_move").card(r.g))
+    card = lambda: get(r, "runresults", "Showing")   # its _resultsOpen stays on while the key hides it
     r.g.run("call %s %s.CloseResults" % (e2e.PLUGIN, r.g.mod("runresults")), "wait 0.3")
     for text in ("do watch finished run", "do show or hide finish screen"):
         r.read("`%s` with no run finished" % text, "NOT DONE, no finished run", l.do(r, text), lambda v: v.startswith("NOT DONE") and "no finished run" in v)
@@ -289,13 +289,13 @@ def keys(r):
         return r.stop("`/` did not open the line")
     l.put(r, "set god mode on")
     t.key(r, t.ENTER, wait=0.8)
-    one = [get(r, "deaths", "GodMode"), str(l.is_open(r))]
+    one = [get(r, "deathtools", "GodMode"), str(l.is_open(r))]
     t.key(r, t.SLASH)
     two = [str(l.is_open(r)), l.get(r, "_s.Edit.Text")]
     t.key(r, t.ESC, wait=0.8)
     r.read("a setting typed, ENTER; `/`; ESC: God mode and the line, the line and its text, the line and the game's menu", "on and closed; open and empty; closed and closed",
            [one, two, [str(l.is_open(r)), t.menu(r)]], lambda v: v == [["True", "False"], ["True", l.NOTHING], ["False", "closed"]])
-    name = t.free_key(r)
+    name = t.free_key(r, pressed=True)
     code = t.SCAN[name.upper()]
     r.undo('call %s "unbind %s" true' % (l.path(r, "Execute"), name))
     l.do(r, "bind %s %s" % (name, NEXT))
