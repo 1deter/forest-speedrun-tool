@@ -205,7 +205,9 @@ def wrong(r):
     r.read("`setwindintensity x`", "NOT DONE, a reason in plain words", said, lambda v: "NOT DONE" in v and "Exception" not in v and "," in v)
     mark = r.log.mark()
     said = l.do(r, "listitems", wait=1.5)
-    told = re.findall(r"Game console: listitems: ([^\r\n]*)", r.said(mark))
+    # one entry of the log may hold many lines: all up to the next entry count
+    told = [t for e in re.findall(r"(?ms)Game console: listitems: (.*?)(?=^\[\w+ *:|\Z)", r.said(mark)) for t in e.splitlines() if t.strip()]
+    print("listitems:", len(told), "lines, the first:", told[:5])
     r.read("`listitems`: what it answers, lines in the log", "its first line, over 50", [said[:60], len(told)], lambda v: v[0].upper().startswith("GAME LISTITEMS") and v[1] > 50)
 
 
