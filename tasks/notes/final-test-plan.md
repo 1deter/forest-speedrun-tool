@@ -657,7 +657,7 @@ A fresh config, then your own; both files.
 1. **First start beside its mock, F2 again without an answer**
    See: box, ticks, page behind as the mock, the shade over the title. Closes T-0786 T-0812 T-0906 T-0904.
 2. **GENERAL beside its mock, both files, 1920x1080 and 4:3**
-   See: two columns split by a hairline (run file: one), no Refresh row, no scroll bar. Closes T-0748 T-0960 T-0963 T-0964 T-0911 T-0954 T-0984.
+   See: two columns split by a hairline (run file and 4:3: one, so 4:3 scrolls), no Refresh row, no scroll bar at 1920x1080. Closes T-0748 T-0960 T-0963 T-0964 T-0911 T-0954 T-0984.
 3. **Fresh config: DELETE and OPEN rows; an account on the local site; a refused token**
    See: only when there is something; plain reason. Closes T-0865 T-1343 T-1400.
 4. **Held problem reports waiting**
