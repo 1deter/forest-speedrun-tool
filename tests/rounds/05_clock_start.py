@@ -116,8 +116,10 @@ def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, abo
     g.run("tab close", "tp %.2f %.2f %.2f 270" % (x, y + 0.2, z), "wait 1.5")
     if axe and hands:
         g.run("call static:TheForest.Utils.LocalPlayer Inventory.Equip %s false" % AXE, "wait 1.5")
-    if lighter:
+    for again in range(3 if lighter else 0):   # a press is lost while the hands still move
         g.run("press Lighter 5", "wait 3")
+        if value(g.run(LIGHTER_HELD)[0]) == LIGHTER:
+            break
     if hands and axe and value(g.run(HAND)[0]) != AXE:
         r.stop("the plane axe did not come to the hand (is it in the test save's bag?)")
     if lighter and value(g.run(LIGHTER_HELD)[0]) != LIGHTER:
