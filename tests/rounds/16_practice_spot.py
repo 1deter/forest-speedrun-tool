@@ -35,15 +35,15 @@ def two_pages(r):
         p.on_foot(r, MANY, 2)
     m.beside(r, "practice-times", ["SPLIT", "ATTEMPT", "CLEAR TIMES"], module="practice", scroll=None, then=lambda: p.turn(r, MANY))
     m.beside(r, "practice-edit", ["DUPLICATE", "TIMED"], module="practice", scroll="_editFrame.S", then=lambda: p.turn(r, MANY, p.EDIT))
-    # twelve checkpoints: EDIT is longer than its frame at 1024x768. Scrolled down, then another spot
+    # twelve checkpoints: the right side of EDIT is longer than its frame at 1024x768. Scrolled down, then another spot
     r.window(*m.NARROW)
     p.show(r, DEEP, p.EDIT)
-    p.call(r, "_editFrame.S.Step", "99")
-    down = p.field(r, "_editFrame.S.First")
+    p.call(r, "_editFrameB.S.Step", "99")
+    down = p.field(r, "_editFrameB.S.First")
     if int(down) == 0:
         r.stop("EDIT does not scroll at 1024x768, so nothing can be said about its place")
     p.turn(r, OTHER, p.EDIT)
-    r.read("EDIT scrolled to row %s, another spot picked: its first row" % down, "0", int(p.field(r, "_editFrame.S.First")), lambda v: v == 0)
+    r.read("EDIT scrolled to row %s, another spot picked: its first row" % down, "0", int(p.field(r, "_editFrameB.S.First")), lambda v: v == 0)
 
 
 def untimed(r):

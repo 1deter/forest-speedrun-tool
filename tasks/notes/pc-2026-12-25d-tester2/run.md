@@ -18,3 +18,15 @@ By eye right: 1b, 1d, 1g, 1i, 1l, 2b, 2e, 3b, 4d, and all of step 5 but 5d. T-08
 By eye right: 1b, 1f, 1h, 2b, 3b, 3h, 4b, 4e. T-0843, T-0844, T-0840, T-1345 and T-0915 confirmed.
 - 1c, 1g: the same two faults as in 15.
 - 1i NOT READ: script fault. The spot with two checkpoints is too short to scroll at 1024x768; a spot with twelve now.
+- 1i again: still no scroll, my first fix looked at the left side of EDIT; the checkpoints are on the right one, which
+  scrolls by itself. Mended again.
+
+### 18: steps 1 to 9 played
+
+By eye right: 2b, 3a, 3d, 4b, 4c, 4d, 4f, 4h, 7b, 7d, 7f, 8a, 9b, 9d. T-0823 confirmed.
+- 1d: no GO in the picture. Script: the word stands at the foot only while the field has the keyboard, and the script sets
+  the text without it. Left for the by-hand line 1f.
+- 7c, 7e, 9c: ESC at 10.6 px, as in 15.
+- 8a, by eye, small: in the PREVIEW the figure stands on the first digit of the label ("0:18.2").
+- 5a NOT READ: script fault, the animals there are tortoises and the step did not know the word. Mended.
+- 6a: 0 boxes hidden in the cave, no box in the picture either. See below for the second try.

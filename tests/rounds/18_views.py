@@ -198,7 +198,7 @@ def moving(r):
     p.calm(r)
     r.set(VIEWS, "_draw.ShowColliders", "true")
     r.undo("call " + path(r, "ClearHidden"))
-    found = [l for l in r.g.run("type CapsuleCollider 250 max=60")[0].lines if re.search(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|goose", l, re.I)]
+    found = [l for l in r.g.run("type CapsuleCollider 250 max=60")[0].lines if re.search(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose", l, re.I)]
     m = re.search(r"#-?\d+", found[0]) if found else None
     if not m:
         return r.stop("no cannibal or animal with a capsule within 250 m")
@@ -219,7 +219,12 @@ def black_boxes(r):
     p.calm(r)
     r.shared("14_cave_doors").walk_in(r)
     r.shared("14_cave_doors").through(r)
-    r.g.run("wait 4")
+    for _ in range(10):   # the boxes come with the cave's props, which stream in
+        r.g.run("wait 2")
+        boxes = r.g.run("inspect Cave_Blockers", errors_ok=True)[0]
+        if not boxes.error:
+            break
+    print("Cave_Blockers:", boxes.error or boxes.lines[:3])
     if get(r, "HiddenOn", "caveblockers") == "True":
         r.stop("the black boxes are hidden before the step")
     r.undo("call %s false" % path(r, "SetHidden", "caveblockers"))
