@@ -96,6 +96,30 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// A slider row's drawn track end and its number's right edge (I-1534: on DISPLAY the game's bars ran past
+        /// the other values, so the numbers stood right of them): the number ends at the column's values' edge
+        /// `valuesRight`, and our track ends NumberRoom before it, never past the game's bar `barL`..`barR`. With no
+        /// other row in the column (NaN) or a track that would be shorter than MinTrack: the game's bar, the number
+        /// at the box's edge `boxRight` or right of the bar, as before.
+        public const float NumberRoom = 36f, NumberW = 44f, MinTrack = 60f;
+
+        public static void Fit(float barL, float barR, float valuesRight, float boxRight, out float trackR, out float numberR)
+        {
+            numberR = float.IsNaN(valuesRight) ? boxRight : valuesRight;
+            trackR = Math.Min(barR, numberR - NumberRoom);
+            if (!float.IsNaN(valuesRight) && trackR - barL >= MinTrack) return;
+            trackR = barR;
+            numberR = Math.Max(boxRight, barR + NumberRoom + 8f);
+        }
+
+        /// Where along a drawn track `left`..`right` the pointer's x sets the slider, 0..1.
+        public static float At(float x, float left, float right)
+        {
+            if (right - left < 1f) return 0f;
+            float f = (x - left) / (right - left);
+            return f < 0f ? 0f : f > 1f ? 1f : f;
+        }
+
         /// How far left of its bar a slider takes a press, as a share of the bar's length: the bar's end is easy to
         /// hit for 0. None on the right, where the typed number begins.
         public const float GripLeft = 0.04f;

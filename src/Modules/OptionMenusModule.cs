@@ -267,40 +267,56 @@ namespace ForestOverlay.Modules
             bool shut = OptionMenus.ShutOut;
             Vector2 m = WinPx.Mouse;
             bool pointer = _lit == FocusLight.Pointer;   // DrawRows read it just before
+            // its page went, a list came over it, or the button came up where IMGUI did not see it
+            if (_drag >= 0 && (shut || listOpen || !OptionMenus.SliderShown(_drag) || (repaint && !Input.GetMouseButton(0)))) _drag = -1;
+            if (repaint || e.isMouse) ReadRows(k);   // a typed number's key events need no places
             for (int i = 0; i < n; i++)
             {
                 if (!OptionMenus.SliderShown(i)) continue;
                 bool typingHere = MenuRows.TypingText(_sOwner[i]) != null;
                 if (shut && !repaint && !typingHere) continue;   // the press flies the freecam (I-0576)
-                if (!repaint && !typingHere && e.type != EventType.MouseDown && e.type != EventType.MouseUp) continue;
+                bool dragging = _drag == i;
+                if (!repaint && !typingHere && !dragging && e.type != EventType.MouseDown && e.type != EventType.MouseUp) continue;
                 Rect bar;
                 if (!OptionMenus.SliderBar(i, out bar)) continue;
-                if (repaint) { OptionMenus.HideSlider(i); OptionMenus.WidenGrip(i); }
-                Rect grip;
-                bool onGrip = OptionMenus.SliderGrip(i, out grip) && new Rect(grip.x / k, grip.y / k, grip.width / k, grip.height / k).Contains(m);
-                GameSliders.Spec spec = OptionMenus.SliderSpec(i);
                 Rect b = new Rect(bar.x / k, bar.y / k, bar.width / k, bar.height / k);
+                // the number ends at the column's values' edge, our track before it (I-1534); the box's edge (the bar's
+                // own end when the box is narrow) where the column has no other row or the track would be too short
+                Rect box;
+                bool hasBox = OptionMenus.SliderBox(i, out box);
+                float trackR, right;
+                GameSliders.Fit(b.x, b.xMax, ValuesRight(b, k), hasBox ? box.xMax / k - Dropdown.Edge : b.xMax + 60f, out trackR, out right);
+                bool ours = trackR < b.xMax - 0.5f;   // shorter than the game's bar: the presses are ours
+                if (repaint) { OptionMenus.HideSlider(i); if (ours) OptionMenus.ShutGrip(i); else OptionMenus.WidenGrip(i); }
+                Rect grip;
+                bool onGrip;
+                if (ours)
+                {
+                    float x0, x1, y0, y1;
+                    Rect bx = hasBox ? new Rect(box.x / k, box.y / k, box.width / k, box.height / k) : b;
+                    GameSliders.Grip(b.x, trackR, b.y, b.yMax, bx.y, bx.yMax, out x0, out x1, out y0, out y1);
+                    onGrip = new Rect(x0, y0, x1 - x0, y1 - y0).Contains(m);
+                }
+                else onGrip = OptionMenus.SliderGrip(i, out grip) && new Rect(grip.x / k, grip.y / k, grip.width / k, grip.height / k).Contains(m);
+                GameSliders.Spec spec = OptionMenus.SliderSpec(i);
+                Rect t = new Rect(b.x, b.y, trackR - b.x, b.height);   // the track as drawn
                 float v = OptionMenus.SliderValue(i);
                 float cy = b.y + b.height * 0.5f;
                 if (repaint)
                 {
-                    bool hot = !listOpen && !shut && (pointer ? onGrip : i == _lit - OptionMenus.SliderTarget);
+                    bool hot = !listOpen && !shut && (dragging || (pointer ? onGrip : i == _lit - OptionMenus.SliderTarget));
                     float px = MenuRows.Px;
-                    MenuRows.Fill(new Rect(b.x, cy, b.width, Mathf.Max(px, 1f)), BarBack);
-                    MenuRows.Fill(new Rect(b.x + b.width * v - 1f, cy - 5.5f, 2f, 11f), hot ? MenuRows.Hover : MenuRows.White);
+                    MenuRows.Fill(new Rect(t.x, cy, t.width, Mathf.Max(px, 1f)), BarBack);
+                    MenuRows.Fill(new Rect(t.x + t.width * v - 1f, cy - 5.5f, 2f, 11f), hot ? MenuRows.Hover : MenuRows.White);
                     if (GameSliders.ShowDefaultMark)
                     {
                         float d = OptionMenus.SliderDefault(i);
-                        if (!float.IsNaN(d)) MenuRows.Fill(new Rect(b.x + b.width * d - 0.5f, cy + 7f, 1f, 5f), BarBack);
+                        if (!float.IsNaN(d)) MenuRows.Fill(new Rect(t.x + t.width * d - 0.5f, cy + 7f, 1f, 5f), BarBack);
                     }
                 }
-                if (!GameSliders.ShowNumber) continue;
-                // the number right of the bar, at the row's right edge (the bar's own end when the box is narrow)
-                Rect box;
-                float right = OptionMenus.SliderBox(i, out box) ? box.xMax / k - Dropdown.Edge : b.xMax + 60f;
-                float left = b.xMax + 8f;
-                if (right < left + 36f) right = left + 36f;
-                Rect nr = new Rect(right - 44f, b.y, 44f, b.height);
+                // the shorter track's press, after the typed number has seen it (a press ends the typing, T-1294)
+                if (!GameSliders.ShowNumber) { if (ours && !repaint) PressSlider(i, e, onGrip && !listOpen && !shut, GameSliders.At(m.x, b.x, trackR)); continue; }
+                Rect nr = new Rect(right - GameSliders.NumberW, b.y, GameSliders.NumberW, b.height);
                 if (_sFor[i] != v || _sText[i] == null) { _sFor[i] = v; _sText[i] = GameSliders.Text(spec, v); }
                 string kept;
                 bool bad = typingHere && SliderNumber.Bad(MenuRows.TypingText(_sOwner[i]), spec.Min, spec.Max);
@@ -308,9 +324,68 @@ namespace ForestOverlay.Modules
                 {
                     float nv;
                     // a press on its own bar has just set the slider: that wins over the number half typed (T-1294)
-                    if (MenuRows.Pressed && onGrip && !shut) continue;
-                    if (GameSliders.Changed(_sText[i], kept) && GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
+                    if (!(MenuRows.Pressed && onGrip && !shut) && GameSliders.Changed(_sText[i], kept) && GameSliders.TryValue(spec, kept, out nv))
+                        OptionMenus.SetSlider(i, nv, "typed");
                 }
+                if (ours && !repaint) PressSlider(i, e, onGrip && !listOpen && !shut, GameSliders.At(m.x, b.x, trackR));
+            }
+        }
+
+        private int _drag = -1;   // the slider row a press on our shorter track holds (I-1534); -1 none
+
+        // A press and drag on a shorter track set the game's slider as its own bar would; true when the event was ours.
+        private bool PressSlider(int i, Event e, bool can, float at)
+        {
+            // rawType: a number being typed may have used the press already (it ends the typing on it)
+            if (e.rawType == EventType.MouseDown && e.button == 0 && can && _drag < 0)
+            {
+                _drag = i;
+                OptionMenus.SetSlider(i, at, "pressed", false);
+                e.Use();
+                return true;
+            }
+            if (_drag != i) return false;
+            if (e.rawType == EventType.MouseDrag) { OptionMenus.SetSlider(i, at, "dragged", false); e.Use(); return true; }
+            if (e.rawType == EventType.MouseUp)
+            {
+                _drag = -1;
+                OptionMenus.SetSlider(i, at, "pressed", false);
+                GameSliders.Spec spec = OptionMenus.SliderSpec(i);
+                if (spec != null) Ctx.Log.LogInfo("OptionMenus: " + spec.Key + " -> " + GameSliders.Text(spec, OptionMenus.SliderValue(i)) + " (pressed on the overlay's track)");
+                e.Use();
+                return true;
+            }
+            return false;
+        }
+
+        // The values' right edge of the column a slider's bar stands in: the nearest list row (by height) whose
+        // box spans the bar's middle, 8 units off its edge as DrawValue / DrawWords end; NaN when there is none.
+        private float ValuesRight(Rect bar, float k)
+        {
+            float mid = bar.x + bar.width * 0.5f, best = float.MaxValue, right = float.NaN;
+            for (int j = 0; j < _rowsN; j++)
+            {
+                if (mid < _rowX0[j] || mid > _rowX1[j]) continue;
+                float dy = Mathf.Abs(_rowY[j] - bar.y);
+                if (dy < best) { best = dy; right = _rowX1[j] - Dropdown.Edge; }
+            }
+            return right;
+        }
+
+        // The shown list rows' left, right and top in units, read once a draw for ValuesRight.
+        private float[] _rowX0 = new float[0], _rowX1 = new float[0], _rowY = new float[0];
+        private int _rowsN;
+
+        private void ReadRows(float k)
+        {
+            int n = OptionMenus.Count;
+            if (_rowX0.Length < n) { _rowX0 = new float[n]; _rowX1 = new float[n]; _rowY = new float[n]; }
+            _rowsN = 0;
+            for (int j = 0; j < n; j++)
+            {
+                Rect px;
+                if (!OptionMenus.RowOf(j, out px)) continue;
+                _rowX0[_rowsN] = px.x / k; _rowX1[_rowsN] = px.xMax / k; _rowY[_rowsN] = px.y / k; _rowsN++;
             }
         }
 

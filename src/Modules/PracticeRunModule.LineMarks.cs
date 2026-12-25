@@ -1,3 +1,4 @@
+using System.Text;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
@@ -157,9 +158,9 @@ namespace ForestOverlay.Modules
         {
             Event ev = Event.current;
             if (ev != null && ev.type == EventType.Repaint) _markPlaced = 0;
-            if (_markCount == 0 || _lines == null || !_lines.Show || DrawTarget.Covered) return;
-            if (!MarkDrawn.Labels) return;
-            if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) return;
+            if (_markCount == 0 || _lines == null || !_lines.Show || DrawTarget.Covered) { SayMarks(_markCount == 0 ? 1 : _lines == null || !_lines.Show ? 2 : 3, 0); return; }
+            if (!MarkDrawn.Labels) { SayMarks(4, 0); return; }
+            if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) { SayMarks(5, 0); return; }
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             Camera cam = DrawTarget.View();
@@ -223,6 +224,7 @@ namespace ForestOverlay.Modules
                 _markW[at] = Mathf.Max(_markTW[i], _markFW[i] + fg + _markDW[i]) + ReplayLabels.Padding * _labelS;
                 _markShown[at] = true;
             }
+            SayMarks(n == 0 ? 6 : 0, n);
             if (n == 0) return;
 
             // The replay camera's labels (placed just before, this repaint)
@@ -252,6 +254,24 @@ namespace ForestOverlay.Modules
                     DrawMarkPiece(x0 + fw + gap, row1Bottom - line, dw, line, _markDText[m], c, a);
                 }
             }
+        }
+
+        // While a replay is watched: what the checkpoint labels do, logged when it changes (I-1535: round 49 read
+        // no name in the world while watching). `why` 0 drawn, else the reason none is; `shown` how many are in view.
+        private int _marksSaid = -1;
+        private static readonly string[] MarksWhy = { "drawn", "no checkpoints", "run lines not shown", "covered", "Checkpoints not at LABELS", "no compared line (LINES off?)", "none in view or none with text" };
+
+        private void SayMarks(int why, int shown)
+        {
+            if (!_camOn) { _marksSaid = -1; return; }
+            int key = why * 100000 + Mathf.Min(shown, 99) * 1000 + Mathf.Min(_markCount, 999);
+            if (key == _marksSaid) return;
+            _marksSaid = key;
+            StringBuilder sb = new StringBuilder("Replay labels: checkpoint labels ").Append(MarksWhy[why]).Append(" - ")
+                .Append(_markCount).Append(" checkpoints, ").Append(shown).Append(" in view; texts:");
+            for (int i = 0; i < _markCount && i < 6; i++)
+                sb.Append(i == 0 ? " '" : " | '").Append(_markText[i].text.Replace('\n', ' ')).Append(_markDText[i].text.Length > 0 ? " " + _markDText[i].text : "").Append('\'');
+            Ctx.Log.LogInfo(sb.ToString());   // log: Replay labels
         }
 
         /// Is checkpoint `i` in view, and how strongly: its distance, the
