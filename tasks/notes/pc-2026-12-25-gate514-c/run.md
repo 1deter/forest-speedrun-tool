@@ -59,3 +59,18 @@ The pieces read one line a frame from the moment the RESTART reports done, until
 | v0.24.513 | 0 of 2 | 7 of 7: by 0.13 to 0.6 s, worst 0, 0, 12, 40 |
 
 The start has 40 on each. Health stayed 100. It comes before WAITING FOR THE FIRST MOVE holds the world, equally on both; nothing is lost once it holds.
+
+## `T-2510.md` step 12, the rest: PASS
+
+Two new games (Normal) on the candidate, never loaded, the axe given, 3 feathers and 3 sap put on by the crafting cog.
+
+| | damage | speed | counter | pieces |
+|---|---|---|---|---|
+| upgraded before it was ever held | 4.8507 | 6.7986 | 3 | 3 everywhere |
+| after each of RESTART 1 to 5 | 4.8507 | 6.7986 | 3 | 3 |
+| held first (plain: 5 / 6.5, none), then upgraded | 4.8507 | 6.7986 | 3 | 3 |
+| after each of RESTART 1 to 5 | 4.8507 | 6.7986 | 3 | 3 |
+| taken apart (real C key, DISASSEMBLE), in both games | 5 | 6.5 | none | 0 |
+| RESTART to the upgraded state, twice, in both games | 4.8507 | 6.7986 | 3 | 3 |
+
+`blockStaminaDrain` 10 and `baseWeaponDamage` 5 throughout. Told only (I-1530): `animSpeed` 0.8399 in the hand after the craft, 0.825 after taking apart and the RESTART after it.
