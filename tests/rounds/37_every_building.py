@@ -13,6 +13,7 @@ BIG = "e2e-r37-big"
 KINDS = ("LogCabin", "Tower", "Church", "Fire")
 PLOTS = ((636.0, -712.0), (660.0, -712.0), (612.0, -712.0), (636.0, -735.0))
 UNBUILT = ("DryingRack", "FloorHole", "PlatformBridge", "WallDefensiveReinforcement")
+BESIDE, SWEEP = (618, -705), 50     # where the reading is taken; how far the recorder looks (Game/SceneWatch.cs)
 SPENT = "call static:ForestOverlay.Game.SceneWatch Spent"
 PC = "static:ForestOverlay.Game.BuildProbe"
 
@@ -134,18 +135,23 @@ def ten_fires(r):
     """T-1890 step 32 (T-1588.md): what the recorder's reading costs as it first meets a base with ten fires, unlit, then lit."""
     s, b, g = side(r), built(r), r.g
     spots = [(600.0 + 9 * (i % 5), -712.0 - 9 * (i // 5)) for i in range(10)]
+    cabins = [(x, z) for z in (-745.0, -665.0) for x in (594.0, 618.0, 642.0)]
+    far = max(((x - BESIDE[0]) ** 2 + (z - BESIDE[1]) ** 2) ** 0.5 for x, z in spots + cabins)
+    if far > SWEEP:
+        return r.stop("a building stands %.0f m from the reading place, the recorder reads %d m" % (far, SWEEP))
     worst = {}
     for lit in (False, True):
         b.clean(r)
         for at in spots:
             b.must(r, "Fire", *at)
-        for i in range(6):
-            b.must(r, "LogCabin", 600.0 + 24 * (i % 3), -745.0 - 20 * (i // 3), back=9)
+        for at in cabins:
+            b.must(r, "LogCabin", *at, back=9)
+        g.run(b.ALL.probe("Stand", *BESIDE, 180), "wait 1.5")     # the fires are looked for within 60 m of him
         if lit and not all([b.light(r, *at) for at in spots]):
             return r.stop("a fire has nothing to light")
 
         def met(r, out):
-            g.run("tp 760 100 -600 0", "wait 3", SPENT, b.ALL.probe("Stand", 618, -705, 180), "wait 6")
+            g.run("tp 760 100 -600 0", "wait 3", SPENT, b.ALL.probe("Stand", *BESIDE, 180), "wait 6")
             out["spent"] = b.said(g.run(SPENT)[0])
             out["burn"] = [b.lit(r, *at) for at in spots].count("True")
         out = s.film(r, "e2e-r37-fires-" + ("lit" if lit else "out"), [(1.5, met, None)])
