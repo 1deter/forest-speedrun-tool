@@ -470,6 +470,21 @@ def test_save(g):
                         "again" % ("an account" if account else "a folder it did not name"))
 
 
+def site_categories(r, site):
+    """The round's categories, in the game before a step's `newrun` asks for one: it reads them when Runs opens."""
+    mode = r.g.mod("runmode")
+    r.g.run("tab Runs", "wait 0.5", errors_ok=True)
+    end = time.time() + 40
+    while True:
+        n = int(r.g.get(e2e.PLUGIN, mode + "._categories.Count") or 0)
+        if set(site) <= {r.g.get(e2e.PLUGIN, "%s._categories[%d].Id" % (mode, i)).strip('"') for i in range(n)}:
+            break
+        if time.time() > end:
+            raise e2e.Fail("the local website's categories did not reach the game within 40 s")
+        time.sleep(1)
+    r.g.run("tab close", "wait 0.3", errors_ok=True)
+
+
 def begin(keep):
     """The suite's hygiene; what a stop half-way had done is undone, then the stop goes on."""
     try:
@@ -557,6 +572,8 @@ def play(mod, steps, a, folder, say, files, ready):
         test_save(game)
         if getattr(mod, "START", "") != "title":
             e2e.load_slot(t, e2e.SLOT)
+        if ready:
+            site_categories(r, mod.SITE)
         for sid, what, tasks, fn, alone in steps:
             r.step, r.alone, before = sid, alone, len(r.lines)
             print("\n#### step %s: %s" % (sid, what), flush=True)
