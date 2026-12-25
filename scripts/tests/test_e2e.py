@@ -353,5 +353,22 @@ class CrashFolders(unittest.TestCase):
             E.GAME_ROOT, E.CRASH_BASELINE = old_root, old_base
 
 
+class SpotFile(unittest.TestCase):
+    OLD = ("# e2e test spots\n\n\n[segment]\nid       = e2e-a\nstart    = item 78 changed\n\n"
+           "\n[segment]\nid       = e2e-b\nstart    = manual\n")
+
+    def test_a_corrected_spot_replaces_the_one_with_its_id(self):
+        new = "[segment]\nid = e2e-A\nstart = item 78 change\n"
+        left = E.without_spots(self.OLD, E.spot_ids(new))
+        self.assertNotIn("e2e-a", left)
+        self.assertNotIn("item 78", left)
+        self.assertIn("# e2e test spots", left)
+        self.assertIn("[segment]\nid       = e2e-b\nstart    = manual\n", left)
+
+    def test_other_ids_stay_as_they_are(self):
+        self.assertEqual(self.OLD, E.without_spots(self.OLD, E.spot_ids("[segment]\nid = e2e-ab\n")))
+        self.assertEqual(self.OLD, E.without_spots(self.OLD, E.spot_ids("# no spot")))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -355,11 +355,22 @@ def to_title(t, timeout=90):
         time.sleep(1)
 
 
+def spot_ids(text):
+    return {m.strip().lower() for m in re.findall(r"(?m)^\s*id\s*=(.*)$", text)}
+
+
+def without_spots(text, ids):
+    """A spot file's text without the [segment] blocks of these ids."""
+    head, *blocks = re.split(r"(?m)^(?=[ \t]*\[segment\])", text)
+    return head + "".join(b for b in blocks if not spot_ids(b) & ids)
+
+
 def segments(t, text):
-    """Adds the journey's spots to segments/e2e.txt (the clean-up deletes it) and reloads the list."""
+    """Adds the journey's spots to segments/e2e.txt (the clean-up deletes it) and reloads the list. A spot already
+    in it is replaced: of two with one id the game keeps the first, so a corrected spot would never be read."""
     path = CONFIG / "segments" / "e2e.txt"
     old = path.read_text(encoding="utf-8") if path.exists() else "# e2e test spots - scripts/e2e.py deletes this file\n"
-    path.write_text(old + "\n" + text.strip() + "\n", encoding="utf-8")
+    path.write_text(without_spots(old, spot_ids(text)) + "\n" + text.strip() + "\n", encoding="utf-8")
     t.game.run("call %s %s.Reload" % (PLUGIN, t.game.mod("practice")))
 
 
