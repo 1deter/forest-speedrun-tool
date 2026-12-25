@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-354 prefixes from 1924 log calls.
+355 prefixes from 1929 log calls.
 
 ## `ActionRecorder`
 
@@ -1752,7 +1752,7 @@ Written by Plugin.cs; error.
 ## `OptionMenus`
 
 Meaning: The game's option menus' < > settings as dropdowns (T-0588): how many rows were found, a setting changed by a click, Enter or a pick from the list (`<row> -> <choice> (click / Enter / list)`), or why the menu was left as arrows.
-Written by OptionMenus.cs; info / warning.
+Written by OptionMenus.cs, OptionMenusModule.cs; info / warning.
 
 - info `OptionMenus: <..> -> <..> (<how>)` (x2)
 - info `OptionMenus: <Sliders.Count> slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): <names>.`
@@ -1760,6 +1760,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- info `OptionMenus: <s.Spec.Key>'s slider is pressed through the overlay's shorter track (first of the menu's sliders).`
 - warning `OptionMenus: UICamera.currentScheme not found - a pad's first step after the mouse may light no row.`
 - warning `OptionMenus: UISprite.color not found - the sliders may take no mouse in the pause menu.`
 - info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
@@ -1769,6 +1770,7 @@ Written by OptionMenus.cs; info / warning.
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
 - warning `OptionMenus: could not rename <r.Name>: <ex.Message>`
 - warning `OptionMenus: could not set <..>: <ex.Message>` (x2)
+- warning `OptionMenus: could not take <s.Spec.Key>'s presses: <ex.Message>`
 - warning `OptionMenus: could not widen <s.Spec.Key>'s slider: <ex.Message>`
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
@@ -1778,6 +1780,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
 - info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
+- info `OptionMenus: <spec.Key> -> <..> (pressed on the overlay's track)`
 
 ## `PadInput`
 
@@ -1892,6 +1895,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: opened by F2 over the pause menu`
 - info `PauseEntry: reopened in the overlay`
 - info `PauseEntry: the Options page's BACK took effect (<_optionsBackFrames> frames)`
+- info `PauseEntry: the game reopened on its Options page under F2's pause - backing out of it`
 - warning `PauseEntry: the list did not come back: <ex.Message>` (x2)
 - warning `PauseEntry: the list did not slide out: <ex.Message>`
 - info `PauseEntry: the pause ended under the menu - closed it, the list is back.`
@@ -2553,6 +2557,13 @@ Written by RunnerReader.cs, RunTimerModule.Runner.cs; info / warning.
 
 - warning `Replay keys: what is pressed is not recorded until the game starts again (<..> <ex.Message>).`
 - info `Replay keys: the run recorded <..> key change(s), <..> quick slot change(s), <done.Events.Count> thing(s) that happened.`
+
+## `Replay labels`
+
+Meaning: While a replay is watched, what the checkpoint labels in the world do: drawn, or why none is, with how many are in view and the first six labels' texts; written when that changes (I-1269).
+Written by PracticeRunModule.LineMarks.cs; info.
+
+- info `<..>` *(declared)*
 
 ## `Replay marks`
 

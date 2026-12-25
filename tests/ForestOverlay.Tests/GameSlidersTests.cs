@@ -108,5 +108,59 @@ namespace ForestOverlay.Tests
             Assert.True(GameSliders.Changed("8", "9"));
             Assert.True(GameSliders.Changed("78", "80"));
         }
+
+        // I-1534, DISPLAY at 1920x1080 in units: list values end at 478, FOV's bar 304..464, the brightness bars 304..492
+        [Fact]
+        public void NumbersEndAtTheValuesEdgeAndTheTrackBeforeThem()
+        {
+            float t, r;
+            GameSliders.Fit(304f, 464f, 478f, 511f, out t, out r);
+            Assert.Equal(478f, r);
+            Assert.Equal(434f, t);
+            GameSliders.Fit(304f, 492f, 478f, 539f, out t, out r);
+            Assert.Equal(478f, r);
+            Assert.Equal(434f, t);
+            // GAMEPLAY's volumes: the bar already ends before the number, kept as the game's
+            GameSliders.Fit(318f, 422f, 478f, 486f, out t, out r);
+            Assert.Equal(478f, r);
+            Assert.Equal(422f, t);
+        }
+
+        // the number's typed field (NumberW wide, ending at the number's edge) never lies over the track (checker, T-2570)
+        [Fact]
+        public void TheNumbersFieldStartsWhereTheTrackEnds()
+        {
+            float[][] cases = { new[] { 304f, 464f, 478f, 511f }, new[] { 304f, 492f, 478f, 539f }, new[] { 318f, 422f, 478f, 486f },
+                                new[] { 304f, 464f, float.NaN, 480f }, new[] { 400f, 464f, 478f, 511f } };
+            foreach (float[] c in cases)
+            {
+                float t, r;
+                GameSliders.Fit(c[0], c[1], c[2], c[3], out t, out r);
+                Assert.True(r - GameSliders.NumberW >= t - 0.001f);
+            }
+        }
+
+        [Fact]
+        public void NoOtherRowOrNoRoomKeepsTheGamesBar()
+        {
+            float t, r;
+            GameSliders.Fit(304f, 464f, float.NaN, 511f, out t, out r);   // the box's edge, as before
+            Assert.Equal(464f, t);
+            Assert.Equal(511f, r);
+            GameSliders.Fit(304f, 464f, float.NaN, 480f, out t, out r);   // a narrow box: the number right of the bar
+            Assert.Equal(464f, t);
+            Assert.Equal(508f, r);
+            GameSliders.Fit(400f, 464f, 478f, 511f, out t, out r);        // 42 units of track would be too short
+            Assert.Equal(464f, t);
+            Assert.Equal(511f, r);
+        }
+
+        [Fact]
+        public void APressAlongTheShorterTrackSetsItsShare()
+        {
+            Assert.Equal(0f, GameSliders.At(290f, 304f, 434f));
+            Assert.Equal(0.5f, GameSliders.At(369f, 304f, 434f), 3);
+            Assert.Equal(1f, GameSliders.At(470f, 304f, 434f));
+        }
     }
 }
