@@ -190,21 +190,21 @@ def no_hotkey(r):
     r.window(*pages(r).BIG)
     e2e.load_slot(r.context(), e2e.SLOT)
     l = r.shared("line")
-    said = l.do(r, "rebind toggle fullbright n")
+    said = l.do(r, "rebind fullbright n")
     if "FULLBRIGHT" not in said.upper():
-        return r.stop("Toggle fullbright did not take N: %s" % said)
+        return r.stop("Fullbright did not take N: %s" % said)
     on = lambda: get(r, "debugview", "_brightOn")
     first = on()
     open_caps(r)
     press(r, N)
-    r.read("N typed into the item list, N also being Toggle fullbright's key: the filter, fullbright before, now", "n, the same", [get(r, CAPS, "_capAddDd._pick.Query"), first, on()],
+    r.read("N typed into the item list, N also being Fullbright's key: the filter, fullbright before, now", "n, the same", [get(r, CAPS, "_capAddDd._pick.Query"), first, on()],
            lambda v: v[0].lower() == "n" and v[1] != "" and v[1] == v[2])
     r.g.run(CLOSE, "tab close", "wait 0.4")
     press(r, N)
     r.read("the menu closed, N: fullbright (the key does work)", "the other way", [first, on()], lambda v: v[0] != v[1] and v[1] != "")
     if on() != first:
         press(r, N)
-    l.do(r, "rebind toggle fullbright default")
+    l.do(r, "rebind fullbright default")
 
 
 # --- 4 lists and scrolling -------------------------------------------------------------------------------

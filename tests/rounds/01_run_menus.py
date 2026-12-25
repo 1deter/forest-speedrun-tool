@@ -619,7 +619,7 @@ STEPS = [
     ("1", "list, page, spawn list, RULES and the warning box at four sizes", ["T-0593", "T-0594", "T-1012", "T-1013", "T-1015", "T-0605", "T-0740", "T-1052"], pages, False),
     ("3", "the board: difficulties, speedrun.com rows, CHECK NOW", ["T-0738", "T-1394", "T-0867", "T-2193"], boards, False),
     ("5", "`run` with difficulty and spawn", ["T-2194"], commands, False),
-    ("5g", "GENERAL in the run file", ["T-0748", "T-0960", "T-0963"], run_file_general, False),
+    ("5s", "GENERAL in the run file", ["T-0748", "T-0960", "T-0963"], run_file_general, False),
     ("5r", "the run file's command line: no practice word", ["T-1441", "T-1442"], run_file_words, False),
     ("1r", "five runs: the own best at once, NOT VALID with its reason, abort and the next", ["T-2503", "T-1394", "T-0694", "T-0740", "T-2194"], runs, False),
     ("6", "settings over a restart of the game, the log", ["T-2193"], restart, False),

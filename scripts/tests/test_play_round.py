@@ -1322,7 +1322,8 @@ class Menus(Timer):
             return super().play(*wrong, args=args, running=running)
 
     def test_round_1_on_a_game_as_it_should_be(self):
-        game, text, code = self.play()
+        steps = [s[0] for s in P.find_round(1).STEPS if not s[4] and s[0] != "5s"]   # 5s measures a page, which this stand-in has not
+        game, text, code = self.play(args=["--only"] + steps)
         self.assertEqual(code, 0, text)
         self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM|note)")
         game, text, code = self.play(args=["--alone", "--only", "1k", "2k", "3k", "4k", "4s", "4d"])

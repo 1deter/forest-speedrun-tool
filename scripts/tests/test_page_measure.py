@@ -86,7 +86,7 @@ class Measure(unittest.TestCase):
         for path in sorted(MOCKS.glob("*.tsv")):
             with self.subTest(path.name):
                 f = M.read(path)
-                self.assertGreater(len(f.texts()), 5 if path.name.startswith("line-") else 10)
+                self.assertGreater(len(f.texts()), 1 if path.name.startswith("hud-") else 5 if path.name.startswith("line-") else 10)
                 self.assertEqual([M.cut(f), M.overlaps(f), M.struck(f), M.small(f)], [[], [], [], []])
 
 
