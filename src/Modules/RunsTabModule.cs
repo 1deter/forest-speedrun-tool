@@ -77,6 +77,7 @@ namespace ForestOverlay.Modules
                                          delegate { return _timer.FinishedRuns; },
                                          delegate(string why) { Ctx.Log.LogWarning("Runs tab: own runs not read - " + why + "."); });
                 _own.Info = delegate(string line) { Ctx.Log.LogInfo("Runs tab: own runs of " + line + "."); };   // one line a read (T-2542)
+                _own.RouteOf = RouteOf;   // the timer's rule (T-2554)
             }
             return _own.Get(categoryId);
         }
@@ -85,6 +86,13 @@ namespace ForestOverlay.Modules
 
         /// The category's attempt files could not be read (its numbers are empty for that reason).
         public bool OwnFailed(string categoryId) { return _own != null && _own.Failed(categoryId); }
+
+        // A category's route now, as the timer arms it (NewGamePick.Timed); null when the category is not known.
+        private string RouteOf(string categoryId)
+        {
+            RunCategory c = _runMode != null ? RunCategory.Find(_runMode.Categories, categoryId) : null;
+            return c != null ? NewGamePick.Timed(c).RouteFingerprint() : null;
+        }
 
         // The timer's own stats when it holds that category's segment: no disk read.
         private OwnRunData OwnFromTimer(string categoryId)
@@ -102,7 +110,7 @@ namespace ForestOverlay.Modules
                     SplitStats now = _timer.StatsNow();
                     _ownNow = now != null ? OwnRunData.From(now) : null;
                 }
-                if (_ownNow != null) return _ownNow;
+                if (_ownNow != null) { _ownNow.OlderRoute = _timer.OwnOtherRoute; return _ownNow; }
             }
             if (!ReferenceEquals(_ownStatsFor, _timer.Stats) || _ownStatsVersion != _timer.Stats.Version)
             {
@@ -110,6 +118,7 @@ namespace ForestOverlay.Modules
                 _ownStatsVersion = _timer.Stats.Version;
                 _ownFromStats = OwnRunData.From(_timer.Stats);
             }
+            _ownFromStats.OlderRoute = _timer.OwnOtherRoute;   // what the disk read counts too (T-2554)
             return _ownFromStats;
         }
 

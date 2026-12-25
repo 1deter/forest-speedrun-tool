@@ -482,6 +482,7 @@ namespace ForestOverlay.Modules
                 float after = 40f + DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
                 if (_pickMsg.Length > 0) DimText(0, after + 6f, rw, _pickMsg);   // a rejected run the notice named (T-1034)
                 else if (b.Data != null && !OwnLoading && cat != null && OwnFailed(cat.Id)) DimText(0, after + 6f, rw, NotAllRead);   // as the list's NOT READ (I-1249)
+                else if (cat != null && OlderOnlyFor(cat.Id)) DimText(0, after + 6f, rw, OlderNote);   // as the list's OLDER VERSION (T-2554)
                 WinPx.EndGroup();
                 return;
             }
@@ -572,7 +573,7 @@ namespace ForestOverlay.Modules
                 note = _raceNote;
             }
             if (note.Length == 0 && state == RejectedWord) note = _sendOffNote ? OffNote(sent.Reason) : sent.Reason;   // the moderator's reason (T-1010)
-            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? NotAllRead : "";
+            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? NotAllRead : OlderOnlyFor(_board.CategoryId) ? OlderNote : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
         }

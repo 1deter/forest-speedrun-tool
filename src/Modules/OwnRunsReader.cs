@@ -22,6 +22,9 @@ namespace ForestOverlay.Modules
         private readonly Func<string> _runnerId, _previousId;
         private readonly Func<string, OwnRunData> _loaded;   // the timer's own stats when that segment is loaded, else null
         private readonly Func<int> _finishedRuns;
+        /// A category's route now (Data/NewGamePick.Timed), null when not known: runs of another one are left
+        /// out as the timer leaves them out (OwnRunData.Same, T-2554). Main thread (Get).
+        public Func<string, string> RouteOf;
         private readonly Action<string> _log;     // main thread only (TakeResult), never the worker
 
         /// Each read's counts, as a log line (main thread, TakeResult): how many saved runs the
@@ -97,7 +100,8 @@ namespace ForestOverlay.Modules
                 int at = finished;
                 string runner = _runnerId != null ? _runnerId() : "";
                 string previous = _previousId != null ? _previousId() : null;
-                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, previous, at); });
+                string route = RouteOf != null ? RouteOf(categoryId) : null;
+                ThreadPool.QueueUserWorkItem(delegate { Read(categoryId, runner, previous, route, at); });
             }
             return e != null ? e.Data : null;   // this category's last numbers until the new ones are in
         }
@@ -121,7 +125,7 @@ namespace ForestOverlay.Modules
             _entries[forId] = new Entry { Data = r, Finished = finished, Failed = error.Length > 0 };
         }
 
-        private void Read(string categoryId, string runner, string previous, int finished)
+        private void Read(string categoryId, string runner, string previous, string route, int finished)
         {
             OwnRunData data;
             string error = "", info = "";
@@ -130,10 +134,17 @@ namespace ForestOverlay.Modules
                 int unread;
                 List<Attempt> all = _store.LoadAll(OwnRunData.SegmentId(categoryId), false, out unread);
                 List<Attempt> own = new List<Attempt>();
+                int older = 0;
                 for (int i = 0; i < all.Count; i++)
-                    if (AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) own.Add(all[i]);
+                {
+                    if (!AttemptOwners.IsOwn(all[i].RunnerId, runner, previous)) continue;
+                    if (OwnRunData.Same(all[i], route)) own.Add(all[i]);
+                    else older++;
+                }
                 data = OwnRunData.Build(own);
-                info = (all.Count + unread) + " saved, " + own.Count + " the runner's, " + data.Completed + " finished, best " +
+                data.OlderRoute = older;
+                info = (all.Count + unread) + " saved, " + (own.Count + older) + " the runner's" + (older > 0 ? " (" + older + " on an older route)" : "") +
+                       ", " + data.Completed + " finished, best " +
                        (float.IsNaN(data.Best) ? "none" : data.Best.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)) +
                        (unread > 0 ? ", " + unread + " not read" : "");
                 // a saved run that cannot be read is not left out unsaid: the category is marked not whole (OwnFailed)

@@ -15,6 +15,9 @@ namespace ForestOverlay.Data
     public sealed class OwnRunData
     {
         public int Completed;
+        /// The runner's saved runs left out as another route's (the category's start or end changed since,
+        /// decisions.md *Only the same route compares*): a best that is not there for that reason says so.
+        public int OlderRoute;
         public int Rows = 1;
         public float Best = float.NaN, Last = float.NaN, Average = float.NaN, SumOfBest = float.NaN;
         public float[] BestSplits = SplitStats.Filled(1);
@@ -28,7 +31,7 @@ namespace ForestOverlay.Data
         public static string SegmentId(string categoryId) { return "newgame-" + categoryId; }
 
         /// From the attempts on file (the caller leaves out other runners'
-        /// and other routes'). The rows are the most checkpoints any
+        /// and other routes': Same). The rows are the most checkpoints any
         /// finished one saved, plus the end.
         public static OwnRunData Build(IList<Attempt> attempts)
         {
@@ -39,6 +42,14 @@ namespace ForestOverlay.Data
                 if (a != null && a.Completed && a.Splits != null) rows = Math.Max(rows, a.Splits.Length + 1);
             }
             return From(SplitStats.Build(attempts, rows - 1));
+        }
+
+        /// The one rule both sides keep (the run timer's LoadAttemptsFor, the Runs tab's own read, T-2554):
+        /// an attempt counts on `route` when it carries that route, or none (it predates route tracking).
+        /// A null or empty `route` (not known) leaves none out.
+        public static bool Same(Attempt a, string route)
+        {
+            return string.IsNullOrEmpty(route) || a.Route.Length == 0 || a.Route == route;
         }
 
         public static OwnRunData From(SplitStats st)

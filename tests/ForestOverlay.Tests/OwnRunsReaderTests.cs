@@ -30,11 +30,11 @@ namespace ForestOverlay.Tests
 
         public void Dispose() { Directory.Delete(_root, true); }
 
-        private void Save(string id, float time, int day)
+        private void Save(string id, float time, int day, string route = "")
         {
             Assert.True(_store.Save(new Attempt
             {
-                AnchorLabel = OwnRunData.SegmentId(id), RunnerId = "r", Completed = true, Duration = time, Samples = { new RunSample { T = 0.1f } },
+                AnchorLabel = OwnRunData.SegmentId(id), RunnerId = "r", Completed = true, Duration = time, Samples = { new RunSample { T = 0.1f } }, Route = route,
                 RecordedUtc = new DateTime(2026, 12, day, 9, 0, 0, DateTimeKind.Utc)
             }));
         }
@@ -69,6 +69,44 @@ namespace ForestOverlay.Tests
             Assert.False(r.Failed(Ids[0]));
             Assert.Equal(101f, got[1].Best, 3);                      // the runs that read still count
             Assert.Equal(Ids[1] + ": 2 saved, 1 the runner's, 1 finished, best 101.000, 1 not read", info);
+        }
+
+        // T-2554: the list's own read leaves out another route's runs as the run timer does (decisions.md
+        // *Only the same route compares*), and says how many, so the page names it instead of NO RUN YET
+        [Fact]
+        public void RunsOfAnOlderRouteAreLeftOutAsTheTimerLeavesThemOut()
+        {
+            RunCategory now = new RunCategory { Id = Ids[2], Start = RunCategory.StartNewGame };
+            RunCategory before = new RunCategory { Id = Ids[2], Start = RunCategory.StartNewGame, EndEvent = "boss-dead" };
+            string route = NewGamePick.Timed(now).RouteFingerprint(), old = NewGamePick.Timed(before).RouteFingerprint();
+            Assert.NotEqual(route, old);                                   // a changed end is another route
+            Assert.Equal(OwnRunData.SegmentId(Ids[2]), NewGamePick.Timed(now).Id);
+            Save(Ids[2], 50f, 3, old);
+            Save(Ids[2], 120f, 4, route);
+            OwnRunsReader r = Reader(null);
+            r.RouteOf = delegate(string id) { return id == Ids[2] ? route : null; };
+            string info = null;
+            r.Info = delegate(string line) { if (line.StartsWith(Ids[2] + ":")) info = line; };
+            for (int i = 0; i < Ids.Length; i++) Look(r);
+            OwnRunData got = Look(r)[2];
+            Assert.Equal(102f, got.Best, 3);                              // the 50 s run is the older route's
+            Assert.Equal(1, got.OlderRoute);
+            Assert.Equal(Ids[2] + ": 3 saved, 3 the runner's (1 on an older route), 2 finished, best 102.000", info);
+            Assert.Equal(0, Look(r)[0].OlderRoute);                        // a route not known leaves none out
+
+            // only the older route's runs: no best, and the count says why
+            RunCategory solo = new RunCategory { Id = "solo", Start = RunCategory.StartNewGame };
+            Save("solo", 70f, 5, old);
+            r.RouteOf = delegate(string id) { return NewGamePick.Timed(id == "solo" ? solo : now).RouteFingerprint(); };
+            OwnRunData s = null;
+            for (int i = 0; i < 10000 && (s == null || r.Loading); i++) { s = r.Get("solo"); r.Poll(); if (r.Loading) Thread.Sleep(2); }
+            s = r.Get("solo");
+            Assert.False(s.Any);
+            Assert.Equal(1, s.OlderRoute);
+            // an attempt from before routes were kept counts on any route (the timer's rule too)
+            Assert.True(OwnRunData.Same(new Attempt(), route));
+            Assert.False(OwnRunData.Same(new Attempt { Route = old }, route));
+            Assert.True(OwnRunData.Same(new Attempt { Route = old }, null));
         }
 
         [Fact]

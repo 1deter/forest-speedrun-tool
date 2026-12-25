@@ -426,11 +426,7 @@ namespace ForestOverlay.Modules
             // by itself and F12 does not start an official run); the end is a
             // game event, the end button unless the category names another.
             bool atControl = cat.StartsAtControl;
-            Segment seg = new Segment();
-            seg.Id = "newgame-" + cat.Id;
-            seg.Name = cat.Name;
-            TriggerParser.Parse(atControl ? "manual" : "event " + TriggerParser.FirstInput, out seg.Start);
-            TriggerParser.Parse(cat.EndTrigger, out seg.End);
+            Segment seg = NewGamePick.Timed(cat);   // the route the list reads by too (T-2554)
             float x, y, z, yaw;
             if (PlaneSites.DefaultSpawn(preset.NewGameSpawn, out x, out y, out z, out yaw))
             {
