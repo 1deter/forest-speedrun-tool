@@ -56,7 +56,7 @@ def light(r):
 def offered(r):
     """The game's commands the tool offers now, read from its own list."""
     have = {t for t, _ in line(r).listed(r, "help ")}
-    return [c["command"] for c in table() if c["command"] in have and c["command"] not in OURS]
+    return [c["command"] for c in table() if c["command"] in have and c["command"] not in OURS + ("help",)]   # `help` is ours alone
 
 
 def table():

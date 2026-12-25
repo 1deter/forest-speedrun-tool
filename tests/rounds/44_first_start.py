@@ -101,7 +101,7 @@ def general(r):
     m = pages(r)
     start(r, READY)
     got = m.beside(r, "settings-general", ["OVERLAY FEATURES"], (m.BIG, (1440, 1080), m.NARROW))
-    r.read("GENERAL at 1920x1080 and 1440x1080: screens to its end", "1, 1: nothing to scroll", [len(got[m.BIG]), len(got[(1440, 1080)])], lambda v: v == [1, 1])
+    r.read("GENERAL at 1920x1080: screens to its end (4:3 is one column by design, it scrolls)", "1: nothing to scroll", len(got[m.BIG]), lambda v: v == 1)
     r.read("GENERAL, nothing ever sent: which of OPEN's and DELETE's rows stand there", "neither", rows(r, got[m.BIG]), lambda v: v == [])
     r.read("GENERAL: a Refresh row", "none", [t for t in sorted(m.texts_of(got[m.BIG])) if t.startswith("REFRESH")], lambda v: v == [])
     r.look("the rows from the top: runner, what is sent, features and key hints at the right", "settings-general-1920")
@@ -129,6 +129,7 @@ def below(r, frame, *words):
 def hold(r):
     """T-0782: Hold back stands under Runs once runs are sent."""
     r.shared("run_report").sending(r)
+    r.window(*pages(r).BIG)
     frame = page(r, "hold")
     r.read("Runs on: how far HOLD BACK RUNS stands under RUNS, in px", "one row, 20 to 60", (lambda v: v[1] - v[0] if None not in v else "")(below(r, frame, "Runs", "Hold back runs")), lambda v: 20 <= v <= 60)
     r.g.run("tab close")
