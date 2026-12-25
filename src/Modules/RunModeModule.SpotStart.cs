@@ -97,7 +97,7 @@ namespace ForestOverlay.Modules
             if (string.IsNullOrEmpty(site))
             {
                 Ctx.Log.LogInfo(head + "; no site address set (Settings) - trying the kept copy.");   // log: Run mode
-                SpotRead(cat, how, null, "no site address set (Settings)");
+                SpotRead(cat, how, null, "no site address set (Settings)", 0);
             }
             else
             {
@@ -114,7 +114,7 @@ namespace ForestOverlay.Modules
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", url, null, null, null, 20f,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
             if (error == null && code != 200) error = "HTTP " + code;
-            SpotRead(cat, how, error == null ? body : null, error);
+            SpotRead(cat, how, error == null ? body : null, error, code);
         }
 
         // The kept copy, if it is still the category's official save; else null and why.
@@ -139,7 +139,7 @@ namespace ForestOverlay.Modules
         // The site's answer (or why there is none): its copy if it is the
         // official save (kept, and current for this session); else the kept
         // copy if that still is; then the load.
-        private void SpotRead(RunCategory cat, string how, string siteText, string siteError)
+        private void SpotRead(RunCategory cat, string how, string siteText, string siteError, long siteCode)
         {
             _spotFetching = false;
             Segment seg = null;
@@ -173,7 +173,7 @@ namespace ForestOverlay.Modules
             bool noAddress = _upload == null || string.IsNullOrEmpty(_upload.SiteUrl);
             if (siteError == null) NotStarted(why);
             else if (noAddress) Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(true, false), SettingsModule.TabId, "Settings");
-            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(false, true));
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.NoSpotSave(false, true, siteCode == 404));
         }
 
         // What the open attempt loaded (LoadSpot): a death with 'Automatically

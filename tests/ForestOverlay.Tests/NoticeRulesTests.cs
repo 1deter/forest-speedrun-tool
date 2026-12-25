@@ -125,6 +125,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(NoticeRules.Go.None, go);
             Assert.Equal("no saved copy, set the site address", NoticeRules.NoSpotSave(true, false));
             Assert.Equal("the site did not answer, try again", NoticeRules.NoSpotSave(false, true));
+            Assert.Equal("the site does not have this run spot", NoticeRules.NoSpotSave(false, true, true));   // a 404 (tester 2026-12-25)
         }
 
         private static NoticeStack.Entry Add(NoticeStack s, string key, NoticeKind kind, float now, float seconds = 6f, bool pinned = false)
