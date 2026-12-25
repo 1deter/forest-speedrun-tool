@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-353 prefixes from 1912 log calls.
+353 prefixes from 1914 log calls.
 
 ## `ActionRecorder`
 
@@ -1447,11 +1447,13 @@ Meaning: A load's inventory step, 1.5 s after it: an older load's ended by a Qui
 Written by LoadStep.cs; info / warning.
 
 - warning `LoadStep: <ex.Message>`
+- info `LoadStep: <note>.`
 - info `LoadStep: <off> weapon piece(s) of before the load taken off.`
 - warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
 - warning `LoadStep: reading the loaded bag failed: <ex.Message>`
 - warning `LoadStep: the bag not kept through the load's late step - <lost>.`
 - info `LoadStep: the load's late step ran, the bag kept as it was - <note>.`
+- warning `LoadStep: the weapons' numbers: <..>`
 - warning `LoadStep: the weapons' pieces not found - each Quick load lays them on once more.`
 - warning `LoadStep: the weapons' pieces: <ex.Message>`
 

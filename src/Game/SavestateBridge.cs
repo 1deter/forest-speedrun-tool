@@ -2285,7 +2285,7 @@ namespace ForestOverlay.Game
             PlayerKeep carried = null;
             List<string> before = null;
             string logsNote = "";
-            if (steps.Count > 0 && !LogStore.Active)
+            if (HandPlan.RefusedOverLogs(steps) && !LogStore.Active)
             {
                 carried = new PlayerKeep();
                 if (!carried.TakeLogs()) carried = null;
@@ -2341,8 +2341,23 @@ namespace ForestOverlay.Game
             NoteHeld();
             if (carried != null)
             {
-                logsNote += ", " + carried.LogsUp();
+                // The first log puts what the hands hold away again; the lighter goes on over them.
+                List<int> on = HeldIds();
+                string up = carried.LogsUp();
+                if (up.Length > 0) logsNote += (logsNote.Length > 0 ? ", " : "") + up;
+                from = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - from < 3f) { yield return null; if (stale()) yield break; }
+                if (!HoldsAll(HeldIds(), on))
+                {
+                    List<HandPlan.Step> again = HandPlan.Build(null, on, HeldIds());
+                    bool[] back = new bool[again.Count];
+                    EquipOnce(inv, again, back, ref error);
+                    for (int i = 0; i < again.Count; i++) logsNote += ", " + nameOf(again[i].Id) + (back[i] ? " (put away by the logs, equipped again)" : " (put away by the logs)");
+                    from = Time.realtimeSinceStartup;
+                    while ((SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - from < 1f) { yield return null; if (stale()) yield break; }
+                }
                 SetPreviousHeld(before);   // what dropping them brings out
+                NoteHeld();
             }
 
             StringBuilder sb = new StringBuilder("held at capture:");

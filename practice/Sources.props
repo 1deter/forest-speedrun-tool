@@ -176,6 +176,8 @@
     <PracticeSources Include="$(RepoRoot)src/Data/MethodPick.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/OwnValues.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WeaponPieces.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WeaponNumbers.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/WeaponBase.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsPages.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />

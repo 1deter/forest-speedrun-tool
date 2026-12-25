@@ -164,7 +164,7 @@ namespace ForestOverlay.Modules
             if (_placeKept) return;
             _startLoaded = false;
             // Still getting the last one's hands and bag: what was given back then is his game (no capture is taken now).
-            _own = !atTitle && BagReturningNow() ? _ownLast : null;
+            _own = !atTitle && OwnLastStands && (BagReturningNow() || LoadStep.StepRunning) ? _ownLast : null;
             _ownLast = null;
             DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
@@ -392,6 +392,7 @@ namespace ForestOverlay.Modules
         /// before the window's own Esc, so an Esc that closes the overlay is not taken here.
         private void TickWatchPending()
         {
+            TickCaptureNext();
             TickWallsWait();
             // The restart keys are off from the click on, as in the replay itself.
             if (WatchOnItsWay && !_watchCancelled && Host != null) Host.Hotkeys.HoldRestarts();
@@ -411,6 +412,7 @@ namespace ForestOverlay.Modules
 
         private void StartAfterRestore(int seq, bool take, Attempt compared, Segment spot, string logName, string error)
         {
+            if (_failedOwn != null) { FailedLoadLanded(error); return; }
             if (seq != _watchSeq || !_watchPending) return;   // a restart or a Go since
             _watchPending = false;
             if (error == SavestateModule.GameLeft)

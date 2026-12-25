@@ -85,6 +85,13 @@ namespace ForestOverlay.Data
             return toEquip && !stored ? 0 : kept;
         }
 
+        /// A step the game refuses while logs are carried: any but the left hand's (slot 1; -1 = not known).
+        public static bool RefusedOverLogs(List<Step> steps)
+        {
+            for (int i = 0; i < steps.Count; i++) if (steps[i].Slot != 1) return true;
+            return false;
+        }
+
         /// Pieces a load makes on each holder of a weapon's receiver (T-2511): its count, or -1 for none made
         /// (the list is shorter than the count, or the count was not read), and then what is there stays.
         public static int PiecesMade(int list, int count)

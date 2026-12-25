@@ -1808,6 +1808,12 @@ From `tasks/notes/replay-leave-il.md` (claude/project-thread-mwyu9h), T-2511.
 - A receiver's `OnDeserialized` adds one piece per `_currentUpgrades` entry to
   itself, `_mirrorHeld` and `_mirrorInventory`. It never clears, and does nothing
   when the list is shorter than `_upgradeCount`.
+- The counters: `CraftingCog.ApplyWeaponStatsUpgrades` **adds** to `weaponDamage`, `weaponSpeed`,
+  `smashDamage`, `tiredSpeed`, `staminaDrain`, `soundDetectRange`, `weaponRange`,
+  `blockStaminaDrain` of the view's `_heldWeaponInfo`, a bonus that falls with the live counter,
+  then writes the counter. The base values (`base...` properties, none for the last) are taken in
+  `weaponInfo.Awake`, when the held model is first switched on; `ResetStats` runs only when a
+  weapon is taken apart. None of these are saved.
 - `PlayerStats.OnDeserialized` switches the pieces of `CurrentArmorTypes` on
   (`ToggleArmorPiece`, both models of the `ArmorSet`), passes empty places by, and
   runs the sets' effects again. Nothing in the game takes all pieces off;

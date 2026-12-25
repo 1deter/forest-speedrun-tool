@@ -20,8 +20,8 @@ namespace ForestOverlay.Modules
     // Quick load does, then the single put-backs run as before: they set
     // what a load itself leaves out (the bag's room, T-2510), and they are
     // all there is when the capture was refused. Every way out that loads
-    // nothing of its own goes this way: ESC, Go, Go to, noclip, a restart to a
-    // spot with no start, one whose start fails. What was asked for goes on
+    // nothing of its own goes this way: ESC, Go, Go to, a restart to a spot
+    // with no start, one whose start fails (noclip is refused during a replay). What was asked for goes on
     // once the game is back. A restart that loads its start, and a loaded
     // savestate, replace the player on purpose: nothing is given back.
     //
@@ -35,6 +35,9 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _ownGameCfg;
         private SavestateFile _own;       // their game at WATCH, before the start's load; null = not kept
         private SavestateFile _ownLast;   // the one given back last, while its hands and bag still come
+        private int _ownLastRestores;     // no restore since: the game is still that one
+        private Action _captureNext;      // WATCH's capture, waiting for the late step of a load just before it
+        private SavestateFile _failedOwn; // this module failed while a start loaded: given back when it lands
         private SavestateFile _heldOwn;   // a restart left the replay: for when its start fails to load
         private bool _startLoaded;        // a start has been loaded over it since
         private float _givingUntil = -1f;
@@ -44,13 +47,15 @@ namespace ForestOverlay.Modules
         /// Their own game is being loaded back.
         private bool GivingBack { get { return _givingUntil >= 0f && Time.realtimeSinceStartup < _givingUntil && !PlayerRef.AtTitleScreen; } }
 
+        private bool OwnLastStands { get { return _ownLast != null && _ownLastRestores == RestoresBegun(); } }
+
         private bool OwnGoesBack { get { return _own != null && _startLoaded; } }
 
         /// SaveHold.Blocked: a save would keep the replay's start, or half of what comes back.
         private string NoSaveNow()
         {
             if (_camOn || _wallsWait || WatchLoading) return "a replay is on, leave it first";
-            return GivingBack || BagReturningNow() ? "your game is still coming back after the replay" : null;
+            return GivingBack || BagReturningNow() || (LoadStep.StepRunning && OwnLastStands) ? "your game is still coming back after the replay" : null;
         }
 
         private bool KeepsOwnGame
@@ -69,11 +74,33 @@ namespace ForestOverlay.Modules
         {
             if (_savestates == null || !ReplayWorld.CapturesFirst(KeepsOwnGame, _fromTitle, _own != null, _startLoaded)) return false;
             _practice.CloseForReplay();
+            _captureNext = delegate { CaptureOwnNow(seq, take, spot, logName); };
+            TickCaptureNext();
+            return true;
+        }
+
+        /// A load's late step brings the weapons' upgrades in: a capture before it ends would keep them wrong.
+        private void TickCaptureNext()
+        {
+            if (_captureNext == null) return;
+            if (_watchPending && WatchLoading && LoadStep.StepRunning) return;
+            Action next = _captureNext;
+            _captureNext = null;
+            next();
+        }
+
+        private void CaptureOwnNow(int seq, bool take, Segment spot, string logName)
+        {
+            if (seq != _watchSeq || !_watchPending) return;
             _savestates.CaptureOwn("the watcher's own game", delegate(SavestateFile f, string error)
             {
                 if (seq != _watchSeq || !_watchPending) return;   // a Go since
                 _own = f;
-                if (f == null) Ctx.Log.LogWarning("Replay camera: your own game not kept - " + error + "; place, bag, hands and stats alone come back.");
+                if (f == null && !_watchCancelled)
+                {
+                    Ctx.Log.LogWarning("Replay camera: your own game not kept - " + error + "; place, bag, hands and stats alone come back.");
+                    Ctx.Notice.Show(NoticeKind.NotDone, "YOUR GAME NOT KEPT", "armour, clothes and the world will stay the replay's");
+                }
                 if (_watchCancelled)
                 {
                     _watchPending = false;
@@ -84,7 +111,6 @@ namespace ForestOverlay.Modules
                 }
                 LoadStartFor(seq, take, spot, logName);
             });
-            return true;
         }
 
         /// Loads `own` back, then `finish` and what was asked for meanwhile.
@@ -99,6 +125,7 @@ namespace ForestOverlay.Modules
             {
                 if (seq != _givingSeq) return;
                 _givingUntil = -1f;
+                _ownLastRestores = RestoresBegun();
                 Action after = _afterGiving;
                 _afterGiving = null;
                 if (error == SavestateModule.GameLeft || PlayerRef.AtTitleScreen) return;
@@ -157,12 +184,28 @@ namespace ForestOverlay.Modules
         }
 
         /// This module failed: nothing of it runs after this, so the body is let go at once, and the
-        /// watcher's game, place included, comes back by the load alone.
+        /// watcher's game comes back with nothing armed. One whose start still loads: when it lands (FailedLoadLanded).
         private void EndForFailure()
         {
-            SavestateFile own = _camOn && OwnGoesBack ? _own : null;
-            if (_camOn) EndReplayCamera("the module failed", ReplayEnd.Stay);
-            if (own != null && Ctx.Player.Found && !PlayerRef.AtTitleScreen && !Ctx.Run.Active) GiveBack(own, delegate { });
+            bool loading = _watchPending;
+            _watchSeq++;
+            _watchPending = false;
+            _captureNext = null;
+            if (loading && !_camOn && OwnGoesBack) _failedOwn = _own;
+            if (!_camOn) return;
+            bool own = OwnGoesBack;
+            if (own) _thenAfterBack = delegate { };
+            EndReplayCamera("the module failed", own ? ReplayEnd.PutBack : ReplayEnd.Stay);
+        }
+
+        private void FailedLoadLanded(string error)
+        {
+            SavestateFile own = _failedOwn;
+            _failedOwn = null;
+            _own = null;
+            _placeKept = false;
+            if (error == SavestateModule.GameLeft || !Ctx.Player.Found || PlayerRef.AtTitleScreen || Ctx.Run.Active) return;
+            GiveBack(own, delegate { PutBackWhole(false); });
         }
 
         /// A replay of a run without a start, picked while one with a start played: their own game first.

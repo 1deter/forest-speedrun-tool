@@ -764,7 +764,11 @@ namespace ForestOverlay.Modules
                 try
                 {
                     if (error == null) PlacedByLoad(s, picked);
-                    else if (s.HasSpawn) PlaceAt(s, true, picked);
+                    else if (s.HasSpawn)
+                    {
+                        StartsNotRestored++;   // as a restore that failed: a replay's watcher gets their own game first
+                        if (StartFailed == null || !StartFailed(delegate { PlaceAt(s, true, picked); })) PlaceAt(s, true, picked);
+                    }
                 }
                 finally { PlacingRunStart = false; }
                 _runMode.SpotRunReady(s, preset, error);

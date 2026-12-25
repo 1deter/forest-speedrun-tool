@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Reflection;
 using BepInEx.Logging;
 
@@ -53,7 +52,8 @@ namespace ForestOverlay.Game
                 object stats = HeldFx.Local("Stats");
                 Array now = Worn(stats);
                 MethodInfo toggle = null;
-                IEnumerable sets = null;
+                Array sets = null;
+                MethodInfo index = null;
                 for (int i = 0; now != null && i < before.Length; i++)
                 {
                     object was = before.GetValue(i), has = i < now.Length ? now.GetValue(i) : null;
@@ -62,12 +62,13 @@ namespace ForestOverlay.Game
                     {
                         toggle = stats.GetType().GetMethod("ToggleArmorPiece", Any);
                         FieldInfo f = stats.GetType().GetField("ArmorSets", Any);
-                        sets = f != null ? f.GetValue(stats) as IEnumerable : null;
-                        if (toggle == null || sets == null) { Say("ToggleArmorPiece / ArmorSets not found"); return 0; }
+                        sets = f != null ? f.GetValue(stats) as Array : null;
+                        index = stats.GetType().GetMethod("GetArmorSetIndex", Any);
+                        if (toggle == null || sets == null || index == null) { Say("ToggleArmorPiece / ArmorSets / GetArmorSetIndex not found"); return 0; }
                     }
-                    if (!Toggle(stats, toggle, SetOf(sets, was), i, false)) continue;
+                    if (!Toggle(stats, toggle, SetOf(stats, sets, index, was), i, false)) continue;
                     off++;
-                    if (IsPiece(has)) Toggle(stats, toggle, SetOf(sets, has), i, true);
+                    if (IsPiece(has)) Toggle(stats, toggle, SetOf(stats, sets, index, has), i, true);
                 }
             }
             catch (Exception ex) { Say((ex.InnerException ?? ex).Message); }
@@ -87,16 +88,11 @@ namespace ForestOverlay.Game
             return name != "None" && name != "Warmsuit";
         }
 
-        // A set names its kind in the one field of the enum that is not a model's.
-        private object SetOf(IEnumerable sets, object type)
+        // By the game's own table (IL: it never reads a set's own Type).
+        private object SetOf(object stats, Array sets, MethodInfo index, object type)
         {
-            foreach (object set in sets)
-            {
-                if (set == null) continue;
-                FieldInfo[] fields = set.GetType().GetFields(Any);
-                for (int i = 0; i < fields.Length; i++)
-                    if (fields[i].FieldType == type.GetType() && !fields[i].Name.StartsWith("ModelType", StringComparison.Ordinal) && type.Equals(fields[i].GetValue(set))) return set;
-            }
+            int at = (int)index.Invoke(stats, new[] { type });
+            if (at >= 0 && at < sets.Length) return sets.GetValue(at);
             Say("no armour set for " + type);
             return null;
         }

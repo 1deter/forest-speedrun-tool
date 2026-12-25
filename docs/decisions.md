@@ -3699,7 +3699,7 @@ questions; the author answered them on cards on 2026-12-21:
   2026-12-25). Loading a start replaces the whole player and the world, and
   the single put-backs (bag, hands, stats) only covered what someone had
   thought of. WATCH now captures the game in memory before the start loads,
-  and every way out that loads nothing of its own (ESC, Go, Go to, noclip, a
+  and every way out that loads nothing of its own (ESC, Go, Go to, a
   restart to a spot without a start, a start that fails) loads it back as a
   Quick load. The place is back at once, the rest about a second later, then
   the single put-backs run as before. Rejected: a save of the player alone
@@ -3709,8 +3709,8 @@ questions; the author answered them on cards on 2026-12-21:
   start, or a loaded savestate, replaces the player on purpose: nothing comes
   back. Off: `[Runs] ReplayKeepsOwnGame`, config only.
 - **No save during a replay** (T-2511): the game's save is refused while a
-  replay is on and until the own game is back (`Game/SaveHold`), with a
-  notice. A replay writes nothing to disk itself, so a crash or a closed
+  replay is on and until the own game is back, its load's late step included
+  (`Game/SaveHold`), with a notice. A replay writes nothing to disk itself, so a crash or a closed
   game leaves the slot as it was last saved.
 - **Cave light:** the spectator chooses. The replay shows the run as the
   runner saw it, and the spectator can add a light while watching. The

@@ -129,6 +129,7 @@ namespace ForestOverlay.Game
                 }
                 if (!Over.Remove(__instance))
                 {
+                    NumbersFirst(__instance);
                     if (ReferenceEquals(__instance, _replaced)) KeepBag();
                     return true;
                 }
@@ -165,6 +166,19 @@ namespace ForestOverlay.Game
         private static FieldInfo _slotIds;
         private const float PendingMax = 4f;
 
+        /// The newest load's step has not ended: the weapons' upgrades and their counters are not in yet, so
+        /// neither a save nor a capture made now has them right (T-2511).
+        public static bool StepRunning
+        {
+            get
+            {
+                if (_pending == null) return false;
+                if (UnityEngine.Time.time - _pendingSince < PendingMax && UnityEngine.Time.time >= _pendingSince) return true;
+                _pending = null;
+                return false;
+            }
+        }
+
         /// A load's inventory step has started, not ended, and will equip: the
         /// saved hands are not back yet (the timer's item-change splits wait for
         /// it, T-1340). The step equips only while the inventory's
@@ -175,8 +189,7 @@ namespace ForestOverlay.Game
         {
             get
             {
-                if (_pending == null) return false;
-                if (UnityEngine.Time.time - _pendingSince >= PendingMax || UnityEngine.Time.time < _pendingSince) { _pending = null; return false; }
+                if (!StepRunning) return false;
                 try
                 {
                     object inv = _this != null ? _this.GetValue(_pending) : null;
@@ -186,6 +199,19 @@ namespace ForestOverlay.Game
                 }
                 catch (Exception) { return true; }
             }
+        }
+
+        // The step adds the saved upgrades to what the weapons have. At each part of it, since only the last one
+        // does it: once they are plain a second time changes nothing.
+        private static void NumbersFirst(object step)
+        {
+            if (_this == null) return;
+            try
+            {
+                string note = WeaponNumbers.Clear(_this.GetValue(step));
+                if (note.Length > 0) _log.LogInfo("LoadStep: " + note + ".");
+            }
+            catch (Exception ex) { _log.LogWarning("LoadStep: the weapons' numbers: " + (ex.InnerException ?? ex).Message); }
         }
 
         // The step's last part laid the weapons' pieces over those of before the load.

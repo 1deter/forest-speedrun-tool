@@ -729,7 +729,8 @@ scenes that loaded, and a removal pass runs only when some came on.
   `Equip` refuses everything but the left hand while logs are carried (IL), so
   a start with the warm suit on and two logs came back without the suit.
   `EquipCaptured` puts them down first and lifts them after
-  (`HandPlan.LogsBefore`); with *Logs in the inventory* on nothing is in the
+  (`HandPlan.LogsBefore`), only for what the logs refuse (the lighter goes on
+  over them), and what the first log puts away goes on again; with *Logs in the inventory* on nothing is in the
   arms and they stay. A replay's put-back (`HandsBack`) does the same.
 - **The bag's room and the late step (T-2510).** 1.5 s of game time after a
   load the game counts the room anew (`FixMaxAmountBonuses`), over whatever was
@@ -740,6 +741,14 @@ scenes that loaded, and a removal pass runs only when some came on.
   Quick load laid a set over the last; `Game/WeaponPieces` keeps the newest.
   The load switches armour pieces on and never off; `Game/ArmourShown`
   switches off what the loaded state does not wear.
+- **Upgraded weapons no longer grow with each Quick load (T-2511).** The late
+  step adds the saved upgrades to a weapon's damage, speed and six more
+  numbers and never resets them (IL); a Quick load keeps the weapon. Before
+  that step `Game/WeaponNumbers` puts them back to what they are without
+  upgrades (noted per weapon when first seen plain, else the game's base) and
+  empties the live counters. As after a Full load, the weapon in the hand
+  works out its swing speed when it is taken out, so it can have the older one
+  until then (I-1530).
 
 - **The animation reset must not lower what the hands hold.**
   `Game/AnimReset` learns its rest (arms state and every bool) whenever the

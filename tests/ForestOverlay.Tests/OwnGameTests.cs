@@ -131,5 +131,46 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(off, HandPlan.OlderPieces(children, HandPlan.PiecesMade(list, count)));
         }
+
+        [Theory]
+        [InlineData(1, false)]   // the lighter goes on over the logs: they stay up
+        [InlineData(0, true)]
+        [InlineData(4, true)]    // the suit
+        [InlineData(-1, true)]   // out of the bag, slot not known
+        public void LogsComeDownOnlyForWhatTheyRefuse(int slot, bool down)
+        {
+            List<HandPlan.Step> steps = new List<HandPlan.Step>();
+            Assert.False(HandPlan.RefusedOverLogs(steps));
+            steps.Add(new HandPlan.Step { Slot = 1, Id = 9 });
+            steps.Add(new HandPlan.Step { Slot = slot, Id = 7 });
+            Assert.Equal(down, HandPlan.RefusedOverLogs(steps));
+        }
+
+        [Fact]
+        public void AnUpgradedWeaponIsTheSameAfterAnyNumberOfQuickLoads()
+        {
+            float[] bases = { 5f, 1f, WeaponBase.Unknown };
+            float[] now = { 5f, 1f, 20f };
+            float[] plain = WeaponBase.Of(null, false, now, bases);   // seen with no upgrade on
+            for (int load = 0; load < 3; load++)
+            {
+                WeaponBase.Set(now, plain);
+                now[0] += 2f; now[1] -= 0.1f; now[2] -= 3f;   // the game adds the saved upgrades
+            }
+            Assert.Equal(7f, now[0]);
+            Assert.Equal(0.9f, now[1], 3);
+            Assert.Equal(17f, now[2]);
+        }
+
+        [Fact]
+        public void AWeaponFirstSeenWithUpgradesGoesByTheGamesBase()
+        {
+            float[] now = { 9f, 1f, 17f };
+            float[] to = WeaponBase.Of(null, true, now, new[] { 5f, 1f, WeaponBase.Unknown });
+            Assert.Equal(1, WeaponBase.Set(now, to));
+            Assert.Equal(5f, now[0]);
+            Assert.Equal(17f, now[2]);   // no base in the game: stays
+            Assert.Null(WeaponBase.Of(null, true, now, new[] { 0f, 0f, WeaponBase.Unknown }));   // never in the hand
+        }
     }
 }
