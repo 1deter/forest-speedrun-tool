@@ -1,0 +1,10 @@
+ESC at 2.5 0.00 s in replay False right hand 80 axe shown True
+ESC at 2.5 1.23 s in replay False right hand 80 axe shown !Inventory is null
+ESC at 2.5 2.85 s in replay False right hand -1 axe shown True
+ESC at 2.5 3.84 s in replay False right hand -1 axe shown False
+ESC at 2.5 7.02 s in replay False right hand 80 axe shown True
+ESC at 1.5 0.00 s in replay False right hand 80 axe shown True
+ESC at 1.5 2.54 s in replay False right hand -1 axe shown True
+ESC at 1.5 3.95 s in replay False right hand -1 axe shown False
+ESC at 1.5 7.21 s in replay False right hand -1 axe shown True
+ESC at 1.5 7.63 s in replay False right hand 80 axe shown True
