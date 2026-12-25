@@ -13,14 +13,27 @@ namespace ForestOverlay.Tests
         public void The_run_code_is_never_covered()
         {
             float row = Row(1080), y = NoticePlace.Y(1080, row, 0f);
-            float under = NoticePlace.Clear(1080, 700f, y, 520f, row, 860f, 6f, 200f, 60f);
-            Assert.True(under >= 66f);                                         // below the box, with the gap
-            Assert.Equal(74f, under);
-            Assert.Equal(y, NoticePlace.Clear(1080, 700f, y, 520f, row, 0f, 6f, 200f, 60f));   // box off to the left: unchanged
-            Assert.Equal(y, NoticePlace.Clear(1080, 700f, y, 520f, row, 860f, 6f, 0f, 0f));    // no box now
-            // a box at the bottom with no room under it: the stack goes over it
-            float over = NoticePlace.Clear(1080, 700f, 1000f, 520f, row, 860f, 1010f, 200f, 60f);
-            Assert.True(over + row <= 1010f);
+            float under = NoticePlace.Clear(1080, 700f, y, 520f, row, 860f, 6f, 200f, 60f, 0f);
+            Assert.Equal(74f, under);                                          // below the box, with the 8 px gap
+            Assert.Equal(y, NoticePlace.Clear(1080, 700f, y, 520f, row, 0f, 6f, 200f, 60f, 0f));   // box off to the left: unchanged
+            Assert.Equal(y, NoticePlace.Clear(1080, 700f, y, 520f, row, 860f, 6f, 0f, 0f, 0f));    // no box now
+            // a box at the bottom with no room under it: the stack goes over it, the gap kept
+            float over = NoticePlace.Clear(1080, 700f, 1000f, 520f, row, 860f, 1010f, 200f, 60f, 0f);
+            Assert.True(over >= 0f && over + row + 8f <= 1010f);
+        }
+
+        // T-2544 checker: the menu open in a run - under the code would lie over the tab names
+        [Fact]
+        public void The_run_code_and_the_tabs_are_both_kept_clear()
+        {
+            float row = Row(1080), tabs = MenuFrame.TabsTextTop(1080);
+            float y = NoticePlace.Y(1080, row, tabs);
+            float got = NoticePlace.Clear(1080, 700f, y, 520f, row, 860f, 6f, 200f, 60f, tabs);
+            bool overTabs = got < tabs && got + row > tabs - 8f;
+            bool overCode = got < 66f && got + row > 6f;
+            Assert.False(overTabs);
+            Assert.False(overCode);
+            Assert.Equal((float)System.Math.Floor(1080 - 8f - row), got);       // the bottom, as Y does
         }
 
         [Fact]
