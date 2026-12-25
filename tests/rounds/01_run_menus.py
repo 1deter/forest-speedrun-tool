@@ -525,7 +525,11 @@ def through(r):
     e2e.load_slot(r.context(), e2e.SLOT)
     axe = "80"
     hand = lambda: r.g.get("static:TheForest.Utils.LocalPlayer", "Inventory.RightHand._itemId")
-    r.g.run("wait 4", "call static:TheForest.Utils.LocalPlayer Inventory.Equip %s false" % axe, "wait 2")
+    r.g.run("wait 4")
+    for again in range(3):   # right after a load the game can put it away again
+        r.g.run("call static:TheForest.Utils.LocalPlayer Inventory.Equip %s false" % axe, "wait 2")
+        if hand() == axe:
+            break
     if hand() != axe:
         r.stop("the plane axe did not come to the hand")
     open_runs(r)
