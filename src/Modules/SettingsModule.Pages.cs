@@ -561,7 +561,6 @@ namespace ForestOverlay.Modules
         /// Which page names show now (a page with no rows, or its feature off, has none).
         private void PagesOn()
         {
-            LookUp();   // KEY REMAPS would be missing until the tab was drawn once
             _pageOn[SettingsPages.Keys] = true;
             _pageOn[SettingsPages.Controls] = _controls != null;
             _pageOn[SettingsPages.General] = true;

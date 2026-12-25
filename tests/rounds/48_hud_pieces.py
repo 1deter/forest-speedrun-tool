@@ -50,6 +50,8 @@ def waiting(r):
     ready = r.g.get("static:ForestOverlay.Game.GameActions", "Ready")   # the names can be read at the title already: then nothing is to wait for
     r.read("Action names on at the title: can they be read there, the note", "False and 'Names show once a game is loaded', or True and no note", [ready, said],
            lambda v: v in (["False", ["NAMES SHOW ONCE A GAME IS LOADED"]], ["True", []]))
+    r.read("the note while the names wait for a game" + (" (they are there already: can't be seen in this start)" if ready == "True" else ""), "Names show once a game is loaded",
+           None if ready == "True" else said, lambda v: v == ["NAMES SHOW ONCE A GAME IS LOADED"])
     r.look("Action names at the title: %s" % ("a name under each key" if ready == "True" else "the note under the row"), "names-title")
 
 
