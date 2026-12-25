@@ -53,5 +53,17 @@ namespace ForestOverlay.Tests
                 Assert.False(Regex.IsMatch(text, @"ModuleKind\.Core\b"), Path.GetFileName(f) + " is practice-only but Core");
             }
         }
+
+        // T-2570: page names are asked for by the command line before Settings was ever drawn, so the modules must be
+        // looked up before the page list is worked out. Read from the source: the module needs Unity to run.
+        [Fact]
+        public void SettingsLooksItsModulesUpBeforeItListsItsPages()
+        {
+            string text = File.ReadAllText(Path.Combine(Modules(), "SettingsModule.Pages.cs"));
+            Match m = Regex.Match(text, @"void PagesOn\(\)\s*\{(.*?)\n        \}", RegexOptions.Singleline);
+            Assert.True(m.Success);
+            int look = m.Groups[1].Value.IndexOf("LookUp();"), use = m.Groups[1].Value.IndexOf("_controls");
+            Assert.True(look >= 0 && look < use);
+        }
     }
 }
