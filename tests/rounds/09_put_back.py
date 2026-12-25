@@ -80,9 +80,11 @@ def plants(r):
         turns(r, "%s, in the session of the captures: standing after older, newer, older, newer, older" % name, stands, a, b, True, False)
         again(r)
         turns(r, "%s, the save loaded again: after newer, older, newer, older" % name, stands, a, b, True, False, "abab")
-        g.run("tp %.1f %.1f %.1f 0" % (at[0], at[1] + 0.5, at[2] - 4), "wait 5")   # back a little, so that the picture holds it whole
+        g.run("wait 5")
         r.read("%s: 5 s later" % name, "stands", stands(), lambda v: v is True)
+        g.run("tp %.1f %.1f %.1f 0" % (at[0], at[1] + 0.5, at[2] - 4), "wait 2")   # back a little, so that the picture holds it whole
         r.look("%s: it stands and looks whole" % name, r.shot("%s-back" % name))
+        g.run("tp %.1f %.1f %.1f" % (at[0], at[1] + 0.5, at[2]), "wait 2")
         cut()
         turns(r, "%s: cut by hand, then the older" % name, stands, a, b, True, False, "b")
         turns(r, "%s: the newer by a Full load, then the older" % name, stands, a, b, True, False, "ab", load=(0,))

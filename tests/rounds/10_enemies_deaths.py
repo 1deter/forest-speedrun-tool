@@ -48,7 +48,7 @@ def camp(r, babies=False):
         r.g.run("call %s MutantControler.startSetupFamilies" % WORLD, "wait 12")
         r.until("three cannibals near the camp", lambda: families(r)[0] >= 3, 40)
     else:
-        if babies:
+        if babies and families(r)[1] <= 0:
             r.stop("five setups of the families gave no baby, so nothing is shown: by hand in a world that has some")
     clock(r).make_state(r, SID, here(r), start="manual")
     r.g.run("restart " + SID, "wait 5", timeout=240)
@@ -186,6 +186,7 @@ def paths(r):
         note("the Full load is over, 5 s in the new world")
         r.read("a Full load: family setup lines", "5 at the most (none is right with enemies in the capture)", setups(mark), none_or_few)
         r.until("the end of the load's own path updates", lambda: settled(r, mark), 90)
+        note("the load's path updates are over (%d queued since the removal before it)" % r.said(mark).count("Pathfinding: graph update queued"))
         made = r.mark()
         house, at = raise_building(r), here(r)
         note("a building raised at the same place")
