@@ -21,3 +21,14 @@ The log, "Runs tab: own runs of ...", each different line of round 54 (how often
     10x zz-empty: 0 saved, 0 the runner's, 0 finished, best none.
     6x  zz-run: never started in run mode here, 0 saved, 0 the runner's, 0 finished, best none.
     3x  zz-run: 1 saved, 1 the runner's, 1 finished, best 3.287.
+
+## Session 2: PASS
+
+- **T-2551** PASS (round 1 step 1r: 10 pass, b-round1-1r.jpg): a runner's row picked, TOTAL 5:50.000 / own 0:01.858 / -5:48.142, no SPLIT row holds it. ZZ Alpha's rank #14 beside the own best. COMPARE TO, by its method, not by the mouse (b-compare.jpg): LAST 0:04.674, AVERAGE 0:04.760, BEST SEGMENTS 0:01.864, BEST 0:01.864, each in TOTAL's row with its own difference. The board's DELTA column on the left stays against the own best whatever is picked. Not seen: a board run with splits beside own runs (`-` under BEST).
+- **T-2552** PASS (round 3 step 4: 4 pass, b-not-started.jpg): "the site's save is not the official one, tell the moderators"; for the spot the site does not have "the site did not answer, try again". One line each. The log has both checksums ("its save is 24d10b415b9e, the category names abababababab"). Remark: the site did answer (HTTP 404), so "try again" does not help there.
+- **T-2552 with T-2544** PASS (b-notice-places.jpg, 1920x1080): card at the top centre with the box at its usual place, card right under the box, box at the bottom. ATTEMPT N STARTED (three pictures in a row each) and RUN NOT STARTED stand right under the card, clear of both, the same place each time. The places were set as numbers, not dragged; the card had one row (END).
+- **I-1265** not seen again (1366x768, b-over-menu-768.jpg). With F2 open the notice is there at box y 26, 50 and 90, but moves: at 26 to the bottom of the screen, at 50 and 90 to the top edge; two at once go to the bottom each time. Easily missed there, likely what was seen.
+- **T-2545, sent** PASS (round 3 step 3: 9 pass): hits, boxes on the map and the run marks on the page as before.
+
+tools/90_notice_places.py is the small round for the hand part: copy it to tests/rounds/ to play it. Its first play stopped by its own mistake (the command line needs the pause menu), then passed.
+The round 1 report's "git status changed" is these notes, written meanwhile.
