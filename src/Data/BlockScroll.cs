@@ -189,15 +189,34 @@ namespace ForestOverlay.Data
                 for (int c = 0; c < _colN && !seen; c++) if (Math.Abs(_bands[_colBand[c]].X - _bands[i].X) <= Eps) seen = true;
                 if (!seen) _colBand[_colN++] = i;
             }
-            _maxFirst = 0;
-            if (Scrolls)
+            FindMaxFirst();
+            // KEYS at its end (1920x1080, Dev build's longer column, gate 514): a column whose top shows its
+            // group's last row with no room below to lift it ended bare. The page goes on one band further
+            // (that much ground under the content), so the last step has the room and the step before lifts.
+            for (int pad = 0; pad < 3 && LiftLoneRows && Scrolls; pad++)
             {
-                _maxFirst = _n - 1;
-                for (int i = 0; i < _n; i++) if (Total - _tops[i] <= View + Eps) { _maxFirst = i; break; }
+                int keep = _first;
+                _first = _maxFirst;
+                Update();
+                _first = keep;
+                if (_loneShort <= 0f) break;
+                Total += _loneShort;
+                FindMaxFirst();
             }
             _first = Clamp(_first);
             Update();
         }
+
+        private void FindMaxFirst()
+        {
+            _maxFirst = 0;
+            if (!Scrolls) return;
+            _maxFirst = _n - 1;
+            for (int i = 0; i < _n; i++) if (Total - _tops[i] <= View + Eps) { _maxFirst = i; break; }
+        }
+
+        // Set by Update: the band height a column's lone last rows lacked to be lifted (no room, the last step); 0 none.
+        private float _loneShort;
 
         // Adds steps of `step` inside each gap between row tops taller than the view.
         private void Split(float total, float view, float step)
@@ -234,6 +253,7 @@ namespace ForestOverlay.Data
                 return;
             }
             int f = Clamp(_first);
+            _loneShort = 0f;
             float off = _tops[f], best = 0f;
             _offset = off;
             for (int i = f; i <= _n; i++)
@@ -273,6 +293,7 @@ namespace ForestOverlay.Data
                         _lifted[lone] = true;
                         _colShift[c] = h;
                     }
+                    else if (h > _loneShort) _loneShort = h;
                 }
                 _colStuck[c] = found;
             }

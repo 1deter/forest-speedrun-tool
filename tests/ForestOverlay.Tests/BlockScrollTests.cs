@@ -115,6 +115,37 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, s.First);                 // and back past it
         }
 
+        // gate 514 at 1920x1080 (Dev build): the left column reached the bottom, so at the last step its lone
+        // last row had no room to be lifted and stood bare; the page now goes one band further
+        [Fact]
+        public void AColumnThatReachesTheBottomGetsTheRoomByOneMoreStep()
+        {
+            BlockScroll s = new BlockScroll { LiftLoneRows = true };
+            s.BeginRecord();
+            // left: A (band, rows 28 .. 196) to 224, B (band 224, row 252) to 280; right: a band and 9 rows to 280
+            int a = s.Band(0f, 300f, 0f, 28f, 0);
+            for (int r = 1; r <= 7; r++) s.Row(r * 28f);
+            s.EndBand(a, 224f);
+            int b = s.Band(0f, 300f, 224f, 28f, 1);
+            s.Row(252f);
+            s.EndBand(b, 280f);
+            int c = s.Band(400f, 300f, 0f, 28f, 2);
+            for (int r = 1; r <= 9; r++) s.Row(r * 28f);
+            s.EndBand(c, 280f);
+            s.Commit(280f, 100f, 0f);
+            Assert.Equal(308f, s.Total);              // one band (28) of ground under the content
+            s.Step(99);
+            Assert.Equal(224f, s.Offset);             // the last step: B's band at the left's top, whole
+            Assert.Equal(-1, s.Stuck(0f));
+            s.Step(-1);
+            Assert.Equal(196f, s.Offset);             // A's last row at the top: lifted, its band over it
+            Assert.Equal(0, s.BandTag(s.Stuck(0f)));
+            Assert.Equal(28f, s.Shift(0f));
+            s.LiftLoneRows = false;
+            s.Commit(280f, 100f, 0f);
+            Assert.Equal(280f, s.Total);              // other pages: no ground added
+        }
+
         [Fact]
         public void AtTheEndOnlyAColumnWithRoomBelowIsMovedDown()
         {
