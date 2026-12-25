@@ -217,6 +217,9 @@ def cave(r):
     r.look("the cave's walls round the runner, no open sky", r.shot("cave"))
     x.leave(r)
     r.read("after it: in a cave, metres from where he stood", "False, under 1", [doors.in_cave(r), round(e2e.dist(at, x.here(r)), 1)], lambda v: v[0] is False and v[1] < 1)
+    e2e.to_title(r.context())   # a cave once in stays in: only a new world makes WATCH wait for it
+    e2e.load_slot(r.context(), e2e.SLOT)
+    x.calm(r)
     g.run("capture e2e-r24-surface", timeout=100)
     mark = r.mark()
     x.ask(r, CAVE)

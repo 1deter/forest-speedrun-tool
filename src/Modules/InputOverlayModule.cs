@@ -32,7 +32,7 @@ namespace ForestOverlay.Modules
     //
     // Writes no game state: not practice-only, available in run mode.
     // ------------------------------------------------------------------
-    public sealed class InputOverlayModule : OverlayModule, IHudElement
+    public sealed class InputOverlayModule : OverlayModule, IHudElement, IHudDrawn
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
@@ -594,6 +594,7 @@ namespace ForestOverlay.Modules
                 float scale = pitch / KeyBlock.Pitch, gap = KeyBlock.Gap * scale;
                 _crossLift = Mathf.Min(gap, CrossLiftMax);
                 _blockRect = BlockRect(ui, pitch);
+                _drawnFrame = Time.frameCount;
                 for (int i = 0; i < _cells.Count; i++)
                 {
                     float x, y, w, h;
@@ -837,6 +838,8 @@ namespace ForestOverlay.Modules
         public bool ElementOn { get { return _on.Value; } }
         public GUIContent ElementSummary { get { return GUIContent.none; } }
         public Rect ElementRect { get { return _on != null && _on.Value && _cells.Count > 0 ? _blockRect : new Rect(); } }
+        public Rect DrawnRect { get { return Time.frameCount - _drawnFrame <= 1 && _cells.Count > 0 ? _blockRect : new Rect(); } }
+        private int _drawnFrame = -10;
 
         public void SetElementOn(bool on)
         {

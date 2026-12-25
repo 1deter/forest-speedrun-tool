@@ -199,10 +199,12 @@ namespace ForestOverlay.Data
         }
 
         /// The run spot's read found no save: why, short, and what to do
-        /// (no address: set it, the key goes to Settings; the site down: try again).
-        public static string NoSpotSave(bool noSiteAddress, bool siteFailed)
+        /// (no address: set it, the key goes to Settings; the site down: try again; the site answered
+        /// that it has no such spot, 404: no use trying again, tester 2026-12-25).
+        public static string NoSpotSave(bool noSiteAddress, bool siteFailed, bool notOnSite = false)
         {
             if (noSiteAddress) return "no saved copy, set the site address";
+            if (notOnSite) return "the site does not have this run spot";
             if (siteFailed) return "the site did not answer, try again";
             return "";
         }

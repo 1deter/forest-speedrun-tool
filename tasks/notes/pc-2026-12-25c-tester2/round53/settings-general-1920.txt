@@ -1,0 +1,70 @@
+50 texts at 1920x1080
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 0
+
+nearly in line: 0
+
+beside the mock: 21 texts in both
+  off  +666 across, +188 down: RUNS
+  off  +289 across, +2 down: 100%
+  off  +303 across, +2 down: SETTINGS
+  off  +432 across, +2 down: UPDATES
+  off  -5 across, -2 down: DEATHS
+  off  +171 across, +1 down: GENERAL
+  off  +1 across, +504 down: RUNNER
+  off  +0 across, +504 down: Name
+  off  +259 across, +148 down: SPEEDRUN.COM
+  off  +691 across, -138 down: SENDS TO THE WEBSITE
+  off  +721 across, -138 down: Problem reports
+  off  +715 across, -138 down: Personal bests to Discord
+  off  +714 across, -36 down: UPDATES
+  off  +718 across, -36 down: Check for updates at startup
+  off  +718 across, -80 down: Test versions
+  off  +4 across, +0 down: BACK
+  size +1.3 px  FOREST OVERLAY
+  size +1.3 px  EDIT HUD
+  size -19.7 px  RUNS
+  size +2.9 px  ESC
+  only in the mock: V0.24.468
+  only in the mock: deter
+  only in the mock: Runs on the website
+  only in the mock: OPEN
+  only in the mock: Runs
+  only in the mock: Delete the runs from the website
+  only in the mock: DELETE
+  only in the mock: Refresh lists automatically
+  only on the page: V0.24.511
+  only on the page: PRACTICE
+  only on the page: PRACTICE
+  only on the page: VIEWS
+  only on the page: QA
+  only on the page: DEVELOPER
+  only on the page: GAME
+  only on the page: PAINT
+  only on the page: OVERLAY FEATURES
+  only on the page: Timing
+  only on the page: Views
+  only on the page: 100%
+  only on the page: Paint
+  only on the page: Game
+  only on the page: Online
+  only on the page: KEY HINTS
+  only on the page: Zone editor
+  only on the page: Replay
+  only on the page: Freecam
+  only on the page: —
+  only on the page: Key
+  only on the page: PASTE
+  only on the page: GET KEY
+  only on the page: Finished runs
+  only on the page: PERFORMANCE
+  only on the page: Use 4 processor cores
+  only on the page: Can raise the frame rate on processor...
+  only on the page: No freeze when closing the inventory
+  only on the page: Load times as in official runs

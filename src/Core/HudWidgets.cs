@@ -424,6 +424,8 @@ namespace ForestOverlay.Core
         /// dropped on it goes back in (author, 2026-10-10: sliding it back in
         /// is what a runner tries first).
         public Rect ColumnRect;
+        /// The frame the column was last drawn in (ColumnRect stays as it was when it is not: a mode, a hidden HUD).
+        public int ColumnDrawnFrame = -10;
 
         /// A placed value is being dragged over the column (the plugin lights it up).
         public bool DropOnColumn { get; private set; }

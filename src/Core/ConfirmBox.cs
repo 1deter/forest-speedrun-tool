@@ -68,11 +68,11 @@ namespace ForestOverlay.Core
             _box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(Mathf.Max(minTop, (h - bh) * 0.4f)), bw, bh);
             float x = _box.x + padX;
             _btnY = _box.y + padY + 22f + 6f + _whatH + 19f;
-            float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(_action, 13, false);
+            float ew = MenuRows.CapWidth(EnterText, MenuRows.CapSize), aw = MenuRows.Width(_action, 13, false);
             float yx = x + iw - ew - 10f - aw - 2f;
             // the hit areas run out to the box's own edge, so a click on any part of the word lands (T-0848)
             _yes = new Rect(yx - 6f, _btnY - 6f, _box.xMax - (yx - 6f), 30f);
-            float kw = MenuRows.Width(EscCapText, MenuRows.CapSize, false) + 12f, bwd = MenuRows.Width(BackText, 13, false) + 2f;
+            float kw = MenuRows.CapWidth(EscCapText, MenuRows.CapSize), bwd = MenuRows.Width(BackText, 13, false) + 2f;
             _back = new Rect(_box.x, _btnY - 6f, (x - _box.x) + kw + 10f + bwd + 6f, 30f);
         }
 
@@ -131,11 +131,11 @@ namespace ForestOverlay.Core
             y = _btnY;
 
             // ESC BACK at the left, ENTER + the action at the right; the clicks are TakeMouse's
-            float kw = MenuRows.Width(EscCapText, MenuRows.CapSize, false) + 12f;
+            float kw = MenuRows.CapWidth(EscCapText, MenuRows.CapSize);
             Color bt = MenuRows.Hot(_back) ? MenuRows.Hover : MenuRows.White;
             MenuRows.KeyCap(x, y + 9f, EscCapText, bt, MenuRows.CapSize);
             MenuRows.Text(new Rect(x + kw + 10f, y, MenuRows.Width(BackText, 13, false) + 2f, 18f), BackText, 13, TextAnchor.MiddleLeft, bt, false);
-            float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(_action, 13, false);
+            float ew = MenuRows.CapWidth(EnterText, MenuRows.CapSize), aw = MenuRows.Width(_action, 13, false);
             float yx = x + iw - ew - 10f - aw - 2f;
             Color t = MenuRows.Hint(true, MenuRows.Hot(_yes));
             MenuRows.KeyCap(yx, y + 9f, EnterText, t, MenuRows.CapSize);

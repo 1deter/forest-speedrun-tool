@@ -9,6 +9,19 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.514 - 2026-12-25
+
+- Fixed: Watching a replay no longer costs you anything of your own: armour, suit, rebreather, clothes, weapon upgrades, quick slots, carried logs and battery are back when you leave it. WATCH takes about half a second longer to start.
+- New: The game can't be saved while a replay is on or your own game is still coming back after it. It says GAME NOT SAVED and why.
+- Fixed: Quick loads no longer change an upgraded weapon. Each one used to add its feathers again, so it got weaker and faster every time.
+- Fixed: Logs you carry no longer stay on your shoulder after a Quick load to a start without any. Known: a start with two carried logs still loads without them after a restart from swimming or with a Full load.
+- Fixed: Nothing hurts you or your armour while a load runs or a practice spot waits for your first move.
+- Fixed: Settings > KEYS: the last key of a group keeps its title above it, and a click on a title no longer changes a key hidden under it.
+- Fixed: In a replay, names of marks in the world no longer show over the input overlay.
+- Fixed: Key names in the F2 menu are easier to read on small screens.
+- New: Command line: `open views world`, `open views run lines` and `open views replay` open those pages (practice tools).
+- Changed: RUN NOT STARTED says so when the site doesn't have a category's save, instead of "try again".
+
 ## v0.24.513 - 2026-12-25
 
 - Fixed: A saved run that was cut short, by a crash for example, no longer counts as a finished run.

@@ -460,7 +460,7 @@ namespace ForestOverlay.Modules
             y += AskBoxLayout.FootGap;
             float fh = AskBoxLayout.FootH;
             MenuRows.Text(new Rect(x, y, w, fh), BoxMore, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            float cw = MenuRows.Width(BoxContinue, 13, false), kw = MenuRows.Width(BoxEnter, 10, false) + 12f;
+            float cw = MenuRows.Width(BoxContinue, 13, false), kw = MenuRows.CapWidth(BoxEnter, 10);
             Rect go = new Rect(right - cw - 12f - kw, y, cw + 12f + kw, fh);
             bool hot = MenuRows.Hot(go);
             Color tint = hot ? MenuRows.Hover : MenuRows.White;

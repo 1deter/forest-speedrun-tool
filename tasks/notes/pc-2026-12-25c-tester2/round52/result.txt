@@ -1,0 +1,34 @@
+round 52, the suite, with each file: 6 step(s)
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+pass     5a   run mode: a clean official run (run file alone), none with the practice file | want all of its checks (e2e runmode) | read 5 of 5
+pass     1a   launch, version, no plugin errors, Slot 1 loaded | want all of its checks (e2e launch) | read 5 of 5
+NOT READ 1b   the start-up line of the run file alone | want Profile: Race, its patched methods | read nothing came back
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     1pa  launch, version, no plugin errors, Slot 1 loaded | want all of its checks (e2e launch) | read 5 of 5
+NOT READ 1pb  methods patched with the practice file, with the run file alone (steps 1 and 1p in one go) | want more, fewer | read nothing came back
+pass     2a   timed segment: start, checkpoint, finish, uploads off | want all of its checks (e2e timed) | read 8 of 8
+pass     3a   restores: landing position, cut bush kept through the chain | want all of its checks (e2e restores) | read 10 of 10
+pass     4a   tab sweep: each tab with a long message, shot | want all of its checks (e2e tabs) | read 8 of 8
+look     4b   each tab with a long message: it wraps or is cut whole, nothing over anything | picture e2e-tab-update, e2e-tab-settings, e2e-tab-collectibles, e2e-tab-debugview, e2e-tab-practice, e2e-tab-qa, e2e-tab-developer
+
+round 52 at v0.24.511: 6 pass, 1 look, 2 NOT READ
+open     T-0471: 1b NOT READ, 1pb NOT READ
+closes   T-0565
+closes   T-0693
+open     T-0732: this round never shows DrawNewGameStart, still in RunModeModule.NewGame.cs and used by nothing (I-0570)
+closes   T-0733
+closes   T-1416
+open     T-0564: 1pb NOT READ
+open     T-1044: 1pb NOT READ
+closes   T-0566
+closes   T-1023
+closes   T-0567
+closes   T-0660 if the pictures of 4b are right
+closes   T-0731 if the pictures of 4b are right
+PROBLEM  git status changed during the suite:
+
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round52-20261225-051426\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round52-20261225-051426\log.txt

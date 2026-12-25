@@ -11,28 +11,28 @@ PRACTICE = ("1p", "2", "3", "4")
 
 SITE = {"zz-two": "name = ZZ Two\ndifficulty = normal\nversion = 0\nstart = newgame\ncreative = any\nstatus = published\nclock = control\nend = event crafted-bomb-timed"}
 
-PATCHED = {}   # methods patched at the start, by profile
+PATCHED = {}   # methods patched at the start, by file: "run", "both" (the profile is Practice for each: it is a setting, not the file)
 
 
-def launch(r, profile):
+def launch(r, files):
     r.restart_game()
     r.journey("01_launch", fresh=True)
     r.flush()
-    m = re.search(r"Profile: %s, [^\r\n]*?(\d+) patched methods" % profile, r.log.since(0))
+    m = re.search(r"Profile: \w+, (\d+) modules built[^\r\n]*?(\d+) patched methods", r.log.since(0))
     if m:
-        PATCHED[profile] = int(m.group(1))
+        PATCHED[files] = int(m.group(2))
     return m
 
 
 def launch_run(r):
-    m = launch(r, "Race")
-    r.read("the start-up line of the run file alone", "Profile: Race, its patched methods", m.group(0) if m else None, lambda v: "Race" in v)
+    m = launch(r, "run")
+    r.read("the start-up line of the run file alone", "its modules and patched methods", m.group(0) if m else None, lambda v: "patched" in v)
 
 
 def launch_both(r):
-    m = launch(r, "Practice")
+    m = launch(r, "both")
     r.read("methods patched with the practice file, with the run file alone (steps 1 and 1p in one go)", "more, fewer",
-           [PATCHED[p] for p in ("Practice", "Race")] if m and "Race" in PATCHED else None, lambda v: v[0] > v[1])
+           [PATCHED[f] for f in ("both", "run")] if m and "run" in PATCHED else None, lambda v: v[0] > v[1])
 
 
 def official_run(r):

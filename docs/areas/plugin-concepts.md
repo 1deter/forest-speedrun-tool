@@ -103,10 +103,11 @@ concept before changing its feature. Where the code lives:
   and every timer of theirs waits; all of it starts in the clock's first
   frame. `[Runs] HoldFreezesWorld` (config only) turns it off. Not in run
   mode (the hold is the practice file's). Seen in game 2026-12-22
-  (decisions.md). In the 1.5 s before the world stops the held runner
-  keeps his health and cannot die (T-1271: what a hit took is put back
-  each frame, `CheckDeath` / `Fell` / a shark's bite do nothing; not god
-  mode, the spot's own health stays); the hit's reaction still plays.
+  (decisions.md). For the whole wait, the 1.5 s before the world stops
+  included, no hit lands on the held runner and he cannot die (T-2513,
+  `DeathModule.HoldUnharmedInLoad`; T-1271: health lost another way is put
+  back, `CheckDeath` / `Fell` / a shark's bite do nothing; not god mode,
+  the spot's own health stays).
   A replay watched meanwhile does not count for that health, and in co-op the
   world does not wait (a replay there shows no recorded enemies and leaves the live
   ones and the panels alone; T-1363).
@@ -542,6 +543,11 @@ concept before changing its feature. Where the code lives:
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
   rebreather, the warm suit; T-1135, T-1141), equipped from their own bag:
+  their whole game from before WATCH is loaded back when it loaded a start
+  (`PracticeRunModule.OwnGame`, T-2511: armour, clothes, weapon pieces, quick
+  slots, world), and the game can't be saved nor the player hurt until it is
+  (`Game/SaveHold`; `DeathModule.HoldUnharmedInLoad`, T-2513: also through every
+  other savestate load and a spot's wait for the first move);
   the inventory is the runner's from WATCH again, item counts set back
   before the hands are filled (author, 2026-12-22, T-1350), and the carried
   logs (the game's own PutDown before the hands are filled, Lift after, one log

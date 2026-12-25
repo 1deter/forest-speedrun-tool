@@ -725,6 +725,36 @@ scenes that loaded, and a removal pass runs only when some came on.
   effect again after the load (`RenewWorn`): the loaded stats have
   `UseRebreather` false, so a kept rebreather was worn without air.
 
+- **Carried logs come down before anything is put on (T-2510).** The game's
+  `Equip` refuses everything but the left hand while logs are carried (IL), so
+  a start with the warm suit on and two logs came back without the suit.
+  `EquipCaptured` puts them down first and lifts them after
+  (`HandPlan.LogsBefore`), only for what the logs refuse (the lighter goes on
+  over them), and what the first log puts away goes on again; with *Logs in the inventory* on nothing is in the
+  arms and they stay. A replay's put-back (`HandsBack`) does the same.
+- **Logs carried now go before the load (T-2512).** `LogControler.OnDeserialized`
+  sets the count to 0 and lifts the saved ones; the models on the shoulder and
+  the carrying pose of before stayed, so a load from two logs to none showed
+  both with none counted, and no axe. They are put down the game's own way
+  (`PutDown`, nothing dropped) right before the load. The pose follows the models by itself.
+- **The bag's room and the late step (T-2510).** 1.5 s of game time after a
+  load the game counts the room anew (`FixMaxAmountBonuses`), over whatever was
+  put back meanwhile: 12 rocks were 10 again. `LoadStep.BagReplaced` marks that
+  step, and the bag is kept through it.
+- **Weapon pieces and armour of before the load go (T-2511).** That late step
+  adds every feather, tooth and glass again and never clears first, so each
+  Quick load laid a set over the last; `Game/WeaponPieces` keeps the newest.
+  The load switches armour pieces on and never off; `Game/ArmourShown`
+  switches off what the loaded state does not wear.
+- **Upgraded weapons no longer grow with each Quick load (T-2511).** The late
+  step adds the saved upgrades to a weapon's damage, speed and six more
+  numbers and never resets them (IL); a Quick load keeps the weapon. Before
+  that step `Game/WeaponNumbers` puts them back to what they are without
+  upgrades (noted per weapon before the game adds its first upgrade) and
+  empties the live counters. As after a Full load, the weapon in the hand
+  works out its swing speed when it is taken out, so it can have the older one
+  until then (I-1530).
+
 - **The animation reset must not lower what the hands hold.**
   `Game/AnimReset` learns its rest (arms state and every bool) whenever the
   arms settle 0.4 s - also with the book open (`bookHeld`) or a blueprint out

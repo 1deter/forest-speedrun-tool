@@ -1,0 +1,23 @@
+round 26, the replay bar and the views: 1 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     3wa  the wheel: one notch out, three more, back in to the closest, one more | want third, third, third or first, first | read ['ThirdPerson', 'ThirdPerson', 'ThirdPerson', 'FirstPerson']
+look     3wb  first person again, his hands back, his head not in the picture | picture wheel-in
+pass     3wc  ESC in the window over a replay: the window before, after, a replay on | want True, False, True | read ['True', 'False', 'True']
+
+round 26 at v0.24.511: 2 pass, 1 look
+open     T-0973: 1a FAIL
+open     T-1130: 1a FAIL
+open     T-0819: 1a FAIL
+closes   T-0820 if the pictures of 2c, 2d are right and 2e is done by hand
+open     T-0971: this round never shows a run saved without inputs: INPUTS grey
+closes   T-1188 if the pictures of 3a, 3b, 3wb are right and 3d is done by hand
+closes   T-1180 if the pictures of 3a, 3b are right and 3d is done by hand
+open     T-1216: this round never shows 0.1 to 2 times the speed, leaving from the end (T-1210.md part 0)
+closes   T-0970 if the pictures of 4b, 4h are right
+open     T-1617: 5i FAIL
+closes   T-2250 if the pictures of 6a, 6c are right and 6d is done by hand
+closes   T-2030 if the pictures of 6a, 6c are right and 6d is done by hand
+closes   T-0903 if the pictures of 3wb are right
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round26-20261225-054754\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round26-20261225-054754\log.txt

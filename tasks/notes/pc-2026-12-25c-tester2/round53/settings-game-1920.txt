@@ -1,0 +1,52 @@
+32 texts at 1920x1080
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 0
+
+nearly in line: 0
+
+beside the mock: 28 texts in both
+  off  +11 across, +0 down: PRACTICE
+  off  +4 across, +2 down: VIEWS
+  off  +14 across, +2 down: 100%
+  off  +28 across, +2 down: SETTINGS
+  off  +157 across, +2 down: UPDATES
+  off  -5 across, +1 down: DEATHS
+  off  -8 across, +1 down: GAME
+  off  -9 across, +1 down: PAINT
+  off  -11 across, +1 down: GENERAL
+  off  +713 across, -186 down: WORLD
+  off  +720 across, -186 down: Fast building
+  off  +712 across, -186 down: Logs in the inventory
+  off  +718 across, -186 down: Killed enemies after a restore
+  off  +715 across, -184 down: RESPAWN
+  off  +720 across, -184 down: STAY DEAD
+  off  +711 across, -186 down: ITEM CAPS
+  off  +722 across, -318 down: + Item
+  off  +4 across, +0 down: BACK
+  size +1.3 px  FOREST OVERLAY
+  size +1.3 px  PRACTICE
+  size +1.3 px  EDIT HUD
+  size +2.6 px  RESPAWN
+  size +2.6 px  STAY DEAD
+  size +2.9 px  ESC
+  only in the mock: V0.24.468
+  only in the mock: 10
+  only in the mock: Sticks
+  only in the mock: 50
+  only in the mock: ×
+  only in the mock: Rocks
+  only in the mock: 30
+  only in the mock: ×
+  only in the mock: Molotovs
+  only in the mock: 20
+  only in the mock: ×
+  only on the page: V0.24.511
+  only on the page: QA
+  only on the page: DEVELOPER
+  only on the page: 5

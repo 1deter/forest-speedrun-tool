@@ -398,7 +398,7 @@ namespace ForestOverlay.Modules
             // the foot: ESC BACK at the left (waits while busy), DEL in the middle on a sent run, the action at the right
             y += FootGap;
             float cy = y + FootH * 0.5f;
-            float kw = MenuRows.Width(Esc, MenuRows.CapSize, false) + 12f, bwd = MenuRows.Width(BackW, 13, false) + 2f;
+            float kw = MenuRows.CapWidth(Esc, MenuRows.CapSize), bwd = MenuRows.Width(BackW, 13, false) + 2f;
             Rect back = new Rect(x, y - 4f, kw + 10f + bwd, FootH + 8f);
             Color bt = busy ? Off : MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
             MenuRows.KeyCap(x, cy, Esc, bt, MenuRows.CapSize);
@@ -417,7 +417,7 @@ namespace ForestOverlay.Modules
             GUIContent act = ask ? DeleteW : _box.Locked || s == SrcBoxState.Sent ? OpenW : s == SrcBoxState.NotSent || s == SrcBoxState.NotDeleted ? TryW
                            : s == SrcBoxState.KeyBad ? SettingsW : _box.OnSrc ? AgainW : SendW;
             bool live = s != SrcBoxState.NoLink && s != SrcBoxState.NotLink;
-            float ew = MenuRows.Width(Enter_, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(act, 13, true) + 2f;
+            float ew = MenuRows.CapWidth(Enter_, MenuRows.CapSize), aw = MenuRows.Width(act, 13, true) + 2f;
             Rect go = new Rect(right - aw - 12f - ew, y - 4f, aw + 12f + ew, FootH + 8f);
             bool hot = live && MenuRows.Hot(go);
             Color at = !live ? Off : hot ? MenuRows.Hover : ask ? MenuRows.Red : MenuRows.White;
@@ -426,7 +426,7 @@ namespace ForestOverlay.Modules
             if (_box.CanDelete)
             {
                 // halfway between the other two, as the mock spaces them
-                float dk = MenuRows.Width(Del, MenuRows.CapSize, false) + 12f, dw = MenuRows.Width(DeleteW, 13, false) + 2f;
+                float dk = MenuRows.CapWidth(Del, MenuRows.CapSize), dw = MenuRows.Width(DeleteW, 13, false) + 2f;
                 float dx = Mathf.Floor((back.xMax + go.x - (dk + 10f + dw)) * 0.5f);
                 Rect del = new Rect(dx, y - 4f, dk + 10f + dw, FootH + 8f);
                 Color dt = MenuRows.Hot(del) ? MenuRows.Hover : MenuRows.White;
@@ -456,7 +456,7 @@ namespace ForestOverlay.Modules
             float right = x + w, cy = y + RowH * 0.5f;
             if (s == SrcBoxState.NoLink)
             {
-                float pw = MenuRows.Width(PasteText, 13, true) + 2f, kw = MenuRows.Width(CtrlV, MenuRows.CapSize, false) + 12f;
+                float pw = MenuRows.Width(PasteText, 13, true) + 2f, kw = MenuRows.CapWidth(CtrlV, MenuRows.CapSize);
                 Rect r = new Rect(right - pw - 9f - kw, y, pw + 9f + kw, RowH);
                 bool hot = MenuRows.Hot(r);
                 MenuRows.KeyCap(r.x, cy, CtrlV, MenuRows.Hint(true, hot), MenuRows.CapSize);
@@ -478,7 +478,7 @@ namespace ForestOverlay.Modules
             else if (!done)
             {
                 // CTRL V beside a pasted link (mock rev 1a): it replaces it; a click on it too, the mouse being free
-                float kw = MenuRows.Width(CtrlV, MenuRows.CapSize, false) + 12f;
+                float kw = MenuRows.CapWidth(CtrlV, MenuRows.CapSize);
                 Rect r = new Rect(lx - 10f - kw, y, kw, RowH);
                 MenuRows.KeyCap(r.x, cy, CtrlV, MenuRows.Hint(true, MenuRows.Hot(r)), MenuRows.CapSize);
                 if (MenuRows.Click(r)) PasteLink();

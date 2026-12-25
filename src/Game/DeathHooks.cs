@@ -92,7 +92,8 @@ namespace ForestOverlay.Game
         public static Action ChainStarted;
         public static Action Forgotten;
 
-        /// Noclip or a replay has the player (the practice file's DeathModule sets it each frame): nothing
+        /// Noclip, a replay, a load or a held start has the player (the practice file's DeathModule sets it each
+        /// frame, and at once as a load begins): nothing
         /// takes health and nothing kills, a fall trigger's Fell and CheckDeath here, the rest in Game/DeathTools.
         public static bool Unharmed;
 

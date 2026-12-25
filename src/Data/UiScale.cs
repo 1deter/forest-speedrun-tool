@@ -107,6 +107,15 @@ namespace ForestOverlay.Data
             return px < 1 ? 1 : px;
         }
 
+        /// The least size whose WindowFontPx is `minPx` or more: a key hint's floor (docs/ux.md check 50,
+        /// never under 11 px), `size` itself where that already holds.
+        public static int AtLeastPx(int size, float k, int minPx)
+        {
+            int s = size;
+            while (WindowFontPx(s, k) < minPx && s < size * 4) s++;
+            return s;
+        }
+
         private static float Clamp(float f)
         {
             return f < MinFactor ? MinFactor : f > MaxFactor ? MaxFactor : f;

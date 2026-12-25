@@ -1,0 +1,15 @@
+32 texts at 1024x768
+
+cut: 0
+
+over each other: 0
+
+a line through it: 0
+
+under 11 px: 4
+  ESC (10.6 px)
+  ITEM CAPS (9.6 px)
+  PLAYER (9.6 px)
+  WORLD (9.6 px)
+
+nearly in line: 0

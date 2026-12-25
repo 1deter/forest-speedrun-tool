@@ -46,6 +46,8 @@ namespace ForestOverlay.Modules
         private readonly BlockFrame _frame = new BlockFrame();
         private BlockScroll _blocks { get { return _frame.S; } }
         private float _off;
+        // how much lower the KEYS column being drawn is than its place (BlockScroll.Shift); its rows are recorded at their place
+        private float _shift;
         private const float BarGap = 16f;
         private const int BarId = 0x5e77;
         private readonly GUIContent[] _pageTitles = new GUIContent[SettingsPages.Titles.Length];
@@ -224,6 +226,7 @@ namespace ForestOverlay.Modules
             _off = _blocks.Offset;
             WinPx.BeginGroup(new Rect(0f, BodyTop, w, _blocks.ClipH));
             bool keys = _page == SettingsPages.Keys;
+            _blocks.LiftLoneRows = keys;   // KEYS draws a moved column (_shift); the frame's pages do not
             if (keys) _blocks.BeginRecord();
             else _frame.Watch(_off, body.height, w, MenuRows.Black);
             float y = -_off;
@@ -386,7 +389,11 @@ namespace ForestOverlay.Modules
             // HOLD TO RESTART OR ABORT closes the left column; with the practice file it sits right under
             // PRACTICE AND RUNS (the keys it guards), so it is on screen without scrolling
             // (tester run 39: under PAINT it fell below the fold at 1080 and 1024).
-            float ly = y;
+            // a column whose top shows only its group's last row is drawn lower, its band above it (BlockScroll.LiftLoneRows)
+            float rx = two ? colW + ColGap : 0f;
+            float sl = _blocks.Shift(0f), sr = two ? _blocks.Shift(rx) : sl;
+            _shift = sl;
+            float ly = y + sl;
             bool held = false;
             for (int i = 0; i < left.Length; i++)
             {
@@ -394,11 +401,13 @@ namespace ForestOverlay.Modules
                 if (_kPractice && left[i] == KeyPage.PracticeRuns) { ly = DrawHoldGroup(0f, ly, colW, map); held = true; }
             }
             if (!held) ly = DrawHoldGroup(0f, ly, colW, map);
-            float rx = two ? colW + ColGap : 0f, ry = two ? y : ly;
+            _shift = sr;
+            float ry = two ? y + sr : ly;
             for (int i = 0; i < right.Length; i++) ry = DrawKeyGroup(rx, ry, colW, right[i], map);
+            _shift = 0f;
             // the hairline of every split frame (T-0963), from the first band's top (the ground above it is DenseGap)
             if (two) MenuRows.ColumnRule(colW, ColGap, y + MenuRows.DenseGap, Mathf.Max(ly, ry));
-            return Mathf.Max(ly, ry);
+            return Mathf.Max(ly - sl, ry - sr);   // where the content ends, not where it was drawn
         }
 
         // A KEYS group's band: one row (DenseGap of ground, then the kit's band; no gap after a
@@ -406,8 +415,8 @@ namespace ForestOverlay.Modules
         // group is in view (T-0775).
         private float DrawBandHead(float x, float y, float w, GUIContent text, int tag, out int band)
         {
-            _blocks.Row(y + _off);
-            band = _blocks.MarkBand(x, w, y + _off, RowH, tag, MenuRows.DenseGap);   // the real gap, so a stuck band paints where it drew (T-0895)
+            _blocks.Row(y + _off - _shift);
+            band = _blocks.MarkBand(x, w, y + _off - _shift, RowH, tag, MenuRows.DenseGap);   // the real gap, so a stuck band paints where it drew (T-0895)
             if (_blocks.Shows(y, RowH)) MenuRows.PaintBand(new Rect(x, y + MenuRows.DenseGap, w, MenuRows.BandH), text, -1, false);
             return y + RowH;
         }
@@ -415,7 +424,7 @@ namespace ForestOverlay.Modules
         // A KEYS row: recorded; false when it is cut by the frame or under a stuck band (not drawn, no click).
         private bool KeyRowShown(float x, float y)
         {
-            _blocks.Row(y + _off);
+            _blocks.Row(y + _off - _shift);
             return _blocks.Shows(y, RowH) && !_blocks.Covered(x, y, RowH);
         }
 
@@ -467,8 +476,10 @@ namespace ForestOverlay.Modules
                 int i = _kOrder[o];
                 if (_kGroup[i] != group) continue;
                 HotkeyMap.Binding b = _kBind[i];
-                if (_showScroll && Ctx.Lit.RevealWaits(b.Id)) { _showTop = y + _off; _showX = x; }
-                if (!KeyRowShown(x, y)) { y += RowH; continue; }
+                if (_showScroll && Ctx.Lit.RevealWaits(b.Id)) { _showTop = y + _off - _shift; _showX = bandX; }
+                // the column's x, not the padded row's: a stuck band is matched by its column (I-1525:
+                // with x + BandPad no row was ever under a band, so a click on it rebound the hidden row)
+                if (!KeyRowShown(bandX, y)) { y += RowH; continue; }
                 MenuRows.RowLine(x, y, w);
                 bool waiting = map.AwaitingRebind == b;
                 bool clash = i < _kClash.Length && _kClash[i];
@@ -511,7 +522,7 @@ namespace ForestOverlay.Modules
                 }
                 y += RowH;
             }
-            _blocks.EndBand(band, y + _off);
+            _blocks.EndBand(band, y + _off - _shift);
             return y;
         }
 
@@ -610,7 +621,7 @@ namespace ForestOverlay.Modules
         {
             HotkeyMap.Binding b = Host.Hotkeys.Find(id);
             if (b == null) return 0f;
-            return MenuRows.Width(b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b), 12, false) + 12f;
+            return MenuRows.CapWidth(b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b), 12);
         }
 
         public float DrawKeyCap(float right, float cy, string id) { return DrawKeyCap(right, cy, id, MenuRows.White); }
@@ -623,7 +634,7 @@ namespace ForestOverlay.Modules
             GUIContent key = b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b);
             // The cap's text at the row's size less one (I-0178; mock T-0712-settings: 12 on a row's 13).
             const int CapSize = 12;
-            float w = MenuRows.Width(key, CapSize, false) + 12f;
+            float w = MenuRows.CapWidth(key, CapSize);
             Rect r = new Rect(right - w, cy - 9f, w, 18f);
             bool hot = MenuRows.Hot(r);
             MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : rest, CapSize);
@@ -645,7 +656,7 @@ namespace ForestOverlay.Modules
             y = DrawBandHead(x, y, w, HoldHead, -1, out band);
             y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, HoldForText, map.HoldSeconds, EditHold, HoldNumbers.HoldSlider, HoldNumbers.HoldStep, "hold length") : y + RowH;
             y = KeyRowShown(x, y) ? DrawNumberRow(x, y, w, MenuRows.Width(HoldAfterText, MenuRows.DenseLabelSize, false) + HoldSliderRoom <= w ? HoldAfterText : HoldAfterShort, map.HoldAfterSeconds, EditAfter, HoldNumbers.AfterSlider, HoldNumbers.AfterStep, "start after") : y + RowH;
-            _blocks.EndBand(band, y + _off);
+            _blocks.EndBand(band, y + _off - _shift);
             return y;
         }
 
@@ -823,7 +834,7 @@ namespace ForestOverlay.Modules
             if (MenuRows.EscWord(x, y + 13f, BackText, 15)) { CloseDelete(); return; }
 
             bool ready = DeletePhrase.Matches(_editText) && _upload != null && _upload.CanDelete;
-            float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, dw = MenuRows.Width(DeleteText, 15, false);
+            float ew = MenuRows.CapWidth(EnterText, MenuRows.CapSize), dw = MenuRows.Width(DeleteText, 15, false);
             Rect del = new Rect(x + iw - ew - 12f - dw - 2f, y, ew + 12f + dw + 2f, 26f);
             bool dh = ready && MenuRows.Hot(del);
             Color dt = !ready ? new Color(1f, 1f, 1f, 0.3f) : dh ? MenuRows.Hover : MenuRows.Red;

@@ -383,7 +383,7 @@ namespace ForestOverlay.Modules
             bool enabled = reason.Length == 0 && !busy && rm.StartBlockedReason.Length == 0;
             bool cap = CategoryList.EnterPlays(reason, rm.AttemptOpen);
             const int Size = 18;
-            float capRoom = cap ? MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f : 0f;
+            float capRoom = cap ? MenuRows.CapWidth(EnterCap, MenuRows.CapSize) + 12f : 0f;
             float room = Mathf.Max(0f, area.width * 0.6f - capRoom);
             if (_footK != WinPx.K || _footRoom != room || !string.Equals(_footFor, text))
             {
@@ -391,7 +391,7 @@ namespace ForestOverlay.Modules
                 if (_footWidth == null) _footWidth = delegate(string t) { _footC.text = t; return MenuRows.Width(_footC, Size, false); };
                 _footC.text = TextCut.Ellipsis(text, room, _footWidth);
                 _footW = MenuRows.Width(_footC, Size, false) + 2f;
-                _footCapW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f;
+                _footCapW = MenuRows.CapWidth(EnterCap, MenuRows.CapSize);
             }
             float cy = area.y + 13f;
             float tw = _footW, cw = cap ? _footCapW + 12f : 0f;
@@ -655,7 +655,7 @@ namespace ForestOverlay.Modules
             if (_escK != WinPx.K)
             {
                 _escK = WinPx.K;
-                _escW = WinPx.CalcSize(St(11, TextAnchor.MiddleCenter, CDim), EscKey).x + 14f;
+                _escW = MenuRows.CapWidth(EscKey, MenuRows.CapSize);   // as EscWord draws it (CapPx)
                 _closeW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), CloseText).x + 4f;
             }
             float ph = 26f + 28f + 20f + 16f;
@@ -755,12 +755,12 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < _warnWhy.Length; i++)
                     _warnH[i] = Mathf.Max(UiText.Height(half - 12f, _warnWhy[i], UiText.Plain), UiText.Height(iw - half, _warnFix[i], _warnFixStyle));
                 _warnBackW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), BackText).x + 4f;
-                _warnPlayW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f + MenuRows.Width(PlayAnywayC, 16, false) + 4f;
+                _warnPlayW = MenuRows.CapWidth(EnterCap, MenuRows.CapSize) + 12f + MenuRows.Width(PlayAnywayC, 16, false) + 4f;
             }
             if (_escK != WinPx.K)
             {
                 _escK = WinPx.K;
-                _escW = WinPx.CalcSize(St(11, TextAnchor.MiddleCenter, CDim), EscKey).x + 14f;
+                _escW = MenuRows.CapWidth(EscKey, MenuRows.CapSize);   // as EscWord draws it (CapPx)
                 _closeW = WinPx.CalcSize(St(16, TextAnchor.MiddleLeft, CWhite), CloseText).x + 4f;
             }
             float ph = 26f + 28f + 20f + 16f;

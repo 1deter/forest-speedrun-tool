@@ -34,4 +34,12 @@ namespace ForestOverlay.Core
         /// (HudSettings.Scale); width 0 when it was not.
         Rect ElementRect { get; }
     }
+
+    /// An element that can be drawn while its own tick is off (the input overlay in a replay with INPUTS
+    /// on) or not drawn while it is on (INPUTS off): where it was really drawn, in the HUD's virtual pixels,
+    /// width 0 when it was not drawn this frame or the last. A replay's world labels keep off it.
+    public interface IHudDrawn
+    {
+        Rect DrawnRect { get; }
+    }
 }

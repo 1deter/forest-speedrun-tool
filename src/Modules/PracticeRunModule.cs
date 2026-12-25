@@ -127,7 +127,11 @@ namespace ForestOverlay.Modules
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
                 _practice.OnRestartStarting += OnRestartDuringReplay;
-                _practice.GoBlocked = delegate { return WatchLoading && !_wallsWait; };   // a Full load's hold is not Busy (I-0615); the walls wait takes a Go (T-1357)
+                _practice.GoBlocked = delegate { return (WatchLoading && !_wallsWait) || GivingBack; };   // a Full load's hold is not Busy (I-0615); the walls wait takes a Go (T-1357)
+                _practice.BackFirst = BackFirst;
+                _practice.StartFailed = StartFailed;
+                SaveHold.Blocked = NoSaveNow;
+                SaveHold.Refused = delegate(string why) { Ctx.Notice.Show(NoticeKind.NotDone, "GAME NOT SAVED", why); };
                 ReplayEnemies.Restoring = OnRestoreDuringReplay;
                 _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
@@ -245,7 +249,7 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Clear(WallsLine);
                 PutBack("runner", PutRunnerBack);
             }
-            try { if (_camOn) EndReplayCamera("the module failed", ReplayEnd.Stay); }
+            try { EndForFailure(); }
             catch (System.Exception e)
             {
                 Ctx.Log.LogWarning("Replay camera: ending it failed: " + e.GetType().Name + ": " + e.Message);

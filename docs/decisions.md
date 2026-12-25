@@ -3694,6 +3694,36 @@ questions; the author answered them on cards on 2026-12-21:
 - **WATCH in a game reloads the spot's start** first, like RESTART, always.
 - **When a replay ends** the runner is put back where they stood before it
   started (not at the spot's start).
+- **The watcher's own game comes back whole** (T-2511, thread's call on the
+  coordinator's order "watching must never cost the player anything",
+  2026-12-25). Loading a start replaces the whole player and the world, and
+  the single put-backs (bag, hands, stats) only covered what someone had
+  thought of. WATCH now captures the game in memory before the start loads,
+  and every way out that loads nothing of its own (ESC, Go, Go to, a
+  restart to a spot without a start, a start that fails) loads it back as a
+  Quick load. The place is back at once, the rest about a second later, then
+  the single put-backs run as before. Rejected: a save of the player alone
+  (the bag's views hang outside the player) and putting armour, clothes and
+  weapon pieces back one by one (the game's methods give pieces away, and the
+  next thing nobody thought of is lost again). A restart that loads its own
+  start, or a loaded savestate, replaces the player on purpose: nothing comes
+  back. Off: `[Runs] ReplayKeepsOwnGame`, config only.
+- **Nothing hurts the player while a load runs, nor while a spot waits for the
+  first move** (T-2513, coordinator, 2026-12-25). Cannibals beside the
+  player hit in the second between ESC and his own game, and between any load
+  and the first-move wait: health was put back, armour was gone for good. A
+  hit there is the tool's doing (the game has no such moment), so it is
+  skipped as in noclip, for every savestate load: RESTART, a loaded state, a
+  Full load, the own game after a replay. Damage counts again within three
+  frames of the load's end or the first move; a load that never ends gives up
+  after 3 minutes at most. Not while a run spot loads the game's own way
+  (`IRunStart`: as the plain game), not in an official run, not with
+  `[Runs] HoldFreezesWorld` off (the wait part), and not by the game's god
+  mode, which would fill the health the state was captured with.
+- **No save during a replay** (T-2511): the game's save is refused while a
+  replay is on and until the own game is back, its load's late step included
+  (`Game/SaveHold`), with a notice. A replay writes nothing to disk itself, so a crash or a closed
+  game leaves the slot as it was last saved.
 - **Cave light:** the spectator chooses. The replay shows the run as the
   runner saw it, and the spectator can add a light while watching. The
   author asked for both; "as recorded" being the default is the
@@ -4448,7 +4478,8 @@ The thread's own calls where the mock left it open, his to change:
   work has a command. A switched-off feature's are gone with it. No hold is
   asked for restart or abort: the line was typed. What does nothing now says
   so ("no run is on"), where the key itself stays silent.
-- `open` also takes a page of Settings or Practice: `open settings keys`.
+- `open` also takes a page of Settings, Practice, 100% or Views: `open settings keys`,
+  `open views world` (T-2558; only the pages the tab shows now).
 - `hud <name> [on | off]` (T-2196) is Edit HUD's ticks: the timer, the finish
   screen, the inputs, each value and item, and an item with no row yet is
   added. Where a value stands and its text stay Edit HUD's.

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-351 prefixes from 1894 log calls.
+353 prefixes from 1919 log calls.
 
 ## `ActionRecorder`
 
@@ -616,7 +616,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
-- info `Deaths: <..> (noclip or a replay), health <..>.`
+- info `Deaths: <..> (noclip, a replay, a load or a held start), health <..>.`
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
@@ -1443,12 +1443,22 @@ Written by LoadingLook.cs; info / warning.
 
 ## `LoadStep`
 
-Meaning: Ending an older load's inventory step when a Quick load starts (T-1047): only written when it could not be hooked.
-Written by LoadStep.cs; warning.
+Meaning: A load's inventory step, 1.5 s after it: an older load's ended by a Quick load (T-1047; written only when it could not be hooked), the bag kept as a replay's end put it back (T-2510), weapon pieces of before the load taken off and the weapons' numbers put back to what they are without upgrades before the load adds the saved ones (T-2511).
+Written by LoadStep.cs, WeaponNumbers.cs; info / warning.
 
+- info `LoadStep: <_numbers>.`
 - warning `LoadStep: <ex.Message>`
+- info `LoadStep: <off> weapon piece(s) of before the load taken off.`
 - warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
 - warning `LoadStep: reading the loaded bag failed: <ex.Message>`
+- warning `LoadStep: the bag not kept through the load's late step - <lost>.`
+- info `LoadStep: the load's late step ran, the bag kept as it was - <note>.`
+- warning `LoadStep: the weapons' numbers: <..>` (x2)
+- warning `LoadStep: the weapons' pieces not found - each Quick load lays them on once more.`
+- warning `LoadStep: the weapons' pieces: <ex.Message>`
+- warning `LoadStep: CraftingCog.ApplyWeaponStatsUpgrades not found - a weapon upgraded in a new game goes by the game's base values.`
+- warning `LoadStep: a weapon's plain numbers not read before its upgrade: <..>`
+- warning `LoadStep: the weapons' plain numbers: <ex.Message>`
 
 ## `Log copies`
 
@@ -2359,7 +2369,7 @@ Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.Buildings
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, RunTimerModule.Actors.cs, SavestateModule.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.OwnGame.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs, RunTimerModule.Actors.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: <note>, the runner back at the door, <..>.`
@@ -2375,6 +2385,14 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: no copy of the player - <why>.`
 - warning `Replay camera: a frame failed: <..>: <e.Message> <e.StackTrace>`
 - info `Replay camera: split row seek to <..> s.`
+- info `Replay camera: not started - cancelled before the start was loaded.`
+- info `Replay camera: not started - cancelled, and keeping your own game took too long.`
+- info `Replay camera: not started - cancelled.`
+- info `Replay camera: not started - the player moves on while the cave came in.`
+- info `Replay camera: playing in the world as it is - <why>.`
+- info `Replay camera: your own game is back, <..> s after the replay.`
+- warning `Replay camera: your own game not kept - <error>; place, bag, hands and stats alone come back.`
+- warning `Replay camera: your own game not loaded back - <error>; place, bag, hands and stats alone.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
@@ -2402,6 +2420,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: not started at the title screen - <why>; load a game first.`
 - info `Replay camera: playing in the world as it is - <why>.`
 - info `Replay camera: put back <..>.`
+- info `Replay camera: put back <..>; their own game next.`
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
@@ -3004,11 +3023,21 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - warning `Runs tab: own runs not read - <why>.`
 - info `Runs tab: own runs of <line>.`
 
+## `SaveHold`
+
+Meaning: No save of the game while a replay is on or the watcher's own game is coming back (T-2511): a refused save with its reason, or the hook not found.
+Written by SaveHold.cs; info / warning.
+
+- warning `SaveHold: <ex.Message>`
+- warning `SaveHold: PlayerStats.JustSave not found - a save made during a replay keeps the replay's start.`
+- info `SaveHold: the game was not saved - <why>.`
+
 ## `Savestate`
 
 Meaning: A savestate's general lines: a failure, a forced unload, ids adopted from another save.
-Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
+Written by ArmourShown.cs, CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 
+- warning `Savestate: armour worn before a Quick load can stay to be seen - <what>.`
 - warning `Savestate: the held map could not be drawn at once: <ex.Message>`
 - info `Savestate: the held map drawn at once (<_cells> cells).`
 - info `<..>` *(declared)*
@@ -3147,6 +3176,13 @@ Meaning: A savestate was captured with a warning about its areas.
 Written by SavestateModule.cs; warning.
 
 - warning `Savestate captured '<p.Name>': <p.AreaWarning>.`
+
+## `Savestate captured in memory`
+
+Meaning: The watcher's own game kept at WATCH, before the replay's start loads (T-2511): time and size; no file is written.
+Written by SavestateModule.cs; info.
+
+- info `Savestate captured in memory, <name>: <r.Message>, snapshots <opts.PreMs> ms, <..>, held <..>.`
 
 ## `Savestate restore`
 
