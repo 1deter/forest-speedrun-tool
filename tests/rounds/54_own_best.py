@@ -1,4 +1,4 @@
-"""Round 54: which saved runs count as a category's own best (T-2545, T-2554, T-2555; v0.24.513), and what is kept of a
+"""Round 54: which saved runs count as a category's own best (T-2545, T-2554 to T-2556; v0.24.513), and what is kept of a
 run left for another game (T-2550). Not in the test plan:
 the parts of that release that decide what a run is. The run file alone, a local website. The runs it reads are made
 here: a copy cut short, one of an older route, one with no route; each faster than a run played can be, so that one
@@ -126,10 +126,17 @@ def played(r):
     """Each category's list row while the timer holds it, and once another one is held."""
     r.restart_game(saved)
     T.clear()
-    for cid in ("zz-older", "zz-good"):
+    run2(r).free(r)
+    r.g.run("newrun zz-cut Normal " + SPAWN, timeout=240)   # held by the timer, no run of it finished (T-2556)
+    r.until("the run of zz-cut", lambda: run2(r).running(r) and not run2(r).covered(r), 240)
+    run2(r).free(r)
+    judge(r, "zz-cut started and given up", {"zz-cut": "NOT READ", "zz-older": "OLDER VERSION", "zz-good": MADE})
+    page_of(r, "zz-cut", "Saved runs not all read: the log names them.")
+    r.g.run("tab close", "wait 0.3")
+    for cid in ("zz-cut", "zz-older", "zz-good"):
         run2(r).free(r)
         t = menus(r).a_run(r, "%s Normal %s" % (cid, SPAWN), 2)
-        T[cid] = t if cid == "zz-older" else min(t, MADE)
+        T[cid] = min(t, MADE) if cid == "zz-good" else t
         judge(r, "%s played in %.3f" % (cid, t), dict(T))
         r.g.run("tab close", "wait 0.3")
     spot_run(r)
@@ -199,6 +206,6 @@ LEFT = {"T-2550": "a reload on death and RESTART RUN in a run, as before (rounds
 
 STEPS = [
     ("1", "runs on disk: one good, one cut short, one of an older route, none", ["T-2545", "T-2554"], from_disk, False),
-    ("2", "each played, then the run spot's; the same bests after a restart", ["T-2554", "T-2555"], played, False),
+    ("2", "each played, then the run spot's; the same bests after a restart", ["T-2554", "T-2555", "T-2556"], played, False),
     ("3", "a run left for a save: ended there, nothing of the other game in its log", ["T-2550"], left_for_a_save, False),
 ]
