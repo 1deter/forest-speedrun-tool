@@ -32,3 +32,30 @@ From none (twice) and from swimming to `e2e-g-log2`: 0 logs, empty hands, still 
 **Step 8, what concerns logs: PASS.** The whole list compared, ESC key, about 4 s after:
 - `e2e-g-own1` (modern axe, rebreather, three bone pieces), WATCH `e2e-g-suit`: no logs left, the modern axe in the hand. Back in 0.51 s. Differences only energy, stamina, fullness, thirst, clock.
 - suit and two own logs, WATCH `e2e-g-arm`: two logs, both models, `logHeld`. Back in 0.48 s. The same differences, and the axe's `damageAmount` 6 -> 5 (I-1530).
+
+## The two FAILs above on v0.24.513 (Dev build of its tag, same files): the same
+
+Swimming, then RESTART to two logs: 0 logs, 2 of 2, the log line without its logs part as here. Full load to `e2e-g-log2`: 0 logs, 1 of 1.
+So both are older than this release, by `T-2116.md`'s rule no stop.
+
+## Three feathers on the cog: 2 or 3 count, on v0.24.513 too
+
+Three feathers and three sap put on the cog, all six used up each time, the counter read right after the craft and with the axe out.
+
+| | counter | damage / speed |
+|---|---|---|
+| candidate, 2 crafts after a RESTART to the plain axe | 3, 3 | 4.8507 / 6.7986 |
+| v0.24.513, 3 crafts, each after a Full load to the plain axe | 3, 2, 2 | 4.8507 / 6.7986 and 4.9001 / 6.6997 |
+
+The pieces on the axe match the counter. So the 2 of the first session is not the candidate's; why it is 2 at times was not looked at.
+
+## RESTART with three cannibals at 4.2 to 5.5 m, four bone pieces, god mode off
+
+The pieces read one line a frame from the moment the RESTART reports done, until the wait has held for over 3 s.
+
+| | from the wait, standing | after about 1.5 s of play among them |
+|---|---|---|
+| candidate | 0 of 4 lose any | 6 of 7: by 0.2 to 0.7 s, worst 0, 0, 12, 40 |
+| v0.24.513 | 0 of 2 | 7 of 7: by 0.13 to 0.6 s, worst 0, 0, 12, 40 |
+
+The start has 40 on each. Health stayed 100. It comes before WAITING FOR THE FIRST MOVE holds the world, equally on both; nothing is lost once it holds.
