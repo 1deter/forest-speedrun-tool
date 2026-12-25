@@ -90,6 +90,19 @@ namespace ForestOverlay.Tests
 
         // forest-ux on T-2559: in one column the lifted step drew what the step before drew (the band over
         // the second last row, the last row under it), so a notch did nothing; the wheel goes past it
+        // I-1525: KEYS asked with the row's x (inside the band's padding): no row was ever under the band,
+        // so a click on a stuck band rebound the key of the row hidden under it
+        [Fact]
+        public void ARowInsideTheBandsPaddingIsCoveredToo()
+        {
+            BlockScroll s = Keys(100f);
+            s.Step(1);
+            Assert.True(s.Covered(0f, 0f, 28f));
+            Assert.True(s.Covered(10f, 0f, 28f));     // the row's x, BandPad in
+            Assert.False(s.Covered(400f, 0f, 28f));   // past the band's width: another column
+            Assert.False(s.Covered(10f, 28f, 28f));
+        }
+
         [Fact]
         public void InOneColumnTheWheelPassesTheLiftedStep()
         {

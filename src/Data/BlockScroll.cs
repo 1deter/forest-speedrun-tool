@@ -431,6 +431,20 @@ namespace ForestOverlay.Data
             return -1;
         }
 
+        // The stuck band whose width holds `x` (a row's x inside its band's padding, I-1525); -1 none.
+        private int StuckOver(float x)
+        {
+            if (!Scrolls) return -1;
+            for (int c = 0; c < _colN; c++)
+            {
+                int s = _colStuck[c];
+                if (s < 0) continue;
+                BandRec b = _bands[s];
+                if (x >= b.X - Eps && x < b.X + b.W - Eps) return s;
+            }
+            return -1;
+        }
+
         /// The columns with a band (each column's stuck band: ColumnStuck).
         public int ColumnCount { get { return Scrolls ? _colN : 0; } }
         public int ColumnStuck(int column) { return _colStuck[column]; }
@@ -460,7 +474,7 @@ namespace ForestOverlay.Data
         /// Whether a row of the column at `x` (view top, height) is under that column's stuck band.
         public bool Covered(float x, float viewTop, float h)
         {
-            int s = Stuck(x);
+            int s = StuckOver(x);
             if (s < 0) return false;
             float by = StuckY(s), bb = by + Cover(s);
             return viewTop < bb - Eps && viewTop + h > by + Eps;

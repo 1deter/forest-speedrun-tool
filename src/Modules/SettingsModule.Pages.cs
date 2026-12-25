@@ -476,8 +476,10 @@ namespace ForestOverlay.Modules
                 int i = _kOrder[o];
                 if (_kGroup[i] != group) continue;
                 HotkeyMap.Binding b = _kBind[i];
-                if (_showScroll && Ctx.Lit.RevealWaits(b.Id)) { _showTop = y + _off - _shift; _showX = x; }
-                if (!KeyRowShown(x, y)) { y += RowH; continue; }
+                if (_showScroll && Ctx.Lit.RevealWaits(b.Id)) { _showTop = y + _off - _shift; _showX = bandX; }
+                // the column's x, not the padded row's: a stuck band is matched by its column (I-1525:
+                // with x + BandPad no row was ever under a band, so a click on it rebound the hidden row)
+                if (!KeyRowShown(bandX, y)) { y += RowH; continue; }
                 MenuRows.RowLine(x, y, w);
                 bool waiting = map.AwaitingRebind == b;
                 bool clash = i < _kClash.Length && _kClash[i];
