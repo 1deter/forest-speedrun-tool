@@ -48,3 +48,20 @@ No task closed. With the ESC at 11 px (or the limit lowered) T-0808, T-1402, T-0
   played again yet.
 
 Then the lock "alone" went to tester-1 for the smoke test of v0.24.513, my game stayed closed until it was free.
+
+### 25: whole, with last session's mends
+
+By eye all right: 1b, 1d, 1h, 3c, 4d, 4g, 4j, 4cb, 5d. 5h and 5i pass now: hits count again after a paused replay, so that was the script.
+Faults of the tool, each now seen in two sessions, the log parts in `round25/`:
+- 1i and 3e: suit and rebreather on, two logs up, WATCH of the start **with** a suit and two logs, then out (3e: out by a
+  restart with a broken start): suit and rebreather are off, the logs are there. Right with the start that has none (1c, 3b).
+  T-1135, T-1141, T-1351, T-1550, T-1357, T-1420.
+- 2c: room for 7 more rocks, WATCH, a Go out of it to a spot with no start state: the most and the count are 10, not 12. T-1354.
+Waiting only for the by-hand lines: T-1360 (4k), T-1102 and T-1100 (5e).
+
+### 26 `--only 1`, 24 `--only 2c`: script faults, mended
+
+- 26's 1a NOT READ: the mat took no crafted axe. Most likely because the slot has one already (not looked up in the game's
+  code). It crafts a bomb now.
+- 24: 2ca, 2cb, 2cc right. 2cd NOT READ: from ENTER to the look at the replay took over two seconds, the cave was in by
+  then. ENTER and the load go in one batch now.

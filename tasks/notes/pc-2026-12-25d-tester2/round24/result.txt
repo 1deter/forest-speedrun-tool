@@ -1,0 +1,22 @@
+round 24, into a replay: 1 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     2ca  WATCH of a cave run from the surface: in a cave | want True | read True
+look     2cb  the cave's walls round the runner, no open sky | picture cave
+pass     2cc  after it: in a cave, metres from where he stood | want False, under 1 | read [False, 0.0]
+NOT READ 2cd  a cave run from the surface | read stopped: the cave was in at once: no wait to load a state in
+
+round 24 at v0.24.511: 2 pass, 1 look, 1 NOT READ
+open     T-1285: step 3 not played
+open     T-1027: step 3 not played
+open     T-1284: step 4 not played
+open     T-1251: step 5 not played
+open     T-1412: step 6 not played
+open     T-1417: step 6 not played
+open     T-1302: 2cd NOT READ
+open     T-0974: step 1 not played, step 1m not played (--alone)
+open     T-0978: step 1 not played, step 1m not played (--alone)
+open     T-1143: step 2 not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round24-20261225-075218\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round24-20261225-075218\log.txt
+still to play, no other game open: python scripts/play-round.py 24 --alone (2, 1m)
