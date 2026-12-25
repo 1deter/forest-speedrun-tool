@@ -10,3 +10,5 @@ Dev build of 10a958dbf (reads v0.24.514), game copy 2, slot 5, none with `--alon
   - T-1441, T-1442 stay open: steps with `--alone`.
 - **21, 1c: all right**, no pictures. T-2192 needs the steps played earlier and `--alone`.
 - **25, 2: all right.** T-1354 stays open: a real pouch over a save and a load is by hand.
+- **20, 1d again: all right** with the mended step. T-1441 stays open: the 1024x768 hints and `--alone`.
+- **36, first play: says nothing, script fault.** The run of each step was over before the first building came: the spots' end box (x 638, 60 m wide) reached the plot at (636, -711), so every list was taken after the finish (its time 0.0) and the replay rightly holds none of it. The runs began at 1.5 s and ended at 1.9 s. Rounds 33, 37, 38, 39 use plots near it too. Mended in `side_by_side.film`: its spots end in a box 6 m wide.

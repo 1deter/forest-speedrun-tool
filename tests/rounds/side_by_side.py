@@ -123,9 +123,9 @@ def film(r, sid, acts, state=None, day=30, more=(), at=None, armed=None):
     place = at or (f.X, y, f.Z)
     if not x.files(r).in_list(r, sid):
         if state is None:
-            e2e.segments(r.context(), f.spot(sid, place[0], place[1] + 0.1, place[2]))
+            e2e.segments(r.context(), x.clock(r).ends(f.spot(sid, place[0], place[1] + 0.1, place[2])))
         else:
-            x.clock(r).make_state(r, sid, place, **state)
+            x.clock(r).make_state(r, sid, place, narrow=True, **state)
     mark, out = r.mark(), {"at": {}, "traces": {}, "place": place}
     had = len(x.files(r).runs(sid))
     g.run("release all", "tab close", "select " + sid, "restart " + sid, timeout=300)
