@@ -278,6 +278,7 @@ def one_frame(r):
     shown = lambda: g.get(e2e.PLUGIN, g.mod("mainwindow") + ".PanelOpen") == "True" and g.get(e2e.PLUGIN, g.mod("collectibles") + ".TabShowing") == "True"
     mark = r.mark()
     for _ in range(3):
+        g.run("tab close", "wait 0.5")   # opened over a pause of the game, it closes as that pause goes with the load; opened at the title it stays
         e2e.to_title(r.context())
         g.run("tab 100", "wait 0.5", errors_ok=True)
         before = shown()

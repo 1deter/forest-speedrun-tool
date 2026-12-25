@@ -716,13 +716,15 @@ class MenuGame(StandIn):
 
 class RunGame(MenuGame):
     """An official run as round 2 plays it. `wrong`: "list" (100% list one behind), "slow" (a reading of 3 ms), "tap" (a late tap
-    restarts), "turn" (the mouse turns the camera under the cover), "mark" (no pause in the replay)."""
+    restarts), "turn" (the mouse turns the camera under the cover), "mark" (no pause in the replay),
+    "hands" (the run never recorded the rock)."""
 
     def __init__(self, root, *wrong):
         super().__init__(root, *wrong)
         self.round = P.find_round(2)
         self.cat, self.number, self.under, self.view, self.found = "zz-two", 0, 0, [10.0, 90.0], 1
         self.quick, self.mat, self.combining, self.hand, self.said, self.loads = [80, 0, 0, 0], [], "0", "80", "", 0
+        self.hand_log = [(0.0, "80")]   # what the run records of them
         self.files, self.cam_on = [], False
         self.CATS, self.marks = list(self.round.SITE), {}
         self.values.update({"practicerun _replayInputsCfg.Value": "True", "practicerun _replayActionsCfg.Value": "False", "practicerun _barAutoHideCfg.Value": "True",
@@ -759,6 +761,8 @@ class RunGame(MenuGame):
             if w[1] == "Esc" and not self.menu:
                 self.marks.setdefault("PAUSE MENU OPENED", self.elapsed)
             self.hand = str(self.quick[1]) if w[1] == "ItemSlot2" else self.hand
+            if w[1] == "ItemSlot2" and "hands" not in self.wrong:
+                self.hand_log.append((self.elapsed + 0.9, self.hand))
         if c == "set" and "Slot" in w[2:3]:
             return []
         if c == "set" and w[1] == "#-32":
@@ -781,6 +785,12 @@ class RunGame(MenuGame):
         if m:
             what = sorted(self.marks)[int(m.group(1))]
             return '"%s"' % what if m.group(2) == "Upper" else str(self.marks[what])
+        m = re.match(r"practicerun _watchRun\.Anim\.HeldChanges(?:\.Count|\[(\d+)\]\.(\S+))$", key)
+        if m:
+            if m.group(1) is None:
+                return str(len(self.hand_log))
+            at, item = self.hand_log[int(m.group(1))]
+            return {"T": "%.3f" % at, "Ids.Length": "2", "Ids[0]": item, "Ids[1]": "-1"}[m.group(2)]
         more = {"runstab _nav.OnList": str(self.on_list), "camera Transform.eulerAngles": "(%.1f, %.1f, 0.0)" % tuple(self.view), "runmode Ctx.Run.Attempt": str(self.number),
                 "runmode Ctx.RunStart.GameLoadingShown": "False", "runmode _codeSub.text": '"F7 STARTS A NEW RUN"', "runtimer Status": '"%s"' % self.said,
                 "runtimer Run.Recorder.Elapsed": "%.3f" % self.elapsed, "#-31 QuickSelectCombine._isCraft": "True", "#-32 QuickSelectCombine._isCraft": "False",
@@ -1323,8 +1333,31 @@ class Runs(Menus):
         game, text, code = self.play(args=["--alone"])
         self.assertEqual(code, 0, text)
 
+    def test_a_load_gets_the_steps_cheats_again(self):
+        ran = []
+
+        class G:
+            def get(self, *a):
+                return "False"
+
+            def run(self, *lines, **k):
+                ran.append(lines)
+                return []
+        r = P.Round(G(), None, None, lambda t: None, 9)
+        t = r.context()
+        t.after_load()
+        self.assertEqual(ran, [])
+        r.cheats(GodMode=True, NoEnemies=True)
+        del ran[:]
+        t.after_load()
+        self.assertEqual(ran, [("set static:Cheats GodMode true", "set static:Cheats NoEnemies true")])
+        r.unwind()
+        del ran[:]
+        t.after_load()
+        self.assertEqual(ran, [])
+
     def test_round_2_sees_what_is_wrong(self):
-        for wrong, step, args in (("list", "2d", ["2"]), ("slow", "6c", ["3", "6"]), ("mark", "7b", ["2", "3", "6", "7"]),
+        for wrong, step, args in (("list", "2d", ["2"]), ("slow", "6c", ["3", "6"]), ("mark", "7b", ["2", "3", "6", "7"]), ("hands", "7c", ["2", "3", "6", "7"]),
                                   ("turn", "1ma", ["1m", "--alone"]), ("tap", "4b", ["4", "--alone"])):
             failed, text = self.failing(wrong, args=["--only"] + args)
             self.assertIn(step, failed, wrong + "\n" + text)

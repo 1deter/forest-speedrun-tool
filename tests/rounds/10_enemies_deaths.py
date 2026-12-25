@@ -158,9 +158,9 @@ def settled(r, mark):
 
 
 def paths(r):
-    """T-1388, and T-1277's line at a title load, a cave's way out and a Full load."""
+    """T-1388, and T-1277's line at a title load, a cave's way out and a Full load. With enemies, as it passed on 2026-12-25."""
     f, c, g = first(r), clock(r), r.g
-    r.cheats(GodMode=True, NoEnemies=True)
+    r.cheats(GodMode=True, NoEnemies=False)
     setups = lambda mark: r.said(mark).count("SetupHold: a family setup went through")
     a_few = lambda v: 1 <= v <= 5
     none_or_few = lambda v: 0 <= v <= 5   # a load that puts captured enemies back runs the setup itself, without the line
@@ -169,7 +169,6 @@ def paths(r):
     e2e.load_slot(r.context(), e2e.SLOT)
     g.run("wait 5")
     r.read("a title load: family setup lines", "1 to 5", setups(mark), a_few)
-    g.run("set static:Cheats GodMode true")
     y = c.on_place(r)
     c.make_state(r, "e2e-r10-load", (f.X, y, f.Z), start="manual")
     house, at = raise_building(r), here(r)
@@ -179,7 +178,7 @@ def paths(r):
         r.stop("a building removed with no load after it queued no path update there, so the check below would show nothing")
     house = raise_building(r)
     with kept_lines(r, "paths-lines") as note:
-        note("enemies: Cheats.NoEnemies %s, set by the bridge before this step's title load, not again after it" % g.get("static:Cheats", "NoEnemies"))
+        note("enemies: Cheats.NoEnemies %s" % g.get("static:Cheats", "NoEnemies"))
         mark = r.mark()
         note("a building removed, 1 s later the Full load")
         g.run("destroy " + house, "wait 1", "restore e2e-r10-load-src load", "wait 5", timeout=300)

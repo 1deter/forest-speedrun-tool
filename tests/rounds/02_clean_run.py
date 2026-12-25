@@ -360,8 +360,18 @@ def watch(r):
     r.read("ACTIONS: the crafted axe's time (%s)" % ", ".join("%.1f %s" % x for x in marks), "%.1f" % T["craft"], crafts[0] if crafts else None,
            lambda v: abs(v - T["craft"]) < 1.5)
     r.read("ACTIONS: the pause's time", "%.1f" % T["pause"], pauses[0] if pauses else None, lambda v: abs(v - T["pause"]) < 1.5)
+    hand = "_watchRun.Anim.HeldChanges"
+    held = []   # what the run itself holds of the hands: (from, item ids)
+    for i in range(int(g.get(e2e.PLUGIN, "%s.%s.Count" % (m, hand)))):
+        one = "%s.%s[%d]." % (m, hand, i)
+        n = int(g.get(e2e.PLUGIN, one + "Ids.Length"))
+        held.append((float(g.get(e2e.PLUGIN, one + "T")), [g.get(e2e.PLUGIN, "%sIds[%d]" % (one, j)) for j in range(n)]))
+    rock = next((t for t, ids in held if t > T["slot"] - 0.2 and str(ROCK) in ids), None)
+    print("the hands as recorded:", held)
+    r.read("the run's record of the hands: the rock from", "within 2.5 s after key 2 at %.1f" % T["slot"], rock if rock is not None else "never", lambda v: v != "never" and v - T["slot"] < 2.5)
+    in_hand = max(1.0, (rock or 0) - T["slot"] + 0.6)   # the axe is put away first; the hand is read again as soon as the rock is there
     for name, late, what in (("walk", 0.8, "the forward key lit"), ("jump", 0.1, "the jump key lit"), ("swing", 0.1, "the mouse button lit, the axe swung"),
-                             ("slot", 1.0, "the rock in the hand, by key 2"), ("pause", 1.0, "PAUSED or its mark"), ("craft", 1.0, "the crafted axe listed")):
+                             ("slot", in_hand, "the rock in the hand, by key 2"), ("pause", 1.0, "PAUSED or its mark"), ("craft", 1.0, "the crafted axe listed")):
         go(max(0.0, T[name] + late - 0.4), 0.4)
         r.look("the replay at %.1f s (%s): %s" % (T[name] + late, name, what), r.shot("replay-" + name))
     if "taken" in T:

@@ -57,7 +57,6 @@ def again(r):
     """The title and the save once more: the marks of this world are gone."""
     e2e.to_title(r.context())
     e2e.load_slot(r.context(), e2e.SLOT)
-    r.g.run("set static:Cheats GodMode true", "set static:Cheats NoEnemies true")
 
 
 def plants(r):
@@ -184,13 +183,16 @@ def climb(r):
               "press Take 5", "wait 0.4")
         if climbing(r):
             return
-    r.stop("no climb began on the rock at %s" % (ROCK,))
+    r.stop("no climb began on the rock at %s: in the hand %s, climbing axes owned %s, the game's view %s" % (
+        ROCK, g.get(ME, "Inventory.RightHand._itemId"), "".join(g.run("call %s Inventory.AmountOf %d true" % (ME, CLIMB_AXE), errors_ok=True)[0].lines).split(" ")[-1],
+        g.get(ME, "Inventory.CurrentView")))
 
 
 def stagger(r):
     c, g, f = clock(r), r.g, r.load("08_first_move")
     r.cheats(GodMode=True, NoEnemies=True)
-    again(r)   # after the cave of step 2 the climbing axe did not come to the hand
+    r.restart_game()   # after step 2 the climbing axe did not come to the hand, through a title load too; in a new start it does
+    e2e.load_slot(r.context(), e2e.SLOT)
     y = c.on_place(r)
     c.make_state(r, "e2e-r9-stand", (f.X, y, f.Z), start="manual")
 
