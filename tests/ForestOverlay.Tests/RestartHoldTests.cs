@@ -187,6 +187,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void NothingHurtsAHeldRunnerUntilTheWorldStands()
+        {
+            Assert.True(RestartHold.KeepsHarmOff(true, false));
+            Assert.False(RestartHold.KeepsHarmOff(true, true));     // nothing moves: the hold lapses before he does
+            Assert.False(RestartHold.KeepsHarmOff(false, false));   // the frame the hold ends
+        }
+
+        [Fact]
         public void AHeldRunnerKeepsTheHealthTheRestoreGaveHim()
         {
             float kept = -1f;

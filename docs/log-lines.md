@@ -616,7 +616,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
-- info `Deaths: <..> (noclip or a replay), health <..>.`
+- info `Deaths: <..> (noclip, a replay, a load or a held start), health <..>.`
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`

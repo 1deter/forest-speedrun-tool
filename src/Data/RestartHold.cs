@@ -96,6 +96,10 @@ namespace ForestOverlay.Data
             return scale == 1f ? World.Stop : World.Leave;
         }
 
+        /// Nothing may hurt a held player until the world stands (T-2513): enemies the restore placed
+        /// beside him attack in that time. Not in the frame the hold ends, nor once nothing moves.
+        public static bool KeepsHarmOff(bool holding, bool worldStill) { return holding && !worldStill; }
+
         /// What he reads now is not his own: a replay plays over the wait and the game heals him
         /// meanwhile (T-1363), or a restore has yet to set it.
         public static bool HealthNotHis(bool watching, bool restoring) { return watching || restoring; }

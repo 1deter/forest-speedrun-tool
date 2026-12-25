@@ -88,6 +88,7 @@ namespace ForestOverlay.Modules
         {
             if (PlayerRef.AtTitleScreen) _ownLast = null;   // another slot can be continued from there
             if (KeepingOwn) HoldUnharmed();   // what a hit takes besides health would be kept as theirs
+            else if (WatchOnItsWay || GivingBack) HoldUnharmedInLoad();   // cancelled or not, until their own game is back (T-2513)
             if (_captureNext == null) return;
             if (_watchPending && WatchLoading && !_watchCancelled && LoadStep.StepRunning) return;
             Action next = _captureNext;
@@ -99,11 +100,13 @@ namespace ForestOverlay.Modules
         {
             if (seq != _watchSeq || !_watchPending) return;
             if (_watchCancelled) { CancelledBeforeStart(); return; }
+            if (TooLate()) return;
             _capturing = true;
             _savestates.CaptureOwn("the watcher's own game", delegate(SavestateFile f, string error)
             {
                 _capturing = false;
                 if (seq != _watchSeq || !_watchPending) return;   // a Go since
+                if (TooLate()) return;
                 _own = f;
                 if (f == null && !_watchCancelled)
                 {
@@ -113,6 +116,20 @@ namespace ForestOverlay.Modules
                 if (_watchCancelled) { CancelledBeforeStart(); return; }
                 LoadStartFor(seq, take, spot, logName);
             });
+        }
+
+        /// WATCH's time ran out before the start's load began: the player is free since, so no start is
+        /// loaded over them and they stay where they are (I-1267).
+        private bool TooLate()
+        {
+            if (WatchLoading) return false;
+            _watchPending = false;
+            _watchCancelled = false;
+            _placeKept = false;
+            _own = null;
+            _statsBefore.Forget();
+            CamRefused("Keeping your own game took too long.", "keeping your own game took too long");
+            return true;
         }
 
         private void CancelledBeforeStart()

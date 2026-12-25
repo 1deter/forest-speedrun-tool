@@ -49,12 +49,22 @@ namespace ForestOverlay.Modules
         private bool _godModeOurs;
         private bool _extrasMarked;
 
-        // Noclip and the replay camera keep the runner from harm, whatever the setting says (Data/FrameHold).
+        // Noclip, the replay camera, a load and a held start keep the runner from harm, whatever the setting says (Data/FrameHold).
         private FrameHold _unharmedHold;
         private bool _wasHeld;
 
         /// Called every frame of a flight (DebugViewModule) and of a replay (PracticeRunModule, T-1100).
         public void HoldUnharmed() { _unharmedHold.Ask(Time.frameCount); }
+
+        /// The same while a load runs and until the world stands for the first move (T-2513): from this
+        /// very moment, since a load's own frame runs physics steps before the next tick. Not where the
+        /// game's god mode would have to do it: that puts the health the load gives to 100.
+        public void HoldUnharmedInLoad()
+        {
+            if (!DeathTools.Shields || Ctx.Run.Active) return;
+            HoldUnharmed();
+            if (!_dead) DeathHooks.Unharmed = true;   // Tick takes it off again
+        }
 
         private PracticeModule _practice;
         private PracticeRunModule _runs;
@@ -122,6 +132,15 @@ namespace ForestOverlay.Modules
         private void LogSwitch(string what, bool on)
         {
             Ctx.Log.LogInfo("Settings: " + what + " " + (on ? "on" : "off") + " (GAME).");
+        }
+
+        private bool _dead;
+
+        /// Damage comes back on: no Tick would take the hold off again.
+        public override void Failed()
+        {
+            _dead = true;
+            DeathHooks.Unharmed = false;
         }
 
         public override void Shutdown()
@@ -227,7 +246,7 @@ namespace ForestOverlay.Modules
             if (held != _wasHeld)
             {
                 _wasHeld = held;
-                Ctx.Log.LogInfo("Deaths: " + (held ? "no damage" : "damage back on") + " (noclip or a replay), health " + DeathTools.HealthNow().ToString("0") + ".");
+                Ctx.Log.LogInfo("Deaths: " + (held ? "no damage" : "damage back on") + " (noclip, a replay, a load or a held start), health " + DeathTools.HealthNow().ToString("0") + ".");
             }
             bool forHold = held && !godMode && !DeathTools.Shields;
             godMode |= forHold;

@@ -108,6 +108,18 @@ namespace ForestOverlay.Modules
         {
             if (!goingOn) RestoresBegun++;
             ReplayEnemies.StateRestored();   // a replay ends, and its hold on the enemies, before the restore rebuilds them
+            HoldUnharmed();
+        }
+
+        private DeathModule _deaths;
+
+        /// Nothing hurts the player while a load is on its way (T-2513): what an enemy takes once the state is
+        /// in, armour above all, is taken from the state itself. Every frame of it; each way a load can hang
+        /// has its own limit (LoadTimingTimeout, HoldUntilLoaded), and it lapses by itself after the last ask.
+        private void HoldUnharmed()
+        {
+            if (_deaths == null) _deaths = Host.Find<DeathModule>();
+            if (_deaths != null) _deaths.HoldUnharmedInLoad();
         }
 
         private int _handsSeq;   // a newer put-back, or a restart that equips its own
@@ -328,6 +340,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RanClock.Tick();
+            if (Busy && !Capturing) HoldUnharmed();
             // The restore that ended a death takes frames, the player still where he died (under
             // water, a shark beside him): no new one starts before it is through (T-1606).
             if (_deathEnded)
