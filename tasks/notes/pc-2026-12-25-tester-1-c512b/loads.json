@@ -1,0 +1,513 @@
+{
+ "loads": [
+  {
+   "load": 1,
+   "seconds": 6.54,
+   "stop": 1.729,
+   "sampled": 1.8,
+   "step": 0.17,
+   "heap": [
+    473
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.5 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "1",
+     "False"
+    ],
+    [
+     0.06,
+     "2",
+     "False"
+    ],
+    [
+     0.76,
+     "9",
+     "False"
+    ],
+    [
+     1.25,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 350 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1235 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 754 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 338 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 484 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.20 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 199 ms/1f, Astar on 248 ms/1f, lists 506 ms/2f, step 3 60 ms/1f, step 3 frame 9 ms/1f, 0.5 s wait 528 ms/1f, 0.6 s wait 652 ms/1f",
+    "[Info   :ForestOverlay] Load 2 finished: Mono heap 473 MB (garbage included).",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.5 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  },
+  {
+   "load": 2,
+   "seconds": 6.47,
+   "stop": 1.624,
+   "sampled": 1.7,
+   "step": 0.04,
+   "heap": [
+    480
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.3 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "1",
+     "False"
+    ],
+    [
+     0.03,
+     "2",
+     "False"
+    ],
+    [
+     0.8,
+     "9",
+     "False"
+    ],
+    [
+     1.28,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 309 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1172 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 778 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 325 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 201 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 474 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.09 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 185 ms/1f, Astar on 247 ms/1f, lists 494 ms/2f, step 3 62 ms/1f, step 3 frame 9 ms/1f, 0.5 s wait 521 ms/1f, 0.6 s wait 576 ms/1f",
+    "[Info   :ForestOverlay] Load 3 finished: Mono heap 480 MB (garbage included).",
+    "[Info   :ForestOverlay] Load timing: hitch 271 ms",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.3 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  },
+  {
+   "load": 3,
+   "seconds": 6.43,
+   "stop": 1.623,
+   "sampled": 1.6,
+   "step": 0.04,
+   "heap": [
+    466
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.3 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "2",
+     "False"
+    ],
+    [
+     0.78,
+     "9",
+     "False"
+    ],
+    [
+     1.27,
+     "9",
+     "True"
+    ],
+    [
+     1.3,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 316 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1116 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 814 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 320 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 465 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.08 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 177 ms/1f, Astar on 246 ms/1f, lists 485 ms/2f, step 3 63 ms/1f, step 3 frame 9 ms/1f, 0.5 s wait 538 ms/1f, 0.6 s wait 567 ms/1f",
+    "[Info   :ForestOverlay] Load 4 finished: Mono heap 466 MB (garbage included).",
+    "[Info   :ForestOverlay] Load timing: hitch 292 ms",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.3 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  },
+  {
+   "load": 4,
+   "seconds": 6.33,
+   "stop": 1.739,
+   "sampled": 1.8,
+   "step": 0.17,
+   "heap": [
+    468
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "0",
+     "True"
+    ],
+    [
+     0.29,
+     "0",
+     "False"
+    ],
+    [
+     0.78,
+     "9",
+     "False"
+    ],
+    [
+     1.27,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 354 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1165 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 777 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 321 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 469 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.10 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 178 ms/1f, Astar on 245 ms/1f, lists 491 ms/2f, step 3 59 ms/1f, step 3 frame 13 ms/1f, 0.5 s wait 543 ms/1f, 0.6 s wait 569 ms/1f",
+    "[Info   :ForestOverlay] Load 5 finished: Mono heap 468 MB (garbage included).",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  },
+  {
+   "load": 5,
+   "seconds": 6.37,
+   "stop": 1.737,
+   "sampled": 1.8,
+   "step": 0.17,
+   "heap": [
+    480
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "1",
+     "False"
+    ],
+    [
+     0.15,
+     "2",
+     "False"
+    ],
+    [
+     0.8,
+     "9",
+     "False"
+    ],
+    [
+     1.29,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 342 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1132 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 826 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 343 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 201 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 468 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.13 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 196 ms/1f, Astar on 247 ms/1f, lists 489 ms/2f, step 3 60 ms/1f, step 3 frame 8 ms/1f, 0.5 s wait 582 ms/1f, 0.6 s wait 549 ms/1f",
+    "[Info   :ForestOverlay] Load 6 finished: Mono heap 480 MB (garbage included).",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  },
+  {
+   "load": 6,
+   "seconds": 6.32,
+   "stop": 1.734,
+   "sampled": 1.8,
+   "step": 0.19,
+   "heap": [
+    468
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "0",
+     "True"
+    ],
+    [
+     0.29,
+     "0",
+     "False"
+    ],
+    [
+     0.79,
+     "9",
+     "False"
+    ],
+    [
+     1.26,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 325 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1169 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 789 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 332 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 200 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 472 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 207 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.12 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 183 ms/1f, Astar on 248 ms/1f, lists 493 ms/2f, step 3 62 ms/1f, step 3 frame 9 ms/1f, 0.5 s wait 554 ms/1f, 0.6 s wait 568 ms/1f",
+    "[Info   :ForestOverlay] Load 7 finished: Mono heap 468 MB (garbage included).",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  },
+  {
+   "load": 7,
+   "seconds": 6.4,
+   "stop": 1.738,
+   "sampled": 1.8,
+   "step": 0.19,
+   "heap": [
+    481
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "0",
+     "True"
+    ],
+    [
+     0.29,
+     "0",
+     "False"
+    ],
+    [
+     0.81,
+     "9",
+     "False"
+    ],
+    [
+     1.27,
+     "9",
+     "True"
+    ],
+    [
+     1.45,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 334 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1216 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 793 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 342 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 200 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 472 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.12 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 183 ms/1f, Astar on 246 ms/1f, lists 493 ms/2f, step 3 61 ms/1f, step 3 frame 10 ms/1f, 0.5 s wait 551 ms/1f, 0.6 s wait 572 ms/1f",
+    "[Info   :ForestOverlay] Load 8 finished: Mono heap 481 MB (garbage included).",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  },
+  {
+   "load": 8,
+   "seconds": 6.37,
+   "stop": 1.713,
+   "sampled": 1.8,
+   "step": 0.19,
+   "heap": [
+    469
+   ],
+   "line": "Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+   "hands": [
+    "80",
+    "48"
+   ],
+   "worn": [
+    "1",
+    "1",
+    "4 0 80 1 48 2 199 3 299"
+   ],
+   "flame": [
+    [
+     0.0,
+     "0",
+     "True"
+    ],
+    [
+     0.29,
+     "0",
+     "False"
+    ],
+    [
+     0.78,
+     "9",
+     "False"
+    ],
+    [
+     1.41,
+     "0",
+     "True"
+    ]
+   ],
+   "log": [
+    "[Info   :ForestOverlay] Load timing: hitch 334 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded",
+    "[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded",
+    "[Info   :ForestOverlay] Load timing: hitch 1216 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 803 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 336 ms",
+    "[Info   :ForestOverlay] Load timing: hitch 477 ms",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)",
+    "[Info   :ForestOverlay] Load timing: game timer 'Activation': 2.07 s",
+    "[Info   :ForestOverlay] Load timing: activation steps: step 0 180 ms/1f, Astar on 244 ms/1f, lists 499 ms/2f, step 3 7 ms/1f, step 3 frame 43 ms/1f, 0.5 s wait 525 ms/1f, 0.6 s wait 570 ms/1f",
+    "[Info   :ForestOverlay] Load 9 finished: Mono heap 469 MB (garbage included).",
+    "[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, Lighter, SnowShoes (worn), Warmsuit (worn) - the hands came up 0.4 s later.",
+    "[Info   :ForestOverlay] Run 'e2e-9-lit': the world waits with you (time scale 0) until your first input."
+   ]
+  }
+ ],
+ "gc": {
+  "after 2": [
+   449,
+   449
+  ]
+ },
+ "sparks": "get static:TheForest.Utils.LocalPlayer Inventory.DefaultLight._sparks",
+ "flame": "get static:TheForest.Utils.LocalPlayer Inventory.DefaultLight._lighterFlame.activeSelf",
+ "slot": "s/user/AppData/LocalLow/SKS/TheForest/0/SinglePlayer/Slot1/\""
+}
