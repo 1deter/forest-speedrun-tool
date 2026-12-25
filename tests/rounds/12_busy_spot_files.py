@@ -295,7 +295,8 @@ def not_moved(r):
     start = e2e.CONFIG / "savestates" / "segments" / (sid + ".fosave")
     g.run("tp 640 %.2f %.2f 90" % (y + 0.2, f.Z), "wait 1.5")
     with x.read_only(start):
-        g.run('call %s "@%s" null' % (x.practice(r, "CaptureStartNow"), x.practice(r, "_selected").replace(" ", "::", 1)), "wait 6", timeout=100)
+        g.run('call %s "@%s" null' % (x.practice(r, "CaptureStartNow"), x.practice(r, "_selected").replace(" ", "::", 1)), "wait 1", timeout=100)
+        r.until("the answer to SAVE HERE", lambda: said() not in ("", "null"), 40)
         r.read("SAVE HERE with the start's file read-only: what the page says, the spot's place", "Not saved: ..., as before", [said()[:10], spawn() == was], lambda v: v == ["Not saved:", True])
     e2e.to_title(r.context())
     g.run("select " + sid, "wait 0.5", 'call %s "@%s"' % (x.practice(r, "CaptureStartState"), x.practice(r, "_selected").replace(" ", "::", 1)), "wait 1")

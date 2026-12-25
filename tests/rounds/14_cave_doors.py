@@ -281,6 +281,8 @@ def one_frame(r):
         g.run("tab close", "wait 0.5")   # opened over a pause of the game, it closes as that pause goes with the load; opened at the title it stays
         e2e.to_title(r.context())
         g.run("tab 100", "wait 0.5", errors_ok=True)
+        back = "call %s %s._pauseEntry._back." % (e2e.PLUGIN, g.mod("mainwindow"))
+        g.run(back + "TakePausedByUs", back + "Closed")   # the last game's player may still answer at the title: no pause of it may take the window along
         before = shown()
         e2e.load_slot(r.context(), e2e.SLOT)
         if not before or not shown():
