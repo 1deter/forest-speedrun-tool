@@ -151,7 +151,8 @@ def hunt(r):
     e2e.to_title(r.context())
     # F7 while a death's reload loads (T-1392, T-1560), by the key's own method
     e2e.load_slot(r.context(), e2e.SLOT)
-    g.run("wait 2")
+    r.cheats(GodMode=False, NoEnemies=True)
+    g.run("wait 6")
     mark, n = r.mark(), run2(r).attempt(r)
     g.run(KILL)
     r.until("the reload of the death", lambda: g.get(e2e.PLUGIN, g.mod("deaths") + ".ReloadPending") == "True", 15)
@@ -216,7 +217,7 @@ def deaths_practice(r):
 
     def die(answer):
         r.set("deaths", "_choiceCfg.Value", answer)
-        g.run("select " + SPOT, "tp %.1f %.1f %.1f" % away, "wait 2.5", *shared(r).HEAL)
+        g.run("restart " + SPOT, "wait 1.5", "tp %.1f %.1f %.1f" % away, "wait 2.5", *shared(r).HEAL)
         mark = r.mark()
         g.run(KILL, "wait 1")
         return mark
@@ -233,6 +234,7 @@ def deaths_practice(r):
            lambda v: v[0] and v[1] > 0 and v[2])
     die("GameDeath")
     r.until("the game's own death: its end at the title, or up again in a cave", lambda: g.status().get("scene") == "TitleScene" or g.get("static:TheForest.Utils.LocalPlayer", "IsInCaves") == "True", 60)
+    g.run("wait 8")   # out of the black between the two
     r.look("On death = Default: the game's own death (the first one: up again in a cave; else the title)", r.shot("death-default"))
     e2e.to_title(r.context())
 
@@ -245,7 +247,7 @@ def rope(r):
     if not e2e.in_game(g):
         e2e.load_slot(r.context(), e2e.SLOT)
     r.cheats(NoEnemies=True)
-    g.run("tab close", "tp %.1f %.1f %.1f %d" % ROPE_FOOT, "wait 2", "axis Vertical 1 0.4", "wait 0.6", "press Take 5", "wait 2.5")
+    g.run("tab close", "tp %.1f %.1f %.1f %d" % ROPE_FOOT, "wait 6", "axis Vertical 1 0.4", "wait 0.6", "press Take 5", "wait 2.5")
     if g.get(*ON_ROPE.split(" ")) != "True":
         r.stop("the rope at %s was not taken" % (ROPE_FOOT[:3],))
     g.run("axis Vertical 1 2", "wait 2.5")
