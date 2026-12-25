@@ -2372,7 +2372,7 @@ Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.Buildings
 - warning `Replay buildings: getting ready to read one failed, <failed>`
 - info `Replay buildings: ready to read one in <..> ms.`
 - info `Replay buildings: <things> of the run's <_things.Length> building(s) with <_shown.Length> mesh(es) made in <..> ms, <_own.Count> that stand here are not drawn meanwhile.`
-- warning `Replay buildings: not shown, not in this game: <..>.`
+- warning `Replay buildings: not shown, not in this game or not to be copied: <..>.`
 - info `Replay buildings: every building near the runner goes into the run<..>.`
 - warning `Replay buildings: getting ready failed, <..>: <e.Message>`
 - info `Replay buildings: ready for a run in <..> ms.`

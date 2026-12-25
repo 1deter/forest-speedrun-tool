@@ -42,13 +42,15 @@ namespace ForestOverlay.Game
         private const int MaxBones = 60, MaxSpare = 10000;
         private const float PosTol = 0.004f, TurnDot = 0.999996f, SizeTol = 0.004f, BoneTol = 0.01f;
         private const float Snap = 1.5f;          // further than this between two readings is no movement
-        private const float LevelEdge = 6f;       // the game's switch comes 5 m late (game-notes, LOD_GroupToggle)
+        public const float LevelEdge = 6f;       // the game's switch comes 5 m late (game-notes, LOD_GroupToggle)
         private const float MadeFor = 1f, SameSpot = 0.0025f;
         private const float WatchFor = 600f, WatchEvery = 0.2f;
         private const int MaxWatched = 32, WatchedAtOnce = 2;
         private const float StillFor = 0.5f;
         private const int NamesATick = 40, LastRoots = 60;
         private const float MadeReach = 15f;
+        private const int MaxTold = 500;          // of a group whose levels some script draws side by side
+        private const float ToldEvery = 0.2f;
 
         private sealed class Group
         {
@@ -56,6 +58,9 @@ namespace ForestOverlay.Game
             public readonly SceneGroup Of = new SceneGroup();
             public int Id = -1;
             public int Asked = -1, Level;         // -1: just between two
+            public int Drawn = -1, Told;          // the level its meshes were last seen drawn in; how often that was written
+            public float ToldT, Distance;
+            public NoneWait None;
         }
 
         private sealed class Thing
@@ -73,6 +78,7 @@ namespace ForestOverlay.Game
             public float Hot, Sails, ListNext, StillT;   // until when its pieces, or only its place, are read at every reading
             public int Shift;                    // counts the times it stood otherwise than before
             public bool Moving, Known;           // Known: its first list is whole
+            public bool Floats;                  // has foam round it
         }
 
         private sealed class One
@@ -82,6 +88,7 @@ namespace ForestOverlay.Game
             public Transform At;
             public MeshFilter Filter;
             public SkinnedMeshRenderer Skin;
+            public ParticleSystem Foam;
             public Transform[] Bones;
             public HungBone[] LastBones;
             public Quaternion[] Turns;    // of its bones, with LastBones
@@ -98,7 +105,7 @@ namespace ForestOverlay.Game
 
             public void Clear()
             {
-                R = null; Go = null; At = null; Filter = null; Skin = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
+                R = null; Go = null; At = null; Filter = null; Skin = null; Foam = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
                 Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Wait = new OffWait(); KeyT = 0f;
             }
         }
@@ -304,6 +311,17 @@ namespace ForestOverlay.Game
         /// Of a zipline: its blueprint, once placed, is these two, each a thing of its own.
         public static bool IsZiplineEnd(string name) { return name == "Gate1" || name == "Gate2"; }
 
+        /// The particles that are on for as long as a raft or a houseboat is there (RaftFoamFX, HouseboatSplashesRight...).
+        public static bool IsFoam(string name)
+        {
+            return name.IndexOf("Foam", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("Splash", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        public static bool IsFloating(string name)
+        {
+            return name.IndexOf("Raft", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("HouseBoat", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         public static bool IsBuilding(string name)
         {
             if (Array.IndexOf(OtherNames, name) >= 0) return true;
@@ -441,8 +459,8 @@ namespace ForestOverlay.Game
         private static void Warm()
         {
             float began = Time.realtimeSinceStartup;
-            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
-                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>) };
+            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
+                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>), typeof(KeyList<LevelKey>) };
             for (int i = 0; i < all.Length; i++)
             {
                 MethodInfo[] methods = all[i].GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
@@ -627,6 +645,7 @@ namespace ForestOverlay.Game
             n.R = n.WayR = root.rotation;
             n.Kept = set.Begin(kind, from, made, p, TurnOf(n.R));
             if (n.Kept == null) return;
+            n.Floats = !ghost && IsFloating(kind);
             n.Hot = t + HotFor;
             n.StillT = t;
             Things.Add(n);
@@ -711,7 +730,7 @@ namespace ForestOverlay.Game
             for (int i = 0; same && i < Below.Count; i++)
             {
                 while (k < n.Ones.Count && !ReferenceEquals(n.Ones[k].R, Below[i])) k++;
-                same = k < n.Ones.Count || !Wanted(Below[i]);
+                same = k < n.Ones.Count || !Wanted(n, Below[i]);
                 if (k == n.Ones.Count) k = 0;
             }
             if (same) { Below.Clear(); return; }
@@ -731,7 +750,7 @@ namespace ForestOverlay.Game
                     one.In.Ones.Remove(one);
                     Drop(one);
                 }
-                if (!Wanted(r)) continue;
+                if (!Wanted(n, r)) continue;
                 // The rest at the next readings: a large raft at once would be felt.
                 if (made++ == NewATick) { n.Listed = -1; Levels.Clear(); Below.Clear(); return; }
                 if (!levels) { ReadLevels(set, n); levels = true; }
@@ -741,6 +760,7 @@ namespace ForestOverlay.Game
                 one.Go = r.gameObject;
                 one.At = r.transform;
                 one.Skin = r as SkinnedMeshRenderer;
+                one.Foam = r is ParticleSystemRenderer ? r.GetComponent<ParticleSystem>() : null;
                 one.Filter = one.Skin == null ? r.GetComponent<MeshFilter>() : null;
                 one.Bones = one.Skin != null ? one.Skin.bones : null;
                 if (one.Bones != null && one.Bones.Length == 0) one.Bones = null;
@@ -775,9 +795,11 @@ namespace ForestOverlay.Game
             Below.Clear();
         }
 
-        // Particles, lines and what the runner wears on a raft are not the building's.
-        private static bool Wanted(Renderer r)
+        // Other particles, lines and what the runner wears on a raft are not the building's.
+        private static bool Wanted(Thing n, Renderer r)
         {
+            // The runner who rows hangs on the raft with all they hold: asked before the name, which is garbage.
+            if (n.Floats && r is ParticleSystemRenderer) return !r.transform.IsChildOf(_player.Transform) && IsFoam(r.name);
             SkinnedMeshRenderer s = r as SkinnedMeshRenderer;
             if (s == null && !(r is MeshRenderer)) return false;
             if (s != null && s.bones.Length > MaxBones) return false;
@@ -943,7 +965,18 @@ namespace ForestOverlay.Game
             g.Asked = _tick;
             if (g.At == null) return g.Level;     // broken off what still stands: its drawn pieces fly on without it
             Vector3 to = g.At.position - _player.Transform.position;
-            return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
+            g.Distance = Mathf.Sqrt(to.x * to.x + to.z * to.z);
+            return g.Level = g.Of.Sure(g.Distance, LevelEdge);
+        }
+
+        // One of its meshes is drawn: which level that is the distance does not say for sure near a border.
+        private static void Drawn(SceneSet set, Group g, int level, float t)
+        {
+            if (g.Drawn == level || g.Id < 0 || g.Told >= MaxTold || g.Told > 0 && t - g.ToldT < ToldEvery) return;
+            g.Drawn = level;
+            g.Told++;
+            g.ToldT = t;
+            set.Level(g.Id, t, level);
         }
 
         // Destroyed: a repair does it to all of them at once and puts up new ones, which the next list is to find.
@@ -973,7 +1006,8 @@ namespace ForestOverlay.Game
         {
             if (one.R == null) return Hide(set, one, LostAt(one, t));
             if (one.Level < 0) return false;
-            bool there = one.Go.activeInHierarchy, seen = there && one.R.enabled;
+            bool there = one.Go.activeInHierarchy, seen = there && one.R.enabled && (one.Foam == null || one.Foam.isPlaying);
+            bool end = one.Group != null && one.Group.None.Read(t, seen) && LevelNow(one.Group) < 0 && one.Group.Of.AtTheEnd(one.Group.Distance, LevelEdge);
             if (!seen)
             {
                 bool by = one.Group != null && LevelNow(one.Group) != one.Level;   // off by the distance alone
@@ -986,23 +1020,29 @@ namespace ForestOverlay.Game
                     float from;
                     return one.Wait.Off(t, out from) ? Hide(set, one, Mathf.Max(from, one.KeyT)) : news;
                 }
+                // Past the last, or near its end with none of them drawn.
+                if (end || one.Group.Level == one.Group.Of.Far.Length) Drawn(set, one.Group, one.Group.Of.Far.Length, t);
                 if (one.Wait.Left() && one.Look >= 0) return Hide(set, one, t);
                 if (!there || one.Look != Never) return false;
             }
-            else one.Wait.On(t, one.Group == null || LevelNow(one.Group) == one.Level);
+            else
+            {
+                one.Wait.On(t, one.Group == null || LevelNow(one.Group) == one.Level);
+                if (one.Group != null) Drawn(set, one.Group, one.Level, t);
+            }
             Mesh mesh = one.Skin != null ? one.Skin.sharedMesh : one.Filter != null ? one.Filter.sharedMesh : null;
-            if (mesh == null) return Hide(set, one, t);
+            if (mesh == null && one.Foam == null) return Hide(set, one, t);
             float at = one.Look != Never ? t : one.First ? one.In.Kept.From : one.CameT;
             bool first = one.Look == Never || one.Look == Hidden, changed = first;
-            int id = mesh.GetInstanceID();
+            int id = mesh != null ? mesh.GetInstanceID() : one.Mark;
             if (id != one.Mesh || one.Piece < 0)
             {
                 Hide(set, one, t);
                 _first--;
                 one.Mesh = id;
                 one.Slant = 0;
-                one.Size = mesh.bounds.size;
-                one.Middle = mesh.bounds.center;
+                one.Size = mesh != null ? mesh.bounds.size : Vector3.one;
+                one.Middle = mesh != null ? mesh.bounds.center : Vector3.zero;
                 one.Piece = PieceOf(set, one, mesh, id);
                 if (one.Piece < 0) { one.Look = Hidden; return false; }
                 first = changed = true;
@@ -1110,7 +1150,9 @@ namespace ForestOverlay.Game
 
         private static int PieceOf(SceneSet set, One one, Mesh mesh, int id)
         {
-            int m = Listed(set, mesh, id);
+            int m;
+            if (mesh != null) m = Listed(set, mesh, id);
+            else if (!MeshOf.TryGetValue(id, out m)) MeshOf[id] = m = set.Mesh(one.Go.name, SceneMesh.Foam, Vector3.zero);
             if (m < 0) return -1;
             int group = -1;
             if (one.Group != null && (one.Group.Id >= 0 || one.Group.At != null))
@@ -1123,7 +1165,8 @@ namespace ForestOverlay.Game
 
         private static int Worn(SceneSet set, Renderer r, GameObject go)
         {
-            Material[] all = r.sharedMaterials;
+            // Particles can have a second one for trails they don't draw, and it can be empty.
+            Material[] all = r is ParticleSystemRenderer ? new[] { r.sharedMaterial } : r.sharedMaterials;
             int layer = go.layer, shadow = (int)r.shadowCastingMode;
             bool takes = r.receiveShadows;
             long key = layer * 8 + shadow * 2 + (takes ? 1 : 0);

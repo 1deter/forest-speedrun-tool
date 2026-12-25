@@ -65,6 +65,7 @@ namespace ForestOverlay.Tests
                 {
                     if (a.Sky == null) a.Sky = new SkyTrack();
                     a.Sky.Read(t, SkyTrack.Clock, (350f + t) % 360f);
+                    a.Sky.Read(t, SkyTrack.Sun, (347f + t * 0.9f) % 360f);
                     a.Sky.Read(t, SkyTrack.Wind, n(2));
                     if (frame > 900) a.Sky.Read(t, SkyTrack.Fog, 300 + n(100));
                     a.Sky.Weather(t, f < 120 ? "Raining" : "None", "Light");
@@ -77,6 +78,7 @@ namespace ForestOverlay.Tests
                 {
                     SceneThing thing = s.Begin("Ex_Wall " + round, t, f % 80 == 0, p, Turn.None);
                     int g = s.Group(thing.Id, p, new[] { 20f, 70.5f }), m = s.Mesh("log|" + f, 282, new Vector3(1, n1(f), 1)), l = s.Look(new[] { "MainLog", "Bark " + f }, 21, 1, f % 3 == 0);
+                    if (f % 80 == 0) s.Level(g, t, f % 3);
                     int c = s.Piece(thing.Id, m, f % 80 == 0 ? g : -1, f % 2);
                     s.Key(new SceneKey { T = t, Piece = c, Look = l, P = p, R = Turn.None, S = f % 80 == 0 ? new Vector3(1, 1, 1) : new Vector3(1, 0.5f, 1), Bones = f % 120 == 0 ? new[] { new HungBone { P = p, Euler = new Vector3(0, 90, 0), Scale = new Vector3(1, 1, 1) } } : null });
                 }
@@ -116,7 +118,7 @@ namespace ForestOverlay.Tests
             string once = AttemptFormat.Write(a);
             Assert.Equal(once, AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));
             Assert.Equal(Sorted(once), Sorted(Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue))));
-            foreach (string kind in "hp hs la lp lk ls hc hu ha hm hv bl sx wc ww wm wp wk we nm nl nt ng np nk nw ne".Split(' ')) Assert.Contains("\n" + kind + "|", once);
+            foreach (string kind in "hp hs la lp lk ls hc hu ha hm hv bl sx wc ww wm wp wk we nm nl nt ng nv np nk nw ne".Split(' ')) Assert.Contains("\n" + kind + "|", once);
         }
 
         /// Cut anywhere, the lines of a pass can be read: no name stands after what speaks of it.

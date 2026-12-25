@@ -55,6 +55,79 @@ namespace ForestOverlay.Tests
             Assert.Equal(text, AttemptFormat.Write(Read(text)));
         }
 
+        // T-2519, I-1561: a mannequin's near look ends at 10 m and the game switches metres late: at 10 to 15 m
+        // the run still drew the near one, its replay the far one.
+        [Fact]
+        public void NearABorderTheRunSaysWhichLevelWasDrawn()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing n = s.Begin("ArmorMannequinBuilt", 0f, false, Vector3.zero, Turn.None);
+            int other = s.Group(n.Id, Vector3.zero, new[] { 20f, 70f }), g = s.Group(n.Id, Vector3.zero, new[] { 10f, 70f });
+            Assert.Equal(1, s.LevelSeen(g, 10.5f, 5f, 6f));   // an older run says nothing: by the distance
+
+            s = Read(AttemptFormat.Write(With(s, g))).Scene;
+            Assert.Equal(-1, s.DrawnAt(other, 5f));
+            Assert.Equal(0, s.LevelSeen(g, 10.5f, 0f, 6f));    // met then, read a moment later
+            Assert.Equal(0, s.LevelSeen(g, 10.5f, 5f, 6f));
+            Assert.Equal(1, s.LevelSeen(g, 17f, 5f, 6f));      // away from the border the distance is sure
+            Assert.Equal(1, s.LevelSeen(g, 9f, 12f, 6f));      // on the way back the far one stays for a while
+            Assert.Equal(1, s.LevelSeen(g, 71f, 15f, 6f));
+            Assert.Equal(2, s.LevelSeen(g, 69f, 25f, 6f));     // from beyond: none yet
+            Assert.Equal(0, s.LevelSeen(g, 9f, 25f, 6f));      // what was drawn at another border says nothing here
+        }
+
+        private static Attempt With(SceneSet s, int g)
+        {
+            s.Level(g, 0.2f, 0);
+            s.Level(g, 10f, 1);
+            s.Level(g, 20f, 2);
+            Attempt a = new Attempt();
+            a.Samples.Add(new RunSample());
+            a.Scene = s;
+            return a;
+        }
+
+        [Fact]
+        public void ALevelMetLongAfterItsBuildingIsNotFromTheStart()
+        {
+            SceneSet s = new SceneSet();
+            int g = s.Group(s.Begin("Hut", 0f, false, Vector3.zero, Turn.None).Id, Vector3.zero, new[] { 10f, 70f });
+            s.Level(g, 8f, 0);
+            Assert.Equal(-1, s.DrawnAt(g, 7f));
+            Assert.Equal(0, s.DrawnAt(g, 8f));
+        }
+
+        [Fact]
+        public void NoneIsDrawnOnlyOnceNoneOfThemWasForAWhile()
+        {
+            NoneWait w = new NoneWait();
+            Assert.False(w.Read(5f, false));       // met with nothing drawn, as from afar
+            Assert.False(w.Read(5.5f, false));
+            Assert.True(w.Read(6f, false));
+            Assert.False(w.Read(6.1f, true));      // one of them is on
+            Assert.False(w.Read(6.9f, false));     // another is off by itself
+            Assert.False(w.Read(20f, false));      // the runner was away meanwhile
+            Assert.False(w.Read(1f, false));       // another run
+
+            SceneGroup g = new SceneGroup { Far = new[] { 20f, 70f } };
+            Assert.True(g.AtTheEnd(66f, 6f));
+            Assert.True(g.AtTheEnd(75.5f, 6f));
+            Assert.False(g.AtTheEnd(20f, 6f));
+            Assert.False(new SceneGroup { Far = new[] { 20f, 0f } }.AtTheEnd(3f, 6f));
+        }
+
+        // T-2519, I-1562.
+        [Fact]
+        public void FoamIsAMeshOfNoVertices()
+        {
+            Attempt a = Made();
+            a.Scene.Mesh("RaftFoamFX", SceneMesh.Foam, Vector3.zero);
+            SceneSet s = Read(AttemptFormat.Write(a)).Scene;
+            Assert.True(s.Meshes[1].IsFoam);
+            Assert.Equal("RaftFoamFX", s.Meshes[1].Name);
+            Assert.False(s.Meshes[0].IsFoam);
+        }
+
         // T-1630: flames go with the fire that is broken.
         [Fact]
         public void ABuildingStandsUntilItsEndAndAgainAfterALoad()

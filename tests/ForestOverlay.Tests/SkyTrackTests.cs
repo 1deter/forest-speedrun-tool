@@ -6,6 +6,34 @@ namespace ForestOverlay.Tests
 {
     public class SkyTrackTests
     {
+        // T-2519: the game lets the sun trail the clock; a replay that put it at the clock moved every shadow.
+        [Fact]
+        public void TheSunStandsWhereItWasNotWhereTheClockIs()
+        {
+            SkyTrack s = new SkyTrack();
+            for (int i = 0; i <= 200; i++)
+            {
+                float t = i * 0.5f, clock = 350f + t * 0.13f;
+                s.Read(t, SkyTrack.Clock, clock % 360f);
+                s.Read(t, SkyTrack.Sun, (t < 60f ? 350f : clock) % 360f);   // it waits while the runner walks on, then catches up
+            }
+            s.End();
+            SkyTrack r = Reread(s);
+            Assert.Equal(350f, r.SunAt(30f), 1);
+            Assert.Equal(353.9f, r.At(SkyTrack.Clock, 30f), 1);
+            Assert.Equal(350f + 95f * 0.13f, r.SunAt(95f), 1);   // past 360 it goes on
+            Assert.True(s.Line(SkyTrack.Sun).Keys.Count < 10);
+        }
+
+        [Fact]
+        public void AnOlderRunsSunIsItsClock()
+        {
+            SkyTrack s = new SkyTrack();
+            s.Read(0f, SkyTrack.Clock, 40f);
+            Assert.Equal(40f, s.SunAt(5f));
+            Assert.True(float.IsNaN(new SkyTrack().SunAt(5f)));
+        }
+
         private static SkyTrack Reread(SkyTrack s)
         {
             StringBuilder sb = new StringBuilder();

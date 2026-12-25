@@ -107,12 +107,13 @@ namespace ForestOverlay.Data
     //   wc|<name>|<t>|<value>     a value's key; straight between two keys
     //   ww|<state>|<type>|<t>     the weather's state and rain from t on
     //
-    // The clock is in degrees and goes on past 360 (never back at a new
-    // day), so the stretch between two keys is right across it.
+    // The clock and the sun are in degrees and go on past 360 (never back at
+    // a new day), so the stretch between two keys is right across it.
     // ------------------------------------------------------------------
     public sealed class SkyTrack
     {
         public const string Clock = "clock";       // TimeOfDay, degrees
+        public const string Sun = "sun";           // DelayedTimeOfDay, degrees: the sun trails the clock, by up to 5 while the runner only walks on
         public const string Fog = "fog";           // the drawn fog distance
         public const string Dim = "dim";           // the overcast that dims the sun
         public const string Overcast = "overcast", Opacity = "opacity", Alpha = "alpha";   // the cloud material
@@ -122,8 +123,8 @@ namespace ForestOverlay.Data
         public const string SwayWind = "sway1", SwayBend = "sway2", SwayGrass = "sway3";   // the foliage's own counters
         public const string GameTime = "time", LevelTime = "level";   // what cloud and sea shaders run on
 
-        private static readonly string[] Names = { Clock, Fog, Dim, Overcast, Opacity, Alpha, Cover, Moon, Wind, SwayWind, SwayBend, SwayGrass, GameTime, LevelTime };
-        private static readonly float[] Tolerances = { 0.02f, 5f, 0.01f, 0.01f, 0.01f, 0.01f, 0.005f, 0.01f, 0.01f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f };
+        private static readonly string[] Names = { Clock, Sun, Fog, Dim, Overcast, Opacity, Alpha, Cover, Moon, Wind, SwayWind, SwayBend, SwayGrass, GameTime, LevelTime };
+        private static readonly float[] Tolerances = { 0.02f, 0.05f, 5f, 0.01f, 0.01f, 0.01f, 0.01f, 0.005f, 0.01f, 0.01f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f };
 
         /// Safety stops no run reaches (two hours: some hundred keys a value).
         public const int MaxKeys = 100000;
@@ -131,8 +132,8 @@ namespace ForestOverlay.Data
 
         public readonly List<SkyLine> Lines = new List<SkyLine>();
         public readonly KeyList<SkyChange> Changes = new KeyList<SkyChange>(4);
-        private float _clock;
-        private bool _clockOn;
+        private float _clock, _sun;
+        private bool _clockOn, _sunOn;
 
         public bool Empty { get { return Lines.Count == 0 && Changes.Count == 0; } }
 
@@ -168,13 +169,16 @@ namespace ForestOverlay.Data
             if (float.IsNaN(v) || float.IsInfinity(v) || Keys() >= MaxKeys) return;
             SkyLine l = Make(name);
             if (l == null) return;
-            if (name == Clock)
-            {
-                _clock = _clockOn ? _clock + Turned(_clock, v) : v;
-                _clockOn = true;
-                v = _clock;
-            }
+            if (name == Clock) v = Unwound(v, ref _clock, ref _clockOn);
+            else if (name == Sun) v = Unwound(v, ref _sun, ref _sunOn);
             l.Add(t, v);
+        }
+
+        private static float Unwound(float v, ref float last, ref bool on)
+        {
+            last = on ? last + Turned(last, v) : v;
+            on = true;
+            return last;
         }
 
         /// From `from` (any number of turns) to the clock face's `to`, the short way.
@@ -208,6 +212,13 @@ namespace ForestOverlay.Data
             SkyLine l = Line(name);
             float v;
             return l != null && l.At(t, out v) ? v : float.NaN;
+        }
+
+        /// Where the sun stood, by the clock's degrees: the clock itself in a run from before that was recorded.
+        public float SunAt(float t)
+        {
+            float sun = At(Sun, t);
+            return float.IsNaN(sun) ? At(Clock, t) : sun;
         }
 
         /// The change the weather at t came with, -1 = none recorded.

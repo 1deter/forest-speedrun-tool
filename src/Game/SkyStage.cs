@@ -214,7 +214,9 @@ namespace ForestOverlay.Game
             _night.Show(SkyClock.Face(want));
             if (_lightOn == null || _lightAt == null) return;
             _lightOn.SetValue(atm, true);
-            _lightAt.SetValue(atm, SkyClock.Face(want));
+            // The run's own sun, which trailed its clock: at the clock's place the shadows lay elsewhere (T-2519).
+            float sun = track != null ? track.SunAt(t) : float.NaN;
+            _lightAt.SetValue(atm, SkyClock.Face(float.IsNaN(sun) ? want : sun));
         }
 
         private void ShowSway(object atm, SkyTrack track, float t)

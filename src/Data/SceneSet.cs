@@ -8,8 +8,11 @@ namespace ForestOverlay.Data
     public struct SceneMesh
     {
         public string Name;
-        public int Vertices;
+        public int Vertices;      // Foam: no mesh but particles, the name is their object's
         public Vector3 Size;      // of its own box
+
+        public const int Foam = -1;
+        public bool IsFoam { get { return Vertices == Foam; } }
     }
 
     /// How a piece is drawn: its materials by name, its layer, its shadow.
@@ -66,6 +69,13 @@ namespace ForestOverlay.Data
             for (int i = level; i >= 0; i--) if (has[i]) return i;
             for (int i = level + 1; i < has.Length; i++) if (has[i]) return i;
             return level;
+        }
+
+        /// Within `edge` of where the last level ends.
+        public bool AtTheEnd(float distance, float edge)
+        {
+            float last = Far.Length > 0 ? Far[Far.Length - 1] : 0f;
+            return last > 0f && System.Math.Abs(distance - last) < edge;
         }
 
         /// The level drawn from there; Far.Length = none, past the last, as the game does it (seen at a log
@@ -128,11 +138,35 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// None of a group's meshes is drawn, within metres of its last border: sure only once none has been for a
+    /// while, since they are read one after another and some are off by themselves (T-2519).
+    public struct NoneWait
+    {
+        private float _seen, _read;
+        private bool _on;
+
+        /// One of them was read at t, drawn or not. True once none was drawn for long enough.
+        public bool Read(float t, bool drawn)
+        {
+            if (!_on || drawn || t < _read || t - _read > OffWait.For) _seen = t;   // not looked at for that long: what was before says nothing
+            _on = true;
+            _read = t;
+            return t - _seen >= OffWait.For;
+        }
+    }
+
     public struct ScenePiece
     {
         public int Thing, Mesh;
         public int Group;         // -1: drawn from anywhere
         public int Level;
+    }
+
+    /// From T on the game drew this level of a group.
+    public struct LevelKey
+    {
+        public float T;
+        public int Group, Level;
     }
 
     /// From T on a piece is so; Look -1: it is not drawn.
@@ -151,18 +185,23 @@ namespace ForestOverlay.Data
     // building (a log put in, a hit, something hung on it, a trap that
     // springs, a raft that sails) is a mesh that comes, goes, turns or wears
     // something else, so no kind needs a rule of its own. Flames, smoke,
-    // lights and sounds are not in it (Data/PartSet, Data/SoundTrack).
+    // lights and sounds are not in it (Data/PartSet, Data/SoundTrack). The
+    // foam round a raft is, like a mesh: it is there as long as the raft is (T-2519).
     //
     //   nm|<id>|<name>|<vertices>|<sx>|<sy>|<sz>                 a mesh
     //   nl|<id>|<material>+<material>|<layer>|<shadow>|<receives>   a look
     //   nt|<id>|<name>|<new>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>    a building from t on
     //   ng|<id>|<building>|<x>|<y>|<z>|<far>+<far>              levels by distance
+    //   nv|<group>|<t>|<level>                                  the level drawn from t on
     //   np|<id>|<building>|<mesh>|<group>|<level>               a piece
     //   nk|<piece>|<t>|-1                                       not drawn from t on
     //   nk|<piece>|<t>|<look>|<x>|<y>|<z>|<n>|<a>|<b>|<c>|<s>[+<sy>+<sz>][|<bone>+<bone>]
     //   nw|<building>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>       where the building went
     //   ne|<building>|<t>                                       it was gone
     //   nf|<building>|1                                         all it had when it was met is in the run
+    //
+    // The game's switch comes metres late, so near a border the distance alone does not say which level was
+    // drawn (T-2519): nv does. Foam is a mesh of -1 vertices.
     //
     // n is which of the turn's four numbers is the largest: left out, it follows from the other three
     // (a, b, c), so those say more in less. A bone is nine numbers with spaces between (Data/HungState). The keys
@@ -181,6 +220,7 @@ namespace ForestOverlay.Data
         public readonly List<SceneGroup> Groups = new List<SceneGroup>();
         public readonly KeyList<ScenePiece> Pieces = new KeyList<ScenePiece>();
         public readonly KeyList<SceneKey> Keys = new KeyList<SceneKey>();
+        public readonly KeyList<LevelKey> Levels = new KeyList<LevelKey>();
 
         public bool Empty { get { return Things.Count == 0; } }
 
@@ -248,6 +288,17 @@ namespace ForestOverlay.Data
             return Pieces.Count - 1;
         }
 
+        /// The game draws this level of the group now.
+        public void Level(int group, float t, int level)
+        {
+            if (Levels.Count >= MaxPieces) return;
+            LevelKey k;
+            k.T = ActorSet.KeyTime(t);
+            k.Group = group;
+            k.Level = level;
+            Levels.Add(k);
+        }
+
         public bool Key(SceneKey k)
         {
             if (Keys.Count >= MaxKeys) return false;
@@ -303,6 +354,43 @@ namespace ForestOverlay.Data
                 for (; at > start[k.Piece] && Keys[order[at - 1]].T > k.T; at--) order[at] = order[at - 1];
                 order[at] = i;
             }
+        }
+
+        private const float MetWithin = 3f;    // a large base is read over seconds
+        private int[] _levelStart, _levelOrder;
+
+        /// The level the run saw drawn at t; -1 when it does not say. Its first one was so from the moment the building was met.
+        public int DrawnAt(int group, float t)
+        {
+            if (_levelStart == null)
+            {
+                _levelStart = new int[Groups.Count + 1];
+                _levelOrder = new int[Levels.Count];
+                for (int i = 0; i < _levelOrder.Length; i++) _levelStart[Levels[i].Group + 1]++;
+                for (int i = 1; i < _levelStart.Length; i++) _levelStart[i] += _levelStart[i - 1];
+                int[] next = (int[])_levelStart.Clone();
+                for (int i = 0; i < _levelOrder.Length; i++) _levelOrder[next[Levels[i].Group]++] = i;   // written in order of time
+            }
+            int from = _levelStart[group], lo = from, hi = _levelStart[group + 1];
+            if (lo == hi) return -1;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) >> 1;
+                if (Levels[_levelOrder[mid]].T <= t) lo = mid + 1; else hi = mid;
+            }
+            LevelKey k = Levels[_levelOrder[lo > from ? lo - 1 : from]];
+            return lo > from || k.T <= Things[Groups[group].Thing].From + MetWithin ? k.Level : -1;
+        }
+
+        /// The level to draw where the runner looks from: by the distance where that is sure, near a border the one the run saw.
+        public int LevelSeen(int group, float distance, float t, float edge)
+        {
+            SceneGroup g = Groups[group];
+            int by = g.LevelAt(distance);
+            if (g.Sure(distance, edge) >= 0) return by;
+            int seen = DrawnAt(group, t);
+            // Of the two that meet there: an older word than the last border crossed says nothing.
+            return seen >= 0 && System.Math.Abs(seen - by) <= 1 ? seen : by;
         }
 
         /// Whether the piece's first key says how it was when its building was met: it was so before, too.
@@ -457,7 +545,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first)
         {
-            return first.Length == 2 && first[0] == 'n' && "mltgpkwef".IndexOf(first[1]) >= 0;
+            return first.Length == 2 && first[0] == 'n' && "mltgpkwefv".IndexOf(first[1]) >= 0;
         }
 
         /// One line of a file; a broken one, one past the caps, or one that speaks of what is not there is skipped.
@@ -512,6 +600,12 @@ namespace ForestOverlay.Data
                     if (p.Length < 6 || id != Pieces.Count || id >= MaxPieces || !I(p[2], out c.Thing) || !I(p[3], out c.Mesh) || !I(p[4], out c.Group) || !I(p[5], out c.Level)) return;
                     if (c.Thing < 0 || c.Thing >= Things.Count || c.Mesh < 0 || c.Mesh >= Meshes.Count || c.Group >= Groups.Count) return;
                     Pieces.Add(c);
+                    return;
+                case 'v':
+                    LevelKey d;
+                    if (p.Length < 4 || id >= Groups.Count || Levels.Count >= MaxPieces || !F(p[2], out d.T) || !I(p[3], out d.Level) || d.Level < 0) return;
+                    d.Group = id;
+                    Levels.Add(d);
                     return;
                 case 'k':
                     SceneKey k = new SceneKey();
