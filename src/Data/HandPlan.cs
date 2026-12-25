@@ -85,6 +85,17 @@ namespace ForestOverlay.Data
             return toEquip && !stored ? 0 : kept;
         }
 
+        /// The most the arms carry; the game's Lift refuses more.
+        public const int MostLogs = 2;
+
+        /// The logs a load has in the arms (T-2514), from what its log controller read: the most of several
+        /// readings (the first can hand the game 0), never more than the arms take.
+        public static int LogsLoaded(int seen, int now)
+        {
+            int n = now > seen ? now : seen;
+            return n > MostLogs ? MostLogs : n;
+        }
+
         /// A step the game refuses while logs are carried: any but the left hand's (slot 1; -1 = not known).
         public static bool RefusedOverLogs(List<Step> steps)
         {

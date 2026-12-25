@@ -945,6 +945,7 @@ namespace ForestOverlay.Game
                     if (carriedNow.TakeLogs()) { memory = PreviousHeld(); carriedNote = carriedNow.LogsDown(true); }
                     else carriedNow = null;
                 }
+                CarriedLogs.Arm(false);
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");
@@ -1084,6 +1085,7 @@ namespace ForestOverlay.Game
             // A load inside a load leaves the physics step at the load's 9 s (T-1560).
             if (IsDeserializing || GameLoading.UnderWay) return "the game is already loading";
             SlotReload.CountRestore();
+            CarriedLogs.Arm(true);
 
             string prep = PrepareContinue(difficulty, baseDifficulty);
 
@@ -2247,6 +2249,7 @@ namespace ForestOverlay.Game
 
         private IEnumerator EquipCapturedSteps(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
+            int logs = CarriedLogs.Take();
             object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
             if (inv == null || _equipById == null) { done("held items: not bound"); yield break; }
             BindEquip(inv.GetType());
@@ -2353,25 +2356,19 @@ namespace ForestOverlay.Game
                 if (stale()) yield break;
             }
             NoteHeld();
+            // Out of the water the game's own load lifted none, or not all (T-2514).
+            if (logs > 0)
+            {
+                PlayerKeep late = carried ?? new PlayerKeep();
+                if (late.WantLogs(logs) && carried == null) { carried = late; before = PreviousHeld(); }
+            }
             if (carried != null)
             {
-                // The first log puts what the hands hold away again; the lighter goes on over them.
-                List<int> on = HeldIds();
-                string up = carried.LogsUp();
-                if (up.Length > 0) logsNote += (logsNote.Length > 0 ? ", " : "") + up;
-                from = Time.realtimeSinceStartup;
-                while (HandsBusy() && Time.realtimeSinceStartup - from < 3f) { yield return null; if (stale()) yield break; }
-                if (!HoldsAll(HeldIds(), on))
-                {
-                    List<HandPlan.Step> again = HandPlan.Build(null, on, HeldIds());
-                    bool[] back = new bool[again.Count];
-                    EquipOnce(inv, again, back, ref error);
-                    for (int i = 0; i < again.Count; i++) logsNote += ", " + nameOf(again[i].Id) + (back[i] ? " (put away by the logs, equipped again)" : " (put away by the logs)");
-                    from = Time.realtimeSinceStartup;
-                    while ((SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - from < 1f) { yield return null; if (stale()) yield break; }
-                }
-                SetPreviousHeld(before);   // what dropping them brings out
-                NoteHeld();
+                StringBuilder lifted = new StringBuilder();
+                IEnumerator up = LiftAgain(inv, carried, before, nameOf, stale, lifted);
+                while (up.MoveNext()) yield return up.Current;
+                if (stale()) yield break;
+                if (lifted.Length > 0) logsNote += (logsNote.Length > 0 ? ", " : "") + lifted;
             }
 
             StringBuilder sb = new StringBuilder("held at capture:");
@@ -2398,6 +2395,43 @@ namespace ForestOverlay.Game
             if (counts.Length > 0) sb.Append(", ").Append(counts);
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
+        }
+
+        private const float LiftWait = 2.5f;
+
+        /// The logs the state has, back on the shoulder once the hands are filled. The game refuses a lift while
+        /// it still counts him as swimming: asked again every 0.1 s, at most LiftWait. `before`: what dropping
+        /// the logs brings out (PreviousHeld). Ends early once `stale`.
+        private IEnumerator LiftAgain(object inv, PlayerKeep carried, List<string> before, Func<int, string> nameOf, Func<bool> stale, StringBuilder note)
+        {
+            // The first log puts what the hands hold away again; the lighter goes on over them.
+            List<int> on = HeldIds();
+            string up = carried.LogsUp();
+            float from = Time.realtimeSinceStartup;
+            while (carried.LogsShort() && Time.realtimeSinceStartup - from < LiftWait)
+            {
+                yield return new WaitForSecondsRealtime(0.1f);
+                if (stale()) yield break;
+                up = carried.LogsUp();
+            }
+            note.Append(up);
+            float waited = Time.realtimeSinceStartup - from;
+            if (waited >= 0.05f) note.Append(" after ").Append(waited.ToString("0.0")).Append(" s");
+            from = Time.realtimeSinceStartup;
+            while (HandsBusy() && Time.realtimeSinceStartup - from < 3f) { yield return null; if (stale()) yield break; }
+            if (!HoldsAll(HeldIds(), on))
+            {
+                List<HandPlan.Step> again = HandPlan.Build(null, on, HeldIds());
+                bool[] back = new bool[again.Count];
+                string error = null;
+                EquipOnce(inv, again, back, ref error);
+                for (int i = 0; i < again.Count; i++) note.Append(note.Length > 0 ? ", " : "").Append(nameOf(again[i].Id)).Append(back[i] ? " (put away by the logs, equipped again)" : " (put away by the logs)");
+                if (error != null) note.Append(" | failed: ").Append(error);
+                from = Time.realtimeSinceStartup;
+                while ((SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - from < 1f) { yield return null; if (stale()) yield break; }
+            }
+            SetPreviousHeld(before);   // what dropping them brings out
+            NoteHeld();
         }
 
         // The save's bag (LoadStep.BagLoaded); null: not read this restore.
@@ -2622,7 +2656,8 @@ namespace ForestOverlay.Game
         /// sxczurass, bridge v0.24.45). So wait until the hands are free,
         /// and retry a refused Equip for a while. An in-place restore that
         /// starts meanwhile (`stale`) has its own hands: it stops then.
-        public IEnumerator RefreshHeld(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        /// `logs`: how many the state has in the arms, lifted once the hands are filled (CarriedLogs, T-2514).
+        public IEnumerator RefreshHeld(List<int> wanted, int logs, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
             yield return new WaitForSecondsRealtime(0.3f);
             float start = Time.realtimeSinceStartup;
@@ -2635,6 +2670,7 @@ namespace ForestOverlay.Game
                 done("held at capture: not refreshed (not bound)");
                 yield break;
             }
+            List<string> before = logs > 0 ? PreviousHeld() : null;
             string error = null;
             try
             {
@@ -2686,6 +2722,29 @@ namespace ForestOverlay.Game
                 if (worn[i]) sb.Append(" (worn)");
                 else if (!done_[i]) sb.Append(" (Equip refused ").Append(tries[i]).Append("x)");
                 else if (tries[i] > 1) sb.Append(" (on try ").Append(tries[i]).Append(')');
+            }
+            if (wanted.Count == 0) sb.Append(" nothing");
+            if (logs > 0)
+            {
+                // Not before the load's own inventory step is through: it drops what is carried.
+                while (LoadStep.StepRunning) { yield return null; if (stale()) yield break; }
+                List<int> equipped = new List<int>();
+                for (int i = 0; i < wanted.Count; i++) if (done_[i]) equipped.Add(wanted[i]);
+                float slotFrom = Time.realtimeSinceStartup;
+                while (((equipped.Count > 0 && !HoldsAll(HeldIds(), equipped)) || SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - slotFrom < 1f)
+                {
+                    yield return null;
+                    if (stale()) yield break;
+                }
+                PlayerKeep carried = new PlayerKeep();
+                if (carried.WantLogs(logs))
+                {
+                    StringBuilder lifted = new StringBuilder();
+                    IEnumerator up = Equipping(LiftAgain(inv, carried, before, nameOf, stale, lifted));
+                    while (up.MoveNext()) yield return up.Current;
+                    if (stale()) yield break;
+                    if (lifted.Length > 0) sb.Append(", ").Append(lifted);
+                }
             }
             if (busyFor >= 0.05f) sb.Append(" - hands busy ").Append(busyFor.ToString("0.0")).Append(" s first");
             if (failure != null) sb.Append(" | failed: ").Append(failure);

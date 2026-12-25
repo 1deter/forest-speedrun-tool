@@ -531,6 +531,22 @@ namespace ForestOverlay.Game
             return _logsKept > 0;
         }
 
+        /// `n` logs are to be carried: true when fewer are now, and LogsUp then lifts them (T-2514).
+        public bool WantLogs(int n)
+        {
+            if (n > _logsKept) _logsKept = n;
+            return LogsShort();
+        }
+
+        /// Fewer logs are carried than are to be.
+        public bool LogsShort()
+        {
+            if (_logsKept <= 0 || !Resolve()) return false;
+            object inv = Inventory();
+            int now = inv != null ? LogsOf(inv) : -1;
+            return now >= 0 && now < _logsKept;
+        }
+
         /// Logs were taken carried and some are carried now (the hands' put-away memory then belongs
         /// to the taken state, whether or not a Lift ran).
         public bool CarriesTakenLogs()
