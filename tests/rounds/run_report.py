@@ -62,7 +62,11 @@ def hit_by(r, kind, seconds=45):
     """The kind the log names for the next hit; None after the time. He is kept whole meanwhile."""
     clock, mark, end = r.shared("05_clock_start"), r.log.mark(), time.time() + seconds
     spawn(r, kind)
+    came = time.time()
     while time.time() < end:
+        if time.time() - came > 15:   # it may have run off: one more beside him
+            spawn(r, kind)
+            came = time.time()
         r.g.run(*(clock.angry(r.g) + list(HEAL)), errors_ok=True)
         m = re.search(r"Game event: hit-by-enemy \((\w+)\)", r.log.since(mark))
         if m:

@@ -234,18 +234,27 @@ class Folder:
 
 
 class Settings:
-    """The plugin's config file, copied before a round's first change and written back when the game is closed. A copy a
-    killed round left is the older truth: it goes back first. No value is ever printed."""
+    """The plugin's config file and its HUD profiles (at a start the profile in use is put over the config, so an option
+    changed in a round comes back with it), copied before a round's first change and written back when the game is closed.
+    A copy a killed round left is the older truth: it goes back first. No value is ever printed."""
 
     def __init__(self, closed, say):
         self.kept, self.say = e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT), say
+        self.hud, self.kept_hud = e2e.CONFIG / "hud", e2e.CFG.with_name(e2e.CFG.name + NAME_KEPT + "-hud")
         if self.kept.exists() and closed:
             self.back(True)
             say("a round before this one was cut off: its settings file is back as it was (what it replaced: %s)" % (e2e.CFG.name + NAME_REPLACED))
         if self.kept.exists():
             say("a round before this one was cut off: the settings file it kept goes back once a round starts with the game closed")
         elif e2e.CFG.exists():
-            self.kept.write_bytes(e2e.CFG.read_bytes())
+            shutil.rmtree(self.kept_hud, ignore_errors=True)
+            if self.hud.is_dir():
+                shutil.copytree(self.hud, self.kept_hud)
+            self.kept.write_bytes(e2e.CFG.read_bytes())   # last: with it the copy is whole
+
+    @staticmethod
+    def _files(folder):
+        return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
 
     def back(self, closed):
         """The problems. With the game open the file would be written over, so the copy waits when a value differs."""
@@ -253,13 +262,18 @@ class Settings:
             return []
         found, now = self.kept.read_bytes(), e2e.CFG.read_bytes() if e2e.CFG.exists() else b""
         same = not e2e.config_changes(found.decode("utf-8-sig"), now.decode("utf-8-sig"))
-        if not closed and not same:
+        hud = self.kept_hud.is_dir() and (not self.hud.is_dir() or self._files(self.kept_hud) != self._files(self.hud))
+        if not closed and (hud or not same):
             return ["the settings are not as found and the game is open: they go back when the next round starts with it closed"]
         if closed and found != now:
             if not same:
                 e2e.CFG.with_name(e2e.CFG.name + NAME_REPLACED).write_bytes(now)
             e2e.CFG.write_bytes(found)
+        if hud:
+            shutil.rmtree(self.hud, ignore_errors=True)
+            shutil.copytree(self.kept_hud, self.hud)
         self.kept.unlink()
+        shutil.rmtree(self.kept_hud, ignore_errors=True)
         return []
 
 

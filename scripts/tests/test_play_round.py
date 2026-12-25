@@ -569,7 +569,7 @@ class MenuGame(StandIn):
             if len(w) == 3:
                 self.ticks[w[1]] = w[2]
             return ["%s = %s   (takes on|off)" % (w[1], self.ticks[w[1]])]
-        if w[0] == "set" and w[2] == "PlayerStats.Health":
+        if w[0] == "call" and w[2] == "PlayerStats.Hit" and w[3] == "1000":
             self.deaths += "nobody" not in self.wrong
             return []
         if w[0] == "set" and "runstab" in w[2]:
@@ -649,6 +649,8 @@ class MenuGame(StandIn):
             self.warn = True
         elif where == "KeyBack":
             self.warn = False
+        elif where == "SetSpawn":
+            self.spawn = [m for _, m in self.SPAWNS].index(w[3])
         elif where == "SetDifficulty":
             self.diff = w[3]
         elif where == "ClickRun":
@@ -802,6 +804,8 @@ class RunGame(MenuGame):
                 self.done()
             else:
                 self.marks["CRAFTED AXE"] = self.elapsed
+            self.mat = [0]   # what was made lies on it until it is closed
+        elif where == "Close" and "Cog" in m:
             self.mat = []
         elif where == "SetItemAsQuickSlot":
             self.quick[int(w[3])] = int(self.combining)
@@ -1124,7 +1128,7 @@ class Played(unittest.TestCase):
 
     def test_no_cannibal_or_no_hit_is_not_a_pass(self):
         game, text, code = self.play("enemies")
-        self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him within 40 s")
+        self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him and stayed in three tries")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
         game, text, code = self.play("hits")
         self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 5 waits")
@@ -1168,12 +1172,19 @@ class Played(unittest.TestCase):
     def test_the_settings_file_comes_back_whatever_happens(self):
         cfg, kept, replaced = E.CFG.read_text(), E.CFG.with_name("cfg.round-kept"), E.CFG.with_name("cfg.round-replaced")
 
+        hud = E.CONFIG / "hud" / "Default.txt"
+        hud.parent.mkdir()
+        hud.write_text("as found")
+
         def spoil(files):
             E.CFG.write_text(cfg + "Extra = 1\n")
+            hud.write_text("by the round")
+            (hud.parent / "New.txt").write_text("by the round")
         with mock.patch.object(P, "deploy", spoil):   # changed and never put back by a step
             for wrong in ((), ("frozen",)):
                 self.play(*wrong)
                 self.assertEqual((E.CFG.read_text(), kept.exists()), (cfg, False), wrong)
+                self.assertEqual({p.name: p.read_text() for p in hud.parent.iterdir()}, {"Default.txt": "as found"}, wrong)
             kept.write_text(cfg)   # a killed round's
             E.CFG.write_text("[Upload]\nEnabled = false\n")
             text = self.play(running=True, args=["--only", "7"])[1]

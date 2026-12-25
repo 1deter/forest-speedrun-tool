@@ -158,10 +158,10 @@ def record(r):
         T[name] = elapsed(r)
         g.run(*lines)
     at("walk", "axis Vertical 1 1.5", "press Run 60", "wait 1.6")
-    at("jump", "press Jump", "wait 1.4")
+    at("jump", "press Jump 60", "wait 1.4")   # held, so a picture of the replay can meet it
     at("crouch", "press Crouch 60", "wait 1.4")
     g.run("call %s Inventory.Equip %d false" % (ME, AXE), "wait 1.2")
-    at("swing", "press Fire1", "wait 1.5")
+    at("swing", "press Fire1 40", "wait 1.5")
     # a rock on key 2: the bag's own writer, for an item of an array can't be set (game-notes.md, quick-select slots)
     g.run("call %s Inventory.AddItem %d 1 true false null" % (ME, ROCK))
     mats = re.findall(r"(?m)^(#-?\d+)", "\n".join(g.run("type QuickSelectCombine all")[0].lines))
@@ -358,7 +358,7 @@ def watch(r):
     r.read("ACTIONS: the crafted axe's time (%s)" % ", ".join("%.1f %s" % x for x in marks), "%.1f" % T["craft"], crafts[0] if crafts else None,
            lambda v: abs(v - T["craft"]) < 1.5)
     r.read("ACTIONS: the pause's time", "%.1f" % T["pause"], pauses[0] if pauses else None, lambda v: abs(v - T["pause"]) < 1.5)
-    for name, late, what in (("walk", 0.8, "the forward key lit"), ("jump", 0.05, "the jump key lit"), ("swing", 0.3, "the mouse button lit, the axe swung"),
+    for name, late, what in (("walk", 0.8, "the forward key lit"), ("jump", 0.15, "the jump key lit"), ("swing", 0.15, "the mouse button lit, the axe swung"),
                              ("slot", 1.2, "quick slot 2 a rock"), ("pause", 1.0, "PAUSED or its mark"), ("craft", 1.0, "the crafted axe listed")):
         go(max(0.0, T[name] + late - 0.4), 0.4)
         r.look("the replay at %.1f s (%s): %s" % (T[name] + late, name, what), r.shot("replay-" + name))

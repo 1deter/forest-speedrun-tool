@@ -138,6 +138,17 @@ class Round:
         shutil.move(str(source), str(self.folder / (name + ".png")))
         return name
 
+    def pair(self, one, two, gap):
+        """Two pictures `gap` seconds apart by the game's own waits (each picture takes 1 s of it)."""
+        names = ["%sr%s-%s" % (e2e.PREFIX, self.number, n) for n in (one, two)]
+        sources = [e2e.BRIDGE / (n + ".png") for n in names]
+        e2e.remove(sources)
+        self.g.run("shot " + names[0], "wait %.2f" % (gap - 1), "shot " + names[1])
+        for name, source in zip((one, two), sources):
+            self.until("the picture " + name, lambda: source.exists() and source.stat().st_size > 0)
+            time.sleep(0.2)
+            shutil.move(str(source), str(self.folder / (name + ".png")))
+
     def undo(self, *lines):
         """Bridge lines played when the step ends, whatever happens in it (the last one first)."""
         self._undo.append(lines)

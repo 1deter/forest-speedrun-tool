@@ -173,16 +173,20 @@ def attackers(r, f, y):
     """Two cannibals beside the place he stands on who have hit him once, or the step stops. One captured as it
     appears stands still after each restore."""
     g = r.g
-    made = handle(r, g.run("call static:UnityEngine.Resources Load instantMutantSpawner")[0])
+    g.run("set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100")
     try:
-        g.run("set %s spawnMutants.amount_male 2" % made, "set %s Transform.position %.2f,%.2f,%.2f" % (made, f.X - 4, y + 1, f.Z + 2),
-              "call static:UnityEngine.Object Instantiate %s" % made)
-    finally:
-        g.run("set %s spawnMutants.amount_male 0" % made, errors_ok=True)
-    g.run("set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100", "set static:Cheats GodMode false", "wait 1")
-    try:
-        if hurt(g, 100, 40) > 99.5:
-            r.stop("no cannibal hit him within 40 s (metres away: %s)" % ([d for _, d in cannibals(g)] or "none there"))
+        for _ in range(3):   # the game may send them away before one hits him: then two more
+            made = handle(r, g.run("call static:UnityEngine.Resources Load instantMutantSpawner")[0])
+            try:
+                g.run("set %s spawnMutants.amount_male 2" % made, "set %s Transform.position %.2f,%.2f,%.2f" % (made, f.X - 4, y + 1, f.Z + 2),
+                      "call static:UnityEngine.Object Instantiate %s" % made)
+            finally:
+                g.run("set %s spawnMutants.amount_male 0" % made, errors_ok=True)
+            g.run("set static:Cheats GodMode false", "wait 1")
+            if hurt(g, 100, 25, near=True) < 99.5 and cannibals(g):
+                return
+            g.run("set static:Cheats GodMode true", "set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100", "tp %.2f %.2f %.2f 270" % (f.X, y + 0.2, f.Z))
+        r.stop("no cannibal hit him and stayed in three tries (metres away: %s)" % ([d for _, d in cannibals(g)] or "none there"))
     finally:
         g.run("set static:Cheats GodMode true")
 
@@ -227,13 +231,13 @@ def fight(r, health):
     return sid
 
 
-def hurt(g, health, seconds=15):
-    """His health once it fell under `health`, else as it is after the time."""
+def hurt(g, health, seconds=15, near=False):
+    """His health once it fell under `health`, else as it is after the time (`near`: or once no cannibal is left)."""
     end = time.time() + seconds
     while True:
         b = g.run(*angry(g), HEALTH, errors_ok=True)[-1]
         now = float(e2e.parse_value(b.lines[0]).split()[0])
-        if now < health - 0.5 or time.time() > end:
+        if now < health - 0.5 or time.time() > end or near and not cannibals(g):
             return now
         time.sleep(0.15)
 
