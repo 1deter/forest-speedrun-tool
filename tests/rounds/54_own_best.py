@@ -133,10 +133,11 @@ def played(r):
     judge(r, "zz-cut started and given up", {"zz-cut": "NOT READ", "zz-older": "OLDER VERSION", "zz-good": MADE})
     page_of(r, "zz-cut", "Saved runs not all read: the log names them.")
     r.g.run("tab close", "wait 0.3")
+    during(r)
     for cid in ("zz-cut", "zz-older", "zz-good"):
         run2(r).free(r)
         t = menus(r).a_run(r, "%s Normal %s" % (cid, SPAWN), 2)
-        T[cid] = min(t, MADE) if cid == "zz-good" else t
+        T[cid] = min(t, MADE) if cid == "zz-good" else min(t, T.get(cid, t))
         judge(r, "%s played in %.3f" % (cid, t), dict(T))
         r.g.run("tab close", "wait 0.3")
     spot_run(r)
@@ -147,6 +148,24 @@ def played(r):
     judge(r, "the game started again", dict(T, **{"zz-empty": "NO RUN YET"}))
     r.read("the log on the run spot's category", "1 saved, 1 the runner's, 1 finished, its time", line_of(r, "zz-run", mark),
            lambda v: v.startswith("1 saved, 1 the runner's, 1 finished, best ") and is_time([v.split("best ")[1].split(",")[0]], T["zz-run"]))
+    r.g.run("tab close", "wait 0.3")
+
+
+def during(r):
+    """F2 in the run itself, before one is finished. Its end is the first input: should the pause menu's Esc be one, the run
+    is over and its time the best."""
+    two = run2(r)
+    two.free(r)
+    r.g.run("newrun zz-cut Normal " + SPAWN, timeout=240)
+    r.until("the run of zz-cut", lambda: two.running(r) and not two.covered(r), 240)
+    menus(r).open_runs(r)
+    if two.running(r):
+        judge(r, "in a run of zz-cut", {"zz-cut": "NOT READ"})
+        r.g.run("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
+        two.free(r)
+    else:
+        T["zz-cut"] = float(r.g.get(e2e.PLUGIN, r.g.mod("runresults") + "._result.Final"))
+        r.by_hand("F2 in a run of a category whose only saved run is cut short: NOT READ (here the pause menu's key ended the run)")
     r.g.run("tab close", "wait 0.3")
 
 
