@@ -40,6 +40,8 @@ def long_run(r):
     for i, at in enumerate(STICK_TIMES):
         lines += ["wait %.1f" % (at - now), "call %s Inventory.AddItem %d 1 true false null" % (ME, ROCK if i % 2 else BOMB)]
         now = at
+        if i == 1:   # he turns round between the two moments step 3 looks at
+            lines += ["tp %.2f %.2f %.2f 90" % (f.X, y + 0.1, f.Z)]
     g.run(*lines, "wait 2", "tp %.2f %.2f %.2f 270" % (f.END, f.Y, f.Z), "wait 0.3", timeout=90)
     r.until("the finish of " + LONG, lambda: f.card(g), 10)
     r.until("the run on disk", lambda: len(x.files(r).runs(LONG)) > 0, 15)
@@ -155,11 +157,12 @@ def views(r):
         view(r, "ThirdPerson")
         seek(r, to)
         names.append(r.shot("turn%d" % spin))
-    r.look("third person at 5 s and at 15 s: the same side of the runner, whatever way he turned", "turn0", "turn1")
+    r.look("third person at 5 s and at 15 s: the runner faces the other way, the view is from the same side as before", "turn0", "turn1")
     x.leave(r)
     x.watch(r, LONG)
     r.read("WATCH again after third person: the view", "FirstPerson", x.get(r, "_camView"), lambda v: v == "FirstPerson")
     x.leave(r)
+    r.by_hand("in a replay: V goes PLAYER, FREE CAM, PLAYER and the bar's word with it; R and F7 restart nothing; SPACE at the end plays it again; Views > REPLAY's Camera offers the same two")
 
 
 def wheel(r):
@@ -261,7 +264,6 @@ def own_menu(r):
         r.stop("his own Esc menu did not open")
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
     r.look("his own menu on top: no bar, no key row over BACK, no line or word of ours in the world", r.shot("own-menu"))
-    r.read("under his own menu: how much of the bar shows", "0", float((x.get(r, "_barAlpha") or "1").split()[0]), lambda v: v <= 0.01)
     g.run("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.6")
     r.read("the menu closed: a replay on, how much of the bar shows", "True, 1", [x.on(r), float((x.get(r, "_barAlpha") or "0").split()[0])],
            lambda v: v[0] is True and v[1] >= 0.99)

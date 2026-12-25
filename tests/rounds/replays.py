@@ -83,9 +83,17 @@ def ask(r, sid):
         r.stop("'watch %s' can't be typed: %s" % (sid, t["hint"] or "%d wrong words" % t["faults"]))
 
 
+def ends_with_step(r):
+    """A replay still on when the step ends, or stops, is left then; nothing when there is none."""
+    r.undo('call %s %s.EndReplayCamera "the step ended"' % (e2e.PLUGIN, r.g.mod(RUN)), "wait 1", "set static:UnityEngine.Time timeScale 1")
+
+
 def watch(r, sid, seconds=60):
     """The replay of the spot's best run, on."""
-    r.undo("set static:UnityEngine.Time timeScale 1", "wait 0.3")
+    over = r.g.run('call %s %s.EndReplayCamera "the step ended"' % (e2e.PLUGIN, r.g.mod(RUN)), "wait 1")   # one left by a step that stopped
+    if on(r):
+        r.stop("an older replay is still on: %s" % over[0].error)
+    ends_with_step(r)
     ask(r, sid)
     r.until("the replay of %s" % sid, lambda: on(r), seconds)
 

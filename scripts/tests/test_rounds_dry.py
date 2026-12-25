@@ -46,6 +46,8 @@ class YesMan(E.Game):
             return []
         if word == "status":
             return ["scene '%s'" % self.scene, "player at (650.00, 95.00, -693.00)" if self.scene != "TitleScene" else "player not found"]
+        if word == "player":
+            return ["at (650.00, 95.00, -693.00)"]
         if word == "shot":
             (E.BRIDGE / (cmd.split(" ", 1)[1] + ".png")).write_bytes(b"picture")
         if word == "capture":

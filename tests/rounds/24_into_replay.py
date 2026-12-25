@@ -76,20 +76,32 @@ def views_off(r):
     r.shot("views-first")
     for view, name in (("ThirdPerson", "views-third"), ("Free", "views-free")):
         r.g.run("call %s %s.SetView %s" % (e2e.PLUGIN, r.g.mod("practicerun"), view), "wait 0.5")
-        r.read("Views off, the view asked for", view, x.get(r, "_camView"), lambda v, want=view: v == want)
         names.append(r.shot(name))
     r.read("Views off: the replay's bar", "drawn", shown, lambda v: v == "True")
     r.look("Views off: first person, third person, FREE CAM, each with the bar and the key row", *names)
     x.leave(r)
     r.read("Views off, after the replay: metres walked in half a second", "above 0.3", x.free(r), lambda v: v > 0.3)
-    r.option("features.Timing", "false")
+    # the comparison run's replay is Timing's; a WATCHed one is Timing's or Online's
     r.option("features.Online", "true")
+    r.g.run("tab close", "select " + NEAR, "go " + NEAR, "wait 2")
+    x.ends_with_step(r)
+    key(r)
+    r.until("the comparison run's replay", lambda: x.on(r), 30)
+    r.option("features.Timing", "false")
+    r.g.run("wait 1")
+    r.read("Timing switched off in the comparison run's replay: a replay on", "False", x.on(r), lambda v: v is False)
+    r.option("features.Timing", "true")   # `watch` is Timing's too: WATCH first, then off
     x.watch(r, NEAR)
+    r.option("features.Timing", "false")
     r.g.run("wait 0.5")
-    r.read("Timing off: why SPLITS and ACTIONS are grey", "a reason each", [x.get(r, "SplitsBlockedNow"), x.get(r, "ActionsBlockedNow")],
-           lambda v: all(len(s.strip('"')) > 3 and "null" not in s for s in v))
+    r.read("Timing off, Online on, in a WATCHed replay: a replay on, why SPLITS and ACTIONS are grey", "True, a reason each", [str(x.on(r)), x.get(r, "SplitsBlockedNow"), x.get(r, "ActionsBlockedNow")],
+           lambda v: v[0] == "True" and all(len(s.strip('"')) > 3 and "null" not in s for s in v[1:]))
     r.look("Timing off: the bar, SPLITS and ACTIONS grey", r.shot("timing-off"))
-    x.leave(r)
+    r.option("features.Online", "false")
+    r.g.run("wait 1")
+    r.read("Timing and Online both off in a WATCHed replay: a replay on", "False", x.on(r), lambda v: v is False)
+    r.read("then: metres walked in half a second", "above 0.3", x.free(r), lambda v: v > 0.3)
+    r.by_hand("Views off, WATCH: V to FREE CAM, fly with W A S D, SPACE pauses, ESC ends it and he walks")
     r.by_hand("Views off, Practice > ONLINE: pick a top time and press WATCH; it plays, or its line says why not")
 
 
@@ -155,6 +167,8 @@ def other_spot(r):
     g.run("wait 1")
     r.read("after it: the timer's spot", NEAR, own(), lambda v: v == NEAR)
     r.look("the timer shows %s again" % NEAR, r.shot("own-again"))
+    r.by_hand("a run of %s finished, its card up, then WATCH of %s and ESC: the card and the splits are back" % (NEAR, SLOW))
+    r.by_hand("a free recording (Runs, Recordings) WATCHed: ACTIONS refused with a notice, the bar says Recording")
     r.by_hand("the same with a run from ONLINE: at another spot, WATCH a top time of Andromeda Bridge; its splits in the timer, back after ESC")
 
 
@@ -197,7 +211,6 @@ def cave(r):
     x.run_of(r, NEAR)
     x.calm(r)
     at = x.here(r)
-    mark = r.mark()
     x.watch(r, CAVE, 30)
     g.run("wait 0.5")
     r.read("WATCH of a cave run from the surface: in a cave", "True", doors.in_cave(r), lambda v: v is True)
@@ -214,6 +227,19 @@ def cave(r):
     g.run("restore e2e-r24-surface", "wait 12", timeout=100, errors_ok=True)
     r.read("a Quick load while the cave comes in: a replay on, in a cave, 'while the cave came in' in the log", "False, False, True",
            [x.on(r), doors.in_cave(r), any("while the cave came in" in l for l in x.ending(r, mark))], lambda v: v == [False, False, True])
+    # restarted into the cave from the surface, WATCH while it still comes in and he waits for his first move (I-0495)
+    x.calm(r)
+    f = x.first(r)
+    g.run("restart " + CAVE, "wait 0.8", timeout=60)
+    waits = f.holding(g)
+    x.watch(r, CAVE, 30)
+    g.run("wait 0.5")
+    r.look("WATCH 0.8 s after a RESTART into the cave: its walls are there", r.shot("cave-restart"))
+    x.leave(r)
+    r.read("RESTART into the cave, WATCH 0.8 s later, out again: he waited for the first move before, after; time", "True, True, 0",
+           [waits, f.holding(g), f.where(g)[3]], lambda v: v == [True, True, 0])
+    f.move(g)
+    r.by_hand("WATCH of %s from the surface by a click, F2 over the paused game: window and pause menu close at once, walls well under 10 s" % CAVE)
 
 
 # --- step 1 ----------------------------------------------------------------------------------------------

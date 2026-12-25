@@ -101,7 +101,7 @@ def make(r):
 def own_things(r):
     x, g = lib(r), r.g
     make(r)
-    for logs, what in ((0, "climbing axe, bomb, suit, rebreather"), (3, "the same and three logs")):
+    for logs, what in ((0, "climbing axe, bomb, suit, rebreather"), (2, "the same and two logs")):
         before = loaded_up(r, logs)
         mark = r.mark()
         x.watch(r, NEAR)
@@ -113,7 +113,7 @@ def own_things(r):
         r.look("his own hands, suit%s again" % (" and logs" if logs else ""), during, r.shot("after%d" % logs))
         if logs:
             r.read("the log", "no 'logs not set back'", "said" if "logs not set back" in r.said(mark) else "not said", lambda v: v == "not said")
-            for _ in range(3):
+            for _ in range(2):
                 g.run("call %s Inventory.Logs.PutDown false true true null" % ME, "wait 0.8")
             g.run("wait 1.5")
             r.read("the logs dropped: logs, the hand", "0, %d" % CLIMB_AXE, [g.get(ME, HAS["logs"]), g.get(ME, HAS["hand"])], lambda v: v == ["0", str(CLIMB_AXE)])
@@ -125,6 +125,16 @@ def own_things(r):
     g.run("wait 3")
     same(r, "WATCH of a start with the suit and two logs, then out: nothing of them", before)
     r.look("no suit, no log on the shoulder, the axe in the hand", r.shot("bare"))
+    before = loaded_up(r)
+    g.run("press Inventory", "wait 1.5")
+    if g.get(ME, "Inventory.CurrentView") != "Inventory":
+        r.stop("the inventory did not open")
+    x.watch(r, NEAR)
+    g.run("wait 1")
+    x.leave(r)
+    g.run("wait 3")
+    same(r, "WATCH with the inventory open, then out", before)
+    r.by_hand("Settings > GAME > Logs in the inventory on, 20 stored: WATCH %s, ESC: 20 back" % NEAR)
 
 
 # --- step 2 ----------------------------------------------------------------------------------------------
@@ -162,17 +172,17 @@ def upgrade(r):
 def go_out(r):
     x, g = lib(r), r.g
     make(r)
-    before = loaded_up(r)
+    before = loaded_up(r, 2)
     mark = r.mark()
-    x.watch(r, SUIT)
+    x.watch(r, NEAR)
     g.run("wait 0.5", "go " + BARE, "wait 4")
     r.read("a Go to a spot with no start state in a replay: a replay on, the log", "False, 'the bag from WATCH back where they stand'",
            [x.on(r), "the bag from WATCH back where they stand" in r.said(mark)], lambda v: v == [False, True])
-    same(r, "his own things", before)
+    same(r, "his own things and two logs", before)
     r.look("he stands at the spot with his own things", r.shot("go"))
     # a restart whose start can't be read
     state = e2e.CONFIG / "savestates" / "segments" / (NEAR + ".fosave")
-    before = loaded_up(r)
+    before = loaded_up(r, 2)
     mark = r.mark()
     x.watch(r, SUIT)
     whole = state.read_bytes()
@@ -188,6 +198,14 @@ def go_out(r):
     r.read("a restart in a replay whose start file is broken: the log", "'teleported only', 'the start was not restored, the bag from WATCH back'",
            ["teleported only" in said, "the start was not restored, the bag from WATCH back" in said], lambda v: v == [True, True])
     same(r, "his own things after it", before)
+    # a Go to a spot with a start state is a Go: his own bag
+    before = loaded_up(r)
+    x.watch(r, SUIT)
+    g.run("go " + NEAR, "wait 4")
+    if f.holding(g):
+        f.move(g)
+    r.read("a Go to a spot with a start state in a replay: a replay on", "False", x.on(r), lambda v: v is False)
+    same(r, "his own things after that Go", before)
     # and one that restores: that start's bag
     before = loaded_up(r)
     x.watch(r, SUIT)
@@ -196,6 +214,7 @@ def go_out(r):
         f.move(g)
     r.read("a restart in a replay whose start restores: the hand, the suit", "that start's: %d, False" % AXE, [g.get(ME, HAS["hand"]), g.get(ME, HAS["suit"])],
            lambda v: v == [str(AXE), "False"])
+    r.by_hand("WATCH of a spot with a start, GO on another spot while it loads: 'Still busy.' under GO, the replay plays, ESC: back with your own bag")
     r.by_hand("the same with a keycard in the watched cave start, Go during 'Loading the cave': no keycard, your own bag")
 
 
@@ -234,6 +253,7 @@ def cut_short(r):
            [x.on(r), "null" in cam(), g.get("static:UnityEngine.Time", "timeScale")], lambda v: v == [False, True, "1"])
     r.read("then: metres walked", "above 0.3", x.free(r), lambda v: v > 0.3)
     r.look("his own body and view", r.shot("failed"))
+    r.by_hand("the same near live cannibals (NoEnemies off): `call %s _modules[N].Failed` in a replay: they stand where they were and move again" % e2e.PLUGIN)
 
 
 def compare(r):
@@ -276,12 +296,13 @@ def nothing_through(r):
     start = health()
     x.watch(r, NEAR)
     g.run("wait 0.5", "call %s %s._clock.TogglePause" % (e2e.PLUGIN, g.mod("practicerun")), "wait 0.2")
-    for act in ("Inventory", "SurvivalBook", "Jump"):
+    for act in ("Inventory", "SurvivalBook"):
         g.run("press " + act, "wait 1")
-        r.read("%s pressed in a replay: the game's view, a replay on" % act, "World, True", [view(), x.on(r)], lambda v: v == ["World", True])
+        r.read("%s pressed in a paused replay: the game's view, a replay on" % act, "World, True", [view(), x.on(r)], lambda v: v == ["World", True])
     g.run(HIT, "wait 0.5")
     r.read("hit for 20 in a replay: health", start, health(), lambda v: abs(v - start) < 0.6)
     r.look("the replay, no inventory, no book", r.shot("held"))
+    r.by_hand("in a running replay beside a berry bush: Use takes nothing, Jump does nothing; after ESC the inventory, the book, Use and Jump work")
     x.leave(r)
     r.read("after it: health", start, health(), lambda v: abs(v - start) < 1.5)
     g.run("press Inventory", "wait 1.5")
