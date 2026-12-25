@@ -1,0 +1,11 @@
+using System; using System.Collections; using System.Reflection; using UnityEngine;
+public static class L1 {
+ const BindingFlags F=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+ static object M(object o,string n){ for(Type t=o.GetType();t!=null;t=t.BaseType){ var f=t.GetField(n,F); if(f!=null) return f.GetValue(o); var p=t.GetProperty(n,F); if(p!=null) return p.GetValue(o,null);} return null; }
+ public static string Set(UnityEngine.Object timer,string arr,int i,float v){ return ""; }
+ // the runtimer module's Stats.<arr>[i] = v
+ public static string Put(string arr,int i,float v){
+  object plug=null; foreach(MonoBehaviour b in GameObject.Find("BepInEx_Manager").GetComponents<MonoBehaviour>()) if(b.GetType().Name=="OverlayPlugin"||M(b,"_host")!=null) plug=b;
+  foreach(object m in (IEnumerable)M(M(plug,"_host"),"_modules")) if(m.GetType().Name=="RunTimerModule"){ var a=(float[])M(M(m,"Stats"),arr); a[i]=v; return "set "+a[i].ToString("R"); }
+  return "none"; }
+}

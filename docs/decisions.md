@@ -451,6 +451,16 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
     2026-10-14, T-0337: an 11.197 PB read "0.02 slower" against 11.22 at
     2): `[Splits] ResultsDecimals`, set under Results panel in Edit HUD;
     the splits panel's Time / Delta decimals stay its own (default 2).
+    The big time and the load-removed one keep 2 at least (T-0859: a
+    whole-second final time reads as a tie). A finished run on screen is
+    written again when the option changes (T-2521).
+  - **A timer delta that rounds to zero has no sign but keeps its colour**
+    (threads' choice, 2026-12-24, T-2521; the author's grey `0.00` of T-0922 is
+    the Practice page's): timer, finish screen, line marks. Green `0.00` is a
+    real gain too small for the decimals, gold still means the best segment;
+    level to the millisecond is uncoloured. The live delta (in its split's
+    cell, or placed) is rounded to 0.1 first, so its `0.0` is uncoloured. More decimals than the option
+    says were not used: the column would change format row by row.
   - **The HUD is a column of values** (author, 2026-10-10, T-0018): every
     ticked value shows; by default in one column at the top left in the
     pre-overhaul box's order, title first (on by default), no backing,
@@ -3171,6 +3181,13 @@ his to overturn.
     the one frame that finds a silent camera out, and in any frame where
     a silent camera is the last to cull. A copy of the see-through material
     (by its shader) is recognised as ours too.
+    Passed in game on v0.24.510 (1 see-through frame end in the first
+    replay after a start, 0 in the second). T-2502 (I-1245): a hidden
+    animal that burns kept its flames in the air, because the game's
+    flame is an object of its own; each hidden animal's fire markers
+    are now asked every frame for their live flame, which is hidden
+    the same way. Not covered: the flames on a body of the watcher's
+    world that died burning.
   - *Not covered:* the live endgame boss (not in the lists, not probed),
     the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).

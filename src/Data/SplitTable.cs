@@ -280,6 +280,7 @@ namespace ForestOverlay.Data
         {
             if (float.IsNaN(delta)) return SplitColour.None;
             if (!float.IsNaN(segment) && !float.IsNaN(bestSegment) && segment < bestSegment - Epsilon) return SplitColour.Gold;
+            if (Math.Abs(delta) < Epsilon) return SplitColour.None;   // level to the millisecond: neither (T-2521)
             bool ahead = delta < 0f;
             bool gaining = float.IsNaN(segmentDelta) ? ahead : segmentDelta < 0f;
             if (ahead) return gaining ? SplitColour.AheadGaining : SplitColour.AheadLosing;
@@ -340,7 +341,9 @@ namespace ForestOverlay.Data
             at = Digits(buf, at, s, h > 0 || m > 0 ? 2 : 1);
             if (h > 0 || m > 0) { buf[--at] = ':'; at = Digits(buf, at, m, h > 0 ? 2 : 1); }
             if (h > 0) { buf[--at] = ':'; at = Digits(buf, at, h, 1); }
-            if (sign != '\0') buf[--at] = sign;
+            // What rounds to nothing here has no sign, as on the Practice page (T-0922): "0.00", not "-0.00".
+            // A gain or loss too small for the decimals still shows in its colour (ColourOf, T-2521).
+            if (sign != '\0' && u != 0) buf[--at] = sign;
             return new string(buf, at, buf.Length - at);
         }
 
@@ -353,7 +356,7 @@ namespace ForestOverlay.Data
             return at;
         }
 
-        /// "+1.23", "-0.45", "+1:02.30" at 2 decimals; "" when unknown.
+        /// "+1.23", "-0.45", "+1:02.30" at 2 decimals, "0.00" when that is all they show; "" when unknown.
         public static string Delta(float d) { return Delta(d, 2); }
 
         public static string Delta(float d, int decimals)

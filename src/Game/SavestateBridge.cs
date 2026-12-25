@@ -1697,10 +1697,8 @@ namespace ForestOverlay.Game
             try
             {
                 object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
-                Array slots = inv != null && _equipmentSlots != null ? _equipmentSlots.GetValue(inv) as Array : null;
-                if (slots == null) return "";
-                List<int> ids = new List<int>();
-                for (int i = 0; i < slots.Length; i++) ids.Add(IdInSlot(i));
+                List<int> ids = SlotIds(inv);
+                if (ids == null) return "";
                 List<int> off = HandPlan.TakeOff(ids, ours);
                 if (off.Count == 0) return "";
                 Type slot = _unequipSlot.GetParameters()[0].ParameterType;
@@ -1757,6 +1755,16 @@ namespace ForestOverlay.Game
                 return (int)_viewItemId.GetValue(v);
             }
             catch (Exception) { return 0; }
+        }
+
+        // The item id in every equipment slot now, 0 for none; null when they cannot be read.
+        private List<int> SlotIds(object inv)
+        {
+            Array slots = inv != null && _equipmentSlots != null ? _equipmentSlots.GetValue(inv) as Array : null;
+            if (slots == null) return null;
+            List<int> ids = new List<int>();
+            for (int i = 0; i < slots.Length; i++) ids.Add(IdInSlot(i));
+            return ids;
         }
 
         /// The items in the two hand slots; null when they cannot be read.
@@ -2570,8 +2578,10 @@ namespace ForestOverlay.Game
             float busyFor = Time.realtimeSinceStartup - freeStart;
             if (stale()) yield break;
 
-            // Equip each; a refused one is tried again every 0.1 s for 2 s.
+            // Equip each; a refused one is tried again every 0.1 s for 2 s. What is worn was not put
+            // away above: once it is on there is nothing to do (asked each time, the load may still be at it).
             bool[] done_ = new bool[wanted.Count];
+            bool[] worn = new bool[wanted.Count];
             int[] tries = new int[wanted.Count];
             string failure = null;
             float equipStart = Time.realtimeSinceStartup;
@@ -2580,9 +2590,11 @@ namespace ForestOverlay.Game
                 bool all = true;
                 try
                 {
+                    List<int> slots = SlotIds(inv);
                     for (int i = 0; i < wanted.Count; i++)
                     {
                         if (done_[i]) continue;
+                        if (HandPlan.IsWorn(slots, wanted[i])) { done_[i] = worn[i] = true; continue; }
                         tries[i]++;
                         done_[i] = (bool)_equipById.Invoke(inv, new object[] { wanted[i], false });
                         if (!done_[i]) all = false;
@@ -2598,7 +2610,8 @@ namespace ForestOverlay.Game
             for (int i = 0; i < wanted.Count; i++)
             {
                 sb.Append(i == 0 ? " " : ", ").Append(nameOf(wanted[i]));
-                if (!done_[i]) sb.Append(" (Equip refused ").Append(tries[i]).Append("x)");
+                if (worn[i]) sb.Append(" (worn)");
+                else if (!done_[i]) sb.Append(" (Equip refused ").Append(tries[i]).Append("x)");
                 else if (tries[i] > 1) sb.Append(" (on try ").Append(tries[i]).Append(')');
             }
             if (busyFor >= 0.05f) sb.Append(" - hands busy ").Append(busyFor.ToString("0.0")).Append(" s first");

@@ -57,6 +57,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void WhatIsWornNeedsNoEquipAfterALoad()   // T-2520
+        {
+            const int Rebreather = 143;
+            Assert.True(HandPlan.IsWorn(L(Axe, 0, Rebreather, Boots), Rebreather));
+            Assert.True(HandPlan.IsWorn(L(Axe, 0, Rebreather, Boots), Boots));
+            Assert.False(HandPlan.IsWorn(L(Axe, Lighter, Rebreather, 0), Boots));     // not on yet: equipped
+            Assert.False(HandPlan.IsWorn(L(Axe, Lighter, 0, 0), Axe));                // a hand: always equipped again
+            Assert.False(HandPlan.IsWorn(L(Axe, Lighter, 0, 0), Lighter));
+            Assert.False(HandPlan.IsWorn(L(Axe, 0, 0, 0), 0));
+            Assert.False(HandPlan.IsWorn(null, Boots));
+        }
+
+        [Fact]
         public void AfterAReplayWhatWasWornAtWatchGoesBackOnAndTheStartsComesOff()
         {
             const int Rebreather = 143;

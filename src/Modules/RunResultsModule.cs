@@ -83,6 +83,21 @@ namespace ForestOverlay.Modules
         private readonly ConfigEntry<bool>[] _resColCfg = new ConfigEntry<bool>[ResCols];
         private readonly ConfigEntry<bool>[] _resLineCfg = new ConfigEntry<bool>[ResLines];
         private int _resShownDecimals = 3;   // the open panel's, for its column width
+        private bool _resShownLoad;          // Load-removed time as the open panel was written with
+
+        // What the open panel's texts are made from, kept so that Decimals and Load-removed time,
+        // set in Edit HUD with a finished run up, show at once (T-2521).
+        private sealed class Source
+        {
+            public SplitStats Before;
+            public float[] Compare, Times;
+            public bool CompareIsPb;
+            public string CompareName;
+            public string[] Names;
+            public int ResumedFrom, Loads;
+            public float Duration, LoadTime;
+        }
+        private Source _resFrom;
 
         private bool _resultsOpen, _resHidden;
         private RunResult _result;
@@ -338,16 +353,18 @@ namespace ForestOverlay.Modules
             for (int r = 0; r < rows; r++) names[r] = _timer.Segment.SplitName(r);
             float[] compare = _timer.ComparisonSplits();
             bool compareIsPb = ReferenceEquals(compare, _timer.Stats.PbSplits);
-            // One precision for the whole panel (author, 2026-10-05: an 11.331 PB
-            // "by 0.03 (was 11.37)" read wrong): its own setting (T-0337).
-            int p = Mathf.Clamp(_resDecimals.Value, 0, 3);
-            _resShownDecimals = p;
             bool practice = resumedFrom >= 0;
             _resPractice = practice;
             string compareName = _timer.ComparisonName();
-            _result = practice
-                ? RunResults.BuildPractice(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, resumedFrom, p, p)
-                : RunResults.Build(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, p, p);
+            // Copies: the timer writes the next run's splits over its own. Its Stats are shared: they are
+            // built anew, not written over, and JoinSiteOwn, which does write, skips a finished run.
+            _resFrom = new Source
+            {
+                Before = _timer.Stats, Compare = compare != null ? (float[])compare.Clone() : null, Times = (float[])_timer.Times.Clone(),
+                CompareIsPb = compareIsPb, CompareName = compareName, Names = names, ResumedFrom = resumedFrom,
+                Loads = done.Loads, Duration = done.Duration, LoadTime = done.LoadTime,
+            };
+            BuildResult();
             _resOutcome = outcome;
             _resRun = practice ? null : done;
             _resSample = false;
@@ -382,11 +399,7 @@ namespace ForestOverlay.Modules
                 if (!string.IsNullOrEmpty(_result.Rows[r].Delta)) { _resHasCompare = true; break; }
             _resVs.text = (practice ? "FROM CHECKPOINT " + (resumedFrom + 1) + (_resHasCompare ? ", " : "") : "")
                           + (_resHasCompare ? TimerLayout.VsLine(compareName, _result.NewPb) : "");
-            _resHeadline.text = _result.Headline;
             _resTag.text = _resReasons.Count > 0 ? NotValidText.text : _result.NewPb ? PbTag.text : _result.Tied ? TiedTag.text : "";
-            _result.LoadLine = RunResults.LoadLine(done.Duration, done.Loads, done.LoadTime, p, _resLoadAlways.Value);
-            _resLoadValue.text = _result.LoadLine.Length > 0
-                ? SplitTable.Time(LoadClock.Without(done.Duration, done.Loads > 0 ? done.LoadTime : 0f), Mathf.Max(2, p)) : "";
 
             // The table's cells: copied once, drawn every frame. A practice
             // run's are only the rows it ran.
@@ -402,15 +415,11 @@ namespace ForestOverlay.Modules
                 _resSavedLost = new int[shown];
                 _resGold = new bool[shown];
             }
+            FillResultTexts();
             for (int r = 0; r < shown; r++)
             {
                 ResultRow row = _result.Rows[r];
                 _resNames[r].text = row.Name != null ? row.Name.ToUpperInvariant() : "";
-                _resCells[r * ResCols + ColSplit].text = row.Time;
-                _resCells[r * ResCols + ColDelta].text = row.Delta;
-                _resCells[r * ResCols + ColSegment].text = row.Segment;
-                _resCells[r * ResCols + ColBest].text = row.BestSegment;
-                _resCells[r * ResCols + ColSavedLost].text = row.SavedLost;
                 _resDeltaColour[r] = row.Colour;
                 _resSavedLost[r] = row.Saved ? -1 : row.Lost ? 1 : 0;
                 _resGold[r] = row.Gold;
@@ -420,7 +429,6 @@ namespace ForestOverlay.Modules
             // the history, its time the PB if it beat it - a practice run
             // never is.
             float pb = practice ? _timer.Stats.Pb : float.IsNaN(_timer.Stats.Pb) ? done.Duration : Mathf.Min(_timer.Stats.Pb, done.Duration);
-            _resLineValues[0].text = _result.BestPossible;
             _resLineValues[1].text = _timer.AttemptsValue().ToUpperInvariant();
             _resLineValues[2].text = _timer.PbChanceText(rows, pb);
             _resLineValues[3].text = _timer.PlaytimeText();
@@ -962,6 +970,7 @@ namespace ForestOverlay.Modules
             }
             // Picked with no finished run up (a hidden one shows): the sample.
             if (!real && !Finished) FillResultSample();
+            else RefreshResultTexts();
             _timer.Styles.Ensure();
             EnsureResultStyles();
             EnsureRowStyles();
@@ -1009,6 +1018,50 @@ namespace ForestOverlay.Modules
                 ScrollBy(e.delta.y > 0f ? 1 : -1);
                 e.Use();
             }
+        }
+
+        // --- the finished run's texts, at the panel's Decimals ----------------------------
+
+        private void BuildResult()
+        {
+            // One precision for the whole panel (author, 2026-10-05: an 11.331 PB
+            // "by 0.03 (was 11.37)" read wrong): its own setting (T-0337).
+            int p = Mathf.Clamp(_resDecimals.Value, 0, 3);
+            Source s = _resFrom;
+            _resShownDecimals = p;
+            _resShownLoad = _resLoadAlways.Value;
+            _result = s.ResumedFrom >= 0
+                ? RunResults.BuildPractice(s.Before, s.Compare, s.CompareIsPb, s.CompareName, s.Times, s.Names, s.ResumedFrom, p, p)
+                : RunResults.Build(s.Before, s.Compare, s.CompareIsPb, s.CompareName, s.Times, s.Names, p, p);
+            _result.LoadLine = RunResults.LoadLine(s.Duration, s.Loads, s.LoadTime, p, _resShownLoad);
+        }
+
+        private void FillResultTexts()
+        {
+            Source s = _resFrom;
+            // the big time and the load-removed one keep 2 decimals at least (TimerLayout.HeadlineDecimals)
+            _resHeadline.text = _result.Headline;
+            _resLoadValue.text = _result.LoadLine.Length > 0
+                ? SplitTable.Time(LoadClock.Without(s.Duration, s.Loads > 0 ? s.LoadTime : 0f), TimerLayout.HeadlineDecimals(_resShownDecimals)) : "";
+            _resLineValues[0].text = _result.BestPossible;
+            for (int r = 0; r < _result.Rows.Length; r++)
+            {
+                ResultRow row = _result.Rows[r];
+                _resCells[r * ResCols + ColSplit].text = row.Time;
+                _resCells[r * ResCols + ColDelta].text = row.Delta;
+                _resCells[r * ResCols + ColSegment].text = row.Segment;
+                _resCells[r * ResCols + ColBest].text = row.BestSegment;
+                _resCells[r * ResCols + ColSavedLost].text = row.SavedLost;
+            }
+        }
+
+        // Decimals or Load-removed time changed with the finished run up: written again (T-2521).
+        private void RefreshResultTexts()
+        {
+            if (_resSample || _resFrom == null) return;
+            if (_resShownDecimals == Mathf.Clamp(_resDecimals.Value, 0, 3) && _resShownLoad == _resLoadAlways.Value) return;
+            BuildResult();
+            FillResultTexts();
         }
 
         // --- sample numbers (Edit HUD with no finished run, T-0743) ----------------------
