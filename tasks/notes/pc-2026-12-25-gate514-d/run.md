@@ -40,3 +40,32 @@ Seen with it: WATCH out of a run of a first-move spot ends that run and leaves h
 
 **Step 6, under water: PASS.** Captured diving, no air left to speak of: health 100 through the wait, 20 to 24 s after Space he drowns (100 to 88). RESTART out of the drowning: 100, waiting. Not compared with v0.24.513. On fire and starving: no such spot at hand, not played.
 **Step 7: PASS.** The call hurts before noclip, not in it, and again after it; not in a replay watched to its end (10.03 s), and again after ESC (82 before WATCH and after it).
+
+## `T-2116.md`
+
+**Item 7, labels beside the input overlay: PASS** (`e2e-g-mk`, free cam, paused, 1920x1080, `item7-label.jpg`). "Pause menu opened / closed" stands at its mark; the overlay moved over it
+(its place set in the settings, by a call): the label is gone, the yellow marker stays; the overlay moved to the left: the label is back. Splits card, bar and overlay stand in place.
+After ESC the overlay is gone and he plays on; no label was near him in play, so "as before" there is not proved. The overlay's place is back as it was.
+
+**Item 8, `open views ...`: PASS with both files.** World, run lines and replay each offered and opened (`item8-views.jpg`). With the run file alone: NOT PLAYED.
+**Item 8, key caps: PASS where looked at.** Measured from what was drawn at 1024x768: ESC by BACK 11.5 px, ENTER on Updates 11.5. At 1920x1080: ESC 14.9, ENTER 13.5 (not compared with v0.24.513).
+Told only: the command line's own hint words (ENTER, SHIFT + ENTER) are 10.7 px at 1024x768; they are words, not caps in a box.
+NOT PLAYED: the feature box, the Runs page and the sure-boxes at 1024x768.
+
+## Not played: the session's size limit
+
+1. **The run file alone: a hit in an official run hurts, also right after RESTART of a run spot.** The one part of session 00 that is open.
+2. Item 9, the run spot the site does not have: `play-round.py 3 --only 4` has it (`zz-none`); the line with the site closed is not in that round.
+3. Settings > KEYS at its end in a RELEASE build at 1920x1080 (has `Undo split` its TIMER title?).
+4. Item 8's rest: `open views` with the run file alone, the caps named above.
+5. `T-2513.md` "To read along": the trees after step 2 of T-2510, the noose trap.
+
+## The log
+
+One exception in the whole session's log that is not a bridge call, logged by the game's own Unity handler: `ArgumentOutOfRangeException ... List<GameObject>.get_Item`. None names a class of the release list. Not looked into.
+
+## The PC after it
+
+Game closed, saved window size 2560x1664, Steam running, copy and lock free. Slot 5, and the copy's spots, savestates and runs, are the same as before the session.
+The copy holds this candidate's Dev build. All test spots are in `C:\ForestCopies\gate514-spots`, new: `e2e-g-cns` (no start state), `-ckl` (Keep loaded), `-cfl` (Full load), `-czo` (start zone),
+`-cbad`, all at the three cannibals; `-h40` (40 health), `-uw` (under water), `-mk` (a run with marks). Backup of the start: `C:\ForestCopies\t84`.
