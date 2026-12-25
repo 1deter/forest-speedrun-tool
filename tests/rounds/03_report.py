@@ -33,6 +33,7 @@ def shared(r):
 
 
 def ask(r, what):
+    run2(r).free(r)
     r.g.run("newrun " + what, timeout=240)
     r.until("the run of " + what, lambda: run2(r).running(r) and not run2(r).covered(r), 240)
     return run2(r).mode(r, "_attemptId")
@@ -203,6 +204,7 @@ def hits(r):
 
 def refusals(r):
     for cat, what in (("zz-wrong", "a run spot whose save is not the official one"), ("zz-none", "a run spot the site does not have")):
+        run2(r).free(r)
         mark = r.mark()
         r.g.run("newrun " + cat, errors_ok=True)
         r.g.run("wait 3")
@@ -220,8 +222,11 @@ def rebound(r):
     ask(r, "zz-two Normal " + SPAWN)
     r.g.run("wait 1", "call %s %s.AbortRun" % (e2e.PLUGIN, r.g.mod("runtimer")), "wait 0.6")
     r.read("the key on J: the line between two runs", "J STARTS A NEW RUN", run2(r).mode(r, "_codeSub.text"), lambda v: v == "J STARTS A NEW RUN")
-    r.look("that line in the code box", r.shot("rebound"), crop=(0, 0, 0.45, 0.3))
+    r.g.run("wait 6")   # the notice of the abort lies over the box until then
+    r.look("that line in the code box, top centre", r.shot("rebound"), crop=run2(r).CODE)
 
+
+LEFT = {"T-2329": "an older run, whose hits have no kind (T-2329-in-game.md 8, the practice file)"}
 
 STEPS = [
     ("1", "Creative with Allow enemies on, off; a cheat on", ["T-0695", "T-0708", "T-0697"], creative, False),

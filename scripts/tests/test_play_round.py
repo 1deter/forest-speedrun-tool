@@ -410,6 +410,17 @@ class TimerGame(StandIn):
     def look_up(self, key, w):
         drawn = (self.card and self.menu != 2) or self.editing or (self.menu == 2 and "options" in self.wrong)
         wide = all(self.options["edit.results.col%d" % i] == "on" for i in range(5)) and "columns" not in self.wrong
+        m = re.match(r"runresults _resCells\[(\d+)\]\.text", key)
+        n = int(self.options["edit.results.decimals"])
+        if m:
+            i = int(m.group(1))
+            return '"%s"' % ("%.*f" % (n, 2.3 + i) if i % 5 == 0 else ("-" if "sign0" in self.wrong else "") + "%.*f" % (n, 0) if i == 1 else "+%.*f" % (n, 1.2) if i == 6 else "")
+        if key == "runresults _resHeadline.text":
+            return '"%.*f"' % (max(n, 2), 2.31)
+        if key == "runresults _result.Final":
+            return "%.3f" % self.path[-1][1]
+        if key == "runtimer Run.Recorder.Elapsed":
+            return "%.3f" % (self.now - self.t0)
         more = {"runtimer LiveDeltaNow": self.delta(), "runtimer Run.Splits.Count": str(self.done), "runtimer AutoTiming": "False",
                 "practicerun _cpRestoring": "False", "practicerun _timer.Run.ResumedFrom": str(self.resumed), "practicerun _cpStatus.text": '""',
                 "runresults _resDrawnFrame": str(self.frame if drawn else self.frame - 500), "runresults _resDrawn.width": "890" if wide else "640",
@@ -446,8 +457,8 @@ class TimerGame(StandIn):
     def call(self, tool, args=None, timeout=900):
         if tool == "game" and args["action"] == "launch" and "kept" in self.wrong:
             self.values["runtimer _panelOpacity.Value"] = "0.86"
-        if self.current == "e2e-r6-live":   # captured at its checkpoint
-            (E.CONFIG / "savestates" / "segments" / "e2e-r6-live-cp1.fosave").write_text("x")
+        if self.current == "e2e-r6-again":   # captured at its checkpoint
+            (E.CONFIG / "savestates" / "segments" / "e2e-r6-again-cp1.fosave").write_text("x")
         return super().call(tool, args, timeout)
 
     def real(self, *a):
@@ -539,8 +550,13 @@ class MenuGame(StandIn):
             self.menu = not self.menu
             return []
         if w[0] == "newrun":
-            self.attempt, self.state, self.elapsed, self.cat, self.scene, self.menu = True, "Running", 0.0, w[1], "ForestMain_v08", False
+            if self.attempt:
+                raise KeyError("cannot pick it (an attempt is open)")
+            self.attempt, self.state, self.elapsed, self.cat, self.scene, self.menu = True, "Armed" if w[1] == "zz-any" else "Running", 0.0, w[1], "ForestMain_v08", False
             self.card = False
+            return []
+        if w[0] == "axis" and self.state == "Armed":   # Any%: its clock starts on the first input
+            self.state = "Running"
             return []
         if w[0] == "axis" and self.attempt:
             self.attempt, self.state, self.card = False, "Finished", True
@@ -568,8 +584,11 @@ class MenuGame(StandIn):
         return super().answer(w, line)
 
     def look_up(self, key, w):
+        if key.startswith("runmode _categories"):
+            ids = list(self.round.SITE)
+            return str(len(ids)) if key.endswith(".Count") else ids[int(re.search(r"\[(\d+)\]", key).group(1))]
         more = {"runmode PickedCategory.Id": self.cat, "runmode Difficulty": self.diff if self.cat != "zz-bravo" else "Normal", "runmode Spawn": self.SPAWNS[self.spawn][1],
-                "runmode _attemptOpen": str(self.attempt), "runtimer Run.Recorder.State": self.state, "runmode _codeWhyFull": "Mod: " + self.mods.upper(),
+                "runmode _attemptOpen": str(self.attempt), "runtimer Run.Recorder.State": self.state, "runmode _codeWhyFull": "MODS LOADED",
                 "static:ForestOverlay.Game.DeathHooks Deaths": str(self.deaths), "static:UnityEngine.Input mousePosition": "(60.0, 1020.0, 0.0)",
                 "static:UnityEngine.Cursor visible": "True", "static:UnityEngine.Cursor lockState": "None",
                 "runresults _result.Final": "%.3f" % self.elapsed, "runtimer BoardComparisonNow.AttemptId": self.raced, "runtimer BoardComparisonNote": '"%s"' % self.note,
@@ -647,7 +666,7 @@ class MenuGame(StandIn):
             self.menu = False
         elif where == "PauseMenuOpen":
             return ["PauseMenuOpen() returned %s" % self.menu]
-        elif where == "AbortRun":
+        elif where == "AbortRun" and self.state != "Armed":   # which only arms it again
             self.attempt, self.state = False, "Idle"
         else:
             return super().called(w, line)
@@ -726,6 +745,8 @@ class RunGame(MenuGame):
     def answer(self, w, line):
         c = w[0]
         if c == "newrun":
+            if self.attempt:
+                raise KeyError("cannot pick it (an attempt is open)")
             self.begin(w[1])
             return []
         if c == "axis":
@@ -785,6 +806,8 @@ class RunGame(MenuGame):
         elif where == "SetItemAsQuickSlot":
             self.quick[int(w[3])] = int(self.combining)
         elif where == "AbortRun":
+            if self.attempt and self.state == "Armed":
+                return []   # armed again
             self.said = "The run is over. The next run starts with a new game." if not self.attempt else "Run aborted."
             self.attempt, self.state = False, "Idle"
         elif where == "LoadSlotWithoutMenu":
@@ -1032,7 +1055,7 @@ class Played(unittest.TestCase):
             self.addCleanup(p.stop)
         self.deployed, self.clock, self.game = [], 1000.0, None   # a clock that only sleep moves: a wait costs no real time
         locks = mock.Mock(LoopError=type("LoopError", (Exception,), {}))
-        locks.take.return_value = True
+        locks.take.return_value, locks.lock_info.return_value = True, None
         self.locks = locks
         for target, name, value in ((P, "deploy", self.deployed.append), (E, "shared_locks", lambda: locks),
                                     (P.time, "sleep", self.pass_time), (P.time, "time", lambda: self.clock)):
@@ -1076,7 +1099,8 @@ class Played(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertEqual([c.args[0] for c in self.locks.take.call_args_list][-2:], ["alone", "game"])
         self.assertRegex(self.verdict(text, "T-1348"), r"^closes +T-1348$")
-        self.assertRegex(self.verdict(text, "T-1355"), r"^closes +T-1355 if .* and 3se is done by hand")
+        self.assertRegex(self.verdict(text, "T-1355"), r"^open +T-1355: this round never shows a start captured on a rope")
+        self.assertRegex(self.verdict(text, "T-1271"), r"^closes +T-1271 if .*3se is done by hand")
         for wrong, task in (("frames", "T-1348"), ("behind", "T-1421"), ("button", "T-1355")):
             text = self.play(wrong, args=["--alone"])[1]
             self.assertRegex(self.verdict(text, task), "^open .*(FAIL|NOT READ)", wrong)
@@ -1193,6 +1217,22 @@ class Played(unittest.TestCase):
         text = self.play(running=True, args=["--only", "3s"])[1]
         self.assertRegex(self.verdict(text, "T-1355"), "step 3 not played")
 
+    def test_what_a_round_never_shows_keeps_its_task_open(self):
+        steps, kept = [("1", "x", ["T-1", "T-2"], None, False)], {"1": [{"id": "1a", "status": P.PASS}]}
+        self.assertEqual(P.verdicts(steps, kept, {"T-2": "the title"}), ["closes   T-1", "open     T-2: this round never shows the title"])
+
+    def test_a_second_round_of_the_same_name_waits_or_is_refused(self):
+        other = {"holder": "tester-2", "pid": os.getpid() + 1}
+        self.locks.lock_info.return_value, self.locks.pid_alive.return_value = other, True
+        self.locks.LoopError = type("LoopError", (Exception,), {})
+        game, text, code = self.play(args=["--by", "tester-2", "--wait", "60"])
+        self.assertEqual((code, game.asked), (2, []))
+        self.assertIn("tester-2 plays a round already", text)
+        self.locks.lock_info.side_effect = [other, other, None]
+        game, text, code = self.play(args=["--by", "tester-2", "--wait", "60", "--only", "7"])
+        self.assertEqual(code, 0, text)
+        self.assertIn("waiting: a round of tester-2 is still played", text)
+
     def test_a_held_lock_stops_it_before_the_game(self):
         self.locks.take.side_effect = self.locks.LoopError("held by tester-1")
         game, text, code = self.play()
@@ -1222,7 +1262,7 @@ class Timer(Played):
         self.assertRegex(self.verdict(text, "T-0749"), "^closes +T-0749 if the pictures")
 
     def test_round_6_sees_what_is_wrong(self):
-        for wrong, step, args in (("delta", "3a", ["3"]), ("sign", "3a", ["3"]), ("door", "3ca", ["3c"]), ("options", "5c", ["5"]),
+        for wrong, step, args in (("sign0", "4c", ["4"]), ("delta", "3a", ["3"]), ("sign", "3a", ["3"]), ("door", "3ca", ["3c"]), ("options", "5c", ["5"]),
                                   ("columns", "5ca", ["5c"]), ("kept", "7bd", ["7b"]), ("keys", "7a", ["7", "--alone"])):
             failed, text = self.failing(wrong, args=["--only"] + args)
             self.assertIn(step, failed, wrong + "\n" + text)
@@ -1271,7 +1311,7 @@ class Runs(Menus):
         self.assertEqual(code, 0, text)
 
     def test_round_2_sees_what_is_wrong(self):
-        for wrong, step, args in (("list", "2c", ["2"]), ("slow", "6c", ["3", "6"]), ("mark", "7b", ["2", "3", "6", "7"]),
+        for wrong, step, args in (("list", "2d", ["2"]), ("slow", "6c", ["3", "6"]), ("mark", "7b", ["2", "3", "6", "7"]),
                                   ("turn", "1ma", ["1m", "--alone"]), ("tap", "4b", ["4", "--alone"])):
             failed, text = self.failing(wrong, args=["--only"] + args)
             self.assertIn(step, failed, wrong + "\n" + text)
@@ -1357,6 +1397,7 @@ class Lines(unittest.TestCase):
             self.assertEqual(len(ids), len(set(ids)))
             for sid, what, tasks, fn, alone in mod.STEPS:
                 self.assertTrue(callable(fn) and tasks and set(tasks) <= open_tasks, (path.name, sid))
+            self.assertLessEqual(set(getattr(mod, "LEFT", {})), {t for s in mod.STEPS for t in s[2]}, path.name)
 
 
 if __name__ == "__main__":

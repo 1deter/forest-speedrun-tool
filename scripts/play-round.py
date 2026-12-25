@@ -290,8 +290,8 @@ def show(line):
     return text
 
 
-def verdicts(steps, kept):
-    """A line per task: closed by what was seen, or what keeps it open. `kept`: {step id: its lines}."""
+def verdicts(steps, kept, left={}):
+    """A line per task: closed by what was seen, or what keeps it open. `kept`: {step id: its lines}; `left`: the round's LEFT."""
     tasks = {}
     for sid, what, ids, fn, alone in steps:
         for task in ids:
@@ -303,8 +303,8 @@ def verdicts(steps, kept):
         bad = ["%s %s" % (l["id"], l["status"]) for l in lines if l["status"] in (FAIL, NOT_READ)]
         looks = [l["id"] for l in lines if l["status"] == LOOK]
         hand = [l["id"] for l in lines if l["status"] == BY_HAND]
-        if missing or bad:
-            out.append("open     %s: %s" % (task, ", ".join(bad + missing)))
+        if missing or bad or task in left:
+            out.append("open     %s: %s" % (task, ", ".join(bad + missing + (["this round never shows " + left[task]] if task in left else []))))
         elif looks or hand:
             parts = (["the pictures of %s are right" % ", ".join(looks)] if looks else []) + \
                     (["%s is done by hand" % ", ".join(hand)] if hand else [])
@@ -485,6 +485,21 @@ def site_categories(r, site):
     r.g.run("tab close", "wait 0.3", errors_ok=True)
 
 
+def wait_for_own(L, name, by, end, say):
+    """Another round under the same name counts as the holder's own lock, and would be joined: waits for it, then refuses."""
+    told = False
+    while True:
+        info = L.lock_info(name)
+        if not (info and info["holder"] == by and info.get("pid") not in (None, os.getpid()) and L.pid_alive(info["pid"])):
+            return
+        if time.time() >= end:
+            raise L.LoopError("%s plays a round already (process %s)" % (by, info["pid"]), "one round at a time in one game", "--wait 1800")
+        if not told:
+            say("waiting: a round of %s is still played" % by)
+            told = True
+        time.sleep(5)
+
+
 def begin(keep):
     """The suite's hygiene; what a stop half-way had done is undone, then the stop goes on."""
     try:
@@ -572,7 +587,7 @@ def play(mod, steps, a, folder, say, files, ready):
         test_save(game)
         if getattr(mod, "START", "") != "title":
             e2e.load_slot(t, e2e.SLOT)
-        if ready:
+        if ready and files == "run":   # with the practice file there is no Runs page and no `newrun`
             site_categories(r, mod.SITE)
         for sid, what, tasks, fn, alone in steps:
             r.step, r.alone, before = sid, alone, len(r.lines)
@@ -637,7 +652,7 @@ def report(a, mod, lines, played, problems, folder, say):
     count = {s: sum(1 for l in lines if l["status"] == s) for s in (PASS, FAIL, LOOK, NOT_READ, BY_HAND)}
     say("")
     say("round %s at v%s: %s" % (a.number, version, ", ".join("%d %s" % (n, s) for s, n in count.items() if n) or "nothing played"))
-    for line in verdicts(mod.STEPS, kept):
+    for line in verdicts(mod.STEPS, kept, getattr(mod, "LEFT", {})):
         say(line)
     for p in problems:
         say("PROBLEM  " + p)
@@ -686,8 +701,10 @@ def main(argv=None):
     def say(text):
         print(text.encode(out.encoding or "utf-8", "replace").decode(out.encoding or "utf-8"), file=out, flush=True)
     try:
+        end = time.time() + a.wait
+        wait_for_own(L, names[-1], a.by, end, say)
         for name in names:
-            if L.take(name, a.by, wait=a.wait, pid=None if name == "alone" else os.getpid(), say=say):
+            if L.take(name, a.by, wait=max(0.0, end - time.time()), pid=None if name == "alone" else os.getpid(), say=say):
                 took.append(name)
         folder.mkdir(parents=True, exist_ok=True)
         say("round %d, %s: %d step(s)" % (a.number, mod.NAME, len(steps)))

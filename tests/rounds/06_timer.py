@@ -1,6 +1,7 @@
 """Round 6 of the test plan (final-test-plan.md): the timer and the finish screen. Played by scripts/play-round.py.
 Steps 1, 2, 4 and 6 from tester 2's r6.py and r61.py (tasks/notes/pc-2026-12-24ad-tester2/tools)."""
 import math
+import re
 import time
 
 import e2e
@@ -134,7 +135,7 @@ def splits(r):
     r.look("SAVED / LOST on: coloured amounts, no word beside them", r.shot("five-saved"), crop=CARD)
     for i in range(5):
         r.option("edit.results.col%d" % i, "off")
-    r.look("all five columns off: no table, no SPLIT heading, no rule over the lines", r.shot("five-notable"), crop=CARD)
+    r.look("all five columns off: no SPLIT heading over the bare split names", r.shot("five-notable"), crop=CARD)
     for i in range(5):
         r.g.run("setting edit.results.col%d restore" % i)
         r._undo.remove(("setting edit.results.col%d restore" % i,))
@@ -262,16 +263,28 @@ def live_cave(r):
 
 
 def decimals(r):
+    """The options work at once on the finish screen that is up (T-2521)."""
     make(r)
+    r.option("edit.results.col1", "on")
     ride(r, FIVE, 1.0)
-    for n in (0, 1, 2, 3):   # the card is written as the run finishes: a ride each
+    ride(r, FIVE, 0.4)
+    ride(r, FIVE, 0.4)   # close to the best: deltas that round to zero
+    for n in (0, 1, 2, 3):
         r.option("edit.results.decimals", n)
-        ride(r, FIVE, 0 if n == 0 else 0.4)
-        r.look("finish screen, %d decimals: times and deltas" % n, r.shot("dec-card%d" % n), crop=CARD)
+        r.g.run("wait 0.5")
+        big = max(n, 2)   # meant: T-0859
+        r.read("finish screen, %d decimals: the big time" % n, "%d decimals" % big, results(r, "_resHeadline.text").strip('"'), lambda v: len(v.split(".")[1]) == big)
+        cells = [results(r, "_resCells[%d].text" % i).strip('"') for i in range(25)]
+        times, deltas = [c for c in cells[0::5] if c], [c for c in cells[1::5] if c]
+        r.read("its splits' times", "%d decimals" % n, times, lambda v: all(len(t.partition(".")[2]) == n for t in v))
+        r.read("its deltas", "%d decimals, no sign before a zero" % n, deltas,
+               lambda v: all(len(d.partition(".")[2]) == n and not (re.search("[-+\u2212\u00b1]", d) and float(re.sub("[^0-9.]", "", d)) == 0) for d in v))
+        r.look("finish screen, %d decimals: times and deltas (a small real gain stays green, a level split has no colour)" % n, r.shot("dec-card%d" % n), crop=CARD)
     ride(r, FIVE, to_end=False)
     for n in (0, 1, 2, 3):
         r.option("edit.timer.decimals", n)
-        r.look("timer, %d decimals: times and deltas" % n, r.shot("dec-timer%d" % n), crop=TIMER)
+        r.g.run("wait 0.3")
+        r.look("timer, %d decimals: times and deltas, no sign before a zero" % n, r.shot("dec-timer%d" % n), crop=TIMER)
 
 
 # --- step 5 ----------------------------------------------------------------------------------------
@@ -442,13 +455,17 @@ def backdrop(r):
     r.read("the backdrop after a restart of the game", "0.7", float(r.g.get(e2e.PLUGIN, opacity)), lambda v: abs(v - 0.7) < 0.001)
 
 
+LEFT = {"T-0922": "the Practice page's times", "T-1068": "the menu's frames on a board with runs (PR 106's step 10)",
+        "T-1073": "COMPACT, a profile switch, an old profile with Look = Transparent",
+        "T-1273": "whether the bare split names stay with every column off (a question, 2026-12-25)"}
+
 STEPS = [
     ("1", "a spot without checkpoints: first, better, slower, Delta off", ["T-1274", "T-0994"], none, False),
     ("1r", "a run resumed at its last checkpoint", ["T-1274", "T-1068"], resumed, False),
     ("2", "five splits: first, best, slower, no columns, abort", ["T-0742", "T-1273", "T-0994"], splits, False),
     ("2m", "22 splits: the list scrolls", ["T-0742"], many, False),
     ("3", "the live delta: ahead, behind, over a split, off the path", ["T-0745"], live_delta, False),
-    ("4", "decimals 0 to 3", ["T-0922"], decimals, False),
+    ("4", "decimals 0 to 3", ["T-0922", "T-2521"], decimals, False),
     ("5", "the finish screen and ESC > OPTIONS", ["T-1270"], card_and_options, False),
     ("5c", "five columns and back", ["T-0861", "T-1272"], columns, False),
     ("5e", "Edit HUD > Finish screen, the sample", ["T-1273", "T-1272"], sample, False),

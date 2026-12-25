@@ -57,6 +57,7 @@ def ready(r, above, seconds=240):
 
 
 def play(r, cat="zz-save"):
+    run2(r).free(r)
     n = run2(r).attempt(r)
     r.g.run("newrun " + cat, timeout=240)
     ready(r, n)
@@ -270,6 +271,8 @@ def rope(r):
     r.read("after the first move: metres climbed", "above 0.3", here(r)[1] - y, lambda v: v > 0.3)
     g.run("release all", "press Jump", "wait 1.5")
 
+
+LEFT = {"T-1355": "RESTART from a list and in the wait (round 5, steps 3, 3s and 3c)"}
 
 STEPS = [
     ("1", "PLAY on a run spot, finish, PLAY again", ["T-0638"], spot_run, False),

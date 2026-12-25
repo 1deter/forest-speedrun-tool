@@ -459,6 +459,8 @@ def frames(r):
            [worst["zones"], worst["plain"]], lambda v: max(v[0]) < 50 or max(v[0]) <= 1.25 * max(v[1]))
 
 
+LEFT = {"T-1355": "a start captured on a rope (round 4, step 7r)"}
+
 STEPS = [
     ("3", "RESTART: the picture is at the spawn at once", ["T-1355"], picture, False),
     ("3s", "RESTART with a start state", ["T-1355", "T-1271"], start_states, False),

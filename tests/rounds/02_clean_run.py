@@ -25,7 +25,7 @@ AXE, ROCK = 80, 53
 CRAFTED_AXE, BOMB = (57, 53, 54), (31, 91, 37, 41, 280)   # a stick, a rock, a rope; what a timed bomb takes
 LISTED = (88, 63)                                         # the modern axe and the pedometer, both on the 100% list
 F7 = "41"
-TOP_LEFT, BOTTOM_LEFT, MENU_END = (0, 0, 0.4, 0.3), (0, 0.6, 0.4, 1), (0.5, 0.75, 1, 1)
+TOP_LEFT, CODE, BOTTOM_LEFT, MENU_END = (0, 0, 0.4, 0.3), (0.35, 0, 0.65, 0.2), (0, 0.6, 0.4, 1), (0.5, 0.75, 1, 1)
 CAPS = (0.31, 0.55, 0.69, 0.95)
 
 T = {}      # what step 3 did, at the run's own times: step 7 looks there
@@ -60,7 +60,20 @@ def covered(r):
     return "True" in [e2e.parse_value(b.lines[0]) for b in cover]
 
 
+def free(r):
+    """No run open: `newrun` picks no category while one is. An abort before the clock runs only arms the run again."""
+    if not is_open(r):
+        return
+    state = lambda: r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".Run.Recorder.State")
+    if state() != "Running":
+        r.g.run("axis Vertical 1 0.3", "wait 0.5")
+        r.until("the clock of the run that is open", lambda: state() == "Running", 10)
+    r.g.run("call %s %s.AbortRun" % (e2e.PLUGIN, r.g.mod("runtimer")), "wait 0.6")
+    r.until("the end of the run that was open", lambda: not is_open(r), 10)
+
+
 def ask(r, cat=CAT):
+    free(r)
     r.g.run("newrun %s Normal %s" % (cat, SPAWN), timeout=240)
 
 
@@ -116,8 +129,9 @@ def cover(r):
 
 def first_minute(r):
     going(r)
-    r.look("top left: FOREST OVERLAY in its fixed look, the version readable; under the code NOT VALID, for the bridge is on "
-           "(a clean run shows the code alone)", r.shot("title"), crop=TOP_LEFT)
+    r.g.run("wait 6")   # ATTEMPT n STARTED lies over the code box until then
+    r.look("top left: FOREST OVERLAY in its fixed look, the version readable", r.shot("title"), crop=TOP_LEFT)
+    r.look("the code box, top centre: under the code NOT VALID, for the bridge is on (a clean run shows the code alone)", "title", crop=CODE)
     r.look("bottom left: no orange RUN MODE line", r.shot("messages"), crop=BOTTOM_LEFT)
     count = lambda: int(re.search(r"returned (\d+)", "\n".join(
         r.g.run("call %s %s.FoundNow" % (e2e.PLUGIN, r.g.mod("collectibles")))[0].lines)).group(1))
@@ -204,7 +218,9 @@ def aborts(r):
     r.g.run("wait 1", abort, "wait 0.6")
     r.read("aborted: a run open, the line under the code", "False, F7 STARTS A NEW RUN", [mode(r, "_attemptOpen"), mode(r, "_codeSub.text")],
            lambda v: v == ["False", "F7 STARTS A NEW RUN"])
-    r.look("the notice, and the code box between two runs", r.shot("aborted"))
+    r.look("the notice of the abort", r.shot("aborted"))
+    r.g.run("wait 6")
+    r.look("the code box between two runs, the notice gone", r.shot("between"), crop=CODE)
     mark = r.mark()
     r.g.run(abort, "wait 0.6")
     r.look("aborted once more: RUN OVER", r.shot("over"))
@@ -349,6 +365,10 @@ def watch(r):
         r.shot("replay-taken")
         r.look("the game's bottom-left lines, the run and its replay: the same", "taken", "replay-taken", crop=BOTTOM_LEFT)
 
+
+LEFT = {"T-1358": "a passenger and a drawing ticked on the 100% list", "T-1050": "KEY REMAPS: ENTER takes the marked row",
+        "T-0866": "the line with the key rebound (round 3, step 5)", "T-0779": "a load with no run open",
+        "T-1690": "the same marks on a practice spot, each once (T-1690-in-game.md 4)"}
 
 STEPS = [
     ("1", "PLAY: the start's cover", ["T-0949"], cover, False),

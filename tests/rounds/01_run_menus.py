@@ -34,7 +34,7 @@ def board(cat):
     """A board with 12 runners, one time that rounds up to a whole minute, on Any% speedrun.com rows and a tool run too."""
     def answer(difficulty, view):
         k, now, rows = FIRST.get(difficulty.lower(), 350000), int(time.time() * 1000), []
-        cut = lambda t: ";".join(str(int(t * f)) for f in (.2, .45, .7, 1))
+        cut = lambda t: ";".join(str(int(t * f)) for f in ((1,) if cat == "zz-bravo" else (.2, .45, .7, 1)))   # its page names them all END
         for i, name in enumerate(WHO):
             t = (k // 60000 + 1) * 60000 - 4 if i == 3 else k + i * 4321   # ....996 s: never "0:60.00"
             rows.append((t, "run|%%d|a-%016x|r-%016x|%d|%d|%%d|green|%s|%s" % (0x100 + i, 0x4000 + i, t, now - (i + 1) * DAY, cut(t), name)))
@@ -370,7 +370,7 @@ def restart(r):
     now = {i: "\n".join(r.g.run("setting " + i)[0].lines).split(" = ")[1].split(" ")[0].lower() for i in ids}
     kept = [i for i in ids if ("on" if now[i] in ("on", "true") else "off") == turned[i]]
     r.read("ticks turned over before a restart of the game (%s)" % ", ".join(ids), "all %d kept" % len(ids), len(kept), lambda v: v == len(ids))
-    for name in ("general", "deaths", "game"):
+    for name in ("general", "deaths"):   # no GAME page with the run file alone
         typed(r, "open settings " + name, enter=True)
         r.look("Settings > %s: ticks and lists drawn" % name.upper(), r.shot("settings-" + name))
 
@@ -563,6 +563,9 @@ def death(r):
     e2e.to_title(r.context())
     r.by_hand("the same death with On death = Reload save, then one that ends at the title: SINGLE PLAYER opens by a click")
 
+
+LEFT = {"T-0593": "1440p, 4K and the other tabs", "T-1052": "PAINT with a dotless spot, a pressed key in Red and Blue",
+        "T-1394": "ADD KEY that ends with its page", "T-2193": "Settings > GAME, the QA tab, another palette (T-2193.md 7 to 9)"}
 
 STEPS = [
     ("1", "list, page, spawn list, RULES and the warning box at four sizes", ["T-0593", "T-0594", "T-1012", "T-1013", "T-1015", "T-0605", "T-0740", "T-1052"], pages, False),

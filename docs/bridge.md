@@ -505,7 +505,8 @@ real input and frame times, with no other game open; `--only 3 7`, `--list`.
 The screen gets one line per thing seen (`pass` / `FAIL` with what was wanted
 and read, `look` with its picture, `NOT READ` with the reason), then a line
 per task: `closes`, `closes ... if the pictures of ... are right`, or `open`
-and why. Read those and `sheet1.jpg`; every bridge call is in `log.txt`
+and why (a step that failed or wasn't played, or `LEFT` in the round's file:
+what of the task no step shows). Read those and `sheet1.jpg`; every bridge call is in `log.txt`
 beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
 the game is `scripts/tests/test_play_round.py`; what can guard the feature
@@ -513,7 +514,9 @@ for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file is copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
 (`<config>.round-kept`) for the next one, which puts it back and says so. A
-round with `SITE` starts a local website of its own (`scripts/round_site.py`).
+round with `SITE` starts a local website of its own (`scripts/round_site.py`)
+and opens Runs first: `newrun` knows no category before that, and refuses while
+a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
 The tester reads *Playing a round* in `.claude/agents/forest-tester.md`.
 
 ## Working with the game (bridge recipes)
