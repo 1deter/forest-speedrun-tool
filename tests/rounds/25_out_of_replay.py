@@ -208,8 +208,8 @@ def go_out(r):
     mark = r.mark()
     x.watch(r, NEAR)
     g.run("wait 0.5", "go " + BARE, "wait 4")
-    r.read("a Go to a spot with no start state in a replay: a replay on, the log", "False, 'the bag from WATCH back where they stand'",
-           [x.on(r), "the bag from WATCH back where they stand" in r.said(mark)], lambda v: v == [False, True])
+    r.read("a Go to a spot with no start state in a replay: a replay on, the log", "False, 'your own game is back'",
+           [x.on(r), "your own game is back" in r.said(mark)], lambda v: v == [False, True])
     same(r, "his own things and two logs", before)
     r.look("he stands at the spot with his own things", r.shot("go"))
     # a restart whose start can't be read
