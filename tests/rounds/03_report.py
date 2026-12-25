@@ -80,6 +80,9 @@ def creative(r):
 # --- moves -----------------------------------------------------------------------------------------
 
 
+OPEN = ("tp 650 95.3 -693 270", "wait 3")   # the meadow of the test spots: nothing can be built inside the plane
+
+
 def moves(r):
     shared(r).sending(r)
     g, me = r.g, shared(r).ME
@@ -91,6 +94,7 @@ def moves(r):
     r.read("a blast with the pause menu opened in it, in the log", "Move seen: bomb-boost", "bomb-boost" if "Move seen: bomb-boost" in r.said(mark) else None,
            lambda v: v == "bomb-boost")
     mark = r.mark()
+    g.run(*OPEN)
     g.run("axis Vertical -1 1", "wait 1.2", "call %s Create.CreateBuilding LeafShelter" % me, "wait 0.8", "press Build", "wait 1")
     build(r)
     x, y, z = e2e.parse_vec(g.get("player", "Transform.position"))
@@ -154,6 +158,7 @@ def hits(r):
     attempt = ask(r, "zz-two Normal " + SPAWN)
     mark = r.mark()
     r.cheats(GodMode=False, NoEnemies=True)
+    g.run(*OPEN)
     for name, press in (("Fire", True), ("LeafShelter", True), ("Fire", False)):   # two finished, one left as a blueprint
         g.run("axis Vertical -1 1.2", "wait 1.4", "call %s Create.CreateBuilding %s" % (s.ME, name), "wait 0.8", "press Build", "wait 1")
         if press:
