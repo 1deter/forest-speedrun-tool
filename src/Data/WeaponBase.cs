@@ -1,7 +1,7 @@
 namespace ForestOverlay.Data
 {
     /// What a weapon's numbers are without its upgrades, before a load lays the saved ones on (T-2511;
-    /// Game/WeaponPieces). The game adds them to what the weapon has and never resets it, so a Quick load,
+    /// Game/WeaponNumbers). The game adds them to what the weapon has and never resets it, so a Quick load,
     /// which keeps the weapon, made it stronger each time.
     public static class WeaponBase
     {

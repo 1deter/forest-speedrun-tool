@@ -745,7 +745,7 @@ scenes that loaded, and a removal pass runs only when some came on.
   step adds the saved upgrades to a weapon's damage, speed and six more
   numbers and never resets them (IL); a Quick load keeps the weapon. Before
   that step `Game/WeaponNumbers` puts them back to what they are without
-  upgrades (noted per weapon when first seen plain, else the game's base) and
+  upgrades (noted per weapon before the game adds its first upgrade) and
   empties the live counters. As after a Full load, the weapon in the hand
   works out its swing speed when it is taken out, so it can have the older one
   until then (I-1530).

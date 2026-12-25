@@ -70,6 +70,7 @@ namespace ForestOverlay.Game
                     return;
                 }
                 _harmony = new Harmony(harmonyId + ".loadstep");
+                WeaponNumbers.Install(log, _harmony);
                 _harmony.Patch(step, prefix: new HarmonyMethod(typeof(LoadStep).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)),
                                postfix: new HarmonyMethod(typeof(LoadStep).GetMethod("Postfix", BindingFlags.Static | BindingFlags.NonPublic)));
             }
@@ -201,16 +202,13 @@ namespace ForestOverlay.Game
             }
         }
 
-        // The step adds the saved upgrades to what the weapons have. At each part of it, since only the last one
-        // does it: once they are plain a second time changes nothing.
+        // The step adds the saved upgrades to what the weapons have, in its last part. Which that is shows when
+        // it ends: a part that was not the last has it taken back (Postfix).
         private static void NumbersFirst(object step)
         {
             if (_this == null) return;
-            try
-            {
-                string note = WeaponNumbers.Clear(_this.GetValue(step));
-                if (note.Length > 0) _log.LogInfo("LoadStep: " + note + ".");
-            }
+            _numbers = "";
+            try { _numbers = WeaponNumbers.Clear(_this.GetValue(step)); }
             catch (Exception ex) { _log.LogWarning("LoadStep: the weapons' numbers: " + (ex.InnerException ?? ex).Message); }
         }
 
@@ -231,11 +229,27 @@ namespace ForestOverlay.Game
             catch (Exception ex) { _log.LogWarning("LoadStep: the weapons' pieces: " + ex.Message); }
         }
 
+        private static string _numbers = "";
+
+        private static void NumbersAfter(object step, bool ended)
+        {
+            if (_this == null) return;
+            try
+            {
+                if (ended) WeaponNumbers.Forget();
+                else WeaponNumbers.Undo(_this.GetValue(step));
+                if (ended && _numbers.Length > 0) _log.LogInfo("LoadStep: " + _numbers + ".");
+            }
+            catch (Exception ex) { _log.LogWarning("LoadStep: the weapons' numbers: " + (ex.InnerException ?? ex).Message); }
+            _numbers = "";
+        }
+
         private static bool _piecesSaid;
         private static object _endedHere;   // the step the prefix just ended
 
         private static void Postfix(object __instance, bool __state, bool __result)
         {
+            if (!__state && !ReferenceEquals(__instance, _endedHere)) NumbersAfter(__instance, !__result);
             if (_bag != null)
             {
                 PlayerKeep bag = _bag;

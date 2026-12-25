@@ -82,8 +82,9 @@ namespace ForestOverlay.Modules
         /// A load's late step brings the weapons' upgrades in: a capture before it ends would keep them wrong.
         private void TickCaptureNext()
         {
+            if (PlayerRef.AtTitleScreen) _ownLast = null;   // another slot can be continued from there
             if (_captureNext == null) return;
-            if (_watchPending && WatchLoading && LoadStep.StepRunning) return;
+            if (_watchPending && WatchLoading && !_watchCancelled && LoadStep.StepRunning) return;
             Action next = _captureNext;
             _captureNext = null;
             next();
@@ -92,6 +93,7 @@ namespace ForestOverlay.Modules
         private void CaptureOwnNow(int seq, bool take, Segment spot, string logName)
         {
             if (seq != _watchSeq || !_watchPending) return;
+            if (_watchCancelled) { CancelledBeforeStart(); return; }
             _savestates.CaptureOwn("the watcher's own game", delegate(SavestateFile f, string error)
             {
                 if (seq != _watchSeq || !_watchPending) return;   // a Go since
@@ -99,18 +101,19 @@ namespace ForestOverlay.Modules
                 if (f == null && !_watchCancelled)
                 {
                     Ctx.Log.LogWarning("Replay camera: your own game not kept - " + error + "; place, bag, hands and stats alone come back.");
-                    Ctx.Notice.Show(NoticeKind.NotDone, "YOUR GAME NOT KEPT", "armour, clothes and the world will stay the replay's");
+                    Ctx.Notice.Show(NoticeKind.NotDone, "YOUR GAME NOT KEPT", "armour, clothes, weapon upgrades and the world will stay the replay's");
                 }
-                if (_watchCancelled)
-                {
-                    _watchPending = false;
-                    _watchCancelled = false;
-                    Ctx.Log.LogInfo("Replay camera: not started - cancelled before the start was loaded.");
-                    PutRunnerBack();
-                    return;
-                }
+                if (_watchCancelled) { CancelledBeforeStart(); return; }
                 LoadStartFor(seq, take, spot, logName);
             });
+        }
+
+        private void CancelledBeforeStart()
+        {
+            _watchPending = false;
+            _watchCancelled = false;
+            Ctx.Log.LogInfo("Replay camera: not started - cancelled before the start was loaded.");
+            PutRunnerBack();
         }
 
         /// Loads `own` back, then `finish` and what was asked for meanwhile.

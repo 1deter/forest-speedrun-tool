@@ -2,7 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using BepInEx.Logging;
 using ForestOverlay.Data;
+using HarmonyLib;
 
 namespace ForestOverlay.Game
 {
@@ -20,9 +22,12 @@ namespace ForestOverlay.Game
     // WHAT: right before that step the weapons go back to their numbers
     // without upgrades and their counters are emptied, as after a Full load; the
     // step then adds the saved ones once. The plain numbers are noted per weapon
-    // the first time it is seen with no upgrade on; else the game's own base
-    // values, when its Awake has set them (0 before). A weapon known neither way
-    // is left alone.
+    // before the game adds its first upgrade (a prefix that only reads: crafting
+    // and the load go through the same method). The game's own base values can't
+    // serve: its Awake takes them when a weapon is first held, upgraded or not,
+    // one number has none, and taking a weapon apart goes by them. They are the
+    // last resort when that method was not found; a weapon known neither way is
+    // left alone.
     // ------------------------------------------------------------------
     public static class WeaponNumbers
     {
@@ -42,13 +47,84 @@ namespace ForestOverlay.Game
         private static PropertyInfo[] _base;
         private static MemberInfo _counters;
 
+        public static void Install(ManualLogSource log, Harmony harmony)
+        {
+            _log = log;
+            try
+            {
+                Type inv = GameBridge.FindGameType("TheForest.Items.Inventory.PlayerInventory");
+                FieldInfo cog = inv != null ? inv.GetField("_craftingCog", Any) : null;
+                MethodInfo[] all = cog != null ? cog.FieldType.GetMethods(Any | BindingFlags.Static) : new MethodInfo[0];
+                MethodInfo add = null;
+                for (int i = 0; i < all.Length; i++)
+                {
+                    ParameterInfo[] p = all[i].GetParameters();
+                    if (all[i].Name == "ApplyWeaponStatsUpgrades" && p.Length > 0 && p[0].ParameterType == typeof(int)) add = all[i];
+                }
+                if (add == null) { _log.LogWarning("LoadStep: CraftingCog.ApplyWeaponStatsUpgrades not found - a weapon upgraded in a new game goes by the game's base values."); return; }
+                harmony.Patch(add, prefix: new HarmonyMethod(typeof(WeaponNumbers).GetMethod("BeforeUpgrade", BindingFlags.Static | BindingFlags.NonPublic)));
+            }
+            catch (Exception ex) { _log.LogWarning("LoadStep: the weapons' plain numbers: " + ex.Message); }
+        }
+
+        private static ManualLogSource _log;
+
+        // The game is about to add an upgrade to this weapon (its counter is written after). Never throws into the game.
+        private static void BeforeUpgrade(int __0)
+        {
+            try
+            {
+                object inventory = HeldFx.Local("Inventory");
+                if (!Ours(inventory) || Bind(inventory.GetType()) != null) return;
+                IDictionary cache = _views.GetValue(inventory) as IDictionary, counters = Counters(inventory);
+                if (cache == null || counters == null || !cache.Contains(__0) || Upgraded(counters, __0)) return;
+                IList views = cache[__0] as IList;
+                for (int i = 0; views != null && i < views.Count; i++)
+                {
+                    UnityEngine.Object weapon = WeaponOf(views[i]);
+                    if (weapon != null && !Plain.ContainsKey(weapon.GetInstanceID())) Plain[weapon.GetInstanceID()] = Read(weapon);
+                }
+            }
+            catch (Exception) { }
+        }
+
+        private static bool Ours(object inventory)
+        {
+            UnityEngine.Object inv = inventory as UnityEngine.Object;
+            if (inv == null) return false;
+            if (_of != inv.GetInstanceID()) { Plain.Clear(); _of = inv.GetInstanceID(); }
+            return true;
+        }
+
+        private static UnityEngine.Object WeaponOf(object view)
+        {
+            UnityEngine.Object v = view as UnityEngine.Object;
+            return v != null ? _held.GetValue(v) as UnityEngine.Object : null;
+        }
+
+        // What Clear changed, until the step has added the saved ones (Undo) or ended (Forget).
+        private static readonly List<UnityEngine.Object> WasOf = new List<UnityEngine.Object>();
+        private static readonly List<float[]> Was = new List<float[]>();
+        private static readonly List<DictionaryEntry> WasCounted = new List<DictionaryEntry>();
+
+        public static void Forget() { WasOf.Clear(); Was.Clear(); WasCounted.Clear(); }
+
+        /// Clear taken back: the part of the step that ran was not the one that adds them, and nothing may
+        /// read a weapon or a counter without its upgrades in between.
+        public static void Undo(object inventory)
+        {
+            for (int i = 0; i < WasOf.Count; i++)
+                for (int k = 0; WasOf[i] != null && k < _now.Length; k++) _now[k].SetValue(WasOf[i], Was[i][k]);
+            IDictionary counters = WasCounted.Count > 0 ? Counters(inventory) : null;
+            for (int i = 0; counters != null && i < WasCounted.Count; i++) counters[WasCounted[i].Key] = WasCounted[i].Value;
+            Forget();
+        }
+
         /// The weapons without their upgrades, ready for the load to add the saved ones. The log's note, "" = nothing to undo.
         public static string Clear(object inventory)
         {
-            UnityEngine.Object inv = inventory as UnityEngine.Object;
-            if (inv == null) return "";
-            if (_of != inv.GetInstanceID()) { Plain.Clear(); _of = inv.GetInstanceID(); }
-
+            Forget();
+            if (!Ours(inventory)) return "";
             string missing = Bind(inventory.GetType());
             IDictionary cache = missing == null ? _views.GetValue(inventory) as IDictionary : null;
             IDictionary counters = missing == null ? Counters(inventory) : null;
@@ -63,8 +139,7 @@ namespace ForestOverlay.Game
                 bool upgraded = Upgraded(counters, e.Key), known = true;
                 for (int i = 0; i < views.Count; i++)
                 {
-                    UnityEngine.Object view = views[i] as UnityEngine.Object;
-                    UnityEngine.Object weapon = view != null ? _held.GetValue(view) as UnityEngine.Object : null;
+                    UnityEngine.Object weapon = WeaponOf(views[i]);
                     if (weapon == null) continue;
                     float[] now = Read(weapon);
                     float[] kept;
@@ -72,12 +147,16 @@ namespace ForestOverlay.Game
                     float[] to = WeaponBase.Of(kept, upgraded, now, Bases(weapon));
                     if (to == null) { known = false; continue; }
                     if (kept == null) Plain[weapon.GetInstanceID()] = to;
-                    if (!upgraded || WeaponBase.Set(now, to) == 0) continue;
+                    // Also one with no upgrade now: taking it apart goes by the base values, which can have some in.
+                    float[] was = (float[])now.Clone();
+                    if (WeaponBase.Set(now, to) == 0) continue;
+                    WasOf.Add(weapon);
+                    Was.Add(was);
                     for (int k = 0; k < _now.Length; k++) _now[k].SetValue(weapon, now[k]);
                     changed++;
                 }
                 if (!upgraded) continue;
-                if (known) counters.Remove(e.Key);
+                if (known) { WasCounted.Add(new DictionaryEntry(e.Key, counters[e.Key])); counters.Remove(e.Key); }
                 else left++;
             }
             string note = changed > 0 ? changed + " weapon(s) back to their numbers without upgrades" : "";

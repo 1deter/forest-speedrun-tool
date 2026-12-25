@@ -163,6 +163,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AWeaponTakenApartGoesBackToItsPlainNumbers()
+        {
+            float[] plain = { 5f, 1f, 20f };
+            float[] now = { 7f, 1f, 17f };   // taken apart by a base with upgrades in, and one number without a base
+            float[] to = WeaponBase.Of(plain, false, now, new[] { 7f, 1f, WeaponBase.Unknown });
+            Assert.Equal(2, WeaponBase.Set(now, to));
+            Assert.Equal(plain, now);
+        }
+
+        [Fact]
         public void AWeaponFirstSeenWithUpgradesGoesByTheGamesBase()
         {
             float[] now = { 9f, 1f, 17f };

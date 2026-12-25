@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-353 prefixes from 1914 log calls.
+353 prefixes from 1917 log calls.
 
 ## `ActionRecorder`
 
@@ -1444,18 +1444,20 @@ Written by LoadingLook.cs; info / warning.
 ## `LoadStep`
 
 Meaning: A load's inventory step, 1.5 s after it: an older load's ended by a Quick load (T-1047; written only when it could not be hooked), the bag kept as a replay's end put it back (T-2510), weapon pieces of before the load taken off (T-2511).
-Written by LoadStep.cs; info / warning.
+Written by LoadStep.cs, WeaponNumbers.cs; info / warning.
 
+- info `LoadStep: <_numbers>.`
 - warning `LoadStep: <ex.Message>`
-- info `LoadStep: <note>.`
 - info `LoadStep: <off> weapon piece(s) of before the load taken off.`
 - warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
 - warning `LoadStep: reading the loaded bag failed: <ex.Message>`
 - warning `LoadStep: the bag not kept through the load's late step - <lost>.`
 - info `LoadStep: the load's late step ran, the bag kept as it was - <note>.`
-- warning `LoadStep: the weapons' numbers: <..>`
+- warning `LoadStep: the weapons' numbers: <..>` (x2)
 - warning `LoadStep: the weapons' pieces not found - each Quick load lays them on once more.`
 - warning `LoadStep: the weapons' pieces: <ex.Message>`
+- warning `LoadStep: CraftingCog.ApplyWeaponStatsUpgrades not found - a weapon upgraded in a new game goes by the game's base values.`
+- warning `LoadStep: the weapons' plain numbers: <ex.Message>`
 
 ## `Log copies`
 

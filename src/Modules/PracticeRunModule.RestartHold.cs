@@ -55,7 +55,7 @@ namespace ForestOverlay.Modules
 
         /// A replay shows, or WATCH waits for its cave's walls (T-1302): the keys are the replay's and
         /// the game's time runs.
-        private bool WatchHasTheGame { get { return _camOn || _wallsWait; } }
+        private bool WatchHasTheGame { get { return _camOn || _wallsWait || _captureNext != null; } }
 
         private bool InputReaderReady { get { return Ctx.WorldEvents != null && Ctx.WorldEvents.InputReaderReady; } }
 
@@ -171,7 +171,7 @@ namespace ForestOverlay.Modules
         {
             HoldHealth();
             // A WATCH that restores nothing leaves the wait on: the replay has the game's time (Game/WorldPace),
-            // and so has its wait for a cave's walls, which come in on game time (I-0495).
+            // and so has its wait for a cave's walls, which come in on game time (I-0495), and for a load's late step (T-2511).
             if (WatchHasTheGame) { ReleaseWorld(); return; }
             Core.PackPace.SomeoneWaits();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
