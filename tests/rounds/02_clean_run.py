@@ -290,6 +290,9 @@ def restart_key(r):
     keys = r.g.mod("mainwindow") + ".Host.Hotkeys."
     after = float(r.g.get(e2e.PLUGIN, keys + "HoldAfterSeconds.Value"))
     start(r)
+    free(r)   # the key starts the picked spawn: `newrun` picks none, and none can be picked in an open run
+    r.g.run("call %s %s.SetSpawn %s" % (e2e.PLUGIN, r.g.mod("runmode"), SPAWN), "wait 0.3")
+    start(r)
     n = attempt(r)
     if elapsed(r) > after - 5:
         r.stop("the clock is past the limit of %.0f s already" % after)
