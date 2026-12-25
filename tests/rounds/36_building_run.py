@@ -24,7 +24,7 @@ def built(r):
 # --- step 1: put up in the run ------------------------------------------------------------------------------
 
 
-KINDS = ("LogCabin", "WallDoorway", "Stairs", "Dock", "RabbitTrap")
+KINDS = ("LeafShelter", "WallDoorway", "Stairs", "Dock", "RabbitTrap")
 
 
 def up(kind, at, finish=True):
@@ -198,17 +198,16 @@ def counts(r):
     s, b, g = side(r), built(r), r.g
     b.clean(r)
 
-    def near(at):
-        return lambda r, out: g.run(b.ALL.probe("Stand", at[0], at[1] - 4, 0), "wait 1.5")
     out = s.film(r, COUNTS, [
-        (1.5, up("LogCabin", PLOTS[0], finish=False), None), (0, near(PLOTS[0]), "hut-none"), (0, sticks(PLOTS[0], "hut-two"), None),
-        (0, up("StickHolder", PLOTS[1], finish=False), None), (0, near(PLOTS[1]), "holder-none"), (0, sticks(PLOTS[1], "holder-two"), None), (0, near(PLOTS[0]), "hut-again"), (0, ("wait 0.5",), "end"),
+        (1.5, up("LeafShelter", PLOTS[0], finish=False), None), (0, b.up_to(PLOTS[0], b.COUNT, "hut-none"), None), (0, sticks(PLOTS[0], "hut-two"), None),
+        (0, up("StickHolder", PLOTS[1], finish=False), None), (0, b.up_to(PLOTS[1], b.COUNT, "holder-none"), None), (0, sticks(PLOTS[1], "holder-two"), None), (0, b.up_to(PLOTS[0], b.COUNT, "hut-again"), None), (0, ("wait 0.5",), "end"),
     ], state={"hands": True})
     print("pieces put in, by what is drawn:", out.get("put"))
     if len(out.get("put", {})) < 2 or not all(out["put"].values()):
         r.stop("nothing could be put into one of the blueprints: %s, %s" % (out.get("put"), out.get("wrong")))
     mark = s.show(r, COUNTS)
     names = ("hut-none", "hut-two", "holder-none", "holder-two", "hut-again")
+    b.told(r, out, ("hut-none", "holder-none", "hut-again"), "the count over each blueprint")
     s.beside(r, out, names, "the counts over each blueprint, what is missing and the keys beside it: the run's numbers", crop=None)
     toggle = "call %s._clock.TogglePause" % s.runner(r)
     g.run(*s.stand(r, out["at"]["hut-none"]["t"] + 0.3))
@@ -241,10 +240,10 @@ def house(r):
     def back(at, metres):
         return lambda r, out: g.run(b.ALL.probe("Stand", at[0], at[1] - metres, 0), "wait 2")
     out = s.film(r, HOUSE, [
-        (1.5, up("LogCabin", new), None), (0, back(new, 8), "hut-8-m"), (0, back(new, 20), "hut-20-m"), (0, back(new, 40), "hut-40-m"),
+        (1.5, up("LeafShelter", new), None), (0, back(new, 8), "hut-8-m"), (0, back(new, 20), "hut-20-m"), (0, back(new, 40), "hut-40-m"),
         (0, back(old, 8), "own-8-m"), (0, back(old, 30), "own-30-m"), (0, ("wait 0.5",), "end")], state={"hands": True, "prepare": before})
-    if out["wrong"].get("LogCabin"):
-        r.stop("the hut was not built: " + out["wrong"]["LogCabin"])
+    if out["wrong"].get("LeafShelter"):
+        r.stop("the hut was not built: " + out["wrong"]["LeafShelter"])
     mark = s.show(r, HOUSE)
     names = ("hut-8-m", "hut-20-m", "hut-40-m", "own-8-m", "own-30-m")
     s.beside(r, out, names, "the white house over the run's hut and over the older shelter: same place, size and brightness, once each", crop=None)

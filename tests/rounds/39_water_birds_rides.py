@@ -13,7 +13,7 @@ POND, SHARK, GEESE = (722.8, 57.9, 401.9), (1092.0, 37.0, 1400.0), (671.9, 62.2,
 FISH, SEA, BIRDS, SLED, GLIDE, DRY, WET = ("e2e-r39-" + n for n in ("fish", "shark", "birds", "sled", "glider", "dry", "rain"))
 DIVE = ("tp 330 33 1405 0", "hold Crouch 2", "wait 1.6")
 WEATHER = "static:TheForest.Utils.Scene WeatherSystem"
-PLOT = (636.0, -711.0)
+PLOT = (618.0, -711.0)      # the sled is pushed north from it: not through the spots' end box at (638, -693)
 WINGS = (("birds", r"lb_|bird|crow|sparrow|gull"), ("geese", r"goose|geese"))
 
 
@@ -140,7 +140,7 @@ def rides(r):
         g.run("wait 1.5")
         s.moment(r, out, "glider-held")
         y = lib(r).first(r).Y
-        g.run("tp 660 %.1f -693 270" % (y + 45), "wait 1.6")
+        g.run("tp 660 %.1f -730 270" % (y + 45), "wait 1.6")
         s.moment(r, out, "flies-1")
         g.run("wait 1.5")
         s.moment(r, out, "flies-2")
