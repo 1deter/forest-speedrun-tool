@@ -227,6 +227,9 @@ def click_run(r, at):
 # --- the command line ------------------------------------------------------------------------------
 
 
+PRACTICE_WORDS = ("noclip", "freecam", "fullbright", "show", "god", "spot", "restart", "goto", "savespot", "watch", "give", "speed", "time", "heal", "enemies", "spawn", "game")
+
+
 def typed(r, text, enter=False):
     """The command line with `text` in it: rows, faults, whether it can run, its hint. `enter`: Enter pressed."""
     line = r.g.mod("commandline")
@@ -355,6 +358,21 @@ def runs(r):
 
 
 # --- settings over a restart, the log ---------------------------------------------------------------
+
+
+def run_file_words(r):
+    """T-1441.md 16, T-1442.md 12: the run file's command line knows no practice word, and says why a line on a key is not done."""
+    undo_all(r)
+    r.g.run("tab close", "wait 0.3")
+    l = r.shared("line")
+    r.read("`help`'s names in the run file: of open, set, run, do, bind those missing; practice words there", "none, none",
+           (lambda have: [[n for n in ("open", "set", "run", "do", "bind") if n not in have], [n for n in PRACTICE_WORDS if n in have]] if have else "")([t for t, _ in l.listed(r, "help ")]),
+           lambda v: v == [[], []])
+    found = {n: [t for t, _ in l.listed(r, n, 14) if t.split(" ")[0] in PRACTICE_WORDS] for n in PRACTICE_WORDS}
+    r.read("each of %d practice words typed: rows of such a command" % len(PRACTICE_WORDS), "none", {n: f for n, f in found.items() if f} or "none", lambda v: v == "none" and bool(l.listed(r, "o")))
+    said = r.log.mark()
+    r.g.run('call %s "god on" false' % l.path(r, "Execute"), "wait 0.5")
+    r.read("a practice line as from its key: the log", "not done, no command god", " ".join(re.findall(r"Command line: ([^\r\n]*god on[^\r\n]*)", r.said(said))), lambda v: v.startswith("not done") and "No command" in v)
 
 
 def restart(r):
@@ -584,12 +602,14 @@ def death(r):
 
 
 LEFT = {"T-0593": "1440p, 4K and the other tabs", "T-1052": "PAINT with a dotless spot, a pressed key in Red and Blue",
-        "T-1394": "ADD KEY that ends with its page", "T-2193": "Settings > GAME, the QA tab, another palette (T-2193.md 7 to 9)"}
+        "T-1394": "ADD KEY that ends with its page", "T-1441": "its other steps (round 20)", "T-1442": "its other steps (round 20), a line on a key during a run",
+        "T-2193": "Settings > GAME, the QA tab, another palette (T-2193.md 7 to 9)"}
 
 STEPS = [
     ("1", "list, page, spawn list, RULES and the warning box at four sizes", ["T-0593", "T-0594", "T-1012", "T-1013", "T-1015", "T-0605", "T-0740", "T-1052"], pages, False),
     ("3", "the board: difficulties, speedrun.com rows, CHECK NOW", ["T-0738", "T-1394", "T-0867", "T-2193"], boards, False),
     ("5", "`run` with difficulty and spawn", ["T-2194"], commands, False),
+    ("5r", "the run file's command line: no practice word", ["T-1441", "T-1442"], run_file_words, False),
     ("1r", "five runs: the own best at once, NOT VALID with its reason, abort and the next", ["T-2503", "T-1394", "T-0694", "T-0740", "T-2194"], runs, False),
     ("6", "settings over a restart of the game, the log", ["T-2193"], restart, False),
     ("1k", "arrows, ENTER, ESC and clicks at four sizes", ["T-0594", "T-0694", "T-0696", "T-0605", "T-1013"], keys, True),

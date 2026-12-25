@@ -23,5 +23,9 @@
   "edithud-profile": {"mock": "T-0712-edithud.html#profile", "open": "", "tasks": ["T-1404"], "since": ""},
   "modes-zone": {"mock": "T-0712-modes.html#z0", "open": "", "tasks": ["T-0783"], "since": "TURN names its keys too (T-0803); the zone's name is the test's own"},
   "modes-freecam": {"mock": "T-0712-modes.html#fc", "open": "", "tasks": ["T-0783"], "since": "SPEED and PANEL are keys since the filter (T-1066)"},
-  "modes-replay": {"mock": "T-0712-modes.html#rp", "open": "", "tasks": ["T-0783"], "since": "the views are PLAYER and FREE CAM (T-1181); the bar hides itself (T-1601); the action beside the clock is the run's own"}
+  "modes-replay": {"mock": "T-0712-modes.html#rp", "open": "", "tasks": ["T-0783"], "since": "the views are PLAYER and FREE CAM (T-1181); the bar hides itself (T-1601); the action beside the clock is the run's own"},
+  "line-empty": {"mock": "T-0713-command-line.html", "line": "", "open": "", "tasks": ["T-1441"], "since": "the first commands differ: the mock's names are examples"},
+  "line-half": {"mock": "T-0713-command-line.html", "line": "noc", "open": "", "tasks": ["T-1441"], "since": ""},
+  "line-wrong": {"mock": "T-0713-command-line.html", "line": "noclipp", "open": "", "tasks": ["T-1441"], "since": ""},
+  "line-list": {"mock": "T-0713-command-line.html", "line": "set ", "open": "", "tasks": ["T-1441"], "since": "the settings are the game's own, the mock's are examples"}
 }

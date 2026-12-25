@@ -53,6 +53,7 @@ function texts() {
     await page.addStyleTag({ content: faces + '.bar,.note{display:none!important}.wrap{height:1080px!important}.stage{transform:none!important}' });
     await page.evaluate(() => document.fonts.ready);
     if (state) await page.evaluate(s => { const b = document.querySelector(`.bar button[data-s="${s}"]`); if (b) b.click(); }, state);
+    if (p.line !== undefined) { await page.addStyleTag({ content: '.stage{background:#2a302c!important}' }); await page.locator('#inp').fill(p.line); await page.waitForTimeout(200); }   // the typed line's own mock
     const on = await page.evaluate(() => (document.querySelector('.bar button.on') || { getAttribute() { return null; } }).getAttribute('data-s'));
     if (state && on !== state) throw new Error(`${name}: ${file} has no state ${state} (it shows ${on})`);
     const rows = await page.evaluate(texts);
