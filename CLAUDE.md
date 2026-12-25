@@ -175,7 +175,7 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   Full load (T-2520), flames of hidden animals (T-2502). Gates passed in game at ee51e3fb7
   but T-2520's: 1.77 s with the lighter, 1.62 s with a blueprint, limit 1.6 (T-2520 stays
   open). Known: Full loads get slower through a session and the lighter sometimes has no
-  flame after one (fixes wait for v0.24.512); I-1236, I-1240 to I-1244, I-1246, I-1248,
+  flame after one (fixes are in the next batch); I-1236, I-1240 to I-1244, I-1246, I-1248,
   I-1351, I-1352, I-1233, I-0427's flame size, I-1171, I-1204, I-0667, I-0850, I-0875,
   I-0971. I-0972 is the game's own. For the author: I-1247 (names), I-1504, T-2524 (WATCH
   on the Runs page). Owed in game: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1 (a floor
