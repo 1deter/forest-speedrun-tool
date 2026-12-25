@@ -31,3 +31,14 @@ either, so only the readings say that his own HUD came back.
   it was still at work ("checkpoint 2 state not captured - another savestate action is still running"). The first run is
   walked a second time now.
 - 7a needs a save in the endgame, as 10 step 4b. 3e by hand.
+
+### 11 `--only 1`, a second time: not read
+
+60 frames a second again: the title screen sets its cap every frame. The step loads the save first now, where the cap holds.
+
+### 13: right but 2d
+
+1, 1h, 2a, 2b right. 2c: NEW LOOK reads "HUD, timer and keys back to defaults", the title screen's last line is whole.
+- 2d not read, so the rest of step 2 was not played: script fault. The notice went away between the two calls that count
+  the notices and read the first one. A notice that is gone is left out now.
+- 1e by hand.

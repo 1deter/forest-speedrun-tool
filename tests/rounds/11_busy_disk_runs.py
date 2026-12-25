@@ -37,6 +37,7 @@ def world(r):
 def drift(r):
     """Its sum is set to two hours first: a sum that rounds each frame is off there by seconds a minute at 144 fps."""
     g, free = r.g, r.g.mod("runtimer") + ".Free."
+    world(r)   # the title screen sets its cap of 60 again every frame
     rate = g.get("static:UnityEngine.Application", "targetFrameRate")
     sync = g.get("static:UnityEngine.QualitySettings", "vSyncCount")
     r.undo("set static:UnityEngine.Application targetFrameRate " + rate, "set static:UnityEngine.QualitySettings vSyncCount " + sync)
@@ -50,10 +51,7 @@ def drift(r):
     a = now()
     if a[1] < 7200:
         r.stop("the free timer could not be set to two hours (it reads %s)" % a[1])
-    end = time.time() + 90
-    while time.time() < end:   # the game puts its own cap of 60 back at the title screen
-        g.run("set static:UnityEngine.Application targetFrameRate 144")
-        time.sleep(3)
+    time.sleep(90)
     b = now()
     frames = (b[2] - a[2]) / (b[0] - a[0])
     if frames < 100:
